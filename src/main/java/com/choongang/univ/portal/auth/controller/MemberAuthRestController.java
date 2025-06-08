@@ -20,9 +20,6 @@ import java.net.URI;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
 
 @Slf4j
 @RestController
@@ -34,6 +31,8 @@ public class MemberAuthRestController {
     private final MemberRegisterService memberRegisterService;
     private final MemberKakaoAuthService memberKakaoAuthService;
 
+
+    // 외부 관계자
     @RequestMapping("exRelationLoginProcess")
     public Map<String, Object> exRelationLoginProcess(
             @RequestBody ExRelationDto exRelationDtoRequest,
@@ -48,7 +47,9 @@ public class MemberAuthRestController {
             return Map.of("result", exRelationDto);
         }
     }
+    /// ////////////////////////////
 
+    // 관리자 로그인
     @GetMapping("adminIdDuplicateCheck")
     public Map<String, Object> adminIdDuplicateCheck(
             @ModelAttribute AdministrationDto administrationDtoRequest
@@ -77,8 +78,6 @@ public class MemberAuthRestController {
             @RequestBody AdministrationDto administrationDtoRequest,
             HttpSession session
     ) {
-        log.info(String.valueOf(administrationDtoRequest));
-
         AdministrationDto administrationDto = memberAuthService.loginAdmin(administrationDtoRequest);
 
         if (administrationDto == null) {
@@ -89,6 +88,44 @@ public class MemberAuthRestController {
         }
     }
 
+    /// ////////////////////////////
+
+    // 소속 학과
+    @GetMapping("departmentList")
+    public Map<String, Object> departmentList() {
+        return Map.of("departmentList", memberRegisterService.getDepartmentList());
+    }
+    /// ////////////////////////////
+
+
+    // 교수
+    @GetMapping("profIdDuplicateCheck")
+    public Map<String, Object> profIdDuplicateCheck(
+            @ModelAttribute ProfessorDto profDtoRequest
+    ) {
+        ProfessorDto profDto = memberRegisterService.validateProfIdDuplicate(profDtoRequest);
+
+        if (profDto == null) {
+            return Map.of("result", true);
+        } else {
+            return Map.of("result", false);
+        }
+    }
+
+    @PostMapping("profRegisterProcess")
+    public Map<String, Object> profRegisterProcess(
+            @ModelAttribute("profRegRequest") ProfessorDto profDtoRequest
+    ) {
+        memberRegisterService.registerProf(profDtoRequest);
+        profDtoRequest.setIdPhotoFile(null);
+
+        return Map.of("result", profDtoRequest);
+    }
+    /// ////////////////////////////
+
+
+
+    // 학생
     @GetMapping("stdIdDuplicateCheck")
     public Map<String, Object> stdIdDuplicateCheck(
             @ModelAttribute StudentDto stdDtoRequest
@@ -138,53 +175,14 @@ public class MemberAuthRestController {
     public Map<String, Object> stdRegisterProcess(
             @ModelAttribute StudentDto studentDtoRequest
     ) {
-        log.info(String.valueOf(studentDtoRequest));
         memberRegisterService.registerStd(studentDtoRequest);
         studentDtoRequest.setIdPhotoFile(null);
 
-        log.info(String.valueOf(studentDtoRequest));
-
-//        return Map.of();
         return Map.of("result", studentDtoRequest);
     }
 
-//    @PostMapping("studentLogout")
-//    public Map<String, Object> studentLogout(HttpSession session) {
-//        session.invalidate(); // 세션 삭제
-//        return Map.of("result", true);
-//    }
 
-
-    @GetMapping("departmentList")
-    public Map<String, Object> departmentList() {
-        return Map.of("departmentList", memberRegisterService.getDepartmentList());
-    }
-
-    @GetMapping("profIdDuplicateCheck")
-    public Map<String, Object> profIdDuplicateCheck(
-            @ModelAttribute ProfessorDto profDtoRequest
-    ) {
-        ProfessorDto profDto = memberRegisterService.validateProfIdDuplicate(profDtoRequest);
-
-        if (profDto == null) {
-            return Map.of("result", true);
-        } else {
-            return Map.of("result", false);
-        }
-    }
-
-    @PostMapping("profRegisterProcess")
-    public Map<String, Object> profRegisterProcess(
-            @ModelAttribute("profRegRequest") ProfessorDto profDtoRequest
-    ) {
-
-        memberRegisterService.registerProf(profDtoRequest);
-        profDtoRequest.setIdPhotoFile(null);
-//
-        return Map.of("result", profDtoRequest);
-    }
-
-
+    // 학생 카카오 로그인/로그아웃
 
     @Value("${kakao.client.id}")
     private String clientId;
