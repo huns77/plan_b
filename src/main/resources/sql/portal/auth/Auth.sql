@@ -28,27 +28,28 @@ insert into ex_relation (account_name, password, center)
 values ('t006', '1111', 'lifeEduInstructor');
 
 
-drop table if exists admin;
+drop table if exists administration;
 
-create table admin
+create table administration
 (
-    id              int primary key auto_increment,
-    admin_id        varchar(20),
-    password        varchar(50),
-    name            varchar(20),
-    registration_id varchar(16),
-    birth           date,
-    gender          varchar(1),
-    email           varchar(50),
-    phone           varchar(20),
-    address         varchar(50),
-    id_photo_loc    varchar(5000),
-    center          varchar(30),
-    created_at      datetime default now()
+    id                int primary key auto_increment,
+    administration_no varchar(20),
+    password          varchar(50),
+    name              varchar(20),
+    registration_id   varchar(16),
+    birth             date,
+    gender            varchar(1),
+    email             varchar(50),
+    phone             varchar(20),
+    address           varchar(50),
+    id_photo_loc      varchar(5000),
+    center            varchar(30),
+    created_at        datetime default now()
 );
 
-insert into admin (admin_id, password, name, registration_id, birth, email, phone, address, id_photo_loc,
-                   center)
+insert into administration (administration_no, password, name, registration_id, birth, email, phone, address,
+                            id_photo_loc,
+                            center)
 values ('a001', '1111', '홍길동', '20000101-3111111', '2000-01-01', 'a001@gmail.com', '010-1111-2222', '어딘가', '증명사진 주소',
         'job');
 
@@ -60,7 +61,7 @@ create table student
     id              int primary key auto_increment,
     major           int,
     sub_major       int                  default null,
-    student_id      varchar(20),
+    student_no      varchar(20),
     password        varchar(50),
     name            varchar(20),
     registration_id varchar(16),
@@ -78,10 +79,8 @@ create table student
     created_at      date                 default now()
 );
 
-insert into student (student_id, password)
+insert into student (student_no, password)
 values ('s001', '1111');
-
-select * from student where student_id='s001' and password='1111';
 
 
 
@@ -91,7 +90,7 @@ create table professor
 (
     id              int primary key auto_increment,
     department_id   int,
-    professor_id    varchar(20),
+    professor_no    varchar(20),
     password        varchar(50),
     name            varchar(20),
     registration_id varchar(16),
@@ -105,7 +104,7 @@ create table professor
     created_at      datetime default now()
 );
 
-insert into professor (professor_id, password)
+insert into professor (professor_no, password)
 values ('p001', '1111');
 
 

@@ -2,9 +2,6 @@ window.addEventListener("DOMContentLoaded", () => {
     departmentListRender();
     onblurDOM();
 
-    // profRegisterIdFirst = document.getElementById('profRegisterIdFirstInput');
-    // profRegisterIdSecond = document.getElementById('profRegisterIdSecondInput');
-    // registrationIdValidation(profRegisterIdFirst, profRegisterIdSecond);
     registrationIdValidation();
 
     profRegisterAction();
@@ -52,12 +49,12 @@ const onblurDOM = function () {
 };
 
 
-let profResultValue;
+let professorNoResultValue;
 
 const accountNameDuplicationCheck = function (DOM) {
-    const profIdValue = DOM.value;
+    const professorNoValue = DOM.value;
 
-    fetch(`/api/portal/auth/profIdDuplicateCheck?professorId=${encodeURIComponent(profIdValue)}`, {
+    fetch(`/api/portal/auth/profIdDuplicateCheck?professorNo=${encodeURIComponent(professorNoValue)}`, {
         method: 'get',
         headers: {
             'Content-Type': 'application/x-www-form-urlencoded'
@@ -66,10 +63,10 @@ const accountNameDuplicationCheck = function (DOM) {
     ).then(json => {
         if (json['result']) {
             document.getElementById('colIdError').classList.add('d-none');
-            profResultValue = profIdValue;
+            professorNoResultValue = professorNoValue;
         } else {
             document.getElementById('colIdError').classList.remove('d-none');
-            profResultValue = "";
+            professorNoResultValue = "";
         }
     });
 };
@@ -99,7 +96,7 @@ const profInputValue = function () {
     // 각 값들을 미리 객체로 모음
     const requiredFields = {
         idPhotoFile: document.getElementById('profPhotoInput').files[0],
-        professorId: profResultValue,
+        professorNo: professorNoResultValue,
         password: document.getElementById('profPasswordInput').value,
         name: document.getElementById('profNameInput').value,
         registrationId: profRegisterIdFirstValue + '-' + profRegisterIdSecondValue,
@@ -156,10 +153,10 @@ const profRegisterAction = function () {
 
 
 const renderRegCheck = function (profDtoResponse, fileRootPath) {
-    console.log(profResultValue);
+    console.log(professorNoResultValue);
 
     const profCheckPhoto = document.getElementById('profCheckPhoto');
-    profCheckPhoto.src = '/uploadFiles/prof/' + profDtoResponse['professorId'] + '/' + profDtoResponse['idPhotoLoc'];
+    profCheckPhoto.src = '/uploadFiles/prof/' + profDtoResponse['professorNo'] + '/' + profDtoResponse['idPhotoLoc'];
     console.log(fileRootPath + profDtoResponse['idPhotoLoc']);
 
     const profCheckDepartmentSelect = document.getElementById('profCheckDepartmentSelect');
@@ -170,7 +167,7 @@ const renderRegCheck = function (profDtoResponse, fileRootPath) {
     }
 
     const profCheckId = document.getElementById('profCheckId');
-    profCheckId.value = profDtoResponse['professorId'];
+    profCheckId.value = profDtoResponse['professorNo'];
 
     const profCheckPassword = document.getElementById('profCheckPassword');
     profCheckPassword.value = profDtoResponse['password'];
@@ -254,32 +251,7 @@ const sample4_execDaumPostcode = function () {
             }
 
             // 우편번호와 주소 정보를 해당 필드에 넣는다.
-            // document.getElementById('sample4_postcode').value = data.zonecode;
             document.getElementById("profRoadAddress").value = roadAddr;
-            // document.getElementById("sample4_jibunAddress").value = data.jibunAddress;
-
-            // 참고항목 문자열이 있을 경우 해당 필드에 넣는다.
-            // if(roadAddr !== ''){
-            //     document.getElementById("sample4_extraAddress").value = extraRoadAddr;
-            // } else {
-            //     document.getElementById("sample4_extraAddress").value = '';
-            // }
-
-            // var guideTextBox = document.getElementById("guide");
-            // // 사용자가 '선택 안함'을 클릭한 경우, 예상 주소라는 표시를 해준다.
-            // if(data.autoRoadAddress) {
-            //     var expRoadAddr = data.autoRoadAddress + extraRoadAddr;
-            //     guideTextBox.innerHTML = '(예상 도로명 주소 : ' + expRoadAddr + ')';
-            //     guideTextBox.style.display = 'block';
-            //
-            // } else if(data.autoJibunAddress) {
-            //     var expJibunAddr = data.autoJibunAddress;
-            //     guideTextBox.innerHTML = '(예상 지번 주소 : ' + expJibunAddr + ')';
-            //     guideTextBox.style.display = 'block';
-            // } else {
-            //     guideTextBox.innerHTML = '';
-            //     guideTextBox.style.display = 'none';
-            // }
         }
     }).open();
 }

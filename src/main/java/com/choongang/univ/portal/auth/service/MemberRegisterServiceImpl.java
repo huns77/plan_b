@@ -24,23 +24,28 @@ import java.util.UUID;
 @Service
 @RequiredArgsConstructor
 public class MemberRegisterServiceImpl implements MemberRegisterService{
+
     @Autowired
     @Qualifier("fileRootPath")
     private String fileRootPath;
 
     private final MemberAuthSqlMapper memberAuthSqlMapper;
 
+
+    // 소속학과
     @Override
     public List<DepartmentDto> getDepartmentList() {
         return memberAuthSqlMapper.selectDepartmentList();
     }
 
+
+    // 교수
     @Override
     public void registerProf(ProfessorDto professorDto) {
         MultipartFile multipartFile = professorDto.getIdPhotoFile();
         String IdPhotoLoc = "";
         try {
-            IdPhotoLoc = makePhotoLocation(multipartFile.getBytes(), multipartFile.getOriginalFilename(), professorDto.getProfessorId(), "prof");
+            IdPhotoLoc = makePhotoLocation(multipartFile.getBytes(), multipartFile.getOriginalFilename(), professorDto.getProfessorNo(), "prof");
         } catch (IOException e) {
             e.fillInStackTrace();
         }
@@ -54,9 +59,11 @@ public class MemberRegisterServiceImpl implements MemberRegisterService{
         return memberAuthSqlMapper.findProfIdByAdminId(professorDto);
     }
 
+
+    // 학생
     @Override
     public StudentDto validateStdIdDuplicate(StudentDto studentDto) {
-        return memberAuthSqlMapper.findStudentDtoByAdminId(studentDto);
+        return memberAuthSqlMapper.findDuplicatedStdNo(studentDto);
     }
 
     @Override
@@ -64,7 +71,7 @@ public class MemberRegisterServiceImpl implements MemberRegisterService{
         MultipartFile multipartFile = studentDto.getIdPhotoFile();
         String IdPhotoLoc = "";
         try {
-            IdPhotoLoc = makePhotoLocation(multipartFile.getBytes(), multipartFile.getOriginalFilename(), studentDto.getStudentId(), "std");
+            IdPhotoLoc = makePhotoLocation(multipartFile.getBytes(), multipartFile.getOriginalFilename(), studentDto.getStudentNo(), "std");
         } catch (IOException e) {
             e.fillInStackTrace();
         }
@@ -75,26 +82,29 @@ public class MemberRegisterServiceImpl implements MemberRegisterService{
         randomSemesterGPA(studentDto);
     }
 
+
+    // 관리자
     @Override
-    public AdminDto validateAdminIdDuplicate(AdminDto adminDto) {
-        return memberAuthSqlMapper.findAdminDtoByAdminId(adminDto);
+    public AdministrationDto validateAdminIdDuplicate(AdministrationDto administrationDto) {
+        return memberAuthSqlMapper.findDuplicatedAdminNo(administrationDto);
     }
 
     @Override
-    public void registerAdmin(AdminDto adminDto) {
-        MultipartFile multipartFile = adminDto.getIdPhotoFile();
+    public void registerAdmin(AdministrationDto administrationDto) {
+        MultipartFile multipartFile = administrationDto.getIdPhotoFile();
         String IdPhotoLoc = "";
         try {
-            IdPhotoLoc = makePhotoLocation(multipartFile.getBytes(), multipartFile.getOriginalFilename(), adminDto.getAdminId(), "admin");
+            IdPhotoLoc = makePhotoLocation(multipartFile.getBytes(), multipartFile.getOriginalFilename(), administrationDto.getAdministrationNo(), "admin");
         } catch (IOException e) {
             e.fillInStackTrace();
         }
-        adminDto.setIdPhotoLoc(IdPhotoLoc);
+        administrationDto.setIdPhotoLoc(IdPhotoLoc);
 
-        memberAuthSqlMapper.insertAdmin(adminDto);
+        memberAuthSqlMapper.insertAdmin(administrationDto);
     }
 
 
+    // 증명사진 경로 설정
     private String makePhotoLocation(byte[] buffer, String originalFilename, String id, String actorCate) {
 
         String fileDirPathString = fileRootPath + "/" + actorCate + "/" + id + "/";
@@ -126,6 +136,8 @@ public class MemberRegisterServiceImpl implements MemberRegisterService{
         return fileName;
     }
 
+
+    // 학생 재학상태/학년/학기/성적
     private void calcGrade(StudentDto studentDto) {
         int entranceYear = studentDto.getEntranceYear();
         int thisYear = LocalDate.now().getYear();
@@ -139,9 +151,10 @@ public class MemberRegisterServiceImpl implements MemberRegisterService{
             studentDto.setStatus("enrolled");
         }
         studentDto.setGrade(grade);
-        memberAuthSqlMapper.updateStudent(studentDto);
+        memberAuthSqlMapper.updateStudentGradeAndStatus(studentDto);
     }
 
+    // 학생 재학상태/학년/학기/성적
     private void calcGraduateDate(StudentDto studentDto) {
         int entranceYear = studentDto.getEntranceYear();
         int graduateYear = entranceYear + 4;
@@ -154,6 +167,7 @@ public class MemberRegisterServiceImpl implements MemberRegisterService{
         memberAuthSqlMapper.insertGraduated(graduatedDto);
     }
 
+    // 학생 재학상태/학년/학기/성적
     private void randomSemesterGPA(StudentDto studentDto) {
         int entranceYear = studentDto.getEntranceYear();
         int thisYear = LocalDate.now().getYear();
@@ -188,22 +202,22 @@ public class MemberRegisterServiceImpl implements MemberRegisterService{
         }
     }
 
+    // 학생 재학상태/학년/학기/성적
     private double makeGPA() {
         Random rand = new Random();
         double mean = 3.2;
-        double stdDev = 1.0; // 표준편차 조절: 분포의 퍼짐 정도, 0.8~1.2 정도로 조절 가능
+        double stdDev = 1.0;
         double min = 0.0;
         double max = 4.5;
 
         double value;
         while (true) {
-            // 정규분포 난수 생성
             value = mean + stdDev * rand.nextGaussian();
             // 범위 내면 break
             if (value >= min && value <= max)
                 break;
-            // 아니면 다시 추출(재시도)
         }
+
         // 소수점 1자리로 반올림
         value = Math.round(value * 10) / 10.0;
 

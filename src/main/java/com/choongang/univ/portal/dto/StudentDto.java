@@ -11,7 +11,7 @@ public class StudentDto {
     private int id;
     private int major;
     private int subMajor;
-    private String studentId;
+    private String studentNo;
     private String password;
     private String name;
     private String registrationId;

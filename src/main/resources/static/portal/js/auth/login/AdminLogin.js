@@ -7,7 +7,7 @@ const adminLoginAction = function () {
         event.preventDefault(); // 기본 submit 막기
 
         const adminLoginRequest = {
-            adminId: document.getElementById('adminIdInput').value,
+            administrationNo: document.getElementById('adminIdInput').value,
             password: document.getElementById('adminPasswordInput').value,
         };
 

@@ -10,7 +10,7 @@ import java.time.LocalDateTime;
 public class ProfessorDto {
     private int id;
     private int departmentId;
-    private String professorId;
+    private String professorNo;
     private String password;
     private String name;
     private String registrationId;

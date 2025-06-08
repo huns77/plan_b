@@ -3,13 +3,12 @@ package com.choongang.univ.portal.dto;
 import lombok.Data;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Data
-public class AdminDto {
+public class AdministrationDto {
     private int id;
-    private String adminId;
+    private String administrationNo;
     private String password;
     private String name;
     private String registrationId;

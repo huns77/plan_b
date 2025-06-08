@@ -10,16 +10,21 @@ import java.util.List;
 public interface MemberAuthSqlMapper {
     ExRelationDto findExRelationDtoForLogin(ExRelationDto exRelationDto);
 
-    AdminDto findAdminDtoByAdminId(AdminDto adminDto);
-    void insertAdmin(AdminDto adminDto);
-    AdminDto findAdminDtoForLogin(AdminDto adminDto);
+    AdministrationDto findDuplicatedAdminNo(AdministrationDto administrationDto);
+    void insertAdmin(AdministrationDto administrationDto);
+    AdministrationDto findAdminDtoForLogin(AdministrationDto administrationDto);
 
     StudentDto findStudentDtoForLogin(StudentDto studentDto);
-    StudentDto findStudentDtoByAdminId(StudentDto studentDto);
+    StudentDto findDuplicatedStdNo(StudentDto studentDto);
     void insertStudent(StudentDto studentDto);
-    void updateStudent(StudentDto studentDto);
 
+    void updateStudentGradeAndStatus(StudentDto studentDto);
     void insertGraduated(GraduatedDto graduatedDto);
+
+    StudentDto findStudentDtoByNickName(@Param("nickname") String nickname);
+    //    StudentDto findStudentDtoByEmail(@Param("email") String email);
+    void updateStudentKakaoId(StudentDto studentDto);
+
 
     List<SemesterDto> selectSemesterListByCertainPeriod(
             @Param("startYear") int startYear,
@@ -34,8 +39,5 @@ public interface MemberAuthSqlMapper {
     ProfessorDto findProfIdByAdminId(ProfessorDto professorDto);
     void insertProf(ProfessorDto professorDto);
 
-//    StudentDto findStudentDtoByEmail(@Param("email") String email);
-    StudentDto findStudentDtoByNickName(@Param("nickname") String nickname);
 
-    void updateKakaoIdInStudentDto(StudentDto studentDto);
 }

@@ -1,6 +1,6 @@
 window.addEventListener("DOMContentLoaded", () => {
-    studentLoginAction();
     kakaoLogin();
+    studentLoginAction();
 });
 
 
@@ -23,7 +23,7 @@ const studentLoginAction = function () {
         event.preventDefault(); // 기본 submit 막기
 
         const studentLoginRequest = {
-            studentId: document.getElementById('studentIdInput').value,
+            studentNo: document.getElementById('studentIdInput').value,
             password: document.getElementById('studentPasswordInput').value,
         };
 

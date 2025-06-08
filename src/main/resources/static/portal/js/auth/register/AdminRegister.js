@@ -25,13 +25,13 @@ const onblurDOM = function () {
         });
 };
 
-let adminResultValue;
+let administrationNoResultValue;
 
 const accountNameDuplicationCheck = function (DOM) {
-    const adminIdValue = DOM.value;
+    const administrationNoValue = DOM.value;
 
 
-    fetch(`/api/portal/auth/adminIdDuplicateCheck?adminId=${encodeURIComponent(adminIdValue)}`, {
+    fetch(`/api/portal/auth/adminIdDuplicateCheck?administrationNo=${encodeURIComponent(administrationNoValue)}`, {
         method: 'get',
         headers: {
             'Content-Type': 'application/x-www-form-urlencoded'
@@ -40,9 +40,10 @@ const accountNameDuplicationCheck = function (DOM) {
     ).then(json => {
         if (json['result']) {
             document.getElementById('colIdError').classList.add('d-none');
-            adminResultValue = adminIdValue;
+            administrationNoResultValue = administrationNoValue;
         } else {
             document.getElementById('colIdError').classList.remove('d-none');
+            administrationNoResultValue = "";
         }
     });
 };
@@ -70,7 +71,7 @@ const adminInputValue = function () {
     // 각 값들을 미리 객체로 모음
     const requiredFields = {
         idPhotoFile: document.getElementById('adminPhotoInput').files[0],
-        adminId: adminResultValue,
+        administrationNo: administrationNoResultValue,
         password: document.getElementById('adminPasswordInput').value,
         name: document.getElementById('adminNameInput').value,
         registrationId: adminRegisterIdFirstValue + '-' + adminRegisterIdSecondValue,
@@ -127,14 +128,14 @@ const adminRegisterAction = function () {
 const renderRegCheck = function (adminDtoResponse, fileRootPath) {
     console.log(adminDtoResponse);
     const adminCheckPhoto = document.getElementById('adminCheckPhoto');
-    adminCheckPhoto.src = '/uploadFiles/admin/' + adminDtoResponse['adminId'] + '/' + adminDtoResponse['idPhotoLoc'];
+    adminCheckPhoto.src = '/uploadFiles/admin/' + adminDtoResponse['administrationNo'] + '/' + adminDtoResponse['idPhotoLoc'];
     console.log(fileRootPath + adminDtoResponse['idPhotoLoc']);
 
     const adminCheckCenterSelect = document.getElementById('adminCheckCenterSelect');
     adminCheckCenterSelect.value = adminDtoResponse['center'];
 
     const adminCheckId = document.getElementById('adminCheckId');
-    adminCheckId.value = adminDtoResponse['adminId'];
+    adminCheckId.value = adminDtoResponse['administrationNo'];
 
     const adminCheckPassword = document.getElementById('adminCheckPassword');
     adminCheckPassword.value = adminDtoResponse['password'];
@@ -214,32 +215,8 @@ const sample4_execDaumPostcode = function () {
             }
 
             // 우편번호와 주소 정보를 해당 필드에 넣는다.
-            // document.getElementById('sample4_postcode').value = data.zonecode;
             document.getElementById("adminRoadAddress").value = roadAddr;
-            // document.getElementById("sample4_jibunAddress").value = data.jibunAddress;
 
-            // 참고항목 문자열이 있을 경우 해당 필드에 넣는다.
-            // if(roadAddr !== ''){
-            //     document.getElementById("sample4_extraAddress").value = extraRoadAddr;
-            // } else {
-            //     document.getElementById("sample4_extraAddress").value = '';
-            // }
-
-            // var guideTextBox = document.getElementById("guide");
-            // // 사용자가 '선택 안함'을 클릭한 경우, 예상 주소라는 표시를 해준다.
-            // if(data.autoRoadAddress) {
-            //     var expRoadAddr = data.autoRoadAddress + extraRoadAddr;
-            //     guideTextBox.innerHTML = '(예상 도로명 주소 : ' + expRoadAddr + ')';
-            //     guideTextBox.style.display = 'block';
-            //
-            // } else if(data.autoJibunAddress) {
-            //     var expJibunAddr = data.autoJibunAddress;
-            //     guideTextBox.innerHTML = '(예상 지번 주소 : ' + expJibunAddr + ')';
-            //     guideTextBox.style.display = 'block';
-            // } else {
-            //     guideTextBox.innerHTML = '';
-            //     guideTextBox.style.display = 'none';
-            // }
         }
     }).open();
 }

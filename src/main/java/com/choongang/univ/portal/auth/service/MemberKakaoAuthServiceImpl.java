@@ -35,36 +35,10 @@ public class MemberKakaoAuthServiceImpl implements MemberKakaoAuthService {
     private final ObjectMapper objectMapper;
     private final MemberAuthSqlMapper memberAuthSqlMapper;
 
-    private KakaoTokenResponse getAccessToken(String code) throws IOException, InterruptedException {
-        HttpRequest request = HttpRequest.newBuilder()
-                .uri(URI.create("https://kauth.kakao.com/oauth/token"))
-                .header("Content-Type", "application/x-www-form-urlencoded")
-                .POST(HttpRequest.BodyPublishers.ofString(
-                        "grant_type=authorization_code"
-                                + "&client_id=" + clientId
-                                + "&redirect_uri=" + redirectUri
-                                + "&code=" + code
-                                + "&client_secret=" + clientSecret))
-                .build();
-
-        HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
-        return objectMapper.readValue(response.body(), KakaoTokenResponse.class);
-    }
-
-    private KakaoUserResponse getUserInfo(String accessToken) throws IOException, InterruptedException {
-        HttpRequest request = HttpRequest.newBuilder()
-                .uri(URI.create("https://kapi.kakao.com/v2/user/me"))
-                .header("Authorization", "Bearer " + accessToken)
-                .GET()
-                .build();
-
-        HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
-        return objectMapper.readValue(response.body(), KakaoUserResponse.class);
-    }
-
 
     @Override
     public StudentDto loginWithKakao(String code) throws IOException, InterruptedException {
+        // 인가코드 이용 토큰 요청 -> 토큰 획득 후 -> 사용자 정보 요청 -> 사용자 정보 획득 후 -> 사용자 정보 처리(kakao고유ID저장) / 사용자 찾기(로그인, 세션저장목적)
         KakaoTokenResponse tokenResponse = getAccessToken(code);
         KakaoUserResponse userInfo = getUserInfo(tokenResponse.getAccessToken());
 
@@ -89,10 +63,39 @@ public class MemberKakaoAuthServiceImpl implements MemberKakaoAuthService {
         // 최초 로그인이라면 kakao_id 저장
         if (studentDto.getKakaoId() == null) {
             studentDto.setKakaoId(kakaoId);
-            memberAuthSqlMapper.updateKakaoIdInStudentDto(studentDto);
+            memberAuthSqlMapper.updateStudentKakaoId(studentDto);
         }
 
         return studentDto;
+    }
+
+    private KakaoTokenResponse getAccessToken(String code) throws IOException, InterruptedException {
+        // 인가코드 이용 토큰 요청
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create("https://kauth.kakao.com/oauth/token"))
+                .header("Content-Type", "application/x-www-form-urlencoded")
+                .POST(HttpRequest.BodyPublishers.ofString(
+                        "grant_type=authorization_code"
+                                + "&client_id=" + clientId
+                                + "&redirect_uri=" + redirectUri
+                                + "&code=" + code
+                                + "&client_secret=" + clientSecret))
+                .build();
+
+        HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+        return objectMapper.readValue(response.body(), KakaoTokenResponse.class);
+    }
+
+    private KakaoUserResponse getUserInfo(String accessToken) throws IOException, InterruptedException {
+        // 토큰 이용 사용자 정보 요청
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create("https://kapi.kakao.com/v2/user/me"))
+                .header("Authorization", "Bearer " + accessToken)
+                .GET()
+                .build();
+
+        HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+        return objectMapper.readValue(response.body(), KakaoUserResponse.class);
     }
 
 }

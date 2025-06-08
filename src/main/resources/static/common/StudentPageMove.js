@@ -1,7 +1,6 @@
 window.addEventListener("DOMContentLoaded", () => {
     studentLoginBtnAction();
     centerBtnAction();
-    studentSessionCheck();
     studentLogoutAction();
 });
 
@@ -35,36 +34,14 @@ function goToCenter(center) {
     window.location.href = `/${center}`;
 }
 
-const studentSessionCheck = function () {
-    fetch('/api/portal/auth/studentSessionCheck', {
-        method: 'GET',
-        credentials: 'include' // 세션 쿠키 반드시 포함!
-    })
-        .then(response => response.json())
-        .then(json => {
-            if (json['login']) {
-                document.getElementById('studentLoginBtn').classList.add('d-none');
-                document.getElementById('studentLogoutBtn').classList.remove('d-none');
-            } else {
-                document.getElementById('studentLoginBtn').classList.remove('d-none');
-                document.getElementById('studentLogoutBtn').classList.add('d-none');
-            }
-        });
-};
+
 
 const studentLogoutAction = function () {
     const studentLogoutBtn = document.getElementById('studentLogoutBtn');
     studentLogoutBtn.onclick = () => {
-        fetch('/api/portal/auth/studentLogout', {
-            method: 'POST',
-            credentials: 'include'
-        })
-            .then(response => response.json())
-            .then(json => {
-                if (json.result) {
-                    document.getElementById('studentLoginBtn').classList.remove('d-none');
-                    document.getElementById('studentLogoutBtn').classList.add('d-none');
-                }
-            });
+
+        location.href = '/api/portal/auth/studentLogout'; // GET 방식 권장
+        studentSessionCheck();
     };
 };
+

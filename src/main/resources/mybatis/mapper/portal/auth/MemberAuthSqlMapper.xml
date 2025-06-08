@@ -2,44 +2,54 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
 <mapper namespace="com.choongang.univ.portal.auth.mapper.MemberAuthSqlMapper">
+
+    <!--외부관계자-->
     <select id="findExRelationDtoForLogin">
         select *
         from ex_relation
         where account_name = #{accountName} and password = #{password};
     </select>
+    <!--/////////외부관계자/////////-->
 
-    <select id="findAdminDtoByAdminId">
+    <!--관리자-->
+    <select id="findDuplicatedAdminNo">
         select *
-        from admin
-        where admin_id = #{adminId};
+        from administration
+        where administration_no = #{administrationNo};
     </select>
+
+    <insert id="insertAdmin">
+        <selectKey keyProperty="id" resultType="int" order="AFTER">
+            select max(id) from administration;
+        </selectKey>
+        insert into administration (administration_no, password, name, registration_id, birth, gender, email, phone, address, id_photo_loc,center)
+        values (#{administrationNo}, #{password}, #{name}, #{registrationId}, #{birth}, #{gender}, #{email}, #{phone}, #{address}, #{idPhotoLoc}, #{center});
+    </insert>
 
     <select id="findAdminDtoForLogin">
         select *
-        from admin
-        where admin_id = #{adminId} and password = #{password};
+        from administration
+        where administration_no = #{administrationNo} and password = #{password};
     </select>
+    <!--////////관리자////////-->
 
-    <select id="findStudentDtoByAdminId">
+    <!--학생-->
+    <select id="findDuplicatedStdNo">
         select *
         from student
-        where student_id = #{studentId};
+        where student_no = #{studentNo};
     </select>
 
     <insert id="insertStudent">
         <selectKey keyProperty="id" resultType="int" order="AFTER">
             select max(id) from student;
         </selectKey>
-        insert into student (major, sub_major, student_id, password, name, registration_id, birth, gender, nickname, email, phone, address, id_photo_loc, entrance_year, status, grade)
-        values (#{major}, #{subMajor}, #{studentId}, #{password}, #{name}, #{registrationId}, #{birth}, #{gender}, #{nickname}, #{email}, #{phone}, #{address}, #{idPhotoLoc}, #{entranceYear}, #{status}, #{grade});
+        insert into student (major, sub_major, student_no, password, name, registration_id, birth, gender, nickname, email, phone, address, id_photo_loc, entrance_year, status, grade)
+        values (#{major}, #{subMajor}, #{studentNo}, #{password}, #{name}, #{registrationId}, #{birth}, #{gender}, #{nickname}, #{email}, #{phone}, #{address}, #{idPhotoLoc}, #{entranceYear}, #{status}, #{grade});
     </insert>
 
-    <update id="updateStudent">
-        update student
-        set grade = #{grade} , status = #{status}
-        where id = #{id};
-    </update>
 
+    <!-- 학생 로그인, 카카오 로그인, 카카오 연결/인증 확인 -->
     <select id="findStudentDtoByEmail">
         select *
         from student
@@ -52,8 +62,7 @@
         where nickname = #{nickname};
     </select>
 
-
-    <update id="updateKakaoIdInStudentDto">
+    <update id="updateStudentKakaoId">
         update student
         set kakao_id = #{kakaoId}
         where id = #{id};
@@ -62,8 +71,16 @@
     <select id="findStudentDtoForLogin">
         select *
         from student
-        where student_id = #{studentId} and password = #{password};
+        where student_no = #{studentNo} and password = #{password};
     </select>
+
+
+    <!-- 학생 재학상태, 졸업, 학기 등록, 학점 -->
+    <update id="updateStudentGradeAndStatus">
+        update student
+        set grade = #{grade} , status = #{status}
+        where id = #{id};
+    </update>
 
     <insert id="insertGraduated">
         insert into graduated (student_id, date)
@@ -80,28 +97,26 @@
         from semester
         where year >= #{startYear} and (year &lt;= #{endYear} and semester &lt;= #{semester});
     </select>
+    <!--////////학생////////-->
 
-    <insert id="insertAdmin">
-        <selectKey keyProperty="id" resultType="int" order="AFTER">
-            select max(id) from admin;
-        </selectKey>
-        insert into admin (admin_id, password, name, registration_id, birth, gender, email, phone, address, id_photo_loc,center)
-        values (#{adminId}, #{password}, #{name}, #{registrationId}, #{birth}, #{gender}, #{email}, #{phone}, #{address}, #{idPhotoLoc}, #{center});
-    </insert>
-
+    <!-- 소속학과 -->
     <select id="selectDepartmentList">
         select *
         from department;
     </select>
 
+
+    <!-- 교수 -->
     <select id="findProfIdByAdminId">
         select *
         from professor
-        where professor_id = #{professorId};
+        where professor_no = #{professorNo};
     </select>
 
     <insert id="insertProf">
-        insert into professor (department_id, professor_id, password, name, registration_id, birth, gender, email, phone, address, id_photo_loc)
-        values (#{departmentId}, #{professorId}, #{password}, #{name}, #{registrationId}, #{birth}, #{gender}, #{email}, #{phone}, #{address}, #{idPhotoLoc});
+        insert into professor (department_id, professor_no, password, name, registration_id, birth, gender, email, phone, address, id_photo_loc)
+        values (#{departmentId}, #{professorNo}, #{password}, #{name}, #{registrationId}, #{birth}, #{gender}, #{email}, #{phone}, #{address}, #{idPhotoLoc});
     </insert>
+
+    <!--////////교수////////-->
 </mapper>
