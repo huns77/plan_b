@@ -1,8 +1,11 @@
 window.addEventListener("DOMContentLoaded", () => {
     onblurDOM();
+
     registrationIdValidation();
 
     adminRegisterAction();
+    gotoAdminLogin();
+    registerAdminAdditional();
 });
 
 
@@ -22,8 +25,11 @@ const onblurDOM = function () {
         });
 };
 
+let adminResultValue;
+
 const accountNameDuplicationCheck = function (DOM) {
     const adminIdValue = DOM.value;
+
 
     fetch(`/api/portal/auth/adminIdDuplicateCheck?adminId=${encodeURIComponent(adminIdValue)}`, {
         method: 'get',
@@ -34,21 +40,27 @@ const accountNameDuplicationCheck = function (DOM) {
     ).then(json => {
         if (json['result']) {
             document.getElementById('colIdError').classList.add('d-none');
+            adminResultValue = adminIdValue;
         } else {
             document.getElementById('colIdError').classList.remove('d-none');
         }
     });
 };
 
+let adminRegisterIdFirstValue;
+let adminRegisterIdSecondValue;
+
+
 const adminInputValue = function () {
-    const adminRegisterIdFirst = document.getElementById('adminRegisterIdFirstInput').value;
-    const adminRegisterIdSecond = document.getElementById('adminRegisterIdSecondInput').value;
+
+    // const adminRegisterIdFirstValue = adminRegisterIdFirst.value;
+    // const adminRegisterIdSecondValue = adminRegisterIdSecond.value;
 
     let birth;
     let gender;
-    if (isValidBirthYYMMDD(adminRegisterIdFirst) && /^\d{7}$/.test(adminRegisterIdSecond)) {
-        birth = getFullBirthDate(adminRegisterIdFirst, adminRegisterIdSecond);
-        gender = getGenderByJuminCode(adminRegisterIdSecond[0]);
+    if (isValidBirthYYMMDD(adminRegisterIdFirstValue) && /^\d{7}$/.test(adminRegisterIdSecondValue)) {
+        birth = getFullBirthDate(adminRegisterIdFirstValue, adminRegisterIdSecondValue);
+        gender = getGenderByJuminCode(adminRegisterIdSecondValue[0]);
     }
 
     const adminPhoneFirstInput = document.getElementById('adminPhoneFirstInput').value;
@@ -58,10 +70,10 @@ const adminInputValue = function () {
     // 각 값들을 미리 객체로 모음
     const requiredFields = {
         idPhotoFile: document.getElementById('adminPhotoInput').files[0],
-        adminId: document.getElementById('adminIdInput').value,
+        adminId: adminResultValue,
         password: document.getElementById('adminPasswordInput').value,
         name: document.getElementById('adminNameInput').value,
-        registrationId: adminRegisterIdFirst + '-' + adminRegisterIdSecond,
+        registrationId: adminRegisterIdFirstValue + '-' + adminRegisterIdSecondValue,
         birth: birth,
         gender: gender,
         email: document.getElementById('adminEmailInput').value,
@@ -106,7 +118,73 @@ const adminRegisterAction = function () {
         }).then(response => response.json())
             .then(json => {
                 // 성공/실패 처리
+                renderRegCheck(json['result'], json['fileRootPath']);
             });
+    };
+};
+
+
+const renderRegCheck = function (adminDtoResponse, fileRootPath) {
+    console.log(adminDtoResponse);
+    const adminCheckPhoto = document.getElementById('adminCheckPhoto');
+    adminCheckPhoto.src = '/uploadFiles/admin/' + adminDtoResponse['adminId'] + '/' + adminDtoResponse['idPhotoLoc'];
+    console.log(fileRootPath + adminDtoResponse['idPhotoLoc']);
+
+    const adminCheckCenterSelect = document.getElementById('adminCheckCenterSelect');
+    adminCheckCenterSelect.value = adminDtoResponse['center'];
+
+    const adminCheckId = document.getElementById('adminCheckId');
+    adminCheckId.value = adminDtoResponse['adminId'];
+
+    const adminCheckPassword = document.getElementById('adminCheckPassword');
+    adminCheckPassword.value = adminDtoResponse['password'];
+
+    const adminCheckName = document.getElementById('adminCheckName');
+    adminCheckName.value = adminDtoResponse['name'];
+
+    const adminCheckRegisterId = document.getElementById('adminCheckRegisterId');
+    adminCheckRegisterId.value = adminDtoResponse['registrationId'];
+
+    const adminCheckBirth = document.getElementById('adminCheckBirth');
+    adminCheckBirth.value = adminDtoResponse['birth'];
+
+    const adminCheckGender = document.getElementById('adminCheckGender');
+    adminCheckGender.value = adminDtoResponse['gender'];
+
+    const adminCheckEmail = document.getElementById('adminCheckEmail');
+    adminCheckEmail.value = adminDtoResponse['email'];
+
+    const adminCheckPhone = document.getElementById('adminCheckPhone');
+    adminCheckPhone.value = adminDtoResponse['phone']
+
+    const adminCheckRoadAddress = document.getElementById('adminCheckRoadAddress');
+    adminCheckRoadAddress.value = adminDtoResponse['address'];
+
+    const colAdminRegCheck = document.getElementById('colAdminRegCheck');
+    colAdminRegCheck.classList.remove('d-none');
+
+    const colAdminRegister = document.getElementById('colAdminRegister');
+    colAdminRegister.classList.add('d-none');
+
+
+
+};
+
+const registerAdminAdditional = function () {
+    const adminRegAddBtn = document.getElementById('adminRegAddBtn');
+    adminRegAddBtn.onclick = () => {
+        const colAdminRegister = document.getElementById('colAdminRegister');
+        const colAdminRegCheck = document.getElementById('colAdminRegCheck');
+
+        colAdminRegister.classList.remove('d-none');
+        colAdminRegCheck.classList.add('d-none');
+        location.reload();
+    };
+};
+const gotoAdminLogin = function () {
+    const adminLoginBtn = document.getElementById('adminLoginBtn');
+    adminLoginBtn.onclick = () => {
+        location.href = '/portal/adminLoginPage';
     };
 };
 
@@ -182,6 +260,8 @@ const registrationIdValidation = function () {
             // 유효한 주민번호
             // alert('주민번호가 올바릅니다!');
             document.getElementById('colRegistrationIdError').classList.add('d-none');
+            adminRegisterIdFirstValue = first6Value;
+            adminRegisterIdSecondValue = last7Value;
         } else {
             // 오류 메시지 출력
             // alert(validationErrors.join('\n'));

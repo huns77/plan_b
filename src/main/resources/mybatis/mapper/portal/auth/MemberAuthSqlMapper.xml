@@ -10,9 +10,54 @@
 
     <select id="findAdminDtoByAdminId">
         select *
-        from administrator
+        from admin
         where admin_id = #{adminId};
     </select>
+
+    <select id="findAdminDtoForLogin">
+        select *
+        from admin
+        where admin_id = #{adminId} and password = #{password};
+    </select>
+
+    <select id="findStudentDtoByAdminId">
+        select *
+        from student
+        where student_id = #{studentId};
+    </select>
+
+    <insert id="insertStudent">
+        <selectKey keyProperty="id" resultType="int" order="AFTER">
+            select max(id) from student;
+        </selectKey>
+        insert into student (major, sub_major, student_id, password, name, registration_id, birth, gender, nickname, email, phone, address, id_photo_loc, entrance_year, status, grade)
+        values (#{major}, #{subMajor}, #{studentId}, #{password}, #{name}, #{registrationId}, #{birth}, #{gender}, #{nickname}, #{email}, #{phone}, #{address}, #{idPhotoLoc}, #{entranceYear}, #{status}, #{grade});
+    </insert>
+
+    <update id="updateStudent">
+        update student
+        set grade = #{grade} , status = #{status}
+        where id = #{id};
+    </update>
+
+    <select id="findStudentDtoByEmail">
+        select *
+        from student
+        where email = #{email};
+    </select>
+
+    <select id="findStudentDtoByNickName">
+        select *
+        from student
+        where nickname = #{nickname};
+    </select>
+
+
+    <update id="updateKakaoIdInStudentDto">
+        update student
+        set kakao_id = #{kakaoId}
+        where id = #{id};
+    </update>
 
     <select id="findStudentDtoForLogin">
         select *
@@ -20,11 +65,43 @@
         where student_id = #{studentId} and password = #{password};
     </select>
 
+    <insert id="insertGraduated">
+        insert into graduated (student_id, date)
+        values (#{studentId}, #{date});
+    </insert>
+
+    <insert id="insertStDEnrollSemester">
+        insert into student_enroll_semester (semester_id, student_id, credit, gpa)
+        values (#{semesterId}, #{studentId}, #{credit}, #{gpa});
+    </insert>
+
+    <select id="selectSemesterListByCertainPeriod">
+        select *
+        from semester
+        where year >= #{startYear} and (year &lt;= #{endYear} and semester &lt;= #{semester});
+    </select>
+
     <insert id="insertAdmin">
         <selectKey keyProperty="id" resultType="int" order="AFTER">
-            select max(id) from administrator;
+            select max(id) from admin;
         </selectKey>
-        insert into administrator (admin_id, password, name, registration_id, birth, email, phone, address, id_photo_loc,center)
-        values (#{adminId}, #{password}, #{name}, #{registrationId}, #{birth}, #{email}, #{phone}, #{address}, #{idPhotoLoc}, #{center});
+        insert into admin (admin_id, password, name, registration_id, birth, gender, email, phone, address, id_photo_loc,center)
+        values (#{adminId}, #{password}, #{name}, #{registrationId}, #{birth}, #{gender}, #{email}, #{phone}, #{address}, #{idPhotoLoc}, #{center});
+    </insert>
+
+    <select id="selectDepartmentList">
+        select *
+        from department;
+    </select>
+
+    <select id="findProfIdByAdminId">
+        select *
+        from professor
+        where professor_id = #{professorId};
+    </select>
+
+    <insert id="insertProf">
+        insert into professor (department_id, professor_id, password, name, registration_id, birth, gender, email, phone, address, id_photo_loc)
+        values (#{departmentId}, #{professorId}, #{password}, #{name}, #{registrationId}, #{birth}, #{gender}, #{email}, #{phone}, #{address}, #{idPhotoLoc});
     </insert>
 </mapper>

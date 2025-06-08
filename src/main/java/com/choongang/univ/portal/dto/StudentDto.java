@@ -1,6 +1,7 @@
 package com.choongang.univ.portal.dto;
 
 import lombok.Data;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -13,14 +14,18 @@ public class StudentDto {
     private String studentId;
     private String password;
     private String name;
-    private String registerId;
+    private String registrationId;
     private LocalDate birth;
+    private String gender;
     private String email;
     private String phone;
     private String address;
     private String idPhotoLoc;
-    private LocalDate entranceDate;
+    private MultipartFile idPhotoFile;
+    private int entranceYear;
     private String status;
     private int grade;
+    private String  kakaoId;
+    private String nickname;
     private LocalDateTime createdAt;
 }

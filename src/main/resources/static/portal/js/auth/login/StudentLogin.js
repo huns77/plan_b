@@ -1,6 +1,21 @@
 window.addEventListener("DOMContentLoaded", () => {
     studentLoginAction();
+    kakaoLogin();
 });
+
+
+const kakaoLogin = function () {
+    const studentKakaoLoginBtn = document.getElementById('studentKakaoLoginBtn');
+    console.log(studentKakaoLoginBtn);
+    studentKakaoLoginBtn.onclick = () => {
+        studentKakaoLoginAction();
+    };
+};
+
+const studentKakaoLoginAction = function () {
+    // location.href = `https://kauth.kakao.com/oauth/authorize?response_type=code&client_id=${APIKEY}&redirect_uri=${REDIRECT_URI}`;
+    location.href = `/api/portal/auth/kakao/redirect`;
+};
 
 
 const studentLoginAction = function () {
@@ -28,27 +43,8 @@ const studentLoginAction = function () {
                 } else {
                     // redirectUrl이 있으면 해당 주소로, 없으면 기본값
                     const params = new URLSearchParams(window.location.search);
-                    const redirectUrl = params.get('redirectUrl') || '/portal/mainPage';
-                    location.href = redirectUrl;
+                    location.href = params.get('redirectUrl') || '/portal/mainPage';
                 }
             });
-
-
-        // fetch(`/api/portal/auth/studentLoginProcess`, {
-        //     method: 'post',
-        //     headers: {
-        //         'Content-Type': 'application/json'
-        //     },
-        //     body: JSON.stringify(studentLoginRequest)
-        // }).then(response => response.json())
-        //     .then(json => {
-        //         // 처리
-        //         const loginError = document.getElementById('loginError');
-        //         if (json['result'] === false) {
-        //             loginError.classList.remove('d-none');
-        //         } else {
-        //             location.href = '/portal/mainPage';
-        //         }
-        //     });
     }
 };

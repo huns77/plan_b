@@ -38,8 +38,7 @@ public class SwitchController {
     }
 
     @RequestMapping("job")
-    public String jobStudentPage(
-    ) {
+    public String jobStudentPage() {
         return "/job/jobStudentPage";
     }
     @RequestMapping("barrierFree")
@@ -59,4 +58,48 @@ public class SwitchController {
     public String samplePage() {
         return "/portal/home/sample";
     }
+
+    @RequestMapping("admin/job")
+    public String jobAdminPage() {
+        return "/job/jobAdminPage";
+    }
+    @RequestMapping("admin/barrierFree")
+    public String barrierFreeAdminPage() {
+        return "/barrierfree/barrierFreeAdminPage";
+    }
+    @RequestMapping("admin/internship")
+    public String internshipAdminPage() {
+        return "/internship/internshipAdminPage";
+    }
+    @RequestMapping("admin/residence")
+    public String residenceAdminPage() {
+        return "/residence/residenceAdminPage";
+    }
+    @RequestMapping("admin/lifeEdu")
+    public String lifeEduStudentAdminPage() {
+        return "/lifeedu/lifeEduAdminPage";
+    }
+
+
+    @RequestMapping("prof/job")
+    public String jobProfPage() {
+        return "/job/jobProfPage";
+    }
+    @RequestMapping("prof/barrierFree")
+    public String barrierFreeProfPage() {
+        return "/barrierfree/barrierFreeProfPage";
+    }
+    @RequestMapping("prof/internship")
+    public String internshipProfPage() {
+        return "/internship/internshipProfPage";
+    }
+    @RequestMapping("prof/residence")
+    public String residenceProfPage() {
+        return "/residence/residenceProfPage";
+    }
+    @RequestMapping("prof/lifeEdu")
+    public String lifeEduStudentProfPage() {
+        return "/lifeedu/lifeEduProfPage";
+    }
+
 }
