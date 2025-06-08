@@ -262,42 +262,4 @@ public class MemberAuthRestController {
     }
 
 
-
-//    @PostMapping("serviceLogout")
-//    public ResponseEntity<?> serviceLogout(HttpSession session) {
-//        session.invalidate();
-//        return ResponseEntity.ok(Map.of(
-//                "result", true,
-//                "redirectUrl", "/portal/mainPage"
-//        ));
-//    }
-//
-//    @PostMapping("fullLogout")
-//    public ResponseEntity<?> fullLogout(HttpSession session) {
-//        String kakaoAccessToken = (String) session.getAttribute("kakaoAccessToken"); // 카카오 로그인시만 저장
-//
-//        // 1. 카카오 로그아웃(REST API 호출, Java 11+ 예시)
-//        if (kakaoAccessToken != null) {
-//            try {
-//                HttpClient client = HttpClient.newHttpClient();
-//                HttpRequest request = HttpRequest.newBuilder()
-//                        .uri(URI.create("https://kapi.kakao.com/v1/user/logout"))
-//                        .header("Authorization", "Bearer " + kakaoAccessToken)
-//                        .POST(HttpRequest.BodyPublishers.noBody())
-//                        .build();
-//                client.send(request, HttpResponse.BodyHandlers.ofString());
-//            } catch (Exception e) {
-//                // 실패해도 무시하거나 로그
-//            }
-//        }
-//
-//        // 2. 세션 무효화
-//        session.invalidate();
-//
-//        return ResponseEntity.ok(Map.of(
-//                "result", true,
-//                "redirectUrl", "/portal/logoutCompletePage"
-//        ));
-//    }
-
 }
