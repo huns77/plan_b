@@ -15,24 +15,6 @@ public class MemberAuthController {
 
     @RequestMapping("exRelationLoginPage")
     public String exRelationLogin() {
-        int a = 10;
-        System.out.println(a);
-        a++;
-        System.out.println("a = " + a);
-        a--;
-        System.out.println("a = " + a);
-        int sum = 0;
-        for (int i = 0; i < 100; i++) {
-            sum += i;
-        }
-        System.out.println("sum = " + sum);
-
-        for(int i=0; i<10; i++) {
-            for(int j=0; j<10; j++) {
-                System.out.println("i = " + i + ", j = " + j);
-            }
-        }
-
 
         return "/portal/auth/login/exRelationLoginPage";
     }
