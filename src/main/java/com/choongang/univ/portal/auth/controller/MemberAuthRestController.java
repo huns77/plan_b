@@ -39,7 +39,7 @@ public class MemberAuthRestController {
             HttpSession session
     ) {
         ExRelationDto exRelationDto = memberAuthService.loginExRelation(exRelationDtoRequest);
-
+        // 로그인 실패 시 null 반환
         if (exRelationDto == null) {
             return Map.of("result", false);
         } else {
