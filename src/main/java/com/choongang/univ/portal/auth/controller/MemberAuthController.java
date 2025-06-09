@@ -17,6 +17,8 @@ public class MemberAuthController {
     public String exRelationLogin() {
         int a = 10;
         System.out.println(a);
+        a++;
+        System.out.println("a = " + a);
         return "/portal/auth/login/exRelationLoginPage";
     }
 
