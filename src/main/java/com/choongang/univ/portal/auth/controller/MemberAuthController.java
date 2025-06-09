@@ -21,6 +21,11 @@ public class MemberAuthController {
         System.out.println("a = " + a);
         a--;
         System.out.println("a = " + a);
+        int sum = 0;
+        for (int i = 0; i < 100; i++) {
+            sum += i;
+        }
+        System.out.println("sum = " + sum);
         return "/portal/auth/login/exRelationLoginPage";
     }
 
