@@ -36,8 +36,8 @@ public interface MemberAuthSqlMapper {
 
     List<DepartmentDto> selectDepartmentList();
 
-    ProfessorDto findProfIdByAdminId(ProfessorDto professorDto);
+    ProfessorDto findDuplicatedProfNo(ProfessorDto professorDto);
     void insertProf(ProfessorDto professorDto);
-
+    ProfessorDto findProfDtoForLogin(ProfessorDto professorDto);
 
 }

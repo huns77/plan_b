@@ -56,7 +56,7 @@ public class MemberRegisterServiceImpl implements MemberRegisterService{
 
     @Override
     public ProfessorDto validateProfIdDuplicate(ProfessorDto professorDto) {
-        return memberAuthSqlMapper.findProfIdByAdminId(professorDto);
+        return memberAuthSqlMapper.findDuplicatedProfNo(professorDto);
     }
 
 
