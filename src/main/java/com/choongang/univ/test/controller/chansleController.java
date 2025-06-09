@@ -1,5 +1,5 @@
 package com.choongang.univ.test.controller;
 
-public class chansleController {
+public class ChansleController {
 
 }
