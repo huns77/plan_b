@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 public class MemberAuthController {
 
     @RequestMapping("exRelationLoginPage")
-    public String exRelationLogin() {
+    public String exRelationLogin() {ㄹㄷㅈㄻㅈㄷㅁ
 
         return "/portal/auth/login/exRelationLoginPage";
     }
