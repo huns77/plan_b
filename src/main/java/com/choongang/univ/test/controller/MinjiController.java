@@ -1,4 +1,5 @@
 package com.choongang.univ.test.controller;
 
-public class SWController {
+public class MinjiController {
+
 }

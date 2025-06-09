@@ -1,5 +1,5 @@
 package com.choongang.univ.test.controller;
 
-public class YoonsooController {
+public class minje {
 
 }
