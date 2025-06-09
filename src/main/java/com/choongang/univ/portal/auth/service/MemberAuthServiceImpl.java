@@ -30,5 +30,10 @@ public class MemberAuthServiceImpl implements MemberAuthService {
     public AdministrationDto loginAdmin(AdministrationDto administrationDto) {
         return memberAuthSqlMapper.findAdminDtoForLogin(administrationDto);
     }
+
+    @Override
+    public ProfessorDto loginProf(ProfessorDto professorDto) {
+        return memberAuthSqlMapper.findProfDtoForLogin(professorDto);
+    }
 }
 

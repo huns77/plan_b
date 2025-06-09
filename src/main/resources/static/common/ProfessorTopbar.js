@@ -1,21 +1,21 @@
 window.addEventListener("DOMContentLoaded", () => {
-    // studentSessionCheck();
+    professorSessionCheck();
 });
 
-// const studentSessionCheck = function () {
-//
-//     fetch('/api/portal/auth/studentSessionCheck', {
-//         method: 'GET',
-//         credentials: 'include' // 세션 쿠키 반드시 포함!
-//     })
-//         .then(response => response.json())
-//         .then(json => {
-//             if (json['login']) {
-//                 document.getElementById('studentLoginBtn').classList.add('d-none');
-//                 document.getElementById('studentLogoutBtn').classList.remove('d-none');
-//             } else {
-//                 document.getElementById('studentLoginBtn').classList.remove('d-none');
-//                 document.getElementById('studentLogoutBtn').classList.add('d-none');
-//             }
-//         });
-// };
+const professorSessionCheck = function () {
+
+    fetch('/api/portal/auth/profSessionCheck', {
+        method: 'GET',
+        credentials: 'include' // 세션 쿠키 반드시 포함!
+    })
+        .then(response => response.json())
+        .then(json => {
+            if (json['login']) {
+                document.getElementById('professorLoginBtn').classList.add('d-none');
+                document.getElementById('professorLogoutBtn').classList.remove('d-none');
+            } else {
+                document.getElementById('professorLoginBtn').classList.remove('d-none');
+                document.getElementById('professorLogoutBtn').classList.add('d-none');
+            }
+        });
+};
