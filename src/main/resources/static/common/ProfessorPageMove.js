@@ -35,13 +35,21 @@ function goToCenter(center) {
 }
 
 
-
 const professorLogoutAction = function () {
     const professorLogoutBtn = document.getElementById('professorLogoutBtn');
     professorLogoutBtn.onclick = () => {
 
-        location.href = '/api/portal/auth/professorLogout'; // GET 방식 권장
-        professorSessionCheck();
+        // location.href = '/api/portal/auth/professorLogout'; // GET 방식 권장
+        fetch('/api/portal/auth/professorLogout', {
+            method: 'get',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded'
+            }
+        })
+            .then(response => response.json())
+            .then(json => {
+                professorSessionCheck();
+            });
     };
 };
 

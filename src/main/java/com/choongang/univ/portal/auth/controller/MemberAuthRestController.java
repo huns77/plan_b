@@ -172,7 +172,7 @@ public class MemberAuthRestController {
         }
     }
 
-    @PostMapping("professorLogout")
+    @GetMapping("professorLogout")
     public Map<String, Object> professorLogout(
             HttpSession session
     ) {
