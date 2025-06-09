@@ -6,7 +6,7 @@ import java.time.LocalDateTime;
 import lombok.Data;
 
 @Data
-public class FundingDto {
+public class LeFundingDto {
     private int id;
     private int studentId;
     private String thumbnailUrl;
