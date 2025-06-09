@@ -15,8 +15,7 @@ public class MemberAuthController {
 
     @RequestMapping("exRelationLoginPage")
     public String exRelationLogin() {
-        int a = 10;
-        System.out.println(a);
+
         return "/portal/auth/login/exRelationLoginPage";
     }
 
