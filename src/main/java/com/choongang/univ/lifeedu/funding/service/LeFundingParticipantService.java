@@ -16,17 +16,4 @@ import com.choongang.univ.lifeedu.funding.mapper.LeFundingParticipantMapper;
 @Service
 public class LeFundingParticipantService {
 
-    @Autowired
-    private LeFundingParticipantMapper leFundingParticipantMapper;
-
-    //펀딩 참여자 리스트업
-    public List<Map<String, Object>> etParticipantsByFundingId(int fundingId) {
-        List<Map<String, Object>> dataList = new ArrayList<>();
-
-        List<LeFundingParticipantDto> fundingParticipantDtoList = leFundingParticipantMapper.selectParticipantsByFundingId(fundingId);
-        for(LeFundingParticipantDto fundingParticipantDto : fundingParticipantDtoList) {
-            Map<String, Object> map = new HashMap<>();
-            LeStudentDto leStudentDto = 
-        }
-    }
-}-->
+}
