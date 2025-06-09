@@ -6,8 +6,8 @@ import lombok.Data;
 
 @Data
 public class LeStudentDto {
-    private int id;
-    private int relationId;
+    private Integer id;
+    private Integer relationId;
     private String name;
     private String gender;
     private String phone;
