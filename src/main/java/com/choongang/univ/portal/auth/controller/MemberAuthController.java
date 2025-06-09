@@ -13,7 +13,6 @@ public class MemberAuthController {
 
     @RequestMapping("exRelationLoginPage")
     public String exRelationLogin() {
-
         return "/portal/auth/login/exRelationLoginPage";
     }
 
