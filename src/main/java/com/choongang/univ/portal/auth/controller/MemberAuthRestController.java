@@ -163,7 +163,7 @@ public class MemberAuthRestController {
     public Map<String, Object> profSessionCheck(
             HttpSession session
     ) {
-        ProfessorDto professorDto = (ProfessorDto) session.getAttribute("studentLoginInfo");
+        ProfessorDto professorDto = (ProfessorDto) session.getAttribute("profLoginInfo");
 
         if (professorDto != null) {
             return Map.of("login", true, "profLoginInfo", professorDto);

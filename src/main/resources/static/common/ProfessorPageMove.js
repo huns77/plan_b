@@ -20,7 +20,7 @@ const centerMap = {
     colBarrierFree: 'barrierFree',
     colInternship: 'internship',
     colResidence: 'residence',
-    colLifeEdu: 'exRelation/lifeEduStudent'
+    colLifeEdu: 'lifeEdu'
 };
 
 const centerBtnAction = function () {
@@ -41,7 +41,7 @@ const professorLogoutAction = function () {
     professorLogoutBtn.onclick = () => {
 
         location.href = '/api/portal/auth/professorLogout'; // GET 방식 권장
-        profSessionCheck();
+        professorSessionCheck();
     };
 };
 
