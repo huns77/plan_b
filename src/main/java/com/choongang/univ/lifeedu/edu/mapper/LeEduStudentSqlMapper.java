@@ -46,4 +46,7 @@ public interface LeEduStudentSqlMapper {
 
     // 납부 id로 납부 정보 찾기
     public LePaymentDto findPaymentById(int enrollmentId);
+    
+    // 전체 수강 가능한 강의 목록 찾기
+    public List<LeLectureSectionDto> findLectureApplyList();
 }
