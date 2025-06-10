@@ -4,18 +4,53 @@
     
     <!-- 📌 1. 응원 댓글 등록 insert -->
     <!-- insertFundingComment -->
-
+    <insert id="insertFundingComment" parameterType="com.choongang.univ.lifeedu.funding.dto.LeFundingCommentDto">
+        INSERT INTO le_funding_comments (
+            funding_id,
+            student_id,
+            content,
+            created_at
+        ) VALUES (
+            #{fundingId},
+            #{studentId},
+            #{content},
+            NOW()
+        )
+    </insert>
     <!-- 📌 2. 특정 펀딩 응원 댓글 리스트 조회 select (이름, 내용, 생성일) -->
     <!-- selectFundingCommentsByFundingId -->
-
+    <select id="selectFundingCommentsByFundingId" resultType="com.choongang.univ.lifeedu.funding.dto.LeFundingCommentDto">
+        SELECT 
+            c.id,
+            c.funding_id,
+            c.student_id,
+            c.content,
+            c.created_at
+        FROM le_funding_comments c
+        JOIN le_student s ON c.student_id = s.id
+        WHERE c.funding_id = #{fundingId}
+        ORDER BY c.created_at DESC
+    </select>
     <!-- 📌 3. 응원 댓글 수정 update -->
     <!-- updateFundingComment -->
-
+    <update id="updateFundingComment" parameterType="com.choongang.univ.lifeedu.funding.dto.LeFundingCommentDto">
+        UPDATE le_funding_comments
+        SET content = #{content}
+        WHERE id = #{id}
+    </update>
     <!-- 📌 4. 응원 댓글 삭제 delete -->
     <!-- deleteFundingComment -->
-
+    <delete id="deleteFundingComment" parameterType="int">
+        DELETE FROM le_funding_comments
+        WHERE id = #{id}
+    </delete>
     <!-- 📌 5. 특정 댓글 단건 조회 (수정용 내용 불러오기) -->
     <!-- selectFundingCommentById -->
+    <select id="selectFundingCommentById" resultType="com.choongang.univ.lifeedu.funding.dto.LeFundingCommentDto">
+        SELECT id, funding_id, student_id, content, created_at
+        FROM le_funding_comments
+        WHERE id = #{id}
+    </select>
 
 
     
