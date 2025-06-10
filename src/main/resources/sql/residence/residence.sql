@@ -6,7 +6,7 @@ CREATE TABLE residence_student
     id                 INT PRIMARY KEY AUTO_INCREMENT,
     student_id         INT,
     room_assignment_id INT,
-    created_at         DATETIME
+    created_at         DATETIME DEFAULT NOW()
 );
 
 DROP TABLE IF EXISTS residence_building;
@@ -20,7 +20,7 @@ CREATE TABLE residence_building
     address          VARCHAR(200),
     ground_floors    INT,
     basement_floors  INT,
-    created_at       DATETIME
+    created_at       DATETIME DEFAULT NOW()
 );
 
 DROP TABLE IF EXISTS residence_building_image;
@@ -31,7 +31,7 @@ CREATE TABLE residence_building_image
     id          INT PRIMARY KEY AUTO_INCREMENT,
     building_id INT,
     image_loc   VARCHAR(1000),
-    created_at  DATETIME
+    created_at  DATETIME DEFAULT NOW()
 );
 
 DROP TABLE IF EXISTS residence_room;
@@ -44,7 +44,7 @@ CREATE TABLE residence_room
     room_type_id INT,
     number       INT,
     floors       INT,
-    created_at   DATETIME
+    created_at   DATETIME DEFAULT NOW()
 );
 
 DROP TABLE IF EXISTS residence_room_type;
@@ -76,7 +76,7 @@ CREATE TABLE residence_room_type_image
     id           INT PRIMARY KEY AUTO_INCREMENT,
     room_type_id INT,
     image_loc    VARCHAR(1000),
-    created_at   DATETIME
+    created_at   DATETIME DEFAULT NOW()
 );
 
 DROP TABLE IF EXISTS residence_application_schedule;
@@ -98,7 +98,7 @@ CREATE TABLE residence_application_schedule
     application_result_enddate   DATETIME,
     assignment_result_startdate  DATETIME,
     assignment_result_enddate    DATETIME,
-    created_at                   DATETIME
+    created_at                   DATETIME DEFAULT NOW()
 );
 
 DROP TABLE IF EXISTS residence_application;
@@ -117,7 +117,7 @@ CREATE TABLE residence_application
     gpa_score           INT,
     distance            DOUBLE,
     distance_score      INT,
-    created_at          DATETIME
+    created_at          DATETIME DEFAULT NOW()
 );
 
 DROP TABLE IF EXISTS residence_application_cancel;
@@ -129,7 +129,7 @@ CREATE TABLE residence_application_cancel
     application_id INT,
     status         VARCHAR(100),
     reason         VARCHAR(500),
-    created_at     DATETIME
+    created_at     DATETIME DEFAULT NOW()
 );
 
 DROP TABLE IF EXISTS residence_payment_history;
@@ -140,7 +140,7 @@ CREATE TABLE residence_payment_history
     id             INT PRIMARY KEY AUTO_INCREMENT,
     application_id INT,
     paid           VARCHAR(1),
-    created_at     DATETIME
+    created_at     DATETIME DEFAULT NOW()
 );
 
 DROP TABLE IF EXISTS residence_application_room;
