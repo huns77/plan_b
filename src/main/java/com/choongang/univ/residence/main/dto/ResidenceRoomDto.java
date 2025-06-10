@@ -1,12 +1,15 @@
 package com.choongang.univ.residence.main.dto;
 
 import lombok.Data;
+
 import java.time.LocalDateTime;
 
 @Data
-public class ResidencePaymentHistory {
+public class ResidenceRoomDto {
     private int id;
-    private int applicationId;
-    private String paid;
+    private int buildingId;
+    private int roomTypeId;
+    private int number;
+    private int floors;
     private LocalDateTime createdAt;
 }

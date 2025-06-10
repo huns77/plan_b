@@ -1,10 +1,11 @@
 package com.choongang.univ.residence.main.dto;
 
 import lombok.Data;
+
 import java.time.LocalDateTime;
 
 @Data
-public class ResidenceBuilding {
+public class ResidenceBuildingDto {
     private int id;
     private String administratorId;
     private String name;

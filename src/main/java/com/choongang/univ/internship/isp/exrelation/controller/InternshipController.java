@@ -17,5 +17,15 @@ public class InternshipController {
         return "internship/isp/exrelation/registerInfoPage";
     }
 
+    @RequestMapping("internshipManagement")
+    public String internshipManagement(){
+        return "internship/isp/exrelation/internshipManagement";
+    }
+
+    @RequestMapping("detailInternshipInfo")
+    public String detailInternshipInfo(){
+        return "internship/isp/exrelation/detailInternshipInfo";
+    }
+
 
 }
