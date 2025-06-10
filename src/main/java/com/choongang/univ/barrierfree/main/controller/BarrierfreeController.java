@@ -12,13 +12,13 @@ public class BarrierfreeController {
     }
 
     // 기기 보유현황
-    @RequestMapping("presentPossession")
-    public String presentPossession() {
-        return "barrierFree/rental/presentPossession";
+    @RequestMapping("showPresentPossession")
+    public String showPresentPossession() {
+        return "barrierFree/rental/showPresentPossession";
     }
     // 기기 대여
-        @RequestMapping("rentalService")
-    public String rentalService() {
-        return "barrierFree/rental/rentalService";
+        @RequestMapping("everyListForRental")
+    public String everyListForRental() {
+        return "barrierFree/rental/everyListForRental";
     }
 }
