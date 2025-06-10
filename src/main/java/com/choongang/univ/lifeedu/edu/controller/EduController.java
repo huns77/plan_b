@@ -30,6 +30,8 @@ public class EduController {
         return "lifeedu/edu/mainPage"; 
     }
 
+
+    
     // @RequestMapping("education")
     // public String education() {
     //     return "lifeedu/edu/mainPage"; 
