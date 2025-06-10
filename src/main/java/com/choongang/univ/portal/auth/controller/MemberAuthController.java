@@ -1,10 +1,8 @@
 package com.choongang.univ.portal.auth.controller;
 
-import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 
 @Slf4j
@@ -15,8 +13,6 @@ public class MemberAuthController {
 
     @RequestMapping("exRelationLoginPage")
     public String exRelationLogin() {
-        int a = 10;
-        System.out.println(a);
         return "/portal/auth/login/exRelationLoginPage";
     }
 
@@ -49,7 +45,5 @@ public class MemberAuthController {
     public String studentLoginPage() {
         return "/portal/auth/login/studentLoginPage";
     }
-
-
 
 }

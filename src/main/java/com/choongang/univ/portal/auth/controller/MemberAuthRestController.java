@@ -88,6 +88,28 @@ public class MemberAuthRestController {
         }
     }
 
+    @RequestMapping("adminSessionCheck")
+    public Map<String, Object> adminSessionCheck(
+            HttpSession session
+    ) {
+        AdministrationDto administrationDto = (AdministrationDto) session.getAttribute("adminLoginInfo");
+
+        if (administrationDto != null) {
+            return Map.of("login", true, "adminLoginInfo", administrationDto);
+        } else {
+            return Map.of("login", false);
+        }
+    }
+
+    @PostMapping("adminLogout")
+    public Map<String, Object> adminLogout(
+            HttpSession session
+    ) {
+        session.invalidate();
+
+        return Map.of("result", "success");
+    }
+
     /// ////////////////////////////
 
     // 소속 학과
@@ -120,6 +142,43 @@ public class MemberAuthRestController {
         profDtoRequest.setIdPhotoFile(null);
 
         return Map.of("result", profDtoRequest);
+    }
+
+    @RequestMapping("profLoginProcess")
+    public Map<String, Object> profLoginProcess(
+            @RequestBody ProfessorDto professorDtoRequest,
+            HttpSession session
+    ) {
+        ProfessorDto professorDto = memberAuthService.loginProf(professorDtoRequest);
+
+        if (professorDto == null) {
+            return Map.of("result", false);
+        } else {
+            session.setAttribute("profLoginInfo", professorDto);
+            return Map.of("result", professorDto);
+        }
+    }
+
+    @RequestMapping("profSessionCheck")
+    public Map<String, Object> profSessionCheck(
+            HttpSession session
+    ) {
+        ProfessorDto professorDto = (ProfessorDto) session.getAttribute("profLoginInfo");
+
+        if (professorDto != null) {
+            return Map.of("login", true, "profLoginInfo", professorDto);
+        } else {
+            return Map.of("login", false);
+        }
+    }
+
+    @GetMapping("professorLogout")
+    public Map<String, Object> professorLogout(
+            HttpSession session
+    ) {
+        session.invalidate();
+
+        return Map.of("result", "success");
     }
     /// ////////////////////////////
 
@@ -168,7 +227,6 @@ public class MemberAuthRestController {
         } else {
             return Map.of("login", false);
         }
-
     }
 
     @PostMapping("stdRegisterProcess")

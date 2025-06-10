@@ -1,0 +1,52 @@
+package com.choongang.univ.lifeedu.edu.mapper;
+
+import java.util.List;
+
+import org.apache.ibatis.annotations.Mapper;
+
+import com.choongang.univ.lifeedu.edu.dto.LeEnrollmentDto;
+import com.choongang.univ.lifeedu.edu.dto.LeLectureDto;
+import com.choongang.univ.lifeedu.edu.dto.LeLectureSectionDto;
+import com.choongang.univ.lifeedu.edu.dto.LeLecturerDto;
+import com.choongang.univ.lifeedu.edu.dto.LePaymentDto;
+import com.choongang.univ.lifeedu.edu.dto.LeStudentDto;
+
+@Mapper
+public interface LeEduStudentSqlMapper {
+
+    // 학생 id로 학생 정보 찾기
+    public LeStudentDto findStudentById(int id);
+
+    // 학생이 수강 중인 강의 목록 리스트 찾기
+    public List<LeEnrollmentDto> findEnrollmentInProgressListByStudent(int studentId);
+    
+    // 학생이 수강 대기 중인 강의 목록 리스트 찾기
+    public List<LeEnrollmentDto> findEnrollmentWatingListByStudent(int studentId);
+
+    // 학생이 수강 완료 강의 목록 리스트 찾기
+    public List<LeEnrollmentDto> findEnrollmentcompletedListByStudent(int studentId);
+
+    // 분반 id로 분반 정보 찾기
+    public LeLectureSectionDto findLectureSectionById(int id);
+
+    // 강의 id로 강의 정보 찾기
+    public LeLectureDto findLectureById(int id);
+
+    // 강사 id로 강사 정보 찾기
+    public LeLecturerDto findLecturerById(int id);
+
+    // 학생별로 수강 중인 강의 개수 찾기
+    public int findEnrollmentInProgressCountByStudent(int studentId);
+
+    // 학생별로 수강 대기 중인 강의 개수 찾기
+    public int findEnrollmentWaitingCountByStudent(int studentId);
+
+    // 학생 별로 수강 완료 강의 개수 찾기
+    public int findEnrollmentCompletedByStudent(int studentId);
+
+    // 납부 id로 납부 정보 찾기
+    public LePaymentDto findPaymentById(int enrollmentId);
+    
+    // 전체 수강 가능한 강의 목록 찾기
+    public List<LeLectureSectionDto> findLectureApplyList();
+}

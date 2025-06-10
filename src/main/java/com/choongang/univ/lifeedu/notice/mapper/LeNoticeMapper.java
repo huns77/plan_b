@@ -1,0 +1,24 @@
+package com.choongang.univ.lifeedu.notice.mapper;
+
+import java.util.List;
+
+import org.apache.ibatis.annotations.Mapper;
+
+import com.choongang.univ.lifeedu.notice.dto.LeNoticeDto;
+
+@Mapper
+public interface LeNoticeMapper {
+    // 공지사항 작성
+    public void createLeNotice(LeNoticeDto leNoticeDto);
+    // 공지사항 전체 조회
+    public List<LeNoticeDto> findAll();
+
+    // 공지사항 상세 조회
+    public LeNoticeDto findLeNoticeById(int id);
+    // 조회수 증가
+    public void increaseReadCount(int id);
+    // 공지사항 삭제
+    public void deleteLeNoticeById(int id);
+    // 공지사항 수정
+    public void updateLeNotice(LeNoticeDto leNoticeDto);
+}
