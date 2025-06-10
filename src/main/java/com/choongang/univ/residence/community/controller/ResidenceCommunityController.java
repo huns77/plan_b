@@ -35,10 +35,10 @@ public class ResidenceCommunityController {
 
     }
 
-    @RequestMapping("readArticlePage")
-    public String readArticlePage() {
+    @RequestMapping("articlePage")
+    public String articlePage() {
 
-        return "residence/community/residenceCommunityReadArticlePage";
+        return "residence/community/residenceCommunityArticlePage";
 
     }
 
