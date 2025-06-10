@@ -1,4 +1,4 @@
-package com.choongang.univ.residence.mapper;
+package com.choongang.univ.residence.main.mapper;
 
 import org.apache.ibatis.annotations.Mapper;
 
