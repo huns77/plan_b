@@ -5,8 +5,8 @@ import lombok.Data;
 
 @Data
 public class LeMarketLikeDto {
-    private Integer id;
-    private Integer studentId;
-    private Integer saleArticleId;
+    private int id;
+    private int studentId;
+    private int saleArticleId;
     private LocalDateTime createdAt;
 }

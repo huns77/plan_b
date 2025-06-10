@@ -6,8 +6,8 @@ import lombok.Data;
 
 @Data
 public class LeMarketSaleImageDto {
-    private Integer id;
-    private Integer articleId;
+    private int id;
+    private int articleId;
     private String filePath;
     private String fileType;
     private LocalDateTime uploadedAt;

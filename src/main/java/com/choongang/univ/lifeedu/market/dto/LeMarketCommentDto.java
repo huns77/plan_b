@@ -6,9 +6,9 @@ import lombok.Data;
 
 @Data
 public class LeMarketCommentDto {
-    private Integer id;
-    private Integer articleId;
-    private Integer studentId;
+    private int id;
+    private int articleId;
+    private int studentId;
     private String content;
     private LocalDateTime createdAt;
 }
