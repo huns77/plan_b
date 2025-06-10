@@ -4,11 +4,11 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;
 
 @Controller
-@RequestMapping("barrierfree/linku")
+@RequestMapping("barrierFree/linku")
 public class ArticleController {
 
-    @RequestMapping("mainBoard")
-    public String mainBoard() {
-        return "barrierfree/linku/mainBoard";
+    @RequestMapping("linkuMainBoard")
+    public String linkuMainBoard() {
+        return "barrierFree/linku/linkuMainBoard";
     }
 }

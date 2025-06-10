@@ -1,18 +1,30 @@
 package com.choongang.univ.residence.rental.controller;
 
-import org.springframework.stereotype.Controller;
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import com.choongang.univ.residence.rental.dto.residenceRentalItemCategoryDTO;
+import com.choongang.univ.residence.rental.service.residenceRentalService;
 
-@Controller
-@RequestMapping("residence/rental")
+@RestController
+@RequestMapping("api/residence/rental")
 public class residenceRentalRestController {
-    @RequestMapping("adminRentalMainPage")
-    public String adminRentalMainPage(){
-        return "residence/rental/adminRentalMainPage";
+    @Autowired
+    private residenceRentalService residenceRentalService;
+
+    @RequestMapping("bigCategoryList")
+    public List<residenceRentalItemCategoryDTO> bigCategoryList(){
+        List<residenceRentalItemCategoryDTO> bigCategoryList = residenceRentalService.findAllBigCategoryNames();
+        System.out.println(bigCategoryList);
+        return bigCategoryList;
     }
-    @RequestMapping("residenceRegisterRentalItemPage")
-    public String residenceRegisterRentalItemPage(){
-        return "residence/rental/residenceRegisterRentalItemPage";
+
+    @RequestMapping("middleCategoryList")
+    public List<residenceRentalItemCategoryDTO> middleCategoryList(){
+        List<residenceRentalItemCategoryDTO> bigCategoryList = residenceRentalService.findAllBigCategoryNames();
+        System.out.println(bigCategoryList);
+        return bigCategoryList;
     }
 }
