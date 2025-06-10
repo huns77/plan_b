@@ -1,14 +1,54 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.choongang.univ.lifeedu.funding.mapper.LeFundingParticipantMapper">
-    <!--특정 펀딩 펀딩자 이력 조회-->
-    <select id="selectParticipantsByFundingId" resultType="com.choongang.univ.lifeedu.funding.dto.LeFundingParticipantDto">
-            SELECT id, funding_id, student_id, participated_at
-            FROM le_funding_participants
-            WHERE funding_id = #{fundingId}
-            ORDER BY participated_at ASC
+    <!-- 📌 1. 특정 펀딩 참여자 이력 조회 (참여순, 이름, 일시) -->
+    <!-- selectParticipantsByFundingId -->
+   <select id="selectParticipantsByFundingId" resultType="com.choongang.univ.lifeedu.funding.dto.LeFundingParticipantDto">
+    SELECT 
+        p.id,
+        p.funding_id AS fundingId,
+        p.student_id AS studentId,
+        p.participated_at AS participatedAt
+    FROM le_funding_participants p
+    WHERE p.funding_id = #{fundingId}
+    ORDER BY p.participated_at ASC
+    </select>
+    <!-- 📌 2. 특정 펀딩 참여자 수 조회 -->
+    <!-- selectParticipantCountByFundingId -->
+     <select id="selectParticipantCountByFundingId" resultType="int">
+        SELECT COUNT(*) 
+        FROM le_funding_participants 
+        WHERE funding_id = #{fundingId}
     </select>
 
+    <!-- 📌 3. 로그인한 학생이 특정 펀딩에 참여했는지 여부 -->
+    <!-- isStudentParticipated -->
+     <select id="isStudentParticipated" resultType="boolean">
+        SELECT EXISTS (
+            SELECT 1 
+            FROM le_funding_participants 
+            WHERE funding_id = #{fundingId} AND student_id = #{studentId}
+        )
+    </select>
 
-    
+    <!-- 📌 4. 펀딩 참여 등록 -->
+    <!-- insertFundingParticipant -->
+    <insert id="insertFundingParticipant" parameterType="com.choongang.univ.lifeedu.funding.dto.LeFundingParticipantDto">
+        INSERT INTO le_funding_participants (
+            funding_id,
+            student_id,
+            participated_at
+        ) VALUES (
+            #{fundingId},
+            #{studentId},
+            NOW()
+        )
+    </insert>
+
+    <!-- 📌 5. 펀딩 참여 취소 (삭제) -->
+    <!-- deleteFundingParticipant -->
+    <delete id="deleteFundingParticipant" parameterType="com.choongang.univ.lifeedu.funding.dto.LeFundingParticipantDto">
+        DELETE FROM le_funding_participants
+        WHERE funding_id = #{fundingId} AND student_id = #{studentId}
+    </delete>
 </mapper>
