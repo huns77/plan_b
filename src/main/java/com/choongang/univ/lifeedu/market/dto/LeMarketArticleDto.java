@@ -6,12 +6,12 @@ import lombok.Data;
 
 @Data
 public class LeMarketArticleDto {
-    private Integer id;
-    private Integer studentId;
+    private int id;
+    private int studentId;
     private String boardCategory;
     private String title;
     private String content;
     private String imageAddress;
-    private Integer viewCount;
+    private int readCount;
     private LocalDateTime createdAt;
 }
