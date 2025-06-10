@@ -1,18 +1,22 @@
 package com.choongang.univ.residence.rental.controller;
 
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+
+import com.choongang.univ.residence.rental.service.residenceRentalService;
 
 @Controller
-@RequestMapping("residence/rental")
+@RequestMapping("api/residence/rental")
 public class residenceRentalRestController {
-    @RequestMapping("adminRentalMainPage")
-    public String adminRentalMainPage(){
-        return "residence/rental/adminRentalMainPage";
-    }
-    @RequestMapping("residenceRegisterRentalItemPage")
-    public String residenceRegisterRentalItemPage(){
-        return "residence/rental/residenceRegisterRentalItemPage";
+    @Autowired
+    private residenceRentalService residenceRentalService;
+
+    @RequestMapping("bigCategoryList")
+    public List<String> residenceRegisterRentalItemPage(){
+        List<String> bigCategoryList = residenceRentalService.findAllBigCategoryNames();
+        return bigCategoryList;
     }
 }
