@@ -50,7 +50,7 @@ public class SwitchController {
     }
     @RequestMapping("residence")
     public String residenceStudentPage() {
-        return "/residence/main/residenceStudentPage";
+        return "/residence/residenceStudentPage";
     }
 
     @RequestMapping("sample")
