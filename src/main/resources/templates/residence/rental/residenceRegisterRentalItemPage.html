@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="kr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
+
+    <title>residenceRegisterRentalItemPage</title>
+
+</head>
+<body>
+<div class="container-fluid d-flex flex-column min-vh-100 p-0">
+    <div class="row gx-0">
+        <div class="col-12">
+            <!-- topbar 사용 -->
+            <div th:replace="~{common/professorTopbar::professorTopbar}"></div>
+        </div>
+    </div>
+
+    <div class="row justify-content-center fw-bold fs-2 my-4 mb-5">
+        대여 물품 등록
+    </div>
+
+    <form class="row justify-content-center" action="/residence/rental/saveItemProcess" method="post" enctype="multipart/form-data">
+        <div class="col-12 col-md-6">
+
+            <!-- 대분류 -->
+            <div class="row mb-4">
+                <div class="col-6">
+                    <label class="form-label">물품 대분류</label>
+                    <select name="bigCategoryId" class="form-select form-select-lg">
+                    <option>청소용품</option>
+                    </select>
+                </div>
+            <!-- 중분류 -->
+                <div class="col-6">
+                    <label class="form-label">물품 중분류</label>
+                    <div class="input-group">
+                        <select name="middleCategoryId" class="form-select form-select-lg" id="middleCategorySelect">
+                        <option value="">선택하세요</option>
+                        <option value="1">청소기</option>
+                        <option value="2">걸레</option>
+                        <!-- 기존에 있던 중분류 목록들 -->
+                        </select>
+                        <button class="btn btn-outline-secondary" type="button" id="btnAddMiddleCategory">+ 새로 만들기</button>
+                    </div>
+                    <!-- 새로 만들기 폼은 숨겨두고 버튼 클릭 시 보여주기 -->
+                    <div id="newMiddleCategoryDiv" style="display:none; margin-top:10px;">
+                        <input type="text" class="form-control form-control-lg" id="newMiddleCategoryInput" placeholder="새 중분류명 입력">
+                        <button class="btn btn-primary mt-2" type="button" id="saveNewMiddleCategory">저장</button>
+                        <button class="btn btn-secondary mt-2" type="button" id="cancelNewMiddleCategory">취소</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 모델명, 개별 물품명 한 줄에 나란히 -->
+            <div class="row mb-4">
+                <div class="col-6">
+                    <label class="form-label">모델명</label>
+                    <div class="input-group">
+                        <select name="middleCategoryId" class="form-select form-select-lg" id="middleCategorySelect">
+                        <option value="">선택하세요</option>
+                        <option value="1">청소기</option>
+                        <option value="2">걸레</option>
+                        <!-- 기존에 있던 중분류 목록들 -->
+                        </select>
+                        <button class="btn btn-outline-secondary" type="button" id="btnAddMiddleCategory">+ 새로 만들기</button>
+                    </div>
+                    <!-- 새로 만들기 폼은 숨겨두고 버튼 클릭 시 보여주기 -->
+                    <div id="newMiddleCategoryDiv" style="display:none; margin-top:10px;">
+                        <input type="text" class="form-control form-control-lg" id="newMiddleCategoryInput" placeholder="새 중분류명 입력">
+                        <button class="btn btn-primary mt-2" type="button" id="saveNewMiddleCategory">저장</button>
+                        <button class="btn btn-secondary mt-2" type="button" id="cancelNewMiddleCategory">취소</button>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <label class="form-label">개별 물품명</label>
+                    <input type="text" name="itemName" class="form-control form-control-lg">
+                </div>
+            </div>
+
+            <!-- 사용설명 -->
+            <div class="mb-4">
+                <label class="form-label">사용설명서</label>
+                <textarea class="form-control" name="description" rows="6"></textarea>
+            </div>
+
+            <!-- 이용제한시간 -->
+            <div class="row mb-4">
+                <div class="col-6">
+                    <label class="form-label">이용제한시간</label>
+                    <div class="row">
+                        <div class="col-6">
+                            <input type="number" name="timeLimit" class="form-control form-control-lg">
+                        </div>
+                        <div class="col-6">
+                            <span class="input-group-text form-control-lg">시간</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6">
+            <!-- 필요 포인트 -->
+                <label class="form-label">필요 포인트</label>
+                    <div class="row">
+                        <div class="col-6">
+                            <input type="number" name="price" class="form-control form-control-lg">
+                        </div>
+                        <div class="col-6">
+                            <span class="input-group-text form-control-lg">포인트</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 이미지 등록 -->
+            <div class="mb-4">
+                <label class="form-label">이미지</label>
+                <input type="file" name="uploadFiles" class="form-control" multiple accept="image/*">
+                <small class="text-muted">첫번째 이미지가 상품의 메인 이미지로 설정됩니다.</small>
+            </div>
+
+            <!-- 버튼 두 개 -->
+            <div class="row my-4 mt-5">
+                <div class="col-6 d-grid gap-3">
+                    <button type="submit" class="btn btn-dark btn-lg">물품등록</button>
+                </div>
+                <div class="col-6 d-grid gap-3">
+                    <button type="button" class="btn btn-secondary btn-lg" onclick="history.back()">취소</button>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
+        crossorigin="anonymous"></script>
+</body>
+</html>
