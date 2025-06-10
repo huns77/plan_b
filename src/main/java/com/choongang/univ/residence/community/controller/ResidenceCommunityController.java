@@ -14,4 +14,25 @@ public class ResidenceCommunityController {
 
     }
 
+    @RequestMapping("boardPage")
+    public String boardPage() {
+
+        return "residence/community/boardPage";
+
+    }
+
+    @RequestMapping("writeArticlePage")
+    public String writeArticlePage() {
+
+        return "residence/community/writeArticlePage";
+
+    }
+
+    @RequestMapping("userActivitiesPage")
+    public String userActivitiesPage() {
+
+        return "residence/community/userActivitiesPage";
+
+    }
+
 }
