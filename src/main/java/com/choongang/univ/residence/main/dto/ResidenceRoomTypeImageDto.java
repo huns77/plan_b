@@ -1,14 +1,13 @@
 package com.choongang.univ.residence.main.dto;
 
 import lombok.Data;
+
 import java.time.LocalDateTime;
 
 @Data
-public class ResidenceRoom {
+public class ResidenceRoomTypeImageDto {
     private int id;
-    private int buildingId;
     private int roomTypeId;
-    private int number;
-    private int floors;
+    private String imageLoc;
     private LocalDateTime createdAt;
 }
