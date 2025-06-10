@@ -6,6 +6,4 @@ import org.apache.ibatis.annotations.Mapper;
 public interface LeEduStudentSqlMapper {
 
     public void findStudentById(int id);
-    
-    
 }
