@@ -1,7 +1,139 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper>
-
-
+<mapper namespace="com.choongang.univ.lifeedu.funding.mapper.LeFundingMapper">
+    <!-- 펀딩 서비스 이용가능한 학생 정보 가져오기-->
+     <select id="findStudentById" resultType="com.choongang.univ.lifeedu.edu.dto.LeStudentDto">
+        SELECT * FROM fp_user fu WHERE fu.id = #{id}
+     </select>
     
+    
+    <!-- 🔍 펀딩 검색어 기반 조회 (제목 검색) -->
+    <!-- selectFundingListByKeyword -->
+
+    <!-- 📌 펀딩 등록 Insert ok-->
+    <!-- insertFunding -->
+     <insert id="insertFunding">
+        INSERT INTO le_funding (student_id, thumbnail_url, category, title, status, goal_count, open_date, close_date, content, reward, created_at)
+        VALUES (#{studentId}, #{thumbnailUrl}, #{category}, #{title}, #{status}, #{goalCount}, #{openDate}, #{closeDate}, #{content}, #{reward}, #{createdAt})
+    </insert>
+
+    <!-- 📌 펀딩 수정 Update (관리자만) ok-->
+    <!-- updateFundingById -->
+     <update id="updateFundingById">
+        UPDATE le_funding
+        SET thumbnail_url = #{thumbnailUrl},
+            category = #{category},
+            title = #{title},
+            status = #{status},
+            goal_count = #{goalCount},
+            open_date = #{openDate},
+            close_date = #{closeDate},
+            content = #{content},
+            reward = #{reward}
+        WHERE id = #{id}
+    </update>
+
+    <!-- 📌 펀딩 삭제 Delete (괸라자만) ok-->
+    <!-- deleteFundingById -->
+    <delete id="deleteFundingById">
+        DELETE FROM le_funding WHERE id = #{id}
+    </delete>
+
+    <!-- 📌 펀딩 상세 조회 ok -->
+    <!-- selectFundingDetailById -->
+    <select id="selectFundingDetailById" resultType="com.choongang.univ.lifeedu.funding.dto.LeFundingDto">
+        SELECT * FROM le_funding WHERE id = #{id}
+    </select>
+
+    <!-- 📌 펀딩 목록 조회 (진행 중, 오픈예정, 마감) -->
+    <!-- selectFundingList (with filter by status) -->
+     <select id="selectFundingList" resultType="com.choongang.univ.lifeedu.funding.dto.LeFundingDto">
+        SELECT * FROM le_funding
+        WHERE status = #{status}
+        ORDER BY created_at DESC
+    </select>
+
+    <!-- 📌 펀딩 인기순 Top 3 조회 (참여자 수 기준) -->
+    <!-- selectTop3PopularFunding -->
+     <select id="selectTop3PopularFunding" resultType="com.choongang.univ.lifeedu.funding.dto.LeFundingDto">
+        SELECT f.*, COUNT(p.id) AS participantCount
+        FROM le_funding f
+        LEFT JOIN le_funding_participants p ON f.id = p.funding_id
+        WHERE f.status = 'OPENED'
+        GROUP BY f.id
+        ORDER BY participantCount DESC
+        LIMIT 3
+    </select>
+
+    <!-- 📌 현재 진행중인 펀딩 최신 등록순 조회 -->
+    <!-- selectRecentFundingList -->
+    <select id="selectRecentFundingList" resultType="com.choongang.univ.lifeedu.funding.dto.LeFundingDto">
+        SELECT * FROM le_funding
+        WHERE status = 'OPENED'
+        ORDER BY created_at DESC
+    </select>
+
+    <!-- 📌 오픈 예정 펀딩 조회 (오픈일 임박순) -->
+    <!-- selectUpcomingFundingList -->
+    <select id="selectUpcomingFundingList" resultType="com.choongang.univ.lifeedu.funding.dto.LeFundingDto">
+        SELECT * FROM le_funding
+        WHERE status = 'APPROVED'
+        ORDER BY open_date ASC
+        LIMIT 3
+    </select>
+
+    <!-- 📌 펀딩 썸네일 등록/수정 -->
+    <!-- updateFundingThumbnailById -->
+    <update id="updateFundingThumbnailById">
+        UPDATE le_funding
+        SET thumbnail_url = #{thumbnailUrl}
+        WHERE id = #{id}
+    </update>
+
+    <!-- 📌 썸네일 URL 가져오기 -->
+    <!-- selectFundingThumbnailById -->
+    <select id="selectFundingThumbnailById" resultType="string">
+        SELECT thumbnail_url FROM le_funding WHERE id = #{id}
+    </select>
+
+    <!-- 📌 펀딩 상태 업데이트 (승인, 반려, 오픈 등) -->
+    <!-- updateFundingStatusById -->
+    <update id="updateFundingStatusById">
+        UPDATE le_funding
+        SET status = #{status}
+        WHERE id = #{id}
+    </update>
+
+    <!-- 📌 펀딩 참여자 수 조회 -->
+    <!-- selectParticipantCountByFundingId -->
+    <select id="selectParticipantCountByFundingId" resultType="int">
+        SELECT COUNT(*) FROM le_funding_participants WHERE funding_id = #{fundingId}
+    </select>
+
+    <!-- 📌 펀딩 작성자(student_id)로 본인 펀딩 리스트 조회 (마이페이지용) -->
+    <!-- selectFundingListByStudentId -->
+    <select id="selectFundingListByStudentId" resultType="com.choongang.univ.lifeedu.funding.dto.LeFundingDto">
+        SELECT * FROM le_funding WHERE student_id = #{studentId}
+    </select>
+
+     <!-- 🔍 펀딩 검색어 기반 조회 (제목 검색) -->
+    <select id="selectFundingListByKeyword" resultType="com.choongang.univ.lifeedu.funding.dto.LeFundingDto">
+        SELECT * FROM le_funding WHERE title LIKE CONCAT('%', #{keyword}, '%')
+    </select>
+
+    <!-- 📌 펀딩 목록 검색/필터/정렬 복합 조회 (카테고리, 상태, 최신순, 인기순 등) -->
+    <!-- selectFundingListWithSearchFilter -->
+
+    <!-- 🔍 펀딩 모아보기 필터 조회 (카테고리, 상태, 정렬조건, 키워드 등) -->
+    <!-- selectFundingListByFilters -->
+
+    <!-- 📥 펀딩 참여 등록 -->
+    <!-- insertFundingParticipant -->
+
+    <!-- 📤 펀딩 참여 취소 -->
+    <!-- deleteFundingParticipant -->
+
+    <!-- ✅ 현재 펀딩 참여 여부 조회(버튼전환용) -->
+    <!-- selectIsFundingParticipant -->
+
 </mapper>
