@@ -15,7 +15,7 @@ DROP TABLE IF EXISTS residence_building;
 CREATE TABLE residence_building
 (
     id               INT PRIMARY KEY AUTO_INCREMENT,
-    administrator_id VARCHAR,
+    administrator_id INT,
     name             VARCHAR,
     address          VARCHAR,
     ground_floors    INT,
