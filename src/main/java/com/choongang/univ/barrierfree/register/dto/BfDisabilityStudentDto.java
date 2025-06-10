@@ -5,7 +5,7 @@ import java.time.LocalDateTime;
 import lombok.Data;
 
 @Data
-public class DisabilityStudentDto {
+public class BfDisabilityStudentDto {
     public int id;
     public int findStdId;
     public String parPhone;
