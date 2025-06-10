@@ -16,8 +16,8 @@ CREATE TABLE residence_building
 (
     id               INT PRIMARY KEY AUTO_INCREMENT,
     administrator_id INT,
-    name             VARCHAR,
-    address          VARCHAR,
+    name             VARCHAR(100),
+    address          VARCHAR(200),
     ground_floors    INT,
     basement_floors  INT,
     created_at       DATETIME
@@ -30,7 +30,7 @@ CREATE TABLE residence_building_image
 (
     id          INT PRIMARY KEY AUTO_INCREMENT,
     building_id INT,
-    image_loc   VARCHAR,
+    image_loc   VARCHAR(1000),
     created_at  DATETIME
 );
 
@@ -54,9 +54,9 @@ CREATE TABLE residence_room_type
 (
     id           INT PRIMARY KEY AUTO_INCREMENT,
     capacity     INT,
-    gender       VARCHAR,
-    room_size    VARCHAR,
-    room_content VARCHAR
+    gender       VARCHAR(1),
+    room_size    VARCHAR(50),
+    room_content VARCHAR(500)
 );
 
 # 생활관 방 종류 삽입
@@ -75,7 +75,7 @@ CREATE TABLE residence_room_type_image
 (
     id           INT PRIMARY KEY AUTO_INCREMENT,
     room_type_id INT,
-    image_loc    VARCHAR,
+    image_loc    VARCHAR(1000),
     created_at   DATETIME
 );
 
@@ -86,8 +86,8 @@ CREATE TABLE residence_application_schedule
 (
     id                           INT PRIMARY KEY AUTO_INCREMENT,
     year                         INT,
-    term                         VARCHAR,
-    name                         VARCHAR,
+    term                         VARCHAR(50),
+    name                         VARCHAR(200),
     stay_startdate               DATETIME,
     stay_enddate                 DATETIME,
     application_startdate        DATETIME,
@@ -109,10 +109,10 @@ CREATE TABLE residence_application
     id                  INT PRIMARY KEY AUTO_INCREMENT,
     student_id          INT,
     application_room_id INT,
-    address             VARCHAR,
-    requirement         VARCHAR,
-    application_status  VARCHAR,
-    application_passed  VARCHAR,
+    address             VARCHAR(200),
+    requirement         VARCHAR(500),
+    application_status  VARCHAR(1),
+    application_passed  VARCHAR(1),
     gpa                 DOUBLE,
     gpa_score           INT,
     distance            DOUBLE,
@@ -127,8 +127,8 @@ CREATE TABLE residence_application_cancel
 (
     id             INT PRIMARY KEY AUTO_INCREMENT,
     application_id INT,
-    status         VARCHAR,
-    reason         VARCHAR,
+    status         VARCHAR(100),
+    reason         VARCHAR(500),
     created_at     DATETIME
 );
 
@@ -139,7 +139,7 @@ CREATE TABLE residence_payment_history
 (
     id             INT PRIMARY KEY AUTO_INCREMENT,
     application_id INT,
-    paid           VARCHAR,
+    paid           VARCHAR(1),
     created_at     DATETIME
 );
 
@@ -152,7 +152,7 @@ CREATE TABLE residence_application_room
     room_type_id            INT,
     application_schedule_id INT,
     capacity                INT,
-    gender                  VARCHAR,
+    gender                  VARCHAR(1),
     fee                     INT
 );
 
