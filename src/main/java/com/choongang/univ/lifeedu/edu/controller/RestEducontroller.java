@@ -8,14 +8,14 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.choongang.univ.lifeedu.edu.service.LeEduServiceImpl;
+import com.choongang.univ.lifeedu.edu.service.LeEduStudentServiceImpl;
 
 @RestController
 @RequestMapping("api/exRelation/lifeEduStudent")
 public class RestEducontroller {
 
     @Autowired
-    private LeEduServiceImpl leEduService;
+    private LeEduStudentServiceImpl leEduService;
 
     @RequestMapping("getLectureInProgressList")
     public List<Map<String, Object>> getLectureInProgressList(@RequestParam("studentId") int studentId) {
