@@ -21,5 +21,20 @@ public class BarrierfreeNoticeServiceImpl {
 
         return noticeSqlMapper.findAllNotice();
     }
+
+    public BarrierfreeNoticeDto getNotice(int id) {
+
+        // noticeSqlMapper.increasesReadCount(id);
+
+        return noticeSqlMapper.findNoticeById(id);
+    }
+
+    public BarrierfreeNoticeDto getPrevNotice(int id) {
+        return noticeSqlMapper.findPrevNotice(id);
+    }
+
+    public BarrierfreeNoticeDto getNextNotice(int id) {
+        return noticeSqlMapper.findNextNotice(id);
+    }
     
 }
