@@ -1,4 +1,4 @@
-package com.choongang.univ.residence.controller;
+package com.choongang.univ.residence.main.controller;
 
 
 import org.springframework.stereotype.Controller;

@@ -1,4 +1,4 @@
-package com.choongang.univ.residence.dto;
+package com.choongang.univ.residence.main.dto;
 
 import lombok.Data;
 import java.time.LocalDateTime;
