@@ -1,6 +1,5 @@
 package com.choongang.univ.residence.rental.dto;
 import java.time.LocalDateTime;
-
 import lombok.Data;
 
 @Data
