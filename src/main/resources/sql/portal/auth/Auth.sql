@@ -135,66 +135,68 @@ create table semester
     id         int primary key auto_increment,
     year       int,
     semester   int,
+    start_date date,
+    end_date   date,
     created_at datetime default now()
 );
 
-insert into semester (year, semester)
-values (2015, 1);
-insert into semester (year, semester)
-values (2015, 2);
-insert into semester (year, semester)
-values (2016, 1);
-insert into semester (year, semester)
-values (2016, 2);
-insert into semester (year, semester)
-values (2017, 1);
-insert into semester (year, semester)
-values (2017, 2);
-insert into semester (year, semester)
-values (2018, 1);
-insert into semester (year, semester)
-values (2018, 2);
-insert into semester (year, semester)
-values (2019, 1);
-insert into semester (year, semester)
-values (2019, 2);
-insert into semester (year, semester)
-values (2020, 1);
-insert into semester (year, semester)
-values (2020, 2);
+insert into semester (year, semester, start_date, end_date)
+values (2015, 1, '2015-03-01', '2015-06-23');
+insert into semester (year, semester, start_date, end_date)
+values (2015, 2, '2015-09-01', '2015-12-23');
+insert into semester (year, semester, start_date, end_date)
+values (2016, 1, '2016-03-01', '2016-06-23');
+insert into semester (year, semester, start_date, end_date)
+values (2016, 2, '2016-09-01', '2016-12-23');
+insert into semester (year, semester, start_date, end_date)
+values (2017, 1, '2017-03-01', '2017-06-23');
+insert into semester (year, semester, start_date, end_date)
+values (2017, 2, '2017-09-01', '2017-12-23');
+insert into semester (year, semester, start_date, end_date)
+values (2018, 1, '2018-03-01', '2018-06-23');
+insert into semester (year, semester, start_date, end_date)
+values (2018, 2, '2018-09-01', '2018-12-23');
+insert into semester (year, semester, start_date, end_date)
+values (2019, 1, '2019-03-01', '2019-06-23');
+insert into semester (year, semester, start_date, end_date)
+values (2019, 2, '2019-09-01', '2019-12-23');
+insert into semester (year, semester, start_date, end_date)
+values (2020, 1, '2020-03-01', '2020-06-23');
+insert into semester (year, semester, start_date, end_date)
+values (2020, 2, '2020-09-01', '2020-12-23');
 
-insert into semester (year, semester)
-values (2021, 1);
-insert into semester (year, semester)
-values (2021, 2);
-insert into semester (year, semester)
-values (2022, 1);
-insert into semester (year, semester)
-values (2022, 2);
-insert into semester (year, semester)
-values (2023, 1);
-insert into semester (year, semester)
-values (2023, 2);
-insert into semester (year, semester)
-values (2024, 1);
-insert into semester (year, semester)
-values (2024, 2);
-insert into semester (year, semester)
-values (2025, 1);
-insert into semester (year, semester)
-values (2025, 2);
-insert into semester (year, semester)
-values (2026, 1);
-insert into semester (year, semester)
-values (2026, 2);
-insert into semester (year, semester)
-values (2027, 1);
-insert into semester (year, semester)
-values (2027, 2);
-insert into semester (year, semester)
-values (2028, 1);
-insert into semester (year, semester)
-values (2028, 2);
+insert into semester (year, semester, start_date, end_date)
+values (2021, 1, '2021-03-01', '2021-06-23');
+insert into semester (year, semester, start_date, end_date)
+values (2021, 2, '2021-09-01', '2021-12-23');
+insert into semester (year, semester, start_date, end_date)
+values (2022, 1, '2022-03-01', '2022-06-23');
+insert into semester (year, semester, start_date, end_date)
+values (2022, 2, '2022-09-01', '2022-12-23');
+insert into semester (year, semester, start_date, end_date)
+values (2023, 1, '2023-03-01', '2023-06-23');
+insert into semester (year, semester, start_date, end_date)
+values (2023, 2, '2023-09-01', '2023-12-23');
+insert into semester (year, semester, start_date, end_date)
+values (2024, 1, '2024-03-01', '2024-06-23');
+insert into semester (year, semester, start_date, end_date)
+values (2024, 2, '2024-09-01', '2024-12-23');
+insert into semester (year, semester, start_date, end_date)
+values (2025, 1, '2025-03-01', '2025-06-23');
+insert into semester (year, semester, start_date, end_date)
+values (2025, 2, '2025-09-01', '2025-12-23');
+insert into semester (year, semester, start_date, end_date)
+values (2026, 1, '2026-03-01', '2026-06-23');
+insert into semester (year, semester, start_date, end_date)
+values (2026, 2, '2026-09-01', '2026-12-23');
+insert into semester (year, semester, start_date, end_date)
+values (2027, 1, '2027-03-01', '2027-06-23');
+insert into semester (year, semester, start_date, end_date)
+values (2027, 2, '2027-09-01', '2027-12-23');
+insert into semester (year, semester, start_date, end_date)
+values (2028, 1, '2028-03-01', '2028-06-23');
+insert into semester (year, semester, start_date, end_date)
+values (2028, 2, '2028-09-01', '2028-12-23');
 
 select *
 from semester
