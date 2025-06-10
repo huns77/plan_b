@@ -10,4 +10,15 @@ public class BarrierfreeController {
     public String centerinform(){
         return "barrierFree/centerinform";
     }
+
+    // 기기 보유현황
+    @RequestMapping("presentPossession")
+    public String presentPossession() {
+        return "barrierFree/rental/presentPossession";
+    }
+    // 기기 대여
+        @RequestMapping("rentalService")
+    public String rentalService() {
+        return "barrierFree/rental/rentalService";
+    }
 }
