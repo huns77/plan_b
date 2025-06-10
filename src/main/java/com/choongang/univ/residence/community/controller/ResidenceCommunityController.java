@@ -44,7 +44,7 @@ public class ResidenceCommunityController {
 
     @RequestMapping("userActivitiesPage")
     public String userActivitiesPage(
-        @RequestParam("userId") int userId
+        @RequestParam("userId") int userId, @RequestParam("boardCategoryId") int boardCategoryId
     ) {
 
         return "residence/community/residenceCommunityUserActivitiesPage";
