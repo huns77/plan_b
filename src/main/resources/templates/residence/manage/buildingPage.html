@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="kr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
+
+    <title>관리자 페이지</title>
+    <script src="/residence/manage/js/temp.js"></script>
+    <script>
+        let floorRoomCounts = [];
+
+        function fetchAndRender() {
+            getBuildingList().then((data) => {
+                renderBuildingList(data);
+            });
+        }
+
+        function getBuildingList() {
+            return fetch(`/api/residence/manage/buildings?page=${1}`, {
+                method: "get"
+            }).then(res => res.json())
+                .then(json => json.result);
+        }
+
+        function renderFloorRoomList(floorCount) {
+            const divFloorRoomList = document.getElementById("divFloorRoomList");
+            divFloorRoomList.innerHTML = "";
+            floorRoomCounts = Array.from({length: floorCount}, () => 0);
+
+            for (let i = 0; i < floorCount; i++) {
+                const divFloorRoom = document.querySelector("#template .divFloorRoom").cloneNode(true);
+                const spanFloorNumber = divFloorRoom.querySelector(".spanFloorNumber");
+                const inputFloorRoomCount = divFloorRoom.querySelector(".inputFloorRoomCount");
+
+                spanFloorNumber.innerText = `${i + 1}층`;
+
+                inputFloorRoomCount.addEventListener("change", () => {
+                    floorRoomCounts[i] = parseInt(inputFloorRoomCount.value);
+                });
+
+                divFloorRoomList.appendChild(divFloorRoom);
+            }
+        }
+
+        function renderBuildingList(buildingList) {
+            const tbodyBuildingList = document.getElementById("tbodyBuildingList");
+            tbodyBuildingList.innerHTML = "";
+
+            buildingList.forEach(building => {
+                const trBuilding = document.querySelector("#template .trBuilding").cloneNode(true);
+
+                trBuilding.querySelector(".tdBuildingId").innerText = building.id;
+                trBuilding.querySelector(".tdBuildingName").innerText = building.name;
+                trBuilding.querySelector(".tdBuildingAddress").innerText = building.address;
+                trBuilding.querySelector(".tdBuildingGroundFloors").innerText = building.groundFloors;
+                trBuilding.querySelector(".tdBuildingBasementFloors").innerText = building.basementFloors;
+                trBuilding.querySelector(".tdBuildingCreatedAt").innerText = building.createdAt;
+
+                tbodyBuildingList.appendChild(trBuilding);
+            });
+        }
+
+        function assignBuilding() {
+            const name = document.getElementById("inputName").value;
+            const address = document.getElementById("inputAddress").value;
+            const groundFloors = document.getElementById("inputGroundFloors").value;
+            const basementFloors = document.getElementById("inputBasementFloors").value;
+
+            const param = {
+                name: name,
+                address: address,
+                groundFloors: groundFloors,
+                basementFloors: basementFloors,
+                floorRoomCounts: floorRoomCounts
+            };
+
+            fetch("/api/residence/manage/building", {
+                method: "post",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify(param)
+            }).then(res => res.json())
+                .then((json) => {
+                    fetchAndRender();
+                });
+        }
+
+        window.addEventListener("DOMContentLoaded", () => {
+            // 동적으로 페이지 구성
+            const inputGroundFloors = document.getElementById("inputGroundFloors");
+            const btnAssignBuilding = document.getElementById("btnAssignBuilding");
+
+            inputGroundFloors.addEventListener("change", () => {
+                const floorCount = inputGroundFloors.value;
+                renderFloorRoomList(floorCount);
+            });
+
+            btnAssignBuilding.addEventListener("click", () => {
+                assignBuilding();
+            });
+
+            // AJAX
+            fetchAndRender();
+        });
+    </script>
+</head>
+<body class="vh-100 d-flex flex-column">
+    <div th:replace="~{residence/manage/common/header::residenceAdminHeader}"></div>
+
+    <div class="container-fluid flex-grow-1 overflow-hidden">
+        <div class="row h-100 flex-nowrap">
+            <div th:replace="~{residence/manage/common/sidebar::residenceAdminSidebar}"></div>
+
+            <main class="col py-3 h-100 overflow-auto">
+                <div class="container">
+                    <div class="row mb-3">
+                        <div class="col-2">
+                            <span class="form-label">건물명</span>
+                        </div>
+                        <div class="col-4">
+                            <input class="form-control" id="inputName" type="text"
+                                   placeholder="건물명을 입력하세요"/>
+                        </div>
+                        <div class="col-2">
+                            <span class="form-label">주소</span>
+                        </div>
+                        <div class="col-4">
+                            <input class="form-control" id="inputAddress" type="text"
+                                   placeholder="주소를 입력하세요"/>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-2">
+                            <span class="form-label">지상층</span>
+                        </div>
+                        <div class="col-4">
+                            <input class="form-control" id="inputGroundFloors" type="number" min="0" max="10"
+                                   placeholder="지상층 수를 입력하세요"/>
+                        </div>
+                        <div class="col-2">
+                            <span class="form-label">지하층</span>
+                        </div>
+                        <div class="col-4">
+                            <input class="form-control" id="inputBasementFloors" type="number" min="0" max="10"
+                                   placeholder="지하층 수를 입력하세요"/>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-2">
+                            <span class="form-label">건물사진</span>
+                        </div>
+                        <div class="col-4">
+                            <input type="file"/>
+                        </div>
+                        <div class="col text-end">
+                            <button type="button" class="btn btn-primary" id="btnAssignBuilding">등록</button>
+                        </div>
+                    </div>
+
+                    <div class="row overflow-y-auto bg-secondary-subtle" id="divFloorRoomList"
+                         style="max-height: 10rem"></div>
+
+                    <div class="row mt-3 table-responsive">
+                        <table class="table table-bordered table-hover">
+                            <thead>
+                            <tr>
+                                <th scope="col">건물번호</th>
+                                <th scope="col">건물명</th>
+                                <th scope="col">주소</th>
+                                <th scope="col">지상층</th>
+                                <th scope="col">지하층</th>
+                                <th scope="col">등록일</th>
+                            </tr>
+                            </thead>
+                            <tbody id="tbodyBuildingList">
+                            </tbody>
+                        </table>
+                    </div>
+
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <div id="template" class="d-none">
+        <!-- 층별 방 설정 -->
+        <div class="divFloorRoom row mb-2 align-items-center">
+            <div class="col-2">
+                <span class="spanFloorNumber">1층</span>
+            </div>
+            <div class="col-2">
+                <input type="number"
+                       class="inputFloorRoomCount form-control"
+                       value="0"
+                       min="0"
+                       max="99"/>
+            </div>
+        </div>
+        <!-- 등록된 건물 -->
+        <table>
+            <tr class="trBuilding">
+                <td class="tdBuildingId">1</td>
+                <td class="tdBuildingName">강남빌딩</td>
+                <td class="tdBuildingAddress">서울시 강남구 테헤란로 123</td>
+                <td class="tdBuildingGroundFloors">10층</td>
+                <td class="tdBuildingBasementFloors">2층</td>
+                <td class="tdBuildingCreatedAt">2023-01-15</td>
+            </tr>
+        </table>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
+            crossorigin="anonymous"></script>
+</body>
+</html>

@@ -4,5 +4,6 @@ import lombok.Data;
 
 @Data
 public class BfRentalDisabledTypeDto {
-
+    private int disabledId;
+    private String disabledName;
 }
