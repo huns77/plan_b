@@ -8,8 +8,22 @@
           integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
 
     <title>관리자 페이지</title>
+    <script src="/residence/manage/js/temp.js"></script>
     <script>
         let floorRoomCounts = [];
+
+        function fetchAndRender() {
+            getBuildingList().then((data) => {
+                renderBuildingList(data);
+            });
+        }
+
+        function getBuildingList() {
+            return fetch(`/api/residence/manage/buildings?page=${1}`, {
+                method: "get"
+            }).then(res => res.json())
+                .then(json => json.result);
+        }
 
         function renderFloorRoomList(floorCount) {
             const divFloorRoomList = document.getElementById("divFloorRoomList");
@@ -49,13 +63,6 @@
             });
         }
 
-        function getBuildingList() {
-            return fetch(`/api/residence/manage/buildings?page=${1}`, {
-                method: "get"
-            }).then(res => res.json())
-                .then(json => json.result);
-        }
-
         function assignBuilding() {
             const name = document.getElementById("inputName").value;
             const address = document.getElementById("inputAddress").value;
@@ -74,14 +81,14 @@
                 method: "post",
                 headers: {"Content-Type": "application/json"},
                 body: JSON.stringify(param)
-            });
+            }).then(res => res.json())
+                .then((json) => {
+                    fetchAndRender();
+                });
         }
 
         window.addEventListener("DOMContentLoaded", () => {
-            getBuildingList().then((data) => {
-                renderBuildingList(data);
-            });
-
+            // 동적으로 페이지 구성
             const inputGroundFloors = document.getElementById("inputGroundFloors");
             const btnAssignBuilding = document.getElementById("btnAssignBuilding");
 
@@ -93,6 +100,9 @@
             btnAssignBuilding.addEventListener("click", () => {
                 assignBuilding();
             });
+
+            // AJAX
+            fetchAndRender();
         });
     </script>
 </head>
@@ -170,7 +180,6 @@
                             </tbody>
                         </table>
                     </div>
-
 
                 </div>
             </main>
