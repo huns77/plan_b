@@ -11,4 +11,8 @@ public class residenceRentalRestController {
     public String adminRentalMainPage(){
         return "residence/rental/adminRentalMainPage";
     }
+    @RequestMapping("residenceRegisterRentalItemPage")
+    public String residenceRegisterRentalItemPage(){
+        return "residence/rental/residenceRegisterRentalItemPage";
+    }
 }
