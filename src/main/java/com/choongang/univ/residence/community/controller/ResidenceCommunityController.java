@@ -10,35 +10,35 @@ public class ResidenceCommunityController {
     @RequestMapping("mainPage")
     public String mainPage() {
 
-        return "residence/community/mainPage";
+        return "residence/community/residenceCommunityMainPage";
 
     }
 
     @RequestMapping("boardPage")
     public String boardPage() {
 
-        return "residence/community/boardPage";
+        return "residence/community/residenceCommunityBoardPage";
 
     }
 
     @RequestMapping("writeArticlePage")
     public String writeArticlePage() {
 
-        return "residence/community/writeArticlePage";
+        return "residence/community/residenceCommunityWriteArticlePage";
 
     }
 
     @RequestMapping("userActivitiesPage")
     public String userActivitiesPage() {
 
-        return "residence/community/userActivitiesPage";
+        return "residence/community/residenceCommunityUserActivitiesPage";
 
     }
 
     @RequestMapping("readArticlePage")
     public String readArticlePage() {
 
-        return "residence/community/readArticlePage";
+        return "residence/community/residenceCommunityReadArticlePage";
 
     }
 
