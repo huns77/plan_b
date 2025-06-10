@@ -1,8 +1,104 @@
 package com.choongang.univ.lifeedu.funding.service;
 
+import java.util.List;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
+
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
+import com.choongang.univ.lifeedu.funding.dto.LeFundingDto;
+import com.choongang.univ.lifeedu.funding.mapper.LeFundingMapper;
 
 @Service
 public class LeFundingService {
 
+    @Autowired
+    private LeFundingMapper leFundingMapper;
+
+    // 1. 최근 펀딩 리스트 + 참여자 수 포함
+    public List<Map<String, Object>> getRecentFundingList() {
+        List<Map<String, Object>> resultList = new ArrayList<>();
+        List<LeFundingDto> fundingList = leFundingMapper.selectRecentFundingList();
+
+        for (LeFundingDto funding : fundingList) {
+            Map<String, Object> map = new HashMap<>();
+            int participantCount = leFundingMapper.selectParticipantCountByFundingId(funding.getId());
+            map.put("funding", funding);
+            map.put("participantCount", participantCount);
+            resultList.add(map);
+        }
+        return resultList;
+    }
+
+    // 2. 인기 펀딩 TOP 3 + 참여자 수 포함
+    public List<Map<String, Object>> getTop3PopularFunding() {
+        List<Map<String, Object>> resultList = new ArrayList<>();
+        List<LeFundingDto> fundingList = leFundingMapper.selectTop3PopularFunding();
+
+        for (LeFundingDto funding : fundingList) {
+            Map<String, Object> map = new HashMap<>();
+            int participantCount = leFundingMapper.selectParticipantCountByFundingId(funding.getId());
+            map.put("funding", funding);
+            map.put("participantCount", participantCount);
+            resultList.add(map);
+        }
+        return resultList;
+    }
+
+    // 3. 오픈 예정 펀딩 리스트 + 참여자 수 포함
+    public List<Map<String, Object>> getUpcomingFundingList() {
+        List<Map<String, Object>> resultList = new ArrayList<>();
+        List<LeFundingDto> fundingList = leFundingMapper.selectUpcomingFundingList();
+
+        for (LeFundingDto funding : fundingList) {
+            Map<String, Object> map = new HashMap<>();
+            int participantCount = leFundingMapper.selectParticipantCountByFundingId(funding.getId());
+            map.put("funding", funding);
+            map.put("participantCount", participantCount);
+            resultList.add(map);
+        }
+        return resultList;
+    }
+
+    // 4. 특정 펀딩의 참여자 수
+    public int getParticipantCountByFundingId(int fundingId) {
+        return leFundingMapper.selectParticipantCountByFundingId(fundingId);
+    }
+
+    // 5. 키워드 기반 검색 + 참여자 수 포함
+    public List<Map<String, Object>> getFundingListByKeyword(String keyword) {
+        List<Map<String, Object>> resultList = new ArrayList<>();
+        List<LeFundingDto> fundingList = leFundingMapper.selectFundingListByKeyword(keyword);
+
+        for (LeFundingDto funding : fundingList) {
+            Map<String, Object> map = new HashMap<>();
+            int participantCount = leFundingMapper.selectParticipantCountByFundingId(funding.getId());
+            map.put("funding", funding);
+            map.put("participantCount", participantCount);
+            resultList.add(map);
+        }
+        return resultList;
+    }
+
+    // 6. 펀딩 상세 조회
+    public LeFundingDto getFundingDetailById(int id) {
+        return leFundingMapper.selectFundingDetailById(id);
+    }
+
+    // 7. 특정 학생이 등록한 펀딩 리스트 (마이페이지용) + 참여자 수 포함
+    public List<Map<String, Object>> getFundingListByStudentId(int studentId) {
+        List<Map<String, Object>> resultList = new ArrayList<>();
+        List<LeFundingDto> fundingList = leFundingMapper.selectFundingListByStudentId(studentId);
+
+        for (LeFundingDto funding : fundingList) {
+            Map<String, Object> map = new HashMap<>();
+            int participantCount = leFundingMapper.selectParticipantCountByFundingId(funding.getId());
+            map.put("funding", funding);
+            map.put("participantCount", participantCount);
+            resultList.add(map);
+        }
+        return resultList;
+    }
 }
