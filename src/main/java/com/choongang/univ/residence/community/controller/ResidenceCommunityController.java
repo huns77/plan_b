@@ -28,4 +28,11 @@ public class ResidenceCommunityController {
 
     }
 
+    @RequestMapping("userActivitiesPage")
+    public String userActivitiesPage() {
+
+        return "residence/community/userActivitiesPage";
+
+    }
+
 }
