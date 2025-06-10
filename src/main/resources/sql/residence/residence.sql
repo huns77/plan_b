@@ -15,7 +15,7 @@ DROP TABLE IF EXISTS residence_building;
 CREATE TABLE residence_building
 (
     id               INT PRIMARY KEY AUTO_INCREMENT,
-    administrator_id VARCHAR,
+    administrator_id INT,
     name             VARCHAR,
     address          VARCHAR,
     ground_floors    INT,
@@ -61,8 +61,12 @@ CREATE TABLE residence_room_type
 
 # 생활관 방 종류 삽입
 INSERT INTO residence_room_type (capacity, gender, room_size, room_content)
-VALUES (1, 'M', null, null), (1, 'M', null, null), (1, 'M', null, null),
-       (1, 'F', null, null), (2, 'F', null, null), (4, 'F', null, null)
+VALUES (1, 'M', null, null),
+       (1, 'M', null, null),
+       (1, 'M', null, null),
+       (1, 'F', null, null),
+       (2, 'F', null, null),
+       (4, 'F', null, null);
 
 DROP TABLE IF EXISTS residence_room_type_image;
 

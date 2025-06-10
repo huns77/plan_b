@@ -3,9 +3,9 @@ import lombok.Data;
 import java.time.LocalDateTime;
 
 @Data
-public class residenceRentalItemImage {
-    private String id;
+public class residenceDetailedItemDTO {
+    private int id;
     private int itemId;
-    private String imgLink;
+    private String name;
     private LocalDateTime createdAt;
 }
