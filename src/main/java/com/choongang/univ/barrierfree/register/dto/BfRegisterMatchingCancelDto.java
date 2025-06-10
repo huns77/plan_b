@@ -5,10 +5,9 @@ import java.time.LocalDateTime;
 import lombok.Data;
 
 @Data
-public class BfDisabilityStudentDto {
+public class BfRegisterMatchingCancelDto {
     public int id;
-    public int findStdId;
-    public String parPhone;
-    public String fileLink;
+    public int matchingId;
+    public String content;
     public LocalDateTime createdAt;
 }

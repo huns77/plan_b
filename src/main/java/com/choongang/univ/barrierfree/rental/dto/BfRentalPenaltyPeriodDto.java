@@ -4,5 +4,6 @@ import lombok.Data;
 
 @Data
 public class BfRentalPenaltyPeriodDto {
-
+    private int categoryId;
+    private String categoryName;
 }
