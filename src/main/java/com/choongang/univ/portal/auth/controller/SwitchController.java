@@ -1,8 +1,5 @@
 package com.choongang.univ.portal.auth.controller;
 
-
-import com.choongang.univ.portal.dto.ExRelationDto;
-import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;
 

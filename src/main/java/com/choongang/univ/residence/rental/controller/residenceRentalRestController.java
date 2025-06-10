@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import com.choongang.univ.residence.rental.dto.residenceRentalItemCategoryDTO;
+import com.choongang.univ.residence.rental.dto.residenceRentalItemDetailedCategoryDTO;
 import com.choongang.univ.residence.rental.service.residenceRentalService;
 
 @RestController
@@ -22,9 +23,8 @@ public class residenceRentalRestController {
     }
 
     @RequestMapping("middleCategoryList")
-    public List<residenceRentalItemCategoryDTO> middleCategoryList(){
-        List<residenceRentalItemCategoryDTO> bigCategoryList = residenceRentalService.findAllBigCategoryNames();
-        System.out.println(bigCategoryList);
-        return bigCategoryList;
+    public List<residenceRentalItemDetailedCategoryDTO> middleCategoryList(){
+        List<residenceRentalItemDetailedCategoryDTO> middleCategoryList = residenceRentalService.findAllMiddleCategoryNames();
+        return middleCategoryList;
     }
 }

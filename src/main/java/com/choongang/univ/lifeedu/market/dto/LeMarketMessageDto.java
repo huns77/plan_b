@@ -6,10 +6,10 @@ import lombok.Data;
 
 @Data
 public class LeMarketMessageDto {
-    private Integer id;
-    private Integer saleArticleId;
-    private Integer senderId;
-    private Integer receiverId;
+    private int id;
+    private int saleArticleId;
+    private int senderId;
+    private int receiverId;
     private String content;
     private LocalDateTime createdAt;
     private Boolean senderStatus;
