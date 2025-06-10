@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import com.choongang.univ.residence.rental.service.residenceRentalService;
 
 @Controller
-@RequestMapping("residence/rental")
+@RequestMapping("api/residence/rental")
 public class residenceRentalRestController {
     @Autowired
     private residenceRentalService residenceRentalService;
