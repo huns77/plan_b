@@ -1,4 +1,4 @@
-package com.choongang.univ.residence.service;
+package com.choongang.univ.residence.main.service;
 
 import org.springframework.stereotype.Service;
 
