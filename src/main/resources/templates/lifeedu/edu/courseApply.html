@@ -13,46 +13,56 @@
         const urlParam = new URL(window.location.href).searchParams;
         const studentId = urlParam.get("id");
 
-        function showLectureList() {
-            fetch(`/api/exRelation/lifeEduStudent/getLectureInProgressList?studentId=${studentId}`)
+        function showLectureApplyList() {
+            fetch(`/api/exRelation/lifeEduStudent/getLectureApplyList?studentId=${studentId}`)
                 .then(response => response.json())
                 .then(json => {
-                    const lectureInProgressList = document.getElementById("lectureInProgressList");
-                    lectureInProgressList.innerHTML = "";
+                    const lectureApplyList = document.getElementById("lectureApplyList");
+                    lectureApplyList.innerHTML = "";
 
-                    for(lectureInProgressData of json) {
-                        const lectureInProgressWrapper = document.querySelector("#templete1 .lectureInProgressWrapper").cloneNode(true);
+                    for(lectureApplyData of json) {
+                        const lectureListWrapper = document.querySelector("#templete .lectureListWrapper").cloneNode(true);
 
-                        const lectureName = lectureInProgressWrapper.querySelector(".lectureName");
-                        lectureName.innerText = lectureInProgressData.leLectureDto.title;
+                        const lectureName = lectureListWrapper.querySelector(".lectureName");
+                        lectureName.innerText = lectureApplyData.leLectureDto.title;
 
-                        const lectureSectionId = lectureInProgressWrapper.querySelector(".lectureSectionId");
-                        lectureSectionId.innerText = lectureInProgressData.leLectureSectionDto.id;
+                        const lectureSectionId = lectureListWrapper.querySelector(".lectureSectionId");
+                        lectureSectionId.innerText = lectureApplyData.leLectureSectionDto.id;
 
-                        const lecturerName = lectureInProgressWrapper.querySelector(".lecturerName");
-                        lecturerName.innerText = lectureInProgressData.leLecturerDto.name;
+                        const lecturerName = lectureListWrapper.querySelector(".lecturerName");
+                        lecturerName.innerText = lectureApplyData.leLecturerDto.name;
 
-                        const lecturerSectionStartDate = lectureInProgressWrapper.querySelector(".lecturerSectionStartDate");
-                        const StartDateCreatedAt = new Date(lectureInProgressData.leLectureSectionDto.startDate);
+                        const lectureMaxPeople = lectureListWrapper.querySelector(".lectureMaxPeople");
+                        lectureMaxPeople.innerText = lectureApplyData.leLectureSectionDto.maxEnrollment;
+
+                        // const lecturAppliedPeople = lectureListWrapper.querySelector(".lecturAppliedPeople");
+                        // lecturAppliedPeople.innerText = lectureApplyData.leLectureSectionDto.maxEnrollment;
+
+                        const lecturerSectionStartDate = lectureListWrapper.querySelector(".lecturerSectionStartDate");
+                        const StartDateCreatedAt = new Date(lectureApplyData.leLectureSectionDto.startDate);
 
                         const startFormattedDate = `${String(StartDateCreatedAt.getFullYear()).slice(2)}.${String(StartDateCreatedAt.getMonth() + 1)
-                            .padStart(2, '0')}.${String(StartDateCreatedAt.getDate())}`;
+                            .padStart(2, '0')}.${String(StartDateCreatedAt.getDate()).padStart(2, '0')}`;
                             
                         lecturerSectionStartDate.innerText = startFormattedDate;
 
-                        const lecturerSectionEndDate = lectureInProgressWrapper.querySelector(".lecturerSectionEndDate");
-                        const EndDateCreatedAt = new Date(lectureInProgressData.leLectureSectionDto.endDate);
+                        const lecturerSectionEndDate = lectureListWrapper.querySelector(".lecturerSectionEndDate");
+                        const EndDateCreatedAt = new Date(lectureApplyData.leLectureSectionDto.endDate);
 
                         const endFormattedDate = `${String(EndDateCreatedAt.getFullYear()).slice(2)}.${String(EndDateCreatedAt.getMonth() + 1)
-                            .padStart(2, '0')}.${String(EndDateCreatedAt.getDate())}`;
+                            .padStart(2, '0')}.${String(EndDateCreatedAt.getDate()).padStart(2, '0')}`;
                         lecturerSectionEndDate.innerText = endFormattedDate;
 
                         
-                        lectureInProgressList.appendChild(lectureInProgressWrapper);
+                        lectureApplyList.appendChild(lectureListWrapper);
                     }
                 })
             ;
         }
+
+        window.addEventListener("DOMContentLoaded", () => {
+            showLectureApplyList();
+        });
 
     </script>
 
@@ -95,35 +105,51 @@
 
         <div class="col">
             <div class="row">
-                <div class="col" id="lectureList">
+                <div class="col-1"></div>
+                <div class="col">
 
-                </div>
-            </div>
 
-            <div id="templete" class="d-none">
-                <div class="row lectureListWrapper">
-                    <div class="col">
-                        <div class="row lectureListDataRow mt-2">
+                    <div class="row">
+                        <div class="col" id="lectureApplyList">
+
+                        </div>
+                    </div>
+
+                    <div id="templete" class="d-none">
+                        <div class="row lectureListWrapper">
                             <div class="col">
-                                <div class="row rounded-1 border py-2" style="border-color: #bebebe;">
+                                <div class="row lectureListDataRow mt-2">
                                     <div class="col">
-                                        <div class="row">
-                                            <div class="col-auto lectureName"></div>
-                                            <div class="col-auto lectureSectionId"></div>
-                                            <div class="col-auto lecturerSectionStartDate"></div>
-                                            <div class="col-auto">~</div>
-                                            <div class="col-auto lecturerSectionEndDate"></div>
-                                        </div>
-                                        <div class="row">
-                                            <div class="col lecturerName"></div>
+                                        <div class="row rounded-1 border py-2" style="border-color: #bebebe;">
+                                            <div class="col">
+                                                <div class="row">
+                                                    <div class="col-auto lectureName"></div>
+                                                    (<div class="col-auto lectureSectionId"></div>)
+                                                    <div class="col text-end lecturerName"></div>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col-auto lecturerSectionStartDate"></div>
+                                                    <div class="col-auto">~</div>
+                                                    <div class="col-auto lecturerSectionEndDate"></div>
+                                                    <!-- <div class="col lecturAppliedPeople"></div> -->
+                                                    ?/<div class="col lectureMaxPeople"></div>
+                                                </div>
+                                            </div>
+                                            <div class="col-auto">
+                                                <span>신청</span>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
                     </div>
+
+
                 </div>
+                <div class="col-1"></div>
             </div>
+            
         </div>
 
     </div>

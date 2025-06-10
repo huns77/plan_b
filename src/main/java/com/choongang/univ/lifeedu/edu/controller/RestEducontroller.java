@@ -15,26 +15,33 @@ import com.choongang.univ.lifeedu.edu.service.LeEduStudentServiceImpl;
 public class RestEducontroller {
 
     @Autowired
-    private LeEduStudentServiceImpl leEduService;
+    private LeEduStudentServiceImpl leEduStudentService;
 
     @RequestMapping("getLectureInProgressList")
     public List<Map<String, Object>> getLectureInProgressList(@RequestParam("studentId") int studentId) {
-        List<Map<String, Object>> lectureInProgressList = leEduService.getLectureInProgressList(studentId);
+        List<Map<String, Object>> lectureInProgressList = leEduStudentService.getLectureInProgressList(studentId);
         
         return lectureInProgressList;
     }
 
     @RequestMapping("getLectureWaitingList")
     public List<Map<String, Object>> getLectureWaitingList(@RequestParam("studentId") int studentId) {
-        List<Map<String, Object>> lectureWaitingList = leEduService.getLectureWaitingList(studentId);
+        List<Map<String, Object>> lectureWaitingList = leEduStudentService.getLectureWaitingList(studentId);
         
         return lectureWaitingList;
     }
 
     @RequestMapping("getLectureCompletedList")
     public List<Map<String, Object>> getLectureCompletedList(@RequestParam("studentId") int studentId) {
-        List<Map<String, Object>> lectureCompletedList = leEduService.getLectureCompletedList(studentId);
+        List<Map<String, Object>> lectureCompletedList = leEduStudentService.getLectureCompletedList(studentId);
         
         return lectureCompletedList;
+    }
+
+    @RequestMapping("getLectureApplyList")
+    public List<Map<String, Object>> getLectureApplyList() {
+        List<Map<String, Object>> lectureApplyData = leEduStudentService.getLectureApplyList();
+
+        return lectureApplyData;
     }
 }
