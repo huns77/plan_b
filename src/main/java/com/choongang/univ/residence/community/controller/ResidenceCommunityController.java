@@ -14,4 +14,11 @@ public class ResidenceCommunityController {
 
     }
 
+    @RequestMapping("boardPage")
+    public String boardPage() {
+
+        return "residence/community/boardPage";
+
+    }
+
 }
