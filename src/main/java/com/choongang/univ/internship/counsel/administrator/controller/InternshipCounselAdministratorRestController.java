@@ -5,7 +5,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("api/admin/internship/counsel")
-public class AdministratorRestController {
+public class InternshipCounselAdministratorRestController {
 
 
 }
