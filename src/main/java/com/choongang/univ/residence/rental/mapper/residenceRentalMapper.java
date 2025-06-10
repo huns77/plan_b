@@ -1,8 +1,5 @@
 package com.choongang.univ.residence.rental.mapper;
 
-import org.apache.ibatis.annotations.Mapper;
+public interface residenceRentalMapper {
 
-@Mapper
-public class residenceRentalMapper {
-    
 }
