@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.choongang.univ.lifeedu.funding.mapper.LeFundingNewsMapper">
+    <!-- 📌 1. 새소식 등록 Insert -->
+    <!-- insertFundingNews -->
+    <insert id="insertFundingNews" parameterType="com.choongang.univ.lifeedu.funding.dto.LeFundingNewsDto">
+        INSERT INTO le_funding_news (
+            funding_id,
+            title,
+            content,
+            image_name,
+            image_url,
+            created_at
+        ) VALUES (
+            #{fundingId},
+            #{title},
+            #{content},
+            #{imageName},
+            #{imageUrl},
+            NOW()
+        )
+    </insert>
+    <!-- 📌 2. 특정 펀딩의 새소식 리스트 조회 (제목, 날짜 등) -->
+    <!-- selectNewsListByFundingId -->
+     <select id="selectNewsListByFundingId" resultType="com.choongang.univ.lifeedu.funding.dto.LeFundingNewsDto">
+        SELECT 
+            id,
+            funding_id,
+            title,
+            created_at
+        FROM le_funding_news
+        WHERE funding_id = #{fundingId}
+        ORDER BY created_at DESC
+    </select>
+
+    <!-- 📌 3. 특정 새소식 상세 조회 (제목, 내용, 생성일 등) -->
+    <!-- selectNewsDetailById -->
+     <select id="selectNewsDetailById" resultType="com.choongang.univ.lifeedu.funding.dto.LeFundingNewsDto">
+        SELECT 
+            id,
+            funding_id,
+            title,
+            content,
+            image_name,
+            image_url,
+            created_at
+        FROM le_funding_news
+        WHERE id = #{id}
+    </select>
+
+    <!-- 📌 4. 새소식 수정 -->
+    <!-- updateFundingNews -->
+     <update id="updateFundingNews" parameterType="com.choongang.univ.lifeedu.funding.dto.LeFundingNewsDto">
+        UPDATE le_funding_news
+        SET 
+            title = #{title},
+            content = #{content},
+            image_name = #{imageName},
+            image_url = #{imageUrl}
+        WHERE id = #{id}
+    </update>
+
+    <!-- 📌 5. 새소식 삭제 -->
+    <!-- deleteFundingNews -->
+     <delete id="deleteFundingNews" parameterType="int">
+        DELETE FROM le_funding_news
+        WHERE id = #{id}
+    </delete>
+
+    <!-- 📌 6. 이전 새소식 가져오기 (현재 id보다 작은 것 중 가장 큰 id) -->
+    <!-- selectPrevNews -->
+     <select id="selectPrevNews" resultType="com.choongang.univ.lifeedu.funding.dto.LeFundingNewsDto">
+        SELECT id, title
+        FROM le_funding_news
+        WHERE id &lt; #{id}
+        ORDER BY id DESC
+        LIMIT 1
+    </select>
+
+    <!-- 📌 7. 다음 새소식 가져오기 (현재 id보다 큰 것 중 가장 작은 id) -->
+    <!-- selectNextNews -->
+    <select id="selectNextNews" resultType="com.choongang.univ.lifeedu.funding.dto.LeFundingNewsDto">
+        SELECT id, title
+        FROM le_funding_news
+        WHERE id &gt; #{id}
+        ORDER BY id ASC
+        LIMIT 1
+    </select>
+
+</mapper>

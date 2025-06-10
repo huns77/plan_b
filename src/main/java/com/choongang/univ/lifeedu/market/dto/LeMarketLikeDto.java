@@ -1,5 +1,4 @@
 package com.choongang.univ.lifeedu.market.dto;
-
 import java.time.LocalDateTime;
 
 import lombok.Data;
