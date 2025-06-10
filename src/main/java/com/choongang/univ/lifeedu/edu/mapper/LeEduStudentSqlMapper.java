@@ -12,7 +12,7 @@ import com.choongang.univ.lifeedu.edu.dto.LePaymentDto;
 import com.choongang.univ.lifeedu.edu.dto.LeStudentDto;
 
 @Mapper
-public interface LeEduSqlMapper {
+public interface LeEduStudentSqlMapper {
 
     // 학생 id로 학생 정보 찾기
     public LeStudentDto findStudentById(int id);
