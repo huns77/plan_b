@@ -1,5 +1,10 @@
 package com.choongang.univ.residence.rental.mapper;
 
-public interface residenceRentalMapper {
+import java.util.List;
 
+import org.apache.ibatis.annotations.Mapper;
+
+@Mapper
+public interface residenceRentalMapper {
+    public List<String> findAllBigCategoryNames();
 }
