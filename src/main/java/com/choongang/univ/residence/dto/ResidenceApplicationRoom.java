@@ -5,10 +5,10 @@ import java.time.LocalDateTime;
 
 @Data
 public class ResidenceApplicationRoom {
-    private Integer id;
-    private Integer roomTypeId;
-    private Integer applicationScheduleId;
-    private Integer capacity;
+    private int id;
+    private int roomTypeId;
+    private int applicationScheduleId;
+    private int capacity;
     private String gender;
-    private Integer fee;
+    private int fee;
 }

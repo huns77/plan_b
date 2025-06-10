@@ -5,9 +5,9 @@ import java.time.LocalDateTime;
 
 @Data
 public class ResidenceRoomAssignment {
-    private Integer id;
-    private Integer roomId;
-    private Integer applicationId;
+    private int id;
+    private int roomId;
+    private int applicationId;
     private LocalDateTime checkIn;
     private LocalDateTime checkOut;
 }

@@ -5,11 +5,11 @@ import java.time.LocalDateTime;
 
 @Data
 public class ResidenceBuilding {
-    private Integer id;
+    private int id;
     private String administratorId;
     private String name;
     private String address;
-    private Integer groundFloors;
-    private Integer basementFloors;
+    private int groundFloors;
+    private int basementFloors;
     private LocalDateTime createdAt;
 }

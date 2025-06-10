@@ -5,8 +5,8 @@ import java.time.LocalDateTime;
 
 @Data
 public class ResidenceBuildingImage {
-    private Integer id;
-    private Integer buildingId;
+    private int id;
+    private int buildingId;
     private String imageLoc;
     private LocalDateTime createdAt;
 }

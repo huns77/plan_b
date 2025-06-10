@@ -5,8 +5,8 @@ import java.time.LocalDateTime;
 
 @Data
 public class ResidenceStudent {
-    private Integer id;
-    private Integer studentId;
-    private Integer roomAssignmentId;
+    private int id;
+    private int studentId;
+    private int roomAssignmentId;
     private LocalDateTime createdAt;
 }

@@ -5,8 +5,8 @@ import java.time.LocalDateTime;
 
 @Data
 public class ResidenceApplicationSchedule {
-    private Integer id;
-    private Integer year;
+    private int id;
+    private int year;
     private String term;
     private String name;
     private LocalDateTime stayStartdate;
