@@ -3,6 +3,6 @@ package com.choongang.univ.barrierfree.rental.dto;
 import lombok.Data;
 
 @Data
-public class BarrierfreeRentalRentalRecordDto {
+public class BfRentalDisabledTypeDto {
 
 }
