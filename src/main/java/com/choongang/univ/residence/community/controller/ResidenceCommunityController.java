@@ -21,4 +21,11 @@ public class ResidenceCommunityController {
 
     }
 
+    @RequestMapping("writeArticlePage")
+    public String writeArticlePage() {
+
+        return "residence/community/writeArticlePage";
+
+    }
+
 }
