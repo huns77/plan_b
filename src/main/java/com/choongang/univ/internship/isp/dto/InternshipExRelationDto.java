@@ -9,7 +9,7 @@ public class InternshipExRelationDto {
     private int id;
     private int exRelationId;
     private String exRelationName;
-    private String CeoName;
+    private String ceoName;
     private String phone;
     private String email;
     private String address;

@@ -27,12 +27,39 @@ public class ExRelationController {
     }
 
     @RequestMapping("registerInfoPage")
-    public String registerInfoPage(HttpSession session, Model model, @RequestParam("id") int id){
+    public String registerInfoPage(HttpSession session, Model model){
         ExRelationDto exRelationDto = (ExRelationDto)session.getAttribute("exRelationLoginInfo");
-        model.addAttribute("exRelationInfo", exRelationDto);
-        
-        return "internship/isp/exrelation/registerInfoPage?id=" + exRelationDto.getAccountName();
+
+        if (exRelationDto == null) {
+            return "/portal/auth/login/exRelationLoginPage";  // 세션에 로그인 정보 없음
+        }
+
+        InternshipExRelationDto internshipExRelationDto = exRelationService.getMyExRelationInfo(exRelationDto.getId());
+        model.addAttribute("exRelationInfo", internshipExRelationDto);
+        model.addAttribute("exRelationLoginInfo", exRelationDto);
+
+        if (internshipExRelationDto == null) {
+            return "internship/isp/exrelation/registerInfoPage";  // 정보가 아직 등록되지 않은 경우
+        } else {
+            return "redirect:/internship/isp/exrelation/myInfoPage?id=" + internshipExRelationDto.getId();
+        }
     }
+
+    @RequestMapping("myInfoPage")
+    public String myInfoPage(HttpSession session, Model model){
+        ExRelationDto exRelationDto = (ExRelationDto)session.getAttribute("exRelationLoginInfo");
+
+        if (exRelationDto == null) {
+            return "/portal/auth/login/exRelationLoginPage";  // 세션에 로그인 정보 없음
+        }
+
+        InternshipExRelationDto internshipExRelationDto = exRelationService.getMyExRelationInfo(exRelationDto.getId());
+        model.addAttribute("exRelationInfo", internshipExRelationDto);
+        model.addAttribute("exRelationLoginInfo", exRelationDto);
+
+        return "internship/isp/exrelation/myInfoPage";
+    }
+
 
     @RequestMapping("internshipManagement")
     public String internshipManagement(){
