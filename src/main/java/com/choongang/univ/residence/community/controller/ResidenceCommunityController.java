@@ -23,6 +23,21 @@ public class ResidenceCommunityController {
 
     //
 
+    @RequestMapping("registerUserPage")
+    public String registerUserPage() {
+
+        return "residence/community/residenceCommunityRegisterUserPage";
+
+    }
+
+    // [ explanations ]
+
+    // 기숙사 커뮤니티 회원 등록 전용 페이지 (모달 페이지로 수정될 수 있음)
+
+    // html 뷰
+
+    //
+
     @RequestMapping("boardPage")
     public String boardPage(
         @RequestParam("boardId") int boardId
