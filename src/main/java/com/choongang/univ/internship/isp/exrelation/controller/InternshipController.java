@@ -33,15 +33,16 @@ public class InternshipController {
         
             // 준형님 정보 빼오기
             ExRelationDto exRelationDto = (ExRelationDto)session.getAttribute("exRelationLoginInfo");
-        
+
             // 우리쪽 정보 삽입된 Dto
             InternshipExRelationDto internshipExRelationDto = exRelationService.getMyExRelationInfo(exRelationDto.getId());
             model.addAttribute("exRelationInfo", internshipExRelationDto);
+            model.addAttribute("exRelationLoginInfo", exRelationDto);
 
             // 정보등록로직
             internshipService.createRecruit(ispRecruitDto);
 
-            return "redirect:/internship/isp/exrelation/internshipManagement";
+            return "redirect:/internship/isp/exrelation/internshipManagement?id=" + exRelationDto.getId();
     }
 
 
