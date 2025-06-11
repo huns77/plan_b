@@ -2,6 +2,7 @@ package com.choongang.univ.job.program.dto;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 
 import lombok.Data;
 
@@ -25,4 +26,6 @@ public class JobProgramDto {
     private String contactEmail;
     private String contactPhone;
     private LocalDateTime createdAt;
+
+    private List<JobProgramDetailImageDto> detailImageList;
 }
