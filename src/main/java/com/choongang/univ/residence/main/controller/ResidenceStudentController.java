@@ -32,7 +32,7 @@ public class ResidenceStudentController {
     }
 
 
-    @RequestMapping("residenceStudentReadFeePage")
+    @RequestMapping("residenceStudentReadArticlePage")
     public String residenceStudentReadFeePage(){
 
         return "residence/student/residenceStudentReadFeePage";
