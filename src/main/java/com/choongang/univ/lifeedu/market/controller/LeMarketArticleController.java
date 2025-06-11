@@ -26,7 +26,7 @@ public class LeMarketArticleController {
     private LeMarketArticleService articleService;
 
     // 일반게시글
-        // 리스트 보여주기
+        // 공지 게시판 보여주기
     @RequestMapping("market")
     public String market(Model model){
         
