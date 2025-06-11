@@ -8,6 +8,7 @@ import com.choongang.univ.lifeedu.notice.dto.LeNoticeDto;
 
 @Mapper
 public interface LeNoticeMapper {
+    // 공지사항 작성
     public void createLeNotice(LeNoticeDto leNoticeDto);
     // 공지사항 전체 조회
     public List<LeNoticeDto> findAll();
