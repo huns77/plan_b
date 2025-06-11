@@ -26,7 +26,7 @@ public class ResidenceManageServiceImpl {
                 ResidenceRoomDto room = ResidenceRoomDto.builder()
                         .buildingId(building.getId())
                         .number(100 * (floors + 1) + number + 1)
-                        .floors(floors)
+                        .floors(floors + 1)
                         .build();
 
                 manageSqlMapper.createRoom(room);
