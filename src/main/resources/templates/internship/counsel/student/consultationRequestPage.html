@@ -9,6 +9,87 @@
 
     <title>internshipStudentPage</title>
     <script>
+    function renderCalendar(year, month) {
+        const firstDate = new Date(year, month, 1);
+        const lastDate = new Date(year, month + 1, 0);
+        const totalDays = lastDate.getDate();
+        const firstDay = firstDate.getDay();
+
+        const calendarList = document.getElementById("calendarList");
+        const template = document.querySelector("#week-template .week-row");
+        calendarList.innerHTML = "";
+
+        document.getElementById("calendarMonth").innerText = month + 1;
+        document.getElementById("calendarMonth").value = month;
+        document.getElementById("calendarYear").value = year;
+
+        let dayCount = 1;
+        let started = false;
+
+        while (dayCount <= totalDays) {
+            const weekClone = template.cloneNode(true);
+            const dayCells = weekClone.querySelectorAll(".day-cell");
+
+            for (let i = 0; i < 7; i++) {
+                const cell = dayCells[i];
+
+                if (!started && i < firstDay) {
+                    cell.innerText = "";
+                    continue;
+                }
+
+                if (dayCount > totalDays) {
+                    cell.innerText = "";
+                    continue;
+                }
+
+                cell.innerText = dayCount;
+                const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(dayCount).padStart(2, '0')}`;
+                cell.dataset.date = dateStr;
+
+                cell.addEventListener("click", () => clickCalendar(dateStr));
+
+                dayCount++;
+                started = true;
+            }
+
+            calendarList.appendChild(weekClone);
+        }
+    }
+
+    function clickCalendar(dateStr){
+        
+    }
+
+    function calendar() {
+        const now = new Date();
+        renderCalendar(now.getFullYear(), now.getMonth());
+    }
+
+    function previousMonth() {
+        const month = parseInt(document.getElementById("calendarMonth").value);
+        const year = parseInt(document.getElementById("calendarYear").value);
+        const newDate = new Date(year, month - 1, 1);
+        renderCalendar(newDate.getFullYear(), newDate.getMonth());
+    }
+
+    function nextMonth() {
+        const month = parseInt(document.getElementById("calendarMonth").value);
+        const year = parseInt(document.getElementById("calendarYear").value);
+        const newDate = new Date(year, month + 1, 1);
+        renderCalendar(newDate.getFullYear(), newDate.getMonth());
+    }
+    
+    function clickCalendar(dateStr){
+        fetch("api/internship/counsel/student")
+
+    }
+
+    window.addEventListener("DOMContentLoaded",()=>{
+        calendar();
+            
+        });
+    
         
     </script>
 
@@ -212,14 +293,25 @@
                                         </div>
                                     </div>
         
+                                    <!-- 달력 -->
                                     <div class="row">
                                         <div class="col-6">
-                                            <div class="row ">
-                                                <div class="col-1"></div>
+                                            <div class="row pb-2">
+                                                <div class="col-1">
+                                                    
+                                                </div>
                                                 <div class="col-10 border">
-                                                    <div class="row">
-                                                        <div class="border-bottom col text-center">
-                                                            6월 
+                                                    <div class="row border-bottom">
+                                                        <div class="col-1">
+                                                            <i onclick="previousMonth()" class="bi bi-caret-left-fill"></i>
+                                                        </div>
+                                                        <div class=" fw-bold  col text-center">
+                                                            <span id="calendarMonth"></span>월 
+                                                            <input type="hidden" id="calendarYear">
+                                                        </div>
+                                                        
+                                                        <div class="col-1">
+                                                            <i onclick="nextMonth()" class="bi bi-caret-right-fill"></i>
                                                         </div>
                                                     </div>
                                                     <div class="row text-center">
@@ -246,29 +338,47 @@
                                                         </div>
                                                     </div>
                                                     
+                                                    <!-- 달력 날짜 -->
+                                                    <div class="row" >
+                                                        <div class="col" id="calendarList" >
+
+                                                        </div>
+                                                    </div>      
+                                                </div>
+                                                <div class="col-1">
                                                     
                                                 </div>
-                                               
-                                            </div>
-        
+
+                                            </div >
                                         </div>
                                     </div>
-        
+                                    <!-- 달력끝-->
                                 </div>
-        
-                                
+                                <div class="row pt-5">
+                                    <div class="col">
+
+                                    </div>
+                                </div>
                             </div>  
                         </div>
                     </div>
                 </div>
-    
-    
-    
-    
-    
             </div>
-        </div>
-    
+
+
+            <div id="week-template" class="d-none">
+                <div class="row text-center week-row " style="height: 2.5em;">
+                  <div class="col border day-cell pt-2 " style="color: red;"></div>
+                  <div class="col border day-cell pt-2" ></div>
+                  <div class="col border day-cell pt-2" ></div>
+                  <div class="col border day-cell pt-2" ></div>
+                  <div class="col border day-cell pt-2" ></div>
+                  <div class="col border day-cell pt-2" ></div>
+                  <div class="col border day-cell pt-2" style="color: blue;"></div>
+                </div>
+              </div>
+
+    </div>
         
         
     

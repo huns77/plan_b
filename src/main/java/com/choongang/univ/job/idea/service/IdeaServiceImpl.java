@@ -11,11 +11,8 @@ public class IdeaServiceImpl {
 
     @Autowired
     private IdeaMapper ideaMapper;
-
-    public void insertIdeaItem(IdeaDto ideaDto) {
-        // 아이디어 항목을 데이터베이스에 저장
-        ideaMapper.insertIdeaItem(ideaDto);
-    }
-
-
+    // 아이디어 등록 로직
+    public int insertIdea(IdeaDto ideaDto) {
+        return ideaMapper.insertIdea(ideaDto);
+    } 
 }
