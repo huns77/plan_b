@@ -6,9 +6,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import com.choongang.univ.internship.isp.admin.service.IspAdminServiceImpl;
 import com.choongang.univ.internship.isp.dto.InternshipExRelationDto;
+import com.choongang.univ.internship.isp.exrelation.service.ExRelationServiceImpl;
 import com.choongang.univ.portal.dto.AdministrationDto;
 import com.choongang.univ.portal.dto.ExRelationDto;
 
@@ -19,7 +21,10 @@ import jakarta.servlet.http.HttpSession;
 public class IspAdminController {
     @Autowired
     public IspAdminServiceImpl ispAdminService;
+    @Autowired
+    public ExRelationServiceImpl exRelationService;
 
+    // 기관별 관리 페이지
     @RequestMapping("exRelationManagement")
     public String exRelationManagement(HttpSession session, Model model){
 
@@ -33,6 +38,18 @@ public class IspAdminController {
         model.addAttribute("exRelationInfoList", list);
 
         return "internship/isp/admin/exRelationManagement";
+    }
+
+    // 기관 활동 상세페이지
+    @RequestMapping("detailExRelationAct")
+    public String detailExRelationAct(Model model, @RequestParam("exRelationId") int exRelationId){
+            
+        // 우리쪽 정보 삽입된 Dto
+        InternshipExRelationDto internshipExRelationDto = exRelationService.getMyExRelationInfo(exRelationId);
+        model.addAttribute("exRelationInfo", internshipExRelationDto);
+
+
+        return "internship/isp/admin/detailExRelationAct";
     }
 
 }
