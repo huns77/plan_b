@@ -11,4 +11,16 @@ public class ArticleController {
     public String linkuMainBoard() {
         return "barrierFree/linku/linkuMainBoard";
     }
+
+    @RequestMapping("linkuFreeBoard")
+    public String linkuFreeBoard() {
+
+        return "barrierFree/linku/linkuFreeBoard";
+    }
+
+    @RequestMapping("linkuInformationBoard")
+    public String linkuInformationBoard() {
+
+        return "barrierFree/linku/linkuInformationBoard";
+    }
 }
