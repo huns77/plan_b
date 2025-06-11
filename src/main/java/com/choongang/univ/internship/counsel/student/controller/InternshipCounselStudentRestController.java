@@ -1,0 +1,11 @@
+package com.choongang.univ.internship.counsel.student.controller;
+
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping("api/internship/counsel/student")
+public class InternshipCounselStudentRestController {
+
+    
+}
