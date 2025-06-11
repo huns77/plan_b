@@ -14,4 +14,6 @@ public void resisterCounselSchedule(InternshipCounselScheduleDto internshipCouns
 public List<InternshipCounselScheduleDto> findAdministratorScheduleByAdministratorId(int administratorId);
 
 public void deleteCounselSchedule(int administratorId);
+
+public List<InternshipCounselScheduleDto> availableAllTime();
 }
