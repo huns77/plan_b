@@ -8,6 +8,7 @@ import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.choongang.univ.internship.group.dto.CommentDto;
 import com.choongang.univ.internship.group.dto.GroupDto;
 import com.choongang.univ.internship.group.recruit.mapper.GroupSqlMapper;
 import com.choongang.univ.internship.group.recruit.mapper.PracticeCategorySqlMapper;
@@ -28,7 +29,7 @@ public class GroupServiceImpl {
         groupSqlMapper.createRecruitArticle(groupDto);
     }
 
-    // 모집글 리스트 가져오기 (미완)
+    // 모집글 리스트 가져오기 (student 때문에 미완)
     public List<Map<String,Object>>getRecruitArticleList() {
         List<Map<String,Object>> recruitArticleList = new ArrayList<>();
         List<GroupDto> groupDtoList = groupSqlMapper.findAll();
@@ -43,6 +44,19 @@ public class GroupServiceImpl {
         return recruitArticleList;
 
     }    
+
+    // 모집글 정보 가져오는 베이스(student 때문에 미완)
+    public Map<String,Object> getRecruitArticle(int id) {
+        groupSqlMapper.increaseReadCount(id);
+        Map<String,Object> map = new HashMap<>();
+        GroupDto groupDto = groupSqlMapper.findArticleById(id);
+        
+        List<CommentDto> commentDto = recruitCommentMapper.findCommentById(id);
+        map.put("groupDto", groupDto);
+
+        map.put("commentDto" , commentDto);
+        return map;
+    }
 
 
 }
