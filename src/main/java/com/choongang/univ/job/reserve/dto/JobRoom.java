@@ -1,5 +1,7 @@
 package com.choongang.univ.job.reserve.dto;
 
+import java.time.LocalDateTime;
+
 import lombok.Data;
 
 @Data
@@ -12,5 +14,6 @@ public class JobRoom {
     private String img;
     private String floor;
     private String type;
+    private LocalDateTime createdAt;
 
 }
