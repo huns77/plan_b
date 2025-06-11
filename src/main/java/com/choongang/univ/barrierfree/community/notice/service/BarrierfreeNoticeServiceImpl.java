@@ -1,9 +1,6 @@
 package com.choongang.univ.barrierfree.community.notice.service;
 
-import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -36,5 +33,16 @@ public class BarrierfreeNoticeServiceImpl {
     public BarrierfreeNoticeDto getNextNotice(int id) {
         return noticeSqlMapper.findNextNotice(id);
     }
+
+    // 리스트 페이징 + 검색 조건
+    public List<BarrierfreeNoticeDto> getNoticeListPage(int offset, int limit, String searchOption, String searchWord) {
+        return noticeSqlMapper.selectNoticeListPage(offset, limit, searchOption, searchWord);
+    }
+
+    // 총 개수 계산 + 검색 조건
+    public int getNoticeTotalCount(String searchOption, String searchWord) {
+        return noticeSqlMapper.countNotice(searchOption, searchWord);
+    }
+
     
 }

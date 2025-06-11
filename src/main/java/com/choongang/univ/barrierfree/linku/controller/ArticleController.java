@@ -7,20 +7,20 @@ import org.springframework.web.bind.annotation.RequestMapping;
 @RequestMapping("barrierFree/linku")
 public class ArticleController {
 
-    @RequestMapping("linkuMainBoard")
-    public String linkuMainBoard() {
-        return "barrierFree/linku/linkuMainBoard";
+    @RequestMapping("linkuMainBoardPage")
+    public String linkuMainBoardPage() {
+        return "barrierFree/linku/linkuMainBoardPage";
     }
 
-    @RequestMapping("linkuFreeBoard")
-    public String linkuFreeBoard() {
+    @RequestMapping("linkuFreeBoarPage")
+    public String linkuFreeBoardPage() {
 
-        return "barrierFree/linku/linkuFreeBoard";
+        return "barrierFree/linku/linkuFreeBoardPage";
     }
 
-    @RequestMapping("linkuInformationBoard")
-    public String linkuInformationBoard() {
+    @RequestMapping("linkuInformationBoardPage")
+    public String linkuInformationBoardPage() {
 
-        return "barrierFree/linku/linkuInformationBoard";
+        return "barrierFree/linku/linkuInformationBoardPage";
     }
 }

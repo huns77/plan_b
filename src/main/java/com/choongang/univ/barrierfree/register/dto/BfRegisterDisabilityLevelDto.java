@@ -4,6 +4,6 @@ import lombok.Data;
 
 @Data
 public class BfRegisterDisabilityLevelDto {
-    public int id;
-    public String dsLevelName;
+    private int id;
+    private String dsLevelName;
 }
