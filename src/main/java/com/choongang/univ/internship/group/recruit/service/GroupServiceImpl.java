@@ -1,8 +1,91 @@
 package com.choongang.univ.internship.group.recruit.service;
 
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.choongang.univ.internship.group.dto.CommentDto;
+import com.choongang.univ.internship.group.dto.GroupDto;
+import com.choongang.univ.internship.group.dto.GroupMemberDto;
+import com.choongang.univ.internship.group.recruit.mapper.GroupMemberSqlMapper;
+import com.choongang.univ.internship.group.recruit.mapper.GroupSqlMapper;
+import com.choongang.univ.internship.group.recruit.mapper.PracticeCategorySqlMapper;
+import com.choongang.univ.internship.group.recruit.mapper.RecruitCommentSqlMapper;
 
 @Service
 public class GroupServiceImpl {
+    
+    @Autowired
+    private GroupSqlMapper groupSqlMapper;
+    @Autowired
+    private PracticeCategorySqlMapper practiceCategoryMapper;
+    @Autowired
+    private RecruitCommentSqlMapper recruitCommentMapper;
+    @Autowired
+    private GroupMemberSqlMapper groupMemberSqlMapper;
+
+    // 모집글 작성
+
+    @Transactional
+    public void writeRecruitArticle(GroupDto groupDto) {
+        //등록하고
+        groupSqlMapper.createRecruitArticle(groupDto);
+        //그룹 생성 ㅇㅇ
+        int groupId = groupDto.getId();
+        //dto
+        GroupMemberDto memberDto = new GroupMemberDto();
+        //그룹id 지정
+        memberDto.setGroupId(groupId);
+        //학생 지정
+        memberDto.setStudentId(groupDto.getStudentId());
+        //해당 학생 리더 지정
+        memberDto.setIsLeader("Y");
+        //그룹에 넣기
+        groupMemberSqlMapper.insertGroupMember(memberDto);
+
+    }
+
+    // 모집글 리스트 가져오기 (student 때문에 미완)
+    public List<Map<String,Object>>getRecruitArticleList() {
+        List<Map<String,Object>> recruitArticleList = new ArrayList<>();
+        List<GroupDto> groupDtoList = groupSqlMapper.findAll();
+        
+        for(GroupDto groupDto:groupDtoList) {
+            Map<String,Object> map = new HashMap<>();
+            int commentCount = groupSqlMapper.showCommentCountAtRecruitList(groupDto.getId());
+            map.put("groupDto", groupDto);
+            map.put("commentCountValue", commentCount);
+            recruitArticleList.add(map);
+        }
+        return recruitArticleList;
+
+    }    
+
+    // 모집글 정보 가져오는 베이스(student 때문에 미완)
+    public Map<String,Object> getRecruitArticle(int id) {
+        groupSqlMapper.increaseReadCount(id);
+        Map<String,Object> map = new HashMap<>();
+        GroupDto groupDto = groupSqlMapper.findArticleById(id);
+        
+        List<CommentDto> commentDto = recruitCommentMapper.findCommentById(id);
+        map.put("groupDto", groupDto);
+
+        map.put("commentDto" , commentDto);
+        return map;
+    }
+
+    public void deleteRecruitArticle(int id) {
+        groupSqlMapper.deleteRecruitArticleById(id);
+    }
+
+    public void updateRecruitArticle(GroupDto groupDto) {
+        groupSqlMapper.updateRecruitArticleById(groupDto);
+    }
+
 
 }

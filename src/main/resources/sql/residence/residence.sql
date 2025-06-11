@@ -41,7 +41,7 @@ CREATE TABLE residence_room
 (
     id           INT PRIMARY KEY AUTO_INCREMENT,
     building_id  INT,
-    room_type_id INT      DEFAULT 0,
+    room_type_id INT      DEFAULT 1,
     number       INT,
     floors       INT,
     created_at   DATETIME DEFAULT NOW()
@@ -61,7 +61,8 @@ CREATE TABLE residence_room_type
 
 # 생활관 방 종류 삽입
 INSERT INTO residence_room_type (capacity, gender, room_size, room_content)
-VALUES (1, 'M', null, null),
+VALUES (0, null, null, null),
+       (1, 'M', null, null),
        (2, 'M', null, null),
        (4, 'M', null, null),
        (1, 'F', null, null),
@@ -84,21 +85,21 @@ DROP TABLE IF EXISTS residence_application_schedule;
 # 생활관 모집 일정
 CREATE TABLE residence_application_schedule
 (
-    id                           INT PRIMARY KEY AUTO_INCREMENT,
-    year                         INT,
-    term                         VARCHAR(50),
-    name                         VARCHAR(200),
-    stay_startdate               DATETIME,
-    stay_enddate                 DATETIME,
-    application_startdate        DATETIME,
-    application_enddate          DATETIME,
-    cancel_stay_startdate        DATETIME,
-    cancel_stay_enddate          DATETIME,
-    application_result_startdate DATETIME,
-    application_result_enddate   DATETIME,
-    assignment_result_startdate  DATETIME,
-    assignment_result_enddate    DATETIME,
-    created_at                   DATETIME DEFAULT NOW()
+    id                            INT PRIMARY KEY AUTO_INCREMENT,
+    year                          INT,
+    term                          VARCHAR(50),
+    name                          VARCHAR(200),
+    stay_start_date               DATETIME,
+    stay_end_date                 DATETIME,
+    application_start_date        DATETIME,
+    application_end_date          DATETIME,
+    cancel_stay_start_date        DATETIME,
+    cancel_stay_end_date          DATETIME,
+    application_result_start_date DATETIME,
+    application_result_end_date   DATETIME,
+    assignment_result_start_date  DATETIME,
+    assignment_result_end_date    DATETIME,
+    created_at                    DATETIME DEFAULT NOW()
 );
 
 DROP TABLE IF EXISTS residence_application;

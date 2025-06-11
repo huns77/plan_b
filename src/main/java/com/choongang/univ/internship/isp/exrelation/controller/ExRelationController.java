@@ -1,13 +1,16 @@
 package com.choongang.univ.internship.isp.exrelation.controller;
 
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 
 import com.choongang.univ.internship.isp.dto.InternshipExRelationDto;
+import com.choongang.univ.internship.isp.dto.IspRecruitDto;
 import com.choongang.univ.internship.isp.exrelation.service.ExRelationServiceImpl;
+import com.choongang.univ.internship.isp.exrelation.service.InternshipServiceImpl;
 import com.choongang.univ.portal.dto.ExRelationDto;
 
 import jakarta.servlet.http.HttpSession;
@@ -19,13 +22,27 @@ import org.springframework.ui.Model;
 public class ExRelationController {
     @Autowired
     private ExRelationServiceImpl exRelationService;
+    @Autowired
+    private InternshipServiceImpl internshipService;
 
     // ////////////// 페이지 이동 ///////////////////
     @RequestMapping("internshipRegister")
-    public String internshipRegister(){
+    public String internshipRegister(HttpSession session, Model model){
+
+        ExRelationDto exRelationDto = (ExRelationDto)session.getAttribute("exRelationLoginInfo");
+
+        if (exRelationDto == null) {
+            return "/portal/auth/login/exRelationLoginPage";  // 세션에 로그인 정보 없음
+        }
+
+        InternshipExRelationDto internshipExRelationDto = exRelationService.getMyExRelationInfo(exRelationDto.getId());
+        model.addAttribute("exRelationInfo", internshipExRelationDto);
+        model.addAttribute("exRelationLoginInfo", exRelationDto);
+
         return "internship/isp/exrelation/internshipRegister";
     }
 
+    // 업체 정보 등록 페이지
     @RequestMapping("registerInfoPage")
     public String registerInfoPage(HttpSession session, Model model){
         ExRelationDto exRelationDto = (ExRelationDto)session.getAttribute("exRelationLoginInfo");
@@ -61,8 +78,23 @@ public class ExRelationController {
     }
 
 
+    // 실습모집현황 페이지
     @RequestMapping("internshipManagement")
-    public String internshipManagement(){
+    public String internshipManagement(HttpSession session, Model model){
+
+        ExRelationDto exRelationDto = (ExRelationDto)session.getAttribute("exRelationLoginInfo");
+
+        if (exRelationDto == null) {
+            return "/portal/auth/login/exRelationLoginPage";  // 세션에 로그인 정보 없음
+        }
+
+        InternshipExRelationDto internshipExRelationDto = exRelationService.getMyExRelationInfo(exRelationDto.getId());
+        model.addAttribute("exRelationInfo", internshipExRelationDto);
+        model.addAttribute("exRelationLoginInfo", exRelationDto);
+    
+        List<IspRecruitDto> recruitList = internshipService.getMyRecruit(exRelationDto.getId());
+        model.addAttribute("recruitList", recruitList);
+
         return "internship/isp/exrelation/internshipManagement";
     }
 

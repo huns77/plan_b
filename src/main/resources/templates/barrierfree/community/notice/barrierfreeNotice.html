@@ -59,17 +59,41 @@
 
             <!-- Main content -->
             <div class="col mt-4 ms-4 me-4">
-                <h2>공지사항</h2>
+                <h2 class="mt-4 mb-3">공지사항</h2>
 
-                <table class="table table-striped table-hover">
+                <!-- 검색 -->
+                <form th:action="@{/barrierFree/notice}" method="get"
+                    class="d-flex justify-content-end align-items-center my-3">
+
+                    <!-- 검색 조건 -->
+                    <select class="form-select me-2" name="searchOption" style="width: 120px; height: 38px;">
+                        <option value="title_content" th:selected="${searchOption == 'title_content'}">전체</option>
+                        <option value="title" th:selected="${searchOption == 'title'}">제목</option>
+                        <option value="content" th:selected="${searchOption == 'content'}">내용</option>
+                    </select>
+
+                    <!-- 검색창 -->
+                    <input th:value="${param.searchWord}" name="searchWord" type="text" class="form-control me-2"
+                        style="width: 300px; height: 38px;" placeholder="검색어를 입력하세요" />
+
+                    <!-- 검색 버튼 -->
+                    <button class="btn btn-secondary" type="submit" style="width: 90px; height: 38px;">검색</button>
+
+                </form>
+
+                <div class="text-muted small mx-2">
+                    총 게시물 개수: <span th:text="${totalCount}"></span>건
+                </div>
+
+                <table class="table table-hover">
                     <thead>
                         <tr>
-                        <th scope="col">글번호</th>
-                        <th scope="col">제목</th>
-                        <th scope="col">작성자</th>
-                        <th scope="col">작성일</th>
-                        <th scope="col">첨부</th>
-                        <th scope="col">조회수</th>
+                            <th scope="col">글번호</th>
+                            <th scope="col">제목</th>
+                            <th scope="col">작성자</th>
+                            <th scope="col">작성일</th>
+                            <th scope="col">첨부</th>
+                            <th scope="col">조회수</th>
                         </tr>
                     </thead>
                     <tbody class="table-group-divider">
@@ -84,18 +108,44 @@
                             <th scope="row"></th>
                             <th scope="row" th:text="${notice.readCount}"></th>
                         </tr>
-                    </tbody>
-                </table>
-            
-            </div>
-        </div>
+            </tbody>
+            </table>
+            <div class="d-flex justify-content-center my-3">
+                <nav aria-label="페이지 네비게이션">
+                    <ul class="pagination my-0">
+                        <!-- 이전 버튼 -->
+                        <li class="page-item" th:classappend="${currentPage <= 1} ? 'disabled'">
+                            <a class="page-link" th:if="${currentPage > 1}"
+                                th:href="|/barrierFree/notice?page=${currentPage - 1}|">&lt;</a>
+                            <span class="page-link" th:if="${currentPage <= 1}">&lt;</span>
+                        </li>
 
-        <!-- Footer -->
-        <div class="row gx-0">
-            <div class="col-12">
-                <div th:replace="~{common/studentFooter::studentFooter}"></div>
+                        <!-- 페이지 번호 -->
+                        <li th:each="i : ${#numbers.sequence(startPage, endPage)}" class="page-item"
+                            th:classappend="${currentPage == i} ? 'active'">
+                            <a class="page-link" th:text="${i}" th:href="|/barrierFree/notice?page=${i}|"></a>
+                        </li>
+
+                        <!-- 다음 버튼 -->
+                        <li class="page-item" th:classappend="${currentPage >= lastPage} ? 'disabled'">
+                            <a class="page-link" th:if="${currentPage < lastPage}"
+                                th:href="|/barrierFree/notice?page=${currentPage + 1}|">&gt;</a>
+                            <span class="page-link" th:if="${currentPage >= lastPage}">&gt;</span>
+                        </li>
+                    </ul>
+                </nav>
             </div>
+
+
         </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="row gx-0">
+        <div class="col-12">
+            <div th:replace="~{common/studentFooter::studentFooter}"></div>
+        </div>
+    </div>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
