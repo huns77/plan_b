@@ -83,5 +83,9 @@ public class GroupServiceImpl {
         groupSqlMapper.deleteRecruitArticleById(id);
     }
 
+    public void updateRecruitArticle(GroupDto groupDto) {
+        groupSqlMapper.updateRecruitArticleById(groupDto);
+    }
+
 
 }
