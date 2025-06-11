@@ -12,6 +12,8 @@ public interface BarrierfreeRegisterSqlMapper {
 
     public void createDisabilityInfo(BfRegisterDisabilityInfoDto disabilityInfoDto);
 
+    public BfRegisterDisabilityStudentDto findDisabilityStudentByFindStdId(int findStdId);
+
 
 
 
