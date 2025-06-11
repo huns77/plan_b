@@ -35,7 +35,7 @@ public class LeMarketArticleService {
         for(LeMarketArticleDto leMarketArticleDto : articleDtoList){
             Map<String, Object> map = new HashMap<>();
             LeStudentDto leStudentDto = leEduStudentSqlMapper.findStudentById(leMarketArticleDto.getStudentId());
-            map.put("lestudentDto", leStudentDto);
+            map.put("leStudentDto", leStudentDto);
             map.put("leMarketArticleDto", leMarketArticleDto);
             
             articleList.add(map);
