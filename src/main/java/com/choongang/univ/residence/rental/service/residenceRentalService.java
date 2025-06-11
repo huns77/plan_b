@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.choongang.univ.residence.rental.dto.residenceRentalItemCategoryDTO;
+import com.choongang.univ.residence.rental.dto.residenceRentalItemDTO;
 import com.choongang.univ.residence.rental.dto.residenceRentalItemDetailedCategoryDTO;
 import com.choongang.univ.residence.rental.mapper.residenceRentalMapper;
 
@@ -24,5 +25,19 @@ public class residenceRentalService {
 
     public List<residenceRentalItemDetailedCategoryDTO> findAllMiddleCategoryNames(){
         return residenceRentalMapper.findAllMiddleCategoryNames();
+    }
+    public List<residenceRentalItemDetailedCategoryDTO> getMiddleCategoryByBigCategoryId(int id){
+        return residenceRentalMapper.findMiddleCategoryByBigCategoryId(id);
+    }
+    
+    public void registerRentalItem(residenceRentalItemDTO rentalItemDTO){
+        residenceRentalMapper.registerRentalItem(rentalItemDTO);
+    }
+    public void saveDetailedItem(int id, String name){
+        residenceRentalMapper.createDetailedItem(id, name);
+    }
+
+    public List<residenceRentalItemDTO> getModelCategoryByMiddleCategoryId(int id){
+        return residenceRentalMapper.findModelCategoryByMiddleCategoryId(id);
     }
 }

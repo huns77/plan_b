@@ -3,8 +3,12 @@ package com.choongang.univ.residence.rental.mapper;
 import java.util.List;
 
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
+
 import com.choongang.univ.residence.rental.dto.residenceRentalItemCategoryDTO;
+import com.choongang.univ.residence.rental.dto.residenceRentalItemDTO;
 import com.choongang.univ.residence.rental.dto.residenceRentalItemDetailedCategoryDTO;
+import com.choongang.univ.residence.rental.dto.residenceRentalItemImageDTO;
 
 @Mapper
 public interface residenceRentalMapper {
@@ -14,6 +18,20 @@ public interface residenceRentalMapper {
     // 중분류 저장
     public void saveMiddleCategory(residenceRentalItemDetailedCategoryDTO rentalItemDetailedCategoryDTO);
 
-    // 중분류 리스트 불러오기
+    // 중분류 전체 리스트 불러오기
     public List<residenceRentalItemDetailedCategoryDTO> findAllMiddleCategoryNames();
+
+    // 대분류에 따른 중분류 리스트 불러오기
+    public List<residenceRentalItemDetailedCategoryDTO> findMiddleCategoryByBigCategoryId(int id);
+
+    // 물품 등록
+    public void registerRentalItem(residenceRentalItemDTO rentalItemDTO);
+
+    // 물품 상세 이름 등록
+    public void createDetailedItem(@Param("itemId")int itemId, @Param("name")String name);
+
+    public List<residenceRentalItemDTO> findModelCategoryByMiddleCategoryId(int id);
+
+    // 사진 저장
+    void saveRentalImage(residenceRentalItemImageDTO dto);
 }

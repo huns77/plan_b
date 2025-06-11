@@ -1,0 +1,47 @@
+package com.choongang.univ.job.idea.controller;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.RequestMapping;
+
+import com.choongang.univ.job.idea.dto.IdeaDto;
+import com.choongang.univ.job.idea.service.IdeaServiceImpl;
+import com.choongang.univ.portal.dto.StudentDto;
+
+import jakarta.servlet.http.HttpSession;
+
+@RequestMapping("job/idea")
+@Controller
+public class IdeaItemController {
+
+    @Autowired 
+    private IdeaServiceImpl ideaService;
+
+    // 아이디어 항목을 등록하는 페이지로 이동
+    @RequestMapping("ideaMainPage")
+    public String ideaMainPage() {
+        return "job/idea/ideaMainPage";
+    }
+
+    @RequestMapping("itemInsertPage")
+    public String itemInsertPage() {
+        return "job/idea/itemInsertPage"; // templates/job/idea/itemInsertPage.html
+    }
+
+    @RequestMapping("ideaInsertProcess")
+        public String ideaInsertProcess(HttpSession session, @ModelAttribute("ideaDto") IdeaDto ideaDto) {
+        // 1. 세션에서 로그인한 사용자 정보 꺼내기
+        StudentDto studentDto = (StudentDto) session.getAttribute("studentLoginInfo");
+        if (studentDto == null) {
+            // 로그인 정보가 없으면 로그인 페이지로 리다이렉트
+            return "redirect:/login";
+        }
+        ideaDto.setCreatorId(studentDto.getId()); // 세션에서 가져온 사용자 ID를 아이디어 DTO에 설정
+        ideaService.insertIdea(ideaDto);
+        return "redirect:/job/idea/ideaMainPage";
+    }
+}
+
+
+

@@ -6,7 +6,6 @@ import com.choongang.univ.job.idea.dto.IdeaDto;
 
 @Mapper
 public interface IdeaMapper {
-
-    public void insertIdeaItem(IdeaDto ideaDto);
-
+    public int insertIdea(IdeaDto ideaDto);
+   
 }
