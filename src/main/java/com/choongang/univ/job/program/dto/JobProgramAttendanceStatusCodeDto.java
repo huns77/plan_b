@@ -3,7 +3,7 @@ package com.choongang.univ.job.program.dto;
 import lombok.Data;
 
 @Data
-public class JobAttendanceStatusCodeDto {
+public class JobProgramAttendanceStatusCodeDto {
     private String statusCode;
     private String statusName;
 }
