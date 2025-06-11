@@ -22,7 +22,9 @@ public class ExRelationServiceImpl {
     }
 
     // 외부업체 정보 수정
-    
+    public void updateMyExRelationInfo(InternshipExRelationDto internshipExRelationDto){
+        exRelationSqlMapper.updateMyExRelationInfoByExRelationId(internshipExRelationDto);
+    }
 
 
 }
