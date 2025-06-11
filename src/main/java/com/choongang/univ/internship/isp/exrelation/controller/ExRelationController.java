@@ -1,8 +1,12 @@
 package com.choongang.univ.internship.isp.exrelation.controller;
 
+import java.io.File;
+import java.io.IOException;
 import java.util.List;
+import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -16,10 +20,17 @@ import com.choongang.univ.portal.dto.ExRelationDto;
 import jakarta.servlet.http.HttpSession;
 
 import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
 
 @RequestMapping("internship/isp/exrelation")
 @Controller
 public class ExRelationController {
+    @Autowired
+    @Qualifier("fileRootPath")
+    private String fileRootPath;
+
+
     @Autowired
     private ExRelationServiceImpl exRelationService;
     @Autowired
@@ -125,7 +136,25 @@ public class ExRelationController {
 
     // 정보 등록
     @RequestMapping("registerInfoProcess")
-    public String registerInfoProcess(@ModelAttribute InternshipExRelationDto internshipExRelationDto){
+    public String registerInfoProcess(
+            @ModelAttribute InternshipExRelationDto internshipExRelationDto,
+            @RequestParam("logoImageFile") MultipartFile logoImageFile) throws IOException {
+
+        // 파일 저장 처리
+        if (logoImageFile != null && !logoImageFile.isEmpty()) {
+            String saveDir = fileRootPath + "/internship/exRelation";
+            File dir = new File(saveDir);
+            if (!dir.exists()) dir.mkdirs();
+
+            String fileName = UUID.randomUUID() + "_" + logoImageFile.getOriginalFilename();
+            String savePath = saveDir + "/" + fileName;
+
+            logoImageFile.transferTo(new File(savePath));
+
+            // 2. 경로를 DTO에 저장
+            internshipExRelationDto.setLogoImage("/upload/internship/exRelation/" + fileName);
+        }
+
         exRelationService.registerExRelationInfo(internshipExRelationDto);
         return "redirect:/internship/isp/exrelation/registerInfoPage";
     }
