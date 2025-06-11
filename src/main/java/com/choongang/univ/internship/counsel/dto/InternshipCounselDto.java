@@ -8,7 +8,7 @@ import lombok.Data;
 public class InternshipCounselDto {
     private int id;
 	private int studentId;
-	private int counselCategoryId;
+	private String counselCategory;
 	private int counselTimeId;
 	private String content;
 	private String process;

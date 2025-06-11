@@ -49,4 +49,7 @@ public interface LeEduStudentSqlMapper {
     
     // 전체 수강 가능한 강의 목록 찾기
     public List<LeLectureSectionDto> findLectureApplyList();
+
+    // 고지서 출력 정보 찾기
+    public LePaymentDto findPaymentInfo();
 }

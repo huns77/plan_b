@@ -2,11 +2,13 @@ package com.choongang.univ.residence.main.service;
 
 import com.choongang.univ.residence.main.dto.ResidenceBuildingDto;
 import com.choongang.univ.residence.main.dto.ResidenceRoomDto;
+import com.choongang.univ.residence.main.dto.ResidenceRoomTypeDto;
 import com.choongang.univ.residence.main.mapper.ManageSqlMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class ResidenceManageServiceImpl {
@@ -36,5 +38,24 @@ public class ResidenceManageServiceImpl {
 
     public List<ResidenceBuildingDto> getBuildings(int page) {
         return manageSqlMapper.findAllBuilding((page - 1) * PAGE_COUNT, PAGE_COUNT);
+    }
+
+    public List<ResidenceRoomTypeDto> getRoomTypes() {
+        return manageSqlMapper.findAllRoomType();
+    }
+
+    public List<Map<String, Object>> getRooms(int buildingId) {
+        return manageSqlMapper.findAllRoomByBuildingId(buildingId);
+    }
+
+    public void setRoomsType(int roomTypeId, List<Integer> roomIdList) {
+        roomIdList.forEach(id -> {
+            ResidenceRoomDto room = ResidenceRoomDto.builder()
+                    .id(id)
+                    .roomTypeId(roomTypeId)
+                    .build();
+            
+            manageSqlMapper.updateRoomType(room);
+        });
     }
 }
