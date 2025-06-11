@@ -18,9 +18,9 @@ public class GroupServiceImpl {
     
     @Autowired
     private GroupSqlMapper groupSqlMapper;
-
+    @Autowired
     private PracticeCategorySqlMapper practiceCategoryMapper;
-
+    @Autowired
     private RecruitCommentSqlMapper recruitCommentMapper;
 
     // 모집글 작성
