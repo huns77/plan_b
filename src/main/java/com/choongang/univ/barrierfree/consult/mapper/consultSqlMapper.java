@@ -4,11 +4,18 @@ import java.util.List;
 
 import org.apache.ibatis.annotations.Mapper;
 
+import com.choongang.univ.barrierfree.consult.dto.CounselorDto;
 import com.choongang.univ.barrierfree.consult.dto.CounselorTypeDto;
+import com.choongang.univ.barrierfree.consult.dto.EducationDto;
+import com.choongang.univ.barrierfree.consult.dto.ExperienceDto;
 
 @Mapper
 public interface consultSqlMapper {
-
+    //상담사 관련
+    public void createCounselor(CounselorDto counselorDto);
+    public void createdCounselorEdu(EducationDto educationDto);
+    public void createCounselorExp(ExperienceDto experienceDto);
+    
     //취미관련
     public List<CounselorTypeDto> selectType();
 }

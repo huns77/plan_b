@@ -1,5 +1,6 @@
 package com.choongang.univ.lifeedu.edu.controller;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -8,6 +9,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.choongang.univ.lifeedu.edu.dto.LePaymentDto;
 import com.choongang.univ.lifeedu.edu.service.LeEduStudentServiceImpl;
 
 @RestController
@@ -44,4 +46,32 @@ public class RestEducontroller {
 
         return lectureApplyData;
     }
+
+    @RequestMapping("showRefundInfo")
+    public Map<String, Object> showRefundInfo(@RequestParam("paymentId") int paymentId) {
+        Map<String, Object> map = new HashMap<>();
+
+       
+
+        map.put("result", "success");
+        
+
+        return map;
+    }
+
+    @RequestMapping("showBillDetail")
+    public Map<String, Object> showBillDetail(@RequestParam("paymentId") int paymentId) {
+        Map<String, Object> map = new HashMap<>();
+        LePaymentDto lePaymentDto = leEduStudentService.getPaymentData(paymentId);
+
+        map.put("result", "success");
+        map.put("lePaymentDto", lePaymentDto);
+
+        return map;
+    }
+
+    // @RequestMapping("getUnpaidList")
+    // public Map<String, Object> getUnpaidList() {
+
+    // }
 }
