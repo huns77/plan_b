@@ -30,6 +30,7 @@ public class ResidenceManageController {
 
     @RequestMapping("/rooms")
     public String roomsPage(Model model) {
+        
         List<ResidenceBuildingDto> buildings = manageService.getBuildings(1);
         List<ResidenceRoomTypeDto> roomTypes = manageService.getRoomTypes();
 
