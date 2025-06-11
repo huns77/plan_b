@@ -45,7 +45,6 @@
             Object.entries(roomList).forEach(([floor, rooms]) => {
                 const divFloorList = document.querySelector("#template .divFloorList").cloneNode(true);
                 const divFloor = divFloorList.querySelector(".divFloor");
-
                 divFloor.innerText = `${floor}층`;
 
                 const divFloorRoomList = divFloorList.querySelector(".divFloorRoomList");
@@ -56,9 +55,7 @@
                     inputCheckboxRoom.value = room.id;
 
                     const spanRoomNumber = labelFloorRoom.querySelector(".spanRoomNumber");
-                    spanRoomNumber.innerText = `${room.number}`;
-                    spanRoomNumber.innerText += `(${room.capacity !== 0 ? `${room.capacity}인실` : `설정안됨`})`;
-
+                    spanRoomNumber.innerText = `${room.number}(${room.capacity !== 0 ? `${room.capacity}인실` : `설정안됨`})`;
 
                     if (room.gender) {
                         labelFloorRoom.classList.remove("btn-outline-secondary");
@@ -74,28 +71,29 @@
                         }
                     }
 
-
                     divFloorRoomList.appendChild(labelFloorRoom);
-                });
-
-                // 체크박스 설정
-                document.querySelectorAll(".inputCheckboxRoom").forEach(input => {
-                    input.addEventListener("change", () => {
-                        const label = input.closest("label");
-
-                        if (input.checked) {
-                            label.classList.add("btn-secondary");
-                            label.classList.remove("btn-outline-secondary");
-                        } else {
-                            label.classList.add("btn-outline-secondary");
-                            label.classList.remove("btn-secondary");
-                        }
-                    });
                 });
 
                 divRoomList.appendChild(divFloorRoomList);
             });
+
+            // 이벤트 위임: divRoomList에 한 번만 리스너 등록
+            divRoomList.addEventListener("change", (event) => {
+                if (event.target.classList.contains("inputCheckboxRoom")) {
+                    const label = event.target.closest("label");
+                    if (!label) return;
+
+                    if (event.target.checked) {
+                        label.classList.add("btn-secondary");
+                        label.classList.remove("btn-outline-secondary");
+                    } else {
+                        label.classList.add("btn-outline-secondary");
+                        label.classList.remove("btn-secondary");
+                    }
+                }
+            });
         }
+
 
         window.addEventListener("DOMContentLoaded", () => {
             const selectBuilding = document.getElementById("selectBuilding");
@@ -127,7 +125,7 @@
             });
         });
     </script>
-    <!--  <script src="/residence/manage/js/temp.js"></script>-->
+    <script src="/residence/manage/js/temp.js"></script>
 </head>
 <body class="vh-100 d-flex flex-column">
     <div th:replace="~{residence/manage/common/header::residenceAdminHeader}"></div>
@@ -184,7 +182,7 @@
             </div>
         </div>
         <label class="labelFloorRoom btn btn-outline-secondary">
-            <input class="inputCheckboxRoom" type="checkbox"/>
+            <input class="inputCheckboxRoom d-none" type="checkbox"/>
             <span class="spanRoomNumber">101 ()</span>
         </label>
     </div>

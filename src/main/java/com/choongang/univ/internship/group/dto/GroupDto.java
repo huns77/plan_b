@@ -9,7 +9,7 @@ import lombok.Data;
 @Data
 public class GroupDto {
     private int id;
-    private int practice_category_id;
+    private int practiceCategoryId;
     private int studentId;
     private String plan;
     private String title;
