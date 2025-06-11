@@ -15,10 +15,12 @@ import com.choongang.univ.internship.counsel.dto.InternshipCounselScheduleDto;
 import com.choongang.univ.portal.dto.AdministrationDto;
 
 import jakarta.servlet.http.HttpSession;
+import org.springframework.web.bind.annotation.RequestMethod;
+
 
 
 @Controller
-@RequestMapping("admin/internship/counsel")
+@RequestMapping("internship/counsel/admin")
 public class InternshipCounselAdministratorController{
     @Autowired
     private InternshipCounselAdministratorService administratorService;
@@ -61,7 +63,10 @@ public class InternshipCounselAdministratorController{
                 administratorService.resisterCounselScheduleService(internshipCounselScheduleDto);
             }
         }
-        return "redirect:/admin/internship/counsel/consultationSchedulePage";
+        return "redirect:/internship/counsel/admin/consultationSchedulePage";
     }
+
+   
+    
     
 }
