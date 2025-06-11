@@ -7,10 +7,8 @@ import lombok.Data;
 @Data
 public class IspApprovalStateDto {
     private int id;
-    private int internshipId;
+    private int recruitId;
     private int adminId;
-    private String state;
-    private String description;
-    private String updateComment;
+    private int professorId;
     private LocalDateTime createdAt;
 }
