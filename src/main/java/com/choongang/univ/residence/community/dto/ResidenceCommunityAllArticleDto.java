@@ -12,3 +12,5 @@ public class ResidenceCommunityAllArticleDto {
 
 
 }
+
+// 아마 안 쓸 예정???

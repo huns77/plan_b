@@ -16,7 +16,7 @@ import jakarta.servlet.http.HttpSession;
 
 
 @RestController
-@RequestMapping("api/admin/internship/counsel")
+@RequestMapping("api/internship/counsel/admin")
 public class InternshipCounselAdministratorRestController {
     @Autowired
     private InternshipCounselAdministratorService administratorService;
