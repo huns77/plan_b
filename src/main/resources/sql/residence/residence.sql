@@ -41,7 +41,7 @@ CREATE TABLE residence_room
 (
     id           INT PRIMARY KEY AUTO_INCREMENT,
     building_id  INT,
-    room_type_id INT      DEFAULT 0,
+    room_type_id INT      DEFAULT 1,
     number       INT,
     floors       INT,
     created_at   DATETIME DEFAULT NOW()
@@ -61,7 +61,8 @@ CREATE TABLE residence_room_type
 
 # 생활관 방 종류 삽입
 INSERT INTO residence_room_type (capacity, gender, room_size, room_content)
-VALUES (1, 'M', null, null),
+VALUES (0, null, null, null),
+       (1, 'M', null, null),
        (2, 'M', null, null),
        (4, 'M', null, null),
        (1, 'F', null, null),
