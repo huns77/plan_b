@@ -11,4 +11,5 @@ public class JobCenterStudentController {
     public String jobStudentCenterIntro() {
         return "job/center/jobStudentCenterIntro";
     }
+
 }

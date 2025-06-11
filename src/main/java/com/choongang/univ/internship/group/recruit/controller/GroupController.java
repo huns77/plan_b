@@ -70,10 +70,25 @@ public class GroupController {
 
     //모집글 삭제하자
 
+    @RequestMapping("deleteRecruitArticleProcess")
     public String deleteRecruitArticleProcess(@RequestParam("id") int id) {
         groupService.deleteRecruitArticle(id);
         
         return "redirect:/internship/group/recruit/recruitArticlePage";
+    }
+
+    @RequestMapping("updateRecruitArticlePage")
+    public String updateRecruitArticlePage(Model model, @RequestParam("id") int id) {
+        
+        Map<String,Object> groupData = groupService.getRecruitArticle(id);
+        model.addAttribute("groupData", groupData);
+        return "internship/group/recruit/recruitArticlePage";
+    }
+
+    @RequestMapping("updateRecruitArticleProcess")
+    public String updateArticleProcess(@ModelAttribute GroupDto params) {
+        groupService.updateRecruitArticle(params);
+        return "redirect:/internship/group/recruit/readRecruitArticlePage?id=";
     }
 
     
