@@ -54,4 +54,10 @@ public class BarrierfreeFeedbackController {
 
         return "barrierfree/community/feedback/barrierfreeFeedback";
     }
+
+    @RequestMapping("writeFeedback")
+    public String writeFeedback() {
+
+        return "barrierFree/community/feedback/writeFeedback";
+    }
 }
