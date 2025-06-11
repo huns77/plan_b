@@ -22,7 +22,14 @@ public class ExRelationController {
 
     // ////////////// 페이지 이동 ///////////////////
     @RequestMapping("internshipRegister")
-    public String internshipRegister(){
+    public String internshipRegister(HttpSession session){
+
+        ExRelationDto exRelationDto = (ExRelationDto)session.getAttribute("exRelationLoginInfo");
+
+        if (exRelationDto == null) {
+            return "/portal/auth/login/exRelationLoginPage";  // 세션에 로그인 정보 없음
+        }
+
         return "internship/isp/exrelation/internshipRegister";
     }
 
