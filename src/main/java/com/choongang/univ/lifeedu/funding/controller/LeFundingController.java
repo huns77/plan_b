@@ -8,6 +8,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import com.choongang.univ.lifeedu.funding.dto.LeFundingDto;
 import com.choongang.univ.lifeedu.funding.service.LeFundingService;
@@ -69,12 +70,17 @@ public class LeFundingController {
     }
 
     // 5. 키워드 검색
-    @RequestMapping("/search")
-    public String searchFunding(String keyword, Model model) {
-        List<Map<String, Object>> fundingList = leFundingService.getFundingListByKeyword(keyword);
-        model.addAttribute("fundingList", fundingList);
-        return "lifeedu/funding/fundingSearch";
+@RequestMapping(value = "/fundingSearch")
+public String searchFunding(@RequestParam(value = "keyword", required = false) String keyword, Model model) {
+    List<Map<String, Object>> fundingList = List.of();
+
+    if (keyword != null && !keyword.trim().isEmpty()) {
+        fundingList = leFundingService.getFundingListByKeyword(keyword);
     }
+
+    model.addAttribute("fundingList", fundingList);
+    return "lifeedu/funding/fundingSearch";
+}
 
     // 6. 마이페이지용 펀딩 리스트
     @RequestMapping("/mypage")

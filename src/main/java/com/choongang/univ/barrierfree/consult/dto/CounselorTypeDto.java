@@ -5,5 +5,5 @@ import lombok.Data;
 @Data
 public class CounselorTypeDto {
     private int id;
-    private int name;
+    private String name;
 }
