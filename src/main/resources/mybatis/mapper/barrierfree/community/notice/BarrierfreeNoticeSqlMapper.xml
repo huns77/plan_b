@@ -27,4 +27,51 @@
         LIMIT 1
     </select>
 
+    <!-- 검색 + 페이징 포함: 공지사항 목록 조회 -->
+    <select id="selectNoticeListPage" resultType="com.choongang.univ.barrierfree.community.notice.dto.BarrierfreeNoticeDto">
+        SELECT *
+        FROM bf_notice
+        WHERE 1 = 1
+
+        <if test="searchOption != null and searchWord != null and searchWord != ''">
+            <choose>
+                <when test="searchOption == 'title'">
+                    AND title LIKE CONCAT('%', #{searchWord}, '%')
+                </when>
+                <when test="searchOption == 'content'">
+                    AND content LIKE CONCAT('%', #{searchWord}, '%')
+                </when>
+                <when test="searchOption == 'title_content'">
+                    AND (title LIKE CONCAT('%', #{searchWord}, '%')
+                         OR content LIKE CONCAT('%', #{searchWord}, '%'))
+                </when>
+            </choose>
+        </if>
+
+        ORDER BY id DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <!-- 검색 포함: 공지사항 총 개수 조회 -->
+    <select id="countNotice" resultType="int">
+        SELECT COUNT(*)
+        FROM bf_notice
+        WHERE 1 = 1
+
+        <if test="searchOption != null and searchWord != null and searchWord != ''">
+            <choose>
+                <when test="searchOption == 'title'">
+                    AND title LIKE CONCAT('%', #{searchWord}, '%')
+                </when>
+                <when test="searchOption == 'content'">
+                    AND content LIKE CONCAT('%', #{searchWord}, '%')
+                </when>
+                <when test="searchOption == 'title_content'">
+                    AND (title LIKE CONCAT('%', #{searchWord}, '%')
+                         OR content LIKE CONCAT('%', #{searchWord}, '%'))
+                </when>
+            </choose>
+        </if>
+    </select>
+
 </mapper>

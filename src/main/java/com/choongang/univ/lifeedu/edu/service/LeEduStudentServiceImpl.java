@@ -132,4 +132,8 @@ public class LeEduStudentServiceImpl {
 
         return dataList;
     }
+
+    public LePaymentDto getPaymentData(int id) {
+        return leEduStudentSqlMapper.findPaymentById(id);
+    }
 }
