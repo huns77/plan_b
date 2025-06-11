@@ -2,7 +2,6 @@ package com.choongang.univ.residence.main.controller;
 
 import com.choongang.univ.portal.dto.AdministrationDto;
 import com.choongang.univ.residence.main.dto.ResidenceBuildingDto;
-import com.choongang.univ.residence.main.dto.ResidenceRoomDto;
 import com.choongang.univ.residence.main.service.ResidenceManageServiceImpl;
 import jakarta.servlet.http.HttpSession;
 import lombok.extern.slf4j.Slf4j;
