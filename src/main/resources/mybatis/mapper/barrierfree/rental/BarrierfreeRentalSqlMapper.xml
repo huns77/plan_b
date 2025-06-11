@@ -1,7 +1,26 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
-<mapper namespace="com.choongang.univ.barrierfree.rental.mapper"> 
+<mapper namespace="com.choongang.univ.barrierfree.rental.mapper.BarrierfreeRentalSqlMapper"> 
+
+<select id="findGroupedEquipmentByDisability" resultType="map">
+    SELECT dt.disabled_name AS disabilityType,
+        ec.category_name AS categoryName,
+        COUNT(*) AS quantity
+    FROM bf_rental_equipment e
+    JOIN bf_rental_equipment_category ec ON e.category_id = ec.category_id
+    JOIN bf_rental_disabled_type dt ON ec.disabled_id = dt.disabled_id
+    GROUP BY dt.disabled_name, ec.category_name
+    ORDER BY dt.disabled_id, ec.category_name;
+</select>
+
+
+
+<!-- 전체 리스트 불러오기 -->
+<select id="findAllEquipment" resultType="com.choongang.univ.barrierfree.rental.dto.BfRentalEquipmentDto">
+    SELECT * FROM bf_rental_equipment
+</select>
+
 
 
 </mapper>

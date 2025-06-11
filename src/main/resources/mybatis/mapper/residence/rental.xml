@@ -10,13 +10,34 @@
     <select id="findAllMiddleCategoryNames">
         SELECT * FROM residence_rental_item_detailed_category
     </select>
-<!--소분류 목록 불러오기
-    <select id="findAllBigCategoryNames" resultType="com.choongang.univ.residence.rental.dto.residenceRentalItemCategoryDTO">
-        SELECT * FROM residence_rental_item_category
-    </select>-->
+<!--대분류에 해당하는 중분류 불러오기-->
+    <select id="findMiddleCategoryByBigCategoryId">
+        SELECT * FROM residence_rental_item_detailed_category rridc WHERE rridc.category_id = #{categoryId};
+    </select>
+<!--중분류에 해당하는 소분류 목록(모델) 불러오기 -->
+    <select id="findModelCategoryByMiddleCategoryId">
+        SELECT * FROM residence_rental_item rri WHERE rri.detailed_category_id =#{detailedCategoryId};
+    </select>
 
-    <insert id="saveMiddleCategory">
+    <insert id="saveMiddleCategory" useGeneratedKeys="true" keyProperty="id">
         INSERT INTO residence_rental_item_detailed_category(category_id, name) VALUES(#{categoryId}, #{name});
+    </insert>
+
+<!--물품 등록-->
+    <insert id="registerRentalItem" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO residence_rental_item(detailed_category_id, name, user_guide, usage_limit_hours, required_point) 
+        VALUES(#{detailedCategoryId}, #{name}, #{userGuide}, #{usageLimitHours}, #{requiredPoint});
+    </insert>
+
+<!--상세물품명 등록-->
+    <insert id="createDetailedItem">
+        INSERT INTO residence_detailed_item (item_id, name) VALUES(#{itemId}, #{name})
+    </insert>
+
+<!--이미지저장-->
+    <insert id="saveRentalImage">
+        INSERT INTO residence_rental_item_image (item_id, img_link, created_at)
+        VALUES (#{itemId}, #{imgLink}, NOW())
     </insert>
 
 

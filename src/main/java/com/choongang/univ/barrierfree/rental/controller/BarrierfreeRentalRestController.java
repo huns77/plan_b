@@ -1,0 +1,13 @@
+package com.choongang.univ.barrierfree.rental.controller;
+
+
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+
+@RestController
+@RequestMapping("barrierFree")
+public class BarrierfreeRentalRestController {
+
+
+}
