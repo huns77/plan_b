@@ -4,8 +4,8 @@ import lombok.Data;
 
 @Data
 public class BfRegisterDisabilityInfoDto {
-    public int id;
-    public int dsId;
-    public int levelId;
-    public int typeId;
+    private int id;
+    private int dsId;
+    private int levelId;
+    private int typeId;
 }

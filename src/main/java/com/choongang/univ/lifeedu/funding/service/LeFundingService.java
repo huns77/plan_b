@@ -8,6 +8,7 @@ import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.choongang.univ.lifeedu.edu.dto.LeStudentDto;
 import com.choongang.univ.lifeedu.funding.dto.LeFundingDto;
 import com.choongang.univ.lifeedu.funding.mapper.LeFundingMapper;
 
@@ -25,8 +26,10 @@ public class LeFundingService {
         for (LeFundingDto funding : fundingList) {
             Map<String, Object> map = new HashMap<>();
             int participantCount = leFundingMapper.selectParticipantCountByFundingId(funding.getId());
+            LeStudentDto leStudentDto = leFundingMapper.findUserById(funding.getStudentId());
             map.put("funding", funding);
             map.put("participantCount", participantCount);
+            map.put("studentName", leStudentDto != null ? leStudentDto.getName() : "이름없음");
             resultList.add(map);
         }
         return resultList;
@@ -40,8 +43,10 @@ public class LeFundingService {
         for (LeFundingDto funding : fundingList) {
             Map<String, Object> map = new HashMap<>();
             int participantCount = leFundingMapper.selectParticipantCountByFundingId(funding.getId());
+            LeStudentDto leStudentDto = leFundingMapper.findUserById(funding.getStudentId());
             map.put("funding", funding);
             map.put("participantCount", participantCount);
+            map.put("studentName", leStudentDto != null ? leStudentDto.getName() : "이름없음");
             resultList.add(map);
         }
         return resultList;
@@ -55,8 +60,10 @@ public class LeFundingService {
         for (LeFundingDto funding : fundingList) {
             Map<String, Object> map = new HashMap<>();
             int participantCount = leFundingMapper.selectParticipantCountByFundingId(funding.getId());
+            LeStudentDto leStudentDto = leFundingMapper.findUserById(funding.getStudentId());
             map.put("funding", funding);
             map.put("participantCount", participantCount);
+            map.put("studentName", leStudentDto != null ? leStudentDto.getName() : "이름없음");
             resultList.add(map);
         }
         return resultList;
@@ -75,8 +82,10 @@ public class LeFundingService {
         for (LeFundingDto funding : fundingList) {
             Map<String, Object> map = new HashMap<>();
             int participantCount = leFundingMapper.selectParticipantCountByFundingId(funding.getId());
+            LeStudentDto leStudentDto = leFundingMapper.findUserById(funding.getStudentId());
             map.put("funding", funding);
             map.put("participantCount", participantCount);
+            map.put("studentName", leStudentDto != null ? leStudentDto.getName() : "이름없음");
             resultList.add(map);
         }
         return resultList;
@@ -95,8 +104,10 @@ public class LeFundingService {
         for (LeFundingDto funding : fundingList) {
             Map<String, Object> map = new HashMap<>();
             int participantCount = leFundingMapper.selectParticipantCountByFundingId(funding.getId());
+            LeStudentDto leStudentDto = leFundingMapper.findUserById(funding.getStudentId());
             map.put("funding", funding);
             map.put("participantCount", participantCount);
+            map.put("studentName", leStudentDto != null ? leStudentDto.getName() : "이름없음");
             resultList.add(map);
         }
         return resultList;

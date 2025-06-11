@@ -32,10 +32,10 @@ public class EduController {
         return "lifeedu/edu/mainPage"; 
     }
 
-    @RequestMapping("lectureHome")
-    public String lectureHome(@RequestParam("enrolmentId") int enrolmentId) {
-        return "lifeedu/edu/lectureHome";
-    }
+    // @RequestMapping("lectureHome")
+    // public String lectureHome(@RequestParam("enrolmentId") int enrolmentId) {
+    //     return "lifeedu/edu/lectureHome";
+    // }
 
     @RequestMapping("courseApply")
     public String courseApply(
@@ -46,6 +46,16 @@ public class EduController {
 
             model.addAttribute("lectureApplyData", lectureApplyData);
         return "lifeedu/edu/courseApply";
+    }
+
+    @RequestMapping("education/classroom")
+    public String classroom(@RequestParam("studentId") int studentId) {
+        return "lifeedu/edu/classroom";
+    }
+
+    @RequestMapping("education/management")
+    public String management(@RequestParam("studentId") int studentId) {
+        return "lifeedu/edu/management";
     }
     
 }
