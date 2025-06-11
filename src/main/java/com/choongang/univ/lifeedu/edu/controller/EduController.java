@@ -1,5 +1,6 @@
 package com.choongang.univ.lifeedu.edu.controller;
 
+import java.util.List;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -8,6 +9,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import com.choongang.univ.lifeedu.edu.dto.LeLectureSectionDto;
 import com.choongang.univ.lifeedu.edu.service.LeEduStudentServiceImpl;
 
 
@@ -30,14 +32,30 @@ public class EduController {
         return "lifeedu/edu/mainPage"; 
     }
 
-    @RequestMapping("lectureHome")
-    public String lectureHome(@RequestParam("enrolmentId") int enrolmentId) {
-        return "lifeedu/edu/lectureHome";
-    }
+    // @RequestMapping("lectureHome")
+    // public String lectureHome(@RequestParam("enrolmentId") int enrolmentId) {
+    //     return "lifeedu/edu/lectureHome";
+    // }
 
     @RequestMapping("courseApply")
-    public String courseApply(@RequestParam("studentId") int studentId) {
+    public String courseApply(
+        Model model,
+        @RequestParam("studentId") int studentId) {
+
+            List<Map<String, Object>> lectureApplyData = leEduStudentService.getLectureApplyList();
+
+            model.addAttribute("lectureApplyData", lectureApplyData);
         return "lifeedu/edu/courseApply";
+    }
+
+    @RequestMapping("education/classroom")
+    public String classroom(@RequestParam("studentId") int studentId) {
+        return "lifeedu/edu/classroom";
+    }
+
+    @RequestMapping("education/management")
+    public String management(@RequestParam("studentId") int studentId) {
+        return "lifeedu/edu/management";
     }
     
 }

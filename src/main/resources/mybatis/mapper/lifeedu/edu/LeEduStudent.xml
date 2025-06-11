@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.choongang.univ.lifeedu.edu.mapper.LeEduSqlMapper">
+<mapper namespace="com.choongang.univ.lifeedu.edu.mapper.LeEduStudentSqlMapper">
     
     <!-- id로 학생 정보 찾는 쿼리 -->
     <select id="findStudentById">
@@ -10,29 +10,33 @@
 
     <!-- 학생별로 수강 중인 강의 목록 찾는 쿼리 -->
     <select id="findEnrollmentInProgressListByStudent">
-        select le.* from le_enrollment le 
+        select le.* from le_enrollment le
+        inner join le_student ls 
+        on ls.id = le.student_id
         inner join le_lecture_section lls 
         on lls.id = le.lecture_section_id
-        where le.student_id = #{studentId} and lls.start_date &lt; CURDATE() and lls.end_date &gt; CURDATE()
-        and is_passed = 0 and active = 0
+        where ls.id = #{studentId} and lls.start_date &lt;= curdate() and lls.end_date &gt; curdate()
+        and le.is_passed = 0 and le.active = 0
     </select>
 
     <!-- 학생별로 수강 대기 중인 강의 목록 찾는 쿼리 -->
     <select id="findEnrollmentWatingListByStudent">
-        select le.* from le_enrollment le 
+        select le.* from le_enrollment le
+        inner join le_payment lp
+        on lp.enrollment_id = le.id
         inner join le_lecture_section lls 
         on lls.id = le.lecture_section_id
-        where le.student_id = #{studentId} and lls.start_date &gt; CURDATE()
-        and is_passed = 0 and active = 0
+        where le.student_id = 1 and lls.start_date &gt; curdate() and le.is_passed = 0
     </select>
 
     <!-- 학생별로 수강 완료 강의 목록 찾는 쿼리  -->
     <select id="findEnrollmentcompletedListByStudent">
-        select le.* from le_enrollment le 
+        select le.* from le_enrollment le
+        inner join le_payment lp
+        on lp.enrollment_id = le.id
         inner join le_lecture_section lls 
         on lls.id = le.lecture_section_id
-        where le.student_id = #{studentId} and lls.end_date &lt; CURDATE()
-        and is_passed = 0 and active = 0
+        where le.student_id = 1 and lls.end_date &lt; curdate() and le.is_passed = 1 and active = 0
     </select>
 
     <!-- id로 분반 정보 찾는 쿼리 -->
@@ -55,35 +59,54 @@
 
     <!-- 학생별로 수강 중인 강의 개수 찾는 쿼리 -->
     <select id="findEnrollmentInProgressCountByStudent">
-        select count(*) from le_enrollment le 
+        select count(*) from le_enrollment le
+        inner join le_student ls 
+        on ls.id = le.student_id
         inner join le_lecture_section lls 
         on lls.id = le.lecture_section_id
-        where le.student_id = #{studentId} and lls.start_date &lt; CURDATE() and lls.end_date &gt; CURDATE()
-        and is_passed = 0 and active = 0
+        where ls.id = #{studentId} and lls.start_date &lt;= curdate() and lls.end_date &gt; curdate()
+        and le.is_passed = 0 and le.active = 0
     </select>
 
     <!-- 학생 별로 수강 대기 중인 강의 개수 찾는 쿼리 -->
     <select id="findEnrollmentWaitingCountByStudent">
-        select count(*) from le_enrollment le 
+        select count(*) from le_enrollment le
+        inner join le_payment lp
+        on lp.enrollment_id = le.id
         inner join le_lecture_section lls 
         on lls.id = le.lecture_section_id
-        where le.student_id = #{studentId} and lls.start_date &gt; CURDATE()
-        and is_passed = 0 and active = 0
+        where le.student_id = 1 and lls.start_date &gt; curdate() and le.is_passed = 0
     </select>
 
     <!-- 학생 별로 수강 완료 강의 찾는 쿼리 -->
     <select id="findEnrollmentCompletedByStudent">
-        select count(*) from le_enrollment le 
+        select count(*) from le_enrollment le
+        inner join le_payment lp
+        on lp.enrollment_id = le.id
         inner join le_lecture_section lls 
         on lls.id = le.lecture_section_id
-        where le.student_id = #{studentId} and lls.end_date &lt; CURDATE()
-        and is_passed = 0 and active = 0
+        where le.student_id = 1 and lls.end_date &lt; curdate() and le.is_passed = 1 and active = 0
     </select>
 
     <!-- 수강id로 납부 정보 찾기 -->
     <select id="findPaymentById">
         select * from le_payment lp
         where lp.enrollment_id = #{enrollmentId}
+    </select>
+
+    <!-- 수강 가능한 전체 강의 목록 불러오기 -->
+    <select id="findLectureApplyList">
+        select lls.* from le_lecture_section lls
+        inner join le_lecture ll
+        on ll.id = lls.lecture_id
+        where lls.start_date &gt; CURDATE()
+        order by ll.title asc
+    </select>
+
+    <!-- 납부 대기에 대한 고지서 출력 정보 -->
+    <select id="findPaymentInfo">
+        select * from le_payment lp 
+        where lp.id = #{id}
     </select>
 
 </mapper>

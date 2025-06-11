@@ -96,6 +96,7 @@ public class LeEduStudentServiceImpl {
         return dataList;
     }
 
+    // 수강 관련 수 데이터
     public Map<String, Object> getEnrollmentCountData(int id) {
         Map<String, Object> map = new HashMap<>();
 
@@ -108,5 +109,31 @@ public class LeEduStudentServiceImpl {
         map.put("enrollmentCompletedCount", enrollmentCompletedCount);
 
         return map;
+    }
+
+    // 수강 신청 강의 목록 불러오기
+    public List<Map<String, Object>> getLectureApplyList() {
+        List<Map<String, Object>> dataList = new ArrayList<>();
+
+        List<LeLectureSectionDto> leLectureSectionDtoList = leEduStudentSqlMapper.findLectureApplyList();
+
+        for(LeLectureSectionDto leLectureSectionDto : leLectureSectionDtoList) {
+            Map<String, Object> map = new HashMap<>();
+
+            LeLectureDto leLectureDto = leEduStudentSqlMapper.findLectureById(leLectureSectionDto.getLectureId());
+            LeLecturerDto leLecturerDto = leEduStudentSqlMapper.findLecturerById(leLectureDto.getLecturerId());
+
+            map.put("leLectureSectionDto", leLectureSectionDto);
+            map.put("leLectureDto", leLectureDto);
+            map.put("leLecturerDto", leLecturerDto);
+
+            dataList.add(map);
+        }
+
+        return dataList;
+    }
+
+    public LePaymentDto getPaymentData(int id) {
+        return leEduStudentSqlMapper.findPaymentById(id);
     }
 }

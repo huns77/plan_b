@@ -6,12 +6,11 @@ import lombok.Data;
 
 @Data
 public class BfRegisterHelperMatchingDto {
-
-    public int id;
-    public int dsRequestId;
-    public int helperId;
-    public int semesterId;
-    public String matchingStatus;
-    public String statusDetai;
-    public LocalDateTime createdAt;
+    private int id;
+    private int dsRequestId;
+    private int helperId;
+    private int semesterId;
+    private String matchingStatus;
+    private String statusDetai;
+    private LocalDateTime createdAt;
 }
