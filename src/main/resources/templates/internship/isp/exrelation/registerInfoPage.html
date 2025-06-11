@@ -96,6 +96,44 @@
 
     </style>
 
+    <script>
+
+        // phone 하이픈 붙이기
+        function formatPhoneNumber(phoneNumber) {
+            // 숫자만 추출
+            phoneNumber = phoneNumber.replace(/\D/g, "");
+
+            if (phoneNumber.length === 11) {
+                // 01012345678 → 010-1234-5678
+                return phoneNumber.replace(/(\d{3})(\d{4})(\d{4})/, "$1-$2-$3");
+            } else if (phoneNumber.length === 10) {
+                // 0111234567 → 011-123-4567
+                return phoneNumber.replace(/(\d{3})(\d{3,4})(\d{4})/, "$1-$2-$3");
+            } else {
+                return phoneNumber; // 길이가 안 맞으면 그대로 반환
+            }
+        }
+
+        window.addEventListener("DOMContentLoaded", () => {
+            //하이픈
+            const input = document.getElementById("phoneInput");
+
+            input.addEventListener("input", function () {
+                let value = input.value.replace(/\D/g, "").slice(0, 11); // 숫자만, 11자리 제한
+                if (value.length >= 11) {
+                    input.value = value.replace(/(\d{3})(\d{4})(\d{4})/, "$1-$2-$3");
+                } else if (value.length >= 7) {
+                    input.value = value.replace(/(\d{3})(\d{3,4})/, "$1-$2");
+                } else if (value.length >= 4) {
+                    input.value = value.replace(/(\d{3})(\d{1,3})/, "$1-$2");
+                } else {
+                    input.value = value;
+                }
+            });
+        });
+
+    </script>
+
 </head>
 <body>
 
@@ -117,124 +155,10 @@
                 </div>
                 <!-- 본문시작 여기서부터 써주세용(row부터 잡기) -->
                 <!-- 제목 -->
-                <!-- 정보 없을 시 -->
-                <div th:unless="${exRelationInfo}">
-                    <form th:action="|/internship/isp/exrelation/registerInfoProcess?id=${exRelationInfo.accountName}|" method="post">
-                        <div class="row">
-                            <div class="col mb-4">
-                                <span style="font-size: xx-large;">기관정보 입력</span>
-                                <hr>
-                            </div>
-                        </div>
-                        <!-- 내용 하나하나 -->
-                        <!-- 첫번째 줄 -->
-                        <div class="row mb-4">
-                            <div class="col-2 text-end" style="padding-right: 2em;">
-                                <span>기관명</span>
-                            </div>
-                            <div class="col-3">
-                                <input type="text" class="form-control w-100">
-                            </div>
-
-                            <!-- 여백 -->
-                            <div class="col-1"></div>
-
-                            <div class="col-2 text-end" style="padding-right: 2.75em;">
-                                <span>대표명</span>
-                            </div>
-                            <div class="col-3">
-                                <input type="text" class="form-control w-100">
-                            </div>
-                        </div>
-
-                        <!-- 두번째 -->
-                        <div class="row mb-4">
-                            <div class="col-2 text-end" style="padding-right: 2em;">
-                                <span>연락처</span>
-                            </div>
-                            <div class="col-3">
-                                <input type="text" class="form-control w-100">
-                            </div>
-
-                            <!-- 여백 -->
-                            <div class="col-1"></div>
-
-                            <div class="col-2 text-end" style="padding-right: 2.75em;">
-                                <span>이메일</span>
-                            </div>
-                            <div class="col-3">
-                                <input type="text" class="form-control w-100">
-                            </div>
-                        </div>
-
-                        <!-- 세번째 -->
-                        <div class="row mb-4">
-                            <div class="col-2 text-end" style="padding-right: 2.82em;">
-                                <span>업태</span>
-                            </div>
-                            <div class="col-3">
-                                <input type="text" class="form-control w-100">
-                            </div>
-
-                            <!-- 여백 -->
-                            <div class="col-1"></div>
-
-                            <div class="col-2 text-end" style="padding-right: 2.75em;">
-                                <span>소재지</span>
-                            </div>
-                            <div class="col-3">
-                                <input type="text" class="form-control w-100">
-                            </div>
-                        </div>
-
-                        <!-- 네번째 -->
-                        <div class="row mb-4">
-                            <div class="col-2 text-end">
-                                <span>기업 규모</span>
-                            </div>
-                            <div class="col-3">
-                                <input type="text" class="form-control w-100">
-                            </div>
-
-                            <!-- 여백 -->
-                            <div class="col-1"></div>
-
-                            <div class="col-2 text-end" style="padding-right: 1.63em;">
-                                <span>종업원 수</span>
-                            </div>
-                            <div class="col-3">
-                                <input type="text" class="form-control w-100">
-                            </div>
-                        </div>
-
-                        <!-- 다섯번째 -->
-                        <div class="row mb-4">
-                            <div class="col-2 text-end">
-                                <span>기관 로고</span>
-                            </div>
-                            <div class="col-9">
-                                <input type="file" class="form-control w-100">
-                            </div>
-                            <div class="col-1"></div>
-                        </div>
-
-                        <!-- 저장버튼 -->
-                        <div class="row my-5">
-                            <div class="col text-end">
-                                <button class="btn" style="background-color: #002453; width: 13%;">
-                                    <span style="color: white;">저장</span>
-                                </button>
-                            </div>
-                            <div class="col-1"></div>
-                        </div>
-                    </form>
-                </div>
-                
-                <!-- 정보 있을 시 -->
-                <div th:if="${exRelationInfo}">
+                <form action="/internship/isp/exrelation/registerInfoProcess" method="post">
                     <div class="row">
                         <div class="col mb-4">
-                            <span style="font-size: xx-large;">기관정보 확인</span>
+                            <span style="font-size: xx-large;">기관정보 입력</span>
                             <hr>
                         </div>
                     </div>
@@ -245,7 +169,7 @@
                             <span>기관명</span>
                         </div>
                         <div class="col-3">
-                            <input type="text" class="form-control w-100">
+                            <input type="text" class="form-control w-100" name="exRelationName">
                         </div>
 
                         <!-- 여백 -->
@@ -255,7 +179,7 @@
                             <span>대표명</span>
                         </div>
                         <div class="col-3">
-                            <input type="text" class="form-control w-100">
+                            <input type="text" class="form-control w-100" name="ceoName">
                         </div>
                     </div>
 
@@ -265,7 +189,7 @@
                             <span>연락처</span>
                         </div>
                         <div class="col-3">
-                            <input type="text" class="form-control w-100">
+                            <input id="phoneInput" type="text" class="form-control w-100" name="phone" placeholder="'-'는 빼고 입력해주세요.">
                         </div>
 
                         <!-- 여백 -->
@@ -275,7 +199,7 @@
                             <span>이메일</span>
                         </div>
                         <div class="col-3">
-                            <input type="text" class="form-control w-100">
+                            <input type="text" class="form-control w-100" name="email">
                         </div>
                     </div>
 
@@ -285,7 +209,7 @@
                             <span>업태</span>
                         </div>
                         <div class="col-3">
-                            <input type="text" class="form-control w-100">
+                            <input type="text" class="form-control w-100" name="businessType">
                         </div>
 
                         <!-- 여백 -->
@@ -295,7 +219,7 @@
                             <span>소재지</span>
                         </div>
                         <div class="col-3">
-                            <input type="text" class="form-control w-100">
+                            <input type="text" class="form-control w-100" name="address">
                         </div>
                     </div>
 
@@ -305,7 +229,7 @@
                             <span>기업 규모</span>
                         </div>
                         <div class="col-3">
-                            <input type="text" class="form-control w-100">
+                            <input type="text" class="form-control w-100" name="businessSize">
                         </div>
 
                         <!-- 여백 -->
@@ -315,7 +239,7 @@
                             <span>종업원 수</span>
                         </div>
                         <div class="col-3">
-                            <input type="text" class="form-control w-100">
+                            <input type="text" class="form-control w-100" name="people" placeholder="숫자만 입력하세요.">
                         </div>
                     </div>
 
@@ -325,7 +249,7 @@
                             <span>기관 로고</span>
                         </div>
                         <div class="col-9">
-                            <input type="file" class="form-control w-100">
+                            <input type="file" class="form-control w-100" name="logoImage">
                         </div>
                         <div class="col-1"></div>
                     </div>
@@ -339,8 +263,8 @@
                         </div>
                         <div class="col-1"></div>
                     </div>
-                </div>
-
+                    <input type="hidden" name="exRelationId" th:value="${exRelationLoginInfo.id}">
+                </form>
 
 
 

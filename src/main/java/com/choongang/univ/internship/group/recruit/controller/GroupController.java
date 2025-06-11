@@ -5,7 +5,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 
 @RequestMapping("internship/group/recruit")
 @Controller
-public class RecruitController {
+public class GroupController {
 
     @RequestMapping("createRecruitArticle")
     public String createRecruitArticle() {
