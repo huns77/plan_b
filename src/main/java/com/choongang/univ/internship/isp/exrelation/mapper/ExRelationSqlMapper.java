@@ -13,4 +13,9 @@ public interface ExRelationSqlMapper {
 
     // 외부업체 정보 불러오기
     public InternshipExRelationDto getMyExRelationInfoByExRelationId(@Param("id") int id);
+
+    // 외부업체 정보 수정
+    public void updateMyExRelationInfoByExRelationId(InternshipExRelationDto internshipExRelationDto);
+
+
 }
