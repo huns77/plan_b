@@ -41,33 +41,49 @@ public class BarrierfreeRegisterController {
     // 등록 페이지
     @RequestMapping("barrierFreeRegisterDsPage")
     public String barrierFreeRegisterDsPage(HttpSession session, Model model){
+        
         StudentDto studentLoginInfo = (StudentDto) session.getAttribute("studentLoginInfo");
         model.addAttribute("studentLoginInfo", studentLoginInfo);
+
+        if (studentLoginInfo != null) {
+            BfRegisterDisabilityStudentDto disabilityStudentDto  = barrierfreeRegisterService.selectDisabilityStudentByFindStdId(studentLoginInfo.getId());
+            model.addAttribute("disabilityStudentDto", disabilityStudentDto);
+        } else {
+            // 로그인 안 된 경우 특별히 뷰에 disabilityStudentDto를 안 넣거나,
+            // 아니면 그냥 null 처리해도 됨
+        }
+
+
+
+
 
         return "barrierFree/register/barrierFreeRegisterDsPage";
     }
 
-    @PostMapping(value = "/registerDisability", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<?> registerDisability(
+    @RequestMapping("registerDisabilityProcess")
+    public String registerDisabilityProcess(
         @ModelAttribute BfRegisterDisabilityStudentDto disabilityStudentDto,
-        @RequestParam("file") MultipartFile file,
-        @RequestPart("disabilityInfoList") List<BfRegisterDisabilityInfoDto> disabilityInfoList
+        @RequestParam("file") MultipartFile file
     ) {
-        // 파일 저장
+        // 1. 파일 저장
         String fileLink = barrierfreeRegisterService.saveDisabilityStudentPdf(file).getFileLink();
         disabilityStudentDto.setFileLink(fileLink);
 
-        // 장애학생 등록
+        // 2. 장애학생 등록
         barrierfreeRegisterService.disabilityStudentRegister(disabilityStudentDto);
 
-        // 장애 상세정보 등록
-        for (BfRegisterDisabilityInfoDto infoDto : disabilityInfoList) {
-            infoDto.setDsId(disabilityStudentDto.getId());
-            barrierfreeRegisterService.disabilityInfoRegister(infoDto);
+        // 3. 장애 정보 리스트 연결 후 등록
+        List<BfRegisterDisabilityInfoDto> disabilities = disabilityStudentDto.getDisabilities();
+        if (disabilities != null) {
+            for (BfRegisterDisabilityInfoDto infoDto : disabilities) {
+                infoDto.setDsId(disabilityStudentDto.getId());
+                barrierfreeRegisterService.disabilityInfoRegister(infoDto);
+            }
         }
 
-        return ResponseEntity.ok().body("등록 완료");
+        return "redirect:/barrierFree";
     }
+
 
 
 
