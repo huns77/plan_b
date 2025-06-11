@@ -1,0 +1,20 @@
+package com.choongang.univ.internship.isp.admin.service;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.choongang.univ.internship.isp.admin.mapper.IspAdminSqlMapper;
+import com.choongang.univ.internship.isp.dto.InternshipExRelationDto;
+
+@Service
+public class IspAdminServiceImpl {
+    @Autowired
+    private IspAdminSqlMapper ispAdminSqlMapper;
+
+    public List<InternshipExRelationDto> getExRelationInfoList(){
+        return ispAdminSqlMapper.getExRelationInfoList();
+    }
+
+}

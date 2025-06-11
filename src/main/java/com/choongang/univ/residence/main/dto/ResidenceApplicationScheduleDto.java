@@ -10,15 +10,15 @@ public class ResidenceApplicationScheduleDto {
     private int year;
     private String term;
     private String name;
-    private LocalDateTime stayStartdate;
-    private LocalDateTime stayEnddate;
-    private LocalDateTime applicationStartdate;
-    private LocalDateTime applicationEnddate;
-    private LocalDateTime cancelStayStartdate;
-    private LocalDateTime cancelStayEnddate;
-    private LocalDateTime applicationResultStartdate;
-    private LocalDateTime applicationResultEnddate;
-    private LocalDateTime assignmentResultStartdate;
-    private LocalDateTime assignmentResultEnddate;
+    private LocalDateTime stayStartDate;
+    private LocalDateTime stayEndDate;
+    private LocalDateTime applicationStartDate;
+    private LocalDateTime applicationEndDate;
+    private LocalDateTime cancelStayStartDate;
+    private LocalDateTime cancelStayEndDate;
+    private LocalDateTime applicationResultStartDate;
+    private LocalDateTime applicationResultEndDate;
+    private LocalDateTime assignmentResultStartDate;
+    private LocalDateTime assignmentResultEndDate;
     private LocalDateTime createdAt;
 }

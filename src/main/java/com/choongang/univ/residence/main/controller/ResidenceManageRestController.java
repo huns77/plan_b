@@ -2,12 +2,15 @@ package com.choongang.univ.residence.main.controller;
 
 import com.choongang.univ.portal.dto.AdministrationDto;
 import com.choongang.univ.residence.main.dto.ResidenceBuildingDto;
+import com.choongang.univ.residence.main.dto.ResidenceRoomDto;
 import com.choongang.univ.residence.main.service.ResidenceManageServiceImpl;
 import jakarta.servlet.http.HttpSession;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -16,13 +19,13 @@ import java.util.Map;
 @RequestMapping("api/residence/manage")
 public class ResidenceManageRestController {
     @Autowired
-    private ResidenceManageServiceImpl residenceManageService;
+    private ResidenceManageServiceImpl manageService;
 
     @GetMapping("buildings")
     public Map<String, Object> getBuildings(
             @RequestParam(value = "page", required = false, defaultValue = "1") int page) {
-        List<ResidenceBuildingDto> buildings = residenceManageService.getBuildings(page);
-        
+        List<ResidenceBuildingDto> buildings = manageService.getBuildings(page);
+
         return Map.of("result", buildings);
     }
 
@@ -33,9 +36,30 @@ public class ResidenceManageRestController {
         AdministrationDto administrationDto = (AdministrationDto) session.getAttribute("adminLoginInfo");
 
         request.setAdministratorId(administrationDto.getId());
-        residenceManageService.assignBuilding(request);
+        manageService.assignBuilding(request);
 
-        log.info(request.toString());
+        return Map.of();
+    }
+
+    @GetMapping("rooms")
+    public Map<String, Object> getRooms(@RequestParam("buildingId") int buildingId) {
+        List<Map<String, Object>> rooms = manageService.getRooms(buildingId);
+        Map<Integer, List<Map<String, Object>>> roomsByFloor = new HashMap<>();
+
+        for (Map<String, Object> room : rooms) {
+            int floor = (int) room.get("floors");
+            roomsByFloor.computeIfAbsent(floor, k -> new ArrayList<>()).add(room);
+        }
+
+        return Map.of("result", roomsByFloor);
+    }
+
+    @PutMapping("rooms")
+    public Map<String, Object> putRoomsType(@RequestBody Map<String, Object> request) {
+        int roomTypeId = (int) request.get("roomTypeId");
+        List<Integer> roomIdList = (List<Integer>) request.get("roomIdList");
+
+        manageService.setRoomsType(roomTypeId, roomIdList);
 
         return Map.of();
     }
