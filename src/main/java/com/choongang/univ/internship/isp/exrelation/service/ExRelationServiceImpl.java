@@ -20,4 +20,9 @@ public class ExRelationServiceImpl {
     public InternshipExRelationDto getMyExRelationInfo(int id){
         return exRelationSqlMapper.getMyExRelationInfoByExRelationId(id);
     }
+
+    // 외부업체 정보 수정
+    
+
+
 }
