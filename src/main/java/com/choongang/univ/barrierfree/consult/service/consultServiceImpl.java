@@ -1,8 +1,14 @@
 package com.choongang.univ.barrierfree.consult.service;
 
+import java.io.ByteArrayInputStream;
+import java.io.File;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.List;
+import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
 import com.choongang.univ.barrierfree.consult.dto.CounselorDto;
@@ -11,8 +17,14 @@ import com.choongang.univ.barrierfree.consult.dto.EducationDto;
 import com.choongang.univ.barrierfree.consult.dto.ExperienceDto;
 import com.choongang.univ.barrierfree.consult.mapper.consultSqlMapper;
 
+import net.coobird.thumbnailator.Thumbnails;
+
 @Service
 public class consultServiceImpl {
+
+    @Autowired
+    @Qualifier("fileRootPath")
+    private String fileRootPath;
 
     @Autowired
     private consultSqlMapper consultSqlMapper;
@@ -30,5 +42,46 @@ public class consultServiceImpl {
     //상담사 전문분야관련
     public List<CounselorTypeDto> getTypeList(){
         return consultSqlMapper.selectType();
+    }
+
+     //이미지 
+    public CounselorDto saveImage(byte[] buffer,String originalFilename){
+        //Thumbnailator
+
+       String fileDirPathString = fileRootPath;
+
+        //파일명 충돌 회피(만약 다른컴퓨터에서 똑같은 파일을 저장할시에 덮여쓰기 이런거 방지?!) : 랜덤 + 시간 조함
+        String uuid = UUID.randomUUID().toString(); //랜덤한 문자열을 굉장히 큰 문자를 만들어줌
+        long currentTime = System.currentTimeMillis();  //현재 시간을 
+
+        String filename = uuid + "_" + currentTime;
+        //확장자 붙이기
+        String ext = originalFilename.substring(originalFilename.lastIndexOf("."));
+        filename +=ext;
+
+        //날짜별 폴더 생성
+        SimpleDateFormat simpleDateFormat = new SimpleDateFormat("yyyy/MM/dd/");
+        String todayPath =  simpleDateFormat.format(new Date());
+
+        File fileTodayPath = new File(fileDirPathString+todayPath);   //이 파일 api는 폴더도 포함
+        
+        if (!fileTodayPath.exists()) {
+            fileTodayPath.mkdirs();
+        }
+
+        ByteArrayInputStream inputStream = new ByteArrayInputStream(buffer);
+        try{
+            Thumbnails.of(inputStream)
+            .scale(1.0)
+            .toFile(fileDirPathString+todayPath+filename);
+        ;
+        }catch(Exception e){
+            e.printStackTrace();
+        }
+        
+        CounselorDto counselorDto = new CounselorDto();
+        counselorDto.setProfileLink(todayPath+filename);
+
+        return counselorDto;
     }
 }
