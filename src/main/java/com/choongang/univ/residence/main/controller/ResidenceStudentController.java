@@ -28,10 +28,7 @@ public class ResidenceStudentController {
         
         List<ResidenceBuildingDto> buildingList = residenceStudentService.getBuildings();
 
-        for(ResidenceBuildingDto residenceBuildingDto : buildingList){
-            residenceBuildingDto.
-        }
-
+        
 
         return "residence/student/residenceStudentReadBuildingPage";
     }
