@@ -19,4 +19,6 @@ public class BarrierfreeRegisterController {
         return "barrierFree/register/barrierFreeRegisterDsPage";
     }
 
+    // 어디에 나오는거지?
+
 }

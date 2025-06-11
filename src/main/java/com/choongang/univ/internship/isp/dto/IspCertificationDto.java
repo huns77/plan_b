@@ -1,0 +1,16 @@
+package com.choongang.univ.internship.isp.dto;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+
+import lombok.Data;
+
+@Data
+public class IspCertificationDto {
+    private int id;
+    private int studentApplicationId;
+    private String organizationId;
+    private String certificateName;
+    private LocalDate passDate;
+    private LocalDateTime createdAt;
+}
