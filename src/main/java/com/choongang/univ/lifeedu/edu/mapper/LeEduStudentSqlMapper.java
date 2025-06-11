@@ -17,15 +17,6 @@ public interface LeEduStudentSqlMapper {
     // 학생 id로 학생 정보 찾기
     public LeStudentDto findStudentById(int id);
 
-    // 학생이 수강 중인 강의 목록 리스트 찾기
-    public List<LeEnrollmentDto> findEnrollmentInProgressListByStudent(int studentId);
-    
-    // 학생이 수강 대기 중인 강의 목록 리스트 찾기
-    public List<LeEnrollmentDto> findEnrollmentWatingListByStudent(int studentId);
-
-    // 학생이 수강 완료 강의 목록 리스트 찾기
-    public List<LeEnrollmentDto> findEnrollmentcompletedListByStudent(int studentId);
-
     // 분반 id로 분반 정보 찾기
     public LeLectureSectionDto findLectureSectionById(int id);
 
@@ -35,6 +26,23 @@ public interface LeEduStudentSqlMapper {
     // 강사 id로 강사 정보 찾기
     public LeLecturerDto findLecturerById(int id);
 
+    // 납부 id로 납부 정보 찾기
+    public LePaymentDto findPaymentById(int enrollmentId);
+
+    // 수강 id로 수강 정보 찾기
+    public LeEnrollmentDto findEnrollmentById(int id);
+
+    //////////////
+
+    // 학생이 수강 중인 강의 목록 리스트 찾기
+    public List<LeEnrollmentDto> findEnrollmentInProgressListByStudent(int studentId);
+    
+    // 학생이 수강 대기 중인 강의 목록 리스트 찾기
+    public List<LeEnrollmentDto> findEnrollmentWatingListByStudent(int studentId);
+
+    // 학생이 수강 완료 강의 목록 리스트 찾기
+    public List<LeEnrollmentDto> findEnrollmentcompletedListByStudent(int studentId);
+    
     // 학생별로 수강 중인 강의 개수 찾기
     public int findEnrollmentInProgressCountByStudent(int studentId);
 
@@ -43,13 +51,19 @@ public interface LeEduStudentSqlMapper {
 
     // 학생 별로 수강 완료 강의 개수 찾기
     public int findEnrollmentCompletedByStudent(int studentId);
-
-    // 납부 id로 납부 정보 찾기
-    public LePaymentDto findPaymentById(int enrollmentId);
     
     // 전체 수강 가능한 강의 목록 찾기
     public List<LeLectureSectionDto> findLectureApplyList();
 
     // 고지서 출력 정보 찾기
     public LePaymentDto findPaymentInfo();
+
+    // 미납 내역 찾기
+    public List<LePaymentDto> findUnpaidList(int studentId);
+
+    // 완납 내역 찾기
+    public List<LePaymentDto> findPaidList(int studentId);
+
+    // 수강 신청 인원 수 찾기
+    public int findLectureApplyCountPeople(int lectureSectionId);
 }

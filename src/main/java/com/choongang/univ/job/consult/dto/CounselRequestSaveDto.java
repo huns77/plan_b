@@ -8,8 +8,9 @@ import lombok.Data;
 @Data
 public class CounselRequestSaveDto {
     private int id;
-    private int studnetId;
+    private int studentId;
     private int jobCounselorId;
+    private int counselTypeId;
     private LocalDate counselDate;
     private LocalDateTime counselTime;
     private String interestJob;

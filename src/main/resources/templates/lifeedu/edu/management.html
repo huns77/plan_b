@@ -9,40 +9,49 @@
 
     <title>lifeEduStudentExRelationPage</title>
 
+    <style>
+        .no-style-list {
+            list-style: none;   /* 점 제거 */
+            margin: 0;          /* 필요 시 마진도 제거 */
+        }
+    </style>
+
     <script>
         const urlParam = new URL(window.location.href).searchParams;
-        const studentId = urlParam.get("id");
+        const studentId = urlParam.get("studentId");
 
         // 미납 내역 리스트
         function showUnpaidList() {
             fetch(`/api/exRelation/lifeEduStudent/getUnpaidList?studentId=${studentId}`)
                 .then(response => response.json())
                 .then(json => {
-                    const lectureInProgressList = document.getElementById("lectureInProgressList");
-                    lectureInProgressList.innerHTML = "";
+                    const lectureUnpaidList = document.getElementById("lectureUnpaidList");
+                    lectureUnpaidList.innerHTML = "";
 
-                    for(lectureInProgressData of json) {
-                        const lectureInProgressWrapper = document.querySelector("#templete1 .lectureInProgressWrapper").cloneNode(true);
+                    // console.log(json);
 
-                        const lectureName = lectureInProgressWrapper.querySelector(".lectureName");
-                        lectureName.innerText = lectureInProgressData.leLectureDto.title;
+                    for(lectureUnpaidData of json) {
+                        const lectureUnpaidWrapper = document.querySelector("#templete1 .lectureUnpaidWrapper").cloneNode(true);
 
-                        const lectureSectionId = lectureInProgressWrapper.querySelector(".lectureSectionId");
-                        lectureSectionId.innerText = lectureInProgressData.leLectureSectionDto.id;
+                        const lectureName = lectureUnpaidWrapper.querySelector(".lectureName");
+                        lectureName.innerText = lectureUnpaidData.leLectureDto.title;
 
-                        const lecturerName = lectureInProgressWrapper.querySelector(".lecturerName");
-                        lecturerName.innerText = lectureInProgressData.leLecturerDto.name;
+                        const lectureSectionId = lectureUnpaidWrapper.querySelector(".lectureSectionId");
+                        lectureSectionId.innerText = lectureUnpaidData.leLectureSectionDto.id;
 
-                        const lecturerSectionStartDate = lectureInProgressWrapper.querySelector(".lecturerSectionStartDate");
-                        const StartDateCreatedAt = new Date(lectureInProgressData.leLectureSectionDto.startDate);
+                        const lecturerName = lectureUnpaidWrapper.querySelector(".lecturerName");
+                        lecturerName.innerText = lectureUnpaidData.leLecturerDto.name;
+
+                        const lecturerSectionStartDate = lectureUnpaidWrapper.querySelector(".lecturerSectionStartDate");
+                        const StartDateCreatedAt = new Date(lectureUnpaidData.leLectureSectionDto.startDate);
 
                         const startFormattedDate = `${String(StartDateCreatedAt.getFullYear()).slice(2)}.${String(StartDateCreatedAt.getMonth() + 1)
                             .padStart(2, '0')}.${String(StartDateCreatedAt.getDate()).padStart(2, '0')}`;
                             
                         lecturerSectionStartDate.innerText = startFormattedDate;
 
-                        const lecturerSectionEndDate = lectureInProgressWrapper.querySelector(".lecturerSectionEndDate");
-                        const EndDateCreatedAt = new Date(lectureInProgressData.leLectureSectionDto.endDate);
+                        const lecturerSectionEndDate = lectureUnpaidWrapper.querySelector(".lecturerSectionEndDate");
+                        const EndDateCreatedAt = new Date(lectureUnpaidData.leLectureSectionDto.endDate);
 
                         const endFormattedDate = `${String(EndDateCreatedAt.getFullYear()).slice(2)}.${String(EndDateCreatedAt.getMonth() + 1)
                             .padStart(2, '0')}.${String(EndDateCreatedAt.getDate()).padStart(2, '0')}`;
@@ -54,11 +63,88 @@
                         // productDeleteButton.classList.remove("d-none");
                         // lectureHomeButton.setAttribute("onclick", `lectureHomePage(${lectureInProgressData.leEnrollmentDto.id})`);
                         
-                        lectureInProgressList.appendChild(lectureInProgressWrapper);
+                        lectureUnpaidList.appendChild(lectureUnpaidWrapper);
                     }
                 })
             ;
         }
+
+        // 완납 내역 리스트
+        function showPaidList() {
+            fetch(`/api/exRelation/lifeEduStudent/getPaidList?studentId=${studentId}`)
+                .then(response => response.json())
+                .then(json => {
+                    const lecturePaidList = document.getElementById("lecturePaidList");
+                    lecturePaidList.innerHTML = "";
+
+                    for(lecturePaidData of json) {
+                        const lecturePaidWrapper = document.querySelector("#templete2 .lecturePaidWrapper").cloneNode(true);
+
+                        const lectureName = lecturePaidWrapper.querySelector(".lectureName");
+                        lectureName.innerText = lecturePaidData.leLectureDto.title;
+
+                        const lectureSectionId = lecturePaidWrapper.querySelector(".lectureSectionId");
+                        lectureSectionId.innerText = lecturePaidData.leLectureSectionDto.id;
+
+                        const lecturerName = lecturePaidWrapper.querySelector(".lecturerName");
+                        lecturerName.innerText = lecturePaidData.leLecturerDto.name;
+
+                        const lecturerSectionStartDate = lecturePaidWrapper.querySelector(".lecturerSectionStartDate");
+                        const StartDateCreatedAt = new Date(lecturePaidData.leLectureSectionDto.startDate);
+
+                        const startFormattedDate = `${String(StartDateCreatedAt.getFullYear()).slice(2)}.${String(StartDateCreatedAt.getMonth() + 1)
+                            .padStart(2, '0')}.${String(StartDateCreatedAt.getDate()).padStart(2, '0')}`;
+                            
+                        lecturerSectionStartDate.innerText = startFormattedDate;
+
+                        const lecturerSectionEndDate = lecturePaidWrapper.querySelector(".lecturerSectionEndDate");
+                        const EndDateCreatedAt = new Date(lecturePaidData.leLectureSectionDto.endDate);
+
+                        const endFormattedDate = `${String(EndDateCreatedAt.getFullYear()).slice(2)}.${String(EndDateCreatedAt.getMonth() + 1)
+                            .padStart(2, '0')}.${String(EndDateCreatedAt.getDate()).padStart(2, '0')}`;
+                        lecturerSectionEndDate.innerText = endFormattedDate;
+
+
+                        // 과목 홈
+                        // const lectureHomeButton = lectureInProgressWrapper.querySelector(".lectureHomeButton");
+                        // productDeleteButton.classList.remove("d-none");
+                        // lectureHomeButton.setAttribute("onclick", `lectureHomePage(${lectureInProgressData.leEnrollmentDto.id})`);
+                        
+                        lecturePaidList.appendChild(lecturePaidWrapper);
+                    }
+                })
+            ;
+        }
+
+        function clickUnpaidList() {
+            // 보여줄 목록
+            document.getElementById("lectureUnpaidList").style.display = "block";
+
+            // 감출 목록
+            document.getElementById("lecturePaidList").style.display = "none";
+            // document.getElementById("lectureCompletedList").style.display = "none";
+
+            showUnpaidList();
+        }
+
+        function clickPaidList() {
+            // 보여줄 목록
+            document.getElementById("lecturePaidList").style.display = "block";
+
+            // 감출 목록
+            document.getElementById("lectureUnpaidList").style.display = "none";
+            // document.getElementById("lectureCompletedList").style.display = "none";
+
+            showPaidList();
+        }
+
+        window.addEventListener("DOMContentLoaded", () => {
+            document.getElementById("lectureUnpaidList").style.display = "block";
+            document.getElementById("lecturePaidList").style.display = "none";
+            // document.getElementById("lectureCompletedList").style.display = "none";
+
+            showUnpaidList();
+        });
 
     </script>
 
@@ -93,18 +179,20 @@
                 </div>
             </div>
             
-            <div class="accordion-item">
-                <h2 class="accordion-header" id="eduHeading">
-                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#eduCollapse" aria-expanded="false" aria-controls="eduCollapse">
-                        교육
-                    </button>
-                </h2>
-                <div id="eduCollapse" class="accordion-collapse collapse" aria-labelledby="eduHeading" data-bs-parent="#menuAccordion">
-                    <div class="accordion-body p-0">
-                        <ul class="list-unstyled mb-0 ps-3">
-                            <li><a class="nav-link py-1" href="/exRelation/lifeEduStudent/education/management">내 학사 관리</a></li>
-                            <li><a class="nav-link py-1" href="/exRelation/lifeEduStudent/education/lectureRoom">내 강의실</a></li>
-                        </ul>
+            <div class="row">
+                <div class="col">
+                    <div class="row">
+                        <div class="col">
+                            <a href="/exRelation/lifeEduStudent/education">교육</a>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col">
+                            <ul class="no-style-list">
+                                <li><a href="/exRelation/lifeEduStudent/education/management">내 학사 관리</a></li>
+                                <!-- <li><a href="/exRelation/lifeEduStudent/education/lectureRoom">내 강의실</a></li> -->
+                            </ul>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -115,15 +203,82 @@
                 <div class="col-1"></div>
                 <div class="col">
                     <div class="row mt-3 text-center">
-                        
                         <div class="col" onclick="clickUnpaidList()">
                             미납 내역
                         </div>
-                        <div class="col">
+                        <div class="col" onclick="clickPaidList()">
                             수납 내역
                         </div>
                         <div class="col">
                             환불 내역
+                        </div>
+                    </div>
+
+                    <div class="row mt-2">
+                        <div class="col" id="lectureUnpaidList">
+
+                        </div>
+                    </div>
+
+                    <div id="templete1" class="d-none">
+                        <div class="row lectureUnpaidWrapper">
+                            <div class="col">
+                                <div class="row lectureUnpaidDataRow mt-2">
+                                    <div class="col">
+                                        <div class="row rounded-1 border py-2" style="border-color: #bebebe;">
+                                            <div class="col">
+                                                <div class="row">
+                                                    <div class="col-auto lectureName"></div>
+                                                    (<div class="col-auto lectureSectionId"></div>)
+                                                    <div class="col-auto lecturerSectionStartDate"></div>
+                                                    <div class="col-auto">~</div>
+                                                    <div class="col-auto lecturerSectionEndDate"></div>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col lecturerName"></div>
+                                                </div>
+                                            </div>
+                                            <!-- <div class="col-auto text-end d-flex align-items-center">
+                                                <span class="lectureHomeButton">과목 홈</span>
+                                            </div> -->
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row mt-2">
+                        <div class="col" id="lecturePaidList">
+
+                        </div>
+                    </div>
+
+                    <div id="templete2" class="d-none">
+                        <div class="row lecturePaidWrapper">
+                            <div class="col">
+                                <div class="row lecturePaidDataRow mt-2">
+                                    <div class="col">
+                                        <div class="row rounded-1 border py-2" style="border-color: #bebebe;">
+                                            <div class="col">
+                                                <div class="row">
+                                                    <div class="col-auto lectureName"></div>
+                                                    (<div class="col-auto lectureSectionId"></div>)
+                                                    <div class="col-auto lecturerSectionStartDate"></div>
+                                                    <div class="col-auto">~</div>
+                                                    <div class="col-auto lecturerSectionEndDate"></div>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col lecturerName"></div>
+                                                </div>
+                                            </div>
+                                            <!-- <div class="col-auto text-end d-flex align-items-center">
+                                                <span class="lectureHomeButton">과목 홈</span>
+                                            </div> -->
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
 

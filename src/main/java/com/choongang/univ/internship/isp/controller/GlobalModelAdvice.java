@@ -1,5 +1,6 @@
 package com.choongang.univ.internship.isp.controller;
 
+import com.choongang.univ.portal.dto.StudentDto;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
@@ -20,4 +21,10 @@ public class GlobalModelAdvice {
     public AdministrationDto adminLoginInfo(HttpSession session){
         return (AdministrationDto)session.getAttribute("adminLoginInfo");
     }
+
+    @ModelAttribute("studentLoginInfo")
+    public StudentDto studentLoginInfo(HttpSession session){
+        return (StudentDto)session.getAttribute("studentLoginInfo");
+    }
+
 }

@@ -109,4 +109,36 @@
         where lp.id = #{id}
     </select>
 
+    <!-- 미납 내역 확인 -->
+    <select id="findUnpaidList">
+        select lp.* from le_payment lp
+        inner join le_enrollment le
+        on lp.enrollment_id = le.id
+        where lp.status = 'UNPAID' and le.is_passed = 0 and le.active = 0
+        and le.student_id = #{studentId}
+        AND lp.created_at &gt;= DATE_SUB(NOW(), INTERVAL 2 DAY)
+    </select>
+
+    <!-- 완납 내역 확인 -->
+    <select id="findPaidList">
+        select lp.*, le.is_passed, le.active 
+        from le_payment lp
+        inner join le_enrollment le
+        on lp.enrollment_id = le.id
+        where lp.status = 'PAID' and le.is_passed = 0 and le.active = 0
+        and le.student_id = #{studentId}
+    </select>
+
+    <!-- 수강 id로 수강 정보 찾기 -->
+    <select id="findEnrollmentById">
+        select * from le_enrollment le
+        where le.id = #{id}
+    </select>
+
+    <!-- 강의 신청 인원수 확인 -->
+    <select id="findLectureApplyCountPeople">
+        select count(*) from le_enrollment le
+        where le.lecture_section_id = #{lectureSectionId}
+        and le.is_passed = 0 and le.active = 0
+    </select>
 </mapper>
