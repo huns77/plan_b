@@ -12,7 +12,7 @@ public class ArticleController {
         return "barrierFree/linku/linkuMainBoardPage";
     }
 
-    @RequestMapping("linkuFreeBoarPaged")
+    @RequestMapping("linkuFreeBoarPage")
     public String linkuFreeBoardPage() {
 
         return "barrierFree/linku/linkuFreeBoardPage";

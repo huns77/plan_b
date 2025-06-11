@@ -6,8 +6,8 @@ import lombok.Data;
 
 @Data
 public class BfRegisterMatchingAfterDto {
-    public int id;
-    public int matchingId;
-    public String content;
-    public LocalDateTime createdAt;
+    private int id;
+    private int matchingId;
+    private String content;
+    private LocalDateTime createdAt;
 }
