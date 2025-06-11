@@ -8,6 +8,7 @@ import lombok.Data;
 public class EducationDto {
     private int id;
     private int counselorId;
+    private String schoolName;
     private String major;
     private String degree;
     private Date endDate;
