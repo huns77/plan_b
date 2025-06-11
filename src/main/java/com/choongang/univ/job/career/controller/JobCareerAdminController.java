@@ -41,4 +41,13 @@ public class JobCareerAdminController {
         return "redirect:/job/admin/externalcompany/externalCompanyList";
     }
 
+    @RequestMapping("externalcompany/externalCompanyList")
+    public String externalCompanyList(Model model) {
+        List<JobCareerIndustrySectorDto> industrySectorDtoList = jobCareerAdminService.getAllIndustrySectorDto();
+        List<JobCareerCompanyTypeDto> CompanyTypeList = jobCareerAdminService.findAllJobCareerCompanyTypeDto();
+        model.addAttribute("industrySectorDtoList", industrySectorDtoList);
+        model.addAttribute("CompanyTypeList", CompanyTypeList);
+        return "job/admin/externalcompany/externalCompanyList";
+    }
+
 }
