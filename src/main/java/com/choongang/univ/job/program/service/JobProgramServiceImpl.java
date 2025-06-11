@@ -3,6 +3,7 @@ package com.choongang.univ.job.program.service;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
 import com.choongang.univ.job.program.dto.JobProgramAttendanceStatusCodeDto;
@@ -14,6 +15,11 @@ import com.choongang.univ.job.program.mapper.JobProgramMapper;
 
 @Service
 public class JobProgramServiceImpl {
+
+    // 파일 업로드
+    @Autowired
+    @Qualifier("fileRootPath")
+    private String rootPath;
 
     @Autowired
     private JobProgramMapper jobProgramMapper;
