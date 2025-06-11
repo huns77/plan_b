@@ -1,11 +1,22 @@
 package com.choongang.univ.residence.main.controller;
 
+import com.choongang.univ.residence.main.dto.ResidenceBuildingDto;
+import com.choongang.univ.residence.main.dto.ResidenceRoomTypeDto;
+import com.choongang.univ.residence.main.service.ResidenceManageServiceImpl;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.RequestMapping;
 
+import java.util.List;
+
+@Slf4j
 @Controller
 @RequestMapping("admin/residence/manage")
 public class ResidenceManageController {
+    @Autowired
+    private ResidenceManageServiceImpl manageService;
 
     @RequestMapping("")
     public String mainPage() {
@@ -18,7 +29,13 @@ public class ResidenceManageController {
     }
 
     @RequestMapping("/rooms")
-    public String roomsPage() {
+    public String roomsPage(Model model) {
+        List<ResidenceBuildingDto> buildings = manageService.getBuildings(1);
+        List<ResidenceRoomTypeDto> roomTypes = manageService.getRoomTypes();
+
+        model.addAttribute("buildings", buildings);
+        model.addAttribute("roomTypes", roomTypes);
+
         return "residence/manage/roomPage";
     }
 

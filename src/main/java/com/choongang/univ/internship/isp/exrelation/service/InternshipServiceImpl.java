@@ -1,5 +1,7 @@
 package com.choongang.univ.internship.isp.exrelation.service;
 
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -15,5 +17,12 @@ public class InternshipServiceImpl {
     public void createRecruit(IspRecruitDto ispRecruitDto){
         internshipSqlMapper.createRecruitInfo(ispRecruitDto);
     }
+
+    // 실습모집글 리스트 불러오기
+    public List<IspRecruitDto> getMyRecruit(int exRelationId){
+        return internshipSqlMapper.getMyRecruitByExRelationId(exRelationId);
+    }
+
+
 
 }
