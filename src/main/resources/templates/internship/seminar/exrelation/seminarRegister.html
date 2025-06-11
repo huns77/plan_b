@@ -346,7 +346,7 @@ https://cdn.jsdelivr.net/npm/@openfonts/noto-sans-kr_korean@1.44.1/index.min.css
                                         세미나실 선택
                                     </div>
                                     <div class="col">
-                                        <select class="form-select shadow-sm rounded seleteds">
+                                        <select class="form-select shadow-sm rounded seleteds" id="roomSeleted">
                                             <option>선택</option>
                                         </select>
                                     </div>
@@ -377,10 +377,10 @@ https://cdn.jsdelivr.net/npm/@openfonts/noto-sans-kr_korean@1.44.1/index.min.css
                                     <div class="col border border-1 m-2">
                                         <div class="row">
                                             <div class="col">
-                                                <span>장소</span>
+                                                <span id="addresscheck">장소</span>
                                             </div>
                                             <div class="col-auto">
-                                                <i class="bi bi-x"></i>
+                                                <i class="bi bi-x"onclick="cancelButton3()"></i>
                                             </div>
                                         </div>
                                     </div>
@@ -512,6 +512,7 @@ https://cdn.jsdelivr.net/npm/@openfonts/noto-sans-kr_korean@1.44.1/index.min.css
         const managerEmail = document.getElementById("managerEmail").value;
         const managerPhone = document.getElementById("managerPhone").value;
         const categoryId = selectedValue;
+        const roomId = selectedRoomValue;
         const fileInput = document.getElementById("image");
         const file = fileInput.files[0];
         const requestData = {
@@ -525,7 +526,8 @@ https://cdn.jsdelivr.net/npm/@openfonts/noto-sans-kr_korean@1.44.1/index.min.css
             managerName: managerName,
             managerEmail: managerEmail,
             managerPhone: managerPhone,
-            categoryId: categoryId
+            categoryId: categoryId,
+            seminarRoomId : roomId
         };
         console.log(requestData);
         const formData = new FormData();
@@ -566,26 +568,58 @@ https://cdn.jsdelivr.net/npm/@openfonts/noto-sans-kr_korean@1.44.1/index.min.css
                 categorySelect.addEventListener("change", function () {
                     selectedValue = this.value;
                     selectedText = this.options[this.selectedIndex].text;
+
+                });
+            })
+    }
+    // 세미나실 리스트 띄우기 및 값 가져오기
+    let selectedRoomValue = null;
+    let selectedRoomText = null;
+    function getRooms(){
+        fetch("/api/seminarExRelation/seminarRooms")
+            .then(response => response.json())
+            .then(json =>  {
+                const roomSelect = document.getElementById("roomSeleted");
+                for(const room of json){
+                    const option = document.createElement('option');
+                    option.value = room.id;
+                    option.textContent = room.roomName;
+                    roomSelect.appendChild(option);
+                }
+
+                roomSelect.addEventListener("change", function () {
+                    selectedRoomValue = this.value;
+                    selectedRoomText = this.options[this.selectedIndex].text;
+                    const addresscheck = document.getElementById("addresscheck");
+                    addresscheck.innerText = selectedRoomText;
                 });
             })
     }
 
     //취소버튼1
-    function cancelButton2(){
-        const timecheck = document.getElementById("timecheck");
-        timecheck.innerText = "";
-        timecheck.value = "";
-    }
     //취소버튼2
     function cancelButton1(){
         const calendarcheck = document.getElementById("calendarcheck");
         calendarcheck.innerText = "";
         calendarcheck.value = "";
     }
+    //취소버튼2
+    function cancelButton2(){
+        const timecheck = document.getElementById("timecheck");
+        timecheck.innerText = "";
+        timecheck.value = "";
+    }
+    //취소버튼3
+    function cancelButton3(){
+        const addresscheck = document.getElementById("addresscheck");
+        addresscheck.innerText = "";
+        addresscheck.value = "";
+    }
     document.addEventListener("DOMContentLoaded", () => {
         getCategory();
-
+        getRooms();
     })
+
   </script>
 
 </body>
