@@ -7,8 +7,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 @RequestMapping("job/consult")
 public class CounselRequestController {
 
-    @RequestMapping("companyMainPage")
-    public String companyMainPage(){
-        return "job/career/companyMainPage";
+    @RequestMapping("consultRequest")
+    public String consultRequestPage(){
+        return "job/consult/consultRequest";
     }
 }
