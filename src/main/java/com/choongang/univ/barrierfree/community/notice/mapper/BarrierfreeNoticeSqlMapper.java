@@ -18,4 +18,16 @@ public interface BarrierfreeNoticeSqlMapper {
 
     public BarrierfreeNoticeDto findNextNotice(@Param("id") int id);
 
+    public List<BarrierfreeNoticeDto> selectNoticeListPage(
+        @Param("offset") int offset,
+        @Param("limit") int limit,
+        @Param("searchOption") String searchOption,
+        @Param("searchWord") String searchWord
+    );
+
+    public int countNotice(
+        @Param("searchOption") String searchOption,
+        @Param("searchWord") String searchWord
+    );
+
 }
