@@ -14,5 +14,6 @@ public class ResidenceBuildingDto {
     private int groundFloors;
     private int basementFloors;
     private List<Integer> floorRoomCounts; // 층별 호실 수
+    private List<ResidenceRoomDto> rooms; // 건물에 해당하는 방들
     private LocalDateTime createdAt;
 }

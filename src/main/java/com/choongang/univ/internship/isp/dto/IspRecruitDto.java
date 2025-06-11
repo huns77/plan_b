@@ -10,6 +10,7 @@ import lombok.Data;
 public class IspRecruitDto {
     private int id;
     private int exRelationId;
+    private int professorId;
     private String title;
     private String managerName;
     private String managerPhone;
@@ -21,6 +22,8 @@ public class IspRecruitDto {
     private LocalTime startTime;
     private LocalTime endTime;
     private int recruitCount;
+    private String state;
+    private String comment;
     private LocalDateTime updatedAt;
     private LocalDateTime createdAt;    
 }
