@@ -142,17 +142,17 @@ public class ExRelationController {
 
         // 파일 저장 처리
         if (logoImageFile != null && !logoImageFile.isEmpty()) {
-            String saveDir = fileRootPath + "/internship/exRelation";
-            File dir = new File(saveDir);
+            String save = fileRootPath;
+            File dir = new File(save);
             if (!dir.exists()) dir.mkdirs();
 
             String fileName = UUID.randomUUID() + "_" + logoImageFile.getOriginalFilename();
-            String savePath = saveDir + "/" + fileName;
+            String savePath = save + "/" + fileName;
 
             logoImageFile.transferTo(new File(savePath));
 
             // 2. 경로를 DTO에 저장
-            internshipExRelationDto.setLogoImage("/upload/internship/exRelation/" + fileName);
+            internshipExRelationDto.setLogoImage(fileName);
         }
 
         exRelationService.registerExRelationInfo(internshipExRelationDto);
