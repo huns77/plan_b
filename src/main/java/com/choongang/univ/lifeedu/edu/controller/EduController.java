@@ -1,5 +1,6 @@
 package com.choongang.univ.lifeedu.edu.controller;
 
+import java.util.List;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -8,7 +9,8 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
-import com.choongang.univ.lifeedu.edu.service.LeEduServiceImpl;
+import com.choongang.univ.lifeedu.edu.dto.LeLectureSectionDto;
+import com.choongang.univ.lifeedu.edu.service.LeEduStudentServiceImpl;
 
 
 @Controller
@@ -16,34 +18,34 @@ import com.choongang.univ.lifeedu.edu.service.LeEduServiceImpl;
 public class EduController {
 
     @Autowired
-    private LeEduServiceImpl leEduService;
+    private LeEduStudentServiceImpl leEduStudentService;
 
     @RequestMapping("education")
     public String education(
         Model model,
         @RequestParam("id") int id) {
 
-            Map<String, Object> enrollmentCountData = leEduService.getEnrollmentCountData(id);
+            Map<String, Object> enrollmentCountData = leEduStudentService.getEnrollmentCountData(id);
             
             model.addAttribute("enrollmentCountData", enrollmentCountData);
 
         return "lifeedu/edu/mainPage"; 
     }
 
+    @RequestMapping("lectureHome")
+    public String lectureHome(@RequestParam("enrolmentId") int enrolmentId) {
+        return "lifeedu/edu/lectureHome";
+    }
 
+    @RequestMapping("courseApply")
+    public String courseApply(
+        Model model,
+        @RequestParam("studentId") int studentId) {
+
+            List<Map<String, Object>> lectureApplyData = leEduStudentService.getLectureApplyList();
+
+            model.addAttribute("lectureApplyData", lectureApplyData);
+        return "lifeedu/edu/courseApply";
+    }
     
-    // @RequestMapping("education")
-    // public String education() {
-    //     return "lifeedu/edu/mainPage"; 
-    // }
-
-    // @RequestMapping("education")
-    // public String education() {
-    //     return "lifeedu/edu/mainPage"; 
-    // }
-
-    // @RequestMapping("education")
-    // public String education() {
-    //     return "lifeedu/edu/mainPage"; 
-    // }
 }
