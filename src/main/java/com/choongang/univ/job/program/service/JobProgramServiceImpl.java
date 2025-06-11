@@ -7,6 +7,8 @@ import org.springframework.stereotype.Service;
 
 import com.choongang.univ.job.program.dto.JobProgramAttendanceStatusCodeDto;
 import com.choongang.univ.job.program.dto.JobProgramCategoryDto;
+import com.choongang.univ.job.program.dto.JobProgramDetailImageDto;
+import com.choongang.univ.job.program.dto.JobProgramDto;
 import com.choongang.univ.job.program.dto.JobProgramGradeLevelDto;
 import com.choongang.univ.job.program.mapper.JobProgramMapper;
 
@@ -31,4 +33,15 @@ public class JobProgramServiceImpl {
         return jobProgramMapper.findAllAttendanceStatusCodes();
     }
 
+
+
+    // [관리자]프로그램 등록
+    public void registerProgram(JobProgramDto jobProgramDto) {
+        jobProgramMapper.registerProgramInfo(jobProgramDto);
+    }
+
+    // [관리자]프로그램 등록-상세이미지 등록
+    public void registerProgramDetailImage(JobProgramDetailImageDto jobProgramDetailImageDto) {
+        jobProgramMapper.registerProgramInfoDetailImage(jobProgramDetailImageDto);
+    }
 }
