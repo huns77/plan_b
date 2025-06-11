@@ -25,6 +25,10 @@ public class BarrierfreeRegisterServiceImpl {
         barrierfreeRegisterSqlMapper.createDisabilityInfo(disabilityInfoDto);
     }
 
+    public BfRegisterDisabilityStudentDto selectDisabilityStudentByFindStdId(int findStdId){
+        return barrierfreeRegisterSqlMapper.findDisabilityStudentByFindStdId(findStdId);
+    }
+
     public BfRegisterDisabilityStudentDto saveDisabilityStudentPdf(MultipartFile file) {
 
         String uploadRootPath = "C:/uploadFiles/Barrierfree/Register/DisabilityStudent/";
@@ -45,15 +49,15 @@ public class BarrierfreeRegisterServiceImpl {
         }
 
         try {
-            File targetFile = new File(uploadRootPath + filename);
-            file.transferTo(targetFile); // MultipartFile → 실제 파일 저장
+            File targetFile = new File(dir, filename);
+            file.transferTo(targetFile);
         } catch (Exception e) {
             e.printStackTrace();
         }
 
         // 경로 DTO에 저장
         BfRegisterDisabilityStudentDto dto = new BfRegisterDisabilityStudentDto();
-        dto.setFileLink("uploadFiles/Barrierfree/Register/DisabilityStudent/" + filename);
+        dto.setFileLink("/uploadFiles/Barrierfree/Register/DisabilityStudent/" + filename);
         return dto;
     }
 
