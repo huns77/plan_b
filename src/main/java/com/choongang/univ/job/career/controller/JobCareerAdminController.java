@@ -8,8 +8,15 @@ import org.springframework.web.bind.annotation.RequestMapping;
 public class JobCareerAdminController {
 
 
-    @RequestMapping("registerCompany")
-    public String registerCompany() {
-        return "job/admin/externalcompany/registerCompany";
+    @RequestMapping("registerCompanyPage")
+    public String registerCompanyPage() {
+        return "job/admin/externalcompany/registerCompanyPage";
     }
+
+    // @RequestMapping("registerCompanyProcess")
+    // public String registerCompany(@ModelAttribute JobCareerExternalCompanyDto params) {
+    //     return "redirect:/job/admin/externalcompany/externalCompanyList";
+    // }
+
+
 }
