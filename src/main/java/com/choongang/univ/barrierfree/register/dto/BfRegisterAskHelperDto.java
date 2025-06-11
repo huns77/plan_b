@@ -6,10 +6,10 @@ import lombok.Data;
 
 @Data
 public class BfRegisterAskHelperDto {
-    public int id;
-    public int dsId;
-    public int semesterId;
-    public String crrentStatus;
-    public String fileLink;
-    public LocalDateTime createdAt;
+    private int id;
+    private int dsId;
+    private int semesterId;
+    private String crrentStatus;
+    private String fileLink;
+    private LocalDateTime createdAt;
 }
