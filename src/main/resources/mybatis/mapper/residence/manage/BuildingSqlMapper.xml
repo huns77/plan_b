@@ -15,14 +15,33 @@
         values (#{buildingId}, #{imageLoc})
     </insert>
 
+    <select id="findAllBuilding">
+        select *
+        from residence_building
+        limit #{index}, #{limit}
+    </select>
+
     <insert id="createRoom">
         insert into residence_room (building_id, number, floors)
         values (#{buildingId}, #{number}, #{floors})
     </insert>
 
-    <select id="findAllBuilding">
+    <update id="updateRoomType">
+        update residence_room
+        set room_type_id = #{roomTypeId}
+        where id = #{id}
+    </update>
+
+    <select id="findAllRoomByBuildingId">
+        select rr.*, rrt.gender, rrt.capacity
+        from residence_room rr
+             inner join residence_room_type rrt on rr.room_type_id = rrt.id
+        where building_id = #{buildingId}
+    </select>
+
+    <select id="findAllRoomType">
         select *
-        from residence_building
-        limit #{index}, #{limit}
+        from residence_room_type
+        where capacity != 0;
     </select>
 </mapper>
