@@ -41,7 +41,7 @@ CREATE TABLE residence_room
 (
     id           INT PRIMARY KEY AUTO_INCREMENT,
     building_id  INT,
-    room_type_id INT,
+    room_type_id INT      DEFAULT 0,
     number       INT,
     floors       INT,
     created_at   DATETIME DEFAULT NOW()
