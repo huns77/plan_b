@@ -13,7 +13,7 @@ public class ValueConfig {
 
         if (os.contains("win")) {
             // Windows는 C드라이브 내 사용자 홈 폴더 기준
-            rootPath = userHome + "C:/uploadFiles/";
+            rootPath = "C:/uploadFiles/";
         } else if (os.contains("mac")) {
             // macOS는 사용자 홈 폴더 기준
             rootPath = userHome + "/uploadFiles/";

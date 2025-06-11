@@ -11,3 +11,5 @@ public class ResidenceCommunityAllCommentDto {
     private int commentOf3rdBoardId;
 
 }
+
+// 아마 안 쓸 예정???
