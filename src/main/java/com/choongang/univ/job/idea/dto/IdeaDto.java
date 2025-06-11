@@ -16,5 +16,7 @@ public class IdeaDto {
     private LocalDateTime startDate; // 아이디어 시작일 (예: 2025-06-12T09:00:00)
     private LocalDateTime endDate; // 아이디어 마감일 (예: 2025-06-20T18:00:00)
     private String mainImageUrl; // 대표 이미지 URL (이미지 업로드 시 활용)
+
+    private int creatorId; // 등록자 ID (세션에서 자동으로 가져올 예정)
     // ✅ creatorId(등록자)는 세션에서 자동으로 가져올 것이므로 입력값으로는 받지 않음
 }

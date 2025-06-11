@@ -150,4 +150,14 @@ public class ResidenceCommunityController {
     // 글을 삭제하기 위한 과정
 
     // 글을 삭제한 후, 해당 boardId 게시판으로 리다이렉트
+
+
+
+    @RequestMapping("userRegisteredTest")
+    public String userRegisteredTest() {
+
+        return "residence/community/userRegisteredTest";
+
+    }
+
 }
