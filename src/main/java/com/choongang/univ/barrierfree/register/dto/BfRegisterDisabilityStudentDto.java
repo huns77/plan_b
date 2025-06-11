@@ -1,14 +1,16 @@
 package com.choongang.univ.barrierfree.register.dto;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 import lombok.Data;
 
 @Data
 public class BfRegisterDisabilityStudentDto {
-    public int id;
-    public int findStdId;
-    public String parPhone;
-    public String fileLink;
-    public LocalDateTime createdAt;
+    private int id;
+    private int findStdId;
+    private String parPhone;
+    private String fileLink;
+    private LocalDateTime createdAt;
+    private List<BfRegisterDisabilityInfoDto> disabilities;
 }
