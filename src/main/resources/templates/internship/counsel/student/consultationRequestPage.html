@@ -22,132 +22,162 @@
         
         let selectedDateCell = null; // 현재 선택된 셀 저장
 
-function renderCalendar(year, month) {
-    const firstDate = new Date(year, month, 1);
-    const lastDate = new Date(year, month + 1, 0);
-    const totalDays = lastDate.getDate();
-    const firstDay = firstDate.getDay();
+        function renderCalendar(year, month) {
+            const firstDate = new Date(year, month, 1);
+            const lastDate = new Date(year, month + 1, 0);
+            const totalDays = lastDate.getDate();
+            const firstDay = firstDate.getDay();
 
-    const calendarList = document.getElementById("calendarList");
-    const template = document.querySelector("#week-template .week-row");
-    calendarList.innerHTML = "";
+            const calendarList = document.getElementById("calendarList");
+            const template = document.querySelector("#week-template .week-row");
+            calendarList.innerHTML = "";
 
-    document.getElementById("calendarMonth").innerText = month + 1;
-    document.getElementById("calendarMonth").value = month;
-    document.getElementById("calendarYear").value = year;
+            document.getElementById("calendarMonth").innerText = month + 1;
+            document.getElementById("calendarMonth").value = month;
+            document.getElementById("calendarYear").value = year;
 
-    let dayCount = 1;
-    let started = false;
+            let dayCount = 1;
+            let started = false;
 
-    while (dayCount <= totalDays) {
-        const weekClone = template.cloneNode(true);
-        const dayCells = weekClone.querySelectorAll(".day-cell");
+            while (dayCount <= totalDays) {
+                const weekClone = template.cloneNode(true);
+                const dayCells = weekClone.querySelectorAll(".day-cell");
 
-        for (let i = 0; i < 7; i++) {
-            const cell = dayCells[i];
+                for (let i = 0; i < 7; i++) {
+                    const cell = dayCells[i];
 
-            if (!started && i < firstDay) {
-                cell.innerText = "";
-                continue;
+                    if (!started && i < firstDay) {
+                        cell.innerText = "";
+                        continue;
+                    }
+
+                    if (dayCount > totalDays) {
+                        cell.innerText = "";
+                        continue;
+                    }
+
+                    const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(dayCount).padStart(2, '0')}`;
+                    cell.innerText = dayCount;
+                    cell.dataset.date = dateStr;
+
+                    const isAvailable = availableList.some(item => item.counselDate === dateStr);
+
+                    if (isAvailable) {
+                        // 가능 날짜 스타일
+                        cell.style.fontWeight = "bold";
+                        cell.style.backgroundColor = "#eef";
+                        cell.style.cursor = "pointer";
+
+                        cell.addEventListener("click", () => {
+                            // 이전 셀 초기화
+                            if (selectedDateCell) {
+                            selectedDateCell.style.backgroundColor = "#eef";
+                            selectedDateCell.style.color = "black"; // 수정됨
+                            }
+
+                            // 현재 셀 스타일 적용
+                            cell.style.backgroundColor = "rgb(0, 36, 83)";
+                            cell.style.color = "white"; // 수정됨
+                            selectedDateCell = cell;
+
+
+                            clickCalendar(dateStr);
+                        });
+                    } else {
+                        // 불가능한 날짜는 선택 불가하게 표시
+                        // cell.style.color = "#ccc";
+                        // cell.style.cursor = "not-allowed";
+
+                        cell.addEventListener("click", () => {
+                            // 이전 선택 셀 강조 해제
+                            if (selectedDateCell) {
+                                selectedDateCell.style.backgroundColor = "#eef";
+                                selectedDateCell.style.color = "black";
+                                selectedDateCell = null;
+                            }
+
+                            // 시간 리스트, 날짜 초기화
+                            document.getElementById("timeList").innerHTML = "";
+                            document.getElementById("counselDate").innerText = "";
+                            if (document.getElementById("counselTime")) {
+                                document.getElementById("counselTime").innerText = "";
+                            }
+                            if (document.getElementById("counselSchedulId")) {
+                                document.getElementById("counselSchedulId").value = "";
+                            }
+                        });
+                    }
+
+                    dayCount++;
+                    started = true;
+                }
+
+                calendarList.appendChild(weekClone);
             }
+        }
+        let selectedTimeElement = null; 
 
-            if (dayCount > totalDays) {
-                cell.innerText = "";
-                continue;
-            }
+        function clickCalendar(dateStr) {
+    const timeList = document.getElementById("timeList");
+    const counselDate = document.getElementById("counselDate");
+    const counselTime = document.getElementById("counselTime");
+    const counselSchedulId1 = document.getElementById("counselSchedulId");
 
-            const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(dayCount).padStart(2, '0')}`;
-            cell.innerText = dayCount;
-            cell.dataset.date = dateStr;
+    const fixedTimeSlots = [
+        "09:00:00", "10:00:00", "11:00:00", "12:00:00",
+        "14:00:00", "15:00:00", "16:00:00", "17:00:00"
+    ];
 
-            const isAvailable = availableList.some(item => item.counselDate === dateStr);
+    counselDate.innerText = dateStr;
+    timeList.innerHTML = "";
+    if (counselTime) counselTime.innerText = "";
+    if (counselSchedulId1) counselSchedulId1.value = "";
 
-            if (isAvailable) {
-                // 가능 날짜 스타일
-                cell.style.fontWeight = "bold";
-                cell.style.backgroundColor = "#eef";
-                cell.style.cursor = "pointer";
+    const filteredList = availableList.filter(item => item.counselDate === dateStr);
 
-                cell.addEventListener("click", () => {
-                    // 이전 셀 초기화
-                    if (selectedDateCell) {
-                    selectedDateCell.style.backgroundColor = "#eef";
-                    selectedDateCell.style.color = "black"; // 수정됨
-                    }
+    // 고정된 시간 순서대로 렌더링
+    for (const timeStr of fixedTimeSlots) {
+        const item = filteredList.find(x => x.counselTime === timeStr);
+        const timeWrapper = document.querySelector("#template .timeWrapper").cloneNode(true);
+        const time = timeWrapper.querySelector(".time");
 
-                    // 현재 셀 스타일 적용
-                    cell.style.backgroundColor = "rgb(0, 36, 83)";
-                    cell.style.color = "white"; // 수정됨
-                    selectedDateCell = cell;
+        time.innerText = timeStr;
 
-
-                    clickCalendar(dateStr);
-                });
-            } else {
-                // 불가능한 날짜는 선택 불가하게 표시
-                // cell.style.color = "#ccc";
-                // cell.style.cursor = "not-allowed";
-
-                cell.addEventListener("click", () => {
-                    // 이전 선택 셀 강조 해제
-                    if (selectedDateCell) {
-                        selectedDateCell.style.backgroundColor = "#eef";
-                        selectedDateCell.style.color = "black";
-                        selectedDateCell = null;
-                    }
-
-                    // 시간 리스트, 날짜 초기화
-                    document.getElementById("timeList").innerHTML = "";
-                    document.getElementById("counselDate").innerText = "";
-                    if (document.getElementById("counselTime")) {
-                        document.getElementById("counselTime").innerText = "";
-                    }
-                    if (document.getElementById("counselSchedulId")) {
-                        document.getElementById("counselSchedulId").value = "";
-                    }
-                });
-            }
-
-            dayCount++;
-            started = true;
+        if (item) {
+            time.style.cursor = "pointer";
+            time.addEventListener("click", () => clickTime(item.counselTime, item.id));
+        } else {
+            // 비활성화 스타일
+            time.style.opacity = 0.3;
+            time.style.pointerEvents = "none";
         }
 
-        calendarList.appendChild(weekClone);
+        timeList.appendChild(timeWrapper);
     }
 }
-        
-        function clickCalendar(dateStr) {
-            const timeList = document.getElementById("timeList");
-            const counselDate = document.getElementById("counselDate");
-            const counselTime = document.getElementById("counselTime");
-            const counselSchedulId1 = document.getElementById("counselSchedulId");
-        
-            counselDate.innerText = dateStr;
-            timeList.innerHTML = "";
-            if (counselTime) counselTime.innerText = "";
-            if (counselSchedulId1) counselSchedulId1.value = "";
-        
-            const filteredList = availableList.filter(item => item.counselDate === dateStr);
-        
-            for (const item of filteredList) {
-                const timeWrapper = document.querySelector("#template .timeWrapper").cloneNode(true);
-                const time = timeWrapper.querySelector(".time");
-        
-                time.innerText = item.counselTime;
-                time.style.cursor = "pointer";
-        
-                time.addEventListener("click", () => clickTime(item.counselTime, item.id));
-        
-                timeList.appendChild(timeWrapper);
-            }
-        }
         
         function clickTime(recurrenceTime, counselSchedulId) {
             const counselTime = document.getElementById("counselTime");
             const counselSchedulId1 = document.getElementById("counselSchedulId");
-        
+
             if (counselTime) counselTime.innerText = recurrenceTime;
             if (counselSchedulId1) counselSchedulId1.value = counselSchedulId;
+
+            // 이전 선택 시간 초기화
+            if (selectedTimeElement) {
+                selectedTimeElement.style.backgroundColor = ""; // 초기화
+                selectedTimeElement.style.color = "";           // 초기화
+            }
+
+            // 현재 선택 시간 강조
+            const allTimeElements = document.querySelectorAll(".time");
+            allTimeElements.forEach(el => {
+                if (el.innerText === recurrenceTime) {
+                    el.style.backgroundColor = "rgb(0, 36, 83)";
+                    el.style.color = "white";
+                    selectedTimeElement = el;
+                }
+            });
         }
         
         function previousMonth() {
@@ -171,6 +201,12 @@ function renderCalendar(year, month) {
         </script>
 
 <style>
+
+#timeList {
+        max-height: 15em; /* 대략 6줄 정도 */
+        overflow-y: auto;
+    }
+
     html, body {
         height: 100%;
     }
@@ -377,7 +413,7 @@ function renderCalendar(year, month) {
                                 
                                     <div class="row ps-3">
                                         <!-- 달력 -->
-                                        <div class="col-6">
+                                        <div class="col-4">
                                             <div class="row pb-2">
                                                 
                                                 <div class="col-11 border">
@@ -432,29 +468,45 @@ function renderCalendar(year, month) {
                                             </div >
                                         </div>
                                         <!-- 달력끝-->
-                                        <div class="col-6"  id="timeList">
+                                        
+                                        <div class="col-3"  >
+                                        
+                                            <div class="row  ">
+                                                <div class="col pe-4" id="timeList" >
 
-                                        </div>
-                                    </div>
-                                    <div class="row ps-3 pe-3 ">
-                                        <div class="col border">
-                                            
-                                                <div class="row ">
-                                                    <div class="col-auto ps-2 p-0 m-0 ">
-                                                    최종 예약 시간 :
-                                                    </div>
-                                                    <div id="counselDate" name="counselDate" class="p-0 m-0 col-2 text-end pe-2"> </div>
-                                                    <div id="counselTime" name="counselTime" class="col-2 p-0 m-0"> </div>
-                                                    <input type="hidden" name="counselSchedulId" id="counselSchedulId" class="col">
-                                                    <div class="col text-end">
-                                                        <button>신청하기</button>
-                                                    </div>
                                                 </div>
-                                            
-
+                                            </div>
                                         </div>
                                         
+                                        <div class="col-5 ps-5 pe-4" >
+                                            
+                                            <div class="row border">
+                                                <div class="col ">
+                                                    <div class="row  d-flex justify-content-center align-items-center" style="height: 15em;">
+                                                        <div class="col-auto  ps-2 pe-4 p-0 m-0 ">
+                                                            최종 예약 시간 :
+                                                            </div>
+                                                            <div id="counselDate" name="counselDate" class="p-0 m-0 col-auto text-end pe-2 fw-bold"> </div>
+                                                            <div id="counselTime" name="counselTime" class="col-1 p-0 m-0 fw-bold"> </div>
+                                                            <input type="hidden" name="counselSchedulId" id="counselSchedulId" class="col-auto">
+                                                    </div>
+                                                </div>
+                                            </div>
+                                                
+                                            
+                                        </div>
                                     </div>
+
+                                    <div class="row pb-5">
+                                        <div class="col-10"></div>
+                                        <div class="col d-grid text-end">
+                                            <button class="btn btn-primary " style="background-color: rgb(17, 18, 90); ">신청하기</button>
+                                        </div>
+                                    </div>
+                                            
+                                    
+                                        
+                                    
                                 </div>
                             </div>
                                 
@@ -485,10 +537,15 @@ function renderCalendar(year, month) {
             </div>
 
             <div id = "template" class="d-none">
-                <div class="row  timeWrapper pe-3">
-                    <div class=" border col pt-2 time">
+                <div class="row timeWrapper pe-3 fs-5 ">
+                    <div class="col w-100 border">
+                        <div class="row">
+                            <div class="col time d-flex justify-content-center align-items-center"  style="height: 2em;">
 
+                            </div>
+                        </div>
                     </div>
+                    
                 </div>
             </div>
 
