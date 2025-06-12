@@ -1,9 +1,17 @@
 package com.choongang.univ.job.consult.controller;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
+import com.choongang.univ.job.consult.dto.CounselRequestSaveDto;
+import com.choongang.univ.job.consult.servcie.ConsultRequestService;
 import com.choongang.univ.portal.dto.StudentDto;
 
 import jakarta.servlet.http.HttpSession;
@@ -11,6 +19,12 @@ import jakarta.servlet.http.HttpSession;
 @Controller
 @RequestMapping("job/consult")
 public class CounselRequestController {
+
+    private final ConsultRequestService consultRequestService;
+
+    CounselRequestController(ConsultRequestService consultRequestService) {
+        this.consultRequestService = consultRequestService;
+    }
 
     @RequestMapping("consultRequest")
     public String consultRequest(){
@@ -21,11 +35,55 @@ public class CounselRequestController {
     public String consultRequestForm(HttpSession session, Model model){
         StudentDto studentDto = (StudentDto)session.getAttribute("studentLoginInfo");
         System.out.println(studentDto);
-        if(studentDto != null){
-            model.addAttribute("student", studentDto);
-            return "job/consult/consultRequestForm";
-        }else{
-            return "portal/studentLoginPage";
+
+        if(studentDto == null){
+            return "redirect:/portal/studentLoginPage";
         }
+
+        model.addAttribute("student", studentDto); //이름학번용
+
+        return "job/consult/consultRequestForm";
+    }
+
+
+    @RequestMapping("consultProcess")
+    public String consultProcess(@ModelAttribute CounselRequestSaveDto dto,
+                                        @RequestParam(value = "hopeTime", required = false) String hopeTime,
+                                        HttpSession session, 
+                                        Model model){
+        StudentDto studentDto = (StudentDto)session.getAttribute("studentLoginInfo");
+        System.out.println(studentDto);
+
+        if(studentDto == null){
+            return "redirect:/portal/studentLoginPage";
+        }
+
+        model.addAttribute("student", studentDto); //이름학번용
+
+        //필수값 채워졌나요?
+        if(dto.getCounselDate() != null && hopeTime != null){
+            dto.setStudentId(studentDto.getId());   
+            
+            LocalDate date = dto.getCounselDate(); //희망날짜
+            LocalTime time = LocalTime.parse(hopeTime); //예를들어 열시면..
+            dto.setCounselTime(LocalDateTime.of(date, time));
+
+            dto.setCounselState("대기");
+            consultRequestService.saveRequestConsult(dto);
+
+            return "redirect:/job/consult/consultRequestComplete";
+        }
+
+        return "job/consult/consultRequestForm";
+    }
+
+    @RequestMapping("consultRequestComplete")
+    public String consultRequestComplete(){
+        return "job/consult/consultRequestComplete";
+    }
+
+    @RequestMapping("consultReservationList")
+    public String consultReservationList(){
+        return "job/consult/consultReservationList";
     }
 }

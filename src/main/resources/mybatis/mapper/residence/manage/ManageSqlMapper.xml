@@ -65,4 +65,30 @@
         from residence_application_schedule
         limit #{index}, #{limit}
     </select>
+
+    <delete id="deleteApplicationScheduleById">
+        delete
+        from residence_application_schedule
+        where id = #{id}
+    </delete>
+
+    <insert id="createApplicationRoom">
+        insert into residence_application_room (room_type_id, application_schedule_id, capacity, gender, fee)
+        values (#{roomTypeId}, #{applicationScheduleId}, #{capacity}, #{gender}, #{fee});
+    </insert>
+
+    <select id="findAllApplicationRooms">
+        select rar.*,
+               ras.name as applicationScheduleName,
+               concat(rrt.capacity, '인실 (', rrt.gender, ')') as roomTypeName
+        from residence_application_room rar
+             inner join residence_application_schedule ras on rar.application_schedule_id = ras.id
+             inner join residence_room_type rrt on rar.room_type_id = rrt.id
+    </select>
+
+    <delete id="deleteApplicationRoomById">
+        delete
+        from residence_application_room
+        where id = #{id}
+    </delete>
 </mapper>

@@ -26,11 +26,11 @@ public class LeMarketArticleService {
         leMarketArticleSqlMapper.createArticle(leMarketArticleDto);
     }
 
-    public List<Map<String, Object>> getArticleList(){
+    public List<Map<String, Object>> getArticleListByBoardCategory(String boardCategory){
 
         List<Map<String, Object>> articleList = new ArrayList<>();
 
-        List<LeMarketArticleDto> articleDtoList = leMarketArticleSqlMapper.findAll();
+        List<LeMarketArticleDto> articleDtoList = leMarketArticleSqlMapper.findAllByBoardCategory(boardCategory);
 
         for(LeMarketArticleDto leMarketArticleDto : articleDtoList){
             Map<String, Object> map = new HashMap<>();

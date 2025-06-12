@@ -1,6 +1,8 @@
 package com.choongang.univ.residence.rental.controller;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -38,5 +40,11 @@ public class residenceRentalRestController {
     public List<residenceRentalItemDTO> modelCategoryListByMiddleCategory(@RequestParam("id")int id){
         List<residenceRentalItemDTO> rentalItemDTOList = residenceRentalService.getModelCategoryByMiddleCategoryId(id);
         return rentalItemDTOList;
+    }
+
+    @RequestMapping("renderAllItemList")
+    public List<Map<String, Object>> renderAllItemList(){
+        List<Map<String, Object>> mapList = new ArrayList<>();
+        return mapList;
     }
 }
