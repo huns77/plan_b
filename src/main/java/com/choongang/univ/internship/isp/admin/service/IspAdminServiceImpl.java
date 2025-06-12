@@ -23,4 +23,9 @@ public class IspAdminServiceImpl {
         return ispAdminSqlMapper.getWaitingRequestsList();
     }
 
+    // 지도교수 선택 및 승인
+    public void updateStateAndProf(int professorId, int recruitId){
+        ispAdminSqlMapper.updateStateAndProfByRecruitId(professorId, recruitId);
+    }
+
 }

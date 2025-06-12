@@ -33,5 +33,10 @@ public interface residenceRentalMapper {
     public List<residenceRentalItemDTO> findModelCategoryByMiddleCategoryId(int id);
 
     // 사진 저장
-    void saveRentalImage(residenceRentalItemImageDTO dto);
+    public void saveRentalImage(residenceRentalItemImageDTO dto);
+
+    // 물품 목록 전체 불러오기
+    public List<residenceRentalItemDTO> showAllItemList();
+    public int showAllItemQuantityByItemName(String name);
+    public String showImageByItemId(int id);
 }
