@@ -75,6 +75,14 @@ public class IspAdminController {
         List<IspRecruitDto> recruitList = ispAdminService.getWaitingRequestsList();
         model.addAttribute("recruitList", recruitList);
 
+        // 승인된 리스트
+        List<IspRecruitDto> agreeList = ispAdminService.getAgreeRequestsList();
+        model.addAttribute("agreeList", agreeList);
+
+        // 반려된 리스트
+        List<IspRecruitDto> exceptionList = ispAdminService.getExceptRequestsList();
+        model.addAttribute("exceptionList", exceptionList);
+
         // 교수목록 리스트
         List<ProfessorDto> profList = ispProfessorService.getProfList();
         model.addAttribute("professorList", profList);

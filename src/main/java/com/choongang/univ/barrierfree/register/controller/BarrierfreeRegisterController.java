@@ -14,6 +14,7 @@ import org.springframework.web.multipart.MultipartFile;
 import com.choongang.univ.barrierfree.register.dto.BfRegisterAskHelperDto;
 import com.choongang.univ.barrierfree.register.dto.BfRegisterDisabilityInfoDto;
 import com.choongang.univ.barrierfree.register.dto.BfRegisterDisabilityStudentDto;
+import com.choongang.univ.barrierfree.register.dto.BfRegisterHelperStudentDto;
 import com.choongang.univ.barrierfree.register.service.BarrierfreeRegisterServiceImpl;
 import com.choongang.univ.portal.dto.SemesterDto;
 import com.choongang.univ.portal.dto.StudentDto;
@@ -121,6 +122,50 @@ public class BarrierfreeRegisterController {
         barrierfreeRegisterService.AskHelperRegister(askHelperDto);
 
         return "redirect:/barrierFree/register/barrierFreeAskHelperPage?success=true";
+    }
+
+    @RequestMapping("barrierFreeRegisterHelperPage")
+    public String barrierFreeRegisterHelperPage(HttpSession session, Model model){
+        StudentDto studentLoginInfo = (StudentDto) session.getAttribute("studentLoginInfo");
+        model.addAttribute("studentLoginInfo", studentLoginInfo);
+
+        if (studentLoginInfo != null) {
+            BfRegisterDisabilityStudentDto disabilityStudentDto = barrierfreeRegisterService.getDisabilityStudentByFindStdId(studentLoginInfo.getId());
+
+            if (disabilityStudentDto != null) {
+                model.addAttribute("defense", true);
+                return "redirect:/barrierFree";
+            }
+
+            SemesterDto nexSemester = barrierfreeRegisterService.getNextSemester();
+            boolean helperStudent = barrierfreeRegisterService.checkHelperStudent(studentLoginInfo.getId(), nexSemester.getId());
+            model.addAttribute("helperStudent", helperStudent); 
+
+            System.out.println("helperStudent: " + helperStudent);
+
+        } else {
+            // 로그인 안 된 경우 특별히 뷰에 disabilityStudentDto를 안 넣거나,
+            // 아니면 그냥 null 처리해도 됨
+        }
+
+        return "barrierFree/register/barrierFreeRegisterHelperPage";
+    }
+
+    @RequestMapping("helperStudentProcess")
+    public String helperStudentProcess(
+        HttpSession session,
+        @ModelAttribute BfRegisterHelperStudentDto helperStudentDto,
+        @RequestParam("file") MultipartFile file
+    ){
+        SemesterDto nextSemester = barrierfreeRegisterService.getNextSemester();
+        helperStudentDto.setSemesterId(nextSemester.getId());
+
+        String fileLink = barrierfreeRegisterService.saveHelperStudentPdf(file).getFileLink();
+        helperStudentDto.setFileLink(fileLink);
+
+        barrierfreeRegisterService.helperStudentRegister(helperStudentDto);
+
+        return "redirect:/barrierFree/register/barrierFreeRegisterHelperPage?success=true";
     }
 
 
