@@ -15,7 +15,7 @@ import com.choongang.univ.internship.counsel.dto.InternshipCounselScheduleDto;
 import com.choongang.univ.portal.dto.AdministrationDto;
 
 import jakarta.servlet.http.HttpSession;
-import org.springframework.web.bind.annotation.RequestMethod;
+
 
 
 
@@ -43,6 +43,8 @@ public class InternshipCounselAdministratorController{
         else{ 
         startDate = now.plusMonths(2).withDayOfMonth(1);
         endDate = now.plusMonths(2).with(TemporalAdjusters.lastDayOfMonth());}
+        System.out.println(startDate);
+        System.out.println(endDate);
             
         InternshipCounselScheduleDto internshipCounselScheduleDto = new InternshipCounselScheduleDto();
         internshipCounselScheduleDto.setStartDay(startDate);
