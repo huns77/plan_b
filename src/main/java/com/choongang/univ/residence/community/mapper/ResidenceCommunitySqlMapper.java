@@ -15,6 +15,8 @@ public interface ResidenceCommunitySqlMapper {
 
     public int countsOfBoard();
 
+    public ResidenceCommunityBoardDto findBoardInfo(int boardId);
+
     public List<ResidenceCommunityBoardDto> findAllBoardInfos();
 
 }

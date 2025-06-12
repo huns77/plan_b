@@ -37,7 +37,7 @@ public class InternshipCounselAdministratorController{
         // now = now.minusMonths(1);
         LocalDate startDate;
         LocalDate endDate;
-        AdministrationDto administrationDto = (AdministrationDto)session.getAttribute("adminLoginInfo");
+        // AdministrationDto administrationDto = (AdministrationDto)session.getAttribute("adminLoginInfo");
         if(now.getDayOfMonth()< 25 ){
         startDate = now.plusMonths(1).withDayOfMonth(1);
         endDate = now.plusMonths(1).with(TemporalAdjusters.lastDayOfMonth());}

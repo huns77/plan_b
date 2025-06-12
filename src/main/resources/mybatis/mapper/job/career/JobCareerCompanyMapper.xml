@@ -70,5 +70,47 @@
         )
     </insert>
 
+    <!-- 외부 관계자(중앙테이블) 쪽에 해당하는 외부 기업의 디티오 가져오기 -->
+    <select id="findExternalCompanyByRelationId">
+        SELECT * FROM job_career_external_company WHERE relation_id = #{relationId}
+    </select>
+
+    <select id="findAllExternalRecruitmentPostingByCompanyId" resultType="map">
+        SELECT
+            jcrp.id AS recruitment_id,
+            jcrp.title AS recruitment_title,
+            apply_deadline,
+            recruit_count,
+            is_end,
+            read_count,
+            jcrp.created_at,
+            jcmwc.name AS middle_work_category_name
+        FROM job_career_recruitment_posting jcrp
+        INNER JOIN job_career_external_company jcec ON jcrp.external_company_id = jcec.id
+        INNER JOIN job_career_recruitment_work_category jcrwc ON jcrp.id = jcrwc.recruitment_id
+        INNER JOIN job_career_middle_work_category jcmwc ON jcmwc.id = jcrwc.middle_work_category_id
+        WHERE jcrp.external_company_id = #{externalCompanyId} AND (jcrp.is_end != 'Y' OR jcrp.apply_deadline &gt; CURDATE())
+        ORDER BY recruitment_id DESC
+    </select>
+
+    <select id="findRecruitmentPostingById" resultType="map">
+        SELECT
+            jcrp.*,
+            jcmwc.name AS middle_cate_name,
+            jcmajorwc.name AS major_cate_name,
+            jcet.name AS employment_type_name
+        FROM job_career_recruitment_posting jcrp
+        INNER JOIN job_career_external_company jcec ON jcrp.external_company_id = jcec.id
+        INNER JOIN job_career_recruitment_work_category jcrwc ON jcrp.id = jcrwc.recruitment_id
+        INNER JOIN job_career_middle_work_category jcmwc ON jcmwc.id = jcrwc.middle_work_category_id
+        INNER JOIN job_career_major_work_catgory jcmajorwc ON jcmajorwc.id = jcmwc.major_category_id
+        INNER JOIN job_career_employment_type jcet ON jcrp.employment_type_id = jcet.id
+        WHERE jcrp.id = #{recruitmentId}
+    </select>
+
+
+
+
+
 
 </mapper>
