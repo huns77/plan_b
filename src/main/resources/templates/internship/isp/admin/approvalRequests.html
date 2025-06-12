@@ -128,6 +128,33 @@
                         <hr>
                     </div>
                 </div>
+
+                <div class="row">
+                    <div class="col">
+                        <nav>
+                            <div class="nav nav-tabs" id="nav-tab" role="tablist">
+                                <button class="nav-link active" id="nav-home-tab" data-bs-toggle="tab" data-bs-target="#nav-home" type="button" role="tab" aria-controls="nav-home" aria-selected="true">승인 대기 목록</button>
+                                <button class="nav-link" id="nav-profile-tab" data-bs-toggle="tab" data-bs-target="#nav-profile" type="button" role="tab" aria-controls="nav-profile" aria-selected="false">승인 완료 목록</button>
+                                <button class="nav-link" id="nav-contact-tab" data-bs-toggle="tab" data-bs-target="#nav-contact" type="button" role="tab" aria-controls="nav-contact" aria-selected="false">반려 목록</button>
+                            </div>
+                        </nav>
+                        <div class="tab-content" id="nav-tabContent">
+                            <!-- 승인 대기 목록 -->
+                            <div class="tab-pane fade show active" id="nav-home" role="tabpanel" aria-labelledby="nav-home-tab" tabindex="0">
+
+                            </div>
+                            <!-- 승인 완료 목록 -->
+                            <div class="tab-pane fade" id="nav-profile" role="tabpanel" aria-labelledby="nav-profile-tab" tabindex="0">
+
+                            </div>
+                            <!-- 반려 목록 -->
+                            <div class="tab-pane fade" id="nav-contact" role="tabpanel" aria-labelledby="nav-contact-tab" tabindex="0">
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
                 <div class="row">
                     <div class="col">
                         <table class="table table-hover text-center align-middle">
@@ -164,15 +191,26 @@
                                     <td th:text="${list.managerName}"></td>
                                     <td th:text="${list.managerPhone}"></td>
                                     <td th:text="${list.managerEmail}"></td>
-                                    <td th:text="${list.state}"></td>
+                                    <!-- <td th:text="${list.state}"></td> -->
+
+                                    <td>
+                                        <span th:if="${list.state == '승인대기'}">
+                                            <a href="#" class="text-primary"
+                                            data-bs-toggle="modal"
+                                            th:attr="data-bs-target='#approveModal__' + ${list.id}"
+                                            style="color: inherit; text-decoration: none;">
+                                            승인대기
+                                            </a>
+                                        </span>
+                                    <span th:unless="${list.state == '승인대기'}"
+                                            th:text="${list.state}"></span>
+                                    </td>
                                 </tr>
                                 <!-- 추가 데이터들... -->
                             </tbody>
                         </table>
                     </div>
                 </div>
-
-
 
 
 
@@ -184,8 +222,43 @@
 
 
 
-        <!-- 컨테이너 끝 -->
+    <!-- 컨테이너 끝 -->
     </div>
+
+    <!-- 모달 시작 -->
+    <div th:each="list : ${recruitList}">
+        <div class="modal fade" th:id="'approveModal__' + ${list.id}" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">지도교수 선택</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <form action="/internship/isp/admin/approvalProcess" method="post">
+
+                            <!-- 전공 드롭다운 -->
+                            <select class="form-select mb-2">
+                                <option value="">전공을 선택하세요</option>
+                                <option th:each="major : ${majorList}" th:value="${major}" th:text="${major}"></option>
+                            </select>
+
+                            <!-- 지도교수 드롭다운 -->
+                            <input type="hidden" name="recruitId" th:value="${list.id}">
+                                <select class="form-select" name="professorId" required>
+                                    <option value="">지도교수를 선택하세요</option>
+                                    <option th:each="p : ${professorList}" th:value="${p.id}" th:text="${p.name}"></option>
+                                </select>
+                            <div class="mt-3 text-end">
+                                <button type="submit" class="btn btn-primary">승인</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- 모달 끝 -->
 
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
