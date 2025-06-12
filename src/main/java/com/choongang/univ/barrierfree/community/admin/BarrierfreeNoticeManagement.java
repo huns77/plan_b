@@ -95,7 +95,7 @@ public class BarrierfreeNoticeManagement {
             HttpSession session,
             @ModelAttribute BarrierfreeFeedbackDto params) {
 
-        return "barrierFree/community/feedback/Feedback";
+        return "";
     }
 
 }
