@@ -1,6 +1,7 @@
 package com.choongang.univ.residence.main.controller;
 
 import com.choongang.univ.portal.dto.AdministrationDto;
+import com.choongang.univ.residence.main.dto.ResidenceApplicationRoomDto;
 import com.choongang.univ.residence.main.dto.ResidenceApplicationScheduleDto;
 import com.choongang.univ.residence.main.dto.ResidenceBuildingDto;
 import com.choongang.univ.residence.main.service.ResidenceManageServiceImpl;
@@ -78,8 +79,6 @@ public class ResidenceManageRestController {
         AdministrationDto administrationDto = (AdministrationDto) session.getAttribute("adminLoginInfo");
         request.setAdministratorId(administrationDto.getId());
 
-        log.info(request.toString());
-
         manageService.addApplicationSchedule(request);
 
         return Map.of();
@@ -88,6 +87,27 @@ public class ResidenceManageRestController {
     @DeleteMapping("schedule/{id}")
     public Map<String, Object> deleteSchedule(@PathVariable("id") int id) {
         manageService.deleteApplicationSchedule(id);
+
+        return Map.of();
+    }
+
+    @GetMapping("applicationRooms")
+    public Map<String, Object> getApplicationRooms() {
+        List<Map<String, Object>> applicationRooms = manageService.getApplicationRooms();
+
+        return Map.of("result", applicationRooms);
+    }
+
+    @PostMapping("applicationRoom")
+    public Map<String, Object> postApplicationRoom(@RequestBody ResidenceApplicationRoomDto request) {
+        manageService.addApplicationRoom(request);
+
+        return Map.of();
+    }
+
+    @DeleteMapping("applicationRoom/{id}")
+    public Map<String, Object> deleteApplicationRoom(@PathVariable("id") int id) {
+        manageService.deleteApplicationRoom(id);
 
         return Map.of();
     }

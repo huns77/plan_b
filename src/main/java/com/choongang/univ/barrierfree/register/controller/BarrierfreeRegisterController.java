@@ -11,9 +11,11 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.choongang.univ.barrierfree.register.dto.BfRegisterAskHelperDto;
 import com.choongang.univ.barrierfree.register.dto.BfRegisterDisabilityInfoDto;
 import com.choongang.univ.barrierfree.register.dto.BfRegisterDisabilityStudentDto;
 import com.choongang.univ.barrierfree.register.service.BarrierfreeRegisterServiceImpl;
+import com.choongang.univ.portal.dto.SemesterDto;
 import com.choongang.univ.portal.dto.StudentDto;
 
 import jakarta.servlet.http.HttpSession;
@@ -25,6 +27,12 @@ public class BarrierfreeRegisterController {
     @Autowired
     private BarrierfreeRegisterServiceImpl barrierfreeRegisterService;
 
+    // 실험용?
+    @RequestMapping("barrierFreeCompletePage")
+    public String barrierFreeCompletePage(){
+        return "barrierFree/register/barrierFreeCompletePage";
+    }
+
     // 등록 페이지
     @RequestMapping("barrierFreeRegisterDsPage")
     public String barrierFreeRegisterDsPage(HttpSession session, Model model){
@@ -33,16 +41,12 @@ public class BarrierfreeRegisterController {
         model.addAttribute("studentLoginInfo", studentLoginInfo);
 
         if (studentLoginInfo != null) {
-            BfRegisterDisabilityStudentDto disabilityStudentDto  = barrierfreeRegisterService.selectDisabilityStudentByFindStdId(studentLoginInfo.getId());
+            BfRegisterDisabilityStudentDto disabilityStudentDto  = barrierfreeRegisterService.getDisabilityStudentByFindStdId(studentLoginInfo.getId());
             model.addAttribute("disabilityStudentDto", disabilityStudentDto);
         } else {
             // 로그인 안 된 경우 특별히 뷰에 disabilityStudentDto를 안 넣거나,
             // 아니면 그냥 null 처리해도 됨
         }
-
-
-
-
 
         return "barrierFree/register/barrierFreeRegisterDsPage";
     }
@@ -68,7 +72,55 @@ public class BarrierfreeRegisterController {
             }
         }
 
-        return "redirect:/barrierFree";
+        return "barrierFree/register/barrierFreeCompletePage";
+    }
+
+    @RequestMapping("barrierFreeAskHelperPage")
+    public String barrierFreeAskHelperPage(HttpSession session, Model model){
+
+        StudentDto studentLoginInfo = (StudentDto) session.getAttribute("studentLoginInfo");
+        model.addAttribute("studentLoginInfo", studentLoginInfo);
+
+        if (studentLoginInfo != null) {
+            BfRegisterDisabilityStudentDto disabilityStudentDto  = barrierfreeRegisterService.getDisabilityStudentByFindStdId(studentLoginInfo.getId());
+            model.addAttribute("disabilityStudentDto", disabilityStudentDto);
+
+            SemesterDto nexSemester = barrierfreeRegisterService.getNextSemester();
+            boolean askHelper = barrierfreeRegisterService.checkAskHelper(disabilityStudentDto.getId(), nexSemester.getId());
+            model.addAttribute("askHelper", askHelper); 
+
+            System.out.println("askHelper: " + askHelper);
+
+        } else {
+            // 로그인 안 된 경우 특별히 뷰에 disabilityStudentDto를 안 넣거나,
+            // 아니면 그냥 null 처리해도 됨
+        }
+
+        return "barrierFree/register/barrierFreeAskHelperPage";
+
+    }
+
+    @RequestMapping("askHelperProcess")
+    public String askHelperProcess(
+        HttpSession session,
+        @ModelAttribute BfRegisterAskHelperDto askHelperDto,
+        @RequestParam("file") MultipartFile file
+        ) {
+        StudentDto studentLoginInfo = (StudentDto) session.getAttribute("studentLoginInfo");
+
+        BfRegisterDisabilityStudentDto needDsId = barrierfreeRegisterService.getDisabilityStudentByFindStdId(studentLoginInfo.getId());
+
+        askHelperDto.setDsId(needDsId.getId());
+
+        SemesterDto nextSemester = barrierfreeRegisterService.getNextSemester();
+        askHelperDto.setSemesterId(nextSemester.getId());
+        
+        String fileLink = barrierfreeRegisterService.saveAskHelperPdf(file).getFileLink();
+        askHelperDto.setFileLink(fileLink);
+
+        barrierfreeRegisterService.AskHelperRegister(askHelperDto);
+
+        return "redirect:/barrierFree/register/barrierFreeAskHelperPage?success=true";
     }
 
 

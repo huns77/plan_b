@@ -10,7 +10,6 @@ public class ResidenceCommunityAllArticleDto {
     private int articleOf2ndBoardId;
     private int articleOf3rdBoardId;
 
-
 }
 
 // 아마 안 쓸 예정???
