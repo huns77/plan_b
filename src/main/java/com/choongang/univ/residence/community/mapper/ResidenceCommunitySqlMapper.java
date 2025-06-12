@@ -7,6 +7,8 @@ public interface ResidenceCommunitySqlMapper {
 
     public int checkResidenceCommunityUser(int userId);
 
+    public int checkConditionForCommunityRegister(int userId);
+
 }
 
 // [ explanations ]

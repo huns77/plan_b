@@ -10,7 +10,9 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import com.choongang.univ.internship.isp.admin.service.IspAdminServiceImpl;
 import com.choongang.univ.internship.isp.dto.InternshipExRelationDto;
+import com.choongang.univ.internship.isp.dto.IspRecruitDto;
 import com.choongang.univ.internship.isp.exrelation.service.ExRelationServiceImpl;
+import com.choongang.univ.internship.isp.exrelation.service.InternshipServiceImpl;
 import com.choongang.univ.portal.dto.AdministrationDto;
 import com.choongang.univ.portal.dto.ExRelationDto;
 
@@ -23,6 +25,10 @@ public class IspAdminController {
     public IspAdminServiceImpl ispAdminService;
     @Autowired
     public ExRelationServiceImpl exRelationService;
+    @Autowired
+    public InternshipServiceImpl internshipService;
+
+    // ///////////////////////////////// 페이지 ////////////////////////////////
 
     // 기관별 관리 페이지
     @RequestMapping("exRelationManagement")
@@ -44,12 +50,27 @@ public class IspAdminController {
     @RequestMapping("detailExRelationAct")
     public String detailExRelationAct(Model model, @RequestParam("exRelationId") int exRelationId){
             
-        // 우리쪽 정보 삽입된 Dto
+        // 우리쪽 정보 삽입된 Dto(기관정보)
         InternshipExRelationDto internshipExRelationDto = exRelationService.getMyExRelationInfo(exRelationId);
         model.addAttribute("exRelationInfo", internshipExRelationDto);
 
+        // 기관 글 리스트 정보(현장실습모집글)
+        List<IspRecruitDto> recruitList = internshipService.getMyRecruit(exRelationId);
+        model.addAttribute("recruitList", recruitList);
+        
 
         return "internship/isp/admin/detailExRelationAct";
+    }
+
+    // 승인대기목록 페이지
+    @RequestMapping("approvalRequests")
+    public String approvalRequests(Model model){
+
+        // 승인대기 리스트
+        List<IspRecruitDto> recruitList = ispAdminService.getWaitingRequestsList();
+        model.addAttribute("recruitList", recruitList);
+
+        return "internship/isp/admin/approvalRequests";
     }
 
 }

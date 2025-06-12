@@ -24,11 +24,22 @@ public class ResidenceCommunityController {
     ) {
 
         int accessPermitted = 0;
+        int registerPermitted = 0;
 
-        StudentDto sessionStudentDto = (StudentDto)session.getAttribute("studentLoginInfo");
-        accessPermitted = residenceCommunityService.checkResidenceCommunityUser(sessionStudentDto.getId());
+        if (session != null) {
+
+            if (session.getAttribute("studentLoginInfo") != null) {
+
+                StudentDto sessionStudentDto = (StudentDto)session.getAttribute("studentLoginInfo");
+                accessPermitted = residenceCommunityService.checkResidenceCommunityUser(sessionStudentDto.getId());
+                registerPermitted = residenceCommunityService.checkConditionAboutCommunityRegister(sessionStudentDto.getId());
+
+            }
+
+        }
 
         model.addAttribute("accessPermitted", accessPermitted);
+        model.addAttribute("registerPermitted", registerPermitted);
 
         return "residence/community/residenceCommunityMainPage";
 
@@ -59,8 +70,27 @@ public class ResidenceCommunityController {
 
     @RequestMapping("boardPage")
     public String boardPage(
+        Model model, HttpSession session, 
         @RequestParam("boardId") int boardId
     ) {
+
+        int accessPermitted = 0;
+        int registerPermitted = 0;
+
+        if (session != null) {
+
+            if (session.getAttribute("studentLoginInfo") != null) {
+
+                StudentDto sessionStudentDto = (StudentDto)session.getAttribute("studentLoginInfo");
+                accessPermitted = residenceCommunityService.checkResidenceCommunityUser(sessionStudentDto.getId());
+                registerPermitted = residenceCommunityService.checkConditionAboutCommunityRegister(sessionStudentDto.getId());
+
+            }
+
+        }
+
+        model.addAttribute("accessPermitted", accessPermitted);
+        model.addAttribute("registerPermitted", registerPermitted);
 
         return "residence/community/residenceCommunityBoardPage";
 
@@ -180,6 +210,7 @@ public class ResidenceCommunityController {
         //
 
         int accessPermitted = 0;
+        int registerPermitted = 0;
 
         if (session != null) {
 
@@ -187,12 +218,17 @@ public class ResidenceCommunityController {
 
                 StudentDto sessionStudentDto = (StudentDto)session.getAttribute("studentLoginInfo");
                 accessPermitted = residenceCommunityService.checkResidenceCommunityUser(sessionStudentDto.getId());
+                registerPermitted = residenceCommunityService.checkConditionAboutCommunityRegister(sessionStudentDto.getId());
 
             }
 
         }
 
         model.addAttribute("accessPermitted", accessPermitted);
+        model.addAttribute("registerPermitted", registerPermitted);
+
+        // accessPermitted 는 기숙사 회원 자격으로써 모든 내용을 볼 수 있는지에 대한 변수
+        // registerPermitted 는 기숙사 회원 가입 자격이 되는지에 대한 변수
 
         //
 
