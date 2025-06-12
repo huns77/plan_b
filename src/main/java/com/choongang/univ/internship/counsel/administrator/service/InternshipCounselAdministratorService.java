@@ -25,4 +25,9 @@ public class InternshipCounselAdministratorService {
   public void deleteCounselScheduleService(int administratorId){
     administratorMapper.deleteCounselSchedule(administratorId);
   }
+
+  public List<InternshipCounselScheduleDto> availableAllTimeService(){
+    List<InternshipCounselScheduleDto> adminisrtatorList = administratorMapper.availableAllTime();
+    return adminisrtatorList;
+  }
 }

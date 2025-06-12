@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.choongang.univ.job.career.mapper.JobCareerAdminMapper">
+
+    <select id="findAllIndustrySectorDto">
+        SELECT * FROM job_career_industry_sector
+    </select>
+
+    <select id="findAllJobCareerCompanyTypeDto">
+        SELECT * FROM job_career_company_type
+    </select>
+    <select id="findIndustryMiddleSectorListBySectorId">
+        SELECT * FROM job_career_industry_middle_sector WHERE sector_id = #{industrySectorId}
+    </select>
+
+    <insert id="registerCompany">
+        <selectKey keyProperty="id" resultType="int" order="AFTER">
+            SELECT MAX(er.id) FROM ex_relation er
+        </selectKey>
+        INSERT INTO ex_relation (
+            account_name, password, center
+        ) VALUES (
+            #{accountName}, #{password}, 'job'
+        )
+
+
+    </insert>
+
+    <insert id="registerCompanyInfo">
+        INSERT INTO job_career_external_company (
+            relation_id,
+            industry_middle_sector_id,
+            company_type_id,
+            administrator_id,
+            name,
+            registration_number,
+            address,
+            content,
+            founded_year,
+            link,
+            manager_name,
+            manager_phone,
+            manager_email,
+            hompage_link,
+            is_deleted
+        ) VALUES (
+            #{relationId}, #{industryMiddleSectorId}, #{companyTypeId}, #{administratorId},
+            #{name}, #{registrationNumber},  #{address}, #{content},
+            #{foundedYear}, #{link}, #{managerName}, #{managerPhone}, #{managerEmail},
+            #{hompageLink}, #{isDeleted}
+        )
+
+    </insert>
+
+
+</mapper>
