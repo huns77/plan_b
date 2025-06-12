@@ -84,4 +84,11 @@ public class ResidenceManageRestController {
 
         return Map.of();
     }
+
+    @DeleteMapping("schedule/{id}")
+    public Map<String, Object> deleteSchedule(@PathVariable("id") int id) {
+        manageService.deleteApplicationSchedule(id);
+
+        return Map.of();
+    }
 }
