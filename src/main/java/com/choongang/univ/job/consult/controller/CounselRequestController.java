@@ -28,4 +28,9 @@ public class CounselRequestController {
             return "portal/studentLoginPage";
         }
     }
+
+    @RequestMapping("consultRequestComplete")
+    public String consultRequestComplete(){
+        return "job/consult/consultRequestComplete";
+    }
 }
