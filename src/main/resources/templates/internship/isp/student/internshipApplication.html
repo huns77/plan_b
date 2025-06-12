@@ -41,7 +41,7 @@
 
         /* .accordion-button.collapsed::after,
         .accordion-button:not(.collapsed)::after {
-            filter: brightness(0) invert(1); 
+            filter: brightness(0) invert(1);
             흰색 아이콘
         } */
 
@@ -65,39 +65,94 @@
             color: #0d6efd !important;
             font-weight: bold;
         }
+
+        /* a태그 */
         a {
             color: inherit;
         }
 
+        html {
+            scroll-behavior: smooth;
+        }
+
+        .top-button {
+            position: fixed;
+            bottom: 20px;       /* 아래 여백 */
+            right: 20px;        /* 오른쪽 여백 */
+            width: 48px;
+            height: 48px;
+            background-color: #ffffff;
+            color: white;
+            text-align: center;
+            line-height: 48px;
+            border-radius: 50%;
+            font-size: 24px;
+            font-weight: bold;
+            text-decoration: none;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+            z-index: 1000;
+        }
+
+        .top-button:hover {
+            background-color: #ffffff;
+        }
     </style>
 
-<style>
-  html {
-    scroll-behavior: smooth;
-  }
+    <script>
+        let mySessionId = null;
 
-  .top-button {
-    position: fixed;
-    bottom: 20px;       /* 아래 여백 */
-    right: 20px;        /* 오른쪽 여백 */
-    width: 48px;
-    height: 48px;
-    background-color: #ffffff;
-    color: white;
-    text-align: center;
-    line-height: 48px;
-    border-radius: 50%;
-    font-size: 24px;
-    font-weight: bold;
-    text-decoration: none;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.3);
-    z-index: 1000;
-  }
+        // studentId 담기(로그인이든 로그아웃이든)
+        function setMySessionId(){
+            fetch("/api/internship/isp/student/mySessionId")
+            .then(response => response.json())
+            .then(json => {
+                mySessionId = json.result; // null 혹은 숫자...
+                console.log("세션 ID:", mySessionId);
+            })
+        }
 
-  .top-button:hover {
-    background-color: #ffffff;
-  }
-</style>
+        // 로그아웃 시 로그인 페이지로 이동
+        function areYouLogin(){
+            if(mySessionId === 0){
+                if(confirm("로그인 후 이용가능한 서비스입니다. 로그인 페이지로 이동하시겠습니까?")){
+                    location.href="/portal/studentLoginPage";
+                }
+                return false;
+            }
+            return true;
+        }
+
+        // 신청서 확인
+        function applyRecruit(){
+            areYouLogin();
+            console.log("신청서 확인함수 시행")
+            fetch('/api/internship/isp/student/myApplication', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: `id=${encodeURIComponent(mySessionId)}`
+            }).then(response => response.json())
+            .then(json => {
+                if(!json.result || json.result.length === 0){
+                    if(confirm("등록된 신청서가 없습니다. 신청서를 등록하시겠습니까?")){
+                        location.href="/internship/isp/student/registerApplication"
+                    }
+                    return false;
+                } else {
+                    console.log("신청서 있다")
+                    return true;
+                }
+            })
+        }
+
+        // 윈도우
+        window.addEventListener("DOMContentLoaded", () => {
+            setMySessionId();
+        })
+
+
+    </script>
+
+
 
     
 </head>
@@ -145,10 +200,11 @@
                             <table class="table table-bordered align-middle text-center">
                                 <thead class="table-light">
                                     <tr>
-                                        <th scope="col">글번호</th>
+                                        <th scope="col" width="5%">No.</th>
                                         <th scope="col">현장실습명</th>
                                         <th scope="col">시작날짜</th>
                                         <th scope="col">기관명</th>
+                                        <th scope="col">상세보기</th>
                                         <th scope="col">신청하기</th>
                                     </tr>
                                 </thead>
@@ -159,7 +215,10 @@
                                         <td th:text="${info[ispRecruitDto].startDate}"></td>
                                         <td th:text="${info[exRelationDto].exRelationName}"></td>
                                         <td>
-                                        <button class="btn btn-primary btn-sm">신청하기</button>
+                                            <button class="btn btn-primary btn-sm">상세보기</button>
+                                        </td>
+                                        <td>
+                                            <button onclick="applyRecruit()" class="btn btn-primary btn-sm">신청하기</button>
                                         </td>
                                     </tr>
                                 </tbody>
