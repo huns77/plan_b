@@ -1,6 +1,8 @@
 package com.choongang.univ.job.career.controller;
 
+import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -10,8 +12,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import com.choongang.univ.job.career.dto.JobCareerEmploymentTypeDto;
+import com.choongang.univ.job.career.dto.JobCareerExternalCompanyDto;
 import com.choongang.univ.job.career.dto.JobCareerMajorWorkCategoryDto;
 import com.choongang.univ.job.career.dto.JobCareerRecruitmentPostingDto;
+import com.choongang.univ.job.career.dto.JobCareerRecruitmentWorkCategoryDto;
 import com.choongang.univ.job.career.service.JobCareerCompanyServiceImpl;
 import com.choongang.univ.portal.dto.ExRelationDto;
 
@@ -80,15 +84,75 @@ public class JobCareerCompanyController {
         System.out.println(params);
         System.out.println(middleWorkCategoryId);
         System.out.println(exRelationLoginInfo);
+        // exRelationLoginInfo에 해당하는 외부 기업 값 가져오기
+        JobCareerExternalCompanyDto jobCareerExternalCompanyDto = jobCareerCompanyService.findExternalCompanyByRelationId(exRelationLoginInfo.getId());
         // 채용 공고에 기업 아이디 넣기
-        params.setExternalCompanyId(exRelationLoginInfo.getId());
+        params.setExternalCompanyId(jobCareerExternalCompanyDto.getId());
         // 일단 채용 공고 먼저 등록하기
-        int recruitmentId = jobCareerCompanyService.registerRecruitment(params);
-        // 채용공고 번호 가져와서 직무 번호 넣기
-        jobCareerCompanyService.registerRecruitmentWorkCategory(recruitmentId, middleWorkCategoryId);
-
+        JobCareerRecruitmentWorkCategoryDto JobCareerRecruitmentWorkCategoryDto = new JobCareerRecruitmentWorkCategoryDto();
+        JobCareerRecruitmentWorkCategoryDto.setMiddleWorkCategoryId(middleWorkCategoryId);
+        jobCareerCompanyService.registerRecruitment(JobCareerRecruitmentWorkCategoryDto, params);
         // 이거 채용 공고 목록으로 리다이렉트
         return "redirect:/job/career/company/recruitmentListPage";
     }
+
+    @RequestMapping("recruitmentListPage")
+    public String recruitmentListPage(
+        // 채용 공고 목록
+        @ModelAttribute("exRelationLoginInfo") ExRelationDto exRelationLoginInfo,
+        Model model
+    ) {
+        // 먼저 로그인한 외부 관계자의 외부 기업 정보 가져오기
+        JobCareerExternalCompanyDto jobCareerExternalCompanyDto = jobCareerCompanyService.findExternalCompanyByRelationId(exRelationLoginInfo.getId());
+        //
+        List<Map<String,Object>> recruitmentPostingList = jobCareerCompanyService.findAllExternalRecruitmentPostingByCompanyId(jobCareerExternalCompanyDto.getId());
+        // 오늘 날짜 가져오기
+        LocalDate today = LocalDate.now();
+
+
+        for(Map<String,Object> post : recruitmentPostingList) {
+            // created_at 값을 문자열로 가져오기
+            String createdAtStr = post.get("created_at").toString();
+
+            if (createdAtStr.length() > 16) {
+                createdAtStr = createdAtStr.substring(0, 16);  // "yyyy-MM-dd HH:mm"
+            }
+
+            // 잘라낸 값을 Map에 넣기
+            post.put("created_at", createdAtStr);
+
+            // 공고 마감일과 마감 상태를 가져오기
+            LocalDate applyDeadline = LocalDate.parse(post.get("apply_deadline").toString());
+            String isEnd = post.get("is_end").toString();
+
+            // 마감 여부 결정
+            String isExpired = "채용중";
+            if(applyDeadline.isBefore(today) || "Y".equals(isEnd)) {
+                isExpired = "마감";
+            }
+            post.put("isExpired", isExpired);
+
+        }
+        model.addAttribute("recruitmentPostingList", recruitmentPostingList);
+        System.out.println(recruitmentPostingList);
+        return "/job/career/company/recruitmentListPage";
+    }
+
+    // 채용 공고 상세 조회
+    @RequestMapping("recruitmentDetailPage")
+    public String recruitmentDetailPage(Model model, @RequestParam("recruitmentId") int recruitmentId) {
+        // recruitmentDetailData 이거 일부러 그냥 값으로 넣음.. .후에 주석 풀기
+        // Map<String,Object> recruitmentDetailData = jobCareerCompanyService.findRecruitmentPostingById(recruitmentId);
+        Map<String,Object> recruitmentDetailData = jobCareerCompanyService.findRecruitmentPostingById(4);
+        System.out.println(recruitmentDetailData);
+        model.addAttribute("recruitmentDetailData", recruitmentDetailData);
+        // jobCategory
+        // salaryInfo
+
+        // 이거 채용 공고 상세 내용 페이지로
+        return "/job/career/company/recruitmentDetailPage";
+    }
+
+
 
 }

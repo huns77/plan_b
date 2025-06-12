@@ -20,4 +20,9 @@ public class ConsultController {
         model.addAttribute("typeList",consultService.getTypeList());
         return "barrierFree/consult/student/counselorListpage";
     }
+
+    @RequestMapping("counselorDetailPage")
+    public String counselorDetailPage(){
+        return "barrierFree/consult/student/counselorDetailPage";
+    }
 }

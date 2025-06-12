@@ -126,7 +126,9 @@ public class ResidenceCommunityController {
 
     // 기숙사 회원 상태 체크 코드 (test 부분에 있음)
 
+    // boardCount 는 존재하는 게시판 종류의 개수
 
+    // residenceCommunityBoardDtoList 는 존재하는 모든 게시판들의 모든 정보
 
     // html 뷰
 
@@ -134,8 +136,40 @@ public class ResidenceCommunityController {
 
     @RequestMapping("writeArticlePage")
     public String writeArticlePage(
+        Model model, HttpSession session, 
         @RequestParam("boardId") int boardId
     ) {
+
+        int accessPermitted = 0;
+        int registerPermitted = 0;
+        int boardCount = 0;
+        ResidenceCommunityBoardDto residenceCommunityBoardDto = new ResidenceCommunityBoardDto();
+        List<ResidenceCommunityBoardDto> residenceCommunityBoardDtoList = new ArrayList<>();
+
+        if (session != null) {
+
+            if (session.getAttribute("studentLoginInfo") != null) {
+
+                StudentDto sessionStudentDto = (StudentDto)session.getAttribute("studentLoginInfo");
+                accessPermitted = residenceCommunityService.checkResidenceCommunityUser(sessionStudentDto.getId());
+                registerPermitted = residenceCommunityService.checkConditionAboutCommunityRegister(sessionStudentDto.getId());
+
+            }
+
+        }
+
+        boardCount = residenceCommunityService.countsOfBoard();
+
+        residenceCommunityBoardDto = residenceCommunityService.findBoardInfo(boardId);
+        // residenceCommunityBoardDtoList = residenceCommunityService.findAllBoardInfos();
+
+        model.addAttribute("accessPermitted", accessPermitted);
+        model.addAttribute("registerPermitted", registerPermitted);
+        model.addAttribute("boardCount", boardCount);
+        model.addAttribute("residenceCommunityBoardDto", residenceCommunityBoardDto);
+        // model.addAttribute("residenceCommunityBoardDtoList", residenceCommunityBoardDtoList);
+
+        model.addAttribute("boardId", boardId);
 
         return "residence/community/residenceCommunityWriteArticlePage";
 

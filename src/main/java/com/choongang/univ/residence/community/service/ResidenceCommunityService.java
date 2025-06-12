@@ -32,6 +32,12 @@ public class ResidenceCommunityService {
 
     }
 
+    public ResidenceCommunityBoardDto findBoardInfo(int boardId) {
+
+        return residenceCommunitySqlMapper.findBoardInfo(boardId);
+
+    }
+
     public List<ResidenceCommunityBoardDto> findAllBoardInfos() {
 
         return residenceCommunitySqlMapper.findAllBoardInfos();

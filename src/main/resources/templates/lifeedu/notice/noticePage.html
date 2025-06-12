@@ -67,6 +67,7 @@
                     <div class="col-2 d-grid me-1">
                         <button class="btn btn-primary">검색</button>
                     </div>
+
                 </div>
             </form>
 
@@ -87,29 +88,46 @@
                     <tr th:each="xxx : ${dataList}">
                         <!-- 글번호 -->
                         <td th:text="${xxx.leNoticeDto.id}"></td>
+
                         <!-- 중요 📌 -->
-                        <td th:text="${xxx.leNoticeDto.isFixed} ? '📌' : ''"></td>
+                        <td>
+                            <span th:if="${xxx.leNoticeDto.isFixed}">📌</span>
+                        </td>
+
                         <!-- 제목 -->
                         <td>
                             <span th:text="${xxx.leNoticeDto.title}"></span>
                         </td>
-                        <!-- 주의사항.. 이거 누르면 readNoticePage로 가야되는데 안만들어서 주석처리 -->
+                        
                         <!-- 내용 -->
                         <td>
                             <a th:href="|/exRelation/lifeEduStudent/readNoticePage?id=${xxx.leNoticeDto.id}|" 
                                 th:text="${xxx.leNoticeDto.content}"></a>
                         </td>
-                        <!-- 작성자 아직 학생 안불러와서 주석..-->
+                        <!-- 내용2.. 학생이 누르면 페이지 따로가는건 어떻게..?
+                        <td>
+                            <a th:href="|/exRelation/lifeEduStudent/readLeNoticePage?id=${xxx.leNoticeDto.id}|" 
+                                th:text="${xxx.leNoticeDto.content}"></a>
+                        </td> -->
+                        
+                        <!-- 작성자
+                        아직 학생 안불러와서 주석..-->
                         <td>
                             <!-- th:text="${xxx.leStudentDto.nickname}"> -->
                         </td>
+                        
                         <!-- 조회수 -->
                         <td th:text="${xxx.leNoticeDto.readCount}"></td>
+                        
                         <!-- 작성일 -->
                         <td th:text="${#temporals.format(xxx.leNoticeDto.createdAt, 'yy.MM.dd')}" class="pe-5"></td>
                     </tr>
                 </tbody>
             </table>
+
+            <div th:unless="${session.sessionLeStudentInfo}">
+                <a href="/exRelation/lifeEduStudent/writeNoticePage">글쓰기</a>
+            </div>
             
         </div>
 
