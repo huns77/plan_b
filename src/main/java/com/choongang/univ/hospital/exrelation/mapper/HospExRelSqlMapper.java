@@ -8,5 +8,5 @@ import java.util.List;
 @Mapper
 public interface HospExRelSqlMapper {
 
-//    List<HospPTDto> selectPTD
+    List<HospPTDto> selectWaitingHospPTList();
 }
