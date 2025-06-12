@@ -17,6 +17,12 @@ public class ResidenceCommunityService {
 
     }
 
+    public int checkConditionAboutCommunityRegister(int userId) {
+
+        return residenceCommunitySqlMapper.checkConditionForCommunityRegister(userId);
+
+    }
+
 }
 
 // [ explanations ]
