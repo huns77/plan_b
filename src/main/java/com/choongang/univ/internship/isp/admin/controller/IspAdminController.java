@@ -28,6 +28,8 @@ public class IspAdminController {
     @Autowired
     public InternshipServiceImpl internshipService;
 
+    // ///////////////////////////////// 페이지 ////////////////////////////////
+
     // 기관별 관리 페이지
     @RequestMapping("exRelationManagement")
     public String exRelationManagement(HttpSession session, Model model){
@@ -58,6 +60,17 @@ public class IspAdminController {
         
 
         return "internship/isp/admin/detailExRelationAct";
+    }
+
+    // 승인대기목록 페이지
+    @RequestMapping("approvalRequests")
+    public String approvalRequests(Model model){
+
+        // 승인대기 리스트
+        List<IspRecruitDto> recruitList = ispAdminService.getWaitingRequestsList();
+        model.addAttribute("recruitList", recruitList);
+
+        return "internship/isp/admin/approvalRequests";
     }
 
 }
