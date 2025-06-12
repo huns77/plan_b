@@ -75,8 +75,8 @@ public class SeminarAdminRestController {
     public List<InternshipSeminarRoomDto> getSeminarRoomList(){
         return seminarRoomImageServiceImpl.getAllSeminarRooms();
     }
-    @PostMapping("/addSeminarRoom")
-    public Map<String,Object> addSeminarRoom(){
+    // @PostMapping("/addSeminarRoom")
+    // // public Map<String,Object> addSeminarRoom(){
 
-    }
+    // // }
 }
