@@ -1,4 +1,4 @@
-package com.choongang.univ.job.center.mapper;
+package com.choongang.univ.job.career.mapper;
 
 import java.util.List;
 
@@ -12,7 +12,6 @@ import com.choongang.univ.job.career.dto.JobCareerIndustrySectorDto;
 
 @Mapper
 public interface JobCareerAdminMapper {
-
     // 산업대분류 가져오기
     public List<JobCareerIndustrySectorDto> findAllIndustrySectorDto();
     // 산업대분류에 해당하는 산업중분류 가져오기
@@ -24,7 +23,6 @@ public interface JobCareerAdminMapper {
     public int registerCompany(@Param("accountName") String accountName, @Param("password") String password);
     // 가입과 동시에 기업 정보 등록
     public void registerCompanyInfo(JobCareerExternalCompanyDto companyDto);
-
 
 
 }

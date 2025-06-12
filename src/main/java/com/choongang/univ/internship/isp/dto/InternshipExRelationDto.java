@@ -3,6 +3,7 @@ package com.choongang.univ.internship.isp.dto;
 import java.time.LocalDateTime;
 
 import lombok.Data;
+import org.springframework.web.multipart.MultipartFile;
 
 @Data
 public class InternshipExRelationDto {
@@ -17,5 +18,6 @@ public class InternshipExRelationDto {
     private String businessSize;
     private int people;
     private String logoImage;
+    private MultipartFile logoImageFile;
     private LocalDateTime createdAt;
 }

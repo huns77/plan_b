@@ -15,6 +15,7 @@ public interface consultSqlMapper {
     public void createCounselor(CounselorDto counselorDto);
     public void createdCounselorEdu(EducationDto educationDto);
     public void createCounselorExp(ExperienceDto experienceDto);
+    public List<CounselorDto> findAllCounselor();
     
     //취미관련
     public List<CounselorTypeDto> selectType();

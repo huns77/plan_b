@@ -1,20 +1,35 @@
 package com.choongang.univ.barrierfree.rental.service;
 
+import java.io.ByteArrayInputStream;
+import java.io.File;
+import java.io.IOException;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
+import com.choongang.univ.barrierfree.rental.dto.BfRentalEquipmentCategoryDto;
 import com.choongang.univ.barrierfree.rental.dto.BfRentalEquipmentDto;
 import com.choongang.univ.barrierfree.rental.mapper.BarrierfreeRentalSqlMapper;
+
+import net.coobird.thumbnailator.Thumbnails;
 
 @Service
 public class BarrierfreeRentalServiceImpl {
     @Autowired
     private BarrierfreeRentalSqlMapper barrierfreeRentalSqlMapper;
+
+    @Autowired
+    @Qualifier("fileRootPath")
+    private String fileRootPath;
+    
 
     // 카테고리별 리스트 가져오기
     public List<Map<String, Object>> getGroupedEquipmentListByCategory() {
@@ -37,5 +52,45 @@ public class BarrierfreeRentalServiceImpl {
 
         return dataList;
     }
+
+    // 카테고리 가져오기
+    public List<BfRentalEquipmentCategoryDto> findAllCategories() {
+        return barrierfreeRentalSqlMapper.findAllCategories();
+    }
+
+    // 사진 저장
+    public String makePhotoLocation(byte[] buffer, String originalFilename, int categoryId) {
+        String fileDirPathString = fileRootPath + "/equipment/" + categoryId + "/";
+
+            File fileDirPath = new File(fileDirPathString);
+            if (!fileDirPath.exists()) {
+                fileDirPath.mkdirs();
+            }
+
+            SimpleDateFormat simpleDateFormat = new SimpleDateFormat("yyyy_MM_dd");
+            String fileNameByDate = simpleDateFormat.format(new Date());
+
+            String uuid = UUID.randomUUID().toString();
+            long currentTime = System.currentTimeMillis();
+            String fileNameByUUIDAndTime = uuid + "_" + currentTime;
+
+            String fileName = fileNameByDate + "_" + fileNameByUUIDAndTime;
+            String ext = originalFilename.substring(originalFilename.lastIndexOf("."));
+            fileName += ext;
+
+            ByteArrayInputStream inputStream = new ByteArrayInputStream(buffer);
+            try {
+                Thumbnails.of(inputStream).scale(1.0)
+                        .toFile(fileDirPathString + fileName);
+                System.out.println("📸 저장 위치: " + fileDirPathString + fileName);
+
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+
+            return fileName;
+        
+    }
+
 
 }
