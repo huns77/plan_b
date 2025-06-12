@@ -45,8 +45,18 @@ public class ConsultAdminController {
         }catch(Exception e){
             e.printStackTrace();
         }
-        
+
         consultService.registerCounselor(counselorDto, educationDto, experienceDto);
-        return "barrierFree/consult/counselorRegister";
+        return "redirect:/admin/barrierFree/counselorRegister";
+    }
+
+    @RequestMapping("counselorList")
+    public String counselorList(){
+        return "barrierFree/consult/counselorList";
+    }
+
+    @RequestMapping("singleRegister")
+    public String singleRegister(){
+        return "barrierFree/consult/singleRegister";
     }
 }
