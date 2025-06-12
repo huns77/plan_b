@@ -8,11 +8,15 @@ import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import com.choongang.univ.barrierfree.community.feedback.dto.BarrierfreeFeedbackDto;
 import com.choongang.univ.barrierfree.community.notice.dto.BarrierfreeNoticeDto;
 import com.choongang.univ.barrierfree.community.notice.service.BarrierfreeNoticeServiceImpl;
+
+import jakarta.servlet.http.HttpSession;
 
 @Controller
 @RequestMapping("admin/barrierFree")
@@ -77,7 +81,21 @@ public class BarrierfreeNoticeManagement {
         model.addAttribute("prevNotice", prevNotice);
         model.addAttribute("nextNotice", nextNotice);
 
-        return "barrierfree/community/admin/notice/readNotice";
+        return "barrierfree/community/admin/readNotice";
+    }
+
+    @RequestMapping("writeNotice")
+    public String writeNotice() {
+
+        return "barrierfree/community/admin/writeNotice";
+    }
+
+    @RequestMapping("writeNoticeProcess")
+    public String writeFeedbackProcess(
+            HttpSession session,
+            @ModelAttribute BarrierfreeFeedbackDto params) {
+
+        return "barrierFree/community/feedback/Feedback";
     }
 
 }
