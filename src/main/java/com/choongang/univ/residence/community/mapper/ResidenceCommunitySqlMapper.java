@@ -1,6 +1,10 @@
 package com.choongang.univ.residence.community.mapper;
 
+import java.util.List;
+
 import org.apache.ibatis.annotations.Mapper;
+
+import com.choongang.univ.residence.community.dto.ResidenceCommunityBoardDto;
 
 @Mapper
 public interface ResidenceCommunitySqlMapper {
@@ -8,6 +12,10 @@ public interface ResidenceCommunitySqlMapper {
     public int checkResidenceCommunityUser(int userId);
 
     public int checkConditionForCommunityRegister(int userId);
+
+    public int countsOfBoard();
+
+    public List<ResidenceCommunityBoardDto> findAllBoardInfos();
 
 }
 
