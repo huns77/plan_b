@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 
 import com.choongang.univ.internship.isp.admin.mapper.IspAdminSqlMapper;
 import com.choongang.univ.internship.isp.dto.InternshipExRelationDto;
+import com.choongang.univ.internship.isp.dto.IspRecruitDto;
 
 @Service
 public class IspAdminServiceImpl {
@@ -15,6 +16,11 @@ public class IspAdminServiceImpl {
 
     public List<InternshipExRelationDto> getExRelationInfoList(){
         return ispAdminSqlMapper.getExRelationInfoList();
+    }
+
+    // 실습대기중인 리스트
+    public List<IspRecruitDto> getWaitingRequestsList(){
+        return ispAdminSqlMapper.getWaitingRequestsList();
     }
 
 }

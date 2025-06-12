@@ -1,16 +1,16 @@
 window.addEventListener("DOMContentLoaded", () => {
-    portalBtnAction();
+    // portalBtnAction();
     studentSessionCheck();
 });
 
 
-
-const portalBtnAction = function () {
-    const portalBtn = document.getElementById('portalBtn');
-    portalBtn.onclick = () => {
-        location.href = `/portal/mainPage`;
-    };
-};
+//
+// const portalBtnAction = function () {
+//     const portalBtn = document.getElementById('portalBtn');
+//     portalBtn.onclick = () => {
+//         location.href = `/portal/mainPage`;
+//     };
+// };
 
 const studentSessionCheck = function () {
 

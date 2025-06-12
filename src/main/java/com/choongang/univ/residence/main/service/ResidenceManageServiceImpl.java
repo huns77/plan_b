@@ -1,9 +1,6 @@
 package com.choongang.univ.residence.main.service;
 
-import com.choongang.univ.residence.main.dto.ResidenceApplicationScheduleDto;
-import com.choongang.univ.residence.main.dto.ResidenceBuildingDto;
-import com.choongang.univ.residence.main.dto.ResidenceRoomDto;
-import com.choongang.univ.residence.main.dto.ResidenceRoomTypeDto;
+import com.choongang.univ.residence.main.dto.*;
 import com.choongang.univ.residence.main.mapper.ManageSqlMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -66,11 +63,27 @@ public class ResidenceManageServiceImpl {
         });
     }
 
+    public void addApplicationSchedule(ResidenceApplicationScheduleDto applicationSchedule) {
+        manageSqlMapper.createApplicationSchedule(applicationSchedule);
+    }
+
     public List<ResidenceApplicationScheduleDto> getApplicationSchedules(int page) {
         return manageSqlMapper.findAllApplicationSchedule((page - 1) * PAGE_COUNT, PAGE_COUNT);
     }
 
-    public void addApplicationSchedule(ResidenceApplicationScheduleDto applicationSchedule) {
-        manageSqlMapper.createApplicationSchedule(applicationSchedule);
+    public int deleteApplicationSchedule(int id) {
+        return manageSqlMapper.deleteApplicationScheduleById(id);
+    }
+
+    public void addApplicationRoom(ResidenceApplicationRoomDto applicationRoom) {
+        manageSqlMapper.createApplicationRoom(applicationRoom);
+    }
+
+    public List<Map<String, Object>> getApplicationRooms() {
+        return manageSqlMapper.findAllApplicationRooms();
+    }
+
+    public int deleteApplicationRoom(int id) {
+        return manageSqlMapper.deleteApplicationRoomById(id);
     }
 }

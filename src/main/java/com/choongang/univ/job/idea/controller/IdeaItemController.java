@@ -41,7 +41,7 @@ public class IdeaItemController {
             // 로그인 정보가 없으면 로그인 페이지로 리다이렉트
             return "redirect:/login";
         }
-        ideaDto.setCreatorId(studentDto.getId()); // 세션에서 가져온 사용자 ID를 아이디어 DTO에 설정
+        // ideaDto.setStudentId(studentDto.getId()); // 세션에서 가져온 사용자 ID를 아이디어 DTO에 설정
         ideaService.insertIdea(ideaDto);
         return "redirect:/job/idea/ideaMainPage";
     }
