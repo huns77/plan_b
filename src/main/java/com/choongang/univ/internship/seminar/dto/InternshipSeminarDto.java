@@ -8,10 +8,10 @@ import lombok.Data;
 public class InternshipSeminarDto {
     private int id;
     private int agencyId;
-    private int seminarRoomId;
     private int categoryId;
     private int viewCount;
     private String title;
+    private String roomAddress;
     private String description;
     private LocalDateTime recruitStartDate;
     private LocalDateTime recruitEndDate;
@@ -25,4 +25,7 @@ public class InternshipSeminarDto {
     private String managerEmail;
     private LocalDateTime updatedAt;
     private LocalDateTime createdAt;
+
+    // 세미나실에 대한 정보
+    private String roomName;
 }

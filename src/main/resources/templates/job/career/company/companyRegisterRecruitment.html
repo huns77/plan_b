@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
+            integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/spoqa-han-sans@2.1.2/css/SpoqaHanSansNeo.css" rel="stylesheet">
+
+    <title>채용 공고 등록</title>
+
+    <style>
+        /* 다른 센터랑 위화감 들어서 폰트 부분은 일단 주석 처리 */
+        /* body {
+            font-family: 'Spoqa Han Sans Neo', 'sans-serif';
+        } */
+
+
+    </style>
+    <script>
+        function renderMiddleworkCategoryOptions() {
+            console.log("asedr");
+            // 1차 산업군 값...
+            const majorWorkBigCategorySelect = document.querySelector(".majorWorkBigCategorySelect");
+            // console.log(industrySectorId);
+
+            const majorWorkBigCategoryId = majorWorkBigCategorySelect.value;
+            // console.log(industrySectorIdValue);
+            const middleworkCategorySelect = document.querySelector(".middleworkCategorySelect");
+
+            if (!majorWorkBigCategorySelect) {
+                // 선택 안 한 경우 초기화
+                majorWorkBigCategorySelect.innerHTML = '<option value="">직무 중분류를 선택해주세요</option>';
+                return;
+            }
+
+            fetch(`/api/job/career/company/getMiddleWorkCategoryList?workCategoryId=${majorWorkBigCategoryId}`)
+                .then(response => response.json())
+                .then(json => {
+                    console.log(json);
+                    middleworkCategorySelect.innerText = "";
+                    const middleCategoryOption = document.createElement("option");
+                    middleCategoryOption.value = "";
+                    middleCategoryOption.text = "직무 중분류를 선택해주세요";
+                    middleworkCategorySelect.appendChild(middleCategoryOption);
+
+                    // 응답값 반복하여 옵션 생성
+                    json.forEach(item => {
+                        const option = document.createElement("option");
+                        option.value = item.id;
+                        option.text = item.name;
+                        middleworkCategorySelect.appendChild(option);
+                    });
+
+                });
+
+        }
+
+
+        function renderSalaryTypeOptions() {
+            console.log("eawrlkjewl");
+
+            const salaryTypeSelect = document.querySelector(".salaryTypeSelect");  // 급여 조건 선택 필드
+            const salaryInputContainer = document.querySelector(".salaryInputContainer");  // 급여 입력 필드가 포함될 컨테이너
+            const salaryInput = document.querySelector(".salaryInput");  // 실제 급여 입력 필드
+
+            // 선택된 급여 조건이 '면접 후 결정' 또는 '회사 내규에 따름'일 경우
+            if (salaryTypeSelect.value == "면접 후 결정" || salaryTypeSelect.value == "회사 내규에 따름") {
+                // 입력 필드를 readonly 상태로 설정
+                salaryInput.readOnly = true;
+                salaryInput.value = 0;  // 값 초기화
+                salaryInput.removeAttribute("name");  // name 속성 제거하여 값이 제출되지 않도록 함
+                salaryInputContainer.style.display = "none";  // 입력 필드 숨기기
+            } else if (salaryTypeSelect.value == "연봉" || salaryTypeSelect.value == "월급") {
+                // 입력 필드를 editable 상태로 설정
+                salaryInput.readOnly = false;
+                salaryInput.setAttribute("name", "salary");  // name 속성 추가하여 값이 제출되도록 함
+                salaryInputContainer.style.display = "block";  // 입력 필드 보이기
+            } else {
+                // 급여 조건이 선택되지 않으면 readonly 처리하고 name 속성 제거
+                salaryInput.readOnly = true;
+                salaryInput.value = 0;  // 값 초기화
+                salaryInput.removeAttribute("name");  // name 속성 제거하여 값이 제출되지 않도록 함
+                salaryInputContainer.style.display = "none";  // 입력 필드 숨기기
+            }
+        }
+    </script>
+</head>
+<body>
+
+    <!-- 이거는 센터 관리자 액터쪽 기본 코드 -->
+    <div class="container-fluid d-flex flex-column min-vh-100" style="padding:0;">
+        <div class="row gx-0">
+            <div class="col-12">
+                <!-- 센터 관리자 액터쪽 상단 네비게이션 -->
+                <div th:replace="~{job/career/common/externalCompanyTopNavi::externalCompanyTopNavi}"></div>
+            </div>
+        </div>
+
+        <div class="row gx-0">
+            <div class="col-2">
+                <div th:replace="~{job/career/common/externalCompanySideBar::jobCompanySideBar}"></div>
+            </div>
+            <div class="col mt-4 ps-4">
+                <div class="row mb-4">
+                    <div class="col">
+                        <h3 class="fw-bold">채용 공고 등록</h3>
+                    </div>
+                </div>
+
+                <!-- 채용 공고 등록 부분 -->
+                <div class="row">
+                    <div class="col">
+
+                        <form action="/job/career/company/registerRecruitmentProcess" method="POST">
+
+                            <div class="row mb-3">
+                                <div class="col-2">
+                                    <span class="fw-bold">공고 제목</span>
+                                </div>
+                                <div class="col">
+                                    <input type="text" class="form-control" name="title" />
+                                </div>
+                            </div>
+
+                            <div class="row mb-3">
+                                <div class="col-2">
+                                    <span class="fw-bold">접수 마감일</span>
+                                </div>
+                                <div class="col">
+                                    <input type="date" class="form-control" name="applyDeadline" />
+                                </div>
+                            </div>
+
+                            <div class="row mb-3">
+                                <div class="col-2">
+                                    <span class="fw-bold">모집 직무</span>
+                                </div>
+                                <div class="col">
+                                    <div class="row">
+                                        <div class="col">
+                                            <select class="form-control majorWorkCategorySelect majorWorkBigCategorySelect" onchange="renderMiddleworkCategoryOptions()">
+                                                <option value="">직무 대분류를 선택해주세요</option>
+                                                <th:block th:each="majorWorkCategory : ${jobCareerMajorWorkCategoryList}">
+                                                    <option th:value="${majorWorkCategory.id}" th:text="${majorWorkCategory.name}"></option>
+                                                </th:block>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col">
+                                            <select class="form-control middleworkCategorySelect" name="middleWorkCategoryId">
+
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </div>
+
+                            <div class="row mb-3">
+                                <div class="col-2">
+                                    <span class="fw-bold">모집 인원</span>
+                                </div>
+                                <div class="col">
+                                    <input type="number" class="form-control" name="recruitCount" />
+                                </div>
+                            </div>
+
+                            <div class="row mb-3">
+                                <div class="col-2">
+                                    <span class="fw-bold">근무지 주소</span>
+                                </div>
+                                <div class="col">
+                                    <input type="text" class="form-control" name="address" />
+                                </div>
+                            </div>
+
+                            <div class="row mb-3">
+                                <div class="col-2">
+                                    <span class="fw-bold">지원 자격</span>
+                                </div>
+                                <div class="col">
+                                    <textarea class="form-control" name="qualification" rows="5"></textarea>
+                                </div>
+                            </div>
+
+                            <div class="row mb-3">
+                                <div class="col-2">
+                                    <span class="fw-bold">주요 업무</span>
+                                </div>
+                                <div class="col">
+                                    <textarea class="form-control" name="jobDescription" rows="5"></textarea>
+                                </div>
+                            </div>
+
+                            <div class="row mb-3">
+                                <div class="col-2">
+                                    <span class="fw-bold">우대 사항</span>
+                                </div>
+                                <div class="col">
+                                    <textarea class="form-control" name="preference" rows="5"></textarea>
+                                </div>
+                            </div>
+
+                            <div class="row mb-3">
+                                <div class="col-2">
+                                    <span class="fw-bold">고용 형태</span>
+                                </div>
+                                <div class="col">
+                                    <select class="form-control employmentTypeSelect" name="employmentTypeId">
+                                        <option value="">고용 형태를 선택해주세요</option>
+                                        <th:block th:each="employmentType : ${jobCareerEmploymentTypeList}">
+                                            <option th:value="${employmentType.id}" th:text="${employmentType.name}"></option>
+                                        </th:block>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="row mb-3">
+                                <div class="col-2">
+                                    <span class="fw-bold">주당 근무일수</span>
+                                </div>
+                                <div class="col">
+                                    <input type="number" class="form-control" name="weeklyWorkDays" />
+                                </div>
+                            </div>
+
+                            <div class="row mb-3">
+                                <div class="col-2">
+                                    <span class="fw-bold">근무 시간</span>
+                                </div>
+                                <div class="col">
+                                    <input type="time" class="form-control workStartTimeInput" name="workStartTime" />
+                                </div>
+                                <div class="col">
+                                    <input type="time" class="form-control workEndTimeInput" name="workEndTime" />
+                                </div>
+                            </div>
+
+                            <div class="row mb-3">
+                                <div class="col-2">
+                                    <span class="fw-bold">급여 조건</span>
+                                </div>
+
+                                <div class="col">
+                                    <select class="form-control salaryTypeSelect" name="salaryType" onchange="renderSalaryTypeOptions()">
+                                        <option value="">급여 조건을 선택해주세요</option>
+                                        <option value="면접 후 결정">면접 후 결정</option>
+                                        <option value="회사 내규에 따름">회사 내규에 따름</option>
+                                        <option value="연봉">연봉</option>
+                                        <option value="월급">월급</option>
+                                    </select>
+                                </div>
+
+                                <div class="col salaryInputContainer" style="display: none;">
+                                    <div class="row mb-3">
+                                        <div class="col">
+                                            <input type="number" class="form-control salaryInput" name="salary" value="0" readonly/>
+                                        </div>
+                                        <div class="col-8">
+                                            <span>만원</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row mb-3">
+                                <div class="col-2">
+                                    <span class="fw-bold">복리후생</span>
+                                </div>
+                                <div class="col">
+                                    <textarea class="form-control" name="benefit" rows="5"></textarea>
+                                </div>
+                            </div>
+
+
+                            <div class="row mb-3">
+                                <div class="col-2">
+                                    <span class="fw-bold">세부 이미지</span>
+                                </div>
+                                <div class="col">
+                                    <!-- <input type="file" class="form-control" name="link"  placeholder="1장의 사진만 가능합니다"/> -->
+                                </div>
+                            </div>
+                            <!-- 기업 삭제 여부 -->
+                            <input type="hidden" class="form-control" name="isEnd" value="N" />
+                            <!-- 소속센터 job값이 들어가야 함 -->
+                            <input type="hidden" class="form-control" name="center" />
+
+                            <div class="row mb-3">
+                                <div class="col">
+                                </div>
+                                <div class="col">
+                                    <button class="btn btn-primary">등록</button>
+                                </div>
+                            </div>
+
+
+                        </form>
+
+
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
+            crossorigin="anonymous"></script>
+</body>
+</html>

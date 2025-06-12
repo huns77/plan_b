@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.choongang.univ.job.career.mapper.JobCareerCompanyMapper">
+
+    <select id="findCompanyByAccountNameAndPassword">
+        SELECT * FROM ex_relation er
+        WHERE er.account_name = #{accountName} AND er.password = #{password} AND center = 'job'
+    </select>
+
+    <select id="findAllJobCareerMajorWorkCategory">
+        SELECT * FROM job_career_major_work_catgory
+    </select>
+
+    <select id="findJobCareerMiddleWorkCategoryByMajorCategoryId">
+        SELECT * FROM job_career_middle_work_category WHERE major_category_id = #{majorCategoryId}
+    </select>
+
+    <select id="findAllEmploymentType">
+        SELECT * FROM job_career_employment_type
+    </select>
+
+    <insert id="registerRecruitment">
+        <selectKey keyProperty="id" resultType="int" order="AFTER">
+            SELECT MAX(jcrp.id) FROM job_career_recruitment_posting jcrp
+        </selectKey>
+        INSERT INTO job_career_recruitment_posting (
+            external_company_id,
+            employment_type_id,
+            title,
+            apply_deadline,
+            recruit_count,
+            job_description,
+            address,
+            qualification,
+            preference,
+            weekly_work_days,
+            work_start_time,
+            work_end_time,
+            salary_type,
+            salary,
+            benefit,
+            link,
+            is_end
+        ) VALUES (
+            #{externalCompanyId},
+            #{employmentTypeId},
+            #{title},
+            #{applyDeadline},
+            #{recruitCount},
+            #{jobDescription},
+            #{address},
+            #{qualification},
+            #{preference},
+            #{weeklyWorkDays},
+            #{workStartTime},
+            #{workEndTime},
+            #{salaryType},
+            #{salary},
+            #{benefit},
+            #{link},
+            'N'
+        )
+    </insert>
+
+    <insert id="registerRecruitmentWorkCategory">
+        INSERT INTO job_career_recruitment_work_category (
+            recruitment_id, middle_work_category_id
+        ) VALUES (
+            #{recruitmentId}, #{middleWorkCategoryId}
+        )
+    </insert>
+
+
+</mapper>
