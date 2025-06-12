@@ -23,6 +23,17 @@ public class IspAdminServiceImpl {
         return ispAdminSqlMapper.getWaitingRequestsList();
     }
 
+    // 승인된 리스트
+    public List<IspRecruitDto> getAgreeRequestsList(){
+        return ispAdminSqlMapper.getAgreeRequestsList();
+    }
+
+    // 반려된 리스트
+    public List<IspRecruitDto> getExceptRequestsList(){
+        return ispAdminSqlMapper.getExceptRequestsList();
+    }
+
+
     // 지도교수 선택 및 승인
     public void updateStateAndProf(int professorId, int recruitId){
         ispAdminSqlMapper.updateStateAndProfByRecruitId(professorId, recruitId);

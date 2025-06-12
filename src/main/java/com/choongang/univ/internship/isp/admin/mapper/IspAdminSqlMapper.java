@@ -17,6 +17,12 @@ public interface IspAdminSqlMapper {
     // 승인대기중인 모집글
     public List<IspRecruitDto> getWaitingRequestsList();
 
+    // 승인 모집글
+    public List<IspRecruitDto> getAgreeRequestsList();
+
+    // 반려 모집글
+    public List<IspRecruitDto> getExceptRequestsList();
+
     // 지도교수 선택 및 승인
     public void updateStateAndProfByRecruitId(
         @Param("professorId") int professorId,
