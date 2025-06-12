@@ -5,6 +5,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 
 import com.choongang.univ.portal.dto.AdministrationDto;
 import com.choongang.univ.portal.dto.ExRelationDto;
+import com.choongang.univ.portal.dto.StudentDto;
 
 import jakarta.servlet.http.HttpSession;
 
@@ -20,4 +21,10 @@ public class GlobalModelAdvice {
     public AdministrationDto adminLoginInfo(HttpSession session){
         return (AdministrationDto)session.getAttribute("adminLoginInfo");
     }
+
+    @ModelAttribute("studentLoginInfo")
+    public StudentDto studentLoginInfo(HttpSession session){
+        return (StudentDto)session.getAttribute("studentLoginInfo");
+    }
+
 }

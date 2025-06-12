@@ -1,8 +1,8 @@
 package com.choongang.univ.residence.main.controller;
 
 import com.choongang.univ.portal.dto.AdministrationDto;
+import com.choongang.univ.residence.main.dto.ResidenceApplicationScheduleDto;
 import com.choongang.univ.residence.main.dto.ResidenceBuildingDto;
-import com.choongang.univ.residence.main.dto.ResidenceRoomDto;
 import com.choongang.univ.residence.main.service.ResidenceManageServiceImpl;
 import jakarta.servlet.http.HttpSession;
 import lombok.extern.slf4j.Slf4j;
@@ -36,7 +36,7 @@ public class ResidenceManageRestController {
         AdministrationDto administrationDto = (AdministrationDto) session.getAttribute("adminLoginInfo");
 
         request.setAdministratorId(administrationDto.getId());
-        manageService.assignBuilding(request);
+        manageService.addBuilding(request);
 
         return Map.of();
     }
@@ -60,6 +60,20 @@ public class ResidenceManageRestController {
         List<Integer> roomIdList = (List<Integer>) request.get("roomIdList");
 
         manageService.setRoomsType(roomTypeId, roomIdList);
+
+        return Map.of();
+    }
+
+    @GetMapping("schedules")
+    public Map<String, Object> getSchedules(@RequestParam(value = "page", required = false, defaultValue = "1") int page) {
+        List<ResidenceApplicationScheduleDto> applicationSchedules = manageService.getApplicationSchedules(page);
+
+        return Map.of("result", applicationSchedules);
+    }
+
+    @PostMapping("schedule")
+    public Map<String, Object> postSchedule(@RequestBody ResidenceApplicationScheduleDto request) {
+        manageService.addApplicationSchedule(request);
 
         return Map.of();
     }

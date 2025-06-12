@@ -8,6 +8,7 @@ import org.apache.ibatis.annotations.Param;
 import com.choongang.univ.residence.rental.dto.residenceRentalItemCategoryDTO;
 import com.choongang.univ.residence.rental.dto.residenceRentalItemDTO;
 import com.choongang.univ.residence.rental.dto.residenceRentalItemDetailedCategoryDTO;
+import com.choongang.univ.residence.rental.dto.residenceRentalItemImageDTO;
 
 @Mapper
 public interface residenceRentalMapper {
@@ -30,4 +31,7 @@ public interface residenceRentalMapper {
     public void createDetailedItem(@Param("itemId")int itemId, @Param("name")String name);
 
     public List<residenceRentalItemDTO> findModelCategoryByMiddleCategoryId(int id);
+
+    // 사진 저장
+    void saveRentalImage(residenceRentalItemImageDTO dto);
 }
