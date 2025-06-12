@@ -17,10 +17,6 @@ public class BarrierfreeRegisterRestController {
     @Autowired
     private BarrierfreeRegisterServiceImpl barrierfreeRegisterService;
 
-    @PostMapping("/uploadDisabilityStudentPdf")
-    public String uploadPdf(@RequestParam("file") MultipartFile file) {
-        BfRegisterDisabilityStudentDto dto = barrierfreeRegisterService.saveDisabilityStudentPdf(file);
-        return dto.getFileLink();
-    }
+
 
 }
