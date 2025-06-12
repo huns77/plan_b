@@ -2,13 +2,20 @@ package com.choongang.univ.internship.isp.exrelation.controller;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.util.List;
 import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.core.io.Resource;
+import org.springframework.core.io.FileSystemResource;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 
 import com.choongang.univ.internship.isp.dto.InternshipExRelationDto;
@@ -21,7 +28,10 @@ import jakarta.servlet.http.HttpSession;
 
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.bind.annotation.GetMapping;
+
 
 @RequestMapping("internship/isp/exrelation")
 @Controller
@@ -151,7 +161,7 @@ public class ExRelationController {
 
             logoImageFile.transferTo(new File(savePath));
 
-            // 2. 경로를 DTO에 저장
+            // 경로를 DTO에 저장
             internshipExRelationDto.setLogoImage(fileName);
         }
 
@@ -161,13 +171,49 @@ public class ExRelationController {
 
     // 정보 수정
     @RequestMapping("updateInfoProcess")
-    public String updateInfoProcess(HttpSession session, @ModelAttribute InternshipExRelationDto internshipExRelationDto){
+    public String updateInfoProcess(
+        HttpSession session, 
+        @ModelAttribute InternshipExRelationDto internshipExRelationDto,
+        @RequestParam("logoImageFile") MultipartFile logoImageFile) throws IOException {
 
         ExRelationDto exRelationDto = (ExRelationDto)session.getAttribute("exRelationLoginInfo");
+
+        // 파일 저장 처리
+        if (logoImageFile != null && !logoImageFile.isEmpty()) {
+            String save = fileRootPath;
+            File dir = new File(save);
+            if (!dir.exists()) dir.mkdirs();
+
+            String fileName = UUID.randomUUID() + "_" + logoImageFile.getOriginalFilename();
+            String savePath = save + "/" + fileName;
+
+            logoImageFile.transferTo(new File(savePath));
+
+            // 경로를 DTO에 저장
+            internshipExRelationDto.setLogoImage(fileName);
+        }
 
         exRelationService.updateMyExRelationInfo(internshipExRelationDto);
         return "redirect:/internship/isp/exrelation/myInfoPage?id=" + exRelationDto.getId();
     }
+
+        // 이미지 관련
+        @GetMapping("/{filename:.+}")
+        @ResponseBody
+        public ResponseEntity<Resource> serveImage(@PathVariable String filename) throws IOException {
+            File file = new File("C:/uploadFiles/" + filename);
+
+            if (!file.exists() || !file.isFile()) {
+                return ResponseEntity.notFound().build();
+            }
+
+            Resource resource = new FileSystemResource(file);
+            HttpHeaders headers = new HttpHeaders();
+            headers.add(HttpHeaders.CONTENT_TYPE, Files.probeContentType(file.toPath())); // MIME 타입 자동 설정
+
+            return new ResponseEntity<>(resource, headers, HttpStatus.OK);
+        }
+    
 
 
 
