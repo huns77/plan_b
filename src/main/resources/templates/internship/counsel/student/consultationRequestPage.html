@@ -57,9 +57,6 @@
         }
     }
 
-    function clickCalendar(dateStr){
-        
-    }
 
     function calendar() {
         const now = new Date();
@@ -81,8 +78,41 @@
     }
     
     function clickCalendar(dateStr){
-        fetch("api/internship/counsel/student")
+        fetch("/api/internship/counsel/student/availableAllTimeProcess")
+        .then(response => response.json())
+        .then(json =>{
+            const timeList = document.getElementById("timeList");
+            const counselDate =document.getElementById("counselDate");
+            counselDate.innerText = "";
+            timeList.innerHTML = "";
+            counselTime.innerHTML = "";
+            for(datalist of json){
+                const newDate = new Date(dateStr);
+                const daysOfWeek = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+                const dayOfWeek = daysOfWeek[newDate.getDay()];
+                if(dayOfWeek === datalist.recurrenceDay){
+                    counselDate.innerText = dateStr;
+                    const timeWrapper = document.querySelector("#template .timeWrapper").cloneNode(true);
+                    const time = timeWrapper.querySelector(".time");
+                    const recurrenceTime =datalist.recurrenceTime;
+                    time.innerText = recurrenceTime;
+                    
+                    const counselSchedulId = datalist.id;
+                    time.addEventListener("click", () => clickTime(recurrenceTime,counselSchedulId));
+                    timeList.appendChild(timeWrapper);
+                    
+                   
+                }
+            }
+        })
 
+    }
+
+    function clickTime(recurrenceTime,counselSchedulId){
+        const counselTime = document.getElementById("counselTime");
+        const counselSchedulId1 = document.getElementById("counselSchedulId");
+        counselSchedulId1.value=counselSchedulId;
+        counselTime.innerText=recurrenceTime;
     }
 
     window.addEventListener("DOMContentLoaded",()=>{
@@ -126,35 +156,82 @@
             box-shadow: none !important; /* 모든 항목에서 그림자 없애기 */
             outline: none !important;   /* outline 제거 */
         }
-        
+
         .accordion-button.collapsed::after {
-        filter: brightness(0) invert(1); /* 접혀 있을 때 흰색 */
+            filter: brightness(0) invert(1); /* 접혀 있을 때 흰색 */
         }
 
         .accordion-button:not(.collapsed)::after {
-        filter: brightness(0) invert(1); /* 펼쳐졌을 때도 흰색 */
+            filter: brightness(0) invert(1); /* 펼쳐졌을 때도 흰색 */
         }
 
     </style>
 </head>
 <body>
-    <div class="container-fluid d-flex flex-column min-vh-100" style="padding:0;">
-        <div class="row gx-0">
-            <div class="col-12">
-                <!-- topbar 사용 -->
-                <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
-            </div>
+    <style>
+
+        /* 아코디언 버튼에 경계선 제거 */
+        .accordion-button {
+            border: none !important;   /* 버튼의 테두리 없애기 */
+            box-shadow: none !important; /* 그림자 없애기 */
+            background-color: rgb(17, 18, 90); /* 배경색 */
+            color: white;       /* 글자색 하얀색 */
+        }
+
+        /* 아코디언 아이템의 경계선 제거 */
+        .accordion-item {
+            border: none !important;  /* 아코디언 항목의 테두리 없애기 */
+        }
+
+        /* 아코디언 펼쳐졌을 때 경계선 및 여백 제거 */
+        .accordion-collapse {
+            margin: 0 !important;  /* 여백 없애기 */
+            padding: 0 !important; /* 패딩 없애기 */
+            border: none !important; /* 경계선 없애기 */
+        }
+
+        /* 아코디언의 내용 영역 경계선 없애기 */
+        .accordion-body {
+            border: none !important; /* 내용 영역 경계선 없애기 */
+        }
+
+        /* 모든 아코디언 항목에 대해 여백, 경계선 강제 제거 */
+        .accordion, .accordion-item, .accordion-collapse {
+            border: none !important;  /* 모든 아코디언 항목에서 경계선 없애기 */
+            box-shadow: none !important; /* 모든 항목에서 그림자 없애기 */
+            outline: none !important;   /* outline 제거 */
+        }
+
+        .accordion-button.collapsed::after {
+            filter: brightness(0) invert(1); /* 접혀 있을 때 흰색 */
+        }
+
+        .accordion-button:not(.collapsed)::after {
+            filter: brightness(0) invert(1); /* 펼쳐졌을 때도 흰색 */
+        }
+
+    </style>
+
+</head>
+<body>
+
+<div class="container-fluid d-flex flex-column min-vh-100" style="padding:0;">
+    <div class="row gx-0">
+        <div class="col-12">
+            <!-- topbar 사용 -->
+            <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
         </div>
-        <!-- 사이드 네비게이션 -->
-        <div class="row gx-0">
-            <div class="col-auto p-0">
-                <div th:replace="~{internship/common/studentSideNavi::studentSideNavi}"></div>
+    </div>
+    <!-- 사이드 네비게이션 -->
+    <div class="row gx-0">
+        <div class="col-2 p-0">
+            <div th:replace="~{internship/common/studentSideNavi::studentSideNavi}"></div>
+        </div>
+        <div class="col p-0">
+            <!-- 여백용 -->
+            <div class="row gx-0">
+                <div class="col my-4 p-0"></div>
             </div>
-            <div class="col p-0">
-                <!-- 여백용 -->
-                <div class="row gx-0">
-                    <div class="col my-4 p-0"></div>
-                </div>
                 <!-- 본문시작 여기서부터 써주세용(row부터 잡기) -->
                 <div class="row">
                     <div class="col-1"></div>
@@ -266,9 +343,9 @@
         
                                 <div class="row border d-flex align-items-center">
                                     <div class="col">
-                                        <div class="row pt-2">
-                                            <div class="col-auto ps-3 pt-2 pb-3 p-0  ">
-                                                상담 종류
+                                        <div class="row pt-3">
+                                            <div class="col-auto pt-2 pb-3  ">
+                                                상담 종류 : 
                                             </div>
                 
                                             <div class="col-4">
@@ -280,80 +357,105 @@
                                                 </select>
                                             </div>
                                         </div>
-                                    </div>
-                                    <div class="row ">
-                                        <div class="col-2 ">
-                                            추가 기재사항
+                                    
+                                
+                                        <div class="row pt-3 pb-2 ">
+                                            <div class="col-2 ">
+                                                추가 기재사항
+                                            </div>
                                         </div>
-                                    </div>
-                                    <div class="row">
-                                        <div class="col pb-3 ">
-                                            <textarea  class=" form-control">
-                                            </textarea>
+                                        <div class="row">
+                                            <div class="col pb-3 ">
+                                                <textarea style="height: 10em;"  class=" form-control">
+                                                </textarea>
+                                            </div>
                                         </div>
-                                    </div>
         
-                                    <!-- 달력 -->
-                                    <div class="row">
-                                        <div class="col-6">
-                                            <div class="row pb-2">
-                                                <div class="col-1">
+                                   
+                                        <div class="row ps-3">
+                                            <!-- 달력 -->
+                                            <div class="col-6">
+                                                <div class="row pb-2">
                                                     
-                                                </div>
-                                                <div class="col-10 border">
-                                                    <div class="row border-bottom">
-                                                        <div class="col-1">
-                                                            <i onclick="previousMonth()" class="bi bi-caret-left-fill"></i>
+                                                    <div class="col-11 border">
+                                                        <div class="row border-bottom">
+                                                            <div class="col-1">
+                                                                <i onclick="previousMonth()" class="bi bi-caret-left-fill"></i>
+                                                            </div>
+                                                            <div class=" fw-bold  col text-center">
+                                                                <span id="calendarMonth"></span>월 
+                                                                <input type="hidden" id="calendarYear">
+                                                            </div>
+                                                            
+                                                            <div class="col-1">
+                                                                <i onclick="nextMonth()" class="bi bi-caret-right-fill"></i>
+                                                            </div>
                                                         </div>
-                                                        <div class=" fw-bold  col text-center">
-                                                            <span id="calendarMonth"></span>월 
-                                                            <input type="hidden" id="calendarYear">
+                                                        <div class="row text-center">
+                                                            <div class="col" style="color:red">
+                                                                일
+                                                            </div>
+                                                            <div class="col">
+                                                                월
+                                                            </div>
+                                                            <div class="col">
+                                                                화
+                                                            </div>
+                                                            <div class="col">
+                                                                수
+                                                            </div>
+                                                            <div class="col">
+                                                                목
+                                                            </div>
+                                                            <div class="col">
+                                                                금
+                                                            </div>
+                                                            <div class="col" style="color:blue">
+                                                                토
+                                                            </div>
                                                         </div>
                                                         
-                                                        <div class="col-1">
-                                                            <i onclick="nextMonth()" class="bi bi-caret-right-fill"></i>
+                                                        <!-- 달력 날짜 -->
+                                                        <div class="row" >
+                                                            <div class="col" id="calendarList" >
+
+                                                            </div>
+                                                        </div>      
+                                                    </div>
+                                                    <!-- <div class="col px-2">
+                                                        
+                                                    </div> -->
+
+                                                </div >
+                                            </div>
+                                         <!-- 달력끝-->
+                                            <div class="col-6"  id="timeList">
+
+                                            </div>
+                                        </div>
+                                        <div class="row ps-3 pe-3 ">
+                                            <div class="col border">
+                                                
+                                                    <div class="row ">
+                                                        <div class="col-auto ps-2 p-0 m-0 ">
+                                                        최종 예약 시간 :
+                                                        </div>
+                                                        <div id="counselDate" name="counselDate" class="p-0 m-0 col-2 text-end pe-2"> </div>
+                                                        <div id="counselTime" name="counselTime" class="col-2 p-0 m-0"> </div>
+                                                        <input type="hidden" name="counselSchedulId" id="counselSchedulId" class="col">
+                                                        <div class="col text-end">
+                                                            <button>신청하기</button>
                                                         </div>
                                                     </div>
-                                                    <div class="row text-center">
-                                                        <div class="col">
-                                                            일
-                                                        </div>
-                                                        <div class="col">
-                                                            월
-                                                        </div>
-                                                        <div class="col">
-                                                            화
-                                                        </div>
-                                                        <div class="col">
-                                                            수
-                                                        </div>
-                                                        <div class="col">
-                                                            목
-                                                        </div>
-                                                        <div class="col">
-                                                            금
-                                                        </div>
-                                                        <div class="col">
-                                                            토
-                                                        </div>
-                                                    </div>
-                                                    
-                                                    <!-- 달력 날짜 -->
-                                                    <div class="row" >
-                                                        <div class="col" id="calendarList" >
+                                             
 
-                                                        </div>
-                                                    </div>      
-                                                </div>
-                                                <div class="col-1">
-                                                    
-                                                </div>
-
-                                            </div >
+                                            </div>
+                                            
                                         </div>
                                     </div>
-                                    <!-- 달력끝-->
                                 </div>
+                                    
+                                
                                 <div class="row pt-5">
                                     <div class="col">
 
@@ -376,9 +478,24 @@
                   <div class="col border day-cell pt-2" ></div>
                   <div class="col border day-cell pt-2" style="color: blue;"></div>
                 </div>
-              </div>
+            </div>
+
+            <div id = "template" class="d-none">
+                <div class="row  timeWrapper pe-3">
+                    <div class=" border col pt-2 time">
+
+                    </div>
+                </div>
+            </div>
 
     </div>
+    <div class="row gx-0">
+        <div class="col-12">
+            <!-- footer 사용 -->
+            <div th:replace="~{common/studentFooter::studentFooter}"></div>
+        </div>
+    </div>
+</div>
         
         
     

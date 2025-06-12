@@ -86,6 +86,7 @@ DROP TABLE IF EXISTS residence_application_schedule;
 CREATE TABLE residence_application_schedule
 (
     id                            INT PRIMARY KEY AUTO_INCREMENT,
+    administrator_id              INT,
     year                          INT,
     term                          VARCHAR(50),
     name                          VARCHAR(200),

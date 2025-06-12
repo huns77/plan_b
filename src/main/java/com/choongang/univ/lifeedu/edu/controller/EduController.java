@@ -49,13 +49,24 @@ public class EduController {
     }
 
     @RequestMapping("education/classroom")
-    public String classroom(@RequestParam("studentId") int studentId) {
+    public String classroom(
+        Model model,
+        @RequestParam("studentId") int studentId,
+        @RequestParam("enrollmentId") int enrollmentId
+        ) {
+            Map<String, Object> classroomData = leEduStudentService.getClassRoomData(enrollmentId);
+
+            model.addAttribute("classroomData", classroomData);
+
         return "lifeedu/edu/classroom";
     }
 
     @RequestMapping("education/management")
-    public String management(@RequestParam("studentId") int studentId) {
+    public String management(
+        @RequestParam("studentId") int studentId) {
         return "lifeedu/edu/management";
     }
+
+    
     
 }

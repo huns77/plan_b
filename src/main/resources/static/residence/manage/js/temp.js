@@ -10,3 +10,18 @@ window.addEventListener("DOMContentLoaded", () => {
             }
         });
 });
+
+function formatDate(timestamp) {
+    if (!timestamp) {
+        return "";
+    }
+
+    const date = new Date(timestamp);
+    const options = {
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+    };
+
+    return new Intl.DateTimeFormat("ko-KR", options).format(date);
+}
