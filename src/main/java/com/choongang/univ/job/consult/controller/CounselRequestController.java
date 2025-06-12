@@ -3,6 +3,7 @@ package com.choongang.univ.job.consult.controller;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.util.List;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -10,6 +11,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import com.choongang.univ.job.consult.dto.CounselProcessDto;
 import com.choongang.univ.job.consult.dto.CounselRequestSaveDto;
 import com.choongang.univ.job.consult.servcie.ConsultRequestService;
 import com.choongang.univ.portal.dto.StudentDto;
@@ -52,7 +54,6 @@ public class CounselRequestController {
                                         HttpSession session, 
                                         Model model){
         StudentDto studentDto = (StudentDto)session.getAttribute("studentLoginInfo");
-        System.out.println(studentDto);
 
         if(studentDto == null){
             return "redirect:/portal/studentLoginPage";
@@ -83,7 +84,18 @@ public class CounselRequestController {
     }
 
     @RequestMapping("consultReservationList")
-    public String consultReservationList(){
+    public String consultReservationList(@ModelAttribute CounselRequestSaveDto dto,
+                                        HttpSession session,
+                                        Model model){
+        StudentDto student = (StudentDto) session.getAttribute("studentLoginInfo");
+        if(student == null){
+            return "redirect:/portal/studentLoginPage";
+        }
+        model.addAttribute("student", student);
+        //위에 아이디 기준으로 상담내역 조회하는 메서드 호출 ㄱㄱ
+        List<CounselProcessDto> reservations = consultRequestService.getReservationsByStudentId(student.getId());
+        model.addAttribute("reservations", reservations);
+
         return "job/consult/consultReservationList";
     }
 }
