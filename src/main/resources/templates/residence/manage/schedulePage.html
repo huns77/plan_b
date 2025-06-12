@@ -18,12 +18,13 @@
         }
 
         function renderScheduleList(scheduleList) {
-            const tbodyScheduleList = document.querySelector("table tbody");
+            const tbodyScheduleList = document.querySelector("#tableScheduleList tbody");
             tbodyScheduleList.innerHTML = "";
 
             scheduleList.forEach(schedule => {
                 const trSchedule = document.querySelector("#template .trSchedule").cloneNode(true);
 
+                trSchedule.querySelector(".inputCheckboxSchedule").value = schedule.id;
                 trSchedule.querySelector(".tdYear").innerText = schedule.year;
                 trSchedule.querySelector(".tdTerm").innerText = schedule.term;
                 trSchedule.querySelector(".tdName").innerText = schedule.name;
@@ -35,6 +36,33 @@
 
                 tbodyScheduleList.appendChild(trSchedule);
             });
+
+            updateCheckAllCheckboxState();
+        }
+
+        function updateCheckAllCheckboxState() {
+            const inputCheckboxCheckAll = document.getElementById("inputCheckboxCheckAll");
+            const schedules = document.querySelectorAll("#tableScheduleList .inputCheckboxSchedule");
+            
+            if (schedules.length === 0) {
+                inputCheckboxCheckAll.checked = false;
+                inputCheckboxCheckAll.indeterminate = false;
+                return;
+            }
+
+            const allChecked = [...schedules].every(s => s.checked);
+            const anyChecked = [...schedules].some(s => s.checked);
+
+            if (allChecked) {
+                inputCheckboxCheckAll.checked = true;
+                inputCheckboxCheckAll.indeterminate = false;
+            } else if (anyChecked) {
+                inputCheckboxCheckAll.checked = false;
+                inputCheckboxCheckAll.indeterminate = true;
+            } else {
+                inputCheckboxCheckAll.checked = false;
+                inputCheckboxCheckAll.indeterminate = false;
+            }
         }
 
         function saveSchedule() {
@@ -94,15 +122,56 @@
                 });
         }
 
+        async function deleteSchedules() {
+            const schedules = document.querySelectorAll("#tableScheduleList .inputCheckboxSchedule:checked");
+            const scheduleIds = [...schedules].map(checkbox => checkbox.value);
+
+            const deletePromises = scheduleIds.map(id =>
+                fetch(`/api/residence/manage/schedule/${id}`, {
+                    method: "delete"
+                }).then((res) => res.json())
+            );
+
+            // 모든 Promise가 완료될 때까지 대기
+            await Promise.all(deletePromises);
+
+            getScheduleList().then(scheduleList => {
+                renderScheduleList(scheduleList);
+            });
+        }
+
         window.addEventListener("DOMContentLoaded", () => {
             getScheduleList().then(scheduleList => {
                 renderScheduleList(scheduleList);
+            });
+
+            const buttonDeleteSchedule = document.getElementById("buttonDeleteSchedule");
+
+            buttonDeleteSchedule.addEventListener("click", () => {
+                deleteSchedules();
             });
 
             const buttonSaveSchedule = document.getElementById("buttonSaveSchedule");
 
             buttonSaveSchedule.addEventListener("click", () => {
                 saveSchedule();
+            });
+
+            const inputCheckboxCheckAll = document.getElementById("inputCheckboxCheckAll");
+
+            inputCheckboxCheckAll.addEventListener("change", () => {
+                const schedules = document.querySelectorAll("#tableScheduleList .inputCheckboxSchedule");
+                [...schedules].forEach(schedule => {
+                    schedule.checked = inputCheckboxCheckAll.checked;
+                });
+                inputCheckboxCheckAll.indeterminate = false;
+            });
+
+            const tbodyScheduleList = document.querySelector("#tableScheduleList tbody");
+            tbodyScheduleList.addEventListener("change", (event) => {
+                if (event.target.classList.contains("inputCheckboxSchedule")) {
+                    updateCheckAllCheckboxState();
+                }
             });
         });
     </script>
@@ -193,7 +262,7 @@
 
                     <div class="row mb-4 justify-content-end">
                         <div class="col-auto">
-                            <button class="btn btn-danger">선택한 항목 삭제</button>
+                            <button id="buttonDeleteSchedule" class="btn btn-danger">선택한 항목 삭제</button>
                         </div>
                         <div class="col-auto">
                             <button id="buttonSaveSchedule" class="btn btn-primary">저장</button>
@@ -203,10 +272,11 @@
                     <div class="row">
                         <div class="col">
                             <div class="table-responsive">
-                                <table class="table table-bordered table-hover align-middle text-center">
+                                <table id="tableScheduleList"
+                                       class="table table-bordered table-hover align-middle text-center">
                                     <thead class="table-light">
                                     <tr>
-                                        <th scope="col"><input type="checkbox" id="selectAll"/></th>
+                                        <th scope="col"><input type="checkbox" id="inputCheckboxCheckAll"/></th>
                                         <th scope="col">운영년도</th>
                                         <th scope="col">운영학기</th>
                                         <th scope="col">일정명칭</th>
