@@ -190,7 +190,10 @@ https://cdn.jsdelivr.net/npm/@openfonts/noto-sans-kr_korean@1.44.1/index.min.css
         .flatpickr-calendar {
             transform: scale(1.0); /* 1.0 = 기본, 1.3 = 130% 확대 */
         }
-
+        .time-button.selected {
+        background-color: #5c7cfa;
+        color: white;
+        }
     </style>
 
 </head>
@@ -238,7 +241,7 @@ https://cdn.jsdelivr.net/npm/@openfonts/noto-sans-kr_korean@1.44.1/index.min.css
                                         세미나명 
                                     </div>
                                     <div class="col">
-                                        <input type="text" class="form-control underline-only" placeholder="세미나 명" required>
+                                        <input type="text" class="form-control underline-only" id="title" placeholder="세미나 명" required>
                                     </div>
                                 </div>
                                 <!-- 카테고리 -->
@@ -247,8 +250,8 @@ https://cdn.jsdelivr.net/npm/@openfonts/noto-sans-kr_korean@1.44.1/index.min.css
                                         카테고리
                                     </div>
                                     <div class="col">
-                                        <select class="form-select shadow-sm rounded">
-                                            <option>현장실습</option>
+                                        <select class="form-select shadow-sm rounded" id="categorySelect">
+                                            <option disabled selected>카테고리 선택</option>
                                         </select>
                                     </div>
                                 </div>
@@ -258,7 +261,7 @@ https://cdn.jsdelivr.net/npm/@openfonts/noto-sans-kr_korean@1.44.1/index.min.css
                                         상세설명
                                     </div>
                                     <div class="col">
-                                        <textarea class="form-control" style="height: 10em;" placeholder="자세히 적어주세요."></textarea>
+                                        <textarea class="form-control" style="height: 10em;" id="description" placeholder="자세히 적어주세요."></textarea>
                                     </div>
                                 </div>
                                 <div class="row my-4">
@@ -266,7 +269,7 @@ https://cdn.jsdelivr.net/npm/@openfonts/noto-sans-kr_korean@1.44.1/index.min.css
                                         포스터업로드
                                     </div>
                                     <div class="col">
-                                        <input class="form-control" type="file" id="formFile">
+                                        <input class="form-control" type="file" id="image">
                                     </div>
                                 </div>
                             </div>
@@ -285,11 +288,11 @@ https://cdn.jsdelivr.net/npm/@openfonts/noto-sans-kr_korean@1.44.1/index.min.css
                                         접수 기간
                                     </div>
                                     <div class="col">
-                                        <input type="date" class="form-control">
+                                        <input type="datetime-local" class="form-control" id="recruitStartDate">
                                     </div>
                                     <div class="col-auto">~</div>
                                     <div class="col">
-                                        <input type="date" class="form-control">
+                                        <input type="datetime-local" class="form-control" id="recruitEndDate">
                                     </div>
                                 </div>
                                 <div class="row my-4">
@@ -297,7 +300,7 @@ https://cdn.jsdelivr.net/npm/@openfonts/noto-sans-kr_korean@1.44.1/index.min.css
                                         세미나 일정
                                     </div>
                                     <div class="col"></div>
-                                    <div class="col basic">
+                                    <div class="col basic times d-none">
                                         시간 선택
                                     </div>
                                 </div>
@@ -305,7 +308,7 @@ https://cdn.jsdelivr.net/npm/@openfonts/noto-sans-kr_korean@1.44.1/index.min.css
                                     <div class="col-auto">
                                         <div id="calendar"></div>
                                     </div>
-                                    <div class="col mt-4">
+                                    <div class="col mt-4 timeform d-none">
                                         <div class="border p-3">
                                             <div class="row">
                                                 <div class="col my-2">
@@ -324,13 +327,13 @@ https://cdn.jsdelivr.net/npm/@openfonts/noto-sans-kr_korean@1.44.1/index.min.css
                                                 </div>
                                             </div>
                                             <div class="time-box">
-                                                <button type="button" class="time-button" data-start="13:00" data-end="15:00">14:00 ~ 16:00</button>
+                                                <button type="button" class="time-button" data-start="14:00" data-end="16:00">14:00 ~ 16:00</button>
                                             </div>
                                             <div class="time-box">
-                                                <button type="button" class="time-button" data-start="13:00" data-end="15:00">16:00 ~ 18:00</button>
+                                                <button type="button" class="time-button" data-start="16:00" data-end="18:00">16:00 ~ 18:00</button>
                                             </div>
                                             <div class="time-box">
-                                                <button type="button" class="time-button" data-start="13:00" data-end="15:00">18:00 ~ 20:00</button>
+                                                <button type="button" class="time-button" data-start="18:00" data-end="20:00">18:00 ~ 20:00</button>
                                             </div>                                                                                     
                                         </div>
                                     </div>
@@ -343,8 +346,8 @@ https://cdn.jsdelivr.net/npm/@openfonts/noto-sans-kr_korean@1.44.1/index.min.css
                                         세미나실 선택
                                     </div>
                                     <div class="col">
-                                        <select class="form-select shadow-sm rounded">
-                                            <option>대강당</option>
+                                        <select class="form-select shadow-sm rounded seleteds" id="roomSeleted">
+                                            <option>선택</option>
                                         </select>
                                     </div>
                                 </div>
@@ -355,7 +358,7 @@ https://cdn.jsdelivr.net/npm/@openfonts/noto-sans-kr_korean@1.44.1/index.min.css
                                                 <span id="calendarcheck">날짜</span>
                                             </div>
                                             <div class="col-auto">
-                                                <i class="bi bi-x"></i>
+                                                <i class="bi bi-x"onclick="cancelButton1()"></i>
                                             </div>
                                         </div>
 
@@ -363,10 +366,10 @@ https://cdn.jsdelivr.net/npm/@openfonts/noto-sans-kr_korean@1.44.1/index.min.css
                                     <div class="col border border-1 m-2">
                                         <div class="row">
                                             <div class="col">
-                                                <span>시간</span>
+                                                <span id="timecheck">시간</span>
                                             </div>
                                             <div class="col-auto">
-                                                <i class="bi bi-x"></i>
+                                                <i class="bi bi-x"onclick="cancelButton2()"></i>
                                             </div>
                                         </div>
 
@@ -374,12 +377,20 @@ https://cdn.jsdelivr.net/npm/@openfonts/noto-sans-kr_korean@1.44.1/index.min.css
                                     <div class="col border border-1 m-2">
                                         <div class="row">
                                             <div class="col">
-                                                <span>장소</span>
+                                                <span id="addresscheck">장소</span>
                                             </div>
                                             <div class="col-auto">
-                                                <i class="bi bi-x"></i>
+                                                <i class="bi bi-x"onclick="cancelButton3()"></i>
                                             </div>
                                         </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-3 basic">
+                                        모집인원
+                                    </div>
+                                    <div class="col">
+                                        <input class="form-number" id="capacity" type="number" min="0" max="">
                                     </div>
                                 </div>
                             </div>
@@ -398,7 +409,7 @@ https://cdn.jsdelivr.net/npm/@openfonts/noto-sans-kr_korean@1.44.1/index.min.css
                                         담당자명 (강사명)
                                     </div>
                                     <div class="col">
-                                        <input type="text" class="form-control underline-only" placeholder="담당자명" required>
+                                        <input type="text" class="form-control underline-only" id="managerName" placeholder="담당자명" required>
                                     </div>
                                 </div>
                                 <div class="row my-4">
@@ -406,7 +417,7 @@ https://cdn.jsdelivr.net/npm/@openfonts/noto-sans-kr_korean@1.44.1/index.min.css
                                         담당자 이메일
                                     </div>
                                     <div class="col">
-                                        <input type="eamil" class="form-control underline-only" placeholder="담당자 이메일" required>
+                                        <input type="eamil" class="form-control underline-only" id="managerEmail" placeholder="담당자 이메일" required>
                                     </div>
                                 </div>
                                 <div class="row my-4">
@@ -414,7 +425,7 @@ https://cdn.jsdelivr.net/npm/@openfonts/noto-sans-kr_korean@1.44.1/index.min.css
                                         담당자 전화번호
                                     </div>
                                     <div class="col">
-                                        <input type="eamil" class="form-control underline-only" placeholder="담당자 전화번호" required>
+                                        <input type="eamil" class="form-control underline-only" id="managerPhone" placeholder="담당자 전화번호" required>
                                     </div>
                                 </div>
                             </div>
@@ -424,7 +435,7 @@ https://cdn.jsdelivr.net/npm/@openfonts/noto-sans-kr_korean@1.44.1/index.min.css
 
                             </div>
                             <div class="col-auto my-4">
-                                <button type="button" class="btn w-100 px-4 py-2" style="background-color: #002453; color: white; font-weight: bold;">등록 요청</button>
+                                <button type="button" class="btn w-100 px-4 py-2 " onclick="seminarRegisters()" style="background-color: #002453; color: white; font-weight: bold;">등록 요청</button>
                             </div>
                         </div>
                     </div>
@@ -452,17 +463,162 @@ https://cdn.jsdelivr.net/npm/@openfonts/noto-sans-kr_korean@1.44.1/index.min.css
         crossorigin="anonymous"></script>
 
   <script>
-      console.log("FullCalendar is", typeof FullCalendar);
-      flatpickr("#calendar", {
+        let selectedDate = null; //날짜 
+        let selectedStartTime = null; // 시작시간
+        let selectedEndTime = null; //끝나는 시간
+        document.querySelectorAll('.time-button').forEach(button => {
+        button.addEventListener('click', function () {
+            selectedStartTime = this.dataset.start;
+            selectedEndTime = this.dataset.end;
+            const timecheck = document.getElementById("timecheck");
+            document.querySelectorAll('.time-button').forEach(btn => btn.classList.remove('selected'));
+            timecheck.innerText = selectedStartTime + " ~ " + selectedEndTime;
+            this.classList.add('selected');
+        });
+        });
+        console.log("FullCalendar is", typeof FullCalendar);
+        flatpickr("#calendar", {
         locale: "ko",
         inline: true,
         showMonths: 1,
         onChange: function(selectedDates, dateStr, instance) {
         console.log("선택한 날짜:", dateStr);
             const calendarcheck = document.getElementById("calendarcheck");
+            const times = document.querySelector(".times");
+            const timeform = document.querySelector(".timeform");
             calendarcheck.innerText = dateStr;
+            if(dateStr != null){
+                timeform.classList.remove("d-none");
+                times.classList.remove("d-none");
+                selectedDate = dateStr;
+            }
+            else {
+                timeform.classList.add("d-none");
+                times.classList.add("d-none");
+            }
         }
     });
+    // 세미나등록 
+    function seminarRegisters(){
+        
+        const title = document.getElementById("title").value;
+        const description = document.getElementById("description").value;
+        const recruitStartDate = document.getElementById("recruitStartDate").value;
+        const recruitEndDate = document.getElementById("recruitEndDate").value;
+        const startDate = selectedDate + "T" + selectedStartTime + ":00";
+        const endDate = selectedDate + "T" + selectedEndTime + ":00";
+        const capacity = document.getElementById("capacity").value;
+        const managerName = document.getElementById("managerName").value;
+        const managerEmail = document.getElementById("managerEmail").value;
+        const managerPhone = document.getElementById("managerPhone").value;
+        const categoryId = selectedValue;
+        const roomId = selectedRoomValue;
+        const fileInput = document.getElementById("image");
+        const file = fileInput.files[0];
+        const requestData = {
+            title: title,
+            description: description,
+            recruitStartDate: recruitStartDate,
+            recruitEndDate: recruitEndDate,
+            startDate: startDate,      
+            endDate: endDate,             
+            capacity: capacity,
+            managerName: managerName,
+            managerEmail: managerEmail,
+            managerPhone: managerPhone,
+            categoryId: categoryId,
+            seminarRoomId : roomId
+        };
+        console.log(requestData);
+        const formData = new FormData();
+        formData.append("data", new Blob([JSON.stringify(requestData)], { type: "application/json" }));
+        formData.append("file", file);
+        fetch("/api/seminarExRelation/seminarRegisters", {
+            method:'POST',
+            body: formData,
+        })
+            .then(response => response.json())
+            .then(json => {
+                if(json.result === "unauthorized"){
+                    alert("로그인이 필요합니다.");
+                    
+                    location.href="/portal/exRelationLoginPage";
+                }
+                if(json.result === "success" ){
+                    alert("등록 성공");
+                    location.href="/internship/seminar/exrelation/seminarList";
+                }
+            })
+    }
+    // 카테고리 리스트 띄우기 및 값 가져오기
+    let selectedValue = null;
+    let selectedText = null;
+    function getCategory(){
+        fetch("/api/seminarExRelation/seminarCategory")
+            .then(response => response.json())
+            .then(json =>  {
+                const categorySelect = document.getElementById("categorySelect");
+                for(const category of json){
+                    const option = document.createElement('option');
+                    option.value = category.id;
+                    option.textContent = category.categoryName;
+                    categorySelect.appendChild(option);
+                }
+
+                categorySelect.addEventListener("change", function () {
+                    selectedValue = this.value;
+                    selectedText = this.options[this.selectedIndex].text;
+
+                });
+            })
+    }
+    // 세미나실 리스트 띄우기 및 값 가져오기
+    let selectedRoomValue = null;
+    let selectedRoomText = null;
+    function getRooms(){
+        fetch("/api/seminarExRelation/seminarRooms")
+            .then(response => response.json())
+            .then(json =>  {
+                const roomSelect = document.getElementById("roomSeleted");
+                for(const room of json){
+                    const option = document.createElement('option');
+                    option.value = room.id;
+                    option.textContent = room.roomName;
+                    roomSelect.appendChild(option);
+                }
+
+                roomSelect.addEventListener("change", function () {
+                    selectedRoomValue = this.value;
+                    selectedRoomText = this.options[this.selectedIndex].text;
+                    const addresscheck = document.getElementById("addresscheck");
+                    addresscheck.innerText = selectedRoomText;
+                });
+            })
+    }
+
+    //취소버튼1
+    //취소버튼2
+    function cancelButton1(){
+        const calendarcheck = document.getElementById("calendarcheck");
+        calendarcheck.innerText = "";
+        calendarcheck.value = "";
+    }
+    //취소버튼2
+    function cancelButton2(){
+        const timecheck = document.getElementById("timecheck");
+        timecheck.innerText = "";
+        timecheck.value = "";
+    }
+    //취소버튼3
+    function cancelButton3(){
+        const addresscheck = document.getElementById("addresscheck");
+        addresscheck.innerText = "";
+        addresscheck.value = "";
+    }
+    document.addEventListener("DOMContentLoaded", () => {
+        getCategory();
+        getRooms();
+    })
 
   </script>
 

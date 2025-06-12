@@ -174,16 +174,15 @@
                                     <th>일정</th>
                                     <th>모집/신청</th>
                                     <th>상태</th>
-                                    <th>승인상태</th>
                                     <th>등록일</th>
                                     <th>관리</th>
                                 </tr>
                             </thead>
                             <tbody id="seminarListBody">
                                 <tr>
-                                    <td><a href="#">Spring 기초</a></td>
-                                    <td>대강당</td>
-                                    <td>2025-06-15<br>14:00 ~ 16:00</td>
+                                    <td id="title"><a href="#">Spring 기초</a></td>
+                                    <td id="address">대강당</td>
+                                    <td id="startDate">2025-06-15<br><span>14:00 ~ 16:00</td>
                                     <td>12 / 30</td>
                                     <td><span class="badge bg-success">공개</span></td>
                                     <td><span class="badge bg-primary">승인</span></td>
@@ -211,10 +210,44 @@
         <!-- 컨테이너 끝 -->
     </div>
     <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js"></script>
-
-
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
         integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
         crossorigin="anonymous"></script>
+    <script>
+        function loadSeminarList() {
+    fetch("/api/seminarExRelation/seminarList")
+        .then(res => res.json())
+        .then(data => {
+            const tbody = document.getElementById("seminarListBody");
+            tbody.innerHTML = ""; // 기존 데이터 지우기
+
+            data.forEach(seminar => {
+                const tr = document.createElement("tr");
+
+                // 세미나 일정 문자열 포맷
+                const date = seminar.startDate?.split("T")[0] ?? "";
+                const startTime = seminar.startDate?.split("T")[1]?.slice(0,5) ?? "";
+                const endTime = seminar.endDate?.split("T")[1]?.slice(0,5) ?? "";
+
+                tr.innerHTML = `
+                    <td><a href="#">${seminar.title}</a></td>
+                    <td>${seminar.roomName ?? '미정'}</td>
+                    <td>${date}<br><span>${startTime} ~ ${endTime}</span></td>
+                    <td>${seminar.applicationCount ?? 0} / ${seminar.capacity}</td>
+                    <td><span class="badge ${seminar.status === '승인' ? 'bg-success' : 'bg-secondary'}">${seminar.status}</span></td>
+                    <td>${seminar.createdAt?.split("T")[0]}</td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-warning">수정요청</button>
+                        <button class="btn btn-sm btn-outline-danger">삭제요청</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        });
+}
+        document.addEventListener("DOMContentLoaded", () => {
+            loadSeminarList();
+        })
+    </script>
 </body>
 </html>

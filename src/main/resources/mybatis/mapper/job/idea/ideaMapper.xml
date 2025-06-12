@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.choongang.univ.job.idea.mapper.IdeaMapper">
+
+
+
+<insert id ="insertIdea">
+    INSERT INTO idea_item (
+        title,              <!-- 아이디어 제목 -->
+            category_code,      <!-- 선택한 카테고리 코드 -->
+            idea_purpose,       <!-- 창업 동기 -->
+            problem_statement,  <!-- 해결하고자 하는 문제 -->
+            solution,           <!-- 제안하는 해결 방안 -->
+            target_customer,    <!-- 주요 타겟 고객 -->
+            expected_effect,    <!-- 기대 효과 -->
+            start_date,         <!-- 시작일 (DATETIME) -->
+            end_date,           <!-- 마감일 (DATETIME) -->
+            main_image_url,     <!-- 대표 이미지 URL -->
+            creator_id,         <!-- 작성자 ID (세션에서 받아옴) -->
+            created_at          <!-- 등록 시간 (서버 시간) -->
+        )
+        VALUES (
+            #{title},
+            #{categoryCode},
+            #{ideaPurpose},
+            #{problemStatement},
+            #{solution},
+            #{targetCustomer},
+            #{expectedEffect},
+            #{startDate},
+            #{endDate},
+            #{mainImageUrl},
+            #{creatorId},
+            NOW()
+        )
+</insert>
+
+<select id="selectIdeaList" resultType="com.choongang.univ.job.idea.dto.IdeaDto">
+    SELECT 
+        idea_id,          <!-- 아이디어 ID -->
+        title,              <!-- 아이디어 제목 -->
+        creator_Id,         <!-- 작성자 ID -->
+        start_date,         <!-- 시작일 -->
+        end_date,           <!-- 마감일 -->
+        admin_approval_status,  <!-- 상태 (예: 진행 중, 완료 등) -->
+        view_count,         <!-- 조회수 -->
+        main_image_url AS thumbnail_url,     <!-- 대표 이미지 URL을 썸네일로 사용 -->
+        created_at          <!-- 등록 시간 -->
+    FROM idea_item
+    WHERE admin_approval_status = '승인' <!-- 승인된 아이디어만 조회 -->
+    ORDER BY created_at DESC
+</select>
+
+<select id="selectIdeaById" resultType="com.choongang.univ.job.idea.dto.IdeaDto">
+    SELECT 
+        idea_id AS ideaId,               <!-- 아이디어 ID (PK) -->
+        title,                           <!-- 아이디어 제목 -->
+        category_code AS categoryCode,   <!-- 선택한 카테고리 코드 -->
+        idea_purpose AS ideaPurpose,     <!-- 창업 동기 -->
+        problem_statement AS problemStatement,  <!-- 해결하고자 하는 문제 -->
+        solution,                        <!-- 제안하는 해결 방안 -->
+        target_customer AS targetCustomer,      <!-- 주요 타겟 고객 -->
+        expected_effect AS expectedEffect,      <!-- 기대 효과 -->
+        start_date AS startDate,         <!-- 시작일 -->
+        end_date AS endDate,             <!-- 마감일 -->
+        main_image_url AS mainImageUrl,  <!-- 대표 이미지 URL (DTO에서 필드명은 mainImageUrl) -->
+        creator_id AS creatorId,         <!-- 작성자 ID -->
+        created_at AS createdAt          <!-- 등록일시 (이 필드는 현재 DTO에 없음 → 추가해야 함) -->
+    FROM idea_item
+    </select>
+
+
+
+
+
+
+</mapper>

@@ -1,4 +1,6 @@
 window.addEventListener("DOMContentLoaded", () => {
+    studentUnivBtnAction();
+
     studentLoginBtnAction();
     centerBtnAction();
     studentLogoutAction();
@@ -43,5 +45,14 @@ const studentLogoutAction = function () {
         location.href = '/api/portal/auth/studentLogout'; // GET 방식 권장
         studentSessionCheck();
     };
+};
+
+const studentUnivBtnAction = function () {
+    const univBtn = document.getElementById('univBtn');
+    univBtn.onclick = () => {
+        location.href = '/';
+        studentSessionCheck();
+    };
+
 };
 

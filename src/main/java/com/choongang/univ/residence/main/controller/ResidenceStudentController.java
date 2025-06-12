@@ -1,11 +1,21 @@
 package com.choongang.univ.residence.main.controller;
 
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;
+
+import com.choongang.univ.residence.main.dto.ResidenceBuildingDto;
+import com.choongang.univ.residence.main.service.ResidenceStudentServiceImpl;
 
 @Controller
 @RequestMapping("residence/student")
 public class ResidenceStudentController {
+
+    @Autowired
+    private ResidenceStudentServiceImpl residenceStudentService;
+
 
     @RequestMapping("residenceStudentMyPage")
     public String residenceStudentmyPage(){
@@ -15,6 +25,10 @@ public class ResidenceStudentController {
 
     @RequestMapping("residenceStudentReadBuildingPage")
     public String residenceStudentReadBuildingPage(){
+        
+        List<ResidenceBuildingDto> buildingList = residenceStudentService.getBuildings();
+
+        
 
         return "residence/student/residenceStudentReadBuildingPage";
     }
@@ -32,7 +46,7 @@ public class ResidenceStudentController {
     }
 
 
-    @RequestMapping("residenceStudentReadFeePage")
+    @RequestMapping("residenceStudentReadArticlePage")
     public String residenceStudentReadFeePage(){
 
         return "residence/student/residenceStudentReadFeePage";

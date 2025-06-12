@@ -310,10 +310,16 @@ public class MemberAuthRestController {
         } else {
             // 일반 로그인: 바로 세션 무효화
             session.invalidate();
-            return ResponseEntity.ok(Map.of(
-                    "kakao", false,
-                    "redirectUrl", "/portal/mainPage"
-            ));
+
+            String redirectLink = "http://localhost:8080/portal/mainPage";
+
+            return ResponseEntity.status(HttpStatus.FOUND)
+                    .location(URI.create(redirectLink))
+                    .build();
+//            return ResponseEntity.ok(Map.of(
+//                    "kakao", false,
+//                    "redirectUrl", "/portal/mainPage"
+//            ));
         }
     }
 

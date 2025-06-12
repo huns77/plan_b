@@ -31,8 +31,8 @@ public class LeNoticeController {
     }
 
     // 공지사항 상세 보기
-    @RequestMapping("readNotice")
-    public String readNotice(Model model, @RequestParam("id") int id) {
+    @RequestMapping("readNoticePage")
+    public String readNoticePage(Model model, @RequestParam("id") int id) {
 
         Map<String, Object> noticeData = leNoticeService.getLeNotice(id);
         model.addAttribute("noticeData", noticeData);

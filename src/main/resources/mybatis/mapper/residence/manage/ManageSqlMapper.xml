@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.choongang.univ.residence.main.mapper.ManageSqlMapper">
+    <insert id="createBuilding">
+        <selectKey keyProperty="id" resultType="int" order="AFTER">
+            select max(id) from residence_building
+        </selectKey>
+        insert into residence_building (administrator_id, name, address, ground_floors, basement_floors)
+        values (#{administratorId}, #{name}, #{address}, #{groundFloors}, #{basementFloors})
+    </insert>
+
+    <insert id="createBuildingImage">
+        insert into residence_building_image (building_id, image_loc)
+        values (#{buildingId}, #{imageLoc})
+    </insert>
+
+    <select id="findAllBuilding">
+        select *
+        from residence_building
+        limit #{index}, #{limit}
+    </select>
+
+    <insert id="createRoom">
+        insert into residence_room (building_id, number, floors)
+        values (#{buildingId}, #{number}, #{floors})
+    </insert>
+
+    <update id="updateRoomType">
+        update residence_room
+        set room_type_id = #{roomTypeId}
+        where id = #{id}
+    </update>
+
+    <select id="findAllRoomByBuildingId">
+        select rr.*, rrt.gender, rrt.capacity
+        from residence_room rr
+             inner join residence_room_type rrt on rr.room_type_id = rrt.id
+        where building_id = #{buildingId}
+    </select>
+
+    <select id="findAllRoomType">
+        select *
+        from residence_room_type
+        where capacity != 0
+    </select>
+
+    <insert id="createApplicationSchedule">
+        insert into residence_application_schedule(administrator_id, year, term, name,
+                                                   stay_start_date, stay_end_date,
+                                                   application_start_date, application_end_date,
+                                                   cancel_stay_start_date, cancel_stay_end_date,
+                                                   application_result_start_date, application_result_end_date,
+                                                   assignment_result_start_date, assignment_result_end_date)
+        values (#{administratorId}, #{year}, #{term}, #{name},
+                #{stayStartDate}, #{stayEndDate},
+                #{applicationStartDate}, #{applicationEndDate},
+                #{cancelStayStartDate}, #{cancelStayEndDate},
+                #{applicationResultStartDate}, #{applicationResultEndDate},
+                #{assignmentResultStartDate}, #{assignmentResultEndDate})
+    </insert>
+
+    <select id="findAllApplicationSchedule">
+        select *
+        from residence_application_schedule
+        limit #{index}, #{limit}
+    </select>
+
+    <delete id="deleteApplicationScheduleById">
+        delete
+        from residence_application_schedule
+        where id = #{id}
+    </delete>
+</mapper>
