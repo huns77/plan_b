@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.choongang.univ.internship.counsel.administrator.service.InternshipCounselAdministratorService;
 import com.choongang.univ.internship.counsel.dto.InternshipCounselScheduleDto;
+import com.choongang.univ.internship.counsel.dto.InternshipCounselTimeDto;
 
 
 @RestController
@@ -18,9 +19,10 @@ public class InternshipCounselStudentRestController {
     InternshipCounselAdministratorService internshipCounselAdministratorService;
     
     @RequestMapping("availableAllTimeProcess")
-    public List<InternshipCounselScheduleDto> availableAllTimeProcess() {
-        List<InternshipCounselScheduleDto> internshipCounselScheduleList = internshipCounselAdministratorService.availableAllTimeService();
-        return internshipCounselScheduleList;
+    public List<InternshipCounselTimeDto> availableAllTimeProcess() {
+        List<InternshipCounselTimeDto> internshipCounselTimeList = internshipCounselAdministratorService.availableAllTimeService();
+        
+        return internshipCounselTimeList;
     }
     
 }

@@ -5,6 +5,7 @@ import java.util.List;
 import org.apache.ibatis.annotations.Mapper;
 
 import com.choongang.univ.internship.counsel.dto.InternshipCounselScheduleDto;
+import com.choongang.univ.internship.counsel.dto.InternshipCounselTimeDto;
 
 @Mapper
 public interface InternshipCounselAdministratorMapper {
@@ -16,4 +17,8 @@ public List<InternshipCounselScheduleDto> findAdministratorScheduleByAdministrat
 public void deleteCounselSchedule(int administratorId);
 
 public List<InternshipCounselScheduleDto> availableAllTime();
+
+public void resisterCounselTime(InternshipCounselTimeDto internshipCounselTimeDto);
+
+public List<InternshipCounselTimeDto> allCounselTime();
 }

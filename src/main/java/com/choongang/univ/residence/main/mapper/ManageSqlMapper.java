@@ -1,9 +1,6 @@
 package com.choongang.univ.residence.main.mapper;
 
-import com.choongang.univ.residence.main.dto.ResidenceApplicationScheduleDto;
-import com.choongang.univ.residence.main.dto.ResidenceBuildingDto;
-import com.choongang.univ.residence.main.dto.ResidenceRoomDto;
-import com.choongang.univ.residence.main.dto.ResidenceRoomTypeDto;
+import com.choongang.univ.residence.main.dto.*;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
@@ -36,4 +33,10 @@ public interface ManageSqlMapper {
             @Param("limit") int limit);
 
     public int deleteApplicationScheduleById(int id);
+
+    public void createApplicationRoom(ResidenceApplicationRoomDto applicationRoom);
+
+    public List<Map<String, Object>> findAllApplicationRooms();
+
+    public int deleteApplicationRoomById(int id);
 }

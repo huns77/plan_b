@@ -15,16 +15,18 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
 
 import com.choongang.univ.barrierfree.community.notice.dto.BarrierfreeNoticeDto;
 import com.choongang.univ.barrierfree.community.notice.dto.NoticeAttachmentDto;
 import com.choongang.univ.barrierfree.community.notice.service.BarrierfreeNoticeServiceImpl;
-
 
 @Controller
 @RequestMapping("barrierFree")
@@ -96,30 +98,28 @@ public class BarrierfreeNoticeController {
         return "barrierfree/community/notice/readNotice";
     }
 
-    // 첨부파일 다운로드
-    @RequestMapping("download/{fileId}")
-    public ResponseEntity<Resource> downloadFile(@PathVariable int fileId) throws IOException {
-        // 첨부파일 정보 가져오기
-        NoticeAttachmentDto attachment = noticeServiceImpl.getAttachment(fileId);
+    // @RequestMapping("registerNotice")
+    // public String registerNotice(
+    //         @ModelAttribute BarrierfreeNoticeDto noticeDto,
+    //         @RequestParam("uploadFiles") List<MultipartFile> uploadFiles) {
 
-        // 파일 경로 설정
-        Path filePath = Paths.get(fileRootPath, attachment.getFilePath());
+    //     // 1. 공지사항 저장 (DB에 저장 후 noticeId 반환)
+    //     int noticeId = noticeServiceImpl.registerNoticeAndReturnId(noticeDto);
 
-        // 파일이 존재하지 않으면 404 응답
-        if (!Files.exists(filePath)) {
-            return ResponseEntity.notFound().build();
-        }
+    //     // 2. 첨부파일 저장
+    //     if (uploadFiles != null && !uploadFiles.isEmpty()) {
+    //         for (MultipartFile file : uploadFiles) {
+    //             if (!file.isEmpty()) {
+    //                 try {
+    //                     noticeServiceImpl.makeFileLocation(file.getBytes(), file.getOriginalFilename(), noticeId);
+    //                 } catch (IOException e) {
+    //                     e.printStackTrace();
+    //                 }
+    //             }
+    //         }
+    //     }
 
-        // 파일 리소스 생성
-        Resource resource = new FileSystemResource(filePath);
-        String filename = attachment.getFilePath().substring(attachment.getFilePath().indexOf("_") + 1); // 원본 파일명 추출
-
-        // 다운로드 응답 생성
-        return ResponseEntity.ok()
-                .contentType(MediaType.APPLICATION_OCTET_STREAM)
-                .header(HttpHeaders.CONTENT_DISPOSITION,
-                        "attachment; filename=\"" + URLEncoder.encode(filename, "UTF-8") + "\"")
-                .body(resource);
-    }
+    //     return "redirect:/barrierFree/notice";
+    // }
 
 }

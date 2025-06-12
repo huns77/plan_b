@@ -55,7 +55,7 @@ public class SwitchController {
 
     @RequestMapping("sample")
     public String samplePage() {
-        return "/portal/home/sample";
+        return "home";
     }
 
     @RequestMapping("admin/job")
