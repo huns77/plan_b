@@ -18,6 +18,7 @@ import com.choongang.univ.barrierfree.consult.dto.CounselorDto;
 import com.choongang.univ.barrierfree.consult.dto.CounselorTypeDto;
 import com.choongang.univ.barrierfree.consult.dto.EducationDto;
 import com.choongang.univ.barrierfree.consult.dto.ExperienceDto;
+import com.choongang.univ.barrierfree.consult.dto.RealScheduleDto;
 import com.choongang.univ.barrierfree.consult.mapper.consultSqlMapper;
 
 import net.coobird.thumbnailator.Thumbnails;
@@ -106,5 +107,17 @@ public class consultServiceImpl {
         }
 
         return dataList;
+    }
+    //상담사 이름만
+    public List<CounselorDto> getNameList(){
+        return consultSqlMapper.selectName();
+    }
+
+    //실제 일정 등록
+    public void registerSingle(RealScheduleDto realScheduledto){
+        consultSqlMapper.createSingle(realScheduledto);
+    }
+    public CounselorDto choseCounselor(int id){
+        return consultSqlMapper.choseCounselor(id); //상담사 선택
     }
 }
