@@ -40,6 +40,7 @@ public class BarrierfreeRentalController {
         return "barrierFree/rental/everyListForRental";
     }
 
+
     @RequestMapping("myRental")
     public String myRental() {
         return "barrierFree/rental/myRental";

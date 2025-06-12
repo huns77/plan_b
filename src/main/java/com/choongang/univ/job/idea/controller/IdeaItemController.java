@@ -1,9 +1,13 @@
 package com.choongang.univ.job.idea.controller;
 
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import com.choongang.univ.job.idea.dto.IdeaDto;
 import com.choongang.univ.job.idea.service.IdeaServiceImpl;
@@ -26,7 +30,7 @@ public class IdeaItemController {
 
     @RequestMapping("itemInsertPage")
     public String itemInsertPage() {
-        return "job/idea/itemInsertPage"; // templates/job/idea/itemInsertPage.html
+        return "job/idea/ideaInsertPage"; // templates/job/idea/itemInsertPage.html
     }
 
     @RequestMapping("ideaInsertProcess")
@@ -41,6 +45,21 @@ public class IdeaItemController {
         ideaService.insertIdea(ideaDto);
         return "redirect:/job/idea/ideaMainPage";
     }
+
+    @RequestMapping("ideaListPage")
+    public String ideaListPage(Model model) {
+        List<IdeaDto> ideaList = ideaService.selectIdeaList(); // 아이디어 목록 조회
+        model.addAttribute("ideaList", ideaList); // 모델에 아이디어 목록 추가
+        return "job/idea/ideaListPage"; // templates/job/idea/ideaListPage.html
+    }
+
+    @RequestMapping("ideaDetailPage")
+    public String ideaDetailPage(Model model,@RequestParam("ideaId") int ideaId) {
+        IdeaDto idea = ideaService.selectIdeaById(ideaId); // 특정 아이디어 조회
+        model.addAttribute("idea", idea);
+        return "job/idea/ideaDetailPage"; // templates/job/idea/ideaDetailPage.html
+    }
+    
 }
 
 

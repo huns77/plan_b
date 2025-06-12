@@ -51,27 +51,33 @@ public class RestEducontroller {
     public Map<String, Object> showRefundInfo(@RequestParam("paymentId") int paymentId) {
         Map<String, Object> map = new HashMap<>();
 
-       
-
         map.put("result", "success");
         
-
         return map;
     }
 
     @RequestMapping("showBillDetail")
     public Map<String, Object> showBillDetail(@RequestParam("paymentId") int paymentId) {
-        Map<String, Object> map = new HashMap<>();
-        LePaymentDto lePaymentDto = leEduStudentService.getPaymentData(paymentId);
+        Map<String, Object> lePaymentData = leEduStudentService.getPaymentData(paymentId);
 
-        map.put("result", "success");
-        map.put("lePaymentDto", lePaymentDto);
-
-        return map;
+        return lePaymentData;
     }
 
-    // @RequestMapping("getUnpaidList")
-    // public Map<String, Object> getUnpaidList() {
+    @RequestMapping("getUnpaidList")
+    public List<Map<String, Object>> getUnpaidList(
+        @RequestParam("studentId") int studentId) {
 
-    // }
+            List<Map<String, Object>> getUnpaidData = leEduStudentService.getUnpaidListByStudentId(studentId);
+
+            return getUnpaidData;
+    }
+
+    @RequestMapping("getPaidList")
+    public List<Map<String, Object>> getPaidList(
+        @RequestParam("studentId") int studentId) {
+
+            List<Map<String, Object>> getPaidData = leEduStudentService.getPaidListByStudentId(studentId);
+
+            return getPaidData;
+    }
 }

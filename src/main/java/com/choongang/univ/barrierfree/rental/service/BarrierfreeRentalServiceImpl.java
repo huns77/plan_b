@@ -8,6 +8,7 @@ import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.choongang.univ.barrierfree.rental.dto.BfRentalEquipmentCategoryDto;
 import com.choongang.univ.barrierfree.rental.dto.BfRentalEquipmentDto;
 import com.choongang.univ.barrierfree.rental.mapper.BarrierfreeRentalSqlMapper;
 
@@ -36,6 +37,11 @@ public class BarrierfreeRentalServiceImpl {
         }
 
         return dataList;
+    }
+
+    // 카테고리 가져오기
+    public List<BfRentalEquipmentCategoryDto> findAllCategories() {
+        return barrierfreeRentalSqlMapper.findAllCategories();
     }
 
 }

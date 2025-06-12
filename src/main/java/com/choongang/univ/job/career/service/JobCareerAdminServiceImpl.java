@@ -9,7 +9,7 @@ import com.choongang.univ.job.career.dto.JobCareerCompanyTypeDto;
 import com.choongang.univ.job.career.dto.JobCareerExternalCompanyDto;
 import com.choongang.univ.job.career.dto.JobCareerIndustryMiddleSectorDto;
 import com.choongang.univ.job.career.dto.JobCareerIndustrySectorDto;
-import com.choongang.univ.job.center.mapper.JobCareerAdminMapper;
+import com.choongang.univ.job.career.mapper.JobCareerAdminMapper;
 
 @Service
 public class JobCareerAdminServiceImpl {
@@ -39,6 +39,9 @@ public class JobCareerAdminServiceImpl {
         companyDto.setRelationId(exRelationId);
         jobCareerAdminMapper.registerCompanyInfo(companyDto);
 
-
     }
+
+
+
+
 }

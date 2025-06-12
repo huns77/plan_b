@@ -10,6 +10,7 @@ public class JobCareerExternalCompanyDto {
     private int relationId;
     private int industryMiddleSectorId;
     private int companyTypeId;
+    private int administratorId;
     private String name;
     private String registrationNumber;
     private String address;
