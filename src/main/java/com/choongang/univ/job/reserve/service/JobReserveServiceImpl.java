@@ -32,6 +32,7 @@ public class JobReserveServiceImpl {
         // 결과 구분
         List<String> reservedOnly = new ArrayList<>();
 
+        
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("HH:mm");
 
         for (LocalTime time : allTimes) {
