@@ -6,6 +6,8 @@ import org.apache.ibatis.annotations.Mapper;
 
 import com.choongang.univ.job.program.dto.JobProgramAttendanceStatusCodeDto;
 import com.choongang.univ.job.program.dto.JobProgramCategoryDto;
+import com.choongang.univ.job.program.dto.JobProgramDetailImageDto;
+import com.choongang.univ.job.program.dto.JobProgramDto;
 import com.choongang.univ.job.program.dto.JobProgramGradeLevelDto;
 
 @Mapper
@@ -19,4 +21,15 @@ public interface JobProgramMapper {
 
     // 출석상태 가져오기
     public List<JobProgramAttendanceStatusCodeDto> findAllAttendanceStatusCodes();
+
+
+
+
+    // 프로그램 등록
+    public void registerProgramInfo(JobProgramDto jobProgramDto);
+    public void registerProgramInfoDetailImage(JobProgramDetailImageDto jobProgramDetailImageDto);
+
+
+
+
 }

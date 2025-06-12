@@ -22,7 +22,10 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.choongang.univ.internship.seminar.dto.InternshipCategoryDto;
 import com.choongang.univ.internship.seminar.dto.InternshipSeminarDto;
+import com.choongang.univ.internship.seminar.dto.InternshipSeminarRoomDto;
 import com.choongang.univ.internship.seminar.exrelation.service.SeminarExRelationServiceImpl;
+import com.choongang.univ.internship.seminar.exrelation.service.SeminarRoomImageServiceImpl;
+import com.choongang.univ.portal.dto.AdministrationDto;
 import com.choongang.univ.portal.dto.ExRelationDto;
 
 import jakarta.servlet.http.HttpSession;
@@ -31,8 +34,12 @@ import net.coobird.thumbnailator.Thumbnails;
 @RestController
 @RequestMapping("api/seminarExRelation")
 public class SeminarExRelationRestController {
+
     @Autowired
     private SeminarExRelationServiceImpl seminarExRelationServiceImpl;
+
+    @Autowired
+    private SeminarRoomImageServiceImpl seminarRoomImageServiceImpl;
 
     @Autowired
     @Qualifier("fileRootPath")
@@ -71,6 +78,12 @@ public class SeminarExRelationRestController {
         List<InternshipCategoryDto> lists =  seminarExRelationServiceImpl.findCategory();
         return lists;
     }
+    @GetMapping("seminarRooms")
+    public List<InternshipSeminarRoomDto> setRooms(){
+        //AdministrationDto administrationDto = (AdministrationDto) session.getAttribute("adminLoginInfo");
+        List<InternshipSeminarRoomDto> list = seminarRoomImageServiceImpl.getAllSeminarRooms();
+        return list;
+    }
     private String makePhotoLocation(byte[] buffer, String originalFilename, String id, String actorCate) {
 
             String fileDirPathString = rootPath + "/" + actorCate + "/" + id + "/";
@@ -100,5 +113,15 @@ public class SeminarExRelationRestController {
             }
 
             return fileName;
+    }
+
+    @GetMapping("seminarList")
+    public List<InternshipSeminarDto> getSeminarList(HttpSession session){
+        ExRelationDto ex = (ExRelationDto) session.getAttribute("exRelationLoginInfo");
+        if(ex == null){
+            return List.of();
+        }
+        
+        return seminarExRelationServiceImpl.findSeminarByagencyId(ex.getId());
     }
 }

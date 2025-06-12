@@ -8,6 +8,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import com.choongang.univ.lifeedu.edu.dto.LeStudentDto;
 import com.choongang.univ.lifeedu.market.dto.LeMarketArticleDto;
@@ -39,10 +40,15 @@ public class LeMarketArticleController {
 
         return "lifeedu/market/noticeMainPage";
     }
+        // 상세페이지
+    @RequestMapping("readArticlePage")
+    public String readArticlePage(Model model, @RequestParam("id") int id){
+        Map<String, Object> articleData = articleService.getArticle(id);
+        model.addAttribute("articleData", articleData);
 
-        // 게시글 최신순
-        
-        // 게시글 조회수
+        return "lifeedu/market/readArticlePage";
+    }
+
 
     @RequestMapping("writeArticlePage")
     public String writeArticlePage(){
@@ -54,10 +60,11 @@ public class LeMarketArticleController {
         LeStudentDto sessionStudentDto = (LeStudentDto)session.getAttribute("sessionUserInfo");
         params.setStudentId(sessionStudentDto.getId());
 
-        
-
         return "redirect:/lifeedu/market/noticeMainPage";
     }
+
+
+
 
     // 일반게시글 댓글
 
