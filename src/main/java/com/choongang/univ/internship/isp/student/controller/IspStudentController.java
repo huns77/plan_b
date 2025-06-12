@@ -21,6 +21,7 @@ public class IspStudentController {
     public IspStudentServiceImpl ispStudentService;
 
 
+    // //////////////////////////////// 페이지 /////////////////////////////////////
 
     @RequestMapping("internshipApplication")
     public String internshipApplication(HttpSession session, Model model){
@@ -46,6 +47,12 @@ public class IspStudentController {
         model.addAttribute("information", info);
         
         return "/internship/isp/student/detailInternshipInfo";
+    }
+
+    @RequestMapping("applicationManagement")
+    public String applicationManagement(HttpSession session, Model model){
+
+        return "/internship/isp/student/applicationManagement";
     }
 
 
