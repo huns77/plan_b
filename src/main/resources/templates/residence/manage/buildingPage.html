@@ -8,7 +8,8 @@
           integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
 
     <title>관리자 페이지</title>
-    <script src="/residence/manage/js/temp.js"></script>
+    <script src="//t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
+    <!--    <script src="/residence/manage/js/temp.js"></script>-->
     <script>
         let floorRoomCounts = [];
 
@@ -95,9 +96,17 @@
         }
 
         window.addEventListener("DOMContentLoaded", () => {
-            // 동적으로 페이지 구성
+            const inputAddress = document.getElementById("inputAddress");
             const inputGroundFloors = document.getElementById("inputGroundFloors");
             const btnAssignBuilding = document.getElementById("btnAssignBuilding");
+
+            inputAddress.addEventListener("click", () => {
+                new daum.Postcode({
+                    oncomplete: (data) => {
+                        inputAddress.value = data.address;
+                    }
+                }).open();
+            });
 
             inputGroundFloors.addEventListener("change", () => {
                 const floorCount = inputGroundFloors.value;
@@ -107,6 +116,7 @@
             btnAssignBuilding.addEventListener("click", () => {
                 assignBuilding();
             });
+
 
             // AJAX
             fetchAndRender();
@@ -135,7 +145,7 @@
                         </div>
                         <div class="col-4">
                             <input class="form-control" id="inputAddress" type="text"
-                                   placeholder="주소를 입력하세요"/>
+                                   placeholder="주소를 입력하세요" readonly/>
                         </div>
                     </div>
 

@@ -2,6 +2,7 @@ package com.choongang.univ.residence.rental.controller;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 @Controller
 @RequestMapping("residence/student/rental")
@@ -10,5 +11,10 @@ public class residenceStudentRentalController {
     @RequestMapping("stAllRentalItemList")
     public String stAllRentalItemList(){
         return "residence/rental/stAllRentalItemList";
+    }
+
+    @RequestMapping("detailedItemPage")
+    public String detailedItemPage(@RequestParam("itemId")int itemId){
+        return "residence/rental/detailedItemPage";
     }
 }
