@@ -9,6 +9,68 @@
         integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
 
     <title>barrierFreeAdminPage</title>
+    <script>
+        function renderCounselorList() {
+            fetch(`/api/counselor/getCounselorList`)
+                .then(response => response.json())
+                .then(json => {
+                    const counselorList = document.getElementById("counselorList");
+                    counselorList.innerHTML = "";
+
+                    for (conData of json) {
+                        const counselorWrapper = document.querySelector("#templete .counselorWrapper").cloneNode(true);
+
+                        const counselorName = counselorWrapper.querySelector(".counselorName");
+                        counselorName.innerText = conData.counselorDto.name;
+
+                        const counselorPhone = counselorWrapper.querySelector(".counselorPhone");
+                        counselorPhone.innerText = conData.counselorDto.phone;
+
+                        const counselorType = counselorWrapper.querySelector(".counselorType")
+                        counselorType.innerText = conData.counselorTypeDto.name;
+
+                        const counselorStatusText = counselorWrapper.querySelector(".counselorStatusText")
+                        counselorStatusText.innerText = conData.counselorDto.status;
+
+                        // 상태 셀렉트 박스
+                        const counselorStatusSelect = counselorWrapper.querySelector(".counselorStatusSelect");
+                        counselorStatusSelect.value = conData.counselorDto.status;
+
+                        // 상세보기 버튼
+                        const btnDetail = counselorWrapper.querySelector(".btn-detail");
+                        btnDetail.addEventListener("click", () => {
+                            // 상세보기 로직은 여기에
+                            alert(`${conData.counselorDto.name} 상세보기`);
+                        });
+
+                        // 스케줄표 버튼
+                        const btnSchedule = counselorWrapper.querySelector(".btn-schedule");
+                        btnSchedule.addEventListener("click", () => {
+                            // 스케줄표 보기 로직은 여기에
+                            alert(`${conData.counselorDto.name}의 스케줄표 보기`);
+                        });
+
+                        // 상태 변경 버튼
+                        const btnUpdate = counselorWrapper.querySelector(".btn-update");
+                        btnUpdate.addEventListener("click", () => {
+                            const selectedStatus = counselorStatusSelect.value;
+                            // 변경 로직은 여기에 추가
+                            alert(`${conData.counselorDto.name} 상태를 ${selectedStatus}로 변경`);
+                        });
+
+                        // tbody에 추가
+                        counselorList.appendChild(counselorWrapper);
+                    }
+                });
+        }
+
+
+        window.addEventListener("DOMContentLoaded", () => {
+            //여기가 사실상 시작점\
+            renderCounselorList();    //부분적으로 렌더링됨
+
+        });
+    </script>
 
 </head>
 
@@ -22,14 +84,70 @@
         </div>
 
         <!-- Body -->
-        <div class="rowgx-0 flex-grow-1">
+        <div class="row gx-0 flex-grow-1">
             <!-- Sidebar -->
             <div class="col-auto">
                 <div th:replace="~{barrierfree/common/adminSidebar::sideNavi}"></div>
             </div>
-            
+            <!-- main -->
+            <div class="col mt-4 ms-4 me-4">
+                <h4 class="mb-4">상담사 목록</h4>
+                <table class="table table-hover align-middle text-center">
+                    <thead class="table-light">
+                        <tr>
+                            <th scope="col">이름</th>
+                            <th scope="col">전화번호</th>
+                            <th scope="col">유형</th>
+                            <th scope="col">상세보기</th>
+                            <th scope="col">상태</th>
+                            <th scope="col">스케줄표 보기</th>
+                            <th scope="col">변경</th>
+                        </tr>
+                    </thead>
+                    <tbody id="counselorList">
+                        <!-- 자바스크립 동적 삽입 -->
+                    </tbody>
+                </table>
+            </div>
         </div>
     </div>
+
+
+
+    <!-- 상담사 템플릿 -->
+    <div id="templete" class="d-none">
+        <form action="#" method="post">
+            <table>
+                <tbody>
+                    <tr class="counselorWrapper">
+                        <td class="counselorName"></td>
+                        <td class="counselorPhone"></td>
+                        <td class="counselorType"></td>
+                        <td>
+                            <button type="button" class="btn btn-outline-primary btn-sm btn-detail">상세보기</button>
+                        </td>
+                        <td class="d-flex align-items-center justify-content-center gap-2 counselorStatusTd">
+                            <span class="counselorStatusText">활성</span>
+                            <select class="form-select form-select-sm w-auto counselorStatusSelect">
+                                <option value="근무">근무</option>
+                                <option value="휴무">휴무</option>
+                                <option value="퇴사">퇴사</option>
+                            </select>
+                        </td>
+                        <td>
+                            <button type="button" class="btn btn-outline-success btn-sm btn-schedule">스케줄표 보기</button>
+                        </td>
+                        <td>
+                            <button type="button" class="btn btn-outline-secondary btn-sm btn-update">변경</button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </form>
+    </div>
+
+
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
         integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
         crossorigin="anonymous"></script>

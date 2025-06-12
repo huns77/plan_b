@@ -6,7 +6,7 @@ import lombok.Data;
 
 @Data
 public class InternshipSeminarRoomImgDto {
-    private int id;
+    private Integer id;
     private int seminarRoomId;
     private String imageUrl;
     private LocalDateTime createdAt;

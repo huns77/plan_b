@@ -1,5 +1,7 @@
 package com.choongang.univ.residence.main.controller;
 
+import com.choongang.univ.residence.main.dto.ResidenceApplicationDto;
+import com.choongang.univ.residence.main.dto.ResidenceApplicationScheduleDto;
 import com.choongang.univ.residence.main.dto.ResidenceBuildingDto;
 import com.choongang.univ.residence.main.dto.ResidenceRoomTypeDto;
 import com.choongang.univ.residence.main.service.ResidenceManageServiceImpl;
@@ -49,7 +51,13 @@ public class ResidenceManageController {
     }
 
     @RequestMapping("/roomApplications")
-    public String roomApplicationsPage() {
+    public String roomApplicationsPage(Model model) {
+        List<ResidenceApplicationScheduleDto> schedules = manageService.getApplicationSchedules(1);
+        List<ResidenceRoomTypeDto> roomTypes = manageService.getRoomTypes();
+
+        model.addAttribute("schedules", schedules);
+        model.addAttribute("roomTypes", roomTypes);
+
         return "residence/manage/roomApplicationPage";
     }
 

@@ -13,7 +13,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 import com.choongang.univ.lifeedu.edu.dto.LeStudentDto;
 import com.choongang.univ.lifeedu.market.dto.LeMarketArticleDto;
 import com.choongang.univ.lifeedu.market.service.LeMarketArticleService;
-import com.choongang.univ.portal.dto.StudentDto;
 
 import jakarta.servlet.http.HttpSession;
 
@@ -27,19 +26,22 @@ public class LeMarketArticleController {
     private LeMarketArticleService articleService;
 
     // 일반게시글
-        // 공지 게시판 보여주기
+    // 게시판 카데고리별 보여주기
     @RequestMapping("market")
-    public String market(Model model){
-        
-        List<Map<String, Object>> articleList = articleService.getArticleList();
-        for(Map<String,Object> xxx:articleList){
-            System.out.println(xxx);
-            System.out.println(xxx.get("LeMarketArticleDto"));
-        }
-        model.addAttribute("articleList",articleList);
+    public String market(Model model, @RequestParam(value = "boardCategory", defaultValue = "NOTICE") String boardCategory) {
+        List<Map<String, Object>> articleList = articleService.getArticleListByBoardCategory(boardCategory);
+        model.addAttribute("articleList", articleList);
+        model.addAttribute("boardCategory", boardCategory);
 
-        return "lifeedu/market/noticeMainPage";
+        switch(boardCategory){
+            case "NOTICE": return "lifeEdu/market/noticeMainPage";
+            case "TRADE": return "lifeEdu/market/tradeMainPage";
+            case "FREE": return "lifeEdu/market/freeboardMainPage";
+            case "SUPPORT": return "lifeEdu/market/supportMainPage";
+            default: return "lifeEdu/market";
+        }
     }
+
         // 상세페이지
     @RequestMapping("readArticlePage")
     public String readArticlePage(Model model, @RequestParam("id") int id){
@@ -60,9 +62,8 @@ public class LeMarketArticleController {
         LeStudentDto sessionStudentDto = (LeStudentDto)session.getAttribute("sessionUserInfo");
         params.setStudentId(sessionStudentDto.getId());
 
-        return "redirect:/lifeedu/market/noticeMainPage";
+        return "redirect:/lifeedu/market/" + params.getBoardCategory() + "MainPage";
     }
-
 
 
 

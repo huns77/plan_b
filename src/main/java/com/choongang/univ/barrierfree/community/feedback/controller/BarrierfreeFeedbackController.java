@@ -24,7 +24,7 @@ public class BarrierfreeFeedbackController {
     private BarrierfreeFeedbackServiceImpl feedbackServiceImpl;
 
     @RequestMapping("feedback")
-    public String feedbackList(Model model,
+    public String feedback(Model model,
         @RequestParam(value = "page", required = false, defaultValue = "1") int page,
         @RequestParam(value = "searchOption", required = false) String searchOption,
         @RequestParam(value = "searchWord", required = false) String searchWord
