@@ -11,6 +11,7 @@ import com.choongang.univ.internship.seminar.dto.InternshipSeminarRoomImgDto;
 
 @Mapper
 public interface SeminarAdminSqlMapper {
+    
    //세미나실 등록
     public void insertSeminarRoom(InternshipSeminarRoomDto internshipSeminarRoomDto);
     
@@ -34,6 +35,8 @@ public interface SeminarAdminSqlMapper {
 
     // 세미나 수정일 변경
     public void seminarUpdatedAt(@Param("id")int id);
+
+    public int saveRoom(InternshipSeminarRoomDto internshipSeminarRoomDto);
 }
 
 

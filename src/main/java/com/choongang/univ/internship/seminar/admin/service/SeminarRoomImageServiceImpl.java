@@ -22,7 +22,11 @@ public class SeminarRoomImageServiceImpl {
         dto.setImageUrl(imageUrl);
         seminarAdminSqlMapper.insertSeminarRoomImage(dto);
     }
-
+    //세미나실 등록
+    public int saveRoom(InternshipSeminarRoomDto dto){
+        seminarAdminSqlMapper.insertSeminarRoom(dto);
+        return dto.getId();
+    }
 
     // 세미나실 목록 리스트 
     public List<InternshipSeminarRoomDto> getAllSeminarRooms() {
