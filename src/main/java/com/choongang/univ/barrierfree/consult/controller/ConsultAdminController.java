@@ -11,6 +11,7 @@ import org.springframework.ui.Model;
 import com.choongang.univ.barrierfree.consult.dto.CounselorDto;
 import com.choongang.univ.barrierfree.consult.dto.EducationDto;
 import com.choongang.univ.barrierfree.consult.dto.ExperienceDto;
+import com.choongang.univ.barrierfree.consult.dto.RealScheduleDto;
 import com.choongang.univ.barrierfree.consult.service.consultServiceImpl;
 
 
@@ -45,8 +46,29 @@ public class ConsultAdminController {
         }catch(Exception e){
             e.printStackTrace();
         }
-        
+
         consultService.registerCounselor(counselorDto, educationDto, experienceDto);
-        return "barrierFree/consult/counselorRegister";
+        return "redirect:/admin/barrierFree/counselorRegister";
+    }
+
+    @RequestMapping("counselorList")
+    public String counselorList(){
+        return "barrierFree/consult/counselorList";
+    }
+
+    @RequestMapping("scheduleFormRegister")
+    public String scheduleFormRegister(Model model){
+        model.addAttribute("counselorList", consultService.getNameList());
+        return "barrierFree/consult/scheduleFormRegister";
+    }
+
+    @RequestMapping("realScheduleProcess")
+    public String realScheduleProcess(
+        @ModelAttribute RealScheduleDto realScheduleDto,
+        @RequestParam("counselorId") int counselorId
+    ){
+        realScheduleDto.setCounselorId(counselorId);
+        consultService.registerSingle(realScheduleDto);
+        return "redirect:/admin/barrierFree/scheduleFormRegister";
     }
 }

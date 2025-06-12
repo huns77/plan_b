@@ -11,7 +11,15 @@
     <title>취창업센터</title>
         <style>
             body { font-family: Arial, sans-serif; }
-            .calendar { width: 300px; margin: 20px auto; }
+            /* .calendar { width: 500px; margin: 20px auto; }
+             */
+.calendar {
+  max-width: 700px;      /* 또는 원하면 100% */
+  width: 100%;
+  margin: 20px auto;
+  padding: 0 10px;       /* 좌우 여백 확보 */
+  box-sizing: border-box;
+}             
             /* .calendar-header { text-align: center; margin-bottom: 10px; } */
             .calendar-header {
             display: flex;
@@ -74,6 +82,12 @@
         color: white;
         border-color: #007bff;
     }
+
+    .time-slot.reserved {
+  background-color: #ccc;
+  color: #666;
+  cursor: not-allowed;
+}
         </style>
     <script>
     // 🔥 비교용 today 객체 생성
@@ -196,6 +210,8 @@
           .then(response => response.json())
           .then(data => {
             console.log("서버 응답:", data);
+            renderReservedTimes(data); // 받은 시간으로 화면 반영
+
           })
           .catch(error => {
             console.error("에러 발생:", error);
@@ -204,6 +220,61 @@
             });
           }
 
+                  // 시간 렌더링
+        function renderReservedTimes(reservedTimes) {
+          const allSlots = document.querySelectorAll(".time-slot");
+
+          allSlots.forEach(slot => {
+            const time = slot.dataset.time;
+            slot.classList.remove("reserved", "selected", "available");
+            
+            // 모든 슬롯을 기본 상태로 되돌리고
+            slot.classList.add("available");
+
+            // 클릭 이벤트 초기화 (중복 방지용)
+            slot.replaceWith(slot.cloneNode(true));  // 이벤트 제거용
+
+            const newSlot = document.querySelector(`.time-slot[data-time="${time}"]`);
+
+            if (reservedTimes.includes(time)) {
+              // 예약된 시간인 경우 reserved로 표시하고 클릭 이벤트 연결
+              newSlot.classList.remove("available");
+              newSlot.classList.add("reserved");
+              
+              newSlot.addEventListener("click", () => {
+                alert(`해당 시간 (${time})은 이미 예약되어 있습니다.`);
+              });
+            } else {
+              // // 예약 가능한 시간은 선택 가능
+              // newSlot.addEventListener("click", () => {
+              //   //  기존 선택방식 -> 토글로 바꾸면서 주석석
+              //   // document.querySelectorAll(".time-slot.selected").forEach(el => el.classList.remove("selected"));
+              //   // newSlot.classList.add("selected");
+              //   newSlot.classList.toggle("selected");
+              //   // 여기에 실제 예약 처리 로직 추가 가능
+              //   console.log("선택한 시간:", time);
+              // });
+              //  토글 3개 제한 테스트
+                newSlot.addEventListener("click", () => {
+                  if (newSlot.classList.contains("reserved")) {
+                    alert(`해당 시간 (${time})은 이미 예약되어 있습니다.`);
+                    return;
+                  }
+
+                  const selectedCount = document.querySelectorAll(".time-slot.selected").length;
+
+                  // 새로 선택하려고 할 때, 이미 3개 선택되어 있으면 막기
+                  if (!newSlot.classList.contains("selected") && selectedCount >= 3) {
+                    alert("최대 3개까지만 선택할 수 있습니다.");
+                    return;
+                  }
+
+                  newSlot.classList.toggle("selected");
+                  console.log("선택한 시간:", time);
+                });              
+            }
+          });
+        }          
 
       window.addEventListener("DOMContentLoaded", () => {
         const monthYearEl = document.getElementById("monthYear");
@@ -267,9 +338,9 @@
                           </div>
                         </div>
                         <!-- 예약 정보 -->
-                        <div class="row justify-content-center">
+                        <div class="row"  style="margin-left: 4em;">
                             <!-- 날짜 -->
-                            <div class="col-4">
+                            <div class="col-5">
                                 <div class="row">
                                     <div class="col">
                                         <div class="calendar">
@@ -298,7 +369,7 @@
                                 </div>
                             </div>
                             <!-- 시간 -->
-                             <div class="col-4">
+                             <div class="col-5">
                                 <div class="row">
                                     <div class="col">
                                         <div class="mb-2">시간</div>
@@ -319,7 +390,12 @@
                                 </div>                                 
                              </div>
                         </div>
-
+                        <!-- 신청버튼 -->
+                        <div class="row">
+                          <div class="col">
+                            <button class="btn btn-primary" id="submitReservation">예약하기</button>
+                          </div>
+                        </div>
 
 
 

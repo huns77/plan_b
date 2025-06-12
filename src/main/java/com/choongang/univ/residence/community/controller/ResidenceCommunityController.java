@@ -1,5 +1,8 @@
 package com.choongang.univ.residence.community.controller;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -7,6 +10,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import com.choongang.univ.portal.dto.StudentDto;
+import com.choongang.univ.residence.community.dto.ResidenceCommunityBoardDto;
 import com.choongang.univ.residence.community.service.ResidenceCommunityService;
 
 import jakarta.servlet.http.HttpSession;
@@ -24,11 +28,30 @@ public class ResidenceCommunityController {
     ) {
 
         int accessPermitted = 0;
+        int registerPermitted = 0;
+        int boardCount = 0;
+        List<ResidenceCommunityBoardDto> residenceCommunityBoardDtoList = new ArrayList<>();
 
-        StudentDto sessionStudentDto = (StudentDto)session.getAttribute("studentLoginInfo");
-        accessPermitted = residenceCommunityService.checkResidenceCommunityUser(sessionStudentDto.getId());
+        if (session != null) {
+
+            if (session.getAttribute("studentLoginInfo") != null) {
+
+                StudentDto sessionStudentDto = (StudentDto)session.getAttribute("studentLoginInfo");
+                accessPermitted = residenceCommunityService.checkResidenceCommunityUser(sessionStudentDto.getId());
+                registerPermitted = residenceCommunityService.checkConditionAboutCommunityRegister(sessionStudentDto.getId());
+
+            }
+
+        }
+
+        boardCount = residenceCommunityService.countsOfBoard();
+
+        residenceCommunityBoardDtoList = residenceCommunityService.findAllBoardInfos();
 
         model.addAttribute("accessPermitted", accessPermitted);
+        model.addAttribute("registerPermitted", registerPermitted);
+        model.addAttribute("boardCount", boardCount);
+        model.addAttribute("residenceCommunityBoardDtoList", residenceCommunityBoardDtoList);
 
         return "residence/community/residenceCommunityMainPage";
 
@@ -37,6 +60,8 @@ public class ResidenceCommunityController {
     // [ explanations ]
 
     // 기숙사 커뮤니티 메인 페이지 
+
+    // boardId 에 따라 보여지는 게시판 카테고리가 다름
 
     // html 뷰
 
@@ -59,8 +84,37 @@ public class ResidenceCommunityController {
 
     @RequestMapping("boardPage")
     public String boardPage(
+        Model model, HttpSession session, 
         @RequestParam("boardId") int boardId
     ) {
+
+        int accessPermitted = 0;
+        int registerPermitted = 0;
+        int boardCount = 0;
+        List<ResidenceCommunityBoardDto> residenceCommunityBoardDtoList = new ArrayList<>();
+
+        if (session != null) {
+
+            if (session.getAttribute("studentLoginInfo") != null) {
+
+                StudentDto sessionStudentDto = (StudentDto)session.getAttribute("studentLoginInfo");
+                accessPermitted = residenceCommunityService.checkResidenceCommunityUser(sessionStudentDto.getId());
+                registerPermitted = residenceCommunityService.checkConditionAboutCommunityRegister(sessionStudentDto.getId());
+
+            }
+
+        }
+
+        boardCount = residenceCommunityService.countsOfBoard();
+
+        residenceCommunityBoardDtoList = residenceCommunityService.findAllBoardInfos();
+
+        model.addAttribute("accessPermitted", accessPermitted);
+        model.addAttribute("registerPermitted", registerPermitted);
+        model.addAttribute("boardCount", boardCount);
+        model.addAttribute("residenceCommunityBoardDtoList", residenceCommunityBoardDtoList);
+
+        model.addAttribute("boardId", boardId);
 
         return "residence/community/residenceCommunityBoardPage";
 
@@ -70,7 +124,11 @@ public class ResidenceCommunityController {
 
     // 기숙사 커뮤니티 게시판으로 보여지는 페이지 
 
-    // boardId 에 따라 보여지는 게시판 카테고리가 다름
+    // 기숙사 회원 상태 체크 코드 (test 부분에 있음)
+
+    // boardCount 는 존재하는 게시판 종류의 개수
+
+    // residenceCommunityBoardDtoList 는 존재하는 모든 게시판들의 모든 정보
 
     // html 뷰
 
@@ -78,8 +136,40 @@ public class ResidenceCommunityController {
 
     @RequestMapping("writeArticlePage")
     public String writeArticlePage(
+        Model model, HttpSession session, 
         @RequestParam("boardId") int boardId
     ) {
+
+        int accessPermitted = 0;
+        int registerPermitted = 0;
+        int boardCount = 0;
+        ResidenceCommunityBoardDto residenceCommunityBoardDto = new ResidenceCommunityBoardDto();
+        List<ResidenceCommunityBoardDto> residenceCommunityBoardDtoList = new ArrayList<>();
+
+        if (session != null) {
+
+            if (session.getAttribute("studentLoginInfo") != null) {
+
+                StudentDto sessionStudentDto = (StudentDto)session.getAttribute("studentLoginInfo");
+                accessPermitted = residenceCommunityService.checkResidenceCommunityUser(sessionStudentDto.getId());
+                registerPermitted = residenceCommunityService.checkConditionAboutCommunityRegister(sessionStudentDto.getId());
+
+            }
+
+        }
+
+        boardCount = residenceCommunityService.countsOfBoard();
+
+        residenceCommunityBoardDto = residenceCommunityService.findBoardInfo(boardId);
+        // residenceCommunityBoardDtoList = residenceCommunityService.findAllBoardInfos();
+
+        model.addAttribute("accessPermitted", accessPermitted);
+        model.addAttribute("registerPermitted", registerPermitted);
+        model.addAttribute("boardCount", boardCount);
+        model.addAttribute("residenceCommunityBoardDto", residenceCommunityBoardDto);
+        // model.addAttribute("residenceCommunityBoardDtoList", residenceCommunityBoardDtoList);
+
+        model.addAttribute("boardId", boardId);
 
         return "residence/community/residenceCommunityWriteArticlePage";
 
@@ -180,6 +270,7 @@ public class ResidenceCommunityController {
         //
 
         int accessPermitted = 0;
+        int registerPermitted = 0;
 
         if (session != null) {
 
@@ -187,12 +278,17 @@ public class ResidenceCommunityController {
 
                 StudentDto sessionStudentDto = (StudentDto)session.getAttribute("studentLoginInfo");
                 accessPermitted = residenceCommunityService.checkResidenceCommunityUser(sessionStudentDto.getId());
+                registerPermitted = residenceCommunityService.checkConditionAboutCommunityRegister(sessionStudentDto.getId());
 
             }
 
         }
 
         model.addAttribute("accessPermitted", accessPermitted);
+        model.addAttribute("registerPermitted", registerPermitted);
+
+        // accessPermitted 는 기숙사 회원 자격으로써 모든 내용을 볼 수 있는지에 대한 변수
+        // registerPermitted 는 기숙사 회원 가입 자격이 되는지에 대한 변수
 
         //
 

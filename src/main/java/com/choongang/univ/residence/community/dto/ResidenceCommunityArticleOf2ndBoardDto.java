@@ -10,13 +10,14 @@ public class ResidenceCommunityArticleOf2ndBoardDto {
     private int id;
     private int residenceCommunityBoardId;
     private int residenceCommunityUserId;
-    private Integer viewedCount;
+    private int viewedCount;
     private LocalDateTime createdAt;
     private LocalDateTime editedAt;
+    private String title;
     private String content;
     private String isTitlePublicOnMainPage;
     private String isUserResidenceInfoPublic;
-    private String isProfilePublicOnArticlePage;
+    private String isProfileOfArticleWriterPublic;
     private String areItemsRegistered;
     private String isSharingEnded;
 
