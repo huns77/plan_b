@@ -9,12 +9,12 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.choongang.univ.lifeedu.edu.dto.LePaymentDto;
+import com.choongang.univ.lifeedu.edu.dto.LeEnrollmentDto;
 import com.choongang.univ.lifeedu.edu.service.LeEduStudentServiceImpl;
 
 @RestController
 @RequestMapping("api/exRelation/lifeEduStudent")
-public class RestEducontroller {
+public class RestEduStudentController {
 
     @Autowired
     private LeEduStudentServiceImpl leEduStudentService;
@@ -41,8 +41,8 @@ public class RestEducontroller {
     }
 
     @RequestMapping("getLectureApplyList")
-    public List<Map<String, Object>> getLectureApplyList() {
-        List<Map<String, Object>> lectureApplyData = leEduStudentService.getLectureApplyList();
+    public List<Map<String, Object>> getLectureApplyList(@RequestParam("studentId") int studentId) {
+        List<Map<String, Object>> lectureApplyData = leEduStudentService.getLectureApplyList(studentId);
 
         return lectureApplyData;
     }
@@ -80,4 +80,44 @@ public class RestEducontroller {
 
             return getPaidData;
     }
+
+    @RequestMapping("showEnrollmentAgreeInfo")
+    public Map<String, Object> showEnrollmentAgreeInfo(
+        @RequestParam("studentId") int studentId,
+        @RequestParam("lectureSectionId") int lectureSectionId
+    ) {
+        Map<String, Object> getEnrollmentLectureData = leEduStudentService.getEnrollmentLectureData(lectureSectionId);
+
+        return getEnrollmentLectureData;
+    }
+
+    @RequestMapping("enrollmentInLecture")
+    public Map<String, Object> enrollmentInLecture(
+        @RequestParam("studentId") int studentId,
+        @RequestParam("lectureSectionId") int lectureSectionId
+    ) {
+        Map<String, Object> map = new HashMap<>();
+
+        LeEnrollmentDto leEnrollmentDto = new LeEnrollmentDto();
+        leEnrollmentDto.setStudentId(studentId);
+        leEnrollmentDto.setLectureSectionId(lectureSectionId);
+
+        leEduStudentService.enrollmentInLecture(leEnrollmentDto);
+
+        map.put("result", "suceess");
+
+        return map;
+    }
+
+    @RequestMapping("showRealRefundInfo")
+    public Map<String, Object> showRealRefundInfo(
+        @RequestParam("paymentId") int paymentId
+    ) {
+        Map<String, Object> map = new HashMap<>();
+
+        map.put("result", "suceess");
+
+        return map;
+    }
+    
 }
