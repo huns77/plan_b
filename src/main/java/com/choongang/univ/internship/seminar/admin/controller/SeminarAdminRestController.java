@@ -9,16 +9,16 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
-
+import org.springframework.web.multipart.MultipartFile;
+import com.choongang.univ.barrierfree.linku.controller.AdminController;
+import com.choongang.univ.barrierfree.rental.service.BarrierfreeRentalServiceImpl;
 import com.choongang.univ.internship.seminar.admin.service.SeminarAdminServiceImpl;
 import com.choongang.univ.internship.seminar.admin.service.SeminarRoomImageServiceImpl;
 import com.choongang.univ.internship.seminar.dto.InternshipSeminarDto;
 import com.choongang.univ.internship.seminar.dto.InternshipSeminarRoomDto;
-import com.choongang.univ.internship.seminar.exrelation.service.SeminarExRelationServiceImpl;
 import com.choongang.univ.portal.dto.AdministrationDto;
-import com.choongang.univ.portal.dto.ExRelationDto;
 
 import jakarta.servlet.http.HttpSession;
 
@@ -26,13 +26,19 @@ import jakarta.servlet.http.HttpSession;
 @RequestMapping("/api/admin/seminar")
 public class SeminarAdminRestController {
 
+    private final AdminController adminController;
+
     private final SeminarRoomImageServiceImpl seminarRoomImageServiceImpl;
 
     @Autowired
     private SeminarAdminServiceImpl seminarAdminServiceImpl;
 
-    SeminarAdminRestController(SeminarRoomImageServiceImpl seminarRoomImageServiceImpl) {
+    @Autowired
+    private BarrierfreeRentalServiceImpl barrierfreeRentalServiceImpl;
+
+    SeminarAdminRestController(SeminarRoomImageServiceImpl seminarRoomImageServiceImpl, AdminController adminController) {
         this.seminarRoomImageServiceImpl = seminarRoomImageServiceImpl;
+        this.adminController = adminController;
     }
     //승인대기 목록 리스트
     @GetMapping("/approvalList")
@@ -75,8 +81,73 @@ public class SeminarAdminRestController {
     public List<InternshipSeminarRoomDto> getSeminarRoomList(){
         return seminarRoomImageServiceImpl.getAllSeminarRooms();
     }
-    // @PostMapping("/addSeminarRoom")
-    // // public Map<String,Object> addSeminarRoom(){
+   @PostMapping("/addSeminarRoom")
+    public Map<String,Object> addSeminarRoom(
+        @RequestPart("data") InternshipSeminarRoomDto dto,
+        @RequestPart("files") List<MultipartFile> files,
+        HttpSession session) {
 
-    // // }
+        Map<String,Object> map = new HashMap<>();
+        AdministrationDto admin = (AdministrationDto) session.getAttribute("adminLoginInfo");
+
+        if (admin == null) {
+            map.put("result", "fail");
+            return map;
+        }
+
+        dto.setAdminId(admin.getId());
+
+        String firstImagePath = null;
+
+        try {
+            if (files != null) {
+                for (MultipartFile file : files) {
+                    if (file.isEmpty()) continue;
+
+                    String path = barrierfreeRentalServiceImpl.makePhotoLocation(
+                        file.getBytes(),
+                        file.getOriginalFilename(),
+                        0
+                    );
+
+                    if (firstImagePath == null) {
+                        firstImagePath = path;
+                    }
+
+                
+                }
+            }
+
+            // 대표 이미지 먼저 DTO에 세팅
+            if (firstImagePath != null) {
+                dto.setRoomImg(firstImagePath);
+            }
+
+            int seminarId = seminarRoomImageServiceImpl.saveRoom(dto); 
+            System.out.println("seminarId : " + seminarId);
+            // 이미지 insert
+            if (files != null) {
+                for (MultipartFile file : files) {
+                    if (file.isEmpty()) continue;
+
+                    String path = barrierfreeRentalServiceImpl.makePhotoLocation(
+                        file.getBytes(),
+                        file.getOriginalFilename(),
+                        seminarId
+                    );
+
+                    seminarRoomImageServiceImpl.saveImage(seminarId, path);
+                }
+            }
+
+            map.put("result", "success");
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            map.put("result", "fail");
+        }
+
+        return map;
+    }
+
 }
