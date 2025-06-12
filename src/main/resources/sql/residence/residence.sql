@@ -118,9 +118,9 @@ CREATE TABLE residence_application
     application_passed  VARCHAR(50) DEFAULT '신청'
         CHECK (application_passed in ('신청', '합격', '불합격')),
     gpa                 DOUBLE,
-    gpa_score           INT,
+    gpa_score           INT         DEFAULT 0,
     distance            DOUBLE,
-    distance_score      INT,
+    distance_score      INT         DEFAULT 0,
     created_at          DATETIME    DEFAULT NOW()
 );
 
