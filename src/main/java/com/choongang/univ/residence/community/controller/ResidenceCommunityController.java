@@ -1,15 +1,34 @@
 package com.choongang.univ.residence.community.controller;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+
+import com.choongang.univ.portal.dto.StudentDto;
+import com.choongang.univ.residence.community.service.ResidenceCommunityService;
+
+import jakarta.servlet.http.HttpSession;
 
 @Controller
 @RequestMapping("residence/community")
 public class ResidenceCommunityController {
 
+    @Autowired
+    private ResidenceCommunityService residenceCommunityService;
+
     @RequestMapping("mainPage")
-    public String mainPage() {
+    public String mainPage(
+        Model model, HttpSession session
+    ) {
+
+        int accessPermitted = 0;
+
+        StudentDto sessionStudentDto = (StudentDto)session.getAttribute("studentLoginInfo");
+        accessPermitted = residenceCommunityService.checkResidenceCommunityUser(sessionStudentDto.getId());
+
+        model.addAttribute("accessPermitted", accessPermitted);
 
         return "residence/community/residenceCommunityMainPage";
 
@@ -154,7 +173,30 @@ public class ResidenceCommunityController {
 
 
     @RequestMapping("userRegisteredTest")
-    public String userRegisteredTest() {
+    public String userRegisteredTest(
+        Model model, HttpSession session
+    ) {
+
+        //
+
+        int accessPermitted = 0;
+
+        if (session != null) {
+
+            if (session.getAttribute("studentLoginInfo") != null) {
+
+                StudentDto sessionStudentDto = (StudentDto)session.getAttribute("studentLoginInfo");
+                accessPermitted = residenceCommunityService.checkResidenceCommunityUser(sessionStudentDto.getId());
+
+            }
+
+        }
+
+        model.addAttribute("accessPermitted", accessPermitted);
+
+        //
+
+        // 기숙사 커뮤니티 접근 가능한 상태인지 테스트하는 코드
 
         return "residence/community/userRegisteredTest";
 
