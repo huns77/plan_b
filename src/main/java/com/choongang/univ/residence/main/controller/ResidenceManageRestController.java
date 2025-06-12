@@ -76,7 +76,7 @@ public class ResidenceManageRestController {
             HttpSession session,
             @RequestBody ResidenceApplicationScheduleDto request) {
         AdministrationDto administrationDto = (AdministrationDto) session.getAttribute("adminLoginInfo");
-        request.setAdministrator_id(administrationDto.getId());
+        request.setAdministratorId(administrationDto.getId());
 
         log.info(request.toString());
 

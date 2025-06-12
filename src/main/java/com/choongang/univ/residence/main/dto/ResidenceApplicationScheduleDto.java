@@ -7,7 +7,7 @@ import java.time.LocalDateTime;
 @Data
 public class ResidenceApplicationScheduleDto {
     private int id;
-    private int administrator_id;
+    private int administratorId;
     private int year;
     private String term;
     private String name;
