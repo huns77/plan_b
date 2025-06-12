@@ -20,11 +20,11 @@ import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.choongang.univ.internship.seminar.admin.service.SeminarRoomImageServiceImpl;
 import com.choongang.univ.internship.seminar.dto.InternshipCategoryDto;
 import com.choongang.univ.internship.seminar.dto.InternshipSeminarDto;
 import com.choongang.univ.internship.seminar.dto.InternshipSeminarRoomDto;
 import com.choongang.univ.internship.seminar.exrelation.service.SeminarExRelationServiceImpl;
-import com.choongang.univ.internship.seminar.exrelation.service.SeminarRoomImageServiceImpl;
 import com.choongang.univ.portal.dto.AdministrationDto;
 import com.choongang.univ.portal.dto.ExRelationDto;
 
@@ -60,6 +60,7 @@ public class SeminarExRelationRestController {
                 String.valueOf(dto.getAgencyId()),
                 "agency"
             );
+            dto.setStatus("승인대기");
             dto.setAgencyId(exRelationDto.getId());
             dto.setImage(saveFileName);
             seminarExRelationServiceImpl.addSeminar(dto);

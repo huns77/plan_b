@@ -10,9 +10,10 @@ public class ResidenceCommunityArticleOf1stBoardDto {
     private int id;
     private int residenceCommunityBoardId;
     private int residenceCommunityUserId;
-    private Integer viewedCount;
+    private int viewedCount;
     private LocalDateTime createdAt;
     private LocalDateTime editedAt;
+    private String title;
     private String content;
     private String isTitlePublicOnMainPage;
     private String isUserResidenceInfoPublic;
