@@ -10,6 +10,7 @@ import com.choongang.univ.job.career.dto.JobCareerExternalCompanyDto;
 import com.choongang.univ.job.career.dto.JobCareerIndustryMiddleSectorDto;
 import com.choongang.univ.job.career.dto.JobCareerIndustrySectorDto;
 import com.choongang.univ.job.career.mapper.JobCareerAdminMapper;
+import com.choongang.univ.portal.dto.ExRelationDto;
 
 @Service
 public class JobCareerAdminServiceImpl {
@@ -34,9 +35,11 @@ public class JobCareerAdminServiceImpl {
         return CompanyTypeList;
     }
 
-    public void registerCompany(JobCareerExternalCompanyDto companyDto, String accountName, String password) {
-        int exRelationId = jobCareerAdminMapper.registerCompany(accountName, password);
-        companyDto.setRelationId(exRelationId);
+    // public void registerCompany(JobCareerExternalCompanyDto companyDto, String accountName, String password, ExRelationDto exRelationDto) {
+    public void registerCompany(JobCareerExternalCompanyDto companyDto, ExRelationDto exRelationDto) {
+        jobCareerAdminMapper.registerCompany(exRelationDto);
+        System.out.println("이거 외부관계자 번호여야 하는데 " + exRelationDto.getId());
+        companyDto.setRelationId(exRelationDto.getId());
         jobCareerAdminMapper.registerCompanyInfo(companyDto);
 
     }
