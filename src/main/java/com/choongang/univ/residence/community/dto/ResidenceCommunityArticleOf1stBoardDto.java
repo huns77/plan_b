@@ -17,6 +17,6 @@ public class ResidenceCommunityArticleOf1stBoardDto {
     private String content;
     private String isTitlePublicOnMainPage;
     private String isUserResidenceInfoPublic;
-    private String isProfilePublicOnArticlePage;
+    private String isProfileOfArticleWriterPublic;
 
 }
