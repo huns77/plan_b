@@ -43,8 +43,8 @@ public class residenceRentalRestController {
     }
 
     @RequestMapping("renderAllItemList")
-    public List<Map> renderAllItemList(){
-        List<Map> mapList = new ArrayList<>();
+    public List<Map<String, Object>> renderAllItemList(){
+        List<Map<String, Object>> mapList = new ArrayList<>();
         return mapList;
     }
 }

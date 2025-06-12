@@ -3,6 +3,7 @@ package com.choongang.univ.internship.isp.admin.mapper;
 import java.util.List;
 
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 
 import com.choongang.univ.internship.isp.dto.InternshipExRelationDto;
 import com.choongang.univ.internship.isp.dto.IspRecruitDto;
@@ -15,5 +16,11 @@ public interface IspAdminSqlMapper {
 
     // 승인대기중인 모집글
     public List<IspRecruitDto> getWaitingRequestsList();
+
+    // 지도교수 선택 및 승인
+    public void updateStateAndProfByRecruitId(
+        @Param("professorId") int professorId,
+        @Param("recruitId") int recruitId
+    );
 
 }
