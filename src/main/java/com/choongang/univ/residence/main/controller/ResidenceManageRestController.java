@@ -72,8 +72,22 @@ public class ResidenceManageRestController {
     }
 
     @PostMapping("schedule")
-    public Map<String, Object> postSchedule(@RequestBody ResidenceApplicationScheduleDto request) {
+    public Map<String, Object> postSchedule(
+            HttpSession session,
+            @RequestBody ResidenceApplicationScheduleDto request) {
+        AdministrationDto administrationDto = (AdministrationDto) session.getAttribute("adminLoginInfo");
+        request.setAdministratorId(administrationDto.getId());
+
+        log.info(request.toString());
+
         manageService.addApplicationSchedule(request);
+
+        return Map.of();
+    }
+
+    @DeleteMapping("schedule/{id}")
+    public Map<String, Object> deleteSchedule(@PathVariable("id") int id) {
+        manageService.deleteApplicationSchedule(id);
 
         return Map.of();
     }
