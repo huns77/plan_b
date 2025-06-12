@@ -34,4 +34,6 @@ public interface ManageSqlMapper {
     public List<ResidenceApplicationScheduleDto> findAllApplicationSchedule(
             @Param("index") int index,
             @Param("limit") int limit);
+
+    public int deleteApplicationScheduleById(int id);
 }

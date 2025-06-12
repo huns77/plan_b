@@ -73,4 +73,8 @@ public class ResidenceManageServiceImpl {
     public void addApplicationSchedule(ResidenceApplicationScheduleDto applicationSchedule) {
         manageSqlMapper.createApplicationSchedule(applicationSchedule);
     }
+
+    public void deleteApplicationSchedule(int id) {
+        manageSqlMapper.deleteApplicationScheduleById(id);
+    }
 }
