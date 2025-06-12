@@ -1,28 +1,34 @@
-package com.choongang.univ.internship.seminar.exrelation.service;
+package com.choongang.univ.internship.seminar.admin.service;
 
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.choongang.univ.internship.seminar.admin.mapper.SeminarAdminSqlMapper;
+import com.choongang.univ.internship.seminar.dto.InternshipSeminarDto;
 import com.choongang.univ.internship.seminar.dto.InternshipSeminarRoomDto;
 import com.choongang.univ.internship.seminar.dto.InternshipSeminarRoomImgDto;
-import com.choongang.univ.internship.seminar.exrelation.mapper.SeminarSqlMapper;
-
 @Service
 public class SeminarRoomImageServiceImpl {
 
     @Autowired
-    private SeminarSqlMapper seminarSqlMapper;
+    private SeminarAdminSqlMapper seminarAdminSqlMapper;
 
+    // 이미지 저장
     public void saveImage(int seminarRoomId, String imageUrl){
         InternshipSeminarRoomImgDto dto = new InternshipSeminarRoomImgDto();
         dto.setSeminarRoomId(seminarRoomId);
         dto.setImageUrl(imageUrl);
-        seminarSqlMapper.insertSeminarRoomImage(dto);
+        seminarAdminSqlMapper.insertSeminarRoomImage(dto);
     }
 
+
+    // 세미나실 목록 리스트 
     public List<InternshipSeminarRoomDto> getAllSeminarRooms() {
-        return seminarSqlMapper.selectAllSeminarRooms();
+        return seminarAdminSqlMapper.selectAllSeminarRooms();
     }
+
+
+
 }
