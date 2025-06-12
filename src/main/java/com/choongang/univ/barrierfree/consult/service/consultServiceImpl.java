@@ -3,8 +3,11 @@ package com.choongang.univ.barrierfree.consult.service;
 import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,6 +18,7 @@ import com.choongang.univ.barrierfree.consult.dto.CounselorDto;
 import com.choongang.univ.barrierfree.consult.dto.CounselorTypeDto;
 import com.choongang.univ.barrierfree.consult.dto.EducationDto;
 import com.choongang.univ.barrierfree.consult.dto.ExperienceDto;
+import com.choongang.univ.barrierfree.consult.dto.RealScheduleDto;
 import com.choongang.univ.barrierfree.consult.mapper.consultSqlMapper;
 
 import net.coobird.thumbnailator.Thumbnails;
@@ -36,9 +40,14 @@ public class consultServiceImpl {
         ExperienceDto experienceDto
     ){
         consultSqlMapper.createCounselor(counselorDto);
+        // System.out.println(counselorDto.getId());
+        educationDto.setCounselorId(counselorDto.getId());
+        experienceDto.setCounselorId(counselorDto.getId());
+
         consultSqlMapper.createdCounselorEdu(educationDto);
         consultSqlMapper.createCounselorExp(experienceDto);
     }
+
     //상담사 전문분야관련
     public List<CounselorTypeDto> getTypeList(){
         return consultSqlMapper.selectType();
@@ -78,10 +87,41 @@ public class consultServiceImpl {
         }catch(Exception e){
             e.printStackTrace();
         }
-        
+
         CounselorDto counselorDto = new CounselorDto();
         counselorDto.setProfileLink(todayPath+filename);
 
         return counselorDto;
+    }
+
+    //상담사 가져오기
+    public List<Map<String,Object>> getAllCounselors(){
+        List<Map<String,Object>> dataList = new ArrayList<>();
+        List<CounselorDto> counselorDtoList = consultSqlMapper.findAllCounselor();
+
+        for(CounselorDto counselorDto : counselorDtoList){
+            Map<String,Object> map = new HashMap<>();
+            map.put("counselorDto", counselorDto);
+
+            CounselorTypeDto counselorTypeDto = consultSqlMapper.findTypeById(counselorDto.getCounselorTypeId());
+            map.put("counselorTypeDto", counselorTypeDto);
+
+            dataList.add(map);
+        }
+
+        return dataList;
+    }
+
+    //상담사 이름만
+    public List<CounselorDto> getNameList(){
+        return consultSqlMapper.selectName();
+    }
+
+    //실제 일정 등록
+    public void registerSingle(RealScheduleDto realScheduledto){
+        consultSqlMapper.createSingle(realScheduledto);
+    }
+    public CounselorDto choseCounselor(int id){
+        return consultSqlMapper.choseCounselor(id); //상담사 선택
     }
 }

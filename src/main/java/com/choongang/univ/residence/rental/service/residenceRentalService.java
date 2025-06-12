@@ -40,4 +40,15 @@ public class residenceRentalService {
     public List<residenceRentalItemDTO> getModelCategoryByMiddleCategoryId(int id){
         return residenceRentalMapper.findModelCategoryByMiddleCategoryId(id);
     }
+
+    // 목록 보여주기 물품 목록
+    public List<residenceRentalItemDTO> getAllItemList(){
+        return residenceRentalMapper.showAllItemList();
+    }
+    public int getAllItemQuantityByItemName(String name){
+        return residenceRentalMapper.showAllItemQuantityByItemName(name);
+    }
+    public String getImageByItemId(int id){
+        return residenceRentalMapper.showImageByItemId(id);
+    }
 }
