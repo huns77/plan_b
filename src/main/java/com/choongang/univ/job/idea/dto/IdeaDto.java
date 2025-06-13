@@ -7,25 +7,37 @@ import lombok.Data;
 
 @Data
 public class IdeaDto {
-    private int ideaId;                     // 아이디어 PK
-    private int studentId;                  // 작성자(학생) ID
+    private int ideaId;                // 아이디어 고유 ID (PK)
+    private int studentId;            // 작성자: 학생 ID (세션에서 불러올 예정)
 
-    private String title;                   // 아이디어 제목
-    private String problemStatement;        // 창업 동기 (문제 정의)
-    private String solution;                // 해결 방안
-    private String targetUser;              // 주요 고객
-    private String expectedEffect;          // 기대 효과
-    private int goalParticipants;           // 목표 인원 수
+    private String title;             // 아이디어 제목
+    private String categoryCode;      // 카테고리 코드 (예: DESIGN, TECH 등)
+    
+    private String ideaPurpose;       // 창업 아이디어를 시작하게 된 동기
+    private String problemStatement;  // 해결하고자 하는 문제
+    private String solution;          // 제안하는 해결 방안
+    private String targetCustomer;    // 주요 타겟 고객층
+    private String expectedEffect;    // 이 아이디어의 기대 효과
+    private String description;       // 상세 설명
 
-    private LocalDate startDate;            // 시작일
-    private LocalDate endDate;              // 마감일
+    private int recruitPeopleCount;   // 모집 인원 수
 
-    private String status;                  // 상태 (대기/승인/반려)
-    private int thumbnailImageId;           // 대표 이미지 ID
+    private LocalDate startDate;      // 시작일
+    private LocalDate endDate;        // 마감일
 
-    private int viewCount;                  // 조회수
-    private LocalDateTime createdAt;        // 등록일
-    private LocalDateTime updatedAt;        // 수정일
+    private String adminApprovalStatus;  // 관리자 승인 상태 (기본: '승인')
+    private String adminRejectReason;    // 반려 사유 (승인되지 못한 경우 입력)
+
+    private String mainImageUrl;      // 대표 이미지 URL
+    private int viewCount;            // 조회수
+
+    private LocalDateTime createdAt;  // 등록일시
+    private LocalDateTime updatedAt;  // 수정일시
+
+    private String studentName;     // 학생 이름 (조인해서 가져올 값)
+    private String studentMajor;    // 전공 이름 (조인해서 가져올 값)
+    private String studentNo; // 학번 (조인해서 가져올 값) 
+    
 }
     // ✅ creatorId(등록자)는 세션에서 자동으로 가져올 것이므로 입력값으로는 받지 않음
     // ✅ thumbnailImageId(대표 이미지 ID)는 추후 이미지 업로드 기능을 추가할 때 사용
