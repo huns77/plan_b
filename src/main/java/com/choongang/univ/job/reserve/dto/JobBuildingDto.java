@@ -3,7 +3,7 @@ package com.choongang.univ.job.reserve.dto;
 import lombok.Data;
 
 @Data
-public class JobBuilding {
+public class JobBuildingDto {
 
     private int id;
     private int collegeId;
