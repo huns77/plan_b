@@ -14,6 +14,6 @@ public class ResidenceCommunityCommentOf2ndBoardDto {
     private LocalDateTime createdAt;
     private LocalDateTime editedAt;
     private String isUserResidenceInfoPublic;
-    private String isProfilePublicOnArticleComment;
+    private String isProfileOfCommentWriterPublic;
 
 }

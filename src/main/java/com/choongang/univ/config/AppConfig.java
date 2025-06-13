@@ -28,4 +28,6 @@ public class AppConfig implements WebMvcConfigurer {
     public HttpClient httpClient() {
         return HttpClient.newHttpClient();
     }
+
+
 }

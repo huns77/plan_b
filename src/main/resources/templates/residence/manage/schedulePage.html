@@ -10,31 +10,32 @@
     <title>관리자 페이지</title>
     <script src="/residence/manage/js/temp.js"></script>
     <script>
-        function getScheduleList() {
+        function getSchedules() {
             return fetch("/api/residence/manage/schedules", {
                 method: "get"
             }).then(res => res.json())
                 .then(json => json.result);
         }
 
-        function renderScheduleList(scheduleList) {
-            const tbodyScheduleList = document.querySelector("#tableScheduleList tbody");
-            tbodyScheduleList.innerHTML = "";
+        function renderSchedules(list) {
+            const tbody = document.querySelector("#tableScheduleList tbody");
+            tbody.innerHTML = "";
 
-            scheduleList.forEach(schedule => {
-                const trSchedule = document.querySelector("#template .trSchedule").cloneNode(true);
+            list.forEach(schedule => {
+                const tr = document.querySelector("#template .trSchedule").cloneNode(true);
 
-                trSchedule.querySelector(".inputCheckboxSchedule").value = schedule.id;
-                trSchedule.querySelector(".tdYear").innerText = schedule.year;
-                trSchedule.querySelector(".tdTerm").innerText = schedule.term;
-                trSchedule.querySelector(".tdName").innerText = schedule.name;
-                trSchedule.querySelector(".tdStayDate").innerText = `${formatDate(schedule.stayStartDate)} ~ ${formatDate(schedule.stayEndDate)}`;
-                trSchedule.querySelector(".tdApplicationDate").innerText = `${formatDate(schedule.applicationStartDate)} ~ ${formatDate(schedule.applicationEndDate)}`;
-                trSchedule.querySelector(".tdCancelDate").innerText = `${formatDate(schedule.cancelStayStartDate)} ~ ${formatDate(schedule.cancelStayEndDate)}`;
-                trSchedule.querySelector(".tdApplicationResultDate").innerText = `${formatDate(schedule.applicationResultStartDate)} ~ ${formatDate(schedule.applicationResultEndDate)}`;
-                trSchedule.querySelector(".tdAssignmentResultDate").innerText = `${formatDate(schedule.assignmentResultStartDate)} ~ ${formatDate(schedule.assignmentResultEndDate)}`;
+                tr.querySelector(".inputCheckboxSchedule").value = schedule.id;
 
-                tbodyScheduleList.appendChild(trSchedule);
+                tr.querySelector(".tdYear").innerText = schedule.year;
+                tr.querySelector(".tdTerm").innerText = schedule.term;
+                tr.querySelector(".tdName").innerText = schedule.name;
+                tr.querySelector(".tdStayDate").innerText = `${formatDate(schedule.stayStartDate)} ~ ${formatDate(schedule.stayEndDate)}`;
+                tr.querySelector(".tdApplicationDate").innerText = `${formatDate(schedule.applicationStartDate)} ~ ${formatDate(schedule.applicationEndDate)}`;
+                tr.querySelector(".tdCancelDate").innerText = `${formatDate(schedule.cancelStayStartDate)} ~ ${formatDate(schedule.cancelStayEndDate)}`;
+                tr.querySelector(".tdApplicationResultDate").innerText = `${formatDate(schedule.applicationResultStartDate)} ~ ${formatDate(schedule.applicationResultEndDate)}`;
+                tr.querySelector(".tdAssignmentResultDate").innerText = `${formatDate(schedule.assignmentResultStartDate)} ~ ${formatDate(schedule.assignmentResultEndDate)}`;
+
+                tbody.appendChild(tr);
             });
 
             updateCheckAllCheckboxState();
@@ -43,7 +44,7 @@
         function updateCheckAllCheckboxState() {
             const inputCheckboxCheckAll = document.getElementById("inputCheckboxCheckAll");
             const schedules = document.querySelectorAll("#tableScheduleList .inputCheckboxSchedule");
-            
+
             if (schedules.length === 0) {
                 inputCheckboxCheckAll.checked = false;
                 inputCheckboxCheckAll.indeterminate = false;
@@ -53,16 +54,8 @@
             const allChecked = [...schedules].every(s => s.checked);
             const anyChecked = [...schedules].some(s => s.checked);
 
-            if (allChecked) {
-                inputCheckboxCheckAll.checked = true;
-                inputCheckboxCheckAll.indeterminate = false;
-            } else if (anyChecked) {
-                inputCheckboxCheckAll.checked = false;
-                inputCheckboxCheckAll.indeterminate = true;
-            } else {
-                inputCheckboxCheckAll.checked = false;
-                inputCheckboxCheckAll.indeterminate = false;
-            }
+            inputCheckboxCheckAll.checked = allChecked;
+            inputCheckboxCheckAll.indeterminate = anyChecked && !allChecked;
         }
 
         function saveSchedule() {
@@ -102,8 +95,8 @@
                 body: JSON.stringify(param)
             }).then((res) => res.json())
                 .then((json) => {
-                    getScheduleList().then(scheduleList => {
-                        renderScheduleList(scheduleList);
+                    getSchedules().then(scheduleList => {
+                        renderSchedules(scheduleList);
                     });
 
                     inputYear.value = "";
@@ -135,14 +128,14 @@
             // 모든 Promise가 완료될 때까지 대기
             await Promise.all(deletePromises);
 
-            getScheduleList().then(scheduleList => {
-                renderScheduleList(scheduleList);
+            getSchedules().then(scheduleList => {
+                renderSchedules(scheduleList);
             });
         }
 
         window.addEventListener("DOMContentLoaded", () => {
-            getScheduleList().then(scheduleList => {
-                renderScheduleList(scheduleList);
+            getSchedules().then(scheduleList => {
+                renderSchedules(scheduleList);
             });
 
             const buttonDeleteSchedule = document.getElementById("buttonDeleteSchedule");
@@ -159,12 +152,10 @@
 
             const inputCheckboxCheckAll = document.getElementById("inputCheckboxCheckAll");
 
-            inputCheckboxCheckAll.addEventListener("change", () => {
+            inputCheckboxCheckAll.addEventListener("change", (e) => {
                 const schedules = document.querySelectorAll("#tableScheduleList .inputCheckboxSchedule");
-                [...schedules].forEach(schedule => {
-                    schedule.checked = inputCheckboxCheckAll.checked;
-                });
-                inputCheckboxCheckAll.indeterminate = false;
+                schedules.forEach(sc => sc.checked = e.target.checked);
+                updateCheckAllCheckboxState();
             });
 
             const tbodyScheduleList = document.querySelector("#tableScheduleList tbody");
@@ -262,7 +253,7 @@
 
                     <div class="row mb-4 justify-content-end">
                         <div class="col-auto">
-                            <button id="buttonDeleteSchedule" class="btn btn-danger">선택한 항목 삭제</button>
+                            <button id="buttonDeleteSchedule" class="btn btn-danger">선택항목 삭제</button>
                         </div>
                         <div class="col-auto">
                             <button id="buttonSaveSchedule" class="btn btn-primary">저장</button>

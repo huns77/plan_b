@@ -17,6 +17,16 @@
     </style>
 
     <script>
+        window.addEventListener("DOMContentLoaded", () => {
+            document.getElementById("lectureInProgressList").style.display = "block";
+            document.getElementById("lectureWaitingList").style.display = "none";
+            document.getElementById("lectureCompletedList").style.display = "none";
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('refundModal'));
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('billModal'));
+
+            showLectureInProgressList();
+        });
+
         const urlParam = new URL(window.location.href).searchParams;
         const studentId = urlParam.get("id");
 
@@ -120,32 +130,38 @@
         }
 
         function showRefundInfo(id) {
+            // bootstrap.Modal.getOrCreateInstance(document.getElementById('billModal'));
             fetch(`/api/exRelation/lifeEduStudent/showRefundInfo?paymentId=${id}`)
                 .then(response => response.json())
                 .then(json => {
+
+                    // document.getElementById("paymentIdInput").value = id;
                     
                     // 모달 띄우기
-                    const modal = new bootstrap.Modal(document.getElementById('refundModal'));
+                    const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('refundModal'));
                     modal.show();
                 })
             ;
         }
 
-        function clickLectureRefund() {
-            fetch(`/api/exRelation/lifeEduStudent/showRefundInfo?paymentId=${id}`)
-                .then(response => response.json())
-                .then(json => {
+        // function clickLectureRefund() {
+        //     const paymentId = document.getElementById("paymentIdInput").value;
 
-                    // 모달 띄우기
-                    const modal = new bootstrap.Modal(document.getElementById('realRefundModal'));
-                    modal.show();
-                })
+        //     fetch(`/api/exRelation/lifeEduStudent/showRealRefundInfo?paymentId=${paymentId}`)
+        //         .then(response => response.json())
+        //         .then(json => {
+
+        //             // 모달 띄우기
+        //             const modal = new bootstrap.Modal(document.getElementById('realRefundModal'));
+        //             modal.show();
+        //         })
 
            
-        }
+        // }
         
 
         function showBillDetail(id) {
+            // bootstrap.Modal.getOrCreateInstance(document.getElementById('refundModal'));
             fetch(`/api/exRelation/lifeEduStudent/showBillDetail?paymentId=${id}`)
                 .then(response => response.json())
                 .then(json => {
@@ -162,7 +178,7 @@
                     lectureMoney.innerText = leLectureDto.tuitionFee.toLocaleString();
 
                     // 모달 띄우기
-                    const modal = new bootstrap.Modal(document.getElementById('BillModal'));
+                    const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('billModal'));
                     modal.show();
                 })
             ;
@@ -243,13 +259,7 @@
             showLectureCompletedList();
         }
 
-        window.addEventListener("DOMContentLoaded", () => {
-            document.getElementById("lectureInProgressList").style.display = "block";
-            document.getElementById("lectureWaitingList").style.display = "none";
-            document.getElementById("lectureCompletedList").style.display = "none";
-
-            showLectureInProgressList();
-        });
+        
 
     </script>
 
@@ -470,8 +480,8 @@
                                                 <div class="row rounded-1 border py-2" style="border-color: #bebebe;">
                                                     <div class="col">
                                                         <div class="row mt-1">
-                                                            <div class="col-auto lectureName fw-bold"></div>
-                                                            (<div class="col-auto lectureSectionId fw-bold px-1"></div>)
+                                                            <div class="col-auto fw-bold lectureName"></div>
+                                                            (<div class="col-auto fw-bold px-1 lectureSectionId"></div>)
                                                         </div>
                                                         <div class="row mt-1">
                                                             <div class="col-auto pe-0"><i class="bi bi-calendar"></i></div>
@@ -483,7 +493,7 @@
                                                             <div class="col-auto lecturerName"></div>강사
                                                         </div>
                                                     </div>
-                                                    <!-- <div class="col lectureEvaluationStatus"></div> -->
+                                                    <div class="col lectureEvaluationStatus"></div>
                                                     <!-- <div class="col-auto text-end d-flex align-items-center">
                                                         <span>과목 홈</span>
                                                     </div> -->
@@ -515,14 +525,8 @@
     </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
-        integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
-        crossorigin="anonymous"></script>
-</body>
-</html>
-
 <!-- 납부 대기에 대한 고지서 출력 -->
-<div class="modal fade" id="BillModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+<div class="modal fade" id="billModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
       <div class="modal-header">
@@ -553,8 +557,8 @@
             </div>
         </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <button type="button" class="btn btn-primary">Save changes</button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">취소</button>
+        <button type="button" class="btn btn-primary" data-bs-dismiss="modal">확인</button>
       </div>
     </div>
   </div>
@@ -577,14 +581,15 @@
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">취소</button>
-        <button type="button" class="btn btn-primary" onclick="clickLectureRefund()">환불</button>
+        <button type="button" class="btn btn-primary" >환불</button>
+        <!-- <input type="hidden" id="paymentIdInput"> -->
       </div>
     </div>
   </div>
 </div>
 
 <!-- 진짜 환불 -->
-<div class="modal fade" id="realRefundModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+<!-- <div class="modal fade" id="realRefundModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
       <div class="modal-header">
@@ -604,4 +609,11 @@
       </div>
     </div>
   </div>
-</div>
+</div> -->
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
+        crossorigin="anonymous"></script>
+</body>
+</html>
+

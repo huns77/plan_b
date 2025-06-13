@@ -13,8 +13,10 @@ import com.choongang.univ.internship.isp.dto.InternshipExRelationDto;
 import com.choongang.univ.internship.isp.dto.IspRecruitDto;
 import com.choongang.univ.internship.isp.exrelation.service.ExRelationServiceImpl;
 import com.choongang.univ.internship.isp.exrelation.service.InternshipServiceImpl;
+import com.choongang.univ.internship.isp.professor.service.IspProfessorServiceImpl;
 import com.choongang.univ.portal.dto.AdministrationDto;
 import com.choongang.univ.portal.dto.ExRelationDto;
+import com.choongang.univ.portal.dto.ProfessorDto;
 
 import jakarta.servlet.http.HttpSession;
 
@@ -27,6 +29,11 @@ public class IspAdminController {
     public ExRelationServiceImpl exRelationService;
     @Autowired
     public InternshipServiceImpl internshipService;
+    @Autowired
+    public IspProfessorServiceImpl ispProfessorService;
+
+
+    // ///////////////////////////////// 페이지 ////////////////////////////////
 
     // 기관별 관리 페이지
     @RequestMapping("exRelationManagement")
@@ -58,6 +65,42 @@ public class IspAdminController {
         
 
         return "internship/isp/admin/detailExRelationAct";
+    }
+
+    // 승인대기목록 페이지
+    @RequestMapping("approvalRequests")
+    public String approvalRequests(Model model){
+
+        // 승인대기 리스트
+        List<IspRecruitDto> recruitList = ispAdminService.getWaitingRequestsList();
+        model.addAttribute("recruitList", recruitList);
+
+        // 승인된 리스트
+        List<IspRecruitDto> agreeList = ispAdminService.getAgreeRequestsList();
+        model.addAttribute("agreeList", agreeList);
+
+        // 반려된 리스트
+        List<IspRecruitDto> exceptionList = ispAdminService.getExceptRequestsList();
+        model.addAttribute("exceptionList", exceptionList);
+
+        // 교수목록 리스트
+        List<ProfessorDto> profList = ispProfessorService.getProfList();
+        model.addAttribute("professorList", profList);
+
+        return "internship/isp/admin/approvalRequests";
+    }
+
+
+
+    // //////////////////////////////// 프로세스 /////////////////////////////////////
+
+    @RequestMapping("approvalProcess")
+    public String updateStateAndProf(
+        @RequestParam("professorId") int professorId,
+        @RequestParam("recruitId") int recruitId){
+            ispAdminService.updateStateAndProf(professorId, recruitId);
+
+            return "redirect:/internship/isp/admin/approvalRequests";
     }
 
 }
