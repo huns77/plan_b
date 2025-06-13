@@ -5,10 +5,10 @@ import java.time.LocalDateTime;
 import lombok.Data;
 
 @Data
-public class InternshipMentoringAdministraterCancle {
+public class InternshipMentoringMatchingDto {
     private int id;
-    private int administraterId;
-    private int studentCancleId;
-    private String administraterCancleReason;
+    private int mentoringId;
+    private int mentoringInfoId;
+    private String matchingStatus;
     private LocalDateTime createdAt;
 }
