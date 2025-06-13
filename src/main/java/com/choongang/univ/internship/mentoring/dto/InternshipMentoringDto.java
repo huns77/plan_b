@@ -5,7 +5,7 @@ import java.time.LocalDate;
 import lombok.Data;
 
 @Data
-public class InternshipMentoring {
+public class InternshipMentoringDto {
     private int id;
     private int mentoringInfoId;
     private String title;
