@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.choongang.univ.job.program.dto.JobProgramAttendanceStatusCodeDto;
 import com.choongang.univ.job.program.dto.JobProgramCategoryDto;
@@ -46,8 +47,32 @@ public class JobProgramServiceImpl {
         jobProgramMapper.registerProgramInfo(jobProgramDto);
     }
 
+    // [관리자]프로그램 학과 저장
+    public void registerProgramDepartments(
+        int programId,
+        List<Integer> departmentIds
+    ) {
+        for(int departmentId : departmentIds) {
+            jobProgramMapper.registerProgramDepartmentInfo(programId, departmentId);
+        }
+    }
+
     // [관리자]프로그램 등록-상세이미지 등록
-    public void registerProgramDetailImage(JobProgramDetailImageDto jobProgramDetailImageDto) {
-        jobProgramMapper.registerProgramInfoDetailImage(jobProgramDetailImageDto);
+    public void registerProgramDetailImage(
+        int programId,
+        List<MultipartFile> files) {
+
+        for(MultipartFile file : files) {
+            if(!file.isEmpty()) {
+                String uploadRootPath = "C:/uploadFiles/job/program/admin/";
+
+                // 경로 DTO 에 저장
+                JobProgramDetailImageDto detailImageDto = new JobProgramDetailImageDto();
+                detailImageDto.setProgramId(programId);
+                detailImageDto.setDetailImagePath(uploadRootPath);
+
+                jobProgramMapper.registerProgramInfoDetailImage(detailImageDto);
+            }
+        }
     }
 }

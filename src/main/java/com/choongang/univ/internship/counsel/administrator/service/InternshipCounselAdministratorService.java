@@ -5,6 +5,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cglib.core.Local;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
@@ -53,6 +54,11 @@ public class InternshipCounselAdministratorService {
 
     }
   }
+
+  // 추가기능 만약에 저장을 안했을경우 전달 스케줄이 바뀌는 그런 서비스..?
+  // public void updateScheduleService(){
+  //  LocalDate now =     
+  // }
 
   public List<InternshipCounselTimeDto> availableAllTimeService(){
     List<InternshipCounselTimeDto> internshipCounselTimeList = administratorMapper.allCounselTime();
