@@ -20,8 +20,9 @@ public interface BarrierfreeRentalSqlMapper {
 
     public List<Map<String,Object>> findEquipmentsByDisabledType(int disabledId);
 
-    List<Map<String, Object>> selectAllEquipments();
+    public List<Map<String, Object>> selectAllEquipments();
 
+    public List<Map<String, Object>> selectByCategoryId(int categoryId);
 
 
 }

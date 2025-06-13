@@ -18,12 +18,11 @@ import jakarta.servlet.http.HttpSession;
 
 @Controller
 public class RecruitCommentController {
-    
-
 
     @Autowired
     private RecruitCommentServiceImpl recruitCommentServiceImpl;
 
+    
     @RequestMapping("writeCommentProcess")
     public String writeCommentProcess(HttpSession session,@ModelAttribute CommentDto params) {
 
@@ -33,15 +32,22 @@ public class RecruitCommentController {
         }
         params.setStudentId(sessionStudentInfo.getId());
         recruitCommentServiceImpl.writeComment(params);
-        return "redirect:internship/group/recruit/readRecruitArticlePage?id=" + params.getGroupId();
+        return "redirect:/internship/group/recruit/readRecruitArticlePage?id=" + params.getGroupId();
     }
-
+    // 댓글 삭제 (만약 로그인 안했거나 댓글이 없거나 댓글 쓴 유저와 현제 유저와 다르다면 댓글 삭제 불가)
     @RequestMapping("deleteCommentProcess")
-    public String deleteCommentProcess(@RequestParam("id") int id,@RequestParam("groupId") int groupId) {
+    public String deleteCommentProcess(@RequestParam("id") int id,@RequestParam("groupId") int groupId, HttpSession session) {
+
+        StudentDto studentDto = (StudentDto)session.getAttribute("sessionStudentInfo");
+        CommentDto commentDto = recruitCommentServiceImpl.getComment(id);
+        if(studentDto == null ||commentDto == null|| studentDto.getId() != commentDto.getStudentId()) {
+             return "redirect:/internship/group/recruit/readRecruitArticlePage?id=" + groupId;
+        }
         recruitCommentServiceImpl.deleteComment(id);
-        return "redirect:internship/group/recruit/readRecruitArticlePage?id=" + groupId;
+        return "redirect:/internship/group/recruit/readRecruitArticlePage?id=" + groupId;
     }
 
+    // 댓글 수정 ajax 버전
     @RequestMapping("editComment")
     @ResponseBody
     public Map<String,Object> editComment(

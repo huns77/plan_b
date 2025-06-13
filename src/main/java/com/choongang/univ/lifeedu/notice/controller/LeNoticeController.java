@@ -25,16 +25,6 @@ public class LeNoticeController {
     @Autowired
     private LeNoticeService leNoticeService;
 
-    // 공지사항 목록 보기 - 관리자
-    @RequestMapping("adminNotice")   //공지사항mainPage
-    public String adminNotice(Model model) {
-
-        List<Map<String, Object>> dataList = leNoticeService.getLeNoticeList();
-        model.addAttribute("dataList", dataList);
-
-        return "lifeedu/notice/admin/adminNoticePage"; //html 파일명
-    }
-
     // 공지사항 목록 보기 - 학생
     @RequestMapping("notice")   //공지사항mainPage
     public String notice(Model model) {
@@ -52,79 +42,23 @@ public class LeNoticeController {
 
     //     if("lestudent".equals(userType)) {
     //         // 학생이면
-    //         return "redirect:/exRelation/lifeEduStudent/readLeNoticePage?id=" + id;
+    //         return "redirect:/exRelation/lifeEduStudent/readNoticePage?id=" + id;
     //     } else {
     //         // 작성자면
-    //         return "redirect:/exRelation/lifeEduStudent/readNoticePage?id=" + id;
+    //         return "redirect:/admin/lifeEduStudent/adminReadNoticePage?id=" + id;
     //     }
     // }
 
-    // 공지사항 상세 보기 - 작성자
+    // 공지사항 상세보기 - 학생
     @RequestMapping("readNoticePage")
-    public String readNoticePage(Model model, @RequestParam("id") int id) {
+    public String readNoticePage(HttpSession session, Model model, @RequestParam("id") int id) {
 
         Map<String, Object> noticeData = leNoticeService.getLeNotice(id);
-        model.addAttribute("noticeData", noticeData);
-
-        return "lifeedu/notice/admin/readNoticePage";
-    }
-
-    // 공지사항 상세보기 - 학생
-    @RequestMapping("readLeNoticePage")
-    public String readLeNoticePage(HttpSession session, Model model, @RequestParam("id") int id) {
-
-        Map<String, Object> leNoticeData = leNoticeService.getLeNotice(id);
         // 대학교의 학생불러옴.. 나중에 수정할것
         // StudentDto studentDto = (StudentDto)session.getAttribute("studentLoginInfo");
-        model.addAttribute("leNoticeData", leNoticeData);
-
-        return "lifeedu/notice/readLeNoticePage";
-    }
-
-    // 공지사항 작성 페이지 -> 작성자
-    @RequestMapping("writeNoticePage")
-    public String writeNoticePage() {
-
-        return "lifeedu/notice/admin/writeNoticePage";
-    }
-
-    // 공지사항 작성 처리
-    @RequestMapping("writeNoticeProcess")
-    public String writeNoticeProcess(
-        @ModelAttribute LeNoticeDto params, 
-        @RequestParam(value="isFixed", required = false) String isFixed) {
-            // required = false 해두면 없어도 오류안나게 하는것..
-        leNoticeService.writeNotice(params);
-
-        return "redirect:/exRelation/lifeEduStudent/notice";
-    }
-
-    // 공지사항 삭제 처리
-    @RequestMapping("deleteNoticeProcess")
-    public String deleteNoticeProcess(@RequestParam("id") int id) {
-
-        leNoticeService.deleteLeNotice(id);
-
-        return "redirect:/exRelation/lifeEduStudent/notice";
-    }
-
-    // 공지사항 수정 페이지
-    @RequestMapping("updateNoticePage")
-    public String updateNoticeById(Model model, @RequestParam("id") int id) {
-
-        Map<String, Object> noticeData = leNoticeService.getLeNotice(id);
         model.addAttribute("noticeData", noticeData);
 
-        return "lifeedu/notice/updateNoticePage";
-    }
-
-    // 공지사항 수정 처리
-    @RequestMapping("updateNoticeProcess")
-    public String updateNoticeProcess(@ModelAttribute LeNoticeDto params) {
-
-        leNoticeService.updateLeNotice(params);
-
-        return "redirect:/exRelation/lifeEduStudent/readNotice?id=" + params.getId();
+        return "lifeedu/notice/readNoticePage";
     }
 
     // 댓글 작성.. - 학생, 관리자
@@ -133,7 +67,7 @@ public class LeNoticeController {
         
         leNoticeService.writeNoticeComment(params);
         
-        return "lifeedu/notice/readLeNoticePage";
+        return "lifeedu/notice/readNoticePage";
     }
 
     // 댓글 삭제.. - 작성자(학생), 관리자

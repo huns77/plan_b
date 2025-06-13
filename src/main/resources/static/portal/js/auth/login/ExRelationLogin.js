@@ -38,6 +38,8 @@ const exRelationLoginAction = function () {
                         location.href = `/exRelation/internship`;
                     } else if (json['result']['center'] === 'residence') {
                         location.href = `/exRelation/residence`;
+                    } else if (json['result']['center'] === 'hospital') {
+                        location.href = `/exRelation/hospital`;
                     } else if (json['result']['center'] === 'lifeEduStudent') {
                         location.href = `/exRelation/lifeEduStudent`;
                     } else if (json['result']['center'] === 'lifeEduInstructor') {

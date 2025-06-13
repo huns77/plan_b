@@ -1,20 +1,20 @@
-insert into hosp_pt (std_id, is_enter, is_er, comment)
-values (2, true, false, '아파1');
+insert into hosp_pt (std_id, doc_id, is_enter, is_er, comment)
+values (2,1, true, false, '아파1');
 
-insert into hosp_pt (std_id, is_enter, is_er, comment)
-values (5, true, false, '아파5');
+insert into hosp_pt (std_id, doc_id, is_enter, is_er, comment)
+values (5,2, true, false, '아파5');
 
-insert into hosp_pt (std_id, is_enter, is_er, comment)
-values (2, false, false, '아파2');
+insert into hosp_pt (std_id, doc_id, is_enter, is_er, comment)
+values (2, 1,false, false, '아파2');
 
-insert into hosp_pt (std_id, is_enter, is_er, comment)
-values (3, false, false, '아파3');
+insert into hosp_pt (std_id, doc_id, is_enter, is_er, comment)
+values (3, 2,false, false, '아파3');
 
-insert into hosp_pt (std_id, is_enter, is_er, comment)
-values (4, false, false, '아파4');
+insert into hosp_pt (std_id, doc_id, is_enter, is_er, comment)
+values (4, 2,false, false, '아파4');
 
-insert into hosp_pt (std_id, is_enter, is_er, comment)
-values (5, false, false, '아파6');
+insert into hosp_pt (std_id, doc_id, is_enter, is_er, comment)
+values (5, 1,false, false, '아파6');
 
 
 insert into hosp_dx (pt_id, symptom, history, medication, temp, exam, judge, dx, follow_plan, guide, comment)

@@ -109,15 +109,15 @@ public class RestEduStudentController {
         return map;
     }
 
-    @RequestMapping("showRealRefundInfo")
-    public Map<String, Object> showRealRefundInfo(
-        @RequestParam("paymentId") int paymentId
-    ) {
-        Map<String, Object> map = new HashMap<>();
+    // @RequestMapping("showRealRefundInfo")
+    // public Map<String, Object> showRealRefundInfo(
+    //     @RequestParam("paymentId") int paymentId
+    // ) {
+    //     Map<String, Object> map = new HashMap<>();
 
-        map.put("result", "suceess");
+    //     map.put("result", "suceess");
 
-        return map;
-    }
+    //     return map;
+    // }
     
 }

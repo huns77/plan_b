@@ -17,4 +17,9 @@ public class residenceStudentRentalController {
     public String detailedItemPage(@RequestParam("itemId")int itemId){
         return "residence/rental/detailedItemPage";
     }
+
+    @RequestMapping("itemCategoryPage")
+    public String stCateRentalItemList(){
+        return "residence/rental/itemCategoryPage";
+    }
 }
