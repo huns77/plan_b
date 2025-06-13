@@ -22,7 +22,7 @@ public class SeminarStudentRestController {
 
     @GetMapping("getSeminarList")
     public List<Map<String, Object>> getSeminarList() {
-    List<Map<String,Object>> list = seminarListStudentService.getSeminarListWithCategory();
+    List<Map<String, Object>> list = seminarListStudentService.getSeminarListWithCategory();
         return list;
     }
 }
