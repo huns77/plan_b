@@ -47,6 +47,30 @@ public class MemberAuthRestController {
             return Map.of("result", exRelationDto);
         }
     }
+
+
+    @RequestMapping("exRelationSessionCheck")
+    public Map<String, Object> exRelationSessionCheck(
+            HttpSession session
+    ) {
+        ExRelationDto exRelationDto = (ExRelationDto) session.getAttribute("exRelationLoginInfo");
+
+        if (exRelationDto != null) {
+            return Map.of("login", true, "exRelationLoginInfo", exRelationDto);
+        } else {
+            return Map.of("login", false);
+        }
+    }
+
+    @RequestMapping("exRelationLogout")
+    public Map<String, Object> exRelationLogout(
+            HttpSession session
+    ) {
+        session.invalidate();
+
+        return Map.of("result", "success");
+    }
+
     /// ////////////////////////////
 
     // 관리자 로그인

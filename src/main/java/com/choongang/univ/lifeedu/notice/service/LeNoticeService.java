@@ -15,6 +15,7 @@ import com.choongang.univ.lifeedu.notice.dto.LeNoticeDto;
 import com.choongang.univ.lifeedu.notice.mapper.LeNoticeMapper;
 import com.choongang.univ.portal.auth.mapper.MemberAuthSqlMapper;
 import com.choongang.univ.portal.dto.AdministrationDto;
+import com.choongang.univ.portal.dto.StudentDto;
 
 @Service
 public class LeNoticeService {
@@ -62,7 +63,7 @@ public class LeNoticeService {
         Map<String, Object> map = new HashMap<>();
         LeNoticeDto leNoticeDto = leNoticeMapper.findLeNoticeById(id);
         // 학생 불러와야지
-        // LeStudentDto leStudentDto = leEduStudentSqlMapper.findStudentById(leNoticeDto.getId());
+        // LeStudentDto leStudentDto = leNoticeMapper.
         map.put("leNoticeDto", leNoticeDto);
         // 학생 map.put();
         // map.put("leStudentDto", leStudentDto);
@@ -79,8 +80,24 @@ public class LeNoticeService {
         leNoticeMapper.updateLeNotice(leNoticeDto);
     }
 
-    // // 댓글 작성
-    // public void writeNoticeComment(LeNoticeCommentDto leNoticeCommentDto) {
-    //     leNoticeMapper.createNoticeComment(leNoticeCommentDto);
-    // }
+    // 댓글 작성
+    public void writeNoticeComment(LeNoticeCommentDto leNoticeCommentDto) {
+        leNoticeMapper.createNoticeComment(leNoticeCommentDto);
+    }
+
+    // 댓글 전부 삭제
+    public void deleteNoticeCommentEvery(int id) {
+        leNoticeMapper.deleteLeNoticeCommentEveryId(id);
+    }
+
+    // 댓글 삭제
+    public void deleteNoticeComment(int id) {
+        leNoticeMapper.deleteLeNoticeById(id);
+    }
+
+    // 댓글 수정
+    public void updateNoticeComment(LeNoticeCommentDto leNoticeCommentDto) {
+        leNoticeMapper.updateLeNoticeComment(leNoticeCommentDto);
+    }
+
 }

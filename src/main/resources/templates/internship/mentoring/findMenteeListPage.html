@@ -12,209 +12,257 @@
     <style>
         /* 기존 상단바, 사이드바 스타일 유지 */
 
-        /* 멘토 구인 아코디언 내부 스타일 (주신 스타일 복사) */
-        body {
-          background-color: #f8f9fa;
-        } 
-
-        .student-photo {
-          width: 100px;
-          border-radius: 10px;
+        html, body {
+            height: 100%;
         }
 
+        .container-fluid {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .row.flex-grow-1 {
+            flex-grow: 1;
+        }
+
+        #sidebar {
+            min-height: 100vh; /* 기본 높이 보장 */
+            height: 100%;
+            background-color: rgb(0, 36, 83);
+            color: white;
+        }
+
+        /* 아코디언 버튼에 경계선 제거 */
         .accordion-button {
-          background-color: white;
-          color: black;
-          transition: background-color 0.2s;
+            border: none !important;
+            box-shadow: none !important;
+            background-color: rgb(17, 18, 90);
+            color: white;
         }
 
-        .accordion-button:hover {
-          background-color: #f2f2f2;
+        .accordion-button.collapsed::after,
+        .accordion-button:not(.collapsed)::after {
+            filter: brightness(0) invert(1); /* 흰색 아이콘 */
         }
 
-        .accordion-button:focus {
-          box-shadow: none;
+        .accordion-item,
+        .accordion-collapse,
+        .accordion-body,
+        .accordion {
+            border: none !important;
+            box-shadow: none !important;
+            outline: none !important;
         }
 
-        .accordion-button::after {
-          filter: none;
+        /* ========== 멘토 구인 아코디언 영역 스타일 ========== */
+        .student-photo {
+            width: 100px;
+            border-radius: 10px;
         }
 
-        .accordion-button:not(.collapsed) {
-          background-color: white !important;
-          color: black;
+        .accordion-button-white {
+            background-color: white;
+            color: black;
+            transition: background-color 0.2s;
         }
 
-        .accordion-item {
-          border: none;
+        .accordion-button-white:hover {
+            background-color: #f2f2f2;
+        }
+
+        .accordion-button-white:focus {
+            box-shadow: none;
+        }
+
+        .accordion-button-white::after {
+            filter: none;
+        }
+
+        .accordion-button-white:not(.collapsed) {
+            background-color: white !important;
+            color: black;
         }
 
         .accordion-body p {
-          margin-bottom: 0.5rem;
+            margin-bottom: 0.5rem;
         }
 
         .table-header {
-          background-color: #343a40;
-          color: white;
-          padding: 0.75rem 1rem;
-          border-top-left-radius: 0.375rem;
-          border-top-right-radius: 0.375rem;
+            background-color: #343a40;
+            color: white;
+            padding: 0.75rem 1rem;
+            border-top-left-radius: 0.375rem;
+            border-top-right-radius: 0.375rem;
         }
 
         .table-header .row > div {
-          font-weight: bold;
+            font-weight: bold;
         }
 
         .btnHover {
-          transition: all 0.15s ease;
-          padding: 0.6em 1em;
-          font-size: 1rem;
-          border-radius: 0.2rem;
+            transition: all 0.15s ease;
+            padding: 0.6em 1em;
+            font-size: 1rem;
+            border-radius: 0.2rem;
         }
 
         .btn-primary.btnHover {
-          background-color: rgb(17, 18, 90);
-          border: none;
-          color: white;
+            background-color: rgb(17, 18, 90);
+            border: none;
+            color: white;
         }
 
         .btn-primary.btnHover:hover {
-          background-color: #002453;
-          color: white;
+            background-color: #002453;
+            color: white;
         }
 
-        .accordion-button .row {
-          width: 100%;
+        .accordion-button-white .row {
+            width: 100%;
         }
 
         .title-bar {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
         }
 
         .accordion-item .btn-apply {
-          height: 100%;
-          padding-top: 0.75rem;
-          padding-bottom: 0.75rem;
+            height: 100%;
+            padding-top: 0.75rem;
+            padding-bottom: 0.75rem;
         }
+
+        .sideNavi{ /* 사이드바 div에 */
+            width: 16em;
+        }
+
+        .content{ /* 본문내용 div에 */
+            width: calc(1500px - 16em);
+            /* 가운데 정렬 */
+            margin: 0 auto;
+        }
+
+        .wrapper { /* 사이드와 본문 합친 div에 */
+            min-width: 1500px;
+        }
+        /* ===================================================== */
     </style>
 </head>
-<body>
+<body class="min-vh-100 d-flex flex-column">
 
-<div class="container-fluid d-flex flex-column min-vh-100" style="padding:0;">
+<div class="container-fluid flex-grow-1 p-0">
+    <!-- 상단바 -->
     <div class="row gx-0">
         <div class="col-12">
-            <!-- 상단바 유지 -->
             <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
         </div>
     </div>
-    <div class="row gx-0">
-        <div class="col-auto p-0">
-            <!-- 좌측 메뉴 유지 -->
+
+    <!-- 본문 영역 + 사이드바 -->
+    <div class="row gx-0 flex-grow-1" style="min-height: 100%;">
+        <!-- 사이드바 -->
+        <div class="col-2 p-0 d-flex flex-column">
             <div th:replace="~{internship/common/studentSideNavi::studentSideNavi}"></div>
         </div>
-        <div class="col p-4">
-            <!-- 본문시작 여기서부터 써주세용(row부터 잡기) -->
 
-            <!-- 여기부터 사용자 멘토 구인 코드 삽입 -->
-
+        <!-- 본문 -->
+        <div class="col-10 p-4 content">
+            <!-- 본문 내용 시작 -->
             <div class="container p-0">
                 <div class="title-bar">
-                  <h2><strong>멘티를 찾습니다</strong></h2>
-                  <button class="btn btn-primary btnHover">글쓰기</button>
+                    <h2><strong>멘티를 찾습니다</strong></h2>
+                    <button class="btn btn-primary btnHover">글쓰기</button>
                 </div>
 
                 <div class="table-header">
-                  <div class="row">
-                    <div class="col-1">No</div>
-                    <div class="col-2">이름</div>
-                    <div class="col-2">학과</div>
-                    <div class="col-3">제목</div>
-                    <div class="col-2">학습목표</div>
-                    <div class="col-2">작성일</div>
-                  </div>
+                    <div class="row">
+                        <div class="col-1">No</div>
+                        <div class="col-2">이름</div>
+                        <div class="col-2">학과</div>
+                        <div class="col-3">제목</div>
+                        <div class="col-2">학습목표</div>
+                        <div class="col-2">작성일</div>
+                    </div>
                 </div>
 
                 <div class="accordion" id="mentorAccordion">
-
-                  <!-- 멘토 구인글 2 (글번호 역순) -->
-                  <div class="accordion-item">
-                    <h2 class="accordion-header" id="headingTwo">
-                      <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
-                        <div class="row">
-                          <div class="col-1">2</div>
-                          <div class="col-2">이병찬 </div>
-                          <div class="col-2">컴퓨터공학과</div>
-                          <div class="col-3">자바 멘티 구합니다</div>
-                          <div class="col-2">JAVA</div>
-                          <div class="col-2">2025-06-03</div>
+                    <!-- 멘토 구인글 2 -->
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="headingTwo">
+                            <button class="accordion-button-white accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
+                                <div class="row">
+                                    <div class="col-1">2</div>
+                                    <div class="col-2">이병찬</div>
+                                    <div class="col-2">컴퓨터공학과</div>
+                                    <div class="col-3">자바를 배우고싶은 자는 나에게.. </div>
+                                    <div class="col-2">JAVA</div>
+                                    <div class="col-2">2025-06-03</div>
+                                </div>
+                            </button>
+                        </h2>
+                        <div id="collapseTwo" class="accordion-collapse collapse" aria-labelledby="headingTwo" data-bs-parent="#mentorAccordion">
+                            <div class="accordion-body">
+                                <div class="row">
+                                    <div class="col-md-2 text-center">
+                                        <img src="https://via.placeholder.com/100" alt="학생 사진" class="student-photo mb-2">
+                                    </div>
+                                    <div class="col-md-7">
+                                        <p><strong>상세 내용:</strong> 자바 기초에 대해 친절하고 이해하기 쉽게 설명드립니다. 수업료는 밥 한 끼면 됩니다. </p>
+                                        <p><strong>멘토링 시작일:</strong> 2025-06-20</p>
+                                    </div>
+                                    <div class="col-md-3 d-flex align-items-center">
+                                        <button class="btn btn-primary btnHover btn-apply w-100">신청하기</button>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
-                      </button>
-                    </h2>
-                    <div id="collapseTwo" class="accordion-collapse collapse" aria-labelledby="headingTwo" data-bs-parent="#mentorAccordion">
-                      <div class="accordion-body">
-                        <div class="row">
-                          <div class="col-md-2 text-center">
-                            <img src="https://via.placeholder.com/100" alt="학생 사진" class="student-photo mb-2">
-                          </div>
-                          <div class="col-md-7">
-                            <p><strong>상세 내용:</strong>JAVA 기초 제가 기깔나게 알려드릴게요. 올때 메로나 </p>
-                            <p><strong>멘토링 시작일:</strong> 2025-06-20</p>
-                          </div>
-                          <div class="col-md-3 d-flex align-items-center">
-                            <button class="btn btn-primary btnHover btn-apply w-100">신청하기</button>
-                          </div>
-                        </div>
-                      </div>
                     </div>
-                  </div>
 
-                  <!-- 멘토 구인글 1 -->
-                  <div class="accordion-item">
-                    <h2 class="accordion-header" id="headingOne">
-                      <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne" aria-expanded="false" aria-controls="collapseOne">
-                        <div class="row">
-                          <div class="col-1">1</div>
-                          <div class="col-2">홍길동</div>
-                          <div class="col-2">정보통신과</div>
-                          <div class="col-3">토익 제가 잘 알려드림  </div>
-                          <div class="col-2">TOEIC</div>
-                          <div class="col-2">2025-06-01</div>
+                    <!-- 멘토 구인글 1 -->
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="headingOne">
+                            <button class="accordion-button-white accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne" aria-expanded="false" aria-controls="collapseOne">
+                                <div class="row">
+                                    <div class="col-1">1</div>
+                                    <div class="col-2">홍길동</div>
+                                    <div class="col-2">정보통신과</div>
+                                    <div class="col-3">토익 같이 공부하면서 알려드릴게요~</div>
+                                    <div class="col-2">TOEIC</div>
+                                    <div class="col-2">2025-06-01</div>
+                                </div>
+                            </button>
+                        </h2>
+                        <div id="collapseOne" class="accordion-collapse collapse" aria-labelledby="headingOne" data-bs-parent="#mentorAccordion">
+                            <div class="accordion-body">
+                                <div class="row">
+                                    <div class="col-md-2 text-center">
+                                        <img src="https://via.placeholder.com/100" alt="학생 사진" class="student-photo mb-2">
+                                    </div>
+                                    <div class="col-md-7">
+                                        <p><strong>상세 내용:</strong> 첫 시험에서 100점 받았습니다. 어려워하지말고 연락주세요. </p>
+                                        <p><strong>멘토링 시작일:</strong> 2025-06-15</p>
+                                    </div>
+                                    <div class="col-md-3 d-flex align-items-center">
+                                        <button class="btn btn-primary btnHover btn-apply w-100">신청하기</button>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
-                      </button>
-                    </h2>
-                    <div id="collapseOne" class="accordion-collapse collapse" aria-labelledby="headingOne" data-bs-parent="#mentorAccordion">
-                      <div class="accordion-body">
-                        <div class="row">
-                          <div class="col-md-2 text-center">
-                            <img src="https://via.placeholder.com/100" alt="학생 사진" class="student-photo mb-2">
-                          </div>
-                          <div class="col-md-7">
-                            <p><strong>상세 내용:</strong> 첫 시험만에 100점 맞았습니다. 어려워하지말고 연락주세요. </p>
-                            <p><strong>멘토링 시작일:</strong> 2025-06-15</p>
-                          </div>
-                          <div class="col-md-3 d-flex align-items-center">
-                            <button class="btn btn-primary btnHover btn-apply w-100">신청하기</button>
-                          </div>
-                        </div>
-                      </div>
                     </div>
-                  </div>
 
                 </div>
             </div>
-
-            <!-- 사용자 멘토 구인 코드 끝 -->
-
+            <!-- 본문 내용 끝 -->
         </div>
     </div>
 
-    <div class="row gx-0">
+     <!-- 푸터 -->
+    <div class="row gx-0 mt-auto">
         <div class="col-12">
-            <!-- 하단 푸터 유지 -->
-            <div th:replace="~{common/studentFooter::studentFooter}"></div>
+            <div id="footer" th:replace="~{common/studentFooter::studentFooter}"></div>
         </div>
     </div>
 </div>
