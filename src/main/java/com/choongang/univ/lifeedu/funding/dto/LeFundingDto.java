@@ -10,6 +10,8 @@ public class LeFundingDto {
     private int id;
     private int studentId;
     private String thumbnailUrl;
+    // 설명 이미지 URL (옵션)
+    private String descImageUrl;
     private String category;       // CURRICULUM, WELFARE, etc
     private String title;
     private String status;         // SUBMITTED, APPROVED, etc

@@ -7,6 +7,7 @@ import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.choongang.univ.lifeedu.edu.dto.LeStudentDto;
 import com.choongang.univ.lifeedu.funding.dto.LeFundingDto;
@@ -133,8 +134,26 @@ public class LeFundingService {
     }
 
     // 10. 펀딩 등록
-    public void writeFunding (LeFundingDto leFundingDto){
+    public void writeFunding(LeFundingDto leFundingDto, MultipartFile thumbnailFile, MultipartFile descImageFile) {
+        // 썸네일 이미지 및 설명 이미지 파일 저장 처리
+        // 썸네일
+        if (thumbnailFile != null && !thumbnailFile.isEmpty()) {
+            // 실제 파일 저장 로직 필요 (예시: /uploads/funding/ 썸네일)
+            String thumbnailUrl = "/uploads/funding/" + thumbnailFile.getOriginalFilename();
+            leFundingDto.setThumbnailUrl(thumbnailUrl);
+            // 파일 저장 로직 생략 (예시)
+        }
+        // 설명 이미지
+        if (descImageFile != null && !descImageFile.isEmpty()) {
+            // 실제 파일 저장 로직 필요 (예시: /uploads/funding/desc/)
+            String descImageUrl = "/uploads/funding/desc/" + descImageFile.getOriginalFilename();
+            // DTO에 저장 (예시: leFundingDto.setDescImageUrl(descImageUrl))
+            // 파일 저장 로직 생략 (예시)
+            // leFundingDto에 descImageUrl 필드가 있으면 set, 없으면 별도 저장 필요
+            // 예시: leFundingDto.setDescImageUrl(descImageUrl);
+        }
         leFundingMapper.insertFunding(leFundingDto);
+        // descImageFile 저장 및 DB연결 필요시 추가
     }
 
 }
