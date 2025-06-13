@@ -10,7 +10,7 @@ public class LeNoticeDto {
     private int adminId;
     private String title;
     private String content;
-    private boolean isFixed;
+    private Boolean isFixed;
     private int readCount;
     private LocalDateTime createdAt;
 }

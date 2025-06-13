@@ -7,9 +7,10 @@ import lombok.Data;
 @Data
 public class InternshipSeminarRoomDto {
     private int id;
-    private int staffId;         
+    private int adminId;         
     private String roomName;
     private String address;
+    private String description;
     private int capacity;
     private String roomImg;
     private LocalDateTime createdAt;

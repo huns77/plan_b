@@ -20,6 +20,7 @@ public interface consultSqlMapper {
     
     //취미관련
     public List<CounselorTypeDto> selectType();
+    public CounselorTypeDto findTypeById(int id);
     //상담사선택
     public List<CounselorDto> selectName();
     public CounselorDto choseCounselor(int id);

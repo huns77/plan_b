@@ -7,15 +7,32 @@ window.addEventListener("DOMContentLoaded", () => {
 });
 
 
+// const studentLoginBtnAction = function () {
+//     const studentLoginBtn = document.getElementById('studentLoginBtn')
+//     studentLoginBtn.onclick = () => {
+//         // 현재 페이지 주소를 encodeURIComponent로 인코딩
+//         const redirectUrl = encodeURIComponent(window.location.pathname + window.location.search);
+//         location.href = `/portal/studentLoginPage?redirectUrl=${redirectUrl}`;
+//     };
+// };
+
+
 const studentLoginBtnAction = function () {
-    const studentLoginBtn = document.getElementById('studentLoginBtn')
+    const studentLoginBtn = document.getElementById('studentLoginBtn');
     studentLoginBtn.onclick = () => {
-        // 현재 페이지 주소를 encodeURIComponent로 인코딩
-        const redirectUrl = encodeURIComponent(window.location.pathname + window.location.search);
-        location.href = `/portal/studentLoginPage?redirectUrl=${redirectUrl}`;
+        // 현재 페이지 전체 경로
+        const currentPath = window.location.pathname;
+        const redirectUrl = encodeURIComponent(currentPath + window.location.search);
+
+        // 평생교육원 페이지라면 exRelationLoginPage, 아니면 studentLoginPage
+        let loginPage = '/portal/studentLoginPage';
+        if (currentPath.startsWith('/exRelation/lifeEduStudent')) {
+            loginPage = '/portal/exRelationLoginPage';
+        }
+
+        location.href = `${loginPage}?redirectUrl=${redirectUrl}`;
     };
 };
-
 
 const centerMap = {
     colJob: 'job',

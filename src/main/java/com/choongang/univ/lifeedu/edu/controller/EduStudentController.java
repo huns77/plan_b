@@ -9,13 +9,12 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
-import com.choongang.univ.lifeedu.edu.dto.LeLectureSectionDto;
 import com.choongang.univ.lifeedu.edu.service.LeEduStudentServiceImpl;
 
 
 @Controller
 @RequestMapping("exRelation/lifeEduStudent")
-public class EduController {
+public class EduStudentController {
 
     @Autowired
     private LeEduStudentServiceImpl leEduStudentService;
@@ -42,7 +41,7 @@ public class EduController {
         Model model,
         @RequestParam("studentId") int studentId) {
 
-            List<Map<String, Object>> lectureApplyData = leEduStudentService.getLectureApplyList();
+            List<Map<String, Object>> lectureApplyData = leEduStudentService.getLectureApplyList(studentId);
 
             model.addAttribute("lectureApplyData", lectureApplyData);
         return "lifeedu/edu/courseApply";

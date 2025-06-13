@@ -53,6 +53,7 @@ public class ConsultAdminController {
 
     @RequestMapping("counselorList")
     public String counselorList(){
+        
         return "barrierFree/consult/counselorList";
     }
 
