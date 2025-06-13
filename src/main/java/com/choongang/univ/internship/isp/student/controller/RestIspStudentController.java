@@ -1,6 +1,8 @@
 package com.choongang.univ.internship.isp.student.controller;
 
 import com.choongang.univ.internship.isp.dto.IspApplicationDto;
+import com.choongang.univ.internship.isp.dto.IspStudentApplicationDto;
+import com.choongang.univ.internship.isp.student.service.IspApplicationServiceImpl;
 import com.choongang.univ.internship.isp.student.service.IspStudentServiceImpl;
 import com.choongang.univ.portal.dto.StudentDto;
 import jakarta.servlet.http.HttpSession;
@@ -18,6 +20,8 @@ import java.util.Map;
 public class RestIspStudentController {
     @Autowired
     private IspStudentServiceImpl ispStudentService;
+    @Autowired
+    private IspApplicationServiceImpl ispApplicationService;
 
     // 로그인 확인
     @RequestMapping("mySessionId")
@@ -36,9 +40,23 @@ public class RestIspStudentController {
     @RequestMapping("myApplication")
     public Map<String, Object> myApplication(HttpSession session, @RequestParam("id") int id) {
         StudentDto studentDto = (StudentDto) session.getAttribute("studentLoginInfo");
-        List<IspApplicationDto> list = ispStudentService.getMyApplicationList(studentDto.getId());
+        List<IspStudentApplicationDto> list = ispStudentService.getMyApplicationList(studentDto.getId());
         Map<String, Object> map = new HashMap<>();
         map.put("result", list);
+        return map;
+    }
+
+    // 신청서 선택하고 실습신청
+    @RequestMapping("confirmApplication")
+    public Map<String, Object> confirmApplication(
+        @RequestParam("recruitId") int recruitId,
+        @RequestParam("studentApplicationId") int studentApplicationId
+    ){
+        Map<String, Object> map = new HashMap<>();
+        
+        ispApplicationService.applyToInternship(recruitId, studentApplicationId);
+        map.put("result", "success");
+        
         return map;
     }
 
