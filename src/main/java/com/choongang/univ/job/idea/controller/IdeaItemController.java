@@ -22,17 +22,17 @@ public class IdeaItemController {
     @Autowired 
     private IdeaServiceImpl ideaService;
 
-    // 아이디어 항목을 등록하는 페이지로 이동
+    
     @RequestMapping("ideaMainPage")
     public String ideaMainPage() {
         return "job/idea/ideaMainPage";
     }
-
+    // 1. 아이디어 등록 폼 이동
     @RequestMapping("itemInsertPage")
     public String itemInsertPage() {
         return "job/idea/ideaInsertPage"; // templates/job/idea/itemInsertPage.html
     }
-
+    // 2. 아이디어 등록 처리
     @RequestMapping("ideaInsertProcess")
         public String ideaInsertProcess(HttpSession session, @ModelAttribute("ideaDto") IdeaDto ideaDto) {
         // 1. 세션에서 로그인한 사용자 정보 꺼내기
@@ -41,26 +41,26 @@ public class IdeaItemController {
             // 로그인 정보가 없으면 로그인 페이지로 리다이렉트
             return "redirect:/login";
         }
-        // ideaDto.setStudentId(studentDto.getId()); // 세션에서 가져온 사용자 ID를 아이디어 DTO에 설정
+        // 아이디어 작성자 ID 설정 (중앙정보에서 가져온 학생 PK)
+        ideaDto.setStudentId(studentDto.getId());
         ideaService.insertIdea(ideaDto);
         return "redirect:/job/idea/ideaMainPage";
     }
 
+    // 4. 아이디어 상세페이지 보기
+    @RequestMapping("ideaDetailPage")
+    public String ideaDetailPage(Model model,@RequestParam("ideaId") int ideaId) {
+        // 1) 해당 ID의 아이디어 하나 가져오기 (Service 호출)
+        IdeaDto idea = ideaService.selectIdeaById(ideaId); // 특정 아이디어 조회
+        // 2) 모델에 담아서 View로 넘기기
+        model.addAttribute("idea", idea);
+        return "job/idea/ideaDetailPage"; // templates/job/idea/ideaDetailPage.html
+    }
+    
     @RequestMapping("ideaListPage")
     public String ideaListPage(Model model) {
         List<IdeaDto> ideaList = ideaService.selectIdeaList(); // 아이디어 목록 조회
         model.addAttribute("ideaList", ideaList); // 모델에 아이디어 목록 추가
         return "job/idea/ideaListPage"; // templates/job/idea/ideaListPage.html
     }
-
-    @RequestMapping("ideaDetailPage")
-    public String ideaDetailPage(Model model,@RequestParam("ideaId") int ideaId) {
-        IdeaDto idea = ideaService.selectIdeaById(ideaId); // 특정 아이디어 조회
-        model.addAttribute("idea", idea);
-        return "job/idea/ideaDetailPage"; // templates/job/idea/ideaDetailPage.html
-    }
-    
 }
-
-
-
