@@ -113,13 +113,15 @@ CREATE TABLE residence_application
     application_room_id INT,
     address             VARCHAR(200),
     requirement         VARCHAR(500),
-    application_status  VARCHAR(1),
-    application_passed  VARCHAR(1),
+    application_status  VARCHAR(50) DEFAULT '서류미확인'
+        CHECK (application_status in ('서류미확인', '서류확인', '서류부적합')),
+    application_passed  VARCHAR(50) DEFAULT '신청'
+        CHECK (application_passed in ('신청', '합격', '불합격')),
     gpa                 DOUBLE,
-    gpa_score           INT,
+    gpa_score           INT         DEFAULT 0,
     distance            DOUBLE,
-    distance_score      INT,
-    created_at          DATETIME DEFAULT NOW()
+    distance_score      INT         DEFAULT 0,
+    created_at          DATETIME    DEFAULT NOW()
 );
 
 DROP TABLE IF EXISTS residence_application_cancel;

@@ -1,6 +1,6 @@
 package com.choongang.univ.hospital.exrelation.controller;
 
-import com.choongang.univ.hospital.dto.HospPTDto;
+import com.choongang.univ.hospital.dto.HospPTWithStudentDto;
 import com.choongang.univ.hospital.exrelation.service.HospExRelService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -19,7 +19,7 @@ public class HospExRelRestController {
     private final HospExRelService hospExRelService;
 
     @GetMapping("waitingPTList")
-    public List<HospPTDto> showWaitingPTList() {
-        return hospExRelService.getWaitingPTList();
+    public List<HospPTWithStudentDto> showWaitingPTList() {
+        return hospExRelService.getWaitingHospPTStudentList();
     }
 }

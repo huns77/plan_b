@@ -14,4 +14,37 @@
     WHERE state = '승인대기';
 </select>
 
+<!-- 지도교수 선택 및 승인 -->
+<update id="updateStateAndProfByRecruitId">
+    UPDATE isp_recruit ir
+    SET state = '승인', professor_id = #{professorId}
+    WHERE ir.id = #{recruitId}
+</update>
+
+<!-- 승인 만 모아오기 -->
+<select id="getAgreeRequestsList" resultType="com.choongang.univ.internship.isp.dto.IspRecruitDto">
+    SELECT * FROM isp_recruit
+    WHERE state = '승인';
+</select>
+
+<!-- 반려 만 모아오기 -->
+<select id="getExceptRequestsList" resultType="com.choongang.univ.internship.isp.dto.IspRecruitDto">
+    SELECT * FROM isp_recruit
+    WHERE state = '반려';
+</select>
+
+<!-- 실습모집글 상태변경 -->
+<update id="changeRecruitState">
+    UPDATE isp_recruit ir
+    SET state = #{state}
+    WHERE ir.id = #{recruitId}
+</update>
+
+<!-- 승인 시 지도교수 지정 -->
+<update id="selectProfLeader">
+    UPDATE isp_recruit ir
+    SET professor_id = #{professorId}
+    WHERE ir.id = #{recruitId};
+</update>
+
 </mapper>
