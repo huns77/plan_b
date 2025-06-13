@@ -32,7 +32,6 @@ public class LeEduAdminServiceImpl {
         String newAccountName = "le_s" + relationId;
 
         leEduAdminSqlMapper.setExRelationAccountName(relationId, newAccountName);
-
         leStudentDto.setRelationId(relationId);
         leEduAdminSqlMapper.registerStudent(leStudentDto);
 

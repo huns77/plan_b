@@ -10,9 +10,11 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import com.choongang.univ.internship.isp.dto.IspApplicationDto;
+import com.choongang.univ.internship.isp.dto.IspApplicationFormWrapper;
 import com.choongang.univ.internship.isp.dto.IspCertificationDto;
 import com.choongang.univ.internship.isp.dto.IspLanguageDto;
 import com.choongang.univ.internship.isp.student.service.IspApplicationServiceImpl;
+import com.choongang.univ.portal.dto.ExRelationDto;
 import com.choongang.univ.portal.dto.StudentDto;
 
 import jakarta.servlet.http.HttpSession;
@@ -29,14 +31,20 @@ public class IspApplicationController {
     public String createApplicationProcess(
         HttpSession session,
         Model model,
-        @ModelAttribute IspApplicationDto ispApplicationDto,
-        @ModelAttribute List<IspCertificationDto> ispCertificationDtos,
-        @ModelAttribute List<IspLanguageDto> ispLanguageDtos
+        @ModelAttribute IspApplicationFormWrapper formWrapper
     ){
+
         StudentDto studentDto = (StudentDto)session.getAttribute("studentLoginInfo");
+        if (studentDto == null) {
+            return "/portal/auth/login/studentLoginPage";  // 세션에 로그인 정보 없음
+        }
+        
         model.addAttribute("studentDto", studentDto);
 
-        ispApplicationService.createApplicationAllData(ispApplicationDto, ispCertificationDtos, ispLanguageDtos);
+        ispApplicationService.createApplicationAllData(
+            formWrapper.getIspApplicationDto(), 
+            formWrapper.getIspCertificationDtos(),
+            formWrapper.getIspLanguageDtos());
 
         return "redirect:/internship/isp/student/applicationManagement";
     }
