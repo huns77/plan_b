@@ -24,5 +24,5 @@ public interface BarrierfreeRentalSqlMapper {
 
     public List<Map<String, Object>> selectByCategoryId(int categoryId);
 
-
+    public void insertEquiupment(BfRentalEquipmentDto params);
 }

@@ -21,4 +21,6 @@ public List<InternshipCounselScheduleDto> availableAllTime();
 public void resisterCounselTime(InternshipCounselTimeDto internshipCounselTimeDto);
 
 public List<InternshipCounselTimeDto> allCounselTime();
+
+public InternshipCounselTimeDto findCounselTimeByCounselTimeId(int counselTimeId);
 }

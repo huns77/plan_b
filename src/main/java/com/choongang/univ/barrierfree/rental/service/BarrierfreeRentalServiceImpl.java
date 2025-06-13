@@ -113,4 +113,8 @@ public class BarrierfreeRentalServiceImpl {
         return barrierfreeRentalSqlMapper.selectByCategoryId(categoryId);
     }
 
+    // insert 쿼리
+    public void registerEquipment(BfRentalEquipmentDto params) {
+        barrierfreeRentalSqlMapper.insertEquiupment(params);
+    }
 }

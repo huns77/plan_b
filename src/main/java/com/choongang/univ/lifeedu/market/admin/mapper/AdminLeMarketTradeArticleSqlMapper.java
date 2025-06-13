@@ -1,0 +1,46 @@
+package com.choongang.univ.lifeedu.market.admin.mapper;
+
+import java.util.List;
+
+import org.apache.ibatis.annotations.Mapper;
+
+import com.choongang.univ.lifeedu.market.dto.LeMarketTradeArticleDto;
+
+@Mapper
+public interface AdminLeMarketTradeArticleSqlMapper {
+    // 판매게시글
+    public void createTradeArticle(LeMarketTradeArticleDto leMarketTradeArticleDto);
+    public List<LeMarketTradeArticleDto> findAllTradeArticles();
+
+    public LeMarketTradeArticleDto findTradeArticleById (int id);
+
+    public void increaseReadCount(int id);
+
+    public void deleteArticleById(int id);
+
+    public void updateArticleById(LeMarketTradeArticleDto leMarketTradeArticleDto);
+
+        // 가격 높은순
+    public List<LeMarketTradeArticleDto> findAllTradeArticlesByPriceDesc();
+        // 가격 낮은순
+    public List<LeMarketTradeArticleDto> findAllTradeArticlesByPriceAsc();
+
+    // 판매글 검색
+        // 상품명
+        // 내용
+        // 판매중
+        // 판매완료
+
+    // 판매 사진첨부
+
+    // 찜
+
+        // 찜 목록
+
+        // 찜 삭제
+
+    
+    // 쪽지
+
+        // 쪽지삭제
+}
