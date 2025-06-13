@@ -13,6 +13,9 @@ public class JobReserveAdminController {
         return "job/reserve/admin/mainPage";
     }
 
-    
+    @RequestMapping("resgisterPage")
+    public String resgisterPage(){
+        return "job/reserve/admin/resgisterPage";
+    }
 
 }
