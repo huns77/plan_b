@@ -11,22 +11,26 @@
     <!-- 학생별로 수강 중인 강의 목록 찾는 쿼리 -->
     <select id="findEnrollmentInProgressListByStudent">
         select le.* from le_enrollment le
-        inner join le_student ls 
-        on ls.id = le.student_id
+        inner join le_payment lp 
+        on lp.enrollment_id = le.id
         inner join le_lecture_section lls 
         on lls.id = le.lecture_section_id
-        where ls.id = #{studentId} and lls.start_date &lt;= curdate() and lls.end_date &gt; curdate()
-        and le.is_passed = 0 and le.active = 0
+        where le.student_id = #{studnetId} and lp.status = 'PAID' 
+        and le.active = 0 
+        and le.is_passed = 0
+        and lls.start_date &lt; CURDATE() and lls.end_date &gt; CURDATE()
     </select>
 
     <!-- 학생별로 수강 대기 중인 강의 목록 찾는 쿼리 -->
     <select id="findEnrollmentWatingListByStudent">
         select le.* from le_enrollment le
-        inner join le_payment lp
+        inner join le_payment lp 
         on lp.enrollment_id = le.id
         inner join le_lecture_section lls 
         on lls.id = le.lecture_section_id
-        where le.student_id = 1 and lls.start_date &gt; curdate() and le.is_passed = 0
+        where le.student_id = #{studnetId}
+        and le.active = 0 and le.is_passed = 0
+        and lls.start_date &gt; CURDATE()
     </select>
 
     <!-- 학생별로 수강 완료 강의 목록 찾는 쿼리  -->
@@ -36,7 +40,7 @@
         on lp.enrollment_id = le.id
         inner join le_lecture_section lls 
         on lls.id = le.lecture_section_id
-        where le.student_id = 1 and lls.end_date &lt; curdate() and le.is_passed = 1 and active = 0
+        where le.student_id = #{studentId} and lls.end_date &lt; curdate() and le.is_passed = 1 and active = 0
     </select>
 
     <!-- id로 분반 정보 찾는 쿼리 -->
@@ -60,22 +64,26 @@
     <!-- 학생별로 수강 중인 강의 개수 찾는 쿼리 -->
     <select id="findEnrollmentInProgressCountByStudent">
         select count(*) from le_enrollment le
-        inner join le_student ls 
-        on ls.id = le.student_id
+        inner join le_payment lp 
+        on lp.enrollment_id = le.id
         inner join le_lecture_section lls 
         on lls.id = le.lecture_section_id
-        where ls.id = #{studentId} and lls.start_date &lt;= curdate() and lls.end_date &gt; curdate()
-        and le.is_passed = 0 and le.active = 0
+        where le.student_id = #{studnetId} and lp.status = 'PAID' 
+        and le.active = 0 
+        and le.is_passed = 0
+        and lls.start_date &lt; CURDATE() and lls.end_date &gt; CURDATE()
     </select>
 
     <!-- 학생 별로 수강 대기 중인 강의 개수 찾는 쿼리 -->
     <select id="findEnrollmentWaitingCountByStudent">
         select count(*) from le_enrollment le
-        inner join le_payment lp
+        inner join le_payment lp 
         on lp.enrollment_id = le.id
         inner join le_lecture_section lls 
         on lls.id = le.lecture_section_id
-        where le.student_id = 1 and lls.start_date &gt; curdate() and le.is_passed = 0
+        where le.student_id = #{studnetId}
+        and le.active = 0 and le.is_passed = 0
+        and lls.start_date &gt; CURDATE()
     </select>
 
     <!-- 학생 별로 수강 완료 강의 찾는 쿼리 -->
@@ -85,7 +93,7 @@
         on lp.enrollment_id = le.id
         inner join le_lecture_section lls 
         on lls.id = le.lecture_section_id
-        where le.student_id = 1 and lls.end_date &lt; curdate() and le.is_passed = 1 and active = 0
+        where le.student_id = #{studentId} and lls.end_date &lt; curdate() and le.is_passed = 1 and active = 0
     </select>
 
     <!-- 수강id로 납부 정보 찾기 -->
@@ -141,4 +149,28 @@
         where le.lecture_section_id = #{lectureSectionId}
         and le.is_passed = 0 and le.active = 0
     </select>
+
+    <!-- 강의 신청했는지 확인 -->
+    <select id="findCheckLectureApplied">
+        select count(*) from le_enrollment le 
+        where le.student_id = #{studentId} and le.lecture_section_id = #{lectureSectionId}
+    </select>
+
+    <!-- 수강 신청 들어가는 쿼리 -->
+    <insert id="insertEnrollment">
+        <selectKey keyProperty="id" resultType="int" order="AFTER">
+            SELECT LAST_INSERT_ID()
+        </selectKey>
+        insert into le_enrollment (student_id, lecture_section_id)
+        values (#{studentId}, #{lectureSectionId})
+    </insert>
+
+    <!-- 수강 신청 시 납부 테이블 삽입 들어가는 쿼리 -->
+    <select id="insertPayment">
+        insert into le_payment(enrollment_id)
+        values(#{enrollmentId})
+    </select>
+
+    
+
 </mapper>

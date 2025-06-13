@@ -32,9 +32,43 @@ public class ResidenceCommunityService {
 
     }
 
+    public ResidenceCommunityBoardDto findBoardInfo(int boardId) {
+
+        return residenceCommunitySqlMapper.findBoardInfo(boardId);
+
+    }
+
     public List<ResidenceCommunityBoardDto> findAllBoardInfos() {
 
         return residenceCommunitySqlMapper.findAllBoardInfos();
+
+    }
+
+    public void writeArticleOn1stBoard(int residenceCommunityUserId, String title, String content, 
+    String isTitlePublicOnMainPage, String isUserResidenceInfoPublic, String isProfileOfArticleWriterPublic) {
+
+        residenceCommunitySqlMapper.writeArticleOn1stBoard(residenceCommunityUserId, title, content, 
+        isTitlePublicOnMainPage, isUserResidenceInfoPublic, isProfileOfArticleWriterPublic);
+
+    }
+
+    public void writeArticleOn2ndBoard(int residenceCommunityUserId, String title, String content,
+    String isTitlePublicOnMainPage, String isUserResidenceInfoPublic, String isProfileOfArticleWriterPublic,
+    String areItemsRegistered, String isSharingEnded) {
+
+        residenceCommunitySqlMapper.writeArticleOn2ndBoard(residenceCommunityUserId, title, content,
+        isTitlePublicOnMainPage, isUserResidenceInfoPublic, isProfileOfArticleWriterPublic,
+        areItemsRegistered, isSharingEnded);
+
+    }
+
+    public void writeArticleOn3rdBoard(int residenceCommunityUserId, String title, String content,
+    String isTitlePublicOnMainPage, String isUserResidenceInfoPublic, String isProfileOfArticleWriterPublic,
+    String isMemberRecruitingInfoRegistered, String isMemberRecruitingEnded) {
+
+        residenceCommunitySqlMapper.writeArticleOn3rdBoard(residenceCommunityUserId, title, content,
+        isTitlePublicOnMainPage, isUserResidenceInfoPublic, isProfileOfArticleWriterPublic,
+        isMemberRecruitingInfoRegistered, isMemberRecruitingEnded);
 
     }
 

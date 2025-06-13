@@ -3,6 +3,7 @@ package com.choongang.univ.lifeedu.edu.mapper;
 import java.util.List;
 
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 
 import com.choongang.univ.lifeedu.edu.dto.LeEnrollmentDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLectureDto;
@@ -66,4 +67,16 @@ public interface LeEduStudentSqlMapper {
 
     // 수강 신청 인원 수 찾기
     public int findLectureApplyCountPeople(int lectureSectionId);
+
+    // 수강 신청했는지 확인
+    public int findCheckLectureApplied(
+        @Param("studentId") int studentId, 
+        @Param("lectureSectionId") int lectureSectionId);
+
+    // 수강 신청
+    public void insertEnrollment(
+        LeEnrollmentDto leEnrollmentDto);
+    
+    // 수강 신청 시 납부 테이블 정보 들어가는 메소드
+    public void insertPayment(int enrollmentId);
 }

@@ -112,7 +112,7 @@ public class LeEduStudentServiceImpl {
     }
 
     // 수강 신청 강의 목록 불러오기
-    public List<Map<String, Object>> getLectureApplyList() {
+    public List<Map<String, Object>> getLectureApplyList(int studentId) {
         List<Map<String, Object>> dataList = new ArrayList<>();
 
         List<LeLectureSectionDto> leLectureSectionDtoList = leEduStudentSqlMapper.findLectureApplyList();
@@ -124,21 +124,28 @@ public class LeEduStudentServiceImpl {
             LeLecturerDto leLecturerDto = leEduStudentSqlMapper.findLecturerById(leLectureDto.getLecturerId());
             int lectureAppliedPeople = leEduStudentSqlMapper.findLectureApplyCountPeople(leLectureSectionDto.getId());
 
+            boolean enrollmentLectureStatus;
+
+
+            if(leEduStudentSqlMapper.findCheckLectureApplied(studentId, leLectureSectionDto.getId()) > 0) {
+                enrollmentLectureStatus = true;
+            }
+            else {
+                enrollmentLectureStatus = false;
+            }
+
+
             map.put("leLectureSectionDto", leLectureSectionDto);
             map.put("leLectureDto", leLectureDto);
             map.put("leLecturerDto", leLecturerDto);
             map.put("lectureAppliedPeople", lectureAppliedPeople);
+            map.put("enrollmentLectureStatus", enrollmentLectureStatus);
 
             dataList.add(map);
         }
 
         return dataList;
     }
-
-    // 납부 id로 납부 정보 가져오기
-    // public LePaymentDto getPaymentData(int id) {
-    //     return leEduStudentSqlMapper.findPaymentById(id);
-    // }
 
     // 신청한 강의 결제 정보 가져오기
     public Map<String, Object> getPaymentData(int paymentId) {
@@ -222,5 +229,30 @@ public class LeEduStudentServiceImpl {
         map.put("leLectureDto", leLectureDto);
 
         return map;
+    }
+
+    // 신청할 강의 정보 가져오기
+    public Map<String, Object> getEnrollmentLectureData(int lectureSectionId) {
+        Map<String, Object> map = new HashMap<>();
+
+        LeLectureSectionDto leLectureSectionDto = leEduStudentSqlMapper.findLectureSectionById(lectureSectionId);
+        LeLectureDto leLectureDto = leEduStudentSqlMapper.findLectureById(leLectureSectionDto.getLectureId());
+        LeLecturerDto leLecturerDto = leEduStudentSqlMapper.findLecturerById(leLectureDto.getLecturerId());
+
+        map.put("leLectureSectionDto", leLectureSectionDto);
+        map.put("leLectureDto", leLectureDto);
+        map.put("leLecturerDto", leLecturerDto);
+
+        return map;
+    }
+
+    // 수강 신청
+    public void enrollmentInLecture(LeEnrollmentDto leEnrollmentDto) {
+        leEduStudentSqlMapper.insertEnrollment(leEnrollmentDto);
+
+        // LeEnrollmentDto leEnrollmentDto = leEduStudentSqlMapper.findEnrollmentById(enrollmentId);
+        System.out.println(leEnrollmentDto);
+
+        leEduStudentSqlMapper.insertPayment(leEnrollmentDto.getId());
     }
 }

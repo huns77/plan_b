@@ -17,7 +17,7 @@ public class ResidenceCommunityArticleOf2ndBoardDto {
     private String content;
     private String isTitlePublicOnMainPage;
     private String isUserResidenceInfoPublic;
-    private String isProfilePublicOnArticlePage;
+    private String isProfileOfArticleWriterPublic;
     private String areItemsRegistered;
     private String isSharingEnded;
 
