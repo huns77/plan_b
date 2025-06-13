@@ -62,6 +62,26 @@
         )
     </insert>
 
+    <update id="updateRecruitment">
+        UPDATE job_career_recruitment_posting SET
+            employment_type_id = #{employmentTypeId},
+            title = #{title},
+            apply_deadline = #{applyDeadline},
+            recruit_count = #{recruitCount},
+            job_description = #{jobDescription},
+            address = #{address},
+            qualification = #{qualification},
+            preference = #{preference},
+            weekly_work_days = #{weeklyWorkDays},
+            work_start_time = #{workStartTime},
+            work_end_time = #{workEndTime},
+            salary_type = #{salaryType},
+            salary = #{salary},
+            benefit = #{benefit},
+            link = #{link}
+        WHERE id = #{id};
+    </update>
+
     <insert id="registerRecruitmentWorkCategory">
         INSERT INTO job_career_recruitment_work_category (
             recruitment_id, middle_work_category_id
@@ -69,6 +89,24 @@
             #{recruitmentId}, #{middleWorkCategoryId}
         )
     </insert>
+
+    <select id="findRecruitmentWorkCategory">
+        SELECT * FROM job_career_recruitment_work_category WHERE recruitment_id = #{recruitmentId}
+    </select>
+
+    <select id="findWorkMiddleCategoryById">
+        SELECT * FROM job_career_middle_work_category WHERE id = #{middleCategoryId}
+    </select>
+
+
+    <select id="findWorkMajorCategoryById">
+        SELECT * FROM job_career_major_work_catgory WHERE id = #{majorCategoryId}
+    </select>
+    <!-- 직무 대분류에 해당하는 모든 중분류 가져오기 -->
+    <select id="findWorkMiddleCategoryByMajorCategoryId">
+        SELECT * FROM job_career_middle_work_category WHERE major_category_id = #{majorCategoryId}
+    </select>
+
 
     <!-- 외부 관계자(중앙테이블) 쪽에 해당하는 외부 기업의 디티오 가져오기 -->
     <select id="findExternalCompanyByRelationId">
@@ -115,6 +153,10 @@
 
     <delete id="deleteRecruitmentById">
         DELETE FROM job_career_recruitment_posting WHERE id = #{recruitmentId}
+    </delete>
+
+    <delete id="deleteRecruitmentWorkCategoryById">
+        DELETE FROM job_career_recruitment_work_category WHERE recruitment_id = #{recruitmentId}
     </delete>
 
     <update id="updateRecruitmentIsEndById">

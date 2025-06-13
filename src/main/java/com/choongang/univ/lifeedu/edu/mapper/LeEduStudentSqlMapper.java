@@ -28,11 +28,14 @@ public interface LeEduStudentSqlMapper {
     // 강사 id로 강사 정보 찾기
     public LeLecturerDto findLecturerById(int id);
 
-    // 납부 id로 납부 정보 찾기
-    public LePaymentDto findPaymentById(int enrollmentId);
+    // 수강 id로 납부 정보 찾기
+    public LePaymentDto findPaymentByEnrollmentId(int enrollmentId);
 
     // 수강 id로 수강 정보 찾기
     public LeEnrollmentDto findEnrollmentById(int id);
+
+    // 납부 id로 납부 정보 찾기
+    public LePaymentDto findPaymentById(int id);
 
     //////////////
 

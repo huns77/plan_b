@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import com.choongang.univ.lifeedu.edu.dto.LeStudentDto;
 import com.choongang.univ.lifeedu.market.dto.LeMarketArticleDto;
-import com.choongang.univ.lifeedu.market.service.LeMarketArticleService;
+import com.choongang.univ.lifeedu.market.service.LeMarketNoticeArticleService;
 
 import jakarta.servlet.http.HttpSession;
 
@@ -20,7 +20,7 @@ import jakarta.servlet.http.HttpSession;
 @RequestMapping("exRelation/lifeEduStudent/market")
 public class LeMarketController {
     @Autowired
-    private LeMarketArticleService articleService;
+    private LeMarketNoticeArticleService articleService;
 
     // 일반게시글
     // 게시판 카데고리별 보여주기

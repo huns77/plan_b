@@ -1,5 +1,6 @@
 package com.choongang.univ.internship.isp.student.controller;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -8,6 +9,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.RequestMapping;
 
+import com.choongang.univ.internship.isp.dto.IspStudentApplicationDto;
 import com.choongang.univ.internship.isp.student.service.IspApplicationServiceImpl;
 import com.choongang.univ.internship.isp.student.service.IspStudentServiceImpl;
 import com.choongang.univ.portal.dto.ExRelationDto;
@@ -52,8 +54,24 @@ public class IspStudentController {
         return "/internship/isp/student/detailInternshipInfo";
     }
 
+    // 신청서 관리 페이지
     @RequestMapping("applicationManagement")
     public String applicationManagement(HttpSession session, Model model){
+        StudentDto studentDto = (StudentDto)session.getAttribute("studentLoginInfo");
+        
+        List<IspStudentApplicationDto> applicationList = ispApplicationService.myApplicationList(studentDto.getId());
+        model.addAttribute("applicationList", applicationList);
+
+        int applicationCount = ispApplicationService.myApplicationCount(studentDto.getId());
+        model.addAttribute("applicationCount", applicationCount);
+        
+        Map<Integer, Integer> supportCountMap = new HashMap<>();
+        for (IspStudentApplicationDto application : applicationList) {
+            int count = ispApplicationService.applicationSupportCount(application.getId());
+            supportCountMap.put(application.getId(), count);
+        }
+        model.addAttribute("applyCount", supportCountMap);
+        
 
         return "/internship/isp/student/applicationManagement";
     }
