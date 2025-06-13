@@ -1,7 +1,115 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
-<mapper namespace="com.choongang.univ.barrierfree.rental.mapper"> 
+<mapper namespace="com.choongang.univ.barrierfree.rental.mapper.BarrierfreeRentalSqlMapper"> 
+
+<select id="findGroupedEquipmentByDisability" resultType="map">
+    SELECT dt.disabled_name AS disabilityType,
+        ec.category_name AS categoryName,
+        COUNT(*) AS quantity
+    FROM bf_rental_equipment e
+    JOIN bf_rental_equipment_category ec ON e.category_id = ec.category_id
+    JOIN bf_rental_disabled_type dt ON ec.disabled_id = dt.disabled_id
+    GROUP BY dt.disabled_name, ec.category_name
+    ORDER BY dt.disabled_id, ec.category_name;
+</select>
+
+
+
+<!-- 전체 리스트 불러오기 -->
+<select id="findAllEquipment" resultType="com.choongang.univ.barrierfree.rental.dto.BfRentalEquipmentDto">
+    SELECT * FROM bf_rental_equipment
+</select>
+
+<!-- 기기 카테고리 id, name가져오기 -->
+<select id="findAllCategories" resultType="com.choongang.univ.barrierfree.rental.dto.BfRentalEquipmentCategoryDto">
+    SELECT category_id, category_name FROM bf_rental_equipment_category brec;
+</select>
+
+<!-- 기기 카테고리별로 리스트, 장애유형, 개수 불러오기 -->
+<select id="findEquipmentsByDisabledType" resultType="map">
+
+    SELECT 
+        c.category_name,
+        d.disabled_name,
+        COUNT(e.equipment_id) AS equipment_count
+    FROM bf_rental_equipment e
+    JOIN bf_rental_equipment_category c ON e.category_id = c.category_id
+    JOIN bf_rental_disabled_type d ON c.disabled_id = d.disabled_id
+    WHERE c.disabled_id = #{disabledId}
+    GROUP BY c.category_name, d.disabled_name
+
+</select>
+
+<select id="selectAllEquipments" resultType="map">
+    SELECT 
+        c.category_name,
+        d.disabled_name,
+        c.category_id,
+        COUNT(e.equipment_id) AS equipment_count
+    FROM bf_rental_equipment e
+    JOIN bf_rental_equipment_category c ON e.category_id = c.category_id
+    JOIN bf_rental_disabled_type d ON c.disabled_id = d.disabled_id
+    GROUP BY c.category_name, d.disabled_name
+    ORDER BY d.disabled_id
+</select>
+
+<select id="selectByCategoryId" resultType="map">
+    SELECT 
+        e.equipment_id,
+        e.photo,
+        e.status,
+        c.category_name,
+        t.disabled_name
+    FROM bf_rental_equipment e
+    INNER JOIN bf_rental_equipment_category c ON e.category_id = c.category_id
+    INNER JOIN bf_rental_disabled_type t ON c.disabled_id = t.disabled_id
+    WHERE e.category_id = #{categoryId}
+</select>
+
+<insert id="insertEquiupment">
+    INSERT INTO bf_rental_equipment (
+        category_id,
+        photo,
+        remark,
+        status,
+        factory,
+        purchase_date,
+        size,
+        weight,
+        color,
+        requires_power,
+        has_cable,
+        needs_reset,
+        needs_internet,
+        accessory,
+        features,
+        barcode_number,
+        country_of_origin,
+        owning_department
+    )
+    VALUES (
+        #{categoryId},
+        #{photo},
+        #{remark},
+        #{status},
+        #{factory},
+        #{purchaseDate},
+        #{size},
+        #{weight},
+        #{color},
+        #{requiresPower},
+        #{hasCable},
+        #{needsReset},
+        #{needsInternet},
+        #{accessory},
+        #{features},
+        #{barcodeNumber},
+        #{countryOfOrigin},
+        #{owningDepartment}
+    )
+</insert>
+
 
 
 </mapper>

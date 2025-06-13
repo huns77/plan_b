@@ -9,8 +9,8 @@ import lombok.Data;
 public class IspCertificationDto {
     private int id;
     private int studentApplicationId;
-    private String organizationId;
+    private String organizationName;
     private String certificateName;
-    private LocalDate passDate;
+    private LocalDate certiPassDate;
     private LocalDateTime createdAt;
 }

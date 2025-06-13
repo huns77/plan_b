@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>편의시설 추천</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <style>
+        .carousel-wrapper {
+            position: relative;
+            padding: 0 40px;
+            /* 👈 좌우 마진 추가 */
+        }
+
+        .carousel-inner-custom {
+            display: flex;
+            overflow: hidden;
+            scroll-behavior: smooth;
+        }
+
+        .facility-card {
+            flex: 0 0 auto;
+            width: 240px;
+            margin-right: 20px;
+            border: none;
+            /* 테두리 제거 */
+            box-shadow: none;
+        }
+
+        .facility-card img {
+            width: 100%;
+            /* 카드에 꽉차게 */
+            height: 220px;
+            /* 원하던 테두리 영역만큼 늘리기 */
+            object-fit: cover;
+            border-radius: 12px;
+            /* 모서리 둥글게 */
+        }
+
+        .facility-card .card-body p {
+            font-size: 1rem;
+            /* 기존 small 대신 더 크게 */
+            font-weight: 700;
+            /* 약간 굵게 (선택) */
+        }
+
+        .carousel-arrow {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: white;
+            border: 1px solid #ccc;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            text-align: center;
+            line-height: 28px;
+            cursor: pointer;
+            z-index: 1;
+        }
+
+        .carousel-arrow.left {
+            left: -10px;
+        }
+
+        .carousel-arrow.right {
+            right: -10px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container-fluid d-flex flex-column min-vh-100" style="padding:0; width: 1440px;">
+        <!-- 글로벌네비 -->
+        <div class="row gx-0">
+            <div class="col-12">
+                <!-- topbar 사용 -->
+                <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
+            </div>
+        </div>
+
+        <!-- 상단 네이비 배너 영역 -->
+        <div class="bg-primary text-white text-center py-4">
+            <h4>당신을 위한 <strong>서울 추천 편의시설</strong></h4>
+            <button class="btn btn-light btn-sm mt-2 me-2">다른 지역 선택</button>
+            <button class="btn btn-outline-light btn-sm mt-2">현 위치로 설정</button>
+        </div>
+
+        <!-- 설명 텍스트 -->
+        <div class="text-center text-muted my-2">
+            내 근처 시설을 추천받고 싶다면 브라우저의 위치권한을 허용해주세요
+        </div>
+
+        <!-- 추천 시설 목록 -->
+        <div class="container my-4 bg-white rounded-4 p-4 shadow-sm" style="max-width: 980px;">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="mb-0">#노포 <span class="text-muted fs-6">(44)</span></h5>
+                <a href="#" class="btn btn-sm btn-light">자세히 보기</a>
+            </div>
+
+            <div class="carousel-wrapper">
+                <div class="carousel-arrow left" onclick="scrollCarousel(-1)">&#9664;</div>
+                <div class="carousel-arrow right" onclick="scrollCarousel(1)">&#9654;</div>
+
+                <div id="carouselInner" class="carousel-inner-custom">
+                    <div class="card facility-card">
+                        <img src="C:\Workspace\SpringWorkspace\demo1\src\main\resources\static\img\whatever1.png"
+                            class="card-img-top" alt="..." />
+                        <div class="card-body p-2 text-center">
+                            <p class="mb-0 small">대련집</p>
+                        </div>
+                    </div>
+
+                    <div class="card facility-card">
+                        <img src="C:\Workspace\SpringWorkspace\demo1\src\main\resources\static\img\whatever1.png"
+                            class="card-img-top" alt="..." />
+                        <div class="card-body p-2 text-center">
+                            <p class="mb-0 small">애성회관 한우곰탕</p>
+                        </div>
+                    </div>
+
+                    <div class="card facility-card">
+                        <img src="C:\Workspace\SpringWorkspace\demo1\src\main\resources\static\img\whatever1.png"
+                            class="card-img-top" alt="..." />
+                        <div class="card-body p-2 text-center">
+                            <p class="mb-0 small">영춘옥</p>
+                        </div>
+                    </div>
+
+                    <div class="card facility-card">
+                        <img src="C:\Workspace\SpringWorkspace\demo1\src\main\resources\static\img\whatever1.png"
+                            class="card-img-top" alt="..." />
+                        <div class="card-body p-2 text-center">
+                            <p class="mb-0 small">청진옥</p>
+                        </div>
+                    </div>
+
+                    <div class="card facility-card">
+                        <img src="C:\Workspace\SpringWorkspace\demo1\src\main\resources\static\img\whatever1.png"
+                            class="card-img-top" alt="..." />
+                        <div class="card-body p-2 text-center">
+                            <p class="mb-0 small">대성옥</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- 푸터 -->
+        <div class="row gx-0">
+        <div class="col-12">
+            <!-- footer 사용 -->
+            <div th:replace="~{common/studentFooter::studentFooter}"></div>
+        </div>
+    </div>
+    </div>
+    <script>
+        function scrollCarousel(direction) {
+            const carousel = document.getElementById('carouselInner');
+            const cardWidth = 260; // 카드 폭 + 여백
+            carousel.scrollBy({ left: direction * cardWidth * 4, behavior: 'smooth' });
+        }
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
+        crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

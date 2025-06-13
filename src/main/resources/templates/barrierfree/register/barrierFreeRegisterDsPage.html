@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="kr" xmlns:th="http://www.thymeleaf.org">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
 
 <!-- 장애학생 등록 페이지 -->
 
@@ -10,104 +10,131 @@
         integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
     <title>barrierFreeStudentPage</title>
     <script>
-        document.addEventListener('DOMContentLoaded', function() {
-        document.addEventListener('click', function(e) {
-            if (e.target && e.target.classList.contains('add-btn')) {
-                e.preventDefault();
-                const container = document.getElementById('container');
-                const originalBox = e.target.closest('.custom-border-box');
-                
-                // 복제
-                const newBox = originalBox.cloneNode(true);
-                
-                // 복제된 박스 초기화
-                const checkbox = newBox.querySelector('input[type="checkbox"]');
-                checkbox.checked = false;
+    document.addEventListener('DOMContentLoaded', function () {
+    // 박스 추가 버튼 클릭 이벤트
+    document.addEventListener('click', function (e) {
+        if (e.target && e.target.classList.contains('add-btn')) {
+            e.preventDefault();
+            const container = document.getElementById('container');
+            const originalBox = e.target.closest('.custom-border-box');
 
-                const selects = newBox.querySelectorAll('select');
-                selects.forEach(sel => sel.selectedIndex = 0);
+            // 복제
+            const newBox = originalBox.cloneNode(true);
 
-                // 새 박스 마지막에 추가
-                container.appendChild(newBox);
+            // 복제된 박스 초기화
+            const checkbox = newBox.querySelector('input[type="checkbox"]');
+            if (checkbox) checkbox.checked = false;
+
+            const selects = newBox.querySelectorAll('select');
+            selects.forEach(sel => sel.selectedIndex = 0);
+
+            container.appendChild(newBox);
+        }
+    });
+
+    // 폼 제출 이벤트
+    const form = document.getElementById('disabilityForm');
+    const guardianPhoneInput = document.getElementById('guardianPhone');
+    const documentUploadInput = document.getElementById('documentUpload');
+
+    form.addEventListener('submit', function (e) {
+        e.preventDefault(); // 기본 제출 막기
+
+        // 보호자 전화번호 확인
+        if (!guardianPhoneInput.value.trim()) {
+            alert('보호자 전화번호를 반드시 입력해주세요.');
+            guardianPhoneInput.focus();
+            return;
+        }
+
+        // 증명서 파일 확인
+        if (!documentUploadInput.files || documentUploadInput.files.length === 0) {
+            alert('장애인 증명서를 반드시 업로드해주세요.');
+            documentUploadInput.focus();
+            return;
+        }
+
+        // FormData 생성
+        const tempForm = new FormData();
+
+        // hidden input 추가 (예: findStdId)
+        const hiddenInputs = form.querySelectorAll('input[type="hidden"]');
+        hiddenInputs.forEach(input => {
+            tempForm.append(input.name, input.value);
+        });
+
+        // 장애 등록 체크박스 및 선택값 확인
+        const boxes = document.querySelectorAll('.custom-border-box');
+        let hasChecked = false;
+        let checkedIndex = 0;
+
+        try {
+            boxes.forEach(box => {
+                const checkbox = box.querySelector('input[type="checkbox"]');
+                const selects = box.querySelectorAll('select');
+
+                if (checkbox && checkbox.checked) {
+                    hasChecked = true;
+
+                    const type = selects[0];
+                    const level = selects[1];
+
+                    if (!type.value || !level.value) {
+                        alert('체크된 항목의 장애 유형과 장애 정도를 모두 선택해주세요.');
+                        throw 'validation error';
+                    }
+
+                    tempForm.append(`disabilities[${checkedIndex}].typeId`, type.value);
+                    tempForm.append(`disabilities[${checkedIndex}].levelId`, level.value);
+                    checkedIndex++;
+                }
+            });
+        } catch (err) {
+            return;
+        }
+
+        if (!hasChecked) {
+            alert('최소 하나 이상의 장애 항목을 체크하고, 유형과 정도를 모두 선택해야 합니다.');
+            return;
+        }
+
+        // 필수 항목 모두 통과하면 FormData에 추가
+        tempForm.append('parPhone', guardianPhoneInput.value.trim()); // name 속성 맞춤
+        tempForm.append('file', documentUploadInput.files[0]); // 서버에 맞게 'file'로 변경
+
+        // 실제 전송
+        fetch(form.action, {
+            method: 'POST',
+            body: tempForm
+        })
+        .then(res => {
+            if (res.ok) {
+                // alert('등록이 완료되었습니다.');
+                window.location.href = "/barrierFree/register/barrierFreeCompletePage";
+            } else {
+                alert('오류가 발생했습니다.');
             }
+        })
+        .catch(e => {
+            console.error(e);
+            alert('알 수 없는 오류가 발생했습니다.');
         });
     });
-        document.addEventListener('DOMContentLoaded', function () {
-            const form = document.getElementById('disabilityForm');
-            const guardianPhoneInput = document.getElementById('guardianPhone');
-            const documentUploadInput = document.getElementById('documentUpload');
-
-            form.addEventListener('submit', function (e) {
-                e.preventDefault(); // 기본 제출 막기
-
-                // 보호자 전화번호 확인
-                if (!guardianPhoneInput.value.trim()) {
-                    alert('보호자 전화번호를 반드시 입력해주세요.');
-                    guardianPhoneInput.focus();
-                    return;
-                }
-
-                // 증명서 파일 확인
-                if (!documentUploadInput.files || documentUploadInput.files.length === 0) {
-                    alert('장애인 증명서를 반드시 업로드해주세요.');
-                    documentUploadInput.focus();
-                    return;
-                }
-
-                // 장애 등록 체크박스 및 선택값 확인
-                const boxes = document.querySelectorAll('.custom-border-box');
-                const tempForm = new FormData();
-
-                let hasChecked = false;
-                let checkedIndex = 0;
-
-                boxes.forEach(box => {
-                    const checkbox = box.querySelector('input[type="checkbox"]');
-                    const type = box.querySelector('select[name="typeId"]');
-                    const level = box.querySelector('select[name="levelId"]');
-
-                    if (checkbox && checkbox.checked) {
-                        hasChecked = true;
-
-                        if (!type.value || !level.value) {
-                            alert('체크된 항목의 장애 유형과 장애 정도를 모두 선택해주세요.');
-                            throw 'validation error';  // submit 중단
-                        }
-
-                        tempForm.append(`disabilities[${checkedIndex}].typeId`, type.value);
-                        tempForm.append(`disabilities[${checkedIndex}].levelId`, level.value);
-                        checkedIndex++;
-                    }
-                });
-
-                if (!hasChecked) {
-                    alert('최소 하나 이상의 장애 항목을 체크하고, 유형과 정도를 모두 선택해야 합니다.');
-                    return;
-                }
-
-                // 필수 항목 모두 통과하면 FormData에 추가
-                tempForm.append('guardianPhone', guardianPhoneInput.value.trim());
-                tempForm.append('document', documentUploadInput.files[0]);
-
-                // 실제 전송
-                fetch(form.action, {
-                    method: 'POST',
-                    body: tempForm
-                }).then(res => {
-                    if (res.ok) {
-                        alert('등록 완료!');
-                        window.location.reload();
-                    } else {
-                        alert('오류 발생');
-                    }
-                }).catch(e => {
-                    if (e !== 'validation error') {
-                        alert('알 수 없는 오류가 발생했습니다.');
-                    }
-                });
-            });
-        });
+});
     </script>
+    <div th:if="${disabilityStudentDto != null}">
+        <script>
+            alert('이미 등록된 상태입니다.');
+            window.location.href = "/barrierFree"; // 원하는 메인 페이지 경로로 변경
+        </script>
+    </div>
+    <div th:if="${studentLoginInfo == null}">
+        <script>
+            alert('로그인 후 이용 가능합니다.');
+            window.location.href = "/barrierFree"; // 원하는 메인 페이지 경로로 변경
+        </script>
+    </div>
+
     <style>
         
         /* 전체 메뉴 공통 스타일 초기화 */
@@ -188,7 +215,7 @@
 
 <body>
 
-    <div class="container-fluid d-flex flex-column min-vh-100 p-0">
+    <div class="container-fluid d-flex flex-column min-vh-100 p-0" style="width: 1440px;">
         <!-- Topbar -->
         <div class="row gx-0">
             <div class="col-12">
@@ -204,106 +231,112 @@
             </div>
 
             <!-- Main content -->
+            
             <div class="col mt-4 ms-4 me-4">
                 <div class="row">
                     <div class="col-2"></div>
                     <div class="col">
-                        <div class="row">
-                            <div class="col text-center fs-2 fw-bold">
-                                장애학생 등록 신청
+                        <form id="disabilityForm" action="/barrierFree/register/registerDisabilityProcess" method="post" enctype="multipart/form-data">
+                            <input type="hidden" name="findStdId" th:value="${studentLoginInfo.id}" />
+                            <div class="row">
+                                <div class="col text-center fs-2 fw-bold">
+                                    장애학생 등록 신청
+                                </div>
                             </div>
-                        </div>
-                        <div class="row mt-4">
-                            <div class="col-3 fw-bold">
-                                학생 이름
+                            <div class="row mt-4">
+                                <div class="col-3 fw-bold">
+                                    학생 이름
+                                </div>
+                                <div class="col fs-6">
+                                    <span th:text="${studentLoginInfo.name}"></span>
+                                </div>
                             </div>
-                            <div class="col fs-6">
-                                이찬슬
+                            <div class="row mt-3">
+                                <div class="col-3 fw-bold">
+                                    학번
+                                </div>
+                                <div class="col d-flex align-items-end">
+                                    <span th:text="${studentLoginInfo.studentNo}"></span>
+                                </div>
                             </div>
-                        </div>
-                        <div class="row mt-3">
-                            <div class="col-3 fw-bold">
-                                학번
+                            <div class="row mt-3">
+                                <div class="col-3 fw-bold">
+                                    전화번호
+                                </div>
+                                <div class="col d-flex align-items-end">
+                                    <span th:text="${studentLoginInfo.phone}"></span>
+                                </div>
                             </div>
-                            <div class="col d-flex align-items-end">
-                                20181059
+                            <div class="row mt-3">
+                                <div class="col-3 fw-bold">
+                                    보호자 전화번호
+                                </div>
+                                <div class="col d-flex align-items-end">
+                                    <input type="text" id="guardianPhone" placeholder="XXX-XXXX-XXXX" pattern="\d{3}-\d{4}-\d{4}" name="parPhone" required>
+                                </div>
                             </div>
-                        </div>
-                        <div class="row mt-3">
-                            <div class="col-3 fw-bold">
-                                전화번호
+                            <div class="row mt-4">
+                                <div class="col-auto fw-bold">
+                                    장애 등록
+                                </div>
                             </div>
-                            <div class="col d-flex align-items-end">
-                                010-3873-3962
+                            <div class="row mt-2">
+                                <div class="col text-danger">
+                                    * 허위사실 등록 시 관리자 권한으로 등록이 취소됩니다.
+                                </div>
                             </div>
-                        </div>
-                        <div class="row mt-3">
-                            <div class="col-3 fw-bold">
-                                보호자 전화번호
+                            <div class="row">
+                                <div class="col text-danger">
+                                    * 등록 시 정보 수정이 어려우니 등록 전 한번 더 확인해주세요.
+                                </div>
                             </div>
-                            <div class="col d-flex align-items-end">
-                                <input type="text" placeholder="필수 입력" required>
-                            </div>
-                        </div>
-                        <div class="row mt-4">
-                            <div class="col-auto fw-bold">
-                                장애 등록
-                            </div>
-                            <div class="col">
-                                (허위사실 작성 시 관리자 권한으로 등록이 취소됩니다)
-                            </div>
-                        </div>
-                        <div id="container">
-                            <div class="custom-border-box mt-3 disability-row">
-                                <div class="row mt-1">
+                            <div id="container">
+                                <div class="custom-border-box mt-2 disability-row">
+                                    <div class="row mt-1">
                                     <div class="col-1 text-center">
                                         <input type="checkbox" name="selected" value="true">
                                     </div>
                                     <div class="col-auto">장애 유형</div>
                                     <div class="col-auto">
-                                        <select class="form-select form-select-sm" name="typeId" required>
-                                            <option value="" disabled selected>선택</option>
-                                            <option value="1">시각</option>
-                                            <option value="2">청각</option>
-                                            <option value="3">지체</option>
-                                            <option value="4">정신</option>
-                                            <option value="5">지적</option>
-                                            <option value="6">언어</option>
+                                        <select class="form-select form-select-sm" name="disabilities[0].typeId" required>
+                                        <option value="" disabled selected>선택</option>
+                                        <option value="1">시각</option>
+                                        <option value="2">청각</option>
+                                        <option value="3">지체</option>
+                                        <option value="4">정신</option>
+                                        <option value="5">지적</option>
+                                        <option value="6">언어</option>
                                         </select>
                                     </div>
-                                    <div class="col-auto"></div>
-                                    <div class="col-auto"></div>
                                     <div class="col-auto">장애 정도</div>
                                     <div class="col-auto">
-                                        <select class="form-select form-select-sm" name="levelId" required>
-                                            <option value="" disabled selected>선택</option>
-                                            <option value="1">경증</option>
-                                            <option value="2">중증</option>
+                                        <select class="form-select form-select-sm" name="disabilities[0].levelId" required>
+                                        <option value="" disabled selected>선택</option>
+                                        <option value="1">경증</option>
+                                        <option value="2">중증</option>
                                         </select>
                                     </div>
                                     <div class="col text-center">
-                                        <button class="btn btn-secondary btn-sm add-btn">추가 입력</button>
+                                        <button type="button" class="btn btn-secondary btn-sm add-btn">추가 입력</button>
+                                    </div>
                                     </div>
                                 </div>
                             </div>
-                        </div>
 
-                        <div class="row mt-4">
-                            <div class="col-auto fw-bold">
-                                장애인 증명서(pdf)
+                            <div class="row mt-4">
+                                <div class="col-auto fw-bold">
+                                    장애인 증명서(pdf)
+                                </div>
+                                <div class="col">
+                                    <input type="file" id="documentUpload" name="file" accept="application/pdf">
+                                </div>
                             </div>
-                            <div class="col">
-                                <form action="/upload" method="post" enctype="multipart/form-data">
-                                <label for="documentUpload"></label>
-                                <input type="file" id="documentUpload" name="document" accept="application/pdf">
-                            </form>
+                            <div class="row mt-2">
+                                <div class="col text-end">
+                                    <button type="submit" class="btn btn-secondary">등록하기</button>
+                                </div>
                             </div>
-                        </div>
-                        <div class="row mt-2">
-                            <div class="col text-end">
-                                <button type="submit" class = "btn btn-secondary">등록하기</button>
-                            </div>
-                        </div>
+                        </form>
                         <div class="row mt-5"></div>
                     </div>
                     <div class="col-2"></div>
@@ -322,6 +355,7 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
         integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
         crossorigin="anonymous"></script>
+
 </body>
 
 </html>

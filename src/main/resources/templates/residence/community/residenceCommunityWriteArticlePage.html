@@ -20,7 +20,99 @@
         </div>
     </div>
 
+    <div th:if = "${session.studentLoginInfo != null && accessPermitted == 1}"> <!-- 조건 1 : 생활관 커뮤니티 회원일 시 (회원만 접근 가능함, 비회원일 시 별도의 출력 화면 존재함) -->
 
+        <div>
+
+            **대학교
+            <br>
+            생활관 커뮤니티
+
+        </div>
+
+        <br><br>
+
+        <div>
+
+            <span th:text = "|[ ${residenceCommunityBoardDto.name} ]|"></span>
+            <br>
+            해당 게시판에 글을 작성합니다.
+
+        </div>
+
+        <br><br>
+
+        <div>
+
+            <form th:action = "|/residence/community/writeArticleProcess|" method = "post">
+
+                <div>
+
+                    (제목 입력 공간)
+                    <input name = "title" type = "text">
+                    <br>
+                    <span>
+                    첨부 파일 목록 : (첨부 파일 목록의 이름들) + (파일 추가 버튼)
+                    </span>
+                    <br>
+                    (내용 입력 공간)
+                    <textarea name = "content"></textarea>
+                    <br>
+
+                </div>
+
+                <div>
+
+                    <br>
+                    메인 페이지에서 비회원 사용자들에게 해당 게시물의 제목 공개하기 : 
+                    <input type = "radio" name = "isTitlePublicOnMainPage" value = "Y" th:text = "|허용|" checked>
+                    <input type = "radio" name = "isTitlePublicOnMainPage" value = "N" th:text = "|비허용|">
+                    <br>
+                    글 작성 시점 기준 본인의 생활관 거주 정보 공개하기 : 
+                    <input type = "radio" name = "isUserResidenceInfoPublic" value = "Y" th:text = "|허용|">
+                    <input type = "radio" name = "isUserResidenceInfoPublic" value = "N" th:text = "|비허용|" checked>
+                    <br>
+                    게시글 작성자 정보에서 본인의 프로필 공개하기 : 
+                    <input type = "radio" name = "isProfileOfArticleWriterPublic" value = "Y" th:text = "|허용|">
+                    <input type = "radio" name = "isProfileOfArticleWriterPublic" value = "N" th:text = "|비허용|" checked>
+                    <br>
+
+                    <span th:if = "${boardId == 2}">
+                        나눔 물품 등록 완료 여부 :
+                        <input type = "radio" name = "areItemsRegistered" value = "Y" th:text = "|완료|">
+                        <input type = "radio" name = "areItemsRegistered" value = "N" th:text = "|미완료|" checked>
+                        <br>
+                    </span>
+
+                    <span th:if = "${boardId == 3}">
+                        파티 정보 등록 완료 여부 :
+                        <input type = "radio" name = "isMemberRecruitingInfoRegistered" value = "Y" th:text = "|완료|">
+                        <input type = "radio" name = "isMemberRecruitingInfoRegistered" value = "N" th:text = "|미완료|" checked>
+                        <br>
+                    </span>
+
+                    <input type = "hidden" name = "residenceCommunityUserId" th:value = "${residenceCommunityUserId}">
+                    <input type = "hidden" name = "boardId" th:value = "${residenceCommunityBoardDto.id}">
+
+                    <br>
+
+                    <input type = "submit" value = "등록">
+
+                </div>
+
+            </form>
+
+            <input type = "submit" value = "취소">
+
+        </div>
+
+    </div>
+
+    <div th:unless = "${session.studentLoginInfo != null && accessPermitted == 1}">
+
+        접근 권한이 없습니다.
+
+    </div>
 
     <div class="row gx-0">
         <div class="col-12">

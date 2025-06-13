@@ -44,9 +44,34 @@ public class MemberAuthRestController {
             return Map.of("result", false);
         } else {
             session.setAttribute("exRelationLoginInfo", exRelationDto);
+
             return Map.of("result", exRelationDto);
         }
     }
+
+
+    @RequestMapping("exRelationSessionCheck")
+    public Map<String, Object> exRelationSessionCheck(
+            HttpSession session
+    ) {
+        ExRelationDto exRelationDto = (ExRelationDto) session.getAttribute("exRelationLoginInfo");
+
+        if (exRelationDto != null) {
+            return Map.of("login", true, "exRelationLoginInfo", exRelationDto);
+        } else {
+            return Map.of("login", false);
+        }
+    }
+
+    @RequestMapping("exRelationLogout")
+    public Map<String, Object> exRelationLogout(
+            HttpSession session
+    ) {
+        session.invalidate();
+
+        return Map.of("result", "success");
+    }
+
     /// ////////////////////////////
 
     // 관리자 로그인
@@ -310,10 +335,16 @@ public class MemberAuthRestController {
         } else {
             // 일반 로그인: 바로 세션 무효화
             session.invalidate();
-            return ResponseEntity.ok(Map.of(
-                    "kakao", false,
-                    "redirectUrl", "/portal/mainPage"
-            ));
+
+            String redirectLink = "http://localhost:8080/portal/mainPage";
+
+            return ResponseEntity.status(HttpStatus.FOUND)
+                    .location(URI.create(redirectLink))
+                    .build();
+//            return ResponseEntity.ok(Map.of(
+//                    "kakao", false,
+//                    "redirectUrl", "/portal/mainPage"
+//            ));
         }
     }
 

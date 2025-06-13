@@ -6,13 +6,18 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.choongang.univ.barrierfree.community.notice.dto.BarrierfreeNoticeDto;
+import com.choongang.univ.barrierfree.community.notice.dto.NoticeAttachmentDto;
 import com.choongang.univ.barrierfree.community.notice.mapper.BarrierfreeNoticeSqlMapper;
+import com.choongang.univ.portal.dto.AdministrationDto;
 
 @Service
 public class BarrierfreeNoticeServiceImpl {
 
     @Autowired
     private BarrierfreeNoticeSqlMapper noticeSqlMapper;
+
+    // @Autowired
+    // private AdministrationSqlMapper administrationSqlMapper;  // 관리자 정보 조회를 위한 Mapper
 
     public List<BarrierfreeNoticeDto> getNoticeList() {
 
@@ -44,5 +49,8 @@ public class BarrierfreeNoticeServiceImpl {
         return noticeSqlMapper.countNotice(searchOption, searchWord);
     }
 
-    
+    public NoticeAttachmentDto getAttachment(int fileId) {
+        return noticeSqlMapper.selectAttachmentById(fileId);
+    }
+
 }

@@ -4,5 +4,6 @@ import lombok.Data;
 
 @Data
 public class InternshipCategoryDto {
-
+    private int id;
+    private String categoryName;
 }

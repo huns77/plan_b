@@ -85,21 +85,22 @@ DROP TABLE IF EXISTS residence_application_schedule;
 # 생활관 모집 일정
 CREATE TABLE residence_application_schedule
 (
-    id                           INT PRIMARY KEY AUTO_INCREMENT,
-    year                         INT,
-    term                         VARCHAR(50),
-    name                         VARCHAR(200),
-    stay_startdate               DATETIME,
-    stay_enddate                 DATETIME,
-    application_startdate        DATETIME,
-    application_enddate          DATETIME,
-    cancel_stay_startdate        DATETIME,
-    cancel_stay_enddate          DATETIME,
-    application_result_startdate DATETIME,
-    application_result_enddate   DATETIME,
-    assignment_result_startdate  DATETIME,
-    assignment_result_enddate    DATETIME,
-    created_at                   DATETIME DEFAULT NOW()
+    id                            INT PRIMARY KEY AUTO_INCREMENT,
+    administrator_id              INT,
+    year                          INT,
+    term                          VARCHAR(50),
+    name                          VARCHAR(200),
+    stay_start_date               DATETIME,
+    stay_end_date                 DATETIME,
+    application_start_date        DATETIME,
+    application_end_date          DATETIME,
+    cancel_stay_start_date        DATETIME,
+    cancel_stay_end_date          DATETIME,
+    application_result_start_date DATETIME,
+    application_result_end_date   DATETIME,
+    assignment_result_start_date  DATETIME,
+    assignment_result_end_date    DATETIME,
+    created_at                    DATETIME DEFAULT NOW()
 );
 
 DROP TABLE IF EXISTS residence_application;
@@ -112,13 +113,15 @@ CREATE TABLE residence_application
     application_room_id INT,
     address             VARCHAR(200),
     requirement         VARCHAR(500),
-    application_status  VARCHAR(1),
-    application_passed  VARCHAR(1),
+    application_status  VARCHAR(50) DEFAULT '서류미확인'
+        CHECK (application_status in ('서류미확인', '서류확인', '서류부적합')),
+    application_passed  VARCHAR(50) DEFAULT '신청'
+        CHECK (application_passed in ('신청', '합격', '불합격')),
     gpa                 DOUBLE,
-    gpa_score           INT,
+    gpa_score           INT         DEFAULT 0,
     distance            DOUBLE,
-    distance_score      INT,
-    created_at          DATETIME DEFAULT NOW()
+    distance_score      INT         DEFAULT 0,
+    created_at          DATETIME    DEFAULT NOW()
 );
 
 DROP TABLE IF EXISTS residence_application_cancel;

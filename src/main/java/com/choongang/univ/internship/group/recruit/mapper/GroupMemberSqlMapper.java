@@ -1,0 +1,26 @@
+package com.choongang.univ.internship.group.recruit.mapper;
+
+import org.apache.ibatis.annotations.Mapper;
+
+import com.choongang.univ.internship.group.dto.GroupMemberDto;
+
+@Mapper
+public interface GroupMemberSqlMapper {
+
+    // 그룹 멤버 넣어
+    public void insertGroupMember(GroupMemberDto groupMemberDto);
+    // 그룹 멤버 몇명인지 계산해
+    public int countGroupByStudentId(int StudentId);
+    // 그룹 멤버야?
+    public boolean isGroupMember (int groupId,int studentId);
+    // 해당 그룹에 몇명임?
+    public int countMemberInGroup (int groupId);
+
+    //그룹 멤버 들어가 있냐?
+    public boolean checkGroupMember (int groupId, int studentId);
+
+    public int removeMember(int groupId, int studentId);
+
+
+    
+}

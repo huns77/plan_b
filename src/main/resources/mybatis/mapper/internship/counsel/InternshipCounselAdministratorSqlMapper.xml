@@ -21,4 +21,42 @@ where administrator_id = #{administratorId}
 delete from isp_counsel_schedule
 where administrator_id =#{administratorId}
 </delete>
+
+<select id="availableAllTime">
+select *
+from isp_counsel_schedule
+</select>
+
+<insert id="resisterCounselTime">
+insert into isp_counsel_time(
+    counsel_schedule_id	,
+	counsel_date	,
+	counsel_time 
+)values(#{counselScheduleId},#{counselDate},#{counselTime})
+</insert>
+
+<select id="allCounselTime">
+SELECT *
+FROM isp_counsel_time
+WHERE id NOT IN (
+    SELECT ict.id
+    FROM isp_counsel_time ict
+    INNER JOIN isp_counsel ic ON ict.id = ic.counsel_time_id
+    WHERE ic.process IN ('success')
+);
+</select>
+
+<insert id="registerCounsel">
+insert into isp_counsel (
+    student_id,
+    counsel_category,
+    counsel_time_id,
+    content
+)values(#{studentId},#{counselCategory},#{counselTimeId},#{content})
+</insert>
+<select id="findCounselTimeByCounselTimeId">
+select *
+from isp_counsel_time
+where id = #{counselTimeId}
+</select>
 </mapper>
