@@ -34,37 +34,6 @@ public class JobReserveStudentRestController {
         return reserveLists; 
     }
 
-        // @RequestMapping("/submit")
-        // public Map<String, Object> submit(@RequestBody Map<String, List<String>> requestMap) {
-        //     jobReserveService.register(requestMap);
-
-        //     Map<String, Object> result = new HashMap<>();
-        //     result.put("result", "success");
-        //     return result;
-        // }
-
-// @RequestMapping("/submit")
-// public Map<String, Object> submit(@RequestBody Map<String, Object> requestMap) {
-//     // date는 String, times는 List<String>으로 각각 처리
-//     String date = (String) requestMap.get("date");
-//     List<String> times = (List<String>) requestMap.get("times");
-    
-//     // 검증
-//     if (date == null || times == null || times.isEmpty()) {
-//         Map<String, Object> errorResult = new HashMap<>();
-//         errorResult.put("result", "error");
-//         errorResult.put("message", "날짜와 시간을 모두 선택해주세요.");
-//         return errorResult;
-//     }
-    
-//     // 서비스 호출 (파라미터 수정 필요)
-//     jobReserveService.register(date, times);
-    
-//     Map<String, Object> result = new HashMap<>();
-//     result.put("result", "success");
-//     return result;
-// }
-
 
     @PostMapping("/submit")
     public ResponseEntity<?> reserve(@RequestBody Map<String, Object> request) {
