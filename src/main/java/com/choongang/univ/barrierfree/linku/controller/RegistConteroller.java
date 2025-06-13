@@ -44,7 +44,7 @@ public class RegistConteroller {
     public String linkuRegistProcess(@ModelAttribute LinkuStudentDto linkuStudentDto) {
 
         linkuService.linkuRegist(linkuStudentDto);
-
+        System.out.println("** 링쿠 : "+linkuStudentDto);
         return "redirect:/barrierFree/linku/linkuMainBoardPage"; // 등록 후 메인 페이지로 이동
     }
 
