@@ -25,7 +25,17 @@ public class LeNoticeController {
     @Autowired
     private LeNoticeService leNoticeService;
 
-    // 공지사항 목록 보기
+    // 공지사항 목록 보기 - 관리자
+    @RequestMapping("adminNotice")   //공지사항mainPage
+    public String adminNotice(Model model) {
+
+        List<Map<String, Object>> dataList = leNoticeService.getLeNoticeList();
+        model.addAttribute("dataList", dataList);
+
+        return "lifeedu/notice/admin/adminNoticePage"; //html 파일명
+    }
+
+    // 공지사항 목록 보기 - 학생
     @RequestMapping("notice")   //공지사항mainPage
     public String notice(Model model) {
 
@@ -56,7 +66,7 @@ public class LeNoticeController {
         Map<String, Object> noticeData = leNoticeService.getLeNotice(id);
         model.addAttribute("noticeData", noticeData);
 
-        return "lifeedu/notice/readNoticePage";
+        return "lifeedu/notice/admin/readNoticePage";
     }
 
     // 공지사항 상세보기 - 학생
@@ -75,7 +85,7 @@ public class LeNoticeController {
     @RequestMapping("writeNoticePage")
     public String writeNoticePage() {
 
-        return "lifeedu/notice/writeNoticePage";
+        return "lifeedu/notice/admin/writeNoticePage";
     }
 
     // 공지사항 작성 처리
