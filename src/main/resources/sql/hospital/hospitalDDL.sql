@@ -17,6 +17,7 @@ create table hosp_pt
 (
     id         int primary key auto_increment,
     std_id     int,
+    doc_id     int,
     is_enter   boolean,
     is_er      boolean,
     comment    varchar(200),
@@ -28,7 +29,7 @@ drop table if exists hosp_dx;
 create table hosp_dx
 (
     id          int primary key auto_increment,
-    pt_id  int,
+    pt_id       int,
     symptom     varchar(200),
     history     varchar(200),
     medication  varchar(200),
@@ -44,10 +45,11 @@ create table hosp_dx
 
 drop table if exists hosp_dis;
 
-create table hosp_dis(
-    id int primary key auto_increment,
-    dx_id int,
-    dis_id int,
+create table hosp_dis
+(
+    id         int primary key auto_increment,
+    dx_id      int,
+    dis_id     int,
     created_at datetime default now()
 );
 
@@ -142,19 +144,21 @@ create table hosp_res_time
 
 drop table if exists hosp_res;
 
-create table hosp_res(
-    id int primary key auto_increment,
-    std_id int,
-    time_id int,
-    comment varchar(200),
+create table hosp_res
+(
+    id         int primary key auto_increment,
+    std_id     int,
+    time_id    int,
+    comment    varchar(200),
     created_at datetime default now()
 );
 
 drop table if exists hosp_reg;
 
-create table hosp_reg(
-    id int primary key auto_increment,
-    std_id int,
-    comment varchar(200),
+create table hosp_reg
+(
+    id         int primary key auto_increment,
+    std_id     int,
+    comment    varchar(200),
     created_at datetime default now()
 );

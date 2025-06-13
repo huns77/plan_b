@@ -26,6 +26,7 @@ public interface GroupSqlMapper {
 
     //글 삭제해
     public void deleteRecruitArticleById(int id);
+    
     //글 수정해
     public void updateRecruitArticleById(GroupDto groupDto);
 

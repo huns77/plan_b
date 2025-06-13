@@ -1,0 +1,21 @@
+package com.choongang.univ.job.reserve.dto;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+
+import lombok.Data;
+
+@Data
+public class JobLectureReserveDto {
+    private int id;
+    private int roomId;
+    private int studentId;
+    private LocalDate reserveDate;
+    private LocalTime reserveTime;
+    private int humanCount;
+    private LocalDateTime cancelDate;
+    private String isCancel;
+    private LocalDateTime registerDate;
+
+}

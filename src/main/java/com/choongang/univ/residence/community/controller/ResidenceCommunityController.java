@@ -1,15 +1,21 @@
 package com.choongang.univ.residence.community.controller;
 
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import com.choongang.univ.portal.dto.StudentDto;
+import com.choongang.univ.residence.community.dto.ResidenceCommunityArticleOf1stBoardDto;
+import com.choongang.univ.residence.community.dto.ResidenceCommunityArticleOf2ndBoardDto;
+import com.choongang.univ.residence.community.dto.ResidenceCommunityArticleOf3rdBoardDto;
 import com.choongang.univ.residence.community.dto.ResidenceCommunityBoardDto;
 import com.choongang.univ.residence.community.service.ResidenceCommunityService;
 
@@ -85,59 +91,11 @@ public class ResidenceCommunityController {
     @RequestMapping("boardPage")
     public String boardPage(
         Model model, HttpSession session, 
-        @RequestParam("boardId") int boardId
-    ) {
-
-        int accessPermitted = 0;
-        int registerPermitted = 0;
-        int boardCount = 0;
-        List<ResidenceCommunityBoardDto> residenceCommunityBoardDtoList = new ArrayList<>();
-
-        if (session != null) {
-
-            if (session.getAttribute("studentLoginInfo") != null) {
-
-                StudentDto sessionStudentDto = (StudentDto)session.getAttribute("studentLoginInfo");
-                accessPermitted = residenceCommunityService.checkResidenceCommunityUser(sessionStudentDto.getId());
-                registerPermitted = residenceCommunityService.checkConditionAboutCommunityRegister(sessionStudentDto.getId());
-
-            }
-
-        }
-
-        boardCount = residenceCommunityService.countsOfBoard();
-
-        residenceCommunityBoardDtoList = residenceCommunityService.findAllBoardInfos();
-
-        model.addAttribute("accessPermitted", accessPermitted);
-        model.addAttribute("registerPermitted", registerPermitted);
-        model.addAttribute("boardCount", boardCount);
-        model.addAttribute("residenceCommunityBoardDtoList", residenceCommunityBoardDtoList);
-
-        model.addAttribute("boardId", boardId);
-
-        return "residence/community/residenceCommunityBoardPage";
-
-    }
-
-    // [ explanations ]
-
-    // 기숙사 커뮤니티 게시판으로 보여지는 페이지 
-
-    // 기숙사 회원 상태 체크 코드 (test 부분에 있음)
-
-    // boardCount 는 존재하는 게시판 종류의 개수
-
-    // residenceCommunityBoardDtoList 는 존재하는 모든 게시판들의 모든 정보
-
-    // html 뷰
-
-    //
-
-    @RequestMapping("writeArticlePage")
-    public String writeArticlePage(
-        Model model, HttpSession session, 
-        @RequestParam("boardId") int boardId
+        @RequestParam("boardId") int boardId,
+        @RequestParam(value = "currentPage", required = false, defaultValue = "1") int currentPage,
+        @RequestParam(value = "articleCountForPage", required = false, defaultValue = "2") int articleCountForPage,
+        @RequestParam(value = "searchOption", required = false) String searchOption,
+        @RequestParam(value = "searchWord", required = false) String searchWord
     ) {
 
         int accessPermitted = 0;
@@ -145,6 +103,26 @@ public class ResidenceCommunityController {
         int boardCount = 0;
         ResidenceCommunityBoardDto residenceCommunityBoardDto = new ResidenceCommunityBoardDto();
         List<ResidenceCommunityBoardDto> residenceCommunityBoardDtoList = new ArrayList<>();
+        int totalArticleCountForBoard = 0;
+
+        if (boardId == 1) {
+
+            totalArticleCountForBoard = residenceCommunityService.getArticleCountOf1stBoard();
+
+        } else if (boardId == 2) {
+
+            totalArticleCountForBoard = residenceCommunityService.getArticleCountOf2ndBoard();
+
+        } else if (boardId == 3) {
+
+            totalArticleCountForBoard = residenceCommunityService.getArticleCountOf3rdBoard();
+
+        }
+
+        int lastPageAffectedByPageCountSetting = (int)Math.ceil(totalArticleCountForBoard / (articleCountForPage * 1.0)); // 계산식을 만들어야 됨 
+        int startPageOnPageBar = ((currentPage - 1) / 5) * 5 + 1;
+        int endPageOnPageBar = ((currentPage - 1) / 5) * 5 + 5;
+        String searchQuery = "";
 
         if (session != null) {
 
@@ -161,13 +139,138 @@ public class ResidenceCommunityController {
         boardCount = residenceCommunityService.countsOfBoard();
 
         residenceCommunityBoardDto = residenceCommunityService.findBoardInfo(boardId);
-        // residenceCommunityBoardDtoList = residenceCommunityService.findAllBoardInfos();
+        residenceCommunityBoardDtoList = residenceCommunityService.findAllBoardInfos();
+
+        if (endPageOnPageBar > lastPageAffectedByPageCountSetting) {
+
+            endPageOnPageBar = lastPageAffectedByPageCountSetting;
+
+        }
+
+        if (endPageOnPageBar <= 0) {
+
+            endPageOnPageBar = 1;
+
+        }
+
+        if (searchOption != null) {
+
+            searchQuery += "&searchOption=" + searchOption;
+
+        }
+
+        if (searchWord != null) {
+
+            searchQuery += "&searchWord=" + URLEncoder.encode(searchWord, StandardCharsets.UTF_8);
+
+        } 
+
+        if (boardId == 1) {
+
+            List<ResidenceCommunityArticleOf1stBoardDto> residenceCommunityArticleOf1stBoardDtoList = 
+            residenceCommunityService.get1stBoardArticleListForPage(currentPage, articleCountForPage);
+            System.out.println(residenceCommunityService.get1stBoardArticleListForPage(currentPage, articleCountForPage));
+            model.addAttribute("residenceCommunityArticleOf1stBoardDtoList", residenceCommunityArticleOf1stBoardDtoList); // Dto + List
+
+        } else if (boardId == 2) {
+
+            List<ResidenceCommunityArticleOf2ndBoardDto> residenceCommunityArticleOf2ndBoardDtoList = 
+            residenceCommunityService.get2ndBoardArticleListForPage(currentPage, articleCountForPage);
+            model.addAttribute("residenceCommunityArticleOf2ndBoardDtoList", residenceCommunityArticleOf2ndBoardDtoList); // Dto + List
+
+        } else if (boardId == 3) {
+
+            List<ResidenceCommunityArticleOf3rdBoardDto> residenceCommunityArticleOf3rdBoardDtoList = 
+            residenceCommunityService.get3rdBoardArticleListForPage(currentPage, articleCountForPage);
+            model.addAttribute("residenceCommunityArticleOf3rdBoardDtoList", residenceCommunityArticleOf3rdBoardDtoList); // Dto + List
+
+        }
 
         model.addAttribute("accessPermitted", accessPermitted);
         model.addAttribute("registerPermitted", registerPermitted);
         model.addAttribute("boardCount", boardCount);
+        model.addAttribute("residenceCommunityBoardDto", residenceCommunityBoardDto); // Dto
+        model.addAttribute("residenceCommunityBoardDtoList", residenceCommunityBoardDtoList); // Dto + List
+        model.addAttribute("totalArticleCountForBoard", totalArticleCountForBoard);
+        model.addAttribute("lastPageAffectedByPageCountSetting", lastPageAffectedByPageCountSetting);
+        model.addAttribute("startPageOnPageBar", startPageOnPageBar);
+        model.addAttribute("endPageOnPageBar", endPageOnPageBar);
+        model.addAttribute("searchQuery", searchQuery);
+        model.addAttribute("searchOption", searchOption);
+        model.addAttribute("searchWord", searchWord);
+
+        model.addAttribute("articleCountForPage", articleCountForPage);
+        model.addAttribute("boardId", boardId);
+
+        return "residence/community/residenceCommunityBoardPage";
+
+    }
+
+    // [ explanations ]
+
+    // 기숙사 커뮤니티 게시판으로 보여지는 페이지 
+
+    // 기숙사 회원 상태 체크 코드 (test 부분에 있음)
+
+    // boardCount 는 존재하는 게시판 종류의 개수
+
+    // residenceCommunityBoardDto 로 해당 게시판의 정보 얻고 보여줌
+
+    // residenceCommunityBoardDtoList 는 존재하는 모든 게시판들의 모든 정보
+
+    // totalArticleCountForBoard 는 해당 게시판들의 존재하는 전체 글 개수
+
+    // lastPageAffectedByPageCountSetting 는 totalArticleCountForBoard 를 통해 구할 수 있는 총 페이지의 개수
+
+    // startPageOnPageBar 는 해당 조건을 통한, 현재 페이지 바의 첫 페이지 번호
+    // endPageOnPageBar 는 해당 조건을 통한, 현재 페이지 바의 마지막 페이지 번호
+
+    // searchQuery 는 페이지 뒤에 붙는 쿼리 (검색 옵션과 검색 키워드가 담김)
+    // searchWord 는 검색어 (검색어 없을 시 null)
+
+    // residenceCommunityArticleOf/(~~~)/BoardDtoList 는 해당 조건을 통해 구한 모든 게시글들의 속성의 결과
+
+    // html 뷰
+
+    //
+
+    @RequestMapping("writeArticlePage")
+    public String writeArticlePage(
+        Model model, HttpSession session, 
+        @RequestParam("boardId") int boardId
+    ) {
+
+        int accessPermitted = 0;
+        int registerPermitted = 0;
+        int residenceCommunityUserId = 0;
+        // int boardCount = 0;  // 필요 없는 코드
+        ResidenceCommunityBoardDto residenceCommunityBoardDto = new ResidenceCommunityBoardDto();
+        // List<ResidenceCommunityBoardDto> residenceCommunityBoardDtoList = new ArrayList<>();  // 필요 없는 코드
+
+        if (session != null) {
+
+            if (session.getAttribute("studentLoginInfo") != null) {
+
+                StudentDto sessionStudentDto = (StudentDto)session.getAttribute("studentLoginInfo");
+                accessPermitted = residenceCommunityService.checkResidenceCommunityUser(sessionStudentDto.getId());
+                registerPermitted = residenceCommunityService.checkConditionAboutCommunityRegister(sessionStudentDto.getId());
+                residenceCommunityUserId = sessionStudentDto.getId();
+
+            }
+
+        }
+
+        // boardCount = residenceCommunityService.countsOfBoard();  // 필요 없는 코드
+
+        residenceCommunityBoardDto = residenceCommunityService.findBoardInfo(boardId);
+        // residenceCommunityBoardDtoList = residenceCommunityService.findAllBoardInfos();  // 필요 없는 코드
+
+        model.addAttribute("accessPermitted", accessPermitted);
+        model.addAttribute("registerPermitted", registerPermitted);
+        model.addAttribute("residenceCommunityUserId", residenceCommunityUserId);
+        // model.addAttribute("boardCount", boardCount);  // 필요 없는 코드
         model.addAttribute("residenceCommunityBoardDto", residenceCommunityBoardDto);
-        // model.addAttribute("residenceCommunityBoardDtoList", residenceCommunityBoardDtoList);
+        // model.addAttribute("residenceCommunityBoardDtoList", residenceCommunityBoardDtoList);  // 필요 없는 코드
 
         model.addAttribute("boardId", boardId);
 
@@ -222,7 +325,38 @@ public class ResidenceCommunityController {
     //
 
     @RequestMapping("writeArticleProcess")
-    public String writeArticleProcess(@RequestParam("boardId") int boardId) {
+    public String writeArticleProcess(
+        @RequestParam("residenceCommunityUserId") int residenceCommunityUserId,
+        @RequestParam("boardId") int boardId, 
+        @RequestParam("title") String title, 
+        @RequestParam("content") String content,
+        @RequestParam("isTitlePublicOnMainPage") String isTitlePublicOnMainPage, 
+        @RequestParam("isUserResidenceInfoPublic") String isUserResidenceInfoPublic, 
+        @RequestParam("isProfileOfArticleWriterPublic") String isProfileOfArticleWriterPublic,
+        @RequestParam(value = "areItemsRegistered", required = false) String areItemsRegistered, 
+        @RequestParam(value = "isSharingEnded", required = false) String isSharingEnded,
+        @RequestParam(value = "isMemberRecruitingInfoRegistered", required = false) String isMemberRecruitingInfoRegistered, 
+        @RequestParam(value = "isMemberRecruitingEnded", required = false) String isMemberRecruitingEnded
+        ) {
+
+        if (boardId == 1) {
+
+            residenceCommunityService.writeArticleOn1stBoard(residenceCommunityUserId, title, content,
+            isTitlePublicOnMainPage, isUserResidenceInfoPublic, isProfileOfArticleWriterPublic);
+
+        } else if (boardId == 2) {
+
+            residenceCommunityService.writeArticleOn2ndBoard(residenceCommunityUserId, title, content,
+            isTitlePublicOnMainPage, isUserResidenceInfoPublic, isProfileOfArticleWriterPublic,
+            areItemsRegistered, isSharingEnded);
+
+        } else if (boardId == 3) {
+
+            residenceCommunityService.writeArticleOn3rdBoard(residenceCommunityUserId, title, content,
+            isTitlePublicOnMainPage, isUserResidenceInfoPublic, isProfileOfArticleWriterPublic,
+            isMemberRecruitingInfoRegistered, isMemberRecruitingEnded);
+
+        }
 
         return "redirect:/residence/community/boardPage?boardId=" + boardId;
 
@@ -231,6 +365,10 @@ public class ResidenceCommunityController {
     // [ explanations ]
 
     // 글을 쓰기 위한 과정
+
+    // 글을 쓰기 위한 각종 parameter 들을 받고, 게시판의 번호에 따라 양식에 맞춰 데이터베이스에 값을 넣어 줌.
+
+    // 글을 썼을 때, 제목 및 내용에 아무것도 안 쓰고 action 을 취할 시 error page 가 뜨는지 안 뜨는지 검증해봐야 됨.
 
     // 글을 쓴 후, 해당 boardId 게시판으로 리다이렉트
 

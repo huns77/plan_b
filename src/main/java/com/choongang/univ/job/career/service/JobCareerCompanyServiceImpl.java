@@ -82,14 +82,48 @@ public class JobCareerCompanyServiceImpl {
         // 모집 직무 대분류, 소분류 조합 필요
         String majorCateName = map.get("major_cate_name").toString();
         String middleCateName = map.get("middle_cate_name").toString();
-
         // 두 값을 " > "로 결합
         String jobCategory = majorCateName + " > " + middleCateName;
-
         // map에 jobCategory 추가
         map.put("jobCategory", jobCategory);
+
+        // 채용에 대한 지원자 수 확인
+        int applicationCount = jobCareerCompanyMapper.findApplicationCountByRecruitmentId(recruitmentId);
+        map.put("applicationCount", applicationCount);
 
         return map;
     }
 
+
+    public JobCareerRecruitmentWorkCategoryDto findRecruitmentWorkCategory(int recruitmentId) {
+        return jobCareerCompanyMapper.findRecruitmentWorkCategory(recruitmentId);
+    }
+
+    public JobCareerMiddleWorkCategoryDto findWorkMiddleCategoryById(int middleCategoryId) {
+        return jobCareerCompanyMapper.findWorkMiddleCategoryById(middleCategoryId);
+    }
+
+    public JobCareerMajorWorkCategoryDto findWorkMajorCategoryById(int majorCategoryId) {
+        return jobCareerCompanyMapper.findWorkMajorCategoryById(majorCategoryId);
+    }
+
+    public List<JobCareerMiddleWorkCategoryDto> findWorkMiddleCategoryByMajorCategoryId(int majorCategoryId) {
+        return jobCareerCompanyMapper.findWorkMiddleCategoryByMajorCategoryId(majorCategoryId);
+    }
+
+    public void deleteRecruitmentById(int recruitmentId) {
+        jobCareerCompanyMapper.deleteRecruitmentById(recruitmentId);
+    }
+
+    public void deleteRecruitmentWorkCategoryById(int recruitmentId) {
+        jobCareerCompanyMapper.deleteRecruitmentWorkCategoryById(recruitmentId);
+    }
+
+    public void updateRecruitmentIsEndById(int recruitmentId) {
+        jobCareerCompanyMapper.updateRecruitmentIsEndById(recruitmentId);
+    }
+
+    public void updateRecruitment(JobCareerRecruitmentPostingDto recruitmentPostingDto) {
+        jobCareerCompanyMapper.updateRecruitment(recruitmentPostingDto);
+    }
 }

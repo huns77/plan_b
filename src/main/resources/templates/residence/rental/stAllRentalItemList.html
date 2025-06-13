@@ -9,6 +9,9 @@
 
     <title>residenceRentalStudentPage</title>
     <style>
+    .col-auto.pe-3 {
+        padding-left: 0 !important;
+    }
     .like-btn {
         background: transparent !important; /* 배경 투명 */
         border: none !important;           /* 테두리 제거 */
@@ -170,24 +173,47 @@
                     
 
                     // 즐겨찾기
-                    // if(itemData.userLikeUnlike != null){
-                    //     const heartToggle = itemBoxWrapper.querySelector("#heartToggle");
-                    //     heartToggle.classList.remove("bi-suit-heart");
-                    //     heartToggle.classList.add("bi-suit-heart-fill");
-                    // }
+                    if(itemData.studentLikeItem){
+                        const bookmarkToggle = itemBoxWrapper.querySelector("#bookmarkToggle");
+                        bookmarkToggle.classList.remove("bi-bookmark");
+                        bookmarkToggle.classList.add("bi-bookmark-fill");
+                    }
 
-                    // // 토글로 itemId 보내주기
-                    // const likeBtn = itemBoxWrapper.querySelector(".like-btn");
-                    // likeBtn.setAttribute("data-itemid", itemId);
+
+                    
+                    // 토글로 itemId 보내주기
+                    const likeBtn = itemBoxWrapper.querySelector(".like-btn");
+                    likeBtn.setAttribute("data-itemid", itemId);
                 }
             })
+    }
+    
+    function toggleLike(buttonElement){
+        event.stopPropagation(); // 부모로 이벤트 전파 방지 // 하트 부분은 페이지 이동 방지
+        const itemId = buttonElement.getAttribute("data-itemid");
+        fetch(`/api/residence/student/rental/likeRentalItem?itemId=${itemId}`)
+        .then(response => response.json())
+        .then(json => {
+            const heartToggle = buttonElement.querySelector("i"); // 수정: 해당 버튼 내부의 하트 아이콘
+
+            if(json.result === false){
+            alert("로그인이 필요한 서비스입니다.")
+            }else if(json.result === "unlike"){
+            heartToggle.classList.remove("bi-bookmark-fill");
+            heartToggle.classList.add("bi-bookmark");
+            heartToggle.style.color = "light"; // 색상 초기화
+            }else if(json.result === "like"){
+            heartToggle.classList.remove("bi-bookmark");
+            heartToggle.classList.add("bi-bookmark-fill");
+            }
+        })
     }
 
     </script>
 
 </head>
 <body>
-<div class="container-fluid d-flex flex-column min-vh-100 p-0">
+<div class="container-fluid d-flex flex-column min-vh-100 p-0" style="width: 1440px;">
     <!-- Topbar -->
     <div class="row gx-0">
         <div class="col-12">
@@ -198,14 +224,14 @@
     <!-- 본문 영역 (sidebar + main) -->
     <div class="row gx-0 flex-grow-1">
         <!-- Sidebar -->
-        <div class="col-auto pe-3"> 
+        <div class="col-auto"> 
             <div th:replace="~{residence/common/rentalStudentSidebar :: rentalStudentSidebar}"></div>
         </div>
 
         <!-- Main Content -->
         <!-- 여기에 본문 콘텐츠 -->
         <div class="col ps-3">  <!-- 왼쪽에 패딩 추가 -->
-            <div class="row justify-content-start g-4 row-cols-2 row-cols-md-3 row-cols-lg-4" id="itemBox">
+            <div class="row justify-content-start" id="itemBox">
                 <!-- 여기에 카드들이 들어감 -->
             </div>
         </div>
@@ -221,12 +247,12 @@
 
 <!--템플릿 --------------------------------------------------------------------------------------------------------->
 <div id="itemBoxTemplete" class="d-none">
-  <div class="col itemBoxWrapper">
+  <div class="col-3 itemBoxWrapper">
     <div class="card h-100 border-0 text-center d-flex flex-column shadow-sm card-hover-effect" data-id="">
       <div class="position-relative" style="height: 200px;">
         <img src="" class="card-img-top" alt="상품 이미지" style="object-fit: cover; height: 100%; width: 100%; border-radius: 0;">
         <button class="position-absolute top-0 end-0 m-2 border-0 shadow-sm like-btn"
-                onclick="toggleLike(this, event)">
+                onclick="toggleLike(this, event)"data-itemid="">
           <i id="bookmarkToggle" class="bi bi-bookmark"></i>
         </button>
       </div>

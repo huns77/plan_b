@@ -22,4 +22,7 @@ public class HospExRelRestController {
     public List<HospPTWithStudentDto> showWaitingPTList() {
         return hospExRelService.getWaitingHospPTStudentList();
     }
+
+//    @GetMapping("personalChart")
+//    public
 }

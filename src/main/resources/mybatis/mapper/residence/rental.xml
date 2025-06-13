@@ -56,5 +56,51 @@
     </select>
     <!--대여상태-->
 <!--물품 목록 전체(끝)-->
+<!--카테고리별 물품 전체-->
+    <select id="showCategoryItemList">
+        SELECT rri.* FROM residence_rental_item rri 
+        INNER JOIN residence_rental_item_detailed_category rridc ON rridc.id = rri.detailed_category_id
+        INNER JOIN residence_rental_item_category rric ON rridc.category_id = rric.id
+        WHERE rric.id = #{id}
+        GROUP BY rri.name;
+    </select>
+
+<!--디테일 물품 보여주기-->
+    <select id="findRentalItemDtoByItemId">
+        SELECT * FROM residence_rental_item rri
+        WHERE rri.id = #{id}
+    </select>
+    <select id="findMiddleCategoryByItemId"> <!--대분류-->
+        SELECT rridc.name FROM residence_rental_item rri
+        INNER JOIN residence_rental_item_detailed_category rridc ON rridc.id = rri.detailed_category_id
+        inner join residence_rental_item_category rric ON rric.id = rridc.category_id
+        WHERE rri.id = #{id}
+    </select>
+    <select id="findBigCategoryItemId"> <!--중분류 불러오기-->
+        SELECT rridc.name FROM residence_rental_item rri
+        INNER JOIN residence_rental_item_detailed_category rridc ON rridc.id = rri.detailed_category_id
+        inner join residence_rental_item_category rric ON rric.id = rridc.category_id
+        WHERE rri.id = #{id}
+    </select>
+    <!--사진들-->
+    <select id="findImgsByitemId">
+        SELECT img_link FROM residence_rental_item_image rrii WHERE rrii.item_id = #{itemId}
+    </select>
+<!--디테일 물품 보여주기(끝)-->
+
+<!--즐겨찾기-->
+    <!--즐찾 여부-->
+    <select id="isStudentLikeItemOrNot">
+        SELECT COUNT(*) FROM residence_my_pick_rental_item
+        WHERE student_id = #{studentId} AND item_id = #{itemId}
+    </select>
+    <!--즐찾 추가-->
+    <insert id="addBookmark">
+        insert into residence_my_pick_rental_item (student_id, item_id) VALUES(#{studentId}, #{itemId});
+    </insert>
+    <delete id="cancleBookmark">
+        DELETE FROM residence_my_pick_rental_item
+        WHERE student_id = #{studentId} AND item_id = #{itemId};
+    </delete>
 
 </mapper>

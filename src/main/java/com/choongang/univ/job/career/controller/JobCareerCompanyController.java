@@ -11,9 +11,11 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import com.choongang.univ.barrierfree.linku.controller.AdminController;
 import com.choongang.univ.job.career.dto.JobCareerEmploymentTypeDto;
 import com.choongang.univ.job.career.dto.JobCareerExternalCompanyDto;
 import com.choongang.univ.job.career.dto.JobCareerMajorWorkCategoryDto;
+import com.choongang.univ.job.career.dto.JobCareerMiddleWorkCategoryDto;
 import com.choongang.univ.job.career.dto.JobCareerRecruitmentPostingDto;
 import com.choongang.univ.job.career.dto.JobCareerRecruitmentWorkCategoryDto;
 import com.choongang.univ.job.career.service.JobCareerCompanyServiceImpl;
@@ -24,8 +26,15 @@ import jakarta.servlet.http.HttpSession;
 @Controller
 @RequestMapping("job/career/company")
 public class JobCareerCompanyController {
+
+    private final AdminController adminController;
     @Autowired
     private JobCareerCompanyServiceImpl jobCareerCompanyService;
+
+
+    JobCareerCompanyController(AdminController adminController) {
+        this.adminController = adminController;
+    }
 
 
     @RequestMapping("companyLoginPage")
@@ -81,9 +90,9 @@ public class JobCareerCompanyController {
         @RequestParam("middleWorkCategoryId") int middleWorkCategoryId,
         @ModelAttribute("exRelationLoginInfo") ExRelationDto exRelationLoginInfo
     ) {
-        System.out.println(params);
-        System.out.println(middleWorkCategoryId);
-        System.out.println(exRelationLoginInfo);
+        // System.out.println(params);
+        // System.out.println(middleWorkCategoryId);
+        // System.out.println(exRelationLoginInfo);
         // exRelationLoginInfo에 해당하는 외부 기업 값 가져오기
         JobCareerExternalCompanyDto jobCareerExternalCompanyDto = jobCareerCompanyService.findExternalCompanyByRelationId(exRelationLoginInfo.getId());
         // 채용 공고에 기업 아이디 넣기
@@ -113,6 +122,14 @@ public class JobCareerCompanyController {
         for(Map<String,Object> post : recruitmentPostingList) {
             // created_at 값을 문자열로 가져오기
             String createdAtStr = post.get("created_at").toString();
+            String recruitmentTitle = post.get("recruitment_title").toString();
+            String summaryRecruitmentTitle;
+            if (recruitmentTitle.length() >= 15) {
+                summaryRecruitmentTitle = recruitmentTitle.substring(0, 15);
+                summaryRecruitmentTitle += "...";
+            } else {
+                summaryRecruitmentTitle = recruitmentTitle;
+            }
 
             if (createdAtStr.length() > 16) {
                 createdAtStr = createdAtStr.substring(0, 16);  // "yyyy-MM-dd HH:mm"
@@ -131,10 +148,11 @@ public class JobCareerCompanyController {
                 isExpired = "마감";
             }
             post.put("isExpired", isExpired);
+            post.put("summaryRecruitmentTitle", summaryRecruitmentTitle);
 
         }
         model.addAttribute("recruitmentPostingList", recruitmentPostingList);
-        System.out.println(recruitmentPostingList);
+        // System.out.println(recruitmentPostingList);
         return "/job/career/company/recruitmentListPage";
     }
 
@@ -142,9 +160,9 @@ public class JobCareerCompanyController {
     @RequestMapping("recruitmentDetailPage")
     public String recruitmentDetailPage(Model model, @RequestParam("recruitmentId") int recruitmentId) {
         // recruitmentDetailData 이거 일부러 그냥 값으로 넣음.. .후에 주석 풀기
-        // Map<String,Object> recruitmentDetailData = jobCareerCompanyService.findRecruitmentPostingById(recruitmentId);
-        Map<String,Object> recruitmentDetailData = jobCareerCompanyService.findRecruitmentPostingById(4);
-        System.out.println(recruitmentDetailData);
+        Map<String,Object> recruitmentDetailData = jobCareerCompanyService.findRecruitmentPostingById(recruitmentId);
+        // Map<String,Object> recruitmentDetailData = jobCareerCompanyService.findRecruitmentPostingById(4);
+        // System.out.println(recruitmentDetailData);
         model.addAttribute("recruitmentDetailData", recruitmentDetailData);
         // jobCategory
         // salaryInfo
@@ -153,6 +171,67 @@ public class JobCareerCompanyController {
         return "/job/career/company/recruitmentDetailPage";
     }
 
+    // 공고 수정 페이지
+    @RequestMapping("recruitmentUpdatePage")
+    public String recruitmentUpdatePage(Model model, @RequestParam("recruitmentId") int recruitmentId) {
+        Map<String,Object> recruitmentDetailData = jobCareerCompanyService.findRecruitmentPostingById(recruitmentId);
+        model.addAttribute("recruitmentDetailData", recruitmentDetailData);
+        // recruitmentDetailData 여기 들은 중분류에 해당하는 대분류의 중분류 값을 불러와야함;;;;
+        // 그리고 얘가 선택한 중분류 값도 불러와야 하네....
 
+        // 공고에서 선택한 직무 중분류값 가져오기
+        JobCareerRecruitmentWorkCategoryDto jobCareerRecruitmentWorkCategoryDto = jobCareerCompanyService.findRecruitmentWorkCategory(recruitmentId);
+        model.addAttribute("jobCareerRecruitmentWorkCategoryDto", jobCareerRecruitmentWorkCategoryDto);
+        // 직무중분류부터 뭔지 가져오기
+        JobCareerMiddleWorkCategoryDto selectedMiddleCategory = jobCareerCompanyService.findWorkMiddleCategoryById(jobCareerRecruitmentWorkCategoryDto.getMiddleWorkCategoryId());
+        model.addAttribute("selectedMiddleCategory", selectedMiddleCategory);
+        // 직무 중분류로 가서 해당하는 대분류값 가져오기..
+        JobCareerMajorWorkCategoryDto selectedMajorCategoryDto = jobCareerCompanyService.findWorkMajorCategoryById(selectedMiddleCategory.getMajorCategoryId());
+        model.addAttribute("selectedMajorCategoryDto", selectedMajorCategoryDto);
+        // 모집 직무 대분류
+        List<JobCareerMajorWorkCategoryDto> jobCareerMajorWorkCategoryList = jobCareerCompanyService.findAllJobCareerMajorWorkCategory();
+        model.addAttribute("jobCareerMajorWorkCategoryList", jobCareerMajorWorkCategoryList);
+        // 근무 형태 분류
+        List<JobCareerEmploymentTypeDto> jobCareerEmploymentTypeList = jobCareerCompanyService.findAllEmploymentType();
+        model.addAttribute("jobCareerEmploymentTypeList", jobCareerEmploymentTypeList);
+        // 산업 대분류랑 근무형태랑 등록 폼에 있던 거 다 가져와야 함...
+        List<JobCareerMiddleWorkCategoryDto> allMiddleCategoryList = jobCareerCompanyService.findWorkMiddleCategoryByMajorCategoryId(selectedMajorCategoryDto.getId());
+        model.addAttribute("allMiddleCategoryList", allMiddleCategoryList);
+        // System.out.println(model);
+        return "/job/career/company/recruitmentUpdatePage";
+    }
+
+    @RequestMapping("updateRecruitmentProcess")
+    public String updateRecruitmentProcess(
+        @RequestParam("recruitmentId") int recruitmentId,
+        @RequestParam("middleWorkCategoryId") int middleWorkCategoryId,
+        @ModelAttribute JobCareerRecruitmentPostingDto params
+    ) {
+        // System.out.println(recruitmentId);
+        // System.out.println(middleWorkCategoryId);
+        params.setId(recruitmentId);
+        // System.out.println(params);
+        jobCareerCompanyService.updateRecruitment(params);
+        jobCareerCompanyService.deleteRecruitmentWorkCategoryById(params.getId());
+        JobCareerRecruitmentWorkCategoryDto workCategoryDto = new JobCareerRecruitmentWorkCategoryDto();
+        workCategoryDto.setRecruitmentId(params.getId());
+        workCategoryDto.setMiddleWorkCategoryId(middleWorkCategoryId);
+        jobCareerCompanyService.registerRecruitmentWorkCategory(workCategoryDto);
+
+        return "redirect:/job/career/company/recruitmentDetailPage?recruitmentId=" + recruitmentId;
+    }
+
+    @RequestMapping("deleteRecruitmentProcess")
+    public String deleteRecruitmentProcess(@RequestParam("recruitmentId") int recruitmentId) {
+        jobCareerCompanyService.deleteRecruitmentWorkCategoryById(recruitmentId);
+        jobCareerCompanyService.deleteRecruitmentById(recruitmentId);
+        return "redirect:/job/career/company/recruitmentListPage";
+    }
+
+    @RequestMapping("endRecruitmentProcess")
+    public String endRecruitmentProcess(@RequestParam("recruitmentId") int recruitmentId) {
+        jobCareerCompanyService.updateRecruitmentIsEndById(recruitmentId);
+        return "redirect:/job/career/company/recruitmentListPage";
+    }
 
 }

@@ -12,17 +12,14 @@
 </head>
 <body>
 
-<div class="container-fluid d-flex flex-column min-vh-100" style="padding:0;">
-    <div class="row gx-0">
-        <div class="col-12">
-            <!-- topbar 사용 -->
-            <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
-        </div>
-    </div>
+<div class="container-fluid d-flex flex-column min-vh-100" style="width: 1440px; margin: 0 auto;">
 
-    <div class="row gx-0"> 
+    <!-- Topbar -->
+    <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
+
+    <!-- Body -->
+    <div class="row"> 
         <div class="col-2" style="border-right: 1px solid #bebebe;">
-            <!-- 여기에 작성 -->
             <div class="row">
                 <div class="col">
                     <a href="/exRelation/lifeEduStudent/notice">공지사항</a>
@@ -44,10 +41,10 @@
                 </div>
             </div>
         </div>
-
+        
         <!-- seol 이거 밑에 단어 작성하면 뜬다 내가 작성하는 공간 -->
         <div class="col-10" p-3>
-            <form th:action="@{/exRelation/lifeEduStudent/notice}" method="post">
+            <form action="/exRelation/lifeEduStudent/notice" method="post">
                 <!-- 검색창 가운데정렬 -->
                 <div class="row justify-content-center">
                     <!-- 드롭 다운 + 좌측 여백추가.. -->
@@ -67,6 +64,7 @@
                     <div class="col-2 d-grid me-1">
                         <button class="btn btn-primary">검색</button>
                     </div>
+
                 </div>
             </form>
 
@@ -87,24 +85,37 @@
                     <tr th:each="xxx : ${dataList}">
                         <!-- 글번호 -->
                         <td th:text="${xxx.leNoticeDto.id}"></td>
+
                         <!-- 중요 📌 -->
-                        <td th:text="${xxx.leNoticeDto.isFixed} ? '📌' : ''"></td>
+                        <td>
+                            <span th:if="${xxx.leNoticeDto.isFixed}">📌</span>
+                        </td>
+
                         <!-- 제목 -->
                         <td>
                             <span th:text="${xxx.leNoticeDto.title}"></span>
                         </td>
-                        <!-- 주의사항.. 이거 누르면 readNoticePage로 가야되는데 안만들어서 주석처리 -->
+                        
                         <!-- 내용 -->
                         <td>
                             <a th:href="|/exRelation/lifeEduStudent/readNoticePage?id=${xxx.leNoticeDto.id}|" 
                                 th:text="${xxx.leNoticeDto.content}"></a>
                         </td>
-                        <!-- 작성자 아직 학생 안불러와서 주석..-->
+                        <!-- 내용2.. 학생이 누르면 페이지 따로가는건 어떻게..?
+                        <td>
+                            <a th:href="|/exRelation/lifeEduStudent/readLeNoticePage?id=${xxx.leNoticeDto.id}|" 
+                                th:text="${xxx.leNoticeDto.content}"></a>
+                        </td> -->
+                        
+                        <!-- 작성자
+                        아직 학생 안불러와서 주석..-->
                         <td>
                             <!-- th:text="${xxx.leStudentDto.nickname}"> -->
                         </td>
+                        
                         <!-- 조회수 -->
                         <td th:text="${xxx.leNoticeDto.readCount}"></td>
+                        
                         <!-- 작성일 -->
                         <td th:text="${#temporals.format(xxx.leNoticeDto.createdAt, 'yy.MM.dd')}" class="pe-5"></td>
                     </tr>
@@ -115,16 +126,18 @@
 
     </div>
 
-    <div class="row gx-0">
-        <div class="col-12">
-            <!-- footer 사용 -->
-            <div th:replace="~{common/studentFooter::studentFooter}"></div>
-        </div>
-    </div>
+
+    <!-- Footer -->
+    <div th:replace="~{common/studentFooter::studentFooter}"></div>
 </div>
+
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
         integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
         crossorigin="anonymous"></script>
 </body>
 </html>
+
+
+
+
