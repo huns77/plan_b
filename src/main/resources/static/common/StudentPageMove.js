@@ -55,12 +55,47 @@ function goToCenter(center) {
 
 
 
+// const studentLogoutAction = function () {
+//     const studentLogoutBtn = document.getElementById('studentLogoutBtn');
+//     studentLogoutBtn.onclick = () => {
+//         // 1) 현재 페이지 전체 경로(쿼리 포함)를 저장
+//         const returnUrl = window.location.pathname + window.location.search;
+//
+//         // 2) 서버에 로그아웃 요청 (GET)
+//         fetch('/api/portal/auth/studentLogout', {
+//             method: 'GET',
+//             credentials: 'include'
+//         }).finally(() => {
+//             // 3) 로그아웃 후, 저장해 둔 경로로 다시 이동
+//             window.location.href = returnUrl;
+//         });
+//     };
+// };
+
 const studentLogoutAction = function () {
     const studentLogoutBtn = document.getElementById('studentLogoutBtn');
     studentLogoutBtn.onclick = () => {
+        // 1) 현재 페이지 전체 경로(쿼리 포함)를 저장
+        const returnUrl = window.location.pathname + window.location.search;
 
-        location.href = '/api/portal/auth/studentLogout'; // GET 방식 권장
-        studentSessionCheck();
+        // 2) 평생교육원인지 확인
+        const currentPath = window.location.pathname;
+        const isEduPage = currentPath.startsWith('/exRelation/lifeEduStudent');
+
+        // 3) 페이지에 맞는 로그아웃 엔드포인트 선택
+        const logoutEndpoint = isEduPage
+            ? '/api/portal/auth/exRelationLogout'
+            : '/api/portal/auth/studentLogout';
+
+        // 4) 서버에 로그아웃 요청 (GET)
+        fetch(logoutEndpoint, {
+            method: 'GET',
+            credentials: 'include'
+        })
+            .finally(() => {
+                // 5) 로그아웃 후, 원래 페이지로 돌아가기
+                window.location.href = returnUrl;
+            });
     };
 };
 
