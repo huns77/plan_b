@@ -86,12 +86,6 @@ public class BarrierfreeRegisterController {
             BfRegisterDisabilityStudentDto disabilityStudentDto  = barrierfreeRegisterService.getDisabilityStudentByFindStdId(studentLoginInfo.getId());
             model.addAttribute("disabilityStudentDto", disabilityStudentDto);
 
-            SemesterDto nexSemester = barrierfreeRegisterService.getNextSemester();
-            boolean askHelper = barrierfreeRegisterService.checkAskHelper(disabilityStudentDto.getId(), nexSemester.getId());
-            model.addAttribute("askHelper", askHelper); 
-
-            System.out.println("askHelper: " + askHelper);
-
         } else {
             // 로그인 안 된 경우 특별히 뷰에 disabilityStudentDto를 안 넣거나,
             // 아니면 그냥 null 처리해도 됨
@@ -111,9 +105,14 @@ public class BarrierfreeRegisterController {
 
         BfRegisterDisabilityStudentDto needDsId = barrierfreeRegisterService.getDisabilityStudentByFindStdId(studentLoginInfo.getId());
 
-        askHelperDto.setDsId(needDsId.getId());
-
         SemesterDto nextSemester = barrierfreeRegisterService.getNextSemester();
+
+        boolean already = barrierfreeRegisterService.checkAskHelper(needDsId.getId(), nextSemester.getId());
+        if (already) {
+            return "redirect:/barrierFree/register/barrierFreeAskHelperPage?already=true";
+        }
+        
+        askHelperDto.setDsId(needDsId.getId());
         askHelperDto.setSemesterId(nextSemester.getId());
         
         String fileLink = barrierfreeRegisterService.saveAskHelperPdf(file).getFileLink();
@@ -137,12 +136,6 @@ public class BarrierfreeRegisterController {
                 return "redirect:/barrierFree";
             }
 
-            SemesterDto nexSemester = barrierfreeRegisterService.getNextSemester();
-            boolean helperStudent = barrierfreeRegisterService.checkHelperStudent(studentLoginInfo.getId(), nexSemester.getId());
-            model.addAttribute("helperStudent", helperStudent); 
-
-            System.out.println("helperStudent: " + helperStudent);
-
         } else {
             // 로그인 안 된 경우 특별히 뷰에 disabilityStudentDto를 안 넣거나,
             // 아니면 그냥 null 처리해도 됨
@@ -157,9 +150,18 @@ public class BarrierfreeRegisterController {
         @ModelAttribute BfRegisterHelperStudentDto helperStudentDto,
         @RequestParam("file") MultipartFile file
     ){
-        SemesterDto nextSemester = barrierfreeRegisterService.getNextSemester();
-        helperStudentDto.setSemesterId(nextSemester.getId());
+        StudentDto studentLoginInfo = (StudentDto) session.getAttribute("studentLoginInfo");
 
+        SemesterDto nextSemester = barrierfreeRegisterService.getNextSemester();
+
+
+        boolean already = barrierfreeRegisterService.checkHelperStudent(studentLoginInfo.getId(), nextSemester.getId());
+        if (already) {
+            return "redirect:/barrierFree/register/barrierFreeRegisterHelperPage?already=true";
+        }
+
+        helperStudentDto.setFindStdId(studentLoginInfo.getId());
+        helperStudentDto.setSemesterId(nextSemester.getId());
         String fileLink = barrierfreeRegisterService.saveHelperStudentPdf(file).getFileLink();
         helperStudentDto.setFileLink(fileLink);
 

@@ -11,8 +11,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import com.choongang.univ.lifeedu.edu.dto.LeStudentDto;
+import com.choongang.univ.lifeedu.notice.dto.LeNoticeCommentDto;
 import com.choongang.univ.lifeedu.notice.dto.LeNoticeDto;
 import com.choongang.univ.lifeedu.notice.service.LeNoticeService;
+import com.choongang.univ.portal.dto.StudentDto;
 
 import jakarta.servlet.http.HttpSession;
 
@@ -23,7 +25,17 @@ public class LeNoticeController {
     @Autowired
     private LeNoticeService leNoticeService;
 
-    // 공지사항 목록 보기
+    // 공지사항 목록 보기 - 관리자
+    @RequestMapping("adminNotice")   //공지사항mainPage
+    public String adminNotice(Model model) {
+
+        List<Map<String, Object>> dataList = leNoticeService.getLeNoticeList();
+        model.addAttribute("dataList", dataList);
+
+        return "lifeedu/notice/admin/adminNoticePage"; //html 파일명
+    }
+
+    // 공지사항 목록 보기 - 학생
     @RequestMapping("notice")   //공지사항mainPage
     public String notice(Model model) {
 
@@ -54,14 +66,16 @@ public class LeNoticeController {
         Map<String, Object> noticeData = leNoticeService.getLeNotice(id);
         model.addAttribute("noticeData", noticeData);
 
-        return "lifeedu/notice/readNoticePage";
+        return "lifeedu/notice/admin/readNoticePage";
     }
 
     // 공지사항 상세보기 - 학생
     @RequestMapping("readLeNoticePage")
-    public String readLeNoticePage(Model model, @RequestParam("id") int id) {
+    public String readLeNoticePage(HttpSession session, Model model, @RequestParam("id") int id) {
 
         Map<String, Object> leNoticeData = leNoticeService.getLeNotice(id);
+        // 대학교의 학생불러옴.. 나중에 수정할것
+        // StudentDto studentDto = (StudentDto)session.getAttribute("studentLoginInfo");
         model.addAttribute("leNoticeData", leNoticeData);
 
         return "lifeedu/notice/readLeNoticePage";
@@ -71,7 +85,7 @@ public class LeNoticeController {
     @RequestMapping("writeNoticePage")
     public String writeNoticePage() {
 
-        return "lifeedu/notice/writeNoticePage";
+        return "lifeedu/notice/admin/writeNoticePage";
     }
 
     // 공지사항 작성 처리
@@ -79,7 +93,7 @@ public class LeNoticeController {
     public String writeNoticeProcess(
         @ModelAttribute LeNoticeDto params, 
         @RequestParam(value="isFixed", required = false) String isFixed) {
-
+            // required = false 해두면 없어도 오류안나게 하는것..
         leNoticeService.writeNotice(params);
 
         return "redirect:/exRelation/lifeEduStudent/notice";
@@ -113,11 +127,40 @@ public class LeNoticeController {
         return "redirect:/exRelation/lifeEduStudent/readNotice?id=" + params.getId();
     }
 
-    // // 댓글... 작성?
-    // @RequestMapping()
-    // public String writeNoticeComment() {
-    //     return "";
-    // }
+    // 댓글 작성.. - 학생, 관리자
+    @RequestMapping("writeNoticeCommentProcess")
+    public String writeNoticeComment(@ModelAttribute LeNoticeCommentDto params) {
+        
+        leNoticeService.writeNoticeComment(params);
+        
+        return "lifeedu/notice/readLeNoticePage";
+    }
 
+    // 댓글 삭제.. - 작성자(학생), 관리자
+    @RequestMapping("deleteNoticeComment")
+    public String deleteNoticeComment(@RequestParam("id")int id) {
+
+        leNoticeService.deleteNoticeComment(id);
+
+        return "redirect:/exRelation/lifeEduStudent/readNotice";
+    }
+
+    // // 모든 댓글 삭제 - 관리자
+    // @RequestMapping("deleteNoticeCommentEvery")
+    // public String deleteNoticeCommentEvery(@RequestParam("id")int id) {
+
+    //     leNoticeService.deleteNoticeCommentEvery(id);
+
+    //     return "redirect:/exRelation/lifeEduStudent/readNotice";
+    // }
+    
+    // 댓글 수정 - 작성자(학생), 관리자
+    @RequestMapping("updateNoticeComment")
+    public String updateNoticeComment(@ModelAttribute LeNoticeCommentDto params) {
+        
+        leNoticeService.updateNoticeComment(params);
+
+        return "redirect:/exRelation/lifeEduStudent/readNotice?id=" + params.getId();
+    }
 
 }

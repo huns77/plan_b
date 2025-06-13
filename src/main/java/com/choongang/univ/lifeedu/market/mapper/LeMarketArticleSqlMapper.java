@@ -10,7 +10,7 @@ import com.choongang.univ.lifeedu.market.dto.LeMarketArticleDto;
 public interface LeMarketArticleSqlMapper {
     // 일반게시글
     public void createArticle(LeMarketArticleDto leMarketArticleDto);
-    public List<LeMarketArticleDto> findAllByBoardCategory(String boardCategory);
+    public List<LeMarketArticleDto> findAll();
 
     public LeMarketArticleDto findArticleById (int id);
 

@@ -30,34 +30,6 @@ public class BarrierfreeRentalServiceImpl {
     @Qualifier("fileRootPath")
     private String fileRootPath;
     
-
-    // 카테고리별 리스트 가져오기
-    public List<Map<String, Object>> getGroupedEquipmentListByCategory() {
-        return barrierfreeRentalSqlMapper.findGroupedEquipmentByDisability();
-    }
-
-
-    // 모든 장비 리스트 가져오기
-    public List<Map<String,Object>> getAllEquipmentList() {
-        List<Map<String,Object>> dataList = new ArrayList<>();
-        List<BfRentalEquipmentDto> equipmentList = barrierfreeRentalSqlMapper.findAllEquipment();
-
-        // for문 돌리기
-        for(BfRentalEquipmentDto bfRentalEquipmentDto: equipmentList) {
-            Map<String, Object> map = new HashMap<>();
-            map.put("bfRentalEquipmentDto", bfRentalEquipmentDto);
-
-            dataList.add(map);
-        }
-
-        return dataList;
-    }
-
-    // 카테고리 가져오기
-    public List<BfRentalEquipmentCategoryDto> findAllCategories() {
-        return barrierfreeRentalSqlMapper.findAllCategories();
-    }
-
     // 사진 저장
     public String makePhotoLocation(byte[] buffer, String originalFilename, int categoryId) {
         String fileDirPathString = fileRootPath + "/equipment/" + categoryId + "/";
@@ -91,6 +63,51 @@ public class BarrierfreeRentalServiceImpl {
             return fileName;
         
     }
+
+    // 카테고리별 리스트 가져오기
+    public List<Map<String, Object>> getGroupedEquipmentListByCategory() {
+        return barrierfreeRentalSqlMapper.findGroupedEquipmentByDisability();
+    }
+
+
+    // 모든 장비 리스트 가져오기
+    public List<Map<String,Object>> getAllEquipmentList() {
+        List<Map<String,Object>> dataList = new ArrayList<>();
+        List<BfRentalEquipmentDto> equipmentList = barrierfreeRentalSqlMapper.findAllEquipment();
+
+        // for문 돌리기
+        for(BfRentalEquipmentDto bfRentalEquipmentDto: equipmentList) {
+            Map<String, Object> map = new HashMap<>();
+            map.put("bfRentalEquipmentDto", bfRentalEquipmentDto);
+
+            dataList.add(map);
+        }
+
+        return dataList;
+    }
+
+    // 카테고리 가져오기
+    public List<BfRentalEquipmentCategoryDto> findAllCategories() {
+        return barrierfreeRentalSqlMapper.findAllCategories();
+    }
+
+
+
+    // 카테고리별로 상품 목록 가져오기
+    public List<Map<String, Object>> getEquipmentByCategory(int categoryId) {
+        return barrierfreeRentalSqlMapper.findEquipmentsByCategoryWithType(categoryId);
+    }
+
+    // 장애유형별로 상품 목록 가져오기
+    
+        public List<Map<String, Object>> getEquipmentsByDisabledType(int disabledId) {
+        return barrierfreeRentalSqlMapper.findEquipmentsByDisabledType(disabledId);
+    }
+    // 전체 가져오기
+        public List<Map<String, Object>> getAllEquipments() {
+            return barrierfreeRentalSqlMapper.selectAllEquipments();
+    }
+
 
 
 }
