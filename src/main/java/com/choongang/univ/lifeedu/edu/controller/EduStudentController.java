@@ -11,6 +11,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import com.choongang.univ.lifeedu.edu.service.LeEduStudentServiceImpl;
 
+import jakarta.servlet.http.HttpSession;
+
 
 @Controller
 @RequestMapping("exRelation/lifeEduStudent")
@@ -21,9 +23,11 @@ public class EduStudentController {
 
     @RequestMapping("education")
     public String education(
+        HttpSession session,
         Model model,
         @RequestParam("id") int id) {
 
+            
             Map<String, Object> enrollmentCountData = leEduStudentService.getEnrollmentCountData(id);
             
             model.addAttribute("enrollmentCountData", enrollmentCountData);
