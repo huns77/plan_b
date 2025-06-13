@@ -3,55 +3,76 @@
 <mapper namespace="com.choongang.univ.job.idea.mapper.IdeaMapper">
 
 
-
+<!-- 
+    아이디어 등록 쿼리
+    - 사용자가 아이디어를 작성하면, 해당 내용을 idea_item 테이블에 삽입
+    - 기본 승인 상태는 테스트를 위해 '승인'으로 설정 (나중에 '대기'로 변경 가능)
+-->
 <insert id ="insertIdea">
     INSERT INTO idea_item (
-        title,              <!-- 아이디어 제목 -->
-            category_code,      <!-- 선택한 카테고리 코드 -->
-            idea_purpose,       <!-- 창업 동기 -->
-            problem_statement,  <!-- 해결하고자 하는 문제 -->
-            solution,           <!-- 제안하는 해결 방안 -->
-            target_customer,    <!-- 주요 타겟 고객 -->
-            expected_effect,    <!-- 기대 효과 -->
-            start_date,         <!-- 시작일 (DATETIME) -->
-            end_date,           <!-- 마감일 (DATETIME) -->
-            main_image_url,     <!-- 대표 이미지 URL -->
-            creator_id,         <!-- 작성자 ID (세션에서 받아옴) -->
-            created_at          <!-- 등록 시간 (서버 시간) -->
-        )
-        VALUES (
-            #{title},
-            #{categoryCode},
-            #{ideaPurpose},
-            #{problemStatement},
-            #{solution},
-            #{targetCustomer},
-            #{expectedEffect},
-            #{startDate},
-            #{endDate},
-            #{mainImageUrl},
-            #{creatorId},
-            NOW()
-        )
+        student_id,             <!-- 아이디어 작성자 (학생의 PK ID) -->
+        title,                  <!-- 아이디어 제목 -->
+        category_code,          <!-- 선택한 카테고리 코드 (예: GREEN, DESIGN 등) -->
+        idea_purpose,           <!-- 창업 동기 -->
+        problem_statement,      <!-- 해결하고자 하는 문제 정의 -->
+        solution,               <!-- 제안하는 해결 방안 -->
+        target_customer,        <!-- 주요 타겟 고객층 -->
+        expected_effect,        <!-- 이 아이디어가 가져올 기대 효과 -->
+        description,            <!-- 아이디어 상세 설명 -->
+        recruit_people_count,   <!-- 모집하고자 하는 팀원 수 -->
+        start_date,             <!-- 아이디어 시작일 -->
+        end_date,               <!-- 아이디어 마감일 -->
+        main_image_url,         <!-- 대표 이미지 URL (첨부된 썸네일 등) -->
+        admin_approval_status,  <!-- 관리자 승인 상태 ('승인', '대기', '반려' 중 하나) -->
+        admin_reject_reason     <!-- 반려 사유 (기본값은 NULL) -->
+    )
+    VALUES (
+        #{studentId},           <!-- 세션에서 가져온 학생 ID -->
+        #{title},               <!-- 사용자가 입력한 제목 -->
+        #{categoryCode},        <!-- 카테고리 -->
+        #{ideaPurpose},         <!-- 동기 -->
+        #{problemStatement},    <!-- 문제 정의 -->
+        #{solution},            <!-- 해결 방안 -->
+        #{targetCustomer},      <!-- 타겟 고객 -->
+        #{expectedEffect},      <!-- 기대 효과 -->
+        #{description},         <!-- 상세 설명 -->
+        #{recruitPeopleCount},  <!-- 모집 인원 -->
+        #{startDate},           <!-- 시작일 -->
+        #{endDate},             <!-- 마감일 -->
+        #{mainImageUrl},        <!-- 대표 이미지 URL -->
+        '승인',                 <!-- 기본 승인 상태는 테스트 위해 '승인'으로 고정 -->
+        NULL                    <!-- 반려사유는 아직 없음 -->
+    )
 </insert>
+
 
 <select id="selectIdeaList" resultType="com.choongang.univ.job.idea.dto.IdeaDto">
     SELECT 
-        idea_id,          <!-- 아이디어 ID -->
-        title,              <!-- 아이디어 제목 -->
-        creator_Id,         <!-- 작성자 ID -->
-        start_date,         <!-- 시작일 -->
-        end_date,           <!-- 마감일 -->
-        admin_approval_status,  <!-- 상태 (예: 진행 중, 완료 등) -->
-        view_count,         <!-- 조회수 -->
-        main_image_url AS thumbnail_url,     <!-- 대표 이미지 URL을 썸네일로 사용 -->
-        created_at          <!-- 등록 시간 -->
+        idea_id,                   <!-- 아이디어 고유 ID (PK) -->
+        student_id,                <!-- 아이디어 등록자 ID (학생 PK) -->
+        title,                     <!-- 아이디어 제목 -->
+        category_code,             <!-- 카테고리 코드 -->
+        idea_purpose,              <!-- 창업 동기 -->
+        problem_statement,         <!-- 문제 정의 -->
+        solution,                  <!-- 해결 방안 -->
+        target_customer,           <!-- 주요 타겟 고객층 -->
+        expected_effect,           <!-- 기대 효과 -->
+        description,               <!-- 상세 설명 -->
+        recruit_people_count,      <!-- 팀원 모집 인원 수 -->
+        start_date,                <!-- 시작일 -->
+        end_date,                  <!-- 마감일 -->
+        main_image_url,            <!-- 대표 이미지 URL -->
+        admin_approval_status,     <!-- 관리자 승인 상태 ('승인'만 목록에 노출) -->
+        admin_reject_reason,       <!-- 반려 사유 -->
+        view_count,                <!-- 조회수 -->
+        created_at,                <!-- 생성일자 -->
+        updated_at                 <!-- 수정일자 -->
     FROM idea_item
-    WHERE admin_approval_status = '승인' <!-- 승인된 아이디어만 조회 -->
-    ORDER BY created_at DESC
+    WHERE admin_approval_status = '승인'   <!-- 승인된 아이디어만 조회 -->
+    ORDER BY created_at DESC   
 </select>
 
-<select id="selectIdeaById" resultType="com.choongang.univ.job.idea.dto.IdeaDto">
+<select id="selectIdeaWithStudentById" resultType="com.choongang.univ.job.idea.dto.IdeaDto">
     SELECT 
         idea_id AS ideaId,               <!-- 아이디어 ID (PK) -->
         title,                           <!-- 아이디어 제목 -->
@@ -64,10 +85,23 @@
         start_date AS startDate,         <!-- 시작일 -->
         end_date AS endDate,             <!-- 마감일 -->
         main_image_url AS mainImageUrl,  <!-- 대표 이미지 URL (DTO에서 필드명은 mainImageUrl) -->
-        creator_id AS creatorId,         <!-- 작성자 ID -->
-        created_at AS createdAt          <!-- 등록일시 (이 필드는 현재 DTO에 없음 → 추가해야 함) -->
+        student_id AS studentId,         <!-- 작성자 ID -->
+        view_count AS viewCount, <!-- ✅ 이 줄 추가! -->
+        idea_item.created_at AS createdAt   ,       <!-- 등록일시 (이 필드는 현재 DTO에 없음 → 추가해야 함) -->
+
+        s.name AS studentName,
+        s.student_no AS studentNo
+    
     FROM idea_item
-    </select>
+    JOIN student s ON idea_item.student_id = s.id  <!-- 학생 테이블과 조인하여 작성자 정보 가져오기 -->
+    WHERE idea_id = #{ideaId}  <!-- 아이디어 ID로 조회 -->
+</select>
+
+<update id="incrementViewCount">
+    UPDATE idea_item
+    SET view_count = view_count + 1  <!-- 조회수 증가 -->
+    WHERE idea_id = #{ideaId}         <!-- 아이디어 ID로 조회 -->
+</update>
 
 
 
