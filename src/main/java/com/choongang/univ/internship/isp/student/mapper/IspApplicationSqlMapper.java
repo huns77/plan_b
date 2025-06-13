@@ -34,4 +34,7 @@ public interface IspApplicationSqlMapper {
     // 해당 신청서로 몇군데 지원했는지 개수
     public int getApplicationSupportCount(@Param("studentApplicationId") int studentApplicationId);
 
+    // 신청서로 실습신청
+    public void applyToInternship(@Param("recruitId") int recruitId, @Param("studentApplicationId") int studentApplicationId);
+
 }

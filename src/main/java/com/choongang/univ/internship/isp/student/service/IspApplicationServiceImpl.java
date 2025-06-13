@@ -68,5 +68,10 @@ public class IspApplicationServiceImpl {
         return ispApplicationSqlMapper.getApplicationSupportCount(studentApplicationId);
     }
 
+    // 신청서로 실습신청
+    public void applyToInternship(int recruitId, int studentApplicationId){
+        ispApplicationSqlMapper.applyToInternship(recruitId, studentApplicationId);
+    }
+
 
 }

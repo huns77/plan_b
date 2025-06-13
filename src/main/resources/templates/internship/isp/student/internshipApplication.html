@@ -177,6 +177,32 @@
             })
         }
 
+        // 모달에서 선택하기 클릭 시
+        // document.getElementById("applyConfirmBtn").addEventListener("click", function() {
+        //     const selected = document.querySelector('input[name="applicationSelect"]:checked');
+        //     if (!selected) {
+        //         alert("신청서를 선택해주세요.");
+        //         return;
+        //     }
+
+        //     const selectedId = selected.value;
+
+        //     fetch('/api/internship/isp/student/confirmApplication', {
+        //         method: 'POST',
+        //         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        //         body: `recruitId=${encodeURIComponent(selectedId)}&studentApplicationId=${}`
+        //     })
+        //     .then(response => response.json())
+        //     .then(json => {
+        //         if (json.success) {
+        //             alert("신청이 완료되었습니다.");
+        //             location.reload();
+        //         } else {
+        //             alert("신청 처리 중 오류가 발생했습니다.");
+        //         }
+        //     });
+        // });
+
         // 윈도우
         window.addEventListener("DOMContentLoaded", () => {
             setMySessionId();
@@ -246,7 +272,9 @@
                                             <td th:text="${info[ispRecruitDto].startDate}"></td>
                                             <td th:text="${info[exRelationDto].exRelationName}"></td>
                                             <td>
-                                                <button class="btn btn-primary btn-sm">상세보기</button>
+                                                <a th:href="|/internship/isp/student/detailInternshipInfo?id=${info[ispRecruitDto].id}|">
+                                                    <button class="btn btn-primary btn-sm">상세보기</button>
+                                                </a>
                                             </td>
                                             <td>
                                                 <button onclick="applyRecruit()" class="btn btn-primary btn-sm">신청하기</button>
@@ -297,7 +325,47 @@
 
             <!-- 모달 본문 -->
             <div class="row">
-                <div class="col"></div>
+                <div class="col">
+                        <div class="row mx-3">
+                            <div class="col">
+                                <span>총 </span>
+                                <span th:text="${applicationCount}"></span>
+                                <span>건</span>
+                            </div>
+                        </div>
+                        <div class="row mx-3" th:unless="${applicationList.isEmpty()}">
+                            <hr>
+                            <div class="col-12 px-0" style="border-radius: 15px;" th:each="list : ${applicationList}">
+                                <div class="row px-2">
+                                    <div class="col-1">
+                                        <input type="radio" name="id" 
+                                        th:value="${list.id}">
+                                    </div>
+                                    <div class="col-6">
+                                        <div class="row">
+                                            <div class="col">
+                                                <h5 class="fw-bold">
+                                                    <span>"</span>
+                                                    <span th:text="${list.title}"></span>
+                                                    <span>"</span>
+                                                </h5>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <!-- <div class="col-6 mt-auto pb-4 pe-4 text-end">
+                                        <span class="text-end">작성일</span>
+                                        <span th:text="${#temporals.format(list.createdAt, 'yyyy.MM.dd')}"></span>
+                                    </div> -->
+                                </div>
+                                <hr>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col">
+                                <button class="btn btn-primary" id="applyConfirmBtn">선택하기</button>
+                            </div>
+                        </div>
+                </div>
             </div>
 
         </div>
