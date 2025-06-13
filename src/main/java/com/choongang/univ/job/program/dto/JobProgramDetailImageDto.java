@@ -6,8 +6,8 @@ import lombok.Data;
 
 @Data
 public class JobProgramDetailImageDto {
-    private int DetailImageId;
+    private int detailImageId;
     private int programId;
-    private String DetailImagePath;
+    private String detailImagePath;
     private LocalDateTime createdAt;
 }
