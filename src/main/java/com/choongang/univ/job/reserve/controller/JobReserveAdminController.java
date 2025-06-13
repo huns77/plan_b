@@ -7,11 +7,19 @@ import org.springframework.web.bind.annotation.RequestMapping;
 @RequestMapping("job/reserve/admin")
 public class JobReserveAdminController {
 
+    // 강의실 등록 
     @RequestMapping("registerPage")
     public String resgisterPage(){
         return "job/reserve/admin/registerPage";
     }
 
+    // 강의실 관리
+    // public String 
+
+
+    // 강의실 정보 수정
+
+    // 강의실 정보 삭제
 
 
 }
