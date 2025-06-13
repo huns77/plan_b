@@ -4,6 +4,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -93,7 +94,7 @@ public class CounselRequestController {
         }
         model.addAttribute("student", student);
         //위에 아이디 기준으로 상담내역 조회하는 메서드 호출 ㄱㄱ
-        List<CounselProcessDto> reservations = consultRequestService.getReservationsByStudentId(student.getId());
+        List<Map<String, Object>> reservations = consultRequestService.getReservationsByStudentId(student.getId());
         model.addAttribute("reservations", reservations);
 
         return "job/consult/consultReservationList";
