@@ -5,7 +5,7 @@ import java.time.LocalDateTime;
 import lombok.Data;
 
 @Data
-public class JobRoom {
+public class JobRoomDto {
 
     private int id;
     private int buildingId;

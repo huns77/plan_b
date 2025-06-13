@@ -44,6 +44,7 @@ public class MemberAuthRestController {
             return Map.of("result", false);
         } else {
             session.setAttribute("exRelationLoginInfo", exRelationDto);
+
             return Map.of("result", exRelationDto);
         }
     }

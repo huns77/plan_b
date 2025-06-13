@@ -112,6 +112,14 @@ public class consultServiceImpl {
         return dataList;
     }
 
+    public Map<String,Object> getCOunselor(int id){
+        Map<String,Object> map = new HashMap<>();
+        CounselorDto counselorDto = consultSqlMapper.choseCounselor(id);
+        ExperienceDto experienceDto = consultSqlMapper.findCounselorExperience(id);
+
+        return map;
+    }
+
     //상담사 이름만
     public List<CounselorDto> getNameList(){
         return consultSqlMapper.selectName();

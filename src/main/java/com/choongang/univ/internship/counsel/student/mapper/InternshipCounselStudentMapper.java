@@ -1,10 +1,15 @@
 package com.choongang.univ.internship.counsel.student.mapper;
 
+import java.util.List;
+
 import org.apache.ibatis.annotations.Mapper;
 
 import com.choongang.univ.internship.counsel.dto.InternshipCounselDto;
+import com.choongang.univ.portal.dto.StudentDto;
 
 @Mapper
 public interface InternshipCounselStudentMapper {
  public void registerCounsel(InternshipCounselDto internshipCounselDto);
+ public List<InternshipCounselDto> findCounselByStudentId(int studentId);
+ public StudentDto findStudentDtoByStudentId(int studentId);
 }

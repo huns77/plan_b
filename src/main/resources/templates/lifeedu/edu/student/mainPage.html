@@ -14,6 +14,12 @@
             list-style: none;   /* 점 제거 */
             margin: 0;          /* 필요 시 마진도 제거 */
         }
+
+        .input-group .form-control,
+        .input-group .btn-outline-secondary {
+            border-color: #6c757d !important; /* Bootstrap의 secondary border 색상 */
+        }
+
     </style>
 
     <script>
@@ -133,7 +139,8 @@
                 .then(response => response.json())
                 .then(json => {
 
-                    document.getElementById("paymentIdInput").value = id;
+                    const paymentIdInput = document.getElementById("paymentIdInput");
+                    paymentIdInput.value = id;
                     
                     // 모달 띄우기
                     const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('refundModal'));
@@ -147,15 +154,7 @@
             const refundModal = bootstrap.Modal.getOrCreateInstance(document.getElementById('refundModal'));
             refundModal.hide();
 
-            fetch(`/api/exRelation/lifeEduStudent/showRealRefundInfo?paymentId=${paymentId}`)
-                .then(response => response.json())
-                .then(json => {
-
-                    // 모달 띄우기
-                    const modal = new bootstrap.Modal(document.getElementById('realRefundModal'));
-                    modal.show();
-                })
-            ;
+            location.href=`/exRelation/lifeEduStudent/education/refundLecturePage?paymentId=${paymentId}&studentId=${studentId}`;
         }
         
 
@@ -267,17 +266,14 @@
 
 <body>
 
-<div class="container-fluid d-flex flex-column min-vh-100" style="padding:0;">
-    <div class="row gx-0">
-        <div class="col-12">
-            <!-- topbar 사용 -->
-            <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
-        </div>
-    </div>
+<div class="container-fluid d-flex flex-column min-vh-100" style="width: 1440px; margin: 0 auto;">
 
-    <div class="row gx-0 mb-5" > 
+    <!-- Topbar -->
+    <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
+
+    <!-- Body -->
+    <div class="row"> 
         <div class="col-2" style="border-right: 1px solid #bebebe;">
-            <!-- 여기에 작성 -->
             <div class="row">
                 <div class="col">
                     <a href="/exRelation/lifeEduStudent/notice">공지사항</a>
@@ -295,23 +291,19 @@
             </div>
             <div class="row">
                 <div class="col">
-                    <div class="row">
-                        <div class="col">
-                            <a href="/exRelation/lifeEduStudent/education">교육</a>
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="col">
-                            <ul class="no-style-list">
-                                <li><a href="/exRelation/lifeEduStudent/education/management">내 학사 관리</a></li>
-                                <!-- <li><a href="/exRelation/lifeEduStudent/education/lectureRoom">내 강의실</a></li> -->
-                            </ul>
-                        </div>
-                    </div>
+                    <a href="/exRelation/lifeEduStudent/education">교육</a>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col">
+                    <ul class="no-style-list">
+                        <li><a href="/exRelation/lifeEduStudent/education/management">내 학사 관리</a></li>
+                        <!-- <li><a href="/exRelation/lifeEduStudent/education/lectureRoom">내 강의실</a></li> -->
+                    </ul>
                 </div>
             </div>
         </div>
-        
+
         <div class="col">
             <div class="row my-3 gx-0">
                 <div class="col-1"></div>
@@ -512,17 +504,15 @@
 
         </div>
 
-        
 
     </div>
 
-    <div class="row gx-0">
-        <div class="col-12">
-            <!-- footer 사용 -->
-            <div th:replace="~{common/studentFooter::studentFooter}"></div>
-        </div>
-    </div>
+
+    <!-- Footer -->
+    <div th:replace="~{common/studentFooter::studentFooter}"></div>
 </div>
+
+
 
 <!-- 수강 대기에 대한 환불 -->
 <div class="modal fade" id="refundModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
@@ -542,14 +532,14 @@
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">취소</button>
         <button type="button" class="btn btn-primary" onclick="clickLectureRefund()">환불</button>
-        <!-- <input type="hidden" id="paymentIdInput"> -->
+        <input type="hidden" id="paymentId" class="paymentIdInput">
       </div>
     </div>
   </div>
 </div>
 
 <!-- 진짜 환불 -->
-<div class="modal fade" id="realRefundModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+<!-- <div class="modal fade" id="realRefundModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
       <div class="modal-header">
@@ -559,17 +549,48 @@
       <div class="modal-body">
         <div class="row">
             <div class="col">
-                <input type="text">
+                <div class="input-group mb-3">
+                    <button id="refundBankName" class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        은행명
+                    </button>
+                    <ul class="dropdown-menu" id="bankDropdown">
+                        <li><a class="dropdown-item" href="#" onclick="selectBank(this)">NH 농협</a></li>
+                        <li><a class="dropdown-item" href="#" onclick="selectBank(this)">카카오뱅크</a></li>
+                        <li><a class="dropdown-item" href="#" onclick="selectBank(this)">KB 국민</a></li>
+                        <li><a class="dropdown-item" href="#" onclick="selectBank(this)">신한</a></li>
+                        <li><a class="dropdown-item" href="#" onclick="selectBank(this)">우리</a></li>
+                        <li><a class="dropdown-item" href="#" onclick="selectBank(this)">하나</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="#">기타</a></li> 
+                    </ul>
+                    
+                    <input type="text" id="refundBankAccount" class="form-control" aria-label="Text input with dropdown" placeholder="계좌번호 입력">
+                </div>
+
+                <div class="row mt-4">
+                    <div class="col d-grid">
+                        <textarea id="refundReason" placeholder="환불 사유 입력"></textarea>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col">
+                         납부 ID (숨김값) 
+                        <input type="hidden" id="paymentIdInput" class="paymentId">
+                    </div>
+                </div>
             </div>
         </div>
+
+        
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">취소</button>
-        <button type="button" class="btn btn-primary">환불 신청</button>
+        <button type="button" class="btn btn-primary" onclick="submitRefundLecture()">환불 신청</button>
       </div>
     </div>
   </div>
-</div>
+</div> -->
 
 <!-- 납부 대기에 대한 고지서 출력 -->
 <div class="modal fade" id="billModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
