@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import com.choongang.univ.internship.isp.admin.mapper.IspAdminSqlMapper;
 import com.choongang.univ.internship.isp.dto.InternshipExRelationDto;
 import com.choongang.univ.internship.isp.dto.IspRecruitDto;
+import com.choongang.univ.internship.isp.dto.IspStudentApplicationDto;
 import com.choongang.univ.internship.isp.student.mapper.IspStudentSqlMapper;
 import com.choongang.univ.portal.dto.ProfessorDto;
 
@@ -44,9 +45,8 @@ public class IspStudentServiceImpl {
     }
 
     // 학생 신청서 리스트 가져오기
-    public List<IspApplicationDto> getMyApplicationList(int id){
-        List<IspApplicationDto> list = new ArrayList<>();
-        ispStudentSqlMapper.getMyApplicationListById(id);
+    public List<IspStudentApplicationDto> getMyApplicationList(int id){
+        List<IspStudentApplicationDto> list =  ispStudentSqlMapper.getMyApplicationListById(id);
         return list;
     }
 

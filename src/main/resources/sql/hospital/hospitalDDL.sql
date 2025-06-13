@@ -43,9 +43,9 @@ create table hosp_dx
     created_at  datetime default now()
 );
 
-drop table if exists hosp_dis;
+drop table if exists hosp_dx_dis;
 
-create table hosp_dis
+create table hosp_dx_dis
 (
     id         int primary key auto_increment,
     dx_id      int,

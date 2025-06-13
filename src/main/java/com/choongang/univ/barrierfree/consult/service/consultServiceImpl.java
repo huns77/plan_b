@@ -112,10 +112,17 @@ public class consultServiceImpl {
         return dataList;
     }
 
-    public Map<String,Object> getCOunselor(int id){
+    public Map<String,Object> getCounselor(int id){
         Map<String,Object> map = new HashMap<>();
         CounselorDto counselorDto = consultSqlMapper.choseCounselor(id);
-        ExperienceDto experienceDto = consultSqlMapper.findCounselorExperience(id);
+        ExperienceDto experienceDto= consultSqlMapper.findCounselorExperience(id);
+        EducationDto educationDto = consultSqlMapper.findCounselorEdu(id);
+        CounselorTypeDto counselorTypeDto = consultSqlMapper.findTypeById(id);
+
+        map.put("counselorDto", counselorDto);
+        map.put("experienceDto", experienceDto);
+        map.put("educationDto", educationDto);
+        map.put("counselorTypeDto", counselorTypeDto);
 
         return map;
     }
