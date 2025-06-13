@@ -1,6 +1,7 @@
 package com.choongang.univ.barrierfree.register.mapper;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
