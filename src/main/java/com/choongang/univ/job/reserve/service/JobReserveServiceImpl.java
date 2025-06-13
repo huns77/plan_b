@@ -45,29 +45,6 @@ public class JobReserveServiceImpl {
         return reservedOnly;
     }
 
-    // 등록한 정보를 Map<String,String> 혹은 Map<String,LocalTime>형태로 저장할필요가있나? 
-    // 그냥 객체로 받아도 될거 같기도하고 
-    // public void register(String date, List<String> times) {
-    //     try {
-    //         LocalDate localDate = LocalDate.parse(date); // ISO 형식일 경우
-
-    //         for (String timeStr : times) {
-    //             LocalTime time = LocalTime.parse(timeStr, DateTimeFormatter.ofPattern("HH:mm")); // ← 문자열을 시간으로
-    //             jobReserveSqlMapper.testRecord(localDate, time);
-    //         }            
-    //     } catch (Exception e) {
-    //        throw new IllegalArgumentException("날짜 또는 시간 형식이 잘못되었습니다.");
-    //     }
-    // }
-
-    // public void register ( String date , List<String> times ){
-
-    //     // 해당 날짜에 대한 시간 배열들을 각 날짜 단위로 저장 
-    //     // 그 저장한 날짜 와 시간들을 
-    //     //  public Map<String,Object> testRecord(@Param("date")LocalDate date,@Param("time") LocalTime time ); 매퍼에서 저장장
-
-    // }
-
         public void insertBatch(List<Map<String, Object>> list) {
             for (Map<String, Object> a : list) {
                 LocalDate date = null;
