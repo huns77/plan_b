@@ -164,7 +164,7 @@
         
         function clickTime(recurrenceTime, counselTimeId) {
             const counselTime = document.getElementById("counselTime");
-            const counselSchedulId1 = document.getElementById("counselSchedulId");
+            const counselSchedulId1 = document.getElementById("counselTimeId");
 
             if (counselTime) counselTime.innerText = recurrenceTime;
             if (counselSchedulId1) counselSchedulId1.value = counselTimeId;
@@ -186,6 +186,26 @@
                 }
             });
         }
+
+        function registerCounsel(){
+            const counselCategory = document.getElementById("counselCategory").value;
+            const counselTimeId = document.getElementById("counselTimeId").value;
+            const agree = document.getElementById("agree");
+            const content =document.getElementById("content").value;
+            if(agree.checked){
+            fetch("/api/internship/counsel/student/registerCounselProcess",{
+                method:"POST",
+                headers:{
+                    "Content-Type":"application/x-www-form-urlencoded"
+                },
+                body: `counselCategory=${counselCategory}&counselTimeId=${counselTimeId}&content=${content}`
+                }).then(response =>response.json())
+                .then(json=>{
+                    location.href = "/internship/counsel/student/applicationStatusPage";
+            });
+            }else{alert("동의를 해주세요")}
+
+        }
         
         function previousMonth() {
             const month = parseInt(document.getElementById("calendarMonth").value);
@@ -201,15 +221,14 @@
             fetchAvailableDatesAndRender(newDate.getFullYear(), newDate.getMonth());
         }
 
-        function registerCousel(){
-            
-        }
+       
         
         window.addEventListener("DOMContentLoaded", () => {
             const now = new Date();
             fetchAvailableDatesAndRender(now.getFullYear(), now.getMonth());
         });
         </script>
+
 
 <style>
 
@@ -499,7 +518,7 @@
                                                             </div>
                                                             <div id="counselDate" name="counselDate" class="p-0 m-0 col-auto text-end pe-2 fw-bold"> </div>
                                                             <div id="counselTime" name="counselTime" class="col-1 p-0 m-0 fw-bold"> </div>
-                                                            <input hidden="counselSchedulId" id="counselTimeId" class="col-auto"></div>
+                                                            <input type="hidden" id="counselTimeId" class="col-auto"></div>
                                                     </div>
                                                 </div>
                                             </div>
@@ -511,7 +530,7 @@
                                     <div class="row pb-5">
                                         <div class="col-10"></div>
                                         <div class="col d-grid text-end">
-                                            <div onclick="registerCousel()" class="btn btn-primary " style="background-color: rgb(17, 18, 90); ">신청하기</div>
+                                            <div onclick="registerCounsel()" class="btn btn-primary " style="background-color: rgb(17, 18, 90); ">신청하기</div>
                                         </div>
                                     </div>
                                             
