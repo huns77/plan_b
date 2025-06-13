@@ -1,6 +1,7 @@
 package com.choongang.univ.internship.isp.student.controller;
 
 import com.choongang.univ.internship.isp.dto.IspApplicationDto;
+import com.choongang.univ.internship.isp.dto.IspStudentApplicationDto;
 import com.choongang.univ.internship.isp.student.service.IspStudentServiceImpl;
 import com.choongang.univ.portal.dto.StudentDto;
 import jakarta.servlet.http.HttpSession;
@@ -36,7 +37,7 @@ public class RestIspStudentController {
     @RequestMapping("myApplication")
     public Map<String, Object> myApplication(HttpSession session, @RequestParam("id") int id) {
         StudentDto studentDto = (StudentDto) session.getAttribute("studentLoginInfo");
-        List<IspApplicationDto> list = ispStudentService.getMyApplicationList(studentDto.getId());
+        List<IspStudentApplicationDto> list = ispStudentService.getMyApplicationList(studentDto.getId());
         Map<String, Object> map = new HashMap<>();
         map.put("result", list);
         return map;
