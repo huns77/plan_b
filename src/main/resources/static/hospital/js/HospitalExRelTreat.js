@@ -57,11 +57,11 @@ const renderWaitingList = function () {
 
 };
 
-const renderChart = function (stdId) {
-    fetch()
-        .then()
-        .then();
-};
+// const renderChart = function (stdId) {
+//     fetch()
+//         .then()
+//         .then();
+// };
 
 const calculateAge = function (birthDateString) {
     const today = new Date(); // 현재 날짜
