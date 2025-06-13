@@ -27,7 +27,7 @@ public class EduStudentController {
         Model model,
         @RequestParam("id") int id) {
 
-            
+
             Map<String, Object> enrollmentCountData = leEduStudentService.getEnrollmentCountData(id);
             
             model.addAttribute("enrollmentCountData", enrollmentCountData);
@@ -70,6 +70,18 @@ public class EduStudentController {
         return "lifeedu/edu/student/management";
     }
 
+    @RequestMapping("education/refundLecturePage")
+    public String refundLecturePage(
+        Model model,
+        @RequestParam("paymentId") int paymentId,
+        @RequestParam("studentId") int studentId) {
+
+            Map<String, Object> getRefundData = leEduStudentService.getRefundLectureData(paymentId);
+
+            model.addAttribute("getRefundData", getRefundData);
+
+        return "lifeedu/edu/student/refundLecturePage";
+    }
     
     
 }
