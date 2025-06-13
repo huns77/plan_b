@@ -5,15 +5,15 @@
     <!-- 공지사항 등록 -->
     <insert id="createLeNotice">
         INSERT INTO le_notice 
-            (admin_id, title, content, is_fixed, read_count, created_at)
+            (admin_id, title, content, is_fixed, read_count)
         VALUES (#{adminId}, #{title}, #{content}, 
-            #{isFixed}, #{readCount}, #{createdAt}) 
+            #{isFixed}, #{readCount}) 
     </insert>
     
     <!-- 공지사항 전체 조회 -->
     <select id="findAll" resultType="com.choongang.univ.lifeedu.notice.dto.LeNoticeDto">
         SELECT * FROM le_notice
-        ORDER BY is_fixed DESC, created_at DESC
+        ORDER BY is_fixed DESC, id DESC
     </select>
     
     <!-- 공지사항 상세 조회 -->
@@ -40,5 +40,32 @@
         SET title = #{title}, content = #{content}
         WHERE id = #{id}
     </update>
+
+    <!-- 댓글 작성 -->
+    <insert id="createNoticeComment">
+        INSERT INTO le_notice_comment 
+            (student_id, content,created_at)
+        VALUES (#{studentId}, #{content}, #{createdAt})
+    </insert>
+
+    <!-- 댓글 수정 -->
+    <update id="updateNoticeComment">
+        UPDATE le_notice_comment
+        SET content = #{content}
+        WHERE id = #{id}
+    </update>
+
+    <!-- 모든 댓글 삭제 -->
+    <!-- <delete id="deleteNoticeCommentEvery">
+        DELETE FROM le_notice_coment
+        WHERE notice_id = 1;
+    </delete> -->
+
+    <!-- 댓글 하나만 삭제 -->
+    <delete id="deleteNoticeComment">
+        DELETE FROM le_notice_coment
+        WHERE id = #{id}
+    </delete>
+
 
 </mapper>

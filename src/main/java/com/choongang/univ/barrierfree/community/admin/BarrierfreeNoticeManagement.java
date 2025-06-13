@@ -8,11 +8,14 @@ import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import com.choongang.univ.barrierfree.community.notice.dto.BarrierfreeNoticeDto;
 import com.choongang.univ.barrierfree.community.notice.service.BarrierfreeNoticeServiceImpl;
+
+import jakarta.servlet.http.HttpSession;
 
 @Controller
 @RequestMapping("admin/barrierFree")
@@ -29,9 +32,18 @@ public class BarrierfreeNoticeManagement {
         int pageSize = 10;
         int offset = (page - 1) * pageSize;
 
-        // 검색 적용된 데이터
-        List<BarrierfreeNoticeDto> noticeList = noticeServiceImpl.getNoticeListPage(offset, pageSize, searchOption,
-                searchWord);
+        List<BarrierfreeNoticeDto> noticeList;
+
+        // 검색 조건이 없으면 전체 공지사항 조회, 검색 조건이 있으면 페이징 처리된 공지사항 조회
+        if (searchOption == null || searchWord == null || searchWord.isEmpty()) {
+            // 검색 조건이 없으면 전체 공지사항 조회
+            noticeList = noticeServiceImpl.getNoticeList();  // 전체 공지사항 조회
+        } else {
+            // 검색 조건과 페이징 적용된 공지사항 조회
+            noticeList = noticeServiceImpl.getNoticeListPage(offset, pageSize, searchOption, searchWord);
+        }
+
+        // 전체 공지사항 개수 조회 (검색 조건 반영)
         int totalCount = noticeServiceImpl.getNoticeTotalCount(searchOption, searchWord);
         int lastPage = (int) Math.ceil(totalCount / 10.0);
 
@@ -51,14 +63,13 @@ public class BarrierfreeNoticeManagement {
             searchQuery += "&searchWord=" + URLEncoder.encode(searchWord, StandardCharsets.UTF_8);
         }
 
+        // 모델에 데이터 추가
         model.addAttribute("noticeList", noticeList);
         model.addAttribute("totalCount", totalCount);
-
         model.addAttribute("currentPage", page);
         model.addAttribute("startPage", startPage);
         model.addAttribute("endPage", endPage);
         model.addAttribute("lastPage", lastPage);
-
         model.addAttribute("searchOption", searchOption);
         model.addAttribute("searchWord", searchWord);
         model.addAttribute("searchQuery", searchQuery);
@@ -77,7 +88,21 @@ public class BarrierfreeNoticeManagement {
         model.addAttribute("prevNotice", prevNotice);
         model.addAttribute("nextNotice", nextNotice);
 
-        return "barrierfree/community/admin/notice/readNotice";
+        return "barrierfree/community/admin/readNotice";
+    }
+
+    @RequestMapping("writeNotice")
+    public String writeNotice() {
+
+        return "barrierfree/community/admin/writeNotice";
+    }
+
+    @RequestMapping("writeNoticeProcess")
+    public String writeNoticeProcess(
+            HttpSession session,
+            @ModelAttribute BarrierfreeNoticeDto params) {
+
+        return "redirect:/admin/barrierFree/noticeManagement";
     }
 
 }

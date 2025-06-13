@@ -10,36 +10,90 @@
 
     <title>취창업센터</title>
         <style>
-            body { font-family: Arial, sans-serif; }
-            .calendar { width: 300px; margin: 20px auto; }
-            /* .calendar-header { text-align: center; margin-bottom: 10px; } */
-            .calendar-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            }
-            .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
-            .day { text-align: center; padding: 8px; border: 1px solid #ccc; cursor: pointer; }
-            .day.today { font-weight: bold; }
-            .day.selected { background-color: lightblue; }
-            .nav-button { cursor: pointer; padding: 4px 8px; margin: 0 5px; }
-            .weekday { font-weight: bold; background-color: #eee;  text-align: center;}
-            .prev-month {
-        color: #aaa;
-        }
-        .next-month {
-        color: #aaa;
-        }
-        /* 🔥 수정 */
-        #calendarDates .day:nth-child(7n+1) { color: red; }
-        #calendarDates .day:nth-child(7n) { color: blue; }
-        .day.disabled {
-        color: #aaa !important;
-        cursor: not-allowed;
-        }
-        .prev-month, .next-month {
-        color: #aaa !important;
-        }
+body {
+  font-family: Arial, sans-serif;
+}
+
+.calendar {
+  max-width: 90vw;       /* 화면 너비의 90%까지만 사용 */
+  width: 100%;
+  margin: 2vh auto;
+  padding: 0 2vw;        /* 좌우 여백을 vw 단위로 */
+  box-sizing: border-box;
+}
+
+.calendar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1vh;
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 1vw;
+}
+
+.day {
+  text-align: center;
+  padding: 1.5vh 0;
+  border: 0.2vh solid #ccc;
+  cursor: pointer;
+  font-size: 1.8vw;      /* 글자도 화면 크기에 비례하게 */
+  border-radius: 0.5vw;
+}
+
+.day.today {
+  font-weight: bold;
+}
+
+.day.selected {
+  background-color: lightblue;
+}
+
+.nav-button {
+  cursor: pointer;
+  padding: 1vh 2vw;
+  margin: 0 1vw;
+  font-size: 1.8vw;
+}
+
+.weekday {
+  font-weight: bold;
+  background-color: #eee;
+  text-align: center;
+  padding: 1vh 0;
+  font-size: 1.6vw;
+}
+
+.prev-month {
+  color: #aaa;
+}
+.next-month {
+  color: #aaa;
+}
+
+/* 🔥 요일 색상 지정: 일요일 빨간색, 토요일 파란색 */
+#calendarDates .day:nth-child(7n+1) {
+  color: red;
+}
+#calendarDates .day:nth-child(7n) {
+  color: blue;
+}
+
+.day.disabled {
+  color: #aaa !important;
+  cursor: not-allowed;
+}
+
+.prev-month,
+.next-month {
+  color: #aaa !important;
+}
+
+
+
         /* 시간
         .time-grid {
         display: flex;
@@ -54,7 +108,10 @@
         cursor: pointer;
         min-width: 120px;
     } */
-    .time-grid {
+
+
+    /* 원본 시간간 */
+    /* .time-grid {
         display: flex;
         flex-wrap: wrap;
         gap: 10px;
@@ -68,14 +125,40 @@
         text-align: center;
         border-radius: 4px;
         cursor: pointer;
-    }
+    } */
     .time-slot.selected {
         background-color: #007bff;
         color: white;
         border-color: #007bff;
     }
+
+    .time-slot.reserved {
+    background-color: #ccc;
+    color: #666;
+    cursor: not-allowed;
+    }
+
+    /* 수정 time-grid , time - slot */
+.time-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2vw; /* 화면 너비의 2%만큼 간격 */
+}
+
+.time-slot {
+ flex: 1 1 calc(50% - 2vw); 
+  /* 최소 너비를 화면 너비의 25%로 설정 */
+    border: 1px solid #000;
+    padding: 2vh 4vw;  /* 세로는 vh, 가로는 vw 단위로 패딩 */
+    text-align: center;
+    border-radius: 0.5vw;
+    cursor: pointer;
+    box-sizing: border-box;
+}
+
         </style>
     <script>
+      let selectedDateStr = null;  // 전역 선택 날짜 상태
     // 🔥 비교용 today 객체 생성
     const today = new Date(); 
     const now = new Date(today.getFullYear(), today.getMonth(), today.getDate());
@@ -83,6 +166,10 @@
     let currentMonth = today.getMonth();
 
     function renderCalendar(year, month, monthYearEl, calendarDatesEl) {
+        // 🔥 선택 상태 초기화
+        selectedDateStr = null;
+        document.querySelectorAll(".day.selected").forEach(el => el.classList.remove("selected"));
+
       monthYearEl.textContent = `${year}년 ${month + 1}월`;
       calendarDatesEl.innerHTML = "";
 
@@ -183,6 +270,9 @@
           // 오프셋 보정  , 안하면 UTC 기준 
           selectedDate.setMinutes(selectedDate.getMinutes() - selectedDate.getTimezoneOffset());
 
+          //  최신추가
+          selectedDateStr = selectedDate.toISOString().split("T")[0];  // 전역 저장
+
           // fetch로 서버 전송
           fetch("/api/job/reserve/student/clickedDate", {
             method: "POST",
@@ -196,6 +286,8 @@
           .then(response => response.json())
           .then(data => {
             console.log("서버 응답:", data);
+            renderReservedTimes(data); // 받은 시간으로 화면 반영
+
           })
           .catch(error => {
             console.error("에러 발생:", error);
@@ -203,6 +295,106 @@
         }
             });
           }
+
+                  // 시간 렌더링
+        function renderReservedTimes(reservedTimes) {
+          const allSlots = document.querySelectorAll(".time-slot");
+
+          allSlots.forEach(slot => {
+            const time = slot.dataset.time;
+            slot.classList.remove("reserved", "selected", "available");
+            
+            // 모든 슬롯을 기본 상태로 되돌리고
+            slot.classList.add("available");
+
+            // 클릭 이벤트 초기화 (중복 방지용)
+            slot.replaceWith(slot.cloneNode(true));  // 이벤트 제거용
+
+            const newSlot = document.querySelector(`.time-slot[data-time="${time}"]`);
+
+            if (reservedTimes.includes(time)) {
+              // 예약된 시간인 경우 reserved로 표시하고 클릭 이벤트 연결
+              newSlot.classList.remove("available");
+              newSlot.classList.add("reserved");
+              
+              newSlot.addEventListener("click", () => {
+                alert(`해당 시간 (${time})은 이미 예약되어 있습니다.`);
+              });
+            } else {
+              // // 예약 가능한 시간은 선택 가능
+              // newSlot.addEventListener("click", () => {
+              //   //  기존 선택방식 -> 토글로 바꾸면서 주석석
+              //   // document.querySelectorAll(".time-slot.selected").forEach(el => el.classList.remove("selected"));
+              //   // newSlot.classList.add("selected");
+              //   newSlot.classList.toggle("selected");
+              //   // 여기에 실제 예약 처리 로직 추가 가능
+              //   console.log("선택한 시간:", time);
+              // });
+              //  토글 3개 제한 테스트
+                newSlot.addEventListener("click", () => {
+                  if (newSlot.classList.contains("reserved")) {
+                    alert(`해당 시간 (${time})은 이미 예약되어 있습니다.`);
+                    return;
+                  }
+
+                  const selectedCount = document.querySelectorAll(".time-slot.selected").length;
+
+                  // 새로 선택하려고 할 때, 이미 3개 선택되어 있으면 막기
+                  if (!newSlot.classList.contains("selected") && selectedCount >= 3) {
+                    alert("최대 3개까지만 선택할 수 있습니다.");
+                    return;
+                  }
+
+                  newSlot.classList.toggle("selected");
+                  console.log("선택한 시간:", time);
+                });              
+            }
+          });
+        }     
+        
+      //  예약 정보 전달
+    function submitReservation() {
+      if (!selectedDateStr) {
+        alert("날짜를 선택해주세요.");
+        return;
+      }
+
+      const selectedTimes = [...document.querySelectorAll(".time-slot.selected")]
+        .map(slot => slot.dataset.time);
+
+      if (selectedTimes.length === 0) {
+        alert("시간을 선택해주세요.");
+        return;
+      }
+
+      const roomId = 1;  // 필요 시 동적으로 가져올 수 있음
+      const payload = {
+        date: selectedDateStr,
+        times: selectedTimes
+      };
+          
+
+
+      fetch("/api/job/reserve/student/submit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        // body: JSON.stringify({
+        //   date: selectedDateStr,
+        //   times: selectedTimes,
+        //   roomId: roomId
+        // })
+        body: JSON.stringify(payload)
+      })
+      .then(res => res.json())
+      .then(data => {
+        // alert("예약 완료!");
+        console.log("예약 응답:", data);
+      })
+      .catch(error => {
+        console.error("예약 실패:", error);
+        alert("예약 중 오류가 발생했습니다.");
+      });
+    }              
 
 
       window.addEventListener("DOMContentLoaded", () => {
@@ -228,7 +420,12 @@
           }
           renderCalendar(currentYear, currentMonth, monthYearEl, calendarDatesEl);
         });
+
+        // 예약 정보 전달
+        document.getElementById("submitReservation").addEventListener("click", submitReservation);
       });
+
+
     </script>    
 </head>
 <body>
@@ -267,9 +464,9 @@
                           </div>
                         </div>
                         <!-- 예약 정보 -->
-                        <div class="row justify-content-center">
+                        <div class="row"  style="margin-left: 4em;">
                             <!-- 날짜 -->
-                            <div class="col-4">
+                            <div class="col-5">
                                 <div class="row">
                                     <div class="col">
                                         <div class="calendar">
@@ -298,7 +495,7 @@
                                 </div>
                             </div>
                             <!-- 시간 -->
-                             <div class="col-4">
+                             <div class="col-5">
                                 <div class="row">
                                     <div class="col">
                                         <div class="mb-2">시간</div>
@@ -319,7 +516,12 @@
                                 </div>                                 
                              </div>
                         </div>
-
+                        <!-- 신청버튼 -->
+                        <div class="row">
+                          <div class="col">
+                            <button class="btn btn-primary" id="submitReservation">예약하기</button>
+                          </div>
+                        </div>
 
 
 

@@ -9,6 +9,46 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
         integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
     <title>barrierFreeStudentPage</title>
+    <script th:if="${studentLoginInfo == null}">
+        alert('로그인 후 이용 가능합니다.');
+        window.location.href = "/barrierFree";
+    </script>
+
+    <script th:if="${defense}">
+        alert('접근 가능한 페이지가 아닙니다.');
+        window.location.href = "/barrierFree";
+    </script>
+
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get("already") === "true") {
+            alert("이미 신청한 학생입니다.");
+            window.location.href = "/barrierFree";
+        }
+    </script>
+
+    <script>
+    window.addEventListener('DOMContentLoaded', function () {
+        const urlParams = new URLSearchParams(window.location.search);
+        const success = urlParams.get('success');
+
+        if (success === 'true') {
+            const successModal = new bootstrap.Modal(document.getElementById('successModal'));
+            successModal.show();
+        }
+    });
+
+    function goToMainPage() {
+        // 모달 수동 닫기
+        var modal = bootstrap.Modal.getInstance(document.getElementById('successModal'));
+        modal.hide();
+
+        // 0.2초 뒤 메인 페이지 이동
+        setTimeout(function () {
+            window.location.href = '/barrierFree';
+        }, 200);
+    }
+    </script>
     <style>
         /* 전체 메뉴 공통 스타일 초기화 */
         .side-menu a {
@@ -44,7 +84,7 @@
 
 <body>
 
-    <div class="container-fluid d-flex flex-column min-vh-100 p-0">
+    <div class="container-fluid d-flex flex-column min-vh-100 p-0" style="width: 1440px;">
         <!-- Topbar -->
         <div class="row gx-0">
             <div class="col-12">
@@ -61,7 +101,86 @@
 
             <!-- Main content -->
             <div class="col mt-4 ms-4 me-4">
-                
+                <div class="row">
+                    <div class="col-2"></div>
+                    <div class="col">
+                        <form id="helperForm" action="/barrierFree/register/helperStudentProcess" method="post" enctype="multipart/form-data">
+                            <div class="row">
+                                <div class="col text-center fs-2 fw-bold">
+                                    도우미 학생지원
+                                </div>
+                            </div>
+                            <div class="row mt-4">
+                                <div class="col">
+                                    * 도우미학생 기간은 한 학기동안 입니다. 
+                                </div>
+                            </div>
+                            <div class="row mt-1">
+                                <div class="col text-danger fw-bold">
+                                    * 도우미 활동에 불성실하게 참여 시, 활동이 중단될 수 있습니다.
+                                </div>
+                            </div>
+                            <div class="row mt-1">
+                                <div class="col text-danger fw-bold">
+                                    * 중간에 활동을 중단할 시 앞으로 다른 학기에 도우미 활동은 불가능합니다.
+                                </div>
+                            </div>
+                            <div class="row mt-1">
+                                <div class="col">
+                                    * 학생 여러분의 책임감 있는 지원 및 활동 부탁드립니다.
+                                </div>
+                            </div>
+
+
+                            <div class="row mt-4">
+                                <div class="col-3 fw-bold">
+                                    학생 이름
+                                </div>
+                                <div class="col fs-6">
+                                    <span th:text="${studentLoginInfo.name}"></span>
+                                </div>
+                            </div>
+                            <div class="row mt-3">
+                                <div class="col-3 fw-bold">
+                                    학번
+                                </div>
+                                <div class="col d-flex align-items-end">
+                                    <span th:text="${studentLoginInfo.studentNo}"></span>
+                                </div>
+                            </div>
+                            <div class="row mt-3">
+                                <div class="col-3 fw-bold">
+                                    전화번호
+                                </div>
+                                <div class="col d-flex align-items-end">
+                                    <span th:text="${studentLoginInfo.phone}"></span>
+                                </div>
+                            </div>
+                            
+                            <div class="row mt-4">
+                                <div class="col text-danger">
+                                    * 서류내용 - 요일, 시간은 필수입니다.
+                                </div>
+                            </div>
+
+                            <div class="row mt-2">
+                                <div class="col-auto fw-bold">
+                                    장애학생 도우미 지원서(pdf)
+                                </div>
+                                <div class="col">
+                                    <input type="file" id="documentUpload" name="file" accept="application/pdf" required>
+                                </div>
+                            </div>
+                            <div class="row mt-3">
+                                <div class="col text-end">
+                                    <button type="submit" class="btn btn-secondary">등록하기</button>
+                                </div>
+                            </div>
+                        </form>
+                        <div class="row mt-5"></div>
+                    </div>
+                    <div class="col-2"></div>
+                </div>
             </div>
         </div>
 
@@ -76,6 +195,24 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
         integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
         crossorigin="anonymous"></script>
+
+    <!-- 성공 메시지 모달 -->
+    <div class="modal fade" id="successModal" tabindex="-1" aria-labelledby="successModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header" style="background-color: #364b8e; color: white;">
+                    <h5 class="modal-title" id="successModalLabel">신청 완료</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
+                </div>
+                <div class="modal-body">
+                    도우미 지원이 성공적으로 완료되었습니다.
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn text-white" style="background-color: #364b8e;" onclick="goToMainPage()">확인</button>
+                </div>
+            </div>
+        </div>
+    </div>
 </body>
 
 </html>

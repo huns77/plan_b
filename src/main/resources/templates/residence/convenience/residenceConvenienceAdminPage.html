@@ -40,7 +40,7 @@
         <div class="container py-2 px-5">
           <div id="registerFacility" style="display: block;">
             <h4 class="mb-4">편의시설 등록</h4>
-            <form id="step1Form">
+            <form id="step1Form" action="admin/residence/convenience/uploadConvenience">
               <div class="mb-3">
                 <label class="form-label">편의시설명</label>
                 <input type="text" class="form-control" name="name" />
@@ -52,6 +52,7 @@
                   <input type="text" class="form-control" name="tel1" maxlength="3" placeholder="031" />
                   <input type="text" class="form-control" name="tel2" maxlength="4" placeholder="111" />
                   <input type="text" class="form-control" name="tel3" maxlength="4" placeholder="1111" />
+                  <input type="hidden" name="tel" id="telFull" />
                 </div>
               </div>
 
@@ -61,9 +62,10 @@
                   <input type="text" class="form-control" id="addressInput" name="address1" placeholder="주소를 선택해주세요" readonly />
                   <button type="button" class="btn btn-outline-secondary" onclick="openKakaoAddress()" style="min-width: 120px;">주소검색</button>
                 </div>
-                <input type="text" class="form-control" name="address2" placeholder="상세 주소를 입력하세요" />
+                <input type="text" class="form-control" id="addressInput2" name="address2" placeholder="상세 주소를 입력하세요" />
               </div>
 
+              <input type="hidden" name="address" />
               <input type="hidden" name="latitude" id="latitudeInput" />
               <input type="hidden" name="longitude" id="longitudeInput" />
 
@@ -71,20 +73,32 @@
                 <label class="form-label">카테고리</label>
                 <select class="form-select" name="category">
                   <option value="">-- 카테고리 선택 --</option>
-                  <option>식당</option>
-                  <option>의료시설</option>
-                  <option>잡화</option>
-                  <option>편의점</option>
-                  <option>오락시설</option>
+                  <option value="1">식당</option>
+                  <option value="2">약국</option>
+                  <option value="3">다이소</option>
+                  <option value="4">편의점</option>
+                  <option value="5">노래방</option>
+                  <option value="6">PC방</option>
                 </select>
               </div>
 
+              <div class="mb-3">
+                  <label class="form-label">시설 사진 업로드(최대 4장 선택)</label>
+                  <input type="file" class="form-control" name="imageFile" />
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">찾아오는 길</label>
+                  <textarea class="form-control" name="wayDescription" rows="3"></textarea>
+                  <input type="text" class="form-control" name="operatingHour" placeholder="운영시간를 입력하세요" />
+
+                </div>
+
               <div class="text-center">
-                <button type="button" class="btn btn-secondary px-5" id="goToStep2Btn">추가 정보 등록</button>
+                <button type="submit" class="btn btn-secondary px-5" id="goToStep2Btn">추가 정보 등록</button>
               </div>
             </form>
 
-            <div id="step2Container" style="display: none;">
+            <!-- <div id="step2Container" style="display: none;">
               <hr />
               <h5 class="mt-4">추가 정보 입력</h5>
               <form id="step2Form">
@@ -100,7 +114,7 @@
                   <button type="submit" class="btn btn-primary px-5">등록하기</button>
                 </div>
               </form>
-            </div>
+            </div> -->
           </div>
 
           <div id="deleteFacility" style="display: none;">
@@ -117,21 +131,21 @@
 
   <!-- 기능 Script -->
   <script>
-    function showSection(sectionId) {
-      document.getElementById("registerFacility").style.display = sectionId === "registerFacility" ? "block" : "none";
-      document.getElementById("deleteFacility").style.display = sectionId === "deleteFacility" ? "block" : "none";
+    // function showSection(sectionId) {
+    //   document.getElementById("registerFacility").style.display = sectionId === "registerFacility" ? "block" : "none";
+    //   document.getElementById("deleteFacility").style.display = sectionId === "deleteFacility" ? "block" : "none";
 
-      if (sectionId === "registerFacility") {
-        resetFacilityForm();
-      }
-    }
+    //   if (sectionId === "registerFacility") {
+    //     resetFacilityForm();
+    //   }
+    // }
 
-    function resetFacilityForm() {
-      document.getElementById("step1Form").style.display = "block";
-      document.getElementById("step2Container").style.display = "none";
-      document.getElementById("step1Form").reset();
-      document.getElementById("step2Form").reset();
-    }
+    // function resetFacilityForm() {
+    //   document.getElementById("step1Form").style.display = "block";
+    //   document.getElementById("step2Container").style.display = "none";
+    //   document.getElementById("step1Form").reset();
+    //   document.getElementById("step2Form").reset();
+    // }
 
     function openKakaoAddress() {
       new daum.Postcode({
@@ -158,10 +172,21 @@
       }).open();
     }
 
-    document.getElementById("goToStep2Btn").addEventListener("click", function () {
-      document.getElementById("step1Form").style.display = "none";
-      document.getElementById("step2Container").style.display = "block";
+    document.querySelector("form").addEventListener("submit", function () {
+    const tel1 = document.getElementById("tel1").value.trim();
+    const tel2 = document.getElementById("tel2").value.trim();
+    const tel3 = document.getElementById("tel3").value.trim();
+    document.getElementById("telFull").value = `${tel1}-${tel2}-${tel3}`;
+
+    const address1 = document.getElementById("addressInput").value.trim();
+    const address2 = document.getElementById("addressInput2").value.trim();
+    document.getElementById("address").value = `${address1+address2}`;
     });
+
+    // document.getElementById("goToStep2Btn").addEventListener("click", function () {
+    //   document.getElementById("step1Form").style.display = "none";
+    //   document.getElementById("step2Container").style.display = "block";
+    // });
   </script>
 
   <!-- Bootstrap JS -->

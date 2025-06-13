@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.choongang.univ.lifeedu.edu.mapper.LeEduAdminSqlMapper">
+    
+    <!-- 모든 학생 list -->
+    <select id="getAllStudentList" resultType="com.choongang.univ.lifeedu.edu.dto.LeStudentDto">
+        select * from le_student ls;
+    </select>
+
+    <!-- 모든 강사 list -->
+    <select id="getAllLecturerList" resultType="com.choongang.univ.lifeedu.edu.dto.LeLecturerDto">
+        select * from le_lecturer;
+    </select>
+
+    <!-- 모든 강의 list -->
+    <select id="getAllLectureList" resultType="com.choongang.univ.lifeedu.edu.dto.LeLectureDto">
+        select * from le_lecture;
+    </select>
+
+    <!-- 학생 등록 -->
+    <insert id="registerStudent" parameterType="com.choongang.univ.lifeedu.edu.dto.LeStudentDto">
+        INSERT INTO le_student (
+            relation_id, name, gender, phone, address, birth, email
+        ) VALUES (
+            #{relationId}, #{name}, #{gender}, #{phone}, #{address}, #{birth}, #{email}
+        );
+    </insert>
+
+    <!-- 외부 관계자 등록 -->
+    <insert id="registerExRelation" 
+            parameterType="com.choongang.univ.lifeedu.edu.dto.LeExRelationDto"
+            useGeneratedKeys="true"
+            keyProperty="id">
+        INSERT INTO ex_relation (
+            account_name, password, center
+        ) VALUES (
+            #{accountName}, #{password}, #{center}
+        );
+    </insert>
+
+    <!-- 외부관계자 account_name 변경 -->
+    <update id="setExRelationAccountName">
+        UPDATE ex_relation
+        SET account_name = #{accountName}
+        WHERE id = #{id}
+    </update>
+
+    <!-- 강사 등록 -->
+    <insert id="registerLecturer" parameterType="com.choongang.univ.lifeedu.edu.dto.LeLecturerDto">
+        INSERT INTO le_lecturer (
+            relation_id, name, gender
+        ) VALUES (
+            #{relationId}, #{name}, #{gender}
+        );
+    </insert>
+
+    <!-- 강의 등록 -->
+    <insert id="registerLecture" parameterType="com.choongang.univ.lifeedu.edu.dto.LeLectureDto">
+        INSERT INTO le_lecture (
+            lecturer_id, title, tuition_fee, exam_ratio, assignment_ratio, attendence_ratio, syllabus_address
+        ) VALUES (
+            #{lecturerId}, #{title}, #{tuitionFee}, #{examRatio}, #{assignmentRatio}, #{attendenceRatio}, #{syllabusAddress}
+        );
+    </insert>
+
+    <!-- 분반 강의id로 찾기 -->
+    <select id="getAllLectureSectionListByLectureId" resultType="com.choongang.univ.lifeedu.edu.dto.LeLectureSectionDto">
+        select * from le_lecture_section lls
+        WHERE lls.lecture_id = #{lectureId};
+    </select>
+
+    <!-- 분반 등록 -->
+    <insert id="registerLectureSection" parameterType="com.choongang.univ.lifeedu.edu.dto.LeLectureSectionDto">
+        INSERT INTO le_lecture_section (
+            `lecture_id`, `max_enrollment`, `total_session`, `start_date`, `end_date`
+        ) VALUES (
+            #{lectureId}, #{maxEnrollment}, #{totalSession}, #{startDate}, #{endDate}
+        );
+    </insert>
+
+    <!-- 분반 시간 찾기 -->
+    <select id="getAllLectureSectionListByLectureId" resultType="com.choongang.univ.lifeedu.edu.dto.LeLectureTimeDto">
+        select * from le_lecture_time llt
+        WHERE llt.lecture_section_id = #{sectionId};
+    </select>
+
+    <!-- 분반 시간 등록 -->
+    <insert id="registerLectureTime" parameterType="com.choongang.univ.lifeedu.edu.dto.LeLectureTimeDto">
+        INSERT INTO le_lecture_time (
+            `lecture_section_id`, `day_of_week`, `start_time`, `end_time`, `classroom_id`
+        ) VALUES (
+            #{lectureSectionId}, #{dayOfWeek}, #{startTime}, #{endTime}, #{classroomId}
+        );
+    </insert>
+
+</mapper>

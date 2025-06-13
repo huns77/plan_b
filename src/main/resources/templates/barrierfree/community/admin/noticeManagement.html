@@ -22,7 +22,7 @@
         </div>
 
         <!-- Body -->
-        <div class="row gx-0 flex-grow-1">
+        <div class="row gx-0 flex-grow-1" style="width: 1440px; margin: 0 auto;">
             <!-- Sidebar -->
             <div class="col-auto">
                 <div th:replace="~{barrierfree/common/adminSidebar::sideNavi}"></div>
@@ -33,7 +33,7 @@
                 <h2 class="mt-4 mb-3">공지사항</h2>
 
                 <!-- 검색 -->
-                <form th:action="@{/barrierFree/notice}" method="get"
+                <form th:action="@{/admin/barrierFree/noticeManagement}" method="get"
                     class="d-flex justify-content-end align-items-center my-3">
 
                     <!-- 검색 조건 -->
@@ -72,7 +72,8 @@
                         <tr th:each="notice : ${noticeList}">
                             <th scope="row" th:text="${notice.id}"></th>
                             <th scope="row">
-                                <a th:href="|/barrierFree/readNotice?id=${notice.id}|" th:text="|${notice.title}|"></a>
+                                <a th:href="|/admin/barrierFree/readNotice?id=${notice.id}|"
+                                    th:text="|${notice.title}|"></a>
                             </th>
                             <th scope="row">장애학생관리센터</th>
                             <th scope="row" th:text="${#temporals.format(notice.createdAt, 'yyyy-MM-dd')}"></th>
@@ -81,26 +82,33 @@
                         </tr>
                     </tbody>
                 </table>
+                <!-- 글쓰기 버튼 -->
+                <div class="row my-3">
+                    <div th:if="${session.sessionUserInfo != null}" class="col-3 d-grid">
+                        <a class="btn btn-primary" href="/community/write">글쓰기</a>
+                    </div>
+                </div>
                 <div class="d-flex justify-content-center my-3">
                     <nav aria-label="페이지 네비게이션">
                         <ul class="pagination my-0">
                             <!-- 이전 버튼 -->
                             <li class="page-item" th:classappend="${currentPage <= 1} ? 'disabled'">
                                 <a class="page-link" th:if="${currentPage > 1}"
-                                    th:href="|/barrierFree/notice?page=${currentPage - 1}|">&lt;</a>
+                                    th:href="|/admin/barrierFree/noticeManagement?page=${currentPage - 1}|">&lt;</a>
                                 <span class="page-link" th:if="${currentPage <= 1}">&lt;</span>
                             </li>
 
                             <!-- 페이지 번호 -->
                             <li th:each="i : ${#numbers.sequence(startPage, endPage)}" class="page-item"
                                 th:classappend="${currentPage == i} ? 'active'">
-                                <a class="page-link" th:text="${i}" th:href="|/barrierFree/notice?page=${i}|"></a>
+                                <a class="page-link" th:text="${i}"
+                                    th:href="|/admin/barrierFree/noticeManagement?page=${i}|"></a>
                             </li>
 
                             <!-- 다음 버튼 -->
                             <li class="page-item" th:classappend="${currentPage >= lastPage} ? 'disabled'">
                                 <a class="page-link" th:if="${currentPage < lastPage}"
-                                    th:href="|/barrierFree/notice?page=${currentPage + 1}|">&gt;</a>
+                                    th:href="|/admin/barrierFree/noticeManagement?page=${currentPage + 1}|">&gt;</a>
                                 <span class="page-link" th:if="${currentPage >= lastPage}">&gt;</span>
                             </li>
                         </ul>

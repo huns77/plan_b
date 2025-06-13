@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="kr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
+    <link rel="stylesheet" th:href="@{/job/public/css/job.css}" />
+
+    <title>취창업센터 관리자 메인 페이지</title>
+    <style>
+        /* .topWrapper {
+            width: 1440px;
+            margin: 0 auto;
+            
+        }
+
+        .sideBar {
+            width: 15rem;
+        }
+
+        .content {
+            width: calc(1440px - 15rem);
+            margin: 0 auto;
+        }         */
+    </style>
+
+    <script>
+        document.getElementById("roomForm").addEventListener("submit", function(e) {
+            const collegeSelect = document.getElementById("college_id");
+            if (!collegeSelect.value) {
+                alert("단과대를 선택해주세요.");
+                collegeSelect.focus();  // 포커스 이동
+                e.preventDefault();     // 제출 막기
+            }
+        });
+    </script>
+
+</head>
+<body>
+
+    <div class="container-fluid d-flex flex-column min-vh-100" style="padding:0;">
+        <div class="row gx-0">
+            <div class="col-12">
+                <!-- 센터 관리자 액터쪽 상단 네비게이션 -->
+                <div th:replace="~{job/admin/common/jobAdminTopNavi::jobAdminTopNavi}"></div>
+            </div>
+        </div>
+        <div class="topWrapper">
+        <div class="row" >
+            <div class="col">
+
+                <div class="row">
+                    <div class="col-2 sideBar">
+                        <div th:replace="~{job/admin/common/jobAdminSideBar::jobAdminSideBar}"></div>
+                    </div>
+                    <div class="col content">
+                        <!-- 여기가 센터 관리자 페이지들 내용 들어갈 곳 -->
+                        <!-- row 안에 col 구조 꼭 유지해주세요 -->
+                        <h3>강의실 등록</h3>
+
+                        <form method="post" action="/admin/job/registerRoom" enctype="multipart/form-data">
+                        
+                        <!-- 단과대대 ID (선택) -->
+                        <div class="mb-3">
+                            <label for="college_id" class="form-label">단과대</label>
+                            <select id="college_id" name="college_id" class="form-select">
+                            <option value="">단과대를 선택하세요</option>
+                            <!-- 예시 옵션 -->
+                            <option value="1">인문관</option>
+                            <option value="2">공학관</option>
+                            </select>
+                        </div>
+                            
+                        <!-- 건물 ID (선택) -->
+                        <div class="mb-3">
+                            <label for="building_id" class="form-label">건물</label>
+                            <select id="building_id" name="building_id" class="form-select">
+                            <option value="">건물을 선택하세요</option>
+                            <!-- 예시 옵션 -->
+                            <option value="1">인문관</option>
+                            <option value="2">공학관</option>
+                            </select>
+                        </div>
+
+                        <!-- 강의실 이름 -->
+                        <div class="mb-3">
+                            <label for="name" class="form-label">강의실 이름</label>
+                            <input type="text" class="form-control" id="name" name="name" placeholder="예: 302호">
+                        </div>
+
+                        <!-- 수용인원 -->
+                        <div class="mb-3">
+                            <label for="capacity" class="form-label">수용 인원</label>
+                            <input type="number" class="form-control" id="capacity" name="capacity" placeholder="예: 40">
+                        </div>
+
+                        <!-- 이미지 업로드 -->
+                        <div class="mb-3">
+                            <label for="img" class="form-label">강의실 사진 업로드</label>
+                            <input type="file" class="form-control" id="img" name="img">
+                        </div>
+
+                        <!-- 층수 -->
+                        <div class="mb-3">
+                            <label for="room_floor" class="form-label">층수</label>
+                            <input type="text" class="form-control" id="room_floor" name="room_floor" placeholder="예: 3층">
+                        </div>
+
+                        <!-- 유형 -->
+                        <div class="mb-3">
+                            <label for="type" class="form-label">강의실 유형</label>
+                            <select id="type" name="type" class="form-select">
+                            <option value="">유형을 선택하세요</option>
+                            <option value="일반강의실">일반강의실</option>
+                            <option value="세미나실">세미나실</option>
+                            <option value="실습실">실습실</option>
+                            </select>
+                        </div>
+
+                        <!-- 설명 -->
+                        <div class="mb-3">
+                            <label for="description" class="form-label">설명</label>
+                            <textarea class="form-control" id="description" name="description" rows="3"></textarea>
+                        </div>
+
+                        <!-- 면적 -->
+                        <div class="mb-3">
+                            <label for="area" class="form-label">면적 (㎡)</label>
+                            <input type="text" class="form-control" id="area" name="area">
+                        </div>
+
+                        <!-- 가로 / 세로 / 층고 -->
+                        <div class="row mb-3">
+                            <div class="col">
+                            <label for="width" class="form-label">가로 (m)</label>
+                            <input type="text" class="form-control" id="width" name="width">
+                            </div>
+                            <div class="col">
+                            <label for="vert" class="form-label">세로 (m)</label>
+                            <input type="text" class="form-control" id="vert" name="vert">
+                            </div>
+                            <div class="col">
+                            <label for="height" class="form-label">층고 (m)</label>
+                            <input type="text" class="form-control" id="height" name="height">
+                            </div>
+                        </div>
+
+                        <!-- 공지사항 -->
+                        <div class="mb-3">
+                            <label for="note" class="form-label">공지사항</label>
+                            <textarea class="form-control" id="note" name="note" rows="2"></textarea>
+                        </div>
+
+                        <!-- 생성일 (자동 or 수동입력 여부에 따라 처리) -->
+                        <!-- <input type="hidden" name="created_at" value="자동생성"> -->
+
+                        <button type="submit" class="btn btn-primary">등록하기</button>
+                        </form>
+
+
+                        <!-- 끝끝 -->
+                    </div>
+                </div>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="row gx-0">
+            <div class="col-12">
+                <!-- 센터 관리자 액터쪽 하단 푸터 -->
+                <div th:replace="~{common/studentFooter::studentFooter}"></div>
+            </div>
+        </div>
+    </div>
+
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
+            crossorigin="anonymous"></script>
+</body>
+</html>

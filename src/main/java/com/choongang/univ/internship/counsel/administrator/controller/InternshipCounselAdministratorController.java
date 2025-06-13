@@ -15,7 +15,7 @@ import com.choongang.univ.internship.counsel.dto.InternshipCounselScheduleDto;
 import com.choongang.univ.portal.dto.AdministrationDto;
 
 import jakarta.servlet.http.HttpSession;
-import org.springframework.web.bind.annotation.RequestMethod;
+
 
 
 
@@ -34,15 +34,18 @@ public class InternshipCounselAdministratorController{
     public String resisterCounselScheduleProcess(HttpSession session,@RequestParam(name = "recurrenceDay", required = false) List<String> recurrenceDays,
     @RequestParam(name = "recurrenceTime", required = false) List<LocalTime> recurrenceTimes) {
         LocalDate now = LocalDate.now();
+        // now = now.minusMonths(1);
         LocalDate startDate;
         LocalDate endDate;
-        AdministrationDto administrationDto = (AdministrationDto)session.getAttribute("adminLoginInfo");
-        if(now.getDayOfMonth()<= 25){
+        // AdministrationDto administrationDto = (AdministrationDto)session.getAttribute("adminLoginInfo");
+        if(now.getDayOfMonth()< 25 ){
         startDate = now.plusMonths(1).withDayOfMonth(1);
         endDate = now.plusMonths(1).with(TemporalAdjusters.lastDayOfMonth());}
         else{ 
         startDate = now.plusMonths(2).withDayOfMonth(1);
         endDate = now.plusMonths(2).with(TemporalAdjusters.lastDayOfMonth());}
+        System.out.println(startDate);
+        System.out.println(endDate);
             
         InternshipCounselScheduleDto internshipCounselScheduleDto = new InternshipCounselScheduleDto();
         internshipCounselScheduleDto.setStartDay(startDate);

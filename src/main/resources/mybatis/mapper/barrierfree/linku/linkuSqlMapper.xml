@@ -3,30 +3,46 @@
 
 <mapper namespace="com.choongang.univ.barrierfree.linku.mapper.LinkuSqlMapper">
 
-    <!-- 닉네임 등록 -->
-    <!-- <insert id="createNickname">
-        INSERT INTO bf_user_nickname (studentId, nickname, created_at)
-        VALUES (#{studentId}, #{nickname}, NOW())
-    </insert> -->
-
     <!-- 닉네임 중복 확인 -->
-    <!-- <select id="selectNicknameByUserId" resultType="string">
-        SELECT nickname
-        FROM bf_user_nickname
-        WHERE studentId = #{studenId}
-    </select> -->
+    <select id="selectNicknameByUserId" resultType="string">
+        SELECT linku_nickname
+        FROM bf_student_linku_nickname
+        WHERE ds_student_id = #{dsStudentId};
+    </select>
 
-    <!--임시닉네임등록-->
-    <!-- <intsert id="createNickname">
-        INSERT INTO bf_disabled_student_temp (student_id, nickname, email, phone, id_photo_ioc)
-        VALUES (#{studentId}, #{nickname}, #{email}, #{phone}, #{idPhotoIoc});
-    <intsert> -->
+    <!--장애학생번호조회-->
+    <select id="selectDisabledStudentIdByStudentId" parameterType="int" resultType="int">
+        SELECT id
+        FROM bf_register_disability_student
+        WHERE find_std_id = #{findStdId}
+    </select>
 
-    <!--임시장애학생조회-->
-    <!-- <select id="" namespace="com.choongang.univ.barrierfree.linku.dto.DisabledStudentTempDto">
-        SELECT * FROM bf_disabled_student_temp
-        WHERE student_id = #{studentId};
-    </select> -->
+    <!--닉네임등록-->
+    <insert id="insertLinkuNickname">
+        INSERT INTO bf_student_linku_nickname (ds_student_id, nickname)
+        VALUES (#{dsStudentId}, #{nickname})
+    </insert>
+
+    <!--글쓰기 등록-->
+    <insert id="createArticle">
+        INSERT INTO bf_linku_article (linku_student_id, category_id, title, content)
+        VALUES (#{linkuStudentId}, #{categoryId}, #{title}, #{content})
+    </insert>
+
+    <select id="selectAllCategory" resultType="com.choongang.univ.barrierfree.linku.dto.LinkuCategoryDto">
+        SELECT id, category_name
+        FROM bf_linku_category
+    </select>
+
+    <select id="findAll" resultType="com.choongang.univ.barrierfree.linku.dto.LinkuArticleDto">
+        SELECT * FROM bf_linku_article
+        ORDER BY id DESC;
+    </select>
+
+    <select id="findStudentById" resultType="com.choongang.univ.barrierfree.linku.dto.LinkuStudentDto">
+        SELECT * FROM bf_student_linku_nickname 
+        WHERE id = #{id}
+    </select>
 
 
 </mapper>

@@ -1,7 +1,6 @@
 package com.choongang.univ.residence.rental.mapper;
 
 import java.util.List;
-
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
@@ -33,5 +32,26 @@ public interface residenceRentalMapper {
     public List<residenceRentalItemDTO> findModelCategoryByMiddleCategoryId(int id);
 
     // 사진 저장
-    void saveRentalImage(residenceRentalItemImageDTO dto);
+    public void saveRentalImage(residenceRentalItemImageDTO dto);
+
+    // 물품 목록 전체 불러오기
+    public List<residenceRentalItemDTO> showAllItemList();
+    public int showAllItemQuantityByItemName(String name);
+    public String showImageByItemId(int id);
+    // 카테고리 물품
+    public List<residenceRentalItemDTO> showCategoryItemList(int itemId);
+
+
+    // 물품 디테일 페이지
+    public residenceRentalItemDTO findRentalItemDtoByItemId(int id);
+    public String findMiddleCategoryByItemId(int id);
+    public String findBigCategoryItemId(int id);
+    public List<String> findImgsByitemId(int id);
+
+    // 즐찾 여부
+    public int isStudentLikeItemOrNot(@Param("studentId")int studentId, @Param("itemId")int itemId);
+    // 즐찾 추가
+    public void addBookmark(@Param("studentId")int studentId, @Param("itemId")int itemId);
+    // 즐찾 취소
+    public void cancleBookmark(@Param("studentId")int studentId, @Param("itemId")int itemId);
 }

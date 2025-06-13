@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
+
+    <title>residenceRentalStudentPage</title>
+    <style>
+    .col-auto.pe-3 {
+        padding-left: 0 !important;
+    }
+    .like-btn {
+        background: transparent !important; /* 배경 투명 */
+        border: none !important;           /* 테두리 제거 */
+        box-shadow: none !important;       /* 그림자 제거 */
+        padding: 0;
+        width: 36px;
+        height: 36px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    #bookmarkToggle {
+        font-size: 40px;
+        color: white;
+        filter: drop-shadow(0 0 3px white); /* 빛나는 효과 */
+    }
+    .card-body {
+        padding: 1rem 1rem 0.75rem 1rem;
+    }
+
+    .itemName {
+        font-size: 1.05rem;
+        font-weight: 600;
+    }
+
+    .limitHours {
+        font-size: 1rem;
+        font-weight: 700;
+    }
+
+    .point {
+        font-size: 1rem;
+        font-weight: 700;
+    }
+
+    .itemQ {
+        font-size: 1rem;
+        font-weight: 700;
+    }
+
+    .card-hover-effect:hover {
+        transform: translateY(-2px);
+        transition: 0.2s;
+        box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+    }
+
+    .card-title {
+        margin-bottom: 0;
+    }
+    /* body, html 높이 100% + margin 제거 + 좌우 스크롤 제거 */
+    body, html {
+        margin: 0;
+        padding: 0;
+        height: 100%;
+        overflow-x: hidden;
+    }
+
+    /* container-fluid를 화면 높이에 꽉 차게 flex 컨테이너로 */
+    .container-fluid {
+        padding-left: 0;
+        padding-right: 0;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+    }
+
+    /* 본문 영역 (사이드바 + 메인) flex-grow: 1로 남은 공간 차지 */
+    .row.flex-grow-1 {
+        flex: 1 1 auto;
+        overflow-y: auto;
+    }
+
+    /* 사이드바 고정 너비, 좌우 패딩 균등, 세로선 제거 */
+    .col-auto.pe-3 {
+        width: 280px;
+        padding-left: 1rem;
+        padding-right: 1rem;
+        overflow-y: auto;
+    }
+
+    /* 메인 컨텐츠 좌우 균일한 패딩 */
+    .col.ps-3 {
+        padding-left: 1rem;
+        padding-right: 1rem;
+        padding-top: 1.5rem;
+        overflow-y: auto;
+    }
+
+    /* 카드 주변 간격 */
+    #itemBox > .col {
+        padding-left: 0.5rem;
+        padding-right: 0.5rem;
+    }
+
+    /* 카드 내부 텍스트 여백 조절 */
+    .card-body {
+        padding-left: 0.75rem;
+        padding-right: 0.75rem;
+    }
+
+    /* 카드 제목 글씨 여백 및 정돈 */
+    .itemName {
+        padding-right: 0.25rem;
+    }
+
+    /* 전체적으로 폰트가 너무 벽에 붙지 않도록 최소 마진 추가 */
+    .card {
+        border-radius: 0.5rem;
+    }
+    </style>
+    <script>
+    const urlParam = new URL(window.location.href).searchParams;
+    const itemId = urlParam.get("id");
+
+    window.addEventListener("DOMContentLoaded", ()=>{
+        // 정렬 순서 옵션
+        // const sortSelect = document.getElementById("sortOption");
+
+        // 최초 로딩 시 기본 정렬 옵션으로 렌더링
+        // renderItemCard(sortSelect.value);
+        // 선택값 바뀔 때마다 다시 렌더링
+        // sortSelect.addEventListener("change", function() {renderItemCard(this.value);})
+
+        renderItemCard();
+    })
+
+    function renderItemCard(){  // sortOption = "newList"
+        fetch(`/api/residence/student/rental/itemCategoryPage?itemId=${itemId}`)  // ?sort=${sortOption}
+            .then(response => response.json())
+            .then(json => {
+                const itemBox = document.getElementById("itemBox");
+                itemBox.innerHTML = "";
+
+                for(const itemData of json){
+                    const itemBoxWrapper = document.querySelector("#itemBoxTemplete .itemBoxWrapper").cloneNode(true);
+
+                    // 이미지 src 설정
+                    const imgTag = itemBoxWrapper.querySelector("img.card-img-top");
+                    imgTag.src = itemData.imgLink; // 예: "/images/myitem.jpg"
+                    imgTag.alt = itemData.itemName || "상품 이미지";
+                    imgTag.src = itemData.imgLink ? itemData.imgLink : "https://th.bing.com/th/id/R.34689b2067159d3dcb98f89c7cc89a38?rik=T0wgZCy5WRZyUQ&riu=http%3a%2f%2fwww.boxok.co.kr%2fcompany%2fimages%2fsub%2fcert-00.png&ehk=qT3kztdABr9mRZTI0zJxwRFzrM8w8cxDlZigF5UrZCU%3d&risl=&pid=ImgRaw&r=0";
+
+                    const itemName = itemBoxWrapper.querySelector(".itemName");
+                    itemName.innerText = itemData.itemName;
+                    const limitHours = itemBoxWrapper.querySelector(".limitHours");
+                    limitHours.innerText = itemData.limitHours+"시간";
+                    const point = itemBoxWrapper.querySelector(".point");
+                    point.innerText = itemData.point+"포인트";
+                    const itemQ = itemBoxWrapper.querySelector(".itemQ");
+                    itemQ.innerText = itemData.itemQ+"개";
+
+                    
+                    // 카드에 itemId 저장하고 클릭하면 이동하게 하기!
+                    const card = itemBoxWrapper.querySelector(".card");
+                    const itemId = itemData.itemId;
+                    card.setAttribute("data-id", itemId); // data-id로 저장
+                    card.addEventListener("click", () => {
+                        window.location.href = `/residence/student/rental/detailedItemPage?itemId=${itemId}`; // 클릭하면 이동
+                    });
+
+                    itemBox.appendChild(itemBoxWrapper);
+                    
+                    // 즐겨찾기
+                    if(itemData.studentLikeItem){
+                        const bookmarkToggle = itemBoxWrapper.querySelector("#bookmarkToggle");
+                        bookmarkToggle.classList.remove("bi-bookmark");
+                        bookmarkToggle.classList.add("bi-bookmark-fill");
+                    }
+                    
+                    // 토글로 itemId 보내주기
+                    const likeBtn = itemBoxWrapper.querySelector(".like-btn");
+                    likeBtn.setAttribute("data-itemid", itemId);
+                }
+            })
+    }
+
+    function toggleLike(buttonElement){
+        event.stopPropagation(); // 부모로 이벤트 전파 방지 // 하트 부분은 페이지 이동 방지
+        const itemId = buttonElement.getAttribute("data-itemid");
+        fetch(`/api/residence/student/rental/likeRentalItem?itemId=${itemId}`)
+        .then(response => response.json())
+        .then(json => {
+            const heartToggle = buttonElement.querySelector("i"); // 수정: 해당 버튼 내부의 하트 아이콘
+
+            if(json.result === false){
+                window.location.href = "http://localhost:8080/portal/studentLoginPage";
+            }else if(json.result === "unlike"){
+                heartToggle.classList.remove("bi-bookmark-fill");
+                heartToggle.classList.add("bi-bookmark");
+                heartToggle.style.color = "light"; // 색상 초기화
+            }else if(json.result === "like"){
+                heartToggle.classList.remove("bi-bookmark");
+                heartToggle.classList.add("bi-bookmark-fill");
+            }
+        })
+    }
+
+    </script>
+
+</head>
+<body>
+<div class="container-fluid d-flex flex-column min-vh-100 p-0" style="width: 1440px;">
+    <!-- Topbar -->
+    <div class="row gx-0">
+        <div class="col-12">
+            <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
+        </div>
+    </div>
+
+    <!-- 본문 영역 (sidebar + main) -->
+    <div class="row gx-0 flex-grow-1">
+        <!-- Sidebar -->
+        <div class="col-auto"> 
+            <div th:replace="~{residence/common/rentalStudentSidebar :: rentalStudentSidebar}"></div>
+        </div>
+
+        <!-- Main Content -->
+        <!-- 여기에 본문 콘텐츠 -->
+        <div class="col ps-3">  <!-- 왼쪽에 패딩 추가 -->
+            <div class="row justify-content-start g-4 row-cols-2 row-cols-md-3 row-cols-lg-4" id="itemBox">
+                <!-- 여기에 카드들이 들어감 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="row gx-0">
+        <div class="col-12">
+            <div th:replace="~{common/studentFooter::studentFooter}"></div>
+        </div>
+    </div>
+</div>
+
+<!--템플릿 --------------------------------------------------------------------------------------------------------->
+<div id="itemBoxTemplete" class="d-none">
+  <div class="col itemBoxWrapper">
+    <div class="card h-100 border-0 text-center d-flex flex-column shadow-sm card-hover-effect" data-id="">
+      <div class="position-relative" style="height: 200px;">
+        <img src="" class="card-img-top" alt="상품 이미지" style="object-fit: cover; height: 100%; width: 100%; border-radius: 0;">
+        <button class="position-absolute top-0 end-0 m-2 border-0 shadow-sm like-btn"
+                onclick="toggleLike(this, event)">
+          <i id="bookmarkToggle" class="bi bi-bookmark"></i>
+        </button>
+      </div>
+      <div class="card-body d-flex flex-column justify-content-between">
+
+        <!-- 물품명 -->
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h5 class="itemName text-start pt-2 pb-4"></h5><hr>
+        </div>
+
+        <!-- 이용시간 및 포인트 -->
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <div class="col"><i class="bi bi-stopwatch"></i><div class="limitHours"></div></div>
+            <div class="col"><i class="bi bi-database-fill"></i></i><div class="point"></div></div>
+            <div class="col"><i class="bi bi-inbox-fill"></i><div class="itemQ"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
+        crossorigin="anonymous"></script>
+</body>
+</html>

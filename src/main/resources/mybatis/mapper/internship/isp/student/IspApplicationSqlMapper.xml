@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.choongang.univ.internship.isp.student.mapper.IspApplicationSqlMapper">
+
+    <!-- 신청서 저장(기본정보) -->
+    <insert id="createStudentApplication">
+        <selectKey keyProperty="id" resultType="int" order="AFTER">
+            SELECT LAST_INSERT_ID()
+        </selectKey>
+        INSERT INTO isp_student_application(student_id, title, information, motivation, personality)
+        VALUES (#{studentId}, #{title}, #{information}, #{motivation}, #{personality})
+    </insert>
+
+    <!-- 신청서 저장(자격증) -->
+    <insert id="createCertification">
+        INSERT INTO isp_certification(student_application_id, organization_name, certificate_name, certi_pass_date)
+        VALUES (#{studentApplicationId}, #{organizationName}, #{certificateName}, #{certiPassDate});
+    </insert>
+
+    <!-- 신청서 저장(어학) -->
+    <insert id="createLanguage">
+        INSERT INTO isp_language(student_application_id, language_name, exam_name, score, lang_pass_date)
+        VALUES (#{studentApplicationId}, #{languageName}, #{examName}, #{score}, #{langPassDate});
+    </insert>
+
+    <!-- 학생 전공 가져오기 -->
+    <select id="getStudentMajorById" resultType="String">
+        SELECT d.name FROM student s
+        INNER JOIN department d ON s.major = d.id
+        WHERE s.id = #{id}
+    </select>
+
+    <!-- 본인 신청서 보여주기(리스트) -->
+    <select id="getMyApplicationList" resultType="com.choongang.univ.internship.isp.dto.IspStudentApplicationDto">
+        SELECT * FROM isp_student_application
+        WHERE student_id = #{studentId}
+    </select>
+
+    <!-- 본인 신청서 개수 -->
+    <select id="getMyApplicationCount" resultType="int">
+        SELECT COUNT(*) FROM isp_student_application
+        WHERE student_id = #{studentId}
+    </select>
+
+    <!-- 어떤 신청서로 몇군데 지원했는지 -->
+    <select id="getApplicationSupportCount" resultType="int">
+        SELECT COUNT(ia.id) FROM isp_student_application isa
+        LEFT JOIN isp_application ia ON isa.id = ia.student_application_id
+        WHERE isa.id = #{studentApplicationId}
+    </select>
+
+
+</mapper>
