@@ -14,6 +14,12 @@
             list-style: none;   /* 점 제거 */
             margin: 0;          /* 필요 시 마진도 제거 */
         }
+
+        .input-group .form-control,
+        .input-group .btn-outline-secondary {
+            border-color: #6c757d !important; /* Bootstrap의 secondary border 색상 */
+        }
+
     </style>
 
     <script>
@@ -133,7 +139,8 @@
                 .then(response => response.json())
                 .then(json => {
 
-                    document.getElementById("paymentIdInput").value = id;
+                    const paymentIdInput = document.getElementById("paymentIdInput");
+                    paymentIdInput.value = id;
                     
                     // 모달 띄우기
                     const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('refundModal'));
@@ -152,10 +159,14 @@
                 .then(json => {
 
                     // 모달 띄우기
-                    const modal = new bootstrap.Modal(document.getElementById('realRefundModal'));
+                    const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('realRefundModal'));
                     modal.show();
                 })
             ;
+        }
+
+        function submitRefundLecture() {
+            
         }
         
 
@@ -267,7 +278,7 @@
 
 <body>
 
-<div class="container-fluid d-flex flex-column min-vh-100" style="padding:0;">
+<div class="container-fluid d-flex flex-column min-vh-100" style="padding:0; width: 1440px;">
     <div class="row gx-0">
         <div class="col-12">
             <!-- topbar 사용 -->
@@ -542,7 +553,7 @@
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">취소</button>
         <button type="button" class="btn btn-primary" onclick="clickLectureRefund()">환불</button>
-        <!-- <input type="hidden" id="paymentIdInput"> -->
+        <input type="hidden" id="paymentId" class="paymentIdInput">
       </div>
     </div>
   </div>
@@ -559,13 +570,44 @@
       <div class="modal-body">
         <div class="row">
             <div class="col">
-                <input type="text">
+                <div class="input-group mb-3">
+                    <button id="refundBankName" class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        은행명
+                    </button>
+                    <ul class="dropdown-menu" id="bankDropdown">
+                        <li><a class="dropdown-item" href="#" onclick="selectBank(this)">NH 농협</a></li>
+                        <li><a class="dropdown-item" href="#" onclick="selectBank(this)">카카오뱅크</a></li>
+                        <li><a class="dropdown-item" href="#" onclick="selectBank(this)">KB 국민</a></li>
+                        <li><a class="dropdown-item" href="#" onclick="selectBank(this)">신한</a></li>
+                        <li><a class="dropdown-item" href="#" onclick="selectBank(this)">우리</a></li>
+                        <li><a class="dropdown-item" href="#" onclick="selectBank(this)">하나</a></li>
+                        <!-- <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="#">기타</a></li> -->
+                    </ul>
+                    <!-- 중간 텍스트 입력창 -->
+                    <input type="text" id="refundBankAccount" class="form-control" aria-label="Text input with dropdown" placeholder="계좌번호 입력">
+                </div>
+
+                <div class="row mt-4">
+                    <div class="col d-grid">
+                        <textarea id="refundReason" placeholder="환불 사유 입력"></textarea>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col">
+                        <!-- 납부 ID (숨김값) -->
+                        <input type="hidden" id="paymentIdInput" class="paymentId">
+                    </div>
+                </div>
             </div>
         </div>
+
+        
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">취소</button>
-        <button type="button" class="btn btn-primary">환불 신청</button>
+        <button type="button" class="btn btn-primary" onclick="submitRefundLecture()">환불 신청</button>
       </div>
     </div>
   </div>

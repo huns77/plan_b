@@ -28,7 +28,7 @@ public class EduStudentController {
             
             model.addAttribute("enrollmentCountData", enrollmentCountData);
 
-        return "lifeedu/edu/mainPage"; 
+        return "lifeedu/edu/student/mainPage"; 
     }
 
     // @RequestMapping("lectureHome")
@@ -44,7 +44,7 @@ public class EduStudentController {
             List<Map<String, Object>> lectureApplyData = leEduStudentService.getLectureApplyList(studentId);
 
             model.addAttribute("lectureApplyData", lectureApplyData);
-        return "lifeedu/edu/courseApply";
+        return "lifeedu/edu/student/courseApply";
     }
 
     @RequestMapping("education/classroom")
@@ -57,13 +57,13 @@ public class EduStudentController {
 
             model.addAttribute("classroomData", classroomData);
 
-        return "lifeedu/edu/classroom";
+        return "lifeedu/edu/student/classroom";
     }
 
     @RequestMapping("education/management")
     public String management(
         @RequestParam("studentId") int studentId) {
-        return "lifeedu/edu/management";
+        return "lifeedu/edu/student/management";
     }
 
     

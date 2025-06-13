@@ -13,6 +13,7 @@ import com.choongang.univ.lifeedu.edu.dto.LeLectureDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLectureSectionDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLecturerDto;
 import com.choongang.univ.lifeedu.edu.dto.LePaymentDto;
+import com.choongang.univ.lifeedu.edu.dto.LeRefundDto;
 import com.choongang.univ.lifeedu.edu.mapper.LeEduStudentSqlMapper;
 
 @Service
@@ -251,8 +252,15 @@ public class LeEduStudentServiceImpl {
         leEduStudentSqlMapper.insertEnrollment(leEnrollmentDto);
 
         // LeEnrollmentDto leEnrollmentDto = leEduStudentSqlMapper.findEnrollmentById(enrollmentId);
-        System.out.println(leEnrollmentDto);
+        // System.out.println(leEnrollmentDto);
 
         leEduStudentSqlMapper.insertPayment(leEnrollmentDto.getId());
+    }
+
+    // 환불 신청
+    public void refundLecture(LeRefundDto leRefundDto) {
+        leEduStudentSqlMapper.insertRefund(leRefundDto);
+
+        
     }
 }
