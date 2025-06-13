@@ -129,6 +129,7 @@
 
     <script>
         let mySessionId = null;
+        let globalRecruitId = null;
 
         // studentId 담기(로그인이든 로그아웃이든)
         function setMySessionId(){
@@ -152,8 +153,9 @@
         }
 
         // 신청서 확인
-        function applyRecruit(){
+        function applyRecruit(button){
             areYouLogin();
+            globalRecruitId = button.getAttribute('data-recruit-id');
             console.log("신청서 확인함수 시행")
             fetch('/api/internship/isp/student/myApplication', {
                 method: 'POST',
@@ -178,30 +180,38 @@
         }
 
         // 모달에서 선택하기 클릭 시
-        // document.getElementById("applyConfirmBtn").addEventListener("click", function() {
-        //     const selected = document.querySelector('input[name="applicationSelect"]:checked');
-        //     if (!selected) {
-        //         alert("신청서를 선택해주세요.");
-        //         return;
-        //     }
 
-        //     const selectedId = selected.value;
+        document.getElementById('submitApplicationBtn').addEventListener('click', function () {
+            const selectedRadio = document.querySelector('input[name="id"]:checked');
+            if (!selectedRadio) {
+                alert("신청서를 선택해주세요.");
+                return;
+            }
 
-        //     fetch('/api/internship/isp/student/confirmApplication', {
-        //         method: 'POST',
-        //         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        //         body: `recruitId=${encodeURIComponent(selectedId)}&studentApplicationId=${}`
-        //     })
-        //     .then(response => response.json())
-        //     .then(json => {
-        //         if (json.success) {
-        //             alert("신청이 완료되었습니다.");
-        //             location.reload();
-        //         } else {
-        //             alert("신청 처리 중 오류가 발생했습니다.");
-        //         }
-        //     });
-        // });
+            const studentApplicationId = selectedRadio.value;
+
+            fetch('/internship/isp/student/confirmApplication?recruitId=' + globalRecruitId + '&studentApplicationId=' + studentApplicationId, {
+                method: 'GET',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.result === "success") {
+                        alert("신청이 완료되었습니다.");
+                        const modal = bootstrap.Modal.getInstance(document.getElementById('applicationModal'));
+                        modal.hide();
+                        location.reload(); // 필요 시 페이지 새로고침
+                    } else {
+                        alert("신청에 실패했습니다.");
+                    }
+                })
+                .catch(error => {
+                    console.error("오류:", error);
+                    alert("서버 오류가 발생했습니다.");
+                });
+        });
 
         // 윈도우
         window.addEventListener("DOMContentLoaded", () => {
@@ -277,7 +287,7 @@
                                                 </a>
                                             </td>
                                             <td>
-                                                <button onclick="applyRecruit()" class="btn btn-primary btn-sm">신청하기</button>
+                                                <button onclick="applyRecruit(this)" data-recruit-id="[[${info[ispRecruitDto].id}]]" class="btn btn-primary btn-sm">신청하기</button>
                                             </td>
                                         </tr>
                                     </tbody>
@@ -314,7 +324,7 @@
 </div>
 
 <!-- 모달 시작 -->
-<div class="modal fade" id="applicationModal" tabindex="-1" aria-labelledby="applicationModalLabel" aria-hidden="true">
+<div class="modal fade" id="applicationModal" data-recruit-id="[[${recruit.id}]]"  tabindex="-1" aria-labelledby="applicationModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-xl">
         <div class="modal-content">
         <div class="modal-header">
@@ -360,18 +370,20 @@
                                 <hr>
                             </div>
                         </div>
-                        <div class="row">
-                            <div class="col">
-                                <button class="btn btn-primary" id="applyConfirmBtn">선택하기</button>
-                            </div>
-                        </div>
+<!--                        <div class="row">-->
+<!--                            <div class="col">-->
+<!--                                <button class="btn btn-primary" id="applyConfirmBtn">선택하기</button>-->
+<!--                            </div>-->
+<!--                        </div>-->
                 </div>
             </div>
 
         </div>
         <div class="modal-footer">
             <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">취소</button>
-            <a href="/internship/isp/student/registerApplication" class="btn btn-primary">신청서 수정</a>
+            <!-- 신청하기 버튼 -->
+            <button type="button" class="btn btn-primary" id="submitApplicationBtn">신청하기</button>
+
         </div>
         </div>
     </div>
