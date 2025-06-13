@@ -40,6 +40,8 @@ public interface residenceRentalMapper {
     public String showImageByItemId(int id);
     // 카테고리 물품
     public List<residenceRentalItemDTO> showCategoryItemList(int itemId);
+    // 큰 카테고리에 작은 카테고리 불러오기
+    public List<String> findCategoryListByBigCateId(int id);
 
 
     // 물품 디테일 페이지
