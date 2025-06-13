@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
@@ -34,6 +35,9 @@ import net.coobird.thumbnailator.Thumbnails;
 @RestController
 @RequestMapping("api/seminarExRelation")
 public class SeminarExRelationRestController {
+    @Autowired
+    @Qualifier("fileRootPath")
+    private String fileRootPath;
 
     @Autowired
     private SeminarExRelationServiceImpl seminarExRelationServiceImpl;
@@ -41,36 +45,56 @@ public class SeminarExRelationRestController {
     @Autowired
     private SeminarRoomImageServiceImpl seminarRoomImageServiceImpl;
 
-    @Autowired
-    @Qualifier("fileRootPath")
-    private String rootPath;
 
     @PostMapping("seminarRegisters")
-    public Map<String,Object> addSeminar(@RequestPart("data") InternshipSeminarDto dto, @RequestPart("file") MultipartFile file, HttpSession session){
-        Map<String, Object> map = new HashMap<>();
-        try{
-            ExRelationDto exRelationDto = (ExRelationDto) session.getAttribute("exRelationLoginInfo");
-            if(exRelationDto == null){
-                map.put("result", "unauthorized");
-                return map;
-            }
-            String saveFileName = makePhotoLocation(
-                file.getBytes(),
-                file.getOriginalFilename(),
-                String.valueOf(dto.getAgencyId()),
-                "agency"
-            );
-            dto.setStatus("승인대기");
-            dto.setAgencyId(exRelationDto.getId());
-            dto.setImage(saveFileName);
-            seminarExRelationServiceImpl.addSeminar(dto);
-            map.put("result", "success");
-        }
-        catch(Exception e){
-            e.printStackTrace();
-            map.put("result","fail");
+    public Map<String, Object> addSeminar(@RequestPart("data") InternshipSeminarDto dto,
+    @RequestPart("file") MultipartFile file,
+    HttpSession session) 
+    {
+    Map<String, Object> map = new HashMap<>();
+    try {
+        // 1. 로그인 체크
+        ExRelationDto exRelationDto = (ExRelationDto) session.getAttribute("exRelationLoginInfo");
+        if (exRelationDto == null) {
+            map.put("result", "unauthorized");
+            return map;
         }
 
+        // 2. 기본 세팅
+        dto.setStatus("승인대기");
+        dto.setAgencyId(exRelationDto.getId());
+
+        // 3. 파일 저장 경로 설정
+        String saveDir = fileRootPath + "seminar/";
+        File dir = new File(saveDir);
+        if (!dir.exists()) dir.mkdirs();
+
+        // 4. 파일 저장
+        String originalFileName = file.getOriginalFilename();
+        String fileName = UUID.randomUUID() + "_" + originalFileName;
+        String filePath = saveDir + "/" + fileName;
+
+        file.transferTo(new File(filePath));
+
+        // 5. 상대 경로 DTO에 세팅 (웹에서 접근할 수 있는 경로)
+        String relativePath = "/uploadFiles/seminar/" + fileName;
+        dto.setImage(relativePath);
+
+        // 6. DB 저장
+        seminarExRelationServiceImpl.addSeminar(dto);
+        map.put("result", "success");
+    } catch (Exception e) {
+        e.printStackTrace();
+        map.put("result", "fail");
+    }
+    return map;
+}
+    @GetMapping("/capResult")
+    public Map<String,Object> getCapacity(@RequestParam("roomId")int id){
+        Map<String,Object> map = new HashMap<>();
+        
+        int cap = seminarRoomImageServiceImpl.seminarRoomCapacity(id);
+        map.put("cap", cap);
         return map;
     }
 
@@ -85,36 +109,6 @@ public class SeminarExRelationRestController {
         List<InternshipSeminarRoomDto> list = seminarRoomImageServiceImpl.getAllSeminarRooms();
         return list;
     }
-    private String makePhotoLocation(byte[] buffer, String originalFilename, String id, String actorCate) {
-
-            String fileDirPathString = rootPath + "/" + actorCate + "/" + id + "/";
-
-            File fileDirPath = new File(fileDirPathString);
-            if (!fileDirPath.exists()) {
-                fileDirPath.mkdirs();
-            }
-
-            SimpleDateFormat simpleDateFormat = new SimpleDateFormat("yyyy_MM_dd");
-            String fileNameByDate = simpleDateFormat.format(new Date());
-
-            String uuid = UUID.randomUUID().toString();
-            long currentTime = System.currentTimeMillis();
-            String fileNameByUUIDAndTime = uuid + "_" + currentTime;
-
-            String fileName = fileNameByDate + "_" + fileNameByUUIDAndTime;
-            String ext = originalFilename.substring(originalFilename.lastIndexOf("."));
-            fileName += ext;
-
-            ByteArrayInputStream inputStream = new ByteArrayInputStream(buffer);
-            try {
-                Thumbnails.of(inputStream).scale(1.0)
-                        .toFile(fileDirPathString + fileName);
-            } catch (IOException e) {
-                e.printStackTrace();
-            }
-
-            return fileName;
-    }
 
     @GetMapping("seminarList")
     public List<InternshipSeminarDto> getSeminarList(HttpSession session){
@@ -124,5 +118,12 @@ public class SeminarExRelationRestController {
         }
         
         return seminarExRelationServiceImpl.findSeminarByagencyId(ex.getId());
+    }
+
+    @GetMapping("reservedTimes")
+    public List<String> getSeminar(@RequestParam("date")String date){
+        List<String> getDate = seminarExRelationServiceImpl.getReservedTimesByDate(date);
+        System.out.println(getDate);
+        return getDate;
     }
 }

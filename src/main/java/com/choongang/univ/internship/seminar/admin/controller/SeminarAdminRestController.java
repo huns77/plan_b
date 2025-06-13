@@ -1,10 +1,13 @@
 package com.choongang.univ.internship.seminar.admin.controller;
 
+import java.io.File;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -26,19 +29,18 @@ import jakarta.servlet.http.HttpSession;
 @RequestMapping("/api/admin/seminar")
 public class SeminarAdminRestController {
 
-    private final AdminController adminController;
+    @Autowired
+    @Qualifier("fileRootPath")
+    private String fileRootPath;
+
 
     private final SeminarRoomImageServiceImpl seminarRoomImageServiceImpl;
 
     @Autowired
     private SeminarAdminServiceImpl seminarAdminServiceImpl;
 
-    @Autowired
-    private BarrierfreeRentalServiceImpl barrierfreeRentalServiceImpl;
-
     SeminarAdminRestController(SeminarRoomImageServiceImpl seminarRoomImageServiceImpl, AdminController adminController) {
         this.seminarRoomImageServiceImpl = seminarRoomImageServiceImpl;
-        this.adminController = adminController;
     }
     //승인대기 목록 리스트
     @GetMapping("/approvalList")
@@ -81,15 +83,15 @@ public class SeminarAdminRestController {
     public List<InternshipSeminarRoomDto> getSeminarRoomList(){
         return seminarRoomImageServiceImpl.getAllSeminarRooms();
     }
-   @PostMapping("/addSeminarRoom")
-    public Map<String,Object> addSeminarRoom(
+    @PostMapping("/addSeminarRoom")
+    public Map<String, Object> addSeminarRoom(
         @RequestPart("data") InternshipSeminarRoomDto dto,
         @RequestPart("files") List<MultipartFile> files,
-        HttpSession session) {
+        HttpSession session
+    ) {
+        Map<String, Object> map = new HashMap<>();
 
-        Map<String,Object> map = new HashMap<>();
         AdministrationDto admin = (AdministrationDto) session.getAttribute("adminLoginInfo");
-
         if (admin == null) {
             map.put("result", "fail");
             return map;
@@ -97,57 +99,51 @@ public class SeminarAdminRestController {
 
         dto.setAdminId(admin.getId());
 
-        String firstImagePath = null;
-
         try {
+            // 1. 세미나실 등록 (이미지는 null로 등록)
+            int seminarRoomId = seminarRoomImageServiceImpl.saveRoom(dto);
+            System.out.println("seminarRoomId: " + seminarRoomId);
+
+            String firstImagePath = null;
+
+            // 2. 파일 저장
             if (files != null) {
-                for (MultipartFile file : files) {
+                for (int i = 0; i < files.size(); i++) {
+                    MultipartFile file = files.get(i);
                     if (file.isEmpty()) continue;
 
-                    String path = barrierfreeRentalServiceImpl.makePhotoLocation(
-                        file.getBytes(),
-                        file.getOriginalFilename(),
-                        0
-                    );
+                    // 저장 경로: fileRootPath/seminarRoom
+                    String saveDir = fileRootPath + "seminarRoom/";
+                    File dir = new File(saveDir);
+                    if (!dir.exists()) dir.mkdirs();
 
-                    if (firstImagePath == null) {
-                        firstImagePath = path;
+                    String originalName = file.getOriginalFilename();
+                    String newFileName = UUID.randomUUID() + "_" + originalName;
+                    String fullPath = saveDir + "/" + newFileName;
+
+                    // 실제 저장
+                    file.transferTo(new File(fullPath));
+
+                    // 웹에서 접근할 상대경로
+                    String relativePath = "/uploadFiles/seminarRoom/" + newFileName;
+
+                    // DB에 이미지 저장
+                    seminarRoomImageServiceImpl.saveImage(seminarRoomId, relativePath);
+                    if (i == 0) {
+                        firstImagePath = relativePath;
+                        dto.setRoomImg(firstImagePath);
+                        seminarRoomImageServiceImpl.updateRoomImage(seminarRoomId, firstImagePath);
                     }
-
-                
-                }
-            }
-
-            // 대표 이미지 먼저 DTO에 세팅
-            if (firstImagePath != null) {
-                dto.setRoomImg(firstImagePath);
-            }
-
-            int seminarId = seminarRoomImageServiceImpl.saveRoom(dto); 
-            System.out.println("seminarId : " + seminarId);
-            // 이미지 insert
-            if (files != null) {
-                for (MultipartFile file : files) {
-                    if (file.isEmpty()) continue;
-
-                    String path = barrierfreeRentalServiceImpl.makePhotoLocation(
-                        file.getBytes(),
-                        file.getOriginalFilename(),
-                        seminarId
-                    );
-
-                    seminarRoomImageServiceImpl.saveImage(seminarId, path);
                 }
             }
 
             map.put("result", "success");
-
         } catch (Exception e) {
             e.printStackTrace();
             map.put("result", "fail");
         }
 
         return map;
-    }
+    }   
 
 }
