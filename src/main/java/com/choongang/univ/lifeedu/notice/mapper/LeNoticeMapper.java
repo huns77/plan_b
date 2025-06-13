@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.apache.ibatis.annotations.Mapper;
 
+import com.choongang.univ.lifeedu.notice.dto.LeNoticeCommentDto;
 import com.choongang.univ.lifeedu.notice.dto.LeNoticeDto;
 
 @Mapper
@@ -21,4 +22,14 @@ public interface LeNoticeMapper {
     public void deleteLeNoticeById(int id);
     // 공지사항 수정
     public void updateLeNotice(LeNoticeDto leNoticeDto);
+
+    // // 댓글 작성
+    // public void createNoticeComment(LeNoticeCommentDto leNoticeCommentDto);
+    // // 댓글 수정
+    // public void updateLeNoticeComment(LeNoticeCommentDto leNoticeCommentDto);
+    // // 모든 댓글 삭제
+    // public void deleteLeNoticeCommentEvery(int id);
+    // // 댓글 삭제
+    // public void deleteLeNoticeComment(int id);
+
 }

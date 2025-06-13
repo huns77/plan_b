@@ -5,7 +5,7 @@ import java.time.LocalDateTime;
 import lombok.Data;
 
 @Data
-public class AnswerSubmissionDto {
+public class LeAnswerSubmissionDto {
     private Integer id;
     private Integer enrollmentId;
     private Integer questionId;

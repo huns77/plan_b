@@ -7,6 +7,7 @@ import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.choongang.univ.residence.rental.dto.residenceRentalItemDTO;
@@ -38,6 +39,17 @@ public class residenceStudentRentalRestController {
         }
 
         return mapList;
+    }
+
+    @RequestMapping("detailedItem")
+    public Map<String, Object> detailedItem(@RequestParam("itemId")int itemId){
+        Map<String, Object> itemInfo = residenceRentalService.getItemWithCategoriesByItemId(itemId);
+
+        return itemInfo;
+    }
+    @RequestMapping("imageInfo")
+    public List<String> imageInfo(@RequestParam("itemId")int itemId){
+        return residenceRentalService.getImgsByitemId(itemId);
     }
 
 }

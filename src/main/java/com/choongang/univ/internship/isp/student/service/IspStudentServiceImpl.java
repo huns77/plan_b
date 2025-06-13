@@ -5,6 +5,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.choongang.univ.internship.isp.dto.IspApplicationDto;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -21,6 +22,8 @@ public class IspStudentServiceImpl {
     @Autowired
     private IspStudentSqlMapper ispStudentSqlMapper;
 
+
+    // 승인된 (노출될) 현장실습목록 정보다발
     public List<Map<String, Object>> getAgreeRecruitAllData(){
         List<Map<String, Object>> list = new ArrayList<>();
         List<IspRecruitDto> recruit = ispAdminSqlMapper.getAgreeRequestsList();
@@ -37,6 +40,13 @@ public class IspStudentServiceImpl {
             
             list.add(map);
         }
+        return list;
+    }
+
+    // 학생 신청서 리스트 가져오기
+    public List<IspApplicationDto> getMyApplicationList(int id){
+        List<IspApplicationDto> list = new ArrayList<>();
+        ispStudentSqlMapper.getMyApplicationListById(id);
         return list;
     }
 

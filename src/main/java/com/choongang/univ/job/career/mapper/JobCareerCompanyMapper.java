@@ -28,6 +28,10 @@ public interface JobCareerCompanyMapper {
     public List<Map<String,Object>> findAllExternalRecruitmentPostingByCompanyId(int companyId);
     // 특정 공고 상세 조회
     public Map<String,Object> findRecruitmentPostingById(int recruitmentId);
+    public int findApplicationCountByRecruitmentId(int recruitmentId);
+
+    public void deleteRecruitmentById(int recruitmentId);
+    public void updateRecruitmentIsEndById(int recruitmentId);
 
 
 

@@ -103,11 +103,15 @@ public class consultServiceImpl {
             Map<String,Object> map = new HashMap<>();
             map.put("counselorDto", counselorDto);
 
+            CounselorTypeDto counselorTypeDto = consultSqlMapper.findTypeById(counselorDto.getCounselorTypeId());
+            map.put("counselorTypeDto", counselorTypeDto);
+
             dataList.add(map);
         }
 
         return dataList;
     }
+
     //상담사 이름만
     public List<CounselorDto> getNameList(){
         return consultSqlMapper.selectName();

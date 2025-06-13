@@ -55,6 +55,14 @@ public class IspStudentController {
         return "/internship/isp/student/applicationManagement";
     }
 
+    // 신청서 등록페이지
+    @RequestMapping("registerApplication")
+    public String registerApplication(HttpSession session, Model model){
+        StudentDto studentDto = (StudentDto)session.getAttribute("studentLoginInfo");
+        model.addAttribute("studentDto", studentDto);
+        return "/internship/isp/student/registerApplication";
+    }
+
 
 
 }
