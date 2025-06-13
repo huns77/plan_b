@@ -104,7 +104,7 @@
 
             <!-- Main content -->
             <div class="col">
-                <div class="row mt-4">
+                <div class="row mt-4 mb-3">
                     <div class="col text-end pe-5">
                         <a href="/barrierFree/myRental" class="btn-myblue-solid">나의 기기대여 내역</a>
                     </div>
@@ -130,9 +130,10 @@
                             <table class="table table-hover align-middle text-center mb-0">
                                 <thead class="table-light">
                                     <tr>
-                                        <th style="width: 40%;">장애유형</th>
-                                        <th style="width: 40%;">기기명</th>
-                                        <th style="width: 20%;">총 보유수</th>
+                                        <th style="width: 25%;">장애유형</th>
+                                        <th style="width: 25%;">기기명</th>
+                                        <th style="width: 25%;">총 보유수</th>
+                                        <th style="width: 25%;">자세히보기</th>
                                     </tr>
                                 </thead>
                                 <tbody id="equipmentTableBody">
@@ -171,8 +172,6 @@
 <!-- JS는 여기! -->
 <script>
     window.addEventListener("DOMContentLoaded", () => {
-        //category-btn 클래스가 붙은 버튼들을 전부 찾아서 배열처럼 담아놔!
-        //각 카테고리 버튼이라고 보면 돼. (예: '전체', '시각장애', '지체장애' 등등)
         const categoryButtons = document.querySelectorAll(".category-btn");
 
         categoryButtons.forEach(btn => {
@@ -204,15 +203,33 @@
                             const countTd = document.createElement("td");
                             countTd.textContent = item.equipment_count ?? 0;
 
+                            // 자세히보기 버튼
+                            const detailTd = document.createElement("td");
+                            const detailBtn = document.createElement("button");
+                            detailBtn.className = "btn btn-outline-primary btn-sm";
+                            detailBtn.textContent = "자세히보기";
+                            detailBtn.addEventListener("click", () => {
+                                const categoryId = item.category_id || item.categoryId;
+
+                                if (!categoryId) {
+                                    return;
+                                }
+
+                                window.location.href = `/barrierFree/categoryDetail?categoryId=${categoryId}`;
+                            });
+
+                            detailTd.appendChild(detailBtn);
+
                             tr.appendChild(typeTd);
                             tr.appendChild(nameTd);
                             tr.appendChild(countTd);
+                            tr.appendChild(detailTd); // 마지막에 버튼 열 추가!
 
                             tbody.appendChild(tr);
                         });
                     })
                     .catch(err => {
-                        console.error("불러오기 실패 😢", err);
+                        console.error("불러오기 실패", err);
                     });
             });
         });

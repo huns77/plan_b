@@ -27,6 +27,9 @@ values ('t005', '1111', 'lifeEduStudent');
 insert into ex_relation (account_name, password, center)
 values ('t006', '1111', 'lifeEduInstructor');
 
+insert into ex_relation (account_name, password, center)
+values ('t007', '1111', 'hospital');
+
 
 drop table if exists administration;
 

@@ -1,5 +1,6 @@
 package com.choongang.univ.lifeedu.edu.dto;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 import lombok.Data;
@@ -12,7 +13,7 @@ public class LeStudentDto {
     private String gender;
     private String phone;
     private String address;
-    private LocalDateTime birth;
+    private LocalDate birth;
     private String email;
     private LocalDateTime createdAt;
 }
