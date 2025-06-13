@@ -87,6 +87,9 @@ public class IspStudentController {
     @RequestMapping("applicationManagement")
     public String applicationManagement(HttpSession session, Model model){
         StudentDto studentDto = (StudentDto)session.getAttribute("studentLoginInfo");
+        if (studentDto == null) {
+            return "/portal/auth/login/studentLoginPage";  // 세션에 로그인 정보 없음
+        }
         
         List<IspStudentApplicationDto> applicationList = ispApplicationService.myApplicationList(studentDto.getId());
         model.addAttribute("applicationList", applicationList);
