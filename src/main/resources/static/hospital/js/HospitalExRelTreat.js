@@ -14,6 +14,9 @@ const renderWaitingList = function () {
                 const listCount = list.length;
                 let count = 1;
 
+                const waitingCount = document.getElementById('colWaitingCount');
+                waitingCount.innerText = list.length;
+
                 for (let patient of list) {
                     const rowEachWaiting = document.querySelector('#template .rowEachWaiting').cloneNode(true);
                     const stdId = rowEachWaiting.querySelector('.colStdId');
@@ -33,6 +36,10 @@ const renderWaitingList = function () {
 
                     colWaitingListBox.appendChild(rowEachWaiting);
 
+                    rowEachWaiting.onclick = () => {
+                        renderChart(patient['stdId']);
+                    };
+
                     if (count < listCount) {
                         console.log(count + '-' + listCount);
                         const rowBorderBottomLine = document.querySelector('#template .rowBorderBottomLine').cloneNode(true);
@@ -49,6 +56,12 @@ const renderWaitingList = function () {
         });
 
 };
+
+// const renderChart = function (stdId) {
+//     fetch()
+//         .then()
+//         .then();
+// };
 
 const calculateAge = function (birthDateString) {
     const today = new Date(); // 현재 날짜
