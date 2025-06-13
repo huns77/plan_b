@@ -34,10 +34,11 @@ public class InternshipCounselAdministratorController{
     public String resisterCounselScheduleProcess(HttpSession session,@RequestParam(name = "recurrenceDay", required = false) List<String> recurrenceDays,
     @RequestParam(name = "recurrenceTime", required = false) List<LocalTime> recurrenceTimes) {
         LocalDate now = LocalDate.now();
+        // now = now.minusMonths(1);
         LocalDate startDate;
         LocalDate endDate;
-        AdministrationDto administrationDto = (AdministrationDto)session.getAttribute("adminLoginInfo");
-        if(now.getDayOfMonth()<= 25){
+        // AdministrationDto administrationDto = (AdministrationDto)session.getAttribute("adminLoginInfo");
+        if(now.getDayOfMonth()< 25 ){
         startDate = now.plusMonths(1).withDayOfMonth(1);
         endDate = now.plusMonths(1).with(TemporalAdjusters.lastDayOfMonth());}
         else{ 
