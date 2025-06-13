@@ -12,8 +12,8 @@ public class JobProgramDailyPlanDto {
     private int programId;
     private int dayNumber;
     private LocalDate exactDate;
-    private LocalTime beginsAt;
-    private LocalTime endsAt;
+    private LocalTime dailyBeginsAt;
+    private LocalTime dailyEndsAt;
     private String detailPlanTitle;
     private String detailPlanExplain;
     private LocalDateTime createdAt;
