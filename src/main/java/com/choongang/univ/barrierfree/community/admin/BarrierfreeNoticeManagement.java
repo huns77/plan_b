@@ -5,6 +5,7 @@ import org.springframework.stereotype.Controller;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.ui.Model;
@@ -14,6 +15,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import com.choongang.univ.barrierfree.community.notice.dto.BarrierfreeNoticeDto;
 import com.choongang.univ.barrierfree.community.notice.service.BarrierfreeNoticeServiceImpl;
+import com.choongang.univ.barrierfree.register.dto.BfRegisterDisabilityStudentDto;
+import com.choongang.univ.portal.dto.AdministrationDto;
 
 import jakarta.servlet.http.HttpSession;
 
@@ -32,18 +35,9 @@ public class BarrierfreeNoticeManagement {
         int pageSize = 10;
         int offset = (page - 1) * pageSize;
 
-        List<BarrierfreeNoticeDto> noticeList;
-
-        // 검색 조건이 없으면 전체 공지사항 조회, 검색 조건이 있으면 페이징 처리된 공지사항 조회
-        if (searchOption == null || searchWord == null || searchWord.isEmpty()) {
-            // 검색 조건이 없으면 전체 공지사항 조회
-            noticeList = noticeServiceImpl.getNoticeList();  // 전체 공지사항 조회
-        } else {
-            // 검색 조건과 페이징 적용된 공지사항 조회
-            noticeList = noticeServiceImpl.getNoticeListPage(offset, pageSize, searchOption, searchWord);
-        }
-
-        // 전체 공지사항 개수 조회 (검색 조건 반영)
+        // 검색 적용된 데이터
+        List<Map<String,Object>> noticeList = noticeServiceImpl.getNoticeList(offset, pageSize, searchOption,
+                searchWord);
         int totalCount = noticeServiceImpl.getNoticeTotalCount(searchOption, searchWord);
         int lastPage = (int) Math.ceil(totalCount / 10.0);
 
@@ -63,32 +57,19 @@ public class BarrierfreeNoticeManagement {
             searchQuery += "&searchWord=" + URLEncoder.encode(searchWord, StandardCharsets.UTF_8);
         }
 
-        // 모델에 데이터 추가
         model.addAttribute("noticeList", noticeList);
         model.addAttribute("totalCount", totalCount);
+
         model.addAttribute("currentPage", page);
         model.addAttribute("startPage", startPage);
         model.addAttribute("endPage", endPage);
         model.addAttribute("lastPage", lastPage);
+
         model.addAttribute("searchOption", searchOption);
         model.addAttribute("searchWord", searchWord);
         model.addAttribute("searchQuery", searchQuery);
 
         return "barrierfree/community/admin/noticeManagement";
-    }
-
-    @RequestMapping("readNotice")
-    public String readNotice(Model model, @RequestParam("id") int id) {
-
-        BarrierfreeNoticeDto noticeData = noticeServiceImpl.getNotice(id);
-        BarrierfreeNoticeDto prevNotice = noticeServiceImpl.getPrevNotice(id);
-        BarrierfreeNoticeDto nextNotice = noticeServiceImpl.getNextNotice(id);
-
-        model.addAttribute("noticeData", noticeData);
-        model.addAttribute("prevNotice", prevNotice);
-        model.addAttribute("nextNotice", nextNotice);
-
-        return "barrierfree/community/admin/readNotice";
     }
 
     @RequestMapping("writeNotice")
@@ -102,7 +83,27 @@ public class BarrierfreeNoticeManagement {
             HttpSession session,
             @ModelAttribute BarrierfreeNoticeDto params) {
 
+        AdministrationDto sessionAdminDto = (AdministrationDto) session.getAttribute("sessionAdminInfo");
+        params.setAdminId(sessionAdminDto.getId());
+
+        noticeServiceImpl.writeNotice(params);
+
         return "redirect:/admin/barrierFree/noticeManagement";
+    }
+
+    @RequestMapping("readNotice")
+    public String readNotice(Model model, 
+        @RequestParam("id") int id) {
+
+        BarrierfreeNoticeDto noticeData = noticeServiceImpl.getNotice(id);
+        BarrierfreeNoticeDto prevNotice = noticeServiceImpl.getPrevNotice(id);
+        BarrierfreeNoticeDto nextNotice = noticeServiceImpl.getNextNotice(id);
+
+        model.addAttribute("noticeData", noticeData);
+        model.addAttribute("prevNotice", prevNotice);
+        model.addAttribute("nextNotice", nextNotice);
+
+        return "barrierfree/community/admin/readNotice";
     }
 
 }

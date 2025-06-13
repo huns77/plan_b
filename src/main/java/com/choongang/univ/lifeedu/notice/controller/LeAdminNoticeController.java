@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import com.choongang.univ.lifeedu.edu.dto.LeStudentDto;
 import com.choongang.univ.lifeedu.notice.dto.LeNoticeCommentDto;
 import com.choongang.univ.lifeedu.notice.dto.LeNoticeDto;
+import com.choongang.univ.lifeedu.notice.service.LeAdminNoticeService;
 import com.choongang.univ.lifeedu.notice.service.LeNoticeService;
 import com.choongang.univ.portal.dto.StudentDto;
 
@@ -24,6 +25,8 @@ public class LeAdminNoticeController {
 
     @Autowired
     private LeNoticeService leNoticeService;
+    @Autowired
+    private LeAdminNoticeService leAdminNoticeService;
 
     // 공지사항 목록 보기 - 관리자
     @RequestMapping("adminNotice")   //공지사항mainPage
@@ -81,7 +84,7 @@ public class LeAdminNoticeController {
     @RequestMapping("deleteNoticeProcess")
     public String deleteNoticeProcess(@RequestParam("id") int id) {
 
-        leNoticeService.deleteLeNotice(id);
+        leAdminNoticeService.deleteLeNotice(id);
 
         return "redirect:/admin/lifeEduStudent/notice";
     }
@@ -100,7 +103,7 @@ public class LeAdminNoticeController {
     @RequestMapping("updateNoticeProcess")
     public String updateNoticeProcess(@ModelAttribute LeNoticeDto params) {
 
-        leNoticeService.updateLeNotice(params);
+        leAdminNoticeService.updateLeNotice(params);
 
         return "redirect:/admin/lifeEduStudent/adminReadNotice?id=" + params.getId();
     }
@@ -109,7 +112,7 @@ public class LeAdminNoticeController {
     @RequestMapping("writeNoticeCommentProcess")
     public String writeNoticeComment(@ModelAttribute LeNoticeCommentDto params) {
         
-        leNoticeService.writeNoticeComment(params);
+        leAdminNoticeService.writeNoticeComment(params);
         
         return "lifeedu/notice/admin/adminReadNoticePage";
     }
@@ -118,7 +121,7 @@ public class LeAdminNoticeController {
     @RequestMapping("deleteNoticeComment")
     public String deleteNoticeComment(@RequestParam("id")int id) {
 
-        leNoticeService.deleteNoticeComment(id);
+        leAdminNoticeService.deleteNoticeComment(id);
 
         return "redirect:/admin/lifeEduStudent/adminReadNotice";
     }
@@ -127,7 +130,7 @@ public class LeAdminNoticeController {
     // @RequestMapping("deleteNoticeCommentEvery")
     // public String deleteNoticeCommentEvery(@RequestParam("id")int id) {
 
-    //     leNoticeService.deleteNoticeCommentEvery(id);
+        // leAdminNoticeService.deleteNoticeCommentEvery(id);
 
     //     return "redirect:/admin/lifeEduStudent/readNotice";
     // }
@@ -136,7 +139,7 @@ public class LeAdminNoticeController {
     @RequestMapping("updateNoticeComment")
     public String updateNoticeComment(@ModelAttribute LeNoticeCommentDto params) {
         
-        leNoticeService.updateNoticeComment(params);
+        leAdminNoticeService.updateNoticeComment(params);
 
         return "redirect:/admin/lifeEduStudent/adminReadNotice?id=" + params.getId();
     }
