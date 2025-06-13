@@ -5,6 +5,7 @@ import org.springframework.stereotype.Controller;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.ui.Model;
@@ -12,9 +13,10 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
-import com.choongang.univ.barrierfree.community.feedback.dto.BarrierfreeFeedbackDto;
 import com.choongang.univ.barrierfree.community.notice.dto.BarrierfreeNoticeDto;
 import com.choongang.univ.barrierfree.community.notice.service.BarrierfreeNoticeServiceImpl;
+import com.choongang.univ.barrierfree.register.dto.BfRegisterDisabilityStudentDto;
+import com.choongang.univ.portal.dto.AdministrationDto;
 
 import jakarta.servlet.http.HttpSession;
 
@@ -34,7 +36,7 @@ public class BarrierfreeNoticeManagement {
         int offset = (page - 1) * pageSize;
 
         // 검색 적용된 데이터
-        List<BarrierfreeNoticeDto> noticeList = noticeServiceImpl.getNoticeListPage(offset, pageSize, searchOption,
+        List<Map<String,Object>> noticeList = noticeServiceImpl.getNoticeList(offset, pageSize, searchOption,
                 searchWord);
         int totalCount = noticeServiceImpl.getNoticeTotalCount(searchOption, searchWord);
         int lastPage = (int) Math.ceil(totalCount / 10.0);
@@ -70,8 +72,28 @@ public class BarrierfreeNoticeManagement {
         return "barrierfree/community/admin/noticeManagement";
     }
 
+    @RequestMapping("writeNotice")
+    public String writeNotice() {
+
+        return "barrierfree/community/admin/writeNotice";
+    }
+
+    @RequestMapping("writeNoticeProcess")
+    public String writeNoticeProcess(
+            HttpSession session,
+            @ModelAttribute BarrierfreeNoticeDto params) {
+
+        AdministrationDto sessionAdminDto = (AdministrationDto) session.getAttribute("sessionAdminInfo");
+        params.setAdminId(sessionAdminDto.getId());
+
+        noticeServiceImpl.writeNotice(params);
+
+        return "redirect:/admin/barrierFree/noticeManagement";
+    }
+
     @RequestMapping("readNotice")
-    public String readNotice(Model model, @RequestParam("id") int id) {
+    public String readNotice(Model model, 
+        @RequestParam("id") int id) {
 
         BarrierfreeNoticeDto noticeData = noticeServiceImpl.getNotice(id);
         BarrierfreeNoticeDto prevNotice = noticeServiceImpl.getPrevNotice(id);
@@ -82,20 +104,6 @@ public class BarrierfreeNoticeManagement {
         model.addAttribute("nextNotice", nextNotice);
 
         return "barrierfree/community/admin/readNotice";
-    }
-
-    @RequestMapping("writeNotice")
-    public String writeNotice() {
-
-        return "barrierfree/community/admin/writeNotice";
-    }
-
-    @RequestMapping("writeNoticeProcess")
-    public String writeFeedbackProcess(
-            HttpSession session,
-            @ModelAttribute BarrierfreeFeedbackDto params) {
-
-        return "";
     }
 
 }

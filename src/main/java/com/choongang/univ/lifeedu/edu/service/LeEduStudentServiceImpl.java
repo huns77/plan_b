@@ -13,6 +13,7 @@ import com.choongang.univ.lifeedu.edu.dto.LeLectureDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLectureSectionDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLecturerDto;
 import com.choongang.univ.lifeedu.edu.dto.LePaymentDto;
+import com.choongang.univ.lifeedu.edu.dto.LeRefundDto;
 import com.choongang.univ.lifeedu.edu.mapper.LeEduStudentSqlMapper;
 
 @Service
@@ -58,7 +59,7 @@ public class LeEduStudentServiceImpl {
             LeLectureSectionDto leLectureSectionDto = leEduStudentSqlMapper.findLectureSectionById(leEnrollmentDto.getLectureSectionId());
             LeLectureDto leLectureDto = leEduStudentSqlMapper.findLectureById(leLectureSectionDto.getLectureId());
             LeLecturerDto leLecturerDto = leEduStudentSqlMapper.findLecturerById(leLectureDto.getLecturerId());
-            LePaymentDto lePaymentDto = leEduStudentSqlMapper.findPaymentById(leEnrollmentDto.getId());
+            LePaymentDto lePaymentDto = leEduStudentSqlMapper.findPaymentByEnrollmentId(leEnrollmentDto.getId());
 
             map.put("leEnrollmentDto", leEnrollmentDto);
             map.put("leLectureSectionDto", leLectureSectionDto);
@@ -151,7 +152,7 @@ public class LeEduStudentServiceImpl {
     public Map<String, Object> getPaymentData(int paymentId) {
         Map<String, Object> map = new HashMap<>();
 
-        LePaymentDto lePaymentDto = leEduStudentSqlMapper.findPaymentById(paymentId);
+        LePaymentDto lePaymentDto = leEduStudentSqlMapper.findPaymentByEnrollmentId(paymentId);
         LeEnrollmentDto leEnrollmentDto = leEduStudentSqlMapper.findEnrollmentById(lePaymentDto.getEnrollmentId());
         LeLectureSectionDto leLectureSectionDto = leEduStudentSqlMapper.findLectureSectionById(leEnrollmentDto.getLectureSectionId());
         LeLectureDto leLectureDto = leEduStudentSqlMapper.findLectureById(leLectureSectionDto.getLectureId());
@@ -251,8 +252,34 @@ public class LeEduStudentServiceImpl {
         leEduStudentSqlMapper.insertEnrollment(leEnrollmentDto);
 
         // LeEnrollmentDto leEnrollmentDto = leEduStudentSqlMapper.findEnrollmentById(enrollmentId);
-        System.out.println(leEnrollmentDto);
+        // System.out.println(leEnrollmentDto);
 
         leEduStudentSqlMapper.insertPayment(leEnrollmentDto.getId());
+    }
+
+    // 환불 신청
+    public void refundLecture(LeRefundDto leRefundDto) {
+        leEduStudentSqlMapper.insertRefund(leRefundDto);
+
+        
+    }
+
+    // 환불 신청 페이지 정보 보여주기
+    public Map<String, Object> getRefundLectureData(int paymentId) {
+        Map<String, Object> map = new HashMap<>();
+
+        LePaymentDto lePaymentDto = leEduStudentSqlMapper.findPaymentById(paymentId);
+        LeEnrollmentDto leEnrollmentDto = leEduStudentSqlMapper.findEnrollmentById(lePaymentDto.getEnrollmentId());
+        LeLectureSectionDto leLectureSectionDto = leEduStudentSqlMapper.findLectureSectionById(leEnrollmentDto.getLectureSectionId());
+        LeLectureDto leLectureDto = leEduStudentSqlMapper.findLectureById(leLectureSectionDto.getLectureId());
+        LeLecturerDto leLecturerDto = leEduStudentSqlMapper.findLecturerById(leLectureDto.getLecturerId());
+
+        map.put("lePaymentDto", lePaymentDto);
+        map.put("leEnrollmentDto", leEnrollmentDto);
+        map.put("leLectureSectionDto", leLectureSectionDto);
+        map.put("leLectureDto", leLectureDto);
+        map.put("leLecturerDto", leLecturerDto);
+
+        return map;
     }
 }

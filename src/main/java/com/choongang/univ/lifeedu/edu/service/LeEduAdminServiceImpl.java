@@ -1,0 +1,94 @@
+package com.choongang.univ.lifeedu.edu.service;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.choongang.univ.lifeedu.edu.dto.LeExRelationDto;
+import com.choongang.univ.lifeedu.edu.dto.LeLectureDto;
+import com.choongang.univ.lifeedu.edu.dto.LeLectureSectionDto;
+import com.choongang.univ.lifeedu.edu.dto.LeLectureTimeDto;
+import com.choongang.univ.lifeedu.edu.dto.LeLecturerDto;
+import com.choongang.univ.lifeedu.edu.dto.LeStudentDto;
+import com.choongang.univ.lifeedu.edu.mapper.LeEduAdminSqlMapper;
+
+@Service
+public class LeEduAdminServiceImpl {
+
+    @Autowired
+    private LeEduAdminSqlMapper leEduAdminSqlMapper;
+
+    public List<LeStudentDto> getAllStudentList() {
+        return leEduAdminSqlMapper.getAllStudentList();
+    }
+
+    public String registerStudent(LeStudentDto leStudentDto) {
+
+        LeExRelationDto leExRelationDto = new LeExRelationDto();
+        
+        leExRelationDto.setAccountName("temp");
+        leExRelationDto.setPassword("1111");
+        leExRelationDto.setCenter("lifeEduStudent");
+        leEduAdminSqlMapper.registerExRelation(leExRelationDto);
+
+        int relationId = leExRelationDto.getId();
+        String newAccountName = "le_s" + relationId;
+
+        leEduAdminSqlMapper.setExRelationAccountName(relationId, newAccountName);
+        leStudentDto.setRelationId(relationId);
+        leEduAdminSqlMapper.registerStudent(leStudentDto);
+
+        return newAccountName;
+    }
+
+    public List<LeLecturerDto> getAllLecturerList() {
+        return leEduAdminSqlMapper.getAllLecturerList();
+    }
+
+    public String registerLecturer(LeLecturerDto leLecturerDto) {
+
+        LeExRelationDto leExRelationDto = new LeExRelationDto();
+        
+        leExRelationDto.setAccountName("temp");
+        leExRelationDto.setPassword("1111");
+        leExRelationDto.setCenter("lifeEduInstructor");
+        leEduAdminSqlMapper.registerExRelation(leExRelationDto);
+
+        int relationId = leExRelationDto.getId();
+        String newAccountName = "le_l" + relationId;
+
+        leEduAdminSqlMapper.setExRelationAccountName(relationId, newAccountName);
+        leLecturerDto.setRelationId(relationId);
+        leEduAdminSqlMapper.registerLecturer(leLecturerDto);
+
+        return newAccountName;
+    }
+
+    public List<LeLectureDto> getAllLectureList() {
+        return leEduAdminSqlMapper.getAllLectureList();
+    }
+
+    public void registerLecture(LeLectureDto leLectureDto) {
+        leEduAdminSqlMapper.registerLecture(leLectureDto);
+        return;
+    }
+
+    public List<LeLectureSectionDto> getAllLectureSectionListByLectureId(int lectureId) {
+        return leEduAdminSqlMapper.getAllLectureSectionListByLectureId(lectureId);
+    }
+
+    public void registerLectureSection(LeLectureSectionDto leLectureSectionDto) {
+        leEduAdminSqlMapper.registerLectureSection(leLectureSectionDto);
+        return;
+    }
+
+    public List<LeLectureTimeDto> getLeLectureTimeListBySectionId(int sectionId) {
+        return leEduAdminSqlMapper.getLeLectureTimeListBySectionId(sectionId);
+    }
+
+    public void registerLectureTime(LeLectureTimeDto leLectureTimeDto) {
+        leEduAdminSqlMapper.registerLectureTime(leLectureTimeDto);
+        return;
+    }
+}

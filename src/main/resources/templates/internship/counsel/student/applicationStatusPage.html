@@ -114,7 +114,259 @@
 
     </style>
 
+    <script>
 
+    let availableList = [];
+        
+        function fetchAvailableDatesAndRender(year, month) {
+            fetch("/api/internship/counsel/student/availableAllTimeProcess")
+                .then(response => response.json())
+                .then(json => {
+                    availableList = json;
+                    renderCalendar(year, month);
+                });
+            }
+        
+            let selectedDateCell = null; // 현재 선택된 셀 저장
+
+        function renderCalendar(year, month) {
+            const firstDate = new Date(year, month, 1);
+            const lastDate = new Date(year, month + 1, 0);
+            const totalDays = lastDate.getDate();
+            const firstDay = firstDate.getDay();
+
+            const calendarList = document.getElementById("calendarList");
+            const template = document.querySelector("#week-template .week-row");
+            calendarList.innerHTML = "";
+
+            document.getElementById("calendarMonth").innerText = month + 1;
+            document.getElementById("calendarMonth").value = month;
+            document.getElementById("calendarYear").value = year;
+
+            let dayCount = 1;
+            let started = false;
+
+            const today = new Date();
+            today.setHours(0, 0, 0, 0); // 시간 제거해서 날짜 비교
+
+            while (dayCount <= totalDays) {
+                const weekClone = template.cloneNode(true);
+                const dayCells = weekClone.querySelectorAll(".day-cell");
+
+                for (let i = 0; i < 7; i++) {
+                    const cell = dayCells[i];
+
+                    if (!started && i < firstDay) {
+                        cell.innerText = "";
+                        continue;
+                    }
+
+                    if (dayCount > totalDays) {
+                        cell.innerText = "";
+                        continue;
+                    }
+
+                        const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(dayCount).padStart(2, '0')}`;
+                        const currentDate = new Date(year, month, dayCount);
+                        currentDate.setHours(0, 0, 0, 0); // 비교 위해 시간 제거
+
+                        cell.innerText = dayCount;
+                        cell.dataset.date = dateStr;
+
+                        const isAvailable = availableList.some(item => item.counselDate === dateStr);
+
+                    if (currentDate < today) {
+                        // 오늘 이전 날짜: 비활성화
+                        // cell.style.color = "#ccc";
+                        // cell.style.cursor = "not-allowed";
+                        cell.style.pointerEvents = "none";
+                    } else if (isAvailable) {
+                        // 예약 가능한 날짜
+                        cell.style.fontWeight = "bold";
+                        cell.style.backgroundColor = "#fff";
+                        cell.style.cursor = "pointer";
+
+                        cell.addEventListener("click", () => {
+                            if (selectedDateCell) {
+                                selectedDateCell.style.backgroundColor = "#fff";
+                                selectedDateCell.style.color = "black";
+                            }
+
+                            cell.style.backgroundColor = "rgb(0, 36, 83)";
+                            cell.style.color = "white";
+                            selectedDateCell = cell;
+
+                            clickCalendar(dateStr);
+                        });
+                    } else {
+                        // 예약 불가한 미래 날짜
+                        // cell.style.color = "#ccc";
+                        // cell.style.cursor = "not-allowed";
+
+                        cell.addEventListener("click", () => {
+                            if (selectedDateCell) {
+                                selectedDateCell.style.backgroundColor = "#fff";
+                                selectedDateCell.style.color = "black";
+                                selectedDateCell = null;
+                            }
+
+                            document.getElementById("timeList").innerHTML = "";
+                            document.getElementById("counselDate").innerText = "";
+                            if (document.getElementById("counselTime")) {
+                                document.getElementById("counselTime").innerText = "";
+                            }
+                            if (document.getElementById("counselTimeId")) {
+                                document.getElementById("counselTimeId").value = "";
+                            }
+                        });
+                    }
+
+                    dayCount++;
+                    started = true;
+                }
+
+                calendarList.appendChild(weekClone);
+            }
+        }
+
+
+        let selectedTimeElement = null; 
+
+        function clickCalendar(dateStr) {
+            const timeList = document.getElementById("timeList");
+            const counselDate = document.getElementById("counselDate");
+            const counselTime = document.getElementById("counselTime");
+            const counselTimeId = document.getElementById("counselTimeId");
+
+            const fixedTimeSlots = [
+                "09:00:00", "10:00:00", "11:00:00", "12:00:00",
+                "14:00:00", "15:00:00", "16:00:00", "17:00:00"
+            ];
+
+            counselDate.innerText = dateStr;
+            timeList.innerHTML = "";
+            if (counselTime) counselTime.innerText = "";
+            if (counselTimeId) counselTimeId.value = "";
+
+            const filteredList = availableList.filter(item => item.counselDate === dateStr);
+
+            // 고정된 시간 순서대로 렌더링
+            for (const timeStr of fixedTimeSlots) {
+                const item = filteredList.find(x => x.counselTime === timeStr);
+                const timeWrapper = document.querySelector("#template .timeWrapper").cloneNode(true);
+                const time = timeWrapper.querySelector(".time");
+
+                time.innerText = timeStr;
+
+                if (item) {
+                    time.style.cursor = "pointer";
+                    time.addEventListener("click", () => clickTime(item.counselTime, item.id));
+                } else {
+                    // 비활성화 스타일
+                    time.style.opacity = 0.3;
+                    time.style.pointerEvents = "none";
+                }
+
+                timeList.appendChild(timeWrapper);
+            }
+        }
+        
+        function clickTime(recurrenceTime, Id) {
+            const counselTime = document.getElementById("counselTime");
+            const counselTimeId = document.getElementById("counselTimeId");
+
+            if (counselTime) counselTime.innerText = recurrenceTime;
+            if (counselTimeId) counselTimeId.value = Id;
+            // if (counselTimeId) counselTimeId.innerText = Id;
+
+            // 이전 선택 시간 초기화
+            if (selectedTimeElement) {
+                selectedTimeElement.style.backgroundColor = ""; // 초기화
+                selectedTimeElement.style.color = "";           // 초기화
+            }
+
+            // 현재 선택 시간 강조
+            const allTimeElements = document.querySelectorAll(".time");
+            allTimeElements.forEach(el => {
+                if (el.innerText === recurrenceTime) {
+                    el.style.backgroundColor = "rgb(0, 36, 83)";
+                    el.style.color = "white";
+                    selectedTimeElement = el;
+                }
+            });
+        }
+
+        function registerCounsel(){
+            const counselCategory = document.getElementById("counselCategory").value;
+            const counselTimeId = document.getElementById("counselTimeId").value;
+            const agree = document.getElementById("agree");
+            const content =document.getElementById("content").value;
+            if(agree.checked){
+            fetch("/api/internship/counsel/student/registerCounselProcess",{
+                method:"POST",
+                headers:{
+                    "Content-Type":"application/x-www-form-urlencoded"
+                },
+                body: `counselCategory=${counselCategory}&counselTimeId=${counselTimeId}&content=${content}`
+                }).then(response =>response.json())
+                .then(json=>{
+                    location.href = "/internship/counsel/student/applicationStatusPage";
+            });
+            }else{alert("동의를 해주세요")}
+
+        }
+        
+        function previousMonth() {
+            const month = parseInt(document.getElementById("calendarMonth").value);
+            const year = parseInt(document.getElementById("calendarYear").value);
+            const newDate = new Date(year, month - 1, 1);
+            fetchAvailableDatesAndRender(newDate.getFullYear(), newDate.getMonth());
+        }
+        
+        function nextMonth() {
+            const month = parseInt(document.getElementById("calendarMonth").value);
+            const year = parseInt(document.getElementById("calendarYear").value);
+            const newDate = new Date(year, month + 1, 1);
+            fetchAvailableDatesAndRender(newDate.getFullYear(), newDate.getMonth());
+        }
+
+        function renderCounsel(){
+           
+        fetch("/api/internship/counsel/student/findCounselByStudentIdProcess")
+        .then(response => response.json())
+        .then(json=>{
+            const counselList = document.getElementById("counselList");
+            counselList.innerHTML="";
+
+            for(datalist of json){
+                const counselWrapper = document.querySelector("#counseltemplate .counselWrapper").cloneNode(true);
+                const name = counselWrapper.querySelector(".name");
+                name.innerText=datalist.student.name;
+                const counselDate = counselWrapper.querySelector(".counselDate");
+                counselDate.innerText = datalist.time.counselDate;
+                const counselTime = counselWrapper.querySelector(".counselTime");
+                counselTime.innerText = datalist.time.counselTime;
+                const category = counselWrapper.querySelector(".category");
+                category.innerText = datalist.counsel.counselCategory;
+                const process = counselWrapper.querySelector(".process");
+                process.innerText = datalist.counsel.process
+                const counselCategory = counselWrapper.querySelector(".counselCategory")
+                counselCategory.value = datalist.counsel.counselCategory;
+                const content =counselWrapper.querySelector(".content");
+                content.innerText = datalist.counsel.content;
+                counselList.appendChild(counselWrapper);
+            }
+
+
+            });
+        }
+
+        window.addEventListener("DOMContentLoaded",()=>{
+            renderCounsel();  
+            const now = new Date();
+            fetchAvailableDatesAndRender(now.getFullYear(), now.getMonth());      
+        });
+    </script>
 
 </head>
 <body class="min-vh-100 d-flex flex-column" id="top">
@@ -146,10 +398,81 @@
                     <div class="col-1"></div>
                     <div class="col-10">
                         <div class="row">
-                            <div class="col">
-                                내 신청내역
+                            <div class="col border-bottom pb-2"  style="font-size: xx-large;">
+                                내 신청내역 조회
                             </div>
                         </div>
+                        <div class="row pt-4 pb-2">
+                            <div class=" pb-1 col-auto d-flex justify-content-center align-items-center">
+                                상담 구분 : 
+                            </div>
+                            <div class="col-4 d-grid d-flex justify-content-center align-items-center">
+                                <select class="form-control">
+                                    <option>현장실습</option>
+                                    <option>단체실습</option>
+                                    <option>세미나</option>
+                                    <option>멘토링</option>
+                                </select>
+                            </div>
+                          
+                                <div  class="pb-1 col-auto d-flex justify-content-center align-items-center">
+                                    상담상태 :
+                                </div>
+                                <div class="col-4 d-grid d-flex justify-content-center align-items-center">
+                                    <select class="form-control">
+                                        <option>대기</option>
+                                        <option>확정</option>
+                                        <option>완료</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="row pb-2">
+                        
+                            <div class="pb-1 pb-2 col-auto d-flex justify-content-center align-items-center">상담 날짜 : </div>
+                            <div class="col-4">
+                            <input type="date" class="form-control" id="startDate">
+                            </div>
+                            <div class=" pb-2 col-auto d-flex justify-content-center align-items-center col-auto">
+                                ~
+                            </div> 
+                            <div class="col-4 pb-2">
+                            <input type="date" class="form-control" id="startDate">
+                            </div>
+                            
+                        </div>
+                        <div class="row">
+                            <div class="col-10  pe-5"> </div>
+                            <div class="col d-grid">
+                                <button class=" btn btn-primary" style="border: none;  background-color: rgb(17, 18, 90);">조회하기</button>
+                            </div>
+                        </div>
+                        <hr style="color:rgb(17, 18, 90);">
+                        <div class="row border-bottom pb-1">
+                            <div class="col-2 d-flex justify-content-center align-items-center">
+                                이름
+                            </div>
+                            <div class="col-3 d-flex justify-content-center align-items-center">
+                                날짜
+                            </div>
+                            <div class="col-2 d-flex justify-content-center align-items-center">
+                                시간
+                            </div>
+                            <div class="col-2 d-flex justify-content-center align-items-center">
+                                카테고리
+                            </div>
+                            <div class="col-3 d-flex justify-content-center align-items-center">
+                                상태
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col" id="counselList">
+
+                            </div>
+                        </div>
+                        
+                        
+                        
+                       
 
 
 
@@ -174,6 +497,206 @@
             <div id="footer" th:replace="~{common/studentFooter::studentFooter}"></div>
         </div>
     </div>
+    
+
+    <div id="week-template" class="d-none">
+        <div class="row text-center week-row " style="height: 2.5em;">
+          <div class="col border day-cell pt-2 " style="color: red;"></div>
+          <div class="col border day-cell pt-2" ></div>
+          <div class="col border day-cell pt-2" ></div>
+          <div class="col border day-cell pt-2" ></div>
+          <div class="col border day-cell pt-2" ></div>
+          <div class="col border day-cell pt-2" ></div>
+          <div class="col border day-cell pt-2" style="color: blue;"></div>
+        </div>
+    </div>
+
+    <div id = "template" class="d-none">
+        <div class="row timeWrapper pe-3 fs-5 ">
+            <div class="col w-100 border">
+                <div class="row">
+                    <div class="col time d-flex justify-content-center align-items-center"  style="height: 2em;">
+
+                    </div>
+                </div>
+            </div>
+            
+        </div>
+    </div>
+
+    <div id="counseltemplate" class="d-none">
+        <div class="row counselWrapper border-bottom pt-2 pb-1">
+            
+
+        <div class="accordion" id="accordionExample">
+            <div class="accordion-item">
+              <h2 class="accordion-header">
+                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
+                    <div class=" name col-2 d-flex justify-content-center align-items-center">
+                        장해민
+                    </div>
+                    <div class="counselDate col-3 d-flex justify-content-center align-items-center">
+                        2025-06-15
+                    </div>
+                    <div class="counselTime col-2 d-flex justify-content-center align-items-center">
+                        16:00
+                    </div>
+                    <div class="category col-2 d-flex justify-content-center align-items-center">
+                        멘토링
+                    </div>
+                    <div class="process col-3 d-flex justify-content-center align-items-center">
+                        대기
+                    </div>
+                </div>
+                </button>
+              </h2>
+              <div id="collapseOne" class="accordion-collapse collapse " data-bs-parent="#accordionExample">
+                <div class="accordion-body">
+                  
+                    <div class="row border d-flex align-items-center">
+                        <div class="col">
+                            <div class="row pt-3">
+                                <div class="col-auto pt-2 pb-3  ">
+                                    상담 종류 : 
+                                </div>
+    
+                                <div class="col-4">
+                                    <select class="form-control counselCategory">
+                                        <option value="현장실습">현장실습</option>
+                                        <option value="단체실습">단체실습</option>
+                                        <option value="세미나">세미나</option>
+                                        <option value="멘토링">멘토링</option>
+                                    </select>
+                                </div>
+                            </div>
+                        
+                    
+                            <div class="row pt-3 pb-2 ">
+                                <div class="col-2 ">
+                                    추가 기재사항
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col pb-3 ">
+                                    <textarea  style="height: 10em;"  class="content form-control">
+                                    </textarea>
+                                </div>
+                            </div>
+
+                        
+                            <div class="row ps-3">
+                                <!-- 달력 -->
+                                <div class="col-5">
+                                    <div class="row pb-2">
+                                        
+                                        <div class="col-11 border">
+                                            <div class="row border-bottom">
+                                                <div class="col-1">
+                                                    <i onclick="previousMonth()" class="bi bi-caret-left-fill"></i>
+                                                </div>
+                                                <div class=" fw-bold  col text-center">
+                                                    <span id="calendarMonth"></span>월 
+                                                    <input type="hidden" id="calendarYear">
+                                                </div>
+                                                
+                                                <div class="col-1">
+                                                    <i onclick="nextMonth()" class="bi bi-caret-right-fill"></i>
+                                                </div>
+                                            </div>
+                                            <div class="row text-center">
+                                                <div class="col" style="color:red">
+                                                    일
+                                                </div>
+                                                <div class="col">
+                                                    월
+                                                </div>
+                                                <div class="col">
+                                                    화
+                                                </div>
+                                                <div class="col">
+                                                    수
+                                                </div>
+                                                <div class="col">
+                                                    목
+                                                </div>
+                                                <div class="col">
+                                                    금
+                                                </div>
+                                                <div class="col" style="color:blue">
+                                                    토
+                                                </div>
+                                            </div>
+                                            
+                                            <!-- 달력 날짜 -->
+                                            <div class="row" >
+                                                <div class="col calendarList" >
+
+                                                </div>
+                                            </div>      
+                                        </div>
+                                        <!-- <div class="col px-2">
+                                            
+                                        </div> -->
+
+                                    </div >
+                                </div>
+                                <!-- 달력끝-->
+                                
+                                <div class="col-2"  >
+                                
+                                    <div class="row  ">
+                                        <div class="col pe-4 timeList" >
+
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-5  pe-5" >
+                                    
+                                    <div class="row border">
+                                        <div class="col ">
+                                            <div class="row  d-flex justify-content-center align-items-center" style="height: 15em;">
+                                                <div class="col-auto pe-2  p-0 m-0 ">
+                                                    최종 예약 시간 :
+                                                </div>
+                                                <div  name="counselDate" class="counselDate p-0 m-0 col-auto text-end pe-2 fw-bold"> </div>
+                                                <div  name="counselTime" class="counselTime col-auto p-0 m-0 fw-bold"> 
+                                                  
+                                                </div>  
+                                                <input type="hidden" class="counselTimeId" name="counselTimeId">
+                                            </div>
+                                        </div>
+                                    </div>
+                                        
+                                    
+                                </div>
+                            </div>
+
+                           
+                                    
+                                
+                            
+                        </div>
+                    </div>
+                    <div class="row pb-1 pt-3 ">
+                        <div class="col-10"></div>
+                        <div class="col p-0 d-grid text-end">
+                            <div onclick="registerCounsel()" class="btn btn-primary " style="border: none; background-color: rgb(17, 18, 90); ">신청하기</div>
+                        </div>
+                    </div>
+                    <div class="row  pt-1">
+                        <div class="col">
+
+                        </div>
+                    </div>
+
+                </div>
+              </div>
+            </div>
+        </div>
+
+    </div>
+
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
