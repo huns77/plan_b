@@ -9,6 +9,7 @@ import java.time.LocalDateTime;
 public class HospPTWithStudentDto {
     private int id;
     private int stdId;
+    private int docId;
     private boolean isEnter;
     private boolean isEr;
     private String comment;
