@@ -17,7 +17,7 @@ public class ResidenceCommunityArticleOf3rdBoardDto {
     private String content;
     private String isTitlePublicOnMainPage;
     private String isUserResidenceInfoPublic;
-    private String isProfilePublicOnArticlePage;
+    private String isProfileOfArticleWriterPublic;
     private String isMemberRecruitingInfoRegistered;
     private String isMemberRecruitingEnded;
 

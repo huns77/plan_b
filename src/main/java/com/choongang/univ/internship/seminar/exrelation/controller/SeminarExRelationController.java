@@ -26,4 +26,6 @@ public class SeminarExRelationController {
     public String seminarRegister(){
         return "internship/seminar/exrelation/seminarRegister";
     }
+
+    
 }

@@ -9,6 +9,7 @@ public class InternshipSeminarDto {
     private int id;
     private int agencyId;
     private int categoryId;
+    private int seminarRoomId;
     private int viewCount;
     private String title;
     private String roomAddress;
@@ -28,4 +29,8 @@ public class InternshipSeminarDto {
 
     // 세미나실에 대한 정보
     private String roomName;
+    
+
+    // 기관정보
+    private String exRelationName;
 }

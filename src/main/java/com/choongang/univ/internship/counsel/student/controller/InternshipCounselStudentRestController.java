@@ -1,14 +1,24 @@
 package com.choongang.univ.internship.counsel.student.controller;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
+
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.choongang.univ.internship.counsel.administrator.service.InternshipCounselAdministratorService;
-import com.choongang.univ.internship.counsel.dto.InternshipCounselScheduleDto;
+import com.choongang.univ.internship.counsel.dto.InternshipCounselDto;
 import com.choongang.univ.internship.counsel.dto.InternshipCounselTimeDto;
+import com.choongang.univ.internship.counsel.student.service.InternshipCounselStudentService;
+import com.choongang.univ.portal.dto.StudentDto;
+
+import jakarta.servlet.http.HttpSession;
+
+
 
 
 @RestController
@@ -17,12 +27,29 @@ public class InternshipCounselStudentRestController {
 
     @Autowired
     InternshipCounselAdministratorService internshipCounselAdministratorService;
+
+    @Autowired
+    InternshipCounselStudentService internshipCounselStudentService; 
     
     @RequestMapping("availableAllTimeProcess")
     public List<InternshipCounselTimeDto> availableAllTimeProcess() {
         List<InternshipCounselTimeDto> internshipCounselTimeList = internshipCounselAdministratorService.availableAllTimeService();
-        
         return internshipCounselTimeList;
+    }
+
+    @RequestMapping("registerCounselProcess")
+    public Map<String,Object> registerCounselProcess(HttpSession session,@RequestParam("counselCategory") String counselCategory, @RequestParam("counselTimeId") Integer counselTimeId , @RequestParam("content") String content){
+        InternshipCounselDto internshipCounselDto = new InternshipCounselDto();
+        internshipCounselDto.setContent(content);
+        internshipCounselDto.setCounselCategory(counselCategory);
+        internshipCounselDto.setCounselTimeId(counselTimeId);
+        // StudentDto studentDto =(StudentDto)session.getAttribute("studentInfo");
+        // internshipCounselDto.setStudentId(studentDto.getId());
+        internshipCounselDto.setStudentId(1);
+        internshipCounselStudentService.registerCounselService(internshipCounselDto);
+        Map<String,Object> map = new HashMap<>();
+        map.put("result", "sucess");
+        return map;
     }
     
 }

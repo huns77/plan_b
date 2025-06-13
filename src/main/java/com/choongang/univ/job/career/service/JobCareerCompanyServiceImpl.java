@@ -1,14 +1,17 @@
 package com.choongang.univ.job.career.service;
 
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.choongang.univ.job.career.dto.JobCareerEmploymentTypeDto;
+import com.choongang.univ.job.career.dto.JobCareerExternalCompanyDto;
 import com.choongang.univ.job.career.dto.JobCareerMajorWorkCategoryDto;
 import com.choongang.univ.job.career.dto.JobCareerMiddleWorkCategoryDto;
 import com.choongang.univ.job.career.dto.JobCareerRecruitmentPostingDto;
+import com.choongang.univ.job.career.dto.JobCareerRecruitmentWorkCategoryDto;
 import com.choongang.univ.job.career.mapper.JobCareerCompanyMapper;
 import com.choongang.univ.portal.dto.ExRelationDto;
 
@@ -33,13 +36,69 @@ public class JobCareerCompanyServiceImpl {
         return jobCareerCompanyMapper.findAllEmploymentType();
     }
 
-    public int registerRecruitment(JobCareerRecruitmentPostingDto recruitmentPostingDto) {
-        return jobCareerCompanyMapper.registerRecruitment(recruitmentPostingDto);
+    // 외부 기업 가입값 가져오기
+    public JobCareerExternalCompanyDto findExternalCompanyByRelationId(int relationId) {
+        return jobCareerCompanyMapper.findExternalCompanyByRelationId(relationId);
+    }
+
+    public void registerRecruitment(JobCareerRecruitmentWorkCategoryDto JobCareerRecruitmentWorkCategoryDto, JobCareerRecruitmentPostingDto recruitmentPostingDto) {
+        jobCareerCompanyMapper.registerRecruitment(recruitmentPostingDto);
+        JobCareerRecruitmentWorkCategoryDto.setRecruitmentId(recruitmentPostingDto.getId());
+        // 채용공고 번호 가져와서 직무 번호 넣기
+        registerRecruitmentWorkCategory(JobCareerRecruitmentWorkCategoryDto);
+
     }
 
     // 공고의 직무 분류 번호 넣기
-    public void registerRecruitmentWorkCategory(int recruitmentId, int middleWorkCategoryId) {
-        jobCareerCompanyMapper.registerRecruitmentWorkCategory(recruitmentId, middleWorkCategoryId);
+    public void registerRecruitmentWorkCategory(JobCareerRecruitmentWorkCategoryDto JobCareerRecruitmentWorkCategoryDto) {
+        jobCareerCompanyMapper.registerRecruitmentWorkCategory(JobCareerRecruitmentWorkCategoryDto);
     }
 
+    // 특정회사의 공고들 모두 가져오기
+    public List<Map<String,Object>> findAllExternalRecruitmentPostingByCompanyId(int companyId) {
+        return jobCareerCompanyMapper.findAllExternalRecruitmentPostingByCompanyId(companyId);
+    }
+
+    // 특정 공고 상세
+    public Map<String,Object> findRecruitmentPostingById(int recruitmentId){
+        Map<String, Object> map = jobCareerCompanyMapper.findRecruitmentPostingById(recruitmentId);
+        // 여기서 급여 조건 처리 필요
+        String salaryType = map.get("salary_type").toString();
+        Object salaryObj = map.get("salary");
+
+        String salaryInfo = "";
+
+        // 급여 값이 null이 아닌 경우, salary + "만원" 추가
+        if (salaryType.equals("연봉") || salaryType.equals("월급")) {
+            if (salaryObj != null) {
+                Integer salary = (Integer) salaryObj;
+                salaryInfo = salaryType + " " + salary + "만원";
+            }
+        } else {
+            salaryInfo = salaryType;
+        }
+        map.put("salaryInfo", salaryInfo);
+
+        // 모집 직무 대분류, 소분류 조합 필요
+        String majorCateName = map.get("major_cate_name").toString();
+        String middleCateName = map.get("middle_cate_name").toString();
+        // 두 값을 " > "로 결합
+        String jobCategory = majorCateName + " > " + middleCateName;
+        // map에 jobCategory 추가
+        map.put("jobCategory", jobCategory);
+
+        // 채용에 대한 지원자 수 확인
+        int applicationCount = jobCareerCompanyMapper.findApplicationCountByRecruitmentId(recruitmentId);
+        map.put("applicationCount", applicationCount);
+
+        return map;
+    }
+
+    public void deleteRecruitmentById(int recruitmentId) {
+        jobCareerCompanyMapper.deleteRecruitmentById(recruitmentId);
+    }
+
+    public void updateRecruitmentIsEndById(int recruitmentId) {
+        jobCareerCompanyMapper.updateRecruitmentIsEndById(recruitmentId);
+    }
 }
