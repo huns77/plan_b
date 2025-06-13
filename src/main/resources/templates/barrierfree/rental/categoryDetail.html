@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="kr" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
+    <title>barrierFreeStudentPage</title>
+    <script>
+        document.getElementById("categorySelect").addEventListener("change", function() {
+            const categoryId = this.value;
+
+            fetch(`/admin/barrierFree/getEquipmentByCategory?categoryId=${categoryId}`)
+                .then(res => res.json())
+                .then(json => {
+                    const equipmentList = document.getElementById("equipmentList");
+                    equipmentList.innerHTML = "";
+
+                    for(const item of json) {
+                        const equipmentWrapper = document.querySelector("#equipmentTemplate .equipmentWrapper").cloneNode(true);
+
+                        equipmentWrapper.querySelector(".equipmentName").innerText = item.bfRentalEquipmentCategory.categoryName || '이름';
+                        equipmentWrapper.querySelector(".disabledType").innerText = item.disabled_type_name || '없음';
+                        equipmentWrapper.querySelector(".equipmentCount").innerText = item.equipment_count ?? 0;
+
+
+                        equipmentList.appendChild(equipmentWrapper);
+
+                    }
+
+                });
+
+        });
+
+        window.addEventListener("DOMContentLoaded", () => {
+            document.getElementById("categorySelect").dispatchEvent(new Event("change"));
+        })
+
+    </script>
+
+    <style>
+        /* 전체 메뉴 공통 스타일 초기화 */
+        .side-menu a {
+            display: block;
+            padding: 10px 12px;
+            font-size: 15px;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            border-radius: 0;
+            /* 네모 스타일 유지 */
+        }
+
+        /* hover 시 */
+        .side-menu a:hover {
+            background-color: #e9f1ff;
+
+        }
+
+        /* active: 선택된 메뉴 */
+        .side-menu a.active {
+
+            font-weight: bold;
+        }
+
+        /* 카테고리 타이틀 스타일 */
+        .side-menu .fw-bold>a {
+            font-weight: bold;
+            border: none;
+            border-radius: 0;
+        }
+
+        /* 버튼 박스 전체 높이 맞춤 */
+        .box-button {
+            min-height: 200px;
+            /* 높이 조정: 사진 영역에 맞춰서 */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+    </style>
+</head>
+
+<body>
+
+ <div class="container-fluid min-vh-100 d-flex flex-column" style="width: 1440px; margin: 0 auto;">
+            <!-- Topbar -->
+        <div class="row gx-0">
+            <div class="col-12">
+                <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
+            </div>
+        </div>
+
+        <!-- Body -->
+        <div style="width: 1440px; margin: 0 auto;">
+            <!-- Sidebar -->
+            <div class="col-2">
+                <div th:replace="~{barrierfree/common/disSidebar::sideNavi}"></div>
+            </div>
+
+            <div class="col m-3">
+                기기별 목록
+            </div>
+
+        </div>
+
+    
+        <!-- Footer -->
+        <div class="row gx-0">
+            <div class="col-12">
+                <div th:replace="~{common/studentFooter::studentFooter}"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
+        crossorigin="anonymous"></script>
+</body>
+
+</html>

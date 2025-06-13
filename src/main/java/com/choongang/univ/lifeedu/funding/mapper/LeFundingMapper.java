@@ -32,4 +32,8 @@ public interface LeFundingMapper {
 
     // 특정 학생이 등록한 펀딩 리스트 조회
     public List<LeFundingDto> selectFundingListByStudentId(int studentId);
+
+    // 펀딩 만들기 (등록)
+    public void insertFunding(LeFundingDto leFundingDto);
+
 }

@@ -47,6 +47,10 @@ public class residenceRentalService {
     public List<residenceRentalItemDTO> getAllItemList(){
         return residenceRentalMapper.showAllItemList();
     }
+    // 카테고리 물품
+    public List<residenceRentalItemDTO> getCategoryItemList(int itemId){
+        return residenceRentalMapper.showCategoryItemList(itemId);
+    }
     public int getAllItemQuantityByItemName(String name){
         return residenceRentalMapper.showAllItemQuantityByItemName(name);
     }
@@ -76,5 +80,18 @@ public class residenceRentalService {
 
     public List<String> getImgsByitemId(int itemId){
         return residenceRentalMapper.findImgsByitemId(itemId);
+    }
+
+    // 대여물품 즐찾 여부
+    public boolean isStudentLikeItem(int studentId, int itemId){
+        return residenceRentalMapper.isStudentLikeItemOrNot(studentId, itemId)>0;
+    }
+    // 즐찾추가
+    public void addBookmark(int studentId, int itemId){
+        residenceRentalMapper.addBookmark(studentId, itemId);
+    }
+    // 즐찾취소
+    public void cancleBookmark(int studentId, int itemId){
+        residenceRentalMapper.cancleBookmark(studentId, itemId);
     }
 }

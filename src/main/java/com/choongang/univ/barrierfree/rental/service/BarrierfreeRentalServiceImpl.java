@@ -92,7 +92,6 @@ public class BarrierfreeRentalServiceImpl {
     }
 
 
-
     // 카테고리별로 상품 목록 가져오기
     public List<Map<String, Object>> getEquipmentByCategory(int categoryId) {
         return barrierfreeRentalSqlMapper.findEquipmentsByCategoryWithType(categoryId);
@@ -100,14 +99,22 @@ public class BarrierfreeRentalServiceImpl {
 
     // 장애유형별로 상품 목록 가져오기
     
-        public List<Map<String, Object>> getEquipmentsByDisabledType(int disabledId) {
+    public List<Map<String, Object>> getEquipmentsByDisabledType(int disabledId) {
         return barrierfreeRentalSqlMapper.findEquipmentsByDisabledType(disabledId);
     }
     // 전체 가져오기
-        public List<Map<String, Object>> getAllEquipments() {
-            return barrierfreeRentalSqlMapper.selectAllEquipments();
+    public List<Map<String, Object>> getAllEquipments() {
+        return barrierfreeRentalSqlMapper.selectAllEquipments();
     }
 
 
+    // 기기 종류별로 모아서 보여주기
+    public List<Map<String, Object>> findByCategoryId(int categoryId){
+        return barrierfreeRentalSqlMapper.selectByCategoryId(categoryId);
+    }
 
+    // insert 쿼리
+    public void registerEquipment(BfRentalEquipmentDto params) {
+        barrierfreeRentalSqlMapper.insertEquiupment(params);
+    }
 }

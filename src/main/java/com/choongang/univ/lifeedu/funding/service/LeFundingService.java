@@ -112,4 +112,29 @@ public class LeFundingService {
         }
         return resultList;
     }
+    // 8. 펀딩 ID로 제안자명 조회
+    public String getStudentNameByFundingId(int fundingId) {
+        LeFundingDto funding = leFundingMapper.selectFundingDetailById(fundingId);
+        LeStudentDto student = leFundingMapper.findUserById(funding.getStudentId());
+        return student != null ? student.getName() : "이름없음";
+    }
+
+    // 9. 펀딩 ID로 카테고리 한글 라벨 반환
+    public String getCategoryLabelByFundingId(int fundingId) {
+        LeFundingDto funding = leFundingMapper.selectFundingDetailById(fundingId);
+        String category = funding.getCategory();
+        switch (category) {
+            case "CURRICULUM": return "교육";
+            case "WELFARE": return "복지/편의시설";
+            case "SUPPORT": return "장비/물품지원";
+            case "ETC": return "기타";
+            default: return "기타";
+        }
+    }
+
+    // 10. 펀딩 등록
+    public void writeFunding (LeFundingDto leFundingDto){
+        leFundingMapper.insertFunding(leFundingDto);
+    }
+
 }

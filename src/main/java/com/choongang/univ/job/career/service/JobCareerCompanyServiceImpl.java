@@ -94,11 +94,36 @@ public class JobCareerCompanyServiceImpl {
         return map;
     }
 
+
+    public JobCareerRecruitmentWorkCategoryDto findRecruitmentWorkCategory(int recruitmentId) {
+        return jobCareerCompanyMapper.findRecruitmentWorkCategory(recruitmentId);
+    }
+
+    public JobCareerMiddleWorkCategoryDto findWorkMiddleCategoryById(int middleCategoryId) {
+        return jobCareerCompanyMapper.findWorkMiddleCategoryById(middleCategoryId);
+    }
+
+    public JobCareerMajorWorkCategoryDto findWorkMajorCategoryById(int majorCategoryId) {
+        return jobCareerCompanyMapper.findWorkMajorCategoryById(majorCategoryId);
+    }
+
+    public List<JobCareerMiddleWorkCategoryDto> findWorkMiddleCategoryByMajorCategoryId(int majorCategoryId) {
+        return jobCareerCompanyMapper.findWorkMiddleCategoryByMajorCategoryId(majorCategoryId);
+    }
+
     public void deleteRecruitmentById(int recruitmentId) {
         jobCareerCompanyMapper.deleteRecruitmentById(recruitmentId);
     }
 
+    public void deleteRecruitmentWorkCategoryById(int recruitmentId) {
+        jobCareerCompanyMapper.deleteRecruitmentWorkCategoryById(recruitmentId);
+    }
+
     public void updateRecruitmentIsEndById(int recruitmentId) {
         jobCareerCompanyMapper.updateRecruitmentIsEndById(recruitmentId);
+    }
+
+    public void updateRecruitment(JobCareerRecruitmentPostingDto recruitmentPostingDto) {
+        jobCareerCompanyMapper.updateRecruitment(recruitmentPostingDto);
     }
 }
