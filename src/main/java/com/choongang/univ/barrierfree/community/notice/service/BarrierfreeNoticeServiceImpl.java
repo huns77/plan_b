@@ -44,13 +44,13 @@ public class BarrierfreeNoticeServiceImpl {
 
         List<BarrierfreeNoticeDto> noticeDtoList = noticeSqlMapper.findNoticeList(offset, limit, searchOption, searchWord);
 
-        for(BarrierfreeNoticeDto noticeDto : noticeDtoList) {
-            Map<String, Object> map = new HashMap<>();
-            AdministrationDto adminDto = noticeSqlMapper.findDuplicatedAdminNo(noticeDto.getAdminId());
-            map.put("adminDto", adminDto);
-            map.put("noticeDto", noticeDto);
-            noticeList.add(map);
-        }
+        // for(BarrierfreeNoticeDto noticeDto : noticeDtoList) {
+        //     Map<String, Object> map = new HashMap<>();
+        //     AdministrationDto adminDto = noticeSqlMapper.findDuplicatedAdminNo(noticeDto.getAdminId());
+        //     map.put("adminDto", adminDto);
+        //     map.put("noticeDto", noticeDto);
+        //     noticeList.add(map);
+        // }
 
         return noticeList;
     }
