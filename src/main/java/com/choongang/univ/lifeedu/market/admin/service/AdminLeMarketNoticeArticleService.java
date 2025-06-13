@@ -1,4 +1,4 @@
-package com.choongang.univ.lifeedu.market.service;
+package com.choongang.univ.lifeedu.market.admin.service;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -11,13 +11,13 @@ import org.springframework.stereotype.Service;
 import com.choongang.univ.lifeedu.edu.dto.LeStudentDto;
 import com.choongang.univ.lifeedu.edu.mapper.LeEduStudentSqlMapper;
 import com.choongang.univ.lifeedu.market.dto.LeMarketArticleDto;
-import com.choongang.univ.lifeedu.market.mapper.LeMarketArticleSqlMapper;
+import com.choongang.univ.lifeedu.market.mapper.LeMarketNoticeArticleSqlMapper;
 
 @Service
-public class LeMarketArticleService {
-
+public class AdminLeMarketNoticeArticleService {
+    // 공지 게시판
     @Autowired
-    private LeMarketArticleSqlMapper leMarketArticleSqlMapper;
+    private LeMarketNoticeArticleSqlMapper leMarketArticleSqlMapper;
 
     @Autowired
     private LeEduStudentSqlMapper leEduStudentSqlMapper;

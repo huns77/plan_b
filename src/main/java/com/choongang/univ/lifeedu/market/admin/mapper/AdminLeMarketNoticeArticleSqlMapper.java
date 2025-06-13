@@ -1,4 +1,4 @@
-package com.choongang.univ.lifeedu.market.mapper;
+package com.choongang.univ.lifeedu.market.admin.mapper;
 
 import java.util.List;
 
@@ -7,7 +7,7 @@ import org.apache.ibatis.annotations.Mapper;
 import com.choongang.univ.lifeedu.market.dto.LeMarketArticleDto;
 
 @Mapper
-public interface LeMarketArticleSqlMapper {
+public interface AdminLeMarketNoticeArticleSqlMapper {
     // 일반게시글
     public void createArticle(LeMarketArticleDto leMarketArticleDto);
     public List<LeMarketArticleDto> findAll();
