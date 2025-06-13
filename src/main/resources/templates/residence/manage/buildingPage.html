@@ -8,7 +8,8 @@
           integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
 
     <title>관리자 페이지</title>
-    <script src="/residence/manage/js/temp.js"></script>
+    <script src="//t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
+    <!--    <script src="/residence/manage/js/temp.js"></script>-->
     <script>
         let floorRoomCounts = [];
 
@@ -19,7 +20,7 @@
         }
 
         function getBuildingList() {
-            return fetch(`/api/residence/manage/buildings?page=${1}`, {
+            return fetch(`/api/residence/manage/buildings`, {
                 method: "get"
             }).then(res => res.json())
                 .then(json => json.result);
@@ -95,9 +96,17 @@
         }
 
         window.addEventListener("DOMContentLoaded", () => {
-            // 동적으로 페이지 구성
+            const inputAddress = document.getElementById("inputAddress");
             const inputGroundFloors = document.getElementById("inputGroundFloors");
             const btnAssignBuilding = document.getElementById("btnAssignBuilding");
+
+            inputAddress.addEventListener("click", () => {
+                new daum.Postcode({
+                    oncomplete: (data) => {
+                        inputAddress.value = data.address;
+                    }
+                }).open();
+            });
 
             inputGroundFloors.addEventListener("change", () => {
                 const floorCount = inputGroundFloors.value;
@@ -107,6 +116,7 @@
             btnAssignBuilding.addEventListener("click", () => {
                 assignBuilding();
             });
+
 
             // AJAX
             fetchAndRender();
@@ -135,7 +145,7 @@
                         </div>
                         <div class="col-4">
                             <input class="form-control" id="inputAddress" type="text"
-                                   placeholder="주소를 입력하세요"/>
+                                   placeholder="주소를 입력하세요" readonly/>
                         </div>
                     </div>
 
@@ -171,21 +181,25 @@
                     <div class="row overflow-y-auto bg-secondary-subtle" id="divFloorRoomList"
                          style="max-height: 10rem"></div>
 
-                    <div class="row mt-3 table-responsive">
-                        <table class="table table-bordered table-hover">
-                            <thead>
-                            <tr>
-                                <th scope="col">건물번호</th>
-                                <th scope="col">건물명</th>
-                                <th scope="col">주소</th>
-                                <th scope="col">지상층</th>
-                                <th scope="col">지하층</th>
-                                <th scope="col">등록일</th>
-                            </tr>
-                            </thead>
-                            <tbody id="tbodyBuildingList">
-                            </tbody>
-                        </table>
+                    <div class="row mt-3">
+                        <div class="col">
+                            <div class="table-responsive">
+                                <table class="table table-bordered table-hover">
+                                    <thead class="table-light">
+                                    <tr>
+                                        <th scope="col">건물번호</th>
+                                        <th scope="col">건물명</th>
+                                        <th scope="col">주소</th>
+                                        <th scope="col">지상층</th>
+                                        <th scope="col">지하층</th>
+                                        <th scope="col">등록일</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody id="tbodyBuildingList">
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
                     </div>
 
                 </div>

@@ -7,11 +7,14 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import com.choongang.univ.barrierfree.community.feedback.dto.BarrierfreeFeedbackDto;
 import com.choongang.univ.barrierfree.community.feedback.service.BarrierfreeFeedbackServiceImpl;
+
+import jakarta.servlet.http.HttpSession;
 
 @Controller
 @RequestMapping("barrierFree")
@@ -21,7 +24,7 @@ public class BarrierfreeFeedbackController {
     private BarrierfreeFeedbackServiceImpl feedbackServiceImpl;
 
     @RequestMapping("feedback")
-    public String feedbackList(Model model,
+    public String feedback(Model model,
         @RequestParam(value = "page", required = false, defaultValue = "1") int page,
         @RequestParam(value = "searchOption", required = false) String searchOption,
         @RequestParam(value = "searchWord", required = false) String searchWord
@@ -54,4 +57,22 @@ public class BarrierfreeFeedbackController {
 
         return "barrierfree/community/feedback/barrierfreeFeedback";
     }
+
+    // 글쓰기
+    @RequestMapping("writeFeedback")
+    public String writeFeedback() {
+        return "barrierFree/community/feedback/writeFeedback";
+    }
+
+    @RequestMapping("writeFeedbackProcess")
+    public String writeFeedbackProcess(
+        HttpSession session,
+        @ModelAttribute BarrierfreeFeedbackDto params
+    ) {
+
+        
+
+        return "barrierFree/community/feedback/Feedback";
+    }
+
 }

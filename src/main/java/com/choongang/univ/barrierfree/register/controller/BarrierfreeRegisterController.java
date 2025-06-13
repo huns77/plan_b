@@ -1,10 +1,25 @@
 package com.choongang.univ.barrierfree.register.controller;
 
+
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
 
+import com.choongang.univ.barrierfree.register.dto.BfRegisterAskHelperDto;
+import com.choongang.univ.barrierfree.register.dto.BfRegisterDisabilityInfoDto;
+import com.choongang.univ.barrierfree.register.dto.BfRegisterDisabilityStudentDto;
+import com.choongang.univ.barrierfree.register.dto.BfRegisterHelperStudentDto;
 import com.choongang.univ.barrierfree.register.service.BarrierfreeRegisterServiceImpl;
+import com.choongang.univ.portal.dto.SemesterDto;
+import com.choongang.univ.portal.dto.StudentDto;
+
+import jakarta.servlet.http.HttpSession;
 
 @Controller
 @RequestMapping("barrierFree/register")
@@ -13,12 +28,149 @@ public class BarrierfreeRegisterController {
     @Autowired
     private BarrierfreeRegisterServiceImpl barrierfreeRegisterService;
 
+    // 실험용?
+    @RequestMapping("barrierFreeCompletePage")
+    public String barrierFreeCompletePage(){
+        return "barrierFree/register/barrierFreeCompletePage";
+    }
+
     // 등록 페이지
     @RequestMapping("barrierFreeRegisterDsPage")
-    public String barrierFreeRegisterDsPage(){
+    public String barrierFreeRegisterDsPage(HttpSession session, Model model){
+        
+        StudentDto studentLoginInfo = (StudentDto) session.getAttribute("studentLoginInfo");
+        model.addAttribute("studentLoginInfo", studentLoginInfo);
+
+        if (studentLoginInfo != null) {
+            BfRegisterDisabilityStudentDto disabilityStudentDto  = barrierfreeRegisterService.getDisabilityStudentByFindStdId(studentLoginInfo.getId());
+            model.addAttribute("disabilityStudentDto", disabilityStudentDto);
+        } else {
+            // 로그인 안 된 경우 특별히 뷰에 disabilityStudentDto를 안 넣거나,
+            // 아니면 그냥 null 처리해도 됨
+        }
+
         return "barrierFree/register/barrierFreeRegisterDsPage";
     }
 
-    // 어디에 나오는거지?
+    @RequestMapping("registerDisabilityProcess")
+    public String registerDisabilityProcess(
+        @ModelAttribute BfRegisterDisabilityStudentDto disabilityStudentDto,
+        @RequestParam("file") MultipartFile file
+    ) {
+        // 1. 파일 저장
+        String fileLink = barrierfreeRegisterService.saveDisabilityStudentPdf(file).getFileLink();
+        disabilityStudentDto.setFileLink(fileLink);
+
+        // 2. 장애학생 등록
+        barrierfreeRegisterService.disabilityStudentRegister(disabilityStudentDto);
+
+        // 3. 장애 정보 리스트 연결 후 등록
+        List<BfRegisterDisabilityInfoDto> disabilities = disabilityStudentDto.getDisabilities();
+        if (disabilities != null) {
+            for (BfRegisterDisabilityInfoDto infoDto : disabilities) {
+                infoDto.setDsId(disabilityStudentDto.getId());
+                barrierfreeRegisterService.disabilityInfoRegister(infoDto);
+            }
+        }
+
+        return "barrierFree/register/barrierFreeCompletePage";
+    }
+
+    @RequestMapping("barrierFreeAskHelperPage")
+    public String barrierFreeAskHelperPage(HttpSession session, Model model){
+
+        StudentDto studentLoginInfo = (StudentDto) session.getAttribute("studentLoginInfo");
+        model.addAttribute("studentLoginInfo", studentLoginInfo);
+
+        if (studentLoginInfo != null) {
+            BfRegisterDisabilityStudentDto disabilityStudentDto  = barrierfreeRegisterService.getDisabilityStudentByFindStdId(studentLoginInfo.getId());
+            model.addAttribute("disabilityStudentDto", disabilityStudentDto);
+
+            SemesterDto nexSemester = barrierfreeRegisterService.getNextSemester();
+            boolean askHelper = barrierfreeRegisterService.checkAskHelper(disabilityStudentDto.getId(), nexSemester.getId());
+            model.addAttribute("askHelper", askHelper); 
+
+            System.out.println("askHelper: " + askHelper);
+
+        } else {
+            // 로그인 안 된 경우 특별히 뷰에 disabilityStudentDto를 안 넣거나,
+            // 아니면 그냥 null 처리해도 됨
+        }
+
+        return "barrierFree/register/barrierFreeAskHelperPage";
+
+    }
+
+    @RequestMapping("askHelperProcess")
+    public String askHelperProcess(
+        HttpSession session,
+        @ModelAttribute BfRegisterAskHelperDto askHelperDto,
+        @RequestParam("file") MultipartFile file
+        ) {
+        StudentDto studentLoginInfo = (StudentDto) session.getAttribute("studentLoginInfo");
+
+        BfRegisterDisabilityStudentDto needDsId = barrierfreeRegisterService.getDisabilityStudentByFindStdId(studentLoginInfo.getId());
+
+        askHelperDto.setDsId(needDsId.getId());
+
+        SemesterDto nextSemester = barrierfreeRegisterService.getNextSemester();
+        askHelperDto.setSemesterId(nextSemester.getId());
+        
+        String fileLink = barrierfreeRegisterService.saveAskHelperPdf(file).getFileLink();
+        askHelperDto.setFileLink(fileLink);
+
+        barrierfreeRegisterService.AskHelperRegister(askHelperDto);
+
+        return "redirect:/barrierFree/register/barrierFreeAskHelperPage?success=true";
+    }
+
+    @RequestMapping("barrierFreeRegisterHelperPage")
+    public String barrierFreeRegisterHelperPage(HttpSession session, Model model){
+        StudentDto studentLoginInfo = (StudentDto) session.getAttribute("studentLoginInfo");
+        model.addAttribute("studentLoginInfo", studentLoginInfo);
+
+        if (studentLoginInfo != null) {
+            BfRegisterDisabilityStudentDto disabilityStudentDto = barrierfreeRegisterService.getDisabilityStudentByFindStdId(studentLoginInfo.getId());
+
+            if (disabilityStudentDto != null) {
+                model.addAttribute("defense", true);
+                return "redirect:/barrierFree";
+            }
+
+            SemesterDto nexSemester = barrierfreeRegisterService.getNextSemester();
+            boolean helperStudent = barrierfreeRegisterService.checkHelperStudent(studentLoginInfo.getId(), nexSemester.getId());
+            model.addAttribute("helperStudent", helperStudent); 
+
+            System.out.println("helperStudent: " + helperStudent);
+
+        } else {
+            // 로그인 안 된 경우 특별히 뷰에 disabilityStudentDto를 안 넣거나,
+            // 아니면 그냥 null 처리해도 됨
+        }
+
+        return "barrierFree/register/barrierFreeRegisterHelperPage";
+    }
+
+    @RequestMapping("helperStudentProcess")
+    public String helperStudentProcess(
+        HttpSession session,
+        @ModelAttribute BfRegisterHelperStudentDto helperStudentDto,
+        @RequestParam("file") MultipartFile file
+    ){
+        SemesterDto nextSemester = barrierfreeRegisterService.getNextSemester();
+        helperStudentDto.setSemesterId(nextSemester.getId());
+
+        String fileLink = barrierfreeRegisterService.saveHelperStudentPdf(file).getFileLink();
+        helperStudentDto.setFileLink(fileLink);
+
+        barrierfreeRegisterService.helperStudentRegister(helperStudentDto);
+
+        return "redirect:/barrierFree/register/barrierFreeRegisterHelperPage?success=true";
+    }
+
+
+
+
+
 
 }

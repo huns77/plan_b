@@ -1,8 +1,6 @@
 package com.choongang.univ.residence.main.service;
 
-import com.choongang.univ.residence.main.dto.ResidenceBuildingDto;
-import com.choongang.univ.residence.main.dto.ResidenceRoomDto;
-import com.choongang.univ.residence.main.dto.ResidenceRoomTypeDto;
+import com.choongang.univ.residence.main.dto.*;
 import com.choongang.univ.residence.main.mapper.ManageSqlMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -15,20 +13,26 @@ public class ResidenceManageServiceImpl {
     @Autowired
     private ManageSqlMapper manageSqlMapper;
 
-    private final int PAGE_COUNT = 10000;
+    // TODO: 페이징
+    private final int PAGE_COUNT = Integer.MAX_VALUE;
 
-    public void assignBuilding(ResidenceBuildingDto building) {
+    public void addBuilding(ResidenceBuildingDto building) {
         manageSqlMapper.createBuilding(building);
+        createRoomsForBuilding(building);
+    }
 
-        // [1, 2, 4] = 1층에는 방이 1개, 2층에는 방이 2개, 3층에는 방이 4개
+    private void createRoomsForBuilding(ResidenceBuildingDto building) {
         List<Integer> floorRoomCounts = building.getFloorRoomCounts();
-        for (int floors = 0; floors < floorRoomCounts.size(); floors++) {
 
-            for (int number = 0; number < floorRoomCounts.get(floors); number++) {
+        for (int floorIndex = 0; floorIndex < floorRoomCounts.size(); floorIndex++) {
+            int floorNumber = floorIndex + 1;
+            int numberOfRooms = floorRoomCounts.get(floorIndex);
+
+            for (int roomOffset = 0; roomOffset < numberOfRooms; roomOffset++) {
                 ResidenceRoomDto room = ResidenceRoomDto.builder()
                         .buildingId(building.getId())
-                        .number(100 * (floors + 1) + number + 1)
-                        .floors(floors + 1)
+                        .number(floorNumber * 100 + roomOffset + 1)
+                        .floors(floorNumber)
                         .build();
 
                 manageSqlMapper.createRoom(room);
@@ -54,8 +58,32 @@ public class ResidenceManageServiceImpl {
                     .id(id)
                     .roomTypeId(roomTypeId)
                     .build();
-            
+
             manageSqlMapper.updateRoomType(room);
         });
+    }
+
+    public void addApplicationSchedule(ResidenceApplicationScheduleDto applicationSchedule) {
+        manageSqlMapper.createApplicationSchedule(applicationSchedule);
+    }
+
+    public List<ResidenceApplicationScheduleDto> getApplicationSchedules(int page) {
+        return manageSqlMapper.findAllApplicationSchedule((page - 1) * PAGE_COUNT, PAGE_COUNT);
+    }
+
+    public int deleteApplicationSchedule(int id) {
+        return manageSqlMapper.deleteApplicationScheduleById(id);
+    }
+
+    public void addApplicationRoom(ResidenceApplicationRoomDto applicationRoom) {
+        manageSqlMapper.createApplicationRoom(applicationRoom);
+    }
+
+    public List<Map<String, Object>> getApplicationRooms() {
+        return manageSqlMapper.findAllApplicationRooms();
+    }
+
+    public int deleteApplicationRoom(int id) {
+        return manageSqlMapper.deleteApplicationRoomById(id);
     }
 }

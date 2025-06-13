@@ -9,7 +9,22 @@
 
     <title>lifeEduStudentExRelationPage</title>
 
+    <style>
+        .no-style-list {
+            list-style: none;   /* 점 제거 */
+            margin: 0;          /* 필요 시 마진도 제거 */
+        }
+    </style>
+
     <script>
+        window.addEventListener("DOMContentLoaded", () => {
+            document.getElementById("lectureInProgressList").style.display = "block";
+            document.getElementById("lectureWaitingList").style.display = "none";
+            document.getElementById("lectureCompletedList").style.display = "none";
+
+            showLectureInProgressList();
+        });
+
         const urlParam = new URL(window.location.href).searchParams;
         const studentId = urlParam.get("id");
 
@@ -51,7 +66,7 @@
                         // 과목 홈
                         const lectureHomeButton = lectureInProgressWrapper.querySelector(".lectureHomeButton");
                         // productDeleteButton.classList.remove("d-none");
-                        lectureHomeButton.setAttribute("onclick", `lectureHomePage(${lectureInProgressData.leEnrollmentDto.id})`);
+                        lectureHomeButton.setAttribute("onclick", `lectureHomePage(${studentId}, ${lectureInProgressData.leEnrollmentDto.id})`);
                         
                         lectureInProgressList.appendChild(lectureInProgressWrapper);
                     }
@@ -113,22 +128,44 @@
         }
 
         function showRefundInfo(id) {
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('billModal'));
             fetch(`/api/exRelation/lifeEduStudent/showRefundInfo?paymentId=${id}`)
                 .then(response => response.json())
                 .then(json => {
+
+                    document.getElementById("paymentIdInput").value = id;
                     
                     // 모달 띄우기
-                    const modal = new bootstrap.Modal(document.getElementById('refundModal'));
+                    const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('refundModal'));
                     modal.show();
                 })
             ;
         }
 
+        function clickLectureRefund() {
+            const paymentId = document.getElementById("paymentIdInput").value;
+            const refundModal = bootstrap.Modal.getOrCreateInstance(document.getElementById('refundModal'));
+            refundModal.hide();
+
+            fetch(`/api/exRelation/lifeEduStudent/showRealRefundInfo?paymentId=${paymentId}`)
+                .then(response => response.json())
+                .then(json => {
+
+                    // 모달 띄우기
+                    const modal = new bootstrap.Modal(document.getElementById('realRefundModal'));
+                    modal.show();
+                })
+            ;
+        }
+        
+
         function showBillDetail(id) {
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('refundModal'));
             fetch(`/api/exRelation/lifeEduStudent/showBillDetail?paymentId=${id}`)
                 .then(response => response.json())
                 .then(json => {
                     const lePaymentDto = json.lePaymentDto;
+                    const leLectureDto = json.leLectureDto;
 
                     const bankName = document.getElementById("bankName");
                     bankName.innerText = lePaymentDto.bankName;
@@ -136,8 +173,11 @@
                     const bankAccount = document.getElementById("bankAccount");
                     bankAccount.innerText = lePaymentDto.bankAccount;
 
+                    const lectureMoney = document.getElementById("lectureMoney");
+                    lectureMoney.innerText = leLectureDto.tuitionFee.toLocaleString();
+
                     // 모달 띄우기
-                    const modal = new bootstrap.Modal(document.getElementById('BillModal'));
+                    const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('billModal'));
                     modal.show();
                 })
             ;
@@ -183,8 +223,8 @@
             ;
         }
 
-        function lectureHomePage(id) {
-            location.href=`/exRelation/lifeEduStudent/lectureHome?enrolmentId=${id}`;
+        function lectureHomePage(studentId, enrollmentId) {
+            location.href=`/exRelation/lifeEduStudent/education/classroom?enrollmentId=${enrollmentId}&studentId=${studentId}`;
         }
 
         function courseApply() {
@@ -218,24 +258,7 @@
             showLectureCompletedList();
         }
 
-        function toggleEduSubMenu(event) {
-            event.preventDefault(); // 기본 링크 이동 막기
-
-            const submenu1 = document.getElementById("eduSubMenu");
-            const submenu2 = document.getElementById("eduSubMenu2");
-
-            // toggle 로 show/hide
-            submenu1.classList.toggle("d-none");
-            submenu2.classList.toggle("d-none");
-        }
-
-        window.addEventListener("DOMContentLoaded", () => {
-            document.getElementById("lectureInProgressList").style.display = "block";
-            document.getElementById("lectureWaitingList").style.display = "none";
-            document.getElementById("lectureCompletedList").style.display = "none";
-
-            showLectureInProgressList();
-        });
+        
 
     </script>
 
@@ -252,7 +275,7 @@
         </div>
     </div>
 
-    <div class="row gx-0 mb-5"> 
+    <div class="row gx-0 mb-5" > 
         <div class="col-2" style="border-right: 1px solid #bebebe;">
             <!-- 여기에 작성 -->
             <div class="row">
@@ -270,32 +293,22 @@
                     <a href="/exRelation/lifeEduStudent/funding">펀딩</a>
                 </div>
             </div>
-            <div class="accordion-item">
-                <h2 class="accordion-header" id="eduHeading">
-                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#eduCollapse" aria-expanded="false" aria-controls="eduCollapse">
-                        교육
-                    </button>
-                </h2>
-                <div id="eduCollapse" class="accordion-collapse collapse" aria-labelledby="eduHeading" data-bs-parent="#menuAccordion">
-                    <div class="accordion-body p-0">
-                        <ul class="list-unstyled mb-0 ps-3">
-                            <li><a class="nav-link py-1" href="/exRelation/lifeEduStudent/education/management">내 학사 관리</a></li>
-                            <li><a class="nav-link py-1" href="/exRelation/lifeEduStudent/education/lectureRoom">내 강의실</a></li>
-                        </ul>
+            <div class="row">
+                <div class="col">
+                    <div class="row">
+                        <div class="col">
+                            <a href="/exRelation/lifeEduStudent/education">교육</a>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col">
+                            <ul class="no-style-list">
+                                <li><a href="/exRelation/lifeEduStudent/education/management">내 학사 관리</a></li>
+                                <!-- <li><a href="/exRelation/lifeEduStudent/education/lectureRoom">내 강의실</a></li> -->
+                            </ul>
+                        </div>
                     </div>
                 </div>
-            </div>
-        </div>
-
-        <!-- 서브 카테고리 (초기엔 숨김 처리) -->
-        <div class="row d-none" id="eduSubMenu">
-            <div class="col ps-3">
-                <a href="/exRelation/lifeEduStudent/education/classroom">내 강의실</a>
-            </div>
-        </div>
-        <div class="row d-none" id="eduSubMenu2">
-            <div class="col ps-3">
-                <a href="/exRelation/lifeEduStudent/education/management">내 학사 관리</a>
             </div>
         </div>
         
@@ -303,48 +316,78 @@
             <div class="row my-3 gx-0">
                 <div class="col-1"></div>
                 <div class="col">
-                    <div class="row mb-3">
-                        <div class="col fw-bold fs-2 py-3 text-center rounded-3" onclick="courseApply()" style="color: rgb(243, 243, 243); background-color: #bfd9f1;">
+                    <div class="row">
+                        <div class="col fw-bold fs-2 py-3 text-center rounded-3" onclick="courseApply()" style="color: rgb(255, 255, 255); background-color: #bfd9f1;">
                             수강 신청 시작하기
                         </div>
                     </div>
 
-                    <div class="row justify-content-between">
-                        <div class="col-3 py-3 rounded-3" style="background-color: #f5f8ff;">
-                            <div class="row" onclick="clickLectureInProgress()">
-                                <div class="col text-center align-items-center">
+                    <div class="row mt-4 fw-bold fs-3">
+                        <div class="col">
+                            <span>나의 홈</span>
+                        </div>
+                    </div>
+
+                    <!-- <div class="row mt-4 fw-bold fs-3" style="border-bottom: 1px solid #bebebe;">
+                        <div class="col ps-0 pb-3">
+                            <span>나의 홈</span>
+                        </div>
+                    </div> -->
+
+                    <div class="row justify-content-between mt-4">
+                        <div class="col py-4 rounded-3" style="background-color: #f5f8ff;">
+                            <div class="row align-items-center" onclick="clickLectureInProgress()">
+                                <div class="col-1 px-0"></div>
+                                <div class="col fw-bold">
                                     <span>학습 중</span>
                                 </div>
-                                <div class="col">
-                                    <span th:text="${enrollmentCountData.enrollmentInProgressCount}"></span>건
+                                <div class="col-auto text-end fw-bold px-1 fs-4">
+                                    <span th:text="${enrollmentCountData.enrollmentInProgressCount}"></span>
                                 </div>
+                                <div class="col-auto px-0">
+                                    <span>건</span>
+                                </div>
+                                <div class="col-1"></div>
                             </div>
                         </div>
+
                         
-                        <div class="col-3 py-3 rounded-3" style="background-color: #fff7e6;">
-                            <div class="row" onclick="clickLectureWaiting()">
-                                <div class="col text-center align-items-center">
+                        
+                        <div class="col py-4 rounded-3 mx-5" style="background-color: #fff7e6;">
+                            <div class="row align-items-center" onclick="clickLectureWaiting()">
+                                <div class="col-1 px-0"></div>
+                                <div class="col fw-bold">
                                     <span>학습 대기</span>
                                 </div>
-                                <div class="col">
-                                    <span th:text="${enrollmentCountData.enrollmentWaitingCount}"></span>건
+                                <div class="col-auto text-end fw-bold px-1 fs-4">
+                                    <span th:text="${enrollmentCountData.enrollmentWaitingCount}"></span>
                                 </div>
+                                <div class="col-auto px-0">
+                                    <span>건</span>
+                                </div>
+                                <div class="col-1"></div>
                             </div>
                         </div>
                         
-                        <div class="col-3 py-3 rounded-3" style="background-color: #edf7ed;">
-                            <div class="row" onclick="clickLectureCompleted()">
-                                <div class="col text-center align-items-center">
+                        
+                        <div class="col py-4 rounded-3" style="background-color: #edf7ed;">
+                            <div class="row align-items-center" onclick="clickLectureCompleted()">
+                                <div class="col-1 px-0"></div>
+                                <div class="col fw-bold">
                                     <span>학습 완료</span>
                                 </div>
-                                <div class="col">
-                                    <span th:text="${enrollmentCountData.enrollmentCompletedCount}"></span>건
+                                <div class="col-auto text-end fw-bold px-1 fs-4">
+                                    <span th:text="${enrollmentCountData.enrollmentCompletedCount}"></span>
                                 </div>
+                                <div class="col-auto px-0">
+                                    <span>건</span>
+                                </div>
+                                <div class="col-1"></div>
                             </div>
                         </div>
                     </div>
 
-                    <div class="row">
+                    <div class="row mt-3">
 
                         <div class="col">
                             <div class="row">
@@ -354,21 +397,24 @@
                             </div>
 
                             <div id="templete1" class="d-none">
-                                <div class="row lectureInProgressWrapper">
+                                <div class="row lectureInProgressWrapper mt-2">
                                     <div class="col">
                                         <div class="row lectureInProgressDataRow mt-2">
                                             <div class="col">
                                                 <div class="row rounded-1 border py-2" style="border-color: #bebebe;">
                                                     <div class="col">
-                                                        <div class="row">
-                                                            <div class="col-auto lectureName"></div>
-                                                            (<div class="col-auto lectureSectionId"></div>)
-                                                            <div class="col-auto lecturerSectionStartDate"></div>
-                                                            <div class="col-auto">~</div>
-                                                            <div class="col-auto lecturerSectionEndDate"></div>
+                                                        <div class="row mt-1">
+                                                            <div class="col-auto lectureName fw-bold"></div>
+                                                            (<div class="col-auto lectureSectionId fw-bold px-1"></div>)
                                                         </div>
-                                                        <div class="row">
-                                                            <div class="col lecturerName"></div>
+                                                        <div class="row mt-1">
+                                                            <div class="col-auto pe-0"><i class="bi bi-calendar"></i></div>
+                                                            <div class="col-auto pe-1 lecturerSectionStartDate"></div>
+                                                            <div class="col-auto px-0">~</div>
+                                                            <div class="col-auto ps-1 lecturerSectionEndDate"></div>
+                                                        </div>
+                                                        <div class="row mt-1">
+                                                            <div class="col-auto pe-2 lecturerName"></div>강사
                                                         </div>
                                                     </div>
                                                     <div class="col-auto text-end d-flex align-items-center">
@@ -388,21 +434,24 @@
                             </div>
 
                             <div id="templete2" class="d-none">
-                                <div class="row lectureWaitingWrapper">
+                                <div class="row lectureWaitingWrapper mt-2">
                                     <div class="col">
                                         <div class="row lectureWaitingRow mt-2">
                                             <div class="col">
                                                 <div class="row rounded-1 border py-2" style="border-color: #bebebe;">
                                                     <div class="col">
-                                                        <div class="row">
-                                                            <div class="col-auto lectureName"></div>
-                                                            (<div class="col-auto lectureSectionId"></div>)
-                                                            <div class="col-auto lecturerSectionStartDate"></div>
-                                                            <div class="col-auto">~</div>
-                                                            <div class="col-auto lecturerSectionEndDate"></div>
+                                                        <div class="row mt-1">
+                                                            <div class="col-auto lectureName fw-bold"></div>
+                                                            (<div class="col-auto lectureSectionId fw-bold px-1"></div>)
                                                         </div>
-                                                        <div class="row">
-                                                            <div class="col lecturerName"></div>
+                                                        <div class="row mt-1">
+                                                            <div class="col-auto pe-0"><i class="bi bi-calendar"></i></div>
+                                                            <div class="col-auto pe-1 lecturerSectionStartDate"></div>
+                                                            <div class="col-auto px-0">~</div>
+                                                            <div class="col-auto ps-1 lecturerSectionEndDate"></div>
+                                                        </div>
+                                                        <div class="row mt-1">
+                                                            <div class="col-auto lecturerName"></div>강사
                                                         </div>
                                                     </div>
                                                     <div class="col-auto text-end d-flex align-items-center lecturePaymentStatus"></div>
@@ -423,24 +472,27 @@
                             </div>
 
                             <div id="templete3" class="d-none">
-                                <div class="row lectureCompletedWrapper">
+                                <div class="row lectureCompletedWrapper mt-2">
                                     <div class="col">
                                         <div class="row lectureCompletedRow mt-2">
                                             <div class="col">
                                                 <div class="row rounded-1 border py-2" style="border-color: #bebebe;">
                                                     <div class="col">
-                                                        <div class="row">
-                                                            <div class="col-auto lectureName"></div>
-                                                            (<div class="col-auto lectureSectionId"></div>)
-                                                            <div class="col-auto lecturerSectionStartDate"></div>
-                                                            <div class="col-auto">~</div>
-                                                            <div class="col-auto lecturerSectionEndDate"></div>
+                                                        <div class="row mt-1">
+                                                            <div class="col-auto fw-bold lectureName"></div>
+                                                            (<div class="col-auto fw-bold px-1 lectureSectionId"></div>)
                                                         </div>
-                                                        <div class="row">
-                                                            <div class="col lecturerName"></div>
+                                                        <div class="row mt-1">
+                                                            <div class="col-auto pe-0"><i class="bi bi-calendar"></i></div>
+                                                            <div class="col-auto pe-1 lecturerSectionStartDate"></div>
+                                                            <div class="col-auto px-0">~</div>
+                                                            <div class="col-auto ps-1 lecturerSectionEndDate"></div>
+                                                        </div>
+                                                        <div class="row mt-1">
+                                                            <div class="col-auto lecturerName"></div>강사
                                                         </div>
                                                     </div>
-                                                    <!-- <div class="col lectureEvaluationStatus"></div> -->
+                                                    <div class="col lectureEvaluationStatus"></div>
                                                     <!-- <div class="col-auto text-end d-flex align-items-center">
                                                         <span>과목 홈</span>
                                                     </div> -->
@@ -472,12 +524,6 @@
     </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
-        integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
-        crossorigin="anonymous"></script>
-</body>
-</html>
-
 <!-- 수강 대기에 대한 환불 -->
 <div class="modal fade" id="refundModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
@@ -494,15 +540,39 @@
         </div>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <button type="button" class="btn btn-primary">Save changes</button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">취소</button>
+        <button type="button" class="btn btn-primary" onclick="clickLectureRefund()">환불</button>
+        <!-- <input type="hidden" id="paymentIdInput"> -->
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 진짜 환불 -->
+<div class="modal fade" id="realRefundModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="exampleModalLabel">환불</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row">
+            <div class="col">
+                <input type="text">
+            </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">취소</button>
+        <button type="button" class="btn btn-primary">환불 신청</button>
       </div>
     </div>
   </div>
 </div>
 
 <!-- 납부 대기에 대한 고지서 출력 -->
-<div class="modal fade" id="BillModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+<div class="modal fade" id="billModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
       <div class="modal-header">
@@ -511,14 +581,39 @@
       </div>
       <div class="modal-body">
         <div class="row">
-            <div class="col" id="bankName"></div>
-            <div class="col" id="bankAccount"></div>
+            <div class="col">
+                <table style="width: 100%; border-collapse: collapse; text-align: center;" >
+                    <tr>
+                        <td>은행명</td>
+                        <td>계좌번호</td>
+                        <td>금액</td>
+                    </tr>
+                    <tr>
+                        <td id="bankName">은행명</td>
+                        <td id="bankAccount">계좌번호</td>
+                        <td id="lectureMoney">금액</td>
+                    </tr>
+
+                </table>
+            </div>
         </div>
-      </div>
+        <div class="row mt-2">
+            <div class="col">
+                <span>위 금액은 강의 등록금 고지서 기준입니다.</span>
+            </div>
+        </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <button type="button" class="btn btn-primary">Save changes</button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">취소</button>
+        <button type="button" class="btn btn-primary" data-bs-dismiss="modal">확인</button>
       </div>
     </div>
   </div>
 </div>
+
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
+        crossorigin="anonymous"></script>
+</body>
+</html>
+

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.choongang.univ.hospital.exrelation.mapper.HospExRelSqlMapper">
+
+    <select id="selectWaitingHospPTList">
+        select *
+        from hosp_pt
+        where is_enter = false;
+    </select>
+    
+    <resultMap id="selectWaitingHospPTStudentListResultMap" type="com.choongang.univ.hospital.dto.HospPTWithStudentDto">
+        <id property="id" column="hpt_id"/>
+        <result property="stdId" column="hpt_std_id"/>
+        <result property="isEnter" column="hpt_is_enter"/>
+        <result property="isEr" column="hpt_is_er"/>
+        <result property="comment" column="hpt_comment"/>
+        <result property="createdAt" column="hpt_created_at"/>
+
+        <result property="studentNo" column="std_student_no"/>
+        <result property="name" column="std_name"/>
+        <result property="registrationId" column="std_registration_id"/>
+        <result property="birth" column="std_birth"/>
+        <result property="gender" column="std_gender"/>
+        <result property="email" column="std_email"/>
+        <result property="phone" column="std_phone"/>
+        <result property="address" column="std_address"/>
+        <result property="idPhotoLoc" column="std_id_photo_loc"/>
+        <result property="status" column="std_status"/>
+        <result property="grade" column="std_grade"/>
+    </resultMap>
+
+    <select id="selectWaitingHospPTStudentList" resultMap="selectWaitingHospPTStudentListResultMap">
+        select
+            hpt.id as hpt_id, hpt.std_id as hpt_std_id, hpt.is_enter as hpt_is_enter, hpt.is_er as hpt_is_er, hpt.comment as hpt_comment, hpt.created_at as hpt_created_at,
+            std.student_no as std_student_no, std.name as std_name, std.registration_id as std_registration_id, std.birth as std_birth, std.gender as std_gender, std.email as std_email, std.phone as std_phone, std.address as std_address, std.id_photo_loc as std_id_photo_loc, std.status as std_status, std.grade as std_grade
+        from hosp_pt hpt
+                 inner join student std on hpt.std_id = std.id
+        where hpt.is_enter = false;
+    </select>
+
+</mapper>

@@ -1,5 +1,7 @@
 package com.choongang.univ.residence.main.controller;
 
+import com.choongang.univ.residence.main.dto.ResidenceApplicationDto;
+import com.choongang.univ.residence.main.dto.ResidenceApplicationScheduleDto;
 import com.choongang.univ.residence.main.dto.ResidenceBuildingDto;
 import com.choongang.univ.residence.main.dto.ResidenceRoomTypeDto;
 import com.choongang.univ.residence.main.service.ResidenceManageServiceImpl;
@@ -8,6 +10,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.List;
 
@@ -29,8 +32,11 @@ public class ResidenceManageController {
     }
 
     @RequestMapping("/rooms")
-    public String roomsPage(Model model) {
-        List<ResidenceBuildingDto> buildings = manageService.getBuildings(1);
+    public String roomsPage(
+            Model model,
+            @RequestParam(value = "page", required = false, defaultValue = "1") int page) {
+
+        List<ResidenceBuildingDto> buildings = manageService.getBuildings(page);
         List<ResidenceRoomTypeDto> roomTypes = manageService.getRoomTypes();
 
         model.addAttribute("buildings", buildings);
@@ -45,7 +51,13 @@ public class ResidenceManageController {
     }
 
     @RequestMapping("/roomApplications")
-    public String roomApplicationsPage() {
+    public String roomApplicationsPage(Model model) {
+        List<ResidenceApplicationScheduleDto> schedules = manageService.getApplicationSchedules(1);
+        List<ResidenceRoomTypeDto> roomTypes = manageService.getRoomTypes();
+
+        model.addAttribute("schedules", schedules);
+        model.addAttribute("roomTypes", roomTypes);
+
         return "residence/manage/roomApplicationPage";
     }
 

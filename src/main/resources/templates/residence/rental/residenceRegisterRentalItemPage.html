@@ -8,7 +8,70 @@
           integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
 
     <title>residenceRegisterRentalItemPage</title>
+    <!--이미지 드랙앤드랍-->
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+    <style>
+    #imagePreview {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .image-box {
+        cursor: default;
+        border: 2px solid #ccc;
+        border-radius: 10px;
+        padding: 5px;
+        background-color: white;
+        transition: transform 0.2s ease;
+    }
+
+    .sortable-ghost {
+        opacity: 0.4;
+        transform: scale(1.05);
+        border: 2px dashed #007bff;
+    }
+    </style>
     <script>
+        window.addEventListener("DOMContentLoaded", ()=>{
+            renderBigCategoryList();
+
+            const uploadInput = document.getElementById('uploadFiles');
+            const previewArea = document.getElementById('imagePreview');
+
+            uploadInput.addEventListener('change', function(event) {
+                previewArea.innerHTML = ""; // 초기화
+                const files = Array.from(event.target.files);
+
+                files.forEach((file) => {
+                    if (file.type.startsWith('image/')) {
+                        const reader = new FileReader();
+                        reader.onload = function(e) {
+                            const imgWrapper = document.createElement('div');
+                            imgWrapper.className = 'image-box';
+
+                            const img = document.createElement('img');
+                            img.src = e.target.result;
+                            img.className = 'img-thumbnail';
+                            img.style.width = '100px';
+                            img.style.height = '100px';
+                            img.style.objectFit = 'cover';
+
+                            imgWrapper.appendChild(img);
+                            previewArea.appendChild(imgWrapper);
+                        };
+                        reader.readAsDataURL(file);
+                    }
+                });
+            });
+
+            // 이미지 순서 변경 지원 (Sortable.js)
+            new Sortable(previewArea, {
+                animation: 150,
+                ghostClass: 'sortable-ghost'
+            });
+        });
+
         function renderBigCategoryList(){
             const select = document.querySelector("#bigCategory");
             fetch(`/api/residence/rental/bigCategoryList`)
@@ -24,6 +87,7 @@
                 select.addEventListener("change", () => {
                     const selectedId = select.value;
                     renderMiddleCategoryList(selectedId);
+                    renderModelCategoryList();
                 });
             })
         }
@@ -46,20 +110,6 @@
                 });
             })
         }
-        function renderModelCategoryList(middleCategoryId){
-            const select = document.querySelector("#smallCategorySelect"); 
-            select.innerHTML = ""; // 기존 옵션 초기화
-            fetch(`/api/residence/rental/modelCategoryListByMiddleCategory?id=${middleCategoryId}`)
-                .then(response => response.json())
-                .then(json => {
-                    for (const category of json) {
-                        const option = document.createElement("option");
-                        option.value = category.id;
-                        option.textContent = category.name;
-                        select.appendChild(option);
-                    }
-            })
-        }
 
         function addNewCategory() {
             document.getElementById("middleCategorySelectGroup").style.display = "none";
@@ -72,20 +122,7 @@
             document.getElementById("middleCategoryInput").value = "";
         }
 
-        function addNewModel() {
-            document.getElementById("smallCategorySelectGroup").style.display = "none";
-            document.getElementById("smallCategoryInputGroup").style.display = "flex"; // input-group은 flex가 기본
-            document.getElementById("smallCategoryInput").focus();
-        }
-        function cancelAddModel() {
-            document.getElementById("smallCategoryInputGroup").style.display = "none";
-            document.getElementById("smallCategorySelectGroup").style.display = "flex";
-            document.getElementById("smallCategoryInput").value = "";
-        }
-
-        window.addEventListener("DOMContentLoaded", ()=>{
-            renderBigCategoryList();
-        })
+        
     </script>
 </head>
 <body>
@@ -105,40 +142,40 @@
         <div class="col-auto p-0 bg-light border-end" id="sidebarMenu" style="width: 250px;">
             <div class="d-flex flex-column p-3 h-100">
                 <div class="mb-4">
-                    <h6 class="fw-bold">물품관리</h6>
+                    <h6 class="fw-bold fs-5">물품관리</h6>
                     <ul class="nav flex-column">
                         <li class="nav-item">
-                            <a href="/dataManage/building.html" class="nav-link ps-3">전체 물품 리스트</a>
+                            <a href="/residence/rental/adminRentalMainPage" style="color: black;" class="nav-link ps-3">전체 물품 리스트</a>
                         </li>
                         <li class="nav-item">
-                            <a href="/dataManage/room.html" class="nav-link ps-3">카테고리별 물품 리스트</a>
+                            <a href="/residence/rental/categoryItemListPage" style="color: black;" class="nav-link ps-3">카테고리별 물품 리스트</a>
                         </li>
                         <li class="nav-item">
-                            <a href="/dataManage/commonSchedule.html" class="nav-link ps-3">물품 등록하기</a>
+                            <a href="/residence/rental/residenceRegisterRentalItemPage" style="color: black;" class="nav-link ps-3">물품 등록하기</a>
                         </li>
                         <li class="nav-item">
-                            <a href="/dataManage/applicationSchedule.html" class="nav-link ps-3">수리 물품 관리</a>
+                            <a href="/residence/rental/fixedItemListPage" style="color: black;" class="nav-link ps-3">수리 물품 관리</a>
                         </li>
                         <li class="nav-item">
-                            <a href="/dataManage/fee" class="nav-link ps-3">분실 물품 관리</a>
+                            <a href="/residence/rental/lostItemListPage" style="color: black;" class="nav-link ps-3">분실 물품 관리</a>
                         </li>
                     </ul>
                 </div>
 
                 <div>
-                    <h6 class="fw-bold">대여관리</h6>
+                    <h6 class="fw-bold fs-5">대여관리</h6>
                     <ul class="nav flex-column">
                         <li class="nav-item">
-                            <a href="/appManage/application.html" class="nav-link ps-3">대여 승인 처리</a>
+                            <a href="/appManage/application.html" style="color: black;" class="nav-link ps-3">대여 승인 처리</a>
                         </li>
                         <li class="nav-item">
-                            <a href="/appManage/admission.html" class="nav-link ps-3">반납 승인 처리</a>
+                            <a href="/appManage/admission.html" style="color: black;" class="nav-link ps-3">반납 승인 처리</a>
                         </li>
                         <li class="nav-item">
-                            <a href="/appManage/admission.html" class="nav-link ps-3">대여 현황</a>
+                            <a href="/appManage/admission.html" style="color: black;" class="nav-link ps-3">대여 현황</a>
                         </li>
                         <li class="nav-item">
-                            <a href="/appManage/admission.html" class="nav-link ps-3">연체 현황</a>
+                            <a href="/appManage/admission.html" style="color: black;" class="nav-link ps-3">연체 현황</a>
                         </li>
                     </ul>
                 </div>
@@ -146,68 +183,50 @@
         </div>
 
                             
-        <div class="col p-4">
-            <div class="row justify-content-center fw-bold fs-2 my-4 mb-5">
-                대여 물품 등록
-            </div>
-
+        <div class="col p-4 pt-2">
+            
             <form class="row justify-content-center" action="/residence/rental/saveItemProcess" method="post" enctype="multipart/form-data">
-                <div class="col-12 col-md-10">
+                <div class="col-12 col-md-11">
+                    <div class="row px-2 fs-3 my-4">
+                         대여 물품 등록
+                    </div>
                     <!-- 대분류 -->
                     <div class="row mb-4">
-                        <div class="col-6">
-                            <label class="form-label">물품 대분류</label>
+                        <div class="col">
                             <select name="bigCategoryId" id="bigCategory" class="form-select form-select-lg">
                                 <!--대분류 카테고리 옵션(js)-->
-                                <option disabled selected>대분류를 선택해주세요</option>
+                                <option disabled selected>대분류 선택</option>
                             </select>
                         </div>
                     <!-- 중분류 -->
-                        <div class="col-6">
-                            <label class="form-label">물품 중분류</label>
+                        <div class="col">
                             <!-- select 박스 그룹 -->
                             <div class="input-group" id="middleCategorySelectGroup">
                                 <select name="middleCategoryId" class="form-select form-select-lg" id="middleCategorySelect">
-                                    <option disabled selected>중분류를 선택해주세요</option>
+                                    <option disabled selected>중분류 선택</option>
                                 </select>
                                 <button class="btn btn-outline-secondary" type="button" id="btnAddMiddleCategory" onclick="addNewCategory()">+ 새로 입력하기</button>
                             </div>
 
                             <!-- input 박스 그룹 -->
                             <div class="input-group" id="middleCategoryInputGroup" style="display: none;">
-                                <input type="text" name="middleCategory" class="form-control form-control-lg" id="middleCategoryInput" placeholder="중분류 이름을 입력하세요">
+                                <input type="text" name="middleCategory" class="form-control form-control-lg" id="middleCategoryInput" placeholder="상세 카테고리 입력">
                                 <button class="btn btn-lg btn-outline-secondary" type="button" onclick="cancelAddCategory()" style="min-width: 145px;">취소</button>
                             </div>
                         </div>
                     </div>
-                    <!-- 모델명, 개별 물품명 한 줄에 나란히 -->
                     <div class="row mb-4">
-                        <div class="col-6">
-                            <label class="form-label">모델명</label>
-                            <div class="input-group">
-                                <!-- select 박스 그룹 -->
-                                <div class="input-group" id="smallCategorySelectGroup">
-                                    <select name="smallCategoryId" class="form-select form-select-lg" id="smallCategorySelect">
-                                        <option disabled selected>모델명을 선택해주세요</option>
-                                    </select>
-                                    <button class="btn btn-outline-secondary" type="button" id="btnAddSmallCategory" onclick="addNewModel()">+ 새로 입력하기</button>
-                                </div>
-                                <!-- input 박스 그룹 -->
-                                <div class="input-group" id="smallCategoryInputGroup" style="display: none;">
-                                    <input type="text" name="smallCategory" class="form-control form-control-lg" id="smallCategoryInput" placeholder="중분류 이름을 입력하세요">
-                                    <button class="btn btn-lg btn-outline-secondary" type="button" onclick="cancelAddModel()" style="min-width: 145px;">취소</button>
-                                </div>
-                            </div>
+                        <div class="col">
+                            <input type="text" name="itemName" class="form-control form-control-lg" placeholder="물품명을 입력해주세요.">
                         </div>
-                        <div class="col-6">
-                            <label class="form-label">개별 물품명</label>
-                            <input type="text" name="itemName" class="form-control form-control-lg">
+                        <div class="col-1">
+                            <input type="number" name="quantity" class="form-control form-control-lg" placeholder="수량">
                         </div>
                     </div>
 
                     <!-- 사용설명 -->
                     <div class="mb-4">
-                        <label class="form-label">사용 설명서</label>
+                         <label class="form-label"> 참고 사항 및 사용 설명서</label>
                         <textarea class="form-control" name="description" rows="6"></textarea>
                     </div>
 
@@ -240,18 +259,18 @@
 
                     <!-- 이미지 등록 -->
                     <div class="mb-4">
-                        <label class="form-label">이미지</label>
-                        <input type="file" name="uploadFiles" class="form-control" multiple accept="image/*">
-                        <small class="text-muted">첫번째 이미지가 상품의 메인 이미지로 설정됩니다.</small>
+                         <label class="form-label"> 이미지 업로드 ( ※ 첫번째 이미지가 상품의 메인 이미지로 설정됩니다 )</label>
+                        <input type="file" id="uploadFiles" name="uploadFiles" class="form-control" multiple accept="image/*">
                     </div>
+                    <div id="imagePreview" class="mt-2 d-flex flex-wrap gap-2"></div>
 
                     <!-- 버튼 두 개 -->
-                    <div class="row my-4 mt-5">
-                        <div class="col-6 d-grid gap-3">
-                            <button type="submit" class="btn btn-dark btn-lg">등록</button>
+                    <div class="row my-4">
+                        <div class="col-6 d-grid px-0 gap-3">
+                            <button type="submit" class="btn btn-dark btn-lg" style="border-radius: 0;">등록</button>
                         </div>
-                        <div class="col-6 d-grid gap-3">
-                            <button type="button" class="btn btn-secondary btn-lg" onclick="history.back()">취소</button>
+                        <div class="col-6 d-grid px-0 gap-3">
+                            <button type="button" class="btn btn-light btn-lg" onclick="history.back()" style="border-radius: 0; border: 1.5px solid #6c757d;">취소</button>
                         </div>
                     </div>
                 </div>

@@ -1,16 +1,31 @@
 package com.choongang.univ.barrierfree.community.notice.controller;
 
+import java.io.IOException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.core.io.FileSystemResource;
+import org.springframework.core.io.Resource;
 
 import com.choongang.univ.barrierfree.community.notice.dto.BarrierfreeNoticeDto;
+import com.choongang.univ.barrierfree.community.notice.dto.NoticeAttachmentDto;
 import com.choongang.univ.barrierfree.community.notice.service.BarrierfreeNoticeServiceImpl;
 
 @Controller
@@ -19,6 +34,10 @@ public class BarrierfreeNoticeController {
 
     @Autowired
     private BarrierfreeNoticeServiceImpl noticeServiceImpl;
+
+    @Autowired
+    @Qualifier("fileRootPath")
+    private String fileRootPath;
 
     @RequestMapping("notice")
     public String notice(Model model,
@@ -78,5 +97,29 @@ public class BarrierfreeNoticeController {
 
         return "barrierfree/community/notice/readNotice";
     }
+
+    // @RequestMapping("registerNotice")
+    // public String registerNotice(
+    //         @ModelAttribute BarrierfreeNoticeDto noticeDto,
+    //         @RequestParam("uploadFiles") List<MultipartFile> uploadFiles) {
+
+    //     // 1. 공지사항 저장 (DB에 저장 후 noticeId 반환)
+    //     int noticeId = noticeServiceImpl.registerNoticeAndReturnId(noticeDto);
+
+    //     // 2. 첨부파일 저장
+    //     if (uploadFiles != null && !uploadFiles.isEmpty()) {
+    //         for (MultipartFile file : uploadFiles) {
+    //             if (!file.isEmpty()) {
+    //                 try {
+    //                     noticeServiceImpl.makeFileLocation(file.getBytes(), file.getOriginalFilename(), noticeId);
+    //                 } catch (IOException e) {
+    //                     e.printStackTrace();
+    //                 }
+    //             }
+    //         }
+    //     }
+
+    //     return "redirect:/barrierFree/notice";
+    // }
 
 }
