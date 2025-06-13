@@ -7,6 +7,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -48,7 +49,7 @@ public class BarrierfreeNoticeController {
         int offset = (page - 1) * pageSize;
 
         // 검색 적용된 데이터
-        List<BarrierfreeNoticeDto> noticeList = noticeServiceImpl.getNoticeListPage(offset, pageSize, searchOption,
+        List<Map<String,Object>> noticeList = noticeServiceImpl.getNoticeList(offset, pageSize, searchOption,
                 searchWord);
         int totalCount = noticeServiceImpl.getNoticeTotalCount(searchOption, searchWord);
         int lastPage = (int) Math.ceil(totalCount / 10.0);
@@ -97,29 +98,5 @@ public class BarrierfreeNoticeController {
 
         return "barrierfree/community/notice/readNotice";
     }
-
-    // @RequestMapping("registerNotice")
-    // public String registerNotice(
-    //         @ModelAttribute BarrierfreeNoticeDto noticeDto,
-    //         @RequestParam("uploadFiles") List<MultipartFile> uploadFiles) {
-
-    //     // 1. 공지사항 저장 (DB에 저장 후 noticeId 반환)
-    //     int noticeId = noticeServiceImpl.registerNoticeAndReturnId(noticeDto);
-
-    //     // 2. 첨부파일 저장
-    //     if (uploadFiles != null && !uploadFiles.isEmpty()) {
-    //         for (MultipartFile file : uploadFiles) {
-    //             if (!file.isEmpty()) {
-    //                 try {
-    //                     noticeServiceImpl.makeFileLocation(file.getBytes(), file.getOriginalFilename(), noticeId);
-    //                 } catch (IOException e) {
-    //                     e.printStackTrace();
-    //                 }
-    //             }
-    //         }
-    //     }
-
-    //     return "redirect:/barrierFree/notice";
-    // }
 
 }
