@@ -7,6 +7,16 @@
         select * from le_student ls;
     </select>
 
+    <!-- 모든 강사 list -->
+    <select id="getAllLecturerList" resultType="com.choongang.univ.lifeedu.edu.dto.LeLecturerDto">
+        select * from le_lecturer;
+    </select>
+
+    <!-- 모든 강의 list -->
+    <select id="getAllLectureList" resultType="com.choongang.univ.lifeedu.edu.dto.LeLectureDto">
+        select * from le_lecture;
+    </select>
+
     <!-- 학생 등록 -->
     <insert id="registerStudent" parameterType="com.choongang.univ.lifeedu.edu.dto.LeStudentDto">
         INSERT INTO le_student (
@@ -28,10 +38,59 @@
         );
     </insert>
 
+    <!-- 외부관계자 account_name 변경 -->
     <update id="setExRelationAccountName">
         UPDATE ex_relation
         SET account_name = #{accountName}
         WHERE id = #{id}
     </update>
+
+    <!-- 강사 등록 -->
+    <insert id="registerLecturer" parameterType="com.choongang.univ.lifeedu.edu.dto.LeLecturerDto">
+        INSERT INTO le_lecturer (
+            relation_id, name, gender
+        ) VALUES (
+            #{relationId}, #{name}, #{gender}
+        );
+    </insert>
+
+    <!-- 강의 등록 -->
+    <insert id="registerLecture" parameterType="com.choongang.univ.lifeedu.edu.dto.LeLectureDto">
+        INSERT INTO le_lecture (
+            lecturer_id, title, tuition_fee, exam_ratio, assignment_ratio, attendence_ratio, syllabus_address
+        ) VALUES (
+            #{lecturerId}, #{title}, #{tuitionFee}, #{examRatio}, #{assignmentRatio}, #{attendenceRatio}, #{syllabusAddress}
+        );
+    </insert>
+
+    <!-- 분반 강의id로 찾기 -->
+    <select id="getAllLectureSectionListByLectureId" resultType="com.choongang.univ.lifeedu.edu.dto.LeLectureSectionDto">
+        select * from le_lecture_section lls
+        WHERE lls.lecture_id = #{lectureId};
+    </select>
+
+    <!-- 분반 등록 -->
+    <insert id="registerLectureSection" parameterType="com.choongang.univ.lifeedu.edu.dto.LeLectureSectionDto">
+        INSERT INTO le_lecture_section (
+            `lecture_id`, `max_enrollment`, `total_session`, `start_date`, `end_date`
+        ) VALUES (
+            #{lectureId}, #{maxEnrollment}, #{totalSession}, #{startDate}, #{endDate}
+        );
+    </insert>
+
+    <!-- 분반 시간 찾기 -->
+    <select id="getAllLectureSectionListByLectureId" resultType="com.choongang.univ.lifeedu.edu.dto.LeLectureTimeDto">
+        select * from le_lecture_time llt
+        WHERE llt.lecture_section_id = #{sectionId};
+    </select>
+
+    <!-- 분반 시간 등록 -->
+    <insert id="registerLectureTime" parameterType="com.choongang.univ.lifeedu.edu.dto.LeLectureTimeDto">
+        INSERT INTO le_lecture_time (
+            `lecture_section_id`, `day_of_week`, `start_time`, `end_time`, `classroom_id`
+        ) VALUES (
+            #{lectureSectionId}, #{dayOfWeek}, #{startTime}, #{endTime}, #{classroomId}
+        );
+    </insert>
 
 </mapper>
