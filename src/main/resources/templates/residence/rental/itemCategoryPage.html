@@ -123,6 +123,9 @@
     }
     </style>
     <script>
+    const urlParam = new URL(window.location.href).searchParams;
+    const itemId = urlParam.get("id");
+
     window.addEventListener("DOMContentLoaded", ()=>{
         // 정렬 순서 옵션
         // const sortSelect = document.getElementById("sortOption");
@@ -136,7 +139,7 @@
     })
 
     function renderItemCard(){  // sortOption = "newList"
-        fetch(`/api/residence/student/rental/renderAllItemList`)  // ?sort=${sortOption}
+        fetch(`/api/residence/student/rental/itemCategoryPage?itemId=${itemId}`)  // ?sort=${sortOption}
             .then(response => response.json())
             .then(json => {
                 const itemBox = document.getElementById("itemBox");
@@ -171,26 +174,46 @@
 
                     itemBox.appendChild(itemBoxWrapper);
                     
-
                     // 즐겨찾기
-                    // if(itemData.userLikeUnlike != null){
-                    //     const heartToggle = itemBoxWrapper.querySelector("#heartToggle");
-                    //     heartToggle.classList.remove("bi-suit-heart");
-                    //     heartToggle.classList.add("bi-suit-heart-fill");
-                    // }
-
-                    // // 토글로 itemId 보내주기
-                    // const likeBtn = itemBoxWrapper.querySelector(".like-btn");
-                    // likeBtn.setAttribute("data-itemid", itemId);
+                    if(itemData.studentLikeItem){
+                        const bookmarkToggle = itemBoxWrapper.querySelector("#bookmarkToggle");
+                        bookmarkToggle.classList.remove("bi-bookmark");
+                        bookmarkToggle.classList.add("bi-bookmark-fill");
+                    }
+                    
+                    // 토글로 itemId 보내주기
+                    const likeBtn = itemBoxWrapper.querySelector(".like-btn");
+                    likeBtn.setAttribute("data-itemid", itemId);
                 }
             })
+    }
+
+    function toggleLike(buttonElement){
+        event.stopPropagation(); // 부모로 이벤트 전파 방지 // 하트 부분은 페이지 이동 방지
+        const itemId = buttonElement.getAttribute("data-itemid");
+        fetch(`/api/residence/student/rental/likeRentalItem?itemId=${itemId}`)
+        .then(response => response.json())
+        .then(json => {
+            const heartToggle = buttonElement.querySelector("i"); // 수정: 해당 버튼 내부의 하트 아이콘
+
+            if(json.result === false){
+                window.location.href = "http://localhost:8080/portal/studentLoginPage";
+            }else if(json.result === "unlike"){
+                heartToggle.classList.remove("bi-bookmark-fill");
+                heartToggle.classList.add("bi-bookmark");
+                heartToggle.style.color = "light"; // 색상 초기화
+            }else if(json.result === "like"){
+                heartToggle.classList.remove("bi-bookmark");
+                heartToggle.classList.add("bi-bookmark-fill");
+            }
+        })
     }
 
     </script>
 
 </head>
 <body>
-<div class="container-fluid d-flex flex-column min-vh-100 p-0">
+<div class="container-fluid d-flex flex-column min-vh-100 p-0" style="width: 1440px;">
     <!-- Topbar -->
     <div class="row gx-0">
         <div class="col-12">
