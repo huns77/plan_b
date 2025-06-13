@@ -97,7 +97,7 @@
 
             <!-- 우측: 펀딩 만들기 이미지 -->
             <div class="d-flex align-items-center gap-3">
-              <a href="/funding/fundingProposalForm">
+              <a href="/lifeedu/funding/fundingProposalForm">
                 <img
                   src="/lifeedu/funding/images/create_funding_btn.png"
                   alt="펀딩 만들기"
@@ -200,25 +200,27 @@
               </a>
   </div>
 </div>
-<!-- 검색 결과 카드 9개 배치 (3x3 형태) -->
+<!-- 검색 결과 카드 실제 데이터로 동적 배치 -->
 <div class="row gx-0 px-4">
-  <div class="col-md-4 mb-4" th:each="i : ${#numbers.sequence(1, 9)}">
-    <a href="#" class="text-decoration-none text-dark">
+  <div class="col-md-4 mb-4" th:each="map : ${fundingList}">
+    <a th:href="@{'/lifeedu/funding/detail/' + ${map.funding.id}}" class="text-decoration-none text-dark">
       <div class="card h-100 border-0">
         <img
-          src="/lifeedu/funding/images/sample_thumbnail.jpg"
+          th:src="${map.funding.thumbnailUrl}"
           class="card-img-top rounded"
           alt="펀딩 썸네일"
         />
         <div class="card-body">
-          <p class="fw-bold fs-6 mb-1">펀딩 제목</p>
+          <p class="fw-bold fs-6 mb-1" th:text="${map.funding.title}">펀딩 제목</p>
           <div class="d-flex justify-content-between mb-2">
-            <span class="text-muted mb-2">카테고리</span>
-            <span class="text-muted mb-2">제안자</span>
+            <span class="text-muted mb-2" th:text="${map.funding.category}">카테고리</span>
+            <span class="text-muted mb-2" th:text="${map.studentName}">제안자</span>
           </div>
           <div class="d-flex justify-content-between align-items-center">
-            <span class="text-success fw-bold">75%</span>
-            <span class="fw-semibold">지지 55/70명</span>
+            <span class="text-success fw-bold"
+                  th:text="${map.funding.goalCount == 0 ? '0%' : (map.participantCount * 100 / map.funding.goalCount) + '%'}">0%</span>
+            <span class="fw-semibold"
+                  th:text="'지지 ' + ${map.participantCount} + '/' + ${map.funding.goalCount} + '명'">지지 55/70명</span>
           </div>
         </div>
       </div>
@@ -227,27 +229,29 @@
 </div>
 
 <!-- 페이징 영역 -->
-<div class="row gx-0 mt-4 mb-5">
-  <div class="col text-center">
-    <nav aria-label="Funding search pagination">
-      <ul class="pagination justify-content-center mb-0">
-        <li class="page-item disabled">
-          <a class="page-link" href="#" tabindex="-1" aria-disabled="true">이전</a>
-        </li>
-        <li class="page-item active" aria-current="page">
-          <a class="page-link" href="#">1</a>
-        </li>
-        <li class="page-item">
-          <a class="page-link" href="#">2</a>
-        </li>
-        <li class="page-item">
-          <a class="page-link" href="#">3</a>
-        </li>
-        <li class="page-item">
-          <a class="page-link" href="#">다음</a>
-        </li>
-      </ul>
-    </nav>
+<div th:if="${not #lists.isEmpty(fundingList)}">
+  <div class="row gx-0 mt-4 mb-5">
+    <div class="col text-center">
+      <nav aria-label="Funding search pagination">
+        <ul class="pagination justify-content-center mb-0">
+          <li class="page-item disabled">
+            <a class="page-link" href="#" tabindex="-1" aria-disabled="true">이전</a>
+          </li>
+          <li class="page-item active" aria-current="page">
+            <a class="page-link" href="#">1</a>
+          </li>
+          <li class="page-item">
+            <a class="page-link" href="#">2</a>
+          </li>
+          <li class="page-item">
+            <a class="page-link" href="#">3</a>
+          </li>
+          <li class="page-item">
+            <a class="page-link" href="#">다음</a>
+          </li>
+        </ul>
+      </nav>
+    </div>
   </div>
 </div>
         </div>

@@ -4,177 +4,39 @@
     <meta charset="UTF-8">
 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
 
-    <title>internshipStudentPage</title>
+    <title>home</title>
 
-    <style>
-        html, body {
-            height: 100%;
-            margin: 0;
-            overflow: hidden;
-        }
-
-        .container-fluid {
-            height: 100vh;
-            display: flex;
-            flex-direction: column;
-        }
-
-        main {
-            flex-grow: 1;
-            overflow: hidden;
-            display: flex;
-        }
-
-#sidebarContent {
-  overflow-y: auto;
-  height: 100%;
-  padding-bottom: 200px; /* 푸터 공간 확보 */
-}
-
-#mainContent {
-  overflow-y: auto;
-  height: 100%;
-  padding-bottom: 200px; /* 푸터 공간 확보 */
-}
-
-#footerWrapper {
-  height: 200px;
-  background-color: #f8f9fa;
-}
-
-#sidebarContent * {
-  overflow: visible !important; /* 내부 요소가 중복 스크롤 막기 */
-}
-
-        #sidebarContent {
-            padding-bottom: 200px; /* 푸터 높이만큼 공간 확보 */
-        }
-
-        .accordion-button {
-            border: none !important;
-            box-shadow: none !important;
-        }
-
-        .accordion-item,
-        .accordion-collapse,
-        .accordion-body,
-        .accordion {
-            border: none !important;
-            box-shadow: none !important;
-            outline: none !important;
-        }
-
-        .accordion-button:not(.collapsed) {
-            background-color: #ffffff !important;
-            color: inherit;
-        }
-
-        .active-menu {
-            color: #0d6efd !important;
-            font-weight: bold;
-        }
-
-        a {
-            color: inherit;
-        }
-
-        html {
-            scroll-behavior: smooth;
-        }
-
-        .top-button {
-            position: fixed;
-            bottom: 20px;
-            right: 20px;
-            width: 48px;
-            height: 48px;
-            background-color: #ffffff;
-            text-align: center;
-            line-height: 48px;
-            border-radius: 50%;
-            font-size: 24px;
-            font-weight: bold;
-            text-decoration: none;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
-            z-index: 1000;
-        }
-
-        .top-button:hover {
-            background-color: #ffffff;
-        }
-    </style>
 </head>
-<body class="min-vh-100 d-flex flex-column" id="top">
+<body>
 
-<div class="container-fluid flex-grow-1 p-0">
-    <div class="row gx-0">
-        <div class="col-12">
-            <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
-        </div>
-    </div>
 
-    <main>
-        <div class="col-2 p-0 d-flex flex-column" id="sidebarContent">
-            <div th:replace="~{internship/common/studentSideNavi(page='applicationManagement')}"></div>
+<div class="container-fluid d-flex flex-column min-vh-100" style="width: 1440px; margin: 0 auto;">
+
+    <!-- Topbar -->
+        <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
+
+    <!-- Body -->
+        <div class="row gx-0 m-0 content"
+            style="background-image: url('https://images.unsplash.com/photo-1571573750055-39cfc5545c23?q=80&w=1974&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D');
+                    background-size: 100% 100%;
+                    background-repeat: no-repeat;
+                    background-position: center;
+                    width: 100%;
+                    height: 100vh;">
         </div>
 
-        <div class="col-10 p-0" id="mainContent">
-            <!-- 기존 본문 내용 그대로 유지 -->
-        </div>
-    </main>
+
+    <!-- Footer -->
+        <div th:replace="~{common/studentFooter::studentFooter}"></div>
 </div>
 
-<!-- 푸터: 고정 위치에서 사이드바 위에 겹치지 않도록 밖에 배치 -->
-    <div class="row gx-0">
-        <div class="col-12">
-            <!-- 푸터는 main 외부지만 자연스럽게 보이게 하기 위해 아래 배치 -->
-            <div id="footerWrapper">
-                <div th:replace="~{common/studentFooter::studentFooter}"></div>
-            </div>
-        </div>
-    </div>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
 
-<script>
-    const main = document.getElementById('mainContent');
-    const sidebar = document.getElementById('sidebarContent');
-    let allowSidebarScroll = false;
-
-    main.addEventListener('wheel', function (e) {
-        const delta = e.deltaY;
-        const mainAtBottom = main.scrollTop + main.clientHeight >= main.scrollHeight - 1;
-        const mainAtTop = main.scrollTop <= 0;
-
-        if (delta > 0 && mainAtBottom) {
-            if (!allowSidebarScroll) {
-                allowSidebarScroll = true;
-                sidebar.scrollTop += delta;
-                e.preventDefault();
-            }
-        } else if (delta < 0 && mainAtTop) {
-            if (!allowSidebarScroll) {
-                allowSidebarScroll = true;
-                sidebar.scrollTop += delta;
-                e.preventDefault();
-            }
-        } else {
-            allowSidebarScroll = false;
-        }
-    });
-
-    sidebar.addEventListener('wheel', function (e) {
-        const delta = e.deltaY;
-        const sidebarTop = sidebar.scrollTop <= 0;
-        const sidebarBottom = sidebar.scrollTop + sidebar.clientHeight >= sidebar.scrollHeight - 1;
-
-        if ((delta < 0 && sidebarTop) || (delta > 0 && sidebarBottom)) {
-            allowSidebarScroll = false;
-        }
-    });
-</script>
-
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
+        crossorigin="anonymous"></script>
 </body>
 </html>

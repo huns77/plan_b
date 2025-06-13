@@ -65,13 +65,20 @@ public class LeFundingController {
     @RequestMapping("/detail/{fundingId}")
     public String showFundingDetail(@PathVariable("fundingId") int fundingId, Model model) {
         LeFundingDto funding = leFundingService.getFundingDetailById(fundingId);
+        int participantCount = leFundingService.getParticipantCountByFundingId(fundingId);
+        String studentName = leFundingService.getStudentNameByFundingId(fundingId);
+        String categoryLabel = leFundingService.getCategoryLabelByFundingId(fundingId);
+
         model.addAttribute("funding", funding);
+        model.addAttribute("participantCount", participantCount);
+        model.addAttribute("studentName", studentName);
+        model.addAttribute("categoryLabel", categoryLabel);
         return "lifeedu/funding/fundingDetail";
     }
 
     // 5. 키워드 검색
-@RequestMapping(value = "/fundingSearch")
-public String searchFunding(@RequestParam(value = "keyword", required = false) String keyword, Model model) {
+    @RequestMapping(value = "/fundingSearch")
+    public String searchFunding(@RequestParam(value = "keyword", required = false) String keyword, Model model) {
     List<Map<String, Object>> fundingList = List.of();
 
     if (keyword != null && !keyword.trim().isEmpty()) {
@@ -98,5 +105,11 @@ public String searchFunding(@RequestParam(value = "keyword", required = false) S
 
     model.addAttribute("myFundingList", myFundingList);
     return "lifeedu/myPage/myPageMain";
-}
+    }
+
+    // 펀딩 작성하기
+    @RequestMapping("/fundingProposalForm")
+    public String writeFundingProposal(){
+        return "/lifeedu/funding/fundingProposalForm";
+    }
 }
