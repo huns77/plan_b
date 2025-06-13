@@ -1,61 +1,354 @@
 <!DOCTYPE html>
 <html lang="kr" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
+  <head>
+    <meta charset="UTF-8" />
 
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
-          integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+      integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7"
+      crossorigin="anonymous"
+    />
 
-    <title>lifeEduStudentExRelationPage</title>
+    <title>FundingDetail</title>
+  </head>
 
-</head>
-<body>
+  <style>
+    .section-subtitle {
+      font-size: 18px;
+      color: #010218;
+      font-weight: bold;
+      font-family: Arial, Helvetica, sans-serif;
+      margin: 0;
+    }
+    .head-line {
+      font-size: 28px;
+      color: black;
+      font-weight: bold;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+  </style>
 
-<div class="container-fluid d-flex flex-column min-vh-100" style="padding:0;">
-    <div class="row gx-0">
+  <script>
+    function copyFundingUrl() {
+      const url = window.location.href;
+      navigator.clipboard
+        .writeText(url)
+        .then(() => {
+          alert("주소가 복사되었습니다!");
+        })
+        .catch((err) => {
+          alert("주소 복사에 실패했습니다.");
+        });
+    }
+  </script>
+
+  <body>
+    <div
+      class="container-fluid d-flex flex-column min-vh-100"
+      style="padding: 0"
+    >
+      <div class="row gx-0">
         <div class="col-12">
-            <!-- topbar 사용 -->
-            <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
+          <!-- uni topbar 사용 -->
+          <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
         </div>
+      </div>
+
+      <div class="row gx-0">
+        <div class="col-2" style="border-right: 1px solid #bebebe">
+          <div class="row gx-0">
+            <div class="col">
+              <a href="/exRelation/lifeEduStudent/notice">공지사항</a>
+            </div>
+          </div>
+          <div class="row gx-0">
+            <div class="col">
+              <a href="/exRelation/lifeEduStudent/market">장터</a>
+            </div>
+          </div>
+          <div class="row gx-0">
+            <div class="col">
+              <a href="/exRelation/lifeEduStudent/funding">펀딩</a>
+            </div>
+          </div>
+          <div class="row gx-0">
+            <div class="col">
+              <a href="/exRelation/lifeEduStudent/education">교육</a>
+            </div>
+          </div>
+        </div>
+        <div class="col-10 px-0 pt-0">
+          <!-- 기존 메인 콘텐츠 유지 -->
+          <div
+            class="w-100 d-flex align-items-center justify-content-between"
+            style="
+              border-bottom: 1px solid #ddd;
+              background-color: rgb(251, 243, 223);
+            "
+          >
+            <!-- 좌측: 로고 -->
+            <div>
+              <img
+                src="/lifeedu/funding/images/funding_logo.png"
+                alt="펀딩 로고"
+                style="height: 50px"
+              />
+            </div>
+
+            <!-- 가운데: 문구 이미지 -->
+            <div class="flex-grow-1 text-center">
+              <img
+                src="/lifeedu/funding/images/funding_banner.png"
+                alt="펀딩 배너"
+                style="height: 70px"
+              />
+            </div>
+
+            <!-- 우측: 펀딩 만들기 이미지 -->
+            <div class="d-flex align-items-center gap-3">
+              <a href="/funding/fundingProposalForm">
+                <img
+                  src="/lifeedu/funding/images/create_funding_btn.png"
+                  alt="펀딩 만들기"
+                  style="height: 40px"
+                />
+              </a>
+              <!-- 마이페이지 이동 버튼 -->
+              <a href="/mypage" class="btn p-0 border-0 bg-transparent">
+                <img
+                  src="/lifeedu/funding/images/usericon.png"
+                  alt="마이페이지"
+                  style="height: 50px"
+                />
+              </a>
+
+              <!-- 최우측: 알림 아이콘 -->
+              <a href="/mypage/notifications" class="me-4">
+                <img
+                  src="/lifeedu/funding/images/alarm_icon.png"
+                  alt="알림 아이콘"
+                  style="height: 32px"
+                />
+              </a>
+            </div>
+          </div>
+          <!-- 검색창 -->
+          <form
+            class="row mt-4 mb-4 justify-content-center gx-0"
+            action="/fundingSearch"
+            method="get"
+          >
+            <div class="col-6 d-flex">
+              <input
+                type="text"
+                name="keyword"
+                class="form-control me-2"
+                placeholder="찾고 있는 펀딩명을 입력 해 주세요!"
+              />
+              <button
+                type="submit"
+                class="btn btn-outline-dark p-0 border-0 bg-transparent"
+              >
+                <img
+                  src="/lifeedu/funding/images/search.png"
+                  style="max-height: 100%; height: 36px"
+                />
+              </button>
+            </div>
+          </form>
+          <!-- 검색창 끝-->
+
+          <!-- 펀딩 상세 상단 -->
+          <div class="container mt-4">
+            <div class="row mt-4">
+              <div
+                class="col-md-6 d-flex justify-content-center align-items-center"
+                style="min-height: 100%"
+              >
+                <div class="text-center">
+                  <img
+                    th:src="${funding.thumbnailUrl}"
+                    class="img-fluid border"
+                    alt="썸네일 이미지"
+                  />
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="row mb-2">
+                  <div class="col">
+                    <h3 class="fw-bold">[[${funding.title}]]</h3>
+                  </div>
+                </div>
+                <div class="row mb-2">
+                  <div class="col">
+                    <strong>카테고리 명</strong><br />
+                    [[${categoryLabel}]]
+                  </div>
+                </div>
+                <div class="row mb-2">
+                  <div class="col">
+                    <strong>제안자 명</strong><br />
+                    [[${studentName}]]
+                  </div>
+                </div>
+                <div class="row mb-2">
+                 <div class="col">
+                    <strong>펀딩 진행기간 <i class="bi bi-calendar-event-fill"></i></strong><br />
+                    [[${funding.openDate}]] - [[${funding.closeDate}]]
+                  </div>
+                </div>
+                <div class="row mb-2">
+                  <div class="col">
+                    <strong>펀딩 참여 현황 <i class="bi bi-people-fill"></i></strong><br />
+                    현재 [[${participantCount}]]명 참여 / 목표 [[${funding.goalCount}]]명
+                    ([[${(participantCount != null and funding.goalCount != null and funding.goalCount > 0) ? (participantCount * 100 / funding.goalCount) : 0}]]%
+                    달성)
+                  </div>
+                </div>
+                <!-- 버튼 영역: 알림 + 공유 (한 줄) / 펀딩신청 (다른 줄) -->
+                <div class="row mt-3">
+                  <div class="col-6 mb-2">
+                    <button class="btn btn-outline-warning w-100 d-flex align-items-center justify-content-center gap-2 py-2" style="box-shadow: 0 2px 6px rgba(0,0,0,0.1);">
+                      <i class="bi bi-bell-fill"></i> 알림받기
+                    </button>
+                  </div>
+                  <div class="col-6 mb-2">
+                    <button class="btn btn-outline-warning w-100 d-flex align-items-center justify-content-center gap-2 py-2" onclick="copyFundingUrl()" style="box-shadow: 0 2px 6px rgba(0,0,0,0.1);">
+                      <i class="bi bi-share-fill"></i> 공유하기
+                    </button>
+                  </div>
+                  <div class="col-12">
+                    <button class="btn btn-warning text-white w-100 d-flex align-items-center justify-content-center gap-2 py-2" style="box-shadow: 0 2px 6px rgba(0,0,0,0.15);">
+                      <i class="bi bi-pencil-square"></i> 펀딩 신청
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 탭 영역 -->
+            <div class="row mt-4">
+              <ul class="nav nav-tabs w-100" id="fundingTab" role="tablist">
+                <li
+                  class="nav-item col d-flex justify-content-center"
+                  role="presentation"
+                >
+                  <button
+                    class="nav-link active text-center"
+                    id="desc-tab"
+                    data-bs-toggle="tab"
+                    data-bs-target="#desc"
+                    type="button"
+                    role="tab"
+                  >
+                    펀딩 설명 <i class="bi bi-file-earmark-text-fill"></i>
+                  </button>
+                </li>
+                <li
+                  class="nav-item col d-flex justify-content-center"
+                  role="presentation"
+                >
+                  <button
+                    class="nav-link text-center"
+                    id="news-tab"
+                    data-bs-toggle="tab"
+                    data-bs-target="#news"
+                    type="button"
+                    role="tab"
+                  >
+                    새소식 <i class="bi bi-envelope-fill"></i>
+                  </button>
+                </li>
+                <li
+                  class="nav-item col d-flex justify-content-center"
+                  role="presentation"
+                >
+                  <button
+                    class="nav-link text-center"
+                    id="comment-tab"
+                    data-bs-toggle="tab"
+                    data-bs-target="#comment"
+                    type="button"
+                    role="tab"
+                  >
+                    응원 댓글 <i class="bi bi-chat-dots-fill"></i>
+                  </button>
+                </li>
+                <li
+                  class="nav-item col d-flex justify-content-center"
+                  role="presentation"
+                >
+                  <button
+                    class="nav-link text-center"
+                    id="participants-tab"
+                    data-bs-toggle="tab"
+                    data-bs-target="#participants"
+                    type="button"
+                    role="tab"
+                  >
+                    참여자 리스트 <i class="bi bi-card-list"></i>
+                  </button>
+                </li>
+                <li
+                  class="nav-item col d-flex justify-content-center"
+                  role="presentation"
+                >
+                  <button
+                    class="nav-link text-center"
+                    id="qna-tab"
+                    data-bs-toggle="tab"
+                    data-bs-target="#qna"
+                    type="button"
+                    role="tab"
+                  >
+                    펀딩 Q&amp;A <i class="bi bi-question-circle-fill"></i>
+                  </button>
+                </li>
+              </ul>
+            </div>
+            <div class="tab-content border p-3" id="fundingTabContent">
+              <div class="tab-pane fade show active" id="desc" role="tabpanel">
+                <p>
+                  해당 페이지 들어왔을 때 기본 설명 페이지입니다.
+                  [[${funding.content}]]
+                </p>
+              </div>
+              <div class="tab-pane fade" id="news" role="tabpanel">
+                <p>새소식 내용이 여기에 들어갑니다.</p>
+              </div>
+              <div class="tab-pane fade" id="comment" role="tabpanel">
+                <p>응원 댓글이 여기에 표시됩니다.</p>
+              </div>
+              <div class="tab-pane fade" id="participants" role="tabpanel">
+                <p>참여자 리스트가 여기에 표시됩니다.</p>
+              </div>
+              <div class="tab-pane fade" id="qna" role="tabpanel">
+                <p>펀딩 관련 Q&A가 여기에 표시됩니다.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- closes col-10 -->
+      </div>
     </div>
 
-    <div class="row"> 
-        <div class="col-2" style="border-right: 1px solid #bebebe;">
-            <!-- 여기에 작성 -->
-            <div class="row">
-                <div class="col">
-                    <a href="/exRelation/lifeEduStudent/notice">공지사항</a>
-                </div>
-            </div>
-            <div class="row">
-                <div class="col">
-                    <a href="/exRelation/lifeEduStudent/market">장터</a>
-                </div>
-            </div>
-            <div class="row">
-                <div class="col">
-                    <a href="/exRelation/lifeEduStudent/funding">펀딩</a>
-                </div>
-            </div>
-            <div class="row">
-                <div class="col">
-                    <a href="/exRelation/lifeEduStudent/education">교육</a>
-                </div>
-            </div>
-        </div>
-    </div>
-
+    <!-- Footer section -->
     <div class="row gx-0">
-        <div class="col-12">
-            <!-- footer 사용 -->
-            <div th:replace="~{common/studentFooter::studentFooter}"></div>
-        </div>
+      <div class="col-12">
+        <!-- footer 사용 -->
+        <div th:replace="~{common/studentFooter::studentFooter}"></div>
+      </div>
     </div>
-</div>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
-        integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
-        crossorigin="anonymous"></script>
-</body>
+    <script
+      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
+      integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
+      crossorigin="anonymous"
+    ></script>
+  </body>
 </html>

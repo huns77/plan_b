@@ -9,9 +9,15 @@ import com.choongang.univ.job.idea.dto.IdeaDto;
 
 @Mapper
 public interface IdeaMapper {
+    // 아이디어 등록 메서드
     public int insertIdea(IdeaDto ideaDto);
-    public List<IdeaDto> selectIdeaList(); // 모든 아이디어 목록 조회
+    // 아이디어 전체 목록 조회
+    public List<IdeaDto> selectIdeaList(); 
 
-    public IdeaDto selectIdeaById(@Param("ideaId") int ideaId); // 특정 아이디어 조회
+    // 학생 이름, 학번까지 조인해서 상세 조회
+    public IdeaDto selectIdeaWithStudentById(int ideaId);
+    
+    // 조회수 증가
+    public int incrementViewCount(int ideaId);
    
 }
