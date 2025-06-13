@@ -42,6 +42,7 @@ public class LinkuServiceImpl {
     }
 
     public List<Map<String, Object>> getArticleList() {
+
         //게시글, 작성자 정보를 저장할 리스트
         List<Map<String, Object>> dataList = new ArrayList<>();
 
@@ -52,12 +53,25 @@ public class LinkuServiceImpl {
             Map<String, Object> map = new HashMap<>(); // HashMap에 게시글, 작성자정보 저장
             LinkuStudentDto linkuStudentDto = linkuSqlMapper.findStudentById(linkuArticleDto.getLinkuStudentId());
             map.put("linkuStudentDto", linkuStudentDto);
+            System.out.println("ListstuDto : "+linkuStudentDto);
             map.put("linkuArticleDto", linkuArticleDto);
             dataList.add(map);
 
         }
 
         return dataList;
+    }
+
+    public Map<String, Object> getArticle(int id) {
+        Map<String, Object> map = new HashMap<>();
+
+        linkuSqlMapper.increaseReadCount(id);
+
+        LinkuArticleDto linkuArticleDto = linkuSqlMapper.findLinkuArticleDto(id);
+        LinkuStudentDto linkuStudentDto = linkuSqlMapper.findStudentById(linkuArticleDto.getLinkuStudentId());
+        map.put("linkuArticleDto", linkuArticleDto);
+        map.put("linkuStudentDto", linkuStudentDto);
+        return map;
     }
 
     
