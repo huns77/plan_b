@@ -123,11 +123,67 @@
             }
         })
     }
+    function rental(itemId){
+        fetch(`/api/residence/student/rental/detailedItem?itemId=${itemId}`)
+            .then(response => response.json())
+            .then(json => {
+                if(json.result === false){  // 로그인 안 한 사용자
+                    window.location.href = "http://localhost:8080/portal/studentLoginPage";
+                }
+
+                const rentalModal = document.getElementById("rentalModal");
+                const itemName = rentalModal.querySelector(".itemName");
+                itemName.innerText = json.itemName;
+                rentalModal.querySelector(".usageLimitHours").innerText = json.usageLimitHours + "시간";
+                rentalModal.querySelector(".requiredPoint").innerText = json.requiredPoint + "포인트";
+                
+            })
+        // 이미지 별도 fetch (JSON 배열일 경우를 대비)
+        fetch(`/api/residence/student/rental/imageInfo?itemId=${itemId}`)
+            .then(response => response.json())
+            .then(imgList => {
+                const modalImgTag = document.getElementById("modalMainImage");
+                const firstImg = Array.isArray(imgList) && imgList.length > 0 ? imgList[0] : null;
+                modalImgTag.src = firstImg ? firstImg : "https://dummyimage.com/300x300/cccccc/000000&text=No+Image";
+                modalImgTag.alt = firstImg ? "상품 이미지" : "이미지가 없습니다.";
+            });
+    }
 
     </script>
 
 </head>
 <body>
+<!-- Scrollable modal -->
+<div class="modal fade" id="rentalModal" tabindex="-1" aria-labelledby="rentalModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <span class="modal-title" id="rentalModalLabel">물품 대여 신청서</span>
+      </div>
+      <div class="modal-body">
+        <div class="row">
+            <div class="col">
+                <img id="modalMainImage"class="img-fluid"style="width: 400px; height: 400px; object-fit: contain; border: 1px solid #ccc;"alt="모달 이미지">
+            </div>
+            <div class="col">
+                <div class="row"><div class="itemName"></div></div>
+                <div class="row"><span class="bigCategory"></span> > <span class="middleCategory"></span></div>
+                <div class="row"><div class="requiredPoint"></div></div>
+                <div class="row"><div class="usageLimitHours"></div></div>
+            </div>
+        </div>
+        <div class="row deadLine justify-content-lg-end" style="color: red;"></div><span style="color: red;">까지 반납</span>
+        <div class="row justify-content-lg-end">대여하시겠습니까?</div>
+
+      </div>
+      <div class="modal-footer d-flex p-0">
+        <button type="button" class="btn btn-light w-50 rounded-0 m-0 border-end" data-bs-dismiss="modal">취소</button>
+        <button type="button" class="btn btn-dark w-50 rounded-0 m-0">대여 신청</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="container-fluid d-flex flex-column min-vh-100 p-0" style="width: 1440px;">
 
     <!-- Topbar -->
@@ -187,7 +243,7 @@
 <div id="itemInfotemplete" class="d-none">
     <div class="row itemInfoWrapper">
         <div class="col">
-            <div class="row mb-5">
+            <div class="row mb-4">
                 <div class="col fw-bold fs-2 itemName"></div>
                 <div class="col-auto d-flex justify-content-center">
                     <div style="width:1px; height:50px; background-color:#ccc;"></div>
@@ -205,12 +261,12 @@
             <div class="col usageLimitHours text-end" style="font-size: 0.7em;" id="usageLimitHours"></div>
             </div>
 
-            <div class="row pt-2 pb-0 align-items-center">
-            <div class="col" style="font-size: 0.6em;">잔여 수량</div>
+            <div class="row py-2 mb-4 pb-0 align-items-center">
+            <div class="col mb-3" style="font-size: 0.6em;">잔여 수량</div>
             <div class="col-3 itemQ text-end" style="font-size: 0.7em;" id="itemQ"></div>
             </div>
             <div class="col mt-3">
-                <button class="btn w-100" id="buyNowButton" onclick="rental(itemId)" 
+                <button class="btn w-100" id="buyNowButton" onclick="rental(itemId)" data-bs-toggle="modal" data-bs-target="#rentalModal"
                 style="border: 1px solid rgb(0, 0, 0); border-radius: 0; font-weight: bold; background-color: black; color: rgb(255, 255, 255); font-size: 0.6em;padding: 0.7em 1em">
                 대여하기</button>
             </div>
