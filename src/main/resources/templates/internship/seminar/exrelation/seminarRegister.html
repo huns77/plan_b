@@ -239,6 +239,13 @@ https://cdn.jsdelivr.net/npm/@openfonts/noto-sans-kr_korean@1.44.1/index.min.css
             color: #007bff;
             font-weight: bold;
         }
+        .time-button.disabled-time {
+        background-color: #ddd !important;
+        color: #888;
+        cursor: not-allowed;
+        pointer-events: none;
+        opacity: 0.6;
+        }
     </style>
 
 </head>
@@ -373,13 +380,13 @@ https://cdn.jsdelivr.net/npm/@openfonts/noto-sans-kr_korean@1.44.1/index.min.css
                                 <div class="row my-4">
                                     <div class="col"></div>
                                 </div>
-                                <div class="row my-4">
+                                <div class="row my-4 fade-slide-in roomSelect">
                                     <div class="col-3 basic">
                                         세미나실 선택
                                     </div>
                                     <div class="col">
                                         <select class="form-select shadow-sm rounded seleteds" id="roomSeleted">
-                                            <option>선택</option>
+                                            <option value="" disabled selected>선택</option>
                                         </select>
                                     </div>
                                 </div>
@@ -388,7 +395,7 @@ https://cdn.jsdelivr.net/npm/@openfonts/noto-sans-kr_korean@1.44.1/index.min.css
                                         <label for="capacity" class="form-label">모집인원</label>
                                     </div>
                                     <div class="col">
-                                        <input type="number" id="capacity" class="form-control" min="0" placeholder="예: 30">
+                                        <input type="number" id="capacity" class="form-control" min="1">
                                     </div>
                                 </div>
                                 <div class="row my-4 g-3">
@@ -517,8 +524,17 @@ let selectedEndTime = null; //끝나는 시간
 
 document.querySelectorAll('.time-button').forEach(button => {
     button.addEventListener('click', function () {
+        const roomSelect = document.querySelector(".roomSelect");
+
+        // 트랜지션 재실행 위해 클래스 잠깐 제거 후 재추가
+        roomSelect.classList.remove("show");
+        void roomSelect.offsetWidth;
+        roomSelect.classList.add("show");
+
+        // 시간 데이터 처리
         selectedStartTime = this.dataset.start;
         selectedEndTime = this.dataset.end;
+
         const timecheck = document.getElementById("timecheck");
         document.querySelectorAll('.time-button').forEach(btn => btn.classList.remove('selected'));
         timecheck.innerText = selectedStartTime + " ~ " + selectedEndTime;
@@ -528,34 +544,85 @@ document.querySelectorAll('.time-button').forEach(button => {
 
 console.log("FullCalendar is", typeof FullCalendar);
 
-flatpickr("#calendar", {
+// 달력
+const calendar = flatpickr("#calendar", {
     locale: "ko",
     inline: true,
     showMonths: 1,
+    minDate: "today",
+    
     onChange: function(selectedDates, dateStr, instance) {
-        console.log("선택한 날짜:", dateStr);
         const calendarcheck = document.getElementById("calendarcheck");
-        const times = document.querySelector(".times");
         const timeform = document.querySelector(".timeform");
+        const timecheck = document.getElementById("timecheck");
+        const roomSelect = document.querySelector(".roomSelect");
+
+        // UI 반영
         calendarcheck.innerText = dateStr;
-        if (dateStr != null) {
-        timeform.classList.add("show");
-        } else {
-        timeform.classList.remove("show");
-        }
         selectedDate = dateStr;
+
+        // 날짜 선택됨
+        if (dateStr) {
+            timeform.classList.add("show");
+            fetch(`/api/seminarExRelation/reservedTimes?date=${selectedDate}`)
+            .then(res => res.json())
+            .then(json => {
+                // 모든 버튼 초기화
+                document.querySelectorAll('.time-button').forEach(btn => {
+                    btn.disabled = false;
+                    btn.classList.remove("disabled-time");
+                });
+
+                // 예약된 시간대를 disabled 처리
+                json.forEach(time => {
+                    const button = document.querySelector(`.time-button[data-start="${time}"]`);
+                    if (button) {
+                        button.disabled = true;
+                        button.classList.add("disabled-time");
+                    }
+                });
+            });
+        }
+    },
+    onValueUpdate: function(selectedDates, dateStr, instance) {
+        // 선택이 해제되면 호출됨
+        if (!dateStr) {
+            const calendarcheck = document.getElementById("calendarcheck");
+            const timeform = document.querySelector(".timeform");
+            const timecheck = document.getElementById("timecheck");
+            const roomSelect = document.querySelector(".roomSelect");
+
+            // 초기화
+            calendarcheck.innerText = "";
+            timeform.classList.remove("show");
+            document.querySelectorAll('.time-button').forEach(btn => btn.classList.remove('selected'));
+            roomSelect.classList.remove("show");
+            timecheck.innerText = "";
+            timecheck.value = "";
+            selectedDate = null;
+        }
+    }
+    
+});
+document.getElementById("recruitEndDate").addEventListener("change", function () {
+    const endDateInput = this.value;
+
+    if (endDateInput) {
+        const endDate = new Date(endDateInput);
+        const nextDay = new Date(endDate.getTime() + 24 * 60 * 60 * 1000); // 다음 날
+
+        
+        const formatted = nextDay.toISOString().split("T")[0];
+
+        
+        calendar.set("minDate", formatted);
+
+        console.log("세미나 일정 최소 날짜:", formatted);
     }
 });
 
 function seminarRegisters(){
-    if (!selectedDate || !selectedStartTime || !selectedEndTime) {
-        alert("세미나 일정과 시간을 모두 선택해 주세요.");
-        return;
-    }
-    if (!title || !description || !recruitStartDate || !recruitEndDate || !capacity || !managerName || !managerEmail || !managerPhone || !categoryId || !roomId) {
-        alert("모든 필수 정보를 입력해 주세요.");
-        return;
-    }
+
     const title = document.getElementById("title").value;
     const description = getContent();
     const recruitStartDate = document.getElementById("recruitStartDate").value;
@@ -570,7 +637,14 @@ function seminarRegisters(){
     const roomId = selectedRoomValue;
     const fileInput = document.getElementById("image");
     const file = fileInput.files[0];
-
+    if (!selectedDate || !selectedStartTime || !selectedEndTime) {
+        alert("세미나 일정과 시간을 모두 선택해 주세요.");
+        return;
+    }
+    if (!title || !description || !recruitStartDate || !recruitEndDate || !capacity || !managerName || !managerEmail || !managerPhone || !categoryId || !roomId) {
+        alert("모든 필수 정보를 입력해 주세요.");
+        return;
+    }
     const requestData = {
         title: title,
         description: description,
@@ -631,12 +705,14 @@ function seminarRegisters(){
 
     let selectedRoomValue = null;
     let selectedRoomText = null;
-    function getRooms(){
+    function getRooms() {
         fetch("/api/seminarExRelation/seminarRooms")
             .then(response => response.json())
-            .then(json =>  {
+            .then(json => {
+                
                 const roomSelect = document.getElementById("roomSeleted");
-                for(const room of json){
+
+                for (const room of json) {
                     const option = document.createElement('option');
                     option.value = room.id;
                     option.textContent = room.roomName;
@@ -646,24 +722,82 @@ function seminarRegisters(){
                 roomSelect.addEventListener("change", function () {
                     selectedRoomValue = this.value;
                     selectedRoomText = this.options[this.selectedIndex].text;
+
+                    // 주소 표시
                     const addresscheck = document.getElementById("addresscheck");
                     addresscheck.innerText = selectedRoomText;
+
+                    //선택된 방의 정원 placeholder 불러오기
+                    loadCaps(selectedRoomValue);
                 });
             });
+        function loadCaps(roomId) {
+            const capacityInput = document.getElementById("capacity");
+            fetch(`/api/seminarExRelation/capResult?roomId=${roomId}`)
+                .then(res => res.json())
+                .then(json => {
+                    console.log(json)
+                    capacityInput.setAttribute("placeholder", "최대 수용 인원 : " + json.cap + "명");
+                    console.log("최대 수용 인원:", json.cap);
+                    capacityInput.setAttribute("max", json.cap);
+                    console.log(capacityInput.max)
+                });
+        }
     }
+    function settingtrecruitDate(){
+        const recruitStartDate = document.getElementById("recruitStartDate");
+        const recruitEndDate = document.getElementById("recruitEndDate");
+        const now = new Date().toISOString().slice(0, 16);
+        recruitStartDate.setAttribute("min",now);
+        recruitEndDate.setAttribute("min", now);
 
-    function cancelButton1(){
-        const calendarcheck = document.getElementById("calendarcheck");
-        calendarcheck.innerText = "";
-        calendarcheck.value = "";
     }
+function cancelButton1() {
+    // 달력 선택 초기화
+    calendar.clear();
+
+    // 날짜 UI 초기화
+    const calendarcheck = document.getElementById("calendarcheck");
+    calendarcheck.innerText = "";
+
+    // 시간 초기화
+    const timecheck = document.getElementById("timecheck");
+    timecheck.innerText = "";
+    document.querySelectorAll('.time-button').forEach(btn => btn.classList.remove('selected'));
+
+    // 시간 선택 폼 숨김
+    const timeform = document.querySelector(".timeform");
+    timeform.classList.remove("show");
+
+    // 세미나실 초기화
+    const roomSelect = document.querySelector(".roomSelect");
+    roomSelect.classList.remove("show");
+    document.getElementById("roomSeleted").value = "";
+    document.getElementById("addresscheck").innerText = "";
+
+    // 내부 값 초기화
+    selectedDate = null;
+    selectedStartTime = null;
+    selectedEndTime = null;
+    selectedRoomValue = null;
+    selectedRoomText = null;
+}
     function cancelButton2(){
         const timecheck = document.getElementById("timecheck");
+        const roomSelect = document.querySelector(".roomSelect");
+        const timeform = document.querySelector(".timeform");
+        document.querySelectorAll('.time-button').forEach(btn => btn.classList.remove('selected'));
+        roomSelect.classList.remove("show");
         timecheck.innerText = "";
         timecheck.value = "";
+        timeform.classList.remove("show");
+
     }
     function cancelButton3(){
+        const roomSelect = document.querySelector(".roomSelect");
+        roomSelect.value = "";
         const addresscheck = document.getElementById("addresscheck");
+        roomSelect.classList.remove("show");
         addresscheck.innerText = "";
         addresscheck.value = "";
     }
@@ -671,6 +805,7 @@ function seminarRegisters(){
     document.addEventListener("DOMContentLoaded", () => {
         getCategory();
         getRooms();
+        settingtrecruitDate();
     });
 
 
