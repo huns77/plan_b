@@ -25,6 +25,24 @@ public class IspApplicationController {
     @Autowired
     private IspApplicationServiceImpl ispApplicationService;
 
+    // //////////////////////////////// 페이지 /////////////////////////////////////
+    @RequestMapping("myInternshipStatus")
+    public String myInternshipStatus(){
+        return "/internship/isp/student/myInternshipStatus";
+    }
+
+    @RequestMapping("gradeCheck.html")
+    public String gradeCheck(){
+        return "/internship/isp/student/gradeCheck";
+    }
+
+
+
+
+
+
+
+    // //////////////////////////////// 프로세스 /////////////////////////////////////
 
     // 신청서 저장 프로세스
     @RequestMapping("createApplicationProcess")
@@ -48,6 +66,8 @@ public class IspApplicationController {
 
         return "redirect:/internship/isp/student/applicationManagement";
     }
+
+    //
     
 
 }

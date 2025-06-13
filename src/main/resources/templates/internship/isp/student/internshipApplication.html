@@ -154,6 +154,10 @@
 
         // 신청서 확인
         function applyRecruit(button){
+            if (mySessionId === null) {
+                alert("세션 정보를 불러오는 중입니다. 잠시 후 다시 시도해주세요.");
+                return;
+            }
             areYouLogin();
             globalRecruitId = button.getAttribute('data-recruit-id');
             console.log("신청서 확인함수 시행")
@@ -175,43 +179,56 @@
                     // Bootstrap 5 모달 띄우기
                     const myModal = new bootstrap.Modal(document.getElementById('applicationModal'));
                     myModal.show();
+
+                    // 모달이 뜬 뒤에 버튼 이벤트 등록
+                    setSubmitButtonListener();
                 }
             })
         }
 
-        // 모달에서 선택하기 클릭 시
-
-        document.getElementById('submitApplicationBtn').addEventListener('click', function () {
-            const selectedRadio = document.querySelector('input[name="id"]:checked');
-            if (!selectedRadio) {
-                alert("신청서를 선택해주세요.");
+        function setSubmitButtonListener() {
+            const submitBtn = document.getElementById('submitApplicationBtn');
+            if (!submitBtn) {
+                console.warn("submitApplicationBtn이 아직 DOM에 없습니다.");
                 return;
             }
 
-            const studentApplicationId = selectedRadio.value;
-
-            fetch('/internship/isp/student/confirmApplication?recruitId=' + globalRecruitId + '&studentApplicationId=' + studentApplicationId, {
-                method: 'GET',
-                headers: {
-                    'X-Requested-With': 'XMLHttpRequest'
+            submitBtn.addEventListener('click', function () {
+                const selectedRadio = document.querySelector('input[name="id"]:checked');
+                if (!selectedRadio) {
+                    alert("신청서를 선택해주세요.");
+                    return;
                 }
-            })
-                .then(response => response.json())
-                .then(data => {
-                    if (data.result === "success") {
-                        alert("신청이 완료되었습니다.");
-                        const modal = bootstrap.Modal.getInstance(document.getElementById('applicationModal'));
-                        modal.hide();
-                        location.reload(); // 필요 시 페이지 새로고침
-                    } else {
-                        alert("신청에 실패했습니다.");
-                    }
+
+                const studentApplicationId = selectedRadio.value;
+
+                fetch('/api/internship/isp/student/confirmApplication', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded'
+                    },
+                    body: `recruitId=${encodeURIComponent(globalRecruitId)}&studentApplicationId=${encodeURIComponent(studentApplicationId)}`
                 })
-                .catch(error => {
-                    console.error("오류:", error);
-                    alert("서버 오류가 발생했습니다.");
-                });
-        });
+                        .then(response => response.json())
+                    .then(data => {
+                        if (data.result === "success") {
+                            alert("신청이 완료되었습니다.");
+                            const modal = bootstrap.Modal.getInstance(document.getElementById('applicationModal'));
+                            modal.hide();
+                            location.reload();
+                        } else {
+                            console.log("globalRecruitId:", globalRecruitId);
+                            console.log("studentApplicationId:", studentApplicationId);
+                            alert("신청에 실패했습니다.");
+                        }
+                    })
+                    .catch(error => {
+                        console.error("오류:", error);
+                        alert("서버 오류가 발생했습니다.");
+                    });
+            });
+        }
+
 
         // 윈도우
         window.addEventListener("DOMContentLoaded", () => {
@@ -287,7 +304,7 @@
                                                 </a>
                                             </td>
                                             <td>
-                                                <button onclick="applyRecruit(this)" data-recruit-id="[[${info[ispRecruitDto].id}]]" class="btn btn-primary btn-sm">신청하기</button>
+                                                <button onclick="applyRecruit(this)" th:data-recruit-id="${info[ispRecruitDto].id}" class="btn btn-primary btn-sm">신청하기</button>
                                             </td>
                                         </tr>
                                     </tbody>
@@ -324,7 +341,7 @@
 </div>
 
 <!-- 모달 시작 -->
-<div class="modal fade" id="applicationModal" data-recruit-id="[[${recruit.id}]]"  tabindex="-1" aria-labelledby="applicationModalLabel" aria-hidden="true">
+<div class="modal fade" id="applicationModal" tabindex="-1" aria-labelledby="applicationModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-xl">
         <div class="modal-content">
         <div class="modal-header">
