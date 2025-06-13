@@ -19,4 +19,7 @@ public interface IspApplicationSqlMapper {
     // 신청서 저장(어학)
     public void createLanguage(IspLanguageDto ispLanguageDto);
 
+    // 학생 전공 가져오기
+    public String getStudentMajorById(@Param("id") int id);
+
 }

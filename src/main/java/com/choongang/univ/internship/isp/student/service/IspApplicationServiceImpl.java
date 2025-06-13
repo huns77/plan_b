@@ -40,5 +40,11 @@ public class IspApplicationServiceImpl {
 
     }
 
+    // 학생 전공 가져오기
+    public String getStudentMajor(int id){
+        return ispApplicationSqlMapper.getStudentMajorById(id);
+        
+    }
+
 
 }
