@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
-<mapper namespace="com.choongang.univ.job.counsult.mapper.JobConsultSqlMapper">
+<mapper namespace="com.choongang.univ.job.consult.mapper.JobConsultSqlMapper">
     <insert id="interestConsultSqlMapper">
         INSERT INTO counsel_request(
             student_id,
@@ -14,4 +14,33 @@
             counsel_state
         )VALUES(#{studentId}, #{counselDate}, #{counselTime}, #{jobCounselorId}, #{counselTypeId}, #{interestJob}, #{jobReadyState}, #{counselState})
     </insert>
+
+    <select id="findByStudentId" resultType="com.choongang.univ.job.consult.dto.CounselRequestSaveDto">
+        SELECT * FROM counsel_request
+        WHERE student_id = #{studentId}
+    </select>  
+
+    <select id="findProcessByRequestId" resultType="com.choongang.univ.job.consult.dto.CounselProcessDto">
+        SELECT * FROM counsel_process
+        WHERE counsel_request_id = #{requestId}
+    </select>
+
+    <select id="findCounselorById" resultType="com.choongang.univ.job.consult.dto.JobCounselorDto">
+        SELECT * FROM job_counselor
+        WHERE id = #{jobCounselorId}
+    </select>
+
+    <select id="findTypeById" resultType="com.choongang.univ.job.consult.dto.CounselTypeDto">
+        SELECT * FROM counsel_type
+        WHERE id = #{counselTypeId}
+    </select>
+
+    <select id="selectStudentConsultList" resultType="map">
+        SELECT * FROM counsel_request cr
+        LEFT JOIN counsel_process cp ON cr.id = cp.counsel_request_id
+        LEFT JOIN job_counselor jc On cr.job_counselor_id = jc.id
+        LEFT JOIN counsel_type ct On cr.counsel_type_id = ct.id
+        WHERE cr.student_id = #{studentId}
+        ORDER BY cr.counsel_date DESC
+    </select>
 </mapper>

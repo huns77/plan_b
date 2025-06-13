@@ -39,6 +39,13 @@
                 const userGuide = document.getElementById("userGuide");
                 userGuide.innerText =json.userGuide;
 
+                // 즐겨찾기
+                if(json.studentLikeItem){
+                    const bookmarkToggle = itemBoxWrapper.querySelector(".bookmarkToggle");
+                    bookmarkToggle.classList.remove("bi-bookmark");
+                    bookmarkToggle.classList.add("bi-bookmark-fill");
+                }
+
                 // 이미지 설정
                 const imgTag = document.getElementById("mainImage");
                 imgTag.src = json.img ? json.img : "https://th.bing.com/th/id/R.34689b2067159d3dcb98f89c7cc89a38?rik=T0wgZCy5WRZyUQ&riu=http%3a%2f%2fwww.boxok.co.kr%2fcompany%2fimages%2fsub%2fcert-00.png&ehk=qT3kztdABr9mRZTI0zJxwRFzrM8w8cxDlZigF5UrZCU%3d&risl=&pid=ImgRaw&r=0";
@@ -93,12 +100,35 @@
                     });
             })
     }
+    function likeItem(itemId){
+        fetch(`/api/residence/student/rental/likeRentalItem?itemId=${itemId}`, {
+            method: 'GET',
+            credentials: 'include' // ✅ 세션 쿠키 포함!
+        })
+        .then(response => response.json())
+        .then(json => {
+            const bookmarkToggle = document.querySelector(".bookmarkToggle"); // ✅ 현재 화면의 북마크 아이콘 가져오기
+
+            if(json.result === false){  // 로그인 안 한 사용자
+                window.location.href = "http://localhost:8080/portal/studentLoginPage";
+            }else if(json.result === "unlike"){
+                // 좋아요 취소 → 빈 하트
+                bookmarkToggle.classList.remove("bi-bookmark-fill");
+                bookmarkToggle.classList.add("bi-bookmark");
+                bookmarkToggle.style.color = "brown";
+            }else if(json.result === "like"){
+                bookmarkToggle.classList.remove("bi-bookmark");
+                bookmarkToggle.classList.add("bi-bookmark-fill");
+                bookmarkToggle.style.color = "brown";
+            }
+        })
+    }
 
     </script>
 
 </head>
 <body>
-<div class="container-fluid d-flex flex-column min-vh-100 p-0">
+<div class="container-fluid d-flex flex-column min-vh-100 p-0" style="width: 1440px;">
 
     <!-- Topbar -->
     <div class="row gx-0">
@@ -162,7 +192,7 @@
                 <div class="col-auto d-flex justify-content-center">
                     <div style="width:1px; height:50px; background-color:#ccc;"></div>
                 </div>
-                <div class="col-auto fw-bold likeButton text-end" onclick="likeItem(itemId)"><i id="heartIcon" class="bi bi-star"></i></div>
+                <div class="col-auto fw-bold likeButton text-end" onclick="likeItem(itemId)"><i class="bookmarkToggle bi bi-bookmark" style="color: brown;"></i></div>
             </div>
             <div><hr style="border-top: 2px solid black !important; margin: 0;"></div>
             <div class="row py-3 pt-5 mb-3 align-items-center">
@@ -180,7 +210,7 @@
             <div class="col-3 itemQ text-end" style="font-size: 0.7em;" id="itemQ"></div>
             </div>
             <div class="col mt-3">
-                <button class="btn w-100" id="buyNowButton" onclick="buyNow(itemId)" 
+                <button class="btn w-100" id="buyNowButton" onclick="rental(itemId)" 
                 style="border: 1px solid rgb(0, 0, 0); border-radius: 0; font-weight: bold; background-color: black; color: rgb(255, 255, 255); font-size: 0.6em;padding: 0.7em 1em">
                 대여하기</button>
             </div>

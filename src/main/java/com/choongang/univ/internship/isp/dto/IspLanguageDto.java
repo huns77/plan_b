@@ -12,6 +12,6 @@ public class IspLanguageDto {
     private String languageName;
     private String examName;
     private int score;
-    private LocalDate passDate;
+    private LocalDate langPassDate;
     private LocalDateTime createdAt;
 }

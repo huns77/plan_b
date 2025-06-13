@@ -10,6 +10,7 @@ import com.choongang.univ.lifeedu.edu.dto.LeLectureDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLectureSectionDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLecturerDto;
 import com.choongang.univ.lifeedu.edu.dto.LePaymentDto;
+import com.choongang.univ.lifeedu.edu.dto.LeRefundDto;
 import com.choongang.univ.lifeedu.edu.dto.LeStudentDto;
 
 @Mapper
@@ -79,4 +80,7 @@ public interface LeEduStudentSqlMapper {
     
     // 수강 신청 시 납부 테이블 정보 들어가는 메소드
     public void insertPayment(int enrollmentId);
+
+    // 환불 신청 시 환불 테이블 정보 들어가는 메소드
+    public void insertRefund(LeRefundDto leRefundDto);
 }
