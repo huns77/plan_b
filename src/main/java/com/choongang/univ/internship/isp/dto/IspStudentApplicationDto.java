@@ -13,4 +13,12 @@ public class IspStudentApplicationDto {
     private String motivation;
     private String personality;
     private LocalDateTime createdAt;
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
+    }
+
 }

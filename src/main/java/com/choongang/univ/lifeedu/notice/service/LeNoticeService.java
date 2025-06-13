@@ -70,24 +70,9 @@ public class LeNoticeService {
         return map;
     }
 
-    // 공지사항 삭제 -> 관리자
-    public void deleteLeNotice(int id) {
-        leNoticeMapper.deleteLeNoticeById(id);
-    }
-
-    // 공지사항 수정 -> 관리자
-    public void updateLeNotice(LeNoticeDto leNoticeDto) {
-        leNoticeMapper.updateLeNotice(leNoticeDto);
-    }
-
     // 댓글 작성
     public void writeNoticeComment(LeNoticeCommentDto leNoticeCommentDto) {
         leNoticeMapper.createNoticeComment(leNoticeCommentDto);
-    }
-
-    // 댓글 전부 삭제
-    public void deleteNoticeCommentEvery(int id) {
-        leNoticeMapper.deleteLeNoticeCommentEveryId(id);
     }
 
     // 댓글 삭제

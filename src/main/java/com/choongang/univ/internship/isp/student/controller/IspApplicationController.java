@@ -42,7 +42,7 @@ public class IspApplicationController {
         model.addAttribute("studentDto", studentDto);
 
         ispApplicationService.createApplicationAllData(
-            formWrapper.getIspApplicationDto(), 
+            formWrapper.getIspStudentApplicationDto(), 
             formWrapper.getIspCertificationDtos(),
             formWrapper.getIspLanguageDtos());
 

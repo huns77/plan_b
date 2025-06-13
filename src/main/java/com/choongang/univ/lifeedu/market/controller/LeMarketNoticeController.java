@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import com.choongang.univ.lifeedu.edu.dto.LeStudentDto;
 import com.choongang.univ.lifeedu.market.dto.LeMarketArticleDto;
-import com.choongang.univ.lifeedu.market.service.LeMarketArticleService;
+import com.choongang.univ.lifeedu.market.service.LeMarketNoticeArticleService;
 
 import jakarta.servlet.http.HttpSession;
 
@@ -24,7 +24,7 @@ import jakarta.servlet.http.HttpSession;
 public class LeMarketNoticeController {
 
     @Autowired
-    private LeMarketArticleService articleService;
+    private LeMarketNoticeArticleService articleService;
 
     // 일반게시글
     // 게시판 카데고리별 보여주기
@@ -52,13 +52,13 @@ public class LeMarketNoticeController {
         Map<String, Object> articleData = articleService.getArticle(id);
         model.addAttribute("articleData", articleData);
 
-        return "lifeedu/market/readArticlePage";
+        return "lifeedu/market/readNoticePage";
     }
 
 
     @RequestMapping("writeArticlePage")
     public String writeArticlePage(){
-        return "lifeedu/market/writeArticlePage";
+        return "lifeedu/market/writeNoticePage";
     }
 
     @RequestMapping("writeArticleProcess")
@@ -69,6 +69,28 @@ public class LeMarketNoticeController {
         return "redirect:/lifeedu/market/notice";
     }
 
+    // 공지게시글 수정,삭제
+    @RequestMapping("updateNoticePage")
+    public String updateArticlePage(Model model, @RequestParam("id") int id){
+        Map<String, Object> articleData = articleService.getArticle(id);
+        model.addAttribute("articleData", articleData);
+
+        return "lifeedu/market/notice/updateNoticePage";
+    }
+
+    @RequestMapping("updateNoticeProcess")
+    public String updateNoticeProcess(@ModelAttribute LeMarketArticleDto params){
+        articleService.updateArticle(params);
+        return "redirect:/lifeedu/market/notice/readNoticePage?id="+params.getId();
+    }
+
+    @RequestMapping("deleteNoticeProcess")
+    public String deleteNoticeProcess(@RequestParam("id") int id){
+        articleService.deleteArticle(id);
+        return "redirect:/lifeedu/market/notice";
+    }
+
+    
 
 
     // 일반게시글 댓글
