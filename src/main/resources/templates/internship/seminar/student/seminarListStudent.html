@@ -91,6 +91,7 @@
             box-shadow: 0 2px 6px rgba(0,0,0,0.3);
             z-index: 1000;
         }
+
         .top-button:hover {
             background-color: #ffffff;
         }
@@ -104,14 +105,41 @@
             width: calc(1440px - 16em);
             /* 가운데 정렬 */
             margin: 0 auto;
-            position: relative;
         }
 
         .wrapper {
             min-width: 1440px;
             margin: 0 auto;
         }
+.seminar-slider-container {
+  width: 100%;
+  max-width: 1200px;
+  margin: auto;
+  height: 220px;
+}
 
+.seminar-slider {
+  animation: slideRight 20s linear infinite;
+  display: flex;
+  align-items: center;
+}
+
+.seminar-card {
+  min-width: 250px;
+  height: 180px;
+  background: white;
+  border-radius: 12px;
+  flex-shrink: 0;
+}
+
+@keyframes slideRight {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-100%);
+  }
+}
     </style>
 
 
@@ -145,24 +173,26 @@
                     <!-- 왼쪽 여백 -->
                     <div class="col-1"></div>
                     <div class="col-10">
-
                         <!-- 내용 (row부터) 참고로 사이드바 주석 풀어줘야하고 page는 현재 페이지 넣어주기  -->
-                        <div class="row">
-                            <div class="col">
-                                sssss
-                            </div>
+                    <div class="seminar-slider-container overflow-hidden position-relative">
+                    <div class="seminar-slider d-flex gap-4">
+                        <!-- 반복 카드 -->
+                        <div class="seminar-card card p-3 shadow">
+                        <h5>세미나 제목</h5>
+                        <p>일정: 2025-06-14</p>
                         </div>
-
-
+                        <!-- 더 많은 카드 -->
+                    </div>
                     </div>
 
 
+
+                    </div>
                 </div>
                 <div class="top-button">
                     <a href="#top" style="display: block; line-height: 48px; color: #a3a3a3;"><i class="bi bi-chevron-up"></i></a>
                 </div>
             </div>
-
         </div>
     </main>
 
@@ -179,17 +209,30 @@
         integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
         crossorigin="anonymous"></script>
     <script>
-        function renderSeminarList(){
-            fetch("/api/student/getSeminarList")
-                .then(res => res.json())
-                .then(json => {
-                    for(seminar of json){
-                    }
-                })
+        function renderSeminarList() {
+        fetch("/api/student/getSeminarList")
+            .then(res => res.json())
+            .then(json => {
+            const slider = document.querySelector(".seminar-slider");
+            slider.innerHTML = ""; // 초기화
+
+            json
+                .sort((a, b) => new Date(b.start_date) - new Date(a.start_date)) // 최근 날짜 우선
+                .forEach(seminar => {
+                const card = document.createElement("div");
+                card.classList.add("seminar-card", "card", "p-3", "shadow");
+                card.innerHTML = `
+                    <h5>${seminar.title}</h5>
+                    <p>일정: ${seminar.start_date}</p>
+                `;
+                slider.appendChild(card);
+                });
+            });
         }
         document.addEventListener("DOMContentLoaded", () => {
             renderSeminarList();
         })
     </script>
+
 </body>
 </html>
