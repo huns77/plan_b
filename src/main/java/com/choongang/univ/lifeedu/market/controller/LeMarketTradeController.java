@@ -17,14 +17,14 @@ import com.choongang.univ.lifeedu.market.service.LeMarketTradeArticleService;
 import jakarta.servlet.http.HttpSession;
 
 @Controller
-@RequestMapping("exRelation/lifeEduStudent/trade")
-public class LeMarketTradeArticleController {
+@RequestMapping("exRelation/lifeEduStudent/market/trade")
+public class LeMarketTradeController {
 
     @Autowired
     private LeMarketTradeArticleService articleService;
 
     // 판매게시글
-    @RequestMapping("tradeMainPage")
+    @RequestMapping("")
     public String tradeMainPage(Model model) {
 
         List<Map<String, Object>> articleList = articleService.getArticleList();
@@ -36,9 +36,9 @@ public class LeMarketTradeArticleController {
         return "lifeEdu/market/tradeMainPage";
     }
 
-    // 상세페이지
+        // 상세페이지
     @RequestMapping("readTradeArticlePage")
-    public String readTradeArticlePage(Model model, @RequestParam("id") int id){
+    public String readTradeArticlePage(Model model, @RequestParam("id") int id){ 
         Map<String, Object> articleData = articleService.getArticle(id);
         model.addAttribute("articleData", articleData);
 

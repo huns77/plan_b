@@ -18,28 +18,32 @@ import jakarta.servlet.http.HttpSession;
 
 
 
+
 @Controller
-@RequestMapping("exRelation/lifeEduStudent")
-public class LeMarketArticleController {
+@RequestMapping("exRelation/lifeEduStudent/market/notice")
+public class LeMarketNoticeController {
 
     @Autowired
     private LeMarketArticleService articleService;
 
     // 일반게시글
     // 게시판 카데고리별 보여주기
-    @RequestMapping("market")
-    public String market(Model model, @RequestParam(value = "boardCategory", defaultValue = "NOTICE") String boardCategory) {
-        List<Map<String, Object>> articleList = articleService.getArticleListByBoardCategory(boardCategory);
-        model.addAttribute("articleList", articleList);
-        model.addAttribute("boardCategory", boardCategory);
+    @RequestMapping("mainPage")
+    public String market(Model model) {
+        List<Map<String, Object>> articleList = articleService.getArticleList();
 
-        switch(boardCategory){
-            case "NOTICE": return "lifeEdu/market/noticeMainPage";
-            case "TRADE": return "lifeEdu/market/tradeMainPage";
-            case "FREE": return "lifeEdu/market/freeboardMainPage";
-            case "SUPPORT": return "lifeEdu/market/supportMainPage";
-            default: return "lifeEdu/market";
-        }
+        model.addAttribute("articleList", articleList);
+
+        return "lifeEdu/market/noticeMainPage";
+    }
+
+    @RequestMapping("")
+    public String notice(Model model) {
+        List<Map<String, Object>> articleList = articleService.getArticleList();
+
+        model.addAttribute("articleList", articleList);
+
+        return "lifeEdu/market/noticeMainPage";
     }
 
         // 상세페이지
@@ -62,7 +66,7 @@ public class LeMarketArticleController {
         LeStudentDto sessionStudentDto = (LeStudentDto)session.getAttribute("sessionUserInfo");
         params.setStudentId(sessionStudentDto.getId());
 
-        return "redirect:/lifeedu/market/" + params.getBoardCategory() + "MainPage";
+        return "redirect:/lifeedu/market/notice";
     }
 
 
