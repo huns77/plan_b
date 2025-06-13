@@ -1,5 +1,7 @@
 package com.choongang.univ.job.idea.service;
 
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -11,8 +13,16 @@ public class IdeaServiceImpl {
 
     @Autowired
     private IdeaMapper ideaMapper;
-    // 아이디어 등록 로직
+
     public int insertIdea(IdeaDto ideaDto) {
         return ideaMapper.insertIdea(ideaDto);
     } 
+    
+    public List<IdeaDto> selectIdeaList() {
+        return ideaMapper.selectIdeaList();
+    }
+
+    public IdeaDto selectIdeaById(int ideaId) {
+        return ideaMapper.selectIdeaById(ideaId);
+    }
 }

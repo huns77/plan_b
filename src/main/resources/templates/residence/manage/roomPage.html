@@ -77,21 +77,7 @@
                 divRoomList.appendChild(divFloorRoomList);
             });
 
-            // 이벤트 위임: divRoomList에 한 번만 리스너 등록
-            divRoomList.addEventListener("change", (event) => {
-                if (event.target.classList.contains("inputCheckboxRoom")) {
-                    const label = event.target.closest("label");
-                    if (!label) return;
 
-                    if (event.target.checked) {
-                        label.classList.add("btn-secondary");
-                        label.classList.remove("btn-outline-secondary");
-                    } else {
-                        label.classList.add("btn-outline-secondary");
-                        label.classList.remove("btn-secondary");
-                    }
-                }
-            });
         }
 
 
@@ -118,10 +104,30 @@
 
             // 전체 선택 해제
             buttonUncheckRoom.addEventListener("click", () => {
-                document.querySelectorAll(".inputCheckboxRoom").forEach(input => {
+                document.querySelectorAll("#divRoomList .inputCheckboxRoom").forEach(input => {
                     input.checked = false;
-                    input.dispatchEvent(new Event("change"));
+                    input.dispatchEvent(new Event("change", {bubbles: true}));
                 });
+            });
+
+            const divRoomList = document.getElementById("divRoomList");
+
+            // 이벤트 위임: divRoomList에 한 번만 리스너 등록
+            divRoomList.addEventListener("change", (event) => {
+                if (event.target.classList.contains("inputCheckboxRoom")) {
+                    if (event.target.disabled) return;
+
+                    const label = event.target.closest("label");
+                    if (!label) return;
+
+                    if (event.target.checked) {
+                        label.classList.add("btn-secondary");
+                        label.classList.remove("btn-outline-secondary");
+                    } else {
+                        label.classList.add("btn-outline-secondary");
+                        label.classList.remove("btn-secondary");
+                    }
+                }
             });
         });
     </script>
@@ -182,7 +188,7 @@
             </div>
         </div>
         <label class="labelFloorRoom btn btn-outline-secondary">
-            <input class="inputCheckboxRoom d-none" type="checkbox"/>
+            <input class="inputCheckboxRoom" type="checkbox"/>
             <span class="spanRoomNumber">101 ()</span>
         </label>
     </div>

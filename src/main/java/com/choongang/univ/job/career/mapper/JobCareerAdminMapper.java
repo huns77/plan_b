@@ -3,12 +3,12 @@ package com.choongang.univ.job.career.mapper;
 import java.util.List;
 
 import org.apache.ibatis.annotations.Mapper;
-import org.apache.ibatis.annotations.Param;
 
 import com.choongang.univ.job.career.dto.JobCareerCompanyTypeDto;
 import com.choongang.univ.job.career.dto.JobCareerExternalCompanyDto;
 import com.choongang.univ.job.career.dto.JobCareerIndustryMiddleSectorDto;
 import com.choongang.univ.job.career.dto.JobCareerIndustrySectorDto;
+import com.choongang.univ.portal.dto.ExRelationDto;
 
 @Mapper
 public interface JobCareerAdminMapper {
@@ -20,7 +20,7 @@ public interface JobCareerAdminMapper {
     public List<JobCareerCompanyTypeDto> findAllJobCareerCompanyTypeDto();
 
     // 공통 테이블에다가 기업 가입
-    public int registerCompany(@Param("accountName") String accountName, @Param("password") String password);
+    public void registerCompany(ExRelationDto exRelationDto);
     // 가입과 동시에 기업 정보 등록
     public void registerCompanyInfo(JobCareerExternalCompanyDto companyDto);
 

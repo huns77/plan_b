@@ -1,0 +1,45 @@
+package com.choongang.univ.internship.isp.student.controller;
+
+import com.choongang.univ.internship.isp.dto.IspApplicationDto;
+import com.choongang.univ.internship.isp.student.service.IspStudentServiceImpl;
+import com.choongang.univ.portal.dto.StudentDto;
+import jakarta.servlet.http.HttpSession;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+@RestController
+@RequestMapping("api/internship/isp/student")
+public class RestIspStudentController {
+    @Autowired
+    private IspStudentServiceImpl ispStudentService;
+
+    // 로그인 확인
+    @RequestMapping("mySessionId")
+    public Map<String, Object> mySessionId(HttpSession session) {
+        Map<String, Object> map = new HashMap<>();
+        StudentDto studentDto = (StudentDto) session.getAttribute("studentLoginInfo");
+        if (studentDto != null) {
+            map.put("result", studentDto.getId());
+        } else {
+            map.put("result", 0);
+        }
+        return map;
+    }
+
+    // 신청서 리스트 가져오기
+    @RequestMapping("myApplication")
+    public Map<String, Object> myApplication(HttpSession session, @RequestParam("id") int id) {
+        StudentDto studentDto = (StudentDto) session.getAttribute("studentLoginInfo");
+        List<IspApplicationDto> list = ispStudentService.getMyApplicationList(studentDto.getId());
+        Map<String, Object> map = new HashMap<>();
+        map.put("result", list);
+        return map;
+    }
+
+}
