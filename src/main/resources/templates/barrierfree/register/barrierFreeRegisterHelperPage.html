@@ -11,18 +11,22 @@
     <title>barrierFreeStudentPage</title>
     <script th:if="${studentLoginInfo == null}">
         alert('로그인 후 이용 가능합니다.');
-        window.location.href = "http://localhost:8080/barrierFree";
+        window.location.href = "/barrierFree";
     </script>
 
     <script th:if="${defense}">
         alert('접근 가능한 페이지가 아닙니다.');
-        window.location.href = "http://localhost:8080/barrierFree";
+        window.location.href = "/barrierFree";
     </script>
 
-    <script th:if="${helperStudent}">
-        alert('한 학기에 1회만 신청 가능합니다.');
-        window.location.href = "http://localhost:8080/barrierFree";
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get("already") === "true") {
+            alert("이미 신청한 학생입니다.");
+            window.location.href = "/barrierFree";
+        }
     </script>
+
     <script>
     window.addEventListener('DOMContentLoaded', function () {
         const urlParams = new URLSearchParams(window.location.search);
@@ -41,7 +45,7 @@
 
         // 0.2초 뒤 메인 페이지 이동
         setTimeout(function () {
-            window.location.href = 'http://localhost:8080/barrierFree';
+            window.location.href = '/barrierFree';
         }, 200);
     }
     </script>
@@ -98,15 +102,36 @@
             <!-- Main content -->
             <div class="col mt-4 ms-4 me-4">
                 <div class="row">
-                    <div class="col-3"></div>
+                    <div class="col-2"></div>
                     <div class="col">
                         <form id="helperForm" action="/barrierFree/register/helperStudentProcess" method="post" enctype="multipart/form-data">
-                            <input type="hidden" name="findStdId" th:value="${studentLoginInfo.id}" />
                             <div class="row">
                                 <div class="col text-center fs-2 fw-bold">
                                     도우미 학생지원
                                 </div>
                             </div>
+                            <div class="row mt-4">
+                                <div class="col">
+                                    * 도우미학생 기간은 한 학기동안 입니다. 
+                                </div>
+                            </div>
+                            <div class="row mt-1">
+                                <div class="col text-danger fw-bold">
+                                    * 도우미 활동에 불성실하게 참여 시, 활동이 중단될 수 있습니다.
+                                </div>
+                            </div>
+                            <div class="row mt-1">
+                                <div class="col text-danger fw-bold">
+                                    * 중간에 활동을 중단할 시 앞으로 다른 학기에 도우미 활동은 불가능합니다.
+                                </div>
+                            </div>
+                            <div class="row mt-1">
+                                <div class="col">
+                                    * 학생 여러분의 책임감 있는 지원 및 활동 부탁드립니다.
+                                </div>
+                            </div>
+
+
                             <div class="row mt-4">
                                 <div class="col-3 fw-bold">
                                     학생 이름
@@ -143,7 +168,7 @@
                                     장애학생 도우미 지원서(pdf)
                                 </div>
                                 <div class="col">
-                                    <input type="file" id="documentUpload" name="file" accept="application/pdf">
+                                    <input type="file" id="documentUpload" name="file" accept="application/pdf" required>
                                 </div>
                             </div>
                             <div class="row mt-3">
@@ -154,7 +179,7 @@
                         </form>
                         <div class="row mt-5"></div>
                     </div>
-                    <div class="col-3"></div>
+                    <div class="col-2"></div>
                 </div>
             </div>
         </div>
