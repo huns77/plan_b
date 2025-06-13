@@ -63,6 +63,12 @@ public class IspStudentController {
         return "/internship/isp/student/registerApplication";
     }
 
+    // 테스트 페이지
+    @RequestMapping("lala")
+    public String lala (){
+        return "/internship/isp/student/lala";
+    }
+
 
 
 }
