@@ -4,20 +4,31 @@
 
     <!-- 신청서 저장(기본정보) -->
     <insert id="createApplication">
+        <selectKey keyProperty="id" resultType="int" order="AFTER">
+            SELECT LAST_INSERT_ID()
+        </selectKey>
         INSERT INTO isp_student_application(student_id, title, information, motivation, personality)
         VALUES (#{studentId}, #{title}, #{information}, #{motivation}, #{personality})
     </insert>
 
     <!-- 신청서 저장(자격증) -->
     <insert id="createCertification">
-        INSERT INTO isp_certification(student_application_id, organization_name, certificate_name, pass_date)
-        VALUES (#{studentApplicationId}, #{organizationName}, #{certificateName}, #{passDate});
+        INSERT INTO isp_certification(student_application_id, organization_name, certificate_name, certi_pass_date)
+        VALUES (#{studentApplicationId}, #{organizationName}, #{certificateName}, #{certiPassDate});
     </insert>
 
     <!-- 신청서 저장(어학) -->
     <insert id="createLanguage">
-        INSERT INTO isp_language(student_application_id, language_name, exam_name, score, pass_date)
-        VALUES (#{studentApplicationId}, #{languageName}, #{examName}, #{score}, #{pass_date});
+        INSERT INTO isp_language(student_application_id, language_name, exam_name, score, lang_pass_date)
+        VALUES (#{studentApplicationId}, #{languageName}, #{examName}, #{score}, #{langPassDate});
     </insert>
+
+    <!-- 학생 전공 가져오기 -->
+    <select id="getStudentMajorById" resultType="String">
+        SELECT d.name FROM student s
+        INNER JOIN department d ON s.major = d.id
+        WHERE s.id = #{id}
+    </select>
+
 
 </mapper>

@@ -7,7 +7,7 @@ import java.time.LocalTime;
 import lombok.Data;
 
 @Data
-public class JobLectureReserve {
+public class JobLectureReserveDto {
     private int id;
     private int roomId;
     private int studentId;
