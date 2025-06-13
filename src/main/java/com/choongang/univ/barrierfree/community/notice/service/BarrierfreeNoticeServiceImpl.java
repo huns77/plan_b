@@ -1,6 +1,9 @@
 package com.choongang.univ.barrierfree.community.notice.service;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -16,12 +19,8 @@ public class BarrierfreeNoticeServiceImpl {
     @Autowired
     private BarrierfreeNoticeSqlMapper noticeSqlMapper;
 
-    // @Autowired
-    // private AdministrationSqlMapper administrationSqlMapper;  // 관리자 정보 조회를 위한 Mapper
-
-    public List<BarrierfreeNoticeDto> getNoticeList() {
-
-        return noticeSqlMapper.findAllNotice();
+    public void writeNotice(BarrierfreeNoticeDto barrierfreeNoticeDto) {
+        noticeSqlMapper.createNotice(barrierfreeNoticeDto);
     }
 
     public BarrierfreeNoticeDto getNotice(int id) {
@@ -40,8 +39,20 @@ public class BarrierfreeNoticeServiceImpl {
     }
 
     // 리스트 페이징 + 검색 조건
-    public List<BarrierfreeNoticeDto> getNoticeListPage(int offset, int limit, String searchOption, String searchWord) {
-        return noticeSqlMapper.selectNoticeListPage(offset, limit, searchOption, searchWord);
+    public List<Map<String, Object>> getNoticeList(int offset, int limit, String searchOption, String searchWord) {
+        List<Map<String, Object>> noticeList = new ArrayList<>();
+
+        List<BarrierfreeNoticeDto> noticeDtoList = noticeSqlMapper.findNoticeList(offset, limit, searchOption, searchWord);
+
+        for(BarrierfreeNoticeDto noticeDto : noticeDtoList) {
+            Map<String, Object> map = new HashMap<>();
+            AdministrationDto adminDto = noticeSqlMapper.findDuplicatedAdminNo(noticeDto.getAdminId());
+            map.put("adminDto", adminDto);
+            map.put("noticeDto", noticeDto);
+            noticeList.add(map);
+        }
+
+        return noticeList;
     }
 
     // 총 개수 계산 + 검색 조건
