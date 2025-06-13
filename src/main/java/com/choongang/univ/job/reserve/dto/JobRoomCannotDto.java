@@ -5,7 +5,7 @@ import java.time.LocalDate;
 import lombok.Data;
 
 @Data
-public class JobRoomCannot {
+public class JobRoomCannotDto {
     private int id;
     private int roomId;
     private LocalDate startDate;
