@@ -9,21 +9,259 @@
 
     <title>exRelationHome</title>
 
+    <style>
+        .main-col {
+            min-width: 1440px;  /* 이보다 작아지면 더 안 줄어들음 */
+            max-width: 100%;  /* 이보다 커지면 더 안 커짐 */
+            /*width: 100%;        !* 부모에 맞춰 유연하게 *!*/
+            /*width: 1200px;*/
+            margin: 0 auto;
+        }
+
+        .sidebar {
+            /* flex 컨테이너 내에서 고정 폭을 주는 핵심 속성들 */
+            flex: 0 0 10rem;    /* 성장도(shrink) 하지 않고(basis 10rem) */
+            width: 10rem;       /* 정확히 10rem */
+            max-width: 10rem;   /* 한번 더 보호 */
+            /* 필요하면 min-height:100vh 같은 높이 속성도 추가 */
+        }
+
+        /* 부모 .row가 flex로 동작하게 부트스트랩이 이미 처리합니다 */
+        .row.flex-nowrap {
+            /* flex-wrap: nowrap 가 이미 설정된 상태 */
+        }
+
+        /* 왼쪽 환자 리스트를 16rem(≈256px) 고정폭으로 */
+        .patient-list {
+            flex: 0 0 16rem;    /* flex-grow:0, flex-shrink:0, flex-basis:16rem */
+            width: 16rem;
+            max-width: 16rem;
+        }
+
+
+        .treatment-panel {
+            /*flex: 1 1 auto;     !* 늘어나고 줄어들 수 있음 *!*/
+            min-width: 1000px;   /* 이보다 작아지면 줄어들지 않음 */
+            max-width: 1000px;   /* 이보다 작아지면 줄어들지 않음 */
+            /*margin: 0 auto;   !* 래퍼 자체를 가운데로 *!*/
+            /*text-align: center;*/
+        }
+
+    </style>
+
 </head>
 <body>
 
-<div class="container-fluid">
+
+<div class="container-fluid fixed-container ms-0 me-auto">
 
     <div class="row">
-        <div class="col-2 border-2 border-end" style="min-width: 10rem">
-            <div th:replace="~{hospital/common/exrelationSidebar::exrelationSidebar}"></div>
+        <div class="col"></div>
+        <div class="col main-col">
+            <div class="row">
+                <div class="col-auto border-2 border-end sidebar">
+                    <div th:replace="~{hospital/exrelation/common/exrelationSidebar::exrelationSidebar}"></div>
+                </div>
+
+                <div class="col">
+                    <div class="row py-3 align-items-center">
+                        <div class="col-auto ms-2" style="font-size: 1.1rem">
+                            차트
+                        </div>
+                        <div class="col-auto box-height border border-1 rounded">
+                            <div class="row align-items-center">
+                                <div class="col-1 text-center">
+                                    <i class="bi bi-search"></i>
+                                </div>
+                                <div class="col-10">
+                                    <input id="profPasswordInput" type="password"
+                                           class="form-control form-control-sm border-0 shadow-none"
+                                           placeholder="환자 검색">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row border-1 border-bottom">
+                        <div class="col"></div>
+                    </div>
+
+                    <div class="row flex-nowrap">  <!-- nowrap으로 컬럼이 아래로 내려가지 않도록 -->
+                        <div class="col-auto patient-list">
+                            <div class="row py-2 align-items-center">
+                                <div class="col-auto ms-1">
+                                    환자 리스트
+                                </div>
+                                <div class="col"></div>
+                                <div class="col-auto">
+                                    <i class="bi bi-list-ul"></i>
+                                </div>
+                            </div>
+
+                            <div class="row mx-1 pt-2 pb-1 align-items-center" style="font-size: 0.85rem">
+                                <div class="col">
+                                    대기
+                                </div>
+                                <div class="col">
+                                    예약
+                                </div>
+                                <div class="col">
+                                    방문
+                                </div>
+                            </div>
+
+                            <div class="row border-1 border-bottom">
+                                <div class="col"></div>
+                            </div>
+
+                            <div class="row">
+                                <div id="colRoomBox" class="col">
+
+
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <div class="col" style="background-color: rgb(220, 220, 230)">
+                            <div class="row mx-0">
+                                <div class="col treatment-panel">
+                                    <div class="row mx-2 my-3">
+                                        <div class="col border border-1 rounded" style="background-color: white">
+
+                                            <div class="row py-1">
+                                                <div class="col-4">
+                                                    <div class="row align-items-center border-1 border-end">
+                                                        <div class="col-auto">
+                                                            <i class="bi bi-person"></i>
+                                                        </div>
+                                                        <div class="col-auto" style="font-size: 0.8rem">
+                                                            s001
+                                                        </div>
+                                                        <div class="col-auto" style="font-size: 0.95rem">
+                                                            이름
+                                                        </div>
+                                                        <div class="col-auto align-self-end" style="font-size: 0.65rem">
+                                                            <div class="row align-items-end">
+                                                                <div class="col">
+                                                                    <span>남</span>, <span>32</span> (<span>1993-02-23</span>)
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                <div class="col">
+                                                    1
+                                                </div>
+
+
+                                            </div>
+
+                                            <div class="row border-2 border-bottom">
+                                                <div class="col">
+                                                </div>
+                                            </div>
+
+                                            <div class="row">
+                                                <div class="col-4">
+                                                    <div class="row align-items-center border-1 border-end">
+                                                        <div class="col py-1 mx-1">
+                                                            내원 이력
+                                                        </div>
+                                                    </div>
+
+                                                </div>
+                                            </div>
+
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+        <div class="col"></div>
+    </div>
+
+
+</div>
+
+<div id="template" class="d-none">
+
+    <div class="rowEachRoom row mt-3 mx-1">
+        <div class="col border border-1 rounded" style="font-size: 0.9rem">
+            <div class="row align-items-center py-2">
+                <div class="col-auto">
+                    <span>진료실1</span>(<span>김의사</span>)
+                </div>
+                <div class="colWaitingCount ol-auto pe-0">
+                    <!-- 3 -->
+                </div>
+                <div class="col-auto">
+                    <i class="bi bi-caret-down-fill"></i>
+                </div>
+            </div>
+            <div class="row border-1 border-bottom">
+                <div class="col"></div>
+            </div>
+            <div class="row">
+                <div id="colWaitingListBox" class="col" style="font-size: 0.85rem">
+                    <!-- 대기 목록 -->
+                </div>
+            </div>
 
         </div>
-
-
-
     </div>
+
+    <div class="rowEachWaiting row">
+        <div class="col py-1">
+            <div class="row">
+                <div class="colStdId col-auto">
+                    std_id
+                </div>
+                <div class="colName col-auto">
+                    이름
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-auto">
+                    <span class="colGender">
+                        성별
+                    </span>
+                    <span class="colAge">
+                        나이
+                    </span>
+
+                </div>
+                <div class="colPTComment col-auto">
+                    증상
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="rowBorderBottomLine row border-1 border-bottom">
+        <div class="col"></div>
+    </div>
+
+    <div class="rowEmptyWaiting row">
+        <div class="col py-1">
+            <div class="row">
+                <div class="col text-center">
+                    대기자가 없습니다
+                </div>
+            </div>
+        </div>
+    </div>
+
 </div>
+
 
 
 

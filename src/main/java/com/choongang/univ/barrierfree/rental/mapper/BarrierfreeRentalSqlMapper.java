@@ -15,4 +15,14 @@ public interface BarrierfreeRentalSqlMapper {
     public List<Map<String, Object>> findGroupedEquipmentByDisability();
 
     public List<BfRentalEquipmentCategoryDto> findAllCategories();
+
+    public List<Map<String,Object>> findEquipmentsByCategoryWithType(int categoryId);
+
+    public List<Map<String,Object>> findEquipmentsByDisabledType(int disabledId);
+
+    public List<Map<String, Object>> selectAllEquipments();
+
+    public List<Map<String, Object>> selectByCategoryId(int categoryId);
+
+
 }
