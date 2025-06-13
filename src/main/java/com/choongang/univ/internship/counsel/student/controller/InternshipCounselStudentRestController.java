@@ -17,6 +17,8 @@ import com.choongang.univ.internship.counsel.student.service.InternshipCounselSt
 import com.choongang.univ.portal.dto.StudentDto;
 
 import jakarta.servlet.http.HttpSession;
+import org.springframework.web.bind.annotation.RequestMethod;
+
 
 
 
@@ -43,13 +45,22 @@ public class InternshipCounselStudentRestController {
         internshipCounselDto.setContent(content);
         internshipCounselDto.setCounselCategory(counselCategory);
         internshipCounselDto.setCounselTimeId(counselTimeId);
-        // StudentDto studentDto =(StudentDto)session.getAttribute("studentInfo");
-        // internshipCounselDto.setStudentId(studentDto.getId());
-        internshipCounselDto.setStudentId(1);
+        StudentDto studentDto = (StudentDto)session.getAttribute("studentLoginInfo");
+        internshipCounselDto.setStudentId(studentDto.getId());
+        // internshipCounselDto.setStudentId(1);
         internshipCounselStudentService.registerCounselService(internshipCounselDto);
         Map<String,Object> map = new HashMap<>();
         map.put("result", "sucess");
         return map;
     }
+
+    @RequestMapping("findCounselByStudentIdProcess")
+    public List<Map<String,Object>> findCounselByStudentIdProcess(HttpSession session) {
+        StudentDto studentDto = (StudentDto)session.getAttribute("studentLoginInfo");
+        List<Map<String,Object>> datalist = internshipCounselStudentService.findCounselByStudentIdService(studentDto.getId());
+        return datalist;
+
+    }
+    
     
 }
