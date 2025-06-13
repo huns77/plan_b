@@ -6,8 +6,6 @@ import org.apache.ibatis.annotations.Mapper;
 
 import com.choongang.univ.internship.group.dto.CommentDto;
 
-
-
 @Mapper
 public interface RecruitCommentSqlMapper {
 

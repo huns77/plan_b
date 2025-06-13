@@ -7,4 +7,12 @@ import org.springframework.web.bind.annotation.RequestMapping;
 @RequestMapping("job/reserve/admin")
 public class JobReserveAdminController {
 
+    @RequestMapping("mainPage")
+    public String mainPage(){
+        
+        return "job/reserve/admin/mainPage";
+    }
+
+    
+
 }
