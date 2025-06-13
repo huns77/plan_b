@@ -1,10 +1,18 @@
 package com.choongang.univ.internship.counsel.student.service;
 
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.choongang.univ.internship.counsel.administrator.mapper.InternshipCounselAdministratorMapper;
 import com.choongang.univ.internship.counsel.dto.InternshipCounselDto;
+import com.choongang.univ.internship.counsel.dto.InternshipCounselTimeDto;
 import com.choongang.univ.internship.counsel.student.mapper.InternshipCounselStudentMapper;
+import com.choongang.univ.portal.dto.StudentDto;
 
 
 @Service
@@ -12,9 +20,29 @@ public class InternshipCounselStudentService {
 
     @Autowired
     InternshipCounselStudentMapper internshipCounselStudentMapper;
+    @Autowired
+    InternshipCounselAdministratorMapper internshipCounselAdministratorMapper;
 
     public void registerCounselService(InternshipCounselDto internshipCounselDto){
         internshipCounselStudentMapper.registerCounsel(internshipCounselDto);
+    }
+
+    public List<Map<String,Object>>  findCounselByStudentIdService(int studentId){
+        List<Map<String,Object>> dataList = new ArrayList<>(); 
+        StudentDto studentDto =internshipCounselStudentMapper.findStudentDtoByStudentId(studentId);
+        List<InternshipCounselDto> internshipCounselList = internshipCounselStudentMapper.findCounselByStudentId(studentId);
+       
+       for(InternshipCounselDto e : internshipCounselList){
+        Map<String,Object> map = new HashMap<>();
+        InternshipCounselTimeDto internshipCounselTimeDto = internshipCounselAdministratorMapper.findCounselTimeByCounselTimeId(e.getCounselTimeId());
+        map.put("time",internshipCounselTimeDto);
+        map.put("counsel", e);
+        map.put("student", studentDto);
+        dataList.add(map);
+
+       }
+       return dataList;
+        
     }
 
 }
