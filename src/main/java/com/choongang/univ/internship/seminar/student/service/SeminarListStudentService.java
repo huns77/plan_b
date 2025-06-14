@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 import com.choongang.univ.internship.seminar.dto.InternshipSeminarDto;
@@ -20,33 +21,40 @@ public class SeminarListStudentService {
     @Autowired
     private SeminarStudentSqlMapper seminarStudentSqlMapper;
 
+public List<Map<String, Object>> getSeminarListWithCategory() {
+    return seminarStudentSqlMapper.findAllSeminar();
+}
+@Scheduled(cron = "0 0 * * * *") // 매 시 정각
+public void updateSeminarStatusBatch() {
+    List<Map<String, Object>> list = seminarStudentSqlMapper.findAllSeminar();
+    LocalDateTime now = LocalDateTime.now();
 
-     public List<Map<String, Object>> getSeminarListWithCategory() {
-        List<Map<String, Object>> list = seminarStudentSqlMapper.findAllSeminar();
+    for (Map<String, Object> row : list) {
+        Timestamp recruitEndTs = (Timestamp) row.get("recruit_end_date");
+        Timestamp startTs = (Timestamp) row.get("start_date");
+        Timestamp endTs = (Timestamp) row.get("end_date");
 
-        Timestamp now = new Timestamp(System.currentTimeMillis());
+        if (startTs == null || endTs == null || recruitEndTs == null) continue;
 
-        for (Map<String, Object> row : list) {
-            Timestamp recruitEnd = (Timestamp) row.get("recruit_end_date");
-            Timestamp start = (Timestamp) row.get("start_date");
-            Timestamp end = (Timestamp) row.get("end_date");
+        LocalDateTime recruitEnd = recruitEndTs.toLocalDateTime();
+        LocalDateTime start = startTs.toLocalDateTime();
+        LocalDateTime end = endTs.toLocalDateTime();
 
-            String status;
-            if (now.before(recruitEnd)) {
-                status = "접수시작";
-            } else if (now.before(start)) {
-                status = "접수마감";
-            } else if (now.before(end)) {
-                status = "세미나 진행중";
-            } else {
-                status = "세미나 끝남";
-            }
-
-            row.put("status", status);
+        String status;
+        if (now.isBefore(start)) {
+            status = now.isBefore(recruitEnd) ? "접수중" : "접수마감";
+        } else if (now.isBefore(end)) {
+            status = "세미나 진행중";
+        } else {
+            status = "종료된 세미나";
         }
 
-        return list;
+        row.put("status", status);
+        int id = (int) row.get("id");
+        seminarStudentSqlMapper.updateSeminarStatus(id, status);
     }
+}
+
 
 
 }
