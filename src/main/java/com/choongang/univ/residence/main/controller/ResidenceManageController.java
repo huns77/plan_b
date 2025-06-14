@@ -62,12 +62,19 @@ public class ResidenceManageController {
     }
 
     @RequestMapping("/applications")
-    public String applicationsPage() {
+    public String applicationsPage(Model model) {
+        List<ResidenceApplicationScheduleDto> schedules = manageService.getApplicationSchedules(1);
+        List<ResidenceRoomTypeDto> roomTypes = manageService.getRoomTypes();
+
+        model.addAttribute("schedules", schedules);
+        model.addAttribute("roomTypes", roomTypes);
+
         return "residence/manage/applicationPage";
     }
 
     @RequestMapping("/admissions")
-    public String admissionsPage() {
+    public String admissionsPage(Model model) {
+        
         return "residence/manage/admissionPage";
     }
 

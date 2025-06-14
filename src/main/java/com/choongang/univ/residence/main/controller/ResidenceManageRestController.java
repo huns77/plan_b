@@ -1,6 +1,7 @@
 package com.choongang.univ.residence.main.controller;
 
 import com.choongang.univ.portal.dto.AdministrationDto;
+import com.choongang.univ.residence.main.dto.ResidenceApplicationDto;
 import com.choongang.univ.residence.main.dto.ResidenceApplicationRoomDto;
 import com.choongang.univ.residence.main.dto.ResidenceApplicationScheduleDto;
 import com.choongang.univ.residence.main.dto.ResidenceBuildingDto;
@@ -66,7 +67,8 @@ public class ResidenceManageRestController {
     }
 
     @GetMapping("schedules")
-    public Map<String, Object> getSchedules(@RequestParam(value = "page", required = false, defaultValue = "1") int page) {
+    public Map<String, Object> getSchedules(
+            @RequestParam(value = "page", required = false, defaultValue = "1") int page) {
         List<ResidenceApplicationScheduleDto> applicationSchedules = manageService.getApplicationSchedules(page);
 
         return Map.of("result", applicationSchedules);
@@ -108,6 +110,34 @@ public class ResidenceManageRestController {
     @DeleteMapping("applicationRoom/{id}")
     public Map<String, Object> deleteApplicationRoom(@PathVariable("id") int id) {
         manageService.deleteApplicationRoom(id);
+
+        return Map.of();
+    }
+
+    @GetMapping("applications")
+    public Map<String, Object> getApplications(
+            @RequestParam(value = "year", required = false, defaultValue = "0") int year,
+            @RequestParam(value = "term", required = false) String term,
+            @RequestParam(value = "roomTypeId", required = false, defaultValue = "0") int roomTypeId,
+            @RequestParam(value = "page", required = false, defaultValue = "1") int page) {
+        List<Map<String, Object>> applications = manageService.getApplications(year, term, roomTypeId, page);
+
+        return Map.of("result", applications);
+    }
+
+    @GetMapping("application/{id}")
+    public Map<String, Object> getApplication(@PathVariable int id) {
+        Map<String, Object> application = manageService.getApplication(id);
+
+        return Map.of("result", application);
+    }
+
+    @PutMapping("application/{id}")
+    public Map<String, Object> putApplication(
+            @PathVariable int id,
+            @RequestBody ResidenceApplicationDto request) {
+        request.setId(id);
+        manageService.editApplication(request);
 
         return Map.of();
     }

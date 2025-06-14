@@ -86,4 +86,24 @@ public class ResidenceManageServiceImpl {
     public int deleteApplicationRoom(int id) {
         return manageSqlMapper.deleteApplicationRoomById(id);
     }
+
+    public void addApplication(ResidenceApplicationDto application) {
+        manageSqlMapper.createApplication(application);
+    }
+
+    public List<Map<String, Object>> getApplications(int year, String term, int roomTypeId, int page) {
+        return manageSqlMapper.findAllApplications(year, term, roomTypeId, (page - 1) * PAGE_COUNT, PAGE_COUNT);
+    }
+
+    public Map<String, Object> getApplication(int id) {
+        return manageSqlMapper.findApplicationById(id);
+    }
+
+    public int editApplication(ResidenceApplicationDto application) {
+        return manageSqlMapper.updateApplication(application);
+    }
+
+    public int deleteApplication(int id) {
+        return manageSqlMapper.deleteApplicationById(id);
+    }
 }
