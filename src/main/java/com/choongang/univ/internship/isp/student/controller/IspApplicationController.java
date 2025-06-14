@@ -1,7 +1,9 @@
 package com.choongang.univ.internship.isp.student.controller;
 
 import java.util.List;
+import java.util.Map;
 
+import com.choongang.univ.internship.isp.dto.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -9,10 +11,6 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
-import com.choongang.univ.internship.isp.dto.IspApplicationDto;
-import com.choongang.univ.internship.isp.dto.IspApplicationFormWrapper;
-import com.choongang.univ.internship.isp.dto.IspCertificationDto;
-import com.choongang.univ.internship.isp.dto.IspLanguageDto;
 import com.choongang.univ.internship.isp.student.service.IspApplicationServiceImpl;
 import com.choongang.univ.portal.dto.ExRelationDto;
 import com.choongang.univ.portal.dto.StudentDto;
@@ -26,12 +24,23 @@ public class IspApplicationController {
     private IspApplicationServiceImpl ispApplicationService;
 
     // //////////////////////////////// 페이지 /////////////////////////////////////
+
+    // 실습 현황 페이지
     @RequestMapping("myInternshipStatus")
-    public String myInternshipStatus(){
+    public String myInternshipStatus(HttpSession session, Model model){
+        StudentDto studentDto = (StudentDto) session.getAttribute("studentLoginInfo");
+        if (studentDto == null) {
+            return "/portal/auth/login/studentLoginPage";  // 세션에 로그인 정보 없음
+        }
+
+        // 내 신청
+        List<Map<String, Object>> myApplyListInfo = ispApplicationService.getMyApplyListInfo(studentDto.getId());
+        model.addAttribute("myApplyListInfo", myApplyListInfo);
+
         return "/internship/isp/student/myInternshipStatus";
     }
 
-    @RequestMapping("gradeCheck.html")
+    @RequestMapping("gradeCheck")
     public String gradeCheck(){
         return "/internship/isp/student/gradeCheck";
     }
