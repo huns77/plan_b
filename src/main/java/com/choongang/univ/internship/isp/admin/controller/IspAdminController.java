@@ -15,7 +15,6 @@ import com.choongang.univ.internship.isp.exrelation.service.ExRelationServiceImp
 import com.choongang.univ.internship.isp.exrelation.service.InternshipServiceImpl;
 import com.choongang.univ.internship.isp.professor.service.IspProfessorServiceImpl;
 import com.choongang.univ.portal.dto.AdministrationDto;
-import com.choongang.univ.portal.dto.ExRelationDto;
 import com.choongang.univ.portal.dto.ProfessorDto;
 
 import jakarta.servlet.http.HttpSession;
@@ -48,7 +47,7 @@ public class IspAdminController {
         List<InternshipExRelationDto> list = ispAdminService.getExRelationInfoList();
         model.addAttribute("exRelationInfoList", list);
 
-        return "internship/isp/admin/exRelationManagement";
+        return "exRelationManagementTemp";
     }
 
     // 기관 활동 상세페이지
