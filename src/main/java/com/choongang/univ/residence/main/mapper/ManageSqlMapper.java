@@ -39,4 +39,19 @@ public interface ManageSqlMapper {
     public List<Map<String, Object>> findAllApplicationRooms();
 
     public int deleteApplicationRoomById(int id);
+
+    public void createApplication(ResidenceApplicationDto application);
+
+    public List<Map<String, Object>> findAllApplications(
+            @Param("year") int year,
+            @Param("term") String term,
+            @Param("roomTypeId") int roomTypeId,
+            @Param("index") int index,
+            @Param("limit") int limit);
+
+    public Map<String, Object> findApplicationById(int id);
+
+    public int updateApplication(ResidenceApplicationDto application);
+
+    public int deleteApplicationById(int id);
 }
