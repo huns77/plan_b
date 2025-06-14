@@ -47,7 +47,7 @@ public class IspAdminController {
         List<InternshipExRelationDto> list = ispAdminService.getExRelationInfoList();
         model.addAttribute("exRelationInfoList", list);
 
-        return "exRelationManagementTemp";
+        return "/internship/isp/admin/exRelationManagement";
     }
 
     // 기관 활동 상세페이지
