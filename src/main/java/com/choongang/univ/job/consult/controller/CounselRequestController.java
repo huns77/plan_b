@@ -132,7 +132,7 @@ public class CounselRequestController {
     @RequestMapping("submitStudentFeedback")
     public String submitStudentFeedback(@ModelAttribute StudentFeedbackDto dto) {
         consultRequestService.insertStudentFeedback(dto);
-        return "redirect:/job/consult/consultReservationList";
+        return "redirect:/job/consult/submitFeedbackForm";
     }
 
     @RequestMapping("submitFeedbackForm")
