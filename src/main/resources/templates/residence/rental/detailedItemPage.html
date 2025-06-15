@@ -140,7 +140,18 @@
                 middleCategory.innerText = json.middleCategoryName;
                 rentalModal.querySelector(".usageLimitHours").innerText = json.usageLimitHours + "시간";
                 rentalModal.querySelector(".requiredPoint").innerText = json.requiredPoint + "포인트";
-                
+
+                // 데드라인
+                const deadLine = rentalModal.querySelector(".deadLine");
+                const now = new Date();
+                const deadline = new Date(now.getTime() + json.usageLimitHours * 60 * 60 * 1000);
+
+                const month = deadline.getMonth() + 1;
+                const date = deadline.getDate();
+                const hours = deadline.getHours().toString().padStart(2, '0');
+                const minutes = deadline.getMinutes().toString().padStart(2, '0');
+
+                deadLine.innerText = `${month}월 ${date}일 ${hours}시 ${minutes}분`;
             })
         // 이미지 별도 fetch (JSON 배열일 경우를 대비)
         fetch(`/api/residence/student/rental/imageInfo?itemId=${itemId}`)
@@ -168,23 +179,40 @@
         <div class="row justify-content-center">
             <img id="modalMainImage" class="img-fluid" style="max-width: 100%; max-height: 500px; object-fit: contain;" alt="모달 이미지">
         </div>
-        <div class="row"><div class="itemName fw-bold fs-5 p-2"></div></div>
-        <div class="row py-2">
-            <span class="col-auto fw-bold">카테고리</span>
-            <span class="col-6"></span>
-            <span class="col-auto bigCategory fw-bold pe-0"></span><span class="col-auto fw-bold"> > </span><span class="col-auto middleCategory fw-bold ps-0"></span>
+        <div class="border border-secondary rounded-0 p-2"><!-- 테두리 -->
+            <div class="row"><div class="itemName fw-bold fs-5 p-2"></div></div>
+            <div class="row py-2">
+                <div class="d-flex justify-content-between align-items-center">
+                <span class="fw-bold">카테고리</span>
+                
+                <div class="d-flex">
+                    <span class="bigCategory fw-bold pe-0"></span>
+                    <span class="fw-bold px-1"> > </span>
+                    <span class="middleCategory fw-bold ps-0"></span>
+                </div>
+            </div>
+            </div>
+            <div class="row py-2">
+                <div class="d-flex justify-content-between">
+                    <span class="fw-bold">대여 포인트</span>
+                    <span class="requiredPoint fw-bold"></span>
+                </div>
+            </div>
+            <div class="row py-2">
+                <div class="d-flex justify-content-between">
+                    <span class="fw-bold">이용 제한 시간</span>
+                    <span class="usageLimitHours fw-bold"></span>
+                </div>
+            </div>
         </div>
-        <div class="row py-2">
-            <div class="requiredPoint fw-bold"></div>
+        <div class="d-flex py-4 justify-content-center text-primary fw-bold fs-4">
+            <div class="deadLine me-1"></div>
+            <span>까지 반납</span>
         </div>
-        <div class="row py-2">
-            <div class="usageLimitHours fw-bold"></div>
-        </div>
-        <div class="row py-2 deadLine fw-bold" style="color: red;"></div><span style="color: red;" class="fw-bold">까지 반납</span>
       </div>
       <div class="modal-footer d-flex p-0">
-        <button type="button" class="btn btn-light w-50 rounded-0 m-0 border-end" data-bs-dismiss="modal">취소</button>
-        <button type="button" class="btn btn-dark w-50 rounded-0 m-0">대여 신청</button>
+        <button type="button" class="btn btn-light w-50 rounded-0 m-0 border-end py-3" data-bs-dismiss="modal">취소</button>
+        <button type="button" class="btn btn-dark w-50 rounded-0 m-0 py-3">대여 신청</button>
       </div>
     </div>
   </div>

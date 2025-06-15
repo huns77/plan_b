@@ -5,14 +5,11 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import com.choongang.univ.internship.isp.dto.IspApplicationDto;
+import com.choongang.univ.internship.isp.dto.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.choongang.univ.internship.isp.admin.mapper.IspAdminSqlMapper;
-import com.choongang.univ.internship.isp.dto.InternshipExRelationDto;
-import com.choongang.univ.internship.isp.dto.IspRecruitDto;
-import com.choongang.univ.internship.isp.dto.IspStudentApplicationDto;
 import com.choongang.univ.internship.isp.student.mapper.IspStudentSqlMapper;
 import com.choongang.univ.portal.dto.ProfessorDto;
 
@@ -48,6 +45,17 @@ public class IspStudentServiceImpl {
     public List<IspStudentApplicationDto> getMyApplicationList(int id){
         List<IspStudentApplicationDto> list =  ispStudentSqlMapper.getMyApplicationListById(id);
         return list;
+    }
+
+    // 만족도 평가 입력하기
+    public void createInternshipEvaluation(int studentId, int recruitId, int score){
+        IspInternshipStudentDto ispInternshipStudentDto = ispStudentSqlMapper.getInternshipStudentDtoByStudentIdAndRecruitId(studentId, recruitId);
+        ispStudentSqlMapper.createInternshipEvaluationByInternshipStudentIdAndScore(ispInternshipStudentDto.getId(), score);
+    }
+
+    // 만족도 평가 입력시 재전송 방지
+    public int getInternshipEvaluationCount(int studentId, int recruitId){
+        return ispStudentSqlMapper.getInternshipEvaluationByStudentIdAndRecruitId(studentId, recruitId);
     }
 
 }

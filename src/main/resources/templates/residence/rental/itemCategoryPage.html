@@ -145,6 +145,19 @@
                 const itemBox = document.getElementById("itemBox");
                 itemBox.innerHTML = "";
 
+                // ✅ 카테고리 목록 먼저 한 번만 출력
+                const categorySet = new Set();
+                for (const itemData of json) {
+                    itemData.cateList.forEach(cate => categorySet.add(cate));
+                }
+
+                for (const cate of categorySet) {
+                    const categoryFormWrapper = document.querySelector("#categoryFormTemplete .categoryFormWrapper").cloneNode(true);
+                    const categoryName = categoryFormWrapper.querySelector(".categoryName");
+                    categoryName.innerText = cate;
+                    categoryFormBox.appendChild(categoryFormWrapper);
+                }
+
                 for(const itemData of json){
                     const itemBoxWrapper = document.querySelector("#itemBoxTemplete .itemBoxWrapper").cloneNode(true);
 
@@ -230,7 +243,10 @@
 
         <!-- Main Content -->
         <!-- 여기에 본문 콘텐츠 -->
-        <div class="col ps-3">  <!-- 왼쪽에 패딩 추가 -->
+        <div class="col p-3 pt-0">  <!-- 왼쪽에 패딩 추가 -->
+            <div class="pb-3 form-check form-switch d-flex flex-wrap gap-1 fs-5 fw-bold" id="categoryFormBox">
+                <!-- 카테고리 스위치들이 옆으로 나열됨 -->
+            </div>
             <div class="row justify-content-start g-4 row-cols-2 row-cols-md-3 row-cols-lg-4" id="itemBox">
                 <!-- 여기에 카드들이 들어감 -->
             </div>
@@ -246,6 +262,12 @@
 </div>
 
 <!--템플릿 --------------------------------------------------------------------------------------------------------->
+<div id="categoryFormTemplete" class="d-none">
+    <div class="col-2 categoryFormWrapper">
+        <input class="form-check-input switchCheckChecked" type="checkbox" role="switch" checked>
+        <label class="form-check-label categoryName" for="switchCheckChecked"></label>
+    </div>
+</div>
 <div id="itemBoxTemplete" class="d-none">
   <div class="col itemBoxWrapper">
     <div class="card h-100 border-0 text-center d-flex flex-column shadow-sm card-hover-effect" data-id="">

@@ -67,9 +67,9 @@ public class residenceStudentRentalRestController {
             StudentDto studentDto = (StudentDto)session.getAttribute("studentLoginInfo");
             Boolean studentLikeItem = residenceRentalService.isStudentLikeItem(studentDto.getId(), item.getId());
             map.put("studentLikeItem", studentLikeItem);
-
-            System.out.println();
             mapList.add(map);
+            List<String> cateList = residenceRentalService.getCategoryListByBigCateId(itemId);
+            map.put("cateList", cateList);
         }
 
         return mapList;

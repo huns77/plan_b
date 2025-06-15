@@ -23,80 +23,89 @@
         let selectedDateCell = null; // 현재 선택된 셀 저장
 
         function renderCalendar(year, month) {
-    const firstDate = new Date(year, month, 1);
-    const lastDate = new Date(year, month + 1, 0);
-    const totalDays = lastDate.getDate();
-    const firstDay = firstDate.getDay();
+            const firstDate = new Date(year, month, 1); // 해당 월의 1일
+            const lastDate = new Date(year, month + 1, 0); // 해당 월의 마지막일
+            const totalDays = lastDate.getDate(); // 총 일수
+            const firstDay = firstDate.getDay(); // 1일의 요일 (0:일, 6:토)
 
-    const calendarList = document.getElementById("calendarList");
-    const template = document.querySelector("#week-template .week-row");
-    calendarList.innerHTML = "";
+            const calendarList = document.getElementById("calendarList");
+            const template = document.querySelector("#week-template .week-row");
+            calendarList.innerHTML = ""; // 초기화
 
-    document.getElementById("calendarMonth").innerText = month + 1;
-    document.getElementById("calendarMonth").value = month;
-    document.getElementById("calendarYear").value = year;
+            // 상단 월/년 표시
+            document.getElementById("calendarMonth").innerText = month + 1;
+            document.getElementById("calendarMonth").value = month;
+            document.getElementById("calendarYear").value = year;
 
-    let dayCount = 1;
-    let started = false;
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
 
-    const today = new Date();
-    today.setHours(0, 0, 0, 0); // 시간 제거해서 날짜 비교
+            let dayCount = 1;
+            let started = false;
 
-    while (dayCount <= totalDays) {
-        const weekClone = template.cloneNode(true);
-        const dayCells = weekClone.querySelectorAll(".day-cell");
+            for (let row = 0; row < 6; row++) {
+                const weekClone = template.cloneNode(true);
+                const dayCells = weekClone.querySelectorAll(".day-cell");
 
-        for (let i = 0; i < 7; i++) {
-            const cell = dayCells[i];
-
-            if (!started && i < firstDay) {
+                for (let i = 0; i < 7; i++) {
+                const cell = dayCells[i];
                 cell.innerText = "";
-                continue;
-            }
+                cell.removeAttribute("data-date");
+                cell.style.pointerEvents = "";
+                cell.style.backgroundColor = "";
+                // cell.style.color = "";
 
-            if (dayCount > totalDays) {
-                cell.innerText = "";
-                continue;
-            }
+                if (!started && i < firstDay) {
+                    continue; // 아직 1일이 안 됨 → 빈칸
+                }
 
-            const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(dayCount).padStart(2, '0')}`;
-            const currentDate = new Date(year, month, dayCount);
-            currentDate.setHours(0, 0, 0, 0); // 비교 위해 시간 제거
+                if (dayCount > totalDays) {
+                    continue; // 달의 마지막 이후 → 빈칸
+                }
 
-            cell.innerText = dayCount;
-            cell.dataset.date = dateStr;
+                const dateStr = `${year}-${String(month + 1).padStart(2, "0")}-${String(dayCount).padStart(2, "0")}`;
+                const currentDate = new Date(year, month, dayCount);
+                currentDate.setHours(0, 0, 0, 0);
 
-            const isAvailable = availableList.some(item => item.counselDate === dateStr);
+                cell.innerText = dayCount;
+                cell.dataset.date = dateStr;
 
-            if (currentDate < today) {
-                // 오늘 이전 날짜: 비활성화
-                // cell.style.color = "#ccc";
-                // cell.style.cursor = "not-allowed";
-                cell.style.pointerEvents = "none";
-            } else if (isAvailable) {
-                // 예약 가능한 날짜
-                cell.style.fontWeight = "bold";
-                cell.style.backgroundColor = "#fff";
-                cell.style.cursor = "pointer";
+                const isAvailable = availableList.some((x) => x.counselDate === dateStr);
 
-                cell.addEventListener("click", () => {
+                if (currentDate < today) {
+                    cell.addEventListener("click", () => {
+                        if (selectedDateCell) {
+                            selectedDateCell.style.backgroundColor = "#fff";
+                            selectedDateCell.style.color = "black";
+                            selectedDateCell = null;
+                        }
+
+                        document.getElementById("timeList").innerHTML = "";
+                        document.getElementById("counselDate").innerText = "";
+                        if (document.getElementById("counselTime")) {
+                            document.getElementById("counselTime").innerText = "";
+                        }
+                        if (document.getElementById("counselTimeId")) {
+                            document.getElementById("counselTimeId").value = "";
+                        }
+                        });
+                } else if (isAvailable) {
+                    cell.style.fontWeight = "bold";
+                    cell.style.cursor = "pointer";
+                    cell.addEventListener("click", () => {
                     if (selectedDateCell) {
                         selectedDateCell.style.backgroundColor = "#fff";
                         selectedDateCell.style.color = "black";
                     }
-
                     cell.style.backgroundColor = "rgb(0, 36, 83)";
                     cell.style.color = "white";
                     selectedDateCell = cell;
 
-                    clickCalendar(dateStr);
-                });
-            } else {
-                // 예약 불가한 미래 날짜
-                // cell.style.color = "#ccc";
-                // cell.style.cursor = "not-allowed";
-
-                cell.addEventListener("click", () => {
+                    clickCalendar(dateStr); // 너가 정의한 함수
+                    });
+                } else {
+                    // 불가능한 미래 날짜
+                    cell.addEventListener("click", () => {
                     if (selectedDateCell) {
                         selectedDateCell.style.backgroundColor = "#fff";
                         selectedDateCell.style.color = "black";
@@ -111,16 +120,16 @@
                     if (document.getElementById("counselTimeId")) {
                         document.getElementById("counselTimeId").value = "";
                     }
-                });
+                    });
+                }
+
+                dayCount++;
+                started = true;
+                }
+
+                calendarList.appendChild(weekClone);
             }
-
-            dayCount++;
-            started = true;
-        }
-
-        calendarList.appendChild(weekClone);
-    }
-}
+            }
         let selectedTimeElement = null; 
 
     function clickCalendar(dateStr) {
