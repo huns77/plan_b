@@ -3,7 +3,7 @@ package com.choongang.univ.residence.main.dto;
 import lombok.Data;
 
 @Data
-public class ResidenceApplicationRoomDto {
+public class ResidenceRoomRecruitDto {
     private int id;
     private int roomTypeId;
     private int applicationScheduleId;
