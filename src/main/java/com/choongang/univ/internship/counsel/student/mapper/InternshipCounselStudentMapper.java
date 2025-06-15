@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.apache.ibatis.annotations.Mapper;
 
+import com.choongang.univ.internship.counsel.dto.InternshipCounselChangeReasonDto;
 import com.choongang.univ.internship.counsel.dto.InternshipCounselDto;
 import com.choongang.univ.portal.dto.StudentDto;
 
@@ -12,4 +13,7 @@ public interface InternshipCounselStudentMapper {
  public void registerCounsel(InternshipCounselDto internshipCounselDto);
  public List<InternshipCounselDto> findCounselByStudentId(int studentId);
  public StudentDto findStudentDtoByStudentId(int studentId);
+ public void updateCounsel(InternshipCounselDto internshipCounselDto);
+ public void cancelCounsel(int counselId);
+ 
 }

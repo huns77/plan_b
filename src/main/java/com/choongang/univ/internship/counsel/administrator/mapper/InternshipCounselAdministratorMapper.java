@@ -1,9 +1,12 @@
 package com.choongang.univ.internship.counsel.administrator.mapper;
 
+import java.time.LocalDate;
 import java.util.List;
 
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 
+import com.choongang.univ.internship.counsel.dto.InternshipCounselChangeReasonDto;
 import com.choongang.univ.internship.counsel.dto.InternshipCounselScheduleDto;
 import com.choongang.univ.internship.counsel.dto.InternshipCounselTimeDto;
 
@@ -14,7 +17,7 @@ public void resisterCounselSchedule(InternshipCounselScheduleDto internshipCouns
 
 public List<InternshipCounselScheduleDto> findAdministratorScheduleByAdministratorId(int administratorId);
 
-public void deleteCounselSchedule(int administratorId);
+public void deleteCounselSchedule(@Param("administratorId") int administratorId,@Param("startDate") LocalDate startDate);
 
 public List<InternshipCounselScheduleDto> availableAllTime();
 
@@ -23,4 +26,8 @@ public void resisterCounselTime(InternshipCounselTimeDto internshipCounselTimeDt
 public List<InternshipCounselTimeDto> allCounselTime();
 
 public InternshipCounselTimeDto findCounselTimeByCounselTimeId(int counselTimeId);
+
+public InternshipCounselChangeReasonDto findCancelReasonByCancelId(int counselId);
+
+public List<InternshipCounselScheduleDto> findAdministratorScheduleByAdministratorIdAndStartDate(@Param("administratorId") int administratorId,@Param("startDate") LocalDate startDate);
 }
