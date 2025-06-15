@@ -215,13 +215,33 @@
                 const date = seminar.startDate?.split("T")[0] ?? "";
                 const startTime = seminar.startDate?.split("T")[1]?.slice(0,5) ?? "";
                 const endTime = seminar.endDate?.split("T")[1]?.slice(0,5) ?? "";
-
+                let statusClass = "bg-secondary"; // 기본
+                switch (seminar.status) {
+                    case "승인대기":
+                        statusClass = "bg-secondary";
+                        break;
+                    case "접수중":
+                        statusClass = "bg-success";
+                        break;
+                    case "승인거절":
+                        statusClass = "bg-danger";
+                        break;
+                    case "삭제":
+                        statusClass = "bg-secondary";
+                        break;
+                    case "세미나 진행중":
+                        statusClass = "bg-info text-dark";
+                        break;
+                    case "종료된 세미나":
+                        statusClass = "bg-dark";
+                        break;
+                }
                 tr.innerHTML = `
-                    <td><a href="#">${seminar.title}</a></td>
+                    <td><a href="/internship/seminar/student/seminarDetailStudent?id=${seminar.id}">${seminar.title}</a></td>
                     <td>${seminar.roomName ?? '미정'}</td>
                     <td>${date}<br><span>${startTime} ~ ${endTime}</span></td>
                     <td>${seminar.applicationCount ?? 0} / ${seminar.capacity}</td>
-                    <td><span class="badge ${seminar.status === '승인' ? 'bg-success' : 'bg-secondary'}">${seminar.status}</span></td>
+                    <td><span class="badge ${statusClass} badge-status">${seminar.status}</span></td>
                     <td>
                     <span>
                         ${seminar.updatedAt ? seminar.updatedAt.split("T")[0] : "-"}

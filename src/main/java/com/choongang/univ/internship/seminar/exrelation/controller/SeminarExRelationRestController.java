@@ -47,48 +47,70 @@ public class SeminarExRelationRestController {
 
 
     @PostMapping("seminarRegisters")
-    public Map<String, Object> addSeminar(@RequestPart("data") InternshipSeminarDto dto,
-    @RequestPart("file") MultipartFile file,
-    HttpSession session) 
-    {
-    Map<String, Object> map = new HashMap<>();
-    try {
-        // 1. 로그인 체크
-        ExRelationDto exRelationDto = (ExRelationDto) session.getAttribute("exRelationLoginInfo");
-        if (exRelationDto == null) {
-            map.put("result", "unauthorized");
-            return map;
+    public Map<String, Object> addSeminar(
+        @RequestPart("data") InternshipSeminarDto dto,
+        @RequestPart(value = "file", required = false) MultipartFile file,
+        HttpSession session,
+        @RequestParam(value = "ignoreImageCheck", required = false) String ignoreImageCheck
+    ) {
+        Map<String, Object> map = new HashMap<>();
+        try {
+            // 1. 로그인 체크
+            ExRelationDto exRelationDto = (ExRelationDto) session.getAttribute("exRelationLoginInfo");
+            if (exRelationDto == null) {
+                map.put("result", "unauthorized");
+                return map;
+            }
+
+            // 2. 수용인원 체크
+            int count = seminarRoomImageServiceImpl.seminarRoomCapacity(dto.getSeminarRoomId());
+            if (dto.getCapacity() > count) {
+                map.put("result", "capacityFail");
+                return map;
+            }
+
+            // 3. 이미지 체크
+            if (file == null || file.isEmpty()) {
+                if (!"true".equals(ignoreImageCheck)) {
+                    map.put("result", "notImage");
+                    return map;
+                }
+            }
+
+            // 4. 기본 세팅
+            dto.setStatus("승인대기");
+            dto.setAgencyId(exRelationDto.getId());
+
+            // 5. 이미지가 있을 때만 저장 처리
+            if (file != null && !file.isEmpty()) {
+                // 파일 저장 경로 설정
+                String saveDir = fileRootPath + "seminar/";
+                File dir = new File(saveDir);
+                if (!dir.exists()) dir.mkdirs();
+
+                // 파일 저장
+                String originalFileName = file.getOriginalFilename();
+                String fileName = UUID.randomUUID() + "_" + originalFileName;
+                String filePath = saveDir + "/" + fileName;
+
+                file.transferTo(new File(filePath));
+
+                // 상대 경로 DTO에 세팅 (웹에서 접근할 수 있는 경로)
+                String relativePath = "/uploadFiles/seminar/" + fileName;
+                dto.setImage(relativePath);
+            }
+
+            // 6. DB 저장
+            seminarExRelationServiceImpl.addSeminar(dto);
+            map.put("result", "success");
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            map.put("result", "fail");
         }
-
-        // 2. 기본 세팅
-        dto.setStatus("승인대기");
-        dto.setAgencyId(exRelationDto.getId());
-
-        // 3. 파일 저장 경로 설정
-        String saveDir = fileRootPath + "seminar/";
-        File dir = new File(saveDir);
-        if (!dir.exists()) dir.mkdirs();
-
-        // 4. 파일 저장
-        String originalFileName = file.getOriginalFilename();
-        String fileName = UUID.randomUUID() + "_" + originalFileName;
-        String filePath = saveDir + "/" + fileName;
-
-        file.transferTo(new File(filePath));
-
-        // 5. 상대 경로 DTO에 세팅 (웹에서 접근할 수 있는 경로)
-        String relativePath = "/uploadFiles/seminar/" + fileName;
-        dto.setImage(relativePath);
-
-        // 6. DB 저장
-        seminarExRelationServiceImpl.addSeminar(dto);
-        map.put("result", "success");
-    } catch (Exception e) {
-        e.printStackTrace();
-        map.put("result", "fail");
+        return map;
     }
-    return map;
-}
+
     @GetMapping("/capResult")
     public Map<String,Object> getCapacity(@RequestParam("roomId")int id){
         Map<String,Object> map = new HashMap<>();

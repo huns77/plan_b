@@ -7,12 +7,36 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 import com.choongang.univ.internship.seminar.dto.InternshipSeminarDto;
-
+import com.choongang.univ.internship.seminar.dto.InternshipSeminarReviewDto;
+import com.choongang.univ.internship.seminar.dto.InternshipSeminarApplicationDto;
 @Mapper
 public interface SeminarStudentSqlMapper {
     public List<Map<String, Object>> findAllSeminar();
 
+
+    //세미나 상태 변경
     public void updateSeminarStatus(@Param("id")int id, @Param("status")String status);
 
+    //모든 세미나 리스트
     public List<InternshipSeminarDto> findAll();
+
+    //상세 세미나
+    public InternshipSeminarDto findSeminarByid(int id);
+
+    //세미나 신청한 학생 수
+    public int getApplicationCountBySeminarId(int seminarId);
+
+    //세미나 학생 신청
+    public void addSeminarStudent(InternshipSeminarApplicationDto InternshipSeminarApplicationDto);
+
+    //신청한 세미나 목록 보기 (학생)
+    public List<Map<String,Object>> findSeminarSutdentById(int id);
+    
+    public int findCountSeminarCheck(@Param("studentId")int studentId, @Param("seminarId")int seminarId);
+
+    public void statusStudentChange();
+
+    public List<Map<String,Object>> seminarHistoryStudent(int studentId);
+
+    public void addReivewStudent(InternshipSeminarReviewDto internshipSeminarReviewDto);
 }
