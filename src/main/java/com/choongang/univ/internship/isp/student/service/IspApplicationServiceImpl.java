@@ -15,6 +15,8 @@ import com.choongang.univ.internship.isp.student.mapper.IspApplicationSqlMapper;
 public class IspApplicationServiceImpl {
     @Autowired
     private IspApplicationSqlMapper ispApplicationSqlMapper;
+    @Autowired
+    private IspStudentServiceImpl ispStudentService;
 
     // 신청서 저장(통합)
     public void createApplicationAllData(
@@ -91,6 +93,10 @@ public class IspApplicationServiceImpl {
             // 학생신청서 정보
             IspStudentApplicationDto ispStudentApplicationDto = ispApplicationSqlMapper.getStudentApplicationInfoByStudentApplicationId(applyInfo.getStudentApplicationId());
             map.put("ispStudentApplicationDto", ispStudentApplicationDto);
+
+            // 만족도 평가 여부
+            int count = ispStudentService.getInternshipEvaluationCount(studentId, ispRecruitDto.getId());
+            map.put("count", count);
 
             list.add(map);
         }
