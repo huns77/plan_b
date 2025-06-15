@@ -20,7 +20,7 @@ public class GroupDto {
     private String location;
     private String content;
     private int readCount;
-    private LocalDateTime created_at;
+    private LocalDateTime createdAt;
 
 
 
