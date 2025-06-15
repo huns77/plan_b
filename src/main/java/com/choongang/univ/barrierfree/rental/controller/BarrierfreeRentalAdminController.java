@@ -1,6 +1,7 @@
 package com.choongang.univ.barrierfree.rental.controller;
 
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -76,5 +77,26 @@ public class BarrierfreeRentalAdminController {
         return "barrierfree/rental/admin/rentalHistory";
     }
 
+    // 카테고리별 페이지
+    @RequestMapping("/equipmentCategory")
+    public String equipmentCategory(@RequestParam("categoryId") int categoryId, Model model) {
+        List<Map<String, Object>> equipmentList = barrierfreeRentalService.findByCategoryId(categoryId);
+        model.addAttribute("equipmentList", equipmentList);
+        System.out.println(equipmentList);
+        return "barrierfree/rental/admin/equipmentCategory";
+    }
+
+    // 기기 상세 페이지
+    @RequestMapping("/detailForEquipment")
+    public String showDetail(@RequestParam("equipmentId") int equipmentId, Model model) {
+
+        System.out.println(equipmentId);
+        Map<String, Object> equipment = barrierfreeRentalService.getDetailByEquipmentId(equipmentId).get(0);
+        List<Map<String, Object>> reviewList = barrierfreeRentalService.getReviewListByEquipmentId(equipmentId);
+
+        model.addAttribute("equipment", equipment);
+        model.addAttribute("reviewList", reviewList);
+        return "barrierfree/rental/admin/detailForEquipment";
+    }
 
 }
