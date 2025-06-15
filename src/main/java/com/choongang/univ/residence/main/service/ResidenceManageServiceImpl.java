@@ -128,6 +128,7 @@ public class ResidenceManageServiceImpl {
 
             for (Integer applicationId : applicationIds) {
                 manageSqlMapper.createRoomAssignment(roomId, applicationId);
+                manageSqlMapper.createPaymentHistory(applicationId);
             }
         }
     }
