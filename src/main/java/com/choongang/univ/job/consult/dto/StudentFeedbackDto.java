@@ -9,7 +9,7 @@ public class StudentFeedbackDto {
     private int id;
     private int counselRequestId;
     private String counselEvaluation;
-    private String recommentCounselor;
+    private String recommendCounselor;
     private String mostImpressivePart;
     private String comment;
     private LocalDateTime createdAt;

@@ -2,6 +2,7 @@ package com.choongang.univ.internship.counsel.administrator.service;
 
 import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.temporal.TemporalAdjusters;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,16 +28,23 @@ public class InternshipCounselAdministratorService {
    return CounselSchedulList;
   }
 
-  public void deleteCounselScheduleService(int administratorId){
-    administratorMapper.deleteCounselSchedule(administratorId);
+  public List<InternshipCounselScheduleDto> findAdministratorScheduleByAdministratorIdAndStartDateService(int administratorId , LocalDate startDate){
+    List<InternshipCounselScheduleDto> counselSchedulList = administratorMapper.findAdministratorScheduleByAdministratorIdAndStartDate(administratorId,startDate);
+    return counselSchedulList;
+  }
+  public void deleteCounselScheduleService(int administratorId , LocalDate startDate){
+    administratorMapper.deleteCounselSchedule(administratorId,startDate);
   }
 
+  // @Scheduled(cron = "0 * * * * *")
   @Scheduled(cron = "0 0 0 25 * *")
   public void resisterAllTimeService(){
     List<InternshipCounselScheduleDto> adminisrtatorList = administratorMapper.availableAllTime();
+    LocalDate now = LocalDate.now();
+    
     for(InternshipCounselScheduleDto e : adminisrtatorList){
-      InternshipCounselTimeDto internshipCounselTimeDto = new InternshipCounselTimeDto();
-      internshipCounselTimeDto.setCounselScheduleId(e.getId());
+      if(now.plusMonths(1).withDayOfMonth(1).isEqual(e.getStartDay())){
+    
       LocalDate start = e.getStartDay();
       LocalDate end = e.getEndDay();
       String day = e.getRecurrenceDay().toUpperCase(); // "Monday" → "MONDAY"
@@ -44,21 +52,17 @@ public class InternshipCounselAdministratorService {
 
         for (LocalDate date = start; !date.isAfter(end); date = date.plusDays(1)) {
           if (date.getDayOfWeek() == recurrenceDay) {
-            internshipCounselTimeDto.setCounselDate(date);
-            internshipCounselTimeDto.setCounselTime(e.getRecurrenceTime());
-            administratorMapper.resisterCounselTime(internshipCounselTimeDto);
+              InternshipCounselTimeDto internshipCounselTimeDto = new InternshipCounselTimeDto();
+              internshipCounselTimeDto.setCounselScheduleId(e.getId());
+              internshipCounselTimeDto.setCounselDate(date);
+              internshipCounselTimeDto.setCounselTime(e.getRecurrenceTime());
+              administratorMapper.resisterCounselTime(internshipCounselTimeDto);
           }
-
-        
         }
 
-    }
+    }}
   }
 
-  // 추가기능 만약에 저장을 안했을경우 전달 스케줄이 바뀌는 그런 서비스..?
-  // public void updateScheduleService(){
-  //  LocalDate now =     
-  // }
 
   public List<InternshipCounselTimeDto> availableAllTimeService(){
     List<InternshipCounselTimeDto> internshipCounselTimeList = administratorMapper.allCounselTime();

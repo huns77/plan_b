@@ -15,6 +15,8 @@ import com.choongang.univ.internship.counsel.dto.InternshipCounselScheduleDto;
 import com.choongang.univ.portal.dto.AdministrationDto;
 
 import jakarta.servlet.http.HttpSession;
+import org.springframework.web.bind.annotation.RequestMethod;
+
 
 
 
@@ -33,41 +35,95 @@ public class InternshipCounselAdministratorController{
     @RequestMapping("resisterCounselScheduleProcess")
     public String resisterCounselScheduleProcess(HttpSession session,@RequestParam(name = "recurrenceDay", required = false) List<String> recurrenceDays,
     @RequestParam(name = "recurrenceTime", required = false) List<LocalTime> recurrenceTimes) {
+
+        InternshipCounselScheduleDto internshipCounselScheduleDto = new InternshipCounselScheduleDto();
+        
+        // AdministrationDto administrationDto = (AdministrationDto)session.getAttribute("adminLoginInfo");
+        // internshipCounselScheduleDto.setAdministratorId(administrationDto.getId());
+        internshipCounselScheduleDto.setAdministratorId(1);
+        
+        
+
         LocalDate now = LocalDate.now();
         // now = now.minusMonths(1);
         LocalDate startDate;
         LocalDate endDate;
-        // AdministrationDto administrationDto = (AdministrationDto)session.getAttribute("adminLoginInfo");
+
+       
+       
         if(now.getDayOfMonth()< 25 ){
-        startDate = now.plusMonths(1).withDayOfMonth(1);
-        endDate = now.plusMonths(1).with(TemporalAdjusters.lastDayOfMonth());}
-        else{ 
-        startDate = now.plusMonths(2).withDayOfMonth(1);
-        endDate = now.plusMonths(2).with(TemporalAdjusters.lastDayOfMonth());}
-        System.out.println(startDate);
-        System.out.println(endDate);
             
-        InternshipCounselScheduleDto internshipCounselScheduleDto = new InternshipCounselScheduleDto();
-        internshipCounselScheduleDto.setStartDay(startDate);
-        internshipCounselScheduleDto.setEndDay(endDate);
+            startDate = now.plusMonths(1).withDayOfMonth(1);
+            endDate = now.plusMonths(1).with(TemporalAdjusters.lastDayOfMonth());
+            
+            //List<InternshipCounselScheduleDto> counselScheduleList = administratorService.findAdministratorScheduleByAdministratorIdAndStartDateService(administrationDto.getId(),startDate);
+            List<InternshipCounselScheduleDto> counselScheduleList = administratorService.findAdministratorScheduleByAdministratorIdAndStartDateService(1,startDate);
+
+            
+            internshipCounselScheduleDto.setStartDay(startDate);
+            internshipCounselScheduleDto.setEndDay(endDate);
+
+            if(counselScheduleList.size()>0){
+                administratorService.deleteCounselScheduleService(internshipCounselScheduleDto.getAdministratorId(),startDate);
+                for(String e : recurrenceDays){
+                for(LocalTime a : recurrenceTimes){
+                    internshipCounselScheduleDto.setRecurrenceDay(e);
+                    internshipCounselScheduleDto.setRecurrenceTime(a);
+                    administratorService.resisterCounselScheduleService(internshipCounselScheduleDto);
+                }
+                }
+            }else{
+                for(String e : recurrenceDays){
+                for(LocalTime a : recurrenceTimes){
+                    internshipCounselScheduleDto.setRecurrenceDay(e);
+                    internshipCounselScheduleDto.setRecurrenceTime(a);
+                    administratorService.resisterCounselScheduleService(internshipCounselScheduleDto);
+                }
+                }
+            }
+    
+    
+        }else{ //25일부터 이쪽
+
         
-        // internshipCounselScheduleDto.setAdministratorId(administrationDto.getId());
-        // administratorService.findAdministratorScheduleByadministratorIdService(administrationDto.getId());
-        List<InternshipCounselScheduleDto> counselScheduleList = administratorService.findAdministratorScheduleByAdministratorIdService(1);
-        internshipCounselScheduleDto.setAdministratorId(1);
-        if(counselScheduleList.size()>0){
-            administratorService.deleteCounselScheduleService(internshipCounselScheduleDto.getAdministratorId());
-        }
-        
-        for(String e : recurrenceDays){
-            for(LocalTime a : recurrenceTimes){
-                internshipCounselScheduleDto.setRecurrenceDay(e);
-                internshipCounselScheduleDto.setRecurrenceTime(a);
-                administratorService.resisterCounselScheduleService(internshipCounselScheduleDto);
+            startDate = now.plusMonths(2).withDayOfMonth(1);
+            endDate = now.plusMonths(2).with(TemporalAdjusters.lastDayOfMonth());
+            
+            //List<InternshipCounselScheduleDto> counselScheduleList = administratorService.findAdministratorScheduleByAdministratorIdAndStartDateService(administrationDto.getId());
+            List<InternshipCounselScheduleDto> counselScheduleList = administratorService.findAdministratorScheduleByAdministratorIdAndStartDateService(1,startDate);
+
+            internshipCounselScheduleDto.setStartDay(startDate);
+            internshipCounselScheduleDto.setEndDay(endDate);
+
+            
+            if(counselScheduleList.size()>0){
+                administratorService.deleteCounselScheduleService(internshipCounselScheduleDto.getAdministratorId(),startDate);
+                for(String e : recurrenceDays){
+                for(LocalTime a : recurrenceTimes){
+                    internshipCounselScheduleDto.setRecurrenceDay(e);
+                    internshipCounselScheduleDto.setRecurrenceTime(a);
+                    administratorService.resisterCounselScheduleService(internshipCounselScheduleDto);
+                }
+                }
+            }else{
+                for(String e : recurrenceDays){
+                for(LocalTime a : recurrenceTimes){
+                    internshipCounselScheduleDto.setRecurrenceDay(e);
+                    internshipCounselScheduleDto.setRecurrenceTime(a);
+                    administratorService.resisterCounselScheduleService(internshipCounselScheduleDto);
+                }
+                }
             }
         }
+            
         return "redirect:/internship/counsel/admin/consultationSchedulePage";
     }
+
+    @RequestMapping("pendingCounselPage")
+    public String pendingCounselPage() {
+        return "internship/counsel/administrator/pendingCounselPage";
+    }
+    
 
    
     

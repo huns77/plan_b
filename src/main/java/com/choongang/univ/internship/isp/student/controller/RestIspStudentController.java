@@ -59,4 +59,17 @@ public class RestIspStudentController {
         return map;
     }
 
+    // (학생) 실습기업 만족도 평가
+    @RequestMapping("submitEvaluation")
+    public  Map<String, Object> submitEvaluation(
+            @RequestParam("studentId") int studentId,
+            @RequestParam("recruitId") int recruitId,
+            @RequestParam("score") int score
+    ){
+        Map<String, Object> map = new HashMap<>();
+        ispStudentService.createInternshipEvaluation(studentId, recruitId, score);
+        map.put("result", "success");
+        return map;
+    }
+
 }

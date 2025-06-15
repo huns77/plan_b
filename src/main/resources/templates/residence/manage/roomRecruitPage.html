@@ -10,20 +10,20 @@
     <title>관리자 페이지</title>
     <script src="/residence/manage/js/temp.js"></script>
     <script>
-        function getApplicationRooms() {
-            return fetch("/api/residence/manage/applicationRooms", {
+        function getRoomRecruits() {
+            return fetch("/api/residence/manage/roomRecruits", {
                 method: "get"
             }).then(res => res.json())
                 .then(json => json.result);
         }
 
-        function renderApplicationRooms(list) {
-            const tbody = document.querySelector("#tableApplicationRooms tbody");
+        function renderRoomRecruits(list) {
+            const tbody = document.querySelector("#tableRoomRecruits tbody");
             tbody.innerHTML = "";
 
             list.forEach(item => {
-                const tr = document.querySelector("#template .trApplicationRooms").cloneNode(true);
-                tr.querySelector(".inputCheckboxApplicationRooms").value = item.id;
+                const tr = document.querySelector("#template .trRoomRecruits").cloneNode(true);
+                tr.querySelector(".inputCheckboxRoomRecruits").value = item.id;
 
                 tr.querySelector(".tdId").innerText = item.id;
                 tr.querySelector(".tdSchedule").innerText = item.applicationScheduleName;
@@ -40,7 +40,7 @@
 
         function updateCheckAllCheckboxState() {
             const checkAll = document.getElementById("inputCheckboxCheckAll");
-            const checkboxes = document.querySelectorAll("#tableApplicationRooms .inputCheckboxApplicationRooms");
+            const checkboxes = document.querySelectorAll("#tableRoomRecruits .inputCheckboxRoomRecruits");
 
             if (checkboxes.length === 0) {
                 checkAll.checked = false;
@@ -70,7 +70,7 @@
                 fee: parseInt(inputFee.value)
             };
 
-            fetch("/api/residence/manage/applicationRoom", {
+            fetch("/api/residence/manage/roomRecruit", {
                 method: "post",
                 headers: {"Content-Type": "application/json"},
                 body: JSON.stringify(param)
@@ -79,57 +79,50 @@
                     inputCapacity.value = "";
                     inputFee.value = "";
 
-                    getApplicationRooms().then((list) => {
-                        renderApplicationRooms(list);
+                    getRoomRecruits().then((list) => {
+                        renderRoomRecruits(list);
                     });
                 });
         }
 
         async function deleteApplicationRoomList() {
-            const checked = document.querySelectorAll("#tableApplicationRooms .inputCheckboxApplicationRooms:checked");
+            const checked = document.querySelectorAll("#tableRoomRecruits .inputCheckboxRoomRecruits:checked");
             const ids = [...checked].map(el => el.value);
 
             const deletePromises = ids.map(id =>
-                fetch(`/api/residence/manage/applicationRoom/${id}`, {
+                fetch(`/api/residence/manage/roomRecruit/${id}`, {
                     method: "delete"
                 }).then(res => res.json())
             );
 
             await Promise.all(deletePromises);
 
-            getApplicationRooms().then((list) => {
-                renderApplicationRooms(list);
+            getRoomRecruits().then((list) => {
+                renderRoomRecruits(list);
             });
         }
 
         window.addEventListener("DOMContentLoaded", () => {
-            getApplicationRooms().then((list) => {
-                renderApplicationRooms(list);
+            getRoomRecruits().then((list) => {
+                renderRoomRecruits(list);
             });
 
-            const buttonSaveApplicationRooms = document.getElementById("buttonSaveApplicationRooms");
-
-            buttonSaveApplicationRooms.addEventListener("click", () => {
+            document.getElementById("buttonSaveRoomRecruits").addEventListener("click", () => {
                 saveApplicationRoom();
             });
 
-            const buttonDeleteApplicationRooms = document.getElementById("buttonDeleteApplicationRooms");
-
-            buttonDeleteApplicationRooms.addEventListener("click", () => {
+            document.getElementById("buttonDeleteRoomRecruits").addEventListener("click", () => {
                 deleteApplicationRoomList();
             });
 
-            const inputCheckboxCheckAll = document.getElementById("inputCheckboxCheckAll");
-
-            inputCheckboxCheckAll.addEventListener("change", (e) => {
-                const checkboxes = document.querySelectorAll("#tableApplicationRooms .inputCheckboxApplicationRooms");
+            document.getElementById("inputCheckboxCheckAll").addEventListener("change", (e) => {
+                const checkboxes = document.querySelectorAll("#tableRoomRecruits .inputCheckboxRoomRecruits");
                 checkboxes.forEach(cb => cb.checked = e.target.checked);
                 updateCheckAllCheckboxState();
             });
 
-            const tbodyApplicationRooms = document.querySelector("#tableApplicationRooms tbody");
-            tbodyApplicationRooms.addEventListener("change", (event) => {
-                if (event.target.classList.contains("inputCheckboxApplicationRooms")) {
+            document.querySelector("#tableRoomRecruits tbody").addEventListener("change", (event) => {
+                if (event.target.classList.contains("inputCheckboxRoomRecruits")) {
                     updateCheckAllCheckboxState();
                 }
             });
@@ -144,7 +137,7 @@
             <div th:replace="~{residence/manage/common/sidebar::residenceAdminSidebar}"></div>
 
             <main class="col py-3 h-100 overflow-auto">
-                <div class="container">
+                <div class="container-fluid" style="width: 1440px">
                     <div class="row align-items-center mb-3">
                         <div class="col-auto">
                             <label class="form-label mb-0">모집일정</label>
@@ -190,15 +183,15 @@
 
                     <div class="row mb-3 justify-content-end">
                         <div class="col-auto">
-                            <button id="buttonDeleteApplicationRooms" class="btn btn-danger">선택항목 삭제</button>
+                            <button id="buttonDeleteRoomRecruits" class="btn btn-danger">선택항목 삭제</button>
                         </div>
                         <div class="col-auto">
-                            <button id="buttonSaveApplicationRooms" class="btn btn-primary">저장</button>
+                            <button id="buttonSaveRoomRecruits" class="btn btn-primary">저장</button>
                         </div>
                     </div>
 
                     <div class="table-responsive">
-                        <table id="tableApplicationRooms"
+                        <table id="tableRoomRecruits"
                                class="table table-bordered table-hover text-center align-middle">
                             <thead class="table-light">
                             <tr>
@@ -221,8 +214,8 @@
 
     <div id="template" class="d-none">
         <table>
-            <tr class="trApplicationRooms">
-                <td><input type="checkbox" class="inputCheckboxApplicationRooms"/></td>
+            <tr class="trRoomRecruits">
+                <td><input type="checkbox" class="inputCheckboxRoomRecruits"/></td>
                 <td class="tdId"></td>
                 <td class="tdSchedule"></td>
                 <td class="tdRoomType"></td>
