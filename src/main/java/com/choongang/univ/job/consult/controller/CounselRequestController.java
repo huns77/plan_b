@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import com.choongang.univ.job.consult.dto.CounselProcessDto;
 import com.choongang.univ.job.consult.dto.CounselRequestSaveDto;
+import com.choongang.univ.job.consult.dto.StudentFeedbackDto;
 import com.choongang.univ.job.consult.servcie.ConsultRequestService;
 import com.choongang.univ.portal.dto.StudentDto;
 
@@ -110,7 +111,7 @@ public class CounselRequestController {
     }
 
     @RequestMapping("studentFeedbackForm")
-    public String studentFeedbackForm(){
+    public String studentFeedbackForm(@RequestParam("counselRequestId") int requestId, @ModelAttribute StudentFeedbackDto model){
         return "job/consult/studentFeedbackForm";
     }
 }
