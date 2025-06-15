@@ -40,7 +40,7 @@ public class InternshipCounselAdministratorController{
         
         // AdministrationDto administrationDto = (AdministrationDto)session.getAttribute("adminLoginInfo");
         // internshipCounselScheduleDto.setAdministratorId(administrationDto.getId());
-        internshipCounselScheduleDto.setAdministratorId(1);
+        internshipCounselScheduleDto.setAdministratorId(3);
         
         
 
@@ -123,6 +123,17 @@ public class InternshipCounselAdministratorController{
     public String pendingCounselPage() {
         return "internship/counsel/administrator/pendingCounselPage";
     }
+    
+    @RequestMapping("CounselPlacePage")
+    public String registerCounselPlacePage() {
+        return "internship/counsel/administrator/CounselPlacePage";
+    }
+
+    @RequestMapping("registerCounselPlacePage")
+    public String registerCounselPage() {
+        return "internship/counsel/administrator/registerCounselPlacePage";
+    }
+    
     
 
    

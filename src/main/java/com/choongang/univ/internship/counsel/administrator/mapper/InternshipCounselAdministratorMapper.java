@@ -7,6 +7,8 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 import com.choongang.univ.internship.counsel.dto.InternshipCounselChangeReasonDto;
+import com.choongang.univ.internship.counsel.dto.InternshipCounselPlaceDto;
+import com.choongang.univ.internship.counsel.dto.InternshipCounselPlaceImageDto;
 import com.choongang.univ.internship.counsel.dto.InternshipCounselScheduleDto;
 import com.choongang.univ.internship.counsel.dto.InternshipCounselTimeDto;
 
@@ -30,4 +32,8 @@ public InternshipCounselTimeDto findCounselTimeByCounselTimeId(int counselTimeId
 public InternshipCounselChangeReasonDto findCancelReasonByCancelId(int counselId);
 
 public List<InternshipCounselScheduleDto> findAdministratorScheduleByAdministratorIdAndStartDate(@Param("administratorId") int administratorId,@Param("startDate") LocalDate startDate);
+
+public int registerCounselPlace(InternshipCounselPlaceDto internshipCounselPlaceDto);
+
+public void registerplaceImage(InternshipCounselPlaceImageDto internshipCounselPlaceImageDto);
 }

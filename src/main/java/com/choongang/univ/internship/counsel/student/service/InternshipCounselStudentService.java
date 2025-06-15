@@ -13,6 +13,7 @@ import com.choongang.univ.internship.counsel.dto.InternshipCounselChangeReasonDt
 import com.choongang.univ.internship.counsel.dto.InternshipCounselDto;
 import com.choongang.univ.internship.counsel.dto.InternshipCounselTimeDto;
 import com.choongang.univ.internship.counsel.student.mapper.InternshipCounselStudentMapper;
+import com.choongang.univ.portal.dto.AdministrationDto;
 import com.choongang.univ.portal.dto.StudentDto;
 
 
@@ -55,4 +56,19 @@ public class InternshipCounselStudentService {
         internshipCounselStudentMapper.cancelCounsel(counselId);
     }
 
+    public  List<Map<String,Object>> findWaitCounselByAdministratorIdService(int administratorId){
+        List<Map<String,Object>> datalist = new ArrayList<>();
+        List<InternshipCounselDto> counselList =internshipCounselStudentMapper.findWaitCounselByAdministratorId(administratorId);
+        for(InternshipCounselDto e : counselList){
+            Map<String,Object> map = new HashMap<>();
+            InternshipCounselTimeDto timeDto = internshipCounselAdministratorMapper.findCounselTimeByCounselTimeId(e.getCounselTimeId());
+            StudentDto studentDto = internshipCounselStudentMapper.findStudentDtoByStudentId(e.getStudentId());
+            map.put("counsel", e);
+            map.put("time",timeDto);
+            map.put("student", studentDto);
+            datalist.add(map);
+
+        }
+        return datalist;
+    }
 }
