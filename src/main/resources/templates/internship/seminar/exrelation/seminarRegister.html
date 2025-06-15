@@ -670,7 +670,7 @@ function seminarRegisters(){
         body: formData,
     })
     .then(response => response.json())
-    .then(json => {
+    .then(async (json) => {
         if(json.result === "unauthorized"){
             alert("로그인이 필요합니다.");
             location.href="/portal/exRelationLoginPage";
@@ -678,6 +678,27 @@ function seminarRegisters(){
         if(json.result === "success" ){
             alert("등록 성공");
             location.href="/internship/seminar/exrelation/seminarList";
+        }
+        if(json.result === "capacityFail"){
+            alert("모집인원이 세미나실 최대 수용인원보다 높습니다.");
+        }
+        if(json.result === "notImage"){
+            const confirmResult = confirm("포스터의 이미지가 등록되지않았습니다. 그래도 등록하시겠습니까?");
+            if(confirmResult){
+                formData.append("ignoreImageCheck", "true");
+                const retryRes = await fetch("/api/seminarExRelation/seminarRegisters", {
+                    method : 'POST',
+                    body : formData,
+                    credentials : 'include'
+                });
+                const retryJson = await retryRes.json();
+                if(retryJson.result === "success"){
+                    alert("포스터이미지없이 등록되었습니다.");
+                    location.href="/internship/seminar/exrelation/seminarList";
+                } else{
+                    alert("등록 실패");
+                }
+            }
         }
     });
 }
@@ -749,7 +770,10 @@ function seminarRegisters(){
         const recruitEndDate = document.getElementById("recruitEndDate");
         const now = new Date().toISOString().slice(0, 16);
         recruitStartDate.setAttribute("min",now);
-        recruitEndDate.setAttribute("min", now);
+        document.getElementById("recruitStartDate").addEventListener("change", function () {
+            const start = this.value;
+            document.getElementById("recruitEndDate").setAttribute("min", start);
+        });
 
     }
 function cancelButton1() {

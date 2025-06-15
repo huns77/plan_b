@@ -7,9 +7,7 @@ import com.choongang.univ.internship.isp.student.service.IspStudentServiceImpl;
 import com.choongang.univ.portal.dto.StudentDto;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.HashMap;
 import java.util.List;
@@ -47,7 +45,8 @@ public class RestIspStudentController {
     }
 
     // 신청서 선택하고 실습신청
-    @RequestMapping("confirmApplication")
+    @PostMapping("/confirmApplication")
+    @ResponseBody
     public Map<String, Object> confirmApplication(
         @RequestParam("recruitId") int recruitId,
         @RequestParam("studentApplicationId") int studentApplicationId
@@ -57,6 +56,19 @@ public class RestIspStudentController {
         ispApplicationService.applyToInternship(recruitId, studentApplicationId);
         map.put("result", "success");
         
+        return map;
+    }
+
+    // (학생) 실습기업 만족도 평가
+    @RequestMapping("submitEvaluation")
+    public  Map<String, Object> submitEvaluation(
+            @RequestParam("studentId") int studentId,
+            @RequestParam("recruitId") int recruitId,
+            @RequestParam("score") int score
+    ){
+        Map<String, Object> map = new HashMap<>();
+        ispStudentService.createInternshipEvaluation(studentId, recruitId, score);
+        map.put("result", "success");
         return map;
     }
 
