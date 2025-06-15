@@ -120,15 +120,33 @@ public class InternshipCounselAdministratorService {
   }
 
   public void registerplaceService(InternshipCounselPlaceDto dto , List<InternshipCounselPlaceImageDto> imageList){
-    int counselplaceId = administratorMapper.registerCounselPlace(dto);
-
-    for(InternshipCounselPlaceImageDto e : imageList){
-        e.setCounselPlaceId(counselplaceId);
-        administratorMapper.registerplaceImage(e);
-        
-    }
-    
+    if(dto.getId() > 0){
+        administratorMapper.deletePlaceimageByPlaceId(dto.getId());
+        administratorMapper.updateCounselPlace(dto);
+        for(InternshipCounselPlaceImageDto e : imageList){
+          e.setCounselPlaceId(dto.getId());
+          administratorMapper.registerplaceImage(e);
+      }
+    }else{
+      int counselplaceId = administratorMapper.registerCounselPlace(dto);
+      for(InternshipCounselPlaceImageDto e : imageList){
+          e.setCounselPlaceId(counselplaceId);
+          administratorMapper.registerplaceImage(e);
+          
+      }
+     }
   }
 
+  public List<InternshipCounselPlaceDto> allplaceService(){
+    List <InternshipCounselPlaceDto> allplaceList =  administratorMapper.allplace();
+    return allplaceList;
+  }
 
+  public void updatePlaceServiceExctionimage(InternshipCounselPlaceDto dto){
+      administratorMapper.updateCounselPlace1(dto);
+  }
+
+  public void deleteplaceService(int id){
+    administratorMapper.deletePlace(id);
+  }
 }

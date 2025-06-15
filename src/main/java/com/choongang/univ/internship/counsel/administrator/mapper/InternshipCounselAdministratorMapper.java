@@ -6,6 +6,7 @@ import java.util.List;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
+import com.choongang.univ.internship.counsel.dto.InternshipChoiceCounselPlaceDto;
 import com.choongang.univ.internship.counsel.dto.InternshipCounselChangeReasonDto;
 import com.choongang.univ.internship.counsel.dto.InternshipCounselPlaceDto;
 import com.choongang.univ.internship.counsel.dto.InternshipCounselPlaceImageDto;
@@ -36,4 +37,12 @@ public List<InternshipCounselScheduleDto> findAdministratorScheduleByAdministrat
 public int registerCounselPlace(InternshipCounselPlaceDto internshipCounselPlaceDto);
 
 public void registerplaceImage(InternshipCounselPlaceImageDto internshipCounselPlaceImageDto);
+
+public List<InternshipCounselPlaceDto> allplace();
+
+public void deletePlaceimageByPlaceId(int placeId);
+
+public void updateCounselPlace(InternshipCounselPlaceDto internshipCounselPlaceDto);
+public void updateCounselPlace1(InternshipCounselPlaceDto internshipCounselPlaceDto);
+public void deletePlace(int placeId);
 }
