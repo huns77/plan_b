@@ -14,6 +14,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import com.choongang.univ.job.consult.dto.CounselProcessDto;
 import com.choongang.univ.job.consult.dto.CounselRequestSaveDto;
+import com.choongang.univ.job.consult.dto.JobCounselorDto;
+import com.choongang.univ.job.consult.dto.StudentFeedbackDto;
 import com.choongang.univ.job.consult.servcie.ConsultRequestService;
 import com.choongang.univ.portal.dto.StudentDto;
 
@@ -45,6 +47,9 @@ public class CounselRequestController {
 
         model.addAttribute("student", studentDto); //이름학번용
 
+        List<JobCounselorDto> counselorList = consultRequestService.gettAllCounselors();
+        model.addAttribute("counselorList", counselorList);
+
         return "job/consult/consultRequestForm";
     }
 
@@ -61,6 +66,14 @@ public class CounselRequestController {
         }
 
         model.addAttribute("student", studentDto); //이름학번용
+
+        //상담사 선택 필수
+        if (dto.getJobCounselorId() == 0){
+            model.addAttribute("error", "상담사를 선택해 주세요.");
+            List<JobCounselorDto> counselorLIst = consultRequestService.gettAllCounselors();
+            model.addAttribute("counselorList", counselorLIst);
+            return "job/consult/consultReqeustForm";
+        }
 
         //필수값 채워졌나요?
         if(dto.getCounselDate() != null && hopeTime != null){
@@ -95,8 +108,35 @@ public class CounselRequestController {
         model.addAttribute("student", student);
         //위에 아이디 기준으로 상담내역 조회하는 메서드 호출 ㄱㄱ
         List<Map<String, Object>> reservations = consultRequestService.getReservationsByStudentId(student.getId());
+        
+        //테스트용으로 첫 번째 상담 상태 '완료' 바꾸기
+        if(!reservations.isEmpty()){
+            Map<String , Object> first = reservations.get(0);
+            CounselRequestSaveDto saveDto = (CounselRequestSaveDto) first.get("request");
+            saveDto.setCounselState("완료");
+        }
+        
+        
         model.addAttribute("reservations", reservations);
 
         return "job/consult/consultReservationList";
+    }
+
+    @RequestMapping("studentFeedbackForm")
+    public String studentFeedbackForm(@RequestParam("counselRequestId") int requestId, 
+                                        Model model){
+        model.addAttribute("counselRequestId", requestId);
+        return "job/consult/studentFeedbackForm";
+    }
+    
+    @RequestMapping("submitStudentFeedback")
+    public String submitStudentFeedback(@ModelAttribute StudentFeedbackDto dto) {
+        consultRequestService.insertStudentFeedback(dto);
+        return "redirect:/job/consult/submitFeedbackForm";
+    }
+
+    @RequestMapping("submitFeedbackForm")
+    public String submitFeedbackForm(){
+        return "job/consult/submitFeedbackForm";
     }
 }

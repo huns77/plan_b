@@ -146,6 +146,90 @@
 
 
     </style>
+    <script>
+        let mySessionId;
+
+        // studentId 담기(로그인이든 로그아웃이든)
+        function setMySessionId(){
+            fetch("/api/internship/isp/student/mySessionId")
+                .then(response => response.json())
+                .then(json => {
+                    mySessionId = json.result; // null 혹은 숫자...
+                    console.log("세션 ID:", mySessionId);
+                })
+        }
+
+        // 팝오버
+        document.addEventListener('DOMContentLoaded', function () {
+            const popoverTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="popover"]'));
+            popoverTriggerList.forEach(function (popoverTriggerEl) {
+                new bootstrap.Popover(popoverTriggerEl);
+            });
+        });
+
+        // 만족도 평가 저장
+        function submitEvaluation(button) {
+            const form = document.getElementById('satisfactionForm');
+            const formData = new FormData(form);
+            const recruitId = document.getElementById('recruitIdHidden').value;
+            // 점수 계산
+            const score = ['clarity', 'mentor', 'learning', 'environment', 'overall']
+                .map(key => parseInt(formData.get(key)))
+                .reduce((a, b) => a + b, 0);
+
+            // const comment = formData.get('comment');
+            const studentId = mySessionId; /* 여기서 student_id를 가져오는 방식 사용 (예: 전역변수나 hidden input) */ mySessionId;
+
+            // ✅ 로그 확인
+            console.log("🔍 DEBUG - studentId:", studentId);
+            console.log("🔍 DEBUG - recruitId:", recruitId);
+            console.log("🔍 DEBUG - score:", score);
+
+            const payload = new URLSearchParams({
+                studentId: studentId,
+                score: score,
+                // comment: comment
+                recruitId: recruitId
+            });
+
+            fetch('/api/internship/isp/student/submitEvaluation', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: payload.toString()
+            })
+                .then(res => res.json())
+                .then(json => {
+                    if (json.result === 'success') {
+                        alert('만족도 평가가 제출되었습니다.');
+                        const canvas = bootstrap.Offcanvas.getInstance(document.getElementById('satisfactionCanvas'));
+                        canvas.hide();
+                        location.reload();
+                    } else {
+                        alert('제출 실패');
+                    }
+                })
+                .catch(err => {
+                    console.error(err);
+                    alert('서버 오류');
+                });
+        }
+
+        //  recruitId저장
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('[data-bs-target="#satisfactionCanvas"]').forEach(button => {
+                button.addEventListener('click', () => {
+                    const recruitId = button.getAttribute('data-recruit-id');
+                    document.getElementById('recruitIdHidden').value = recruitId;
+                });
+            });
+        });
+
+        // 윈도우
+        window.addEventListener("DOMContentLoaded", () => {
+            setMySessionId();
+        })
+
+    </script>
 
 
 
@@ -173,15 +257,11 @@
 
             <!-- 본문 -->
             <div class="col-10 content">
-                <!-- 본문 위쪽 여백 -->
-                <div class="row">
-                    <div class="col my-4"></div>
-                </div>
+
                 <div class="row">
                     <!-- 본문 내용 -->
                     <!-- 제목 -->
-                    <div class="col-1"></div>
-                    <div class="col-10">
+                    <div class="col-12">
                         <div class="row">
                             <div class="col mb-4">
                                 <span style="font-size: xx-large;">나의 실습 현황</span>
@@ -206,7 +286,7 @@
 
                             <div class="col circle-box">
                                 <div class="circle-content">
-                                    <h5 class="circle-text">신청완료</h5>
+                                    <h5 class="circle-text">선발완료</h5>
                                 </div>
                             </div>
                             <div class="col circle-box">
@@ -237,6 +317,7 @@
                                         <th scope="col">진행상태</th>
                                         <th scope="col">신청일</th>
                                         <th scope="col">상세보기</th>
+                                        <th scope="col">만족도 평가</th>
                                     </tr>
                                     </thead>
                                     <tbody>
@@ -255,6 +336,41 @@
                                                 <button class="btn btn-primary btn-sm">상세보기</button>
                                             </a>
                                         </td>
+                                        <td>
+                                            <div th:if="${list.ispApplicationDto.state == '실습종료' && list.count == 0}">
+                                                <button class="btn btn-primary btn-sm"
+                                                        type="button"
+                                                        data-bs-toggle="offcanvas"
+                                                        data-bs-target="#satisfactionCanvas"
+                                                        aria-controls="satisfactionCanvas"
+                                                        th:attr="data-recruit-id=${list.ispRecruitDto.id}">
+                                                    만족도 평가
+                                                </button>
+                                            </div>
+                                            <div th:if="${list.ispApplicationDto.state == '실습종료' && list.count != 0}">
+                                                <span class="d-inline-block" tabindex="0"
+                                                      data-bs-toggle="popover"
+                                                      data-bs-placement="right"
+                                                      data-bs-trigger="hover focus"
+                                                      data-bs-content="이미 평가 완료되었습니다.">
+                                                    <button class="btn btn-primary btn-sm" type="button" disabled style="pointer-events: none;">
+                                                        평가 완료
+                                                    </button>
+                                                </span>
+                                            </div>
+                                            <div th:if="${list.ispApplicationDto.state != '실습종료'}">
+                                                <span class="d-inline-block" tabindex="0"
+                                                      data-bs-toggle="popover"
+                                                      data-bs-placement="right"
+                                                      data-bs-trigger="hover focus"
+                                                      data-bs-content="실습종료 후 이용할 수 있습니다.">
+                                                    <button class="btn btn-primary btn-sm" type="button" disabled style="pointer-events: none;">
+                                                        만족도 평가
+                                                    </button>
+                                                </span>
+                                            </div>
+
+                                        </td>
                                     </tr>
                                     </tbody>
                                 </table>
@@ -263,13 +379,12 @@
                     </div>
 
                     <!-- 오른쪽 여백 -->
-                    <div class="col-1">
-                        <a href="#top" class="top-button" style="color: inherit; text-decoration: none;">
-                            <i class="bi bi-chevron-up" style="color: #a3a3a3;"></i>
-                        </a>
-                    </div>
+<!--                    <div class="col-1">-->
+<!--                        <a href="#top" class="top-button" style="color: inherit; text-decoration: none;">-->
+<!--                            <i class="bi bi-chevron-up" style="color: #a3a3a3;"></i>-->
+<!--                        </a>-->
+<!--                    </div>-->
                 </div>
-
                 <!-- 밑공간 여백 -->
                 <div class="row">
                     <div class="col" style="margin-bottom: 10em;"></div>
@@ -288,6 +403,75 @@
 
 
 </div>
+
+<!-- 만족도 평가 오프캔버스 -->
+<div class="offcanvas offcanvas-end" tabindex="-1" id="satisfactionCanvas" aria-labelledby="satisfactionCanvasLabel">
+    <div class="offcanvas-header">
+        <h5 class="offcanvas-title" id="satisfactionCanvasLabel">만족도 평가</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+    <div class="offcanvas-body">
+        <!-- 여기에 만족도 평가 폼 등을 넣으세요 -->
+        <p>실습에 대한 만족도 평가를 입력해 주세요.</p>
+        <form id="satisfactionForm">
+            <div class="mb-3">
+                <label class="form-label">1. 업무 내용이 명확하게 주어졌나요?</label>
+                <div>
+                    <label><input type="radio" name="clarity" value="2" required> 매우 그렇다</label><br>
+                    <label><input type="radio" name="clarity" value="1"> 보통이다</label><br>
+                    <label><input type="radio" name="clarity" value="0"> 아니다</label>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">2. 실습 지도자가 적극적으로 도와주었나요?</label>
+                <div>
+                    <label><input type="radio" name="mentor" value="2" required> 매우 그렇다</label><br>
+                    <label><input type="radio" name="mentor" value="1"> 보통이다</label><br>
+                    <label><input type="radio" name="mentor" value="0"> 아니다</label>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">3. 실습을 통해 배운 점이 있었나요?</label>
+                <div>
+                    <label><input type="radio" name="learning" value="2" required> 매우 그렇다</label><br>
+                    <label><input type="radio" name="learning" value="1"> 보통이다</label><br>
+                    <label><input type="radio" name="learning" value="0"> 아니다</label>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">4. 근무 환경이 쾌적하고 분위기가 좋았나요?</label>
+                <div>
+                    <label><input type="radio" name="environment" value="2" required> 매우 그렇다</label><br>
+                    <label><input type="radio" name="environment" value="1"> 보통이다</label><br>
+                    <label><input type="radio" name="environment" value="0"> 아니다</label>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">5. 전반적으로 만족하셨나요?</label>
+                <div>
+                    <label><input type="radio" name="overall" value="2" required> 매우 그렇다</label><br>
+                    <label><input type="radio" name="overall" value="1"> 보통이다</label><br>
+                    <label><input type="radio" name="overall" value="0"> 아니다</label>
+                </div>
+            </div>
+
+<!--            <div class="mb-3">-->
+<!--                <label for="feedbackText" class="form-label">의견 (선택사항)</label>-->
+<!--                <textarea class="form-control" id="feedbackText" rows="3" name="comment"></textarea>-->
+<!--            </div>-->
+            <input type="hidden" id="recruitIdHidden">
+            <div class="text-center">
+                <button type="button" class="btn btn-primary" onclick="submitEvaluation(this)">제출</button>
+            </div>
+        </form>
+
+    </div>
+</div>
+
 
 
 
