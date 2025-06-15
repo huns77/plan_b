@@ -9,168 +9,165 @@
 
     <title>internshipStudentPage</title>
     <script>
-        function readCounselSchedule(){
-            fetch("/api/internship/counsel/admin/findCounselScheduleByAdministratorIdProcess")
-            .then(response => response.json())
-            .then(json => {
-                const Monday = document.getElementById("Monday");
-                const Tuesday = document.getElementById("Tuesday");
-                const Wednesday = document.getElementById("Wednesday");
-                const Thursday = document.getElementById("Thursday");
-                const Friday = document.getElementById("Friday");
-                const nine = document.getElementById("nine");
-                const ten = document.getElementById("ten");
-                const eleven = document.getElementById("eleven");
-                const twelve = document.getElementById("twelve");
-                const fourteen = document.getElementById("fourteen");
-                const fifteen = document.getElementById("fifteen");
-                const sixteen = document.getElementById("sixteen");
-                const seventeen = document.getElementById("seventeen");
+        window.addEventListener("DOMContentLoaded", () => {
+      // 상담 가능한 날짜 가져오기..
+          renderCounsel();
+    });
 
-                for(dataList of json){
-                if(Monday.value == dataList.recurrenceDay){
-                    Monday.checked=true;
-                }
-               
-                 if(Tuesday.value == dataList.recurrenceDay){
-                    Tuesday.checked=true;
-                }
-                
-                 if(Wednesday.value == dataList.recurrenceDay){
-                    Wednesday.checked=true;
-                }
-                
-                 if(Thursday.value == dataList.recurrenceDay){
-                    Thursday.checked=true;
-                }
-                
-                 if(Friday.value == dataList.recurrenceDay){
-                    Friday.checked=true;
-                }
-                
-                  if(nine.value == dataList.recurrenceTime){
-                    nine.checked=true;
-                }
-                
-                  if(ten.value == dataList.recurrenceTime){
-                    ten.checked=true;
-                }
-                
-                  if(eleven.value == dataList.recurrenceTime){
-                    eleven.checked=true;
-                }
-                
-                  if(twelve.value == dataList.recurrenceTime){
-                    twelve.checked=true;
-                }
-               
-                  if(fourteen.value == dataList.recurrenceTime){
-                    fourteen.checked=true;
-                }
-               
-                  if(fifteen.value == dataList.recurrenceTime){
-                    fifteen.checked=true;
-                }
-                
-                  if(sixteen.value == dataList.recurrenceTime){
-                    sixteen.checked=true;
-                }
-               
-                  if(seventeen.value == dataList.recurrenceTime){
-                   seventeen.checked=true;
-                }
-            }
-            })
-        }
-
-         window.addEventListener("DOMContentLoaded",()=>{
-           readCounselSchedule();
+    function renderCounsel() {
+        fetch("/api/internship/counsel/admin/findWaitCounselByAdministratorIdProcess") //여기서 학생의 상담예약 데이터가져오기
+        .then(response => response.json())
+        .then(json => {
             
-        });
+            const listWrap = document.getElementById("waitCounselList"); //아코디언 리스트를 넣을 #counselList를 비움 (초기화)
+            listWrap.innerHTML = "";
+            const group = document.createElement("div");
+            group.classList.add("accordion");
+            group.id = "accordionGroup";
+
+            json.forEach((d, idx) => { //상담예약(d) 데이터의 index를 아코디언에 붙인다? 숫자 붙이기..
+                
+                const tmpl = document.querySelector("#counseltemplate1 .accordion-item1").cloneNode(true);
+                
+                // 아코디언 아이디 부여..
+                const collapseId = `collapse-${idx}`;
+                const headingId = `heading-${idx}`;
+                const button = tmpl.querySelector(".accordion-button");
+                // button.classList.add("myAccordionUnderline");
+                const collapse = tmpl.querySelector(".accordion-collapse");
+                const header = tmpl.querySelector(".accordion-header");
+                button.setAttribute("data-bs-target", `#${collapseId}`);
+                button.setAttribute("aria-controls", collapseId);
+                collapse.id = collapseId;
+                collapse.setAttribute("aria-labelledby", headingId);
+                header.id = headingId;
+
+                // 데이터 주입
+                tmpl.querySelector(".name").innerText = d.student.name; 
+                tmpl.querySelector(".counselDate").innerText=  d.time.counselDate;
+                tmpl.querySelector(".counselTime").innerText = d.time.counselTime;
+                tmpl.querySelector(".counselDate1").innerText=  d.time.counselDate;
+                tmpl.querySelector(".category").innerText = d.counsel.counselCategory;
+                tmpl.querySelector(".process").innerText = d.counsel.process;
+                tmpl.querySelector(".counselCategory").innerText = d.counsel.counselCategory;
+                tmpl.querySelector(".content").innerText = d.counsel.content;
+                tmpl.querySelector(".counselTime1").innerText = d.time.counselTime;
+                 
+                
+                tmpl.querySelector(".closeBtn").addEventListener("click", (e) => closeCounsel(e.currentTarget));
+
+                group.appendChild(tmpl);
+
+                
+            });
+            listWrap.appendChild(group);
+        });    
+    }
+
+      function closeCounsel(btn){
+        renderCounsel();
+        }
     </script>
     
-    <style>
-       
-        body {
-            margin: 0;
-            font-family: 'Pretendard', sans-serif;
+     <style>
+
+
+        /*.container-fluid {*/
+        /*    min-height: 100vh;*/
+        /*    display: flex;*/
+        /*    flex-direction: column;*/
+        /*}*/
+
+        .row.flex-grow-1 {
+            flex-grow: 1;
         }
 
-        .nav-wrapper {
-            position: relative;
+        #sidebar {
+            height: 100vh; /* 기본 높이 보장 */
+            height: 100%;
+            /* background-color: rgb(0, 36, 83);
+            color: white; */
         }
 
-        .top-nav {
-            background-color: #002453;
-            color: white;
-            padding: 1rem 1rem;
-            display: flex;
-            justify-content: space-between;
-            /* align-items: center; */
+        /* 아코디언 버튼에 경계선 제거 */
+        .accordion-button {
+            border: none !important;
+            box-shadow: none !important;
+            /* background-color: rgb(17, 18, 90);
+            color: white; */
         }
 
-        .left-group {
-            display: flex;
-            /* ✅ 하단 정렬 */
-            /* align-items: flex-end;  */
-            align-items: center;
-            font-size: large;
-            gap: 3rem;
+        /* .accordion-button.collapsed::after,
+        .accordion-button:not(.collapsed)::after {
+            filter: brightness(0) invert(1);
+            흰색 아이콘
+        } */
+
+        .accordion-item,
+        .accordion-collapse,
+        .accordion-body,
+        .accordion {
+            border: none !important;
+            box-shadow: none !important;
+            outline: none !important;
         }
 
-        .menu-item {
-            cursor: pointer;
-            font-weight: 500;
+        /* 아코디언 선택 시 색상빼기 */
+        .accordion-button:not(.collapsed) {
+            background-color: #ffffff !important;
+            color: inherit; /* 글자색 유지 */
         }
 
-        .brand {
-            font-size: 2rem;
+        /* 해당 페이지 들어가면 글자 강조 */
+        .active-menu {
+            color: #0d6efd !important;
             font-weight: bold;
-            margin-right: 3rem;
         }
 
-        .right-group {
-            display: flex;
-            align-items: end;
-            /* float: right; */
-            gap: 0.5rem;
-            font-size: 0.9rem;
+        a {
+            color: inherit;
         }
 
-        /* 펼쳐지는 메뉴 */
-        .bottom-menu {
-            /* 하단 글 가리지 않기 위함 */
-            position: absolute;
-            background-color: #002453;
+        html {
+            scroll-behavior: smooth;
+        }
+
+        .top-button {
+            position: fixed;
+            bottom: 20px;       /* 아래 여백 */
+            right: 20px;        /* 오른쪽 여백 */
+            width: 48px;
+            height: 48px;
+            background-color: #ffffff;
             color: white;
-            width: 100%;
-            overflow: hidden;
-            max-height: 0;
-            transition: max-height 0.4s ease;
-        }
-
-        .bottom-menu-content {
-            display: flex;
-            padding-bottom: 1em;
-            gap: 2rem;
-            /* justify-content: center; */
-        }
-
-        .menu-column a {
-            color: #ccc;
+            text-align: center;
+            line-height: 48px;
+            border-radius: 50%;
+            font-size: 24px;
+            font-weight: bold;
             text-decoration: none;
-            display: block;
-            margin: 0.3rem 0;
-            font-size: 0.95rem;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+            z-index: 1000;
         }
 
-        .menu-column a:hover {
-            color: #ffd700;
+        .top-button:hover {
+            background-color: #ffffff;
         }
 
-        /* 핵심 hover 조건 유지 */
-        .nav-wrapper:hover .bottom-menu {
-            max-height: 300px;
+        /* 길이조절 */
+        .sideNavi{
+            width: 16em;
+        }
+
+        .content{
+            width: calc(1440px - 16em);
+            /* 가운데 정렬 */
+            margin: 0 auto;
+        }
+
+        .wrapper {
+            min-width: 1440px;
+            margin: 0 auto;
         }
 
     </style>
@@ -179,15 +176,17 @@
 
     <div class="container-fluid">
       
-        <div class="row">
-            <div class="col p-0">
-                <!-- <div th:replace="~{internship/common/adminTopNavi::adminTopNavi}"></div> -->
-            </div>
-        </div>
+       
 
         <div class="row">
-            <div class="col-2 p-0"></div>
-            <div class="col p-0">
+            <div class="col-2 p-0">
+                 <div class="row">
+            <div class="col-auto p-0">
+                <div th:replace="~{internship/common/adminTopNaviTest::adminTopNaviTest}"></div>
+            </div>
+        </div>
+            </div>
+            <div class="col-10 p-0">
                 <!-- 여백용 -->
                 <div class="row">
                     <div class="col my-4"></div>
@@ -221,14 +220,76 @@
                         </div>
                     </div>
                 </div>
+                <div class="row">
+                    <div class="col" id="waitCounselList">
+                        
+                    </div>
+                </div>
 
-
-
+              
 
 
             </div>
             <div class="col-2 p-0"></div>
         </div>
+
+        <div id="counseltemplate1" class="d-none">
+        <div class="accordion-item1">
+            <h2 class="accordion-header" id="heading-TEMPLATE">
+            <button
+                class="accordion-button collapsed "
+                type="button"
+                
+                data-bs-toggle="collapse"
+                data-bs-target="#collapse-TEMPLATE"
+                aria-expanded="false"
+                aria-controls="collapse-TEMPLATE"
+            >
+                <div class="name col-2 d-flex justify-content-center align-items-center">이름</div>
+                <div class="counselDate col-3 d-flex justify-content-center align-items-center">날짜</div>
+                <div class="counselTime col-2 d-flex justify-content-center align-items-center">시간</div>
+                <div class="category col-2 d-flex justify-content-center align-items-center">카테고리</div>
+                <div class="process col-3 d-flex justify-content-center align-items-center">상태</div> 
+            </button>
+            </h2>
+            <div
+            id="collapse-TEMPLATE"
+            class="accordion-collapse collapse"
+            aria-labelledby="heading-TEMPLATE"
+            data-bs-parent="#accordionGroup"
+            >
+            <div class="accordion-body">
+                    <div class="row border">
+                        <div class="col">
+                            <div class="row pt-3">
+                                <div class="col-auto">상담 종류 :</div>
+                                <div class="col-4 counselCategory"> </div>
+                                <div class="col-auto">상담날짜 :</div>
+                                <div class="col-auto counselDate1"></div>
+                                <div class="col counselTime1"></div>
+                            </div>
+                            <div class="row pt-3">
+                                <div class="col-2">추가 기재사항 : </div>
+                                
+                            </div>
+                            <div class="row ps-3 pe-3 pt-2">
+                                <div class ="col border content " ></div>
+                            </div>
+                            
+                        </div>
+                    
+
+                        <div class="row pt-3 pb-3 text-end">
+                        <div class="col">
+                            <button class="btn btn-primary closeBtn" style="border: none; background-color: rgb(17, 18, 90)">닫기</button>
+                        </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
         <!-- 컨테이너 끝 -->
     </div>
 

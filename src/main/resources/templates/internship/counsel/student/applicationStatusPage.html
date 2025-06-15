@@ -135,116 +135,119 @@
 
     
     function renderCounsel() {
-        fetch("/api/internship/counsel/student/findCounselByStudentIdProcess") //여기서 학생의 상담예약 데이터가져오기
-        .then(response => response.json())
-        .then(json => {
+      fetch("/api/internship/counsel/student/findCounselByStudentIdProcess") //여기서 학생의 상담예약 데이터가져오기
+      .then(response => response.json())
+      .then(json => {
+        
+        const listWrap = document.getElementById("counselList"); //아코디언 리스트를 넣을 #counselList를 비움 (초기화)
+        listWrap.innerHTML = "";
+        const group = document.createElement("div");
+        group.classList.add("accordion");
+        group.id = "accordionGroup";
+
+        json.forEach((d, idx) => { //상담예약(d) 데이터의 index를 아코디언에 붙인다? 숫자 붙이기..
+          if(d.counsel.process=="wait" ){
             
-            const listWrap = document.getElementById("counselList"); //아코디언 리스트를 넣을 #counselList를 비움 (초기화)
-            listWrap.innerHTML = "";
-            const group = document.createElement("div");
-            group.classList.add("accordion");
-            group.id = "accordionGroup";
+            const tmpl = document.querySelector("#counseltemplate .accordion-item").cloneNode(true);
 
-            json.forEach((d, idx) => { //상담예약(d) 데이터의 index를 아코디언에 붙인다? 숫자 붙이기..
-                if(d.counsel.process=="cancel"){
-                const tmpl = document.querySelector("#counseltemplate1 .accordion-item1").cloneNode(true);
-                
-                // 아코디언 아이디 부여..
-                const collapseId = `collapse-${idx}`;
-                const headingId = `heading-${idx}`;
-                const button = tmpl.querySelector(".accordion-button");
-                // button.classList.add("myAccordionUnderline");
-                const collapse = tmpl.querySelector(".accordion-collapse");
-                const header = tmpl.querySelector(".accordion-header");
-                button.setAttribute("data-bs-target", `#${collapseId}`);
-                button.setAttribute("aria-controls", collapseId);
-                collapse.id = collapseId;
-                collapse.setAttribute("aria-labelledby", headingId);
-                header.id = headingId;
+            // 아코디언 아이디 부여..
+            const collapseId = `collapse-${idx}`;
+            const headingId = `heading-${idx}`;
+            const button = tmpl.querySelector(".accordion-button");
+            //   button.classList.add("myAccordionUnderline");
+            const collapse = tmpl.querySelector(".accordion-collapse");
+            const header = tmpl.querySelector(".accordion-header");
+            button.setAttribute("data-bs-target", `#${collapseId}`);
+            button.setAttribute("aria-controls", collapseId);
+            collapse.id = collapseId;
+            collapse.setAttribute("aria-labelledby", headingId);
+            header.id = headingId;
 
-                // 데이터 주입
-                tmpl.querySelector(".name").innerText = d.student.name; 
-                tmpl.querySelector(".counselDate").innerText=  d.time.counselDate;
-                tmpl.querySelector(".counselTime").innerText = d.time.counselTime;
-                tmpl.querySelector(".counselDate1").innerText=  d.time.counselDate;
-                tmpl.querySelector(".category").innerText = d.counsel.counselCategory;
-                tmpl.querySelector(".process").innerText = d.counsel.process;
-                tmpl.querySelector(".counselCategory").innerText = d.counsel.counselCategory;
-                tmpl.querySelector(".content").innerText = d.counsel.content;
-                tmpl.querySelector(".counselTime1").innerText = d.time.counselTime;
-                if(d.reason == null){
-                tmpl.querySelector(".cancelReason").innerText =  "학생 요청에 따라 해당 상담이 취소되었습니다.";
-                } else{ tmpl.querySelector(".cancelReason").innerText = d.cancel.content }
-                 
-                
-                tmpl.querySelector(".closeBtn").addEventListener("click", (e) => closeCounsel(e.currentTarget));
+            // 데이터 주입
+            tmpl.querySelector(".name").innerText = d.student.name; 
+            tmpl.querySelector(".counselDate").innerText=  d.time.counselDate;
+            tmpl.querySelector(".counselTime").innerText = d.time.counselTime;
+            tmpl.querySelector(".category").innerText = d.counsel.counselCategory;
+            tmpl.querySelector(".process").innerText = d.counsel.process;
+            tmpl.querySelector(".counselCategory").value = d.counsel.counselCategory;
+            tmpl.querySelector(".content").innerText = d.counsel.content;
+            tmpl.querySelector(".counselId").value = d.counsel.id;
 
-                group.appendChild(tmpl);
+            // 달력/시간 초기화
+            const now = new Date();
+            initCalendarWidget(tmpl, now.getFullYear(), now.getMonth());
 
-                }else if(d.counsel.process=="wait"){
-                const tmpl = document.querySelector("#counseltemplate .accordion-item").cloneNode(true);
+            // 날짜와 시간 자동 선택
+            const dateStr = d.time.counselDate;
+            const timeStr = d.time.counselTime;
 
-                // 아코디언 아이디 부여..
-                const collapseId = `collapse-${idx}`;
-                const headingId = `heading-${idx}`;
-                const button = tmpl.querySelector(".accordion-button");
-                //   button.classList.add("myAccordionUnderline");
-                const collapse = tmpl.querySelector(".accordion-collapse");
-                const header = tmpl.querySelector(".accordion-header");
-                button.setAttribute("data-bs-target", `#${collapseId}`);
-                button.setAttribute("aria-controls", collapseId);
-                collapse.id = collapseId;
-                collapse.setAttribute("aria-labelledby", headingId);
-                header.id = headingId;
+            // renderCalendar 이후에 날짜와 시간 선택 (약간의 딜레이 필요), 그니까 이게 상담데이터에 있는 시간 셀렉...
+            setTimeout(() => {
+            const calendar = tmpl;
+            const dateCell = calendar.querySelector(`.day-cell[data-date='${dateStr}']`);
+            if (dateCell) {
+                selectDate(calendar, dateCell, dateStr);
 
-                // 데이터 주입
-                tmpl.querySelector(".name").innerText = d.student.name; 
-                tmpl.querySelector(".counselDate").innerText=  d.time.counselDate;
-                tmpl.querySelector(".counselTime").innerText = d.time.counselTime;
-                tmpl.querySelector(".category").innerText = d.counsel.counselCategory;
-                tmpl.querySelector(".process").innerText = d.counsel.process;
-                tmpl.querySelector(".counselCategory").value = d.counsel.counselCategory;
-                tmpl.querySelector(".content").innerText = d.counsel.content;
-                tmpl.querySelector(".counselId").value = d.counsel.id;
-
-                // 달력/시간 초기화
-                const now = new Date();
-                initCalendarWidget(tmpl, now.getFullYear(), now.getMonth());
-
-                // 날짜와 시간 자동 선택
-                const dateStr = d.time.counselDate;
-                const timeStr = d.time.counselTime;
-
-                // renderCalendar 이후에 날짜와 시간 선택 (약간의 딜레이 필요), 그니까 이게 상담데이터에 있는 시간 셀렉...
                 setTimeout(() => {
-                const calendar = tmpl;
-                const dateCell = calendar.querySelector(`.day-cell[data-date='${dateStr}']`);
-                if (dateCell) {
-                    selectDate(calendar, dateCell, dateStr);
-
-                    setTimeout(() => {
-                    const timeItem = availableList.find(x => x.counselDate === dateStr && x.counselTime === timeStr);
-                    if (timeItem) {
-                        selectTime(calendar, timeStr, timeItem.id);
-                    }
-                    }, 100);
+                const timeItem = availableList.find(x => x.counselDate === dateStr && x.counselTime === timeStr);
+                if (timeItem) {
+                    selectTime(calendar, timeStr, timeItem.id);
                 }
                 }, 100);
+            }
+            }, 100);
 
-                // 수정 버튼에 this 전달
-                tmpl.querySelector(".updateBtn").addEventListener("click", (e) => updateCounsel(e.currentTarget)); //버튼이 속한 아코디언 안의 모든 정보를 끌어올 수 있다는 소리
-                tmpl.querySelector(".cancelBtn").addEventListener("click", (e) => cancelCounsel(e.currentTarget));
-                tmpl.querySelector(".closeBtn").addEventListener("click", (e) => closeCounsel(e.currentTarget));
+            // 수정 버튼에 this 전달
+            tmpl.querySelector(".updateBtn").addEventListener("click", (e) => updateCounsel(e.currentTarget)); //버튼이 속한 아코디언 안의 모든 정보를 끌어올 수 있다는 소리
+            tmpl.querySelector(".cancelBtn").addEventListener("click", (e) => cancelCounsel(e.currentTarget));
+            tmpl.querySelector(".closeBtn").addEventListener("click", (e) => closeCounsel(e.currentTarget));
 
-                group.appendChild(tmpl);}
-            });
+            group.appendChild(tmpl);
 
-            listWrap.appendChild(group);
-            });
+          }else if(d.counsel.process=="cancel"){
+
+            const tmpl = document.querySelector("#counseltemplate1 .accordion-item1").cloneNode(true);
+          
+            // 아코디언 아이디 부여..
+            const collapseId = `collapse-${idx}`;
+            const headingId = `heading-${idx}`;
+            const button = tmpl.querySelector(".accordion-button");
+            // button.classList.add("myAccordionUnderline");
+            const collapse = tmpl.querySelector(".accordion-collapse");
+            const header = tmpl.querySelector(".accordion-header");
+            button.setAttribute("data-bs-target", `#${collapseId}`);
+            button.setAttribute("aria-controls", collapseId);
+            collapse.id = collapseId;
+            collapse.setAttribute("aria-labelledby", headingId);
+            header.id = headingId;
+
+            // 데이터 주입
+            tmpl.querySelector(".name").innerText = d.student.name; 
+            tmpl.querySelector(".counselDate").innerText=  d.time.counselDate;
+            tmpl.querySelector(".counselTime").innerText = d.time.counselTime;
+            tmpl.querySelector(".counselDate1").innerText=  d.time.counselDate;
+            tmpl.querySelector(".category").innerText = d.counsel.counselCategory;
+            tmpl.querySelector(".process").innerText = d.counsel.process;
+            tmpl.querySelector(".counselCategory").innerText = d.counsel.counselCategory;
+            tmpl.querySelector(".content").innerText = d.counsel.content;
+            tmpl.querySelector(".counselTime1").innerText = d.time.counselTime;
+              
+            if(d.reason == null){
+              tmpl.querySelector(".cancelReason").innerText =  "학생 요청에 따라 해당 상담이 취소되었습니다.";
+            }else{ 
+              tmpl.querySelector(".cancelReason").innerText = d.cancel.content 
+            }
+              
+
+            tmpl.querySelector(".closeBtn").addEventListener("click", (e) => closeCounsel(e.currentTarget));
+            group.appendChild(tmpl);
+            
+          }
+        });
+
+          listWrap.appendChild(group);
+      });
     }
-
-
-  
 
     function initCalendarWidget(container, year, month) {
       // 저번달 보여주기

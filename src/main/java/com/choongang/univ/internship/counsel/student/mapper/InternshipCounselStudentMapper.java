@@ -15,5 +15,5 @@ public interface InternshipCounselStudentMapper {
  public StudentDto findStudentDtoByStudentId(int studentId);
  public void updateCounsel(InternshipCounselDto internshipCounselDto);
  public void cancelCounsel(int counselId);
- 
+ public List<InternshipCounselDto> findWaitCounselByAdministratorId(int administratorId);
 }

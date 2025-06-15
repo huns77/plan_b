@@ -1,6 +1,7 @@
 package com.choongang.univ.internship.isp.admin.controller;
 
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -75,7 +76,7 @@ public class IspAdminController {
         model.addAttribute("recruitList", recruitList);
 
         // 승인된 리스트
-        List<IspRecruitDto> agreeList = ispAdminService.getAgreeRequestsList();
+        List<Map<String,Object>> agreeList = ispAdminService.getAgreeRequestsList();
         model.addAttribute("agreeList", agreeList);
 
         // 반려된 리스트
@@ -86,7 +87,17 @@ public class IspAdminController {
         List<ProfessorDto> profList = ispProfessorService.getProfList();
         model.addAttribute("professorList", profList);
 
+        // 각 실습글에 신청한 학생 정보리스트
+//        List<Map<String, Object>> list = ispAdminService.applyStudentInfo()
+
         return "internship/isp/admin/approvalRequests";
+    }
+
+    // 실습모집현황
+    @RequestMapping("internshipApplicantManagement")
+    public String internshipApplicantManagement(){
+
+        return  "internship/isp/admin/internshipApplicantManagement";
     }
 
 
@@ -99,7 +110,16 @@ public class IspAdminController {
         @RequestParam("recruitId") int recruitId){
             ispAdminService.updateStateAndProf(professorId, recruitId);
 
-            return "redirect:/internship/isp/admin/approvalRequests";
+        return "redirect:/internship/isp/admin/approvalRequests?result=ok";
     }
 
+    // 반려사유입력
+    @RequestMapping("rejectProcess")
+    public String rejectProcess(
+        @RequestParam("comment") String comment,
+        @RequestParam("recruitId") int recruitId
+    ){
+        ispAdminService.inputRejectComment(comment, recruitId);
+        return "redirect:/internship/isp/admin/approvalRequests?result=ok";
+    }
 }
