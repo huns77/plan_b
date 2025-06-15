@@ -22,4 +22,16 @@ public class residenceStudentRentalController {
     public String stCateRentalItemList(){
         return "residence/rental/itemCategoryPage";
     }
+    @RequestMapping("myPage")
+    public String myPage(){
+        return "residence/rental/myPage";
+    }
+    @RequestMapping("myBookmark")
+    public String myBookmark(){
+        return "residence/rental/myBookmark";
+    }
+    @RequestMapping("return")
+    public String returnRentalItem(){
+        return "residence/rental/returnRentalItem";
+    }
 }

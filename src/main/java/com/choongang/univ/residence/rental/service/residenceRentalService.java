@@ -51,6 +51,11 @@ public class residenceRentalService {
     public List<residenceRentalItemDTO> getCategoryItemList(int itemId){
         return residenceRentalMapper.showCategoryItemList(itemId);
     }
+    // 큰카테고리별 작은 카테고리 리스트
+    public List<String> getCategoryListByBigCateId(int id){
+        List<String> cateList = residenceRentalMapper.findCategoryListByBigCateId(id);
+        return cateList;
+    }
     public int getAllItemQuantityByItemName(String name){
         return residenceRentalMapper.showAllItemQuantityByItemName(name);
     }

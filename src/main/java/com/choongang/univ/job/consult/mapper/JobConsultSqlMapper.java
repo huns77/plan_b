@@ -9,6 +9,7 @@ import com.choongang.univ.job.consult.dto.CounselProcessDto;
 import com.choongang.univ.job.consult.dto.CounselRequestSaveDto;
 import com.choongang.univ.job.consult.dto.CounselTypeDto;
 import com.choongang.univ.job.consult.dto.JobCounselorDto;
+import com.choongang.univ.job.consult.dto.StudentFeedbackDto;
 
 @Mapper
 public interface JobConsultSqlMapper {
@@ -18,4 +19,8 @@ public interface JobConsultSqlMapper {
     public JobCounselorDto findCounselorById(int jobCounselorId);
     public CounselTypeDto findTypeById(int counselTypeId);
     public List<Map<String, Object>> selectStudentConsultList(int studentId);
+    //학생피드백
+    public void studentFeedbackSubmit(StudentFeedbackDto studentFeedbackDto);
+    //상담사
+    public List<JobCounselorDto> selectAllCounselors();
 }
