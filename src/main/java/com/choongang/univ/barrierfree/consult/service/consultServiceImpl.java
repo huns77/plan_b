@@ -92,7 +92,7 @@ public class consultServiceImpl {
         }
 
         CounselorDto counselorDto = new CounselorDto();
-        counselorDto.setProfileLink(todayPath + filename);
+        counselorDto.setProfileLink("/uploadFiles/"+todayPath + filename);
 
         return counselorDto;
     }
