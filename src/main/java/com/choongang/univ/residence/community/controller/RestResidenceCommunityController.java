@@ -1,5 +1,8 @@
 package com.choongang.univ.residence.community.controller;
 
+import java.util.HashMap;
+import java.util.Map;
+
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -7,22 +10,75 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("rest/residence/community")
 public class RestResidenceCommunityController {
 
-    @RequestMapping("ArticleLikeChecked")
-    public void ArticleLikeChecked() {}
+    @RequestMapping("articleLikeChecked")
+    public Map<String, Object> ArticleLikeChecked() {
+
+        Map<String, Object> map = new HashMap<>();
+
+        return map;
+
+    }
 
     // [ explanations ]
 
+    // 내가 좋아요를 했는지
+
     //
 
-    @RequestMapping("ArticleLikeUnchecked")
-    public void ArticleLikeUnchecked() {}
+    @RequestMapping("articleLikeUnchecked")
+    public Map<String, Object> ArticleLikeUnchecked() {
+
+        Map<String, Object> map = new HashMap<>();
+
+        return map;
+
+    }
 
     // [ explanations ]
 
+    // 내가 좋아요를 하지 않았는지
+
     //
+
+    @RequestMapping("totalLikeCountOnArticle")
+    public Map<String, Object> totalLikeCountOnArticle() {
+    
+        Map<String, Object> map = new HashMap<>();
+
+        return map;
+
+    }
+
+    // [ explanations ]
+
+    // 게시물의 좋아요 개수 구하기
+
+    //
+
+    @RequestMapping("storeArticle")
+    public Map<String, Object> storeArticle() {
+
+        Map<String, Object> map = new HashMap<>();
+
+        return map;
+
+    }
+
+    // [ explanations ]
+
+    // 새로고침 없이 내 보관함에 게시물 저장하기
+
+    //
+
 
     @RequestMapping("writeComment")
-    public void writeComment() {}
+    public Map<String, Object> writeComment() {
+
+        Map<String, Object> map = new HashMap<>();
+
+        return map;
+
+    }
 
     // [ explanations ]
 
@@ -31,7 +87,13 @@ public class RestResidenceCommunityController {
     //
 
     @RequestMapping("updateComment")
-    public void updateComment() {}
+    public Map<String, Object> updateComment() {
+
+        Map<String, Object> map = new HashMap<>();
+
+        return map;
+
+    }
 
     // [ explanations ]
 
@@ -40,13 +102,35 @@ public class RestResidenceCommunityController {
     //
 
     @RequestMapping("deleteComment")
-    public void deleteComment() {}
+    public Map<String, Object> deleteComment() {
+
+        Map<String, Object> map = new HashMap<>();
+
+        return map;
+
+    }
 
     // [ explanations ]
 
     // 새로고침 없이 댓글 삭제
 
     //
+
+    @RequestMapping("totalCommentCountOnArticle")
+    public Map<String, Object> totalCommentCountOnArticle() {
+
+        Map<String, Object> map = new HashMap<>();
+
+        return map;
+
+    }
+
+    // [ explanations ]
+
+    // 댓글 개수 구하기
+
+    //
+
 
 }
 
