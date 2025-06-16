@@ -135,7 +135,7 @@ const renderChart = function (patient) {
     // console.log('renderChart' + stdId);
     fetch(`/api/hosp/exrelation/personalChart?stdId=${patient['stdId']}`)
         .then(response => response.json())
-        .then(json => {
+        .then(json => { 
             console.log(json);
             const chartStdId = document.getElementById('chartStdId');
             chartStdId.innerText = patient['studentNo'];
