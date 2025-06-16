@@ -238,7 +238,6 @@ public class MemberAuthRestController {
         } else {
 
             BfRegisterDisabilityStudentDto bfRegisterDisabilityStudentDto = memberAuthService.bfStdInfoWithStdLogin(studentDto);
-//            System.out.println("bfRegisterDisabilityStudentDto = " + bfRegisterDisabilityStudentDto);
 
             if (bfRegisterDisabilityStudentDto != null) {
                 session.setAttribute("bfRegisterDisabilityStudentDto", bfRegisterDisabilityStudentDto);
