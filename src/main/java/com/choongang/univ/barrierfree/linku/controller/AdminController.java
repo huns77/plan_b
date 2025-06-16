@@ -4,13 +4,31 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;
 
 @Controller
-@RequestMapping("barrierFree/linku")
+@RequestMapping("/admin/barrierFree")
 public class AdminController {
 
-    @RequestMapping("adminMainPage")
-    public String adminMainPage() {
+    @RequestMapping("linkuStudentManagement")
+    public String linkuStudentManagement() {
 
-        return "barrierFree/linku/adminMainPage";
+        return "barrierFree/linku/admin/linkuStudentManagement";
+    }
+
+    @RequestMapping("linkuNoticeRegistration")
+    public String linkuNoticeRegistration() {
+
+        return "barrierFree/linku/admin/linkuNoticeRegistration";
+    }
+
+    @RequestMapping("linkuNoticeRegistrationProcess")
+    public String linkuNoticeRegistrationProcess() {
+
+        return "redirect:/admin/barrierFree";
+    }
+
+    @RequestMapping("linkuProgramRegistration")
+    public String linkuProgramRegistration() {
+
+        return "barrierFree/linku/admin/linkuProgramRegistration";
     }
 
 }

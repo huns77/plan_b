@@ -105,9 +105,21 @@ public class IspApplicationServiceImpl {
     // 한번에!!! 끝 //////
 
     // 신청서 정보들 담아오기
-    // public List<Map<String, Object>> getStudentApplicationInfoAllData(){
+    public List<Map<String, Object>> getStudentApplicationInfoAllData(int studentApplicationId){
+        List<Map<String, Object>> list = new ArrayList<>();
+        Map<String, Object> map = new HashMap<>();
+        IspStudentApplicationDto ispStudentApplicationDto = ispApplicationSqlMapper.getStudentApplicationInfoByStudentApplicationId(studentApplicationId);
+        List<IspCertificationDto> certificationList = ispApplicationSqlMapper.getCertificationListByStudentApplicationId(studentApplicationId);
+        List<IspLanguageDto> languageList = ispApplicationSqlMapper.getLanguageListByStudentApplicationId(studentApplicationId);
 
-    // }
+        map.put("ispStudentApplicationDto", ispStudentApplicationDto);
+        map.put("certificationList", certificationList);
+        map.put("languageList", languageList);
+
+        list.add(map);
+        
+        return list;
+    }
 
 
 

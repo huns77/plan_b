@@ -62,6 +62,18 @@ public class residenceRentalService {
         List<String> cateList = residenceRentalMapper.findCategoryListByBigCateId(id);
         return cateList;
     }
+
+    // 작은 카테로 큰카테 찾기
+    public residenceRentalItemCategoryDTO getCategoryByDetailedCateId(int id){
+        return residenceRentalMapper.findCategoryByDetailedCateId(id);
+    }
+    public int getRegisterCountByItemName(String name){
+        return residenceRentalMapper.findRegisterCountByItemName(name);
+    }
+    public residenceRentalItemDetailedCategoryDTO getDetailCateDtoByDetailedCateId(int id){
+        return residenceRentalMapper.findDetailCateDtoByDetailedCateId(id);
+    }
+
     public int getAllItemQuantityByItemName(String name){
         return residenceRentalMapper.showAllItemQuantityByItemName(name);
     }
@@ -77,7 +89,7 @@ public class residenceRentalService {
         String middleCategoryName = residenceRentalMapper.findMiddleCategoryByItemId(id);
         int itemQ = residenceRentalMapper.showAllItemQuantityByItemName(itemDTO.getName());
         String img = residenceRentalMapper.showImageByItemId(id);
-        int availableQuantity = residenceRentalMapper.findAvailableCountByDetailedCategoryId(itemDTO.getDetailedCategoryId());
+        int availableQuantity = residenceRentalMapper.findAvailableCountByItemName(itemDTO.getName());
         map.put("availableQ", availableQuantity);
         map.put("itemQ", itemQ);
         map.put("img", img);
@@ -110,8 +122,10 @@ public class residenceRentalService {
 
     // 대여 신청
     public void applyRental(int studentId, int itemId){
-        residenceRentalMapper.createApply(studentId, itemId);
-        residenceRentalMapper.updateStatusToApply(itemId);  // 상태 '대여신청'으로 변경
+        int rentalAvailableItemId = residenceRentalMapper.findRentalAvailableItemIdByItemId(itemId);
+
+        residenceRentalMapper.createApply(studentId, rentalAvailableItemId);
+        residenceRentalMapper.updateStatusToApply(rentalAvailableItemId);  // 상태 '대여신청'으로 변경
     }
 
     // 학생 번호로 기숙사생 번호 찾기
@@ -168,8 +182,12 @@ public class residenceRentalService {
         return list;
     }
 
+    public List<residenceRentalItemDTO> getlItemDtoListByItemName(String name){
+        return residenceRentalMapper.findlItemDtoListByItemName(name);
+    }
+
     // 대여 가능한 물품수
-    public int getAvailableCountByDetailedCategoryId(int id){
-        return residenceRentalMapper.findAvailableCountByDetailedCategoryId(id);
+    public int getAvailableCountByItemName(String name){
+        return residenceRentalMapper.findAvailableCountByItemName(name);
     }
 }

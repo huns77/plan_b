@@ -3,13 +3,16 @@ package com.choongang.univ.barrierfree.community.admin;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import com.choongang.univ.barrierfree.community.feedback.dto.BarrierfreeFeedbackAnswer;
 import com.choongang.univ.barrierfree.community.feedback.dto.BarrierfreeFeedbackDto;
 import com.choongang.univ.barrierfree.community.feedback.service.BarrierfreeFeedbackServiceImpl;
 
@@ -18,7 +21,7 @@ import com.choongang.univ.barrierfree.community.feedback.service.BarrierfreeFeed
 public class BarrierfreeFeedbackManagement {
 
     @Autowired
-    private BarrierfreeFeedbackServiceImpl feedbackServiceImpl;
+    private BarrierfreeFeedbackServiceImpl feedbackService;
 
     @RequestMapping("feedbackManagement")
     public String feedback(Model model,
@@ -28,7 +31,7 @@ public class BarrierfreeFeedbackManagement {
         int pageSize = 10;
         int offset = (page - 1) * pageSize;
 
-        int totalCount = feedbackServiceImpl.getFeedbackTotalCount(searchOption, searchWord);
+        int totalCount = feedbackService.getFeedbackTotalCount(searchOption, searchWord);
         int lastPage = (int) Math.ceil(totalCount / (double) pageSize);
 
         int startPage = ((page - 1) / 5) * 5 + 1;
@@ -36,7 +39,7 @@ public class BarrierfreeFeedbackManagement {
         if (endPage > lastPage)
             endPage = lastPage;
 
-        List<BarrierfreeFeedbackDto> feedbackList = feedbackServiceImpl.getFeedbackListPage(offset, pageSize,
+        List<Map<String, Object>> feedbackList = feedbackService.getFeedbackListPage(offset, pageSize,
                 searchOption, searchWord);
 
         String searchQuery = "";
@@ -59,15 +62,41 @@ public class BarrierfreeFeedbackManagement {
     }
 
     @RequestMapping("readFeedback")
-        public String readNotice(Model model, 
-            @RequestParam("id") int id
-        ) {
+    public String readNotice(Model model,
+            @RequestParam("id") int id) {
 
-        BarrierfreeFeedbackDto feedbackData = feedbackServiceImpl.getFeedback(id);
+        BarrierfreeFeedbackDto feedbackData = feedbackService.getFeedback(id);
+        BarrierfreeFeedbackAnswer answerData = feedbackService.getAnswerByFeedbackId(id);
 
         model.addAttribute("feedbackData", feedbackData);
+        model.addAttribute("answer", answerData); // null일 수도 있다
 
         return "barrierfree/community/admin/readFeedback";
+    }
+
+    @RequestMapping("writeAnswer")
+    public String writeAnswer(@RequestParam("feedbackId") int feedbackId,
+            @RequestParam("content") String content) {
+        BarrierfreeFeedbackAnswer answerDto = new BarrierfreeFeedbackAnswer();
+        answerDto.setFeedbackId(feedbackId);
+        answerDto.setContent(content);
+
+        feedbackService.registerAnswer(answerDto);
+
+        return "redirect:/admin/barrierFree/readFeedback?id=" + feedbackId;
+    }
+
+    @RequestMapping("deleteAnswer")
+    public String deleteAnswer(@RequestParam("id") int answerId, @RequestParam("feedbackId") int feedbackId) {
+        feedbackService.deleteAnswer(answerId);
+        return "redirect:/admin/barrierFree/readFeedback?id=" + feedbackId;
+    }
+
+    @RequestMapping("updateAnswer")
+    public String updateAnswer(@ModelAttribute BarrierfreeFeedbackAnswer answerDto,
+            @RequestParam("feedbackId") int feedbackId) {
+        feedbackService.updateAnswer(answerDto);
+        return "redirect:/admin/barrierFree/readFeedback?id=" + feedbackId;
     }
 
 }

@@ -3,6 +3,7 @@ package com.choongang.univ.barrierfree.community.feedback.controller;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -42,8 +43,7 @@ public class BarrierfreeFeedbackController {
         if (endPage > lastPage)
             endPage = lastPage;
 
-        List<BarrierfreeFeedbackDto> feedbackList = feedbackService.getFeedbackListPage(offset, pageSize, searchOption,
-                searchWord);
+        List<Map<String, Object>> feedbackList = feedbackService.getFeedbackListPage(offset, pageSize, searchOption, searchWord);
 
         String searchQuery = "";
         if (searchOption != null)

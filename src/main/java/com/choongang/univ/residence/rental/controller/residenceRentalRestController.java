@@ -1,6 +1,7 @@
 package com.choongang.univ.residence.rental.controller;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -46,5 +47,31 @@ public class residenceRentalRestController {
     public List<Map<String, Object>> renderAllItemList(){
         List<Map<String, Object>> mapList = new ArrayList<>();
         return mapList;
+    }
+
+    @RequestMapping("renderItemListInAdminMain")
+    public List<Map<String, Object>> renderItemListInAdminMain(){
+        List<Map<String, Object>> list = new ArrayList<>();
+        List<residenceRentalItemDTO> allItemList = residenceRentalService.getAllItemList();
+        for(residenceRentalItemDTO i : allItemList){
+            System.out.println(i);
+            residenceRentalItemCategoryDTO bigCateDto = residenceRentalService.getCategoryByDetailedCateId(i.getDetailedCategoryId());
+            Map<String, Object> map = new HashMap<>();
+            map.put("bigCate", bigCateDto.getName());  // 대분류 이름
+            residenceRentalItemDetailedCategoryDTO detailCateDto = residenceRentalService.getDetailCateDtoByDetailedCateId(i.getDetailedCategoryId());
+            map.put("detailCate", detailCateDto.getName());
+            int itemCount = residenceRentalService.getRegisterCountByItemName(i.getName());
+            map.put("itemCount", itemCount);
+            map.put("itemDto", i);
+            list.add(map);
+        }
+        return list;
+    }
+
+    // 작은표 리스트
+    @RequestMapping("renderItemInfo")
+    public List<residenceRentalItemDTO> renderItemInfo(@RequestParam("name")String name){
+        List<residenceRentalItemDTO> itemList = residenceRentalService.getlItemDtoListByItemName(name);
+        return itemList;
     }
 }
