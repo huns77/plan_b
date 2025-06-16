@@ -7,7 +7,7 @@ import lombok.Data;
 @Data
 public class LeAnswerSubmissionDto {
     private Integer id;
-    private Integer enrollmentId;
+    private Integer studentId;
     private Integer questionId;
     private String answer;
     private LocalDateTime createdAt;

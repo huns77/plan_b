@@ -27,6 +27,6 @@ public interface LeEduAdminSqlMapper {
     public List<LeLectureSectionDto> getAllLectureSectionListByLectureId(int lectureId);
     public void registerLectureSection(LeLectureSectionDto leLectureSectionDto);
 
-    public List<LeLectureTimeDto> getLeLectureTimeListBySectionId(int sectionId);
+    public List<LeLectureTimeDto> getLectureTimeListBySectionId(int sectionId);
     public void registerLectureTime(LeLectureTimeDto leLectureTimeDto);
 }
