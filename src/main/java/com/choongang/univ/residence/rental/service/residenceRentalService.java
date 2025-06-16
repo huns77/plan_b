@@ -1,5 +1,8 @@
 package com.choongang.univ.residence.rental.service;
 
+import java.sql.Timestamp;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -7,6 +10,9 @@ import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.choongang.univ.portal.dto.StudentDto;
+import com.choongang.univ.residence.main.dto.ResidenceRoomDto;
+import com.choongang.univ.residence.main.dto.ResidenceStudentDto;
 import com.choongang.univ.residence.rental.dto.residenceRentalItemCategoryDTO;
 import com.choongang.univ.residence.rental.dto.residenceRentalItemDTO;
 import com.choongang.univ.residence.rental.dto.residenceRentalItemDetailedCategoryDTO;
@@ -71,6 +77,8 @@ public class residenceRentalService {
         String middleCategoryName = residenceRentalMapper.findMiddleCategoryByItemId(id);
         int itemQ = residenceRentalMapper.showAllItemQuantityByItemName(itemDTO.getName());
         String img = residenceRentalMapper.showImageByItemId(id);
+        int availableQuantity = residenceRentalMapper.findAvailableCountByDetailedCategoryId(itemDTO.getDetailedCategoryId());
+        map.put("availableQ", availableQuantity);
         map.put("itemQ", itemQ);
         map.put("img", img);
         map.put("itemName", itemDTO.getName());
@@ -98,5 +106,70 @@ public class residenceRentalService {
     // 즐찾취소
     public void cancleBookmark(int studentId, int itemId){
         residenceRentalMapper.cancleBookmark(studentId, itemId);
+    }
+
+    // 대여 신청
+    public void applyRental(int studentId, int itemId){
+        residenceRentalMapper.createApply(studentId, itemId);
+        residenceRentalMapper.updateStatusToApply(itemId);  // 상태 '대여신청'으로 변경
+    }
+
+    // 학생 번호로 기숙사생 번호 찾기
+    public ResidenceStudentDto getResidenceStudentDtoByStId(int id){
+        return residenceRentalMapper.findResidenceStudentIdByStId(id);
+    }
+
+    // 학생 번호로 학생 인포 가져오기
+    public StudentDto getStudentInfoByStudentId(int id){
+        return residenceRentalMapper.findStudentInfoByStudentId(id);
+    }
+
+    // 학생 번호로 기숙사방 번호 가져오기
+    public ResidenceRoomDto getRoomDtoByStudentId(int id){
+        return residenceRentalMapper.findRoomDtoByStudentId(id);
+    }
+
+    public residenceRentalItemDTO getItemDtoByItemId(int id){
+        return residenceRentalMapper.findItemDtoByItemId(id);
+    }
+
+    // 즐찾 아이템 가져오기
+    public List<residenceRentalItemDTO> getMyBookmarkItemByStIdLimit(int id){  // 4개
+        return residenceRentalMapper.findMyBookmarkItemByStIdLimit(id);
+    }
+    public List<residenceRentalItemDTO> getMyBookmarkItemByStId(int id){  // 다
+        return residenceRentalMapper.findMyBookmarkItemByStId(id);
+    }
+
+    // 학생 대여 테이블
+    public List<Map<String, Object>> getStudentRentalTableByResiStudentId(int id){
+        List<Map<String, Object>> rentalList = residenceRentalMapper.findStudentRentalItemByResiStudentId(id);
+
+        List<Map<String, Object>> list = new ArrayList<>();
+
+        for (Map<String, Object> rentalItem : rentalList) {
+            String itemName = (String) rentalItem.get("item_name");
+            int limitHours = (int)rentalItem.get("limit_hours");
+            int point = (int) rentalItem.get("point");
+            String status = (String) rentalItem.get("status");
+            
+            // ✅ Timestamp -> LocalDateTime으로 변환
+            Timestamp ts = (Timestamp) rentalItem.get("applied_at");
+            LocalDateTime appliedAt = ts.toLocalDateTime();
+
+            Map<String, Object> map = new HashMap<>();
+            map.put("itemName", itemName);
+            map.put("limitHours", limitHours);
+            map.put("point", point);
+            map.put("status", status);
+            map.put("appliedAt", appliedAt);
+            list.add(map);
+        }
+        return list;
+    }
+
+    // 대여 가능한 물품수
+    public int getAvailableCountByDetailedCategoryId(int id){
+        return residenceRentalMapper.findAvailableCountByDetailedCategoryId(id);
     }
 }
