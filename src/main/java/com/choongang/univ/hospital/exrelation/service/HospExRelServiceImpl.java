@@ -1,6 +1,6 @@
 package com.choongang.univ.hospital.exrelation.service;
 
-import com.choongang.univ.hospital.dto.HospPTDto;
+import com.choongang.univ.hospital.dto.HospPtDto;
 import com.choongang.univ.hospital.dto.HospPTWithStudentDto;
 import com.choongang.univ.hospital.exrelation.mapper.HospExRelSqlMapper;
 import lombok.RequiredArgsConstructor;
@@ -17,12 +17,13 @@ public class HospExRelServiceImpl implements  HospExRelService{
     private final HospExRelSqlMapper hospExRelSqlMapper;
 
     @Override
-    public List<HospPTDto> getWaitingPTList() {
+    public List<HospPtDto> getWaitingPTList() {
         return hospExRelSqlMapper.selectWaitingHospPTList();
     }
 
     @Override
     public List<HospPTWithStudentDto> getWaitingHospPTStudentList() {
-        return hospExRelSqlMapper.selectWaitingHospPTStudentList();
+//        return hospExRelSqlMapper.selectWaitingHospPTStudentList();
+        return List.of();
     }
 }
