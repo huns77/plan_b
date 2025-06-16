@@ -117,6 +117,11 @@ public class JobCareerStudentServiceImpl {
         jobCareerStudentMapper.registerApplication(resumeId, recruitmentId);
     }
 
+    // 특정 공고 상세 조회
+    public Map<String,Object> findRecruitmentDetailInfoById(int recruitmentId) {
+        return jobCareerStudentMapper.findRecruitmentDetailInfoById(recruitmentId);
+    }
+
 
 
     // 이거는 날짜 T나오는거 삭제하려고 적어둠.. 파라미터로 날짜값 받는 코드 추가해야할 거 같음..
