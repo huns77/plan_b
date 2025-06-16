@@ -52,7 +52,7 @@ public class ResidenceManageController {
     @RequestMapping("/roomRecruits")
     public String roomRecruitPage(Model model) {
         List<ResidenceApplicationScheduleDto> schedules = manageService.getApplicationSchedules(1);
-        List<ResidenceRoomTypeDto> roomTypes = manageService.getRoomTypes();
+        List<ResidenceRoomTypeDto> roomTypes = manageService.getRoomTypes("M");
 
         model.addAttribute("schedules", schedules);
         model.addAttribute("roomTypes", roomTypes);
