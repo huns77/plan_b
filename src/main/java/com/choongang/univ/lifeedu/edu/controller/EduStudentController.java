@@ -83,10 +83,15 @@ public class EduStudentController {
         return "lifeedu/edu/student/refundLecturePage";
     }
     
-    @RequestMapping("classroom/examPage") 
+    @RequestMapping("education/classroom/examPage") 
     public String examPage(
-        @RequestParam("examId") int examId
+        Model model,
+        @RequestParam("examId") int examId,
+        @RequestParam("studentId") int studentId
     ) {
+        Map<String, Object> getExamData = leEduStudentService.getExamLectureData(examId);
+
+        model.addAttribute("getExamData", getExamData);
         return "lifeedu/edu/student/examPage";
     }
 }
