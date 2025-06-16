@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.choongang.univ.job.reserve.mapper.JobResereveAdminSqlMapper">
+    <select id="findAllColleges">
+        SELECT * FROM job_college jc
+        ORDER BY jc.id ASC
+    </select>
+    <select id="selectBuildingsByCollegeId">
+        SELECT * FROM job_building jb
+        WHERE college_id = #{collegeId}
+        ORDER BY jb.id ASC
+    </select>
+    <select id="selectCollegeNameByBuildingId">
+        SELECT jc.name
+        FROM job_building jb
+        JOIN job_college jc ON jb.college_id = jc.id
+        WHERE jb.id = #{buildingId}
+    </select>
+    <insert id="insertRoom" parameterType="com.choongang.univ.job.reserve.dto.JobRoomDto">
+        <selectKey keyProperty="id" resultType="int" order="AFTER">
+            SELECT LAST_INSERT_ID()
+        </selectKey>
+        INSERT INTO job_room (
+            building_id,
+            name,
+            capacity,
+            img_link,
+            room_floor,
+            status,
+            area,
+            hori,
+            vert,
+            height,
+            note,
+            facility_fee,
+            description
+        ) VALUES (
+            #{buildingId},
+            #{name},
+            #{capacity},
+            #{imgLink},
+            #{roomFloor},
+            #{status},
+            #{area},
+            #{hori},
+            #{vert},
+            #{height},
+            #{note},
+            #{facilityFee},
+            #{description}
+        )
+    </insert>
+    <update id="updateRoomImage">
+        UPDATE job_room
+        SET img_link = #{imgLink}
+        WHERE id = #{id}
+    </update>
+    <insert id="insertRoomImage">
+        INSERT INTO job_room_image (room_id, img_link)
+        VALUES (#{roomId}, #{imgLink})
+    </insert>
+    <select id="getBuildingByCollegeId">
+        SELECT * FROM job_building jb
+        WHERE jb.college_id=#{collegeId}
+        ORDER BY jb.id ASC        
+    </select>
+    <select id="getRoomsByBuildingMapper">
+        SELECT * FROM job_room jr
+        WHERE jr.building_id=#{buildingId}        
+        ORDER BY jr.id ASC        
+    </select>
+    <select id="selectRoomWithBuilding" resultType="map">
+        SELECT 
+            jr.*, 
+            jb.name AS buildingName,
+            CASE jr.status
+            WHEN '1' THEN '일반강의실'
+            WHEN '2' THEN '세미나실'
+            WHEN '3' THEN '실습실'
+            ELSE '기타'
+            END AS statusName
+        FROM job_room jr
+        INNER JOIN job_building jb ON jr.building_id = jb.id
+            <where>
+                <if test="collegeId != null and collegeId != ''">
+                AND jb.college_id = #{collegeId}
+                </if>
+                <if test="buildingId != null and buildingId != ''">
+                AND jr.building_id = #{buildingId}
+                </if>
+                <if test="roomId != null and roomId != ''">
+                AND jr.id = #{roomId}
+                </if>
+                <if test="status != null and status != ''">
+                AND jr.status = #{status}
+                </if>
+            </where>
+    ORDER BY jr.id DESC
+    </select>
+    <select id="roomListAndBuildingName" resultType="map">
+        SELECT 
+            jr.*, 
+            jb.name AS buildingName,
+            CASE jr.status
+                WHEN '1' THEN '일반강의실'
+                WHEN '2' THEN '세미나실'
+                WHEN '3' THEN '실습실'
+                ELSE '기타'
+            END AS statusName
+        FROM job_room jr
+        INNER JOIN job_building jb ON jr.building_id = jb.id  
+        ORDER BY jr.id DESC
+    </select>
+
+</mapper>
