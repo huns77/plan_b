@@ -132,4 +132,8 @@ public class ResidenceManageServiceImpl {
             }
         }
     }
+
+    public List<Map<String, Object>> getAllRoomAssignments(int year, String term, int scheduleId, int roomTypeId, int page) {
+        return manageSqlMapper.findAllRoomAssignments(year, term, scheduleId, roomTypeId, (page - 1) * PAGE_COUNT, PAGE_COUNT);
+    }
 }
