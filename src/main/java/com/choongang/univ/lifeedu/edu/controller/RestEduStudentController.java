@@ -6,12 +6,15 @@ import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.choongang.univ.lifeedu.edu.dto.LeAnswerSubmissionDto;
 import com.choongang.univ.lifeedu.edu.dto.LeEnrollmentDto;
 import com.choongang.univ.lifeedu.edu.dto.LeExamDto;
+import com.choongang.univ.lifeedu.edu.dto.LeQuestionDto;
 import com.choongang.univ.lifeedu.edu.dto.LeRefundDto;
 import com.choongang.univ.lifeedu.edu.service.LeEduStudentServiceImpl;
 
@@ -147,12 +150,26 @@ public class RestEduStudentController {
         return leEduStudentService.getLectureExamList(enrollmentId);
     }
     
-    // @RequestMapping("showRealExamPage")
-    // public Map<String, Object> showRealExamPage(@RequestParam("examId") int examId) {
-    //     Map<String, Object> map = new HashMap<>();
+    // 시험 문제들 
+    @RequestMapping("getExamQuestion")
+    public List<LeQuestionDto> getExamQuestion(@RequestParam("examId") int examId) {
+        return leEduStudentService.getExamQuestionList(examId);
+    }
 
-    //     map.put("result", "success");
+    // 시험 문제 답안 제출
+    @RequestMapping("submitExam")
+    public void submitExam(
+        @RequestBody List<LeAnswerSubmissionDto> answerList
+    ) {
 
-    //     return map;
-    // }
+        // for (LeAnswerSubmissionDto dto : answerList) {
+        //     System.out.println("✅ 받은 답안: " + dto);
+        // }
+        leEduStudentService.insertExamAnswer(answerList);
+    }
+
+    @RequestMapping("getEnrollmentData")
+    public LeEnrollmentDto getEnrollmentData(@RequestParam("examId") int examId) {
+        return leEduStudentService.getEnrollmentData(examId);
+    }    
 }

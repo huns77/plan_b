@@ -58,4 +58,16 @@ public class BarrierfreeFeedbackManagement {
         return "barrierfree/community/admin/feedbackManagement";
     }
 
+    @RequestMapping("readFeedback")
+        public String readNotice(Model model, 
+            @RequestParam("id") int id
+        ) {
+
+        BarrierfreeFeedbackDto feedbackData = feedbackServiceImpl.getFeedback(id);
+
+        model.addAttribute("feedbackData", feedbackData);
+
+        return "barrierfree/community/admin/readFeedback";
+    }
+
 }

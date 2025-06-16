@@ -1,10 +1,7 @@
 package com.choongang.univ.residence.main.controller;
 
 import com.choongang.univ.portal.dto.AdministrationDto;
-import com.choongang.univ.residence.main.dto.ResidenceApplicationDto;
-import com.choongang.univ.residence.main.dto.ResidenceRoomRecruitDto;
-import com.choongang.univ.residence.main.dto.ResidenceApplicationScheduleDto;
-import com.choongang.univ.residence.main.dto.ResidenceBuildingDto;
+import com.choongang.univ.residence.main.dto.*;
 import com.choongang.univ.residence.main.service.ResidenceManageServiceImpl;
 import jakarta.servlet.http.HttpSession;
 import lombok.extern.slf4j.Slf4j;
@@ -64,6 +61,12 @@ public class ResidenceManageRestController {
         manageService.setRoomsType(roomTypeId, roomIdList);
 
         return Map.of();
+    }
+
+    @GetMapping("roomTypes")
+    public Map<String, Object> getRoomTypes(@RequestParam(value = "gender", required = false) String gender) {
+        List<ResidenceRoomTypeDto> roomTypes = manageService.getRoomTypes(gender);
+        return Map.of("result", roomTypes);
     }
 
     @GetMapping("schedules")
@@ -168,5 +171,17 @@ public class ResidenceManageRestController {
         manageService.addRoomAssignment(request);
 
         return Map.of();
+    }
+
+    @GetMapping("roomAssignments")
+    public Map<String, Object> getRoomAssignments(
+            @RequestParam(value = "year", required = false, defaultValue = "0") int year,
+            @RequestParam(value = "term", required = false) String term,
+            @RequestParam(value = "scheduleId", required = false, defaultValue = "0") int scheduleId,
+            @RequestParam(value = "roomTypeId", required = false, defaultValue = "0") int roomTypeId,
+            @RequestParam(value = "page", required = false, defaultValue = "1") int page) {
+        List<Map<String, Object>> assignments = manageService.getAllRoomAssignments(year, term, scheduleId, roomTypeId, page);
+
+        return Map.of("result", assignments);
     }
 }
