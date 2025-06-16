@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import com.choongang.univ.portal.dto.StudentDto;
+import com.choongang.univ.residence.community.dto.ResidenceCommunityAllArticleLogDto;
 import com.choongang.univ.residence.community.dto.ResidenceCommunityArticleOf1stBoardDto;
 import com.choongang.univ.residence.community.dto.ResidenceCommunityArticleOf2ndBoardDto;
 import com.choongang.univ.residence.community.dto.ResidenceCommunityArticleOf3rdBoardDto;
@@ -465,10 +466,14 @@ public class ResidenceCommunityController {
 
             residenceCommunityService.writeArticleOn1stBoard(residenceCommunityArticleOf1stBoardDto);
 
-            System.out.println(residenceCommunityArticleOf1stBoardDto.getId());
-            System.out.println(residenceCommunityArticleOf1stBoardDto.getCreatedAt());
+            ResidenceCommunityAllArticleLogDto residenceCommunityAllArticleLogDto = new ResidenceCommunityAllArticleLogDto();
 
-            // int articleId = 
+            residenceCommunityAllArticleLogDto.setResidenceCommunityBoardId(boardId); // 코드의 통일성을 원한다면 selectKey 이후 get~~() 쓰면 됨....
+            residenceCommunityAllArticleLogDto.setResidenceCommunityArticleId(residenceCommunityArticleOf1stBoardDto.getId());
+            residenceCommunityAllArticleLogDto.setResidenceCommunityUserId(residenceCommunityArticleOf1stBoardDto.getResidenceCommunityUserId());
+            residenceCommunityAllArticleLogDto.setCreatedAt(residenceCommunityArticleOf1stBoardDto.getCreatedAt());
+
+            residenceCommunityService.writeLogAboutArticle(residenceCommunityAllArticleLogDto);
 
         } else if (boardId == 2) {
 
@@ -485,6 +490,15 @@ public class ResidenceCommunityController {
 
             residenceCommunityService.writeArticleOn2ndBoard(residenceCommunityArticleOf2ndBoardDto);
 
+            ResidenceCommunityAllArticleLogDto residenceCommunityAllArticleLogDto = new ResidenceCommunityAllArticleLogDto();
+
+            residenceCommunityAllArticleLogDto.setResidenceCommunityBoardId(boardId); // 코드의 통일성을 원한다면 selectKey 이후 get~~() 쓰면 됨....
+            residenceCommunityAllArticleLogDto.setResidenceCommunityArticleId(residenceCommunityArticleOf2ndBoardDto.getId());
+            residenceCommunityAllArticleLogDto.setResidenceCommunityUserId(residenceCommunityArticleOf2ndBoardDto.getResidenceCommunityUserId());
+            residenceCommunityAllArticleLogDto.setCreatedAt(residenceCommunityArticleOf2ndBoardDto.getCreatedAt());
+
+            residenceCommunityService.writeLogAboutArticle(residenceCommunityAllArticleLogDto);
+
         } else if (boardId == 3) {
 
             ResidenceCommunityArticleOf3rdBoardDto residenceCommunityArticleOf3rdBoardDto = new ResidenceCommunityArticleOf3rdBoardDto();
@@ -499,6 +513,15 @@ public class ResidenceCommunityController {
             residenceCommunityArticleOf3rdBoardDto.setIsMemberRecruitingEnded(isMemberRecruitingEnded);
 
             residenceCommunityService.writeArticleOn3rdBoard(residenceCommunityArticleOf3rdBoardDto);
+
+            ResidenceCommunityAllArticleLogDto residenceCommunityAllArticleLogDto = new ResidenceCommunityAllArticleLogDto();
+
+            residenceCommunityAllArticleLogDto.setResidenceCommunityBoardId(boardId); // 코드의 통일성을 원한다면 selectKey 이후 get~~() 쓰면 됨....
+            residenceCommunityAllArticleLogDto.setResidenceCommunityArticleId(residenceCommunityArticleOf3rdBoardDto.getId());
+            residenceCommunityAllArticleLogDto.setResidenceCommunityUserId(residenceCommunityArticleOf3rdBoardDto.getResidenceCommunityUserId());
+            residenceCommunityAllArticleLogDto.setCreatedAt(residenceCommunityArticleOf3rdBoardDto.getCreatedAt());
+
+            residenceCommunityService.writeLogAboutArticle(residenceCommunityAllArticleLogDto);
 
         }
 
