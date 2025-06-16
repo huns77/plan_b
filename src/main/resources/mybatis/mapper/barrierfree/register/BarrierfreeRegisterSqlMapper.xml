@@ -22,6 +22,10 @@
         SELECT * FROM bf_register_disability_student WHERE find_std_id = #{findStdId}
     </select>
 
+    <select id="findHelperByFindStdId" parameterType="int">
+        SELECT * FROM bf_register_helper_student WHERE find_std_id = #{findStdId} LIMIT 1
+    </select>
+
     <insert id="createAskHelper" useGeneratedKeys="true" keyProperty="id">
         INSERT INTO bf_register_ask_helper(
             ds_id,
@@ -88,6 +92,18 @@
         INNER JOIN bf_register_disability_level brdl ON brdi.level_id = brdl.id 
         INNER JOIN student s ON s.id = brds.find_std_id
         WHERE brds.id = #{dsId}
+    </select>
+
+    <select id="forMatchingModalMap" resultType="map" parameterType="int">
+        SELECT brhm.id AS matching_id, s1.name AS ds_name, s2.name AS hs_name, brmi.day_of_week, brmi.start_time, brmi.end_time
+        FROM bf_register_helper_matching brhm
+        INNER JOIN bf_register_matching_info brmi ON brmi.matching_id = brhm.id
+        INNER JOIN bf_register_ask_helper brah ON brah.id = brhm.ds_request_id
+        INNER JOIN bf_register_disability_student brds  ON brah.ds_id = brds.id
+        INNER JOIN bf_register_helper_student brhs ON brhs.id = brhm.helper_id
+        INNER JOIN student s1 ON s1.id = brds.find_std_id
+        INNER JOIN student s2 ON s2.id = brhs.find_std_id
+        WHERE matching_id = #{id}
     </select>
 
     <select id="forDsMatching" resultType="map">
@@ -162,6 +178,7 @@
         SET helper_status = '현재 활동중'
         WHERE id = #{id}
     </update>
+
 
     <select id="findMatchingList" resultType="map">
     SELECT brhm.id AS matching_id,
@@ -306,6 +323,19 @@
     INNER JOIN student s ON brhs.find_std_id = s.id
     INNER JOIN department d ON s.major = d.id
     WHERE helper_status = '활동 정지'
+    </select>
+
+    <select id = "nowHelperList" resultType="map">
+    SELECT 
+    brhs.id,
+    s.name AS std_name,
+    s.student_no,
+    d.name AS major_name,
+    s.phone
+    FROM bf_register_helper_student brhs 
+    INNER JOIN student s ON brhs.find_std_id = s.id
+    INNER JOIN department d ON s.major = d.id
+    WHERE helper_status = '현재 활동중'
     </select>
     
 

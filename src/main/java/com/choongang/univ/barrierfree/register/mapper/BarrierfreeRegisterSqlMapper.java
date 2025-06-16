@@ -82,6 +82,18 @@ public interface BarrierfreeRegisterSqlMapper {
 
     public List<Map<String, Object>> blackHelperList();
 
+    public BfRegisterHelperStudentDto findHelperByFindStdId(@Param("findStdId") int findStdId);
+
+    public List<Map<String, Object>> nowHelperList();
+
+    public List<Map<String, Object>> forMatchingModalMap(@Param("id") int id);
+
+
+
+    //     <select id="findHelperByFindStdId" parameterType="int">
+    //     SELECT * FROM bf_register_helper_student WHERE find_std_id = #{findStdId} LIMIT 1
+    // </select>
+
     // <select id="blackHelperList" resultType="map">
     // SELECT 
     // brhs.id,

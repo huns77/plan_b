@@ -55,6 +55,12 @@ public interface residenceRentalMapper {
     public String findBigCategoryItemId(int id);
     public List<String> findImgsByitemId(int id);
 
+    // 작은카테로 큰카테 찾기
+    public residenceRentalItemCategoryDTO findCategoryByDetailedCateId(int id);
+    public residenceRentalItemDetailedCategoryDTO findDetailCateDtoByDetailedCateId(int id);
+
+    public int findRegisterCountByItemName(String name);
+
     // 즐찾 여부
     public int isStudentLikeItemOrNot(@Param("studentId")int studentId, @Param("itemId")int itemId);
     // 즐찾 추가

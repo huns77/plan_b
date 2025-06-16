@@ -20,6 +20,7 @@ public class PracticeCategoryController {
 public String showRecruitWritePage(Model model) {
     List<PracticeCategoryDto> practiceCategoryList = practiceCategoryService.getAllCategory();
     model.addAttribute("practiceCategoryList", practiceCategoryList);
+    model.addAttribute("isEdit", false);
     return "internship/group/recruit/writeRecruitArticlePage";
     }
 }

@@ -109,4 +109,33 @@
         SELECT category_id FROM residence_convenience WHERE id = #{convenienceId}
     </select>
 
+    <!-- 카테고리별 시설 조회 -->
+    <select id="getConveniencesByCategory" resultType="com.choongang.univ.residence.convenience.dto.ResidenceConvenienceDto">
+        SELECT * FROM residence_convenience WHERE category_id = #{categoryId}
+    </select>
+
+    <!-- 이미지 최대 3개 -->
+    <select id="getTopImagesByConvenienceId" resultType="string">
+        SELECT link FROM residence_convenience_picture
+        WHERE convenience_id = #{id}
+        ORDER BY created_at ASC
+        LIMIT 3
+    </select>
+
+    <!-- 최신 리뷰 1개 -->
+    <select id="getLatestReviewByConvenienceId" resultType="com.choongang.univ.residence.convenience.dto.ResidenceConvenienceReviewDto">
+        SELECT * FROM residence_convenience_review
+        WHERE convenience_id = #{id}
+        ORDER BY created_at DESC
+        LIMIT 1
+    </select>
+
+    <!-- 특정 시설의 평균 평점 -->
+    <select id="getAverageRateByConvenienceId" resultType="double">
+    SELECT IFNULL(ROUND(AVG(rate), 1), 0)
+    FROM residence_convenience_review
+    WHERE convenience_id = #{id}
+    </select>
+
+
 </mapper>

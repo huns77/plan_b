@@ -6,8 +6,11 @@ import java.util.Map;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
+import com.choongang.univ.job.program.dto.JobProgramAttendanceDetailDto;
+import com.choongang.univ.job.program.dto.JobProgramAttendanceDto;
 import com.choongang.univ.job.program.dto.JobProgramAttendanceStatusCodeDto;
 import com.choongang.univ.job.program.dto.JobProgramCategoryDto;
+import com.choongang.univ.job.program.dto.JobProgramDailyLectureDto;
 import com.choongang.univ.job.program.dto.JobProgramDetailImageDto;
 import com.choongang.univ.job.program.dto.JobProgramDto;
 import com.choongang.univ.job.program.dto.JobProgramGradeLevelDto;
@@ -73,6 +76,18 @@ public interface JobProgramMapper {
     public List<JobProgramDto> findAllPrograms();
 
 
+
+
+    // 4.[관리자]출석 상세 관리
+    // 출석 상세 정보 조회
+    List<JobProgramAttendanceDetailDto> findAttendanceDetails(
+        @Param("programId") int programId,
+        @Param("dailyLectureId") int dailyLectureId
+    );
+
+    // 4.[관리자]출석 상세 관리
+    // 출석 회차 정보 조회
+    List<JobProgramDailyLectureDto> findLectureListByProgramId(@Param("programId") int programId);
 
 
 }

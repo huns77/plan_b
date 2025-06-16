@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="kr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
+    <link rel="stylesheet" th:href="@{/job/public/css/job.css}" />
+
+    <title>취창업센터 관리자 메인 페이지</title>
+    <style>
+        /* .topWrapper {
+            width: 1440px;
+            margin: 0 auto;
+            
+        }
+     */
+
+    .filter {
+        border: 1px solid #dee2e6;
+        padding: 1rem;
+        background-color: #f8f9fa;
+        
+        /* width: auto; */
+        /* border-radius: 0.5rem; */
+    }
+
+.search {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 38px;
+    /* padding: 0 0.75rem; */
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #ffffff;
+    background-color: #4a5a87; /* 보라 회색 */
+    border: 1px solid #3c4a6b;
+    /* border-radius: 0.375rem; */
+    cursor: pointer;
+    transition: background-color 0.2s, border-color 0.2s;
+}
+
+.search:hover {
+    background-color: #3c4a6b;  /* hover 시 조금 더 진하게 */
+    border-color: #2e3a56;
+}
+
+.no-radius {
+    border-radius: 0 !important;    
+}    
+    </style>
+
+        <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            // 🔹 최초 로딩 시 기본 목록 + 페이징 처리
+            loadRoomList();
+
+            // 🔹 셀렉트 박스 연동 (단과대 → 건물 → 강의실)
+            const collegeFilter = document.getElementById("collegeFilter");
+            const buildingFilter = document.getElementById("buildingFilter");
+            const roomFilter = document.getElementById("roomFilter");
+
+            collegeFilter.addEventListener("change", function () {
+            fetch(`/api/job/reserve/admin/getBuildings?collegeId=${this.value}`)
+                .then(res => res.json())
+                .then(data => {
+                buildingFilter.innerHTML = '<option value="">건물 선택</option>';
+                roomFilter.innerHTML = '<option value="">강의실 선택</option>';
+                data.forEach(building => {
+                    const opt = document.createElement("option");
+                    opt.value = building.id;
+                    opt.textContent = building.name;
+                    buildingFilter.appendChild(opt);
+                });
+                });
+            });
+
+            buildingFilter.addEventListener("change", function ()  {
+            fetch(`/api/job/reserve/admin/getRooms?buildingId=${this.value}`)
+                .then(res => res.json())
+                .then(data => {
+                roomFilter.innerHTML = '<option value="">강의실 선택</option>';
+                data.forEach(room => {
+                    const opt = document.createElement("option");
+                    opt.value = room.id;
+                    opt.textContent = room.name;
+                    roomFilter.appendChild(opt);
+                });
+                });
+            });
+        });
+
+
+        let filteredData = [];
+        let filteredCurrentPage = 1;
+        const filteredPageSize = 12;        
+        function filterRooms() {
+            const collegeId = document.getElementById("collegeFilter").value;
+            const buildingId = document.getElementById("buildingFilter").value;
+            const roomId = document.getElementById("roomFilter").value;
+            const status = document.getElementById("statusFilter").value;
+
+            const query = new URLSearchParams({ collegeId, buildingId, roomId, status }).toString();
+
+            fetch(`/api/job/reserve/admin/selectList?${query}`)
+                .then(res => res.json())
+                .then(data => {
+                    filteredData = data;
+                    filteredCurrentPage = 1;
+                    renderFilteredRoomList();  // 추가
+                    renderFilteredPagination();  // 추가
+                });
+        }        
+
+
+        function renderFilteredRoomList() {
+            const start = (filteredCurrentPage - 1) * filteredPageSize;
+            const end = start + filteredPageSize;
+            const pageData = filteredData.slice(start, end);
+
+            const container = document.getElementById("roomListContainer");
+            container.innerHTML = "";
+
+            if (pageData.length === 0) {
+                container.innerHTML = "<div class='row text-center py-2'><div class='col'>검색 결과가 없습니다.</div></div>";
+                return;
+            }
+
+            pageData.forEach((room, index) => {
+                const html = `
+                    <div class="row text-center py-2 border-bottom">
+                        <div class="col-1">${start + index + 1}</div>
+                        <div class="col-2">${room.buildingName}</div>
+                        <div class="col-2">${room.name}</div>                        
+                        <div class="col-2">${room.statusName}</div>
+                        <div class="col-2">${room.capacity}</div>
+                        <div class="col-2">${room.room_floor}</div>
+                        <div class="col-1">
+                            <a href="/admin/room/edit?id=${room.id}" class="btn btn-sm no-radius" style=" background-color: #4a5a87; border: 1px solid #3c4a6b;color:#ffffff;">관리</a>
+                        </div>
+                    </div>
+                `;
+                container.insertAdjacentHTML("beforeend", html);
+            });
+        }        
+
+        // 페이징용 전역변수
+        let currentPage = 1;
+        const pageSize = 12; // 자르는 크기
+
+        function loadRoomList(page = 1) {
+            currentPage = page;
+
+            fetch(`/api/job/reserve/admin/getList?page=${page}&size=${pageSize}`)
+                .then(res => {
+                    if (!res.ok) throw new Error("서버 응답 오류");
+                    return res.json();
+                })
+                .then(data => {
+                    const list = data.list || [];
+                    const totalCount = data.total || 0;
+
+                    const container = document.getElementById("roomListContainer");
+                    container.innerHTML = "";
+
+                    if (list.length === 0) {
+                        container.innerHTML = `
+                            <div class="row text-center py-2">
+                                <div class="col">강의실이 없습니다.</div>
+                            </div>`;
+                        return;
+                    }
+
+                    list.forEach((room, index) => {
+                        const number = (page - 1) * pageSize + index + 1;
+                        const html = `
+                            <div class="row text-center py-2 border-bottom">
+                                <div class="col-1">${number}</div>
+                                <div class="col-2">${room.buildingName || ''}</div>
+                                <div class="col-2">${room.name || ''}</div>                                
+                                <div class="col-2">${room.statusName || ''}</div>
+                                <div class="col-2">${room.capacity || ''}</div>
+                                <div class="col-2">${room.room_floor || ''}</div>
+                                <div class="col-1">
+                                    <a href="/admin/room/edit?id=${room.id}" class="btn btn-sm no-radius" style=" background-color: #4a5a87; border: 1px solid #3c4a6b;color:#ffffff;">관리</a>
+                                </div>
+                            </div>
+                        `;
+                        container.insertAdjacentHTML("beforeend", html);
+                    });
+
+                    renderPagination(totalCount, page);
+                })
+                .catch(err => {
+                    console.error("강의실 목록 요청 실패:", err);
+                    document.getElementById("roomListContainer").innerHTML = `
+                        <div class="row text-center py-2">
+                            <div class="col text-danger">데이터를 불러오는 중 오류가 발생했습니다.</div>
+                        </div>`;
+                });
+        }
+        // 오후 8시 16분 수정분기점
+        function renderPagination(totalCount, currentPage) {
+            const totalPages = Math.ceil(totalCount / pageSize);
+            const paginationContainer = document.getElementById("paginationContainer");
+            paginationContainer.innerHTML = "";
+
+            const pageGroupSize = 5;
+
+            // 🔸 현재 그룹 기준 계산
+            let currentGroup = Math.floor((currentPage - 1) / pageGroupSize);
+            let groupStart = currentGroup * pageGroupSize + 1;
+            let groupEnd = Math.min(groupStart + pageGroupSize - 1, totalPages);
+
+            // 🔸 groupEnd가 totalPages보다 작을 때만 앞당김
+            if (groupEnd === totalPages && groupEnd - groupStart + 1 < pageGroupSize) {
+                groupStart = Math.max(1, totalPages - pageGroupSize + 1);
+            }
+
+            // ◀ 이전 그룹 버튼
+            const prevGroupBtn = document.createElement("button");
+            prevGroupBtn.className = "btn btn-sm btn-outline-secondary me-1 no-radius";
+            prevGroupBtn.innerHTML = "&lt;";
+            prevGroupBtn.disabled = groupStart === 1;
+            prevGroupBtn.onclick = () => loadRoomList(groupStart - 1);
+            paginationContainer.appendChild(prevGroupBtn);
+
+            // 🔸 페이지 숫자 버튼
+            for (let i = groupStart; i <= groupEnd; i++) {
+                const pageBtn = document.createElement("button");
+                pageBtn.className = `btn btn-sm ${i === currentPage ? 'btn-secondary no-radius' : 'btn-outline-secondary no-radius'} me-1`;
+                pageBtn.textContent = i;
+                pageBtn.onclick = () => loadRoomList(i);
+                paginationContainer.appendChild(pageBtn);
+            }
+
+            // ▶ 다음 그룹 버튼
+            const nextGroupBtn = document.createElement("button");
+            nextGroupBtn.className = "btn btn-sm btn-outline-secondary no-radius";
+            nextGroupBtn.innerHTML = "&gt;";
+            nextGroupBtn.disabled = groupEnd === totalPages;
+            nextGroupBtn.onclick = () => loadRoomList(groupEnd + 1);
+            paginationContainer.appendChild(nextGroupBtn);
+        }
+
+        // 검색필터전용페이징
+function renderFilteredPagination() {
+    const totalPages = Math.ceil(filteredData.length / filteredPageSize);
+    const paginationContainer = document.getElementById("paginationContainer");
+    paginationContainer.innerHTML = "";
+
+    const pageGroupSize = 5;
+
+    // 🔹 현재 그룹 기준 계산
+    let currentGroup = Math.floor((filteredCurrentPage - 1) / pageGroupSize);
+    let groupStart = currentGroup * pageGroupSize + 1;
+    let groupEnd = Math.min(groupStart + pageGroupSize - 1, totalPages);
+
+    // 🔹 마지막 그룹이 덜 찼을 때 앞당김
+    if (groupEnd === totalPages && groupEnd - groupStart + 1 < pageGroupSize) {
+        groupStart = Math.max(1, totalPages - pageGroupSize + 1);
+    }
+
+    // ◀ 이전 그룹 버튼
+    const prevBtn = document.createElement("button");
+    prevBtn.className = "btn btn-sm btn-outline-secondary me-1 no-radius";
+    prevBtn.innerHTML = "&lt;";
+    prevBtn.disabled = groupStart === 1;
+    prevBtn.onclick = () => {
+        filteredCurrentPage = groupStart - 1;
+        renderFilteredRoomList();
+        renderFilteredPagination();
+    };
+    paginationContainer.appendChild(prevBtn);
+
+    // 🔸 페이지 번호 버튼
+    for (let i = groupStart; i <= groupEnd; i++) {
+        const pageBtn = document.createElement("button");
+        pageBtn.className = `btn btn-sm ${i === filteredCurrentPage ? 'btn-secondary no-radius' : 'btn-outline-secondary no-radius'} me-1`;
+        pageBtn.textContent = i;
+        pageBtn.onclick = () => {
+            filteredCurrentPage = i;
+            renderFilteredRoomList();
+            renderFilteredPagination();
+        };
+        paginationContainer.appendChild(pageBtn);
+        
+    }
+
+    // ▶ 다음 그룹 버튼
+    const nextBtn = document.createElement("button");
+    nextBtn.className = "btn btn-sm btn-outline-secondary no-radius";
+    nextBtn.innerHTML = "&gt;";
+    nextBtn.disabled = groupEnd === totalPages;
+    nextBtn.onclick = () => {
+        filteredCurrentPage = groupEnd + 1;
+        renderFilteredRoomList();
+        renderFilteredPagination();
+    };
+    paginationContainer.appendChild(nextBtn);
+    
+}     
+        </script>
+
+
+</head>
+<body>
+
+    <div class="container-fluid d-flex flex-column min-vh-100" style="width: 1440px; margin: 0 auto;">
+                        <!-- 센터 관리자 액터쪽 상단 네비게이션 -->
+        <div th:replace="~{job/admin/common/jobAdminTopNavi::jobAdminTopNavi}"></div>
+
+        <!-- <div th:replace="~{job/reserve/admin/jobAdminTopImpl::jobAdminImpliTopNavi}"></div> -->
+        <div class="topWrapper">
+                <div class="row">
+                    <div class="col-2 ps-0 " style="width: 16rem;">
+                        <div th:replace="~{job/admin/common/jobAdminSideBar::jobAdminSideBar}"></div>
+                         <!-- <div th:replace="~{job/reserve/admin/jobImpliSideBar::jobAdminImpliSideBar}"></div> -->
+                    </div>
+                    <div class="col">
+                        <!-- 여기가 센터 관리자 페이지들 내용 들어갈 곳 -->
+                        <!-- row 안에 col 구조 꼭 유지해주세요 -->                         
+
+                        <!-- 필터 영역 -->
+                            <div>
+                                <div class="fw-bold border-bottom pb-2 mb-3"><i class="bi bi-square-fill" style="color: #2e3a56; font-size: 1.35rem;"></i>&nbsp;<span style="font-size: larger;">강의실 관리</span></div>
+
+                                <!-- 필터 영역 -->
+                                 
+                                <div class="row g-2 mb-4 align-items-end filter">
+                                    <div class="col-md-3">
+                                        <label for="collegeFilter" class="form-label mb-1 ">단과대</label>
+                                        <select class="form-select no-radius" id="collegeFilter">
+                                            <option value="">선택</option>
+                                            <option th:each="college : ${collegeList}" th:value="${college.id}" th:text="${college.name}"></option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label for="buildingFilter" class="form-label mb-1">건물</label>
+                                        <select class="form-select no-radius" id="buildingFilter">
+                                            <option value="">선택</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <label for="roomFilter" class="form-label mb-1">강의실</label>
+                                        <select class="form-select no-radius" id="roomFilter">
+                                            <option value="">선택</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <label for="statusFilter" class="form-label mb-1">유형</label>
+                                        <select class="form-select no-radius" id="statusFilter">
+                                            <option value="">선택</option>
+                                            <option value="1">일반강의실</option>
+                                            <option value="2">세미나실</option>
+                                            <option value="3">실습실</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-2 ">
+                                        <label class="form-label mb-1 invisible">검색</label>
+                                        <span class="search-box search" onclick="filterRooms()">
+                                            <i class="bi bi-search me-1"></i>검색
+                                        </span>
+                                    </div>
+                                </div>
+
+                          
+
+                                <!-- 리스트 헤더 -->
+                                <div class="row fw-bold text-center border-bottom bg-light py-2">
+                                    <div class="col-1 border-end">번호</div>
+                                    <div class="col-2 border-end">건물</div>
+                                    <div class="col-2 border-end">강의실명</div>                                    
+                                    <div class="col-2 border-end">유형</div>
+                                    <div class="col-2 border-end">정원</div>
+                                    <div class="col-2 border-end">층</div>
+                                    <div class="col-1">관리</div>
+                                </div>
+
+                                <!-- 리스트 내용 -->
+                                <div id="roomListContainer">
+                                    <!-- JS로 row-col 동적 생성 -->
+                                    <div class="row text-center py-3">
+                                        <div class="col">강의실 정보를 불러오는 중입니다...</div>
+                                    </div>
+                                </div>
+
+                                <!-- 페이징 -->
+                                <div id="paginationContainer" class="mt-4 text-center"></div>
+                            </div>
+
+
+
+
+                        <!-- 끝끝 -->
+                    </div>
+                </div>
+        </div>
+
+    </div>
+
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
+            crossorigin="anonymous"></script>
+</body>
+</html>
