@@ -3,14 +3,22 @@ package com.choongang.univ.lifeedu.edu.controller;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.choongang.univ.lifeedu.edu.dto.LeAttendenceDto;
+import com.choongang.univ.lifeedu.edu.dto.LeEnrollmentDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLectureDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLectureSectionDto;
+import com.choongang.univ.lifeedu.edu.dto.LeStudentDto;
 import com.choongang.univ.lifeedu.edu.service.LeEduInstructorServiceImpl;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+
 
 @RestController
 @RequestMapping("api/exRelation/lifeEduStudent/instructor")
@@ -32,4 +40,56 @@ public class RestEduInstructorController {
         ) {
         return leEduInstructorServiceImpl.getAllLectureList(lecturerId);
     }
+
+    @GetMapping("getStudentListBySectionId")
+    public List<LeStudentDto> getStudentListBySectionId(
+        @RequestParam int sectionId
+        ) {
+        return leEduInstructorServiceImpl.getStudentListBySectionId(sectionId);
+    }
+
+    @GetMapping("getStudentCountBySectionId")
+    public int getStudentCountBySectionId(
+        @RequestParam int sectionId
+        ) {
+        return leEduInstructorServiceImpl.getStudentCountBySectionId(sectionId);
+    }
+
+    @PostMapping("createAttendence")
+    public void createAttendence(@RequestBody LeAttendenceDto leAttendenceDto) {
+        leEduInstructorServiceImpl.createAttendence(leAttendenceDto);
+        return;
+    }
+
+    @PostMapping("/createAttendence/bulk")
+    public ResponseEntity<?> createAttendenceBulk(@RequestBody List<LeAttendenceDto> attendenceList) {
+        try {
+            for (LeAttendenceDto dto : attendenceList) {
+                leEduInstructorServiceImpl.createAttendence(dto);
+            }
+            return ResponseEntity.ok("모든 출결 정보가 저장되었습니다.");
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("출결 저장 중 오류 발생: " + e.getMessage());
+        }
+    }
+
+    @GetMapping("getEnrollmentBySectionIdAndStudentId")
+    public LeEnrollmentDto getEnrollmentBySectionIdAndStudentId(
+        @RequestParam("studentId") Integer studentId,
+        @RequestParam("sectionId") Integer sectionId
+    ) {
+        return leEduInstructorServiceImpl.getEnrollmentBySectionIdAndStudentId(studentId, sectionId);
+    }
+
+    @GetMapping("findAttendence")
+    public LeAttendenceDto findAttendence(
+        @RequestParam Integer enrollmentId,
+        @RequestParam Integer sessionNo
+    ) {
+        LeAttendenceDto dto = new LeAttendenceDto();
+        dto.setEnrollmentId(enrollmentId);
+        dto.setSessionNo(sessionNo);
+        return leEduInstructorServiceImpl.findAttendence(dto);
+    }
+    
 }
