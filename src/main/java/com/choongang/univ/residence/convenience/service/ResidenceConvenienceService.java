@@ -70,13 +70,15 @@ public class ResidenceConvenienceService {
             map.put("latitude", dto.getLatitude());
             map.put("longitude", dto.getLongitude());
 
-            // 이미지 최대 3개
             List<String> images = repo.getTopImagesByConvenienceId(id);
             map.put("images", images);
 
-            // 최신 리뷰 1개
             ResidenceConvenienceReviewDto review = repo.getLatestReviewByConvenienceId(id);
             map.put("latestReview", review);
+
+            // ⭐ 평균 평점 추가
+            Double avgRate = repo.getAverageRateByConvenienceId(id);
+            map.put("avgRate", avgRate != null ? avgRate : 0.0);
 
             resultList.add(map);
         }
@@ -84,9 +86,9 @@ public class ResidenceConvenienceService {
         return resultList;
     }
 
+
     public Map<String, Object> getFacilityDetailById(int id) {
         Map<String, Object> result = repo.findDetailById(id);
-        System.out.println("** getFacilityDetailById : "+result);
         List<String> images = repo.getImagesByConvenienceId(id); // 최대 2개
         result.put("images", images);
         return result;

@@ -17,6 +17,13 @@
                 .then(json => json.result);
         }
 
+        function getRoomTypes(gender) {
+            return fetch(`/api/residence/manage/roomTypes?gender=${gender}`, {
+                method: "get"
+            }).then(res => res.json())
+                .then(json => json.result);
+        }
+
         function renderRoomRecruits(list) {
             const tbody = document.querySelector("#tableRoomRecruits tbody");
             tbody.innerHTML = "";
@@ -108,6 +115,22 @@
                 renderRoomRecruits(list);
             });
 
+            document.getElementById("selectGender").addEventListener("change", (e) => {
+                getRoomTypes(e.target.value).then((roomTypes) => {
+                    const selectRoomType = document.getElementById("selectRoomType");
+                    selectRoomType.innerHTML = "";
+
+                    roomTypes.forEach((roomType) => {
+                        const optionRoomType = document.createElement("option");
+                        optionRoomType.value = roomType.id;
+                        optionRoomType.innerText = `${roomType.gender} (${roomType.capacity}인실)`;
+
+                        selectRoomType.appendChild(optionRoomType);
+                    });
+
+                });
+            });
+
             document.getElementById("buttonSaveRoomRecruits").addEventListener("click", () => {
                 saveApplicationRoom();
             });
@@ -164,8 +187,8 @@
                         </div>
                         <div class="col-auto">
                             <select id="selectGender" class="form-select">
-                                <option value="남">남</option>
-                                <option value="여">여</option>
+                                <option value="M">남</option>
+                                <option value="F">여</option>
                             </select>
                         </div>
                         <div class="col-auto">
