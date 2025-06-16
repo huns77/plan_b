@@ -34,7 +34,8 @@ public class InternshipServiceImpl {
             IspRecruitDto ispRecruitDto = internshipSqlMapper.getRecruitInfoById(recruit.getId());
             ProfessorDto professorDto = internshipSqlMapper.getProfessorDtoByRecruitId(recruit.getId());
             String department = internshipSqlMapper.getProfessorDepartmentByRecruitId(recruit.getId());
-            // List<StudentDto> studentList = internshipSqlMapper.
+            List<StudentDto> studentList = internshipSqlMapper.getInternshipStudentListByRecruitId(recruit.getId());
+            map.put("studentList", studentList);
             map.put("ispRecruitDto", ispRecruitDto);
             map.put("professorDto", professorDto);
             map.put("department", department);
@@ -56,6 +57,22 @@ public class InternshipServiceImpl {
     // 아이디로 기관정보 가져오기
     public InternshipExRelationDto getExRelationInfo(int exRelationId){
         return internshipSqlMapper. getExRelationInfoById(exRelationId);
+    }
+
+    // recruitId로 기관정보랑 학생정보 가져오기
+    public List<Map<String, Object>> getRecruitDtoAndStudentList(int recruitId){
+        List<Map<String, Object>> list = new ArrayList<>();
+        Map<String, Object> map = new HashMap<>();
+        IspRecruitDto ispRecruitDto = internshipSqlMapper.getRecruitInfoById(recruitId);
+        List<StudentDto> studentDtos = internshipSqlMapper.getInternshipStudentListByRecruitId(recruitId);
+        InternshipExRelationDto internshipExRelationDto = internshipSqlMapper.getExRelationInfoById(ispRecruitDto.getExRelationId());
+        // String department = internshipSqlMapper.getStudentDepartmentByStudentId(recruitId)
+
+        map.put("ispRecruitDto", ispRecruitDto);
+        map.put("studentList", studentDtos);
+        map.put("internshipExRelationDto", internshipExRelationDto);
+        list.add(map);
+        return list;
     }
 
 
