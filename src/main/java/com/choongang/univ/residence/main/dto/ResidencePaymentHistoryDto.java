@@ -9,5 +9,5 @@ public class ResidencePaymentHistoryDto {
     private int id;
     private int applicationId;
     private String paid;
-    private LocalDateTime createdAt;
+    private LocalDateTime paidAt;
 }

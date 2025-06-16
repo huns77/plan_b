@@ -44,7 +44,8 @@
     <select id="showAllItemList">
         SELECT *
         FROM residence_rental_item rri
-        GROUP BY rri.name;
+        GROUP BY rri.name
+        order by rri.created_at DESC;
     </select>
     <select id="showAllItemQuantityByItemName">
         SELECT COUNT(*) FROM residence_rental_item rri WHERE rri.name = #{name}
@@ -125,6 +126,11 @@
         insert into residence_rental_apply(residence_student_id, item_id) 
         values(#{residenceStudentId}, #{itemId})
     </insert>
+    <!--대여 가능 물품 id 가져오기-->
+    <select id="findRentalAvailableItemIdByItemId">
+        select rri.id from residence_rental_item rri where rri.name = (select rri.name from residence_rental_item rri where rri.id = #{id}) and status = '대여 가능' limit 1;
+    </select>
+    
     <update id="updateStatusToApply">
         UPDATE residence_rental_item
         SET status = '대여 신청'
@@ -157,6 +163,10 @@
         where rmpri.student_id = #{studentId} ORDER BY rmpri.created_at DESC
     </select>
 
+    <select id="findlItemDtoListByItemName">
+        select * from residence_rental_item where name =#{name};
+    </select>
+
 <!--학생 대여중 테이블-->
     <select id="findStudentRentalItemByResiStudentId" resultType="map">
         select 
@@ -172,9 +182,9 @@
     </select>
 
 <!--대여 가능 물품수 보기-->
-    <select id="findAvailableCountByDetailedCategoryId">
+    <select id="findAvailableCountByItemName">
         SELECT count(*) from residence_rental_item
-        where detailed_category_id = #{detailedCategoryId} and status ='대여 가능'
+        where name = #{name} and status ='대여 가능'
     </select>
 
 

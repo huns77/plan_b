@@ -16,12 +16,10 @@
         function renderItemTable(){
             fetch(`/api/residence/rental/renderItemListInAdminMain`) 
                 .then(response => response.json())
-                .then(json =>{  // json 리스트라 반복문 돌려야됨
-
+                .then(json =>{ 
                     const itemListBox = document.getElementById("itemListBox");
                     itemListBox.innerHTML = "";
 
-                    
                     json.forEach((item, index) => {
                         const template = document.getElementById("itemTemplete");
                         const clone = template.content.firstElementChild.cloneNode(true);
@@ -39,44 +37,77 @@
                         clone.querySelector(".createdAt").textContent = createdAt.toLocaleDateString("ko-KR");
 
                         const btn = clone.querySelector("button");
-                        // 버튼에 클릭 이벤트 연결
-                        btn.onclick = () => toggleDetailRow(clone, item.itemDto.id);
+                        btn.onclick = () => toggleDetailRow(clone, item.itemDto.id, item.itemDto.name);
                         
                         itemListBox.appendChild(clone);
                     });
                 })
-                
         }
-        function toggleDetailRow(tr, item) {
+
+        const detailDataCache = new Map();  // 상세 데이터 캐시
+
+        function toggleDetailRow(tr, itemId, name) {
+            const btn = tr.querySelector("button");
+
             const nextRow = tr.nextElementSibling;
 
-            // 이미 상세 행이 있고, detailRow 클래스가 있다면 토글
+            // 상세 행이 이미 있으면 토글
             if (nextRow && nextRow.classList.contains('detailRow')) {
-                if (nextRow.style.display === "none") {
+                if (nextRow.style.display === "none" || nextRow.style.height === '0px') {
                     slideDown(nextRow);
+                    btn.textContent = "접기";
+                    btn.style.backgroundColor = "#ddd";  // 연한 회색 예시
                 } else {
                     slideUp(nextRow);
+                    btn.textContent = "상세보기";
+                    btn.style.backgroundColor = ""; // 원래 색으로 (css 초기화)
                 }
                 return;
             }
 
-            // 상세 템플릿 복제 후 삽입
+            // 상세 데이터가 없으면 fetch 및 상세 행 생성 후 글자 변경
+            fetch(`/api/residence/rental/renderItemInfo?name=${encodeURIComponent(name)}`) 
+                .then(response => response.json())
+                .then(json => {
+                    detailDataCache.set(itemId, json);
+                    insertDetailRow(tr, json);
+                    btn.textContent = "접기";
+                    btn.style.backgroundColor = "#ddd";
+                });
+        }
+        
+
+        function insertDetailRow(tr, json) {
             const detailTemplate = document.getElementById('detailTemplate');
             const detailClone = detailTemplate.content.firstElementChild.cloneNode(true);
+            detailClone.classList.add('detailRow');
+            detailClone.style.display = 'none';  // slideDown 애니메이션 위해서 숨김 처리
+            detailClone.style.overflow = 'hidden';
+
             let itemRowsHtml = "";
             if (Array.isArray(json)) {
-                json.itemDto.forEach(subItem => {
+                json.forEach(subItem => {
+                    let actionCellContent = '';
+                    if (subItem.status === "대여 가능") {
+                        actionCellContent  = `<button class="btn btn-sm btn-danger" onclick="deleteItem(${subItem.id})">삭제하기</button>`;
+                    } else if (subItem.status === "대여 신청") {
+                        actionCellContent  = `<button class="btn btn-sm btn-primary" onclick="deleteItem(${subItem.id})">승인하기</button>`;
+                    } else if (subItem.status === "대여 중") {
+                        actionCellContent  = `뿌잉 ${subItem.usageLimitHours ?? '날짜 정보 없음'}`;
+                    }
+
                     itemRowsHtml += `
                         <tr>
                             <td>${subItem.id}</td>
+                            <td>${subItem.name}</td>
                             <td>${subItem.status}</td>
                             <td>기록 내용 (필요시 동적 생성)</td>
-                            <td><button class="btn btn-sm btn-danger" onclick="deleteItem(${subItem.id})">삭제하기</button></td>
+                            <td>${actionCellContent}</td>
                         </tr>
                     `;
                 });
             } else {
-                itemRowsHtml = "<tr><td colspan='4'>데이터가 없습니다.</td></tr>";
+                itemRowsHtml = "<tr><td colspan='5'>데이터가 없습니다.</td></tr>";  // 컬럼 수 5개로 맞춤
             }
 
             detailClone.querySelector('.detailContent').innerHTML = `
@@ -85,9 +116,10 @@
                     <thead class="table-light">
                         <tr>
                             <th>물품 번호</th>
+                            <th>물품명</th>
                             <th>상태</th>
                             <th>기록</th>
-                            <th>삭제</th>
+                            <th>관리</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -105,19 +137,25 @@
             element.style.height = '0px';
             element.style.overflow = 'hidden';
 
-            let height = element.scrollHeight;
+            const height = element.scrollHeight;
             element.style.transition = 'height 300ms ease';
 
             requestAnimationFrame(() => {
                 element.style.height = height + 'px';
             });
 
-            element.addEventListener('transitionend', function handler() {
+            function cleanup() {
                 element.style.height = null;
                 element.style.overflow = null;
                 element.style.transition = null;
-                element.removeEventListener('transitionend', handler);
-            });
+                element.removeEventListener('transitionend', onTransitionEnd);
+            }
+
+            function onTransitionEnd() {
+                cleanup();
+            }
+
+            element.addEventListener('transitionend', onTransitionEnd);
         }
 
         function slideUp(element) {
@@ -129,14 +167,21 @@
                 element.style.height = '0px';
             });
 
-            element.addEventListener('transitionend', function handler() {
+            function cleanup() {
                 element.style.display = 'none';
                 element.style.height = null;
                 element.style.overflow = null;
                 element.style.transition = null;
-                element.removeEventListener('transitionend', handler);
-            });
+                element.removeEventListener('transitionend', onTransitionEnd);
+            }
+
+            function onTransitionEnd() {
+                cleanup();
+            }
+
+            element.addEventListener('transitionend', onTransitionEnd);
         }
+
     </script>
 
 </head>
@@ -157,40 +202,24 @@
         <div class="col-auto p-0 bg-light border-end" id="sidebarMenu" style="width: 250px;">
             <div class="d-flex flex-column p-3 h-100">
                 <div class="mb-4">
-                    <h6 class="fw-bold fs-5">물품관리</h6>
                     <ul class="nav flex-column">
                         <li class="nav-item">
-                            <a href="/residence/rental/adminRentalMainPage" style="color: black;" class="nav-link ps-3">전체 물품 리스트</a>
+                            <a href="/residence/rental/adminAllItemPage" style="color: black;" class="nav-link ps-3">전체 물품 목록</a>
                         </li>
                         <li class="nav-item">
-                            <a href="/residence/rental/categoryItemListPage" style="color: black;" class="nav-link ps-3">카테고리별 물품 리스트</a>
+                            <a href="/residence/rental/adminCategoryItemPage" style="color: black;" class="nav-link ps-3">카테고리별 물품</a>
                         </li>
                         <li class="nav-item">
-                            <a href="/residence/rental/residenceRegisterRentalItemPage" style="color: black;" class="nav-link ps-3">물품 등록하기</a>
+                            <a href="/residence/rental/adminRegisterItemPage" style="color: black;" class="nav-link ps-3">물품 등록</a>
                         </li>
                         <li class="nav-item">
-                            <a href="/residence/rental/fixedItemListPage" style="color: black;" class="nav-link ps-3">수리 물품 관리</a>
+                            <a href="/residence/rental/adminApproveRequestPage" style="color: black;" class="nav-link ps-3">승인 요청 관리</a>
                         </li>
                         <li class="nav-item">
-                            <a href="/residence/rental/lostItemListPage" style="color: black;" class="nav-link ps-3">분실 물품 관리</a>
-                        </li>
-                    </ul>
-                </div>
-
-                <div>
-                    <h6 class="fw-bold fs-5">대여관리</h6>
-                    <ul class="nav flex-column">
-                        <li class="nav-item">
-                            <a href="/appManage/application.html" style="color: black;" class="nav-link ps-3">대여 승인 처리</a>
+                            <a href="/residence/rental/adminRentalStatus" style="color: black;" class="nav-link ps-3">대여 현황</a>
                         </li>
                         <li class="nav-item">
-                            <a href="/appManage/admission.html" style="color: black;" class="nav-link ps-3">반납 승인 처리</a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="/appManage/admission.html" style="color: black;" class="nav-link ps-3">대여 현황</a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="/appManage/admission.html" style="color: black;" class="nav-link ps-3">연체 현황</a>
+                            <a href="/residence/rental/adminItemIssuesPage" style="color: black;" class="nav-link ps-3">수리·분실 물품</a>
                         </li>
                     </ul>
                 </div>
@@ -228,12 +257,12 @@
                             <td class="createdAt">2025-06-11</td>
                             <td>
                                 <button class="btn btn-dark btn-lg">
-                                    전체보기
+                                    상세보기
                                 </button>
                             </td>
                         </tr>
                     </template>
-                    <template id="detailTemplate"> <!--전체보기-->
+                    <template id="detailTemplate"> <!--상세보기 -->
                         <tr class="detailRow" style="display:none;">
                             <td colspan="9" class="text-start">
                                 <!-- 상세 내용 영역 (임시) -->
