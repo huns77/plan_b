@@ -47,7 +47,11 @@ public class ResidenceManageServiceImpl {
     }
 
     public List<ResidenceRoomTypeDto> getRoomTypes() {
-        return manageSqlMapper.findAllRoomType();
+        return manageSqlMapper.findAllRoomType("");
+    }
+
+    public List<ResidenceRoomTypeDto> getRoomTypes(String gender) {
+        return manageSqlMapper.findAllRoomType(gender);
     }
 
     public List<Map<String, Object>> getRooms(int buildingId) {
