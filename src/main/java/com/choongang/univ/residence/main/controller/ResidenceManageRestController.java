@@ -169,4 +169,16 @@ public class ResidenceManageRestController {
 
         return Map.of();
     }
+
+    @GetMapping("roomAssignments")
+    public Map<String, Object> getRoomAssignments(
+            @RequestParam(value = "year", required = false, defaultValue = "0") int year,
+            @RequestParam(value = "term", required = false) String term,
+            @RequestParam(value = "scheduleId", required = false, defaultValue = "0") int scheduleId,
+            @RequestParam(value = "roomTypeId", required = false, defaultValue = "0") int roomTypeId,
+            @RequestParam(value = "page", required = false, defaultValue = "1") int page) {
+        List<Map<String, Object>> assignments = manageService.getAllRoomAssignments(year, term, scheduleId, roomTypeId, page);
+
+        return Map.of("result", assignments);
+    }
 }
