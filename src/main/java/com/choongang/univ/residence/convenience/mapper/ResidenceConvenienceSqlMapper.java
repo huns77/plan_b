@@ -50,4 +50,6 @@ public interface ResidenceConvenienceSqlMapper {
     public ResidenceConvenienceReviewDto getLatestReviewByConvenienceId(int id);
 
     public List<ResidenceConvenienceDto> getConveniencesByCategory(int categoryId);
+
+    public double getAverageRateByConvenienceId(int id);
 }

@@ -1,10 +1,7 @@
 package com.choongang.univ.residence.main.controller;
 
 import com.choongang.univ.portal.dto.AdministrationDto;
-import com.choongang.univ.residence.main.dto.ResidenceApplicationDto;
-import com.choongang.univ.residence.main.dto.ResidenceRoomRecruitDto;
-import com.choongang.univ.residence.main.dto.ResidenceApplicationScheduleDto;
-import com.choongang.univ.residence.main.dto.ResidenceBuildingDto;
+import com.choongang.univ.residence.main.dto.*;
 import com.choongang.univ.residence.main.service.ResidenceManageServiceImpl;
 import jakarta.servlet.http.HttpSession;
 import lombok.extern.slf4j.Slf4j;
@@ -64,6 +61,12 @@ public class ResidenceManageRestController {
         manageService.setRoomsType(roomTypeId, roomIdList);
 
         return Map.of();
+    }
+
+    @GetMapping("roomTypes")
+    public Map<String, Object> getRoomTypes(@RequestParam(value = "gender", required = false) String gender) {
+        List<ResidenceRoomTypeDto> roomTypes = manageService.getRoomTypes(gender);
+        return Map.of("result", roomTypes);
     }
 
     @GetMapping("schedules")

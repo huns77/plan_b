@@ -1,6 +1,8 @@
 package com.choongang.univ.job.career.controller;
 
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -72,14 +74,27 @@ public class JobCareerStudentController {
         @ModelAttribute("studentLoginInfo") StudentDto studentLoginInfo,
         Model model
     ) {
-
         // System.out.println("resumeListPage studentLoginInfo " + studentLoginInfo);
         // 해당 학생의 이력서 목록 불러오기... 제목, 등록일, 최종수정일만 있으면 됨...
         List<JobCareerResumeDto> jobCareerResumeDtoList = jobCareerStudentService.findResumeListByStudentId(studentLoginInfo.getId());
         model.addAttribute("jobCareerResumeDtoList", jobCareerResumeDtoList);
 
+        // 여기에 해당 이력서로 지원한 내역이 있는지 확인하기...
+        List<Map<String, Object>> applyCountList = new ArrayList<>();
         // 추가로 이 이력서에 대한 지원내역이 있으면 수정 삭제 버튼 막아야 함...
+        if(jobCareerResumeDtoList.size() > 0){
+            for(JobCareerResumeDto resume : jobCareerResumeDtoList) {
+                Map<String, Object> map = new HashMap<>();
+                int applyCount = jobCareerStudentService.findApplyCountByResumeId(resume.getId());
+                map.put("applyCount", applyCount);
+                applyCountList.add(map);
+            }
+        }
 
+        model.addAttribute("applyCountList", applyCountList);
+
+        System.out.println(jobCareerResumeDtoList);
+        System.out.println(applyCountList);
 
         // System.out.println(jobCareerResumeDtoList);
         return "/job/career/student/resumeListPage";
