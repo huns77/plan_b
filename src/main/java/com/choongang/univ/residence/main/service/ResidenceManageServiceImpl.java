@@ -47,7 +47,11 @@ public class ResidenceManageServiceImpl {
     }
 
     public List<ResidenceRoomTypeDto> getRoomTypes() {
-        return manageSqlMapper.findAllRoomType();
+        return manageSqlMapper.findAllRoomType("");
+    }
+
+    public List<ResidenceRoomTypeDto> getRoomTypes(String gender) {
+        return manageSqlMapper.findAllRoomType(gender);
     }
 
     public List<Map<String, Object>> getRooms(int buildingId) {
@@ -131,5 +135,9 @@ public class ResidenceManageServiceImpl {
                 manageSqlMapper.createPaymentHistory(applicationId);
             }
         }
+    }
+
+    public List<Map<String, Object>> getAllRoomAssignments(int year, String term, int scheduleId, int roomTypeId, int page) {
+        return manageSqlMapper.findAllRoomAssignments(year, term, scheduleId, roomTypeId, (page - 1) * PAGE_COUNT, PAGE_COUNT);
     }
 }

@@ -8,6 +8,7 @@ import lombok.Data;
 public class ResidenceCommunityCommentOf1stBoardDto {
 
     private int id;
+    private int commentOfCommentId;
     private int residenceCommunityArticleId;
     private int residenceCommunityUserId;
     private String content;

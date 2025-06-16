@@ -1,7 +1,8 @@
 package com.choongang.univ.hospital.exrelation.service;
 
-import com.choongang.univ.hospital.dto.HospPTDto;
-import com.choongang.univ.hospital.dto.HospPTWithStudentDto;
+import com.choongang.univ.hospital.dto.HospPtDetailDto;
+import com.choongang.univ.hospital.dto.HospPtDto;
+import com.choongang.univ.hospital.dto.HospPtWithStudentDto;
 import com.choongang.univ.hospital.exrelation.mapper.HospExRelSqlMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -17,12 +18,28 @@ public class HospExRelServiceImpl implements  HospExRelService{
     private final HospExRelSqlMapper hospExRelSqlMapper;
 
     @Override
-    public List<HospPTDto> getWaitingPTList() {
+    public List<HospPtDto> getWaitingPTList() {
         return hospExRelSqlMapper.selectWaitingHospPTList();
     }
 
     @Override
-    public List<HospPTWithStudentDto> getWaitingHospPTStudentList() {
+    public List<HospPtWithStudentDto> getWaitingHospPTStudentList() {
         return hospExRelSqlMapper.selectWaitingHospPTStudentList();
+    }
+
+    @Override
+    public List<HospPtDetailDto> getPersonalChart(int stdId) {
+        return hospExRelSqlMapper.selectPersonalChart(stdId);
+//        return null;
+    }
+
+    @Override
+    public void enteringPt(int ptId) {
+        hospExRelSqlMapper.updatePtEntering(ptId);
+    }
+
+    @Override
+    public void waitingPt(int ptId) {
+        hospExRelSqlMapper.updatePtWaiting(ptId);
     }
 }

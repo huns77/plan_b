@@ -1,13 +1,21 @@
 package com.choongang.univ.internship.isp.exrelation.service;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.choongang.univ.internship.isp.dto.InternshipExRelationDto;
+import com.choongang.univ.internship.isp.dto.IspInternshipStudentDto;
+import com.choongang.univ.internship.isp.dto.IspInternshipStudentScoreDto;
 import com.choongang.univ.internship.isp.dto.IspRecruitDto;
 import com.choongang.univ.internship.isp.exrelation.mapper.InternshipSqlMapper;
+import com.choongang.univ.portal.dto.DepartmentDto;
+import com.choongang.univ.portal.dto.ProfessorDto;
+import com.choongang.univ.portal.dto.StudentDto;
 
 @Service
 public class InternshipServiceImpl {
@@ -19,8 +27,27 @@ public class InternshipServiceImpl {
         internshipSqlMapper.createRecruitInfo(ispRecruitDto);
     }
 
+    // 실습모집글 리스트 불러오기 (교수까지)
+    public List<Map<String, Object>> getMyRecruit(int exRelationId){
+        List<Map<String, Object>> list = new ArrayList<>();
+        List<IspRecruitDto> recruitList = internshipSqlMapper.getMyRecruitByExRelationId(exRelationId);
+        for(IspRecruitDto recruit : recruitList){
+            Map<String, Object> map = new HashMap<>();
+            IspRecruitDto ispRecruitDto = internshipSqlMapper.getRecruitInfoById(recruit.getId());
+            ProfessorDto professorDto = internshipSqlMapper.getProfessorDtoByRecruitId(recruit.getId());
+            String department = internshipSqlMapper.getProfessorDepartmentByRecruitId(recruit.getId());
+            List<StudentDto> studentList = internshipSqlMapper.getInternshipStudentListByRecruitId(recruit.getId());
+            map.put("studentList", studentList);
+            map.put("ispRecruitDto", ispRecruitDto);
+            map.put("professorDto", professorDto);
+            map.put("department", department);
+            list.add(map);
+        }
+        return list;
+    }
+
     // 실습모집글 리스트 불러오기
-    public List<IspRecruitDto> getMyRecruit(int exRelationId){
+    public List<IspRecruitDto> getMyRecruitInfo(int exRelationId){
         return internshipSqlMapper.getMyRecruitByExRelationId(exRelationId);
     }
 
@@ -33,6 +60,45 @@ public class InternshipServiceImpl {
     public InternshipExRelationDto getExRelationInfo(int exRelationId){
         return internshipSqlMapper. getExRelationInfoById(exRelationId);
     }
+
+    // recruitId로 기관정보랑 학생정보 가져오기
+    public List<Map<String, Object>> getRecruitDtoAndStudentList(int recruitId){
+        List<Map<String, Object>> list = new ArrayList<>();
+        Map<String, Object> map = new HashMap<>();
+        IspRecruitDto ispRecruitDto = internshipSqlMapper.getRecruitInfoById(recruitId);
+        List<StudentDto> studentDtos = internshipSqlMapper.getInternshipStudentListByRecruitId(recruitId);
+        InternshipExRelationDto internshipExRelationDto = internshipSqlMapper.getExRelationInfoById(ispRecruitDto.getExRelationId());
+        // String department = internshipSqlMapper.getStudentDepartmentByStudentId(recruitId)
+        
+
+        map.put("ispRecruitDto", ispRecruitDto);
+        map.put("studentList", studentDtos);
+        map.put("internshipExRelationDto", internshipExRelationDto);
+        list.add(map);
+        return list;
+    }
+
+    // 어떤 실습의 어떤 실습생에게 점수를 줬는지
+    public IspInternshipStudentScoreDto inputInternshipStudentScore(int recruitId, int studentId){
+        return internshipSqlMapper.getIspInternshipStudentScoreByRecruitIdAndStudentId(recruitId, studentId);
+    }
+
+    // 실습업체에서 실습생 점수주기
+    public void inputInternScore(int internshipStudentId, int score){
+        internshipSqlMapper.inputInternshipStudentScoreByInternshipStudentIdAndScore(internshipStudentId, score);
+    }
+
+    // 실습번호와 학생 아이디로 인턴dto
+    public IspInternshipStudentDto internInfo(int studentId, int recruitId){
+        return internshipSqlMapper.getInternByStudentIdAndRecruitId(studentId, recruitId);
+    }
+
+    // 점수줬는지 확인
+    public int isItScore(int recruitId, int studentId){
+        return internshipSqlMapper.IsInputScoreByRecruitIdAndStudentId(recruitId, studentId);
+    }
+
+
 
 
 }

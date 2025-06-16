@@ -49,8 +49,7 @@ public class BarrierfreeRegisterController {
             BfRegisterDisabilityStudentDto disabilityStudentDto  = barrierfreeRegisterService.getDisabilityStudentByFindStdId(studentLoginInfo.getId());
             model.addAttribute("disabilityStudentDto", disabilityStudentDto);
         } else {
-            // 로그인 안 된 경우 특별히 뷰에 disabilityStudentDto를 안 넣거나,
-            // 아니면 그냥 null 처리해도 됨
+            return "barrierFree/register/barrierFreeRegisterloginAlert";
         }
 
         return "barrierFree/register/barrierFreeRegisterDsPage";
@@ -91,8 +90,7 @@ public class BarrierfreeRegisterController {
             model.addAttribute("disabilityStudentDto", disabilityStudentDto);
 
         } else {
-            // 로그인 안 된 경우 특별히 뷰에 disabilityStudentDto를 안 넣거나,
-            // 아니면 그냥 null 처리해도 됨
+            return "barrierFree/register/barrierFreeRegisterloginAlert";
         }
 
         return "barrierFree/register/barrierFreeAskHelperPage";
@@ -141,8 +139,7 @@ public class BarrierfreeRegisterController {
             }
 
         } else {
-            // 로그인 안 된 경우 특별히 뷰에 disabilityStudentDto를 안 넣거나,
-            // 아니면 그냥 null 처리해도 됨
+            return "barrierFree/register/barrierFreeRegisterloginAlert";
         }
 
         return "barrierFree/register/barrierFreeRegisterHelperPage";
@@ -222,9 +219,92 @@ public class BarrierfreeRegisterController {
         model.addAttribute("cancelList", cancelList);
 
         return "barrierFree/register/barrierFreeAdminMatchingCancelPage";
-
-
     }
+
+    @RequestMapping("barrierFreeMyMatchingPage")
+    public String barrierFreeMyMatchingPage(Model model, HttpSession session){
+        int dsId = barrierfreeRegisterService.getDisabilityStudentByFindStdId(
+            ((StudentDto) session.getAttribute("studentLoginInfo")).getId()
+        ).getId();
+
+        Map<String, Object> dsInfo = barrierfreeRegisterService.getDsInfo(dsId);
+        model.addAttribute("dsInfo", dsInfo);
+
+        Map<String, Object> nowInfo = barrierfreeRegisterService.getNowDsInfo(dsId);
+        model.addAttribute("nowInfo", nowInfo);
+
+        List<Map<String, Object>> beforeList = barrierfreeRegisterService.getBeforeDsInfoList(dsId);
+        model.addAttribute("beforeList", beforeList);
+
+        return "barrierFree/register/barrierFreeMyMatchingPage?dsId = " + dsId;
+    }
+
+    @RequestMapping("barrierFreeAdminDsDetailPage")
+    public String barrierFreeAdminDsDetailPage(Model model,
+    @RequestParam("id") int id){
+
+        Map<String, Object> dsInfo = barrierfreeRegisterService.getDsInfo(id);
+        model.addAttribute("dsInfo", dsInfo);
+
+        Map<String, Object> nowInfo = barrierfreeRegisterService.getNowDsInfo(id);
+        model.addAttribute("nowInfo", nowInfo);
+
+        List<Map<String, Object>> beforeList = barrierfreeRegisterService.getBeforeDsInfoList(id);
+        model.addAttribute("beforeList", beforeList);
+
+        return "barrierFree/register/barrierFreeAdminDsDetailPage?dsId = " + id;
+    }
+
+    @RequestMapping("barrierFreeHelperMyPage")
+    public String barrierFreeHelperMyPage(Model model, HttpSession session){
+        int hsId = barrierfreeRegisterService.getHelperStudent(
+            ((StudentDto) session.getAttribute("studentLoginInfo")).getId()
+        ).getId();
+
+        Map<String, Object> helperInfo = barrierfreeRegisterService.getHsInfo(hsId);
+        model.addAttribute("helperInfo", helperInfo);
+
+        Map<String, Object> nowInfo = barrierfreeRegisterService.getNowHelperInfo(hsId);
+        model.addAttribute("nowInfo", nowInfo);
+        
+        List<Map<String, Object>> beforeList = barrierfreeRegisterService.getBeforeHelperInfoList(hsId);
+        model.addAttribute("beforeList", beforeList);
+
+        return "barrierFree/register/barrierFreeHelperMyPage?hsId = " + hsId;
+    }
+
+    @RequestMapping("barrierFreeAdminHelperDetailPage")
+    public String barrierFreeAdminHelperDetailPage(Model model, @RequestParam("id") int id){
+        Map<String, Object> helperInfo = barrierfreeRegisterService.getHsInfo(id);
+        model.addAttribute("helperInfo", helperInfo);
+
+        Map<String, Object> nowInfo = barrierfreeRegisterService.getNowHelperInfo(id);
+        model.addAttribute("nowInfo", nowInfo);
+        
+        List<Map<String, Object>> beforeList = barrierfreeRegisterService.getBeforeHelperInfoList(id);
+        model.addAttribute("beforeList", beforeList);
+
+        return "barrierFree/register/barrierFreeAdminHelperDetailPage?hsId = " + id;
+    }
+
+    @RequestMapping("barrierFreeAdminAllHelperPage")
+    public String barrierFreeAdminAllHelperPage(Model model){
+        List<Map<String, Object>> helperList = barrierfreeRegisterService.getNowHelperList();
+        model.addAttribute("helperList", helperList);
+
+        return "barrierFree/register/barrierFreeAdminAllHelperPage";
+    }
+
+    @RequestMapping("barrierFreeAdminHelperBlackPage")
+    public String barrierFreeAdminHelperBlackPage(Model model){
+        List<Map<String, Object>> blackList = barrierfreeRegisterService.getBlackHelperList();
+        model.addAttribute("blackList", blackList);
+
+        return "barrierFree/register/barrierFreeAdminHelperBlackPage";
+    }
+
+
+    
 
 
 

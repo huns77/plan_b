@@ -14,97 +14,127 @@
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 
 </head>
-
-
-
 <style>
+    .side-menu {
+        width: 100%;
+        padding-left: 10px;
+        padding-right: 10px;
+    }
+
+    .side-menu .fw-bold {
+        font-size: 15px;
+        margin-top: 1px;
+        margin-bottom: 4px;
+        text-indent: 6px;
+    }
+
+    .side-menu a {
+        font-size: 14px;
+        padding: 4px 8px;
+        display: block;
+        text-decoration: none;
+        color: #212529;
+        border-radius: 4px;
+    }
+
+    .side-menu a:hover {
+        background-color: #e9ecef;
+    }
+
+    .side-menu a.active {
+        background-color: #0d6efd;
+        color: white !important;
+        font-weight: bold;
+    }
+
     thead.custom-dark th {
         background-color: black;
         color: white;
     }
+
 </style>
 
 
 <body>
-    <div class="container-fluid min-vh-100 d-flex flex-column" style="width: 1440px; margin: 0 auto;">
+    <div class="container-fluid p-0" style="width: 1440px; margin: 0 auto;">
         <!-- Topbar -->
-        <div class="row gx-0">
-            <div class="col-12">
-                <div th:replace="~{barrierfree/common/disAdminTobar::topNavi}"></div>
-            </div>
-        </div>
+        <div th:replace="~{barrierfree/common/new_admin_top::topNavi}"></div>
 
         <!-- Body -->
-        <div class="row gx-0 flex-grow-1">
+        <div class="row gx-0">
             <!-- Sidebar -->
-            <div class="col-auto">
-                <div th:replace="~{barrierfree/common/adminSidebar::sideNavi}"></div>
+            <div class="col-2">
+                <div th:replace="~{barrierfree/common/new_admin_side::sideNavi}"></div>
             </div>
+
             <!-- Main content -->
-            <div class="col mt-4 ms-4 me-4">
+            <div class="col-10 p-4">
                 <div class="row">
-                    <div class="col fs-3 fw-bold text-center">전체 장애학생</div>
+                    <div class="col">
+                        <!-- 여기에 소제목 작성 -->
+                        <h3 class="mb-1 fw-bold">전체 장애학생</h3>
+                    </div>
                 </div>
-                <div class="container mt-3">
+                <div class="container-fluid mt-3 " style="min-width: 960px;">
                     <div class="row">
                         <div class="col-12">
-                        <table class="table table-bordered">
-                            <colgroup>
-                            <col style="width: 50px;">   <!-- 번호 -->
-                            <col style="width: 150px;">  <!-- 이름 -->
-                            <col style="width: 150px;">  <!-- 학번 -->
-                            <col style="width: 150px;">  <!-- 전화번호 -->
-                            <col style="width: 120px;">  <!-- 장애 정보보기 -->
-                            <col style="width: 120px;">  <!-- 서류 확인 -->
-                            <col style="width: 120px" > <!-- 학생 삭제 -->
-                            </colgroup>
-                            <thead class="custom-dark">
-                            <tr>
-                                <th scope="col" class="text-center">번호</th>
-                                <th scope="col" class="text-center">이름</th>
-                                <th scope="col" class="text-center">학번</th>
-                                <th scope="col" class="text-center">전화번호</th>
-                                <th scope="col" class="text-center">장애 정보보기</th>
-                                <th scope="col" class="text-center">서류 확인</th>
-                                <th scope="col" class="text-center">학생 삭제</th>
-                            </tr>
-                            </thead>
-                            <tbody>
-                                <tr th:if="${#lists.isEmpty(dsList)}">
-                                    <td class="text-center" th:colspan="7">리스트가 비어있습니다</td>
+                            <table class="table table-bordered">
+                                <colgroup>
+                                <col style="width: 50px;">   <!-- 번호 -->
+                                <col style="width: 150px;">  <!-- 이름 -->
+                                <col style="width: 150px;">  <!-- 학번 -->
+                                <col style="width: 150px;">  <!-- 전화번호 -->
+                                <col style="width: 120px;">  <!-- 장애 정보보기 -->
+                                <col style="width: 120px;">  <!-- 서류 확인 -->
+                                <col style="width: 120px" > <!-- 학생 삭제 -->
+                                </colgroup>
+                                <thead class="custom-dark">
+                                <tr>
+                                    <th scope="col" class="text-center">번호</th>
+                                    <th scope="col" class="text-center">이름</th>
+                                    <th scope="col" class="text-center">학번</th>
+                                    <th scope="col" class="text-center">전화번호</th>
+                                    <th scope="col" class="text-center">장애 정보보기</th>
+                                    <th scope="col" class="text-center">서류 확인</th>
+                                    <th scope="col" class="text-center">학생 삭제</th>
                                 </tr>
-                                <tr th:each="ds, iterStat : ${dsList}">
-                                    <td class="text-center" th:text="${iterStat.index + 1}">1</td>
-                                    <td class="text-center" th:text="${ds.name}">이름없음</td>
-                                    <td class="text-center" th:text="${ds.student_no}">학번없음</td>
-                                    <td class="text-center" th:text="${ds.phone}">전화없음</td>
-                                    <td class="text-center">
-                                        <button class="btn btn-success btn-sm rounded-0"
-                                                th:data-ds-id="${ds.ds_id}">정보보기</button>
-                                    </td>
-                                    <td class="text-center">
-                                        <button class="btn btn-secondary btn-sm rounded-0" 
-                                                th:data-pdf="${ds.file_link}" 
-                                                onclick="showPdfModal(this)">
-                                        서류 확인
-                                        </button>
-                                    </td>
-                                    <td class="text-center">
-                                        <button class="btn btn-danger btn-sm rounded-0 delete-btn" 
-                                                th:data-ds-id="${ds.ds_id}">
-                                        삭제
-                                        </button>
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
+                                </thead>
+                                <tbody>
+                                    <tr th:if="${#lists.isEmpty(dsList)}">
+                                        <td class="text-center" th:colspan="7">리스트가 비어있습니다</td>
+                                    </tr>
+                                    <tr th:each="ds, iterStat : ${dsList}">
+                                        <td class="text-center" th:text="${iterStat.index + 1}">1</td>
+                                        <td class="text-center" th:text="${ds.name}">이름없음</td>
+                                        <td class="text-center" th:text="${ds.student_no}">학번없음</td>
+                                        <td class="text-center" th:text="${ds.phone}">전화없음</td>
+                                        <td class="text-center">
+                                            <button class="btn btn-success btn-sm rounded-0"
+                                                    th:data-ds-id="${ds.ds_id}">정보보기</button>
+                                        </td>
+                                        <td class="text-center">
+                                            <button class="btn btn-secondary btn-sm rounded-0" 
+                                                    th:data-pdf="${ds.file_link}" 
+                                                    onclick="showPdfModal(this)">
+                                            서류 확인
+                                            </button>
+                                        </td>
+                                        <td class="text-center">
+                                            <button class="btn btn-danger btn-sm rounded-0 delete-btn" 
+                                                    th:data-ds-id="${ds.ds_id}">
+                                            삭제
+                                            </button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
-        
     </div>
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
         integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
         crossorigin="anonymous"></script>

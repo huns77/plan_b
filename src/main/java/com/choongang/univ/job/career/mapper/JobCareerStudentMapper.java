@@ -1,0 +1,38 @@
+package com.choongang.univ.job.career.mapper;
+
+import java.util.List;
+import java.util.Map;
+
+import org.apache.ibatis.annotations.Mapper;
+
+import com.choongang.univ.job.career.dto.JobCareerResumeDto;
+import com.choongang.univ.portal.dto.StudentDto;
+
+@Mapper
+public interface JobCareerStudentMapper {
+    // 이력서 등록
+    public void registerResume(JobCareerResumeDto jobCareerResumeDto);
+    // 학생 정보 불러오기(세션 써도 되는데 일단 만듦)
+    public StudentDto findStudentInfo(int studentId);
+    // 전공 이름들 가져오기
+    public Map<String,Object> findStudentMajorName(int studentId);
+    // 성적 평점 가져오기
+    public Map<String,Object> findStudentGradeAVG(int studentId);
+    // 졸업일 가져오기
+    public Map<String,Object> findStudentGraduatedDate(int studentId);
+
+
+    public void updateResume(JobCareerResumeDto jobCareerResumeDto);
+
+
+    // 이력서 최종수정일 내림차순+등록일 내림차순으로 목록 불러오기
+    public List<JobCareerResumeDto> findResumeListByStudentId(int studentId);
+
+    public JobCareerResumeDto findResumeById(int resumeId);
+
+    public List<Map<String,Object>> findAllRecruitment();
+
+    // 해당 이력서에 대한 지원 내역이 있는지 확인
+    public int findApplyCountByResumeId(int resumeId);
+
+}

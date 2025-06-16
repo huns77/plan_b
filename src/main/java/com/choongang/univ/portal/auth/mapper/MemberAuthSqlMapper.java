@@ -1,5 +1,6 @@
 package com.choongang.univ.portal.auth.mapper;
 
+import com.choongang.univ.barrierfree.register.dto.BfRegisterDisabilityStudentDto;
 import com.choongang.univ.portal.dto.*;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -15,6 +16,9 @@ public interface MemberAuthSqlMapper {
     AdministrationDto findAdminDtoForLogin(AdministrationDto administrationDto);
 
     StudentDto findStudentDtoForLogin(StudentDto studentDto);
+
+    BfRegisterDisabilityStudentDto selectBfStdDtoByStudentDto(StudentDto studentDto);
+
     StudentDto findDuplicatedStdNo(StudentDto studentDto);
     void insertStudent(StudentDto studentDto);
 

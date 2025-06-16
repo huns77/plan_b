@@ -1,11 +1,48 @@
 package com.choongang.univ.internship.mentoring.student.mapper;
 
+import java.util.List;
+
 import org.apache.ibatis.annotations.Mapper;
 
 import com.choongang.univ.internship.mentoring.dto.InternshipMentoringDto;
+import com.choongang.univ.internship.mentoring.dto.InternshipMentoringInfoDto;
+import com.choongang.univ.portal.dto.DepartmentDto;
+import com.choongang.univ.portal.dto.StudentDto;
 
 @Mapper
 public interface MentoringSqlMapper {
+
+    // 멘토링 추가정보 저장하기 
+    public void createMentoringInfo(InternshipMentoringInfoDto internshipMentoringInfoDto);
     
+    // 멘토링 구하는 글 작성 (writerType으로 구분해서 목록에 뿌려주기)
     public void createArticle(InternshipMentoringDto internshipMentoringDto);
+
+    // 멘토 구하는 글 목록 가져오기 
+    public List<InternshipMentoringDto> findMentorArticleList();
+
+    // 멘티 구하는 글 목록 가져오기 
+    public List<InternshipMentoringDto> findMenteeArticleList();
+
+    // 멘토링 글 내 사용자ID로 해당 인원의 멘토링 추가정보를 가져오기 
+    public InternshipMentoringInfoDto findMentoringInfoById(int mentoringInfoId);
+    
+    // 멘토링 추가정보에서 학생 ID로 StudentDto 뽑아오기 
+    public StudentDto findStudentDtoById(int studentId);
+
+    // 학생 ID로 멘토링 추가정보 DTO 가져오기
+    public InternshipMentoringInfoDto getMentoringInfoByStudentId(int id);
+    public InternshipMentoringInfoDto getMentoringInfoDtoByStudentId(int id);
+    
+    // 멘토링 추가정보 ID로 멘티구해요 글 목록 가져오기
+    public List<InternshipMentoringDto> getMyFindMenteeArticleListByMentoringId(int id);
+
+    // 멘토링 추가정보 ID로 멘토구해요 글 목록 가져오기
+    public List<InternshipMentoringDto> getMyFindMentorArticleListByMentoringId(int id);
+
+    // 내 멘토링 정보 수정하기 
+    public void updateMyInfo(InternshipMentoringInfoDto params);
+
+    // 학생 ID로 해당 학생 전공정보 뽑아내기 
+    public DepartmentDto getDepartmentByMajorId(int id);
 }
