@@ -9,6 +9,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.choongang.univ.internship.isp.dto.InternshipExRelationDto;
+import com.choongang.univ.internship.isp.dto.IspInternshipStudentDto;
+import com.choongang.univ.internship.isp.dto.IspInternshipStudentScoreDto;
 import com.choongang.univ.internship.isp.dto.IspRecruitDto;
 import com.choongang.univ.internship.isp.exrelation.mapper.InternshipSqlMapper;
 import com.choongang.univ.portal.dto.DepartmentDto;
@@ -67,12 +69,28 @@ public class InternshipServiceImpl {
         List<StudentDto> studentDtos = internshipSqlMapper.getInternshipStudentListByRecruitId(recruitId);
         InternshipExRelationDto internshipExRelationDto = internshipSqlMapper.getExRelationInfoById(ispRecruitDto.getExRelationId());
         // String department = internshipSqlMapper.getStudentDepartmentByStudentId(recruitId)
+        
 
         map.put("ispRecruitDto", ispRecruitDto);
         map.put("studentList", studentDtos);
         map.put("internshipExRelationDto", internshipExRelationDto);
         list.add(map);
         return list;
+    }
+
+    // 어떤 실습의 어떤 실습생에게 점수를 줬는지
+    public IspInternshipStudentScoreDto inputInternshipStudentScore(int recruitId, int studentId){
+        return internshipSqlMapper.getIspInternshipStudentScoreByRecruitIdAndStudentId(recruitId, studentId);
+    }
+
+    // 실습업체에서 실습생 점수주기
+    public void inputInternScore(int internshipStudentId, int score){
+        internshipSqlMapper.inputInternshipStudentScoreByInternshipStudentIdAndScore(internshipStudentId, score);
+    }
+
+    // 실습번호와 학생 아이디로 인턴dto
+    public IspInternshipStudentDto internInfo(int studentId, int recruitId){
+        return internshipSqlMapper.getInternByStudentIdAndRecruitId(studentId, recruitId);
     }
 
 
