@@ -22,19 +22,50 @@
             color: cornflowerblue;
             text-decoration: underline;
         }
+        /* 드롭다운 숨김 */
         .submenu {
         display: none;
-        top: 100%; /* 아래에 위치 */
-        left: 0;
+        top: 100%;
+        left: 50%;
+        transform: translateX(-50%);
         min-width: 160px;
         z-index: 999;
+        border: 1px solid #ddd;
+        border-radius: 4px;
         }
 
-        /* li:hover 시 서브메뉴 표시 */
+        /* hover 시 표시 */
         .nav-item:hover .submenu {
         display: block;
         }
 
+        /* 메뉴 항목 스타일 */
+        .submenu li {
+        padding: 5px 10px;
+        }
+
+        .submenu li a {
+        color: #333;
+        text-decoration: none;
+        }
+
+        .submenu li a:hover {
+        background-color: #f0f0f0;
+        }
+
+        /* Flicker animation for HOT badge */
+        .hot-badge {
+          animation: flicker 1s infinite;
+        }
+
+        @keyframes flicker {
+          0%, 19%, 21%, 23%, 25%, 54%, 56%, 100% {
+            opacity: 1;
+          }
+          20%, 22%, 24%, 55% {
+            opacity: 0.3;
+          }
+        }
     </style>
 </head>
 <body>
@@ -50,9 +81,17 @@
         </div>
         <!-- LinkU Navigation Menu -->
         <div class="row bg-white py-2 border-bottom">
-            <!--마이페이지-->
-            <div class="col d-flex justify-content-center align-items-center fw-bold">
-                <a href="/barrierFree/linku/myPage" class="text-dark text-decoration-none">마이페이지</a>
+            <!--마이페이지 드롭다운-->
+            <div class="col d-flex justify-content-center align-items-center fw-bold nav-item position-relative">
+                <a class="text-dark text-decoration-none" href="#">
+                  마이페이지
+                </a>
+                <ul class="submenu list-unstyled bg-white shadow p-2 position-absolute text-center">
+                  <li><a class="dropdown-item" href="/barrierFree/linku/myPage">내 정보</a></li>
+                  <li><a class="dropdown-item" href="/barrierFree/linku/myFavorites">나의 찜</a></li>
+                  <li><a class="dropdown-item" href="/barrierFree/linku/myArticles">내가 쓴 글</a></li>
+                  <li><a class="dropdown-item" href="/barrierFree/linku/myPictures">나의 사진첩</a></li>
+                </ul>
             </div>
             <!-- 게시판 메뉴 버튼 -->
             <div class="col d-flex justify-content-center align-items-center fw-bold">
@@ -118,6 +157,24 @@
                                 <th style="width: 10%;">조회수</th>
                             </tr>
                             </thead>
+                            <!-- TOP 3 인기글 (좋아요 기준) -->
+                            <tr th:each="top, iterStat : ${popularList}">
+                                <td>🔥</td>
+                                <td th:text="${top.linkuArticleDto.categoryId}">카테고리</td>
+                                <td class="text-start">
+                                    <a th:href="@{'/barrierFree/linku/linkuReadArticlePage?id=' + ${top.linkuArticleDto.id}}"
+                                       th:text="${top.linkuArticleDto.title}" style="text-decoration: none; color: black;"></a>
+                                    <span th:if="${top.commentCount > 0}" th:text="'[' + ${top.commentCount} + ']'" style="color: gray;"></span>
+                                    <span th:if="${top.articleCount > 0}" class="badge bg-danger ms-2">
+                                        <i class="bi bi-heart-fill"></i> [[${top.articleCount}]]
+                                        <span th:if="${top.commentCount >= 5}" class="hot-badge">🔥 HOT</span>
+                                    </span>
+                                </td>
+                                <td th:text="${top.linkuStudentDto.nickname}">작성자</td>
+                                <td th:text="${#temporals.format(top.linkuArticleDto.createdAt, 'yyyy-MM-dd')}">작성일</td>
+                                <td th:text="${top.linkuArticleDto.readCount}">조회수</td>
+                            </tr>
+                            <!--게시글-->
                             <tbody th:each="xxx : ${dataList}" style="background-color: #f9fcff;">
                             <tr>
                                 <td th:text="${xxx.linkuArticleDto.id}">1</td>
@@ -126,13 +183,32 @@
                                     <a style="text-decoration: none; color: black;" th:href="@{'/barrierFree/linku/linkuReadArticlePage?id=' + ${xxx.linkuArticleDto.id}}"
                                         th:text="${xxx.linkuArticleDto.title}" >
                                     </a>
+                                    <span th:if="${xxx.commentCount > 0}" th:text="'[' + ${xxx.commentCount} + ']'" style="color: gray;"></span>
+                                    <span th:if="${xxx.articleCount > 0}" class="badge bg-danger ms-2">
+                                        <i class="bi bi-heart-fill"></i> [[${xxx.articleCount}]]
+                                    <span th:if="${xxx.commentCount >= 5}" class="hot-badge">🔥 HOT</span>
                                 </td>
                                 <td th:text="${xxx.linkuStudentDto.nickname}"></td>
                                 <td th:text="${#temporals.format(xxx.linkuArticleDto.createdAt, 'yyyy-MM-dd')}"></td>
                                 <td th:text="${xxx.linkuArticleDto.readCount}"></td>
                             </tr>
-                            </tbody>
+                            </tbody>       
                         </table>
+                        <!-- 게시글 리스트 아래쪽에 페이지 네비게이션 추가 -->
+                        <nav aria-label="Page navigation example">
+                            <ul class="pagination justify-content-center">
+                            <li class="page-item" th:classappend="${currentPage == 1} ? 'disabled'">
+                                <a class="page-link" th:href="@{|?page=${currentPage - 1}|}">Previous</a>
+                            </li>
+                            <li class="page-item" th:each="pageNum : ${#numbers.sequence(1, totalPage)}"
+                                th:classappend="${pageNum == currentPage} ? 'active'">
+                                <a class="page-link" th:href="@{|?page=${pageNum}|}" th:text="${pageNum}"></a>
+                            </li>
+                            <li class="page-item" th:classappend="${currentPage == totalPage} ? 'disabled'">
+                                <a class="page-link" th:href="@{|?page=${currentPage + 1}|}">Next</a>
+                            </li>
+                            </ul>
+                        </nav>
                 </div>
             </div>
         </div>

@@ -6,6 +6,7 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 import com.choongang.univ.barrierfree.community.feedback.dto.BarrierfreeFeedbackDto;
+import com.choongang.univ.barrierfree.community.feedback.dto.FeedbackAttachmentDto;
 
 @Mapper
 public interface BarrierfreeFeedbackSqlMapper {
@@ -16,5 +17,14 @@ public interface BarrierfreeFeedbackSqlMapper {
         @Param("searchWord") String searchWord
     );
 
-    int countFeedback(@Param("searchOption") String searchOption, @Param("searchWord") String searchWord);
+	public BarrierfreeFeedbackDto findFeedbackById(int id);
+
+    public int countFeedback(@Param("searchOption") String searchOption, @Param("searchWord") String searchWord);
+
+    public void insertFeedback(BarrierfreeFeedbackDto dto);
+	public void updateFeedbackContent(BarrierfreeFeedbackDto dto); // 내용만 수정
+
+	public void insertFeedbackAttachment(FeedbackAttachmentDto attachmentDto);
+
+	public List<FeedbackAttachmentDto> selectAttachmentsByFeedbackId(@Param("feedbackId") int feedbackId);
 }

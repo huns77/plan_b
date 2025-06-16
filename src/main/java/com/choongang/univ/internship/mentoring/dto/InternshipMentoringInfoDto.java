@@ -10,6 +10,6 @@ public class InternshipMentoringInfoDto {
     private int studentId;
     private String selfIntroduce;
     private String preferDay;
-    private String skils;
+    private String skills;
     private LocalDateTime createdAt; 
 }

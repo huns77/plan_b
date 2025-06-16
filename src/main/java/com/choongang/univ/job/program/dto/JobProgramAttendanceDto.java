@@ -8,7 +8,7 @@ import lombok.Data;
 public class JobProgramAttendanceDto {
     private int attendanceId;
     private int studentId;
-    private int dailyPlanId;
+    private int dailyLectureId;
     private String statusCode;
     private String attendanceNote;
     private LocalDateTime createdAt;
