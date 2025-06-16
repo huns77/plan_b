@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.choongang.univ.internship.isp.dto.InternshipExRelationDto;
 import com.choongang.univ.internship.isp.dto.IspInternshipStudentDto;
+import com.choongang.univ.internship.isp.dto.IspInternshipStudentScoreDto;
 import com.choongang.univ.internship.isp.dto.IspProfessorStudentScoreDto;
 import com.choongang.univ.internship.isp.dto.IspRecruitDto;
 import com.choongang.univ.portal.dto.DepartmentDto;
@@ -48,8 +49,15 @@ public interface IspProfessorSqlMapper {
     // 실습생 번호로 전공 찾기(String)
     public String getDepartmentByInternId(@Param("internshipStudentId") int internshipStudentId);
 
+    // 실습생 번호로 실습기업점수(Dto)
+    public IspInternshipStudentScoreDto getInternStudentScoreByInternId(@Param("internshipStudentId") int internshipStudentId);
+
+    // 실습생 번호로 실습생정보(Dto)
+    public IspInternshipStudentDto getInternDtoByInternId(@Param("internshipStudentId") int internshipStudentId);
+
     // 점수입력하기
     public void insertGrade(IspProfessorStudentScoreDto ispProfessorStudentScoreDto);
+
 
     
 }
