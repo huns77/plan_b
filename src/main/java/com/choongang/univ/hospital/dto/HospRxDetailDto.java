@@ -13,5 +13,5 @@ public class HospRxDetailDto {
     private int expiry;
     private LocalDateTime createdAt;
 
-    private List<HospRxMeDto> hospRxMeDtoList;
+    private List<HospRxMeDetailDto> hospRxMeDetailDtoList;
 }
