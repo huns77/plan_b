@@ -59,7 +59,7 @@ public class SeminarAdminRestController {
         if(admin == null){
             return List.of();
         }
-        List<InternshipSeminarDto> statusList = seminarAdminServiceImpl.findSeminarByStatusList(List.of("승인", "승인거절", "접수시작", "접수마감", "세미나진행중", "세미나끝남","삭제"));
+        List<InternshipSeminarDto> statusList = seminarAdminServiceImpl.findSeminarByStatusList(List.of("승인", "승인거절", "접수중", "접수마감", "세미나 진행중", "종료된 세미나","삭제"));
         return statusList;
     }
     //상태 업데이트 처리

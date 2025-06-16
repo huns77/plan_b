@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Map;
 
 import com.choongang.univ.internship.isp.dto.*;
+import com.choongang.univ.internship.isp.student.service.IspStudentServiceImpl;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -37,9 +38,13 @@ public class IspApplicationController {
         List<Map<String, Object>> myApplyListInfo = ispApplicationService.getMyApplyListInfo(studentDto.getId());
         model.addAttribute("myApplyListInfo", myApplyListInfo);
 
+        // 만족도 평가 했는지?
+//        int count = ispStudentService.getInternshipEvaluationCount(studentDto.getId(), myApplyListInfo.get(''));
+
         return "/internship/isp/student/myInternshipStatus";
     }
 
+    // 학점 확인
     @RequestMapping("gradeCheck")
     public String gradeCheck(){
         return "/internship/isp/student/gradeCheck";
