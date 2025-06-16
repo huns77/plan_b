@@ -40,4 +40,9 @@ public class ConsultController {
         // model.addAttribute("counselorId", counselorId);
         return "barrierFree/consult/student/reservationFormPage";
     }
+
+    @RequestMapping("reservationStatusPage")
+    public String reservationStatusPage(){
+        return "barrierFree/consult/student/reservationStatusPage";
+    }
 }
