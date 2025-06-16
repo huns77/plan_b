@@ -12,7 +12,10 @@ import org.springframework.stereotype.Service;
 import com.choongang.univ.barrierfree.consult.dto.CounselorDto;
 import com.choongang.univ.barrierfree.consult.dto.CounselorTypeDto;
 import com.choongang.univ.barrierfree.consult.dto.RealScheduleDto;
+import com.choongang.univ.barrierfree.consult.dto.ReservationDto;
 import com.choongang.univ.barrierfree.consult.mapper.consultSqlMapper;
+
+import jakarta.servlet.http.HttpSession;
 
 @Service
 public class consultStudentServiceImpl {
@@ -53,5 +56,10 @@ public class consultStudentServiceImpl {
     // 상담사 이름만
     public List<CounselorDto> getNameList() {
         return consultSqlMapper.selectName();
+    }
+
+    //예약하기
+    public void registerReservation(ReservationDto reservationDto){
+        consultSqlMapper.reservationRegisterById(reservationDto);
     }
 }

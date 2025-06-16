@@ -88,4 +88,19 @@ public class ConsultAdminController {
     public String realScheduleList(){
         return "barrierFree/consult/realScheduleList";
     }
+
+    @RequestMapping("reservationList")
+    public String reservationList(){
+        return "barrierFree/consult/reservationList";
+    }
+
+    @RequestMapping("reviewList")
+    public String reviewList(){
+        return "barrierFree/consult/reviewList";
+    }
+
+    @RequestMapping("dashBoard")
+    public String dashBoard(){
+        return "barrierFree/consult/dashBoard";
+    }
 }

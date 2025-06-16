@@ -45,4 +45,28 @@
         </where>
     </select>
 
+    <select id="findFeedbackById" resultType="com.choongang.univ.barrierfree.community.feedback.dto.BarrierfreeFeedbackDto">
+        SELECT * FROM bf_feedback bf
+        WHERE bf.id = #{id}
+    </select>
+
+    <insert id="insertFeedback" parameterType="com.choongang.univ.barrierfree.community.feedback.dto.BarrierfreeFeedbackDto" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO bf_feedback (student_id, category_id, title, content, created_at)
+        VALUES (#{studentId}, #{categoryId}, #{title}, #{content}, NOW());
+    </insert>
+
+    <update id="updateFeedbackContent" parameterType="com.choongang.univ.barrierfree.community.feedback.dto.BarrierfreeFeedbackDto">
+        UPDATE bf_feedback SET content = #{content} WHERE id = #{id}
+    </update>
+
+    <insert id="insertFeedbackAttachment" parameterType="com.choongang.univ.barrierfree.community.feedback.dto.FeedbackAttachmentDto">
+        INSERT INTO bf_feedback_attachment (feedback_id, file_path, file_name)
+        VALUES (#{feedbackId}, #{filePath}, #{fileName});
+    </insert>
+
+    <select id="selectAttachmentsByFeedbackId" parameterType="int" resultType="com.choongang.univ.barrierfree.community.feedback.dto.FeedbackAttachmentDto">
+        SELECT * FROM bf_feedback_attachment
+        WHERE feedback_id = #{feedbackId}
+    </select>
+
 </mapper>

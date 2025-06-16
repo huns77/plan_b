@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.choongang.univ.internship.mentoring.student.mapper.MentoringSqlMapper">
+
+    <!-- 멘토링 구인글 등록 (다시 확인하기)-->
     <insert id="createArticle">
-	    insert into isp_mentoring (
+	    INSERT INTO isp_mentoring(
 			mentoring_info_id,
             title,
             content,
@@ -14,9 +16,80 @@
             delete_status,
             writer_type		
 		)
-		values(#{mentoringInfoId}, #{title}, #{content}, #{startDate}, #{endDate}, 
+		VALUES(#{mentoringInfoId}, #{title}, #{content}, #{startDate}, #{endDate}, 
                 #{openingDate}, #{closingDate}, #{learningGoal}, #{deleteStatus}, #{writerType})
     </insert>
+        
+
+    <!-- 멘토링 추가정보 저장 -->
+    <insert id="createMentoringInfo">
+        INSERT INTO isp_mentoring_info(
+            student_id,
+            self_introduce,
+            prefer_day,
+            skills
+        )
+        VALUES(#{studentId}, #{selfIntroduce}, #{preferDay}, #{skills})
+
+    </insert>
+
+    <!-- 멘토를 구하는 글 목록 가져오기 -->
+    <select id="findMentorArticleList" resultType="com.choongang.univ.internship.mentoring.dto.InternshipMentoringDto">
+        SELECT * FROM isp_mentoring
+        WHERE writer_type = 'mentee' AND delete_status = 'N'
+        ORDER BY id DESC
+    </select>
+
+    <!-- 멘티를 구하는 글 목록 가져오기 -->
+    <select id="findMenteeArticleList">
+        SELECT * FROM isp_mentoring
+        WHERE writer_type = 'mentor' AND delete_status = 'N'
+        ORDER BY id DESC
+    </select>
+
+    <!-- 멘토링 추가정보를 멘토링 구하는 글에서 찾아오기 -->
+    <select id="findMentoringInfoById">
+        SELECT * FROM isp_mentoring_info 
+        WHERE id = #{mentoringInfoId} 
+    </select>
+
+    
+    <!-- 멘토링 추가정보 내의 학생ID로 해당 학생 DTO 뽑아오기 -->
+    <select id="findStudentDtoById">
+        SELECT * FROM student
+        WHERE id = #{studentId} 
+    </select>
+
+    <!-- 학생 ID로 멘토링 추가정보 DTO 가져오기 -->
+    <select id="getMentoringInfoByStudentId">
+        SELECT * FROM isp_mentoring_info 
+        WHERE student_id = #{id} 
+    </select>
+
+    <!-- 멘토링 추가정보 ID로 멘티구해요 글 목록 가져오기 -->
+    <select id="getMyFindMenteeArticleListByMentoringId">
+        SELECT * FROM isp_mentoring
+        WHERE mentoring_info_id = #{id} AND writer_type = 'mentor'
+    </select>
+
+    <!-- 멘토링 추가정보 ID로 멘토구해요 글 목록 가져오기 -->
+    <select id="getMyFindMentorArticleListByMentoringId">
+        SELECT * FROM isp_mentoring
+        WHERE mentoring_info_id = #{id} AND writer_type = 'mentee'
+    </select>
+
+    <!-- 내 정보 수정하기 -->
+    <update id="updateMyInfo">
+        UPDATE isp_mentoring_info 
+        SET self_introduce = #{selfIntroduce}, prefer_day = #{preferDay}, skills = #{skills}
+        WHERE id = #{id} 
+    </update>
+
+    <!-- 학생 DTO 내 majorId로 department DTO 뽑아내기(전공명 알아내기) -->
+    <select id="getDepartmentByMajorId">
+        SELECT * FROM department
+        WHERE id = #{id} 
+    </select>
 
 
 

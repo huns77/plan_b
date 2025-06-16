@@ -6,8 +6,11 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 import com.choongang.univ.internship.isp.dto.InternshipExRelationDto;
+import com.choongang.univ.internship.isp.dto.IspInternshipStudentDto;
+import com.choongang.univ.internship.isp.dto.IspInternshipStudentScoreDto;
 import com.choongang.univ.internship.isp.dto.IspRecruitDto;
 import com.choongang.univ.portal.dto.ProfessorDto;
+import com.choongang.univ.portal.dto.StudentDto;
 
 @Mapper
 public interface InternshipSqlMapper {
@@ -41,6 +44,24 @@ public interface InternshipSqlMapper {
 
     // 실습 progress 바꿔주기(실습종료)
     public void changeRecruitProgressToCompleted(@Param("recruitId") long recruitId);
+
+    // 각 실습모집글 선발학생 보기
+    public List<StudentDto> getInternshipStudentListByRecruitId(@Param("recruitId") int recruitId);
+
+    // 학생정보확인(studentDto)
+    public StudentDto getStudentDtoByStudentId(@Param("studentId") int studentId);
+
+    // 학생 전공 확인(department(String))
+    public String getStudentDepartmentByStudentId(@Param("studentId") int studentId);
+
+    // 학생점수입력
+    public void inputInternshipStudentScoreByInternshipStudentIdAndScore(@Param("internshipStudentId") int internshipStudentId, @Param("score") int score);
+
+    // 어떤 실습의 어떤 실습생에게 점수줬는지 확인(점수dto)
+    public IspInternshipStudentScoreDto getIspInternshipStudentScoreByRecruitIdAndStudentId(@Param("recruitId") int recruitId, @Param("studentId") int studentId);
+
+    // 학생번호과 실습번호로 실습생dto
+    public IspInternshipStudentDto getInternByStudentIdAndRecruitId(@Param("studentId") int studentId, @Param("recruitId") int recruitId);
 
 
 
