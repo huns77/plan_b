@@ -2,6 +2,7 @@ package com.choongang.univ.barrierfree.consult.mapper;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -50,4 +51,6 @@ public interface consultSqlMapper {
 
     //예약 등록
     public void reservationRegisterById(ReservationDto reservationDto);
+    //예약 리스트 학생
+    public List<Map<String, Object>> reservationListById(int registerDisabilityStudentId);
 }

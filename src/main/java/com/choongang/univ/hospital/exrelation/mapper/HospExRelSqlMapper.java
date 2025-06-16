@@ -22,4 +22,7 @@ public interface HospExRelSqlMapper {
 //            @Param("stdId") int stdId);
 
     List<HospPtDetailDto> selectPersonalChart(@Param("stdId") int stdId);
+
+    void updatePtEntering(@Param("ptId") int ptId);
+    void updatePtWaiting(@Param("ptId") int ptId);
 }

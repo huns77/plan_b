@@ -30,6 +30,9 @@ public class JobCareerStudentController {
         @ModelAttribute("studentLoginInfo") StudentDto studentLoginInfo,
         Model model
     ) {
+        if(studentLoginInfo == null) {
+            return "redirect:/portal/studentLoginPage";
+        }
         // 로그인에서 학생 정보 받아와서 학생의 학적 정보 다 가져오기..
         System.out.println("resumeRegiserPage studentLoginInfo " + studentLoginInfo);
 
@@ -62,6 +65,9 @@ public class JobCareerStudentController {
         @ModelAttribute("studentLoginInfo") StudentDto studentLoginInfo,
         @ModelAttribute JobCareerResumeDto jobCareerResumeDto
     ) {
+        if(studentLoginInfo == null) {
+            return "redirect:/portal/studentLoginPage";
+        }
         jobCareerResumeDto.setStudentId(studentLoginInfo.getId());
         // System.out.println(studentLoginInfo);
         // 이력서 관리로
@@ -74,6 +80,10 @@ public class JobCareerStudentController {
         @ModelAttribute("studentLoginInfo") StudentDto studentLoginInfo,
         Model model
     ) {
+        if(studentLoginInfo == null) {
+            return "redirect:/portal/studentLoginPage";
+        }
+
         // System.out.println("resumeListPage studentLoginInfo " + studentLoginInfo);
         // 해당 학생의 이력서 목록 불러오기... 제목, 등록일, 최종수정일만 있으면 됨...
         List<JobCareerResumeDto> jobCareerResumeDtoList = jobCareerStudentService.findResumeListByStudentId(studentLoginInfo.getId());
@@ -107,6 +117,9 @@ public class JobCareerStudentController {
         Model model,
         HttpSession session
     ) {
+        if(studentLoginInfo == null) {
+            return "redirect:/portal/studentLoginPage";
+        }
         // System.out.println("resumeUpdatePage studentLoginInfo " + studentLoginInfo);
         // System.out.println((StudentDto)session.getAttribute("studentLoginInfo"));
 

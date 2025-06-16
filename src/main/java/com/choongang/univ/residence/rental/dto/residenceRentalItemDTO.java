@@ -10,5 +10,6 @@ public class residenceRentalItemDTO {
     private String userGuide;
     private int usageLimitHours;
     private int requiredPoint;
+    private String status;
     private LocalDateTime createdAt;
 }
