@@ -97,8 +97,8 @@ public class BarrierfreeNoticeManagement {
             @ModelAttribute BarrierfreeNoticeDto params,
             @RequestParam("uploadFiles") List<MultipartFile> uploadFiles) {
 
-        AdministrationDto sessionAdminDto = (AdministrationDto) session.getAttribute("sessionAdminInfo");
-        params.setAdminId(sessionAdminDto.getId());
+        AdministrationDto administrationDto = (AdministrationDto)session.getAttribute("adminLoginInfo");
+        params.setAdminId(administrationDto.getId());
 
         try {
             // 파일 저장 및 다운로드 링크 생성 포함
