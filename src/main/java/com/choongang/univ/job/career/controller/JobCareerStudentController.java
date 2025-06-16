@@ -9,6 +9,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import com.choongang.univ.job.career.dto.JobCareerResumeDto;
 import com.choongang.univ.job.career.service.JobCareerStudentServiceImpl;
@@ -87,6 +88,7 @@ public class JobCareerStudentController {
     @RequestMapping("resumeUpdatePage")
     public String resumeUpdatePage(
         @ModelAttribute("studentLoginInfo") StudentDto studentLoginInfo,
+        @RequestParam("resumeId") int resumeId,
         Model model,
         HttpSession session
     ) {
@@ -94,7 +96,7 @@ public class JobCareerStudentController {
         // System.out.println((StudentDto)session.getAttribute("studentLoginInfo"));
 
         // 해당 학생의 이력서 정보 불러오기
-        JobCareerResumeDto jobCareerResumeDto = jobCareerStudentService.findResumeById(studentLoginInfo.getId());
+        JobCareerResumeDto jobCareerResumeDto = jobCareerStudentService.findResumeById(resumeId);
         model.addAttribute("jobCareerResumeDto", jobCareerResumeDto);
         System.out.println(jobCareerResumeDto);
 
