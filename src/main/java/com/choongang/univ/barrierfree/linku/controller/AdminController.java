@@ -19,6 +19,12 @@ public class AdminController {
         return "barrierFree/linku/admin/linkuNoticeRegistration";
     }
 
+    @RequestMapping("linkuNoticeRegistrationProcess")
+    public String linkuNoticeRegistrationProcess() {
+
+        return "redirect:/admin/barrierFree";
+    }
+
     @RequestMapping("linkuProgramRegistration")
     public String linkuProgramRegistration() {
 
