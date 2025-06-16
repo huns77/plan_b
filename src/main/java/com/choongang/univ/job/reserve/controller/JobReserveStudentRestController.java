@@ -1,14 +1,16 @@
 package com.choongang.univ.job.reserve.controller;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.choongang.univ.job.reserve.service.JobReserveServiceImpl;
@@ -33,5 +35,30 @@ public class JobReserveStudentRestController {
     }
 
 
+    @PostMapping("/submit")
+    public ResponseEntity<?> reserve(@RequestBody Map<String, Object> request) {
+        String dateStr = (String) request.get("date");
+        // int roomId = Integer.parseInt(request.get("roomId").toString());
 
+        List<String> times = (List<String>) request.get("times");
+
+        // 사용자 정보는 세션 or 인증 객체에서
+        // int studentId = getLoggedInStudentId();
+
+        List<Map<String, Object>> reservationList = new ArrayList<>();
+        for (String time : times) {
+            Map<String, Object> row = new HashMap<>();
+            row.put("date", dateStr);
+            row.put("time", time);
+            // row.put("studentId", studentId);
+            // row.put("roomId", roomId);
+            reservationList.add(row);
+        }
+
+        jobReserveService.insertBatch(reservationList);
+
+        return ResponseEntity.ok(Map.of("result", "ok"));
+    }
+
+        
 }

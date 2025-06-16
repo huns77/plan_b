@@ -37,6 +37,8 @@ public interface SeminarAdminSqlMapper {
     public void seminarUpdatedAt(@Param("id")int id);
 
     public int saveRoom(InternshipSeminarRoomDto internshipSeminarRoomDto);
+
+    public void updateRoomImage(@Param("seminarRoomId") int seminarRoomId, @Param("roomImg") String roomImg);
 }
 
 

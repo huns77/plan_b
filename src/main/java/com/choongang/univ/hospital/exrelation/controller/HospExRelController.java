@@ -9,13 +9,13 @@ import org.springframework.web.bind.annotation.RequestMapping;
 @Slf4j
 @Controller
 @RequiredArgsConstructor
-@RequestMapping("exRelation/hosp/")
+@RequestMapping("exRelation/hospital/")
 public class HospExRelController {
 
-    @RequestMapping("home")
-    public String home() {
-        return "/hospital/exrelation/exRelationHome";
-    }
+//    @RequestMapping("home")
+//    public String home() {
+//        return "/hospital/exrelation/exRelationHome";
+//    }
 
     @RequestMapping("treat")
     public String treat() {

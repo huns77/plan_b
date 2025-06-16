@@ -11,6 +11,6 @@ public class IspCertificationDto {
     private int studentApplicationId;
     private String organizationName;
     private String certificateName;
-    private LocalDate passDate;
+    private LocalDate certiPassDate;
     private LocalDateTime createdAt;
 }

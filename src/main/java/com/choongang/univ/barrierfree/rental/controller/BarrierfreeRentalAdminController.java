@@ -1,6 +1,7 @@
 package com.choongang.univ.barrierfree.rental.controller;
 
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -36,26 +37,39 @@ public class BarrierfreeRentalAdminController {
     }
 
     @RequestMapping("registerEquipmentProcess")
-    public String completeFormProcess(@ModelAttribute BfRentalEquipmentDto params, @RequestParam("uploadFiles") List<MultipartFile> uploadFiles) {
+    public String completeFormProcess(
+            @ModelAttribute BfRentalEquipmentDto params,
+            @RequestParam("uploadFiles") List<MultipartFile> uploadFiles
+    ) {
         Integer categoryId = params.getCategoryId();
-        try {
-            if(uploadFiles != null){
-                for(MultipartFile multipartFile : uploadFiles) {
-                    if (multipartFile.isEmpty()) {
-                        continue;
-                    }
-                    barrierfreeRentalService.makePhotoLocation(multipartFile.getBytes(), multipartFile.getOriginalFilename(), categoryId);
-                    System.out.println("파일 업로드 시작: " + multipartFile.getOriginalFilename());
 
+        try {
+            if (uploadFiles != null && !uploadFiles.isEmpty()) {
+                for (MultipartFile multipartFile : uploadFiles) {
+                    if (multipartFile.isEmpty()) continue;
+
+                    // 1. 파일 저장
+                    barrierfreeRentalService.makePhotoLocation(multipartFile.getBytes(), multipartFile.getOriginalFilename(), categoryId);
+
+                    // 2. DTO에 사진 이름(or 경로) 넣기
+                    params.setPhoto(multipartFile.getOriginalFilename()); // 또는 경로
+
+                    System.out.println("파일 업로드 완료: " + multipartFile.getOriginalFilename());
+                    break; // 하나만 저장한다면 break, 여러 개 저장할 거면 리스트로 받아야 해
+                    // 여러장 올릴거면 DTO도 List<String> photoList로 바꾸고, 사진 경로를 다른 테이블에 저장하는 방식으로 확장.
                 }
             }
+
+            // 3. 이제 insert
+            barrierfreeRentalService.registerEquipment(params);
+
         } catch (Exception e) {
             e.printStackTrace();
         }
 
         return "redirect:/admin/barrierFree/showPresentPossession";
-
     }
+
 
     // 보조기기 대여관리
     @RequestMapping("rentalHistory")
@@ -63,5 +77,26 @@ public class BarrierfreeRentalAdminController {
         return "barrierfree/rental/admin/rentalHistory";
     }
 
+    // 카테고리별 페이지
+    @RequestMapping("/equipmentCategory")
+    public String equipmentCategory(@RequestParam("categoryId") int categoryId, Model model) {
+        List<Map<String, Object>> equipmentList = barrierfreeRentalService.findByCategoryId(categoryId);
+        model.addAttribute("equipmentList", equipmentList);
+        System.out.println(equipmentList);
+        return "barrierfree/rental/admin/equipmentCategory";
+    }
+
+    // 기기 상세 페이지
+    @RequestMapping("/detailForEquipment")
+    public String showDetail(@RequestParam("equipmentId") int equipmentId, Model model) {
+
+        System.out.println(equipmentId);
+        Map<String, Object> equipment = barrierfreeRentalService.getDetailByEquipmentId(equipmentId).get(0);
+        List<Map<String, Object>> reviewList = barrierfreeRentalService.getReviewListByEquipmentId(equipmentId);
+
+        model.addAttribute("equipment", equipment);
+        model.addAttribute("reviewList", reviewList);
+        return "barrierfree/rental/admin/detailForEquipment";
+    }
 
 }

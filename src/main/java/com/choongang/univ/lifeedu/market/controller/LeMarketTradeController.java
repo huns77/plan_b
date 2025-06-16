@@ -42,19 +42,21 @@ public class LeMarketTradeController {
         Map<String, Object> articleData = articleService.getArticle(id);
         model.addAttribute("articleData", articleData);
 
-        return "lifeedu/market/readTradeArticlePage";
+        return "lifeedu/market/readTradePage";
     }
 
 
-    @RequestMapping("writeArticlePage")
-    public String writeArticlePage(){
-        return "lifeedu/market/writeTradeArticlePage";
+    @RequestMapping("writeTradeArticlePage")
+    public String writeTradeArticlePage(){
+        return "lifeedu/market/writeTradePage";
     }
 
-    @RequestMapping("writeArticleProcess")
-    public String writeArticleProcess(HttpSession session, @ModelAttribute LeMarketTradeArticleDto params){
+    @RequestMapping("writeTradeArticleProcess")
+    public String writeTradeArticleProcess(HttpSession session, @ModelAttribute LeMarketTradeArticleDto params){
         LeStudentDto sessionStudentDto = (LeStudentDto)session.getAttribute("sessionUserInfo");
         params.setStudentId(sessionStudentDto.getId());
+
+        articleService.createArticle(params);
 
         return "redirect:/lifeedu/market/TradeMainPage";
     }

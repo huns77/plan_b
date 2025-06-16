@@ -106,6 +106,83 @@
 
     </style>
 
+<script>
+    let languageIndex = 1;
+    function addLanguageRow() {
+        const container = document.getElementById('language-container');
+        const row = document.createElement('div');
+        row.classList.add('row', 'mb-3');
+        row.innerHTML = `
+            <div class="col-auto">
+                <label class="form-label">언어</label>
+                <select class="form-select" name="ispLanguageDtos[${languageIndex}].languageName" style="border-radius: 0;">
+                    <option selected disabled>언어</option>
+                    <option value="한국어">한국어</option>
+                    <option value="영어">영어</option>
+                    <option value="중국어">중국어</option>
+                    <option value="일본어">일본어</option>
+                    <option value="기타">기타</option>
+                </select>
+            </div>
+            <div class="col-3">
+                <label class="form-label">시험명</label>
+                <input type="text" class="form-control" name="ispLanguageDtos[${languageIndex}].examName" style="border-radius: 0;" placeholder="언어 선택 후 입력">
+            </div>
+            <div class="col-auto">
+                <label class="form-label">취득일</label>
+                <input type="date" class="form-control" name="ispLanguageDtos[${languageIndex}].passDate" style="border-radius: 0;">
+            </div>
+            <div class="col">
+                <label class="form-label">점수</label>
+                <input type="text" class="form-control" name="ispLanguageDtos[${languageIndex}].score" style="border-radius: 0;" placeholder="숫자만 입력">
+            </div>
+            <div class="col-auto d-flex align-items-end">
+                <i class="bi bi-dash-square text-danger" role="button" onclick="removeRow(this)" style="font-size: 1.5rem;"></i>
+            </div>
+        `;
+        container.appendChild(row);
+        languageIndex++;
+    }
+
+    let certIndex = 1;
+    function addCertRow() {
+        const container = document.getElementById('cert-container');
+        const row = document.createElement('div');
+        row.classList.add('row', 'mb-3');
+        row.innerHTML = `
+            <div class="col-4">
+                <label class="form-label">자격증명</label>
+                <input type="text" class="form-control" name="ispCertificationDtos[${certIndex}].certificateName" style="border-radius: 0;">
+            </div>
+            <div class="col-auto">
+                <label class="form-label">합격일</label>
+                <input type="date" class="form-control" name="ispCertificationDtos[${certIndex}].passDate" style="border-radius: 0;">
+            </div>
+            <div class="col">
+                <label class="form-label">발행처/기관</label>
+                <input type="text" class="form-control" name="ispCertificationDtos[${certIndex}].organizationName" style="border-radius: 0;">
+            </div>
+            <div class="col-auto d-flex align-items-end">
+                <i class="bi bi-dash-square text-danger" role="button" onclick="removeRow(this)" style="font-size: 1.5rem;"></i>
+            </div>
+        `;
+        container.appendChild(row);
+        certIndex++;
+    }
+
+    function removeRow(button) {
+        const row = button.closest('.row');
+        if (row) row.remove();
+    }
+
+    function formComplete(){
+        alert("신청서 저장이 완료되었습니다.")
+    }
+</script>
+
+
+    
+
 
 </head>
 <body class="min-vh-100 d-flex flex-column" id="top">
@@ -120,22 +197,18 @@
 
     <!-- 본문 영역 + 사이드바 -->
     <main class="flex-grow-1 wrapper">
-        <div class="row gx-0 h-100">
+        <div class="row gx-0" style="min-height: 100%;">
             <!-- 사이드바 -->
             <div class="col-2 p-0 d-flex flex-column sideNavi">
                 <div th:replace="~{internship/common/studentSideNavi(page='applicationManagement')}"></div>
             </div>
 
             <!-- 본문 -->
-            <div class="col-12 p-0 content">
+            <div class="col-12 m-3 content">
                 <!-- 본문 위쪽 여백 -->
                 <div class="row">
-                    <div class="col my-4"></div>
-                </div>
-                <div class="row">
-                    <!-- 왼쪽 여백 -->
-                    <div class="col-1"></div>
-                    <div class="col-10">
+
+                    <div class="col-12">
 
                         <!-- 본문 내용 -->
                         <!-- 제목 -->
@@ -155,195 +228,204 @@
                                         <h3>실습 신청서</h3>
                                     </div>
                                 </div>
-                                <!-- 신청서 내용 -->
-                                <div class="row">
-                                    <div class="col-1"></div>
-                                    <div class="col-10">
-                                        <div class="row">
-                                            <div class="col mt-3">
-                                                <h5>신청서 제목</h5>
+                                <!-- 신청서 내용(form 시작) -->
+                                <form action="/internship/isp/student/createApplicationProcess" method="post">
+                                    <div class="row">
+                                        <div class="col-1"></div>
+                                        <div class="col-10">
+                                            <div class="row">
+                                                <div class="col mt-3">
+                                                    <h5>신청서 제목</h5>
+                                                </div>
                                             </div>
-                                        </div>
-                                        <div class="row">
-                                            <div class="col mb-5">
-                                                <input type="text" class="form-control" style="border-radius: 0;">
+                                            <div class="row">
+                                                <div class="col mb-5">
+                                                    <input type="text" name="ispStudentApplicationDto.title" class="form-control" style="border-radius: 0;">
+                                                </div>
                                             </div>
-                                        </div>
 
-                                        <div class="row">
-                                            <div class="col">
-                                                <h5>인적 사항</h5>
+                                            <div class="row">
+                                                <div class="col">
+                                                    <h5>인적 사항</h5>
+                                                </div>
                                             </div>
-                                        </div>
-                                        <div class="row mx-1">
-                                            <div class="col mb-5" style="border: #ced4da solid 1px;">
-                                                <div class="row">
-                                                    <div class="col-3"></div>
-                                                    <div class="col-9">
-                                                        <div class="row">
-                                                            <div class="col-3 text-center" style="background-color: #dbdbdb;">
-                                                                <span>이름</span>
+                                            <div class="row mx-1">
+                                                <div class="col mb-5" style="border: #ced4da solid 1px;">
+                                                    <div class="row">
+                                                        <div class="col-3">
+                                                            <img th:src="|/uploadFiles/${studentDto.idPhotoLoc}|">
+                                                        </div>
+                                                        <div class="col-9">
+                                                            <div class="row">
+                                                                <div class="col-3 text-center" style="background-color: #dbdbdb;">
+                                                                    <span>이름</span>
+                                                                </div>
+                                                                <div class="col-3">
+                                                                    <span th:text="${studentDto.name}"></span>
+                                                                </div>
+                                                                <div class="col-3 text-center" style="background-color: #dbdbdb;">
+                                                                    <span>생년월일</span>
+                                                                </div>
+                                                                <div class="col-3">
+                                                                    <span th:text="${studentDto.birth}"></span>
+                                                                </div>
                                                             </div>
-                                                            <div class="col-3">
-                                                                <span>장해민</span>
+                                                            <div class="row">
+                                                                <div class="col-3 text-center" style="background-color: #dbdbdb;">
+                                                                    <span>학과명</span>
+                                                                </div>
+                                                                <div class="col-3">
+                                                                    <span th:text="${major}"></span>
+                                                                </div>
+                                                                <div class="col-3 text-center" style="background-color: #dbdbdb;">
+                                                                    <span>학년/학번</span>
+                                                                </div>
+                                                                <div class="col-3">
+                                                                    <span th:text="${studentDto.grade}"></span>
+                                                                    <span>학년</span>
+                                                                    <span> / </span>
+                                                                    <span th:text="${studentDto.studentNo}"></span>
+                                                                </div>
                                                             </div>
-                                                            <div class="col-3 text-center" style="background-color: #dbdbdb;">
-                                                                <span>생년월일</span>
+                                                            <div class="row">
+                                                                <div class="col-3 text-center" style="background-color: #dbdbdb;">
+                                                                    <span>핸드폰</span>
+                                                                </div>
+                                                                <div class="col-3">
+                                                                    <span th:text="${studentDto.phone}"></span>
+                                                                </div>
+                                                                <div class="col-3 text-center" style="background-color: #dbdbdb;">
+                                                                    <span>이메일</span>
+                                                                </div>
+                                                                <div class="col-3">
+                                                                    <span th:text="${studentDto.email}"></span>
+                                                                </div>
                                                             </div>
-                                                            <div class="col-3">
-                                                                <span>1995-04-17</span>
+                                                            <div class="row">
+                                                                <div class="col-3 text-center" style="background-color: #dbdbdb;">
+                                                                    <span>주소</span>
+                                                                </div>
+                                                                <div class="col">
+                                                                    <span th:text="${studentDto.address}"></span>
+                                                                </div>
                                                             </div>
                                                         </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <div class="row">
+                                                <div class="col mt-3">
+                                                    <h5>어학 능력<i class="bi bi-plus-square ms-2 text-primary" onclick="addLanguageRow()" style="cursor: pointer"></i></h5>
+                                                </div>
+                                            </div>
+                                            <div id="language-container">
+                                                <!-- <div class="row">
+                                                    <div class="col mb-5">
                                                         <div class="row">
-                                                            <div class="col-3 text-center" style="background-color: #dbdbdb;">
-                                                                <span>학과명</span>
+                                                            <div class="col-auto">
+                                                                <label for="languageSelect" class="form-label">언어</label>
+                                                                <select class="form-select" id="languageSelect" name="languageName" style="border-radius: 0;">
+                                                                    <option selected disabled>언어를 선택하세요</option>
+                                                                    <option value="한국어">한국어</option>
+                                                                    <option value="영어">영어</option>
+                                                                    <option value="중국어">중국어</option>
+                                                                    <option value="일본어">일본어</option>
+                                                                    <option value="불어">불어</option>
+                                                                    <option value="독일어">독일어</option>
+                                                                    <option value="기타">기타</option>
+                                                                </select>
                                                             </div>
                                                             <div class="col-3">
-                                                                <span>컴퓨터공학과</span>
+                                                                <label class="form-label">시험명</label>
+                                                                <input type="text" class="form-control" name="examName" style="border-radius: 0;" placeholder="언어 선택 후 입력">
                                                             </div>
-                                                            <div class="col-3 text-center" style="background-color: #dbdbdb;">
-                                                                <span>학년/학번</span>
-                                                            </div>
-                                                            <div class="col-3">
-                                                                <span>3학년</span>
-                                                                <span> / </span>
-                                                                <span>550034</span>
-                                                            </div>
-                                                        </div>
-                                                        <div class="row">
-                                                            <div class="col-3 text-center" style="background-color: #dbdbdb;">
-                                                                <span>핸드폰</span>
-                                                            </div>
-                                                            <div class="col-3">
-                                                                <span>010-1111-1111</span>
-                                                            </div>
-                                                            <div class="col-3 text-center" style="background-color: #dbdbdb;">
-                                                                <span>이메일</span>
-                                                            </div>
-                                                            <div class="col-3">
-                                                                <span>asdfa@naver.com</span>
-                                                            </div>
-                                                        </div>
-                                                        <div class="row">
-                                                            <div class="col-3 text-center" style="background-color: #dbdbdb;">
-                                                                <span>주소</span>
+                                                            <div class="col-auto">
+                                                                <label class="form-label">취득일</label>
+                                                                <input type="date" class="form-control" name="langPassDate" style="border-radius: 0;">
                                                             </div>
                                                             <div class="col">
-                                                                <span>경기도 용인시 수지구 어쩌구</span>
+                                                                <label class="form-label">점수</label>
+                                                                <input type="text" class="form-control" name="score" style="border-radius: 0;" placeholder="숫자만 기입">
                                                             </div>
                                                         </div>
                                                     </div>
+                                                </div> -->
+                                            </div>
+
+
+                                            <div class="row">
+                                                <div class="col mt-3">
+                                                    <h5>자격증<i class="bi bi-plus-square ms-2 text-primary" onclick="addCertRow()" style="cursor: pointer"></i></h5>
                                                 </div>
                                             </div>
-                                        </div>
-
-                                        <div class="row">
-                                            <div class="col mt-3">
-                                                <h5>어학 능력</h5>
+                                            <div id="cert-container">
+                                                <!-- <div class="row">
+                                                    <div class="col mb-5">
+                                                        <div class="row">
+                                                            <div class="col-4">
+                                                                <label class="form-label">자격증명</label>
+                                                                <input type="text" class="form-control" name="certificateName" style="border-radius: 0;">
+                                                            </div>
+                                                            <div class="col-auto">
+                                                                <label class="form-label">합격일</label>
+                                                                <input type="date" class="form-control" name="certiPassDate" style="border-radius: 0;">
+                                                            </div>
+                                                            <div class="col">
+                                                                <label class="form-label">발행처/기관</label>
+                                                                <input type="text" class="form-control" name="organizationName" style="border-radius: 0;">
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div> -->
                                             </div>
-                                        </div>
-                                        <div class="row">
-                                            <div class="col mb-5">
-                                                <div class="row">
-                                                    <div class="col-auto">
-                                                        <label for="languageSelect" class="form-label">언어</label>
-                                                        <select class="form-select" id="languageSelect" name="languageName" style="border-radius: 0;">
-                                                            <option selected disabled>언어를 선택하세요</option>
-                                                            <option value="korean">한국어</option>
-                                                            <option value="english">영어</option>
-                                                            <option value="chinese">중국어</option>
-                                                            <option value="japanese">일본어</option>
-                                                            <option value="french">불어</option>
-                                                            <option value="german">독일어</option>
-                                                            <option value="etc">기타</option>
-                                                            <!-- 필요 시 더 추가 -->
-                                                        </select>
-                                                    </div>
-                                                    <div class="col-4">
-                                                        <label class="form-label">시험명</label>
-                                                        <input type="text" class="form-control" name="examName" style="border-radius: 0;" placeholder="언어 선택 후 입력하세요">
-                                                    </div>
-                                                    <div class="col-auto">
-                                                        <label class="form-label">취득일</label>
-                                                        <input type="date" class="form-control" name="passDate" style="border-radius: 0;">
-                                                    </div>
-                                                    <div class="col">
-                                                        <label class="form-label">점수</label>
-                                                        <input type="text" class="form-control" name="score" style="border-radius: 0;" placeholder="숫자만 입력하세요">
-                                                    </div>
+
+
+                                            <div class="row">
+                                                <div class="col mt-3">
+                                                    <h5>자기소개</h5>
                                                 </div>
                                             </div>
-                                        </div>
-
-                                        <div class="row">
-                                            <div class="col mt-3">
-                                                <h5>자격증</h5>
-                                            </div>
-                                        </div>
-                                        <div class="row">
-                                            <div class="col mb-5">
-                                                <div class="row">
-                                                    <div class="col-4">
-                                                        <label class="form-label">자격증명</label>
-                                                        <input type="text" class="form-control" name="certificateName" style="border-radius: 0;">
-                                                    </div>
-                                                    <div class="col-auto">
-                                                        <label class="form-label">합격일</label>
-                                                        <input type="date" class="form-control" name="passDate" style="border-radius: 0;">
-                                                    </div>
-                                                    <div class="col">
-                                                        <label class="form-label">발행처/기관</label>
-                                                        <input type="text" class="form-control" name="organizationㅜame" style="border-radius: 0;">
-                                                    </div>
+                                            <div class="row">
+                                                <div class="col mb-5">
+                                                    <textarea name="ispStudentApplicationDto.information" class="form-control" style="border-radius: 0;"></textarea>
                                                 </div>
                                             </div>
-                                        </div>
 
-                                        <div class="row">
-                                            <div class="col mt-3">
-                                                <h5>자기소개</h5>
+                                            <div class="row">
+                                                <div class="col mt-3">
+                                                    <h5>지원동기</h5>
+                                                </div>
                                             </div>
-                                        </div>
-                                        <div class="row">
-                                            <div class="col mb-5">
-                                                <textarea class="form-control" style="border-radius: 0;"></textarea>
+                                            <div class="row">
+                                                <div class="col mb-5">
+                                                    <textarea name="ispStudentApplicationDto.motivation" class="form-control" style="border-radius: 0;"></textarea>
+                                                </div>
                                             </div>
-                                        </div>
 
-                                        <div class="row">
-                                            <div class="col mt-3">
-                                                <h5>지원동기</h5>
+                                            <div class="row">
+                                                <div class="col mt-3">
+                                                    <h5>성격 장단점</h5>
+                                                </div>
                                             </div>
-                                        </div>
-                                        <div class="row">
-                                            <div class="col mb-5">
-                                                <textarea class="form-control" style="border-radius: 0;"></textarea>
+                                            <div class="row">
+                                                <div class="col mb-5">
+                                                    <textarea name="ispStudentApplicationDto.personality" class="form-control" style="border-radius: 0;"></textarea>
+                                                </div>
                                             </div>
-                                        </div>
 
-                                        <div class="row">
-                                            <div class="col mt-3">
-                                                <h5>성격 장단점</h5>
+                                            <!-- 저장버튼 -->
+                                            <div class="row">
+                                                <div class="col mt-5 text-center" style="margin-bottom: 7em;">
+                                                    <button class="btn btn-dark" onclick="formComplete()">신청서 저장</button>
+                                                </div>
                                             </div>
-                                        </div>
-                                        <div class="row">
-                                            <div class="col mb-5">
-                                                <textarea class="form-control" style="border-radius: 0;"></textarea>
-                                            </div>
-                                        </div>
 
-                                        <!-- 저장버튼 -->
-                                        <div class="row">
-                                            <div class="col mt-5 text-center" style="margin-bottom: 7em;">
-                                                <button class="btn btn-dark">신청서 저장</button>
-                                            </div>
                                         </div>
-
+                                        <div class="col-1"></div>
                                     </div>
-                                    <div class="col-1"></div>
-                                </div>
-
-
+                                    <input type="hidden" name="ispStudentApplicationDto.studentId" th:value="${studentDto.id}">
+                                </form>
 
                             </div>
                         </div>
@@ -353,13 +435,16 @@
                     </div>
 
                     <!-- 오른쪽 여백 -->
-                    <div class="col-1">
-                        <a href="#top" class="top-button" style="color: inherit; text-decoration: none;">
-                            <i class="bi bi-chevron-up" style="color: #a3a3a3;"></i>
-                        </a>
-                    </div>
+<!--                    <div class="col-1">-->
+<!--                        <a href="#top" class="top-button" style="color: inherit; text-decoration: none;">-->
+<!--                            <i class="bi bi-chevron-up" style="color: #a3a3a3;"></i>-->
+<!--                        </a>-->
+<!--                    </div>-->
                 </div>
-
+                <!-- 밑공간 여백 -->
+                <div class="row">
+                    <div class="col" style="margin-bottom: 10em;"></div>
+                </div>
             </div>
         </div>
     </main>

@@ -15,6 +15,7 @@ import com.choongang.univ.internship.group.dto.GroupMemberDto;
 import com.choongang.univ.internship.group.recruit.mapper.GroupMemberSqlMapper;
 import com.choongang.univ.internship.group.recruit.mapper.GroupSqlMapper;
 import com.choongang.univ.internship.group.recruit.mapper.RecruitCommentSqlMapper;
+import com.choongang.univ.portal.dto.StudentDto;
 
 
 @Service
@@ -26,6 +27,7 @@ public class GroupServiceImpl {
     private RecruitCommentSqlMapper recruitCommentMapper;
     @Autowired
     private GroupMemberSqlMapper groupMemberSqlMapper;
+
     
 
     // 모집글 작성
@@ -59,6 +61,8 @@ public class GroupServiceImpl {
             Map<String,Object> map = new HashMap<>();
             
             int commentCount = groupSqlMapper.showCommentCountAtRecruitList(groupDto.getId());
+            StudentDto studentDto = groupSqlMapper.findStudentById(groupDto.getStudentId());
+            map.put("studentDto", studentDto);
             map.put("groupDto", groupDto);
             map.put("commentCountValue", commentCount);
             recruitArticleList.add(map);
@@ -71,13 +75,14 @@ public class GroupServiceImpl {
         groupSqlMapper.increaseReadCount(id);
         Map<String,Object> map = new HashMap<>();
         GroupDto groupDto = groupSqlMapper.findArticleById(id);
-        
+        StudentDto studentDto = (StudentDto)groupSqlMapper.findStudentById(groupDto.getStudentId());
         List<CommentDto> commentDto = recruitCommentMapper.findCommentByIdList(id);
         map.put("groupDto", groupDto);
-
+        map.put("studentDto", studentDto);
         map.put("commentDto" , commentDto);
         return map;
     }
+
     //모집글 삭제
     public void deleteRecruitArticle(int id) {
         groupSqlMapper.deleteRecruitArticleById(id);

@@ -56,6 +56,14 @@
     </select>
     <!--대여상태-->
 <!--물품 목록 전체(끝)-->
+<!--카테고리별 물품 전체-->
+    <select id="showCategoryItemList">
+        SELECT rri.* FROM residence_rental_item rri 
+        INNER JOIN residence_rental_item_detailed_category rridc ON rridc.id = rri.detailed_category_id
+        INNER JOIN residence_rental_item_category rric ON rridc.category_id = rric.id
+        WHERE rric.id = #{id}
+        GROUP BY rri.name;
+    </select>
 
 <!--디테일 물품 보여주기-->
     <select id="findRentalItemDtoByItemId">
@@ -80,5 +88,85 @@
     </select>
 <!--디테일 물품 보여주기(끝)-->
 
+<!--즐겨찾기-->
+    <!--즐찾 여부-->
+    <select id="isStudentLikeItemOrNot">
+        SELECT COUNT(*) FROM residence_my_pick_rental_item
+        WHERE student_id = #{studentId} AND item_id = #{itemId}
+    </select>
+    <!--즐찾 추가-->
+    <insert id="addBookmark">
+        insert into residence_my_pick_rental_item (student_id, item_id) VALUES(#{studentId}, #{itemId});
+    </insert>
+    <delete id="cancleBookmark">
+        DELETE FROM residence_my_pick_rental_item
+        WHERE student_id = #{studentId} AND item_id = #{itemId};
+    </delete>
 
+    <select id="findCategoryListByBigCateId">
+        SELECT rridc.name FROM residence_rental_item_detailed_category rridc WHERE rridc.category_id =#{categoryId};
+    </select>
+
+<!--대여 신청-->
+    <insert id="createApply">
+        insert into residence_rental_apply(residence_student_id, item_id) 
+        values(#{residenceStudentId}, #{itemId})
+    </insert>
+    <update id="updateStatusToApply">
+        UPDATE residence_rental_item
+        SET status = '대여 신청'
+        WHERE id = #{id};
+    </update>
+    <!--학생 번호로 기숙사생 번호 찾기-->
+    <select id="findResidenceStudentIdByStId">
+        SELECT * from residence_student where student_id = #{studentId};
+    </select>
+
+<!--마이페이지 학생 정보-->
+    <select id="findStudentInfoByStudentId">
+        select * from student where id = #{id};
+    </select>
+<!--학생id로 방정보 불러오기-->
+    <select id="findRoomDtoByStudentId"> 
+        select rr.* from student s inner join residence_student rs ON rs.student_id = s.id
+        inner join residence_room_assignment rra on rs.room_assignment_id = rra.id
+        inner join residence_room rr on rra.room_id = rr.id
+        where s.id=#{id};
+    </select>
+
+<!--즐찾한 아이템 가져오기-->
+    <select id="findMyBookmarkItemByStIdLimit"> <!--4개만-->
+        SELECT rri.* from residence_rental_item rri inner join residence_my_pick_rental_item rmpri on rmpri.item_id = rri.id
+        where rmpri.student_id = #{studentId} ORDER BY rmpri.created_at DESC limit 4
+    </select>
+    <select id="findMyBookmarkItemByStId"> <!--전부-->
+        SELECT rri.* from residence_rental_item rri inner join residence_my_pick_rental_item rmpri on rmpri.item_id = rri.id
+        where rmpri.student_id = #{studentId} ORDER BY rmpri.created_at DESC
+    </select>
+
+<!--학생 대여중 테이블-->
+    <select id="findStudentRentalItemByResiStudentId" resultType="map">
+        select 
+        rri.name as item_name,
+        rri.usage_limit_hours as limit_hours,
+        rri.required_point as point,
+        rri.status as status,
+        rra.created_at as applied_at
+        from residence_rental_apply rra 
+        inner join residence_rental_item rri on rri.id = rra.item_id
+        where rra.residence_student_id = #{residenceStudentId}
+        and rri.status != '대여 가능';
+    </select>
+
+<!--대여 가능 물품수 보기-->
+    <select id="findAvailableCountByDetailedCategoryId">
+        SELECT count(*) from residence_rental_item
+        where detailed_category_id = #{detailedCategoryId} and status ='대여 가능'
+    </select>
+
+
+<!--itemId로 itemDto-->
+    <select id="findItemDtoByItemId">
+    select * from residence_rental_item where id = #{id}
+    </select>
 </mapper>
