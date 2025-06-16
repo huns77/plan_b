@@ -62,6 +62,18 @@ public class residenceRentalService {
         List<String> cateList = residenceRentalMapper.findCategoryListByBigCateId(id);
         return cateList;
     }
+
+    // 작은 카테로 큰카테 찾기
+    public residenceRentalItemCategoryDTO getCategoryByDetailedCateId(int id){
+        return residenceRentalMapper.findCategoryByDetailedCateId(id);
+    }
+    public int getRegisterCountByItemName(String name){
+        return residenceRentalMapper.findRegisterCountByItemName(name);
+    }
+    public residenceRentalItemDetailedCategoryDTO getDetailCateDtoByDetailedCateId(int id){
+        return residenceRentalMapper.findDetailCateDtoByDetailedCateId(id);
+    }
+
     public int getAllItemQuantityByItemName(String name){
         return residenceRentalMapper.showAllItemQuantityByItemName(name);
     }
