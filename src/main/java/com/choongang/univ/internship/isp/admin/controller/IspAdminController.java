@@ -60,7 +60,7 @@ public class IspAdminController {
         model.addAttribute("exRelationInfo", internshipExRelationDto);
 
         // 기관 글 리스트 정보(현장실습모집글)
-        List<IspRecruitDto> recruitList = internshipService.getMyRecruit(exRelationId);
+        List<IspRecruitDto> recruitList = internshipService.getMyRecruitInfo(exRelationId);
         model.addAttribute("recruitList", recruitList);
         
 

@@ -222,9 +222,33 @@ public class BarrierfreeRegisterController {
         model.addAttribute("cancelList", cancelList);
 
         return "barrierFree/register/barrierFreeAdminMatchingCancelPage";
-
-
     }
+
+    @RequestMapping("barrierFreeMyMatchingPage")
+    public String barrierFreeMyMatchingPage(Model model, HttpSession session){
+        int dsId = barrierfreeRegisterService.getDisabilityStudentByFindStdId(
+            ((StudentDto) session.getAttribute("studentLoginInfo")).getId()
+        ).getId();
+
+        Map<String, Object> dsInfo = barrierfreeRegisterService.getDsInfo(dsId);
+        model.addAttribute("dsInfo", dsInfo);
+
+        Map<String, Object> nowInfo = barrierfreeRegisterService.getNowDsInfo(dsId);
+        model.addAttribute("nowInfo", nowInfo);
+
+        List<Map<String, Object>> beforeList = barrierfreeRegisterService.getBeforeDsInfoList(dsId);
+        model.addAttribute("beforeList", beforeList);
+
+        return "barrierFree/register/barrierFreeMyMatchingPage";
+    }
+
+    @RequestMapping("barrierFreeAdminAllHelperPage")
+    public String barrierFreeAdminAllHelperPage(){
+
+        return "/barrierFree/register/barrierFreeAdminAllHelperPage";
+    }
+
+    
 
 
 
