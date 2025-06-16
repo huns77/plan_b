@@ -22,7 +22,7 @@
             .then(response => response.json())
             .then(json => {
                 const itemBox = document.getElementById("itemInfoBox");
-                itemBox.innerHTML = "";
+                // itemBox.innerHTML = "";
 
                 const itemBoxWrapper = document.querySelector("#itemInfotemplete .itemInfoWrapper").cloneNode(true);
 
@@ -34,7 +34,24 @@
                 const requiredPoint = itemBoxWrapper.querySelector(".requiredPoint");
                 requiredPoint.innerText = json.requiredPoint+"포인트";
                 const itemQ = itemBoxWrapper.querySelector(".itemQ");
-                itemQ.innerText =json.itemQ+"개";
+                itemQ.innerText =json.availableQ+"개";
+
+
+                // 필요한 DOM 요소는 모두 itemBoxWrapper 내부에서 querySelector로 찾아야 함
+                const button = itemBoxWrapper.querySelector("#buyNowButton"); // ✅ 여기로 수정
+                console.log("버튼 찾기 성공?", button);
+                if(json.availableQ<1){
+                    button.innerText = "대여 불가";
+                    button.style.backgroundColor = "#d3d3d3"; // 연한 회색
+                    button.style.color = "#6c757d"; // 비활성화된 텍스트 느낌
+                    button.style.border = "1px solid #ccc"; // 경계선도 연하게
+                    button.disabled = true; // 클릭 방지
+
+                    // 모달도 안 뜨게 설정 제거
+                    button.removeAttribute("data-bs-toggle");
+                    button.removeAttribute("data-bs-target");
+                    button.removeAttribute("onclick");
+                }
 
                 const userGuide = document.getElementById("userGuide");
                 userGuide.innerText =json.userGuide;
@@ -51,6 +68,7 @@
                 imgTag.src = json.img ? json.img : "https://th.bing.com/th/id/R.34689b2067159d3dcb98f89c7cc89a38?rik=T0wgZCy5WRZyUQ&riu=http%3a%2f%2fwww.boxok.co.kr%2fcompany%2fimages%2fsub%2fcert-00.png&ehk=qT3kztdABr9mRZTI0zJxwRFzrM8w8cxDlZigF5UrZCU%3d&risl=&pid=ImgRaw&r=0";
                 imgTag.alt = json.img || "상품 이미지";
 
+                itemBox.innerHTML = "";
                 itemBox.appendChild(itemBoxWrapper);
             })
     }
@@ -68,7 +86,7 @@
                 itemBoxWrapper.querySelector(".itemName").innerText = json.itemName;
                 itemBoxWrapper.querySelector(".usageLimitHours").innerText = json.usageLimitHours + "시간";
                 itemBoxWrapper.querySelector(".requiredPoint").innerText = json.requiredPoint + "포인트";
-                itemBoxWrapper.querySelector(".itemQ").innerText = json.itemQ + "개";
+                itemBoxWrapper.querySelector(".itemQ").innerText = json.availableQ + " / "+json.itemQ+"개";
 
                 const userGuide = document.getElementById("userGuide");
                 userGuide.innerText = json.userGuide;
@@ -123,12 +141,39 @@
             }
         })
     }
+    function rentalApply(itemId){
+        fetch(`/api/residence/student/rental/rentalApply?itemId=${itemId}`)
+            .then(response => response.json())
+            .then(json => {
+                const rentalModal = document.getElementById("rentalModal");
+                if(json.result === "applyComplete"){
+                    alert("신청이 완료되었습니다.");
+                    const modal = bootstrap.Modal.getInstance(rentalModal);
+                    modal.hide(); // 모달 제대로 닫기 (부트스트랩 방식)
+                    window.location.href = "/residence/student/rental/myPage"; // 마이페이지로 이동
+
+                    // setTimeout(() => {
+                    //     renderItemInfo();
+                    //     // imageInfo(); // 중복 제거
+                    // }, 200); // DOM 안정화를 위해 약간의 지연
+                } else if(json.result === "notResidenceStudent" || json.result === "notStudent"){
+                    alert("생활관 학생만 이용할 수 있는 서비스 입니다.");
+                    const modal = bootstrap.Modal.getInstance(rentalModal);
+                    modal.hide();
+                }
+            })
+    }
     function rental(itemId){
         fetch(`/api/residence/student/rental/detailedItem?itemId=${itemId}`)
             .then(response => response.json())
             .then(json => {
                 if(json.result === false){  // 로그인 안 한 사용자
                     window.location.href = "http://localhost:8080/portal/studentLoginPage";
+                }
+
+                if(json.availableQ<1){
+                    alert("모든 물품이 대여 중입니다.");
+                    return;
                 }
 
                 const rentalModal = document.getElementById("rentalModal");
@@ -212,7 +257,7 @@
       </div>
       <div class="modal-footer d-flex p-0">
         <button type="button" class="btn btn-light w-50 rounded-0 m-0 border-end py-3" data-bs-dismiss="modal">취소</button>
-        <button type="button" class="btn btn-dark w-50 rounded-0 m-0 py-3">대여 신청</button>
+        <button type="button" class="btn btn-dark w-50 rounded-0 m-0 py-3" onclick="rentalApply(itemId)">대여 신청</button>
       </div>
     </div>
   </div>

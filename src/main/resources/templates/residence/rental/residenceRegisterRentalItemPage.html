@@ -71,6 +71,57 @@
                 ghostClass: 'sortable-ghost'
             });
         });
+        function validateForm() {
+            const bigCategory = document.getElementById("bigCategory").value;
+            const middleCategorySelect = document.getElementById("middleCategorySelect");
+            const middleCategoryInput = document.getElementById("middleCategoryInput");
+            const itemName = document.querySelector("input[name='itemName']").value.trim();
+            const quantity = document.querySelector("input[name='quantity']").value.trim();
+            const timeLimit = document.querySelector("input[name='timeLimit']").value.trim();
+            const point = document.querySelector("input[name='point']").value.trim();
+
+            // 대분류
+            if (!bigCategory) {
+                alert("대분류를 선택해주세요.");
+                return false;
+            }
+
+            // 중분류
+            const isCustomMiddle = middleCategoryInput.parentElement.style.display !== "none";
+            if (isCustomMiddle) {
+                if (middleCategoryInput.value.trim() === "") {
+                    alert("새로운 중분류명을 입력해주세요.");
+                    return false;
+                }
+            } else {
+                if (!middleCategorySelect.value) {
+                    alert("중분류를 선택해주세요.");
+                    return false;
+                }
+            }
+
+            if (!itemName) {
+                alert("물품명을 입력해주세요.");
+                return false;
+            }
+
+            if (!quantity || isNaN(quantity) || parseInt(quantity) < 1) {
+                alert("수량을 1 이상 숫자로 입력해주세요.");
+                return false;
+            }
+
+            if (!timeLimit || isNaN(timeLimit)) {
+                alert("이용 제한 시간을 숫자로 입력해주세요.");
+                return false;
+            }
+
+            if (!point || isNaN(point)) {
+                alert("대여 포인트를 숫자로 입력해주세요.");
+                return false;
+            }
+
+            return true; // 통과 시 제출
+        }
 
         function renderBigCategoryList(){
             const select = document.querySelector("#bigCategory");
@@ -185,7 +236,7 @@
                             
         <div class="col p-4 pt-2">
             
-            <form class="row justify-content-center" action="/residence/rental/saveItemProcess" method="post" enctype="multipart/form-data">
+            <form class="row justify-content-center" action="/residence/rental/saveItemProcess" method="post" enctype="multipart/form-data" onsubmit="return validateForm()">
                 <div class="col-12 col-md-11">
                     <div class="row px-2 fs-3 my-4">
                          대여 물품 등록
@@ -219,7 +270,7 @@
                         <div class="col">
                             <input type="text" name="itemName" class="form-control form-control-lg" placeholder="물품명을 입력해주세요.">
                         </div>
-                        <div class="col-1">
+                        <div class="col-2">
                             <input type="number" name="quantity" class="form-control form-control-lg" placeholder="수량">
                         </div>
                     </div>
@@ -267,10 +318,10 @@
                     <!-- 버튼 두 개 -->
                     <div class="row my-4">
                         <div class="col-6 d-grid px-0 gap-3">
-                            <button type="submit" class="btn btn-dark btn-lg" style="border-radius: 0;">등록</button>
+                            <button type="button" class="btn btn-light btn-lg" onclick="history.back()" style="border-radius: 0; border: 1.5px solid #6c757d; border: none;">취소</button>
                         </div>
                         <div class="col-6 d-grid px-0 gap-3">
-                            <button type="button" class="btn btn-light btn-lg" onclick="history.back()" style="border-radius: 0; border: 1.5px solid #6c757d;">취소</button>
+                            <button type="submit" class="btn btn-dark btn-lg" style="border-radius: 0;">등록</button>
                         </div>
                     </div>
                 </div>

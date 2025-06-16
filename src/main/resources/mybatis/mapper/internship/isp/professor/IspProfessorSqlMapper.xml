@@ -56,5 +56,35 @@
         WHERE s.id=#{studentId}
     </select>
 
+    <!-- /////////////////////////////// 학점 평가 ///////////////////////////// -->
+
+    <!-- 해당 실습에 실습생 리스트 -->
+    <select id="getInternListByRecruitId">
+        SELECT iis.* FROM isp_internship_student iis
+        INNER JOIN isp_recruit ir ON ir.id = iis.recruit_id
+        WHERE ir.id = #{recruitId}
+    </select>
+
+    <!-- 실습생 번호로 학생 정보 찾기(Dto) -->
+    <select id="getStudentDtoByInternId">
+        SELECT s.* FROM isp_internship_student iis
+        INNER JOIN student s ON s.id = iis.student_id
+        WHERE iis.id = #{internshipStudentId}
+    </select>
+
+    <!-- 실습생 번호로 전공 찾기(String) -->
+    <select id="getDepartmentByInternId">
+        SELECT d.name FROM isp_internship_student iis
+        INNER JOIN student s ON s.id = iis.student_id
+        INNER JOIN department d ON d.id = s.major
+        WHERE iis.id = #{internshipStudentId}
+    </select>
+
+    <!-- 점수입력하기 -->
+    <insert id="insertGrade">
+        INSERT INTO isp_professor_student_score (internship_student_id, professor_id, grade)
+        VALUES (#{internshipStudentId}, #{professorId}, #{grade})
+    </insert>
+
 
 </mapper>

@@ -1,6 +1,7 @@
 package com.choongang.univ.lifeedu.edu.controller;
 
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.choongang.univ.lifeedu.edu.dto.LeLectureDto;
@@ -55,9 +56,9 @@ public class RestEduAdminController {
     }
     
     @PostMapping("registerLectureProcess")
-    public void registerLectureProcess(@RequestBody LeLectureDto leLectureDto) {
-        leEduAdminServiceImpl.registerLecture(leLectureDto);
-        return;
+    public ResponseEntity<LeLectureDto> registerLectureProcess(@RequestBody LeLectureDto leLectureDto) {
+        LeLectureDto savedLecture = leEduAdminServiceImpl.registerLecture(leLectureDto);
+        return ResponseEntity.ok(savedLecture);
     }
 
     @GetMapping("getAllLectureSectionListByLectureId")
@@ -66,18 +67,18 @@ public class RestEduAdminController {
     }
 
     @PostMapping("registerLectureSectionProcess")
-    public void registerLectureSectionProcess(
+    public ResponseEntity<LeLectureSectionDto> registerLectureSectionProcess(
             @RequestBody LeLectureSectionDto leLectureSectionDto
         ) {
-        leEduAdminServiceImpl.registerLectureSection(leLectureSectionDto);
-        return;
+        LeLectureSectionDto savedSection = leEduAdminServiceImpl.registerLectureSection(leLectureSectionDto);
+        return ResponseEntity.ok(savedSection);
     }
 
-    @GetMapping("getLeLectureTimeListBySectionId")
+    @GetMapping("getLectureTimeListBySectionId")
     public List<LeLectureTimeDto> getLeLectureTimeListBySectionId(
-            @RequestBody int sectionId
+            @RequestParam int sectionId
         ) {
-        return leEduAdminServiceImpl.getLeLectureTimeListBySectionId(sectionId);
+        return leEduAdminServiceImpl.getLectureTimeListBySectionId(sectionId);
     }
 
     @PostMapping("registerLectureTimeProcess")

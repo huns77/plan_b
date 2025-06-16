@@ -1,14 +1,18 @@
 package com.choongang.univ.barrierfree.consult.mapper;
 
+import java.time.LocalDate;
 import java.util.List;
 
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 
 import com.choongang.univ.barrierfree.consult.dto.CounselorDto;
 import com.choongang.univ.barrierfree.consult.dto.CounselorTypeDto;
 import com.choongang.univ.barrierfree.consult.dto.EducationDto;
 import com.choongang.univ.barrierfree.consult.dto.ExperienceDto;
 import com.choongang.univ.barrierfree.consult.dto.RealScheduleDto;
+import com.choongang.univ.barrierfree.consult.dto.RepeatScheduleDto;
+import com.choongang.univ.barrierfree.consult.dto.ReservationDto;
 
 @Mapper
 public interface consultSqlMapper {
@@ -27,9 +31,9 @@ public interface consultSqlMapper {
     public CounselorTypeDto findTypeById(int id);
 
     // 상담사선택
-    public List<CounselorDto> selectName();
+    public List<CounselorDto> selectName(); //상담사 셀렉티드에 보여주기
 
-    public CounselorDto choseCounselor(int id);
+    public CounselorDto choseCounselor(int id); //상담사 id값 가져오기
 
     public ExperienceDto findCounselorExperience(int id);
 
@@ -37,5 +41,13 @@ public interface consultSqlMapper {
 
     // 시간 등록
     public void createSingle(RealScheduleDto RealScheduleDto);
+    public void createRepeat(RepeatScheduleDto repeatScheduleDto);
 
+    //상담사 일정 보여주기 학생 & 관리자
+    public List<RealScheduleDto> findScheduleById(int counselorId);
+    public List<RealScheduleDto> findAllSchedules();
+    public List<RealScheduleDto> findScheduleAndDateById(@Param("counselorId") int counselorId, @Param("date") LocalDate date);
+
+    //예약 등록
+    public void reservationRegisterById(ReservationDto reservationDto);
 }

@@ -10,6 +10,37 @@
     integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
 
   <style>
+    .side-menu {
+        width: 100%;
+        padding-left: 10px;
+        padding-right: 10px;
+    }
+
+    .side-menu .fw-bold {
+        font-size: 15px;
+        margin-top: 1px;
+        margin-bottom: 4px;
+        text-indent: 6px;
+    }
+
+    .side-menu a {
+        font-size: 14px;
+        padding: 4px 8px;
+        display: block;
+        text-decoration: none;
+        color: #212529;
+        border-radius: 4px;
+    }
+
+    .side-menu a:hover {
+        background-color: #e9ecef;
+    }
+
+    .side-menu a.active {
+        background-color: #0d6efd;
+        color: white !important;
+        font-weight: bold;
+    }
 
     thead.custom-dark th {
         background-color: black;
@@ -57,131 +88,130 @@
 </head>
 
 <body>
-  <div class="container-fluid min-vh-100 d-flex flex-column" style="width: 1440px; margin: 0 auto;">
-    <!-- Topbar -->
-    <div class="row gx-0">
-      <div class="col-12">
-        <div th:replace="~{barrierfree/common/disAdminTobar::topNavi}"></div>
-      </div>
-    </div>
+  <div class="container-fluid p-0" style="width: 1440px; margin: 0 auto;">
+        <!-- Topbar -->
+        <div th:replace="~{barrierfree/common/new_admin_top::topNavi}"></div>
 
-    <!-- Body -->
-    <div class="row gx-0 flex-grow-1">
-      <!-- Sidebar -->
-      <div class="col-auto">
-        <div th:replace="~{barrierfree/common/adminSidebar::sideNavi}"></div>
-      </div>
-
-      <!-- Main Content -->
-      <div class="col mt-4 ms-4 me-4">
-        <div class="row">
-          <!-- 장애학생 -->
-          <div class="col">
-            <div class="row">
-              <div class="col fs-3 fw-bold text-center">도우미 신청 장애학생</div>
-            </div>
-            <div class="container mt-3">
-              <table class="table table-bordered">
-                <colgroup>
-                  <col style="width: 50px;">
-                  <col style="width: 55px;">
-                  <col style="width: 150px;">
-                  <col style="width: 150px;">
-                  <col style="width: 200px;">
-                </colgroup>
-                <thead class="custom-dark">
-                  <tr>
-                    <th class="text-center"></th>
-                    <th class="text-center">번호</th>
-                    <th class="text-center">이름</th>
-                    <th class="text-center">학번</th>
-                    <th class="text-center">서류 확인</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr th:if="${#lists.isEmpty(dsList)}">
-                    <td class="text-center" th:colspan="5">아직 신청자가 없습니다</td>
-                  </tr>
-                  <tr th:each="ds, iterStat : ${dsList}">
-                    <td class="text-center">
-                        <input type="radio" name="selectDs" 
-                        th:value="${ds.id}"
-                        th:data-name="${ds.name}"
-                        th:data-student-no="${ds.student_no}">
-                    </td>
-                    <td class="text-center" th:text="${iterStat.index + 1}">1</td>
-                    <td class="text-center" th:text="${ds.name}">이름없음</td>
-                    <td class="text-center" th:text="${ds.student_no}">학번없음</td>
-                    <td class="text-center">
-                      <button class="btn btn-secondary btn-sm rounded-0" th:data-pdf="${ds.file_link}" onclick="showLeftPdfModal(this)">신청서 보기</button>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-
-          <!-- 도우미 학생 -->
-          <div class="col">
-            <div class="row">
-              <div class="col fs-3 fw-bold text-center">도우미 지원 학생</div>
-            </div>
-            <div class="container mt-3">
-              <table class="table table-bordered">
-                <colgroup>
-                  <col style="width: 50px;">
-                  <col style="width: 55px;">
-                  <col style="width: 150px;">
-                  <col style="width: 150px;">
-                  <col style="width: 200px;">
-                </colgroup>
-                <thead class="custom-dark">
-                  <tr>
-                    <th class="text-center"></th>
-                    <th class="text-center">번호</th>
-                    <th class="text-center">이름</th>
-                    <th class="text-center">학번</th>
-                    <th class="text-center">서류 확인</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr th:if="${#lists.isEmpty(helperList)}">
-                    <td class="text-center" th:colspan="5">아직 지원자가 없습니다</td>
-                  </tr>
-                  <tr th:each="hs, iterStat : ${helperList}">
-                    <td class="text-center">
-                        <input type="radio" name="selectHelper"
-                        th:value="${hs.id}"
-                        th:data-name="${hs.name}"
-                        th:data-student-no="${hs.student_no}">
-                    </td>
-                    <td class="text-center" th:text="${iterStat.index + 1}">1</td>
-                    <td class="text-center" th:text="${hs.name}">이름없음</td>
-                    <td class="text-center" th:text="${hs.student_no}">학번없음</td>
-                    <td class="text-center">
-                      <button class="btn btn-secondary btn-sm rounded-0" th:data-pdf="${hs.file_link}" onclick="showRightPdfModal(this)">지원서 보기</button>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-        <div class="row mt-5">
-            <div class="col"></div>
-            <div class="col"></div>
+        <!-- Body -->
+        <div class="row gx-0">
+            <!-- Sidebar -->
             <div class="col-2">
-                <button 
-                class="btn btn-primary w-100" 
-                data-bs-toggle="modal" 
-                data-bs-target="#matchingModal"
-                id="openMatchingModalBtn"
-                onclick="openMatchingModal()">
-                매칭하기
-                </button>
+                <div th:replace="~{barrierfree/common/new_admin_side::sideNavi}"></div>
+            </div>
+
+            <!-- Main content -->
+            <div class="col-10 p-4">
+              <div class="row">
+                  <div class="col">
+                      <!-- 여기에 소제목 작성 -->
+                      <h3 class="mb-1 fw-bold">도우미 신청 장애학생</h3>
+                  </div>
+                  <div class="col">
+                      <!-- 여기에 소제목 작성 -->
+                      <h3 class="mb-1 fw-bold">도우미 지원 학생</h3>
+                  </div>
+              </div>
+
+              <div class="row">
+                <div class="col">
+                  <div class="container-fluid mt-3">
+                    <table class="table table-bordered">
+                      <colgroup>
+                        <col style="width: 50px;">
+                        <col style="width: 55px;">
+                        <col style="width: 150px;">
+                        <col style="width: 150px;">
+                        <col style="width: 200px;">
+                      </colgroup>
+                      <thead class="custom-dark">
+                        <tr>
+                          <th class="text-center"></th>
+                          <th class="text-center">번호</th>
+                          <th class="text-center">이름</th>
+                          <th class="text-center">학번</th>
+                          <th class="text-center">서류 확인</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr th:if="${#lists.isEmpty(dsList)}">
+                          <td class="text-center" th:colspan="5">비어있는 리스트</td>
+                        </tr>
+                        <tr th:each="ds, iterStat : ${dsList}">
+                          <td class="text-center">
+                              <input type="radio" name="selectDs" 
+                              th:value="${ds.id}"
+                              th:data-name="${ds.name}"
+                              th:data-student-no="${ds.student_no}">
+                          </td>
+                          <td class="text-center" th:text="${iterStat.index + 1}">1</td>
+                          <td class="text-center" th:text="${ds.name}">이름없음</td>
+                          <td class="text-center" th:text="${ds.student_no}">학번없음</td>
+                          <td class="text-center">
+                            <button class="btn btn-secondary btn-sm rounded-0" th:data-pdf="${ds.file_link}" onclick="showLeftPdfModal(this)">신청서 보기</button>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+                <div class="col">
+                  <div class="container-fluid mt-3">
+                    <table class="table table-bordered">
+                      <colgroup>
+                        <col style="width: 50px;">
+                        <col style="width: 55px;">
+                        <col style="width: 150px;">
+                        <col style="width: 150px;">
+                        <col style="width: 200px;">
+                      </colgroup>
+                      <thead class="custom-dark">
+                        <tr>
+                          <th class="text-center"></th>
+                          <th class="text-center">번호</th>
+                          <th class="text-center">이름</th>
+                          <th class="text-center">학번</th>
+                          <th class="text-center">서류 확인</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr th:if="${#lists.isEmpty(helperList)}">
+                          <td class="text-center" th:colspan="5">비어있는 리스트</td>
+                        </tr>
+                        <tr th:each="hs, iterStat : ${helperList}">
+                          <td class="text-center">
+                              <input type="radio" name="selectHelper"
+                              th:value="${hs.id}"
+                              th:data-name="${hs.name}"
+                              th:data-student-no="${hs.student_no}">
+                          </td>
+                          <td class="text-center" th:text="${iterStat.index + 1}">1</td>
+                          <td class="text-center" th:text="${hs.name}">이름없음</td>
+                          <td class="text-center" th:text="${hs.student_no}">학번없음</td>
+                          <td class="text-center">
+                            <button class="btn btn-secondary btn-sm rounded-0" th:data-pdf="${hs.file_link}" onclick="showRightPdfModal(this)">지원서 보기</button>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+              <div class="row mt-5">
+                <div class="col"></div>
+                <div class="col"></div>
+                <div class="col-2">
+                    <button 
+                    class="btn btn-primary w-100" 
+                    data-bs-toggle="modal" 
+                    data-bs-target="#matchingModal"
+                    id="openMatchingModalBtn"
+                    onclick="openMatchingModal()">
+                    매칭하기
+                    </button>
+                </div>
+              </div>
             </div>
         </div>
-      </div>
     </div>
   </div>
 
@@ -314,7 +344,7 @@ function closeRightPdfModal() {
 
     if (!selectedDs || !selectedHelper) {
       alert('장애학생과 도우미학생을 각각 선택하세요.');
-      return;
+      location.reload();
     }
 
     document.getElementById('selectedDsName').textContent = selectedDs.dataset.name;

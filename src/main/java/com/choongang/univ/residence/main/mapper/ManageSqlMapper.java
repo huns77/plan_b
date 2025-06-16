@@ -24,7 +24,7 @@ public interface ManageSqlMapper {
 
     public List<Map<String, Object>> findAllRoomByBuildingId(int buildingId);
 
-    public List<ResidenceRoomTypeDto> findAllRoomType();
+    public List<ResidenceRoomTypeDto> findAllRoomType(String gender);
 
     public void createApplicationSchedule(ResidenceApplicationScheduleDto applicationSchedule);
 
@@ -70,6 +70,14 @@ public interface ManageSqlMapper {
     public void createRoomAssignment(
             @Param("roomId") int roomId,
             @Param("applicationId") int applicationId);
+
+    public List<Map<String, Object>> findAllRoomAssignments(
+            @Param("year") int year,
+            @Param("term") String term,
+            @Param("scheduleId") int scheduleId,
+            @Param("roomTypeId") int roomTypeId,
+            @Param("index") int index,
+            @Param("limit") int limit);
 
     public int deleteRoomAssignment(
             @Param("roomId") int roomId,

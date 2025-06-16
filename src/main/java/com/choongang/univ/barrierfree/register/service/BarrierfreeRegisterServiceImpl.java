@@ -74,11 +74,21 @@ public class BarrierfreeRegisterServiceImpl {
         return helperStudent != null;
     }
 
+    // 도우미 학생 id 받아오기 위함
+    public BfRegisterHelperStudentDto getHelperStudent(int findStdId) {
+    return barrierfreeRegisterSqlMapper.findHelperByFindStdId(findStdId);
+    }
+
 
     // 장애학생 id로 장애학생 정보 찾기
     // 장애학생 1명이 정보 여러명일거 대비해서 List로 받음
     public List<Map<String , Object>> forDsInfo(int dsId){
         return barrierfreeRegisterSqlMapper.forDsInfoModalMap(dsId);
+    }
+
+    // 매칭 id로 매칭 정보 찾기
+    public List<Map<String, Object>> forMatchingInfo(int id){
+        return barrierfreeRegisterSqlMapper.forMatchingModalMap(id);
     }
 
     // 관리자 페이지용 - 전체 장애학생 리스트 띄우기 위함
@@ -185,6 +195,11 @@ public class BarrierfreeRegisterServiceImpl {
     // 관리자 - 도우미 블랙리스트 목록
     public List<Map<String, Object>> getBlackHelperList(){
         return barrierfreeRegisterSqlMapper.blackHelperList();
+    }
+
+    // 관리자 - 현재 활동중인 도우미 목록
+    public List<Map<String, Object>> getNowHelperList(){
+        return barrierfreeRegisterSqlMapper.nowHelperList();
     }
 
 

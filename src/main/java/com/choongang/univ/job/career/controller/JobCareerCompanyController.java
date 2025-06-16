@@ -159,13 +159,8 @@ public class JobCareerCompanyController {
     // 채용 공고 상세 조회
     @RequestMapping("recruitmentDetailPage")
     public String recruitmentDetailPage(Model model, @RequestParam("recruitmentId") int recruitmentId) {
-        // recruitmentDetailData 이거 일부러 그냥 값으로 넣음.. .후에 주석 풀기
         Map<String,Object> recruitmentDetailData = jobCareerCompanyService.findRecruitmentPostingById(recruitmentId);
-        // Map<String,Object> recruitmentDetailData = jobCareerCompanyService.findRecruitmentPostingById(4);
-        // System.out.println(recruitmentDetailData);
         model.addAttribute("recruitmentDetailData", recruitmentDetailData);
-        // jobCategory
-        // salaryInfo
 
         // 이거 채용 공고 상세 내용 페이지로
         return "/job/career/company/recruitmentDetailPage";

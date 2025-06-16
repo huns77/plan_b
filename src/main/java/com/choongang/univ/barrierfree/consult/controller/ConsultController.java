@@ -34,7 +34,19 @@ public class ConsultController {
     }
 
     @RequestMapping("reservationFormPage")
-    public String reservationFormPage(){
+    public String reservationFormPage(@RequestParam("counselorId") int counselorId,Model model){
+        Map<String,Object> counselorData = consultService.getCounselor(counselorId);
+        model.addAttribute("counselorData", counselorData);
         return "barrierFree/consult/student/reservationFormPage";
+    }
+
+    @RequestMapping("reservationStatusPage")
+    public String reservationStatusPage(){
+        return "barrierFree/consult/student/reservationStatusPage";
+    }
+
+    @RequestMapping("reservationSucess")
+    public String reservationSucesss(){
+        return "barrierFree/consult/student/reservationSucess";
     }
 }
