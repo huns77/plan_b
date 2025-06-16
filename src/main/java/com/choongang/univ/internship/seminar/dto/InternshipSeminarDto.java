@@ -30,7 +30,8 @@ public class InternshipSeminarDto {
     // 세미나실에 대한 정보
     private String roomName;
     
-
     // 기관정보
     private String exRelationName;
+    // 
+    private String categoryName;
 }

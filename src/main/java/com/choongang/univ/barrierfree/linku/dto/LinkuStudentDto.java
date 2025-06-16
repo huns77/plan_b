@@ -11,5 +11,4 @@ public class LinkuStudentDto {
     private int dsStudentId;
     private String nickname;
     private LocalDateTime createdAt;
-
 }

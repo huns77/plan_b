@@ -108,20 +108,20 @@ DROP TABLE IF EXISTS residence_application;
 # 생활관 입사 신청
 CREATE TABLE residence_application
 (
-    id                  INT PRIMARY KEY AUTO_INCREMENT,
-    student_id          INT,
-    application_room_id INT,
-    address             VARCHAR(200),
-    requirement         VARCHAR(500),
-    application_status  VARCHAR(50) DEFAULT '서류미확인'
+    id                 INT PRIMARY KEY AUTO_INCREMENT,
+    student_id         INT,
+    room_recruit_id    INT,
+    address            VARCHAR(200),
+    requirement        VARCHAR(500),
+    application_status VARCHAR(50) DEFAULT '서류미확인'
         CHECK (application_status in ('서류미확인', '서류확인', '서류부적합')),
-    application_passed  VARCHAR(50) DEFAULT '신청'
+    application_passed VARCHAR(50) DEFAULT '신청'
         CHECK (application_passed in ('신청', '합격', '불합격')),
-    gpa                 DOUBLE,
-    gpa_score           INT         DEFAULT 0,
-    distance            DOUBLE,
-    distance_score      INT         DEFAULT 0,
-    created_at          DATETIME    DEFAULT NOW()
+    gpa                DOUBLE,
+    gpa_score          INT         DEFAULT 0,
+    distance           DOUBLE,
+    distance_score     INT         DEFAULT 0,
+    created_at         DATETIME    DEFAULT NOW()
 );
 
 DROP TABLE IF EXISTS residence_application_cancel;
@@ -143,14 +143,14 @@ CREATE TABLE residence_payment_history
 (
     id             INT PRIMARY KEY AUTO_INCREMENT,
     application_id INT,
-    paid           VARCHAR(1),
-    created_at     DATETIME DEFAULT NOW()
+    paid           VARCHAR(1) DEFAULT 'N' CHECK (paid in ('Y', 'N')),
+    created_at     DATETIME   DEFAULT NOW()
 );
 
-DROP TABLE IF EXISTS residence_application_room;
+DROP TABLE IF EXISTS residence_room_recruit;
 
 # 생활관 방 모집
-CREATE TABLE residence_application_room
+CREATE TABLE residence_room_recruit
 (
     id                      INT PRIMARY KEY AUTO_INCREMENT,
     room_type_id            INT,
@@ -168,6 +168,6 @@ CREATE TABLE residence_room_assignment
     id             INT PRIMARY KEY AUTO_INCREMENT,
     room_id        INT,
     application_id INT,
-    check_in       DATETIME,
+    check_in       DATETIME DEFAULT NOW(),
     check_out      DATETIME
 );

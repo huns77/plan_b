@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import com.choongang.univ.barrierfree.linku.service.LinkuServiceImpl;
 
@@ -25,6 +26,16 @@ public class ArticleController {
         model.addAttribute("dataList", dataList);
 
         return "barrierFree/linku/linkuMainBoardPage";
+    }
+
+    @RequestMapping("linkuReadArticlePage")
+    public String linkuReadArticlePage(Model model, @RequestParam("id") int id) {
+        
+        Map<String, Object> articleData = linkuService.getArticle(id);
+        model.addAttribute("articleData", articleData);
+
+
+        return "barrierFree/linku/linkuReadArticlePage";
     }
 
     @RequestMapping("linkuFreeBoarPage")

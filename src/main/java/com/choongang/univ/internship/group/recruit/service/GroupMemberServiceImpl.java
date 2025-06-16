@@ -40,7 +40,7 @@ public class GroupMemberServiceImpl {
         int currentMember = groupMemberSqlMapper.countMemberInGroup(groupId);
         if(currentMember >= CheckMaxGroupMember) {
             throw new RuntimeException("정원 초과");
-            } 
+            }            
         
         GroupMemberDto member = new GroupMemberDto();
         member.setGroupId(groupId);
@@ -49,6 +49,21 @@ public class GroupMemberServiceImpl {
         groupMemberSqlMapper.insertGroupMember(member);
 
     }
+
+
+    public boolean isGroupMember(int groupId, int studentId) {
+        return groupMemberSqlMapper.isGroupMember(groupId, studentId);
+    }
+
+    public int countMemberInGroup(int groupId) {
+        return groupMemberSqlMapper.countMemberInGroup(groupId);
+    }
+
+    public int countGroupByStudentId(int studentId) {
+        return groupMemberSqlMapper.countGroupByStudentId(studentId);
+    }
+
+    
 
     // 그룹 탈퇴 조건문(해당 그룹에 가입하지 않았거나, 로그인 안했거나,해당 모집글 작성자일 경우 탈퇴 불가(나중에 작성자 권환 위임 기능 넣으면 바꿔야함))
     public void leaveMemberAtGroup(int groupId, int studentId) {
@@ -66,8 +81,6 @@ public class GroupMemberServiceImpl {
         if(deleteCount == 0) {
             throw new RuntimeException("예상치 못한 오류 발생");
         }
-
-
     }
     
 

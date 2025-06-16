@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.choongang.univ.internship.seminar.student.mapper.SeminarStudentSqlMapper">
+
+    <!-- 모든 세미나 목록 -->
+    <select id="findAllSeminar" resultType="Map">
+        select s.*, c.category_name as categoryName from isp_seminar s 
+        join isp_seminar_category c on s.category_id = c.id
+        where s.status IN ('접수중', '접수마감', '세미나 진행중','종료된 세미나')
+        order by start_date asc;
+    </select> 
+    <!-- 상태 업데이트 -->
+    <update id="updateSeminarStatus">
+        UPDATE isp_seminar
+        SET status = #{status}
+        WHERE id = #{id}
+    </update>
+
+    <select id="findAll">
+        select * from isp_seminar;
+    </select> 
+
+    <select id="findSeminarByid">
+        select s.*, c.category_name as categoryName, r.room_name as roomName from isp_seminar s
+            join isp_seminar_category c on c.id = s.category_id
+            join isp_seminar_room r on r.id = s.seminar_room_id
+            where s.id = #{id};
+    </select>
+    <select id="getApplicationCountBySeminarId">
+    SELECT COUNT(*) 
+    FROM isp_seminar_application 
+    WHERE seminar_id = #{seminarId};
+    </select> 
+
+    <!-- 학생 신청-->
+    <insert id="addSeminarStudent">
+        insert into isp_seminar_application (student_id, seminar_id, status) values(#{studentId}, #{seminarId}, #{status});
+    </insert>
+
+    <!--학생이 신청한 세미나 목록-->
+    <select id="findSeminarSutdentById" parameterType="int" resultType="map">
+        select  
+        s.id AS seminarId,
+        s.title,
+        s.description,
+        s.start_date,
+        s.end_date,
+        s.capacity,
+        s.manager_name,
+        s.image,
+        c.category_name AS categoryName,
+        r.room_name AS roomName,
+        a.status AS applicationStatus,
+        a.created_at AS applicationDate
+        from isp_seminar_application a
+        join isp_seminar s on a.seminar_id = s.id 
+        join isp_seminar_category c on c.id = s.category_id
+        join isp_seminar_room r on r.id = s.seminar_room_id
+        where a.student_id = #{studentId} and a.status='신청완료' order by s.start_date desc;
+    </select>
+    <select id="findCountSeminarCheck">
+    select count(*) from isp_seminar_application where student_id = #{studentId} and seminar_id = #{seminarId};
+    </select> 
+
+    <update id="statusStudentChange">
+    <![CDATA[
+    update isp_seminar_application a
+        join isp_seminar s on s.id = a.seminar_id 
+        set a.status = '출석확인중'
+        where s.end_date < now() and a.status = '신청완료';
+    ]]>
+    </update>
+    <!-- history 리스트 -->
+    <select id="seminarHistoryStudent" resultType="map" parameterType="int">
+        SELECT 
+            s.title,
+            s.start_date,
+            s.end_date,
+            a.status,
+            r.score,
+            r.status AS review_status,
+            r.seminar_content,
+            r.manager_content,
+            r.created_at,
+            c.category_name,
+            a.id as application_id
+        FROM isp_seminar_application a
+        JOIN isp_seminar s ON a.seminar_id = s.id
+        LEFT JOIN isp_seminar_review r ON r.seminar_application_id = a.id
+        join isp_seminar_category c on s.category_id = c.id
+        WHERE a.student_id = #{studentId}
+        AND (a.status = '출석확인중' OR a.status = '참여완료')
+        ORDER BY s.start_date DESC;
+    </select>
+    <insert id="addReivewStudent">
+    insert into isp_seminar_review (seminar_application_id, score, status, seminar_content, manager_content) 
+    values (#{seminarApplicationId}, #{score}, #{status},#{seminarContent},#{managerContent});
+    </insert>
+</mapper>
