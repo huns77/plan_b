@@ -79,5 +79,19 @@ public class RestExRelationController {
         return map;
     }
 
+    // 점수 줬는지 확인
+    @RequestMapping("isItScore")
+    public Map<String, Object> isItScore(
+        @RequestParam("recruitId") int recruitId,
+        @RequestParam("studentId") int studentId
+    ){
+        Map<String, Object> map = new HashMap<>();
+
+        int count = internshipService.isItScore(recruitId, studentId);
+        map.put("result", count);
+        return map;
+
+    }
+
 
 }
