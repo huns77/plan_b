@@ -1,0 +1,100 @@
+<!-- 3-2. 출석 관리 상세 페이지 -->
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>출석 관리 상세</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="container py-4">
+
+<span class="fw-bold">출석 관리 상세</span>
+
+<!-- 프로그램 정보 -->
+<div class="mb-4 border rounded p-3 bg-light">
+    <p><strong>제목:</strong> <span th:text="${program.programTitle}"></span></p>
+    <p><strong>기간:</strong> <span th:text="${program.runStartDate}"></span> ~ <span th:text="${program.runEndDate}"></span></p>
+    <p><strong>정원:</strong> <span th:text="${program.recruitLimitCount}"></span>명</p>
+</div>
+
+<!-- 회차 선택 드롭다운 -->
+<form method="get" th:action="@{/job/program/admin/showAttendanceDetailPage}">
+    <input type="hidden" name="programId" th:value="${programId}"/>
+
+    <div class="mb-3">
+        <label class="form-label fw-bold">회차 선택</label>
+        <select class="form-select" name="dailyLectureId">
+            <option value="" disabled selected>회차를 선택하세요</option>
+            <option th:each="lecture : ${lectureList}"
+                    th:value="${lecture.dailyLectureId}"
+                    th:text="|${lecture.lectureRound}회차 (${lecture.exactDate})|">
+            </option>
+        </select>
+    </div>
+
+    <button type="submit" class="btn btn-primary">조회</button>
+</form>
+
+<!-- 회차 선택
+<form method="post" th:action="@{/job/program/admin/showAttendanceDetailPage}">
+    <input type="hidden" name="programId" th:value="${program.programId}" />
+
+    <div class="row mb-3">
+        <div class="col-md-3">
+            <label class="form-label">회차 정보</label>
+            <select class="form-select" name="lectureRound" th:value="${selectedRound}">
+                <option th:each="r : ${roundList}" th:value="${r}" th:text="|${r}회차|"></option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">출석 날짜</label>
+            <input type="date" class="form-control" name="attendanceDate" th:value="${selectedDate}">
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">강의 제목</label>
+            <input type="text" class="form-control" name="detailLectureTitle" th:value="${detailLectureTitle}">
+        </div>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">강의 설명</label>
+        <textarea class="form-control" name="lectureDescription" th:text="${lectureDescription}"></textarea>
+    </div> -->
+
+    <!-- 출석 테이블 -->
+    <table class="table table-bordered text-center align-middle">
+        <thead>
+        <tr class="table-light">
+            <th>번호</th>
+            <th>이름</th>
+            <th>학번</th>
+            <th>학과</th>
+            <th>결석 여부</th>
+            <th>비고</th>
+            <th>출석률</th>
+            <th>수료 여부</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="row, iterStat : ${attendanceList}">
+            <td th:text="${iterStat.count}"></td>
+            <td th:text="${row.name}"></td>
+            <td th:text="${row.studentId}"></td>
+            <td th:text="${row.department}"></td>
+            <td>
+                <input type="checkbox" name="absentStudentIds" th:value="${row.studentId}" th:checked="${row.absent ? 'checked' : null}" />
+            </td>
+            <td><input type="text" class="form-control" name="note" th:value="${row.note}"></td>
+            <td th:text="${row.attendanceRate + '%'}"></td>
+            <td th:text="${row.completed ? '수료' : '미수료'}"></td>
+        </tr>
+        </tbody>
+    </table>
+
+    <div class="text-end">
+        <button type="submit" class="btn btn-primary">저장</button>
+    </div>
+</form>
+
+</body>
+</html>
