@@ -22,17 +22,35 @@
             color: cornflowerblue;
             text-decoration: underline;
         }
+        /* 드롭다운 숨김 */
         .submenu {
         display: none;
-        top: 100%; /* 아래에 위치 */
-        left: 0;
+        top: 100%;
+        left: 50%;
+        transform: translateX(-50%);
         min-width: 160px;
         z-index: 999;
+        border: 1px solid #ddd;
+        border-radius: 4px;
         }
 
-        /* li:hover 시 서브메뉴 표시 */
+        /* hover 시 표시 */
         .nav-item:hover .submenu {
         display: block;
+        }
+
+        /* 메뉴 항목 스타일 */
+        .submenu li {
+        padding: 5px 10px;
+        }
+
+        .submenu li a {
+        color: #333;
+        text-decoration: none;
+        }
+
+        .submenu li a:hover {
+        background-color: #f0f0f0;
         }
 
     </style>
@@ -50,9 +68,17 @@
         </div>
         <!-- LinkU Navigation Menu -->
         <div class="row bg-white py-2 border-bottom">
-            <!--마이페이지-->
-            <div class="col d-flex justify-content-center align-items-center fw-bold">
-                <a href="/barrierFree/linku/myPage" class="text-dark text-decoration-none">마이페이지</a>
+            <!--마이페이지 드롭다운-->
+            <div class="col d-flex justify-content-center align-items-center fw-bold nav-item position-relative">
+                <a class="text-dark text-decoration-none" href="#">
+                  마이페이지
+                </a>
+                <ul class="submenu list-unstyled bg-white shadow p-2 position-absolute text-center">
+                  <li><a class="dropdown-item" href="/barrierFree/linku/myPage">내 정보</a></li>
+                  <li><a class="dropdown-item" href="/barrierFree/linku/myFavorites">나의 찜</a></li>
+                  <li><a class="dropdown-item" href="/barrierFree/linku/myArticles">내가 쓴 글</a></li>
+                  <li><a class="dropdown-item" href="/barrierFree/linku/myPictures">나의 사진첩</a></li>
+                </ul>
             </div>
             <!-- 게시판 메뉴 버튼 -->
             <div class="col d-flex justify-content-center align-items-center fw-bold">
@@ -92,14 +118,86 @@
                     </div>
                 </div>
                 
-                <div class="col-10 p-4 bg-white">
+                <div class="col-8 p-4 bg-white">
+                    <div>
+                        <h2 class="fw-bold mb-4" style="font-size: 32px; color: cornflowerblue;">상세게시글</h2>
+                    </div>
                     <!--제목 및 상세글-->
-                    <div>카테고리: <span th:text="${articleData.linkuArticleDto.title}" style="font-size: 15px;"></span></div>
-                    <span th:text="${articleData.linkuArticleDto.title}" style="font-size: 30px;"></span>
-                    <span th:text="${articleData.linkuStudentDto.nickname}" style="font-size: 15px;"></span>
+                    <div>카테고리: 
+                        <span th:text="${articleData.linkuArticleDto.title}" style="font-size: 15px;"></span>
+                    </div>
+                    <div>
+                        <span th:text="${articleData.linkuArticleDto.title}" style="font-size: 30px;"></span>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span>프로필사진</span>
+                        <span th:text="${articleData.linkuStudentDto.nickname}" style="font-size: 15px;"></span>
+                        <span class="ms-auto">댓글수</span>
+                    </div>
+                    <div class="border-bottom">
+                        <span class="" th:text="${articleData.linkuArticleDto.createdAt}" style="font-size: 12px; color: gray;"></span>
+                        <span th:text="${articleData.linkuArticleDto.readCount}" style="font-size: 12px; color: gray;"></span>
+                        <a style="font-size: 12px; color: gray;">조회수</a>
+                    </div>
+                    <!--글 삭제, 수정-->
+                    <div class="d-flex justify-content-end" th:if="${session.studentLoginInfo != null && session.studentLoginInfo.id == articleData.linkuStudentDto.dsStudentId}">
+                        <a class="btn btn-outline-danger btn-smme-2" th:href="|/barrierFree/linku/deleteArticleProcess?id=${articleData.linkuArticleDto.id}">삭제</a>
+                        <a class="btn btn-outline-primary btn-sm" th:href="@{'/barrierFree/linku/linkuUpdateArticlePage?id=' + ${articleData.linkuArticleDto.id}}">수정</a>
+                    </div>
+                    <div class="d-flex justify-content-center mt-5">
+                        <div class="d-flex justify-content-center mt-5" style="width: 50%; word-break: break-word;">
+                            <span th:text="${articleData.linkuArticleDto.content}"></span>
+                        </div>
+                    </div>
                     
+
+                    <!-- 댓글, 좋아요 영역 -->
+                    <div class="mt-5">
+                        <!--좋아요-->
+                        <div>
+                            <form th:action="@{/barrierFree/linku/linkuArticleLikeProcess}" method="post">
+                                <input type="hidden" name="articleId" th:value="${articleData.linkuArticleDto.id}" />
+                                <input type="hidden" name="linkuStudentId" th:value="${session.studentLoginInfo.id}" />
+                                <button type="submit" class="btn btn-outline-danger">♡좋아요 <span th:text="${likeCount}" class="ms-2"></span></button>
+                            </form>
+                        </div>
+                        <!--댓글-->
+                        <!-- 댓글 리스트 섹션 -->
+                        <div class="container-fluid bg-light p-4">
+                            <h3 class="fw-bold mb-3">댓글</h3>
+                            <div th:each="yyy : ${linkuCommentList}" class="row align-items-start mb-3">
+                                <div class="col-2 d-flex align-items-center" th:if="${articleData.linkuStudentDto != null}">
+                                    <span class="fw-semibold" th:text="${articleData.linkuStudentDto.nickname}">작성자</span>
+                                </div>
+                                <div class="col-3 d-flex align-items-center">
+                                    <small class="text-muted" th:text="${#temporals.format(yyy.linkuCommentDto.createdAt, 'yyyy-MM-dd HH:mm')}">2025‑06‑14 15:00</small>
+                                </div>
+                                <div class="col">
+                                    <p class="mb-1" th:text="${yyy.linkuCommentDto.content}">댓글 내용</p>
+                                </div>
+                                <div class="col-auto d-flex gap-1">
+                                    <a href="#" class="btn btn-outline-sm btn-secondary btn-sm">수정</a>
+                                    <a href="/barrierFree/linku/deleteCommentProcess" class="btn btn-outline-sm btn-danger btn-sm">삭제</a>
+                                </div>
+                                <div class="col-12"><hr></div>
+                            </div>
+                        
+                            <!-- 댓글 등록 폼 -->
+                            <form th:action="@{/barrierFree/linku/writeArticleComment}" method="post">
+                                <input type="hidden" name="articleId" th:value="${articleData.linkuArticleDto.id}" />
+                                <div class="mb-3">
+                                    <textarea name="content" class="form-control" rows="3" placeholder="댓글을 입력하세요..." required></textarea>
+                                </div>
+                                <div class="text-end">
+                                    <button type="submit" class="btn btn-primary">댓글 등록</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
                     
                 </div>
+                <!--오른쪽사이드 여백-->
+                <div class="col-2 p-4 bg-light"></div>
 
 
             </div>
