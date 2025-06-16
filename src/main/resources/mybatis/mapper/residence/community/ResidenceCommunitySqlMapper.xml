@@ -77,6 +77,14 @@
 
     <insert id = "writeArticleOn1stBoard">
 
+        <selectKey keyProperty = "id,createdAt" 
+        resultType = "com.choongang.univ.residence.community.dto.ResidenceCommunityArticleOf1stBoardDto" order = "AFTER">
+
+            SELECT id, created_at AS createdAt FROM residence_community_article_info_of_1st_board rcai1
+            WHERE rcai1.residence_community_user_id = #{residenceCommunityUserId} ORDER BY id DESC LIMIT 0, 1
+
+        </selectKey>
+
         INSERT INTO residence_community_article_info_of_1st_board
         (residence_community_user_id, title, content, is_title_public_on_main_page, is_user_residence_info_public, is_profile_of_article_writer_public)
         VALUES (#{residenceCommunityUserId}, #{title}, #{content}, 
@@ -85,6 +93,14 @@
     </insert>
 
     <insert id = "writeArticleOn2ndBoard">
+
+        <selectKey keyProperty = "id,createdAt" 
+        resultType = "com.choongang.univ.residence.community.dto.ResidenceCommunityArticleOf2ndBoardDto" order = "AFTER">
+
+            SELECT id, created_at AS createdAt FROM residence_community_article_info_of_2nd_board rcai2
+            WHERE rcai2.residence_community_user_id = #{residenceCommunityUserId} ORDER BY id DESC LIMIT 0, 1
+
+        </selectKey>
 
         INSERT INTO residence_community_article_info_of_2nd_board
         (residence_community_user_id, title, content, is_title_public_on_main_page, is_user_residence_info_public, 
@@ -96,11 +112,27 @@
 
     <insert id = "writeArticleOn3rdBoard">
 
+        <selectKey keyProperty = "id,createdAt" 
+        resultType = "com.choongang.univ.residence.community.dto.ResidenceCommunityArticleOf3rdBoardDto" order = "AFTER">
+
+            SELECT id, created_at AS createdAt FROM residence_community_article_info_of_3rd_board rcai3
+            WHERE rcai3.residence_community_user_id = #{residenceCommunityUserId} ORDER BY id DESC LIMIT 0, 1
+
+        </selectKey>
+
         INSERT INTO residence_community_article_info_of_3rd_board
         (residence_community_user_id, title, content, is_title_public_on_main_page, is_user_residence_info_public, 
-        is_profile_of_article_writer_public, is_member_recruiting_info_registered, is_member_recruiting_closed)
+        is_profile_of_article_writer_public, is_member_recruiting_info_registered, is_member_recruiting_ended)
         VALUES (#{residenceCommunityUserId}, #{title}, #{content}, #{isTitlePublicOnMainPage}, #{isUserResidenceInfoPublic}, 
         #{isProfileOfArticleWriterPublic}, #{isMemberRecruitingInfoRegistered}, #{isMemberRecruitingEnded})
+
+    </insert>
+
+    <insert id = "writeLogAboutArticle">
+
+        INSERT INTO residence_community_all_article_log
+        (residence_community_board_id, residence_community_article_id, residence_community_user_id, created_at)
+        VALUES(#{residenceCommunityBoardId}, #{residenceCommunityArticleId}, #{residenceCommunityUserId}, #{createdAt})
 
     </insert>
 
@@ -121,5 +153,52 @@
         SELECT * FROM residence_community_article_info_of_3rd_board WHERE id = #{articleId}
 
     </select>
+
+    <update id = "editArticleOn1stBoardByArticleId">
+
+        UPDATE residence_community_article_info_of_1st_board rcai1 
+        SET edited_at = NOW(), title = #{title}, content = #{content}, is_title_public_on_main_page = #{isTitlePublicOnMainPage}, 
+        is_user_residence_info_public = #{isUserResidenceInfoPublic}, is_profile_of_article_writer_public = #{isProfileOfArticleWriterPublic}
+        WHERE id = #{id}
+
+    </update>
+
+    <update id = "editArticleOn2ndBoardByArticleId">
+
+        UPDATE residence_community_article_info_of_2nd_board rcai2 
+        SET edited_at = NOW(), title = #{title}, content = #{content}, is_title_public_on_main_page = #{isTitlePublicOnMainPage}, 
+        is_user_residence_info_public = #{isUserResidenceInfoPublic}, is_profile_of_article_writer_public = #{isProfileOfArticleWriterPublic}, 
+        are_items_registered = #{areItemsRegistered}, is_sharing_ended = #{isSharingEnded}
+        WHERE id = #{id}
+
+    </update>
+
+    <update id = "editArticleOn3rdBoardByArticleId">
+
+        UPDATE residence_community_article_info_of_3rd_board rcai3 
+        SET edited_at = NOW(), title = #{title}, content = #{content}, is_title_public_on_main_page = #{isTitlePublicOnMainPage}, 
+        is_user_residence_info_public = #{isUserResidenceInfoPublic}, is_profile_of_article_writer_public = #{isProfileOfArticleWriterPublic}, 
+        is_member_recruiting_info_registered = #{isMemberRecruitingInfoRegistered}, is_member_recruiting_ended = #{isMemberRecruitingEnded}
+        WHERE id = #{id};
+
+    </update>
+
+    <delete id = "deleteArticleOn1stBoardByArticleId">
+
+        DELETE FROM residence_community_article_info_of_1st_board WHERE id = #{articleId};
+
+    </delete>
+
+    <delete id = "deleteArticleOn2ndBoardByArticleId">
+
+        DELETE FROM residence_community_article_info_of_2nd_board WHERE id = #{articleId};
+
+    </delete>
+
+    <delete id = "deleteArticleOn3rdBoardByArticleId">
+
+        DELETE FROM residence_community_article_info_of_3rd_board WHERE id = #{articleId};
+
+    </delete>
 
 </mapper>

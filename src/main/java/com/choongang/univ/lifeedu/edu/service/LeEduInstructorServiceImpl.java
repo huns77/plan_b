@@ -5,9 +5,13 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.choongang.univ.lifeedu.edu.dto.LeAttendenceDto;
+import com.choongang.univ.lifeedu.edu.dto.LeEnrollmentDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLectureDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLectureSectionDto;
+import com.choongang.univ.lifeedu.edu.dto.LeLectureTimeDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLecturerDto;
+import com.choongang.univ.lifeedu.edu.dto.LeStudentDto;
 import com.choongang.univ.lifeedu.edu.mapper.LeEduInstructorSqlMapper;
 
 @Service
@@ -26,5 +30,41 @@ public class LeEduInstructorServiceImpl {
 
     public LeLecturerDto getLecturerByExRelationId(int exRelationId) {
         return leEduInstructorSqlMapper.getLecturerByExRelationId(exRelationId);
+    }
+
+    public LeLectureDto getLectureById(int id) {
+        return leEduInstructorSqlMapper.getLectureById(id);
+    }
+
+    public LeLectureSectionDto getLectureSectionById(int sectionId) {
+        return leEduInstructorSqlMapper.getLectureSectionById(sectionId);
+    }
+    public List<LeLectureTimeDto> getLectureTimeListBySectionId(int sectionId) {
+        return leEduInstructorSqlMapper.getLectureTimeListBySectionId(sectionId);
+    }
+
+    public List<LeStudentDto> getStudentListBySectionId(int sectionId) {
+        return leEduInstructorSqlMapper.getStudentListBySectionId(sectionId);
+    }
+
+    public int getStudentCountBySectionId(int sectionId) {
+        return leEduInstructorSqlMapper.getStudentCountBySectionId(sectionId);
+    }
+
+    public void createAttendence(LeAttendenceDto leAttendenceDto) {
+        LeAttendenceDto existing = leEduInstructorSqlMapper.findAttendence(leAttendenceDto);
+        if (existing == null) {
+            leEduInstructorSqlMapper.createAttendence(leAttendenceDto);
+        } else {
+            leEduInstructorSqlMapper.updateAttendence(leAttendenceDto);
+        }
+    }
+
+    public LeAttendenceDto findAttendence(LeAttendenceDto leAttendenceDto) {
+        return leEduInstructorSqlMapper.findAttendence(leAttendenceDto);
+    }
+
+    public LeEnrollmentDto getEnrollmentBySectionIdAndStudentId(int studentId, int sectionId) {
+        return leEduInstructorSqlMapper.getEnrollmentBySectionIdAndStudentId(sectionId, studentId);
     }
 }

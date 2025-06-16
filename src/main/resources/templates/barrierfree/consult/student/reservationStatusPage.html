@@ -36,37 +36,182 @@
 
 <body>
     <div class="container-fluid min-vh-100 d-flex flex-column" style="width: 1440px; margin: 0 auto;">
-
-        <!-- Topbar (전체 너비) -->
-        <div>
-            <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
+        <!-- Topbar -->
+        <div class="row gx-0">
+            <div class="col-12">
+                <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
+            </div>
         </div>
 
-        <!-- Body (1440px 제한) -->
-        <div class="body-wrapper flex-grow-1 mt-3">
-            <div class="row gx-0">
-                <!-- Sidebar -->
-                <div class="col-2">
-                    <div th:replace="~{barrierfree/common/disSidebar::sideNavi}"></div>
-                </div>
 
-                <!-- Main content -->
-                <div class="col-10 mt-4">
-                    <div class="container mt-5">
-                       예약 현황 띄우기
-                    </div>
-                </div>
+        <!-- Body -->
+        <div class="row gx-0">
+            <!-- Sidebar -->
+            <div class="col-2">
+                <div th:replace="~{barrierfree/common/disSidebar::sideNavi}"></div>
             </div>
 
-            <!-- Footer (전체 너비) -->
-            <div>
+            <!-- Main content -->
+            <!-- 대여내역 테이블 스타일 통일 + 후기 버튼 처리 -->
+            <div class="col-10 p-4">
+                <h4 class="mt-4 mb-3 fw-bold">나의 상담 현황</h4>
+                <table class="table text-center align-middle" style="border: 1px solid #dee2e6;">
+                    <thead style="background-color: #002375;">
+                        <tr>
+                            <th>상담사</th>
+                            <th>상담 분야</th>
+                            <th>상담 날짜</th>
+                            <th>상담 시간</th>
+                            <th>상태</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <!-- 반복문 돌리기th:if="${item.status != '상담 완료'}" -->
+                        <tr th:each="item : ${reservationList}"  >
+                            <td th:text="${item.counselor_name}">상담사 이름</td>
+                            <td th:text="${item.counselor_type_name}">상담 분야</td>
+                            <td th:text="${item.schedule_date}">2025-06-20</td>
+                            <td th:text="${item.start_time + ' ~ ' + item.end_time}">10:00 ~ 11:00</td>
+                            <!-- <td th:text="${item.status}">예약 완료</td> -->
+                            <td th:text="${item.name}">예약 상태</td>
+                        </tr>
+                        <!-- <tr th:if="${#lists.select(reservationList, i -> i.status != '상담 완료').isEmpty()}">
+                            <td colspan="5" class="text-muted">예정된 상담이 없습니다.</td>
+                        </tr> -->
+
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4 class="mt-5 mb-3 fw-bold">과거 이용 내역</h4>
+                <table class="table text-center align-middle" style="border: 1px solid #dee2e6;">
+                    <thead style="background-color: #002f9e;">
+                        <tr>
+                            <th>상담사</th>
+                            <th>상담 분야</th>
+                            <th>상담 날짜</th>
+                            <th>상담 시간</th>
+                            <th>상태</th>
+                            <th>내 후기</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <!-- 넣기 -->
+                        </tr>
+
+                        <!-- <tr th:if="${penaltyList.size() == 0}">
+                            <td colspan="4" class="text-muted">제재 기록이 없습니다.</td>
+                        </tr> -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- 리뷰 모달: 보기용 -->
+            <div th:each="rental : ${rentalList}">
+                <div class="modal fade" th:id="'viewModal' + ${rental.equipmentId}" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">리뷰 내용</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body">
+                                <p th:text="${rental.reviewContent}">리뷰 내용이 여기에 표시됩니다.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 리뷰 모달: 작성용 -->
+                <div class="modal fade" th:id="'writeModal' + ${rental.equipmentId}" tabindex="-1" aria-hidden="true">
+
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content">
+                            <form th:action="@{/barrierFree/review/writeProcess}" method="post">
+                                <div class="modal-header">
+                                    <h5 class="modal-title">리뷰 작성</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <input type="hidden" name="rentalId" th:value="${rental.rentalId}" />
+
+                                    <!-- 별점 선택 -->
+                                    <div class="mb-3">
+                                        <label for="rate" class="form-label fw-bold">별점 (1~5점)</label>
+                                        <select class="form-select" name="rate" required>
+                                            <option value="" disabled selected>별점을 선택해주세요</option>
+                                            <option value="5">⭐️⭐️⭐️⭐️⭐️ (5점)</option>
+                                            <option value="4">⭐️⭐️⭐️⭐️ (4점)</option>
+                                            <option value="3">⭐️⭐️⭐️ (3점)</option>
+                                            <option value="2">⭐️⭐️ (2점)</option>
+                                            <option value="1">⭐️ (1점)</option>
+                                        </select>
+                                    </div>
+
+                                    <!-- 후기 입력 -->
+                                    <textarea name="content" class="form-control" rows="5"
+                                        placeholder="리뷰를 입력해주세요."></textarea>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="submit" class="btn btn-primary">저장</button>
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">닫기</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 작성 완료 알림 모달 -->
+                <div class="modal fade" id="successModal" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content text-center">
+                            <div class="modal-body p-4">
+                                <h5 class="fw-bold">작성 완료!</h5>
+                                <p>후기가 성공적으로 등록되었습니다 😊</p>
+                                <button class="btn btn-primary" data-bs-dismiss="modal">닫기</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+            </div>
+
+
+        </div>
+
+        <!-- Footer -->
+        <div class="row gx-0">
+            <div class="col-12">
                 <div th:replace="~{common/studentFooter::studentFooter}"></div>
             </div>
         </div>
 
-        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
-            integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
-            crossorigin="anonymous"></script>
+
+
+        <!-- 여기서 큰 컨테이너 끝 -->
+    </div>
+
+
+
+
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
+        crossorigin="anonymous"></script>
+
+    <!-- 페이지에 메시지 확인해서 모달 띄우기 -->
+    <script th:inline="javascript">
+        document.addEventListener('DOMContentLoaded', () => {
+            const reviewSuccess = /*[[${reviewSuccess}]]*/ false; // fallback 도 넣어줌
+            if (reviewSuccess) {
+                const modal = new bootstrap.Modal(document.getElementById('successModal'));
+                modal.show();
+            }
+        });
+    </script>
 </body>
 
 </html>

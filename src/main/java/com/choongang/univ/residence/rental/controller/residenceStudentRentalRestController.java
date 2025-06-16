@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.choongang.univ.portal.dto.StudentDto;
 import com.choongang.univ.residence.main.dto.ResidenceRoomDto;
 import com.choongang.univ.residence.main.dto.ResidenceStudentDto;
+import com.choongang.univ.residence.rental.dto.residenceRentalItemCategoryDTO;
 import com.choongang.univ.residence.rental.dto.residenceRentalItemDTO;
 import com.choongang.univ.residence.rental.dto.residenceRentalItemImageDTO;
 import com.choongang.univ.residence.rental.service.residenceRentalService;
@@ -35,7 +36,7 @@ public class residenceStudentRentalRestController {
             Map<String, Object> map = new HashMap<>();
             int itemQ = residenceRentalService.getAllItemQuantityByItemName(item.getName());
             String imgLink = residenceRentalService.getImageByItemId(item.getId());
-            int availableQuantity = residenceRentalService.getAvailableCountByDetailedCategoryId(item.getDetailedCategoryId());
+            int availableQuantity = residenceRentalService.getAvailableCountByItemName(item.getName());
             map.put("availableQ", availableQuantity);
             map.put("itemQ", itemQ);
             map.put("imgLink", imgLink);
@@ -62,7 +63,7 @@ public class residenceStudentRentalRestController {
             Map<String, Object> map = new HashMap<>();
             int itemQ = residenceRentalService.getAllItemQuantityByItemName(item.getName());
             String imgLink = residenceRentalService.getImageByItemId(item.getId());
-            int availableQuantity = residenceRentalService.getAvailableCountByDetailedCategoryId(item.getDetailedCategoryId());
+            int availableQuantity = residenceRentalService.getAvailableCountByItemName(item.getName());
             map.put("availableQ", availableQuantity);
             map.put("itemQ", itemQ);
             map.put("imgLink", imgLink);
@@ -90,7 +91,7 @@ public class residenceStudentRentalRestController {
             itemInfo.put("studentLikeItem", studentLikeItem);
 
             residenceRentalItemDTO itemDto = residenceRentalService.getItemDtoByItemId(itemId);
-            int availableQuantity = residenceRentalService.getAvailableCountByDetailedCategoryId(itemDto.getDetailedCategoryId());
+            int availableQuantity = residenceRentalService.getAvailableCountByItemName(itemDto.getName());
             itemInfo.put("availableQ", availableQuantity);
         }
 
@@ -140,6 +141,12 @@ public class residenceStudentRentalRestController {
         
 
         return map;
+    }
+
+    @RequestMapping("categories")
+    public List<residenceRentalItemCategoryDTO> categories(){
+        List<residenceRentalItemCategoryDTO> categoryDTOs = residenceRentalService.findAllBigCategoryNames();
+        return categoryDTOs;
     }
 
     @RequestMapping("renderMyPageInfo")
@@ -203,7 +210,8 @@ public class residenceStudentRentalRestController {
                     map.put("itemDTO", itemDTO);
                     String imageLink = residenceRentalService.getImageByItemId(itemDTO.getId());
                     map.put("imgLink", imageLink);
-                    int availableQuantity = residenceRentalService.getAvailableCountByDetailedCategoryId(itemDTO.getDetailedCategoryId());
+                    int availableQuantity = residenceRentalService.getAvailableCountByItemName(itemDTO.getName());
+                    System.out.println("@@@@@@@@@@@@@@@##############"+availableQuantity);
                     map.put("availableQ", availableQuantity);
                     list.add(map);
                 }

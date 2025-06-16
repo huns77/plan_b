@@ -322,7 +322,8 @@
                                     <td th:text="${student.email}"></td>
                                     <td>
                                         <a href="#" class="btn btn-sm btn-outline-success open-score-canvas"
-                                        th:attr="data-student-id=${student.id}, data-recruit-id=${list.ispRecruitDto.id}">
+                                        th:attr="data-student-id=${student.id}, data-recruit-id=${list.ispRecruitDto.id}"
+                                        th:id="'score-btn-' + ${student.id}">
                                         점수 입력
                                         </a>
                                     </td>
@@ -532,6 +533,30 @@
     const formData = new URLSearchParams();
     // 신청서
     document.addEventListener("DOMContentLoaded", function () {
+
+    // 학생점수 입력했는지 여부 확인
+    document.querySelectorAll(".open-score-canvas").forEach(btn => {
+        const studentId = btn.getAttribute("data-student-id")
+        const recruitId = btn.getAttribute("data-recruit-id")
+        const targetBtn = document.getElementById(`score-btn-${studentId}`)
+
+        // 점수 여부 확인 API 호출
+        fetch(`/api/internship/isp/exrelation/isItScore?recruitId=${recruitId}&studentId=${studentId}`)
+            .then(res => res.json())
+            .then(data => {
+                if (data.result !== 0) {
+                    // 이미 점수를 줬을 경우
+                    targetBtn.textContent = "평가 완료"
+                    targetBtn.classList.remove("btn-outline-success")
+                    targetBtn.classList.add("btn-secondary")
+                    targetBtn.removeAttribute("href")
+                    targetBtn.classList.remove("open-score-canvas")
+                    targetBtn.style.pointerEvents = "none"
+                }
+            })
+            .catch(err => console.error("점수 여부 확인 실패:", err))
+    })
+
     const modalElement = document.getElementById("studentApplicationModal")
 
     modalElement.addEventListener("show.bs.modal", function (event) {
