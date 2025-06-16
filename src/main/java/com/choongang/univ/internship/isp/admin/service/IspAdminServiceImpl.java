@@ -23,6 +23,7 @@ public class IspAdminServiceImpl {
     private IspAdminSqlMapper ispAdminSqlMapper;
     @Autowired
     private InternshipSqlMapper internshipSqlMapper;
+    
 
     public List<InternshipExRelationDto> getExRelationInfoList(){
         return ispAdminSqlMapper.getExRelationInfoList();
@@ -96,13 +97,19 @@ public class IspAdminServiceImpl {
 
         for (int appId : allAppIds) {
             if (applicationId.contains(appId)) {
+                // System.out.println(" 선발완료 처리: " + appId + " → " + updated);
                 ispAdminSqlMapper.updateApplicationStateToComplete(appId);
-//                System.out.println(" 선발완료 처리: " + appId + " → " + updated);
+                
+                // progress 상태 변경
+                internshipSqlMapper.changeRecruitProgressToCompleted(recruitId);
                 StudentDto studentDto = ispAdminSqlMapper.getStudentDtoByApplicationId(appId);
                 ispAdminSqlMapper.createInternshipStudentByRecruitIdAndStudentId(recruitId, studentDto.getId());
             } else {
+                // System.out.println(" 신청중 처리: " + appId + " → " + updated);
                 ispAdminSqlMapper.updateApplicationStateToWaiting(appId);
-//                System.out.println(" 신청중 처리: " + appId + " → " + updated);
+
+                // progress 상태 변경
+                internshipSqlMapper.changeRecruitProgressToWaiting(recruitId);
                 StudentDto studentDto = ispAdminSqlMapper.getStudentDtoByApplicationId(appId);
                 ispAdminSqlMapper.createInternshipStudentByRecruitIdAndStudentId(recruitId, studentDto.getId());
                 ispAdminSqlMapper.deleteInternshipStudentByRecruitIdAndStudentId(recruitId, studentDto.getId());
