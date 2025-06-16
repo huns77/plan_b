@@ -9,6 +9,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.choongang.univ.lifeedu.edu.dto.LeEnrollmentDto;
+import com.choongang.univ.lifeedu.edu.dto.LeExamDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLectureDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLectureSectionDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLecturerDto;
@@ -134,7 +135,6 @@ public class LeEduStudentServiceImpl {
             else {
                 enrollmentLectureStatus = false;
             }
-
 
             map.put("leLectureSectionDto", leLectureSectionDto);
             map.put("leLectureDto", leLectureDto);
@@ -281,5 +281,57 @@ public class LeEduStudentServiceImpl {
         map.put("leLecturerDto", leLecturerDto);
 
         return map;
+    }
+
+    // 학생 id로 환불 리스트 가져오기
+    public List<Map<String, Object>> getRefundListByStudentId(int studentId) {
+        List<Map<String, Object>> dataList = new ArrayList<>();
+
+        List<LeRefundDto> leRefundDtoList = leEduStudentSqlMapper.findRefundData(studentId);
+
+        for(LeRefundDto leRefundDto : leRefundDtoList) {
+            Map<String, Object> map = new HashMap<>();
+
+            LePaymentDto lePaymentDto = leEduStudentSqlMapper.findPaymentById(leRefundDto.getPaymentId());
+            LeEnrollmentDto leEnrollmentDto = leEduStudentSqlMapper.findEnrollmentById(lePaymentDto.getEnrollmentId());
+            LeLectureSectionDto leLectureSectionDto = leEduStudentSqlMapper.findLectureSectionById(leEnrollmentDto.getLectureSectionId());
+            LeLectureDto leLectureDto = leEduStudentSqlMapper.findLectureById(leLectureSectionDto.getLectureId());
+            LeLecturerDto leLecturerDto = leEduStudentSqlMapper.findLecturerById(leLectureDto.getLecturerId());
+
+            map.put("leRefundDto", leRefundDto);
+            map.put("lePaymentDto", lePaymentDto);
+            map.put("leEnrollmentDto", leEnrollmentDto);
+            map.put("leLectureSectionDto", leLectureSectionDto);
+            map.put("leLectureDto", leLectureDto);
+            map.put("leLecturerDto", leLecturerDto);
+
+            dataList.add(map);
+        }
+
+        return dataList;
+    }
+
+    // 환불 클릭시 보일 데이터
+    public Map<String, Object> getRefundModalInfoData(int paymentId) {
+        Map<String, Object> map = new HashMap<>();
+
+        LePaymentDto lePaymentDto = leEduStudentSqlMapper.findPaymentById(paymentId);
+        LeEnrollmentDto leEnrollmentDto = leEduStudentSqlMapper.findEnrollmentById(lePaymentDto.getEnrollmentId());
+        LeLectureSectionDto leLectureSectionDto = leEduStudentSqlMapper.findLectureSectionById(leEnrollmentDto.getLectureSectionId());
+        LeLectureDto leLectureDto = leEduStudentSqlMapper.findLectureById(leLectureSectionDto.getLectureId());
+        LeLecturerDto leLecturerDto = leEduStudentSqlMapper.findLecturerById(leLectureDto.getLecturerId());
+
+        map.put("lePaymentDto", lePaymentDto);
+        map.put("leEnrollmentDto", leEnrollmentDto);
+        map.put("leLectureSectionDto", leLectureSectionDto);
+        map.put("leLectureDto", leLectureDto);
+        map.put("leLecturerDto", leLecturerDto);
+
+        return map;
+    }
+
+    // 과목별 시험 리스트
+    public List<LeExamDto> getLectureExamList(int enrollmentId) {
+        return leEduStudentSqlMapper.findLectureExamList(enrollmentId);
     }
 }

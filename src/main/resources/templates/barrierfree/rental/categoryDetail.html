@@ -7,37 +7,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
         integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
     <title>barrierFreeStudentPage</title>
-    <script>
-        document.getElementById("categorySelect").addEventListener("change", function() {
-            const categoryId = this.value;
 
-            fetch(`/admin/barrierFree/getEquipmentByCategory?categoryId=${categoryId}`)
-                .then(res => res.json())
-                .then(json => {
-                    const equipmentList = document.getElementById("equipmentList");
-                    equipmentList.innerHTML = "";
-
-                    for(const item of json) {
-                        const equipmentWrapper = document.querySelector("#equipmentTemplate .equipmentWrapper").cloneNode(true);
-
-                        equipmentWrapper.querySelector(".equipmentName").innerText = item.bfRentalEquipmentCategory.categoryName || '이름';
-                        equipmentWrapper.querySelector(".disabledType").innerText = item.disabled_type_name || '없음';
-                        equipmentWrapper.querySelector(".equipmentCount").innerText = item.equipment_count ?? 0;
-
-
-                        equipmentList.appendChild(equipmentWrapper);
-
-                    }
-
-                });
-
-        });
-
-        window.addEventListener("DOMContentLoaded", () => {
-            document.getElementById("categorySelect").dispatchEvent(new Event("change"));
-        })
-
-    </script>
 
     <style>
         /* 전체 메뉴 공통 스타일 초기화 */
@@ -78,44 +48,274 @@
             flex-direction: column;
             justify-content: center;
         }
+
+        .review-btn {
+            color: #1c2d5a;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        .review-btn:hover {
+            color: #001940; /* 더 짙은 남색으로 hover 효과 */
+            text-decoration: underline;
+        }
+
+        .btn-myblue {
+            background-color: #e0e6f4; /* 연한 남색 */
+            color: #1c2d5a;            /* 남색 텍스트 */
+            font-weight: 500;
+            border: 1px solid #c1c9da;
+            border-radius: 4px;        /* 딱 적당히 네모 느낌 */
+            padding: 6px 16px;
+            font-size: 14px;
+            text-decoration: none;
+        }
+
+        .btn-myblue:hover {
+            background-color: #d5ddef;
+            color: #1c2d5a;
+        }
+
+        .btn-myblue-solid {
+            display: inline-block;
+            text-decoration: none;
+            background-color: #1c2d5a;
+            color: white;
+            font-weight: 600;
+            padding: 10px 20px;
+            border: 2px solid #1c2d5a;
+            border-radius: 20px;
+            transition: none;
+        }
+
     </style>
 </head>
 
 <body>
 
  <div class="container-fluid min-vh-100 d-flex flex-column" style="width: 1440px; margin: 0 auto;">
-            <!-- Topbar -->
+        <!-- Topbar -->
         <div class="row gx-0">
             <div class="col-12">
                 <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
             </div>
         </div>
 
+
         <!-- Body -->
-        <div style="width: 1440px; margin: 0 auto;">
+        <div class="row gx-0">
             <!-- Sidebar -->
             <div class="col-2">
                 <div th:replace="~{barrierfree/common/disSidebar::sideNavi}"></div>
             </div>
 
-            <div class="col m-3">
-                기기별 목록
+            <!-- Main content -->
+            <div class="col-10 p-4">
+                <div class="row">
+                    <div class="col">
+                                        <div class="row mt-4 mb-3">
+                    <div class="col text-end pe-5">
+                        <a href="/barrierFree/myRental" class="btn-myblue-solid">나의 기기 대여내역</a>
+                    </div>
+                </div>
+                        
+                <table class="table table-bordered text-center">
+                    <thead class="table-light">
+                        <tr>
+                            <!-- 사진잠시 주석처리 -->
+                            <!-- <th>사진</th> -->
+                            <th>장애유형</th>
+                            <th>기기명</th>
+                            <th>상태</th>
+                            <th>반납예정일</th>
+                            <th>대여기간</th>
+                            <th>후기</th>
+                            <th>기기 상세보기</th>
+                            <th>대여하기</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="item : ${equipmentList}">
+                            <!-- 사진잠시 주석처리 -->
+                            <!-- <td>
+                                <img th:src="@{'/barrierFree/image/' + ${item['category_id']} + '/' + ${item['photo']}}"
+                                    style="width: 120px; height: auto;" alt="기기 사진">
+                            </td> -->
+                            <td th:text="${item['disabled_name']}">장애유형</td>
+                            <td th:text="${item['category_name']}">기기명</td>
+                            <td th:text="${item['rental_status']}">상태</td>
+                            <td th:text="${item['expected_return_date'] != null ? #dates.format(item['expected_return_date'], 'yyyy-MM-dd') : '-'}">반납예정일</td>
+                            <td>최대 3일</td>
+                            <td>
+                            <a th:if="${item['review_count'] > 0}"
+                            th:text="${item['review_count']} + '건'"
+                            href="#"
+                            th:attr="data-equipment-id=${item['equipment_id']}"
+                            class="review-btn"
+                            style="cursor: pointer; text-decoration: underline;">
+                            </a>
+
+                                <span th:if="${item['review_count'] == 0}">0건</span>
+                            </td>
+                            <td>
+                                <a th:href="@{'/barrierFree/rental/detailAndRequest?equipment_id=' + ${item['equipment_id']}}"
+                                class="btn btn-sm btn-outline-secondary">상세</a>
+                            </td>
+
+                            <td>
+                                <button type="button"
+                                        class="btn-myblue"
+                                        th:if="${item['rental_status']} == '대여가능'"
+                                        th:data-equipment-id="${item['equipment_id']}"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#confirmModal">
+                                    대여
+                                </button>
+
+
+                                <span th:if="${item['rental_status']} != '대여가능'">-</span>
+                            </td>
+
+                        </tr>
+                    </tbody>
+
+                </table>
+
+                        
+                    </div>
+                </div>
             </div>
 
         </div>
 
-    
         <!-- Footer -->
         <div class="row gx-0">
             <div class="col-12">
                 <div th:replace="~{common/studentFooter::studentFooter}"></div>
             </div>
         </div>
+
+        <!-- 후기 모달 -->
+        <div class="modal fade" id="reviewModal" tabindex="-1" aria-labelledby="reviewModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-scrollable modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="reviewModalLabel">후기 목록</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
+                    </div>
+                    <div class="modal-body">
+                        <ul id="reviewList" class="list-group">
+                            <!-- 후기들이 여기에 들어감 -->
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- 모달 부분은 페이지 하단에 공통으로 추가 -->
+<div class="modal fade" id="confirmModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <form th:action="@{/barrierFree/rentalRequestProcess}" method="post">
+            <input type="hidden" name="equipmentId" id="modalEquipmentId" />
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">대여 신청하기</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <strong>[유의사항]</strong><br><br>
+                    📌 <strong>대여 기간 및 반납</strong><br>
+                    - 대여 기간은 <u>대여일 포함 3일</u>입니다.<br>
+                    - 신청 당일 센터를 방문하여 대여 물품을 수령해 주세요.<br><br>
+
+                    ⚠️ <strong>반납 지연 시 제재</strong><br>
+                    - 연체 1회: <u>1개월</u> 대여 제한<br>
+                    - 연체 2회: <u>1학기</u> 대여 제한<br>
+                    - 연체 3회 이상: <u>영구 대여 제한</u><br><br>
+
+                    🚫 <strong>지원 제한 사유</strong><br>
+                    - 목적 외 사용시 지원 중단 및 <u> 영구 대여 제한</u><br>
+                    - 기기를 고의적으로 <u>파손</u>한 경우에도 대여가 제한될 수 있습니다.<br><br>
+
+                    💰 <strong>보증금 안내</strong><br>
+                    - 보증금 <u>15,000원</u>은 기기 수령 시 직원에게 <u>현금</u>으로 납부해 주세요.
+                </div>
+                <div class="modal-footer justify-content-center">
+                    <button type="submit" class="btn btn-primary">대여신청</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">취소</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+
+
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
         integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
         crossorigin="anonymous"></script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const reviewButtons = document.querySelectorAll(".review-btn");
+
+            reviewButtons.forEach(btn => {
+                btn.addEventListener("click", function (e) {
+                    e.preventDefault();
+                    const equipmentId = this.getAttribute("data-equipment-id");
+
+                    fetch(`/api/barrierFree/reviewList?equipmentId=${equipmentId}`)
+
+                        .then(res => res.json())
+                        .then(data => {
+                            const list = document.getElementById("reviewList");
+                            list.innerHTML = "";
+
+                            if (data.length === 0) {
+                                list.innerHTML = "<li class='list-group-item'>후기가 없습니다.</li>";
+                            } else {
+                                data.forEach(review => {
+                                    const li = document.createElement("li");
+                                    li.className = "list-group-item";
+                                    const rawDate = new Date(review.created_at);
+                                    const formattedDate = rawDate.toISOString().slice(0, 10); // 2025-06-14
+
+                                    li.innerHTML = `<strong>★ ${review.rate}</strong> - ${review.content}<br><small>${formattedDate}</small>`;
+                                    list.appendChild(li);
+                                });
+                            }
+
+                            const reviewModal = new bootstrap.Modal(document.getElementById("reviewModal"));
+                            reviewModal.show();
+                        });
+                });
+            });
+
+                    const rentalButtons = document.querySelectorAll(".btn-myblue[data-equipment-id]");
+        const hiddenInput = document.getElementById("modalEquipmentId");
+        const form = document.querySelector("#confirmModal form");
+        const submitBtn = form.querySelector("button[type='submit']");
+
+        rentalButtons.forEach(button => {
+            button.addEventListener("click", function () {
+                const equipmentId = this.getAttribute("data-equipment-id");
+                hiddenInput.value = equipmentId;
+
+                // 중복 제출 방지
+                submitBtn.disabled = false;
+                form.onsubmit = () => {
+                    submitBtn.disabled = true;
+                };
+            });
+        });
+        });
+    </script>
+
+
 </body>
 
 </html>

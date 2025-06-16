@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html lang="kr" xmlns:th="http://www.thymeleaf.org">
+
 <head>
     <meta charset="UTF-8">
-    <title>barrierFreeStudentPage</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
-    integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
+    <title>barrierFreeStudentPage</title>
+
 
     <style>
     .side-menu a {
@@ -81,13 +81,12 @@
         border-radius: 20px;
         transition: none;
     }
-
-
     </style>
 </head>
 
 <body>
-    <div class="container-fluid min-vh-100 d-flex flex-column" style="width: 1440px; margin: 0 auto;">        
+
+ <div class="container-fluid min-vh-100 d-flex flex-column" style="width: 1440px; margin: 0 auto;">
         <!-- Topbar -->
         <div class="row gx-0">
             <div class="col-12">
@@ -95,18 +94,21 @@
             </div>
         </div>
 
+
         <!-- Body -->
-        <div class="row mt-3 gx-0 flex-grow-1">
+        <div class="row gx-0">
             <!-- Sidebar -->
-            <div class="col-auto">
+            <div class="col-2">
                 <div th:replace="~{barrierfree/common/disSidebar::sideNavi}"></div>
             </div>
 
             <!-- Main content -->
-            <div class="col">
-                <div class="row mt-4 mb-3">
+            <div class="col-10 p-4">
+                <div class="row">
+                    <div class="col">
+                                        <div class="row mt-4 mb-3">
                     <div class="col text-end pe-5">
-                        <a href="/barrierFree/myRental" class="btn-myblue-solid">나의 기기대여 내역</a>
+                        <a href="/barrierFree/myRental" class="btn-myblue-solid">나의 기기 대여내역</a>
                     </div>
                 </div>
 
@@ -144,109 +146,100 @@
                     </div>
                 </div>
 
-                <!-- 템플릿 -->
-                <div id="equipmentTemplate" class="d-none">
-                    <div class="row py-3 border-top text-center align-items-center">
-                        <div class="col-4 disabledType">장애유형</div>
-                        <div class="col-4 equipmentName">기기명</div>
-                        <div class="col-4 equipmentCount">0</div>
+            </div>
                     </div>
                 </div>
-            </div> <!-- col (Main content) 끝 -->
-        </div> <!-- row (Body 전체) 끝 -->
+            </div>
+
+        </div>
 
         <!-- Footer -->
-        <div class="row gx-0 pt-4">
+        <div class="row gx-0">
             <div class="col-12">
                 <div th:replace="~{common/studentFooter::studentFooter}"></div>
             </div>
         </div>
+
+
+
+
     </div>
-</body>
+    <script>
+        window.addEventListener("DOMContentLoaded", () => {
+            const categoryButtons = document.querySelectorAll(".category-btn");
 
+            categoryButtons.forEach(btn => {
+                btn.addEventListener("click", () => {
+                    const disabledId = btn.dataset.id;
 
+                    categoryButtons.forEach(b => b.classList.remove("active"));
+                    btn.classList.add("active");
 
+                    fetch(`/api/barrierFree/getEquipmentByDisabledId?disabledId=${disabledId}`)
+                        .then(res => {
+                            if (!res.ok) throw new Error("서버 응답 실패!");
+                            return res.json();
+                        })
+                        .then(json => {
+                            const tbody = document.getElementById("equipmentTableBody");
+                            tbody.innerHTML = "";
 
+                            json.forEach(item => {
+                                console.log("받은 데이터:", item); // 🔍 실제 구조 확인
 
+                                const tr = document.createElement("tr");
+                                const categoryId = item.category_id || item.categoryId || item.equipment_category_id;
+                                tr.dataset.categoryId = categoryId;
 
-<!-- JS는 여기! -->
-<script>
-    window.addEventListener("DOMContentLoaded", () => {
-        const categoryButtons = document.querySelectorAll(".category-btn");
+                                const typeTd = document.createElement("td");
+                                typeTd.textContent = item.disabled_name || '유형 없음';
 
-        categoryButtons.forEach(btn => {
-            btn.addEventListener("click", () => {
-                const disabledId = btn.dataset.id;
+                                const nameTd = document.createElement("td");
+                                nameTd.textContent = item.category_name || '이름 없음';
 
-                // 버튼 스타일 업데이트 (active 효과)
-                categoryButtons.forEach(b => b.classList.remove("active"));
-                btn.classList.add("active");
+                                const countTd = document.createElement("td");
+                                countTd.textContent = item.equipment_count ?? 0;
 
-                fetch(`/api/barrierFree/getEquipmentByDisabledId?disabledId=${disabledId}`)
-                    .then(res => {
-                        if (!res.ok) throw new Error("서버 응답 실패!");
-                        return res.json();
-                    })
-                    .then(json => {
-                        const tbody = document.getElementById("equipmentTableBody");
-                        tbody.innerHTML = ""; // 기존 목록 비우기
+                                const detailTd = document.createElement("td");
+                                const detailBtn = document.createElement("button");
+                                detailBtn.type = "button";
+                                detailBtn.className = "btn btn-outline-secondary btn-sm detail-btn";
+                                detailBtn.textContent = "자세히보기";
+                                detailTd.appendChild(detailBtn);
 
-                        json.forEach(item => {
-                            const tr = document.createElement("tr");
+                                tr.appendChild(typeTd);
+                                tr.appendChild(nameTd);
+                                tr.appendChild(countTd);
+                                tr.appendChild(detailTd);
 
-                            const typeTd = document.createElement("td");
-                            typeTd.textContent = item.disabled_name || '유형 없음';
-
-                            const nameTd = document.createElement("td");
-                            nameTd.textContent = item.category_name || '이름 없음';
-
-                            const countTd = document.createElement("td");
-                            countTd.textContent = item.equipment_count ?? 0;
-
-                            // 자세히보기 버튼
-                            const detailTd = document.createElement("td");
-                            const detailBtn = document.createElement("button");
-                            detailBtn.className = "btn btn-outline-primary btn-sm";
-                            detailBtn.textContent = "자세히보기";
-                            detailBtn.addEventListener("click", () => {
-                                const categoryId = item.category_id || item.categoryId;
-
-                                if (!categoryId) {
-                                    return;
-                                }
-
-                                window.location.href = `/barrierFree/categoryDetail?categoryId=${categoryId}`;
+                                tbody.appendChild(tr);
                             });
-
-                            detailTd.appendChild(detailBtn);
-
-                            tr.appendChild(typeTd);
-                            tr.appendChild(nameTd);
-                            tr.appendChild(countTd);
-                            tr.appendChild(detailTd); // 마지막에 버튼 열 추가!
-
-                            tbody.appendChild(tr);
+                        })
+                        .catch(err => {
+                            console.error("불러오기 실패", err);
                         });
-                    })
-                    .catch(err => {
-                        console.error("불러오기 실패", err);
-                    });
+                });
             });
+
+            // 이벤트 위임 방식으로 버튼 처리
+            document.getElementById("equipmentTableBody").addEventListener("click", function (e) {
+                if (e.target && e.target.classList.contains("detail-btn")) {
+                    const tr = e.target.closest("tr");
+                    const categoryId = tr.dataset.categoryId;
+                    if (!categoryId) return;
+                    window.location.href = `/barrierFree/categoryDetail?categoryId=${categoryId}`;
+                }
+            });
+
+            const defaultBtn = document.querySelector('[data-id="0"]');
+            if (defaultBtn) defaultBtn.click();
         });
-
-        // 페이지 진입 시 '전체' 버튼 클릭
-        const defaultBtn = document.querySelector('[data-id="0"]');
-        if (defaultBtn) defaultBtn.click();
-    });
-</script>
+    </script>
 
 
-
-
-
-
-
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
-    integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
+        crossorigin="anonymous"></script>
 </body>
+
 </html>
