@@ -22,7 +22,7 @@
         window.addEventListener("DOMContentLoaded", () => {
             document.getElementById("lectureUnpaidList").style.display = "block";
             document.getElementById("lecturePaidList").style.display = "none";
-            // document.getElementById("lectureCompletedList").style.display = "none";
+            document.getElementById("lectureRefundList").style.display = "none";
 
             showUnpaidList();
         });
@@ -109,6 +109,8 @@
             fetch(`/api/exRelation/lifeEduStudent/getPaidList?studentId=${studentId}`)
                 .then(response => response.json())
                 .then(json => {
+                    console.log(json);
+
                     const lecturePaidList = document.getElementById("lecturePaidList");
                     lecturePaidList.innerHTML = "";
 
@@ -157,9 +159,72 @@
             fetch(`/api/exRelation/lifeEduStudent/showRefundInfo?paymentId=${id}`)
                 .then(response => response.json())
                 .then(json => {
+                    const paymentId = document.getElementById("paymentId");
+                    paymentId.value = id;
+
                     const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('refundModal'));
 
                     modal.show();
+                })
+            ;
+        }
+
+        function clickLectureRefund() {
+            const paymentId = document.getElementById("paymentId").value;
+            const refundModal = bootstrap.Modal.getOrCreateInstance(document.getElementById('refundModal'));
+            refundModal.hide();
+
+            location.href=`/exRelation/lifeEduStudent/education/refundLecturePage?paymentId=${paymentId}&studentId=${studentId}`;
+        }
+
+        // 환불 내역 리스트
+        function showRefundList() {
+            fetch(`/api/exRelation/lifeEduStudent/getRefundList?studentId=${studentId}`)
+                .then(response => response.json())
+                .then(json => {
+                    console.log(json);
+
+                    const lectureRefundList = document.getElementById("lectureRefundList");
+                    lectureRefundList.innerHTML = "";
+
+                    for(lectureRefundData of json) {
+                        const lectureRefundWrapper = document.querySelector("#templete3 .lectureRefundWrapper").cloneNode(true);
+
+                        const lectureName = lectureRefundWrapper.querySelector(".lectureName");
+                        lectureName.innerText = lectureRefundData.leLectureDto.title;
+
+                        const lectureSectionId = lectureRefundWrapper.querySelector(".lectureSectionId");
+                        lectureSectionId.innerText = lectureRefundData.leLectureSectionDto.id;
+
+                        const lecturerName = lectureRefundWrapper.querySelector(".lecturerName");
+                        lecturerName.innerText = lectureRefundData.leLecturerDto.name;
+
+                        const lecturerSectionStartDate = lectureRefundWrapper.querySelector(".lecturerSectionStartDate");
+                        const StartDateCreatedAt = new Date(lectureRefundData.leLectureSectionDto.startDate);
+
+                        const startFormattedDate = `${String(StartDateCreatedAt.getFullYear()).slice(2)}.${String(StartDateCreatedAt.getMonth() + 1)
+                            .padStart(2, '0')}.${String(StartDateCreatedAt.getDate()).padStart(2, '0')}`;
+                            
+                        lecturerSectionStartDate.innerText = startFormattedDate;
+
+                        const lecturerSectionEndDate = lectureRefundWrapper.querySelector(".lecturerSectionEndDate");
+                        const EndDateCreatedAt = new Date(lectureRefundData.leLectureSectionDto.endDate);
+
+                        const endFormattedDate = `${String(EndDateCreatedAt.getFullYear()).slice(2)}.${String(EndDateCreatedAt.getMonth() + 1)
+                            .padStart(2, '0')}.${String(EndDateCreatedAt.getDate()).padStart(2, '0')}`;
+                        lecturerSectionEndDate.innerText = endFormattedDate;
+
+                        const lectureRefundStatus = lectureRefundWrapper.querySelector(".lectureRefundStatus");
+                        lectureRefundStatus.innerText = lectureRefundData.leRefundDto.status;
+
+                        
+                        // 환불 신청
+                        // const printRefundButton = lecturePaidWrapper.querySelector(".printRefundButton");
+                        // productDeleteButton.classList.remove("d-none");
+                        // printRefundButton.setAttribute("onclick", `showRefundInfo(${lecturePaidData.lePaymentDto.id})`);
+                        
+                        lectureRefundList.appendChild(lectureRefundWrapper);
+                    }
                 })
             ;
         }
@@ -170,7 +235,8 @@
 
             // 감출 목록
             document.getElementById("lecturePaidList").style.display = "none";
-            // document.getElementById("lectureCompletedList").style.display = "none";
+            document.getElementById("lectureRefundList").style.display = "none";
+
 
             showUnpaidList();
         }
@@ -181,9 +247,21 @@
 
             // 감출 목록
             document.getElementById("lectureUnpaidList").style.display = "none";
-            // document.getElementById("lectureCompletedList").style.display = "none";
+            document.getElementById("lectureRefundList").style.display = "none";
 
             showPaidList();
+        }
+
+        function clickRefundList() {
+            // 보여줄 목록
+            document.getElementById("lectureRefundList").style.display = "block";
+            document.getElementById("lectureUnpaidList").style.display = "none";
+
+            // 감출 목록
+            document.getElementById("lecturePaidList").style.display = "none";
+            
+
+            showRefundList();
         }
 
 
@@ -242,7 +320,7 @@
                         <div class="col" onclick="clickPaidList()">
                             수납 내역
                         </div>
-                        <div class="col">
+                        <div class="col" onclick="clickRefundList()">
                             환불 내역
                         </div>
                     </div>
@@ -315,6 +393,40 @@
                         </div>
                     </div>
 
+                    <div class="row mt-2">
+                        <div class="col" id="lectureRefundList">
+
+                        </div>
+                    </div>
+
+                    <div id="templete3" class="d-none">
+                        <div class="row lectureRefundWrapper">
+                            <div class="col">
+                                <div class="row lectureRefundDataRow mt-2">
+                                    <div class="col">
+                                        <div class="row rounded-1 border py-2" style="border-color: #bebebe;">
+                                            <div class="col">
+                                                <div class="row">
+                                                    <div class="col-auto lectureName"></div>
+                                                    (<div class="col-auto lectureSectionId"></div>)
+                                                    <div class="col-auto lecturerSectionStartDate"></div>
+                                                    <div class="col-auto">~</div>
+                                                    <div class="col-auto lecturerSectionEndDate"></div>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col lecturerName"></div>
+                                                </div>
+                                            </div>
+                                            <div class="col-auto text-end d-flex align-items-center lectureRefundStatus">
+                                                <!-- <span class="printBillButton">고지서 출력</span> -->
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
                 </div>
                 <div class="col-1"></div>
             </div>
@@ -340,11 +452,11 @@
 
 
 <!-- 수납 내역에 대한 환불 -->
-<div class="modal fade" id="refundModal" tabindex="-1" aria-labelledby="refundModalLabel" aria-hidden="true">
+<div class="modal fade" id="refundModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
       <div class="modal-header">
-        <h1 class="modal-title fs-5" id="refundModalLabel">환불</h1>
+        <h1 class="modal-title fs-5" id="exampleModalLabel">환불</h1>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
@@ -356,7 +468,8 @@
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">취소</button>
-        <button type="button" class="btn btn-primary">환불</button>
+        <button type="button" class="btn btn-primary" onclick="clickLectureRefund()">환불</button>
+        <input type="hidden" id="paymentId">
       </div>
     </div>
   </div>

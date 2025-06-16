@@ -2,11 +2,27 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
 <mapper namespace="com.choongang.univ.barrierfree.community.notice.mapper.BarrierfreeNoticeSqlMapper">
-    
-    <select id="findAllNotice" resultType="com.choongang.univ.barrierfree.community.notice.dto.BarrierfreeNoticeDto">
-        SELECT * FROM bf_notice bn 
-        ORDER BY bn.id DESC;
-    </select>
+
+    <insert id="createNotice">
+        INSERT INTO fp_article(admin_id, title, content)
+        VALUES (#{adminId}, #{title}, #{content})
+    </insert>
+
+    <update id="increasesReadCount">
+        UPDATE bf_notice bn
+        SET bn.read_count = bn.read_count + 1
+        WHERE bn.id = #{id}
+    </update>
+
+    <delete id="deleteNoticeById">
+        DELETE FROM bf_notice WHERE id = #{id}
+    </delete>
+
+    <update id="updateNoticeById">
+        UPDATE bf_notice bn
+        SET bn.title = #{title}, bn.content = #{content}
+        WHERE bn.id = #{id}
+    </update>
 
     <select id="findNoticeById" resultType="com.choongang.univ.barrierfree.community.notice.dto.BarrierfreeNoticeDto">
         SELECT * FROM bf_notice bn
@@ -28,7 +44,7 @@
     </select>
 
     <!-- 검색 + 페이징 포함: 공지사항 목록 조회 -->
-    <select id="selectNoticeListPage" resultType="com.choongang.univ.barrierfree.community.notice.dto.BarrierfreeNoticeDto">
+    <select id="findNoticeList" resultType="com.choongang.univ.barrierfree.community.notice.dto.BarrierfreeNoticeDto">
         SELECT *
         FROM bf_notice
         WHERE 1 = 1
@@ -74,15 +90,23 @@
         </if>
     </select>
 
-    <!-- 첨부파일 등록 -->
-    <insert id="insertAttachment" parameterType="com.choongang.univ.barrierfree.community.notice.dto.NoticeAttachmentDto">
-        INSERT INTO bf_notice_attachment (notice_id, file_path, file_name)
-        VALUES (#{noticeId}, #{filePath}, #{fileName})
+    <insert id="insertNotice" parameterType="com.choongang.univ.barrierfree.community.notice.dto.BarrierfreeNoticeDto" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO bf_notice (admin_id, title, content, read_count, is_top_notice, created_at)
+        VALUES (#{adminId}, #{title}, #{content}, 0, #{isTopNotice}, NOW());
     </insert>
 
-    <!-- 첨부파일 조회 -->
-    <select id="selectAttachmentById" parameterType="int" resultType="com.choongang.univ.barrierfree.community.notice.dto.NoticeAttachmentDto">
-        SELECT * FROM bf_notice_attachment WHERE id = #{fileId}
+    <update id="updateNoticeContent" parameterType="com.choongang.univ.barrierfree.community.notice.dto.BarrierfreeNoticeDto">
+        UPDATE bf_notice SET content = #{content} WHERE id = #{id}
+    </update>
+
+    <insert id="insertNoticeAttachment" parameterType="com.choongang.univ.barrierfree.community.notice.dto.NoticeAttachmentDto">
+        INSERT INTO bf_notice_attachment (notice_id, file_path, file_name)
+        VALUES (#{noticeId}, #{filePath}, #{fileName});
+    </insert>
+
+    <select id="selectAttachmentsByNoticeId" parameterType="int" resultType="com.choongang.univ.barrierfree.community.notice.dto.NoticeAttachmentDto">
+        SELECT * FROM bf_notice_attachment
+        WHERE notice_id = #{noticeId}
     </select>
 
 </mapper>

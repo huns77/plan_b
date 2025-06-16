@@ -31,6 +31,12 @@ public interface LinkuSqlMapper {
     // 학생아이디찾기
     public LinkuStudentDto findStudentById(int id);
 
+    // 특정 글찾기
+    public LinkuArticleDto findLinkuArticleDto(int id);
+
+    // 특정글 조회수 증가
+    public void increaseReadCount(int id);
+
 
 
 }

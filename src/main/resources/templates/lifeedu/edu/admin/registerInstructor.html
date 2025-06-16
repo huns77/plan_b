@@ -2,86 +2,166 @@
 <html lang="kr" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
+    <title>lifeEduAdminPage</title>
 
+    <!-- Bootstrap CSS & Icons -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
           integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
-
-    <title>lifeEduStudentExRelationPage</title>
-
-    <style>
-        .no-style-list {
-            list-style: none;   /* 점 제거 */
-            margin: 0;          /* 필요 시 마진도 제거 */
-        }
-    </style>
-
 </head>
-
 <body>
 
-    <div class="col-8 d-flex flex-column justify-content-center" style="padding: 0; height: 100%;">
-                <div class="row h-100 align-items-center">
-                    <div class="col border border-1 rounded p-4">
-                        <h3 class="mb-4">강사 등록</h3>
-                            <form th:action="@{/lifeedu/edu/admin/registerLecturerProcess}" method="post" th:object="${lecturer}">
-                                <div class="row mt-3">
-                                    <div class="col-2"></div>
-                                    <div class="col box-height border border-1 rounded py-2 px-3">
-                                        <div class="row align-items-center">
-                                            <div class="col-1 text-center">
-                                                <i class="bi bi-person-badge"></i>
-                                            </div>
-                                            <div class="col-11">
-                                                <input type="text" th:field="*{name}" class="form-control form-control-sm border-0 shadow-none" placeholder="강사 이름" />
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-2"></div>
-                                </div>
+    <div class="container-fluid d-flex flex-column min-vh-100" style="width: 1440px; margin: 0 auto;">
+            
+            <!-- topbar 사용 -->
+            <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
 
-                                <div class="row mt-2">
-                                    <div class="col-2"></div>
-                                    <div class="col box-height border border-1 rounded py-2 px-3">
-                                        <div class="row align-items-center">
-                                            <div class="col-1 text-center">
-                                                <i class="bi bi-gender-ambiguous"></i>
-                                            </div>
-                                            <div class="col-11 d-flex gap-3">
-                                                <div class="form-check">
-                                                    <input class="form-check-input" type="radio" th:field="*{gender}" id="genderM" value="m" />
-                                                    <label class="form-check-label" for="genderM">남성</label>
-                                                </div>
-                                                <div class="form-check">
-                                                    <input class="form-check-input" type="radio" th:field="*{gender}" id="genderF" value="f" />
-                                                    <label class="form-check-label" for="genderF">여성</label>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-2"></div>
-                                </div>
-
-                                <!-- createdAt 은 보통 서버에서 자동 처리하므로 입력 폼은 생략 -->
-
-                                <div class="row mt-4">
-                                    <div class="col text-end">
-                                        <button type="submit" class="btn btn-primary px-4">등록</button>
-                                    </div>
-                                </div>
-                            </form>
-                        </div>
+            <div class="row gx-0 flex-grow-1" style="min-height: 0; flex-grow: 1; display: flex; overflow: hidden;">
+                <!-- Leftbar (sidebar) -->
+                <div class="col-md-2 col-lg-2" style="height: 100%; border-right: 1px solid #bebebe;">
+                    <div th:replace="~{lifeedu/edu/admin/adminLeftbar::adminLeftbar}"></div>
                 </div>
-            </div>
 
-            <div class="col"></div>
+            <div class="col-md-10 col-lg-10 p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h3>강사 관리</h3>
+                    <button id="btnOpenRegisterLecturer" class="btn btn-outline-dark mb-3">
+                        <i class="bi bi-person-plus"></i> 강사 등록
+                    </button>
+                </div>
+
+                <table class="table table-bordered" id="lecturerTable">
+                    <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>이름</th>
+                        <th>성별</th>
+                        <th>등록일</th>
+                    </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="row gx-0" style="flex-shrink: 0;">
+            <div class="col-12">
+                <div th:replace="~{common/studentFooter::studentFooter}"></div>
+            </div>
         </div>
     </div>
 
+<!-- 강사 등록 모달 -->
+<div class="modal fade" id="registerLecturerModal" tabindex="-1" aria-labelledby="registerLecturerModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">강사 등록</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
+            </div>
+            <div class="modal-body">
+                <form id="lecturerRegisterForm">
+                    <div class="mb-3">
+                        <label class="form-label">이름</label>
+                        <input type="text" class="form-control" id="name" name="name" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label d-block">성별</label>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" name="gender" id="genderMale" value="M" required>
+                            <label class="form-check-label" for="genderMale">남성</label>
+                        </div>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" name="gender" id="genderFemale" value="F">
+                            <label class="form-check-label" for="genderFemale">여성</label>
+                        </div>
+                    </div>
+                    <div class="text-end">
+                        <button type="submit" class="btn btn-outline-dark">등록</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
+<!-- Scripts -->
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
         integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
         crossorigin="anonymous"></script>
+
+<script>
+    $(document).ready(function () {
+        const registerModal = new bootstrap.Modal(document.getElementById('registerLecturerModal'));
+
+        // 모달 열기 버튼
+        $('#btnOpenRegisterLecturer').on('click', function () {
+            $('#lecturerRegisterForm')[0].reset();
+            registerModal.show();
+        });
+
+        // 강사 등록 처리
+        $('#lecturerRegisterForm').on('submit', function (e) {
+            e.preventDefault();
+
+            const formData = {
+                name: $('#name').val(),
+                gender: $('input[name="gender"]:checked').val()
+            };
+
+            $.ajax({
+                url: '/api/exRelation/lifeEduStudent/admin/registerLecturerProcess',
+                method: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(formData),
+                success: function (newAccountName) {
+                    alert('강사가 등록되었습니다.\n계정명: ' + newAccountName + '\n비밀번호: 1111');
+                    registerModal.hide();
+                    loadLecturerList(); // 목록 새로고침
+                },
+                error: function () {
+                    alert('강사 등록에 실패했습니다.');
+                }
+            });
+        });
+
+        // 강사 목록 불러오기
+        function loadLecturerList() {
+            $.ajax({
+                url: '/api/exRelation/lifeEduStudent/admin/getAllLecturerList',
+                method: 'GET',
+                success: function (lecturers) {
+                    const tbody = $('#lecturerTable tbody');
+                    tbody.empty();
+
+                    if (lecturers.length === 0) {
+                        tbody.append('<tr><td colspan="4" class="text-center">등록된 강사가 없습니다.</td></tr>');
+                        return;
+                    }
+
+                    lecturers.forEach(function (lecturer) {
+                        const row = `
+                            <tr>
+                                <td>${lecturer.id}</td>
+                                <td>${lecturer.name}</td>
+                                <td>${lecturer.gender === 'M' ? '남' : '여'}</td>
+                                <td>${lecturer.createdAt ? lecturer.createdAt.split('T')[0] : '-'}</td>
+                            </tr>
+                        `;
+                        tbody.append(row);
+                    });
+                },
+                error: function () {
+                    alert('강사 목록 조회에 실패했습니다.');
+                }
+            });
+        }
+
+        // 페이지 로드 시 목록 자동 조회
+        loadLecturerList();
+    });
+</script>
+
 </body>
 </html>
-
