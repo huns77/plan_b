@@ -21,6 +21,6 @@ public class HospDxDetailDto {
     private String exComment;
     private LocalDateTime createdAt;
 
-    private List<HospDxDisDto> hospDxDisDtoList;
-    private HospRxDto hospRXDto;
+    private List<HospDxDisDetailDto> hospDxDisDetailDtoList;
+    private HospRxDetailDto HospRxDetailDto;
 }
