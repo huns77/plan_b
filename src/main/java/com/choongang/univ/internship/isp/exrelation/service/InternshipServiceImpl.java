@@ -13,6 +13,7 @@ import com.choongang.univ.internship.isp.dto.IspRecruitDto;
 import com.choongang.univ.internship.isp.exrelation.mapper.InternshipSqlMapper;
 import com.choongang.univ.portal.dto.DepartmentDto;
 import com.choongang.univ.portal.dto.ProfessorDto;
+import com.choongang.univ.portal.dto.StudentDto;
 
 @Service
 public class InternshipServiceImpl {
@@ -33,6 +34,7 @@ public class InternshipServiceImpl {
             IspRecruitDto ispRecruitDto = internshipSqlMapper.getRecruitInfoById(recruit.getId());
             ProfessorDto professorDto = internshipSqlMapper.getProfessorDtoByRecruitId(recruit.getId());
             String department = internshipSqlMapper.getProfessorDepartmentByRecruitId(recruit.getId());
+            // List<StudentDto> studentList = internshipSqlMapper.
             map.put("ispRecruitDto", ispRecruitDto);
             map.put("professorDto", professorDto);
             map.put("department", department);
@@ -55,6 +57,8 @@ public class InternshipServiceImpl {
     public InternshipExRelationDto getExRelationInfo(int exRelationId){
         return internshipSqlMapper. getExRelationInfoById(exRelationId);
     }
+
+
 
 
 }

@@ -8,6 +8,7 @@ import org.apache.ibatis.annotations.Param;
 import com.choongang.univ.internship.isp.dto.InternshipExRelationDto;
 import com.choongang.univ.internship.isp.dto.IspRecruitDto;
 import com.choongang.univ.portal.dto.ProfessorDto;
+import com.choongang.univ.portal.dto.StudentDto;
 
 @Mapper
 public interface InternshipSqlMapper {
@@ -42,6 +43,8 @@ public interface InternshipSqlMapper {
     // 실습 progress 바꿔주기(실습종료)
     public void changeRecruitProgressToCompleted(@Param("recruitId") long recruitId);
 
+    // 각 실습모집글 선발학생 보기
+    public List<StudentDto> getInternshipStudentListByRecruitId(@Param("recruitId") int recruitId);
 
 
 }
