@@ -63,6 +63,8 @@ public interface InternshipSqlMapper {
     // 학생번호과 실습번호로 실습생dto
     public IspInternshipStudentDto getInternByStudentIdAndRecruitId(@Param("studentId") int studentId, @Param("recruitId") int recruitId);
 
+    // 점수줬는지 확인.
+    public int IsInputScoreByRecruitIdAndStudentId(@Param("recruitId") int recruitId, @Param("studentId") int studentId);
 
 
 }

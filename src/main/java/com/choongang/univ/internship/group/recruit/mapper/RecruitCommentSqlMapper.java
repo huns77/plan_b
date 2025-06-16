@@ -1,7 +1,7 @@
 package com.choongang.univ.internship.group.recruit.mapper;
 
 import java.util.List;
-import java.util.Map;
+
 
 import org.apache.ibatis.annotations.Mapper;
 
@@ -18,7 +18,7 @@ public interface RecruitCommentSqlMapper {
     
     public void deleteCommentById(int id);
 
-    public CommentDto editCommentByDto(CommentDto commentDto);
+    public void editCommentByDto(CommentDto commentDto);
 
     public CommentDto findCommentById(int id);
 

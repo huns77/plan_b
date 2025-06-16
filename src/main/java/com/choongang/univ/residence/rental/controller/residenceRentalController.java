@@ -97,11 +97,10 @@ public class residenceRentalController {
 
         try {
             if (uploadFiles != null) {
-                for (Integer itemId : savedItemIds) {
-                    for (MultipartFile multipartFile : uploadFiles) {
-                        if (!multipartFile.isEmpty()) {
-                            fileService.saveImage(multipartFile, itemId);
-                        }
+                 Integer firstItemId = savedItemIds.get(0); // 첫 번째로 저장된 item ID에만 저장
+                for (MultipartFile multipartFile : uploadFiles) {
+                    if (!multipartFile.isEmpty()) {
+                        fileService.saveImage(multipartFile, firstItemId);
                     }
                 }
             }

@@ -20,7 +20,7 @@ public class GroupMemberController {
     @RequestMapping("joinGroupMember")
     public String joinGroupMember(int groupId,HttpSession session,RedirectAttributes redirectAttributes) {
 
-        StudentDto studentDto = (StudentDto)session.getAttribute("sessionStudentInfo");
+        StudentDto studentDto = (StudentDto)session.getAttribute("studentLoginInfo");
             if(studentDto == null) {
                 return "redirect:/portal/auth/login/studentLoginPage";          }
             
@@ -36,7 +36,7 @@ public class GroupMemberController {
 
     @RequestMapping("leaveGroupMember")
     public String leaveGroupMember(int groupId,HttpSession session,RedirectAttributes redirectAttributes) {
-        StudentDto studentDto = (StudentDto)session.getAttribute("sessionStudentInfo");
+        StudentDto studentDto = (StudentDto)session.getAttribute("studentLoginInfo");
             if(studentDto == null)
                 return "redirect:/internship/group/recruit/readRecruitArticlePage?id=" + groupId;
 
