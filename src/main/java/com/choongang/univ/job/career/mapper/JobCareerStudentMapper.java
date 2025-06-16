@@ -32,4 +32,7 @@ public interface JobCareerStudentMapper {
 
     public List<Map<String,Object>> findAllRecruitment();
 
+    // 해당 이력서에 대한 지원 내역이 있는지 확인
+    public int findApplyCountByResumeId(int resumeId);
+
 }

@@ -92,6 +92,9 @@ public interface LinkuSqlMapper {
     // 페이징 처리된 게시글 목록 가져오기
     public List<LinkuArticleDto> findArticlesByPaging(@Param("offset") int offset, @Param("limit") int limit);
 
+    // top3글 찾기
+    List<LinkuArticleDto> findArticlesByPagingExcludingTop3();
+
 
 
 

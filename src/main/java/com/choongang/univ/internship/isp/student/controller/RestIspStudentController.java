@@ -72,4 +72,18 @@ public class RestIspStudentController {
         return map;
     }
 
+    // 내 실습신청서 자세히 보기
+    @RequestMapping("detailStudentApplicationInfo")
+    public Map<String, Object> detailStudentApplicationInfo(
+        HttpSession session,
+        @RequestParam("studentApplicationId") int studentApplicationId
+    ){
+        Map<String, Object> map = new HashMap<>();
+
+        List<Map<String, Object>> studentApplicationData = ispApplicationService.getStudentApplicationInfoAllData(studentApplicationId);
+        map.put("result", studentApplicationData);
+
+        return map;
+    }
+
 }

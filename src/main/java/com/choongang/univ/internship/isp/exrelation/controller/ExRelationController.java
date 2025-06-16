@@ -122,11 +122,18 @@ public class ExRelationController {
 
     @RequestMapping("detailInternshipInfo")
     public String detailInternshipInfo(
+        HttpSession session,
         Model model,
         @RequestParam("recruitId") int recruitId
         ){
+
+
         List<Map<String, Object>> recruitList = internshipService.getRecruitDtoAndStudentList(recruitId);
         model.addAttribute("recruitList", recruitList);
+
+
+
+
         return "internship/isp/exrelation/detailInternshipInfo";
     }
 
@@ -218,6 +225,17 @@ public class ExRelationController {
             headers.add(HttpHeaders.CONTENT_TYPE, Files.probeContentType(file.toPath())); // MIME 타입 자동 설정
 
             return new ResponseEntity<>(resource, headers, HttpStatus.OK);
+        }
+
+        // 학생 점수매기기
+        @RequestMapping("inputInternScoreProcess")
+        public String inputInternScoreProcess(
+            @RequestParam("recruitId") int recruitId,
+            @RequestParam("internshipStudentId") int internshipStudentId,
+            @RequestParam("score") int score
+        ){
+            internshipService.inputInternScore(internshipStudentId, score);
+            return "redirect:/internship/isp/exrelation/detailInternshipInfo?recruitId=" + recruitId;
         }
     
 
