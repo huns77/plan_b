@@ -8,7 +8,7 @@ import lombok.Data;
 public class LinkuCommentDto {
 
     private int id;
-    private int linkuArticleId;
+    private int articleId;
     private int linkuStudentId;
     private String content;
     private LocalDateTime createdAt;    
