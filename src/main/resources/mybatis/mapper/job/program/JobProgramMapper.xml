@@ -30,8 +30,9 @@
             run_start_date,
             run_end_date,
             run_location,
-            is_major_unlimited,
+            is_department_unlimited,
             is_grade_unlimited,
+            applicant_count,
             recruit_limit_count,
             is_highlight,
             thumbnail_path,
@@ -47,12 +48,13 @@
             #{runStartDate},
             #{runEndDate},
             #{runLocation},
-            #{isMajorUnlimited},
+            #{isDepartmentUnlimited},
             #{isGradeUnlimited},
-            #{recruitLimitCount}
+            #{applicantCount},
+            #{recruitLimitCount},
             #{isHighlight},
             #{thumbnailPath},
-            #{detailText}
+            #{detailText},
             #{contactName},
             #{contactEmail},
             #{contactPhone}
@@ -61,7 +63,7 @@
 
     <!-- 1. [관리자]프로그램 등록 - 선택 학과 저장 insert -->
     <insert id="registerProgramDepartmentInfo">
-        INSERT INTO job_program_department (program_id, department_id)
+        INSERT INTO job_program_target_department (program_id, department_id)
         VALUES (#{programId}, #{departmentId})
     </insert>
 
@@ -76,6 +78,191 @@
         )
     </insert>
 
+
+
+
+
+    <!-- 2. [관리자]프로그램 목록 관리 -->
+    <!-- 2. [관리자]신청인원 수, 접수상태, 진행상태 계산 + 검색 + 필터링 (카테고리 / 접수상태 / 진행상태) -->
+    <select id="findProgramListByFilters" resultType="map">
+        SELECT 
+            jp.*,
+            jp.program_id AS programId,
+            jp.program_title AS programTitle,
+            jpc.category_name AS categoryName,
+            -- 신청인원 수 계산
+            (SELECT COUNT(*) FROM job_program_apply a WHERE a.program_id = jp.program_id) AS applicantCount,
+            
+            -- 접수상태 계산
+            CASE
+                WHEN NOW() &lt; jp.apply_start_date THEN '접수예정'
+                WHEN NOW() BETWEEN jp.apply_start_date AND jp.apply_end_date THEN '접수중'
+                ELSE '접수마감'
+            END AS applyStatus,
+
+            -- 진행상태 계산
+            CASE
+                WHEN NOW() &lt; jp.run_start_date THEN '진행예정'
+                WHEN NOW() BETWEEN jp.run_start_date AND jp.run_end_date THEN '진행중'
+                ELSE '진행마감'
+            END AS runStatus
+
+        FROM job_program jp
+        LEFT JOIN job_program_category jpc ON jp.category_id = jpc.category_id
+
+        WHERE 1 = 1
+            <if test="searchKeyword != null and searchKeyword != ''">
+            AND jp.program_title LIKE CONCAT('%', #{searchKeyword}, '%')
+            </if>
+            <if test="categoryId != null">
+            AND jp.category_id = #{categoryId}
+            </if>
+            <if test="applyStatus != null and applyStatus != ''">
+            AND jp.apply_status = #{applyStatus}
+            </if>
+            <if test="runStatus != null and runStatus != ''">
+            AND jp.run_status = #{runStatus}
+            </if>
+        ORDER BY jp.created_at DESC
+    </select>
+
+    <!-- 2. [관리자]프로그램 목록 카테고리 전체 가져오기 -->
+    <select id="findAllCategoryList" resultType="map">
+        SELECT 
+            category_id AS categoryId,
+            category_name AS categoryName
+        FROM job_program_category 
+        ORDER BY category_id
+    </select>
+
+
+
+
+    <!-- 2. [관리자]프로그램 단건 삭제: 자식테이블: 타겟 학과 삭제 -->
+    <!-- 프로그램 선택 항목 삭제용으로도 재사용 -->
+    <delete id="deleteTargetDepartmentsByProgramId">
+        DELETE FROM job_program_target_department
+        WHERE program_id = #{programId}
+    </delete>
+    <!-- 2. [관리자]프로그램 단건 삭제: 자식테이블: 상세이미지 삭제 -->
+    <delete id="deleteDetailImagesByProgramId">
+        DELETE FROM job_program_detail_image
+        WHERE program_id = #{programId}
+    </delete>
+
+    <!-- 2. [관리자]프로그램 단건 삭제 -->
+    <delete id="deleteProgramByProgramId">
+        DELETE FROM job_program
+        WHERE program_id = #{programId}
+    </delete>
+
+
+
+
+    <!-- 2. [관리자]프로그램 수정 -->
+    <!-- 프로그램 단건 조회 -->
+    <select id="findProgramByProgramId" resultType="com.choongang.univ.job.program.dto.JobProgramDto">
+        SELECT * FROM job_program WHERE program_id = #{programId}
+    </select>
+
+    <!-- 프로그램 수정 -->
+    <update id="updateProgramInfo">
+        UPDATE job_program
+        SET
+            program_title = #{programTitle},
+            apply_start_date = #{applyStartDate},
+            apply_end_date = #{applyEndDate},
+            run_start_date = #{runStartDate},
+            run_end_date = #{runEndDate},
+            begins_at = #{beginsAt},
+            ends_at = #{endsAt},
+            run_location = #{runLocation},
+            is_department_unlimited = #{isDepartmentUnlimited},
+            is_grade_unlimited = #{isGradeUnlimited},
+            is_capacity_unlimited = #{isCapacityUnlimited},
+            recruit_limit_count = #{capacity},
+            contact_name = #{contactName},
+            contact_email = #{contactEmail},
+            contact_phone = #{contactPhone},
+            is_highlight = #{isHighlight}
+        WHERE program_id = #{programId}
+    </update>
+
+
+
+
+    <!-- 3.[관리자]출석 관리 목록 페이지 -->
+    <select id="findAllPrograms" resultType="com.choongang.univ.job.program.dto.JobProgramDto">
+        SELECT 
+            jp.program_id AS programId,
+            jp.program_title AS programTitle,
+            jpc.category_name AS categoryName,
+            jp.apply_start_date AS applyStartDate,
+            jp.apply_end_date AS applyEndDate,
+            jp.run_start_date AS runStartDate,
+            jp.run_end_date AS runEndDate,
+            jp.recruit_limit_count AS recruitLimitCount
+        FROM job_program jp
+        LEFT JOIN job_program_category jpc ON jp.category_id = jpc.category_id
+        ORDER BY jp.program_id DESC
+    </select>
+
+
+
+
+    <!-- 4. [관리자]출석 상세 관리 -->
+<select id="findAttendanceDetails" resultType="com.choongang.univ.job.program.dto.JobProgramAttendanceDetailDto">
+    SELECT
+        jp.program_id AS programId,
+        jpl.daily_lecture_id AS dailyLectureId,
+        jpl.lecture_round AS lectureRound,
+        jpl.exact_date AS exactDate,
+        jpl.detail_lecture_title AS detailLectureTitle,
+        jpl.detail_lecture_description AS detailLectureDescription,
+
+        s.student_id AS studentId,
+        s.name AS studentName,
+        s.student_number AS studentNumber,
+        d.department_name AS departmentName,
+
+        ja.status_code AS statusCode,
+        sc.status_name AS statusName,
+        ja.attendance_note AS attendanceNote,
+
+        '80' AS attendanceRate,             -- 출석률 (예: 문자열로 임시값)
+        '수료' AS isCompleted               -- 문자열로 수료 여부 표시
+
+    FROM job_program_lecture_plan jpl
+    JOIN job_program jp ON jp.program_id = jpl.program_id
+    JOIN job_program_apply apply ON jp.program_id = apply.program_id
+    JOIN student s ON apply.student_id = s.student_id
+    JOIN department d ON s.department_id = d.department_id
+    LEFT JOIN job_program_attendance ja ON ja.student_id = s.student_id AND ja.daily_lecture_id = jpl.daily_lecture_id
+    LEFT JOIN job_attendance_status_code sc ON ja.status_code = sc.status_code
+
+    WHERE jp.program_id = #{programId}
+      AND jpl.daily_lecture_id = #{dailyLectureId}
+</select>
+
+
+    <!-- 4.[관리자]출석 상세 관리
+    출석 회차 정보 조회 -->
+    <select id="findLectureListByProgramId" resultType="com.choongang.univ.job.program.dto.JobProgramDailyLectureDto">
+        SELECT 
+            daily_lecture_id AS dailyLectureId,
+            program_id AS programId,
+            lecture_round AS lectureRound,
+            attendance_date AS attendanceDate,
+            daily_begins_at AS dailyBeginsAt,
+            daily_ends_at AS dailyEndsAt,
+            detail_lecture_title AS detailLectureTitle,
+            detail_lecture_description AS detailLectureDescription,
+            created_at AS createdAt,
+            updated_at AS updatedAt
+        FROM job_program_daily_lecture_plan
+        WHERE program_id = #{programId}
+        ORDER BY lecture_round ASC
+    </select>
 
 
 

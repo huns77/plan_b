@@ -1,13 +1,13 @@
 package com.choongang.univ.internship.isp.student.controller;
 
 import com.choongang.univ.internship.isp.dto.IspApplicationDto;
+import com.choongang.univ.internship.isp.dto.IspStudentApplicationDto;
+import com.choongang.univ.internship.isp.student.service.IspApplicationServiceImpl;
 import com.choongang.univ.internship.isp.student.service.IspStudentServiceImpl;
 import com.choongang.univ.portal.dto.StudentDto;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.HashMap;
 import java.util.List;
@@ -18,6 +18,8 @@ import java.util.Map;
 public class RestIspStudentController {
     @Autowired
     private IspStudentServiceImpl ispStudentService;
+    @Autowired
+    private IspApplicationServiceImpl ispApplicationService;
 
     // 로그인 확인
     @RequestMapping("mySessionId")
@@ -36,9 +38,51 @@ public class RestIspStudentController {
     @RequestMapping("myApplication")
     public Map<String, Object> myApplication(HttpSession session, @RequestParam("id") int id) {
         StudentDto studentDto = (StudentDto) session.getAttribute("studentLoginInfo");
-        List<IspApplicationDto> list = ispStudentService.getMyApplicationList(studentDto.getId());
+        List<IspStudentApplicationDto> list = ispStudentService.getMyApplicationList(studentDto.getId());
         Map<String, Object> map = new HashMap<>();
         map.put("result", list);
+        return map;
+    }
+
+    // 신청서 선택하고 실습신청
+    @PostMapping("/confirmApplication")
+    @ResponseBody
+    public Map<String, Object> confirmApplication(
+        @RequestParam("recruitId") int recruitId,
+        @RequestParam("studentApplicationId") int studentApplicationId
+    ){
+        Map<String, Object> map = new HashMap<>();
+        
+        ispApplicationService.applyToInternship(recruitId, studentApplicationId);
+        map.put("result", "success");
+        
+        return map;
+    }
+
+    // (학생) 실습기업 만족도 평가
+    @RequestMapping("submitEvaluation")
+    public  Map<String, Object> submitEvaluation(
+            @RequestParam("studentId") int studentId,
+            @RequestParam("recruitId") int recruitId,
+            @RequestParam("score") int score
+    ){
+        Map<String, Object> map = new HashMap<>();
+        ispStudentService.createInternshipEvaluation(studentId, recruitId, score);
+        map.put("result", "success");
+        return map;
+    }
+
+    // 내 실습신청서 자세히 보기
+    @RequestMapping("detailStudentApplicationInfo")
+    public Map<String, Object> detailStudentApplicationInfo(
+        HttpSession session,
+        @RequestParam("studentApplicationId") int studentApplicationId
+    ){
+        Map<String, Object> map = new HashMap<>();
+
+        List<Map<String, Object>> studentApplicationData = ispApplicationService.getStudentApplicationInfoAllData(studentApplicationId);
+        map.put("result", studentApplicationData);
+
         return map;
     }
 

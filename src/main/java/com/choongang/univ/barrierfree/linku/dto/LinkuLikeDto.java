@@ -9,5 +9,5 @@ public class LinkuLikeDto {
     private int id;
     private int linkuStudentId;
     private int articleId;
-    private LocalDateTime createdAt;
+    private LocalDateTime likedAt;
 }

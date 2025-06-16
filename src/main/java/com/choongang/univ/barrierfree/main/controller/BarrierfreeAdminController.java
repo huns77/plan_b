@@ -9,4 +9,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 @RequestMapping("admin/barrierFree")
 public class BarrierfreeAdminController {
 
+    @RequestMapping("barrierFreeAdminMain")
+    public String barrierFreeAdminMain() {
+
+    return "barrierfree/common/barrierFreeAdminMain";
+    }
 }

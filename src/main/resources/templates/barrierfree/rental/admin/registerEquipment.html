@@ -9,162 +9,210 @@
         integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
 
     <title>barrierFreeAdminPage</title>
+<style>
+
+    
+    .side-menu {
+        width: 100%;
+        padding-left: 10px;
+        padding-right: 10px;
+    }
+
+    .side-menu .fw-bold {
+        font-size: 15px;
+        margin-top: 1px;  /* 이전 소제목과의 간격 좁힘 */
+        margin-bottom: 4px;
+        text-indent: 6px; /* 👈 텍스트만 살짝 이동 */
+
+    }
+
+    .side-menu a {
+        font-size: 14px;
+        padding: 4px 8px;  /* 패딩 줄여서 높이 줄이기 */
+        display: block;
+        text-decoration: none;
+        color: #212529;
+        border-radius: 4px;
+    }
+
+    .side-menu a:hover {
+        background-color: #e9ecef;
+    }
+
+    .side-menu a.active {
+        background-color: #0d6efd;
+        color: white !important;
+        font-weight: bold;
+    }
+</style>
+
 
 </head>
 
 <body>
-    <div class="container-fluid d-flex flex-column min-vh-100 p-0" style="width: 1440px;">
+    <div class="container-fluid p-0" style="width: 1440px; margin: 0 auto;">
         <!-- Topbar -->
         <div class="row gx-0">
             <div class="col-12">
-                <div th:replace="~{barrierfree/common/disAdminTobar::topNavi}"></div>
+                <div th:replace="~{barrierfree/common/new_admin_top::topNavi}"></div>
             </div>
         </div>
 
         <!-- Body -->
-        <div class="row gx-0 flex-grow-1 align-items-stretch">
+        <div class="row gx-0">
             <!-- Sidebar -->
-            <div class="col-auto">
-                <div th:replace="~{barrierfree/common/adminSidebar::sideNavi}"></div>
+            <div class="col-2">
+                <div th:replace="~{barrierfree/common/new_admin_side::sideNavi}"></div>
             </div>
-                    
-            <div class="col p-4">
-                <div class="row">
-                    <div class="col-1"></div>
-                    <div class="col-3">
-                        <h4 class=" mt-1mb-4 fw-bold">보조기기 등록</h4>
-                    </div>
-                </div>
+
+            <!-- Main content -->
+            <div class="col-10 p-4">
                 <div class="row">
                     <div class="col">
-                        <form action="/admin/barrierFree/registerEquipmentProcess" method="post" enctype="multipart/form-data" class="col-lg-8 mx-auto">
-                            <!-- 카테고리 -->
-                            <div class="mb-3">
-                                <label class="form-label">카테고리</label>
-                                <select name="categoryId" class="form-select" required>
-                                    <option value="" disabled selected hidden>카테고리를 선택하세요</option>
-                                    <option th:each="xxx : ${categories}" th:value="${xxx.categoryId}" th:text="${xxx.categoryName}"></option>
-                                </select>
-                            </div>
-
-                            <!-- 사진 업로드 -->
-                            <div class="mb-3">
-                                <label class="form-label">사진 업로드</label>
-                                <input name="uploadFiles" type="file" class="form-control" accept="image/*" multiple>
-                            </div>
-
-
-                            <!-- 제조사 -->
-                            <div class="mb-3">
-                                <label class="form-label">제조사</label>
-                                <input name="factory" type="text" class="form-control">
-                            </div>
-
-                            <!-- 구입일 -->
-                            <div class="mb-3">
-                                <label class="form-label">구입일</label>
-                                <input name="purchase_date" type="date" class="form-control">
-                            </div>
-
-                            <!-- 크기 -->
-                            <div class="mb-3">
-                                <label class="form-label">크기</label>
-                                <input name="size" type="text" class="form-control">
-                            </div>
-
-                            <!-- 무게 -->
-                            <div class="mb-3">
-                                <label class="form-label">무게</label>
-                                <input name="weight" type="text" class="form-control">
-                            </div>
-
-                            <!-- 색상 -->
-                            <div class="mb-3">
-                                <label class="form-label">색상</label>
-                                <input name="color" type="text" class="form-control">
-                            </div>
-
-                            <!-- 기능 체크박스 -->
-                            <div class="mb-3">
-                                <label class="form-label d-block">기능</label>
-                                <div class="form-check form-check-inline">
-                                    <input class="form-check-input" type="checkbox" name="requires_power" value="true" id="powerCheck">
-                                    <label class="form-check-label" for="powerCheck">전원 필요</label>
-                                </div>
-                                <div class="form-check form-check-inline">
-                                    <input class="form-check-input" type="checkbox" name="has_cable" value="true" id="cableCheck">
-                                    <label class="form-check-label" for="cableCheck">케이블 포함</label>
-                                </div>
-                                <div class="form-check form-check-inline">
-                                    <input class="form-check-input" type="checkbox" name="needs_reset" value="true" id="resetCheck">
-                                    <label class="form-check-label" for="resetCheck">초기화 필요</label>
-                                </div>
-                                <div class="form-check form-check-inline">
-                                    <input class="form-check-input" type="checkbox" name="needs_internet" value="true" id="internetCheck">
-                                    <label class="form-check-label" for="internetCheck">인터넷 연결 필요</label>
-                                </div>
-                            </div>
-
-                            <!-- 악세사리 -->
-                            <div class="mb-3">
-                                <label class="form-label">악세사리</label>
-                                <input name="accessory" type="text" class="form-control">
-                            </div>
-
-                            <!-- 특징 -->
-                            <div class="mb-3">
-                                <label class="form-label">설명</label>
-                                <input name="features" type="text" class="form-control">
-                            </div>
-
-                            <!-- 바코드 번호 -->
-                            <div class="mb-3">
-                                <label class="form-label">바코드 번호</label>
-                                <input name="barcode_number" type="text" class="form-control">
-                            </div>
-
-                            <!-- 원산지 -->
-                            <div class="mb-3">
-                                <label class="form-label">원산지</label>
-                                <input name="country_of_origin" type="text" class="form-control">
-                            </div>
-
-                            <!-- 소속 부서 -->
-                            <div class="mb-3">
-                                <label class="form-label">소속 부서</label>
-                                <input name="owning_department" type="text" class="form-control">
-                            </div>
-
-                            <!-- 상태 -->
-                            <div class="mb-3">
-                                <label class="form-label">상태</label>
-                                <select name="status" class="form-select" required>
-                                    <option value="available">사용가능</option>
-                                    <option value="unavailable">수리중</option>
-                                </select>
-                            </div>
-
-                            <!-- 비고 -->
-                            <div class="mb-3">
-                                <label class="form-label">비고</label>
-                                <input name="remark" type="text" class="form-control">
-                            </div>
-
-                            <!-- 등록 버튼 -->
-                            <div class="text-end mt-4">
-                                <input type="submit" class="btn btn-primary px-4" value="장비 등록하기">
-                            </div>
-                        </form>
+                        <!-- 여기에 소제목 작성 -->
+                        <h3 class="mb-1 fw-bold">보조기기 등록하기</h3>
                     </div>
-
-               
-
                 </div>
+
+                <div class="row mt-4 mb-4">
+                    <div class="col-9 mx-auto">
+                        <div class="card shadow-sm">
+                            <div class="card-body">
+                                <h5 class="card-title fw-bold mb-4"></h5>
+                                    <form action="/admin/barrierFree/registerEquipmentProcess" method="post" enctype="multipart/form-data" class="col-lg-8 mx-auto">
+                                        <!-- 카테고리 -->
+                                        <div class="mb-3">
+                                            <label class="form-label">카테고리</label>
+                                            <select name="categoryId" class="form-select" required>
+                                                <option value="" disabled selected hidden>카테고리를 선택하세요</option>
+                                                <option th:each="xxx : ${categories}" th:value="${xxx.categoryId}" th:text="${xxx.categoryName}"></option>
+                                            </select>
+                                        </div>
+
+                                        <!-- 사진 업로드 -->
+                                        <div class="mb-3">
+                                            <label class="form-label">사진 업로드</label>
+                                            <input name="uploadFiles" type="file" class="form-control" accept="image/*" multiple>
+                                        </div>
+
+
+                                        <!-- 제조사 -->
+                                        <div class="mb-3">
+                                            <label class="form-label">제조사</label>
+                                            <input name="factory" type="text" class="form-control">
+                                        </div>
+                                        
+                                        <!-- 원산지 -->
+                                        <div class="mb-3">
+                                            <label class="form-label">원산지</label>
+                                            <input name="country_of_origin" type="text" class="form-control">
+                                        </div>
+                                        
+                                        <!-- 바코드 번호 -->
+                                        <div class="mb-3">
+                                            <label class="form-label">바코드 번호</label>
+                                            <input name="barcode_number" type="text" class="form-control">
+                                        </div>
+                                        
+                                        
+                                        <!-- 크기 -->
+                                        <div class="mb-3">
+                                            <label class="form-label">크기</label>
+                                            <input name="size" type="text" class="form-control">
+                                        </div>
+                                        
+                                        <!-- 무게 -->
+                                        <div class="mb-3">
+                                            <label class="form-label">무게</label>
+                                            <input name="weight" type="text" class="form-control">
+                                        </div>
+                                        
+                                        <!-- 색상 -->
+                                        <div class="mb-3">
+                                            <label class="form-label">색상</label>
+                                            <input name="color" type="text" class="form-control">
+                                        </div>
+                                        
+                                        <!-- 기능 체크박스 -->
+                                        <div class="mb-3">
+                                            <label class="form-label d-block">기능</label>
+                                            <div class="form-check form-check-inline">
+                                                <input class="form-check-input" type="checkbox" name="requires_power" value="true" id="powerCheck">
+                                                <label class="form-check-label" for="powerCheck">전원 필요</label>
+                                            </div>
+                                            <div class="form-check form-check-inline">
+                                                <input class="form-check-input" type="checkbox" name="has_cable" value="true" id="cableCheck">
+                                                <label class="form-check-label" for="cableCheck">케이블 포함</label>
+                                            </div>
+                                            <div class="form-check form-check-inline">
+                                                <input class="form-check-input" type="checkbox" name="needs_reset" value="true" id="resetCheck">
+                                                <label class="form-check-label" for="resetCheck">초기화 필요</label>
+                                            </div>
+                                            <div class="form-check form-check-inline">
+                                                <input class="form-check-input" type="checkbox" name="needs_internet" value="true" id="internetCheck">
+                                                <label class="form-check-label" for="internetCheck">인터넷 연결 필요</label>
+                                            </div>
+                                        </div>
+                                        
+                                        <!-- 악세사리 -->
+                                        <div class="mb-3">
+                                            <label class="form-label">악세사리</label>
+                                            <input name="accessory" type="text" class="form-control">
+                                        </div>
+                                        
+                                        <!-- 특징 -->
+                                        <div class="mb-3">
+                                            <label class="form-label">기기 용도</label>
+                                            <input name="features" type="text" class="form-control" placeholder="예: 개인 학습용 노트북">
+                                        </div>
+                                        
+                                        
+                                        
+                                        
+                                        <!-- 소속 부서 -->
+                                        <div class="mb-3">
+                                            <label class="form-label">소속 부서</label>
+                                            <input name="owning_department" type="text" class="form-control" value="장애학생지원센터">
+                                        </div>
+                                        
+                                        <!-- 상태 -->
+                                        <div class="mb-3">
+                                            <label class="form-label">상태</label>
+                                            <select name="status" class="form-select" required>
+                                                <option value="available">사용가능</option>
+                                                <option value="unavailable">수리중</option>
+                                            </select>
+                                        </div>
+                                        
+                                        <!-- 비고 -->
+                                        <div class="mb-3">
+                                            <label class="form-label">비고</label>
+                                            <input name="remark" type="text" class="form-control" placeholder="예: 손 힘이 약한 사람 위한 마우스 대체기기">
+                                        </div>
+                                        <!-- 구입일 -->
+                                        <div class="mb-3">
+                                            <label class="form-label">구입일</label>
+                                            <input name="purchase_date" type="date" class="form-control">
+                                        </div>
+
+                                        <!-- 등록 버튼 -->
+                                        <div class="text-center mt-4">
+                                            <input type="submit" class="btn btn-secondary px-4" value="장비 등록하기">
+                                        </div>
+                                    </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            
+
 
             </div>
 
         </div>
     </div>
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
         integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
         crossorigin="anonymous"></script>

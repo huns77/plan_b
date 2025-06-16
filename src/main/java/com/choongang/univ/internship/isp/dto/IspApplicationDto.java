@@ -7,7 +7,7 @@ import lombok.Data;
 @Data
 public class IspApplicationDto {
     private int id;
-    private int internshipId;
+    private int recruitId;
     private int studentApplicationId;
     private String state;
     private LocalDateTime createdAt;

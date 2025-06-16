@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.choongang.univ.job.idea.mapper.IdeaAdminMapper">
+
+
+
+<!--괸리자 페이지 대기 목록 전부다 가져오기-->
+<select id="adminSelectIdeaList" resultType="com.choongang.univ.job.idea.dto.IdeaDto">
+    SELECT 
+        idea_id,                   <!-- 아이디어 고유 ID (PK) -->
+        student_id,                <!-- 아이디어 등록자 ID (학생 PK) -->
+        title,                     <!-- 아이디어 제목 -->
+        category_code,             <!-- 카테고리 코드 -->
+        idea_purpose,              <!-- 창업 동기 -->
+        problem_statement,         <!-- 문제 정의 -->
+        solution,                  <!-- 해결 방안 -->
+        target_customer,           <!-- 주요 타겟 고객층 -->
+        expected_effect,           <!-- 기대 효과 -->
+        description,               <!-- 상세 설명 -->
+        recruit_people_count,      <!-- 팀원 모집 인원 수 -->
+        start_date,                <!-- 시작일 -->
+        end_date,                  <!-- 마감일 -->
+        main_image_url,            <!-- 대표 이미지 URL -->
+        admin_approval_status,     <!-- 관리자 승인 상태 ('승인'만 목록에 노출) -->
+        admin_reject_reason,       <!-- 반려 사유 -->
+        view_count,                <!-- 조회수 -->
+        created_at,                <!-- 생성일자 -->
+        updated_at                 <!-- 수정일자 -->
+    FROM idea_item
+    ORDER BY created_at DESC   
+</select>
+
+<update id="approveIdea">
+    UPDATE idea_item
+    SET 
+        admin_approval_status ='승인', <!-- 승인 상태로 변경 -->
+        admin_reject_reason = NULL, <!-- 반려 사유 초기화 -->
+        updated_at = NOW() <!-- 수정일시 현재 시각으로 설정 -->
+    WHERE idea_id = #{ideaId} <!-- 대상 아이디어 ID -->
+</update>
+
+<update id="rejectIdea">
+    UPDATE idea_item
+    SET
+        admin_approval_status='반려',
+        admin_reject_reason = #{rejectReason},
+        updated_at = NOW()
+    WHERE idea_id =#{ideaId}
+</update>
+
+
+<insert id="insertAdminApproveLog">
+    INSERT INTO admin_approve_log (
+        idea_id, 
+        admin_id, 
+        admin_approval_log, 
+        return_reason,
+        created_at
+    ) VALUES (
+        #{ideaId}, 
+        #{adminId}, 
+        #{adminApprovalLog}, 
+        #{returnReason}, 
+        NOW()
+    )
+</insert>
+
+
+
+
+
+
+
+
+</mapper>

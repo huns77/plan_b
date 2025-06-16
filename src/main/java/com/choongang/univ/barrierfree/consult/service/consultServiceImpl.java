@@ -3,6 +3,9 @@ package com.choongang.univ.barrierfree.consult.service;
 import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.text.SimpleDateFormat;
+import java.time.DayOfWeek;
+import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
@@ -19,6 +22,7 @@ import com.choongang.univ.barrierfree.consult.dto.CounselorTypeDto;
 import com.choongang.univ.barrierfree.consult.dto.EducationDto;
 import com.choongang.univ.barrierfree.consult.dto.ExperienceDto;
 import com.choongang.univ.barrierfree.consult.dto.RealScheduleDto;
+import com.choongang.univ.barrierfree.consult.dto.RepeatScheduleDto;
 import com.choongang.univ.barrierfree.consult.mapper.consultSqlMapper;
 
 import net.coobird.thumbnailator.Thumbnails;
@@ -33,12 +37,11 @@ public class consultServiceImpl {
     @Autowired
     private consultSqlMapper consultSqlMapper;
 
-    //상담사 등록
+    // 상담사 등록
     public void registerCounselor(
-        CounselorDto counselorDto,
-        EducationDto educationDto,
-        ExperienceDto experienceDto
-    ){
+            CounselorDto counselorDto,
+            EducationDto educationDto,
+            ExperienceDto experienceDto) {
         consultSqlMapper.createCounselor(counselorDto);
         // System.out.println(counselorDto.getId());
         educationDto.setCounselorId(counselorDto.getId());
@@ -48,59 +51,59 @@ public class consultServiceImpl {
         consultSqlMapper.createCounselorExp(experienceDto);
     }
 
-    //상담사 전문분야관련
-    public List<CounselorTypeDto> getTypeList(){
+    // 상담사 전문분야관련
+    public List<CounselorTypeDto> getTypeList() {
         return consultSqlMapper.selectType();
     }
 
-     //이미지 
-    public CounselorDto saveImage(byte[] buffer,String originalFilename){
-        //Thumbnailator
+    // 이미지
+    public CounselorDto saveImage(byte[] buffer, String originalFilename) {
+        // Thumbnailator
 
-       String fileDirPathString = fileRootPath;
+        String fileDirPathString = fileRootPath;
 
-        //파일명 충돌 회피(만약 다른컴퓨터에서 똑같은 파일을 저장할시에 덮여쓰기 이런거 방지?!) : 랜덤 + 시간 조함
-        String uuid = UUID.randomUUID().toString(); //랜덤한 문자열을 굉장히 큰 문자를 만들어줌
-        long currentTime = System.currentTimeMillis();  //현재 시간을 
+        // 파일명 충돌 회피(만약 다른컴퓨터에서 똑같은 파일을 저장할시에 덮여쓰기 이런거 방지?!) : 랜덤 + 시간 조함
+        String uuid = UUID.randomUUID().toString(); // 랜덤한 문자열을 굉장히 큰 문자를 만들어줌
+        long currentTime = System.currentTimeMillis(); // 현재 시간을
 
         String filename = uuid + "_" + currentTime;
-        //확장자 붙이기
+        // 확장자 붙이기
         String ext = originalFilename.substring(originalFilename.lastIndexOf("."));
-        filename +=ext;
+        filename += ext;
 
-        //날짜별 폴더 생성
+        // 날짜별 폴더 생성
         SimpleDateFormat simpleDateFormat = new SimpleDateFormat("yyyy/MM/dd/");
-        String todayPath =  simpleDateFormat.format(new Date());
+        String todayPath = simpleDateFormat.format(new Date());
 
-        File fileTodayPath = new File(fileDirPathString+todayPath);   //이 파일 api는 폴더도 포함
-        
+        File fileTodayPath = new File(fileDirPathString + todayPath); // 이 파일 api는 폴더도 포함
+
         if (!fileTodayPath.exists()) {
             fileTodayPath.mkdirs();
         }
 
         ByteArrayInputStream inputStream = new ByteArrayInputStream(buffer);
-        try{
+        try {
             Thumbnails.of(inputStream)
-            .scale(1.0)
-            .toFile(fileDirPathString+todayPath+filename);
-        ;
-        }catch(Exception e){
+                    .scale(1.0)
+                    .toFile(fileDirPathString + todayPath + filename);
+            ;
+        } catch (Exception e) {
             e.printStackTrace();
         }
 
         CounselorDto counselorDto = new CounselorDto();
-        counselorDto.setProfileLink(todayPath+filename);
+        counselorDto.setProfileLink(todayPath + filename);
 
         return counselorDto;
     }
 
-    //상담사 가져오기
-    public List<Map<String,Object>> getAllCounselors(){
-        List<Map<String,Object>> dataList = new ArrayList<>();
+    // 상담사 가져오기
+    public List<Map<String, Object>> getAllCounselors() {
+        List<Map<String, Object>> dataList = new ArrayList<>();
         List<CounselorDto> counselorDtoList = consultSqlMapper.findAllCounselor();
 
-        for(CounselorDto counselorDto : counselorDtoList){
-            Map<String,Object> map = new HashMap<>();
+        for (CounselorDto counselorDto : counselorDtoList) {
+            Map<String, Object> map = new HashMap<>();
             map.put("counselorDto", counselorDto);
 
             CounselorTypeDto counselorTypeDto = consultSqlMapper.findTypeById(counselorDto.getCounselorTypeId());
@@ -112,10 +115,10 @@ public class consultServiceImpl {
         return dataList;
     }
 
-    public Map<String,Object> getCounselor(int id){
-        Map<String,Object> map = new HashMap<>();
+    public Map<String, Object> getCounselor(int id) {
+        Map<String, Object> map = new HashMap<>();
         CounselorDto counselorDto = consultSqlMapper.choseCounselor(id);
-        ExperienceDto experienceDto= consultSqlMapper.findCounselorExperience(id);
+        ExperienceDto experienceDto = consultSqlMapper.findCounselorExperience(id);
         EducationDto educationDto = consultSqlMapper.findCounselorEdu(id);
         CounselorTypeDto counselorTypeDto = consultSqlMapper.findTypeById(id);
 
@@ -127,16 +130,101 @@ public class consultServiceImpl {
         return map;
     }
 
-    //상담사 이름만
-    public List<CounselorDto> getNameList(){
+    // 상담사 이름만
+    public List<CounselorDto> getNameList() {
         return consultSqlMapper.selectName();
     }
 
-    //실제 일정 등록
-    public void registerSingle(RealScheduleDto realScheduledto){
+    // 실제 일정 등록(단일)
+    public void registerSingle(RealScheduleDto realScheduledto) {
+        LocalTime start = realScheduledto.getStartTime();
+        LocalTime endtime = start.plusHours(1);
+        realScheduledto.setEndTime(endtime);
+
         consultSqlMapper.createSingle(realScheduledto);
     }
-    public CounselorDto choseCounselor(int id){
-        return consultSqlMapper.choseCounselor(id); //상담사 선택
+
+    public CounselorDto choseCounselor(int id) {
+        return consultSqlMapper.choseCounselor(id); // 상담사 선택
+    }
+
+    // 반복일정등록
+    public void registerRepeat(RepeatScheduleDto repeatScheduleDto) {
+        consultSqlMapper.createRepeat(repeatScheduleDto);
+
+        LocalDate start = repeatScheduleDto.getStartDate();
+        LocalDate end = repeatScheduleDto.getEndDate();
+
+        for (LocalDate date = start; !date.isAfter(end); date = date.plusDays(1)) {
+            DayOfWeek day = date.getDayOfWeek();
+
+            boolean match = (day == DayOfWeek.MONDAY && repeatScheduleDto.getMon()) ||
+                    (day == DayOfWeek.TUESDAY && repeatScheduleDto.getTue()) ||
+                    (day == DayOfWeek.WEDNESDAY && repeatScheduleDto.getWed()) ||
+                    (day == DayOfWeek.THURSDAY && repeatScheduleDto.getThu()) ||
+                    (day == DayOfWeek.FRIDAY && repeatScheduleDto.getFri());
+
+            if (match) {
+                LocalTime startTime = repeatScheduleDto.getStartTime();
+                LocalTime endTime = repeatScheduleDto.getEndTime();
+
+                // 한 시간씩 쪼개서 저장
+                for (LocalTime time = startTime; time.isBefore(endTime); time = time.plusHours(1)) {
+                    RealScheduleDto schedule = new RealScheduleDto();
+                    schedule.setCounselorId(repeatScheduleDto.getCounselorId());
+                    schedule.setDate(date);
+                    schedule.setStartTime(time);
+                    schedule.setEndTime(time.plusHours(1));
+
+                    consultSqlMapper.createSingle(schedule);
+                }
+            }
+        }
+    }
+
+    public List<Map<String, Object>> getAllSchedule() {
+        List<Map<String, Object>> dataList = new ArrayList<>();
+        List<RealScheduleDto> realScheduleDtoList = consultSqlMapper.findAllSchedules(); // ← DB에서 전체 일정 가져오기
+
+        for (RealScheduleDto realScheduleDto : realScheduleDtoList) {
+            Map<String, Object> map = new HashMap<>();
+            map.put("realScheduleDto", realScheduleDto);
+
+            // 상담사 정보 가져오기
+            CounselorDto counselorDto = consultSqlMapper.choseCounselor(realScheduleDto.getCounselorId());
+            CounselorTypeDto counselorTypeDto = consultSqlMapper.findTypeById(counselorDto.getCounselorTypeId());
+
+            map.put("counselorDto", counselorDto);
+            map.put("counselorTypeDto", counselorTypeDto);
+
+            dataList.add(map);
+        }
+
+        return dataList;
+    }
+
+    public List<Map<String, Object>> getScheduleByCounselorId(int counselorId) {
+        List<Map<String, Object>> dataList = new ArrayList<>();
+        List<RealScheduleDto> scheduleList = consultSqlMapper.findScheduleById(counselorId);
+
+        CounselorDto counselorDto = consultSqlMapper.choseCounselor(counselorId);
+        if (counselorDto == null) {
+            throw new RuntimeException("Counselor not found for id: " + counselorId);
+        }
+
+        CounselorTypeDto counselorTypeDto = consultSqlMapper.findTypeById(counselorDto.getCounselorTypeId());
+        if (counselorTypeDto == null) {
+            throw new RuntimeException("CounselorType not found for id: " + counselorDto.getCounselorTypeId());
+        }
+
+        for (RealScheduleDto dto : scheduleList) {
+            Map<String, Object> map = new HashMap<>();
+            map.put("realScheduleDto", dto);
+            map.put("counselorDto", counselorDto);
+            map.put("counselorTypeDto", counselorTypeDto);
+            dataList.add(map);
+        }
+
+        return dataList;
     }
 }

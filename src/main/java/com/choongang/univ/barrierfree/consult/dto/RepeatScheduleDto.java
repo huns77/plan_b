@@ -9,11 +9,11 @@ import lombok.Data;
 public class RepeatScheduleDto {
     private int id;
     private int counselorId;
-    private Boolean mon;
-    private Boolean tue;
-    private Boolean wed;
-    private Boolean thu;
-    private Boolean fri;
+    private Boolean mon = false;
+    private Boolean tue = false;
+    private Boolean wed = false;
+    private Boolean thu = false;
+    private Boolean fri = false;
     private LocalDate startDate;
     private LocalDate endDate;
     private LocalTime startTime;

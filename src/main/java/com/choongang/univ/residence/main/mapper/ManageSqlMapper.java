@@ -24,7 +24,7 @@ public interface ManageSqlMapper {
 
     public List<Map<String, Object>> findAllRoomByBuildingId(int buildingId);
 
-    public List<ResidenceRoomTypeDto> findAllRoomType();
+    public List<ResidenceRoomTypeDto> findAllRoomType(String gender);
 
     public void createApplicationSchedule(ResidenceApplicationScheduleDto applicationSchedule);
 
@@ -32,11 +32,60 @@ public interface ManageSqlMapper {
             @Param("index") int index,
             @Param("limit") int limit);
 
+    public List<Integer> findAllApplicationScheduleDistinctYear();
+
     public int deleteApplicationScheduleById(int id);
 
-    public void createApplicationRoom(ResidenceApplicationRoomDto applicationRoom);
+    public void createRoomRecruit(ResidenceRoomRecruitDto applicationRoom);
 
-    public List<Map<String, Object>> findAllApplicationRooms();
+    public List<Map<String, Object>> findAllRoomRecruits();
 
-    public int deleteApplicationRoomById(int id);
+    public int deleteRoomRecruitById(int id);
+
+    public void createApplication(ResidenceApplicationDto application);
+
+    public List<Map<String, Object>> findAllApplications(
+            @Param("year") int year,
+            @Param("term") String term,
+            @Param("scheduleId") int scheduleId,
+            @Param("roomTypeId") int roomTypeId,
+            @Param("applicationStatus") String applicationStatus,
+            @Param("index") int index,
+            @Param("limit") int limit);
+
+    public Map<String, Object> findApplicationById(int id);
+
+    public int updateApplication(ResidenceApplicationDto application);
+
+    public int deleteApplicationById(int id);
+
+    public List<Map<String, Object>> findAllRoomByApplicationScheduleIdAndRoomTypeId(
+            @Param("applicationScheduleId") int applicationScheduleId,
+            @Param("roomTypeId") int roomTypeId);
+
+    public List<Map<String, Object>> findAllRoomRecruitApplicationByApplicationScheduleIdAndRoomTypeId(
+            @Param("applicationScheduleId") int applicationScheduleId,
+            @Param("roomTypeId") int roomTypeId);
+
+    public void createRoomAssignment(
+            @Param("roomId") int roomId,
+            @Param("applicationId") int applicationId);
+
+    public List<Map<String, Object>> findAllRoomAssignments(
+            @Param("year") int year,
+            @Param("term") String term,
+            @Param("scheduleId") int scheduleId,
+            @Param("roomTypeId") int roomTypeId,
+            @Param("index") int index,
+            @Param("limit") int limit);
+
+    public int deleteRoomAssignment(
+            @Param("roomId") int roomId,
+            @Param("applicationId") int applicationId);
+
+    public void createPaymentHistory(int applicationId);
+
+    public int updatePaymentHistory(ResidencePaymentHistoryDto paymentHistory);
+
+    public void createResidenceStudent(ResidenceStudentDto residenceStudent);
 }

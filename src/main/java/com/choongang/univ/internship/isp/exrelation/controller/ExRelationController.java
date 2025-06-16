@@ -4,6 +4,7 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -113,14 +114,26 @@ public class ExRelationController {
         model.addAttribute("exRelationInfo", internshipExRelationDto);
         model.addAttribute("exRelationLoginInfo", exRelationDto);
     
-        List<IspRecruitDto> recruitList = internshipService.getMyRecruit(exRelationDto.getId());
+        List<Map<String, Object>> recruitList = internshipService.getMyRecruit(exRelationDto.getId());
         model.addAttribute("recruitList", recruitList);
 
         return "internship/isp/exrelation/internshipManagement";
     }
 
     @RequestMapping("detailInternshipInfo")
-    public String detailInternshipInfo(){
+    public String detailInternshipInfo(
+        HttpSession session,
+        Model model,
+        @RequestParam("recruitId") int recruitId
+        ){
+
+
+        List<Map<String, Object>> recruitList = internshipService.getRecruitDtoAndStudentList(recruitId);
+        model.addAttribute("recruitList", recruitList);
+
+
+
+
         return "internship/isp/exrelation/detailInternshipInfo";
     }
 
@@ -212,6 +225,17 @@ public class ExRelationController {
             headers.add(HttpHeaders.CONTENT_TYPE, Files.probeContentType(file.toPath())); // MIME 타입 자동 설정
 
             return new ResponseEntity<>(resource, headers, HttpStatus.OK);
+        }
+
+        // 학생 점수매기기
+        @RequestMapping("inputInternScoreProcess")
+        public String inputInternScoreProcess(
+            @RequestParam("recruitId") int recruitId,
+            @RequestParam("internshipStudentId") int internshipStudentId,
+            @RequestParam("score") int score
+        ){
+            internshipService.inputInternScore(internshipStudentId, score);
+            return "redirect:/internship/isp/exrelation/detailInternshipInfo?recruitId=" + recruitId;
         }
     
 

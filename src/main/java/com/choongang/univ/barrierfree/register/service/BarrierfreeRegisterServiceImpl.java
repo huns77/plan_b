@@ -2,8 +2,13 @@ package com.choongang.univ.barrierfree.register.service;
 
 import java.io.File;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
+import org.apache.ibatis.annotations.Param;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -11,10 +16,14 @@ import org.springframework.web.multipart.MultipartFile;
 import com.choongang.univ.barrierfree.register.dto.BfRegisterAskHelperDto;
 import com.choongang.univ.barrierfree.register.dto.BfRegisterDisabilityInfoDto;
 import com.choongang.univ.barrierfree.register.dto.BfRegisterDisabilityStudentDto;
+import com.choongang.univ.barrierfree.register.dto.BfRegisterHelperMatchingDto;
 import com.choongang.univ.barrierfree.register.dto.BfRegisterHelperStatusDto;
 import com.choongang.univ.barrierfree.register.dto.BfRegisterHelperStudentDto;
+import com.choongang.univ.barrierfree.register.dto.BfRegisterMatchingCancelDto;
+import com.choongang.univ.barrierfree.register.dto.BfRegisterMatchingInfoDto;
 import com.choongang.univ.barrierfree.register.mapper.BarrierfreeRegisterSqlMapper;
 import com.choongang.univ.portal.dto.SemesterDto;
+import com.choongang.univ.portal.dto.StudentDto;
 
 @Service
 public class BarrierfreeRegisterServiceImpl {
@@ -36,6 +45,9 @@ public class BarrierfreeRegisterServiceImpl {
     public BfRegisterDisabilityStudentDto getDisabilityStudentByFindStdId(int findStdId){
         return barrierfreeRegisterSqlMapper.findDisabilityStudentByFindStdId(findStdId);
     }
+
+    // 학생 id로 도우미학생 정보 찾기?
+
 
     // 장애학생이 도우미 신청 등록
     public void AskHelperRegister(BfRegisterAskHelperDto askHelperDto){
@@ -63,6 +75,131 @@ public class BarrierfreeRegisterServiceImpl {
         BfRegisterHelperStudentDto helperStudent = barrierfreeRegisterSqlMapper.findHelperStudentBySemesterId(findStdId, semesterId);
         return helperStudent != null;
     }
+
+    // 도우미 학생 id 받아오기 위함
+    public BfRegisterHelperStudentDto getHelperStudent(int findStdId) {
+    return barrierfreeRegisterSqlMapper.findHelperByFindStdId(findStdId);
+    }
+
+
+    // 장애학생 id로 장애학생 정보 찾기
+    // 장애학생 1명이 정보 여러명일거 대비해서 List로 받음
+    public List<Map<String , Object>> forDsInfo(int dsId){
+        return barrierfreeRegisterSqlMapper.forDsInfoModalMap(dsId);
+    }
+
+    // 관리자 페이지용 - 전체 장애학생 리스트 띄우기 위함
+    public List<Map<String, Object>> getAllDisabilityStudents(){
+        return barrierfreeRegisterSqlMapper.forDsPageMap();
+    }
+
+    // 학생 삭제용
+    public void deleteDs(int id){
+        barrierfreeRegisterSqlMapper.deleteDsById(id);
+    }
+
+    // 관리자 페이지 - 매칭용 (장애학생)
+    public List<Map<String, Object>> getAllDsMatching(){
+        return barrierfreeRegisterSqlMapper.forDsMatching();
+    }
+
+    // 관리자 페이지 - 매칭용 (도우미학생)
+    public List<Map<String, Object>> getAllHelperMatching(){
+        return barrierfreeRegisterSqlMapper.forHelperMatching();
+    }
+
+    // 학생 매칭용
+    public void HelperMatchingRegister(BfRegisterHelperMatchingDto helperMatchingDto){
+        barrierfreeRegisterSqlMapper.createHelperMatching(helperMatchingDto);
+    }
+
+    // 학생 매칭할때 정보(일정)
+    public void MatchingInfoRegister(BfRegisterMatchingInfoDto matchingInfoDto){
+        barrierfreeRegisterSqlMapper.createMatchingInfo(matchingInfoDto);
+    }
+
+    // 얘 활동 정지 먹었는지 여부
+    public boolean getHelperHistory(int findStdId){
+        return barrierfreeRegisterSqlMapper.findHelperHistory(findStdId);
+    }
+
+    // 장애학생이 도우미 신청 (현재 매칭 여부 변경) 
+    public void updateCurrentStatus(int id){
+        barrierfreeRegisterSqlMapper.changeCurrentStatus(id);
+    }
+
+    // 도우미학생 (활동상태 변경)
+    public void updateHelperStatus(int id){
+        barrierfreeRegisterSqlMapper.changeHelperStatus(id);
+    }
+
+    // 관리자 페이지 - 매칭 학생들 리스트 보기
+    public List<Map<String, Object>> getMatchingList(){
+        return barrierfreeRegisterSqlMapper.findMatchingList();
+    }
+
+    // 매칭 중도 취소하는 경우
+    public void updateMatchingCancel(int id){
+        barrierfreeRegisterSqlMapper.changeMatchingCancel(id);
+    }
+
+    // 매칭 취소할때 내용 쓰기위함
+    public void matchingCancelRegister(BfRegisterMatchingCancelDto matchingCancelDto){
+        barrierfreeRegisterSqlMapper.createMatchingCancel(matchingCancelDto);
+    }
+
+    // 매칭 취소된 애들 리스트
+    public List<Map<String, Object>> getMatchingCancelList(){
+        return barrierfreeRegisterSqlMapper.findMatchingCancelList();
+    }
+
+    // 도우미 활동 정지 시키기
+    public void updateHelperStop(int id){
+        barrierfreeRegisterSqlMapper.changeHelperStop(id);
+    }
+
+    // 장애학생 상세페이지용 정보
+    public Map<String, Object> getDsInfo(int id){
+        return barrierfreeRegisterSqlMapper.forDsDetailInfo(id);
+    }
+
+    // 도우미학생 상세페이지용 정보
+    public Map<String, Object> getHsInfo(int id){
+        return barrierfreeRegisterSqlMapper.forHsDetailInfo(id);
+    }
+
+    // 도우미학생 상세페이지용 - 현재 매칭 상태
+    public Map<String, Object> getNowHelperInfo(int id){
+        return barrierfreeRegisterSqlMapper.nowHelperInfo(id);
+    }
+
+    // 도우미학생 상세페이지용 - 과거 매칭 이력
+    public List<Map<String, Object>> getBeforeHelperInfoList(int id){
+        return barrierfreeRegisterSqlMapper.beforeHelperInfoList(id);
+    }
+
+    // 장애학생 상세페이지용 - 현재 매칭 상태
+    public Map<String, Object> getNowDsInfo(int id){
+        return barrierfreeRegisterSqlMapper.nowDsInfo(id);
+    }
+
+    // 장애학생 상세페이지용 - 과거 매칭 이력
+    public List<Map<String, Object>> getBeforeDsInfoList(int id){
+        return barrierfreeRegisterSqlMapper.beforeDsInfoList(id);
+    }
+
+
+    // 관리자 - 도우미 블랙리스트 목록
+    public List<Map<String, Object>> getBlackHelperList(){
+        return barrierfreeRegisterSqlMapper.blackHelperList();
+    }
+
+    // 관리자 - 현재 활동중인 도우미 목록
+    public List<Map<String, Object>> getNowHelperList(){
+        return barrierfreeRegisterSqlMapper.nowHelperList();
+    }
+
+
 
 
     // 장애인 증명서용
