@@ -7,6 +7,7 @@ import org.apache.ibatis.annotations.Param;
 
 import com.choongang.univ.internship.isp.dto.InternshipExRelationDto;
 import com.choongang.univ.internship.isp.dto.IspRecruitDto;
+import com.choongang.univ.portal.dto.ProfessorDto;
 
 @Mapper
 public interface InternshipSqlMapper {
@@ -22,5 +23,25 @@ public interface InternshipSqlMapper {
 
     // 아이디로 기관 정보 가져오기
     public InternshipExRelationDto getExRelationInfoById (@Param("exRelationId") int exRelationId);
+
+    // 실습모집글번호로 지도교수 정보Dto
+    public ProfessorDto getProfessorDtoByRecruitId(@Param("recruitId") int recruitId);
+
+    // 실습번호로 교수학과(String으로 학과명만)
+    public String getProfessorDepartmentByRecruitId(@Param("recruitId") int recruitId);
+
+    // 실습 progress 바꿔주기(승인대기)
+    public void changeRecruitProgressToWaiting(@Param("recruitId") long recruitId);
+
+    // 실습 progress 바꿔주기(실습예정)
+    public void changeRecruitProgressToUpcoming(@Param("recruitId") long recruitId);
+
+    // 실습 progress 바꿔주기(진행중)
+    public void changeRecruitProgressToOngoing(@Param("recruitId") long recruitId);
+
+    // 실습 progress 바꿔주기(실습종료)
+    public void changeRecruitProgressToCompleted(@Param("recruitId") long recruitId);
+
+
 
 }

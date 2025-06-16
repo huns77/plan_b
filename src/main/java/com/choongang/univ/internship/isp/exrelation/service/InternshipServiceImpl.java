@@ -1,6 +1,9 @@
 package com.choongang.univ.internship.isp.exrelation.service;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -8,6 +11,8 @@ import org.springframework.stereotype.Service;
 import com.choongang.univ.internship.isp.dto.InternshipExRelationDto;
 import com.choongang.univ.internship.isp.dto.IspRecruitDto;
 import com.choongang.univ.internship.isp.exrelation.mapper.InternshipSqlMapper;
+import com.choongang.univ.portal.dto.DepartmentDto;
+import com.choongang.univ.portal.dto.ProfessorDto;
 
 @Service
 public class InternshipServiceImpl {
@@ -19,8 +24,25 @@ public class InternshipServiceImpl {
         internshipSqlMapper.createRecruitInfo(ispRecruitDto);
     }
 
+    // 실습모집글 리스트 불러오기 (교수까지)
+    public List<Map<String, Object>> getMyRecruit(int exRelationId){
+        List<Map<String, Object>> list = new ArrayList<>();
+        List<IspRecruitDto> recruitList = internshipSqlMapper.getMyRecruitByExRelationId(exRelationId);
+        for(IspRecruitDto recruit : recruitList){
+            Map<String, Object> map = new HashMap<>();
+            IspRecruitDto ispRecruitDto = internshipSqlMapper.getRecruitInfoById(recruit.getId());
+            ProfessorDto professorDto = internshipSqlMapper.getProfessorDtoByRecruitId(recruit.getId());
+            String department = internshipSqlMapper.getProfessorDepartmentByRecruitId(recruit.getId());
+            map.put("ispRecruitDto", ispRecruitDto);
+            map.put("professorDto", professorDto);
+            map.put("department", department);
+            list.add(map);
+        }
+        return list;
+    }
+
     // 실습모집글 리스트 불러오기
-    public List<IspRecruitDto> getMyRecruit(int exRelationId){
+    public List<IspRecruitDto> getMyRecruitInfo(int exRelationId){
         return internshipSqlMapper.getMyRecruitByExRelationId(exRelationId);
     }
 
