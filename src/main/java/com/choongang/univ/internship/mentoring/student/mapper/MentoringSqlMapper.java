@@ -6,6 +6,7 @@ import org.apache.ibatis.annotations.Mapper;
 
 import com.choongang.univ.internship.mentoring.dto.InternshipMentoringDto;
 import com.choongang.univ.internship.mentoring.dto.InternshipMentoringInfoDto;
+import com.choongang.univ.portal.dto.DepartmentDto;
 import com.choongang.univ.portal.dto.StudentDto;
 
 @Mapper
@@ -31,11 +32,17 @@ public interface MentoringSqlMapper {
 
     // 학생 ID로 멘토링 추가정보 DTO 가져오기
     public InternshipMentoringInfoDto getMentoringInfoByStudentId(int id);
-
+    public InternshipMentoringInfoDto getMentoringInfoDtoByStudentId(int id);
+    
     // 멘토링 추가정보 ID로 멘티구해요 글 목록 가져오기
     public List<InternshipMentoringDto> getMyFindMenteeArticleListByMentoringId(int id);
 
     // 멘토링 추가정보 ID로 멘토구해요 글 목록 가져오기
     public List<InternshipMentoringDto> getMyFindMentorArticleListByMentoringId(int id);
 
+    // 내 멘토링 정보 수정하기 
+    public void updateMyInfo(InternshipMentoringInfoDto params);
+
+    // 학생 ID로 해당 학생 전공정보 뽑아내기 
+    public DepartmentDto getDepartmentByMajorId(int id);
 }

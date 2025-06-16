@@ -10,14 +10,10 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
-import com.choongang.univ.lifeedu.edu.dto.LeStudentDto;
 import com.choongang.univ.lifeedu.notice.dto.LeNoticeCommentDto;
 import com.choongang.univ.lifeedu.notice.dto.LeNoticeDto;
 import com.choongang.univ.lifeedu.notice.service.LeAdminNoticeService;
 import com.choongang.univ.lifeedu.notice.service.LeNoticeService;
-import com.choongang.univ.portal.dto.StudentDto;
-
-import jakarta.servlet.http.HttpSession;
 
 @Controller
 @RequestMapping("admin/lifeEduStudent")
