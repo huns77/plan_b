@@ -72,6 +72,8 @@ public interface residenceRentalMapper {
     public void createApply(@Param("residenceStudentId")int residenceStudentId, @Param("itemId")int itemId);
     public void updateStatusToApply(int id);
 
+    public List<residenceRentalItemDTO> findlItemDtoListByItemName(String name);
+
     // 학생번호로 기숙사생 번호 찾기
     public ResidenceStudentDto findResidenceStudentIdByStId(int studentId);
 
