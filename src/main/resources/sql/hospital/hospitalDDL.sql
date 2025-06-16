@@ -11,15 +11,30 @@ create table hosp_info
     created_at datetime default now()
 );
 
+# drop table if exists hosp_pt;
+#
+# create table hosp_pt
+# (
+#     id         int primary key auto_increment,
+#     res_id     int      default 0,
+#     reg_id     int      default 0,
+#     is_enter   boolean,
+#     is_er      boolean,
+#     created_at datetime default now()
+# );
+
 drop table if exists hosp_pt;
 
 create table hosp_pt
 (
     id         int primary key auto_increment,
-    res_id     int      default 0,
-    reg_id     int      default 0,
+#     res_id     int      default 0,
+#     reg_id     int      default 0,
+    std_id     int,
+    comment    varchar(200),
     is_enter   boolean,
     is_er      boolean,
+    temp       double,
     created_at datetime default now()
 );
 
@@ -71,7 +86,7 @@ create table hosp_rx_me
 (
     id         int primary key auto_increment,
     rx_id      int,
-    meds_id    int,
+    med_id     int,
     date_count int,
     frequency  int,
     caution    varchar(100),

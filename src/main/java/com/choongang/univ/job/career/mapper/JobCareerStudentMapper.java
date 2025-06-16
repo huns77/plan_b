@@ -28,8 +28,11 @@ public interface JobCareerStudentMapper {
     // 이력서 최종수정일 내림차순+등록일 내림차순으로 목록 불러오기
     public List<JobCareerResumeDto> findResumeListByStudentId(int studentId);
 
-    public JobCareerResumeDto findResumeById(int id);
+    public JobCareerResumeDto findResumeById(int resumeId);
 
     public List<Map<String,Object>> findAllRecruitment();
+
+    // 해당 이력서에 대한 지원 내역이 있는지 확인
+    public int findApplyCountByResumeId(int resumeId);
 
 }

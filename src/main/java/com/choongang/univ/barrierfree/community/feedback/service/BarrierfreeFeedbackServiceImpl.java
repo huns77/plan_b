@@ -4,8 +4,11 @@ import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.IOException;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,6 +19,8 @@ import org.springframework.web.multipart.MultipartFile;
 import com.choongang.univ.barrierfree.community.feedback.dto.BarrierfreeFeedbackDto;
 import com.choongang.univ.barrierfree.community.feedback.dto.FeedbackAttachmentDto;
 import com.choongang.univ.barrierfree.community.feedback.mapper.BarrierfreeFeedbackSqlMapper;
+import com.choongang.univ.barrierfree.register.dto.BfRegisterDisabilityStudentDto;
+import com.choongang.univ.portal.dto.StudentDto;
 
 import net.coobird.thumbnailator.Thumbnails;
 
@@ -27,9 +32,20 @@ public class BarrierfreeFeedbackServiceImpl {
     @Qualifier("fileRootPath")
     private String fileRootPath;
 
-    public List<BarrierfreeFeedbackDto> getFeedbackListPage(int offset, int limit, String searchOption,
+    public List<Map<String, Object>> getFeedbackListPage(int offset, int limit, String searchOption,
             String searchWord) {
-        return feedbackSqlMapper.selectFeedbackListPage(offset, limit, searchOption, searchWord);
+            List<Map<String, Object>> dataList = new ArrayList<>();
+            List<BarrierfreeFeedbackDto> feedbackDtoList = feedbackSqlMapper.selectFeedbackListPage(offset, limit, searchOption, searchWord);
+
+            for(BarrierfreeFeedbackDto feedbackDto : feedbackDtoList) {
+                Map<String, Object> map = new HashMap<>();
+                BfRegisterDisabilityStudentDto studentDto = feedbackSqlMapper.findStudentById(feedbackDto.getStudentId());
+                map.put("studentDto", studentDto);
+                map.put("feedbackDto", feedbackDto);
+            dataList.add(map);
+        }
+
+        return dataList;
     }
 
     public int getFeedbackTotalCount(String searchOption, String searchWord) {
@@ -38,6 +54,10 @@ public class BarrierfreeFeedbackServiceImpl {
 
     public void registerFeedbackWithAttachments(BarrierfreeFeedbackDto feedbackDto, List<MultipartFile> files)
             throws IOException {
+
+        System.out.println(">>> registerFeedbackWithAttachments 호출됨");
+        System.out.println("DTO: " + feedbackDto);
+
         feedbackSqlMapper.insertFeedback(feedbackDto); // 글 저장 → id 생성됨
 
         for (MultipartFile file : files) {
@@ -54,6 +74,11 @@ public class BarrierfreeFeedbackServiceImpl {
                 feedbackSqlMapper.insertFeedbackAttachment(attachDto);
             }
         }
+    }
+
+    public BarrierfreeFeedbackDto getFeedback(int id) {
+
+        return feedbackSqlMapper.findFeedbackById(id);
     }
 
     private String saveFile(byte[] buffer, String originalFilename, int feedbackId) {

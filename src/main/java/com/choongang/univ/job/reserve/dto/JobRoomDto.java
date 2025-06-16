@@ -11,9 +11,18 @@ public class JobRoomDto {
     private int buildingId;
     private String name;
     private int capacity;
-    private String img;
-    private String floor;
+    private String imgLink;
+    private String status;
+    private int facilityFee;
+    private String description;
+    private String roomFloor;
     private String type;
+    private String area;
+    private String hori;
+    private String vert;
+    private String height;
+    private String note;
+   
     private LocalDateTime createdAt;
 
 }

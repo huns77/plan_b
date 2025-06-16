@@ -44,4 +44,9 @@ public interface IspApplicationSqlMapper {
     public IspApplicationDto getApplicationInfoByApplicationId(@Param("id") int id);
     //  /////한번에 끝
 
+    // studentApplicationId로 자격증 정보 보여주기(리스트)
+    public List<IspCertificationDto> getCertificationListByStudentApplicationId(@Param("studentApplicationId") int studentApplicationId);
+    // studentApplicationId로 어학 보여주기(리스트)
+    public List<IspLanguageDto> getLanguageListByStudentApplicationId(@Param("studentApplicationId") int studentApplicationId);
+
 }

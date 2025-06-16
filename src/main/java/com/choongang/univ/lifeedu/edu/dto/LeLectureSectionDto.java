@@ -9,6 +9,7 @@ import lombok.Data;
 public class LeLectureSectionDto {
     private Integer id;
     private Integer lectureId;
+    private String classification;
     private Integer maxEnrollment;
     private Integer totalSession;
     private LocalDate startDate;

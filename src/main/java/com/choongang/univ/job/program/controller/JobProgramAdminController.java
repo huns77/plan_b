@@ -7,6 +7,7 @@ import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -14,6 +15,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import com.choongang.univ.job.program.dto.JobProgramAttendanceDetailDto;
+import com.choongang.univ.job.program.dto.JobProgramDailyLectureDto;
 import com.choongang.univ.job.program.dto.JobProgramDto;
 import com.choongang.univ.job.program.service.JobProgramServiceImpl;
 import com.choongang.univ.portal.auth.service.MemberRegisterService;
@@ -150,6 +153,51 @@ public class JobProgramAdminController {
         return "job/program/admin/showAttendanceListPage";
     }
 
+
+        
+    // 4.[관리자]출석 상세 관리
+    // 출석 상세 정보 조회
+    @RequestMapping("showAttendanceDetailPage")
+    public String showAttendanceDetailPage(@RequestParam("programId") int programId,
+                                       @RequestParam(value = "dailyLectureId", required = false) Integer dailyLectureId,
+                                       Model model) {
+        // 1. 프로그램 정보
+        JobProgramDto program = jobProgramService.getProgramById(programId);
+        model.addAttribute("program", program);
+        model.addAttribute("programId", programId);
+        model.addAttribute("dailyLectureId", dailyLectureId);
+
+        // 2. 회차 목록 추가
+        List<JobProgramDailyLectureDto> lectureList = jobProgramService.getLectureListByProgramId(programId);
+        model.addAttribute("lectureList", lectureList);   
+
+        // 3. 회차 선택 시에만 상세 출석 데이터 추가
+        if (dailyLectureId != null) {
+            List<JobProgramAttendanceDetailDto> attendanceList = jobProgramService.getAttendanceDetails(programId, dailyLectureId);
+            model.addAttribute("attendanceList", attendanceList);
+        }
+        return "job/program/admin/showAttendanceDetailPage"; // HTML 파일명
+    }
+
+
+    // 4.[관리자]출석 상세 관리
+    // 출석 출석 회차 정보 조회
+    @RequestMapping("showAttendanceDetailRoundSelector")
+    public String showAttendanceDetailRoundSelector(@RequestParam("programId") int programId,
+                                        @RequestParam(value = "dailyLectureId", required = false) Integer dailyLectureId,
+                                        Model model) {
+
+        model.addAttribute("programId", programId);
+        model.addAttribute("lectureList", jobProgramService.getLectureListByProgramId(programId));
+
+        // 회차 선택 전에는 조회 안 함
+        if (dailyLectureId != null) {
+            List<JobProgramAttendanceDetailDto> attendanceList = jobProgramService.getAttendanceDetails(programId, dailyLectureId);
+            model.addAttribute("attendanceList", attendanceList);
+        }
+
+        return "admin/attendanceDetailPage";
+    }
 
 
 }

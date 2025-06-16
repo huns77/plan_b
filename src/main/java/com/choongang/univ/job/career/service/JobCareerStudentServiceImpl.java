@@ -41,8 +41,8 @@ public class JobCareerStudentServiceImpl {
         return jobCareerStudentMapper.findResumeListByStudentId(studentId);
     }
 
-    public JobCareerResumeDto findResumeById(int studentId) {
-        return jobCareerStudentMapper.findResumeById(studentId);
+    public JobCareerResumeDto findResumeById(int resumeId) {
+        return jobCareerStudentMapper.findResumeById(resumeId);
     }
 
     public void updateResume(JobCareerResumeDto jobCareerResumeDto) {
@@ -75,6 +75,11 @@ public class JobCareerStudentServiceImpl {
 
         return list;
     }
+
+    public int findApplyCountByResumeId(int resumeId) {
+        return jobCareerStudentMapper.findApplyCountByResumeId(resumeId);
+    }
+
 
     // 이거는 날짜 T나오는거 삭제하려고 적어둠.. 파라미터로 날짜값 받는 코드 추가해야할 거 같음..
     // public List<String> getFormattedCreatedAtList(int studentId) {
