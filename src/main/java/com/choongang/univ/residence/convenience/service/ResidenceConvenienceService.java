@@ -80,6 +80,7 @@ public class ResidenceConvenienceService {
             Double avgRate = repo.getAverageRateByConvenienceId(id);
             map.put("avgRate", avgRate != null ? avgRate : 0.0);
 
+
             resultList.add(map);
         }
 
