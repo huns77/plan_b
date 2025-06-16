@@ -60,6 +60,12 @@ public interface ResidenceCommunitySqlMapper {
     @Param("isMemberRecruitingInfoRegistered") String isMemberRecruitingInfoRegistered, 
     @Param("isMemberRecruitingEnded") String isMemberRecruitingEnded);
 
+    public ResidenceCommunityArticleOf1stBoardDto getArticleFrom1stBoardByArticleId(int articleId);
+
+    public ResidenceCommunityArticleOf2ndBoardDto getArticleFrom2ndBoardByArticleId(int articleId);
+
+    public ResidenceCommunityArticleOf3rdBoardDto getArticleFrom3rdBoardByArticleId(int articleId);
+
 }
 
 // [ explanations ]

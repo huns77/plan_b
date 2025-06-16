@@ -24,4 +24,8 @@ public class SeminarStudentController {
     public String seminarNotificationStudent(){
         return "internship/seminar/student/seminarNotificationStudent";
     }
+    @RequestMapping("seminarDetailStudent")
+    public String seminarDetailStudent(){
+        return "internship/seminar/student/seminarDetailStudent";
+    }
 }
