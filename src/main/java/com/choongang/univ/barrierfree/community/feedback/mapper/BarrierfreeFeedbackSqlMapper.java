@@ -5,6 +5,7 @@ import java.util.List;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
+import com.choongang.univ.barrierfree.community.feedback.dto.BarrierfreeFeedbackAnswer;
 import com.choongang.univ.barrierfree.community.feedback.dto.BarrierfreeFeedbackDto;
 import com.choongang.univ.barrierfree.community.feedback.dto.FeedbackAttachmentDto;
 import com.choongang.univ.barrierfree.register.dto.BfRegisterDisabilityStudentDto;
@@ -20,6 +21,8 @@ public interface BarrierfreeFeedbackSqlMapper {
     );
 
     public BfRegisterDisabilityStudentDto findDisabilityStudentById(int id);
+
+    public BfRegisterDisabilityStudentDto findDisabilityStudentByStudentId(int studentId);
     
     public StudentDto findStudentById(int id);
 
@@ -36,5 +39,12 @@ public interface BarrierfreeFeedbackSqlMapper {
 
     public boolean existsAnswerByFeedbackId(@Param("feedbackId") int feedbackId);
 
+    public BarrierfreeFeedbackAnswer selectAnswerByFeedbackId(int feedbackId);
+
+    public void insertAnswer(BarrierfreeFeedbackAnswer answerDto);
+
+    public void deleteAnswerById(int answerId);
+
+    public void updateAnswer(BarrierfreeFeedbackAnswer answerDto);
 
 }
