@@ -16,12 +16,14 @@ import com.choongang.univ.portal.dto.StudentDto;
 
 import jakarta.servlet.http.HttpSession;
 
+@RequestMapping("internship/group/recruit")
 @Controller
 public class RecruitCommentController {
 
     @Autowired
     private RecruitCommentServiceImpl recruitCommentServiceImpl;
 
+    
     
     @RequestMapping("writeCommentProcess")
     public String writeCommentProcess(HttpSession session,@ModelAttribute CommentDto params) {

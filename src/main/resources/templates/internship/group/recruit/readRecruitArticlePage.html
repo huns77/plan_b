@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="kr" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
+
+    <title>internshipStudentPage</title>
+
+   <style>
+        html,
+        body {
+            height: 100%;
+        }
+
+        .container-fluid {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .row.flex-grow-1 {
+            flex-grow: 1;
+        }
+
+        #sidebar {
+            min-height: 100vh;
+            /* 기본 높이 보장 */
+            height: 100%;
+            /* background-color: rgb(0, 36, 83);
+            color: white; */
+        }
+
+        /* 아코디언 버튼에 경계선 제거 */
+        .accordion-button {
+            border: none !important;
+            box-shadow: none !important;
+            /* background-color: rgb(17, 18, 90);
+            color: white; */
+        }
+
+        /* .accordion-button.collapsed::after,
+        .accordion-button:not(.collapsed)::after {
+            filter: brightness(0) invert(1); 
+            흰색 아이콘
+        } */
+
+        .accordion-item,
+        .accordion-collapse,
+        .accordion-body,
+        .accordion {
+            border: none !important;
+            box-shadow: none !important;
+            outline: none !important;
+        }
+
+        /* 아코디언 선택 시 색상빼기 */
+        .accordion-button:not(.collapsed) {
+            background-color: #ffffff !important;
+            color: inherit;
+            /* 글자색 유지 */
+        }
+
+        /* 해당 페이지 들어가면 글자 강조 */
+        .active-menu {
+            color: #0d6efd !important;
+            font-weight: bold;
+        }
+
+        a {
+            color: inherit;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        .top-button {
+            position: fixed;
+            bottom: 20px;
+            /* 아래 여백 */
+            right: 20px;
+            /* 오른쪽 여백 */
+            width: 48px;
+            height: 48px;
+            background-color: #ffffff;
+            color: white;
+            text-align: center;
+            line-height: 48px;
+            border-radius: 50%;
+            font-size: 24px;
+            font-weight: bold;
+            text-decoration: none;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+            z-index: 1000;
+        }
+
+        .top-button:hover {
+            background-color: #ffffff;
+        }
+
+        /* 길이조절 */
+        .sideNavi {
+            width: 16em;
+        }
+
+        .content {
+            width: calc(1440px - 16em);
+            /* 가운데 정렬 */
+            margin: 0 auto;
+        }
+
+        .wrapper {
+            min-width: 1440px;
+            margin: 0 auto;
+        }
+    </style>
+
+
+
+</head>
+
+<body class="min-vh-100 d-flex flex-column" id="top">
+
+    <div class="container-fluid flex-grow-1 p-0">
+        <!-- 상단바 -->
+        <div class="row gx-0">
+            <div class="col-12">
+                <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
+            </div>
+        </div>
+
+        <!-- 본문 영역 + 사이드바 -->
+        <main class="flex-grow-1 wrapper">
+            <div class="row gx-0 h-100">
+                <!-- 사이드바 -->
+                <div class="col-2 p-0 d-flex flex-column sideNavi">
+                    <div th:replace="~{internship/common/studentSideNavi(page='applicationManagement')}"></div>
+                </div>
+
+                <!-- 본문 -->
+                <div class="col-10 p-0 content">
+                    <!-- 본문 위쪽 여백 -->
+                    <div class="row">
+                        <div class="col my-4"></div>
+                    </div>
+                    <div class="row">
+                        <!-- 왼쪽 여백 -->
+                        <div class="col-1"></div>
+                        <div class="col-10">
+                        <!--여기부터-->
+                        <div class="container my-5">
+                            <!-- 상단 제목 -->
+                            <div class="row mb-3">
+                                <div class="col fw-bold fs-4">현장실습 모집 페이지</div>
+                            </div>
+
+                            <!-- 돌아가기 및 기본 정보 -->
+                            <div class="row align-items-center mb-2">
+                                <div class="col">
+                                    <a href="/internship/group/recruit/recruitArticlePage" class="fw-bold">&lt; 게시글 목록으로 돌아가기</a>
+                                </div>
+                                <div class="col text-end fw-bold">정원 <span th:text="${recruitArticleData.groupDto.maxMember}" class="ms-2">?/?</span></div>
+                            </div>
+
+                            <!-- 날짜 및 그룹장 -->
+                            <div class="row mb-2">
+                                <div class="col-8">
+                                    <div class="mb-1">활동일자: <span th:text="${recruitArticleData.groupDto.practiceStart}" class="text-secondary">2025-00-00</span></div>
+                                    <div class="mb-1">활동 종료일: <span th:text="${recruitArticleData.groupDto.practiceEnd}" class="text-secondary">2025-00-00</span></div>
+                                    <div class="mb-1">활동 종류: <span th:text="${recruitArticleData.groupDto.practiceCategoryId}" class="text-secondary">예시</span></div>
+                                    <div class="mb-1">활동 장소: <span th:text="${recruitArticleData.groupDto.location}" class="text-secondary">예시</span></div>
+                                </div>
+                                <div th:text="${recruitArticleData.groupDto.studentId}" class="col-4 text-end fw-bold">그룹장 이름</div>
+                            </div>
+
+                            <!-- 활동 내역 박스 -->
+                            <div class="row mb-3">
+                                <div class="col">
+                                    <div th:utext="${recruitArticleData.groupDto.plan}" class="p-4 bg-light rounded text-center fs-5 fw-bold" style="min-height:120px;"></div>
+                                </div>
+                            </div>
+
+                            <!-- 내용 박스 -->
+                            <div class="row mb-3">
+                                <div class="col">
+                                    <div th:utext="${recruitArticleData.groupDto.content}" class="p-4 bg-light rounded text-center fs-5 fw-bold" style="min-height:120px;"></div>
+                                </div>
+                            </div>
+
+                            <!-- 버튼 1열 -->
+                            <div class="row mb-2 justify-content-end">
+                                <div class="col-auto">
+                                    <form method="get" th:action="@{/internship/group/recruit/updateRecruitArticlePage}">
+                                        <input type="hidden" name="id" th:value="${recruitArticleData.groupDto.id}" />
+                                        <button type="submit" class="btn px-4" style="background:#002453; color:white; border:none;">수정</button>
+                                    </form>
+                                </div>
+                                <div class="col-auto">
+                                    <form method="post" th:action="@{/internship/group/recruit/deleteRecruitArticleProcess}">
+                                        <input type="hidden" name="id" th:value="${recruitArticleData.groupDto.id}" />                                        
+                                        <button type="submit" class="btn px-4" style="background:#002453; color:white; border:none;">삭제</button>
+                                    </form>
+                                </div>
+                                <div class="col-auto">
+                                    <form method="post" th:action="@{/internship/group/recruit/joinGroupMember}">
+                                            <input type="hidden" name="groupId" th:value="${recruitArticleData.groupDto.id}" />                                    
+                                        <button type="submit" class="btn px-4" style="background:#002453; color:white; border:none;"
+                                        th:disabled="${recruitArticleData.isWriter 
+                                                    or recruitArticleData.isAlreadyMember 
+                                                    or recruitArticleData.isFull 
+                                                    or recruitArticleData.isOverLimit 
+                                                    or recruitArticleData.isNotLoggedIn}">그룹 참여하기
+                                                </button>
+                                    </form>
+                                </div>
+                            </div>
+                            <!-- 버튼 2열 (오른쪽 정렬) -->
+                            <div class="row mb-3 justify-content-end">
+                                <div class="col-auto">
+                                    <form method="post" th:action="@{/internship/group/recruit/leaveGroupMember}">
+                                        <input type="hidden" name="groupId" th:value="${recruitArticleData.groupDto.id}" />
+                                        <button type="submit" class="btn px-4" style="background:#002453; color:white; border:none;">그룹 탈퇴하기</button>
+                                </form>
+                                </div>
+                            </div>
+
+                            <!-- 조건/안내 (필요하면 추가) -->
+                            <div class="row mb-4">
+                                <div class="col">
+                                    <ol class="small">
+                                        <li>{안내}</li>
+                                        <li>해당 그룹에 속하지 않거나</li>
+                                        <li>현재 세션의 접속한 클라이언트가 가입한 그룹이 3개 미만</li>
+                                        <li>해당 글 작성자가 아니거나</li>
+                                        <li>모집 인원이 전부 차지 않았을 경우 <span class="text-danger">그룹 참여하기 버튼이 활성화됩니다.</span></li>
+                                    </ol>
+                                </div>
+                            </div>
+
+                        <!-- 댓글/문의 작성 영역 -->
+                        <div class="row mb-2">
+                            <div class="col">
+                                <form method="post" th:action="@{/internship/group/recruit/writeCommentProcess}">
+                                    <input type="hidden" name="id" th:value="${recruitArticleData.groupDto.id}" />
+                                    <textarea name="content" class="bg-light rounded p-3 text-center fw-bold" placeholder="댓글 및 문의사항 작성"></textarea>
+                                    <div class="text-end mt-2">
+                                        <button type="submit" class="btn px-4" style="background:#002453; color:white; border:none;">등록</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- 댓글 목록 -->
+                        <div class="row mb-2">
+                            <div class="col">
+                                <div class="list-group">
+                                    <div class="list-group-item"
+                                        th:each="c : ${commentList}">
+                                        <div class="d-flex justify-content-between">
+                                            <span class="fw-bold" th:text="${c.student.name}">작성자명</span>
+                                            <span class="small text-secondary" th:text="${c.comment.createdAt}">2025-06-14</span>
+                                        </div>
+                                        <div class="mt-2" th:text="${c.comment.content}">댓글 내용</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>                        
+
+                        <!--여기까지-->
+                        </div>
+                    </div>
+                </div>
+                <div class="col-1 p-0"></div>
+            </div>
+        </main>
+
+        <!-- 푸터 -->
+        <div class="row gx-0 mt-auto">
+            <div class="col-12">
+                <div id="footer" th:replace="~{common/studentFooter::studentFooter}"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
+        crossorigin="anonymous"></script>
+
+</body>
+
+</html>

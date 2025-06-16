@@ -7,6 +7,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -33,7 +34,7 @@ import com.choongang.univ.barrierfree.community.notice.service.BarrierfreeNotice
 public class BarrierfreeNoticeController {
 
     @Autowired
-    private BarrierfreeNoticeServiceImpl noticeServiceImpl;
+    private BarrierfreeNoticeServiceImpl noticeService;
 
     @Autowired
     @Qualifier("fileRootPath")
@@ -48,9 +49,9 @@ public class BarrierfreeNoticeController {
         int offset = (page - 1) * pageSize;
 
         // 검색 적용된 데이터
-        List<BarrierfreeNoticeDto> noticeList = noticeServiceImpl.getNoticeListPage(offset, pageSize, searchOption,
+        List<BarrierfreeNoticeDto> noticeList = noticeService.getNoticeList(offset, pageSize, searchOption,
                 searchWord);
-        int totalCount = noticeServiceImpl.getNoticeTotalCount(searchOption, searchWord);
+        int totalCount = noticeService.getNoticeTotalCount(searchOption, searchWord);
         int lastPage = (int) Math.ceil(totalCount / 10.0);
 
         int startPage = ((page - 1) / 5) * 5 + 1;
@@ -87,39 +88,19 @@ public class BarrierfreeNoticeController {
     @RequestMapping("readNotice")
     public String readNotice(Model model, @RequestParam("id") int id) {
 
-        BarrierfreeNoticeDto noticeData = noticeServiceImpl.getNotice(id);
-        BarrierfreeNoticeDto prevNotice = noticeServiceImpl.getPrevNotice(id);
-        BarrierfreeNoticeDto nextNotice = noticeServiceImpl.getNextNotice(id);
+        List<NoticeAttachmentDto> attachmentList = noticeService.getAttachmentsByNoticeId(id);
+
+        BarrierfreeNoticeDto noticeData = noticeService.getNotice(id);
+        BarrierfreeNoticeDto prevNotice = noticeService.getPrevNotice(id);
+        BarrierfreeNoticeDto nextNotice = noticeService.getNextNotice(id);
 
         model.addAttribute("noticeData", noticeData);
         model.addAttribute("prevNotice", prevNotice);
         model.addAttribute("nextNotice", nextNotice);
 
+        model.addAttribute("attachmentList", attachmentList);
+
         return "barrierfree/community/notice/readNotice";
     }
-
-    // @RequestMapping("registerNotice")
-    // public String registerNotice(
-    //         @ModelAttribute BarrierfreeNoticeDto noticeDto,
-    //         @RequestParam("uploadFiles") List<MultipartFile> uploadFiles) {
-
-    //     // 1. 공지사항 저장 (DB에 저장 후 noticeId 반환)
-    //     int noticeId = noticeServiceImpl.registerNoticeAndReturnId(noticeDto);
-
-    //     // 2. 첨부파일 저장
-    //     if (uploadFiles != null && !uploadFiles.isEmpty()) {
-    //         for (MultipartFile file : uploadFiles) {
-    //             if (!file.isEmpty()) {
-    //                 try {
-    //                     noticeServiceImpl.makeFileLocation(file.getBytes(), file.getOriginalFilename(), noticeId);
-    //                 } catch (IOException e) {
-    //                     e.printStackTrace();
-    //                 }
-    //             }
-    //         }
-    //     }
-
-    //     return "redirect:/barrierFree/notice";
-    // }
 
 }

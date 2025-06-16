@@ -12,6 +12,7 @@ import com.choongang.univ.barrierfree.consult.dto.CounselorDto;
 import com.choongang.univ.barrierfree.consult.dto.EducationDto;
 import com.choongang.univ.barrierfree.consult.dto.ExperienceDto;
 import com.choongang.univ.barrierfree.consult.dto.RealScheduleDto;
+import com.choongang.univ.barrierfree.consult.dto.RepeatScheduleDto;
 import com.choongang.univ.barrierfree.consult.service.consultServiceImpl;
 
 
@@ -71,5 +72,20 @@ public class ConsultAdminController {
         realScheduleDto.setCounselorId(counselorId);
         consultService.registerSingle(realScheduleDto);
         return "redirect:/admin/barrierFree/scheduleFormRegister";
+    }
+
+    @RequestMapping("repeatScheduleProcess")
+    public String repeatScheduleProcess(
+        @ModelAttribute RepeatScheduleDto repeatScheduleDto,
+        @RequestParam("counselorId") int counselorId
+    ){
+        repeatScheduleDto.setCounselorId(counselorId);
+        consultService.registerRepeat(repeatScheduleDto);
+        return "redirect:/admin/barrierFree/scheduleFormRegister";
+    }
+
+    @RequestMapping("realScheduleList")
+    public String realScheduleList(){
+        return "barrierFree/consult/realScheduleList";
     }
 }

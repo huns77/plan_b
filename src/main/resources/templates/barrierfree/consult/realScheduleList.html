@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="kr" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>barrierFreeAdminPage</title>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+    <script>
+        function renderScheduleList(counselorId) {
+            let url = "/api/counselor/getScheduleAllList";
+            if (counselorId) {
+                url = `/api/counselor/getSchedulesByCounselor?counselorId=${counselorId}`;
+            }
+
+            fetch(url)
+                .then(response => response.json())
+                .then(json => {
+                    const scheduleList = document.getElementById("scheduleList");
+                    scheduleList.innerHTML = "";
+
+                    // ✅ 일정이 없을 경우 처리
+                    if (json.length === 0) {
+                        const td = document.createElement("td");
+                        const tr = document.createElement("tr");
+                        td.colSpan = 6;
+                        td.classList.add("text-center", "text-muted");
+                        td.innerHTML = "일정이 없습니다.<br>일정을 추가해주세요.";
+                        tr.appendChild(td);
+                        scheduleList.appendChild(tr);
+                        return;
+                    }
+
+
+                    for (const scData of json) {
+                        const scheduleWrapper = document.querySelector("#templete .scheduleWrapper").cloneNode(true);
+
+                        const scheduleDate = scheduleWrapper.querySelector(".scheduleDate");
+                        scheduleDate.innerText = scData.realScheduleDto.date;
+
+                        const scheduleTime = scheduleWrapper.querySelector(".scheduleTime");
+                        scheduleTime.innerText = scData.realScheduleDto.startTime;
+
+                        const scheduleName = scheduleWrapper.querySelector(".scheduleName");
+                        scheduleName.innerText = scData.counselorDto.name;
+
+                        const scheduleType = scheduleWrapper.querySelector(".scheduleType");
+                        scheduleType.innerText = scData.counselorTypeDto.name;
+
+                        // 삭제 버튼
+                        const scheduleDelete = scheduleWrapper.querySelector(".scheduleDelete");
+                        scheduleDelete.addEventListener("click", () => {
+                            alert(`${scData.counselorTypeDto.name} 삭제`);
+                        });
+
+                        // 수정 버튼
+                        const scheduleUpdate = scheduleWrapper.querySelector(".scheduleUpdate");
+                        scheduleUpdate.addEventListener("click", () => {
+                            alert(`${scData.counselorTypeDto.name} 수정`);
+                        });
+
+                        scheduleList.appendChild(scheduleWrapper);
+                    }
+                });
+        }
+
+        //상담사 이름 셀렉티드
+        function loadCounselorList() {
+            fetch("/api/counselor/getCounselorName")
+                .then(response => response.json())
+                .then(data => {
+                    const select = document.getElementById("counselorSelect");
+                    data.forEach(counselor => {
+                        const option = document.createElement("option");
+                        option.value = counselor.id;    // value에 상담사 ID
+                        option.textContent = counselor.name;  // 보이는 텍스트는 이름
+                        select.appendChild(option);
+                    });
+                });
+        }
+
+
+        window.addEventListener("DOMContentLoaded", () => {
+            loadCounselorList();
+
+            const select = document.getElementById("counselorSelect");
+            select.addEventListener("change", (e) => {
+                renderScheduleList(e.target.value);
+            });
+
+            // 초기에는 전체 일정 보여주기
+            renderScheduleList();
+        });
+    </script>
+    <style>
+        body {
+            font-size: 0.9rem;
+            /* background-color: #f8f9fa; */
+        }
+
+        .card-custom {
+            background-color: #ffffff;
+            padding: 2rem;
+            border: 1px solid #dee2e6;
+            border-radius: 12px;
+            box-shadow: 0 0.25rem 0.5rem rgba(0, 0, 0, 0.05);
+        }
+
+        .btn-secondary-custom {
+            background-color: #6c757d;
+            border-color: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary-custom:hover {
+            background-color: #5a6268;
+            border-color: #545b62;
+        }
+
+        .form-label {
+            font-weight: 500;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container-fluid d-flex flex-column min-vh-100 p-0">
+        <!-- Topbar -->
+        <div class="row gx-0">
+            <div class="col-12">
+                <div th:replace="~{barrierfree/common/disAdminTobar::topNavi}"></div>
+            </div>
+        </div>
+
+        <!-- Body -->
+        <div class="row gx-0 flex-grow-1">
+            <!-- Sidebar -->
+            <div class="col-auto">
+                <div th:replace="~{barrierfree/common/adminSidebar::sideNavi}"></div>
+            </div>
+
+            <!-- Main content -->
+            <div class="col mt-4 ms-4 me-4">
+                <h4 class="mb-4">일정 목록</h4>
+
+                <!-- ✅ 필터 컨트롤: 상담사 선택 + 필터 버튼 -->
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <label for="counselorSelect" class="me-2 fw-bold">상담사:</label>
+                        <select id="counselorSelect" class="form-select d-inline-block" style="width: 200px;">
+                            <option value="">전체 상담사</option>
+                            <!-- JS로 채울 예정 -->
+                        </select>
+                    </div>
+                    <div>
+                        <button id="btnAll" class="btn btn-outline-primary me-2 active">전체일정</button>
+                        <button id="btnRepeat" class="btn btn-outline-secondary">반복일정</button>
+                    </div>
+                </div>
+                <table class="table table-hover align-middle text-center">
+                    <thead class="table-light">
+                        <tr>
+                            <th scope="col">날짜</th>
+                            <th scope="col">시간</th>
+                            <th scope="col">상담사</th>
+                            <th scope="col">전문분야</th>
+                            <!-- <th scope="col">반복여부</th> -->
+                            <th scope="col">변경</th>
+                            <th scope="col">수정</th>
+                        </tr>
+                    </thead>
+                    <tbody id="scheduleList">
+                        <!-- 자바스크립 동적 삽입 -->
+                    </tbody>
+                </table>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- 상담사 템플릿 -->
+    <div id="templete" class="d-none">
+        <form action="#" method="post">
+            <table>
+                <tbody>
+                    <tr class="scheduleWrapper">
+                        <td class="scheduleDate"></td>
+                        <td class="scheduleTime"></td>
+                        <td class="scheduleName"></td>
+                        <td class="scheduleType"></td> <!-- 이 줄 추가 -->
+                        <!-- <td class="scheduleRepeat"></td> 반복 여부 표시용 -->
+                        <td>
+                            <button type="button" class="btn btn-outline-success btn-sm scheduleDelete">삭제</button>
+                        </td>
+                        <td>
+                            <button type="button" class="btn btn-outline-secondary btn-sm scheduleUpdate">수정</button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </form>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq" crossorigin="anonymous">
+        </script>
+</body>
+
+</html>
