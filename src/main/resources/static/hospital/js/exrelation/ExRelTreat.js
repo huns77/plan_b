@@ -45,6 +45,13 @@ const renderWaitingList = function () {
                     const comment = rowEachWaiting.querySelector('.colPTComment');
                     comment.innerText = patient['comment'];
 
+                    const isEnter = rowEachWaiting.querySelector('.colIsEnter');
+                    isEnter.innerText = patient['enter'] === true ? '진료중' : '대기중';
+
+                    isEnter.onclick = () => {
+
+                    };
+
                     colWaitingListBox.appendChild(rowEachWaiting);
 
                     rowEachWaiting.onclick = () => {
@@ -69,9 +76,11 @@ const renderWaitingList = function () {
 };
 
 const renderChart = function (stdId) {
-    fetch()
-        .then()
-        .then();
+    fetch(`/api/hosp/exrelation/personalChart?stdId=${stdId}`)
+        .then(response => response.json())
+        .then(json => {
+            console.log(json);
+        });
 };
 
 const calculateAge = function (birthDateString) {

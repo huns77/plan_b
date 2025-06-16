@@ -15,6 +15,7 @@ import org.springframework.web.multipart.MultipartFile;
 import com.choongang.univ.barrierfree.community.feedback.dto.BarrierfreeFeedbackDto;
 import com.choongang.univ.barrierfree.community.feedback.service.BarrierfreeFeedbackServiceImpl;
 import com.choongang.univ.barrierfree.register.dto.BfRegisterDisabilityStudentDto;
+import com.choongang.univ.portal.dto.StudentDto;
 
 import jakarta.servlet.http.HttpSession;
 
@@ -75,8 +76,8 @@ public class BarrierfreeFeedbackController {
             @ModelAttribute BarrierfreeFeedbackDto params,
             @RequestParam("uploadFiles") List<MultipartFile> uploadFiles) {
 
-        BfRegisterDisabilityStudentDto sessionDisabilityStudentDto = (BfRegisterDisabilityStudentDto) session.getAttribute("sessionDisabilityStudentInfo");
-        params.setStudentId(sessionDisabilityStudentDto.getId());
+        StudentDto studentDto = (StudentDto) session.getAttribute("studentLoginInfo");
+        params.setStudentId(studentDto.getId());
 
         try {
             // 파일 저장 및 다운로드 링크 생성 포함
