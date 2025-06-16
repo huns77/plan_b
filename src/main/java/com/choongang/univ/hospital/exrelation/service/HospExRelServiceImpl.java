@@ -29,6 +29,7 @@ public class HospExRelServiceImpl implements  HospExRelService{
 
     @Override
     public List<HospPtDetailDto> getPersonalChart(int stdId) {
-        return hospExRelSqlMapper.selectPersonalChart(stdId);
+//        return hospExRelSqlMapper.selectPersonalChart(stdId);
+        return null;
     }
 }
