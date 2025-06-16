@@ -46,5 +46,10 @@ public interface InternshipSqlMapper {
     // 각 실습모집글 선발학생 보기
     public List<StudentDto> getInternshipStudentListByRecruitId(@Param("recruitId") int recruitId);
 
+    // 학생정보확인(studentDto)
+    public StudentDto getStudentDtoByStudentId(@Param("studentId") int studentId);
+
+    // 학생 전공 확인(department(String))
+    public String getStudentDepartmentByStudentId(@Param("studentId") int studentId);
 
 }

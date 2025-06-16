@@ -307,18 +307,27 @@
                     return [];
                 }
             }
-
+            function removeDuplicateEvents(events) {
+                const seen = new Set();
+                return events.filter(event => {
+                    const key = `${event.title}-${event.start}`;
+                    if (seen.has(key)) return false;
+                    seen.add(key);
+                    return true;
+                });
+            }
             async function fetchAllEvents() {
                 const res = await fetch("/api/student/getSeminarStudentList", {credentials: "include"});
                 const json = await res.json();
                 const seminarList = Array.isArray(json.seminarList) ? json.seminarList : [json.seminarList];
                 console.log(seminarList);
                 const seminarEvents = seminarList.map(seminar => {
-
+                const start = seminar.start_date.replace(' ', 'T');
+                const end = seminar.end_date.replace(' ', 'T');
                 return {
                     title: seminar.title,
-                    start: seminar.start_date,
-                    end: seminar.end_date,
+                    start: start,
+                    end: end,
                     description: seminar.manager_name,
                     imageUrl : seminar.image,
                     seminarId : seminar.seminarId,
@@ -328,18 +337,22 @@
                     
                 };
                 });
-                renderCalendar(seminarEvents);
+
+                    const holidayEvents = [];
+                    const yearsToLoad = [2025, 2026];
+                    for (const year of yearsToLoad) {
+                        const holidays = await loadHolidays(year);
+                        holidayEvents.push(...holidays);
+                    }
+
+                const allCombinedEvents =  removeDuplicateEvents([...seminarEvents, ...holidayEvents]);
+                renderCalendar(allCombinedEvents);
                 renderSeminarCards(seminarList);
-                const yearsToLoad = [2025, 2026];
-                for (const year of yearsToLoad){
-                    const holidays = await loadHolidays(year);
-                    calendar.addEventSource(holidays);
-                }
-
-
             }
             // 캘린더
             function renderCalendar(events) {
+
+
                 const calendarEl = document.getElementById('calendar');
                 calendar = new FullCalendar.Calendar(calendarEl, {
                 initialView: 'dayGridMonth',
@@ -348,6 +361,7 @@
                 height: 750,
                 eventDisplay: "block",
                 displayEventTime: true,
+                dayMaxEvents: true,
                 dayMaxEventRows: true,
                 events: events,
                     headerToolbar: {
@@ -355,12 +369,6 @@
                         center: '',
                         right: ''
                     },
-                customButtons: {
-                    customTitle: {
-                        text: 'ㄴㄴㄴ', // 텍스트는 JS에서 바꿔줌
-                        click: null
-                    },
-                },
                 eventContent: function(arg) {
                       const event = arg.event;
 
@@ -507,7 +515,7 @@
                     datesSet: function (info) {
                         const titleBtn = document.querySelector('.fc-customTitle-button');
                         if (titleBtn) {
-                        const date = new Date(info.start);
+                        const date = new Date(info.view.currentStart);
                         const year = date.getFullYear();
                         const month = String(date.getMonth() + 1).padStart(2, '0');
                         titleBtn.innerText = `${year}.${month}`;
@@ -524,6 +532,11 @@
                 });
 
                 calendar.render();
+                                console.table(calendar.getEvents().map(e => ({
+                title: e.title,
+                start: e.start,
+                end: e.end
+                })));
             }
             function calculateDDay(dateStr, badgeId) {
                 const now = new Date();
@@ -553,6 +566,7 @@
             }
             // 세미나 리스트 카드형식
             function renderSeminarCards(seminarList){
+                
                 const contatiner = document.getElementById("seminarCardContainer");
                 contatiner.innerHTML ="";
                 for(let i=0; i<seminarList.length; i++){

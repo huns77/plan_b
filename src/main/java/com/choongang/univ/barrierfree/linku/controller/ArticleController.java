@@ -16,6 +16,9 @@ import com.choongang.univ.barrierfree.linku.dto.LinkuArticleDto;
 import com.choongang.univ.barrierfree.linku.dto.LinkuCommentDto;
 import com.choongang.univ.barrierfree.linku.dto.LinkuStudentDto;
 import com.choongang.univ.barrierfree.linku.service.LinkuServiceImpl;
+import com.choongang.univ.barrierfree.register.dto.BfRegisterDisabilityStudentDto;
+import com.choongang.univ.portal.auth.service.MemberAuthService;
+import com.choongang.univ.portal.dto.StudentDto;
 
 import jakarta.servlet.http.HttpSession;
 
@@ -25,6 +28,9 @@ public class ArticleController {
 
     @Autowired
     private LinkuServiceImpl linkuService;
+
+    @Autowired
+    private MemberAuthService memberAuthService;
 
     @RequestMapping("linkuMainBoardPage")
     public String linkuMainBoardPage(Model model, 
@@ -71,24 +77,46 @@ public class ArticleController {
     }
 
     @RequestMapping("linkuReadArticlePage")
-    public String linkuReadArticlePage(HttpSession session, Model model, @RequestParam("id") int id) {
-        
-        Map<String, Object> articleData = linkuService.getArticle(id);
-        //좋아요 수 가져오기
-        int likeCount = linkuService.getArticleLikeCount(id);
-        model.addAttribute("articleData", articleData);
-        model.addAttribute("likeCount", likeCount);
+public String linkuReadArticlePage(
+        HttpSession session,
+        Model model,
+        @RequestParam("id") int id) {
 
-        List<Map<String, Object>> linkuCommentList =  linkuService.getLinkuCommentListByArticleId(id);
-        model.addAttribute("linkuCommentList", linkuCommentList);
+    // === 1) 게시글 데이터 ===
+    Map<String, Object> articleData = linkuService.getArticle(id);
+    int likeCount = linkuService.getArticleLikeCount(id);
+    List<Map<String, Object>> linkuCommentList = linkuService.getLinkuCommentListByArticleId(id);
 
-        //이거는 지울것임. 세션 나오는지 확인하려고 만든것.
-        LinkuStudentDto linkuStudentInfo = (LinkuStudentDto)session.getAttribute("linkuStudentInfo");
+    model.addAttribute("articleData", articleData);
+    model.addAttribute("likeCount", likeCount);
+    model.addAttribute("linkuCommentList", linkuCommentList);
 
-            System.out.println("세션: " + linkuStudentInfo);
+    // === 2) 세션에서 studentDto 직접 가져오기 ===
+    StudentDto studentDto = (StudentDto) session.getAttribute("studentLoginInfo");
+    System.out.println("세션 studentDto = " + studentDto);
 
-        return "barrierFree/linku/linkuReadArticlePage";
+    if (studentDto != null) {
+        BfRegisterDisabilityStudentDto bfRegisterDisabilityStudentDto =
+                memberAuthService.bfStdInfoWithStdLogin(studentDto);
+
+        if (bfRegisterDisabilityStudentDto != null) {
+            int findStdId = bfRegisterDisabilityStudentDto.getFindStdId();
+            LinkuStudentDto linkuStudentInfo = linkuService.getByDsStudentId(findStdId);
+            session.setAttribute("linkuStudentInfo", linkuStudentInfo);
+        } else {
+            session.setAttribute("linkuStudentInfo", null);
+        }
+
+        System.out.println("학생세션 bfRegisterDisabilityStudentDto: " + bfRegisterDisabilityStudentDto);
+        System.out.println("학생세션 linkuStudentInfo: " + session.getAttribute("linkuStudentInfo"));
+
+    } else {
+        System.out.println("포털 로그인 세션 없음!");
+        session.setAttribute("linkuStudentInfo", null);
     }
+
+    return "barrierFree/linku/linkuReadArticlePage";
+}
 
     @RequestMapping("linkuFreeBoarPage")
     public String linkuFreeBoardPage() {
