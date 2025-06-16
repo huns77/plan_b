@@ -1,5 +1,6 @@
 package com.choongang.univ.portal.auth.controller;
 
+import com.choongang.univ.barrierfree.register.dto.BfRegisterDisabilityStudentDto;
 import com.choongang.univ.portal.auth.service.*;
 
 import com.choongang.univ.portal.dto.*;
@@ -231,9 +232,20 @@ public class MemberAuthRestController {
     ) {
         StudentDto studentDto = memberAuthService.loginStdDto(studentDtoRequest);
 
+
         if (studentDto == null) {
             return Map.of("result", false);
         } else {
+
+            BfRegisterDisabilityStudentDto bfRegisterDisabilityStudentDto = memberAuthService.bfStdInfoWithStdLogin(studentDto);
+
+            if (bfRegisterDisabilityStudentDto != null) {
+                session.setAttribute("bfRegisterDisabilityStudentDto", bfRegisterDisabilityStudentDto);
+            } else {
+                session.setAttribute("bfRegisterDisabilityStudentDto", null);
+            }
+
+
             session.setAttribute("studentLoginInfo", studentDto);
             session.setAttribute("kakaoLogin", false);
 
