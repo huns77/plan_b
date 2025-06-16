@@ -1,5 +1,6 @@
 package com.choongang.univ.internship.seminar.exrelation.mapper;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 import org.apache.ibatis.annotations.Mapper;
@@ -18,5 +19,8 @@ public interface SeminarSqlMapper {
 
     // 카테고리 리스트
     public List<InternshipCategoryDto> findCategory();
+
+    public int seminarRoomCapacity(int id);
     
+    public List<String> getReservedTimesByDate(String date);
 }

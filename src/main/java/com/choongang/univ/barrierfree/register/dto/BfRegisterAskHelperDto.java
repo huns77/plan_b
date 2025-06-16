@@ -9,7 +9,7 @@ public class BfRegisterAskHelperDto {
     private int id;
     private int dsId;
     private int semesterId;
-    private String crrentStatus;
+    private String currentStatus;
     private String fileLink;
     private LocalDateTime createdAt;
 }

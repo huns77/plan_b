@@ -19,6 +19,7 @@ public interface GroupMemberSqlMapper {
     //그룹 멤버 들어가 있냐?
     public boolean checkGroupMember (int groupId, int studentId);
 
+    // 멤버 지워
     public int removeMember(int groupId, int studentId);
 
 

@@ -56,17 +56,48 @@
         }
 
         function registerSingleSchedule() {
-            alert("단일 일정 등록!");
+            alert("단일 일정 등록 완료!");
         }
 
         function registerRepeatSchedule() {
-            alert("반복 일정 등록!");
+            alert("반복 일정 등록 완료!");
         }
+        window.addEventListener('DOMContentLoaded', function () {
+            const dateInput = document.getElementById('dateInput');
+            const startDateInput = document.getElementById('startDateInput');
+            const endDateInput = document.getElementById('endDateInput');
+
+            const today = new Date();
+            const nextMonth = new Date(today.getFullYear(), today.getMonth() + 1, 1); // 다음 달 1일
+            const nextMonthLast = new Date(today.getFullYear(), today.getMonth() + 2, 0); // 다음 달 말일
+
+            const formatDate = (date) => {
+                const year = date.getFullYear();
+                const month = String(date.getMonth() + 1).padStart(2, '0');
+                const day = String(date.getDate()).padStart(2, '0');
+                return `${year}-${month}-${day}`;
+            };
+
+            const minDate = formatDate(nextMonth);
+            const maxDate = formatDate(nextMonthLast);
+
+            if (dateInput) {
+                dateInput.setAttribute('min', minDate);
+                dateInput.setAttribute('max', maxDate);
+            }
+
+            if (startDateInput && endDateInput) {
+                startDateInput.setAttribute('min', minDate);
+                startDateInput.setAttribute('max', maxDate);
+                endDateInput.setAttribute('min', minDate);
+                endDateInput.setAttribute('max', maxDate);
+            }
+        });
     </script>
 </head>
 
 <body>
-    <div class="container-fluid d-flex flex-column min-vh-100 p-0">
+    <div class="container-fluid min-vh-100 d-flex flex-column" style="width: 1440px; margin: 0 auto;">
         <!-- Topbar -->
         <div class="row gx-0">
             <div class="col-12">
@@ -112,8 +143,8 @@
                             <input type="date" id="dateInput" class="form-control" name="date">
                         </div>
                         <div class="mb-3">
-                            <label for="startTimeInput" class="form-label">시작 시간</label>
-                            <select id="startTimeInput" class="form-select" name="startTime">
+                            <label for="startTimeInputSingle" class="form-label">시작 시간</label>
+                            <select id="startTimeInputSingle" class="form-select" name="startTime">
                                 <option value="">시간 선택</option>
                                 <option value="09:00">09:00</option>
                                 <option value="10:00">10:00</option>
@@ -130,6 +161,7 @@
                         </div>
                         <button type="submit" class="btn btn-warning w-100" onclick="registerSingleSchedule()">일정
                             등록</button>
+
                 </form>
             </div>
 
@@ -154,8 +186,8 @@
                         <input type="date" id="endDateInput" class="form-control" name="endDate">
                     </div>
                     <div class="mb-3">
-                        <label for="startTimeInput" class="form-label">시작 시간</label>
-                        <select id="startTimeInput" class="form-select" name="startTime">
+                        <label for="startTimeInputRepeat" class="form-label">시작 시간</label>
+                        <select id="startTimeInputRepeat" class="form-select" name="startTime">
                             <option value="">시간 선택</option>
                             <option value="09:00">09:00</option>
                             <option value="10:00">10:00</option>
@@ -184,34 +216,29 @@
                             <option value="16:00">16:00</option>
                             <option value="17:00">17:00</option>
                             <option value="18:00">18:00</option>
-                            <option value="19:00">20:00</option>
+                            <option value="19:00">19:00</option>
                         </select>
                     </div>
                     <div class="mb-3">
                         <label class="form-label d-block mb-2">반복 요일</label>
                         <div class="form-check form-check-inline">
-                            <input class="form-check-input" type="checkbox"  value="MONDAY" name="mon"
-                                id="monday">
+                            <input class="form-check-input" type="checkbox" value="true" name="mon" id="monday">
                             <label class="form-check-label" for="monday">월</label>
                         </div>
                         <div class="form-check form-check-inline">
-                            <input class="form-check-input" type="checkbox" value="TUESDAY" name="tue"
-                                id="tuesday">
+                            <input class="form-check-input" type="checkbox" value="true" name="tue" id="tuesday">
                             <label class="form-check-label" for="tuesday">화</label>
                         </div>
                         <div class="form-check form-check-inline">
-                            <input class="form-check-input" type="checkbox" value="WEDNESDAY" name="wed"
-                                id="wednesday">
+                            <input class="form-check-input" type="checkbox" value="true" name="wed" id="wednesday">
                             <label class="form-check-label" for="wednesday">수</label>
                         </div>
                         <div class="form-check form-check-inline">
-                            <input class="form-check-input" type="checkbox" value="THURSDAY" name="thu"
-                                id="thursday">
+                            <input class="form-check-input" type="checkbox" value="true" name="thu" id="thursday">
                             <label class="form-check-label" for="thursday">목</label>
                         </div>
                         <div class="form-check form-check-inline">
-                            <input class="form-check-input" type="checkbox" value="FRIDAY" name="fri"
-                                id="friday">
+                            <input class="form-check-input" type="checkbox" value="true" name="fri" id="friday">
                             <label class="form-check-label" for="friday">금</label>
                         </div>
                     </div>
