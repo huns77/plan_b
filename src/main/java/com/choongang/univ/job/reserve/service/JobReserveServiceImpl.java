@@ -15,14 +15,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 import org.springframework.stereotype.Service;
 
+import com.choongang.univ.job.reserve.dto.JobBuildingDto;
+import com.choongang.univ.job.reserve.dto.JobRoomDto;
 import com.choongang.univ.job.reserve.mapper.JobReserveSqlMapper;
 
 
 @Service
 public class JobReserveServiceImpl {
 
-
- 
     @Autowired
     private JobReserveSqlMapper jobReserveSqlMapper;
 
@@ -53,32 +53,46 @@ public class JobReserveServiceImpl {
         return reservedOnly;
     }
 
-        public void insertBatch(List<Map<String, Object>> list) {
-            for (Map<String, Object> a : list) {
-                LocalDate date = null;
-                LocalTime time = null;
+    public void insertBatch(List<Map<String, Object>> list) {
+        for (Map<String, Object> a : list) {
+            LocalDate date = null;
+            LocalTime time = null;
 
-                for (Map.Entry<String, Object> entry : a.entrySet()) {
-                    String key = entry.getKey();
-                    Object value = entry.getValue();
+            for (Map.Entry<String, Object> entry : a.entrySet()) {
+                String key = entry.getKey();
+                Object value = entry.getValue();
 
-                    if ("date".equals(key)) {
-                        date = LocalDate.parse((String) value);
-                    } else if ("time".equals(key)) {
-                        time = LocalTime.parse((String) value);
-                    }
-                }
-
-                // date, time 둘 다 null이 아닐 때만 DB 저장
-                if (date != null && time != null) {
-                    jobReserveSqlMapper.testRecord(date, time);
-                } else {
-                    // 로그 찍거나 에러 던질 수도 있음
-                    System.err.println("date 또는 time 누락: " + a);
+                if ("date".equals(key)) {
+                    date = LocalDate.parse((String) value);
+                } else if ("time".equals(key)) {
+                    time = LocalTime.parse((String) value);
                 }
             }
-        }
 
+            // date, time 둘 다 null이 아닐 때만 DB 저장
+            if (date != null && time != null) {
+                jobReserveSqlMapper.testRecord(date, time);
+            } else {
+                // 로그 찍거나 에러 던질 수도 있음
+                System.err.println("date 또는 time 누락: " + a);
+            }
+        }
+    }
+
+    // 강의실 Dto
+    public JobRoomDto getRoomDtoService(int id){
+        return jobReserveSqlMapper.getRoomDto(id);
+    }
+
+    // 건물Dto 찾기
+    public JobBuildingDto getBuildingDtoService(int id){
+        return jobReserveSqlMapper.getBuildingDto(id);
+    }
+
+    // 단과대
+    public String getCollegeNameService(int id){
+        return jobReserveSqlMapper.getCollegeDto(id);
+    }
   
 
 }
