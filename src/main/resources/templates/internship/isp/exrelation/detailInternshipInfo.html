@@ -102,6 +102,21 @@
             transition: all 0.15s ease;
             padding: 0.3em 0.6em;
         }
+        
+        .sideNavi{
+            width: 16em;
+        }
+
+        .content{
+            width: calc(1440px - 16em);
+            /* 가운데 정렬 */
+            margin: 0 auto;
+        }
+
+        .wrapper {
+            min-width: 1440px;
+            margin: 0 auto;
+        }
 
 
     </style>
@@ -135,8 +150,6 @@
                     </div>
                 </div>
                 <div class="row">
-                    <!-- 본문 왼쪽 여백 -->
-                    <div class="col-1"></div>
 
                     <!-- 본문 표 -->
                     <div class="col">
@@ -148,9 +161,10 @@
                         </div>
                         
                         <!-- 정보 시작 -->
-                        <div class="row">
-                            <div class="col-4" style="border: solid 1px black; height: 10em;">
-                                <span>로고</span>
+                        <div class="row" th:each="list : ${recruitList}">
+                            <div class="col-4 p-0" style="border: solid 1px black; height: 10em;">
+                                <img th:src="|/uploadFiles/${list.internshipExRelationDto.logoImage}|" style="width: 100%; height: 100%;">
+                                 <!-- <pre th:text="${list.ispRecruitDto}"></pre> -->
                             </div>
                             <!-- 로고 옆 왼쪽 줄 -->
                             <div class="col-4">
@@ -160,7 +174,7 @@
                                         <span>실습명</span>
                                     </div>
                                     <div class="col-auto text-center mx-2 py-1 fw-bold">
-                                        <span>같이 배우는 java</span>
+                                        <span th:text="${list.ispRecruitDto.title}"></span>
                                     </div>
                                 </div>
                                 <div class="row mb-1">
@@ -168,7 +182,7 @@
                                         <span>모집전공</span>
                                     </div>
                                     <div class="col-auto text-center mx-2 py-1 fw-bold">
-                                        <span>컴퓨터공학과</span>
+                                        <span th:text="${list.ispRecruitDto.major}"></span>
                                     </div>
                                 </div>
                             </div>
@@ -180,7 +194,9 @@
                                         <span>실습기간</span>
                                     </div>
                                     <div class="col-auto text-center mx-2 py-1 fw-bold">
-                                        <span>2024-12-05 ~ 2024-12-28</span>
+                                        <span th:text="${list.ispRecruitDto.startDate}"></span>
+                                        <span> ~ </span>
+                                        <span th:text="${list.ispRecruitDto.endDate}"></span>
                                     </div>
                                 </div>
                                 <div class="row mb-1">
@@ -188,7 +204,8 @@
                                         <span>모집인원</span>
                                     </div>
                                     <div class="col-auto text-center mx-2 py-1 fw-bold">
-                                        <span>10명</span>
+                                        <span th:text="${list.ispRecruitDto.recruitCount}"></span>
+                                        <span>명</span>
                                     </div>
                                 </div>
                             </div>
@@ -197,8 +214,6 @@
 
                     </div>
 
-                    <!-- 본문 오른쪽 여백 -->
-                    <div class="col-1"></div>
                 </div>
 
                 <!-- <div class="row">
@@ -279,7 +294,7 @@
                     <div class="col fs-4 my-4 text-center fw-bold">실습학생 정보</div>
                 </div>
                 <div class="row">
-                    <div class="col">
+                    <div class="col" th:each="list : ${recruitList}">
                         <table class="table text-center">
                             <thead class="text-center">
                                 <tr>
@@ -296,31 +311,24 @@
                                 </tr>
                             </thead>
                             <tbody class="text-center">
-                                <tr class="my-2">
-                                    <td>2</td>
-                                    <td>김민제</td>
-                                    <td>550023</td>
-                                    <td>컴퓨터공학과</td>
-                                    <td>3</td>
-                                    <td>1999-04-02</td>
-                                    <td>010-5111-5555</td>
-                                    <td>misdfdsfsdn@naver.com</td>
+                                <tr class="my-2" th:each="student : ${list.get('studentList')}">
+                                    <td th:text="${student.id}"></td>
+                                    <td th:text="${student.name}"></td>
+                                    <td th:text="${student.studentNo}"></td>
+                                    <td>전공값 넣어줘</td>
+                                    <td th:text="${student.grade}"></td>
+                                    <td th:text="${student.birth}"></td>
+                                    <td th:text="${student.phone}"></td>
+                                    <td th:text="${student.email}"></td>
                                     <td>미기재</td>
-                                    <td><a href="#" class="btn btn-sm btn-outline-primary">확인</a></td>
-                                </tr>
-                                <tr class="my-2">
-                                    <td>1</td>
-                                    <td>메르시</td>
-                                    <td>550023</td>
-                                    <td>컴퓨터공학과</td>
-                                    <td>3</td>
-                                    <td>1999-04-02</td>
-                                    <td>010-5111-5555</td>
-                                    <td>min@naver.com</td>
-                                    <td>미기재</td>
-                                    <td><a href="#" class="btn btn-sm btn-outline-primary">확인</a></td>
+                                    <td><a href="#" class="btn btn-sm btn-outline-primary"
+                                        data-bs-toggle="modal" data-bs-target="#studentApplicationModal"
+                                        data-student-id="[[${student.id}]]">확인</a></td>
                                 </tr>
                             </tbody>
+
+
+                            
                         </table>
                     </div>
                 </div>
@@ -339,6 +347,26 @@
 
         <!-- 컨테이너 끝 -->
     </div>
+
+    <!-- 학생 신청서 모달 -->
+    <div class="modal fade" id="studentApplicationModal" tabindex="-1" aria-labelledby="studentApplicationLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable modal-lg">
+        <div class="modal-content" style="border-radius: 0">
+        <div class="modal-header" style="border-bottom: none">
+            <h5 class="modal-title" id="studentApplicationLabel">학생 신청서</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
+        </div>
+        <div class="modal-body">
+            <!-- 여기에 신청서 내용 표시 -->
+            <p>여기에 학생 신청서 정보가 들어갑니다.</p>
+        </div>
+        <div class="modal-footer justify-content-center" style="border: none">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">닫기</button>
+        </div>
+        </div>
+    </div>
+    </div>
+
     <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js"></script>
 
 
