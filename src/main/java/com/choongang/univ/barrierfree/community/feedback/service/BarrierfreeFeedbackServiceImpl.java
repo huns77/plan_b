@@ -34,14 +34,24 @@ public class BarrierfreeFeedbackServiceImpl {
 
     public List<Map<String, Object>> getFeedbackListPage(int offset, int limit, String searchOption,
             String searchWord) {
-            List<Map<String, Object>> dataList = new ArrayList<>();
-            List<BarrierfreeFeedbackDto> feedbackDtoList = feedbackSqlMapper.selectFeedbackListPage(offset, limit, searchOption, searchWord);
+        List<Map<String, Object>> dataList = new ArrayList<>();
+        List<BarrierfreeFeedbackDto> feedbackDtoList = feedbackSqlMapper.selectFeedbackListPage(offset, limit,
+                searchOption, searchWord);
 
-            for(BarrierfreeFeedbackDto feedbackDto : feedbackDtoList) {
-                Map<String, Object> map = new HashMap<>();
-                BfRegisterDisabilityStudentDto studentDto = feedbackSqlMapper.findStudentById(feedbackDto.getStudentId());
-                map.put("studentDto", studentDto);
-                map.put("feedbackDto", feedbackDto);
+        for (BarrierfreeFeedbackDto feedbackDto : feedbackDtoList) {
+            Map<String, Object> map = new HashMap<>();
+
+            // 1단계: feedback의 studentId → 장애학생 테이블 조회
+            BfRegisterDisabilityStudentDto disabilityStudent = feedbackSqlMapper
+                    .findDisabilityStudentById(feedbackDto.getStudentId());
+
+            // 2단계: 장애학생의 findStdId → 일반 학생(Student 테이블) 조회
+            StudentDto student = feedbackSqlMapper.findStudentById(disabilityStudent.getFindStdId());
+
+            // 3단계: 이름만 map에 담기
+            map.put("studentName", student.getName());
+            map.put("feedbackDto", feedbackDto);
+
             dataList.add(map);
         }
 
