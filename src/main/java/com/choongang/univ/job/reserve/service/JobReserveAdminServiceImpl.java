@@ -58,8 +58,9 @@ public class JobReserveAdminServiceImpl {
                             + originalFilename.substring(originalFilename.lastIndexOf("."));
 
             Thumbnails.of(new ByteArrayInputStream(buffer)).scale(1.0).toFile(baseDir + fileName);
-
-            return fileName;
+                // 👉 img_link에 상대경로로 저장하도록 변경
+            String relativePath = "room/" + type + "/" + fileName;
+            return relativePath;
         }  
 
         // 단과대 가져오기

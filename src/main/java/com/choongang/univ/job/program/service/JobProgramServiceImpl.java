@@ -11,9 +11,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.choongang.univ.job.program.dto.JobProgramAttendanceDetailDto;
+import com.choongang.univ.job.program.dto.JobProgramAttendanceDto;
 import com.choongang.univ.job.program.dto.JobProgramAttendanceStatusCodeDto;
 import com.choongang.univ.job.program.dto.JobProgramCategoryDto;
-import com.choongang.univ.job.program.dto.JobProgramDailyLectureDto;
+import com.choongang.univ.job.program.dto.JobProgramDailyLecturePlanDto;
 import com.choongang.univ.job.program.dto.JobProgramDetailImageDto;
 import com.choongang.univ.job.program.dto.JobProgramDto;
 import com.choongang.univ.job.program.dto.JobProgramGradeLevelDto;
@@ -160,16 +161,40 @@ public class JobProgramServiceImpl {
 
     
     // 4.[관리자]출석 상세 관리
-    // 출석 상세 정보 조회
+    // 출석 조회용
+    // 출석 상세 관리 페이지 상단의 프로그램 정보 출력에 사용
+    public JobProgramDto getProgramByProgramId(int programId) {
+        return jobProgramMapper.findProgramByProgramId(programId);
+    }
+
+    // 프로그램 ID 로 전체 회차 조회 (드롭다운에서 회차 선택 시 사용)
+    public List<JobProgramDailyLecturePlanDto> getLectureListByProgramId(int programId) {
+        return jobProgramMapper.findLectureListByProgramId(programId);
+    }
+
+    // 특정 회차 ID 로 단일 회차 정보 조회 (회차 선택 시 각 회차정보 상세출력 시 사용)
+    public JobProgramDailyLecturePlanDto getLectureById(int dailyLectureId) {
+        return jobProgramMapper.findLectureByDailyLectureId(dailyLectureId);
+    }
+
+    // 프로그램 ID 와 회차 ID로 출석 상세 정보 조회
     public List<JobProgramAttendanceDetailDto> getAttendanceDetails(int programId, int dailyLectureId) {
         return jobProgramMapper.findAttendanceDetails(programId, dailyLectureId);
     }
 
-    // 4.[관리자]출석 상세 관리
-    // 출석 출석 회차 정보 조회
-    public List<JobProgramDailyLectureDto> getLectureListByProgramId(int programId) {
-        return jobProgramMapper.findLectureListByProgramId(programId);
-}
+
+    // 출석 저장용
+    public void saveAttendance(List<JobProgramAttendanceDto> attendanceList) {
+        for (JobProgramAttendanceDto dto : attendanceList) {
+            JobProgramAttendanceDto existing = jobProgramMapper.findExistingAttendance(dto.getStudentId(), dto.getDailyLectureId());
+
+            if (existing == null) {
+                jobProgramMapper.insertAttendance(dto); // 신규 출석 데이터 삽입
+            } else {
+                jobProgramMapper.updateAttendance(dto); // 기존 출석 데이터 수정
+            }
+        }
+    }
 
 
 

@@ -91,6 +91,7 @@ public class JobCareerStudentServiceImpl {
         Map<String, Object> resultMap = new HashMap<>();
 
         JobCareerResumeDto resumeDto = jobCareerStudentMapper.findResumeById(resumeId);
+        // StudentDto studentDto = jobCareerStudentMapper.findStudentInfo(resumeDto.getStudentId());
         JobCareerRecruitmentPostingDto recruitmentDto = jobCareerStudentMapper.findRecruitmetById(recruitmentId);
 
         String resumeTitle = resumeDto.getTitle();
@@ -98,6 +99,9 @@ public class JobCareerStudentServiceImpl {
 
         resultMap.put("resumeTitle", shorten(resumeTitle));
         resultMap.put("recruitmentTitle", shorten(recruitmentTitle));
+        // resultMap.put("studentDto", studentDto);
+        resultMap.put("resumeDto", resumeDto);
+        resultMap.put("recruitmentDto", recruitmentDto);
 
         return resultMap;
     }
@@ -105,6 +109,17 @@ public class JobCareerStudentServiceImpl {
     private String shorten(String text) {
         if (text == null) return "";
         return text.length() > 15 ? text.substring(0, 15) + "..." : text;
+    }
+
+    public void registerApplication(int resumeId, int recruitmentId) {
+        System.out.println(resumeId);
+        System.out.println(recruitmentId);
+        jobCareerStudentMapper.registerApplication(resumeId, recruitmentId);
+    }
+
+    // 특정 공고 상세 조회
+    public Map<String,Object> findRecruitmentDetailInfoById(int recruitmentId) {
+        return jobCareerStudentMapper.findRecruitmentDetailInfoById(recruitmentId);
     }
 
 

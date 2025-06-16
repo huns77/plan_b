@@ -190,4 +190,18 @@ public class JobCareerStudentController {
         return "job/career/student/companyInfoPage";
     }
 
+    @RequestMapping("recruitmentDetailPage")
+    public String recruitmentDetailPage(
+        Model model,
+        @RequestParam("recruitmentId") int recruitmentId
+    ) {
+        Map<String,Object> recruitmentData = jobCareerStudentService.findRecruitmentDetailInfoById(recruitmentId);
+        System.out.println(recruitmentData);
+        model.addAttribute("recruitmentData", recruitmentData);
+        return "job/career/student/recruitmentDetailPage";
+    }
+
+
+
+
 }

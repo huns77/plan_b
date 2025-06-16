@@ -22,10 +22,13 @@ public class CounselAdminController {
     private AdminConsultService adminConsultService;
 
     @RequestMapping("consultList")
-    public String consultList(HttpSession session, Model model){
+    public String consultList(Model model){
         List<AdminConsultListDto> consultList = adminConsultService.getAllconsultListForAdmin();
         model.addAttribute("consultList", consultList);
-        // List<CounselRequestSaveDto> counselLists = 
+        System.out.println("consultList size : " + consultList.size());
+        for (AdminConsultListDto dto : consultList) {
+            System.out.println(dto);
+        }
         return "job/consult/admin/consultList";
     }
 }
