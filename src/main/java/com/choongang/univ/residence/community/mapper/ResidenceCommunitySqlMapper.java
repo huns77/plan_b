@@ -61,6 +61,12 @@ public interface ResidenceCommunitySqlMapper {
 
     public void editArticleOn3rdBoardByArticleId(ResidenceCommunityArticleOf3rdBoardDto residenceCommunityArticleOf3rdBoardDto);
 
+    public void deleteArticleOn1stBoardByArticleId(int articleId);
+
+    public void deleteArticleOn2ndBoardByArticleId(int articleId);
+
+    public void deleteArticleOn3rdBoardByArticleId(int articleId);
+
 }
 
 // [ explanations ]

@@ -74,6 +74,13 @@ public class ResidenceCommunityController {
 
     //
 
+    @RequestMapping("editMyProfile")
+    public String editMyProfile() {
+
+        return "residence/community/residenceCommunityEditMyProfile";
+
+    }
+
     @RequestMapping("registerUserPage")
     public String registerUserPage() {
 
@@ -438,6 +445,13 @@ public class ResidenceCommunityController {
 
     //
 
+    @RequestMapping("editMyProfileProcess")
+    public String editMyProfileProcess() {
+
+        return "redirect:/residence/community/mainPage";
+
+    }
+
     @RequestMapping("writeArticleProcess")
     public String writeArticleProcess(
         @RequestParam("residenceCommunityUserId") int residenceCommunityUserId,
@@ -615,7 +629,23 @@ public class ResidenceCommunityController {
     // 글을 수정한 후, 해당 boardId 게시판으로 리다이렉트
 
     @RequestMapping("deleteArticleProcess")
-    public String deleteArticleProcess(@RequestParam("boardId") int boardId) {
+    public String deleteArticleProcess(
+        @RequestParam("boardId") int boardId, @RequestParam("articleId") int articleId
+    ) {
+
+        if (boardId == 1) {
+
+            residenceCommunityService.deleteArticleOn1stBoardByArticleId(articleId);
+
+        } else if (boardId == 2) {
+
+            residenceCommunityService.deleteArticleOn2ndBoardByArticleId(articleId);
+
+        } else if (boardId == 3) {
+
+            residenceCommunityService.deleteArticleOn3rdBoardByArticleId(articleId);
+
+        }
 
         return "redirect:/residence/community/boardPage?boardId=" + boardId;
 
