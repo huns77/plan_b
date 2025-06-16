@@ -16,7 +16,8 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.choongang.univ.job.program.dto.JobProgramAttendanceDetailDto;
-import com.choongang.univ.job.program.dto.JobProgramDailyLectureDto;
+import com.choongang.univ.job.program.dto.JobProgramAttendanceFormDto;
+import com.choongang.univ.job.program.dto.JobProgramDailyLecturePlanDto;
 import com.choongang.univ.job.program.dto.JobProgramDto;
 import com.choongang.univ.job.program.service.JobProgramServiceImpl;
 import com.choongang.univ.portal.auth.service.MemberRegisterService;
@@ -155,49 +156,51 @@ public class JobProgramAdminController {
 
 
         
-    // 4.[관리자]출석 상세 관리
-    // 출석 상세 정보 조회
+    // 4. [관리자] 출석 상세 관리
+    // 츨석 조회용
+    // 출석 상세 페이지 진입 및 회차 선택 시 데이터 조회
     @RequestMapping("showAttendanceDetailPage")
-    public String showAttendanceDetailPage(@RequestParam("programId") int programId,
-                                       @RequestParam(value = "dailyLectureId", required = false) Integer dailyLectureId,
-                                       Model model) {
-        // 1. 프로그램 정보
+    public String showAttendanceDetailPage(
+            @RequestParam("programId") int programId,
+            @RequestParam(value = "dailyLectureId", required = false) Integer dailyLectureId,
+            Model model) {
+
+        // 1. 프로그램 기본 정보
         JobProgramDto program = jobProgramService.getProgramById(programId);
         model.addAttribute("program", program);
         model.addAttribute("programId", programId);
-        model.addAttribute("dailyLectureId", dailyLectureId);
 
-        // 2. 회차 목록 추가
-        List<JobProgramDailyLectureDto> lectureList = jobProgramService.getLectureListByProgramId(programId);
-        model.addAttribute("lectureList", lectureList);   
+        // 2. 회차 목록 (드롭다운용)
+        List<JobProgramDailyLecturePlanDto> lectureList = jobProgramService.getLectureListByProgramId(programId);
+        model.addAttribute("lectureList", lectureList);
 
-        // 3. 회차 선택 시에만 상세 출석 데이터 추가
+        // 3. 회차 선택된 경우 → 해당 회차 상세 + 출석 데이터 조회
         if (dailyLectureId != null) {
-            List<JobProgramAttendanceDetailDto> attendanceList = jobProgramService.getAttendanceDetails(programId, dailyLectureId);
-            model.addAttribute("attendanceList", attendanceList);
-        }
-        return "job/program/admin/showAttendanceDetailPage"; // HTML 파일명
-    }
+            // 3-1. 선택된 회차의 강의 정보
+            JobProgramDailyLecturePlanDto selectedLecture = jobProgramService.getLectureById(dailyLectureId);
+            model.addAttribute("selectedLecture", selectedLecture);
 
-
-    // 4.[관리자]출석 상세 관리
-    // 출석 출석 회차 정보 조회
-    @RequestMapping("showAttendanceDetailRoundSelector")
-    public String showAttendanceDetailRoundSelector(@RequestParam("programId") int programId,
-                                        @RequestParam(value = "dailyLectureId", required = false) Integer dailyLectureId,
-                                        Model model) {
-
-        model.addAttribute("programId", programId);
-        model.addAttribute("lectureList", jobProgramService.getLectureListByProgramId(programId));
-
-        // 회차 선택 전에는 조회 안 함
-        if (dailyLectureId != null) {
+            // 3-2. 선택된 회차의 출석 상세 정보
             List<JobProgramAttendanceDetailDto> attendanceList = jobProgramService.getAttendanceDetails(programId, dailyLectureId);
             model.addAttribute("attendanceList", attendanceList);
         }
 
-        return "admin/attendanceDetailPage";
+        return "job/program/admin/showAttendanceDetailPage";
     }
+
+    // 출석 저장용
+    @RequestMapping("saveAttendance")
+    public String saveAttendance(
+            @ModelAttribute JobProgramAttendanceFormDto form,
+            RedirectAttributes redirectAttributes
+    ) {
+        jobProgramService.saveAttendance(form.getAttendanceList());
+
+        redirectAttributes.addAttribute("programId", form.getProgramId());
+        redirectAttributes.addAttribute("dailyLectureId", form.getDailyLectureId());
+        return "redirect:/job/program/admin/showAttendanceDetailPage";
+    }
+
 
 
 }
