@@ -40,7 +40,8 @@ public class BarrierfreeFeedbackServiceImpl {
 
         for (BarrierfreeFeedbackDto feedbackDto : feedbackDtoList) {
             Map<String, Object> map = new HashMap<>();
-
+            boolean isAnswered = feedbackSqlMapper.existsAnswerByFeedbackId(feedbackDto.getId());
+            
             // 1단계: feedback의 studentId → 장애학생 테이블 조회
             BfRegisterDisabilityStudentDto disabilityStudent = feedbackSqlMapper
                     .findDisabilityStudentById(feedbackDto.getStudentId());
@@ -51,6 +52,7 @@ public class BarrierfreeFeedbackServiceImpl {
             // 3단계: 이름만 map에 담기
             map.put("studentName", student.getName());
             map.put("feedbackDto", feedbackDto);
+            map.put("isAnswered", isAnswered); // true/false
 
             dataList.add(map);
         }

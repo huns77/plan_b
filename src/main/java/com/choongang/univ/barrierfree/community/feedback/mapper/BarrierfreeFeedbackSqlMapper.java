@@ -33,4 +33,8 @@ public interface BarrierfreeFeedbackSqlMapper {
 	public void insertFeedbackAttachment(FeedbackAttachmentDto attachmentDto);
 
 	public List<FeedbackAttachmentDto> selectAttachmentsByFeedbackId(@Param("feedbackId") int feedbackId);
+
+    public boolean existsAnswerByFeedbackId(@Param("feedbackId") int feedbackId);
+
+
 }
