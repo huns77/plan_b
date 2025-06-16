@@ -17,6 +17,6 @@ public class HospDxDto {
     private String dx;
     private String followPlan;
     private String guide;
-    private String exComment;
+    private String comment;
     private LocalDateTime createdAt;
 }

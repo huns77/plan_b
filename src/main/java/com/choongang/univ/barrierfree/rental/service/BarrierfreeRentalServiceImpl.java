@@ -14,7 +14,6 @@ import java.util.UUID;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
-import org.springframework.web.bind.annotation.RequestParam;
 
 import com.choongang.univ.barrierfree.rental.dto.BfRentalEquipmentCategoryDto;
 import com.choongang.univ.barrierfree.rental.dto.BfRentalEquipmentDto;

@@ -8,7 +8,7 @@ import lombok.Data;
 @Data
 public class LeAssignmentSubmissionDto {
     private Integer id;
-    private Integer enrollmentId;
+    private Integer studentId;
     private Integer assignmentId;
     private String answer;
     private Integer receivedScore;

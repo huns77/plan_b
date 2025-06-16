@@ -57,12 +57,38 @@ public class ResidenceConvenienceService {
     }
 
     public List<Map<String, Object>> getConvenienceListByCategory(int categoryId) {
-        return repo.getConvenienceListByCategory(categoryId);
+        List<Map<String, Object>> resultList = new ArrayList<>();
+
+        List<ResidenceConvenienceDto> list = repo.getConveniencesByCategory(categoryId);
+        for (ResidenceConvenienceDto dto : list) {
+            Map<String, Object> map = new HashMap<>();
+            int id = dto.getId();
+
+            map.put("id", id);
+            map.put("name", dto.getName());
+            map.put("address", dto.getAddress());
+            map.put("latitude", dto.getLatitude());
+            map.put("longitude", dto.getLongitude());
+
+            List<String> images = repo.getTopImagesByConvenienceId(id);
+            map.put("images", images);
+
+            ResidenceConvenienceReviewDto review = repo.getLatestReviewByConvenienceId(id);
+            map.put("latestReview", review);
+
+            // ⭐ 평균 평점 추가
+            Double avgRate = repo.getAverageRateByConvenienceId(id);
+            map.put("avgRate", avgRate != null ? avgRate : 0.0);
+
+            resultList.add(map);
+        }
+
+        return resultList;
     }
+
 
     public Map<String, Object> getFacilityDetailById(int id) {
         Map<String, Object> result = repo.findDetailById(id);
-        System.out.println("** getFacilityDetailById : "+result);
         List<String> images = repo.getImagesByConvenienceId(id); // 최대 2개
         result.put("images", images);
         return result;

@@ -44,4 +44,12 @@ public interface ResidenceConvenienceSqlMapper {
     public int getCategoryIdByConvenienceId(int convenienceId);
 
     public String getStudentNameById(int studentId);
+
+    public List<String> getTopImagesByConvenienceId(int id);
+
+    public ResidenceConvenienceReviewDto getLatestReviewByConvenienceId(int id);
+
+    public List<ResidenceConvenienceDto> getConveniencesByCategory(int categoryId);
+
+    public double getAverageRateByConvenienceId(int id);
 }
