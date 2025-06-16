@@ -1,0 +1,47 @@
+package com.choongang.univ.job.reserve.mapper;
+
+import java.util.List;
+import java.util.Map;
+
+import org.apache.ibatis.annotations.Mapper;
+
+import com.choongang.univ.job.reserve.dto.JobBuildingDto;
+import com.choongang.univ.job.reserve.dto.JobCollegeDto;
+import com.choongang.univ.job.reserve.dto.JobRoomDto;
+import com.choongang.univ.job.reserve.dto.JobRoomImageDto;
+
+@Mapper
+public interface JobResereveAdminSqlMapper {
+
+    // 단과대 카테고리 가져오기
+    public List<JobCollegeDto> findAllColleges();
+
+    // 단과대기반 건물찾기
+    public List<JobBuildingDto> selectBuildingsByCollegeId(int collegeId);
+
+    // 건물 기반 단과대명 찾기
+    public String selectCollegeNameByBuildingId(int buildingId);
+
+    // 강의실 정보 입력
+    public void insertRoom(JobRoomDto jobRoomDto);
+
+    // 강의실 이미지 등록
+    public void updateRoomImage(JobRoomDto jobRoomDto);
+
+    // 강의실  상세 이미지 입력
+    public void insertRoomImage(JobRoomImageDto jobRoomImageDto);
+
+    // 건물 검색 카테고리 단과대id로 건물찾기
+    public List<JobBuildingDto> getBuildingByCollegeId(int collegeId);
+
+    // 강의실 검색 카테고리 건물id로 강의실찾기
+    public List<JobRoomDto> getRoomsByBuildingMapper(int buildingId);
+
+    // selectList
+    public List<Map<String,Object>> selectRoomWithBuilding(Map<String, Object> params);
+
+    // 타임리프로 가져올 기본 강의실 정보
+    public List<Map<String,Object>> roomListAndBuildingName();
+}
+
+

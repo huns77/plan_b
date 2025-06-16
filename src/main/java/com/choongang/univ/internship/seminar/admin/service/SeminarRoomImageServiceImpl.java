@@ -9,12 +9,15 @@ import com.choongang.univ.internship.seminar.admin.mapper.SeminarAdminSqlMapper;
 import com.choongang.univ.internship.seminar.dto.InternshipSeminarDto;
 import com.choongang.univ.internship.seminar.dto.InternshipSeminarRoomDto;
 import com.choongang.univ.internship.seminar.dto.InternshipSeminarRoomImgDto;
+import com.choongang.univ.internship.seminar.exrelation.mapper.SeminarSqlMapper;
 @Service
 public class SeminarRoomImageServiceImpl {
 
     @Autowired
     private SeminarAdminSqlMapper seminarAdminSqlMapper;
 
+    @Autowired
+    private SeminarSqlMapper seminarSqlMapper;
     // 이미지 저장
     public void saveImage(int seminarRoomId, String imageUrl){
         InternshipSeminarRoomImgDto dto = new InternshipSeminarRoomImgDto();
@@ -32,7 +35,13 @@ public class SeminarRoomImageServiceImpl {
     public List<InternshipSeminarRoomDto> getAllSeminarRooms() {
         return seminarAdminSqlMapper.selectAllSeminarRooms();
     }
+    public void updateRoomImage(int seminarRoomId, String roomImg) {
+        seminarAdminSqlMapper.updateRoomImage(seminarRoomId, roomImg);
+    }
 
+    public int seminarRoomCapacity(int id){
+        return seminarSqlMapper.seminarRoomCapacity(id);
+    }
 
 
 }

@@ -16,6 +16,68 @@
         }
     </style>
 
+    <script>
+        const urlParam = new URL(window.location.href).searchParams;
+        const studentId = urlParam.get("studentId");
+        const enrollmentId = urlParam.get("enrollmentId");
+
+        window.addEventListener("DOMContentLoaded", () => {
+            // showExamList();
+        });
+
+        function showExamList() {
+            fetch(`/api/exRelation/lifeEduStudent/getLectureExam?enrollmentId=${enrollmentId}`)
+                .then(response => response.json())
+                .then(json => {
+                    const examList = document.getElementById("examList");
+                    examList.innerHTML = "";
+
+                    for(examData of json) {
+                        const examWrapper = document.querySelector("#templete1 .examWrapper").cloneNode(true);
+
+                        const examTitle = examWrapper.querySelector(".examTitle");
+                        examTitle.innerText = examData.title;
+
+                        const examStartDate = examWrapper.querySelector(".examStartDate");
+                        const startDateCreatedAt = new Date(examData.startTime);
+
+                        const startFormattedDate = `${String(startDateCreatedAt.getFullYear()).slice(2)}.${String(startDateCreatedAt.getMonth() + 1)
+                            .padStart(2, '0')}.${String(startDateCreatedAt.getDate()).padStart(2, '0')}`;
+                        examStartDate.innerText = startFormattedDate;
+
+                        const examEndDate = examWrapper.querySelector(".examEndDate");
+                        const endDateCreatedAt = new Date(examData.endTime);
+
+                        const endFormattedDate = `${String(endDateCreatedAt.getFullYear()).slice(2)}.${String(endDateCreatedAt.getMonth() + 1)
+                            .padStart(2, '0')}.${String(endDateCreatedAt.getDate()).padStart(2, '0')}`;
+                        examEndDate.innerText = endFormattedDate;
+
+                        // 강의 신청
+                        const examButton = examWrapper.querySelector(".examButton");
+                        examButton.setAttribute("onclick", `showDetailExamPage(${examData.id})`);
+                        
+                        examList.appendChild(examWrapper);
+                    }
+
+                });
+        }
+
+        function showDetailExamPage(id) {
+            location.href=`/exRelation/lifeEduStudent/education/classroom/examPage?examId=${id}`;
+        }
+
+        function clickExam() {
+            document.getElementById("examList").style.display = "block";
+            // document.getElementById("lectureInProgressList").style.display = "none";
+            // document.getElementById("lectureCompletedList").style.display = "none";
+
+            showExamList();
+        }
+
+        
+
+    </script>
+
 </head>
 <body>
 
@@ -61,8 +123,9 @@
             <div class="row gx-0">
                 <div class="col-1"></div>
                 <div class="col">
-                    <div class="row mt-3 fw-bold fs-4">
-                        <div class="col" th:text="${classroomData.leLectureDto.title}"></div>
+                    <div class="row mt-3 fw-bold fs-3">
+                        <div class="col-auto pe-0" th:text="${classroomData.leLectureDto.title}"></div>
+                        <div class="col">- 홈</div>
                     </div>
 
                     <div class="row text-center mt-3">
@@ -79,7 +142,7 @@
                         <div class="col">
                             과제
                         </div>
-                        <div class="col">
+                        <div class="col" onclick="clickExam()">
                             시험
                         </div>
                         <div class="col">
@@ -90,8 +153,40 @@
                         </div>
                     </div>
 
-                    <div class="row">
-                        
+                    <!-- 시험 -->
+                    <div class="row mt-2">
+                        <div class="col" id="examList">
+
+                        </div>
+                    </div>
+
+                    <div id="templete1" class="d-none">
+                        <div class="row examWrapper">
+                            <div class="col">
+                                <div class="row examDataRow mt-2">
+                                    <div class="col">
+                                        <div class="row rounded-1 border py-2" style="border-color: #bebebe;">
+                                            <div class="col">
+                                                <div class="row">
+                                                    <!-- <div class="col-auto lectureName"></div> -->
+                                                    <!-- (<div class="col-auto lectureSectionId"></div>) -->
+                                                    <div class="col examTitle"></div>
+                                                    <div class="col-auto examStartDate"></div>
+                                                    <div class="col-auto">~</div>
+                                                    <div class="col-auto examEndDate"></div>
+                                                </div>
+                                                <!-- <div class="row">
+                                                    <div class="col lecturerName"></div>
+                                                </div> -->
+                                            </div>
+                                            <div class="col-auto text-end d-flex align-items-center">
+                                                <span class="examButton">시험</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
 
                 </div>

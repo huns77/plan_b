@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="kr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet">
+    <title>관리자 페이지</title>
+    <script src="/residence/manage/js/temp.js"></script>
+    <script>
+        function getApplications() {
+            const year = document.getElementById("selectYear").value;
+            const term = document.getElementById("selectTerm").value;
+            const scheduleId = document.getElementById("selectSchedule").value;
+            const roomTypeId = document.getElementById("selectRoomType").value;
+
+            const params = new URLSearchParams({
+                year: year,
+                term: term,
+                scheduleId: scheduleId,
+                roomTypeId: roomTypeId,
+                applicationStatus: "서류확인"
+            }).toString();
+
+            return fetch(`/api/residence/manage/applications?${params}`, {
+                method: "get"
+            }).then(res => res.json())
+                .then(json => json.result);
+        }
+
+        function renderApplications(list) {
+            const tbody = document.querySelector("#tableApplications tbody");
+            tbody.innerHTML = "";
+
+            list.forEach(item => {
+                const tr = document.querySelector("#template .trApplication").cloneNode(true);
+
+                tr.querySelector(".inputCheckbox").value = item.id;
+                tr.querySelector(".tdId").innerText = item.id;
+                tr.querySelector(".tdYear").innerText = item.year;
+                tr.querySelector(".tdTerm").innerText = item.term;
+                tr.querySelector(".tdName").innerText = item.name;
+                tr.querySelector(".tdRoomTypeName").innerText = item.roomTypeName;
+
+                tr.querySelector(".tdGpaScore").innerText = item.gpaScore;
+                tr.querySelector(".tdDistanceScore").innerText = item.distanceScore;
+
+                tr.querySelector(".tdApplicationPassed").innerText = item.applicationPassed;
+                switch (item.applicationPassed) {
+                    case "합격":
+                        tr.querySelector(".tdApplicationPassed").classList.add("text-primary");
+                        break;
+                    case "불합격":
+                        tr.querySelector(".tdApplicationPassed").classList.add("text-danger");
+                        break;
+                    case "신청":
+                        tr.querySelector(".tdApplicationPassed").classList.add("text-secondary");
+                        break;
+                }
+
+                tr.querySelector(".tdCreatedAt").innerText = formatDate(item.createdAt);
+
+                tr.querySelector(".aShowApplication").addEventListener("click", () => {
+                    showModal(item.id);
+                });
+
+                tbody.appendChild(tr);
+            });
+
+            updateCheckAllCheckboxState();
+        }
+
+        function updateCheckAllCheckboxState() {
+            const checkAll = document.getElementById("inputCheckboxCheckAll");
+            const checkboxes = document.querySelectorAll("#tableApplications .inputCheckbox");
+
+            if (checkboxes.length === 0) {
+                checkAll.checked = false;
+                checkAll.indeterminate = false;
+                return;
+            }
+
+            const allChecked = [...checkboxes].every(cb => cb.checked);
+            const anyChecked = [...checkboxes].some(cb => cb.checked);
+
+            checkAll.checked = allChecked;
+            checkAll.indeterminate = !allChecked && anyChecked;
+        }
+
+        function getApplication(id) {
+            return fetch(`/api/residence/manage/application/${id}`, {
+                method: "get"
+            }).then(res => res.json())
+                .then(json => json.result);
+        }
+
+        function showModal(id) {
+            getApplication(id).then(data => {
+                const applicationModal = document.getElementById("applicationModal");
+
+                applicationModal.querySelector(".inputName").value = data.name;
+                applicationModal.querySelector(".inputStudentNo").value = data.studentNo;
+                applicationModal.querySelector(".inputMajorName").value = data.majorName;
+                applicationModal.querySelector(".inputSubMajorName").value = data.subMajorName;
+                applicationModal.querySelector(".inputGrade").value = data.grade;
+                applicationModal.querySelector(".inputBirth").value = data.birth;
+                applicationModal.querySelector(".inputGender").value = data.gender;
+                applicationModal.querySelector(".inputEmail").value = data.email;
+                applicationModal.querySelector(".inputPhone").value = data.phone;
+                applicationModal.querySelector(".inputAddress").value = data.address;
+                applicationModal.querySelector(".textareaRequirement").value = data.requirement;
+
+                const modalInstance = bootstrap.Modal.getOrCreateInstance("#applicationModal");
+                modalInstance.show();
+            });
+        }
+
+        // TODO: 비동기에서 동기로 변경해야함 (네트워크 이슈)
+        async function editApplication(status) {
+            const applications = document.querySelectorAll("#tableApplications .inputCheckbox:checked");
+            const ids = [...applications].map(checkbox => checkbox.value);
+
+            const param = {
+                applicationPassed: status
+            };
+
+            const editPromises = ids.map(id =>
+                fetch(`/api/residence/manage/application/${id}`, {
+                    method: "put",
+                    headers: {"Content-Type": "application/json"},
+                    body: JSON.stringify(param)
+                }).then(res => res.json())
+            );
+
+            await Promise.all(editPromises);
+
+            getApplications().then((list) => {
+                renderApplications(list);
+            });
+        }
+
+        window.addEventListener("DOMContentLoaded", () => {
+            getApplications().then((list) => {
+                renderApplications(list);
+            });
+
+            document.addEventListener("change", (event) => {
+                if (event.target.matches("#selectYear, #selectTerm, #selectSchedule, #selectRoomType")) {
+                    getApplications().then((list) => {
+                        renderApplications(list);
+                    });
+                }
+            });
+
+            document.getElementById("buttonApplicationConfirmed").addEventListener("click", () => {
+                editApplication("합격");
+            });
+            document.getElementById("buttonApplicationIneligible").addEventListener("click", () => {
+                editApplication("불합격");
+            });
+            document.getElementById("buttonApplicationUnconfirmed").addEventListener("click", () => {
+                editApplication("신청");
+            });
+
+            const inputCheckboxCheckAll = document.getElementById("inputCheckboxCheckAll");
+            inputCheckboxCheckAll.addEventListener("change", (e) => {
+                const checkboxes = document.querySelectorAll("#tableApplications .inputCheckbox");
+                checkboxes.forEach(cb => cb.checked = e.target.checked);
+                updateCheckAllCheckboxState();
+            });
+
+            const tbodyApplications = document.querySelector("#tableApplications tbody");
+            tbodyApplications.addEventListener("change", (event) => {
+                if (event.target.classList.contains("inputCheckbox")) {
+                    updateCheckAllCheckboxState();
+                }
+            });
+        });
+    </script>
+</head>
+<body class="vh-100 d-flex flex-column">
+    <div th:replace="~{residence/manage/common/header::residenceAdminHeader}"></div>
+
+    <div class="container-fluid flex-grow-1 overflow-hidden">
+        <div class="row h-100 flex-nowrap">
+            <div th:replace="~{residence/manage/common/sidebar::residenceAdminSidebar}"></div>
+
+            <main class="col py-3 h-100 overflow-auto">
+                <div class="container-fluid" style="width: 1440px">
+                    <div class="row mb-3">
+                        <div class="col-auto">운영년도:</div>
+                        <div class="col-auto">
+                            <select id="selectYear">
+                                <option value="">전체</option>
+                                <option th:each="year : ${years}"
+                                        th:text="${year}"></option>
+                            </select>
+                        </div>
+                        <div class="col-auto">운영구간:</div>
+                        <div class="col-auto">
+                            <select id="selectTerm">
+                                <option value="">전체</option>
+                                <option>1학기</option>
+                                <option>2학기</option>
+                                <option>계절학기(여름)</option>
+                                <option>계절학기(겨울)</option>
+                            </select>
+                        </div>
+                        <div class="col-auto">모집일정명:</div>
+                        <div class="col-auto">
+                            <select id="selectSchedule">
+                                <option value="">전체</option>
+                                <option th:each="schedule : ${schedules}" th:text="${schedule.name}"
+                                        th:value="${schedule.id}"></option>
+                            </select>
+                        </div>
+                        <div class="col-auto">인실:</div>
+                        <div class="col-auto">
+                            <select id="selectRoomType">
+                                <option value="">전체</option>
+                                <option th:each="roomType : ${roomTypes}" th:value="${roomType.id}"
+                                        th:text="|${roomType.capacity}인실 (${roomType.gender})|"></option>
+                            </select>
+                        </div>
+                        <!--                        <div class="col"></div>-->
+                        <!--                        <div class="col-auto">-->
+                        <!--                            <table id="tableRoomAssigns"-->
+                        <!--                                   class="table table-bordered text-center align-middle">-->
+                        <!--                                <thead class="table-light">-->
+                        <!--                                <tr>-->
+                        <!--                                    <th>모집정원</th>-->
+                        <!--                                    <th>선발인원</th>-->
+                        <!--                                    <th>배정인원</th>-->
+                        <!--                                    <th>공석</th>-->
+                        <!--                                </tr>-->
+                        <!--                                </thead>-->
+                        <!--                                <tbody>-->
+                        <!--                                <tr>-->
+                        <!--                                    <td id="tdCapacity">0</td>-->
+                        <!--                                    <td id="tdPassedCount">0</td>-->
+                        <!--                                    <td id="tdAssignedCount">0</td>-->
+                        <!--                                    <td id="tdRemainCount">0</td>-->
+                        <!--                                </tr>-->
+                        <!--                                </tbody>-->
+                        <!--                            </table>-->
+                        <!--                        </div>-->
+                    </div>
+
+                    <div class="row mb-3 justify-content-end">
+                        <div class="col-auto">
+                            <button id="buttonApplicationConfirmed" class="btn btn-outline-primary">합격</button>
+                        </div>
+                        <div class="col-auto">
+                            <button id="buttonApplicationIneligible" class="btn btn-outline-danger">불합격</button>
+                        </div>
+                        <div class="col-auto">
+                            <button id="buttonApplicationUnconfirmed" class="btn btn-outline-secondary">초기화</button>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table id="tableApplications"
+                               class="table table-bordered table-hover text-center align-middle">
+                            <thead class="table-light">
+                            <tr>
+                                <th><input type="checkbox" id="inputCheckboxCheckAll"></th>
+                                <th>입사신청번호</th>
+                                <th>운영년도</th>
+                                <th>운영구간</th>
+                                <th>이름</th>
+                                <th>희망인실</th>
+                                <th>성적배점</th>
+                                <th>거리배점</th>
+                                <th>지원상태</th>
+                                <th>접수서류</th>
+                                <th>신청일</th>
+                            </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <div id="template" class="d-none">
+        <table>
+            <tr class="trApplication">
+                <td><input type="checkbox" class="inputCheckbox"/></td>
+                <td class="tdId"></td>
+                <td class="tdYear"></td>
+                <td class="tdTerm"></td>
+                <td class="tdName"></td>
+                <td class="tdRoomTypeName"></td>
+                <td class="tdGpaScore"></td>
+                <td class="tdDistanceScore"></td>
+                <td class="tdApplicationPassed"></td>
+                <td>
+                    <a class="aShowApplication" href="#">🔍</a>
+                </td>
+                <td class="tdCreatedAt"></td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="modal modal-lg fade"
+         id="applicationModal"
+         tabindex="-1"
+    >
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h1 class="modal-title fs-5">입사신청서</h1>
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal"
+                            aria-label="Close"
+                    ></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-4">
+                            <img src="/residence/manage/images/no_image.jpg"
+                                 alt="증명사진"
+                                 style="width: 150px; height: 200px; object-fit: cover"
+                            />
+                        </div>
+
+                        <div class="col">
+                            <div class="row mb-2">
+                                <div class="col">
+                                    <label>이름</label>
+                                    <input type="text"
+                                           class="inputName form-control"
+                                           disabled
+                                    />
+                                </div>
+                                <div class="col">
+                                    <label>학번</label>
+                                    <input type="text"
+                                           class="inputStudentNo form-control"
+                                           disabled
+                                    />
+                                </div>
+                            </div>
+                            <div class="row mb-2">
+                                <div class="col">
+                                    <label>주전공</label>
+                                    <input type="text"
+                                           class="inputMajorName form-control"
+                                           disabled
+                                    />
+                                </div>
+                                <div class="col">
+                                    <label>부전공</label>
+                                    <input type="text"
+                                           class="inputSubMajorName form-control"
+                                           disabled
+                                    />
+                                </div>
+                            </div>
+                            <div class="row mb-2">
+                                <div class="col">
+                                    <label>학년</label>
+                                    <input type="text"
+                                           class="inputGrade form-control"
+                                           disabled
+                                    />
+                                </div>
+                                <div class="col">
+                                    <label>생년월일</label>
+                                    <input type="text"
+                                           class="inputBirth form-control"
+                                           disabled
+                                    />
+                                </div>
+                            </div>
+                            <div class="row mb-2">
+                                <div class="col">
+                                    <label>성별</label>
+                                    <input type="text"
+                                           class="inputGender form-control"
+                                           disabled
+                                    />
+                                </div>
+                                <div class="col">
+                                    <label>이메일</label>
+                                    <input type="email"
+                                           class="inputEmail form-control"
+                                           disabled
+                                    />
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col">
+                                    <label>전화번호</label>
+                                    <input type="text"
+                                           class="inputPhone form-control"
+                                           disabled
+                                    />
+                                </div>
+                                <div class="col">
+                                    <label>현 거주지</label>
+                                    <input type="text"
+                                           class="inputAddress form-control"
+                                           disabled
+                                    />
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col">
+                                    <label>요청사항</label>
+                                    <textarea type="text"
+                                              class="textareaRequirement form-control"
+                                              style="resize: none"
+                                              disabled></textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

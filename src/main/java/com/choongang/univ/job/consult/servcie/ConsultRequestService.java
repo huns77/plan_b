@@ -11,6 +11,7 @@ import com.choongang.univ.job.consult.dto.CounselProcessDto;
 import com.choongang.univ.job.consult.dto.CounselRequestSaveDto;
 import com.choongang.univ.job.consult.dto.CounselTypeDto;
 import com.choongang.univ.job.consult.dto.JobCounselorDto;
+import com.choongang.univ.job.consult.dto.StudentFeedbackDto;
 import com.choongang.univ.job.consult.mapper.JobConsultSqlMapper;
 
 
@@ -44,5 +45,13 @@ public class ConsultRequestService {
         }
         System.out.println("조회된 상담: " + resultList.size());
         return resultList;
+    }
+
+    public void insertStudentFeedback(StudentFeedbackDto studentFeedbackDto){
+        jobConsultSqlMapper.studentFeedbackSubmit(studentFeedbackDto);
+    }
+
+    public List<JobCounselorDto> gettAllCounselors(){
+        return jobConsultSqlMapper.selectAllCounselors();
     }
 }

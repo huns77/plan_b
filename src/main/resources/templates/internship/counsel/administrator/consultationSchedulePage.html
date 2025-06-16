@@ -13,6 +13,12 @@
             fetch("/api/internship/counsel/admin/findCounselScheduleByAdministratorIdProcess")
             .then(response => response.json())
             .then(json => {
+                const today = new Date();
+                const month =document.getElementById("month");
+                if(today.getDate() < 25 ){
+                month.innerText= today.getMonth()+2;}
+                else{ month.innerText= today.getMonth()+3;} 
+
                 const Monday = document.getElementById("Monday");
                 const Tuesday = document.getElementById("Tuesday");
                 const Wednesday = document.getElementById("Wednesday");
@@ -88,234 +94,262 @@
             
         });
     </script>
-    <style>
-        *{
-            color: rgb(20, 20, 20);
-        }
-        body {
-            margin: 0;
-            font-family: 'Pretendard', sans-serif;
+    
+     <style>
+
+
+        /*.container-fluid {*/
+        /*    min-height: 100vh;*/
+        /*    display: flex;*/
+        /*    flex-direction: column;*/
+        /*}*/
+
+        .row.flex-grow-1 {
+            flex-grow: 1;
         }
 
-        .nav-wrapper {
-            position: relative;
+        #sidebar {
+            height: 100vh; /* 기본 높이 보장 */
+            height: 100%;
+            /* background-color: rgb(0, 36, 83);
+            color: white; */
         }
 
-        .top-nav {
-            background-color: #002453;
-            color: white;
-            padding: 1rem 1rem;
-            display: flex;
-            justify-content: space-between;
-            /* align-items: center; */
+        /* 아코디언 버튼에 경계선 제거 */
+        .accordion-button {
+            border: none !important;
+            box-shadow: none !important;
+            /* background-color: rgb(17, 18, 90);
+            color: white; */
         }
 
-        .left-group {
-            display: flex;
-            /* ✅ 하단 정렬 */
-            /* align-items: flex-end;  */
-            align-items: center;
-            font-size: large;
-            gap: 3rem;
+        /* .accordion-button.collapsed::after,
+        .accordion-button:not(.collapsed)::after {
+            filter: brightness(0) invert(1);
+            흰색 아이콘
+        } */
+
+        .accordion-item,
+        .accordion-collapse,
+        .accordion-body,
+        .accordion {
+            border: none !important;
+            box-shadow: none !important;
+            outline: none !important;
         }
 
-        .menu-item {
-            cursor: pointer;
-            font-weight: 500;
+        /* 아코디언 선택 시 색상빼기 */
+        .accordion-button:not(.collapsed) {
+            background-color: #ffffff !important;
+            color: inherit; /* 글자색 유지 */
         }
 
-        .brand {
-            font-size: 2rem;
+        /* 해당 페이지 들어가면 글자 강조 */
+        .active-menu {
+            color: #0d6efd !important;
             font-weight: bold;
-            margin-right: 3rem;
         }
 
-        .right-group {
-            display: flex;
-            align-items: end;
-            /* float: right; */
-            gap: 0.5rem;
-            font-size: 0.9rem;
+        a {
+            color: inherit;
         }
 
-        /* 펼쳐지는 메뉴 */
-        .bottom-menu {
-            /* 하단 글 가리지 않기 위함 */
-            position: absolute;
-            background-color: #002453;
+        html {
+            scroll-behavior: smooth;
+        }
+
+        .top-button {
+            position: fixed;
+            bottom: 20px;       /* 아래 여백 */
+            right: 20px;        /* 오른쪽 여백 */
+            width: 48px;
+            height: 48px;
+            background-color: #ffffff;
             color: white;
-            width: 100%;
-            overflow: hidden;
-            max-height: 0;
-            transition: max-height 0.4s ease;
-        }
-
-        .bottom-menu-content {
-            display: flex;
-            padding-bottom: 1em;
-            gap: 2rem;
-            /* justify-content: center; */
-        }
-
-        .menu-column a {
-            color: #ccc;
+            text-align: center;
+            line-height: 48px;
+            border-radius: 50%;
+            font-size: 24px;
+            font-weight: bold;
             text-decoration: none;
-            display: block;
-            margin: 0.3rem 0;
-            font-size: 0.95rem;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+            z-index: 1000;
         }
 
-        .menu-column a:hover {
-            color: #ffd700;
+        .top-button:hover {
+            background-color: #ffffff;
         }
 
-        /* 핵심 hover 조건 유지 */
-        .nav-wrapper:hover .bottom-menu {
-            max-height: 300px;
+        /* 길이조절 */
+        .sideNavi{
+            width: 16em;
         }
 
-        .btnHover:hover{
-            background-color: #002453;
-            color: white;
+        .content{
+            width: calc(1440px - 16em);
+            /* 가운데 정렬 */
+            margin: 0 auto;
         }
 
-        .btnHover {
-            transition: all 0.15s ease;
-            padding: 0.3em 0.6em;
+        .wrapper {
+            min-width: 1440px;
+            margin: 0 auto;
         }
-
-    .input[type="checkbox"] {
-        accent-color:  #002453; /* 체크 표시 색 바꾸기 */
-    }
 
     </style>
 </head>
 <body>
-    <!-- <div th:replace="/internship/common/adminTopNavi::adminTopNavi"></div> -->
-    <div class="container-fluid">
-        
-        <div class="row">
-            <div class="col-2"></div>
-            <div class="col">
-               
-                <div class="row pb-2 pb-3 border-bottom pt-5">
-                    <div class="col fw-bold ps-0 ms-0" style="font-size: xx-large;">
-                        상담일정(<span>7</span>월)
-                    </div>
-                </div>
-                <div class="row py-1">
-                    <div class="col">
 
+<div class="container-fluid">
+      
+        
+
+        <div class="row">
+            <div class="col-2 p-0">
+            <div class="row">
+                    <div class="col-auto p-0">
+                        <div th:replace="~{internship/common/adminTopNaviTest::adminTopNaviTest}"></div>
                     </div>
                 </div>
-                <form action="/internship/counsel/admin/resisterCounselScheduleProcess" method="post">
-                    <div class="row">
-                        <div class="col">
-                            <div class="row pt-3 pb-2">
-                                <div class="col fw-bold">
-                                    가능요일
-                                </div>
-                            </div>
-            
-                            <div class="row">
-                                
-                                <div class="col-1">
-                                    
-                                    <input type="checkbox" class="input" name="recurrenceDay" id="Monday" value="Monday">
-                                    월요일 
-                                </div>
-                                
-            
-                                <div class="col-1">
-                                    <input class="input" type="checkbox" name="recurrenceDay" id="Tuesday" value="Tuesday">
-                                    화요일 
-                                
-                                </div>
-            
-                                <div class="col-1">
-                                    <input class="input" type="checkbox" name="recurrenceDay" id="Wednesday" value="Wednesday">
-                                    수요일 
-                                
-                                </div>
-            
-                                <div class="col-1">
-                                    <input class="input" type="checkbox" name="recurrenceDay" id="Thursday" value="Thursday">
-                                    목요일
-                                </div>
-            
-                                <div class="col-1">
-                                    <input class="input" type="checkbox" name="recurrenceDay" id="Friday" value="Friday">
-                                    금요일 
-                                </div>
-                            </div>
-                            <div class="row">
-                                <div class="col py-1">
-            
-                                </div>
-                            </div>
-                            <div class="row pt-3 pb-2">
-                                <div class="col fw-bold">
-                                    가능시간
-                                </div>
-                            </div>
-                            <div class="row " >
-                                <div class="col-1 ">
-                                    <input  class=" input pt-1" type="checkbox" name="recurrenceTime" id="nine" value="09:00:00" >
-                                    09:00
-                                </div>
-            
-                                <div class="col-1" >
-                                    <input class="input" type="checkbox" name="recurrenceTime"  id="ten" value="10:00:00" >
-                                    10:00 
-                                </div>
-            
-                                <div class="col-1">
-                                    <input class="input" type="checkbox" name="recurrenceTime" id="eleven" value="11:00:00" >
-                                    11:00 
-                                </div>
-            
-                                <div class="col-1" >
-                                    <input class="input" type="checkbox" name="recurrenceTime" id="twelve" value="12:00:00" >
-                                    12:00 
-                                </div>
-            
-                                <div class="col-1">
-                                    <input class="input" type="checkbox" name="recurrenceTime" id="fourteen" value="14:00:00" >
-                                    14:00 
-                                </div>
-            
-                                <div class="col-1">
-                                    <input class="input" type="checkbox" name="recurrenceTime" id="fifteen" value="15:00:00" >
-                                    15:00
-                                </div>
-            
-                                <div class="col-1">
-                                    <input class="input" type="checkbox" name="recurrenceTime" id="sixteen" value="16:00:00" >
-                                    16:00 
-                                </div>
-            
-                                <div class="col-1">
-                                    <input class="input" type="checkbox" name="recurrenceTime" id="seventeen" value="17:00:00" >
-                                    17:00 
-                                </div>
-            
-                            </div>
-                            <div class="row border-bottom">
-                                <div class="col-10">
-            
-                                </div>
-                                <div class="col  text-end pb-4 pt-3">
-                                    <button  class="btn w-100 btnHover" style=" background-color: #002453; color: white;" >저장</button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-            </form>
             </div>
-            <div class="col-2"></div>
+            <div class="col-10 p-0">
+                <!-- 여백용 -->
+                <div class="row">
+                    <div class="col my-4"></div>
+                </div>
+                <!-- 본문시작 여기서부터 써주세용(row부터 잡기) -->
+                    
+                <div class="row">
+                        <div class="col">
+                        
+                            <div class="row pb-2 pb-3 border-bottom pt-5">
+                                <div class="col fw-bold ps-0 ms-0" style="font-size: xx-large;">
+                                    상담일정(<span id="month"></span>월)
+                                </div>
+                            </div>
+                            <div class="row py-1">
+                                <div class="col">
+
+                                </div>
+                            </div>
+                            <form action="/internship/counsel/admin/resisterCounselScheduleProcess" method="post">
+                                <div class="row">
+                                    <div class="col">
+                                        <div class="row pt-3 pb-2">
+                                            <div class="col fw-bold">
+                                                가능요일
+                                            </div>
+                                        </div>
+                        
+                                        <div class="row">
+                                            
+                                            <div class="col-1">
+                                                
+                                                <input type="checkbox" class="input" name="recurrenceDay" id="Monday" value="Monday">
+                                                월요일 
+                                            </div>
+                                            
+                        
+                                            <div class="col-1">
+                                                <input class="input" type="checkbox" name="recurrenceDay" id="Tuesday" value="Tuesday">
+                                                화요일 
+                                            
+                                            </div>
+                        
+                                            <div class="col-1">
+                                                <input class="input" type="checkbox" name="recurrenceDay" id="Wednesday" value="Wednesday">
+                                                수요일 
+                                            
+                                            </div>
+                        
+                                            <div class="col-1">
+                                                <input class="input" type="checkbox" name="recurrenceDay" id="Thursday" value="Thursday">
+                                                목요일
+                                            </div>
+                        
+                                            <div class="col-1">
+                                                <input class="input" type="checkbox" name="recurrenceDay" id="Friday" value="Friday">
+                                                금요일 
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col py-1">
+                        
+                                            </div>
+                                        </div>
+                                        <div class="row pt-3 pb-2">
+                                            <div class="col fw-bold">
+                                                가능시간
+                                            </div>
+                                        </div>
+                                        <div class="row " >
+                                            <div class="col-1 ">
+                                                <input  class=" input pt-1" type="checkbox" name="recurrenceTime" id="nine" value="09:00:00" >
+                                                09:00
+                                            </div>
+                        
+                                            <div class="col-1" >
+                                                <input class="input" type="checkbox" name="recurrenceTime"  id="ten" value="10:00:00" >
+                                                10:00 
+                                            </div>
+                        
+                                            <div class="col-1">
+                                                <input class="input" type="checkbox" name="recurrenceTime" id="eleven" value="11:00:00" >
+                                                11:00 
+                                            </div>
+                        
+                                            <div class="col-1" >
+                                                <input class="input" type="checkbox" name="recurrenceTime" id="twelve" value="12:00:00" >
+                                                12:00 
+                                            </div>
+                        
+                                            <div class="col-1">
+                                                <input class="input" type="checkbox" name="recurrenceTime" id="fourteen" value="14:00:00" >
+                                                14:00 
+                                            </div>
+                        
+                                            <div class="col-1">
+                                                <input class="input" type="checkbox" name="recurrenceTime" id="fifteen" value="15:00:00" >
+                                                15:00
+                                            </div>
+                        
+                                            <div class="col-1">
+                                                <input class="input" type="checkbox" name="recurrenceTime" id="sixteen" value="16:00:00" >
+                                                16:00 
+                                            </div>
+                        
+                                            <div class="col-1">
+                                                <input class="input" type="checkbox" name="recurrenceTime" id="seventeen" value="17:00:00" >
+                                                17:00 
+                                            </div>
+                        
+                                        </div>
+                                        <div class="row border-bottom">
+                                            <div class="col-10">
+                        
+                                            </div>
+                                            <div class="col  text-end pb-4 pt-3">
+                                                <button  class="btn w-100 btnHover" style=" background-color: #002453; color: white;" >저장</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>   
+                    </div>
+
+
+
+
+
+                </div>
+            <div class="col-2 p-0"></div>
         </div>
-        
+        <!-- 컨테이너 끝 -->
     </div>
+
+
+
 
 
 

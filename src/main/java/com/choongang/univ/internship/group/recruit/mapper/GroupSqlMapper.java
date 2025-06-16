@@ -3,17 +3,22 @@ package com.choongang.univ.internship.group.recruit.mapper;
 import java.util.List;
 
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 
 import com.choongang.univ.internship.group.dto.GroupDto;
+import com.choongang.univ.portal.dto.StudentDto;
 
 @Mapper
 public interface GroupSqlMapper {
 
     //모집글 생성
-    public GroupDto createRecruitArticle(GroupDto groupDto);
+    public int createRecruitArticle(GroupDto groupDto);
 
     //정보 다 찾아
     public List<GroupDto> findAll();
+
+    //학생 정보 찾아
+    public StudentDto findStudentById(@Param("id") int studentId);
 
     // 모집글 조회수 표기
     public int showCommentCountAtRecruitList (int groupId);
