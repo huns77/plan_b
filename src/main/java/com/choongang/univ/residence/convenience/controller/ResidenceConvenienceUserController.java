@@ -39,10 +39,11 @@ public class ResidenceConvenienceUserController {
     }
 
     @RequestMapping("residenceConvenienceUserPage2")
-    public String residenceConvenienceUserPage2(HttpSession session) {
-        
+    public String residenceConvenienceUserPage2(@RequestParam("cateId") int cateId, Model model) {
+        model.addAttribute("cateId", cateId);
         return "residence/convenience/residenceConvenienceUserPage2";
     }
+
 
     @ResponseBody
     @RequestMapping("getByCategory")

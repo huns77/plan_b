@@ -79,10 +79,19 @@ public class BarrierfreeFeedbackController {
         StudentDto studentDto = (StudentDto) session.getAttribute("studentLoginInfo");
         params.setStudentId(studentDto.getId());
 
+        System.out.println(">>> 컨트롤러 진입");
+        System.out.println(">>> feedbackService is null? " + (feedbackService == null));
+
         try {
             // 파일 저장 및 다운로드 링크 생성 포함
             feedbackService.registerFeedbackWithAttachments(params, uploadFiles);
+
+            System.out.println(">>> 서비스 호출 성공");
+
         } catch (Exception e) {
+
+            System.out.println("서비스 호출 중 예외");
+
             e.printStackTrace();
         }
 
