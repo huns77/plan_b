@@ -1,6 +1,7 @@
 package com.choongang.univ.internship.seminar.admin.service;
 
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -23,5 +24,21 @@ public class SeminarAdminServiceImpl {
     }
     public List<InternshipSeminarDto> findSeminarByStatusList(List<String> statusList){
         return seminarAdminSqlMapper.findSeminarByStatusList(statusList);
+    }
+    
+    public List<Map<String,Object>> attendedManagerList(){
+        return seminarAdminSqlMapper.attendedManagerList();
+    }
+
+    public void updateStudentStatus(int seminarId, List<Map<String,Object>> list){
+        for (Map<String, Object> attendance : list) {
+        int studentId = (int) attendance.get("studentId");
+        String status = (String) attendance.get("status");
+        seminarAdminSqlMapper.updateStudentStatus(seminarId, studentId, status);
+        }
+    }
+
+    public List<InternshipSeminarDto> findSeminarLists(){
+        return seminarAdminSqlMapper.findSeminarLists();
     }
 }

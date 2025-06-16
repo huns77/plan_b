@@ -4,8 +4,11 @@ import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.IOException;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,6 +19,8 @@ import org.springframework.web.multipart.MultipartFile;
 import com.choongang.univ.barrierfree.community.feedback.dto.BarrierfreeFeedbackDto;
 import com.choongang.univ.barrierfree.community.feedback.dto.FeedbackAttachmentDto;
 import com.choongang.univ.barrierfree.community.feedback.mapper.BarrierfreeFeedbackSqlMapper;
+import com.choongang.univ.barrierfree.register.dto.BfRegisterDisabilityStudentDto;
+import com.choongang.univ.portal.dto.StudentDto;
 
 import net.coobird.thumbnailator.Thumbnails;
 
@@ -27,9 +32,32 @@ public class BarrierfreeFeedbackServiceImpl {
     @Qualifier("fileRootPath")
     private String fileRootPath;
 
-    public List<BarrierfreeFeedbackDto> getFeedbackListPage(int offset, int limit, String searchOption,
+    public List<Map<String, Object>> getFeedbackListPage(int offset, int limit, String searchOption,
             String searchWord) {
-        return feedbackSqlMapper.selectFeedbackListPage(offset, limit, searchOption, searchWord);
+        List<Map<String, Object>> dataList = new ArrayList<>();
+        List<BarrierfreeFeedbackDto> feedbackDtoList = feedbackSqlMapper.selectFeedbackListPage(offset, limit,
+                searchOption, searchWord);
+
+        for (BarrierfreeFeedbackDto feedbackDto : feedbackDtoList) {
+            Map<String, Object> map = new HashMap<>();
+            boolean isAnswered = feedbackSqlMapper.existsAnswerByFeedbackId(feedbackDto.getId());
+            
+            // 1단계: feedback의 studentId → 장애학생 테이블 조회
+            BfRegisterDisabilityStudentDto disabilityStudent = feedbackSqlMapper
+                    .findDisabilityStudentById(feedbackDto.getStudentId());
+
+            // 2단계: 장애학생의 findStdId → 일반 학생(Student 테이블) 조회
+            StudentDto student = feedbackSqlMapper.findStudentById(disabilityStudent.getFindStdId());
+
+            // 3단계: 이름만 map에 담기
+            map.put("studentName", student.getName());
+            map.put("feedbackDto", feedbackDto);
+            map.put("isAnswered", isAnswered); // true/false
+
+            dataList.add(map);
+        }
+
+        return dataList;
     }
 
     public int getFeedbackTotalCount(String searchOption, String searchWord) {

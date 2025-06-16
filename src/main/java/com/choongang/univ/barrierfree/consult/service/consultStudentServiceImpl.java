@@ -15,6 +15,8 @@ import com.choongang.univ.barrierfree.consult.dto.RealScheduleDto;
 import com.choongang.univ.barrierfree.consult.dto.ReservationDto;
 import com.choongang.univ.barrierfree.consult.mapper.consultSqlMapper;
 
+import jakarta.servlet.http.HttpSession;
+
 @Service
 public class consultStudentServiceImpl {
 

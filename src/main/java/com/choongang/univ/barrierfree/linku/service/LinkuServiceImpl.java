@@ -249,11 +249,7 @@ public int getTotalArticleCount() {
 public List<Map<String, Object>> getArticleListByPaging(int page, int pageSize) {
     int offset = (page - 1) * pageSize;
 
-    Map<String, Object> paramMap = new HashMap<>();
-    paramMap.put("offset", offset);
-    paramMap.put("limit", pageSize);
-
-    List<LinkuArticleDto> articles = linkuSqlMapper.findArticlesByPaging(offset, offset);
+    List<LinkuArticleDto> articles = linkuSqlMapper.findArticlesByPaging(offset, pageSize);
 
     List<Map<String, Object>> dataListP = new ArrayList<>();
 

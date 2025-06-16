@@ -7,7 +7,7 @@ import org.springframework.stereotype.Service;
 
 @Service
 public class AdminConsultService {
-    public List<Map<String, Object>> getAllReservations() {
+    public List<Map<String, Object>> getAllconsultListForAdmin() {
         return null;
     }
 }

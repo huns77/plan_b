@@ -32,4 +32,14 @@ public class HospExRelServiceImpl implements  HospExRelService{
         return hospExRelSqlMapper.selectPersonalChart(stdId);
 //        return null;
     }
+
+    @Override
+    public void enteringPt(int ptId) {
+        hospExRelSqlMapper.updatePtEntering(ptId);
+    }
+
+    @Override
+    public void waitingPt(int ptId) {
+        hospExRelSqlMapper.updatePtWaiting(ptId);
+    }
 }

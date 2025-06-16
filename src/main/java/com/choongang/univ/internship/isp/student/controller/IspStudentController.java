@@ -103,6 +103,7 @@ public class IspStudentController {
             supportCountMap.put(application.getId(), count);
         }
         model.addAttribute("applyCount", supportCountMap);
+
         
 
         return "/internship/isp/student/applicationManagement";

@@ -51,6 +51,19 @@ public class IspApplicationController {
         Model model,
         @RequestParam("studentApplicationId") int studentApplicationId){
         
+        StudentDto studentDto = (StudentDto)session.getAttribute("studentLoginInfo");
+        if (studentDto == null) {
+            return "/portal/auth/login/studentLoginPage";  // 세션에 로그인 정보 없음
+        }
+        
+        model.addAttribute("studentDto", studentDto);
+
+        String major = ispApplicationService.getStudentMajor(studentDto.getId());
+        model.addAttribute("major", major);
+
+        List<Map<String, Object>> studentApplicationData = ispApplicationService.getStudentApplicationInfoAllData(studentApplicationId);
+        model.addAttribute("studentApplicationData", studentApplicationData);
+
         return "/internship/isp/student/detailStudentApplicationInfo";
     }
 

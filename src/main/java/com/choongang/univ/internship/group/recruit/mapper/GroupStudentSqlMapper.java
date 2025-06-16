@@ -10,4 +10,6 @@ public interface GroupStudentSqlMapper {
 
     public StudentDto getStudentInfoById(@Param ("id") int id); 
 
+    public String findNameById(int id);
+
 }

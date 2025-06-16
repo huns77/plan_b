@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import com.choongang.univ.lifeedu.edu.dto.LeStudentDto;
 import com.choongang.univ.lifeedu.edu.mapper.LeEduStudentSqlMapper;
 import com.choongang.univ.lifeedu.market.dto.LeMarketArticleDto;
+import com.choongang.univ.lifeedu.market.dto.LeMarketCommentDto;
 import com.choongang.univ.lifeedu.market.mapper.LeMarketNoticeArticleSqlMapper;
 
 @Service
@@ -73,6 +74,7 @@ public class AdminLeMarketNoticeArticleService {
 
 
     // 일반게시글 댓글
+
 
     // 사진첨부
 

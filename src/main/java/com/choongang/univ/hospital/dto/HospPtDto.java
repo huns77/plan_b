@@ -13,5 +13,6 @@ public class HospPtDto {
     private boolean isEr;
     private LocalDateTime createdAt;
     private int std_id;
+    private double temp;
     private String comment;
 }
