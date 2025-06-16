@@ -41,8 +41,8 @@ public class JobCareerStudentServiceImpl {
         return jobCareerStudentMapper.findResumeListByStudentId(studentId);
     }
 
-    public JobCareerResumeDto findResumeById(int studentId) {
-        return jobCareerStudentMapper.findResumeById(studentId);
+    public JobCareerResumeDto findResumeById(int resumeId) {
+        return jobCareerStudentMapper.findResumeById(resumeId);
     }
 
     public void updateResume(JobCareerResumeDto jobCareerResumeDto) {

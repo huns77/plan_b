@@ -39,6 +39,11 @@
         ORDER BY id DESC;
     </select>
 
+    <select id="findAllAsc" resultType="com.choongang.univ.barrierfree.linku.dto.LinkuArticleDto">
+        SELECT * FROM bf_linku_article
+        ORDER BY id ASC;
+    </select>
+
     <select id="findStudentById" resultType="com.choongang.univ.barrierfree.linku.dto.LinkuStudentDto">
         SELECT * FROM bf_student_linku_nickname 
         WHERE ds_student_id = #{id}
@@ -54,5 +59,119 @@
         SELECT * FROM bf_linku_article 
         WHERE id = #{id}
     </select>
+
+    <delete id="deleteArticleById">
+        DELETE FROM bf_linku_article
+        WHERE id = #{id}
+    </delete>
+
+    <update id="updateArticleById">
+        UPDATE bf_linku_article
+        SET title = #{title}, content = #{content}
+        WHERE id = #{id}
+    </update>
+
+    <insert id="insertArticleLike">
+        INSERT INTO bf_linku_like (linku_student_id, article_id)
+        VALUES (#{linkuStudentId}, #{articleId});
+    </insert>
+
+    <select id="selectArticleLikeCount" parameterType="int" resultType="int">
+        SELECT COUNT(*) FROM bf_linku_like WHERE article_id = #{articleId}
+    </select>
+
+    <select id="isArticleLikedByStudent" parameterType="map" resultType="int">
+        SELECT COUNT(*) 
+        FROM bf_linku_like 
+        WHERE linku_student_id = #{linkuStudentId} 
+        AND article_id = #{articleId}
+    </select>
+
+    <insert id="insertComment">
+        INSERT INTO bf_linku_comment (
+            article_id,
+            linku_student_id,
+            content)
+        VALUES (#{articleId}, #{linkuStudentId}, #{content});
+    </insert>
+
+    <select id="findCommentByArticleId" resultType="com.choongang.univ.barrierfree.linku.dto.LinkuCommentDto">
+        SELECT * FROM bf_linku_comment
+        WHERE article_id = #{articleId}
+        ORDER  BY created_at ASC
+    </select>
+
+    <select id="findStudentByDsStudentId" parameterType="int"
+        resultType="com.choongang.univ.barrierfree.linku.dto.LinkuStudentDto">
+        SELECT id, ds_student_id AS dsStudentId, nickname, created_at AS createdAt
+        FROM bf_student_linku_nickname
+        WHERE ds_student_id = #{dsStudentId}
+    </select>
+
+    <delete id="deleteCommentById">
+        DELETE FROM bf_linku_comment  
+        WHERE id = #{id}
+    </delete>
+
+    <select id="getCommentCountByArticleId" resultType="int">
+        SELECT COUNT(*) FROM bf_linku_comment
+        WHERE article_id = #{articleId} 
+    </select>
+
+    <select id="getArticleLikeCountByArticleId" resultType="int">
+        SELECT COUNT(*) FROM bf_linku_like 
+        WHERE article_id = #{id}
+    </select>
+
+    <select id="findArticlesByStudentId" parameterType="int" resultType="com.choongang.univ.barrierfree.linku.dto.LinkuArticleDto">
+        SELECT * FROM bf_linku_article 
+        WHERE linku_student_id = #{studentId} 
+        ORDER BY id DESC
+    </select>
+
+    <select id="findLikedArticlesByStudentId" parameterType="int" resultType="com.choongang.univ.barrierfree.linku.dto.LinkuArticleDto">
+        SELECT a.* FROM bf_linku_article a
+        JOIN bf_linku_like l ON a.id = l.article_id
+        WHERE l.linku_student_id = #{studentId}
+        ORDER BY a.id DESC
+    </select>
+
+    <select id="findTop3PopularArticles" resultType="com.choongang.univ.barrierfree.linku.dto.LinkuArticleDto">
+        SELECT * FROM bf_linku_article
+        ORDER BY read_count DESC
+        LIMIT 3
+    </select>
+
+    <select id="findTop3PopularArticlesByLikes" resultType="com.choongang.univ.barrierfree.linku.dto.LinkuArticleDto">
+        SELECT 
+            a.id,
+            a.linku_student_id,
+            a.category_id,
+            a.title,
+            a.content,
+            a.read_count,
+            a.created_at
+        FROM bf_linku_article a
+        LEFT JOIN (
+            SELECT article_id, COUNT(*) as like_count 
+            FROM bf_linku_like 
+            GROUP BY article_id
+        ) l ON a.id = l.article_id
+        ORDER BY IFNULL(l.like_count, 0) DESC
+        LIMIT 3
+    </select>
+
+    <!-- 전체 게시글 수 구하기 -->
+    <select id="getTotalArticleCount" resultType="int">
+        SELECT COUNT(*) FROM bf_linku_article
+    </select>
+
+    <!-- 페이징 처리된 게시글 목록 가져오기 -->
+    <select id="findArticlesByPaging" parameterType="map" resultType="com.choongang.univ.barrierfree.linku.dto.LinkuArticleDto">
+        SELECT * FROM bf_linku_article
+        ORDER BY id DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
 
 </mapper>
