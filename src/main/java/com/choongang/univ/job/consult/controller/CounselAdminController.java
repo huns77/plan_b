@@ -2,26 +2,29 @@ package com.choongang.univ.job.consult.controller;
 
 import java.util.List;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.RequestMapping;
 
+import com.choongang.univ.job.consult.dto.AdminConsultListDto;
 import com.choongang.univ.job.consult.dto.CounselRequestSaveDto;
+import com.choongang.univ.job.consult.servcie.AdminConsultService;
 import com.choongang.univ.portal.dto.ExRelationDto;
 
-import ch.qos.logback.core.model.Model;
 import jakarta.servlet.http.HttpSession;
 
 @Controller
 @RequestMapping("job/consult/admin")
 public class CounselAdminController {
 
+    @Autowired
+    private AdminConsultService adminConsultService;
+
     @RequestMapping("consultList")
     public String consultList(HttpSession session, Model model){
-        ExRelationDto exRelationDto = (ExRelationDto)session.getAttribute("exRelationLoginInfo");
-        System.out.println(exRelationDto);
-        if(exRelationDto == null){
-            return "redirect:/portal/studentLoginPage"; //임시로 학생페이지 해놓음.. 관리자로 수정해야함
-        }
+        List<AdminConsultListDto> consultList = adminConsultService.getAllconsultListForAdmin();
+        model.addAttribute("consultList", consultList);
         // List<CounselRequestSaveDto> counselLists = 
         return "job/consult/admin/consultList";
     }
