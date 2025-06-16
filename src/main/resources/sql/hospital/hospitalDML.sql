@@ -93,6 +93,9 @@ values (2, false, false, '아파6');
 insert into hosp_pt (std_id, is_enter, is_er, comment)
 values (1, false, false, '아파7');
 
+insert into hosp_pt (std_id, is_enter, is_er, comment)
+values (4, true, false, '아파8');
+
 
 
 insert into hosp_dx (pt_id, symptom, history, treat_ex, medication, temp, exam, judge, dx, follow_plan, guide, comment)
@@ -133,29 +136,29 @@ values (4, 6);
 insert into hosp_dx_dis (dx_id, dis_id)
 values (4, 7);
 
-insert into hosp_rx_me (rx_id, meds_id, date_count, frequency, caution)
+insert into hosp_rx_me (rx_id, med_id, date_count, frequency, caution)
 values (1, 1, 3, 3, '주의1');
-insert into hosp_rx_me (rx_id, meds_id, date_count, frequency, caution)
+insert into hosp_rx_me (rx_id, med_id, date_count, frequency, caution)
 values (1, 3, 3, 3, '주의2');
 
 
-insert into hosp_rx_me (rx_id, meds_id, date_count, frequency, caution)
+insert into hosp_rx_me (rx_id, med_id, date_count, frequency, caution)
 values (2, 2, 5, 2, '주의3');
-insert into hosp_rx_me (rx_id, meds_id, date_count, frequency, caution)
+insert into hosp_rx_me (rx_id, med_id, date_count, frequency, caution)
 values (2, 4, 5, 1, '주의4');
-insert into hosp_rx_me (rx_id, meds_id, date_count, frequency, caution)
+insert into hosp_rx_me (rx_id, med_id, date_count, frequency, caution)
 values (2, 5, 5, 3, '주의5');
 
-insert into hosp_rx_me (rx_id, meds_id, date_count, frequency, caution)
+insert into hosp_rx_me (rx_id, med_id, date_count, frequency, caution)
 values (3, 1, 3, 3, '주의6');
-insert into hosp_rx_me (rx_id, meds_id, date_count, frequency, caution)
+insert into hosp_rx_me (rx_id, med_id, date_count, frequency, caution)
 values (3, 6, 3, 1, '주의7');
-insert into hosp_rx_me (rx_id, meds_id, date_count, frequency, caution)
+insert into hosp_rx_me (rx_id, med_id, date_count, frequency, caution)
 values (3, 7, 3, 1, '주의8');
 
-insert into hosp_rx_me (rx_id, meds_id, date_count, frequency, caution)
+insert into hosp_rx_me (rx_id, med_id, date_count, frequency, caution)
 values (4, 2, 3, 3, '주의9');
-insert into hosp_rx_me (rx_id, meds_id, date_count, frequency, caution)
+insert into hosp_rx_me (rx_id, med_id, date_count, frequency, caution)
 values (4, 5, 3, 3, '주의10');
 
 

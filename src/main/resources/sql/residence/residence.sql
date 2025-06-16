@@ -44,7 +44,9 @@ CREATE TABLE residence_room
     room_type_id INT      DEFAULT 1,
     number       INT,
     floors       INT,
-    created_at   DATETIME DEFAULT NOW()
+    created_at   DATETIME DEFAULT NOW(),
+
+    UNIQUE (building_id, number) # 한 건물 내에서 방 번호는 고유해야 함
 );
 
 DROP TABLE IF EXISTS residence_room_type;
@@ -133,7 +135,9 @@ CREATE TABLE residence_application_cancel
     application_id INT,
     status         VARCHAR(100),
     reason         VARCHAR(500),
-    created_at     DATETIME DEFAULT NOW()
+    created_at     DATETIME DEFAULT NOW(),
+
+    UNIQUE (application_id)
 );
 
 DROP TABLE IF EXISTS residence_payment_history;
@@ -144,7 +148,9 @@ CREATE TABLE residence_payment_history
     id             INT PRIMARY KEY AUTO_INCREMENT,
     application_id INT,
     paid           VARCHAR(1) DEFAULT 'N' CHECK (paid in ('Y', 'N')),
-    created_at     DATETIME   DEFAULT NOW()
+    created_at     DATETIME   DEFAULT NOW(),
+
+    UNIQUE (application_id)
 );
 
 DROP TABLE IF EXISTS residence_room_recruit;
@@ -157,7 +163,9 @@ CREATE TABLE residence_room_recruit
     application_schedule_id INT,
     capacity                INT,
     gender                  VARCHAR(1),
-    fee                     INT
+    fee                     INT,
+
+    UNIQUE (room_type_id, application_schedule_id) # 방 종류와 모집 일정 조합은 고유해야 함
 );
 
 DROP TABLE IF EXISTS residence_room_assignment;
@@ -169,5 +177,7 @@ CREATE TABLE residence_room_assignment
     room_id        INT,
     application_id INT,
     check_in       DATETIME DEFAULT NOW(),
-    check_out      DATETIME
+    check_out      DATETIME,
+
+    UNIQUE (application_id) # 하나의 신청에 대해 한 번만 배정
 );
