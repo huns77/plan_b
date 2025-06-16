@@ -86,7 +86,7 @@ public interface BarrierfreeRegisterSqlMapper {
 
     public List<Map<String, Object>> nowHelperList();
 
-    public List<Map<String, Object>> forMatchingModalMap();
+    public List<Map<String, Object>> forMatchingModalMap(@Param("id") int id);
 
 
 
