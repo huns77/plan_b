@@ -1,9 +1,14 @@
 package com.choongang.univ.hospital.dto;
 
-import java.time.LocalDateTime;
+import lombok.Data;
 
-public class HospDXDto {
+import java.time.LocalDateTime;
+import java.util.List;
+
+@Data
+public class HospDxDetailDto {
     private int id;
+    private int ptId;
     private String symptom;
     private String history;
     private String medication;
@@ -13,6 +18,9 @@ public class HospDXDto {
     private String dx;
     private String followPlan;
     private String guide;
-    private String exComment;
+    private String comment;
     private LocalDateTime createdAt;
+
+    private List<HospDxDisDetailDto> hospDxDisDetailDtoList;
+    private HospRxDetailDto HospRxDetailDto;
 }

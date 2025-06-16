@@ -5,12 +5,9 @@ import lombok.Data;
 import java.time.LocalDateTime;
 
 @Data
-public class HospPTDto {
+public class HospDxDisDto {
     private int id;
-    private int stdId;
-    private int docId;
-    private boolean isEnter;
-    private boolean isEr;
-    private String comment;
+    private int dxId;
+    private int disId;
     private LocalDateTime createdAt;
 }

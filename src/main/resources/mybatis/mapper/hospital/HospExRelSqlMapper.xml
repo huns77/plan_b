@@ -8,8 +8,8 @@
         from hosp_pt
         where is_enter = false;
     </select>
-    
-    <resultMap id="selectWaitingHospPTStudentListResultMap" type="com.choongang.univ.hospital.dto.HospPTWithStudentDto">
+
+    <resultMap id="selectWaitingHospPTStudentListResultMap" type="com.choongang.univ.hospital.dto.HospPtWithStudentDto">
         <id property="id" column="hpt_id"/>
         <result property="stdId" column="hpt_std_id"/>
         <result property="isEnter" column="hpt_is_enter"/>
@@ -31,12 +31,207 @@
     </resultMap>
 
     <select id="selectWaitingHospPTStudentList" resultMap="selectWaitingHospPTStudentListResultMap">
-        select
-            hpt.id as hpt_id, hpt.std_id as hpt_std_id, hpt.is_enter as hpt_is_enter, hpt.is_er as hpt_is_er, hpt.comment as hpt_comment, hpt.created_at as hpt_created_at,
-            std.student_no as std_student_no, std.name as std_name, std.registration_id as std_registration_id, std.birth as std_birth, std.gender as std_gender, std.email as std_email, std.phone as std_phone, std.address as std_address, std.id_photo_loc as std_id_photo_loc, std.status as std_status, std.grade as std_grade
+        select hpt.id              as hpt_id,
+               hpt.std_id          as hpt_std_id,
+               hpt.is_enter        as hpt_is_enter,
+               hpt.is_er           as hpt_is_er,
+               hpt.comment         as hpt_comment,
+               hpt.created_at      as hpt_created_at,
+               std.student_no      as std_student_no,
+               std.name            as std_name,
+               std.registration_id as std_registration_id,
+               std.birth           as std_birth,
+               std.gender          as std_gender,
+               std.email           as std_email,
+               std.phone           as std_phone,
+               std.address         as std_address,
+               std.id_photo_loc    as std_id_photo_loc,
+               std.status          as std_status,
+               std.grade           as std_grade
         from hosp_pt hpt
                  inner join student std on hpt.std_id = std.id
-        where hpt.is_enter = false;
+        where hpt.is_enter = false or (hpt.id  not in (select dx.pt_id from hosp_dx dx))
+        order by hpt.id asc;
+    </select>
+
+
+    <!-- 1. PT 상세 매핑 -->
+    <resultMap id="HospPtDetailResultMap"
+               type="com.choongang.univ.hospital.dto.HospPtDetailDto">
+        <id property="id" column="pt_id"/>
+        <result property="isEnter" column="is_enter"/>
+        <result property="isEr" column="is_er"/>
+        <result property="createdAt" column="pt_created_at"/>
+        <result property="std_id" column="std_id"/>
+        <result property="comment" column="pt_comment"/>
+
+        <!-- PT → DX (1:1) -->
+        <association property="hospDxDetailDto"
+                     resultMap="HospDxDetailResultMap"
+                     column="pt_id"/>
+    </resultMap>
+
+    <!-- 2. DX 상세 매핑 -->
+    <resultMap id="HospDxDetailResultMap"
+               type="com.choongang.univ.hospital.dto.HospDxDetailDto">
+
+        <!-- 1. id, result -->
+        <id property="id" column="dx_id"/>
+        <result property="ptId" column="pt_id"/>
+        <result property="symptom" column="dx_symptom"/>
+        <result property="history" column="dx_history"/>
+        <result property="medication" column="dx_medication"/>
+        <result property="temp" column="dx_temp"/>
+        <result property="exam" column="dx_exam"/>
+        <result property="judge" column="dx_judge"/>
+        <result property="dx" column="dx_dx"/>
+        <result property="followPlan" column="dx_follow_plan"/>
+        <result property="guide" column="dx_guide"/>
+        <result property="exComment" column="dx_ex_comment"/>
+        <result property="createdAt" column="dx_created_at"/>
+
+        <!-- 2. association (DX → RX) -->
+        <association property="hospRxDetailDto"
+                     resultMap="HospRxDetailResultMap"
+                     column="dx_id"/>
+
+        <!-- 3. collection (DX → DX_DIS 리스트) -->
+        <collection property="hospDxDisDetailDtoList"
+                    ofType="com.choongang.univ.hospital.dto.HospDxDisDetailDto"
+                    column="dx_id"
+                    javaType="ArrayList"
+                    resultMap="HospDxDisDetailResultMap"/>
+    </resultMap>
+
+    <!-- 3. DX_DIS 상세 매핑 -->
+    <resultMap id="HospDxDisDetailResultMap"
+               type="com.choongang.univ.hospital.dto.HospDxDisDetailDto">
+        <id property="id" column="dxdis_id"/>
+        <result property="dxId" column="dx_id"/>
+        <result property="disId" column="dis_id"/>
+        <result property="createdAt" column="dxdis_created_at"/>
+
+        <!-- DX_DIS → DISEASE (1:1) -->
+        <association property="hospDiseaseDto"
+                     resultMap="HospDiseaseResultMap"
+                     column="dis_id"/>
+    </resultMap>
+
+    <!-- 4. DISEASE 상세 매핑 -->
+    <resultMap id="HospDiseaseResultMap"
+               type="com.choongang.univ.hospital.dto.HospDiseaseDto">
+        <id property="id" column="dis_id"/>
+        <result property="dis3Id" column="dis3_id"/>
+        <result property="name" column="disease_name"/>
+        <result property="createdAt" column="disease_created_at"/>
+    </resultMap>
+
+    <!-- 5. RX 상세 매핑 -->
+    <resultMap id="HospRxDetailResultMap"
+               type="com.choongang.univ.hospital.dto.HospRxDetailDto">
+        <id property="id" column="rx_id"/>
+        <result property="dxId" column="dx_id"/>
+        <result property="comment" column="rx_comment"/>
+        <result property="expiry" column="rx_expiry"/>
+        <result property="createdAt" column="rx_created_at"/>
+
+        <!-- RX → RX_ME (1:N) -->
+        <collection property="hospRxMeDetailDtoList"
+                    ofType="com.choongang.univ.hospital.dto.HospRxMeDetailDto"
+                    column="rx_id"
+                    javaType="ArrayList"
+                    resultMap="HospRxMeDetailResultMap"/>
+    </resultMap>
+
+    <!-- 6. RX_ME 상세 매핑 -->
+    <resultMap id="HospRxMeDetailResultMap"
+               type="com.choongang.univ.hospital.dto.HospRxMeDetailDto">
+        <id property="id" column="rxme_id"/>
+        <result property="rxId" column="rx_id"/>
+        <result property="medId" column="med_id"/>
+        <result property="dateCount" column="rxme_date_count"/>
+        <result property="frequency" column="rxme_frequency"/>
+        <result property="caution" column="rxme_caution"/>
+        <result property="createdAt" column="rxme_created_at"/>
+
+        <!-- RX_ME → MEDICINE (1:1) -->
+        <association property="hospMedicineDto"
+                     resultMap="HospMedicineResultMap"
+                     column="med_id"/>
+    </resultMap>
+
+    <!-- 7. MEDICINE 상세 매핑 -->
+    <resultMap id="HospMedicineResultMap"
+               type="com.choongang.univ.hospital.dto.HospMedicineDto">
+        <id property="id" column="med_id"/>
+        <result property="med3Id" column="med3_id"/>
+        <result property="name" column="medicine_name"/>
+        <result property="createdAt" column="medicine_created_at"/>
+    </resultMap>
+
+    <!-- 8. SELECT 문 -->
+    <select id="selectPersonalChart"
+            parameterType="int"
+            resultMap="HospPtDetailResultMap">
+        SELECT pt.id           AS pt_id,
+               pt.is_enter     AS is_enter,
+               pt.is_er        AS is_er,
+               pt.created_at   AS pt_created_at,
+               pt.std_id       AS std_id,
+               pt.comment      AS pt_comment,
+
+               dx.id           AS dx_id,
+               dx.pt_id        AS pt_id,
+               dx.symptom      AS dx_symptom,
+               dx.history      AS dx_history,
+               dx.medication   AS dx_medication,
+               dx.temp         AS dx_temp,
+               dx.exam         AS dx_exam,
+               dx.judge        AS dx_judge,
+               dx.dx           AS dx_dx,
+               dx.follow_plan  AS dx_follow_plan,
+               dx.guide        AS dx_guide,
+               dx.comment   AS dx_comment,
+               dx.created_at   AS dx_created_at,
+
+               ddis.id         AS dxdis_id,
+               ddis.dx_id      AS dx_id,
+               ddis.dis_id     AS dis_id,
+               ddis.created_at AS dxdis_created_at,
+
+               hd.id           AS dis_id,
+               hd.dis3_id      AS dis3_id,
+               hd.name         AS disease_name,
+               hd.created_at   AS disease_created_at,
+
+               rx.id           AS rx_id,
+               rx.dx_id        AS dx_id,
+               rx.comment      AS rx_comment,
+               rx.expiry       AS rx_expiry,
+               rx.created_at   AS rx_created_at,
+
+               rxme.id         AS rxme_id,
+               rxme.rx_id      AS rx_id,
+               rxme.med_id     AS med_id,
+               rxme.date_count AS rxme_date_count,
+               rxme.frequency  AS rxme_frequency,
+               rxme.caution    AS rxme_caution,
+               rxme.created_at AS rxme_created_at,
+
+               hm.id           AS med_id,
+               hm.med3_id      AS med3_id,
+               hm.name         AS medicine_name,
+               hm.created_at   AS medicine_created_at
+
+        FROM hosp_pt pt
+                 LEFT JOIN hosp_dx dx ON pt.id = dx.pt_id
+                 LEFT JOIN hosp_dx_dis ddis ON dx.id = ddis.dx_id
+                 LEFT JOIN hosp_disease hd ON hd.id = ddis.dis_id
+                 LEFT JOIN hosp_rx rx ON dx.id = rx.dx_id
+                 LEFT JOIN hosp_rx_me rxme ON rxme.rx_id = rx.id
+                 LEFT JOIN hosp_medicine hm ON hm.id = rxme.med_id
+
+        WHERE pt.std_id = #{stdId}
     </select>
 
 </mapper>

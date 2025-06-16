@@ -28,4 +28,69 @@
     WHERE ex_relation_id = #{exRelationId}
 </select>
 
+<!-- 실습모집글번호로 지도교수 정보Dto -->
+<select id="getProfessorDtoByRecruitId">
+    SELECT * FROM professor p 
+    INNER JOIN isp_recruit ir ON p.id = ir.professor_id
+    WHERE ir.id = #{recruitId}
+</select>
+<!-- 실습번호로 교수학과(String으로 학과명만) -->
+<select id="getProfessorDepartmentByRecruitId">
+    SELECT d.name FROM professor p 
+    INNER JOIN isp_recruit ir ON p.id = ir.professor_id
+    INNER JOIN department d ON d.id = p.department_id
+    WHERE ir.id = #{recruitId}
+</select>
+
+<!-- 실습 progress 바꿔주기(승인대기) -->
+<update id="changeRecruitProgressToWaiting">
+    UPDATE isp_recruit ir
+    SET ir.progress = '승인대기'
+    WHERE ir.id = #{recruitId}
+</update>
+
+<!-- 실습 progress 바꿔주기(실습예정) -->
+<update id="changeRecruitProgressToUpcoming">
+    UPDATE isp_recruit ir
+    SET ir.progress = '실습예정'
+    WHERE ir.id = #{recruitId}
+</update>
+
+<!-- 실습 progress 바꿔주기(진행중) -->
+<update id="changeRecruitProgressToOngoing">
+    UPDATE isp_recruit ir
+    SET ir.progress = '진행중'
+    WHERE ir.id = #{recruitId}
+</update>
+
+<!-- 실습 progress 바꿔주기(실습종료) -->
+<update id="changeRecruitProgressToCompleted">
+    UPDATE isp_recruit ir
+    SET ir.progress = '실습종료'
+    WHERE ir.id = #{recruitId}
+</update>
+
+<!-- 각 실습모집글 학생 리스트 보기 -->
+<select id="getInternshipStudentListByRecruitId">
+    SELECT s.* FROM isp_recruit ir
+    INNER JOIN isp_internship_student iis ON ir.id = iis.recruit_id
+    INNER JOIN student s ON s.id = iis.student_id
+    WHERE ir.id = #{recruitId}
+</select>
+
+<!-- 학생정보확인(studentDto) -->
+<select id="getStudentDtoByStudentId">
+    SELECT * FROM student s
+    WHERE s.id = #{studentId}
+</select>
+
+<!-- 실습학생 전공확인 -->
+<select id="getStudentDepartmentByStudentId">
+    SELECT d.name FROM isp_recruit ir
+    INNER JOIN isp_internship_student iis ON ir.id = iis.recruit_id
+    INNER JOIN student s ON s.id = iis.student_id
+    INNER JOIN department d ON d.id = s.major
+    WHERE iis.id = (SELECT iis2.id FROM isp_internship_student iis2
+    WHERE student_id = #{studentId})
+</select>
 </mapper>

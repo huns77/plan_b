@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="kr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet">
+    <title>관리자 페이지</title>
+    <script src="/residence/manage/js/temp.js"></script>
+    <script>
+        function getAssignments() {
+            const year = document.getElementById("selectYear").value;
+            const term = document.getElementById("selectTerm").value;
+            const scheduleId = document.getElementById("selectSchedule").value;
+            const roomTypeId = document.getElementById("selectRoomType").value;
+
+            const params = new URLSearchParams({
+                year: year,
+                term: term,
+                scheduleId: scheduleId,
+                roomTypeId: roomTypeId
+            }).toString();
+
+            return fetch(`/api/residence/manage/roomAssignments?${params}`, {
+                method: "get"
+            }).then(res => res.json())
+                .then(json => json.result);
+        }
+
+        function renderAssignments(list) {
+            const tbody = document.querySelector("#tableApplications tbody");
+            tbody.innerHTML = "";
+
+            list.forEach(item => {
+                const tr = document.querySelector("#template .trApplication").cloneNode(true);
+
+                tr.querySelector(".tdId").innerText = item.id;
+                tr.querySelector(".tdYear").innerText = item.year;
+                tr.querySelector(".tdTerm").innerText = item.term;
+                tr.querySelector(".tdScheduleName").innerText = item.scheduleName;
+                tr.querySelector(".tdStudentName").innerText = item.studentName;
+                tr.querySelector(".tdRoomTypeName").innerText = item.roomTypeName;
+                tr.querySelector(".tdCreatedAt").innerText = formatDate(item.createdAt);
+
+                tbody.appendChild(tr);
+            });
+        }
+
+        window.addEventListener("DOMContentLoaded", () => {
+            getAssignments().then((list) => {
+                renderAssignments(list);
+            });
+
+            document.addEventListener("change", (event) => {
+                if (event.target.matches("#selectYear, #selectTerm, #selectSchedule, #selectRoomType")) {
+                    getAssignments().then((list) => {
+                        renderAssignments(list);
+                    });
+                }
+            });
+        });
+    </script>
+</head>
+<body class="vh-100 d-flex flex-column">
+    <div th:replace="~{residence/manage/common/header::residenceAdminHeader}"></div>
+
+    <div class="container-fluid flex-grow-1 overflow-hidden">
+        <div class="row h-100 flex-nowrap">
+            <div th:replace="~{residence/manage/common/sidebar::residenceAdminSidebar}"></div>
+
+            <main class="col py-3 h-100 overflow-auto">
+                <div class="container-fluid" style="width: 1440px">
+                    <div class="row mb-3">
+                        <div class="col-auto">운영년도:</div>
+                        <div class="col-auto">
+                            <select id="selectYear">
+                                <option value="">전체</option>
+                                <option th:each="year : ${years}"
+                                        th:text="${year}"></option>
+                            </select>
+                        </div>
+                        <div class="col-auto">운영구간:</div>
+                        <div class="col-auto">
+                            <select id="selectTerm">
+                                <option value="">전체</option>
+                                <option>1학기</option>
+                                <option>2학기</option>
+                                <option>계절학기(여름)</option>
+                                <option>계절학기(겨울)</option>
+                            </select>
+                        </div>
+                        <div class="col-auto">모집일정명:</div>
+                        <div class="col-auto">
+                            <select id="selectSchedule">
+                                <option value="">전체</option>
+                                <option th:each="schedule : ${schedules}" th:text="${schedule.name}"
+                                        th:value="${schedule.id}"></option>
+                            </select>
+                        </div>
+                        <div class="col-auto">희망인실:</div>
+                        <div class="col-auto">
+                            <select id="selectRoomType">
+                                <option value="">전체</option>
+                                <option th:each="roomType : ${roomTypes}" th:value="${roomType.id}"
+                                        th:text="|${roomType.capacity}인실 (${roomType.gender})|"></option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table id="tableApplications"
+                               class="table table-bordered table-hover text-center align-middle">
+                            <thead class="table-light">
+                            <tr>
+                                <th>입사신청번호</th>
+                                <th>운영년도</th>
+                                <th>운영구간</th>
+                                <th>모집일정명</th>
+                                <th>이름</th>
+                                <th>희망인실</th>
+                                <th>신청일</th>
+                            </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <div id="template" class="d-none">
+        <table>
+            <tr class="trApplication">
+                <td class="tdId"></td>
+                <td class="tdYear"></td>
+                <td class="tdTerm"></td>
+                <td class="tdScheduleName"></td>
+                <td class="tdStudentName"></td>
+                <td class="tdRoomTypeName"></td>
+                <td class="tdCreatedAt"></td>
+            </tr>
+        </table>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

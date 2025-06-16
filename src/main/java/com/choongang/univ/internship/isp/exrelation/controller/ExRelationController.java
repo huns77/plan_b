@@ -4,6 +4,7 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -113,14 +114,19 @@ public class ExRelationController {
         model.addAttribute("exRelationInfo", internshipExRelationDto);
         model.addAttribute("exRelationLoginInfo", exRelationDto);
     
-        List<IspRecruitDto> recruitList = internshipService.getMyRecruit(exRelationDto.getId());
+        List<Map<String, Object>> recruitList = internshipService.getMyRecruit(exRelationDto.getId());
         model.addAttribute("recruitList", recruitList);
 
         return "internship/isp/exrelation/internshipManagement";
     }
 
     @RequestMapping("detailInternshipInfo")
-    public String detailInternshipInfo(){
+    public String detailInternshipInfo(
+        Model model,
+        @RequestParam("recruitId") int recruitId
+        ){
+        List<Map<String, Object>> recruitList = internshipService.getRecruitDtoAndStudentList(recruitId);
+        model.addAttribute("recruitList", recruitList);
         return "internship/isp/exrelation/detailInternshipInfo";
     }
 
