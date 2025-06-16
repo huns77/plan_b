@@ -52,4 +52,15 @@ public class RestJobCareerStudentController {
         return map;
     }
 
+    @RequestMapping("registerApplication")
+    public Map<String, Object> registerApplication (
+        @RequestParam("resumeId") int resumeId,
+        @RequestParam("recruitmentId") int recruitmentId
+    ) {
+        Map<String, Object> map = new HashMap<>();
+        jobCareerStudentService.registerApplication(resumeId, recruitmentId);
+        map.put("result", "success");
+        System.out.println(map);
+        return map;
+    }
 }
