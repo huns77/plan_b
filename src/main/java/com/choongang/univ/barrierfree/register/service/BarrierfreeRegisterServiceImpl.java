@@ -46,6 +46,8 @@ public class BarrierfreeRegisterServiceImpl {
         return barrierfreeRegisterSqlMapper.findDisabilityStudentByFindStdId(findStdId);
     }
 
+    // 학생 id로 도우미학생 정보 찾기?
+
 
     // 장애학생이 도우미 신청 등록
     public void AskHelperRegister(BfRegisterAskHelperDto askHelperDto){
@@ -72,6 +74,11 @@ public class BarrierfreeRegisterServiceImpl {
     public boolean checkHelperStudent(int findStdId, int semesterId) {
         BfRegisterHelperStudentDto helperStudent = barrierfreeRegisterSqlMapper.findHelperStudentBySemesterId(findStdId, semesterId);
         return helperStudent != null;
+    }
+
+    // 도우미 학생 id 받아오기 위함
+    public BfRegisterHelperStudentDto getHelperStudent(int findStdId) {
+    return barrierfreeRegisterSqlMapper.findHelperByFindStdId(findStdId);
     }
 
 
@@ -185,6 +192,11 @@ public class BarrierfreeRegisterServiceImpl {
     // 관리자 - 도우미 블랙리스트 목록
     public List<Map<String, Object>> getBlackHelperList(){
         return barrierfreeRegisterSqlMapper.blackHelperList();
+    }
+
+    // 관리자 - 현재 활동중인 도우미 목록
+    public List<Map<String, Object>> getNowHelperList(){
+        return barrierfreeRegisterSqlMapper.nowHelperList();
     }
 
 
