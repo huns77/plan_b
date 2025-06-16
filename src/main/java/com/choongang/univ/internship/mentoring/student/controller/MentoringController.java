@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import com.choongang.univ.internship.mentoring.dto.InternshipMentoringDto;
 import com.choongang.univ.internship.mentoring.dto.InternshipMentoringInfoDto;
 import com.choongang.univ.internship.mentoring.student.service.MentoringService;
+import com.choongang.univ.portal.dto.DepartmentDto;
 import com.choongang.univ.portal.dto.StudentDto;
 
 import jakarta.servlet.http.HttpSession;
@@ -190,15 +191,18 @@ public class MentoringController {
     @RequestMapping("myMentoringPage")
     public String myMentoringPage(HttpSession session, Model model){
 
-        // StudentDto sessionStudentDto = (StudentDto)session.getAttribute("studentLoginInfo");
+        StudentDto sessionStudentDto = (StudentDto)session.getAttribute("studentLoginInfo");
         
-        //     if (sessionStudentDto == null) {
-        //         return "portal/auth/login/studentLoginPage"; 
-        //     }
+            if (sessionStudentDto == null) {
+                return "portal/auth/login/studentLoginPage"; 
+            }
+        model.addAttribute("studentInfo", sessionStudentDto);
 
-        // List<Map<String,Object>> dataList = mentoringService.getMyInfoByStudentId(sessionStudentDto.getId());
+        InternshipMentoringInfoDto aaa = mentoringService.getMentoringInfoByStudentId(sessionStudentDto.getId());
+        model.addAttribute("mentoringInfo", aaa);
 
-        // model.addAttribute("dataList", dataList);
+        DepartmentDto departmentDto = mentoringService.getDepartmentByMajorId(sessionStudentDto.getMajor());
+        model.addAttribute("departmentInfo", departmentDto);
         
         return "internship/mentoring/myMentoringPage";
     }
@@ -249,11 +253,27 @@ public class MentoringController {
     }
 
     // 내 멘토링 추가정보 수정하기 
-    @RequestMapping("updateMyMentoringInfo")
-    public String updateMyMentoringInfo(){
+    @RequestMapping("updateMyMentoringInfoPage")
+    public String updateMyMentoringInfoPage(HttpSession session, Model model){
 
-        return "internship/mentoring/updateMyMentoringInfo";
+        StudentDto sessionStudentDto = (StudentDto) session.getAttribute("studentLoginInfo");
+        
+        InternshipMentoringInfoDto aaa = mentoringService.getMentoringInfoByStudentId(sessionStudentDto.getId());
+        
+        model.addAttribute("myInfo", aaa);
+
+        return "internship/mentoring/updateMyMentoringInfoPage";
     }
 
+    // 내 멘토링 추가정보 수정 프로세스 
+    @RequestMapping("updateMyMentoringInfoProcess")
+    public String updateMyMentoringInfoProcess(InternshipMentoringInfoDto params){
+
+        mentoringService.updateMyMentoringInfo(params);
+
+        return "redirect:/internship/mentoring/student/myMentoringPage";
+    }
+
+    
     
 }

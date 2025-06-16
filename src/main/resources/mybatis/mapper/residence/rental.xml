@@ -44,7 +44,8 @@
     <select id="showAllItemList">
         SELECT *
         FROM residence_rental_item rri
-        GROUP BY rri.name;
+        GROUP BY rri.name
+        order by rri.created_at DESC;
     </select>
     <select id="showAllItemQuantityByItemName">
         SELECT COUNT(*) FROM residence_rental_item rri WHERE rri.name = #{name}
@@ -65,6 +66,19 @@
         GROUP BY rri.name;
     </select>
 
+<!--디테일 카테고리로 큰 카테 찾기-->
+    <select id="findCategoryByDetailedCateId">
+        select rric.* from residence_rental_item_category rric inner join residence_rental_item_detailed_category rridc on rridc.category_id = rric.id
+        where rridc.id = #{id}
+    </select>
+    <select id="findDetailCateDtoByDetailedCateId">
+        select * from residence_rental_item_detailed_category
+        where id = #{id}
+    </select>
+
+    <select id="findRegisterCountByItemName">
+        select count(*) from residence_rental_item where name = #{name}
+    </select>
 <!--디테일 물품 보여주기-->
     <select id="findRentalItemDtoByItemId">
         SELECT * FROM residence_rental_item rri
@@ -142,6 +156,10 @@
     <select id="findMyBookmarkItemByStId"> <!--전부-->
         SELECT rri.* from residence_rental_item rri inner join residence_my_pick_rental_item rmpri on rmpri.item_id = rri.id
         where rmpri.student_id = #{studentId} ORDER BY rmpri.created_at DESC
+    </select>
+
+    <select id="findlItemDtoListByItemName">
+        select * from residence_rental_item where name =#{name};
     </select>
 
 <!--학생 대여중 테이블-->

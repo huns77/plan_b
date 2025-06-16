@@ -54,6 +54,10 @@
             font-size: 2rem;
         }
 
+        .font-4-5 {
+            font-size: 4.5rem;
+        }
+
         .bg-my-gray {
             background-color: #cecece;
         }
@@ -105,7 +109,7 @@
         }
 
         .table-font-color {
-            color : #585b5c;
+            color : #858585;
         }
 
         .table-border {
@@ -119,6 +123,15 @@
         .recruitmentEachRow:last-of-type {
             border-bottom: none;
         }
+
+        .centerModalBodyExclamationIcon {
+            color: #f27474;
+        }
+
+        .centerModalBodyQuestionIcon {
+            color: #f27474;
+        }
+
     </style>
     <script>
         function moveCompanyInfoPage() {
@@ -128,25 +141,129 @@
         }
 
         // 지원하기 누르면 나오는 모달
-        function openApply() {
-            bootstrap.Modal.getOrCreateInstance(document.querySelector("#applyResumeListModal")).show();
-            // 채용공고 번호랑 정보 나오게 하고 fetch한 다음에 이력서 렌더링 필요
+        function openApply(recruitmentId) {
+            console.log(recruitmentId);
+            fetch(`/api/job/student/findResumeByStudentId?recruitmentId=${recruitmentId}`)
+                .then(response => response.json())
+                .then(json => {
+                    console.log(json);
+                    const resumeList = json.result;
+                    if(resumeList == "fail") {
+                        // 로그인으로 이동
+                        location.href = "/portal/studentLoginPage";
+                    } else {
+                        // 아 근데 이거 이력서 값이 없으면 걍 다른 창 만드는 것도 있어야 함.. 등록하기로 가는 거...
+
+                        // 아래는 이력서가 있을 때임
+                        const resumeListDiv = document.querySelector("#applyResumeListModal .resumeListDiv");
+                        resumeListDiv.innerText = "";
+
+                        document.querySelector(".companyNameSpan").innerText = json.recruitmentDetailData.company_name;
+                        document.querySelector(".companyWorkCategorySpan").innerText = json.recruitmentDetailData.jobCategory;
+                        document.querySelector(".recruitmentTitleSpan").innerText = json.recruitmentDetailData.title;
+
+
+                        for (const resumeDto of resumeList) {
+                            const resumeWrapperRow = document.querySelector("#resumeRowTemplate .resumeWrapperRow").cloneNode(true);
+                            let title = resumeDto.title;
+                            if (title.length > 18) {
+                                title = title.substring(0, 18) + "...";
+                            }
+                            resumeWrapperRow.querySelector(".resumeTitleSpan").innerText = title;
+
+                            const formattedDate = resumeDto.createdAt.replace("T", " ").slice(0, 16);
+                            resumeWrapperRow.querySelector(".recruitmentLastUpdateDateSpan").innerText = "최종수정일 : " + formattedDate;
+
+                            const resumeUpdateBtn = resumeWrapperRow.querySelector("a");
+                            resumeUpdateBtn.setAttribute("onclick", `openResumeUpdateCheck(${resumeDto.id})`);
+                            resumeUpdateBtn.classList.add("resumeUpdateBtn");
+
+                            const resumeSelectRadioBtn = resumeWrapperRow.querySelector("input");
+                            resumeSelectRadioBtn.setAttribute("type", "radio");
+                            resumeSelectRadioBtn.classList.add("resumeSelectRadioBtn");
+                            resumeSelectRadioBtn.setAttribute("name", "resumeRadioGroup");
+                            resumeSelectRadioBtn.setAttribute("value", resumeDto.id);
+                            resumeSelectRadioBtn.setAttribute("onclick", `changeApplyModalContent(${resumeDto.id}, ${recruitmentId})`);
+
+                            resumeListDiv.appendChild(resumeWrapperRow);
+                        }
+
+                        // 지원 버튼 onclick에 recruitmentId 반영
+                        const applyBtn = document.querySelector("#applyResumeListModal .applyBtn");
+                        applyBtn.setAttribute("onclick", `checkApply(${recruitmentId})`);
+                        bootstrap.Modal.getOrCreateInstance(document.querySelector("#applyResumeListModal")).show();
+                    }
+                });
+
+        }
+
+        function openResumeUpdateCheck(resumeId) {
+            document.querySelector(".moveResumeUpdateBtn").setAttribute("onclick", `moveResumeUpdatePageOk(${resumeId})`);
+            // 수정하시겠습니까? 모달 열기.. 근데 이거 하면 지원 정보가 지워지고 수정페이지로 간다는 알림 필요
+            bootstrap.Modal.getOrCreateInstance(document.querySelector("#applyResumeListModal")).hide();
+            bootstrap.Modal.getOrCreateInstance(document.querySelector("#resumeUpdateCheckModal")).show();
+        }
+
+        function changeApplyModalContent(resumeId, recruitmentId) {
+            const applyCheckModal = document.querySelector("#applyCheckModal");
+            const resumeTitle = applyCheckModal.querySelector(".resumeTitle");
+            resumeTitle.innerText = "";
+            const recruitmnentTitle = applyCheckModal.querySelector(".recruitmnentTitle");
+            recruitmnentTitle.innerText = "";
+
+            fetch(`/api/job/student/findResumeTitleByIdAndRecruitmentTitleById?resumeId=${resumeId}&recruitmentId=${recruitmentId}`)
+                .then(response => response.json())
+                .then(json => {
+                    console.log(json);
+                    recruitmnentTitle.innerText = "'" + json.recruitmentTitle + "'";
+                    resumeTitle.innerText = "'" + json.resumeTitle + "'";
+                });
 
 
         }
 
-        function moveResumeUpdatePage(resumeId) {
+        function moveResumeUpdatePageOk(resumeId) {
+            bootstrap.Modal.getOrCreateInstance(document.querySelector("#resumeUpdateCheckModal")).hide();
             // 해당 이력서 수정 페이지로
             location.href = "/job/career/student/resumeUpdatePage?resumeId=" + resumeId;
+        }
+
+
+        function checkApply(recruitmentId) {
+            // 해당 이력서 지원 할 거냐 재확인 모달 띄우기..
+            console.log(recruitmentId);
+
+            // 여기에 체크 값 있는지 확인
+            const checkedRadio = document.querySelector('#applyResumeListModal .resumeCheckbox:checked');
+            if (!checkedRadio) {
+                bootstrap.Modal.getOrCreateInstance(document.querySelector("#applyResumeListModal")).hide();
+                bootstrap.Modal.getOrCreateInstance(document.querySelector("#resumeNotSelect")).show();
+                return;
+            }
+            bootstrap.Modal.getOrCreateInstance(document.querySelector("#applyResumeListModal")).hide();
+            bootstrap.Modal.getOrCreateInstance(document.querySelector("#applyCheckModal")).show();
+
+        }
+
+        function resumeNotSelectOk() {
+            bootstrap.Modal.getOrCreateInstance(document.querySelector("#resumeNotSelect")).hide();
+            bootstrap.Modal.getOrCreateInstance(document.querySelector("#applyResumeListModal")).show();
+        }
+
+
+
+        function registerApply(recruitmentId) {
+
+            // 거기 모달에서 yes 누르면 이제 지원 fetch 거치고 완료 모달 띄우기
 
         }
 
 
 
 
-        window.addEventListener("DOMContentLoaded", () => {
-            bootstrap.Modal.getOrCreateInstance(document.querySelector("#applyResumeListModal")).show();
-        });
+        // window.addEventListener("DOMContentLoaded", () => {
+        //     bootstrap.Modal.getOrCreateInstance(document.querySelector("#applyResumeListModal")).show();
+        // });
 
 
 
@@ -300,7 +417,7 @@
 
     <!-- 모달 -->
     <div class="modal fade" id="applyResumeListModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-scrollable">
+        <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
             <div class="modal-header">
                 <span class="modal-title fw-bold font-1-1" id="staticBackdropLabel">지원하기</span>
@@ -310,12 +427,12 @@
                 <div class="row">
                     <div class="col">
 
-                        <div class="row p-3 py-2">
+                        <div class="row p-3 pt-2 pb-0">
                             <div class="col ps-4">
-                                <span class="companyNameSpan">회사 이름</span>
+                                <span class="companyNameSpan fw-bold font-0-9">회사 이름</span>
                             </div>
                         </div>
-                        <div class="row p-3 py-2">
+                        <div class="row p-3 py-2 pb-0">
                             <div class="col ps-4">
                                 <span class="companyWorkCategorySpan">직무대분류 > 직무소분류</span>
                             </div>
@@ -332,32 +449,19 @@
                                     <div class="col">
 
                                         <div class="row">
-                                            <div class="col">
+                                            <div class="col p-3">
                                                 <span class="">지원이력서</span>
                                             </div>
                                         </div>
 
-                                        <!-- 이력서 목록 반복 들어갈 곳 -->
-                                        <div class="row d-flex align-items-center">
-                                            <div class="col-auto">
-                                                <input type="checkbox" class="form-check">
-                                            </div>
-                                            <div class="col">
-                                                <div class="row">
-                                                    <div class="col">
-                                                        <span class="resumeTitleSpan">이력서 제목</span>
-                                                    </div>
-                                                </div>
-                                                <div class="row">
-                                                    <div class="col">
-                                                        <span class="recruitmentLastUpdateDateSpan font-0-9 table-font-color">이력서 최종수정일</span>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div class="col-auto text-end p-3">
-                                                <a class="btn btn-dark rounded-0" onclick="moveResumeUpdatePage(resumeId)">수정</a>
+                                        <div class="row border-top">
+                                            <div class="col resumeListDiv">
+                                                <!-- 여기가 이력서 리스트가 들어갈 곳 -->
+                                                <!-- resumeRowTemplate에 들어감 -->
+
                                             </div>
                                         </div>
+
 
                                     </div>
                                 </div>
@@ -371,12 +475,169 @@
 
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn border rounded-0" data-bs-dismiss="modal">취소</button>
-                <button type="button" class="btn btn-primary" onclick="registerApply()">지원</button>
+                <button type="button" class="btn border rounded-0 fw-bold" data-bs-dismiss="modal">취소</button>
+                <button type="button" class="btn btn-primary rounded-0 fw-bold applyBtn">지원</button>
             </div>
             </div>
         </div>
     </div>
+
+    <!-- 이력서 수정 버튼 경고창 모달 -->
+    <div class="modal fade" id="resumeUpdateCheckModal" tabindex="-1" aria-labelledby="staticBackdropLabel2" data-bs-keyboard="false" aria-hidden="true" data-bs-backdrop="static">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header d-none">
+                    <h1 class="modal-title fs-5" id="staticBackdropLabel2">이력서 수정 확인</h1>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body border-0 py-5 pb-4">
+                    <div class="row">
+                        <div class="col text-center">
+                            <div class="row">
+                                <div class="col text-center">
+                                    <i class="bi bi-exclamation-circle centerModalBodyExclamationIcon font-4-5"></i>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col text-center">
+                                    <span class="">이력서를 수정하시겠습니까?<br>확인을 누르시면 지원 정보는 사라지고<br>수정 페이지로 이동합니다.</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row mt-3">
+                        <div class="col text-center">
+                            <span class=""></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary rounded-0 moveResumeUpdateBtn">확인</button>
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">취소</button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+
+    <!-- 이력서 지원 확인 경고창 모달 -->
+    <div class="modal fade" id="applyCheckModal" tabindex="-1" aria-labelledby="staticBackdropLabel3" data-bs-keyboard="false" aria-hidden="true" data-bs-backdrop="static">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header d-none">
+                    <h1 class="modal-title fs-5" id="staticBackdropLabel3">이력서 지원 확인</h1>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body border-0 py-5 pb-4">
+                    <div class="row">
+                        <div class="col text-center">
+                            <div class="row">
+                                <div class="col text-center">
+                                    <!-- <i class="bi bi-question-circle centerModalBodyQuestionIcon font-4-5"></i> -->
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col text-center">
+                                    <span>
+                                        본인은 상기 이력서에 기재된 내용이
+                                        사실과 다름없음을 확인하며,
+                                        추후 허위 기재 사실이 발견될 시
+                                        어떠한 불이익도 감수할 것을 서약합니다.
+
+                                        위의 내용에 동의하여
+                                        아래의 확인 버튼을 누르면
+                                        선택 공고에 대한 이력서 지원이 완료됩니다.
+
+                                    </span>
+                                    <span class=""><span class="resumeTitle"></span> 이력서로 <br> <span class="recruitmnentTitle"></span>에 지원하시겠습니까?</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row mt-3">
+                        <div class="col text-center">
+                            <span class=""></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer text-center">
+                    <button type="button" class="btn btn-primary rounded-0 moveResumeApplyBtn">확인</button>
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">취소</button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- 이력서 수정 버튼 경고창 모달 -->
+    <div class="modal fade" id="resumeNotSelect" tabindex="-1" aria-labelledby="staticBackdropLabel4" data-bs-keyboard="false" aria-hidden="true" data-bs-backdrop="static">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <!-- <div class="modal-header d-none">
+                    <h1 class="modal-title fs-5" id="staticBackdropLabel4">이력서 선택</h1>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div> -->
+                <div class="modal-body border-0 py-5 pb-4">
+                    <div class="row">
+                        <div class="col text-center">
+                            <div class="row">
+                                <div class="col text-center">
+                                    <i class="bi bi-exclamation-circle centerModalBodyExclamationIcon font-4-5"></i>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col text-center">
+                                    <span>이력서를 선택해주세요</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row mt-3">
+                        <div class="col text-center">
+                            <span class=""></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary rounded-0" onclick="resumeNotSelectOk()">확인</button>
+                    <!-- <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">취소</button> -->
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+
+
+
+    <!-- 템플릿 -->
+    <!-- 지원 모달에 들어갈 이력서 리스트 반복 돌릴 row 템플릿 -->
+    <!-- resumeListDiv에 들어감-->
+    <div id="resumeRowTemplate" class="d-none">
+        <div class="row d-flex align-items-center resumeWrapperRow">
+            <div class="col-auto">
+                <input type="checkbox" class="form-check-input resumeCheckbox">
+            </div>
+            <div class="col">
+                <div class="row">
+                    <div class="col">
+                        <span class="resumeTitleSpan font-1-1">이력서 제목</span>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col">
+                        <span class="recruitmentLastUpdateDateSpan font-0-8 table-font-color">이력서 최종수정일</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-auto text-end p-3">
+                <a class="btn btn-secondary rounded-0 resumeUpdateBtn font-0-8 fw-bold">수정</a>
+            </div>
+        </div>
+    </div>
+
+
 
 
 
