@@ -94,8 +94,11 @@ public class BarrierfreeRentalAdminController {
         Map<String, Object> equipment = barrierfreeRentalService.getDetailByEquipmentId(equipmentId).get(0);
         List<Map<String, Object>> reviewList = barrierfreeRentalService.getReviewListByEquipmentId(equipmentId);
 
+
         model.addAttribute("equipment", equipment);
         model.addAttribute("reviewList", reviewList);
+
+        System.out.println(reviewList);
         return "barrierfree/rental/admin/detailForEquipment";
     }
 
