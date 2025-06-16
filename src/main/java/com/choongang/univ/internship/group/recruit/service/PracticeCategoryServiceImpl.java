@@ -18,4 +18,6 @@ public class PracticeCategoryServiceImpl {
         return practiceCategoryMapper.findAll();
     }
 
+    
+
 }
