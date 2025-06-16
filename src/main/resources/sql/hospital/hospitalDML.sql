@@ -74,27 +74,27 @@ values (3, 2, '아파5');
 # values (1, true, false);
 
 
-insert into hosp_pt (std_id, is_enter, is_er, comment)
-values (1, true, false, '아파1');
-insert into hosp_pt (std_id, is_enter, is_er, comment)
-values (2, true, false, '아파2');
-insert into hosp_pt (std_id, is_enter, is_er, comment)
-values (3, false, false, '아파3');
+insert into hosp_pt (std_id, is_enter, is_er, temp, comment)
+values (1, true, false, 36.5,'아파1');
+insert into hosp_pt (std_id, is_enter, is_er, temp, comment)
+values (2, true, false, 36.6,'아파2');
+insert into hosp_pt (std_id, is_enter, is_er, temp, comment)
+values (3, false, false,36.7, '아파3');
 
-insert into hosp_pt (std_id, is_enter, is_er, comment)
-values (4, true, false, '아파4');
+insert into hosp_pt (std_id, is_enter, is_er, temp, comment)
+values (4, true, false, 36.8,'아파4');
 
-insert into hosp_pt (std_id, is_enter, is_er, comment)
-values (1, true, false, '아파5');
+insert into hosp_pt (std_id, is_enter, is_er, temp, comment)
+values (1, true, false, 36.9,'아파5');
 
-insert into hosp_pt (std_id, is_enter, is_er, comment)
-values (2, false, false, '아파6');
+insert into hosp_pt (std_id, is_enter, is_er, temp, comment)
+values (2, false, false,36.0, '아파6');
 
-insert into hosp_pt (std_id, is_enter, is_er, comment)
-values (1, false, false, '아파7');
+insert into hosp_pt (std_id, is_enter, is_er, temp, comment)
+values (1, false, false,36.1, '아파7');
 
-insert into hosp_pt (std_id, is_enter, is_er, comment)
-values (4, true, false, '아파8');
+insert into hosp_pt (std_id, is_enter, is_er, temp, comment)
+values (4, true, false, 36.2,'아파8');
 
 
 

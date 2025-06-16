@@ -15,6 +15,7 @@
         <result property="isEnter" column="hpt_is_enter"/>
         <result property="isEr" column="hpt_is_er"/>
         <result property="comment" column="hpt_comment"/>
+        <result property="temp" column="hpt_temp"/>
         <result property="createdAt" column="hpt_created_at"/>
 
         <result property="studentNo" column="std_student_no"/>
@@ -36,6 +37,7 @@
                hpt.is_enter        as hpt_is_enter,
                hpt.is_er           as hpt_is_er,
                hpt.comment         as hpt_comment,
+               hpt.temp            as hpt_temp,
                hpt.created_at      as hpt_created_at,
                std.student_no      as std_student_no,
                std.name            as std_name,
@@ -64,6 +66,7 @@
         <result property="createdAt" column="pt_created_at"/>
         <result property="std_id" column="std_id"/>
         <result property="comment" column="pt_comment"/>
+        <result property="temp" column="pt_temp"/>
 
         <!-- PT → DX (1:1) -->
         <association property="hospDxDetailDto"
@@ -179,6 +182,7 @@
                pt.created_at   AS pt_created_at,
                pt.std_id       AS std_id,
                pt.comment      AS pt_comment,
+               pt.temp         AS pt_temp,
 
                dx.id           AS dx_id,
                dx.pt_id        AS pt_id,
@@ -191,7 +195,7 @@
                dx.dx           AS dx_dx,
                dx.follow_plan  AS dx_follow_plan,
                dx.guide        AS dx_guide,
-               dx.comment   AS dx_comment,
+               dx.comment      AS dx_comment,
                dx.created_at   AS dx_created_at,
 
                ddis.id         AS dxdis_id,
@@ -230,8 +234,22 @@
                  LEFT JOIN hosp_rx rx ON dx.id = rx.dx_id
                  LEFT JOIN hosp_rx_me rxme ON rxme.rx_id = rx.id
                  LEFT JOIN hosp_medicine hm ON hm.id = rxme.med_id
-
         WHERE pt.std_id = #{stdId}
+        ORDER By pt.id desc;
+
     </select>
+
+    <update id="updatePtEntering">
+        update hosp_pt
+        set is_enter = true
+        where id = #{ptId};
+    </update>
+
+    <update id="updatePtWaiting">
+        update hosp_pt
+        set is_enter = false
+        where id = #{ptId};
+    </update>
+
 
 </mapper>
