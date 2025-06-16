@@ -10,6 +10,7 @@ public class HospDocDto {
     private int id;
     private String name;
     private String registrationNo;
+    private String gender;
     private LocalDate birth;
     private String comment;
     private String specialty;

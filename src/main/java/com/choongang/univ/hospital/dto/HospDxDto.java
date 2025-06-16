@@ -1,9 +1,13 @@
 package com.choongang.univ.hospital.dto;
 
+import lombok.Data;
+
 import java.time.LocalDateTime;
 
-public class HospDXDto {
+@Data
+public class HospDxDto {
     private int id;
+    private int ptId;
     private String symptom;
     private String history;
     private String medication;

@@ -5,10 +5,11 @@ import lombok.Data;
 import java.time.LocalDateTime;
 
 @Data
-public class HopsRXDto {
+public class HospPtDto {
     private int id;
-    private int dxId;
-    private String comment;
-    private int expiry;
+    private int resId;
+    private int regId;
+    private boolean isEnter;
+    private boolean isEr;
     private LocalDateTime createdAt;
 }
