@@ -7,15 +7,15 @@ import java.time.LocalTime;
 import lombok.Data;
 
 @Data
-public class JobProgramDailyPlanDto {
-    private int dailyPlanId;
+public class JobProgramDailyLectureDto {
+    private int dailyLectureId;
     private int programId;
-    private int dayNumber;
-    private LocalDate exactDate;
+    private int lectureRound;
+    private LocalDate attendanceDate;
     private LocalTime dailyBeginsAt;
     private LocalTime dailyEndsAt;
-    private String detailPlanTitle;
-    private String detailPlanExplain;
+    private String detailLectureTitle;
+    private String detailLectureDescription;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 }
