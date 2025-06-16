@@ -83,31 +83,21 @@ public class ResidenceCommunityService {
 
     }
 
-    public void writeArticleOn1stBoard(int residenceCommunityUserId, String title, String content, 
-    String isTitlePublicOnMainPage, String isUserResidenceInfoPublic, String isProfileOfArticleWriterPublic) {
+    public void writeArticleOn1stBoard(ResidenceCommunityArticleOf1stBoardDto residenceCommunityArticleOf1stBoardDto) {
 
-        residenceCommunitySqlMapper.writeArticleOn1stBoard(residenceCommunityUserId, title, content, 
-        isTitlePublicOnMainPage, isUserResidenceInfoPublic, isProfileOfArticleWriterPublic);
+        residenceCommunitySqlMapper.writeArticleOn1stBoard(residenceCommunityArticleOf1stBoardDto);
 
     }
 
-    public void writeArticleOn2ndBoard(int residenceCommunityUserId, String title, String content,
-    String isTitlePublicOnMainPage, String isUserResidenceInfoPublic, String isProfileOfArticleWriterPublic,
-    String areItemsRegistered, String isSharingEnded) {
+    public void writeArticleOn2ndBoard(ResidenceCommunityArticleOf2ndBoardDto residenceCommunityArticleOf2ndBoardDto) {
 
-        residenceCommunitySqlMapper.writeArticleOn2ndBoard(residenceCommunityUserId, title, content,
-        isTitlePublicOnMainPage, isUserResidenceInfoPublic, isProfileOfArticleWriterPublic,
-        areItemsRegistered, isSharingEnded);
+        residenceCommunitySqlMapper.writeArticleOn2ndBoard(residenceCommunityArticleOf2ndBoardDto);
 
     }
 
-    public void writeArticleOn3rdBoard(int residenceCommunityUserId, String title, String content,
-    String isTitlePublicOnMainPage, String isUserResidenceInfoPublic, String isProfileOfArticleWriterPublic,
-    String isMemberRecruitingInfoRegistered, String isMemberRecruitingEnded) {
+    public void writeArticleOn3rdBoard(ResidenceCommunityArticleOf3rdBoardDto residenceCommunityArticleOf3rdBoardDto) {
 
-        residenceCommunitySqlMapper.writeArticleOn3rdBoard(residenceCommunityUserId, title, content,
-        isTitlePublicOnMainPage, isUserResidenceInfoPublic, isProfileOfArticleWriterPublic,
-        isMemberRecruitingInfoRegistered, isMemberRecruitingEnded);
+        residenceCommunitySqlMapper.writeArticleOn3rdBoard(residenceCommunityArticleOf3rdBoardDto);
 
     }
 
@@ -126,6 +116,24 @@ public class ResidenceCommunityService {
     public ResidenceCommunityArticleOf3rdBoardDto getArticleFrom3rdBoardByArticleId(int articleId) {
 
         return residenceCommunitySqlMapper.getArticleFrom3rdBoardByArticleId(articleId);
+
+    }
+
+    public void editArticleOn1stBoardByArticleId(ResidenceCommunityArticleOf1stBoardDto residenceCommunityArticleOf1stBoardDto) {
+
+        residenceCommunitySqlMapper.editArticleOn1stBoardByArticleId(residenceCommunityArticleOf1stBoardDto);
+
+    }
+
+    public void editArticleOn2ndBoardByArticleId(ResidenceCommunityArticleOf2ndBoardDto residenceCommunityArticleOf2ndBoardDto) {
+
+        residenceCommunitySqlMapper.editArticleOn2ndBoardByArticleId(residenceCommunityArticleOf2ndBoardDto);
+
+    }
+
+    public void editArticleOn3rdBoardByArticleId(ResidenceCommunityArticleOf3rdBoardDto residenceCommunityArticleOf3rdBoardDto) {
+
+        residenceCommunitySqlMapper.editArticleOn3rdBoardByArticleId(residenceCommunityArticleOf3rdBoardDto);
 
     }
 

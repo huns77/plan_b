@@ -17,7 +17,7 @@ import com.choongang.univ.lifeedu.market.service.LeMarketNoticeArticleService;
 import jakarta.servlet.http.HttpSession;
 
 @Controller
-@RequestMapping("admin/lifeEduStudent/market/notice")
+@RequestMapping("admin/lifeEduStudent/market/notice/")
 public class AdminLeMarketNoticeController {
 
     @Autowired
@@ -31,7 +31,7 @@ public class AdminLeMarketNoticeController {
 
         model.addAttribute("articleList", articleList);
 
-        return "lifeEdu/market/noticeMainPage";
+        return "lifeEdu/market/admin/adminNoticeMainPage";
     }
 
     @RequestMapping("")
@@ -40,7 +40,7 @@ public class AdminLeMarketNoticeController {
 
         model.addAttribute("articleList", articleList);
 
-        return "lifeEdu/market/noticeMainPage";
+        return "lifeEdu/market/admin/adminNoticeMainPage";
     }
 
         // 상세페이지
@@ -49,13 +49,16 @@ public class AdminLeMarketNoticeController {
         Map<String, Object> articleData = articleService.getArticle(id);
         model.addAttribute("articleData", articleData);
 
-        return "lifeedu/market/readArticlePage";
+        List<Map<String, Object>> commentList = articleService.getCommentList(id);
+        model.addAttribute("commentList", commentList);
+
+        return "lifeedu/market/admin/adminReadNoticePage";
     }
 
 
     @RequestMapping("writeArticlePage")
     public String writeArticlePage(){
-        return "lifeedu/market/writeArticlePage";
+        return "lifeedu/market/admin/adminWriteNoticePage";
     }
 
     @RequestMapping("writeArticleProcess")
@@ -63,7 +66,7 @@ public class AdminLeMarketNoticeController {
         LeStudentDto sessionStudentDto = (LeStudentDto)session.getAttribute("sessionUserInfo");
         params.setStudentId(sessionStudentDto.getId());
 
-        return "redirect:/lifeedu/market/notice";
+        return "redirect:/lifeedu/market/admin/adminNoticeMainPage";
     }
 
 
