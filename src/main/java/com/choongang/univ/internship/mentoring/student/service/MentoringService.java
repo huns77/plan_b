@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import com.choongang.univ.internship.mentoring.dto.InternshipMentoringDto;
 import com.choongang.univ.internship.mentoring.dto.InternshipMentoringInfoDto;
 import com.choongang.univ.internship.mentoring.student.mapper.MentoringSqlMapper;
+import com.choongang.univ.portal.dto.DepartmentDto;
 import com.choongang.univ.portal.dto.StudentDto;
 
 @Service
@@ -149,6 +150,26 @@ public class MentoringService {
         List<InternshipMentoringDto> aaa = mentoringSqlMapper.getMyFindMentorArticleListByMentoringId(id);
 
         return aaa;
+    }
+
+    // 내 멘토링 정보 수정할 때 사용 
+    public void updateMyMentoringInfo(InternshipMentoringInfoDto params){
+
+        mentoringSqlMapper.updateMyInfo(params);
+
+    }
+
+    public InternshipMentoringInfoDto getMentoringInfoByStudentId(int id){
+
+        InternshipMentoringInfoDto aaa = mentoringSqlMapper.getMentoringInfoByStudentId(id);
+
+        return aaa;
+    }
+
+    // 학생 ID로 전공 알아내기 
+    public DepartmentDto getDepartmentByMajorId(int id){
+       DepartmentDto aaa = mentoringSqlMapper.getDepartmentByMajorId(id);
+       return aaa;
     }
 
 }

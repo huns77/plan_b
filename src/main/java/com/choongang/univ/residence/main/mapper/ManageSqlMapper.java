@@ -85,7 +85,15 @@ public interface ManageSqlMapper {
 
     public void createPaymentHistory(int applicationId);
 
+    public List<Map<String, Object>> findAllPaymentHistories(
+            @Param("year") int year,
+            @Param("term") String term,
+            @Param("scheduleId") int scheduleId,
+            @Param("roomTypeId") int roomTypeId,
+            @Param("index") int index,
+            @Param("limit") int limit);
+
     public int updatePaymentHistory(ResidencePaymentHistoryDto paymentHistory);
 
-    public void createResidenceStudent(ResidenceStudentDto residenceStudent);
+    public void createResidenceStudent(int paymentHistoryId);
 }

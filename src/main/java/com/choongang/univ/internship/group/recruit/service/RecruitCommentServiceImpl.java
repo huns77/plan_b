@@ -19,6 +19,7 @@ public class RecruitCommentServiceImpl {
     @Autowired
     private RecruitCommentSqlMapper recruitCommentSqlMapper;
 
+    @Autowired
     private GroupStudentSqlMapper groupStudentSqlMapper;
 
     public void writeComment(CommentDto commentDto) {

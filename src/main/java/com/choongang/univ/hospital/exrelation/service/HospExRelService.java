@@ -12,4 +12,7 @@ public interface HospExRelService {
 
     List<HospPtDetailDto> getPersonalChart(int stdId);
 
+    void enteringPt(int ptId);
+
+    void waitingPt(int ptId);
 }

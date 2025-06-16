@@ -1,12 +1,14 @@
 package com.choongang.univ.job.career.service;
 
 import java.sql.Timestamp;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.choongang.univ.job.career.dto.JobCareerRecruitmentPostingDto;
 import com.choongang.univ.job.career.dto.JobCareerResumeDto;
 import com.choongang.univ.job.career.mapper.JobCareerStudentMapper;
 import com.choongang.univ.portal.dto.StudentDto;
@@ -37,6 +39,7 @@ public class JobCareerStudentServiceImpl {
         return jobCareerStudentMapper.findStudentGraduatedDate(studentId);
     }
 
+    // 학생의 모든 이력서 가져오기
     public List<JobCareerResumeDto> findResumeListByStudentId(int studentId) {
         return jobCareerStudentMapper.findResumeListByStudentId(studentId);
     }
@@ -79,6 +82,41 @@ public class JobCareerStudentServiceImpl {
     public int findApplyCountByResumeId(int resumeId) {
         return jobCareerStudentMapper.findApplyCountByResumeId(resumeId);
     }
+
+    public JobCareerRecruitmentPostingDto findRecruitmetById(int recruitmentId) {
+        return jobCareerStudentMapper.findRecruitmetById(recruitmentId);
+    }
+
+    public Map<String, Object> findResumeTitleAndRecruitmentTitle(int resumeId, int recruitmentId) {
+        Map<String, Object> resultMap = new HashMap<>();
+
+        JobCareerResumeDto resumeDto = jobCareerStudentMapper.findResumeById(resumeId);
+        // StudentDto studentDto = jobCareerStudentMapper.findStudentInfo(resumeDto.getStudentId());
+        JobCareerRecruitmentPostingDto recruitmentDto = jobCareerStudentMapper.findRecruitmetById(recruitmentId);
+
+        String resumeTitle = resumeDto.getTitle();
+        String recruitmentTitle = recruitmentDto.getTitle();
+
+        resultMap.put("resumeTitle", shorten(resumeTitle));
+        resultMap.put("recruitmentTitle", shorten(recruitmentTitle));
+        // resultMap.put("studentDto", studentDto);
+        resultMap.put("resumeDto", resumeDto);
+        resultMap.put("recruitmentDto", recruitmentDto);
+
+        return resultMap;
+    }
+
+    private String shorten(String text) {
+        if (text == null) return "";
+        return text.length() > 15 ? text.substring(0, 15) + "..." : text;
+    }
+
+    public void registerApplication(int resumeId, int recruitmentId) {
+        System.out.println(resumeId);
+        System.out.println(recruitmentId);
+        jobCareerStudentMapper.registerApplication(resumeId, recruitmentId);
+    }
+
 
 
     // 이거는 날짜 T나오는거 삭제하려고 적어둠.. 파라미터로 날짜값 받는 코드 추가해야할 거 같음..

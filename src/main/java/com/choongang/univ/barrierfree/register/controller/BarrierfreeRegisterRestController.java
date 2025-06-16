@@ -15,6 +15,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.choongang.univ.barrierfree.register.dto.BfRegisterDisabilityStudentDto;
 import com.choongang.univ.barrierfree.register.dto.BfRegisterHelperMatchingDto;
+import com.choongang.univ.barrierfree.register.dto.BfRegisterMatchingCancelDto;
 import com.choongang.univ.barrierfree.register.dto.BfRegisterMatchingInfoDto;
 import com.choongang.univ.barrierfree.register.service.BarrierfreeRegisterServiceImpl;
 import com.choongang.univ.portal.dto.SemesterDto;
@@ -33,11 +34,26 @@ public class BarrierfreeRegisterRestController {
         return barrierfreeRegisterService.forDsInfo(dsId);
     }
 
+    @RequestMapping("matchingInfoModal")
+    public List<Map<String, Object>> matchingInfoModal(@RequestParam("id") int id){
+        return barrierfreeRegisterService.forMatchingInfo(id);
+    }
+
 
     @RequestMapping("deleteDsProcess")
-    public void deleteDsProcess(@RequestParam("id") int id){;
+    public void deleteDsProcess(@RequestParam("id") int id){
        barrierfreeRegisterService.deleteDs(id);
     }
+
+    @RequestMapping("cancelProcess")
+    public void cancelProcess(@RequestParam("id") int id,
+    @RequestBody BfRegisterMatchingCancelDto cancelDto){
+        barrierfreeRegisterService.updateMatchingCancel(id);
+
+        cancelDto.setMatchingId(id);
+        barrierfreeRegisterService.matchingCancelRegister(cancelDto);
+    }
+
 
     @RequestMapping("helperMatchingProcess")
     public Map<String, Object> helperMatchingProcess(
