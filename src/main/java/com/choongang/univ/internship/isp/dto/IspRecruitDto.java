@@ -24,6 +24,7 @@ public class IspRecruitDto {
     private int recruitCount;
     private String state;
     private String comment;
+    private String Progress;
     private LocalDateTime updatedAt;
     private LocalDateTime createdAt;    
 }

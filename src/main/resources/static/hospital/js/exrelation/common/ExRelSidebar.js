@@ -5,8 +5,11 @@ window.addEventListener("DOMContentLoaded", () => {
 
 
 const sidebarMap = {
+    main: '',
     home: '',
     treat: '/treat',
+    reservation: '/reservation',
+    billing: '/billing'
 };
 
 const sidebarController = function () {

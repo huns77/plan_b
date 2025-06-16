@@ -6,10 +6,11 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Data
-public class HospPTWithStudentDto {
+public class HospPtWithStudentDto {
     private int id;
+    //    private int resId;
+//    private int regId;
     private int stdId;
-    private int docId;
     private boolean isEnter;
     private boolean isEr;
     private String comment;

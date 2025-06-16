@@ -83,5 +83,10 @@ public class EduStudentController {
         return "lifeedu/edu/student/refundLecturePage";
     }
     
-    
+    @RequestMapping("classroom/examPage") 
+    public String examPage(
+        @RequestParam("examId") int examId
+    ) {
+        return "lifeedu/edu/student/examPage";
+    }
 }

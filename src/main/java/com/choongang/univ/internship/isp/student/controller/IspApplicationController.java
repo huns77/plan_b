@@ -44,6 +44,16 @@ public class IspApplicationController {
         return "/internship/isp/student/myInternshipStatus";
     }
 
+    // 작성한 신청서 확인 페이지
+    @RequestMapping("detailStudentApplicationInfo")
+    public String detailStudentApplicationInfo(
+        HttpSession session,
+        Model model,
+        @RequestParam("studentApplicationId") int studentApplicationId){
+        
+        return "/internship/isp/student/detailStudentApplicationInfo";
+    }
+
     // 학점 확인
     @RequestMapping("gradeCheck")
     public String gradeCheck(){
