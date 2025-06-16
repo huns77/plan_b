@@ -58,7 +58,9 @@ CREATE TABLE residence_room_type
     capacity     INT,
     gender       VARCHAR(1),
     room_size    VARCHAR(50),
-    room_content VARCHAR(500)
+    room_content VARCHAR(500),
+
+    UNIQUE (capacity, gender) # 방 정원과 성별은 유일해야 함
 );
 
 # 생활관 방 종류 삽입
@@ -102,7 +104,9 @@ CREATE TABLE residence_application_schedule
     application_result_end_date   DATETIME,
     assignment_result_start_date  DATETIME,
     assignment_result_end_date    DATETIME,
-    created_at                    DATETIME DEFAULT NOW()
+    created_at                    DATETIME DEFAULT NOW(),
+
+    UNIQUE (year, term) # 특정 년도와 특정 학기는 유일해야함
 );
 
 DROP TABLE IF EXISTS residence_application;
@@ -123,7 +127,9 @@ CREATE TABLE residence_application
     gpa_score          INT         DEFAULT 0,
     distance           DOUBLE,
     distance_score     INT         DEFAULT 0,
-    created_at         DATETIME    DEFAULT NOW()
+    created_at         DATETIME    DEFAULT NOW(),
+
+    UNIQUE (student_id, room_recruit_id) # 특정 모집 기간에 한 번만 신청가능
 );
 
 DROP TABLE IF EXISTS residence_application_cancel;
@@ -148,7 +154,7 @@ CREATE TABLE residence_payment_history
     id             INT PRIMARY KEY AUTO_INCREMENT,
     application_id INT,
     paid           VARCHAR(1) DEFAULT 'N' CHECK (paid in ('Y', 'N')),
-    created_at     DATETIME   DEFAULT NOW(),
+    paid_at        DATETIME,
 
     UNIQUE (application_id)
 );
