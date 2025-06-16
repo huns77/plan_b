@@ -5,12 +5,14 @@ import java.util.List;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
+import com.choongang.univ.lifeedu.edu.dto.LeAnswerSubmissionDto;
 import com.choongang.univ.lifeedu.edu.dto.LeEnrollmentDto;
 import com.choongang.univ.lifeedu.edu.dto.LeExamDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLectureDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLectureSectionDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLecturerDto;
 import com.choongang.univ.lifeedu.edu.dto.LePaymentDto;
+import com.choongang.univ.lifeedu.edu.dto.LeQuestionDto;
 import com.choongang.univ.lifeedu.edu.dto.LeRefundDto;
 import com.choongang.univ.lifeedu.edu.dto.LeStudentDto;
 
@@ -37,6 +39,9 @@ public interface LeEduStudentSqlMapper {
 
     // 납부 id로 납부 정보 찾기
     public LePaymentDto findPaymentById(int id);
+
+    // 시험 id로 시험 정보 찾기
+    public LeExamDto findExamById(int id);
 
     //////////////
 
@@ -93,4 +98,13 @@ public interface LeEduStudentSqlMapper {
 
     // 과목별 시험 리스트 가져오기
     public List<LeExamDto> findLectureExamList(int enrollmentId);
+
+    // 시험별 시험 문제들 가져오기
+    public List<LeQuestionDto> findExamQuestionById(int examId);
+
+    // 시험 문제 제출
+    public void insertExamAnswer(@Param("list") List<LeAnswerSubmissionDto> leAssignmentSubmissionDto);
+
+    // 시험 id로 해당 수강 정보 가져오기
+    public LeEnrollmentDto findEnrollmentByExamId(int examId);
 }
