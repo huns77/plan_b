@@ -2,12 +2,14 @@ package com.choongang.univ.residence.main.service;
 
 import com.choongang.univ.residence.main.dto.*;
 import com.choongang.univ.residence.main.mapper.ManageSqlMapper;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Map;
 
+@Slf4j
 @Service
 public class ResidenceManageServiceImpl {
     @Autowired
@@ -71,19 +73,67 @@ public class ResidenceManageServiceImpl {
         return manageSqlMapper.findAllApplicationSchedule((page - 1) * PAGE_COUNT, PAGE_COUNT);
     }
 
+    public List<Integer> getApplicationScheduleYears() {
+        return manageSqlMapper.findAllApplicationScheduleDistinctYear();
+    }
+
     public int deleteApplicationSchedule(int id) {
         return manageSqlMapper.deleteApplicationScheduleById(id);
     }
 
-    public void addApplicationRoom(ResidenceApplicationRoomDto applicationRoom) {
-        manageSqlMapper.createApplicationRoom(applicationRoom);
+    public void addRoomRecruit(ResidenceRoomRecruitDto applicationRoom) {
+        manageSqlMapper.createRoomRecruit(applicationRoom);
     }
 
-    public List<Map<String, Object>> getApplicationRooms() {
-        return manageSqlMapper.findAllApplicationRooms();
+    public List<Map<String, Object>> getRoomRecruits() {
+        return manageSqlMapper.findAllRoomRecruits();
     }
 
-    public int deleteApplicationRoom(int id) {
-        return manageSqlMapper.deleteApplicationRoomById(id);
+    public int deleteRoomRecruit(int id) {
+        return manageSqlMapper.deleteRoomRecruitById(id);
+    }
+
+    public void addApplication(ResidenceApplicationDto application) {
+        manageSqlMapper.createApplication(application);
+    }
+
+    public List<Map<String, Object>> getApplications(int year, String term, int scheduleId, int roomTypeId, String applicationStatus, int page) {
+        return manageSqlMapper.findAllApplications(year, term, scheduleId, roomTypeId, applicationStatus, (page - 1) * PAGE_COUNT, PAGE_COUNT);
+    }
+
+    public Map<String, Object> getApplication(int id) {
+        return manageSqlMapper.findApplicationById(id);
+    }
+
+    public int editApplication(ResidenceApplicationDto application) {
+        return manageSqlMapper.updateApplication(application);
+    }
+
+    public int deleteApplication(int id) {
+        return manageSqlMapper.deleteApplicationById(id);
+    }
+
+    public List<Map<String, Object>> getAllRoomByApplicationRoomId(int applicationScheduleId, int roomTypeId) {
+        return manageSqlMapper.findAllRoomByApplicationScheduleIdAndRoomTypeId(applicationScheduleId, roomTypeId);
+    }
+
+    public List<Map<String, Object>> getAllRoomRecruitApplication(int applicationScheduleId, int roomTypeId) {
+        return manageSqlMapper.findAllRoomRecruitApplicationByApplicationScheduleIdAndRoomTypeId(applicationScheduleId, roomTypeId);
+    }
+
+    public void addRoomAssignment(List<Map<String, Object>> assignments) {
+        for (Map<String, Object> assignment : assignments) {
+            int roomId = (int) assignment.get("roomId");
+            List<Integer> applicationIds = (List<Integer>) assignment.get("applicationIds");
+
+            for (Integer applicationId : applicationIds) {
+                manageSqlMapper.createRoomAssignment(roomId, applicationId);
+                manageSqlMapper.createPaymentHistory(applicationId);
+            }
+        }
+    }
+
+    public List<Map<String, Object>> getAllRoomAssignments(int year, String term, int scheduleId, int roomTypeId, int page) {
+        return manageSqlMapper.findAllRoomAssignments(year, term, scheduleId, roomTypeId, (page - 1) * PAGE_COUNT, PAGE_COUNT);
     }
 }

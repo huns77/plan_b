@@ -12,10 +12,17 @@
 
     <title>barrierFreeAdminPage</title>
 
+    <style>
+    thead.custom-dark th {
+        background-color: black;
+        color: white;
+    }
+    </style>
+
 </head>
 
 <body>
-    <div class="container-fluid d-flex flex-column min-vh-100 p-0">
+    <div class="container-fluid min-vh-100 d-flex flex-column" style="width: 1440px; margin: 0 auto;">
         <!-- Topbar -->
         <div class="row gx-0">
             <div class="col-12">
@@ -24,10 +31,63 @@
         </div>
 
         <!-- Body -->
-        <div class="rowgx-0 flex-grow-1">
+        <div class="row gx-0 flex-grow-1">
             <!-- Sidebar -->
             <div class="col-auto">
                 <div th:replace="~{barrierfree/common/adminSidebar::sideNavi}"></div>
+            </div>
+            <!-- Main content -->
+            <div class="col mt-4 ms-4 me-4">
+                <div class="row">
+                    <div class="col fs-3 fw-bold text-center">매칭 취소 리스트</div>
+                </div>
+                <div class="container mt-3">
+                    <div class="row">
+                        <div class="col-12">
+                        <table class="table table-bordered">
+                            <colgroup>
+                            <col style="width: 50px;">   <!-- 번호 -->
+                            <col style="width: 150px">   <!-- 활동 학기-->
+                            <col style="width: 150px;">  <!-- 장애학생 -->
+                            <col style="width: 150px;">  <!-- 도우미 -->
+                            <col style="width: 150px;">  <!-- 요일 및 시간 확인 -->
+                            <col style="width: 120px;">  <!-- 사유보기 -->
+                            </colgroup>
+                            <thead class="custom-dark">
+                            <tr>
+                                <th scope="col" class="text-center"></th>
+                                <th scope="col" class="text-center">활동 학기</th>
+                                <th scope="col" class="text-center">장애학생</th>
+                                <th scope="col" class="text-center">도우미</th>
+                                <th scope="col" class="text-center">요일 및 시간 확인</th>
+                                <th scope="col" class="text-center">사유보기</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:if="${#lists.isEmpty(cancelList)}">
+                                    <td class="text-center" colspan="6">리스트가 비어있습니다</td>
+                                </tr>
+                                <tr th:each="cc, iterStat : ${cancelList}">
+                                    <td class="text-center" th:text="${iterStat.index + 1}">1</td>
+                                    <td class="text-center" th:text="${cc.year + ' - ' + cc.semester}">XXXX - X</td>
+                                    <td class="text-center" th:text="${cc.ds_name}">이름없음</td>
+                                    <td class="text-center" th:text="${cc.hs_name}">이름없음</td>
+                                    <td class="text-center">
+                                        <button class="btn btn-info btn-sm rounded-0">
+                                            요일 및 시간 확인
+                                        </button>
+                                    </td>
+                                    <td class="text-center">
+                                        <button class="btn btn-secondary btn-sm rounded-0">
+                                            사유보기
+                                        </button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>

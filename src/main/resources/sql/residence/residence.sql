@@ -44,7 +44,9 @@ CREATE TABLE residence_room
     room_type_id INT      DEFAULT 1,
     number       INT,
     floors       INT,
-    created_at   DATETIME DEFAULT NOW()
+    created_at   DATETIME DEFAULT NOW(),
+
+    UNIQUE (building_id, number) # 한 건물 내에서 방 번호는 고유해야 함
 );
 
 DROP TABLE IF EXISTS residence_room_type;
@@ -108,20 +110,20 @@ DROP TABLE IF EXISTS residence_application;
 # 생활관 입사 신청
 CREATE TABLE residence_application
 (
-    id                  INT PRIMARY KEY AUTO_INCREMENT,
-    student_id          INT,
-    application_room_id INT,
-    address             VARCHAR(200),
-    requirement         VARCHAR(500),
-    application_status  VARCHAR(50) DEFAULT '서류미확인'
+    id                 INT PRIMARY KEY AUTO_INCREMENT,
+    student_id         INT,
+    room_recruit_id    INT,
+    address            VARCHAR(200),
+    requirement        VARCHAR(500),
+    application_status VARCHAR(50) DEFAULT '서류미확인'
         CHECK (application_status in ('서류미확인', '서류확인', '서류부적합')),
-    application_passed  VARCHAR(50) DEFAULT '신청'
+    application_passed VARCHAR(50) DEFAULT '신청'
         CHECK (application_passed in ('신청', '합격', '불합격')),
-    gpa                 DOUBLE,
-    gpa_score           INT         DEFAULT 0,
-    distance            DOUBLE,
-    distance_score      INT         DEFAULT 0,
-    created_at          DATETIME    DEFAULT NOW()
+    gpa                DOUBLE,
+    gpa_score          INT         DEFAULT 0,
+    distance           DOUBLE,
+    distance_score     INT         DEFAULT 0,
+    created_at         DATETIME    DEFAULT NOW()
 );
 
 DROP TABLE IF EXISTS residence_application_cancel;
@@ -133,7 +135,9 @@ CREATE TABLE residence_application_cancel
     application_id INT,
     status         VARCHAR(100),
     reason         VARCHAR(500),
-    created_at     DATETIME DEFAULT NOW()
+    created_at     DATETIME DEFAULT NOW(),
+
+    UNIQUE (application_id)
 );
 
 DROP TABLE IF EXISTS residence_payment_history;
@@ -143,21 +147,25 @@ CREATE TABLE residence_payment_history
 (
     id             INT PRIMARY KEY AUTO_INCREMENT,
     application_id INT,
-    paid           VARCHAR(1),
-    created_at     DATETIME DEFAULT NOW()
+    paid           VARCHAR(1) DEFAULT 'N' CHECK (paid in ('Y', 'N')),
+    paid_at        DATETIME,
+
+    UNIQUE (application_id)
 );
 
-DROP TABLE IF EXISTS residence_application_room;
+DROP TABLE IF EXISTS residence_room_recruit;
 
 # 생활관 방 모집
-CREATE TABLE residence_application_room
+CREATE TABLE residence_room_recruit
 (
     id                      INT PRIMARY KEY AUTO_INCREMENT,
     room_type_id            INT,
     application_schedule_id INT,
     capacity                INT,
     gender                  VARCHAR(1),
-    fee                     INT
+    fee                     INT,
+
+    UNIQUE (room_type_id, application_schedule_id) # 방 종류와 모집 일정 조합은 고유해야 함
 );
 
 DROP TABLE IF EXISTS residence_room_assignment;
@@ -168,6 +176,8 @@ CREATE TABLE residence_room_assignment
     id             INT PRIMARY KEY AUTO_INCREMENT,
     room_id        INT,
     application_id INT,
-    check_in       DATETIME,
-    check_out      DATETIME
+    check_in       DATETIME DEFAULT NOW(),
+    check_out      DATETIME,
+
+    UNIQUE (application_id) # 하나의 신청에 대해 한 번만 배정
 );

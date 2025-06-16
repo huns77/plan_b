@@ -1,14 +1,19 @@
 package com.choongang.univ.job.program.service;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.choongang.univ.job.program.dto.JobProgramAttendanceDetailDto;
 import com.choongang.univ.job.program.dto.JobProgramAttendanceStatusCodeDto;
 import com.choongang.univ.job.program.dto.JobProgramCategoryDto;
+import com.choongang.univ.job.program.dto.JobProgramDailyLectureDto;
 import com.choongang.univ.job.program.dto.JobProgramDetailImageDto;
 import com.choongang.univ.job.program.dto.JobProgramDto;
 import com.choongang.univ.job.program.dto.JobProgramGradeLevelDto;
@@ -42,12 +47,12 @@ public class JobProgramServiceImpl {
 
 
 
-    // [관리자]프로그램 등록
+    // 1.[관리자]프로그램 등록
     public void registerProgram(JobProgramDto jobProgramDto) {
         jobProgramMapper.registerProgramInfo(jobProgramDto);
     }
 
-    // [관리자]프로그램 학과 저장
+    // 1.[관리자]프로그램 학과 저장
     public void registerProgramDepartments(
         int programId,
         List<Integer> departmentIds
@@ -57,7 +62,7 @@ public class JobProgramServiceImpl {
         }
     }
 
-    // [관리자]프로그램 등록-상세이미지 등록
+    // 1.[관리자]프로그램 등록-상세이미지 등록
     public void registerProgramDetailImage(
         int programId,
         List<MultipartFile> files) {
@@ -75,4 +80,101 @@ public class JobProgramServiceImpl {
             }
         }
     }
+
+
+
+
+    // 2.[관리자]프로그램 필터링된 목록 불러오기
+    public List<Map<String, Object>> getFilteredProgramList(String searchKeyword, Integer categoryId, String applyStatus, String runStatus) {
+        List<Map<String, Object>> programDtoList = jobProgramMapper.findProgramListByFilters(searchKeyword, categoryId, applyStatus, runStatus);
+        List<Map<String, Object>> resultList = new ArrayList<>();
+
+        for (Map<String, Object> dto : programDtoList) {
+            Map<String, Object> map = new HashMap<>();
+
+            map.put("programId", dto.get("programId"));
+            map.put("programTitle", dto.get("programTitle"));
+            map.put("categoryName", dto.get("categoryName"));
+            map.put("applyStartDate", dto.get("applyStartDate"));
+            map.put("applyEndDate", dto.get("applyEndDate"));
+            map.put("runStartDate", dto.get("runStartDate"));
+            map.put("runEndDate", dto.get("runEndDate"));
+            map.put("applicantCount", dto.get("applicantCount"));
+            map.put("recruitLimitCount", dto.get("recruitLimitCount"));
+            map.put("applyStatus", dto.get("applyStatus"));
+            map.put("runStatus", dto.get("runStatus"));
+
+            resultList.add(map);
+        }
+
+        return resultList;
+           
+    }
+
+    public List<Map<String, Object>> getAllCategoryList() {
+        return jobProgramMapper.findAllCategoryList();
+    }
+
+
+    // 2.[관리자]프로그램 삭제
+    // 2.[관리자]프로그램 단건 삭제
+    public void deleteProgramByProgramId(int programId) {
+        // 1. 자식테이블: 타겟학과, 상세이미지 먼저 삭제
+        jobProgramMapper.deleteTargetDepartmentsByProgramId(programId);
+        jobProgramMapper.deleteDetailImagesByProgramId(programId);
+        // 2. 부모테이블: 프로그램 삭제
+        jobProgramMapper.deleteProgramByProgramId(programId);
+    }
+    
+    // 2.[관리자]프로그램 선택 항목 삭제
+    public void deleteProgramsByProgramIds(List<Integer> programIds) {
+        for (int programId : programIds) {
+            // 자식 테이블 먼저 삭제
+            jobProgramMapper.deleteTargetDepartmentsByProgramId(programId);
+            jobProgramMapper.deleteDetailImagesByProgramId(programId);
+            // 부모 테이블 삭제
+            jobProgramMapper.deleteProgramByProgramId(programId);
+        }
+    }
+
+
+
+    // 2.[관리자]프로그램 수정
+    public JobProgramDto getProgramById(int programId) {
+        return jobProgramMapper.findProgramByProgramId(programId);
+    }
+
+    public void updateProgram(JobProgramDto jobProgramDto) {
+        jobProgramMapper.updateProgramInfo(jobProgramDto);
+    }
+
+
+
+
+    // 3.[관리자]출석 관리 목록 페이지
+    public List<JobProgramDto> getAllPrograms() {
+        return jobProgramMapper.findAllPrograms();
+    }
+ 
+
+
+    
+    // 4.[관리자]출석 상세 관리
+    // 출석 상세 정보 조회
+    public List<JobProgramAttendanceDetailDto> getAttendanceDetails(int programId, int dailyLectureId) {
+        return jobProgramMapper.findAttendanceDetails(programId, dailyLectureId);
+    }
+
+    // 4.[관리자]출석 상세 관리
+    // 출석 출석 회차 정보 조회
+    public List<JobProgramDailyLectureDto> getLectureListByProgramId(int programId) {
+        return jobProgramMapper.findLectureListByProgramId(programId);
+}
+
+
+
+
+
+
+
 }

@@ -1,0 +1,109 @@
+<!-- 프로그램 목록 관리 페이지 - 드롭다운 필터 통합 버전 -->
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" th:href="@{/job/public/css/job.css}" />
+
+  <title>프로그램 목록 관리</title>
+</head>
+<body>
+  <div class="container mt-4">
+    <div class="text-center mb-4">
+      <h2 class="fw-bold">프로그램 목록 관리</h2>
+      <p class="text-muted">등록된 프로그램을 조회하고 관리합니다.</p>
+    </div>
+
+    <!-- 검색 + 필터 영역 -->
+      <form action="/job/program/admin/showProgramListPage" method="get" class="mb-3 d-flex gap-2 flex-wrap">
+        <input type="text" name="searchKeyword" class="form-control" placeholder="제목 검색" th:value="${searchKeyword}" style="max-width: 200px;">
+
+        <select name="categoryId" class="form-select" style="max-width: 200px;">
+          <option value="">카테고리 전체</option>
+          <option th:each="cat : ${categoryList}"
+                  th:value="${cat['categoryId']}" 
+                  th:text="${cat['categoryName']}"
+                  th:selected="${categoryId == cat['categoryId']}">
+          </option>
+        </select>
+
+        <select name="applyStatus" class="form-select" style="max-width: 200px;">
+          <option value="">접수 상태 전체</option>
+          <option value="접수예정" th:selected="${applyStatus == '접수예정'}">접수예정</option>
+          <option value="접수중" th:selected="${applyStatus == '접수중'}">접수중</option>
+          <option value="마감" th:selected="${applyStatus == '마감'}">마감</option>
+        </select>
+
+        <select name="runStatus" class="form-select" style="max-width: 200px;">
+          <option value="">진행 상태 전체</option>
+          <option value="진행예정" th:selected="${runStatus == '진행예정'}">진행예정</option>
+          <option value="진행중" th:selected="${runStatus == '진행중'}">진행중</option>
+          <option value="종료" th:selected="${runStatus == '종료'}">종료</option>
+        </select>
+
+        <button type="submit" class="btn btn-outline-secondary">검색</button>
+    </form>
+
+    <!-- 프로그램 목록 테이블 -->
+    <!-- 프로그램 선택 항목 삭제 -->
+    <form method="post" action="/job/program/admin/deleteSelectedPrograms">
+      <table class="table table-hover text-center">
+        <thead class="table-light">
+          <tr>
+            <th><input type="checkbox" id="checkAll"></th>
+            <th>번호</th>
+            <th>프로그램 제목</th>
+            <th>카테고리</th>
+            <th>접수 기간</th>
+            <th>진행 기간</th>
+            <th>신청</th>
+            <th>정원</th>
+            <th>접수 상태</th>
+            <th>진행 상태</th>
+            <th>관리</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="program, iterStat : ${programList}">
+            <td><input type="checkbox" name="programIds" th:value="${program['programId']}" class="checkItem"></td>
+            <td th:text="${iterStat.count}"></td>
+            <td th:text="${program['programTitle']}"></td>
+            <td th:text="${program['categoryName']}"></td>
+            <td th:text="${program['applyStartDate']} + ' ~ ' + ${program['applyEndDate']}"></td>
+            <td th:text="${program['runStartDate']} + ' ~ ' + ${program['runEndDate']}"></td>
+            <td th:text="${program['applicantCount']}"></td>
+            <td th:text="${program['recruitLimitCount']}"></td>
+            <td th:text="${program['applyStatus']}"></td>
+            <td th:text="${program['runStatus']}"></td>
+            <td>
+              <a th:href="@{'/job/program/admin/updateProgramPage?programId=' + ${program['programId']}}" class="btn btn-sm btn-secondary">수정</a>
+              <a th:href="@{'/job/program/admin/deleteProgram?programId=' + ${program['programId']}}" class="btn btn-sm btn-danger">삭제</a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="d-flex justify-content-start gap-2">
+        <button type="submit" class="btn btn-danger btn-sm">선택 항목 삭제</button>
+      </div>
+    </form>
+  </div>
+
+
+  <!-- 전체 checkbox 스크립트 -->
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      const checkAll = document.getElementById('checkAll');
+      const checkItems = document.querySelectorAll('.checkItem');
+      checkAll.addEventListener('change', () => {
+        checkItems.forEach(cb => cb.checked = checkAll.checked);
+      });
+    });
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

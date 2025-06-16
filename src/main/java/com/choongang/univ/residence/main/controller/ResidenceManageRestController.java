@@ -1,7 +1,8 @@
 package com.choongang.univ.residence.main.controller;
 
 import com.choongang.univ.portal.dto.AdministrationDto;
-import com.choongang.univ.residence.main.dto.ResidenceApplicationRoomDto;
+import com.choongang.univ.residence.main.dto.ResidenceApplicationDto;
+import com.choongang.univ.residence.main.dto.ResidenceRoomRecruitDto;
 import com.choongang.univ.residence.main.dto.ResidenceApplicationScheduleDto;
 import com.choongang.univ.residence.main.dto.ResidenceBuildingDto;
 import com.choongang.univ.residence.main.service.ResidenceManageServiceImpl;
@@ -66,7 +67,8 @@ public class ResidenceManageRestController {
     }
 
     @GetMapping("schedules")
-    public Map<String, Object> getSchedules(@RequestParam(value = "page", required = false, defaultValue = "1") int page) {
+    public Map<String, Object> getSchedules(
+            @RequestParam(value = "page", required = false, defaultValue = "1") int page) {
         List<ResidenceApplicationScheduleDto> applicationSchedules = manageService.getApplicationSchedules(page);
 
         return Map.of("result", applicationSchedules);
@@ -91,24 +93,92 @@ public class ResidenceManageRestController {
         return Map.of();
     }
 
-    @GetMapping("applicationRooms")
-    public Map<String, Object> getApplicationRooms() {
-        List<Map<String, Object>> applicationRooms = manageService.getApplicationRooms();
+    @GetMapping("roomRecruits")
+    public Map<String, Object> getRoomRecruits() {
+        List<Map<String, Object>> applicationRooms = manageService.getRoomRecruits();
 
         return Map.of("result", applicationRooms);
     }
 
-    @PostMapping("applicationRoom")
-    public Map<String, Object> postApplicationRoom(@RequestBody ResidenceApplicationRoomDto request) {
-        manageService.addApplicationRoom(request);
+    @PostMapping("roomRecruit")
+    public Map<String, Object> postRoomRecruit(@RequestBody ResidenceRoomRecruitDto request) {
+        manageService.addRoomRecruit(request);
 
         return Map.of();
     }
 
-    @DeleteMapping("applicationRoom/{id}")
-    public Map<String, Object> deleteApplicationRoom(@PathVariable("id") int id) {
-        manageService.deleteApplicationRoom(id);
+    @DeleteMapping("roomRecruit/{id}")
+    public Map<String, Object> deleteRoomRecruit(@PathVariable("id") int id) {
+        manageService.deleteRoomRecruit(id);
 
         return Map.of();
+    }
+
+    @GetMapping("applications")
+    public Map<String, Object> getApplications(
+            @RequestParam(value = "year", required = false, defaultValue = "0") int year,
+            @RequestParam(value = "term", required = false) String term,
+            @RequestParam(value = "scheduleId", required = false, defaultValue = "0") int scheduleId,
+            @RequestParam(value = "roomTypeId", required = false, defaultValue = "0") int roomTypeId,
+            @RequestParam(value = "applicationStatus", required = false) String applicationStatus,
+            @RequestParam(value = "page", required = false, defaultValue = "1") int page) {
+        List<Map<String, Object>> applications = manageService.getApplications(
+                year, term, scheduleId, roomTypeId, applicationStatus, page);
+
+        return Map.of("result", applications);
+    }
+
+    @GetMapping("application/{id}")
+    public Map<String, Object> getApplication(@PathVariable int id) {
+        Map<String, Object> application = manageService.getApplication(id);
+
+        return Map.of("result", application);
+    }
+
+    @PutMapping("application/{id}")
+    public Map<String, Object> putApplication(
+            @PathVariable int id,
+            @RequestBody ResidenceApplicationDto request) {
+        request.setId(id);
+        manageService.editApplication(request);
+
+        return Map.of();
+    }
+
+    @GetMapping("availableRooms")
+    public Map<String, Object> getAvailableRooms(
+            @RequestParam("applicationScheduleId") int applicationScheduleId,
+            @RequestParam("roomTypeId") int roomTypeId) {
+        List<Map<String, Object>> rooms = manageService.getAllRoomByApplicationRoomId(applicationScheduleId, roomTypeId);
+
+        return Map.of("result", rooms);
+    }
+
+    @GetMapping("roomRecruitApplications")
+    public Map<String, Object> getRoomRecruitApplications(
+            @RequestParam("applicationScheduleId") int applicationScheduleId,
+            @RequestParam("roomTypeId") int roomTypeId) {
+        List<Map<String, Object>> applications = manageService.getAllRoomRecruitApplication(applicationScheduleId, roomTypeId);
+
+        return Map.of("result", applications);
+    }
+
+    @PostMapping("roomAssignment")
+    public Map<String, Object> postRoomAssignment(@RequestBody List<Map<String, Object>> request) {
+        manageService.addRoomAssignment(request);
+
+        return Map.of();
+    }
+
+    @GetMapping("roomAssignments")
+    public Map<String, Object> getRoomAssignments(
+            @RequestParam(value = "year", required = false, defaultValue = "0") int year,
+            @RequestParam(value = "term", required = false) String term,
+            @RequestParam(value = "scheduleId", required = false, defaultValue = "0") int scheduleId,
+            @RequestParam(value = "roomTypeId", required = false, defaultValue = "0") int roomTypeId,
+            @RequestParam(value = "page", required = false, defaultValue = "1") int page) {
+        List<Map<String, Object>> assignments = manageService.getAllRoomAssignments(year, term, scheduleId, roomTypeId, page);
+
+        return Map.of("result", assignments);
     }
 }

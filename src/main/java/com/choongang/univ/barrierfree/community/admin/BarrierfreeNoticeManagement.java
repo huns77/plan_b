@@ -2,18 +2,31 @@ package com.choongang.univ.barrierfree.community.admin;
 
 import org.springframework.stereotype.Controller;
 
+import java.io.IOException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.core.io.FileSystemResource;
+import org.springframework.core.io.Resource;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.choongang.univ.barrierfree.community.notice.dto.BarrierfreeNoticeDto;
+import com.choongang.univ.barrierfree.community.notice.dto.NoticeAttachmentDto;
 import com.choongang.univ.barrierfree.community.notice.service.BarrierfreeNoticeServiceImpl;
+import com.choongang.univ.portal.dto.AdministrationDto;
 
 import jakarta.servlet.http.HttpSession;
 
@@ -22,7 +35,10 @@ import jakarta.servlet.http.HttpSession;
 public class BarrierfreeNoticeManagement {
 
     @Autowired
-    private BarrierfreeNoticeServiceImpl noticeServiceImpl;
+    private BarrierfreeNoticeServiceImpl noticeService;
+    @Autowired
+    @Qualifier("fileRootPath")
+    private String fileRootPath;
 
     @RequestMapping("noticeManagement")
     public String notice(Model model,
@@ -32,19 +48,10 @@ public class BarrierfreeNoticeManagement {
         int pageSize = 10;
         int offset = (page - 1) * pageSize;
 
-        List<BarrierfreeNoticeDto> noticeList;
-
-        // 검색 조건이 없으면 전체 공지사항 조회, 검색 조건이 있으면 페이징 처리된 공지사항 조회
-        if (searchOption == null || searchWord == null || searchWord.isEmpty()) {
-            // 검색 조건이 없으면 전체 공지사항 조회
-            noticeList = noticeServiceImpl.getNoticeList();  // 전체 공지사항 조회
-        } else {
-            // 검색 조건과 페이징 적용된 공지사항 조회
-            noticeList = noticeServiceImpl.getNoticeListPage(offset, pageSize, searchOption, searchWord);
-        }
-
-        // 전체 공지사항 개수 조회 (검색 조건 반영)
-        int totalCount = noticeServiceImpl.getNoticeTotalCount(searchOption, searchWord);
+        // 검색 적용된 데이터
+        List<BarrierfreeNoticeDto> noticeList = noticeService.getNoticeList(offset, pageSize, searchOption,
+                searchWord);
+        int totalCount = noticeService.getNoticeTotalCount(searchOption, searchWord);
         int lastPage = (int) Math.ceil(totalCount / 10.0);
 
         int startPage = ((page - 1) / 5) * 5 + 1;
@@ -63,32 +70,19 @@ public class BarrierfreeNoticeManagement {
             searchQuery += "&searchWord=" + URLEncoder.encode(searchWord, StandardCharsets.UTF_8);
         }
 
-        // 모델에 데이터 추가
         model.addAttribute("noticeList", noticeList);
         model.addAttribute("totalCount", totalCount);
+
         model.addAttribute("currentPage", page);
         model.addAttribute("startPage", startPage);
         model.addAttribute("endPage", endPage);
         model.addAttribute("lastPage", lastPage);
+
         model.addAttribute("searchOption", searchOption);
         model.addAttribute("searchWord", searchWord);
         model.addAttribute("searchQuery", searchQuery);
 
         return "barrierfree/community/admin/noticeManagement";
-    }
-
-    @RequestMapping("readNotice")
-    public String readNotice(Model model, @RequestParam("id") int id) {
-
-        BarrierfreeNoticeDto noticeData = noticeServiceImpl.getNotice(id);
-        BarrierfreeNoticeDto prevNotice = noticeServiceImpl.getPrevNotice(id);
-        BarrierfreeNoticeDto nextNotice = noticeServiceImpl.getNextNotice(id);
-
-        model.addAttribute("noticeData", noticeData);
-        model.addAttribute("prevNotice", prevNotice);
-        model.addAttribute("nextNotice", nextNotice);
-
-        return "barrierfree/community/admin/readNotice";
     }
 
     @RequestMapping("writeNotice")
@@ -100,9 +94,79 @@ public class BarrierfreeNoticeManagement {
     @RequestMapping("writeNoticeProcess")
     public String writeNoticeProcess(
             HttpSession session,
-            @ModelAttribute BarrierfreeNoticeDto params) {
+            @ModelAttribute BarrierfreeNoticeDto params,
+            @RequestParam("uploadFiles") List<MultipartFile> uploadFiles) {
+
+        AdministrationDto administrationDto = (AdministrationDto)session.getAttribute("adminLoginInfo");
+        params.setAdminId(administrationDto.getId());
+
+        try {
+            // 파일 저장 및 다운로드 링크 생성 포함
+            noticeService.registerNoticeWithAttachments(params, uploadFiles);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return "redirect:/barrierFree/community/admin/noticeManagement";
+    }
+
+    @RequestMapping("readNotice")
+        public String readNotice(Model model, @RequestParam("id") int id) {
+
+        List<NoticeAttachmentDto> attachmentList = noticeService.getAttachmentsByNoticeId(id);
+
+        BarrierfreeNoticeDto noticeData = noticeService.getNotice(id);
+        BarrierfreeNoticeDto prevNotice = noticeService.getPrevNotice(id);
+        BarrierfreeNoticeDto nextNotice = noticeService.getNextNotice(id);
+
+        model.addAttribute("noticeData", noticeData);
+        model.addAttribute("prevNotice", prevNotice);
+        model.addAttribute("nextNotice", nextNotice);
+
+        model.addAttribute("attachmentList", attachmentList);
+
+        return "barrierfree/community/admin/readNotice";
+    }
+
+    @RequestMapping("deleteNoticeProcess")
+    public String deleteArticleProcess(@RequestParam("id") int id) {
+
+        noticeService.deleteNotice(id);
 
         return "redirect:/admin/barrierFree/noticeManagement";
+    }
+
+    @RequestMapping("updateNotice")
+    public String updateArticlePage(Model model, @RequestParam("id") int id) {
+
+        BarrierfreeNoticeDto noticeData = noticeService.getNotice(id);
+        model.addAttribute("noticeData", noticeData);
+
+        return "barrierFree/community/admin/updateNotice";
+    }
+
+    @RequestMapping("updateNoticeProcess")
+    public String updateNoticeProcess(@ModelAttribute BarrierfreeNoticeDto params) {
+
+        noticeService.updateNotice(params);
+
+        return "redirect:/admin/barrierFree/readNotice?id=" + params.getId();
+    }
+
+    @GetMapping("downloadNoticeFile")
+    public ResponseEntity<Resource> downloadNoticeFile(
+            @RequestParam("filePath") String filePath,
+            @RequestParam("fileName") String fileName) throws IOException {
+
+        Path path = Paths.get(fileRootPath + "/" + filePath);
+        Resource resource = new FileSystemResource(path);
+
+        String encodedName = URLEncoder.encode(fileName, StandardCharsets.UTF_8);
+
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + encodedName + "\"")
+                .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                .body(resource);
     }
 
 }

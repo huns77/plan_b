@@ -4,9 +4,12 @@ import java.util.List;
 import java.util.Map;
 
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 
 import com.choongang.univ.barrierfree.rental.dto.BfRentalEquipmentCategoryDto;
 import com.choongang.univ.barrierfree.rental.dto.BfRentalEquipmentDto;
+import com.choongang.univ.barrierfree.rental.dto.BfRentalMyPenaltyHistoryDto;
+import com.choongang.univ.barrierfree.rental.dto.BfRentalMyRentalHistoryDto;
 
 @Mapper
 public interface BarrierfreeRentalSqlMapper {
@@ -25,4 +28,16 @@ public interface BarrierfreeRentalSqlMapper {
     public List<Map<String, Object>> selectByCategoryId(int categoryId);
 
     public void insertEquiupment(BfRentalEquipmentDto params);
+
+    public List<Map<String, Object>> findDetailByEquipmentId(int equipmentId);
+
+    public List<Map<String, Object>> selectReviewByEquipmentId(int equipmentId);
+
+    public void insertRentalRecord(@Param("equipmentId") int equipmentId, @Param("studentId") int studentId);
+    
+    public List<BfRentalMyRentalHistoryDto> findMyRentalList(@Param("studentId") int studentId);
+    
+    public List<BfRentalMyPenaltyHistoryDto> findMyPenaltyList(@Param("studentId") int studentId);
+    
+    public void insertReview(@Param("rentalId") int rentalId, @Param("content") String content, @Param("rate") int rate);
 }

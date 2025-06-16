@@ -111,6 +111,24 @@ public class ResidenceCommunityService {
 
     }
 
+    public ResidenceCommunityArticleOf1stBoardDto getArticleFrom1stBoardByArticleId(int articleId) {
+
+        return residenceCommunitySqlMapper.getArticleFrom1stBoardByArticleId(articleId);
+
+    }
+
+    public ResidenceCommunityArticleOf2ndBoardDto getArticleFrom2ndBoardByArticleId(int articleId) {
+
+        return residenceCommunitySqlMapper.getArticleFrom2ndBoardByArticleId(articleId);
+
+    }
+
+    public ResidenceCommunityArticleOf3rdBoardDto getArticleFrom3rdBoardByArticleId(int articleId) {
+
+        return residenceCommunitySqlMapper.getArticleFrom3rdBoardByArticleId(articleId);
+
+    }
+
 }
 
 // [ explanations ]
