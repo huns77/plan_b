@@ -253,6 +253,37 @@
         values (#{roomId}, #{applicationId})
     </insert>
 
+    <select id="findAllRoomAssignments">
+        select rra.id,
+        ras.year,
+        ras.term,
+        ras.name as scheduleName,
+        s.name as studentName,
+        concat(rrt.capacity, '인실 (', rrt.gender, ')') as roomTypeName,
+        ra.created_at as createdAt
+        from residence_room_assignment rra
+        inner join residence_application ra on rra.application_id = ra.id
+        inner join residence_room_recruit rrr on ra.room_recruit_id = rrr.id
+        inner join residence_application_schedule ras on rrr.application_schedule_id = ras.id
+        inner join student s on s.id = ra.student_id
+        inner join residence_room_type rrt on rrt.id = rrr.room_type_id
+        <where>
+            <if test="year != 0">
+                and ras.year = #{year}
+            </if>
+            <if test="term != null and term != ''">
+                and ras.term = #{term}
+            </if>
+            <if test="scheduleId != 0">
+                and ras.id = #{scheduleId}
+            </if>
+            <if test="roomTypeId != 0">
+                and rrr.room_type_id = #{roomTypeId}
+            </if>
+        </where>
+        limit #{index}, #{limit}
+    </select>
+
     <!-- 입사취소나 기숙사비 미납시 방배정 취소 -->
     <delete id="deleteRoomAssignment">
         delete

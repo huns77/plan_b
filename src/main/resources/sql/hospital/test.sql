@@ -27,3 +27,18 @@ from student std
          inner join hosp_medicine hm on hrm.meds_id = hm.id
 where std.id = 3;
 
+
+select *
+from student std
+         inner join hosp_pt pt on std.id = pt.std_id
+         inner join hosp_dx dx on pt.id = dx.pt_id
+         inner join hosp_dx_dis dx_dis on dx.id = dx_dis.dx_id
+         inner join hosp_disease dis on dis.id = dx_dis.dis_id
+         inner join hosp_rx rx on dx.id = rx.dx_id
+         inner join hosp_rx_me rx_me on rx.id = rx_me.rx_id
+         inner join hosp_medicine med on med.id = rx_me.meds_id
+where std.id = 1;
+
+
+
+

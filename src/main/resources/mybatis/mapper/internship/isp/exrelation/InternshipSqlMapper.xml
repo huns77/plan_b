@@ -78,4 +78,19 @@
     WHERE ir.id = #{recruitId}
 </select>
 
+<!-- 학생정보확인(studentDto) -->
+<select id="getStudentDtoByStudentId">
+    SELECT * FROM student s
+    WHERE s.id = #{studentId}
+</select>
+
+<!-- 실습학생 전공확인 -->
+<select id="getStudentDepartmentByStudentId">
+    SELECT d.name FROM isp_recruit ir
+    INNER JOIN isp_internship_student iis ON ir.id = iis.recruit_id
+    INNER JOIN student s ON s.id = iis.student_id
+    INNER JOIN department d ON d.id = s.major
+    WHERE iis.id = (SELECT iis2.id FROM isp_internship_student iis2
+    WHERE student_id = #{studentId})
+</select>
 </mapper>

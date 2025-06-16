@@ -6,6 +6,7 @@ import lombok.Data;
 public class JobBuildingDto {
 
     private int id;
+    private String name;
     private int collegeId;
     private String address;
     private String img;

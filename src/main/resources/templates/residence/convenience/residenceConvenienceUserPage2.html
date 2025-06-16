@@ -23,7 +23,7 @@
     .facility-card {
       display: flex;
       gap: 12px;
-      margin-bottom: 20px;
+      margin-bottom: 80px;
       border: 1px solid #ddd;
       border-radius: 12px;
       overflow: hidden;
@@ -72,6 +72,17 @@
       font-size: 1.2rem;
       color: #343a40;
     }
+
+    .facility-info {
+  padding: 0.1rem 0.75rem;  /* 거의 없애기 수준으로 줄임 */
+}
+
+.facility-card {
+  margin-bottom: 14px;  /* 카드 사이 여백도 조금 더 줄임 */
+}
+
+
+
   </style>
 </head>
 
@@ -161,19 +172,42 @@
 
         dataList.forEach(item => {
           const div = document.createElement("div");
-          div.className = "facility-card";
-          div.style.cursor = "pointer"; // 마우스 커서 변경
-          div.onclick = () => loadDetail(item.id); // ✅ 여기에 클릭 이벤트 추가
+          div.className = "facility-card flex-column p-2"; // ⬅️ 주변 여백 (margin처럼 padding)
+          div.style.cursor = "pointer";
+          div.onclick = () => loadDetail(item.id);
+
+          // 이미지 3장: 정사각형 + 사이 여백만 유지
+          const imagesHtml = (item.images || []).slice(0, 3).map(link => `
+            <div class="col-4 px-1">
+              <img src="${link}" class="w-100" style="height: 140px; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 10px;" />
+            </div>
+          `).join("");
+
+          const reviewHtml = item.latestReview
+  ? `<div class="mt-0 text-dark small fw-semibold" style="margin-bottom: 40px;">“${item.latestReview.content}”</div>`
+  : `<div class="mt-0 small text-muted" style="margin-bottom: 40px;">리뷰 없음</div>`;
+
+
+
           div.innerHTML = `
-      <img src="${item.image || '/img/default.png'}" alt="이미지">
-      <div class="facility-info">
-        <h5>${item.name}</h5>
-        <p>${item.address}</p>
-      </div>
-    `;
+  <div class="facility-info mb-1 pb-0 mt-2">
+  <h5 class="mb-1">${item.name}</h5>
+</div>
+  <div class="row g-1 mb-0">${imagesHtml}</div> <!-- 이미지 아래 여백 제거 -->
+  <div class="facility-info mt-0 pt-0">
+    <div class="small text-dark fw-semibold">“${item.latestReview?.content || '리뷰 없음'}”</div>
+  </div>
+`;
+
+
+
+
           container.appendChild(div);
         });
       }
+
+
+
 
 
     function renderMarkers(dataList) {

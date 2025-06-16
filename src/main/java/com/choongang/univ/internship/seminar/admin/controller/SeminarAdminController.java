@@ -35,4 +35,21 @@ public class SeminarAdminController {
         }
         return "internship/seminar/admin/addSeminarRoom";
     }
+    @RequestMapping("attendedManager")
+    public String attendedManager(HttpSession session){
+        AdministrationDto administrationDto = (AdministrationDto) session.getAttribute("adminLoginInfo");
+        if(administrationDto == null){
+            return "redirect:/portal/adminLoginPage";
+        }
+        return "internship/seminar/admin/attendedManager";
+        
+    }
+    @RequestMapping("seminarStatsAdmin")
+    public String seminarStatsAdmin(HttpSession session){
+         AdministrationDto administrationDto = (AdministrationDto) session.getAttribute("adminLoginInfo");
+        if(administrationDto == null){
+            return "redirect:/portal/adminLoginPage";
+        }
+        return "internship/seminar/admin/seminarStatsAdmin";
+    }
 }
