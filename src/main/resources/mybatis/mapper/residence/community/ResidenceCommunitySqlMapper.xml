@@ -80,7 +80,7 @@
         <selectKey keyProperty = "id,createdAt" 
         resultType = "com.choongang.univ.residence.community.dto.ResidenceCommunityArticleOf1stBoardDto" order = "AFTER">
 
-            SELECT id, created_at as createdAt FROM residence_community_article_info_of_1st_board rcai1
+            SELECT id, created_at AS createdAt FROM residence_community_article_info_of_1st_board rcai1
             WHERE rcai1.residence_community_user_id = #{residenceCommunityUserId} ORDER BY id DESC LIMIT 0, 1
 
         </selectKey>
@@ -94,6 +94,14 @@
 
     <insert id = "writeArticleOn2ndBoard">
 
+        <selectKey keyProperty = "id,createdAt" 
+        resultType = "com.choongang.univ.residence.community.dto.ResidenceCommunityArticleOf2ndBoardDto" order = "AFTER">
+
+            SELECT id, created_at AS createdAt FROM residence_community_article_info_of_2nd_board rcai2
+            WHERE rcai2.residence_community_user_id = #{residenceCommunityUserId} ORDER BY id DESC LIMIT 0, 1
+
+        </selectKey>
+
         INSERT INTO residence_community_article_info_of_2nd_board
         (residence_community_user_id, title, content, is_title_public_on_main_page, is_user_residence_info_public, 
         is_profile_of_article_writer_public, are_items_registered, is_sharing_ended)
@@ -103,6 +111,14 @@
     </insert>
 
     <insert id = "writeArticleOn3rdBoard">
+
+        <selectKey keyProperty = "id,createdAt" 
+        resultType = "com.choongang.univ.residence.community.dto.ResidenceCommunityArticleOf3rdBoardDto" order = "AFTER">
+
+            SELECT id, created_at AS createdAt FROM residence_community_article_info_of_3rd_board rcai3
+            WHERE rcai3.residence_community_user_id = #{residenceCommunityUserId} ORDER BY id DESC LIMIT 0, 1
+
+        </selectKey>
 
         INSERT INTO residence_community_article_info_of_3rd_board
         (residence_community_user_id, title, content, is_title_public_on_main_page, is_user_residence_info_public, 
@@ -116,7 +132,7 @@
 
         INSERT INTO residence_community_all_article_log
         (residence_community_board_id, residence_community_article_id, residence_community_user_id, created_at)
-        VALUES(#{boardId}, #{articleId}, #{userId}, #{createdAt})
+        VALUES(#{residenceCommunityBoardId}, #{residenceCommunityArticleId}, #{residenceCommunityUserId}, #{createdAt})
 
     </insert>
 
@@ -166,5 +182,23 @@
         WHERE id = #{id};
 
     </update>
+
+    <delete id = "deleteArticleOn1stBoardByArticleId">
+
+        DELETE FROM residence_community_article_info_of_1st_board WHERE id = #{articleId};
+
+    </delete>
+
+    <delete id = "deleteArticleOn2ndBoardByArticleId">
+
+        DELETE FROM residence_community_article_info_of_2nd_board WHERE id = #{articleId};
+
+    </delete>
+
+    <delete id = "deleteArticleOn3rdBoardByArticleId">
+
+        DELETE FROM residence_community_article_info_of_3rd_board WHERE id = #{articleId};
+
+    </delete>
 
 </mapper>

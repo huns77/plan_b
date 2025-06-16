@@ -67,4 +67,11 @@ public class residenceRentalRestController {
         }
         return list;
     }
+
+    // 작은표 리스트
+    @RequestMapping("renderItemInfo")
+    public List<residenceRentalItemDTO> renderItemInfo(@RequestParam("name")String name){
+        List<residenceRentalItemDTO> itemList = residenceRentalService.getlItemDtoListByItemName(name);
+        return itemList;
+    }
 }

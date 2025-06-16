@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.choongang.univ.residence.community.dto.ResidenceCommunityAllArticleLogDto;
 import com.choongang.univ.residence.community.dto.ResidenceCommunityArticleOf1stBoardDto;
 import com.choongang.univ.residence.community.dto.ResidenceCommunityArticleOf2ndBoardDto;
 import com.choongang.univ.residence.community.dto.ResidenceCommunityArticleOf3rdBoardDto;
@@ -101,6 +102,12 @@ public class ResidenceCommunityService {
 
     }
 
+    public void writeLogAboutArticle(ResidenceCommunityAllArticleLogDto residenceCommunityAllArticleLogDto) {
+
+        residenceCommunitySqlMapper.writeLogAboutArticle(residenceCommunityAllArticleLogDto);
+
+    }
+
     public ResidenceCommunityArticleOf1stBoardDto getArticleFrom1stBoardByArticleId(int articleId) {
 
         return residenceCommunitySqlMapper.getArticleFrom1stBoardByArticleId(articleId);
@@ -134,6 +141,24 @@ public class ResidenceCommunityService {
     public void editArticleOn3rdBoardByArticleId(ResidenceCommunityArticleOf3rdBoardDto residenceCommunityArticleOf3rdBoardDto) {
 
         residenceCommunitySqlMapper.editArticleOn3rdBoardByArticleId(residenceCommunityArticleOf3rdBoardDto);
+
+    }
+
+    public void deleteArticleOn1stBoardByArticleId(int articleId) {
+
+        residenceCommunitySqlMapper.deleteArticleOn1stBoardByArticleId(articleId);
+
+    }
+
+    public void deleteArticleOn2ndBoardByArticleId(int articleId) {
+
+        residenceCommunitySqlMapper.deleteArticleOn2ndBoardByArticleId(articleId);
+
+    }
+
+    public void deleteArticleOn3rdBoardByArticleId(int articleId) {
+
+        residenceCommunitySqlMapper.deleteArticleOn3rdBoardByArticleId(articleId);
 
     }
 

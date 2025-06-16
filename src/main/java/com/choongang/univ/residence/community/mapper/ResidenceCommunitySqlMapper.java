@@ -6,6 +6,7 @@ import java.util.List;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
+import com.choongang.univ.residence.community.dto.ResidenceCommunityAllArticleLogDto;
 import com.choongang.univ.residence.community.dto.ResidenceCommunityArticleOf1stBoardDto;
 import com.choongang.univ.residence.community.dto.ResidenceCommunityArticleOf2ndBoardDto;
 import com.choongang.univ.residence.community.dto.ResidenceCommunityArticleOf3rdBoardDto;
@@ -45,7 +46,8 @@ public interface ResidenceCommunitySqlMapper {
 
     public void writeArticleOn3rdBoard(ResidenceCommunityArticleOf3rdBoardDto residenceCommunityArticleOf3rdBoardDto);
 
-    public void writeLogAboutArticle(int boardId, int articleId, int userId, LocalDateTime createdAt);
+    public void writeLogAboutArticle(ResidenceCommunityAllArticleLogDto residenceCommunityAllArticleLogDto);
+    // int boardId, int articleId, int userId, LocalDateTime createdAt
 
     public ResidenceCommunityArticleOf1stBoardDto getArticleFrom1stBoardByArticleId(int articleId);
 
@@ -58,6 +60,12 @@ public interface ResidenceCommunitySqlMapper {
     public void editArticleOn2ndBoardByArticleId(ResidenceCommunityArticleOf2ndBoardDto residenceCommunityArticleOf2ndBoardDto);
 
     public void editArticleOn3rdBoardByArticleId(ResidenceCommunityArticleOf3rdBoardDto residenceCommunityArticleOf3rdBoardDto);
+
+    public void deleteArticleOn1stBoardByArticleId(int articleId);
+
+    public void deleteArticleOn2ndBoardByArticleId(int articleId);
+
+    public void deleteArticleOn3rdBoardByArticleId(int articleId);
 
 }
 
