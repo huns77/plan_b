@@ -1,6 +1,7 @@
 package com.choongang.univ.job.program.mapper;
 
 import java.util.List;
+import java.util.Map;
 
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -25,17 +26,51 @@ public interface JobProgramMapper {
 
 
 
-
-    // [관리자]프로그램 등록
+    // 1.[관리자]프로그램 등록 관련
+    // 1.[관리자]프로그램 등록
     public void registerProgramInfo(JobProgramDto jobProgramDto);
-    
-    // [관리자]프로그램 등록 - 선택 학과 등록
+
+    // 1.[관리자]프로그램 등록 - 선택 학과 등록
     public void registerProgramDepartmentInfo(
         @Param("programId") int programId,
         @Param("departmentId") int departmentId);
 
-    // [관리자]프로그램 등록 - 상세이미지 등록
+    // 1.[관리자]프로그램 등록 - 상세이미지 등록
     public void registerProgramInfoDetailImage(JobProgramDetailImageDto jobProgramDetailImageDto);
+
+
+
+
+    // 2.[관리자]프로그램 목록 가져오기 - 검색
+    public List<Map<String, Object>> findProgramListByFilters(
+        @Param("searchKeyword") String searchKeyword,
+        @Param("categoryId") Integer categoryId,
+        @Param("applyStatus") String applyStatus,
+        @Param("runStatus") String runStatus);
+
+    // 2.[관리자]프로그램 목록 가져오기 - 카테고리 전체 가져오기 (필터링용)
+    public List<Map<String, Object>> findAllCategoryList();
+
+    // 2.[관리자]프로그램 삭제
+    // 2.[관리자]프로그램 단건 삭제 - 자식테이블: 타겟 학과 삭제
+    // 프로그램 선택 항목 삭제용으로도 재사용
+    public void deleteTargetDepartmentsByProgramId(int programId);
+    // 2.[관리자]프로그램 단건 삭제 - 자식테이블: 상세이미지 삭제
+    public void deleteDetailImagesByProgramId(int programId);
+    // 2.[관리자]프로그램 단건 삭제
+    public void deleteProgramByProgramId(int programId);
+
+    
+
+    // 2.[관리자]프로그램 수정
+    public JobProgramDto findProgramByProgramId(int programId);
+    public void updateProgramInfo(JobProgramDto jobProgramDto);
+
+
+
+
+    // 3.[관리자]출석 관리 목록 페이지
+    public List<JobProgramDto> findAllPrograms();
 
 
 
