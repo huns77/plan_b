@@ -7,6 +7,7 @@ import java.util.Map;
 
 import com.choongang.univ.internship.isp.dto.InternshipExRelationDto;
 import com.choongang.univ.internship.isp.dto.IspInternshipStudentDto;
+import com.choongang.univ.internship.isp.dto.IspInternshipStudentScoreDto;
 import com.choongang.univ.internship.isp.dto.IspProfessorStudentScoreDto;
 import com.choongang.univ.internship.isp.dto.IspRecruitDto;
 import com.choongang.univ.portal.dto.DepartmentDto;
@@ -79,8 +80,12 @@ public class IspProfessorServiceImpl {
             Map<String, Object> map = new HashMap<>();
             StudentDto studentDto = ispProfessorSqlMapper.getStudentDtoByInternId(intern.getId());
             String department = ispProfessorSqlMapper.getDepartmentByInternId(intern.getId());
+            IspInternshipStudentScoreDto internScore = ispProfessorSqlMapper.getInternStudentScoreByInternId(intern.getId());
+            IspInternshipStudentDto internshipStudentDto = ispProfessorSqlMapper.getInternDtoByInternId(intern.getId());
             map.put("studentDto", studentDto);
             map.put("department", department);
+            map.put("internScoreDto", internScore);
+            map.put("internshipStudentDto", internshipStudentDto);
             list.add(map);
         }
         return list;
