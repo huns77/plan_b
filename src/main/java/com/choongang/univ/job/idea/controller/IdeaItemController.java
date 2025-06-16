@@ -38,6 +38,7 @@ public class IdeaItemController {
         List<CategoryItemDto> categoryItemDtoList = categoryService.categoryItemDtosList();
         System.out.println(categoryItemDtoList);
         model.addAttribute("categoryItemDtoList", categoryItemDtoList);
+        
         return "job/idea/ideaInsertPage"; // templates/job/idea/itemInsertPage.html
     }
     // 2. 아이디어 등록 처리

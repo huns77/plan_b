@@ -33,6 +33,7 @@ public class BarrierfreeRegisterRestController {
         return barrierfreeRegisterService.forDsInfo(dsId);
     }
 
+
     @RequestMapping("deleteDsProcess")
     public void deleteDsProcess(@RequestParam("id") int id){;
        barrierfreeRegisterService.deleteDs(id);
