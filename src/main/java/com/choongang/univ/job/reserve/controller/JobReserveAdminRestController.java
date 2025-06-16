@@ -32,35 +32,6 @@ public class JobReserveAdminRestController {
         return jobReserveAdminService.getRoomsByBuildingService(buildingId);
     }
 
-//     // 카테고리 select한결과 가져오기
-// @RequestMapping("selectList")
-// @ResponseBody
-// public Map<String, Object> selectList(
-//     @RequestParam(value = "collegeId", required = false) String collegeId,
-//     @RequestParam(value = "buildingId", required = false) String buildingId,
-//     @RequestParam(value = "roomId", required = false) String roomId,
-//     @RequestParam(value = "status", required = false) String status,
-//     @RequestParam(value = "page", defaultValue = "1") int page,
-//     @RequestParam(value = "size", defaultValue = "12") int size
-// ) {
-//     Map<String, Object> params = new HashMap<>();
-//     if (collegeId != null && !collegeId.isEmpty()) params.put("collegeId", collegeId);
-//     if (buildingId != null && !buildingId.isEmpty()) params.put("buildingId", buildingId);
-//     if (roomId != null && !roomId.isEmpty()) params.put("roomId", roomId);
-//     if (status != null && !status.isEmpty()) params.put("status", status);
-
-//     List<Map<String, Object>> all = jobReserveAdminService.getFilteredRooms(params);
-
-//     int total = all.size();
-//     int start = (page - 1) * size;
-//     int end = Math.min(start + size, total);
-//     List<Map<String, Object>> paged = all.subList(start, end);
-
-//     Map<String, Object> result = new HashMap<>();
-//     result.put("list", paged);
-//     result.put("total", total);
-//     return result;
-// }
 
     @RequestMapping("selectList")
     public List<Map<String,Object>>  selectList(
