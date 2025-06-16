@@ -6,10 +6,12 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 import com.choongang.univ.lifeedu.edu.dto.LeEnrollmentDto;
+import com.choongang.univ.lifeedu.edu.dto.LeExamDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLectureDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLectureSectionDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLecturerDto;
 import com.choongang.univ.lifeedu.edu.dto.LePaymentDto;
+import com.choongang.univ.lifeedu.edu.dto.LeRefundDto;
 import com.choongang.univ.lifeedu.edu.dto.LeStudentDto;
 
 @Mapper
@@ -27,11 +29,14 @@ public interface LeEduStudentSqlMapper {
     // 강사 id로 강사 정보 찾기
     public LeLecturerDto findLecturerById(int id);
 
-    // 납부 id로 납부 정보 찾기
-    public LePaymentDto findPaymentById(int enrollmentId);
+    // 수강 id로 납부 정보 찾기
+    public LePaymentDto findPaymentByEnrollmentId(int enrollmentId);
 
     // 수강 id로 수강 정보 찾기
     public LeEnrollmentDto findEnrollmentById(int id);
+
+    // 납부 id로 납부 정보 찾기
+    public LePaymentDto findPaymentById(int id);
 
     //////////////
 
@@ -79,4 +84,13 @@ public interface LeEduStudentSqlMapper {
     
     // 수강 신청 시 납부 테이블 정보 들어가는 메소드
     public void insertPayment(int enrollmentId);
+
+    // 환불 신청 시 환불 테이블 정보 들어가는 메소드
+    public void insertRefund(LeRefundDto leRefundDto);
+
+    // 학생 id로 환불 리스트 가져오기
+    public List<LeRefundDto> findRefundData(int studentId);
+
+    // 과목별 시험 리스트 가져오기
+    public List<LeExamDto> findLectureExamList(int enrollmentId);
 }

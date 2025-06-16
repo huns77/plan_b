@@ -5,8 +5,15 @@ import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import com.choongang.univ.barrierfree.rental.dto.BfRentalMyPenaltyHistoryDto;
+import com.choongang.univ.barrierfree.rental.dto.BfRentalMyRentalHistoryDto;
 import com.choongang.univ.barrierfree.rental.service.BarrierfreeRentalServiceImpl;
 
 @Controller
@@ -16,15 +23,6 @@ public class BarrierfreeRentalController {
     @Autowired
     private BarrierfreeRentalServiceImpl barrierfreeRentalService;
 
-    // 기기 보유현황
-    // @RequestMapping("showPresentPossession")
-    // public String showPresentPossession(Model model) {
-    // List<Map<String, Object>> list =
-    // barrierfreeRentalService.getAllEquipmentList();
-    // model.addAttribute("equipmentList", list);
-    // System.out.println(list);
-    // return "barrierFree/rental/showPresentPossession";
-    // }
 
     // 모든 기기 보유 현황
     @RequestMapping("showPresentPossession")
@@ -34,15 +32,72 @@ public class BarrierfreeRentalController {
         return "barrierFree/rental/showPresentPossession"; // html 파일
     }
 
-    // 기기 대여
+    // 기기 대여 메인페이지
     @RequestMapping("everyListForRental")
     public String everyListForRental() {
         return "barrierFree/rental/everyListForRental";
     }
 
+    // 기기(카테고리)별 페이지
+    @RequestMapping("categoryDetail")
+    public String categoryDetail(@RequestParam("categoryId") int categoryId, Model model) {
+        List<Map<String, Object>> equipmentList = barrierfreeRentalService.findByCategoryId(categoryId);
+        model.addAttribute("equipmentList", equipmentList);
+        System.out.println(equipmentList);
+        return "barrierFree/rental/categoryDetail";
+    }
+
+    // 특정 기기의 상세 내역 보기
+    @RequestMapping("rental/detailAndRequest")
+    public String detailAndRequest(@RequestParam("equipment_id") int equipmentId, Model model) {
+        Map<String, Object> equipment = barrierfreeRentalService.getDetailByEquipmentId(equipmentId).get(0);
+        List<Map<String, Object>> reviewList = barrierfreeRentalService.getReviewListByEquipmentId(equipmentId);
+
+        model.addAttribute("equipment", equipment);
+        model.addAttribute("reviewList", reviewList);
+
+        return "barrierFree/rental/detailAndRequest";
+    }
+
+    @PostMapping("/rentalRequestProcess")
+    public String requestRentalProcess(@RequestParam("equipmentId") int equipmentId) {
+        int studentId = 1; // 임시로 수동 지정. 나중에 세션에서 꺼내쓰면 됨
+
+        barrierfreeRentalService.insertRentalRecord(equipmentId, studentId);
+
+        // 나중에 모달 띄우고 싶으면 리다이렉트 후 param으로 띄우기
+        return "redirect:/barrierFree/myRental";
+    }
+
+
+    
 
     @RequestMapping("myRental")
-    public String myRental() {
+    public String myRental(Model model, @ModelAttribute("reviewSuccess") String reviewSuccess) {
+
+        // 나중에 session으로 수정
+        int studentId = 1;
+        List<BfRentalMyRentalHistoryDto> rentalList = barrierfreeRentalService.getMyRentalList(studentId);
+        List<BfRentalMyPenaltyHistoryDto> penaltyList = barrierfreeRentalService.getMyPenaltyList(studentId);
+
+        model.addAttribute("rentalList", rentalList);
+        model.addAttribute("penaltyList", penaltyList);
+        System.out.println(rentalList);
+        System.out.println(penaltyList);
+
         return "barrierFree/rental/myRental";
     }
+
+    @PostMapping("/review/writeProcess")
+    public String insertReview(@RequestParam("rentalId") int rentalId,
+                            @RequestParam("content") String content,
+                            @RequestParam("rate") int rate,
+                            RedirectAttributes redirectAttributes) {
+        barrierfreeRentalService.insertReview(rentalId, content, rate);
+        // 여기서 플래시 속성으로 성공 메시지 전달
+        redirectAttributes.addFlashAttribute("reviewSuccess", true);
+
+        return "redirect:/barrierFree/myRental";
+    }
+
 }

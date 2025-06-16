@@ -123,6 +123,9 @@
     }
     </style>
     <script>
+    const urlParam = new URL(window.location.href).searchParams;
+    const itemId = urlParam.get("id");
+
     window.addEventListener("DOMContentLoaded", ()=>{
         // 정렬 순서 옵션
         // const sortSelect = document.getElementById("sortOption");
@@ -135,14 +138,25 @@
         renderItemCard();
     })
 
-    function renderItemCard(){  // sortOption = "newList"
-        fetch(`/api/residence/student/rental/renderAllItemList`)  // ?sort=${sortOption}
+    function handleAvailableFilter(checkbox) {
+        const onlyAvailable = checkbox.checked; // true면 대여 가능한 것만
+        renderItemCard(onlyAvailable);  // 파라미터로 넘김
+    }
+
+    function renderItemCard(onlyAvailable = false){  // sortOption = "newList"
+        fetch(`/api/residence/student/rental/itemCategoryPage?itemId=${itemId}`)  // ?sort=${sortOption}
             .then(response => response.json())
             .then(json => {
                 const itemBox = document.getElementById("itemBox");
                 itemBox.innerHTML = "";
 
-                for(const itemData of json){
+                const filteredData = onlyAvailable 
+                ? json.filter(item => item.availableQ > 0) // 재고가 있는 것만 필터링
+                : json;
+
+
+                // ✅ 여기를 수정
+                for(const itemData of filteredData){
                     const itemBoxWrapper = document.querySelector("#itemBoxTemplete .itemBoxWrapper").cloneNode(true);
 
                     // 이미지 src 설정
@@ -158,7 +172,7 @@
                     const point = itemBoxWrapper.querySelector(".point");
                     point.innerText = itemData.point+"포인트";
                     const itemQ = itemBoxWrapper.querySelector(".itemQ");
-                    itemQ.innerText = itemData.itemQ+"개";
+                    itemQ.innerText = itemData.availableQ+"개";
 
                     
                     // 카드에 itemId 저장하고 클릭하면 이동하게 하기!
@@ -171,26 +185,46 @@
 
                     itemBox.appendChild(itemBoxWrapper);
                     
-
                     // 즐겨찾기
-                    // if(itemData.userLikeUnlike != null){
-                    //     const heartToggle = itemBoxWrapper.querySelector("#heartToggle");
-                    //     heartToggle.classList.remove("bi-suit-heart");
-                    //     heartToggle.classList.add("bi-suit-heart-fill");
-                    // }
-
-                    // // 토글로 itemId 보내주기
-                    // const likeBtn = itemBoxWrapper.querySelector(".like-btn");
-                    // likeBtn.setAttribute("data-itemid", itemId);
+                    if(itemData.studentLikeItem){
+                        const bookmarkToggle = itemBoxWrapper.querySelector("#bookmarkToggle");
+                        bookmarkToggle.classList.remove("bi-bookmark");
+                        bookmarkToggle.classList.add("bi-bookmark-fill");
+                    }
+                    
+                    // 토글로 itemId 보내주기
+                    const likeBtn = itemBoxWrapper.querySelector(".like-btn");
+                    likeBtn.setAttribute("data-itemid", itemId);
                 }
             })
+    }
+
+    function toggleLike(buttonElement){
+        event.stopPropagation(); // 부모로 이벤트 전파 방지 // 하트 부분은 페이지 이동 방지
+        const itemId = buttonElement.getAttribute("data-itemid");
+        fetch(`/api/residence/student/rental/likeRentalItem?itemId=${itemId}`)
+        .then(response => response.json())
+        .then(json => {
+            const heartToggle = buttonElement.querySelector("i"); // 수정: 해당 버튼 내부의 하트 아이콘
+
+            if(json.result === false){
+                window.location.href = "http://localhost:8080/portal/studentLoginPage";
+            }else if(json.result === "unlike"){
+                heartToggle.classList.remove("bi-bookmark-fill");
+                heartToggle.classList.add("bi-bookmark");
+                heartToggle.style.color = "light"; // 색상 초기화
+            }else if(json.result === "like"){
+                heartToggle.classList.remove("bi-bookmark");
+                heartToggle.classList.add("bi-bookmark-fill");
+            }
+        })
     }
 
     </script>
 
 </head>
 <body>
-<div class="container-fluid d-flex flex-column min-vh-100 p-0">
+<div class="container-fluid d-flex flex-column min-vh-100 p-0" style="width: 1440px;">
     <!-- Topbar -->
     <div class="row gx-0">
         <div class="col-12">
@@ -207,7 +241,16 @@
 
         <!-- Main Content -->
         <!-- 여기에 본문 콘텐츠 -->
-        <div class="col ps-3">  <!-- 왼쪽에 패딩 추가 -->
+        <div class="col p-3 pt-0">  <!-- 왼쪽에 패딩 추가 -->
+            <div class="row mb-3 px-2 fw-bold" style="font-size: 1em; color: rgb(2, 2, 85);">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" value="" id="checkDefault" 
+                    onchange="handleAvailableFilter(this)">
+                    <label class="form-check-label" for="checkDefault">
+                    대여 가능한 물품만 보기
+                    </label>
+                </div>
+            </div>
             <div class="row justify-content-start g-4 row-cols-2 row-cols-md-3 row-cols-lg-4" id="itemBox">
                 <!-- 여기에 카드들이 들어감 -->
             </div>
@@ -223,6 +266,7 @@
 </div>
 
 <!--템플릿 --------------------------------------------------------------------------------------------------------->
+
 <div id="itemBoxTemplete" class="d-none">
   <div class="col itemBoxWrapper">
     <div class="card h-100 border-0 text-center d-flex flex-column shadow-sm card-hover-effect" data-id="">

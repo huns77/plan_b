@@ -11,40 +11,47 @@
     <title>barrierFreeStudentPage</title>
     <script th:if="${studentLoginInfo == null}">
         alert('로그인 후 이용 가능합니다.');
-        window.location.href = "http://localhost:8080/barrierFree";
+        window.location.href = "/barrierFree";
     </script>
 
     <script th:if="${studentLoginInfo != null and disabilityStudentDto == null}">
         alert('장애학생 등록이 필요합니다.');
-        window.location.href = "http://localhost:8080/barrierFree/register/barrierFreeRegisterDsPage";
+        window.location.href = "/barrierFree/register/barrierFreeRegisterDsPage";
     </script>
 
-    <script th:if="${askHelper}">
-        alert('한 학기에 1회만 신청 가능합니다.');
-        window.location.href = "http://localhost:8080/barrierFree";
-    </script>
     <script>
-    window.addEventListener('DOMContentLoaded', function () {
         const urlParams = new URLSearchParams(window.location.search);
-        const success = urlParams.get('success');
-
-        if (success === 'true') {
-            const successModal = new bootstrap.Modal(document.getElementById('successModal'));
-            successModal.show();
+        if (urlParams.get("already") === "true") {
+            alert("이미 신청한 학생입니다.");
+            window.location.href = "/barrierFree";
         }
-    });
-
-    function goToMainPage() {
-        // 모달 수동 닫기
-        var modal = bootstrap.Modal.getInstance(document.getElementById('successModal'));
-        modal.hide();
-
-        // 0.2초 뒤 메인 페이지 이동
-        setTimeout(function () {
-            window.location.href = 'http://localhost:8080/barrierFree';
-        }, 200);
-    }
     </script>
+
+    <script>
+        window.addEventListener('DOMContentLoaded', function () {
+            const urlParams = new URLSearchParams(window.location.search);
+            const success = urlParams.get('success');
+
+            if (success === 'true') {
+                const successModal = new bootstrap.Modal(document.getElementById('successModal'));
+                successModal.show();
+            }
+            
+        });
+
+        function goToMainPage() {
+            // 모달 수동 닫기
+            var modal = bootstrap.Modal.getInstance(document.getElementById('successModal'));
+            modal.hide();
+
+            // 0.2초 뒤 메인 페이지 이동
+            setTimeout(function () {
+                window.location.href = '/barrierFree';
+            }, 200);
+        }
+    </script>
+
+
     <style>
         /* 전체 메뉴 공통 스타일 초기화 */
         .side-menu a {
@@ -80,7 +87,7 @@
 
 <body>
 
-    <div class="container-fluid d-flex flex-column min-vh-100 p-0">
+    <div class="container-fluid min-vh-100 d-flex flex-column" style="width: 1440px; margin: 0 auto;">
         <!-- Topbar -->
         <div class="row gx-0">
             <div class="col-12">
@@ -108,7 +115,7 @@
                             </div>
                             <div class="row mt-3">
                                 <div class="col">
-                                    * 도우미 활동 기간은 한 학기 동안 입니다
+                                    - 도우미 활동 기간은 한 학기 동안 입니다
                                 </div>
                             </div>
                             <div class="row mt-4">
@@ -147,7 +154,7 @@
                                     장애학생 도우미 신청서(pdf)
                                 </div>
                                 <div class="col">
-                                    <input type="file" id="documentUpload" name="file" accept="application/pdf">
+                                    <input type="file" id="documentUpload" name="file" accept="application/pdf" required>
                                 </div>
                             </div>
                             <div class="row mt-3">

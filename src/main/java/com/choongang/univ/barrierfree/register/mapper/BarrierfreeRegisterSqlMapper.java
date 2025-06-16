@@ -1,15 +1,23 @@
 package com.choongang.univ.barrierfree.register.mapper;
 
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Map;
 
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 import com.choongang.univ.barrierfree.register.dto.BfRegisterAskHelperDto;
 import com.choongang.univ.barrierfree.register.dto.BfRegisterDisabilityInfoDto;
+import com.choongang.univ.barrierfree.register.dto.BfRegisterDisabilityLevelDto;
 import com.choongang.univ.barrierfree.register.dto.BfRegisterDisabilityStudentDto;
+import com.choongang.univ.barrierfree.register.dto.BfRegisterDisabilityTypeDto;
+import com.choongang.univ.barrierfree.register.dto.BfRegisterHelperMatchingDto;
 import com.choongang.univ.barrierfree.register.dto.BfRegisterHelperStudentDto;
+import com.choongang.univ.barrierfree.register.dto.BfRegisterMatchingCancelDto;
+import com.choongang.univ.barrierfree.register.dto.BfRegisterMatchingInfoDto;
 import com.choongang.univ.portal.dto.SemesterDto;
+import com.choongang.univ.portal.dto.StudentDto;
 
 @Mapper
 public interface BarrierfreeRegisterSqlMapper {
@@ -29,6 +37,68 @@ public interface BarrierfreeRegisterSqlMapper {
     public void createHelperStudent(BfRegisterHelperStudentDto helperStudentDto);
 
     public BfRegisterHelperStudentDto findHelperStudentBySemesterId(@Param("findStdId") int findStdId, @Param("semesterId") int semesterId);
+
+    public List<Map<String, Object>> forDsPageMap(); 
+
+    public List<Map<String, Object>> forDsInfoModalMap(@Param("dsId") int dsId);
+
+    public void deleteDsById(@Param("dsId") int id);
+
+    public List<Map<String, Object>> forDsMatching();
+
+    public List<Map<String, Object>> forHelperMatching();
+
+    public void createHelperMatching(BfRegisterHelperMatchingDto helperMatchingDto);
+
+    public void createMatchingInfo(BfRegisterMatchingInfoDto matchingInfoDto);
+
+    public boolean findHelperHistory(@Param("findStdId") int findStdId);
+
+    public void changeCurrentStatus(@Param("id") int id);
+
+    public void changeHelperStatus(@Param("id") int id);
+
+    public List<Map<String, Object>> findMatchingList();
+
+    public void changeMatchingCancel(@Param("id") int id);
+
+    public void createMatchingCancel(BfRegisterMatchingCancelDto matchingCancelDto);
+
+    public List<Map<String, Object>> findMatchingCancelList();
+
+    public void changeHelperStop(@Param("id") int id);    
+
+    public Map<String, Object> forDsDetailInfo(@Param("id") int id);
+
+    public Map<String, Object> forHsDetailInfo(@Param("id") int id);
+
+    public Map<String, Object> nowHelperInfo(@Param("id") int id);
+
+    public List<Map<String, Object>> beforeHelperInfoList(@Param("id") int id);
+
+    public Map<String, Object> nowDsInfo(@Param("id") int id);
+
+    public List<Map<String, Object>> beforeDsInfoList(@Param("id") int id);
+
+    public List<Map<String, Object>> blackHelperList();
+
+    // <select id="blackHelperList" resultType="map">
+    // SELECT 
+    // brhs.id,
+    // s.name AS std_name,
+    // s.student_no,
+    // d.name AS major_name,
+    // s.phone
+    // FROM bf_register_helper_student brhs 
+    // INNER JOIN student s ON brhs.find_std_id = s.id
+    // INNER JOIN department d ON s.major = d.id
+    // WHERE helper_status = '활동 정지'
+    // </select>
+    
+
+
+
+
 
 
 

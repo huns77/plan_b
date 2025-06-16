@@ -1,5 +1,6 @@
 package com.choongang.univ.internship.isp.student.controller;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -7,7 +8,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
+import com.choongang.univ.internship.isp.dto.InternshipExRelationDto;
+import com.choongang.univ.internship.isp.dto.IspRecruitDto;
+import com.choongang.univ.internship.isp.dto.IspStudentApplicationDto;
+import com.choongang.univ.internship.isp.exrelation.service.InternshipServiceImpl;
+import com.choongang.univ.internship.isp.student.service.IspApplicationServiceImpl;
 import com.choongang.univ.internship.isp.student.service.IspStudentServiceImpl;
 import com.choongang.univ.portal.dto.ExRelationDto;
 import com.choongang.univ.portal.dto.StudentDto;
@@ -19,6 +26,10 @@ import jakarta.servlet.http.HttpSession;
 public class IspStudentController {
     @Autowired
     public IspStudentServiceImpl ispStudentService;
+    @Autowired
+    public IspApplicationServiceImpl ispApplicationService;
+    @Autowired
+    public InternshipServiceImpl internshipService;
 
 
     // //////////////////////////////// 페이지 /////////////////////////////////////
@@ -30,14 +41,31 @@ public class IspStudentController {
             return "/portal/auth/login/studentLoginPage";
         }
 
+        List<IspStudentApplicationDto> applicationList = ispApplicationService.myApplicationList(studentDto.getId());
+        model.addAttribute("applicationList", applicationList);
+
         List<Map<String, Object>> info = ispStudentService.getAgreeRecruitAllData();
         model.addAttribute("information", info);
+
+        int applicationCount = ispApplicationService.myApplicationCount(studentDto.getId());
+        model.addAttribute("applicationCount", applicationCount);
+        
+        Map<Integer, Integer> supportCountMap = new HashMap<>();
+        for (IspStudentApplicationDto application : applicationList) {
+            int count = ispApplicationService.applicationSupportCount(application.getId());
+            supportCountMap.put(application.getId(), count);
+        }
+        model.addAttribute("applyCount", supportCountMap);
         
         return "/internship/isp/student/internshipApplication";
     }
 
+    // 실습모집 상세보기
     @RequestMapping("detailInternshipInfo")
-    public String detailInternshipInfo(HttpSession session, Model model){
+    public String detailInternshipInfo(
+        HttpSession session, 
+        Model model,
+        @RequestParam("id") int id){
         StudentDto studentDto = (StudentDto)session.getAttribute("studentLoginInfo");
         if(studentDto == null){
             return "/portal/auth/login/studentLoginPage";
@@ -45,12 +73,37 @@ public class IspStudentController {
 
         List<Map<String, Object>> info = ispStudentService.getAgreeRecruitAllData();
         model.addAttribute("information", info);
+
+        IspRecruitDto ispRecruitDto = internshipService.getRecruitInfo(id);
+        model.addAttribute("ispRecruitDto", ispRecruitDto);
+
+        InternshipExRelationDto internshipExRelationDto = internshipService.getExRelationInfo(ispRecruitDto.getExRelationId());
+        model.addAttribute("internshipExRelationDto", internshipExRelationDto);
         
         return "/internship/isp/student/detailInternshipInfo";
     }
 
+    // 신청서 관리 페이지
     @RequestMapping("applicationManagement")
     public String applicationManagement(HttpSession session, Model model){
+        StudentDto studentDto = (StudentDto)session.getAttribute("studentLoginInfo");
+        if (studentDto == null) {
+            return "/portal/auth/login/studentLoginPage";  // 세션에 로그인 정보 없음
+        }
+        
+        List<IspStudentApplicationDto> applicationList = ispApplicationService.myApplicationList(studentDto.getId());
+        model.addAttribute("applicationList", applicationList);
+
+        int applicationCount = ispApplicationService.myApplicationCount(studentDto.getId());
+        model.addAttribute("applicationCount", applicationCount);
+        
+        Map<Integer, Integer> supportCountMap = new HashMap<>();
+        for (IspStudentApplicationDto application : applicationList) {
+            int count = ispApplicationService.applicationSupportCount(application.getId());
+            supportCountMap.put(application.getId(), count);
+        }
+        model.addAttribute("applyCount", supportCountMap);
+        
 
         return "/internship/isp/student/applicationManagement";
     }
@@ -59,7 +112,15 @@ public class IspStudentController {
     @RequestMapping("registerApplication")
     public String registerApplication(HttpSession session, Model model){
         StudentDto studentDto = (StudentDto)session.getAttribute("studentLoginInfo");
+        if (studentDto == null) {
+            return "/portal/auth/login/studentLoginPage";  // 세션에 로그인 정보 없음
+        }
+        
         model.addAttribute("studentDto", studentDto);
+
+        String major = ispApplicationService.getStudentMajor(studentDto.getId());
+        model.addAttribute("major", major);
+
         return "/internship/isp/student/registerApplication";
     }
 

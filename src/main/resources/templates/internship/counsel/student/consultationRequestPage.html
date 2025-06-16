@@ -23,82 +23,91 @@
         let selectedDateCell = null; // 현재 선택된 셀 저장
 
         function renderCalendar(year, month) {
-    const firstDate = new Date(year, month, 1);
-    const lastDate = new Date(year, month + 1, 0);
-    const totalDays = lastDate.getDate();
-    const firstDay = firstDate.getDay();
+            const firstDate = new Date(year, month, 1); // 해당 월의 1일
+            const lastDate = new Date(year, month + 1, 0); // 해당 월의 마지막일
+            const totalDays = lastDate.getDate(); // 총 일수
+            const firstDay = firstDate.getDay(); // 1일의 요일 (0:일, 6:토)
 
-    const calendarList = document.getElementById("calendarList");
-    const template = document.querySelector("#week-template .week-row");
-    calendarList.innerHTML = "";
+            const calendarList = document.getElementById("calendarList");
+            const template = document.querySelector("#week-template .week-row");
+            calendarList.innerHTML = ""; // 초기화
 
-    document.getElementById("calendarMonth").innerText = month + 1;
-    document.getElementById("calendarMonth").value = month;
-    document.getElementById("calendarYear").value = year;
+            // 상단 월/년 표시
+            document.getElementById("calendarMonth").innerText = month + 1;
+            document.getElementById("calendarMonth").value = month;
+            document.getElementById("calendarYear").value = year;
 
-    let dayCount = 1;
-    let started = false;
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
 
-    const today = new Date();
-    today.setHours(0, 0, 0, 0); // 시간 제거해서 날짜 비교
+            let dayCount = 1;
+            let started = false;
 
-    while (dayCount <= totalDays) {
-        const weekClone = template.cloneNode(true);
-        const dayCells = weekClone.querySelectorAll(".day-cell");
+            for (let row = 0; row < 6; row++) {
+                const weekClone = template.cloneNode(true);
+                const dayCells = weekClone.querySelectorAll(".day-cell");
 
-        for (let i = 0; i < 7; i++) {
-            const cell = dayCells[i];
-
-            if (!started && i < firstDay) {
+                for (let i = 0; i < 7; i++) {
+                const cell = dayCells[i];
                 cell.innerText = "";
-                continue;
-            }
+                cell.removeAttribute("data-date");
+                cell.style.pointerEvents = "";
+                cell.style.backgroundColor = "";
+                // cell.style.color = "";
 
-            if (dayCount > totalDays) {
-                cell.innerText = "";
-                continue;
-            }
+                if (!started && i < firstDay) {
+                    continue; // 아직 1일이 안 됨 → 빈칸
+                }
 
-            const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(dayCount).padStart(2, '0')}`;
-            const currentDate = new Date(year, month, dayCount);
-            currentDate.setHours(0, 0, 0, 0); // 비교 위해 시간 제거
+                if (dayCount > totalDays) {
+                    continue; // 달의 마지막 이후 → 빈칸
+                }
 
-            cell.innerText = dayCount;
-            cell.dataset.date = dateStr;
+                const dateStr = `${year}-${String(month + 1).padStart(2, "0")}-${String(dayCount).padStart(2, "0")}`;
+                const currentDate = new Date(year, month, dayCount);
+                currentDate.setHours(0, 0, 0, 0);
 
-            const isAvailable = availableList.some(item => item.counselDate === dateStr);
+                cell.innerText = dayCount;
+                cell.dataset.date = dateStr;
 
-            if (currentDate < today) {
-                // 오늘 이전 날짜: 비활성화
-                // cell.style.color = "#ccc";
-                // cell.style.cursor = "not-allowed";
-                cell.style.pointerEvents = "none";
-            } else if (isAvailable) {
-                // 예약 가능한 날짜
-                cell.style.fontWeight = "bold";
-                cell.style.backgroundColor = "#eef";
-                cell.style.cursor = "pointer";
+                const isAvailable = availableList.some((x) => x.counselDate === dateStr);
 
-                cell.addEventListener("click", () => {
+                if (currentDate < today) {
+                    cell.addEventListener("click", () => {
+                        if (selectedDateCell) {
+                            selectedDateCell.style.backgroundColor = "#fff";
+                            selectedDateCell.style.color = "black";
+                            selectedDateCell = null;
+                        }
+
+                        document.getElementById("timeList").innerHTML = "";
+                        document.getElementById("counselDate").innerText = "";
+                        if (document.getElementById("counselTime")) {
+                            document.getElementById("counselTime").innerText = "";
+                        }
+                        if (document.getElementById("counselTimeId")) {
+                            document.getElementById("counselTimeId").value = "";
+                        }
+                        });
+                } else if (isAvailable) {
+                    cell.style.fontWeight = "bold";
+                    cell.style.cursor = "pointer";
+                    cell.addEventListener("click", () => {
                     if (selectedDateCell) {
-                        selectedDateCell.style.backgroundColor = "#eef";
+                        selectedDateCell.style.backgroundColor = "#fff";
                         selectedDateCell.style.color = "black";
                     }
-
                     cell.style.backgroundColor = "rgb(0, 36, 83)";
                     cell.style.color = "white";
                     selectedDateCell = cell;
 
-                    clickCalendar(dateStr);
-                });
-            } else {
-                // 예약 불가한 미래 날짜
-                // cell.style.color = "#ccc";
-                // cell.style.cursor = "not-allowed";
-
-                cell.addEventListener("click", () => {
+                    clickCalendar(dateStr); // 너가 정의한 함수
+                    });
+                } else {
+                    // 불가능한 미래 날짜
+                    cell.addEventListener("click", () => {
                     if (selectedDateCell) {
-                        selectedDateCell.style.backgroundColor = "#eef";
+                        selectedDateCell.style.backgroundColor = "#fff";
                         selectedDateCell.style.color = "black";
                         selectedDateCell = null;
                     }
@@ -108,26 +117,26 @@
                     if (document.getElementById("counselTime")) {
                         document.getElementById("counselTime").innerText = "";
                     }
-                    if (document.getElementById("counselSchedulId")) {
-                        document.getElementById("counselSchedulId").value = "";
+                    if (document.getElementById("counselTimeId")) {
+                        document.getElementById("counselTimeId").value = "";
                     }
-                });
+                    });
+                }
+
+                dayCount++;
+                started = true;
+                }
+
+                calendarList.appendChild(weekClone);
             }
-
-            dayCount++;
-            started = true;
-        }
-
-        calendarList.appendChild(weekClone);
-    }
-}
+            }
         let selectedTimeElement = null; 
 
-        function clickCalendar(dateStr) {
+    function clickCalendar(dateStr) {
     const timeList = document.getElementById("timeList");
     const counselDate = document.getElementById("counselDate");
     const counselTime = document.getElementById("counselTime");
-    const counselSchedulId1 = document.getElementById("counselSchedulId");
+    const counselTimeId = document.getElementById("counselTimeId");
 
     const fixedTimeSlots = [
         "09:00:00", "10:00:00", "11:00:00", "12:00:00",
@@ -137,7 +146,7 @@
     counselDate.innerText = dateStr;
     timeList.innerHTML = "";
     if (counselTime) counselTime.innerText = "";
-    if (counselSchedulId1) counselSchedulId1.value = "";
+    if (counselTimeId) counselTimeId.value = "";
 
     const filteredList = availableList.filter(item => item.counselDate === dateStr);
 
@@ -162,13 +171,13 @@
     }
 }
         
-        function clickTime(recurrenceTime, counselTimeId) {
+        function clickTime(recurrenceTime, Id) {
             const counselTime = document.getElementById("counselTime");
-            const counselSchedulId1 = document.getElementById("counselTimeId");
+            const counselTimeId = document.getElementById("counselTimeId");
 
             if (counselTime) counselTime.innerText = recurrenceTime;
-            if (counselSchedulId1) counselSchedulId1.value = counselTimeId;
-            if (counselSchedulId1) counselSchedulId1.innerText = counselTimeId;
+            if (counselTimeId) counselTimeId.value = Id;
+            // if (counselTimeId) counselTimeId.innerText = Id;
 
             // 이전 선택 시간 초기화
             if (selectedTimeElement) {
@@ -299,22 +308,6 @@
         color: inherit;
     }
 
-    .sideNavi{
-            width: 16em;
-        }
-
-    .content{
-            width: calc(1500px - 16em);
-            /* 가운데 정렬 */
-            margin: 0 auto;
-        }
-
-    .wrapper {
-            min-width: 1500px;
-        }
-</style>
-
-<style>
     html {
         scroll-behavior: smooth;
     }
@@ -341,13 +334,28 @@
         background-color: #ffffff;
     }
 
+            /* 길이조절 */
+            .sideNavi{
+            width: 16em;
+        }
+
+        .content{
+            width: calc(1440px - 16em);
+            /* 가운데 정렬 */
+            margin: 0 auto;
+        }
+
+        .wrapper {
+            min-width: 1440px;
+            margin: 0 auto;
+        }
 
 </style>
 
 </head>
 <body class="min-vh-100 d-flex flex-column" id="top">
 
-    <div class="container-fluid flex-grow-1 p-0">
+    <div class="container-fluid  flex-grow-1 p-0">
         <!-- 상단바 -->
         <div class="row gx-0">
             <div class="col-12">
@@ -359,20 +367,20 @@
         <main class="flex-grow-1 wrapper">
             <div class="row gx-0 h-100">
                 <!-- 사이드바 -->
-                <div class="sideNavi col-2 p-0 d-flex flex-column">
-                    <div th:replace="~{internship/common/studentSideNavi(page='applicationManagement')}"></div>
+                <div class="col-2 p-0 d-flex flex-column sideNavi">
+                   <div th:replace="~{internship/common/studentSideNavi(page='consultationRequestPage')}"></div>
                 </div>
     
                 <!-- 본문 -->
-                <div class="col-12 content m-0 p-0">
+                <div class="col-12 p-0 border content">
                     <!-- 본문 위쪽 여백 -->
                     <div class="row">
                         <div class="col my-4"></div>
                     </div>
                     <div class="row">
                         <!-- 왼쪽 여백 -->
-                        <div class="col-1"></div>
-                        <div class="col-11">
+                        <div class="col-1 p-0"></div>
+                        <div class="col-10 p-0">
     
                             <!-- 내용 (row부터) 참고로 사이드바 주석 풀어줘야하고 page는 현재 페이지 넣어주기  -->
                             <div class="row">
@@ -380,7 +388,7 @@
                                     <div class="row">
                                         <div class="col">
                                             <div class="row">
-                                                <div class="col pb-3 fw-bold" style="font-size: xx-large;">
+                                                <div class="col pb-3 " style="font-size: xx-large;">
                                                     상담신청
                                                 </div>
                                             </div>
@@ -398,9 +406,8 @@
                                                     </div>
                     
                                                     <div class="row px-2 " style="font-size: 0.9em;">
-                                                        <div class="col">
+                                                        <div class="col ps-5">
                                                             <div style="display: flex; align-items: center;">
-                                                                <span style="font-size: x-small;" class="ps-3 pe-2">●</span>
                                                                 이름,학번(또는 교직원번호),소속(학과/부서),연락처(전화번호, 이메일),상담 내용
                                                             </div> 
                                                         </div>
@@ -413,9 +420,8 @@
                                                     </div>
                     
                                                     <div class="row px-2 " style="font-size: 0.9em;">
-                                                        <div class="col">
+                                                        <div class="col ps-5">
                                                             <div style="display: flex; align-items: center;">
-                                                                <span style="font-size: x-small;" class="ps-3 pe-2">●</span>
                                                                 상담 예약 및 일정 관리,상담 서비스 제공 및 상담 이력 관리,상담 품질 향상을 위한 통계 분석
                                                             </div> 
                                                         </div>
@@ -427,9 +433,8 @@
                                                         </div>
                                                     </div>
                                                     <div class="row px-2 " style="font-size: 0.9em;">
-                                                        <div class="col">
+                                                        <div class="col ps-5">
                                                             <div style="display: flex; align-items: center;">
-                                                                <span style="font-size: x-small;" class="ps-3 pe-2">●</span>
                                                                 상담 종료 후 5년 간 보관 (학교 방침 및 법령에 따름)
                                                             </div> 
                                                         </div>
@@ -442,9 +447,8 @@
                                                     </div>
                     
                                                     <div class="row px-2" style="font-size: 0.9em;">
-                                                        <div class="col">
+                                                        <div class="col ps-5">
                                                             <div style="display: flex; align-items: center;">
-                                                                <span style="font-size: x-small;" class="ps-3 pe-2">●</span>
                                                                     개인정보 수집·이용에 동의하지 않으실 경우 상담 서비스 제공이 불가합니다.
                                                             </div> 
                                                         </div>
@@ -457,9 +461,8 @@
                                                     </div>
                     
                                                     <div class="row px-2 " style="font-size: 0.9em;">
-                                                        <div class="col">
+                                                        <div class="col ps-5">
                                                             <div style="display: flex; align-items: center;">
-                                                                <span style="font-size: x-small;" class="ps-3 pe-2">●</span>
                                                                     상담 확정후 연속된 취소 시 상담이 제한 될수 있습니다.
                                                             </div> 
                                                         </div>
@@ -515,7 +518,7 @@
                                                 
                                                     <div class="row ps-3">
                                                         <!-- 달력 -->
-                                                        <div class="col-4">
+                                                        <div class="col-5">
                                                             <div class="row pb-2">
                                                                 
                                                                 <div class="col-11 border">
@@ -571,7 +574,7 @@
                                                         </div>
                                                         <!-- 달력끝-->
                                                         
-                                                        <div class="col-3"  >
+                                                        <div class="col-2"  >
                                                         
                                                             <div class="row  ">
                                                                 <div class="col pe-4" id="timeList" >
@@ -580,18 +583,19 @@
                                                             </div>
                                                         </div>
                                                         
-                                                        <div class="col-5 ps-5 pe-4" >
+                                                        <div class="col-5  pe-5" >
                                                             
                                                             <div class="row border">
                                                                 <div class="col ">
                                                                     <div class="row  d-flex justify-content-center align-items-center" style="height: 15em;">
-                                                                        <div class="col-auto  pe-4 p-0 m-0 ">
+                                                                        <div class="col-auto pe-2  p-0 m-0 ">
                                                                             최종 예약 시간 :
                                                                         </div>
                                                                         <div id="counselDate" name="counselDate" class="p-0 m-0 col-auto text-end pe-2 fw-bold"> </div>
-                                                                        <div id="counselTime" name="counselTime" class="col-1 p-0 m-0 fw-bold"> 
-                                                                            <input type="hidden" id="counselTimeId" class="col-auto">
-                                                                        </div>
+                                                                        <div id="counselTime" name="counselTime" class="col-auto p-0 m-0 fw-bold"> 
+                                                                          
+                                                                        </div>  
+                                                                        <input type="hidden" id="counselTimeId" name="counselTimeId">
                                                                     </div>
                                                                 </div>
                                                             </div>
@@ -600,18 +604,19 @@
                                                         </div>
                                                     </div>
                 
-                                                    <div class="row pb-5 ">
-                                                        <div class="col-10"></div>
-                                                        <div class="col d-grid text-end">
-                                                            <div onclick="registerCounsel()" class="btn btn-primary " style="background-color: rgb(17, 18, 90); ">신청하기</div>
-                                                        </div>
-                                                    </div>
+                                                   
                                                             
                                                         
                                                     
                                                 </div>
                                             </div>
-                                            <div class="row pt-4">
+                                            <div class="row pb-1 pt-3 ">
+                                                <div class="col-10"></div>
+                                                <div class="col p-0 d-grid text-end">
+                                                    <div onclick="registerCounsel()" class="btn btn-primary " style="border: none; background-color: rgb(17, 18, 90); ">신청하기</div>
+                                                </div>
+                                            </div>
+                                            <div class="row  pt-1">
                                                 <div class="col">
 
                                                 </div>
@@ -627,16 +632,18 @@
                                     </div>
                                 </div>
                             </div>
+    
+    
+    
                         </div>
     
                         <!-- 오른쪽 여백 -->
-                        <div class="col-1">
+                        <div class="col-1 p-0">
                             <a href="#top" class="top-button" style="color: inherit; text-decoration: none;">
                                 <i class="bi bi-chevron-up" style="color: #a3a3a3;"></i>
                             </a>
                         </div>
                     </div>
-    
                 </div>
                 <div id="week-template" class="d-none">
                     <div class="row text-center week-row " style="height: 2.5em;">
@@ -662,7 +669,6 @@
                         
                     </div>
                 </div>
-
             </div>
         </main>
     
@@ -679,13 +685,5 @@
             integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
             crossorigin="anonymous"></script>
     
-</body>
-        
-        
-    
-
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
-        integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
-        crossorigin="anonymous"></script>
-</body>
+    </body>
 </html>

@@ -9,7 +9,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import com.choongang.univ.barrierfree.linku.dto.LinkuStudentDto;
 import com.choongang.univ.barrierfree.linku.service.LinkuServiceImpl;
-import com.choongang.univ.barrierfree.register.dto.BfRegisterDisabilityStudentDto;
 import com.choongang.univ.portal.dto.StudentDto;
 
 import jakarta.servlet.http.HttpSession;
@@ -44,7 +43,7 @@ public class RegistConteroller {
     public String linkuRegistProcess(@ModelAttribute LinkuStudentDto linkuStudentDto) {
 
         linkuService.linkuRegist(linkuStudentDto);
-
+        System.out.println("** 링쿠 : "+linkuStudentDto);
         return "redirect:/barrierFree/linku/linkuMainBoardPage"; // 등록 후 메인 페이지로 이동
     }
 

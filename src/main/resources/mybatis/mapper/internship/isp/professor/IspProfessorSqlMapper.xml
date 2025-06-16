@@ -9,5 +9,52 @@
     ORDER BY p.id DESC;
 </select>
 
+<!--  본인에게 지정된 실습모집정보 확인(리스트)  -->
+    <select id="getMyRecruitListByProfId">
+        SELECT * FROM isp_recruit ir
+        INNER JOIN professor p ON ir.professor_id = p.id
+        WHERE p.id = #{professorId}
+    </select>
+
+<!--  본인에게 배정된 실습글 dto 하나하나  -->
+    <select id="getRecruitDtoByRecruitId">
+        SELECT * FROM isp_recruit ir
+        INNER JOIN professor p ON ir.professor_id = p.id
+        WHERE ir.id = #{recruitId}
+    </select>
+
+<!--  본인에게 배정된 실습글 의 기관정보 하나하나  -->
+    <select id="getExRelationDtoByRecruitId">
+        SELECT * FROM isp_recruit ir
+        INNER JOIN professor p ON ir.professor_id = p.id
+        INNER JOIN isp_ex_relation ier ON ir.ex_relation_id = ier.ex_relation_id
+        WHERE ir.id=#{recruitId}
+    </select>
+<!--  각 모집글에 신청한 학생확인(리스트)  -->
+    <select id="getStudentListByRecruitId">
+        SELECT s.* FROM isp_recruit ir
+        INNER JOIN isp_application ia ON ia.recruit_id = ir.id
+        INNER JOIN isp_student_application isa  ON ia.student_application_id = isa.id
+        INNER JOIN student s ON s.id = isa.student_id
+        WHERE ir.id = #{recruitId}
+    </select>
+
+<!--  각 모집글에 신청한 학생 하나하나  -->
+    <select id="getStudentDtoByStudentId">
+        SELECT DISTINCT s.* FROM isp_recruit ir
+        INNER JOIN isp_application ia ON ia.recruit_id = ir.id
+        INNER JOIN isp_student_application isa  ON ia.student_application_id = isa.id
+        INNER JOIN student s ON s.id = isa.student_id
+        WHERE s.id=#{studentId}
+    </select>
+
+
+<!--  신청한 학생의 전공확인(전공dto)  -->
+    <select id="getDepartmentDtoByStudentId">
+        SELECT * FROM department d
+        INNER JOIN student s ON s.major = d.id
+        WHERE s.id=#{studentId}
+    </select>
+
 
 </mapper>

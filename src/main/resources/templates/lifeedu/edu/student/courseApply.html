@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="kr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
+
+    <title>lifeEduStudentExRelationPage</title>
+
+    <style>
+        .no-style-list {
+            list-style: none;   /* 점 제거 */
+            margin: 0;          /* 필요 시 마진도 제거 */
+        }
+    </style>
+
+    <script>
+        const urlParam = new URL(window.location.href).searchParams;
+        const studentId = urlParam.get("studentId");
+
+        window.addEventListener("DOMContentLoaded", () => {
+            showLectureApplyList();
+        });
+
+        function showLectureApplyList() {
+            fetch(`/api/exRelation/lifeEduStudent/getLectureApplyList?studentId=${studentId}`)
+                .then(response => response.json())
+                .then(json => {
+                    const lectureApplyList = document.getElementById("lectureApplyList");
+                    lectureApplyList.innerHTML = "";
+
+                    for(lectureApplyData of json) {
+                        const lectureListWrapper = document.querySelector("#templete .lectureListWrapper").cloneNode(true);
+
+                        const lectureName = lectureListWrapper.querySelector(".lectureName");
+                        lectureName.innerText = lectureApplyData.leLectureDto.title;
+
+                        const lectureSectionId = lectureListWrapper.querySelector(".lectureSectionId");
+                        lectureSectionId.innerText = lectureApplyData.leLectureSectionDto.id;
+
+                        const lecturerName = lectureListWrapper.querySelector(".lecturerName");
+                        lecturerName.innerText = lectureApplyData.leLecturerDto.name;
+
+                        const lectureMaxPeople = lectureListWrapper.querySelector(".lectureMaxPeople");
+                        lectureMaxPeople.innerText = lectureApplyData.leLectureSectionDto.maxEnrollment;
+
+                        const lecturAppliedPeople = lectureListWrapper.querySelector(".lecturAppliedPeople");
+                        lecturAppliedPeople.innerText = lectureApplyData.lectureAppliedPeople;
+
+                        const lecturerSectionStartDate = lectureListWrapper.querySelector(".lecturerSectionStartDate");
+                        const StartDateCreatedAt = new Date(lectureApplyData.leLectureSectionDto.startDate);
+
+                        const startFormattedDate = `${String(StartDateCreatedAt.getFullYear()).slice(2)}.${String(StartDateCreatedAt.getMonth() + 1)
+                            .padStart(2, '0')}.${String(StartDateCreatedAt.getDate()).padStart(2, '0')}`;
+                            
+                        lecturerSectionStartDate.innerText = startFormattedDate;
+
+                        const lecturerSectionEndDate = lectureListWrapper.querySelector(".lecturerSectionEndDate");
+                        const EndDateCreatedAt = new Date(lectureApplyData.leLectureSectionDto.endDate);
+
+                        const endFormattedDate = `${String(EndDateCreatedAt.getFullYear()).slice(2)}.${String(EndDateCreatedAt.getMonth() + 1)
+                            .padStart(2, '0')}.${String(EndDateCreatedAt.getDate()).padStart(2, '0')}`;
+                        lecturerSectionEndDate.innerText = endFormattedDate;
+
+                        // 강의 신청
+                        const enrollInLectureButton = lectureListWrapper.querySelector(".enrollInLectureButton");
+                        enrollInLectureButton.setAttribute("onclick", `showEnrollmentAgreeInfo(${studentId}, ${lectureApplyData.leLectureSectionDto.id})`);
+
+                        
+                        lectureApplyList.appendChild(lectureListWrapper);
+                    }
+                })
+            ;
+        }
+
+        function showEnrollmentAgreeInfo(studentId, lectureSectionId) {
+            fetch(`/api/exRelation/lifeEduStudent/showEnrollmentAgreeInfo?studentId=${studentId}&lectureSectionId=${lectureSectionId}`)
+                .then(response => response.json())
+                .then(json => {
+                    const leLectureDto = json.leLectureDto;
+                    const leLecturerDto = json.leLecturerDto;
+
+                    console.log(leLectureDto);
+                    console.log(leLecturerDto);
+
+                    const professorName = document.getElementById("professorName");
+                    professorName.innerText = leLecturerDto.name;
+
+                    const lectureTitle = document.getElementById("lectureTitle");
+                    lectureTitle.innerText = leLectureDto.title;
+                    
+                    // const lectureSectionIdUse = lectureSectionId;
+                    document.getElementById("lectureSectionIdInput").value = lectureSectionId;
+
+                    // 모달 띄우기
+                    const modal = new bootstrap.Modal(document.getElementById('enrollmentModal'));
+                    modal.show();
+                })
+            ;
+        }
+
+        function enrollmentInLecture() {
+            const prevModal = bootstrap.Modal.getInstance(document.getElementById('enrollmentModal'));
+            if (prevModal) prevModal.hide();
+
+            const lectureSectionId = document.getElementById("lectureSectionIdInput").value;
+
+            fetch(`/api/exRelation/lifeEduStudent/enrollmentInLecture?studentId=${studentId}&lectureSectionId=${lectureSectionId}`)
+                .then(response => response.json())
+                .then(json => {
+                    // 모달 띄우기
+                    const modal = new bootstrap.Modal(document.getElementById('enrollmentDecidedModal'));
+                    modal.show();
+                })
+        }
+
+        
+
+    </script>
+
+</head>
+
+<body>
+
+<div class="container-fluid d-flex flex-column min-vh-100" style="width: 1440px; margin: 0 auto;">
+
+    <!-- Topbar -->
+    <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
+
+    <!-- Body -->
+    <div class="row"> 
+        <div class="col-2" style="border-right: 1px solid #bebebe;">
+            <div class="row">
+                <div class="col">
+                    <a href="/exRelation/lifeEduStudent/notice">공지사항</a>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col">
+                    <a href="/exRelation/lifeEduStudent/market">장터</a>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col">
+                    <a href="/exRelation/lifeEduStudent/funding">펀딩</a>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col">
+                    <a href="/exRelation/lifeEduStudent/education">교육</a>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col">
+                    <ul class="no-style-list">
+                        <li><a href="/exRelation/lifeEduStudent/education/management">내 학사 관리</a></li>
+                        <!-- <li><a href="/exRelation/lifeEduStudent/education/lectureRoom">내 강의실</a></li> -->
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+
+        <div class="col">
+            <div class="row">
+                <div class="col-1"></div>
+                <div class="col">
+                    <div class="row mt-3 fw-bold fs-4">
+                        <div class="col ps-0">
+                            <span>강의 목록</span>
+                        </div>
+                    </div>
+
+                    <div class="row mt-2">
+                        <div class="col" id="lectureApplyList">
+
+                        </div>
+                    </div>
+
+                    <div id="templete" class="d-none">
+                        <div class="row mt-2 lectureListWrapper">
+                            <div class="col">
+                                <div class="row lectureListDataRow mt-2">
+                                    <div class="col">
+                                        <div class="row rounded-1 border py-2" style="border-color: #bebebe;">
+                                            <div class="col">
+                                                <div class="row">
+                                                    <div class="col-auto fw-bold lectureName"></div>
+                                                    (<div class="col-auto fw-bold px-1 lectureSectionId"></div>)
+                                                    <div class="col-auto pe-1 lecturerName"></div>강사
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col-auto pe-0"><i class="bi bi-calendar"></i></div>
+                                                    <div class="col-auto pe-1 lecturerSectionStartDate"></div>
+                                                    <div class="col-auto px-0">~</div>
+                                                    <div class="col-auto ps-1 lecturerSectionEndDate"></div>
+                                                    <div class="col-auto pe-1"><i class="bi bi-person"></i></div>
+                                                    <div class="col-auto pe-1 ps-0 lecturAppliedPeople"></div>
+                                                    <div class="col-auto px-0">/</div>
+                                                    <div class="col ps-1 lectureMaxPeople"></div>
+                                                </div>
+                                            </div>
+                                            <div class="col-auto d-flex align-items-center enrollInLectureButton">
+                                                <span>신청</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col"></div>
+                    </div>
+
+
+                </div>
+                <div class="col-1"></div>
+            </div>
+            
+        </div>
+
+    </div>
+
+
+    <!-- Footer -->
+    <div th:replace="~{common/studentFooter::studentFooter}"></div>
+</div>
+
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
+        crossorigin="anonymous"></script>
+
+<!-- 수강 신청하는 모달 -->
+<div class="modal fade" id="enrollmentModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="exampleModalLabel">수강 신청</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <!-- 강의명 -->
+        <div class="row align-items-center mb-1">
+            <div class="col-auto pe-1 text-secondary">
+                <i class="bi bi-journals"></i>
+            </div>
+            <div class="col fw-semibold" id="lectureTitle"></div>
+        </div>
+
+        <!-- 교수명 -->
+        <div class="row align-items-center mb-2">
+            <div class="col-auto pe-1 text-secondary">
+                <i class="bi bi-person"></i>
+            </div>
+            <div class="col-auto pe-1" id="professorName"></div>
+            <div class="col ps-1">강사</div>
+        </div>
+
+        <!-- 안내 문구 -->
+        <div class="row mb-3">
+            <div class="col">
+                <div class="alert alert-warning py-2 px-3 mb-0 small" role="alert">
+                    본 강의는 신청 후 <strong>이틀 안으로</strong> 강의료 수납을 하지 않으면 <span class="text-danger fw-semibold">자동 취소</span>됩니다.
+                </div>
+            </div>
+        </div>
+
+        <!-- <div class="row">
+            <div class="col-auto pe-1"><i class="bi bi-journals"></i></div>
+            <div class="col" id="lectureTitle"></div>
+        </div>
+        <div class="row">
+            <div class="col-auto pe-1"><i class="bi bi-person"></i></div>
+            <div class="col-auto pe-1" id="professorName"></div>
+            <div class="col ps-1">강사</div>
+        </div>
+        <div class="row">
+            <div class="col">
+                <span>본 강의는 신청 후 이틀안으로 강의료 수납을 하지 않으면 취소됩니다.</span>
+            </div>
+        </div>
+      </div> -->
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">취소</button>
+        <button type="button" class="btn btn-primary" onclick="enrollmentInLecture()">수강 신청</button>
+        <input type="hidden" id="lectureSectionIdInput">
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 수강 신청 확정하는 모달 -->
+<div class="modal fade" id="enrollmentDecidedModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="exampleModalLabel">수강 신청</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row">
+            <div class="col">
+                <span>수강 신청이 완료되었습니다.</span>
+            </div>
+        </div>
+      <div class="modal-footer">
+        <!-- <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">취소</button> -->
+        <button type="button" class="btn btn-primary" data-bs-dismiss="modal">확인</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
+
+
+

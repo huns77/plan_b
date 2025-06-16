@@ -1,8 +1,47 @@
 package com.choongang.univ.internship.isp.student.mapper;
 
+import java.util.List;
+
+import com.choongang.univ.internship.isp.dto.*;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 
 @Mapper
 public interface IspApplicationSqlMapper {
+
+    // 신청서 저장(기본정보)
+    public void createStudentApplication(IspStudentApplicationDto ispStudentApplicationDto);
+
+    // 신청서 저장(자격증)
+    public void createCertification(IspCertificationDto ispCertificationDto);
+
+    // 신청서 저장(어학)
+    public void createLanguage(IspLanguageDto ispLanguageDto);
+
+    // 학생 전공 가져오기
+    public String getStudentMajorById(@Param("id") int id);
+
+    // 본인 신청서 리스트 가져오기
+    public List<IspStudentApplicationDto> getMyApplicationList(@Param("studentId") int studentId);
+
+    // 본인 신청서 개수
+    public int getMyApplicationCount(@Param("studentId") int studentId);
+
+    // 해당 신청서로 몇군데 지원했는지 개수
+    public int getApplicationSupportCount(@Param("studentApplicationId") int studentApplicationId);
+
+    // 신청서로 실습신청
+    public void applyToInternship(@Param("recruitId") int recruitId, @Param("studentApplicationId") int studentApplicationId);
+
+    //  /////한번에
+    // 학생아이디로 신청 정보만(리스트)
+    public List<IspApplicationDto> getMyApplyListStateByStudentId(@Param("studentId") int studentId);
+    // 신청한 아이디로 어느 모집공고에 신청했는지(Dto)
+    public IspRecruitDto getRecruitInfoByApplicationId(@Param("applicationId") int applicationId);
+    // 학생 신청서번호로 신청서 정보 가져오기(Dto)
+    public IspStudentApplicationDto getStudentApplicationInfoByStudentApplicationId(@Param("studentApplicationId") int studentApplicationId);
+    // 신청 아이디로 신청정보(Dto)
+    public IspApplicationDto getApplicationInfoByApplicationId(@Param("id") int id);
+    //  /////한번에 끝
 
 }

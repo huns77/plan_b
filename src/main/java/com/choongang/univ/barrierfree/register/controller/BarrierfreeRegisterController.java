@@ -2,6 +2,7 @@ package com.choongang.univ.barrierfree.register.controller;
 
 
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -14,12 +15,15 @@ import org.springframework.web.multipart.MultipartFile;
 import com.choongang.univ.barrierfree.register.dto.BfRegisterAskHelperDto;
 import com.choongang.univ.barrierfree.register.dto.BfRegisterDisabilityInfoDto;
 import com.choongang.univ.barrierfree.register.dto.BfRegisterDisabilityStudentDto;
+import com.choongang.univ.barrierfree.register.dto.BfRegisterHelperMatchingDto;
 import com.choongang.univ.barrierfree.register.dto.BfRegisterHelperStudentDto;
+import com.choongang.univ.barrierfree.register.dto.BfRegisterMatchingInfoDto;
 import com.choongang.univ.barrierfree.register.service.BarrierfreeRegisterServiceImpl;
 import com.choongang.univ.portal.dto.SemesterDto;
 import com.choongang.univ.portal.dto.StudentDto;
 
 import jakarta.servlet.http.HttpSession;
+import jakarta.websocket.OnClose;
 
 @Controller
 @RequestMapping("barrierFree/register")
@@ -86,12 +90,6 @@ public class BarrierfreeRegisterController {
             BfRegisterDisabilityStudentDto disabilityStudentDto  = barrierfreeRegisterService.getDisabilityStudentByFindStdId(studentLoginInfo.getId());
             model.addAttribute("disabilityStudentDto", disabilityStudentDto);
 
-            SemesterDto nexSemester = barrierfreeRegisterService.getNextSemester();
-            boolean askHelper = barrierfreeRegisterService.checkAskHelper(disabilityStudentDto.getId(), nexSemester.getId());
-            model.addAttribute("askHelper", askHelper); 
-
-            System.out.println("askHelper: " + askHelper);
-
         } else {
             // 로그인 안 된 경우 특별히 뷰에 disabilityStudentDto를 안 넣거나,
             // 아니면 그냥 null 처리해도 됨
@@ -111,9 +109,14 @@ public class BarrierfreeRegisterController {
 
         BfRegisterDisabilityStudentDto needDsId = barrierfreeRegisterService.getDisabilityStudentByFindStdId(studentLoginInfo.getId());
 
-        askHelperDto.setDsId(needDsId.getId());
-
         SemesterDto nextSemester = barrierfreeRegisterService.getNextSemester();
+
+        boolean already = barrierfreeRegisterService.checkAskHelper(needDsId.getId(), nextSemester.getId());
+        if (already) {
+            return "redirect:/barrierFree/register/barrierFreeAskHelperPage?already=true";
+        }
+        
+        askHelperDto.setDsId(needDsId.getId());
         askHelperDto.setSemesterId(nextSemester.getId());
         
         String fileLink = barrierfreeRegisterService.saveAskHelperPdf(file).getFileLink();
@@ -137,12 +140,6 @@ public class BarrierfreeRegisterController {
                 return "redirect:/barrierFree";
             }
 
-            SemesterDto nexSemester = barrierfreeRegisterService.getNextSemester();
-            boolean helperStudent = barrierfreeRegisterService.checkHelperStudent(studentLoginInfo.getId(), nexSemester.getId());
-            model.addAttribute("helperStudent", helperStudent); 
-
-            System.out.println("helperStudent: " + helperStudent);
-
         } else {
             // 로그인 안 된 경우 특별히 뷰에 disabilityStudentDto를 안 넣거나,
             // 아니면 그냥 null 처리해도 됨
@@ -157,15 +154,76 @@ public class BarrierfreeRegisterController {
         @ModelAttribute BfRegisterHelperStudentDto helperStudentDto,
         @RequestParam("file") MultipartFile file
     ){
-        SemesterDto nextSemester = barrierfreeRegisterService.getNextSemester();
-        helperStudentDto.setSemesterId(nextSemester.getId());
+        StudentDto studentLoginInfo = (StudentDto) session.getAttribute("studentLoginInfo");
 
+        SemesterDto nextSemester = barrierfreeRegisterService.getNextSemester();
+
+
+        boolean already = barrierfreeRegisterService.checkHelperStudent(studentLoginInfo.getId(), nextSemester.getId());
+        if (already) {
+            return "redirect:/barrierFree/register/barrierFreeRegisterHelperPage?already=true";
+        }
+
+        boolean history = barrierfreeRegisterService.getHelperHistory(studentLoginInfo.getId());
+        if (history) {
+            return "redirect:/barrierFree/register/barrierFreeRegisterHelperPage?history=true";
+        }
+
+        helperStudentDto.setFindStdId(studentLoginInfo.getId());
+        helperStudentDto.setSemesterId(nextSemester.getId());
         String fileLink = barrierfreeRegisterService.saveHelperStudentPdf(file).getFileLink();
         helperStudentDto.setFileLink(fileLink);
 
         barrierfreeRegisterService.helperStudentRegister(helperStudentDto);
 
         return "redirect:/barrierFree/register/barrierFreeRegisterHelperPage?success=true";
+    }
+
+    @RequestMapping("barrierFreeAdminAllDsPage")
+    public String barrierFreeAdminAllDsPage(Model model){
+        List<Map<String, Object>> dsList = barrierfreeRegisterService.getAllDisabilityStudents();
+        model.addAttribute("dsList", dsList);
+
+        return "barrierFree/register/barrierFreeAdminAllDsPage";
+    }
+
+    @RequestMapping("barrierFreeModalTestPage")
+    public String barrierFreeModalTestPage(){
+        return "barrierFree/register/barrierFreeModalTestPage";
+    }
+
+    @RequestMapping("barrierFreeAdminCanMatchingPage")
+    public String barrierFreeAdminCanMatchingPage(Model model){
+
+        List<Map<String, Object>> dsList = barrierfreeRegisterService.getAllDsMatching();
+        model.addAttribute("dsList", dsList);
+
+        List<Map<String, Object>> helperList = barrierfreeRegisterService.getAllHelperMatching();
+        model.addAttribute("helperList", helperList);
+
+
+        return "barrierFree/register/barrierFreeAdminCanMatchingPage";
+    }
+
+    @RequestMapping("barrierFreeAdminMatchingDetailPage")
+    public String barrierFreeAdminMatchingDetailPage(Model model){
+
+        List<Map<String, Object>> matchingList = barrierfreeRegisterService.getMatchingList();
+        model.addAttribute("matchingList", matchingList);
+
+        return "barrierFree/register/barrierFreeAdminMatchingDetailPage";
+    }
+
+    @RequestMapping("barrierFreeAdminMatchingCancelPage")
+    public String barrierFreeAdminMatchingCancelPage(Model model){
+
+        List<Map<String, Object>> cancelList = barrierfreeRegisterService.getMatchingCancelList();
+        System.out.println("cancelList size = " + cancelList.size());
+        model.addAttribute("cancelList", cancelList);
+
+        return "barrierFree/register/barrierFreeAdminMatchingCancelPage";
+
+
     }
 
 

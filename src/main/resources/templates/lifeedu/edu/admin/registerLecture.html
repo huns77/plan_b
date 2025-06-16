@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="kr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+
+    <!-- Bootstrap CSS & Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
+
+    <title>lifeEduAdminPage</title>
+
+</head>
+<body>
+
+    <div class="container-fluid d-flex flex-column min-vh-100" style="width: 1440px; margin: 0 auto;">
+        
+        <!-- topbar 사용 -->
+        <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
+
+        <div class="row gx-0 flex-grow-1" style="min-height: 0; flex-grow: 1; display: flex; overflow: hidden;">
+            <!-- Leftbar (sidebar) -->
+            <div class="col-md-2 col-lg-2" style="height: 100%; border-right: 1px solid #bebebe;">
+                <div th:replace="~{lifeedu/edu/admin/adminLeftbar::adminLeftbar}"></div>
+            </div>
+
+            <!-- Main Content -->
+            <!-- Right content (강의/분반/시간) -->
+            <div class="col-md-10 px-4 py-3" style="overflow-y: auto;">
+                
+                <!-- 상단 버튼 -->
+                <div class="row mb-4">
+                <div class="col">
+                    <h2>강의 / 분반 / 시간 등록</h2>
+                </div>
+                <div class="col text-end">
+                    <button class="btn btn-primary me-2" data-bs-toggle="modal" data-bs-target="#lectureModal">강의 등록</button>
+                    <button class="btn btn-secondary me-2" id="sectionBtn">분반 등록</button>
+                    <button class="btn btn-success" id="timeBtn">시간 등록</button>
+                </div>
+                </div>
+
+                <!-- 목록 3단 구성 -->
+                <div class="row">
+                <div class="col-md-4">
+                    <h5>강의 목록</h5>
+                    <div id="lectureList" class="list-group"></div>
+                </div>
+                <div class="col-md-4">
+                    <h5>분반 목록</h5>
+                    <div id="sectionList" class="list-group"></div>
+                </div>
+                <div class="col-md-4">
+                    <h5>시간 목록</h5>
+                    <div id="timeList" class="list-group"></div>
+                </div>
+                </div>
+
+            </div>
+
+            <!-- 모달: 강의 등록 -->
+            <div class="modal fade" id="lectureModal" tabindex="-1">
+                <div class="modal-dialog">
+                <form id="lectureForm" class="modal-content">
+                    <div class="modal-header">
+                    <h5 class="modal-title">강의 등록</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                    <input class="form-control mb-2" name="title" placeholder="강의 제목" required>
+                    <input class="form-control mb-2" name="tuitionFee" type="number" placeholder="수강료" required>
+                    <input class="form-control mb-2" name="examRatio" type="number" placeholder="시험 비율" required>
+                    <input class="form-control mb-2" name="assignmentRatio" type="number" placeholder="과제 비율" required>
+                    <input class="form-control mb-2" name="attendenceRatio" type="number" placeholder="출석 비율" required>
+                    <input class="form-control mb-2" name="syllabusAddress" placeholder="강의계획서 주소">
+                    <select class="form-control" name="lecturerId" required id="lecturerSelect">
+                        <!-- 옵션은 JS로 채움 -->
+                    </select>
+                    </div>
+                    <div class="modal-footer">
+                    <button class="btn btn-primary" type="submit">등록</button>
+                    </div>
+                </form>
+                </div>
+            </div>
+
+            <!-- 모달: 분반 등록 -->
+            <div class="modal fade" id="sectionModal" tabindex="-1">
+                <div class="modal-dialog">
+                <form id="sectionForm" class="modal-content">
+                    <div class="modal-header">
+                    <h5 class="modal-title">분반 등록</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                    <input class="form-control mb-2" name="maxEnrollment" type="number" placeholder="최대 인원" required>
+                    <input class="form-control mb-2" name="totalSession" type="number" placeholder="총 회차" required>
+                    <input class="form-control mb-2" name="startDate" type="date" required>
+                    <input class="form-control mb-2" name="endDate" type="date" required>
+                    </div>
+                    <div class="modal-footer">
+                    <button class="btn btn-primary" type="submit">등록</button>
+                    </div>
+                </form>
+                </div>
+            </div>
+
+            <!-- 모달: 시간 등록 -->
+            <div class="modal fade" id="timeModal" tabindex="-1">
+                <div class="modal-dialog">
+                <form id="timeForm" class="modal-content">
+                    <div class="modal-header">
+                    <h5 class="modal-title">시간 등록</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                    <input class="form-control mb-2" name="dayOfWeek" placeholder="요일 (예: MONDAY)" required>
+                    <input class="form-control mb-2" name="startTime" type="time" required>
+                    <input class="form-control mb-2" name="endTime" type="time" required>
+                    <input class="form-control mb-2" name="classroomId" placeholder="강의실 ID" required>
+                    </div>
+                    <div class="modal-footer">
+                    <button class="btn btn-primary" type="submit">등록</button>
+                    </div>
+                </form>
+                </div>
+            </div>
+
+            <!-- Bootstrap JS -->
+            <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+            <!-- jQuery -->
+            <script>
+                let selectedLectureId = null;
+                let selectedSectionId = null;
+
+                // 초기 로드
+                $(document).ready(function() {
+                loadLectures();
+                loadLecturers();
+
+                $('#sectionBtn').click(() => {
+                    if (!selectedLectureId) return alert('강의를 선택하세요.');
+                    $('#sectionModal').modal('show');
+                });
+
+                $('#timeBtn').click(() => {
+                    if (!selectedSectionId) return alert('분반을 선택하세요.');
+                    $('#timeModal').modal('show');
+                });
+
+                // 강의 등록
+                $('#lectureForm').submit(function(e) {
+                    e.preventDefault();
+                    const data = Object.fromEntries(new FormData(this));
+                    $.ajax({
+                    url: '/api/exRelation/lifeEduStudent/admin/registerLectureProcess',
+                    method: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify(data),
+                    success: () => {
+                        $('#lectureModal').modal('hide');
+                        loadLectures();
+                    }
+                    });
+                });
+
+                // 분반 등록
+                $('#sectionForm').submit(function(e) {
+                    e.preventDefault();
+                    const data = Object.fromEntries(new FormData(this));
+                    $.ajax({
+                    url: '/api/exRelation/lifeEduStudent/admin/registerLectureSectionProcess',
+                    method: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify({
+                        lectureId: selectedLectureId,
+                        ...data
+                    }),
+                    success: () => {
+                        $('#sectionModal').modal('hide');
+                        loadSections(selectedLectureId);
+                    }
+                    });
+                });
+
+                // 시간 등록
+                $('#timeForm').submit(function(e) {
+                    e.preventDefault();
+                    const data = Object.fromEntries(new FormData(this));
+                    $.ajax({
+                    url: '/api/exRelation/lifeEduStudent/admin/registerLectureTimeProcess',
+                    method: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify({
+                        sectionId: selectedSectionId,
+                        ...data
+                    }),
+                    success: () => {
+                        $('#timeModal').modal('hide');
+                        loadTimes(selectedSectionId);
+                    }
+                    });
+                });
+                });
+
+                // 강의 목록 불러오기
+                function loadLectures() {
+                $.get('/api/exRelation/lifeEduStudent/admin/getAllLectureList', function(data) {
+                    $('#lectureList').empty();
+                    data.forEach(l => {
+                    $('#lectureList').append(`<button class="list-group-item list-group-item-action" data-id="${l.id}">${l.title}</button>`);
+                    });
+                });
+                }
+
+                // 강의 클릭 → 분반 목록
+                $(document).on('click', '#lectureList button', function() {
+                selectedLectureId = $(this).data('id');
+                loadSections(selectedLectureId);
+                $('#sectionList').empty();
+                $('#timeList').empty();
+                });
+
+                function loadSections(lectureId) {
+                $.get('/api/exRelation/lifeEduStudent/admin/getAllLectureSectionListByLectureId', { lectureId }, function(data) {
+                    $('#sectionList').empty();
+                    data.forEach(s => {
+                    $('#sectionList').append(`<button class="list-group-item list-group-item-action" data-id="${s.id}">분반 ID ${s.id}</button>`);
+                    });
+                });
+                }
+
+                // 분반 클릭 → 시간 목록
+                $(document).on('click', '#sectionList button', function() {
+                selectedSectionId = $(this).data('id');
+                loadTimes(selectedSectionId);
+                });
+
+                function loadTimes(sectionId) {
+                $.ajax({
+                    url: '/api/exRelation/lifeEduStudent/admin/getLeLectureTimeListBySectionId',
+                    method: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify(sectionId),
+                    success: function(data) {
+                    $('#timeList').empty();
+                    data.forEach(t => {
+                        $('#timeList').append(`<div class="list-group-item">${t.dayOfWeek} ${t.startTime} ~ ${t.endTime} (강의실: ${t.classroomId})</div>`);
+                    });
+                    }
+                });
+                }
+
+                // 강사 목록 불러오기
+                function loadLecturers() {
+                $.get('/api/exRelation/lifeEduStudent/admin/getAllLecturerList', function(data) {
+                    data.forEach(l => {
+                    $('#lecturerSelect').append(`<option value="${l.id}">${l.name}</option>`);
+                    });
+                });
+                }
+            </script>
+            
+        </div>
+
+        <!-- Footer -->
+        <div class="row gx-0" style="flex-shrink: 0;">
+            <div class="col-12">
+                <div th:replace="~{common/studentFooter::studentFooter}"></div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

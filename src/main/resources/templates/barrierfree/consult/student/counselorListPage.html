@@ -3,90 +3,23 @@
 
 <head>
     <meta charset="UTF-8">
+    <title>barrierFreeStudentPage</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
-        integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
+        crossorigin="anonymous">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
-    <title>barrierFreeStudentPage</title>
-    <script>
-        function renderCounselorList() {
-            fetch(`/api/disstudent/getCounselorList`)
-                .then(reponse => reponse.json())
-                .then(json => {
-                    const counselorList = document.getElementById("counselorList");
-                    counselorList.innerHTML = "";
 
-                    for (conData of json) {
-                        const counselorWrapper = document.querySelector("#templete .counselorWrapper").cloneNode(true);
-
-                        const counselorImage = counselorWrapper.querySelector(".counselorImage");
-                        counselorImage.src = "/uploadFiles/" + conData.counselorDto.profileLink;
-
-                        const counselorName = counselorWrapper.querySelector(".counselorName");
-                        counselorName.innerText = conData.counselorDto.name;
-                        const subTitle = document.createElement("span");
-                        subTitle.classList.add("counselorSubTitle");
-                        subTitle.innerText = " 상담사";
-                        counselorName.appendChild(subTitle);
-
-                        const counselorIntro = counselorWrapper.querySelector(".counselorIntro");
-                        counselorIntro.innerText = conData.counselorDto.intro;
-
-                        const counselorType = counselorWrapper.querySelector(".counselorType");
-                        counselorType.innerText = conData.counselorTypeDto.name + " 전문가";
-
-                        const counselorDetail = counselorWrapper.querySelector(".counselorDetail");
-                        counselorDetail.href = `/barrierFree/counselorDetailPage?id=${conData.counselorDto.id}`;
-
-                        counselorList.appendChild(counselorWrapper);
-                        // 마지막 카드가 아니면 선 추가
-                        const hr = document.createElement("hr");
-                        hr.classList.add("card-separator");
-                        counselorList.appendChild(hr);
-                    }
-                })
-        }
-
-
-        window.addEventListener("DOMContentLoaded", () => {
-            //여기가 사실상 시작점
-            renderCounselorList();
-
-        });
-    </script>
     <style>
-        /* 전체 메뉴 공통 스타일 초기화 */
-        .side-menu a {
-            display: block;
-            padding: 10px 12px;
-            font-size: 15px;
-            text-decoration: none;
-            transition: all 0.2s ease;
-            border-radius: 0;
-            /* 네모 스타일 유지 */
+        /* 상담사 리스트 - 고정형 레이아웃에서 한 줄에 두 개씩 */
+        #counselorList {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 32px;
         }
 
-        /* hover 시 */
-        .side-menu a:hover {
-            background-color: #e9f1ff;
-
-        }
-
-        /* active: 선택된 메뉴 */
-        .side-menu a.active {
-
-            font-weight: bold;
-        }
-
-        /* 카테고리 타이틀 스타일 */
-        .side-menu .fw-bold>a {
-            font-weight: bold;
-            border: none;
-            border-radius: 0;
-        }
-
-        /* 상담사 카드 */
         .counselorWrapper {
+            width: calc(50% - 16px);
+            /* 한 줄에 2개 고정 */
             min-height: 260px;
             padding: 32px;
             border-radius: 16px;
@@ -95,25 +28,39 @@
             display: flex;
             align-items: center;
             gap: 24px;
-            transition: background-color 0.2s;
+            transition: background-color 0.2s, box-shadow 0.2s;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
         }
 
         .counselorWrapper:hover {
             background-color: #f9f9f9;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
         }
 
         .counselorImage {
-            width: 260px;
-            height: 260px;
+            width: 200px;
+            height: 200px;
             object-fit: contain;
-            /* 원본 비율 유지 */
-            border-radius: 16px;
         }
 
         .counselorName {
-            font-size: 1.6rem;
+            font-size: 1.4rem;
             font-weight: 700;
             margin-bottom: 0.4rem;
+            white-space: nowrap;
+            /* 줄바꿈 방지 */
+            overflow: hidden;
+            /* 넘치는 내용 숨기기 */
+            text-overflow: ellipsis;
+            /* 말줄임 (...) 표시 */
+            max-width: 180px;
+            /* 너비 제한 (상황 따라 조정 가능) */
+            display: inline-block;
+            vertical-align: middle;
+        }
+
+        .counselorSubTitle {
+            white-space: nowrap;
         }
 
         .counselorSubTitle {
@@ -123,8 +70,10 @@
         }
 
         .counselorIntro {
-            font-size: 1.1rem;
-            color: #444;
+            font-size: 0.95rem;
+            /* 글씨 크기 살짝 줄임 */
+            color: #888888;
+            /* 더 연한 회색으로 */
             margin-bottom: 0.7rem;
             line-height: 1.5;
         }
@@ -136,75 +85,120 @@
         }
 
         .counselorDetail {
+            background-color: #f1f1f1;
+            /* 연한 회색 배경 */
+            color: #555;
+            /* 글자 색 */
+            border: none;
+            width: 120px;
+            /* 고정 너비 */
+            height: 36px;
+            /* 고정 높이 */
+            font-size: 0.85rem;
+            /* 작게 */
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            transition: background-color 0.2s ease;
             white-space: nowrap;
-            font-size: 1rem;
-            padding: 10px 20px;
-            margin-left: auto;
+            /* 줄바꿈 방지 */
+            flex-shrink: 0;
+            /* 공간 줄어들지 않게 */
+        }
+
+        .counselorDetail:hover {
+            background-color: #e0e0e0;
+            /* hover 시 색 변화 */
         }
 
         .card-separator {
-            /* border: none; */
-            border-top: 1px solid #ddd;
-            margin: 24px 0;
+            display: none;
+            /* 구분선 제거 */
         }
     </style>
+
+    <script>
+        function renderCounselorList() {
+            fetch(`/api/disstudent/getCounselorList`)
+                .then(response => response.json())
+                .then(json => {
+                    const counselorList = document.getElementById("counselorList");
+                    counselorList.innerHTML = "";
+
+                    for (conData of json) {
+                        const counselorWrapper = document.querySelector("#templete .counselorWrapper").cloneNode(true);
+
+                        counselorWrapper.querySelector(".counselorImage").src = "/uploadFiles/" + conData.counselorDto.profileLink;
+                        const counselorName = counselorWrapper.querySelector(".counselorName");
+                        counselorName.innerText = conData.counselorDto.name;
+
+                        const subTitle = document.createElement("span");
+                        subTitle.classList.add("counselorSubTitle");
+                        subTitle.innerText = " 상담사";
+                        counselorName.appendChild(subTitle);
+
+                        counselorWrapper.querySelector(".counselorIntro").innerText = conData.counselorDto.intro;
+                        counselorWrapper.querySelector(".counselorType").innerText = conData.counselorTypeDto.name + " 전문가";
+                        counselorWrapper.querySelector(".counselorDetail").href = `/barrierFree/counselorDetailPage?id=${conData.counselorDto.id}`;
+
+                        counselorList.appendChild(counselorWrapper);
+
+                        const hr = document.createElement("hr");
+                        hr.classList.add("card-separator");
+                        counselorList.appendChild(hr);
+                    }
+                });
+        }
+
+        window.addEventListener("DOMContentLoaded", () => {
+            renderCounselorList();
+        });
+    </script>
 </head>
 
 <body>
-
-    <div class="container-fluid d-flex flex-column min-vh-100 p-0">
-        <!-- Topbar -->
-        <div class="row gx-0">
-            <div class="col-12">
-                <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
-            </div>
+    <div class="container-fluid min-vh-100 d-flex flex-column" style="width: 1440px; margin: 0 auto;">
+        <!-- Topbar (전체 너비) -->
+        <div>
+            <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
         </div>
 
         <!-- Body -->
-        <div class="row mt-3 gx-0 flex-grow-1">
+        <div class="body-wrapper flex-grow-1 mt-3">
             <!-- Sidebar -->
-            <div class="col-auto">
-                <div th:replace="~{barrierfree/common/disSidebar::sideNavi}"></div>
-            </div>
+            <div class="row gx-0">
+                <div class="col-auto">
+                    <div th:replace="~{barrierfree/common/disSidebar::sideNavi}"></div>
+                </div>
 
-            <!-- Main content -->
-            <div class="col mt-4 ms-4 me-4">
+                <!-- Main content -->
+                <div class="col mt-4 ms-4 me-4">
+                    <h2 class="mt-4 mb-3">상담사</h2>
+                    <!-- 검색 -->
+                    <form action="#" method="get" class="d-flex justify-content-end align-items-center my-3">
+                        <select class="form-select me-2" name="searchOption" style="width: 120px; height: 38px;">
+                            <option value="title_content">전체</option>
+                            <option th:each="consultType : ${typeList}" th:value="${consultType.id}"
+                                th:text="${consultType.name}"></option>
+                        </select>
+                        <input th:value="${param.searchWord}" name="searchWord" type="text" class="form-control me-2"
+                            style="width: 300px; height: 38px;" placeholder="상담사를 검색해주세요" />
+                        <button class="btn btn-secondary" type="submit" style="width: 90px; height: 38px;">검색</button>
+                    </form>
 
-                <h2 class="mt-2 mb-3">상담사</h2>
-
-                <!-- 검색 -->
-                <form action="#" method="get" class="d-flex justify-content-end align-items-center my-3">
-
-                    <!-- 검색 조건 -->
-                    <select class="form-select me-2" name="searchOption" style="width: 120px; height: 38px;">
-                        <option value="title_content">전체</option>
-                        <option th:each="consultType : ${typeList}" th:value="${consultType.id}"
-                            th:text="${consultType.name}">
-                        </option>
-                    </select>
-
-                    <!-- 검색창 -->
-                    <input th:value="${param.searchWord}" name="searchWord" type="text" class="form-control me-2"
-                        style="width: 300px; height: 38px;" placeholder="상담사를 검색해주세요" />
-
-                    <!-- 검색 버튼 -->
-                    <button class="btn btn-secondary" type="submit" style="width: 90px; height: 38px;">검색</button>
-
-                </form>
-
-                <!-- 상담사 리스트 -->
-
-                <!-- 예시 카드 (반복 출력 영역) -->
-                <div class="row row-cols-1 mt-2 gy-4">
-                    <div class="col">
-                        <div id="counselorList">
-                            <!-- 동적 -->
+                    <!-- 상담사 리스트 -->
+                    <div class="row row-cols-1 mt-2 gy-4">
+                        <div class="col">
+                            <div id="counselorList"></div>
                         </div>
                     </div>
                 </div>
-
             </div>
         </div>
+
+        <!-- 템플릿 (숨김) -->
         <div id="templete" class="d-none">
             <div class="card shadow-sm border-0 rounded-4 p-3 d-flex flex-row align-items-center counselorWrapper">
                 <img src="#" class="counselorImage rounded-4 me-4" alt="상담사 사진">
@@ -219,19 +213,15 @@
                 <div class="ms-4">
                     <a href="#" class="btn btn-outline-primary counselorDetail">자세히 보기 →</a>
                 </div>
-                <br>
             </div>
         </div>
-        <!-- Footer -->
-        <div class="row mt-4 gx-0">
-            <div class="col-12">
-                <div th:replace="~{common/studentFooter::studentFooter}"></div>
-            </div>
+        <!-- Footer (전체 너비) -->
+        <div>
+            <div th:replace="~{common/studentFooter::studentFooter}"></div>
         </div>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
-        integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
         crossorigin="anonymous"></script>
 </body>
 

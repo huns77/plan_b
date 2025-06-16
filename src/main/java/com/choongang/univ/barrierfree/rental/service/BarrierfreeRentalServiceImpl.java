@@ -14,9 +14,12 @@ import java.util.UUID;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import com.choongang.univ.barrierfree.rental.dto.BfRentalEquipmentCategoryDto;
 import com.choongang.univ.barrierfree.rental.dto.BfRentalEquipmentDto;
+import com.choongang.univ.barrierfree.rental.dto.BfRentalMyPenaltyHistoryDto;
+import com.choongang.univ.barrierfree.rental.dto.BfRentalMyRentalHistoryDto;
 import com.choongang.univ.barrierfree.rental.mapper.BarrierfreeRentalSqlMapper;
 
 import net.coobird.thumbnailator.Thumbnails;
@@ -92,7 +95,6 @@ public class BarrierfreeRentalServiceImpl {
     }
 
 
-
     // 카테고리별로 상품 목록 가져오기
     public List<Map<String, Object>> getEquipmentByCategory(int categoryId) {
         return barrierfreeRentalSqlMapper.findEquipmentsByCategoryWithType(categoryId);
@@ -100,14 +102,55 @@ public class BarrierfreeRentalServiceImpl {
 
     // 장애유형별로 상품 목록 가져오기
     
-        public List<Map<String, Object>> getEquipmentsByDisabledType(int disabledId) {
+    public List<Map<String, Object>> getEquipmentsByDisabledType(int disabledId) {
         return barrierfreeRentalSqlMapper.findEquipmentsByDisabledType(disabledId);
     }
     // 전체 가져오기
-        public List<Map<String, Object>> getAllEquipments() {
-            return barrierfreeRentalSqlMapper.selectAllEquipments();
+    public List<Map<String, Object>> getAllEquipments() {
+        return barrierfreeRentalSqlMapper.selectAllEquipments();
     }
 
+
+    // 기기 종류별로 모아서 보여주기
+    public List<Map<String, Object>> findByCategoryId(int categoryId){
+        return barrierfreeRentalSqlMapper.selectByCategoryId(categoryId);
+    }
+
+    // insert 쿼리
+    public void registerEquipment(BfRentalEquipmentDto params) {
+        barrierfreeRentalSqlMapper.insertEquiupment(params);
+    }
+
+    // 기기 번호별로 상세 내역 보기
+    public List<Map<String, Object>> getDetailByEquipmentId(int equipmentId) {
+        return barrierfreeRentalSqlMapper.findDetailByEquipmentId(equipmentId);
+    }
+
+    // 기기 번호별 리뷰 가져오기
+    public List<Map<String, Object>> getReviewListByEquipmentId(int equipmentId) {
+        return barrierfreeRentalSqlMapper.selectReviewByEquipmentId(equipmentId);
+    }
+
+    // 대여 테이블에 insert
+    public void insertRentalRecord(int equipmentId, int studentId) {
+        barrierfreeRentalSqlMapper.insertRentalRecord(equipmentId, studentId);
+    }
+
+    // 학생 - 내 대여목록 보기
+    public List<BfRentalMyRentalHistoryDto> getMyRentalList(int studentId){
+        return barrierfreeRentalSqlMapper.findMyRentalList(studentId);
+    }
+
+    // 학생 - 내 패널티 목록 보기
+    
+    public List<BfRentalMyPenaltyHistoryDto> getMyPenaltyList(int studentId){
+        return barrierfreeRentalSqlMapper.findMyPenaltyList(studentId);
+    }
+
+    // 학생 - 리뷰 작성
+    public void insertReview(int rentalId, String content, int rate) {
+        barrierfreeRentalSqlMapper.insertReview(rentalId, content, rate);
+    }
 
 
 }

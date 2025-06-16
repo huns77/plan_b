@@ -6,6 +6,9 @@ import java.util.Map;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
+import com.choongang.univ.portal.dto.StudentDto;
+import com.choongang.univ.residence.main.dto.ResidenceRoomDto;
+import com.choongang.univ.residence.main.dto.ResidenceStudentDto;
 import com.choongang.univ.residence.rental.dto.residenceRentalItemCategoryDTO;
 import com.choongang.univ.residence.rental.dto.residenceRentalItemDTO;
 import com.choongang.univ.residence.rental.dto.residenceRentalItemDetailedCategoryDTO;
@@ -40,10 +43,47 @@ public interface residenceRentalMapper {
     public List<residenceRentalItemDTO> showAllItemList();
     public int showAllItemQuantityByItemName(String name);
     public String showImageByItemId(int id);
+    // 카테고리 물품
+    public List<residenceRentalItemDTO> showCategoryItemList(int itemId);
+    // 큰 카테고리에 작은 카테고리 불러오기
+    public List<String> findCategoryListByBigCateId(int id);
+
 
     // 물품 디테일 페이지
     public residenceRentalItemDTO findRentalItemDtoByItemId(int id);
     public String findMiddleCategoryByItemId(int id);
     public String findBigCategoryItemId(int id);
     public List<String> findImgsByitemId(int id);
+
+    // 즐찾 여부
+    public int isStudentLikeItemOrNot(@Param("studentId")int studentId, @Param("itemId")int itemId);
+    // 즐찾 추가
+    public void addBookmark(@Param("studentId")int studentId, @Param("itemId")int itemId);
+    // 즐찾 취소
+    public void cancleBookmark(@Param("studentId")int studentId, @Param("itemId")int itemId);
+
+    // 대여 신청
+    public void createApply(@Param("residenceStudentId")int residenceStudentId, @Param("itemId")int itemId);
+    public void updateStatusToApply(int id);
+
+    // 학생번호로 기숙사생 번호 찾기
+    public ResidenceStudentDto findResidenceStudentIdByStId(int studentId);
+
+    // 학생번호로 인포 가져오기
+    public StudentDto findStudentInfoByStudentId(int id);
+
+    // 학생번호로 기숙사생 방정보 불러오기
+    public ResidenceRoomDto findRoomDtoByStudentId(int id);
+
+    //즐찾 가져오기
+    public List<residenceRentalItemDTO> findMyBookmarkItemByStIdLimit(int studentId);  // 4개만
+    public List<residenceRentalItemDTO> findMyBookmarkItemByStId(int studentId);  // 전부
+
+    // 학생 대여중 테이블
+    public List<Map<String, Object>> findStudentRentalItemByResiStudentId(int residenceStudentId);
+
+    // 대여 가능한 물품수
+    public int findAvailableCountByDetailedCategoryId(int detailedCategoryId);
+
+    public residenceRentalItemDTO findItemDtoByItemId(int id);
 }

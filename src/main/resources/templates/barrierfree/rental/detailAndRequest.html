@@ -8,7 +8,6 @@
         integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
     <title>barrierFreeStudentPage</title>
     <style>
-        /* 전체 메뉴 공통 스타일 초기화 */
         .side-menu a {
             display: block;
             padding: 10px 12px;
@@ -16,78 +15,199 @@
             text-decoration: none;
             transition: all 0.2s ease;
             border-radius: 0;
-            /* 네모 스타일 유지 */
         }
 
-        /* hover 시 */
         .side-menu a:hover {
             background-color: #e9f1ff;
-
         }
 
-        /* active: 선택된 메뉴 */
         .side-menu a.active {
-
             font-weight: bold;
         }
 
-        /* 카테고리 타이틀 스타일 */
         .side-menu .fw-bold>a {
             font-weight: bold;
             border: none;
             border-radius: 0;
         }
 
-        /* 버튼 박스 전체 높이 맞춤 */
         .box-button {
             min-height: 200px;
-            /* 높이 조정: 사진 영역에 맞춰서 */
             display: flex;
             flex-direction: column;
             justify-content: center;
         }
+
+            .btn-myblue-solid {
+        display: inline-block;
+        text-decoration: none;
+        background-color: #1c2d5a;
+        color: white;
+        font-weight: 600;
+        padding: 10px 20px;
+        border: 2px solid #1c2d5a;
+        border-radius: 20px;
+        transition: none;
+    }
     </style>
 </head>
 
 <body>
-
-    <div class="container-fluid d-flex flex-column min-vh-100 p-0">
-        <!-- Topbar -->
+    <div class="container-fluid min-vh-100 d-flex flex-column" style="width: 1440px; margin: 0 auto;">
         <div class="row gx-0">
             <div class="col-12">
                 <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
             </div>
         </div>
 
-        <!-- Body -->
-        <div class="row mt-3 gx-0 flex-grow-1">
-            <!-- Sidebar -->
-            <div class="col-auto">
+        <div class="row gx-0">
+            <div class="col-2">
                 <div th:replace="~{barrierfree/common/disSidebar::sideNavi}"></div>
             </div>
 
-            <!-- Main content -->
-            <div class="col mt-4 ms-4 me-4">
-                <div class="row">
-                    <!-- 이미지 영역 -->
-                    <div class="col">
-                        기기 상세 목록
-                        대여 신청하기
+            <div class="col-10 p-4">
+                <div class="container mt-5 mb-5">
+                    <div class="row mt-4 mb-3">
+                    <div class="col text-end pe-5">
+                        <a href="/barrierFree/myRental" class="btn-myblue-solid">나의 기기 대여내역</a>
                     </div>
                 </div>
+                    <h3 class="mb-4">보조기기 대여 신청</h3>
+
+                    <table class="table table-bordered text-center mb-4">
+                        <thead class="table-light">
+                            <tr>
+                                <th>기기 번호</th>
+                                <th>장애 유형</th>
+                                <th>보조 기기명</th>
+                                <th>대여 기간</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td th:text="${equipment.equipment_id}">24</td>
+                                <td th:text="${equipment.disabled_name}">지체장애</td>
+                                <td th:text="${equipment.category_name}">휠체어</td>
+                                <td>최대 3일</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="border rounded p-3 mb-4" style="background-color: #f8f9fa;">
+                        <h5 class="fw-bold mb-3">[기기 상세정보]</h5>
+                        <ul class="mb-0">
+                            <li><strong>기기 설명:</strong> <span th:text="${equipment.remark}"></span></li>
+                            <li><strong>기기 특징:</strong> <span th:text="${equipment.features}"></span></li>
+                            <li><strong>제조사:</strong> <span th:text="${equipment.factory}"></span></li>
+                            <li><strong>크기/무게:</strong> <span th:text="${equipment.size} + ' / ' + ${equipment.weight}"></span></li>
+                            <li><strong>색상:</strong> <span th:text="${equipment.color}"></span></li>
+                            <li><strong>전원 필요:</strong> <span th:text="${equipment.requires_power} ? '필요' : '불필요'"></span></li>
+                            <li><strong>케이블 포함:</strong> <span th:text="${equipment.has_cable} ? '예' : '아니오'"></span></li>
+                            <li><strong>기타 구성품:</strong> <span th:text="${equipment.accessory} ?: '-' "></span></li>
+                        </ul>
+                    </div>
+
+
+
+                    <div class="mb-4">
+                        <h5 class="fw-bold">[후기 목록]</h5>
+                        
+                        <div th:if="${reviewList.size()} == 0" class="text-muted">
+                            후기가 없습니다.
+                        </div>
+                        
+                        <div class="d-flex flex-column gap-3">
+                            <div class="border rounded p-3 bg-white shadow-sm" th:each="review : ${reviewList}">
+                                <div class="d-flex align-items-center mb-2">
+                                    <i class="bi bi-star-fill text-warning me-1"></i>
+                                    <strong th:text="${review.rate}"></strong>
+                                </div>
+                                <div class="mb-2" th:text="${review.content}">후기 내용</div>
+                                <div class="text-end text-muted small" th:text="${#dates.format(review.created_at, 'yyyy-MM-dd')}">2022-03-18</div>
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <div class="text-center">
+                        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#confirmModal">대여 신청하기</button>
+                    </div>
+                </div>
+
+                <div class="modal fade" id="confirmModal" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog">
+                        <form th:action="@{/barrierFree/rentalRequestProcess}" method="post">
+                            <input type="hidden" name="equipmentId" th:value="${equipment.equipment_id}" />
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title">대여 신청하기</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                </div>
+                                <div class="modal-body">
+
+                                    <!-- 대여중인 경우 안내사항 숨기고 경고만 보여줌 -->
+                                    <div th:if="${equipment['rental_status']} != '대여가능'" class="text-black fw-bold fs-5 text-center">
+                                        ⚠️ 이미 대여중인 기기입니다.
+                                    </div>
+
+                                    <!-- 대여 가능한 경우에만 유의사항 표시 -->
+                                    <div th:if="${equipment['rental_status']} == '대여가능'">
+                                        <strong>[유의사항]</strong><br><br>
+                                        📌 <strong>대여 기간 및 반납</strong><br>
+                                        - 대여 기간은 <u>대여일 포함 3일</u>입니다.<br>
+                                        - 신청 당일 센터를 방문하여 대여 물품을 수령해 주세요.<br><br>
+
+                                        ⚠️ <strong>반납 지연 시 제재</strong><br>
+                                        - 연체 1회: <u>1개월</u> 대여 제한<br>
+                                        - 연체 2회: <u>1학기</u> 대여 제한<br>
+                                        - 연체 3회 이상: <u>영구 대여 제한</u><br><br>
+
+                                        🚫 <strong>지원 제한 사유</strong><br>
+                                        - 목적 외 사용시 지원 중단 및 <u>영구 대여 제한</u><br>
+                                        - 기기를 고의적으로 <u>파손</u>한 경우에도 대여가 제한될 수 있습니다.<br><br>
+
+                                        💰 <strong>보증금 안내</strong><br>
+                                        - 보증금 <u>15,000원</u>은 기기 수령 시 직원에게 <u>현금</u>으로 납부해 주세요.
+                                    </div>
+
+                                </div>
+
+
+
+
+                                <div class="modal-footer justify-content-center">
+                                    <!-- 대여 가능할 때만 대여신청 버튼 보여줌 -->
+                                    <button type="submit" class="btn btn-primary"
+                                            th:if="${equipment['rental_status']} == '대여가능'">
+                                        대여신청
+                                    </button>
+
+
+
+                                    <!-- 취소 버튼은 항상 표시 -->
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                                        취소
+                                    </button>
+                                </div>
+
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+
+
             </div>
-
-
-
         </div>
 
-        <!-- Footer -->
         <div class="row gx-0">
             <div class="col-12">
                 <div th:replace="~{common/studentFooter::studentFooter}"></div>
             </div>
         </div>
     </div>
+
+
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
         integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"

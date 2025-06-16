@@ -11,6 +11,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import com.choongang.univ.lifeedu.edu.service.LeEduStudentServiceImpl;
 
+import jakarta.servlet.http.HttpSession;
+
 
 @Controller
 @RequestMapping("exRelation/lifeEduStudent")
@@ -21,14 +23,16 @@ public class EduStudentController {
 
     @RequestMapping("education")
     public String education(
+        HttpSession session,
         Model model,
         @RequestParam("id") int id) {
+
 
             Map<String, Object> enrollmentCountData = leEduStudentService.getEnrollmentCountData(id);
             
             model.addAttribute("enrollmentCountData", enrollmentCountData);
 
-        return "lifeedu/edu/mainPage"; 
+        return "lifeedu/edu/student/mainPage"; 
     }
 
     // @RequestMapping("lectureHome")
@@ -44,7 +48,7 @@ public class EduStudentController {
             List<Map<String, Object>> lectureApplyData = leEduStudentService.getLectureApplyList(studentId);
 
             model.addAttribute("lectureApplyData", lectureApplyData);
-        return "lifeedu/edu/courseApply";
+        return "lifeedu/edu/student/courseApply";
     }
 
     @RequestMapping("education/classroom")
@@ -57,15 +61,32 @@ public class EduStudentController {
 
             model.addAttribute("classroomData", classroomData);
 
-        return "lifeedu/edu/classroom";
+        return "lifeedu/edu/student/classroom";
     }
 
     @RequestMapping("education/management")
     public String management(
         @RequestParam("studentId") int studentId) {
-        return "lifeedu/edu/management";
+        return "lifeedu/edu/student/management";
     }
 
+    @RequestMapping("education/refundLecturePage")
+    public String refundLecturePage(
+        Model model,
+        @RequestParam("paymentId") int paymentId,
+        @RequestParam("studentId") int studentId) {
+
+            Map<String, Object> getRefundData = leEduStudentService.getRefundLectureData(paymentId);
+
+            model.addAttribute("getRefundData", getRefundData);
+
+        return "lifeedu/edu/student/refundLecturePage";
+    }
     
-    
+    @RequestMapping("classroom/examPage") 
+    public String examPage(
+        @RequestParam("examId") int examId
+    ) {
+        return "lifeedu/edu/student/examPage";
+    }
 }

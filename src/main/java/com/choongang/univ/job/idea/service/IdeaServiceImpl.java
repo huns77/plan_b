@@ -14,7 +14,11 @@ public class IdeaServiceImpl {
     @Autowired
     private IdeaMapper ideaMapper;
 
+    // 아이디어 등록 기능
+    // 컨트롤러에서 IdeaDto를 받아와서 DB에 insert하는 역할
     public int insertIdea(IdeaDto ideaDto) {
+        // 아이디어 등록 시 세션에서 studentId를 가져와서 설정하는 로직이 필요할 수 있음        
+        
         return ideaMapper.insertIdea(ideaDto);
     } 
     
@@ -23,6 +27,9 @@ public class IdeaServiceImpl {
     }
 
     public IdeaDto selectIdeaById(int ideaId) {
-        return ideaMapper.selectIdeaById(ideaId);
+            ideaMapper.incrementViewCount(ideaId); // 조회수 1 증가
+        return ideaMapper.selectIdeaWithStudentById(ideaId); // 아이디어 + 학생 정보 조회
     }
+
+
 }

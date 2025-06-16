@@ -9,6 +9,7 @@ public class InternshipCounselPlaceDto {
     private int id;
 	private int administratorId;
 	private String name;
+	private String address;
 	private String imageLink;
 	private LocalDateTime createdAt;
 }
