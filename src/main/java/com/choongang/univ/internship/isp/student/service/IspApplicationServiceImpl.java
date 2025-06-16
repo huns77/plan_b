@@ -104,6 +104,11 @@ public class IspApplicationServiceImpl {
     }
     // 한번에!!! 끝 //////
 
+    // 신청서 정보들 담아오기
+    // public List<Map<String, Object>> getStudentApplicationInfoAllData(){
+
+    // }
+
 
 
 }
