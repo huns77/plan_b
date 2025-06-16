@@ -50,6 +50,12 @@
         SELECT * FROM bf_register_disability_student WHERE id = #{id}
     </select>
 
+    <select id="findDisabilityStudentByStudentId" resultType="com.choongang.univ.barrierfree.register.dto.BfRegisterDisabilityStudentDto">
+        SELECT *
+        FROM bf_register_disability_student
+        WHERE find_std_id = #{studentId}
+    </select>
+
     <!-- 일반 학생 이름 조회 -->
     <select id="findStudentById" parameterType="int" resultType="com.choongang.univ.portal.dto.StudentDto">
         SELECT * FROM student WHERE id = #{id}
@@ -85,7 +91,27 @@
         FROM bf_answer
         WHERE feedback_id = #{feedbackId}
     )
-</select>
+    </select>
 
+    <select id="selectAnswerByFeedbackId" parameterType="int" resultType="com.choongang.univ.barrierfree.community.feedback.dto.BarrierfreeFeedbackAnswer">
+        SELECT *
+        FROM bf_answer
+        WHERE feedback_id = #{feedbackId}
+    </select>
+
+    <insert id="insertAnswer" parameterType="com.choongang.univ.barrierfree.community.feedback.dto.BarrierfreeFeedbackAnswer">
+        INSERT INTO bf_answer (feedback_id, content, created_at)
+        VALUES (#{feedbackId}, #{content}, NOW())
+    </insert>
+
+    <delete id="deleteAnswerById" parameterType="int">
+        DELETE FROM bf_answer WHERE id = #{answerId}
+    </delete>
+
+    <update id="updateAnswer" parameterType="com.choongang.univ.barrierfree.community.feedback.dto.BarrierfreeFeedbackAnswer">
+        UPDATE bf_answer
+        SET content = #{content}, created_at = NOW()
+        WHERE id = #{id}
+    </update>
 
 </mapper>

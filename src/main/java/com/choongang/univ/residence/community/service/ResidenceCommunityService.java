@@ -144,6 +144,24 @@ public class ResidenceCommunityService {
 
     }
 
+    public void deleteArticleOn1stBoardByArticleId(int articleId) {
+
+        residenceCommunitySqlMapper.deleteArticleOn1stBoardByArticleId(articleId);
+
+    }
+
+    public void deleteArticleOn2ndBoardByArticleId(int articleId) {
+
+        residenceCommunitySqlMapper.deleteArticleOn2ndBoardByArticleId(articleId);
+
+    }
+
+    public void deleteArticleOn3rdBoardByArticleId(int articleId) {
+
+        residenceCommunitySqlMapper.deleteArticleOn3rdBoardByArticleId(articleId);
+
+    }
+
 }
 
 // [ explanations ]
