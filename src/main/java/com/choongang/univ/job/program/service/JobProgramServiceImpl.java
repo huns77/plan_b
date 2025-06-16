@@ -10,8 +10,10 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.choongang.univ.job.program.dto.JobProgramAttendanceDetailDto;
 import com.choongang.univ.job.program.dto.JobProgramAttendanceStatusCodeDto;
 import com.choongang.univ.job.program.dto.JobProgramCategoryDto;
+import com.choongang.univ.job.program.dto.JobProgramDailyLectureDto;
 import com.choongang.univ.job.program.dto.JobProgramDetailImageDto;
 import com.choongang.univ.job.program.dto.JobProgramDto;
 import com.choongang.univ.job.program.dto.JobProgramGradeLevelDto;
@@ -154,6 +156,21 @@ public class JobProgramServiceImpl {
         return jobProgramMapper.findAllPrograms();
     }
  
+
+
+    
+    // 4.[관리자]출석 상세 관리
+    // 출석 상세 정보 조회
+    public List<JobProgramAttendanceDetailDto> getAttendanceDetails(int programId, int dailyLectureId) {
+        return jobProgramMapper.findAttendanceDetails(programId, dailyLectureId);
+    }
+
+    // 4.[관리자]출석 상세 관리
+    // 출석 출석 회차 정보 조회
+    public List<JobProgramDailyLectureDto> getLectureListByProgramId(int programId) {
+        return jobProgramMapper.findLectureListByProgramId(programId);
+}
+
 
 
 

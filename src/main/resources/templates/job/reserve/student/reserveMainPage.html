@@ -7,7 +7,7 @@
             integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link href="https://cdn.jsdelivr.net/npm/spoqa-han-sans@2.1.2/css/SpoqaHanSansNeo.css" rel="stylesheet">
-
+    <link rel="stylesheet" th:href="@{/job/public/css/job.css}" />
     <title>취창업센터</title>
 
     <style>
@@ -306,6 +306,43 @@ function attachDateClickEvent(dateCell, monthYearEl, calendarDatesEl) {
 
   });
 }
+    // 카테고리 설정함수
+    function initCascadingSelectBox(collegeId, buildingId, roomId) {
+        const collegeFilter = document.getElementById(collegeId);
+        const buildingFilter = document.getElementById(buildingId);
+        const roomFilter = document.getElementById(roomId);
+
+        if (!collegeFilter || !buildingFilter || !roomFilter) return;
+
+        collegeFilter.addEventListener("change", function () {
+            fetch(`/api/job/reserve/admin/getBuildings?collegeId=${this.value}`)
+                .then(res => res.json())
+                .then(data => {
+                    buildingFilter.innerHTML = '<option value="">건물 선택</option>';
+                    roomFilter.innerHTML = '<option value="">강의실 선택</option>';
+                    data.forEach(building => {
+                        const opt = document.createElement("option");
+                        opt.value = building.id;
+                        opt.textContent = building.name;
+                        buildingFilter.appendChild(opt);
+                    });
+                });
+        });
+
+        buildingFilter.addEventListener("change", function () {
+            fetch(`/api/job/reserve/admin/getRooms?buildingId=${this.value}`)
+                .then(res => res.json())
+                .then(data => {
+                    roomFilter.innerHTML = '<option value="">강의실 선택</option>';
+                    data.forEach(room => {
+                        const opt = document.createElement("option");
+                        opt.value = room.id;
+                        opt.textContent = room.name;
+                        roomFilter.appendChild(opt);
+                    });
+                });
+        });
+    }
 
 // ✅ 4. DOMContentLoaded 시 초기화 + 연도 이동 + 월 탭 클릭 연결
 window.addEventListener("DOMContentLoaded", () => {
@@ -338,7 +375,14 @@ window.addEventListener("DOMContentLoaded", () => {
   if (submitBtn) {
     submitBtn.addEventListener("click", submitReservation);
   }
+
+  // 카테고리 설정 함수
+  initCascadingSelectBox("collegeFilter", "buildingFilter", "roomFilter");
+
+
 });
+
+
 
     </script>
 </head>

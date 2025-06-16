@@ -215,4 +215,37 @@
         )
     </select>
 
+    <!-- 시험 id로 시험 정보 찾기 -->
+    <select id="findExamById">
+        select * from le_exam le
+        where le.id = #{id}
+    </select>
+
+    <!-- 시험 id로 시험 문제들 가져오기 -->
+    <select id="findExamQuestionById">
+        select * from le_question lq
+        where lq.exam_id = #{examId}
+    </select>
+
+    <!-- 시험 답안 제출 -->
+    <insert id="insertExamAnswer">
+        insert into le_answer_submission (question_id, student_id, answer)
+        values
+        <foreach collection="list" item="item" separator=",">
+            (#{item.questionId}, #{item.studentId}, #{item.answer})
+        </foreach>
+    </insert>
+
+    <!-- 시험 id로 해당 수강 정보 찾기 -->
+    <select id="findEnrollmentByExamId">
+        select * from le_enrollment le 
+        where le.student_id = #{studnetId} and le.lecture_section_id = (
+	        select distinct(lls.id) from le_lecture_section lls 
+	        inner join le_exam le
+	        on lls.id = le.lecture_section_id
+	        inner join le_question lq
+	        on le.id = lq.exam_id
+	        where lq.exam_id = #{examId}
+        ) and le.is_passed = 0 and le.active = 0
+    </select>
 </mapper>

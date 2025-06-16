@@ -10,6 +10,8 @@ import lombok.Data;
 public class JobProgramDailyLectureDto {
     private int dailyLectureId;
     private int programId;
+    private String name;
+    private String Id;
     private int lectureRound;
     private LocalDate attendanceDate;
     private LocalTime dailyBeginsAt;

@@ -8,6 +8,7 @@
           integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
 
     <title>관리자 페이지</title>
+    <script src="/residence/manage/js/temp.js"></script>
     <script>
         function getRoomList(buildingId) {
             return fetch(`/api/residence/manage/rooms?buildingId=${buildingId}`, {
@@ -42,42 +43,43 @@
             const divRoomList = document.getElementById("divRoomList");
             divRoomList.innerHTML = "";
 
-            Object.entries(roomList).forEach(([floor, rooms]) => {
-                const divFloorList = document.querySelector("#template .divFloorList").cloneNode(true);
-                const divFloor = divFloorList.querySelector(".divFloor");
-                divFloor.innerText = `${floor}층`;
+            Object.entries(roomList)
+                .sort(([floorA], [floorB]) => parseInt(floorB) - parseInt(floorA)) // 층(key)을 숫자로 변환하여 내림차순 정렬
+                .forEach(([floor, rooms]) => {
+                    const divFloorList = document.querySelector("#template .divFloorList").cloneNode(true);
+                    const divFloor = divFloorList.querySelector(".divFloor");
+                    divFloor.innerText = `${floor}층`;
 
-                const divFloorRoomList = divFloorList.querySelector(".divFloorRoomList");
+                    const divFloorRoomList = divFloorList.querySelector(".divFloorRoomList");
 
-                rooms.forEach((room) => {
-                    const labelFloorRoom = document.querySelector("#template .labelFloorRoom").cloneNode(true);
-                    const inputCheckboxRoom = labelFloorRoom.querySelector(".inputCheckboxRoom");
-                    inputCheckboxRoom.value = room.id;
+                    // 방 번호도 오름차순으로 정렬
+                    rooms.sort((a, b) => a.number - b.number).forEach((room) => {
+                        const labelFloorRoom = document.querySelector("#template .labelFloorRoom").cloneNode(true);
+                        const inputCheckboxRoom = labelFloorRoom.querySelector(".inputCheckboxRoom");
+                        inputCheckboxRoom.value = room.id;
 
-                    const spanRoomNumber = labelFloorRoom.querySelector(".spanRoomNumber");
-                    spanRoomNumber.innerText = `${room.number}(${room.capacity !== 0 ? `${room.capacity}인실` : `설정안됨`})`;
+                        const spanRoomNumber = labelFloorRoom.querySelector(".spanRoomNumber");
+                        spanRoomNumber.innerText = `${room.number}(${room.capacity !== 0 ? `${room.capacity}인실` : `설정안됨`})`;
 
-                    if (room.gender) {
-                        labelFloorRoom.classList.remove("btn-outline-secondary");
-                        inputCheckboxRoom.disabled = true;
+                        if (room.gender) {
+                            labelFloorRoom.classList.remove("btn-outline-secondary");
+                            inputCheckboxRoom.disabled = true;
 
-                        switch (room.gender) {
-                            case "M":
-                                labelFloorRoom.classList.add("btn-primary");
-                                break;
-                            case "F":
-                                labelFloorRoom.classList.add("btn-danger");
-                                break;
+                            switch (room.gender) {
+                                case "M":
+                                    labelFloorRoom.classList.add("btn-primary");
+                                    break;
+                                case "F":
+                                    labelFloorRoom.classList.add("btn-danger");
+                                    break;
+                            }
                         }
-                    }
 
-                    divFloorRoomList.appendChild(labelFloorRoom);
+                        divFloorRoomList.appendChild(labelFloorRoom);
+                    });
+
+                    divRoomList.appendChild(divFloorList);
                 });
-
-                divRoomList.appendChild(divFloorRoomList);
-            });
-
-
         }
 
 
@@ -131,7 +133,6 @@
             });
         });
     </script>
-    <script src="/residence/manage/js/temp.js"></script>
 </head>
 <body class="vh-100 d-flex flex-column">
     <div th:replace="~{residence/manage/common/header::residenceAdminHeader}"></div>
@@ -183,13 +184,13 @@
     <div id="template" class="d-none">
         <div class="divFloorList row mt-3">
             <div class="col">
-                <div class="divFloor">1층</div>
+                <div class="divFloor"></div>
                 <div class="divFloorRoomList mt-3 d-flex flex-wrap gap-2"></div>
             </div>
         </div>
         <label class="labelFloorRoom btn btn-outline-secondary">
-            <input class="inputCheckboxRoom" type="checkbox"/>
-            <span class="spanRoomNumber">101 ()</span>
+            <input class="inputCheckboxRoom d-none" type="checkbox"/>
+            <span class="spanRoomNumber"></span>
         </label>
     </div>
 

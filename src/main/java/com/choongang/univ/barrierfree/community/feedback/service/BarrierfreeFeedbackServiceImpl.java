@@ -38,6 +38,10 @@ public class BarrierfreeFeedbackServiceImpl {
 
     public void registerFeedbackWithAttachments(BarrierfreeFeedbackDto feedbackDto, List<MultipartFile> files)
             throws IOException {
+
+        System.out.println(">>> registerFeedbackWithAttachments 호출됨");
+        System.out.println("DTO: " + feedbackDto);
+
         feedbackSqlMapper.insertFeedback(feedbackDto); // 글 저장 → id 생성됨
 
         for (MultipartFile file : files) {
@@ -54,6 +58,11 @@ public class BarrierfreeFeedbackServiceImpl {
                 feedbackSqlMapper.insertFeedbackAttachment(attachDto);
             }
         }
+    }
+
+    public BarrierfreeFeedbackDto getFeedback(int id) {
+
+        return feedbackSqlMapper.findFeedbackById(id);
     }
 
     private String saveFile(byte[] buffer, String originalFilename, int feedbackId) {

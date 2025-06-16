@@ -5,6 +5,7 @@ import java.util.List;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
+import com.choongang.univ.job.idea.dto.CategoryItemDto;
 import com.choongang.univ.job.idea.dto.IdeaDto;
 
 @Mapper
@@ -19,5 +20,8 @@ public interface IdeaMapper {
     
     // 조회수 증가
     public int incrementViewCount(int ideaId);
-   
+
+
+    
+
 }

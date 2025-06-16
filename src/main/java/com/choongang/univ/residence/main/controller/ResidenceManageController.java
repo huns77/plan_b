@@ -98,7 +98,15 @@ public class ResidenceManageController {
     }
 
     @RequestMapping("/roomAssignmentsStatus")
-    public String roomAssignmentsStatusPage() {
+    public String roomAssignmentsStatusPage(Model model) {
+        List<Integer> years = manageService.getApplicationScheduleYears();
+        List<ResidenceApplicationScheduleDto> schedules = manageService.getApplicationSchedules(1);
+        List<ResidenceRoomTypeDto> roomTypes = manageService.getRoomTypes();
+
+        model.addAttribute("years", years);
+        model.addAttribute("schedules", schedules);
+        model.addAttribute("roomTypes", roomTypes);
+
         return "residence/manage/roomAssignmentStatusPage";
     }
 
