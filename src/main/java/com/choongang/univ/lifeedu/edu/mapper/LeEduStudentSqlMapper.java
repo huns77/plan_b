@@ -6,6 +6,7 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 import com.choongang.univ.lifeedu.edu.dto.LeEnrollmentDto;
+import com.choongang.univ.lifeedu.edu.dto.LeExamDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLectureDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLectureSectionDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLecturerDto;
@@ -86,4 +87,10 @@ public interface LeEduStudentSqlMapper {
 
     // 환불 신청 시 환불 테이블 정보 들어가는 메소드
     public void insertRefund(LeRefundDto leRefundDto);
+
+    // 학생 id로 환불 리스트 가져오기
+    public List<LeRefundDto> findRefundData(int studentId);
+
+    // 과목별 시험 리스트 가져오기
+    public List<LeExamDto> findLectureExamList(int enrollmentId);
 }

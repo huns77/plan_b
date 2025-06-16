@@ -112,6 +112,105 @@
         }
 
     </style>
+
+    <script>
+        function renderPlace(){
+            fetch("/api/internship/counsel/admin/allPlaceProcess")
+            .then(response => response.json())
+            .then(json => {
+                const placeList = document.getElementById("placeList");
+                placeList.innerHTML = "";
+
+                for (const dataList of json) {
+                    const placeWrapper = document.querySelector("#template .placeWrapper").cloneNode(true);
+
+                    // 이미지, 텍스트 렌더링
+                    const imageLink = placeWrapper.querySelector(".imageLink");
+                    imageLink.src = `/uploadFiles/counselRoom/${dataList.imageLink}`;
+
+                    const name = placeWrapper.querySelector(".name");
+                    name.innerText = dataList.name;
+
+                    const address = placeWrapper.querySelector(".address");
+                    address.innerText = dataList.address;
+
+                    const name1 = placeWrapper.querySelector(".name1");
+                    name1.value = dataList.name;
+
+                    const address1 = placeWrapper.querySelector(".address1");
+                    address1.value = dataList.address;
+                    const deleteBtn = placeWrapper.querySelector(".deleteBtn")
+                   
+                    deleteBtn.addEventListener("click", function () {
+
+                    fetch(`/api/internship/counsel/admin/deletePlaceProcess?id=${dataList.id}`)
+                    .then(res => res.json())
+                    .then(result => {
+                        renderPlace(); // 새로고침
+                    });
+
+                });
+
+                    const alterBtn = placeWrapper.querySelector(".alterBtn");
+                   
+                    
+                    alterBtn.addEventListener("click", function () {
+                        const updatedName = placeWrapper.querySelector(".name1").value;
+                        const updatedAddress = placeWrapper.querySelector(".address1").value;
+                        
+                        const fileInput = placeWrapper.querySelector('input[type="file"]');
+                        
+                        const files = fileInput.files; // 여러 개 중 첫 번째 파일만 예시로 전송
+                         
+
+                        const formData = new FormData();
+                        for (let i = 0; i < files.length; i++) {
+                           formData.append("files", files[i]); 
+                        }
+                        
+                        formData.append("id", dataList.id);
+                        formData.append("name", updatedName);
+                        formData.append("address", updatedAddress);
+
+                        fetch("/api/internship/counsel/admin/updatePlaceProcess", {
+                            method: "POST",
+                            body: formData
+                        })
+                        .then(res => res.json())
+                        .then(result => {
+                            renderPlace(); // 새로고침
+                              const modalInstance = bootstrap.Modal.getInstance(modal);
+                                modalInstance.hide();
+                        });
+                    });
+
+                 
+
+            
+
+            
+
+            
+            
+            
+
+                    // ✨ 모달 id 동적 부여
+                    const modal = placeWrapper.querySelector(".modal");
+                    const modalId = `exampleModal-${dataList.id}`;
+                    modal.id = modalId;
+
+                    // 수정 버튼에 연결
+                    const openBtn = placeWrapper.querySelector("[data-bs-toggle='modal']");
+                    openBtn.setAttribute("data-bs-target", `#${modalId}`);
+
+                    placeList.appendChild(placeWrapper);
+                }
+            });
+        }
+
+        window.addEventListener("DOMContentLoaded",()=>{
+           renderPlace();});
+    </script>
 </head>
 <body>
 
@@ -147,35 +246,8 @@
     
                 <div class="row">
                     <div class="col">
-                        <div class="row ">
-                            <div class="col-3 " >
-                                <div class="row px-1">
-                                    <div class="col border" style="height: 26.5em;">
-                                        <div class="row p-2">
-                                            <div class="col border" style="height: 18em;">
-                                                이미지
-                                            </div>
-                                        </div>
-                                        <div class="row" style="height: 4.5em;">
-                                            <div class="col-auto">
-                                                상담실 1 
-                                            </div>
-                                            <div class="col-auto">:</div>
-                                            <div class="col-auto">하늘관 101호</div>
-                                        </div>
-                                        <div class="row text-end">
-                                            <div class="col g-0">
-                                                 <button class="btn btn-primary closeBtn" style="border: none; background-color: rgb(17, 18, 90)">수정</button>
-                                            </div>
-                                            <div class="col-auto g-2 m-0 me-1 ">
-                                                 <button class="btn btn-primary closeBtn" style="border: none; background-color: rgb(17, 18, 90)">삭제</button>
-                                            </div>
-                                        </div>
-
-                                        
-                                    </div>
-                                </div>
-                            </div>
+                        <div class="row " id="placeList">
+                            
 
                             
                             
@@ -190,9 +262,107 @@
             <div class="col-1 p-0"></div>
         </div>
 
-        
+
+        <div id="template" class="d-none">
+            <div class="col-3 pt-3 placeWrapper" >
+                <div class="row px-1">
+                    <div class="col border" style="height: 26.5em;">
+                        <div class="row p-2">
+                            <div class="col d-flex g-0 border" style="height: 18em;">
+                                <img class="img-fluid imageLink"
+                                            style="width: 100%;">
+                            </div>
+                        </div>
+                        <div class="row" style="height: 4.5em;">
+                            <div class="name col-auto">
+                                상담실 1 
+                            </div>
+                            <div class="col-auto">:</div>
+                            <div class="address col-auto">하늘관 101호</div>
+                        </div>
+                        <div class="row text-end">
+                            <div class="col g-0">
+                                    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#exampleModal" style="border: none; background-color: rgb(17, 18, 90)">
+                                        수정
+                                    </button>
+                            </div>
+                            <div class="col-auto g-2 m-0 me-1 ">
+                                    <button class="btn btn-primary deleteBtn" style="border: none; background-color: rgb(17, 18, 90)">삭제</button>
+                            </div>
+                        </div>
+
+                        
+                    </div>
+                </div>
+
+                
+                <!-- Modal -->
+                <div class="modal fade exampleModal"  tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+                <div class="modal-dialog modal-lg modal-dialog-centered">
+                    <div class="modal-content">
+                    <!-- <div class="modal-header">
+                        <h1 class="modal-title fs-5" id="exampleModalLabel">Modal title</h1>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div> -->
+                    <div class="modal-body">
+                         <div class="row">
+                            <div class="col">
+                                <div class="row my-3">
+                                    <div class="col-auto fs-5">
+                                        상담실 이름
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col">
+                                        <input type="text"   class="name1 form-control">
+                                    </div>
+                                </div>
+
+                                <div class="row my-3">
+                                    <div class="col-auto fs-5">
+                                        상담실 주소
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col">
+                                        <input type="text" class="form-control address1">
+                                    </div>
+                                </div>
+                                
+                                <div class="row">
+                                    <div class="col-auto fs-5 py-3">
+                                        상담실 이미지
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col">
+                                        <input type="file" accept="image/*" multiple>
+                                    </div>
+                                </div>
+                                
+                                
+                            </div>
+                        
+                        </div>
+
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button"  class="btn btn-primary alterBtn" style="border: none; background-color: rgb(17, 18, 90)">수정</button>
+                        <button type="button"  class=" btn btn-secondary" data-bs-dismiss="modal" style="border: none; background-color: rgb(17, 18, 90)">닫기</button>
+                        
+                    </div>
+                    </div>
+                </div>
+                </div>
+
+            </div>
+       </div> 
         <!-- 컨테이너 끝 -->
     </div>
+
+    <!-- Button trigger modal -->
+
+
 
 
 

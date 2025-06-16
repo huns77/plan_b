@@ -94,7 +94,66 @@ public class InternshipCounselAdministratorRestController {
         return map;
     }   
     
+    @RequestMapping("allPlaceProcess")
+    public List<InternshipCounselPlaceDto> allPlaceProcess() {
+        List<InternshipCounselPlaceDto> placeList = administratorService.allplaceService();
+        return placeList;
+    }
     
+    @RequestMapping("updatePlaceProcess")
+public Map<String, Object> updatePlaceProcess(
+    @RequestParam("id") int id,
+    @RequestParam("name") String name,
+    @RequestParam("address") String address,
+    @RequestPart(value = "files", required = false) List<MultipartFile> image, // 수정 포인트
+    HttpSession session
+) {
+    Map<String, Object> map = new HashMap<>();
+    List<InternshipCounselPlaceImageDto> imageList = new ArrayList<>();
+
+    InternshipCounselPlaceDto dto = new InternshipCounselPlaceDto();
+    dto.setId(id);
+    dto.setName(name);
+    dto.setAddress(address);
+
+    try {
+        if (image != null && !image.isEmpty()) {
+            for (MultipartFile e : image) {
+                if (e.isEmpty()) continue;
+
+                InternshipCounselPlaceImageDto imageDto =
+                    administratorService.saveImageProcessService(e.getBytes(), e.getOriginalFilename());
+
+                imageList.add(imageDto);
+            }
+
+            // 대표 이미지 1개 지정
+            if (!imageList.isEmpty()) {
+                dto.setImageLink(imageList.get(0).getImageLink());
+            }
+
+            administratorService.registerplaceService(dto, imageList);
+        } else {
+            administratorService.updatePlaceServiceExctionimage(dto);
+        }
+
+        map.put("result", "success");
+    } catch (Exception e) {
+        e.printStackTrace();
+        map.put("result", "fail");
+    }
+
+    return map;
+}
+
+@RequestMapping("deletePlaceProcess")
+public Map<String, Object> deletePlaceProcess(@RequestParam("id") int placeId) {
+    administratorService.deleteplaceService(placeId);
+    Map<String, Object> map = new HashMap<>();
+     map.put("result", "success");
+     return map;
+}
+
     
 
 }

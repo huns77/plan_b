@@ -40,7 +40,7 @@
         <div class="container py-2 px-5">
           <div id="registerFacility" style="display: block;">
             <h4 class="mb-4">편의시설 등록</h4>
-            <form id="step1Form" action="admin/residence/convenience/uploadConvenience">
+            <form id="step1Form" action="/admin/residence/convenience/uploadConvenience" enctype="multipart/form-data" method="post">
               <div class="mb-3">
                 <label class="form-label">편의시설명</label>
                 <input type="text" class="form-control" name="name" />
@@ -65,36 +65,37 @@
                 <input type="text" class="form-control" id="addressInput2" name="address2" placeholder="상세 주소를 입력하세요" />
               </div>
 
-              <input type="hidden" name="address" />
+              <input type="hidden" name="address" id="address"/>
               <input type="hidden" name="latitude" id="latitudeInput" />
               <input type="hidden" name="longitude" id="longitudeInput" />
 
               <div class="mb-4">
                 <label class="form-label">카테고리</label>
-                <select class="form-select" name="category">
+                <select class="form-select" name="categoryId">
                   <option value="">-- 카테고리 선택 --</option>
                   <option value="1">식당</option>
                   <option value="2">약국</option>
-                  <option value="3">다이소</option>
-                  <option value="4">편의점</option>
-                  <option value="5">노래방</option>
-                  <option value="6">PC방</option>
+                  <option value="3">편의점</option>
                 </select>
               </div>
 
               <div class="mb-3">
                   <label class="form-label">시설 사진 업로드(최대 4장 선택)</label>
-                  <input type="file" class="form-control" name="imageFile" />
-                </div>
-                <div class="mb-3">
-                  <label class="form-label">찾아오는 길</label>
-                  <textarea class="form-control" name="wayDescription" rows="3"></textarea>
-                  <input type="text" class="form-control" name="operatingHour" placeholder="운영시간를 입력하세요" />
+                  <input type="file" class="form-control" name="imageFile" multiple accept="image/*" />
+              </div>
+              
+              <div class="mb-3">
+                <label class="form-label">찾아오는 길</label>
+                <textarea class="form-control" name="wayDescription" rows="3"></textarea>
+              </div>
 
-                </div>
+              <div class="mb-3">
+                <label class="form-label">운영시간를 입력하세요</label>
+                <input type="text" class="form-control" name="operatingHour"/>
+              </div>
 
               <div class="text-center">
-                <button type="submit" class="btn btn-secondary px-5" id="goToStep2Btn">추가 정보 등록</button>
+                <button type="submit" class="btn btn-secondary px-5" id="goToStep2Btn">등록</button>
               </div>
             </form>
 
@@ -173,9 +174,9 @@
     }
 
     document.querySelector("form").addEventListener("submit", function () {
-    const tel1 = document.getElementById("tel1").value.trim();
-    const tel2 = document.getElementById("tel2").value.trim();
-    const tel3 = document.getElementById("tel3").value.trim();
+    const tel1 = document.querySelector('[name="tel1"]').value.trim();
+    const tel2 = document.querySelector('[name="tel2"]').value.trim();
+    const tel3 = document.querySelector('[name="tel3"]').value.trim();
     document.getElementById("telFull").value = `${tel1}-${tel2}-${tel3}`;
 
     const address1 = document.getElementById("addressInput").value.trim();
@@ -187,6 +188,9 @@
     //   document.getElementById("step1Form").style.display = "none";
     //   document.getElementById("step2Container").style.display = "block";
     // });
+    console.log("주소:", document.getElementById("address").value);
+    console.log("전화번호:", document.getElementById("telFull").value);
+
   </script>
 
   <!-- Bootstrap JS -->

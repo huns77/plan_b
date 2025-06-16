@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
+            integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/spoqa-han-sans@2.1.2/css/SpoqaHanSansNeo.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/job/public/css/job.css}" />
+
+    <title>취창업센터</title>
+
+    <style>
+        /* 다른 센터랑 위화감 들어서 폰트 부분은 일단 주석 처리 */
+        /* body {
+            font-family: 'Spoqa Han Sans Neo', 'sans-serif';
+        } */
+
+
+        .font-0-7 {
+            font-size: 0.7rem;
+        }
+
+        .font-0-8 {
+            font-size: 0.8rem;
+        }
+
+        .font-0-9 {
+            font-size: 0.9rem;
+        }
+
+        .font-1-1 {
+            font-size: 1.1rem;
+        }
+
+        .font-1-2 {
+            font-size: 1.2rem;
+        }
+
+        .font-1-5 {
+            font-size: 1.5rem;
+        }
+
+        .font-1-8 {
+            font-size: 1.8rem;
+        }
+
+        .font-2 {
+            font-size: 2rem;
+        }
+
+        .bg-my-gray {
+            background-color: #cecece;
+        }
+
+        .font-my-gray {
+            color: #575757;
+        }
+
+        .font-gray-818181 {
+            color: #818181;
+        }
+
+        /* readonly 상태에서 배경색을 고정 */
+        input[readonly] {
+            background-color: #cecece;
+        }
+
+        /* 포커스를 주었을 때에도 배경색이 변경되지 않도록 */
+        input[readonly]:focus {
+            background-color: #cecece !important;
+            box-shadow: none; /* 포커스 시 기본적인 박스 쉐도우 제거 */
+        }
+
+        .tip-box {
+            background-color: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 0.5rem;
+        }
+
+
+        .fade-in {
+            animation: fadeIn 1s ease-in;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .resumeListRow:last-child {
+            border-bottom: none !important;
+        }
+
+        .btnborder {
+            border : 1px solid #d2d2d2;
+        }
+
+        .title-box {
+            background-color: #f7f7f7;
+        }
+
+        .table-font-color {
+            color : #585b5c;
+        }
+
+        .table-border {
+            border-color: #dedede;
+        }
+
+        .gray-btn-border:hover {
+            border-color: #dee2e6 !important;
+        }
+
+    </style>
+</head>
+<body>
+    <!-- 이거는 학생 액터쪽 기본 코드 -->
+    <div class="container-fluid d-flex flex-column min-vh-100" style="width: 1440px; margin: 0 auto;">
+
+        <!-- Topbar -->
+        <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
+
+        <!-- Body -->
+        <div class="row">
+            <div class="col-2 sideBar">
+                <div th:replace="~{job/common/jobStudentSideBar::jobStudentSideBar}"></div>
+            </div>
+
+            <div class="col content border-start px-0 mb-4">
+
+                <!-- 이력서 관리 페이지 -->
+                <div class="row mb-2">
+                    <div class="col">
+                        <span class="font-2 fw-bold">이력서 관리</span>
+                    </div>
+                    <div class="col p-3 pb-2 text-end" th:unless="${jobCareerResumeDtoList.size() == 0}">
+                        <a href="/job/career/student/resumeRegiserPage" class="btn btn-primary rounded-0">등록</a>
+                    </div>
+                </div>
+
+                <!-- 이력서 목록 -->
+                <div class="row">
+                    <div class="col px-4">
+
+
+                        <!-- 이력서 쓴 게 없을 때 -->
+                        <div class="row mb-3">
+                            <!-- <div class="col-2"></div> -->
+                            <div class="col">
+                                <div class="row border fade-in" th:if="${jobCareerResumeDtoList.size() == 0}">
+                                    <div class="col p-5">
+                                        <div class="row mb-2 align-items-center">
+                                            <div class="col text-center">
+                                                <img class="img-fluid" src="/job/career/image/no_resume.png" alt="이력서없음" style="max-width: 250px;">
+                                            </div>
+                                        </div>
+                                        <div class="row ">
+                                            <div class="col text-center">
+                                                <span class="fw-bold font-1-5 font-my-gray">등록된 이력서가 없습니다.</span>
+                                            </div>
+                                        </div>
+                                        <div class="row mb-1">
+                                            <div class="col text-center">
+                                                <span class="font-1-1 font-my-gray">지금 이력서를 작성하여 채용 기회를 늘려보세요!</span>
+                                            </div>
+                                        </div>
+                                        <div class="row mb-4">
+                                            <div class="col text-center font-gray-818181 small">
+                                                ※ 작성한 이력서는 공고 지원 시 선택이 가능합니다.
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col"></div>
+                                            <div class="col-2 d-grid px-0">
+                                                <a href="/job/career/student/resumeRegiserPage" class="btn btn-primary rounded-0 py-2">등록</a>
+                                            </div>
+                                            <div class="col"></div>
+                                        </div>
+                                    </div>
+                                </div>
+
+
+
+
+                                <!-- 이력서 쓴 게 있을 때 -->
+                                <div class="row mb-3" th:unless="${jobCareerResumeDtoList.size() == 0}">
+                                    <div class="col">
+
+                                        <div class="row">
+                                            <div class="col-10"></div>
+                                        </div>
+
+                                        <div class="row border mb-2">
+                                            <div class="col">
+                                                <!-- 테이블 헤더 -->
+                                                <div class="row border-bottom title-box">
+                                                    <div class="col-6 text-center border-end py-2">
+                                                        <span class="fw-bold">이력서 제목</span>
+                                                    </div>
+                                                    <div class="col text-center border-end py-2">
+                                                        <span class="fw-bold">등록일</span>
+                                                    </div>
+                                                    <div class="col text-center border-end py-2">
+                                                        <span class="fw-bold">최종 수정일</span>
+                                                    </div>
+                                                    <div class="col-2 text-center py-2">
+                                                        <span class="fw-bold">관리</span>
+                                                    </div>
+                                                </div>
+
+                                                <!-- 테이블 내용(반복) -->
+                                                <div class="row border-bottom resumeListRow" th:each="jobCareerResumeDto : ${jobCareerResumeDtoList}">
+                                                    <div class="col-6 border-end p-2 d-flex flex-column justify-content-center">
+                                                        <span th:text="${jobCareerResumeDto.title}"></span>
+                                                    </div>
+                                                    <div class="col border-end py-2 text-center d-flex flex-column justify-content-center">
+                                                        <span class="" th:text="${jobCareerResumeDto.createdAt}"></span>
+                                                    </div>
+                                                    <div class="col border-end py-2 text-center d-flex flex-column justify-content-center">
+                                                        <span th:text="${jobCareerResumeDto.updatedAt != null ? jobCareerResumeDto.updatedAt : jobCareerResumeDto.createdAt}"></span>
+                                                    </div>
+                                                    <div class="col-2 py-2 align-content-center d-flex flex-column justify-content-center">
+                                                        <div class="row">
+                                                            <div class="col pe-0 text-end">
+                                                                <a th:href="|/job/career/student/resumeUpdatePage?resumeId=${jobCareerResumeDto.id}|" class="btn btnborder rounded-0 font-0-8 fw-bold gray-btn-border">수정</a>
+                                                            </div>
+                                                            <div class="col ps-2">
+                                                                <a href="#" class="btn btnborder text-danger rounded-0 font-0-8 fw-bold gray-btn-border">삭제</a>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="row">
+                                            <div class="col p-3" style="background-color: #f8f9fa;">
+                                                <span class="font-0-8 table-font-color">입사지원을 한 후 해당하는 이력서의 수정, 삭제가 불가능하오니 신중하게 작성 부탁드립니다.</span>
+                                            </div>
+                                        </div>
+
+                                    </div>
+                                </div>
+
+
+                                <div class="row mt-4">
+                                    <div class="col  rounded tip-box">
+
+                                        <!-- 이력서 작성 팁 -->
+                                        <div class="row mb-3">
+                                            <div class="col">
+                                                <div class="row mb-3">
+                                                    <div class="col">
+                                                        <span class="fw-bold font-1-2"><i class="bi bi-lightbulb-fill text-warning me-1"></i> 이력서 작성 팁</span>
+                                                    </div>
+                                                </div>
+                                                <div class="row mb-1">
+                                                    <div class="col">
+                                                        <span>1. 연락처는 항상 수시로 업데이트하세요.</span>
+                                                    </div>
+                                                </div>
+                                                <div class="row mb-1">
+                                                    <div class="col">
+                                                        <span>2. 경력보다 역할을 강조하세요.</span>
+                                                    </div>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col">
+                                                        <span>3. 지원하는 직무에 맞춰 커스터마이징!</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- 면접관 시선을 끄는 팁 -->
+                                        <div class="row">
+                                            <div class="col">
+                                                <div class="row mt-3">
+                                                    <div class="col " style="background-color: #fafafa;">
+                                                        <div class="row mb-3">
+                                                            <div class="col">
+                                                                <span class="fw-bold font-1-2"><i class="bi bi-eye-fill text-danger me-1"></i> 면접관 시선을 끄는 팁</span>
+                                                            </div>
+                                                        </div>
+                                                        <div class="row mb-1">
+                                                            <div class="col">
+                                                                <span>1. STAR 기법으로 경험을 설명해보세요 (상황-행동-결과).</span>
+                                                            </div>
+                                                        </div>
+                                                        <div class="row mb-1">
+                                                            <div class="col">
+                                                                <span>2. 수치로 성과를 보여주세요. (예: “매출 20% 증가”)</span>
+                                                            </div>
+                                                        </div>
+                                                        <div class="row">
+                                                            <div class="col">
+                                                                <span>3. 자기소개서 내용과 중복되지 않도록 주의!</span>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-auto"></div>
+                                    <div class="col  rounded tip-box" style="background-color: #fafafa;">
+                                        <div class="row">
+                                            <div class="col">
+                                                <div class="row">
+                                                    <div class="col mb-3">
+                                                        <span class="fw-bold font-1-2">이력서 실전 가이드</span>
+                                                    </div>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col">
+                                                        <span>
+                                                            이력서는 단순한 경력 나열이 아닌, 자신이 어떤 사람이며 어떤 가치를 만들어낼 수 있는지를 보여주는 문서입니다. 가장 먼저 확인해야 할 것은 기본 정보입니다. 이름, 연락처, 이메일 주소는 빠짐없이 작성하되, 특히 이메일 주소에 오타가 없는지 반드시 확인해야 하며, 지나치게 장난스러운 주소는 피하는 것이 좋습니다.<br><br>
+                                                            학력 사항은 보통 고등학교 이후부터 작성하며, 최신 학력을 가장 위에 두는 역순 기재 방식이 일반적입니다. 경력 사항은 단순히 어디서 일했는지만 나열하는 것이 아니라, 어떤 역할을 했고 어떤 성과를 냈는지를 중심으로 서술해야 면접관에게 강한 인상을 줄 수 있습니다. 예를 들어, “매장 운영”이라고만 적는 대신 “고객 만족도 향상을 위해 월 평균 CS 응대 15건 이상 처리”처럼 구체적으로 써야 합니다.<br><br>
+                                                            자기소개 항목에서는 추상적인 표현은 피하고, 본인의 경험을 기반으로 성장 과정, 강점, 지원 동기를 논리적으로 풀어내야 합니다. 특히 ‘밝고 성실한 사람입니다’와 같은 흔한 표현보다는 구체적인 사례 중심으로 기술해야 진정성이 전달됩니다. 또한 직무에 따라 다른 역량을 강조해야 하므로, 이력서는 반드시 회사와 직무에 맞게 커스터마이징하는 것이 중요합니다.<br><br>
+                                                            마지막으로, 모든 내용을 작성한 후에는 띄어쓰기, 맞춤법, 날짜 형식, 문장부호 등을 꼼꼼하게 검토해야 합니다. 작은 오타 하나가 전체 인상을 좌우할 수 있기 때문입니다. 잘 정리된 이력서는 그 자체로 신뢰를 주며, 면접으로 이어지는 첫 관문을 통과하는 데 결정적 역할을 합니다.
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                </div>
+
+
+
+
+                            </div>
+                            <!-- <div class="col-2"></div> -->
+                        </div>
+
+
+
+
+
+
+
+
+
+                    </div>
+                </div>
+
+
+
+            </div>
+        </div>
+
+
+        <!-- Footer -->
+        <div th:replace="~{common/studentFooter::studentFooter}"></div>
+    </div>
+
+
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
+            crossorigin="anonymous"></script>
+</body>
+</html>
