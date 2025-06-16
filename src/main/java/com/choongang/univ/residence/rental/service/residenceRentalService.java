@@ -180,6 +180,10 @@ public class residenceRentalService {
         return list;
     }
 
+    public List<residenceRentalItemDTO> getlItemDtoListByItemName(String name){
+        return residenceRentalMapper.findlItemDtoListByItemName(name);
+    }
+
     // 대여 가능한 물품수
     public int getAvailableCountByDetailedCategoryId(int id){
         return residenceRentalMapper.findAvailableCountByDetailedCategoryId(id);
