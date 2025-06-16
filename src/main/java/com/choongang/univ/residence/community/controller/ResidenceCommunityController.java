@@ -454,20 +454,51 @@ public class ResidenceCommunityController {
 
         if (boardId == 1) {
 
-            residenceCommunityService.writeArticleOn1stBoard(residenceCommunityUserId, title, content,
-            isTitlePublicOnMainPage, isUserResidenceInfoPublic, isProfileOfArticleWriterPublic);
+            ResidenceCommunityArticleOf1stBoardDto residenceCommunityArticleOf1stBoardDto = new ResidenceCommunityArticleOf1stBoardDto();
+
+            residenceCommunityArticleOf1stBoardDto.setResidenceCommunityUserId(residenceCommunityUserId);
+            residenceCommunityArticleOf1stBoardDto.setTitle(title);
+            residenceCommunityArticleOf1stBoardDto.setContent(content);
+            residenceCommunityArticleOf1stBoardDto.setIsTitlePublicOnMainPage(isTitlePublicOnMainPage);
+            residenceCommunityArticleOf1stBoardDto.setIsUserResidenceInfoPublic(isUserResidenceInfoPublic);
+            residenceCommunityArticleOf1stBoardDto.setIsProfileOfArticleWriterPublic(isProfileOfArticleWriterPublic);
+
+            residenceCommunityService.writeArticleOn1stBoard(residenceCommunityArticleOf1stBoardDto);
+
+            System.out.println(residenceCommunityArticleOf1stBoardDto.getId());
+            System.out.println(residenceCommunityArticleOf1stBoardDto.getCreatedAt());
+
+            // int articleId = 
 
         } else if (boardId == 2) {
 
-            residenceCommunityService.writeArticleOn2ndBoard(residenceCommunityUserId, title, content,
-            isTitlePublicOnMainPage, isUserResidenceInfoPublic, isProfileOfArticleWriterPublic,
-            areItemsRegistered, isSharingEnded);
+            ResidenceCommunityArticleOf2ndBoardDto residenceCommunityArticleOf2ndBoardDto = new ResidenceCommunityArticleOf2ndBoardDto();
+
+            residenceCommunityArticleOf2ndBoardDto.setResidenceCommunityUserId(residenceCommunityUserId);
+            residenceCommunityArticleOf2ndBoardDto.setTitle(title);
+            residenceCommunityArticleOf2ndBoardDto.setContent(content);
+            residenceCommunityArticleOf2ndBoardDto.setIsTitlePublicOnMainPage(isTitlePublicOnMainPage);
+            residenceCommunityArticleOf2ndBoardDto.setIsUserResidenceInfoPublic(isUserResidenceInfoPublic);
+            residenceCommunityArticleOf2ndBoardDto.setIsProfileOfArticleWriterPublic(isProfileOfArticleWriterPublic);
+            residenceCommunityArticleOf2ndBoardDto.setAreItemsRegistered(areItemsRegistered);
+            residenceCommunityArticleOf2ndBoardDto.setIsSharingEnded(isSharingEnded);
+
+            residenceCommunityService.writeArticleOn2ndBoard(residenceCommunityArticleOf2ndBoardDto);
 
         } else if (boardId == 3) {
 
-            residenceCommunityService.writeArticleOn3rdBoard(residenceCommunityUserId, title, content,
-            isTitlePublicOnMainPage, isUserResidenceInfoPublic, isProfileOfArticleWriterPublic,
-            isMemberRecruitingInfoRegistered, isMemberRecruitingEnded);
+            ResidenceCommunityArticleOf3rdBoardDto residenceCommunityArticleOf3rdBoardDto = new ResidenceCommunityArticleOf3rdBoardDto();
+
+            residenceCommunityArticleOf3rdBoardDto.setResidenceCommunityUserId(residenceCommunityUserId);
+            residenceCommunityArticleOf3rdBoardDto.setTitle(title);
+            residenceCommunityArticleOf3rdBoardDto.setContent(content);
+            residenceCommunityArticleOf3rdBoardDto.setIsTitlePublicOnMainPage(isTitlePublicOnMainPage);
+            residenceCommunityArticleOf3rdBoardDto.setIsUserResidenceInfoPublic(isUserResidenceInfoPublic);
+            residenceCommunityArticleOf3rdBoardDto.setIsProfileOfArticleWriterPublic(isProfileOfArticleWriterPublic);
+            residenceCommunityArticleOf3rdBoardDto.setIsMemberRecruitingInfoRegistered(isMemberRecruitingInfoRegistered);
+            residenceCommunityArticleOf3rdBoardDto.setIsMemberRecruitingEnded(isMemberRecruitingEnded);
+
+            residenceCommunityService.writeArticleOn3rdBoard(residenceCommunityArticleOf3rdBoardDto);
 
         }
 
@@ -486,9 +517,71 @@ public class ResidenceCommunityController {
     // 글을 쓴 후, 해당 boardId 게시판으로 리다이렉트
 
     @RequestMapping("editArticleProcess")
-    public String editArticleProcess(@RequestParam("boardId") int boardId) {
+    public String editArticleProcess(
+        @RequestParam("boardId") int boardId, @RequestParam("articleId") int articleId,
+        @RequestParam("title") String title, 
+        @RequestParam("content") String content,
+        @RequestParam("isTitlePublicOnMainPage") String isTitlePublicOnMainPage, 
+        @RequestParam("isUserResidenceInfoPublic") String isUserResidenceInfoPublic, 
+        @RequestParam("isProfileOfArticleWriterPublic") String isProfileOfArticleWriterPublic,
+        @RequestParam(value = "areItemsRegistered", required = false) String areItemsRegistered, 
+        @RequestParam(value = "isSharingEnded", required = false) String isSharingEnded,
+        @RequestParam(value = "isMemberRecruitingInfoRegistered", required = false) String isMemberRecruitingInfoRegistered, 
+        @RequestParam(value = "isMemberRecruitingEnded", required = false) String isMemberRecruitingEnded
+    ) {
 
-        return "redirect:/residence/community/boardPage?boardId=" + boardId;
+        if (boardId == 1) {
+
+            ResidenceCommunityArticleOf1stBoardDto residenceCommunityArticleOf1stBoardDto = new ResidenceCommunityArticleOf1stBoardDto();
+
+            residenceCommunityArticleOf1stBoardDto.setId(articleId);
+            residenceCommunityArticleOf1stBoardDto.setTitle(title);
+            residenceCommunityArticleOf1stBoardDto.setContent(content);
+            residenceCommunityArticleOf1stBoardDto.setIsTitlePublicOnMainPage(isTitlePublicOnMainPage);
+            residenceCommunityArticleOf1stBoardDto.setIsUserResidenceInfoPublic(isUserResidenceInfoPublic);
+            residenceCommunityArticleOf1stBoardDto.setIsProfileOfArticleWriterPublic(isProfileOfArticleWriterPublic);
+
+            residenceCommunityService.editArticleOn1stBoardByArticleId(residenceCommunityArticleOf1stBoardDto);
+
+        } else if (boardId == 2) {
+
+            ResidenceCommunityArticleOf2ndBoardDto residenceCommunityArticleOf2ndBoardDto = new ResidenceCommunityArticleOf2ndBoardDto();
+
+            residenceCommunityArticleOf2ndBoardDto.setId(articleId);
+            residenceCommunityArticleOf2ndBoardDto.setTitle(title);
+            residenceCommunityArticleOf2ndBoardDto.setContent(content);
+            residenceCommunityArticleOf2ndBoardDto.setIsTitlePublicOnMainPage(isTitlePublicOnMainPage);
+            residenceCommunityArticleOf2ndBoardDto.setIsUserResidenceInfoPublic(isUserResidenceInfoPublic);
+            residenceCommunityArticleOf2ndBoardDto.setIsProfileOfArticleWriterPublic(isProfileOfArticleWriterPublic);
+            residenceCommunityArticleOf2ndBoardDto.setAreItemsRegistered(areItemsRegistered);
+            residenceCommunityArticleOf2ndBoardDto.setIsSharingEnded(isSharingEnded);
+
+            residenceCommunityService.editArticleOn2ndBoardByArticleId(residenceCommunityArticleOf2ndBoardDto);
+
+        } else if (boardId == 3) {
+
+            ResidenceCommunityArticleOf3rdBoardDto residenceCommunityArticleOf3rdBoardDto = new ResidenceCommunityArticleOf3rdBoardDto();
+            
+            residenceCommunityArticleOf3rdBoardDto.setId(articleId);
+            residenceCommunityArticleOf3rdBoardDto.setTitle(title);
+            residenceCommunityArticleOf3rdBoardDto.setContent(content);
+            residenceCommunityArticleOf3rdBoardDto.setIsTitlePublicOnMainPage(isTitlePublicOnMainPage);
+            residenceCommunityArticleOf3rdBoardDto.setIsUserResidenceInfoPublic(isUserResidenceInfoPublic);
+            residenceCommunityArticleOf3rdBoardDto.setIsProfileOfArticleWriterPublic(isProfileOfArticleWriterPublic);
+            residenceCommunityArticleOf3rdBoardDto.setIsMemberRecruitingInfoRegistered(isMemberRecruitingInfoRegistered);
+            residenceCommunityArticleOf3rdBoardDto.setIsMemberRecruitingEnded(isMemberRecruitingEnded);
+
+            residenceCommunityService.editArticleOn3rdBoardByArticleId(residenceCommunityArticleOf3rdBoardDto);
+
+        }
+
+        String redirString = "";
+        redirString = "redirect:/residence/community/articlePage?boardId=";
+        redirString = redirString + boardId;
+        redirString = redirString + "&articleId=";
+        redirString = redirString + articleId;
+
+        return redirString;
 
     }
 
