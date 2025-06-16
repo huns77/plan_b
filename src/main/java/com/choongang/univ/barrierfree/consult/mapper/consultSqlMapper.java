@@ -12,6 +12,7 @@ import com.choongang.univ.barrierfree.consult.dto.EducationDto;
 import com.choongang.univ.barrierfree.consult.dto.ExperienceDto;
 import com.choongang.univ.barrierfree.consult.dto.RealScheduleDto;
 import com.choongang.univ.barrierfree.consult.dto.RepeatScheduleDto;
+import com.choongang.univ.barrierfree.consult.dto.ReservationDto;
 
 @Mapper
 public interface consultSqlMapper {
@@ -46,4 +47,7 @@ public interface consultSqlMapper {
     public List<RealScheduleDto> findScheduleById(int counselorId);
     public List<RealScheduleDto> findAllSchedules();
     public List<RealScheduleDto> findScheduleAndDateById(@Param("counselorId") int counselorId, @Param("date") LocalDate date);
+
+    //예약 등록
+    public void reservationRegisterById(ReservationDto reservationDto);
 }
