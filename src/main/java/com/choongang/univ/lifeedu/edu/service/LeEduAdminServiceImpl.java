@@ -69,22 +69,22 @@ public class LeEduAdminServiceImpl {
         return leEduAdminSqlMapper.getAllLectureList();
     }
 
-    public void registerLecture(LeLectureDto leLectureDto) {
+    public LeLectureDto registerLecture(LeLectureDto leLectureDto) {
         leEduAdminSqlMapper.registerLecture(leLectureDto);
-        return;
+        return leLectureDto;
     }
 
     public List<LeLectureSectionDto> getAllLectureSectionListByLectureId(int lectureId) {
         return leEduAdminSqlMapper.getAllLectureSectionListByLectureId(lectureId);
     }
 
-    public void registerLectureSection(LeLectureSectionDto leLectureSectionDto) {
+    public LeLectureSectionDto registerLectureSection(LeLectureSectionDto leLectureSectionDto) {
         leEduAdminSqlMapper.registerLectureSection(leLectureSectionDto);
-        return;
+        return leLectureSectionDto;
     }
 
-    public List<LeLectureTimeDto> getLeLectureTimeListBySectionId(int sectionId) {
-        return leEduAdminSqlMapper.getLeLectureTimeListBySectionId(sectionId);
+    public List<LeLectureTimeDto> getLectureTimeListBySectionId(int sectionId) {
+        return leEduAdminSqlMapper.getLectureTimeListBySectionId(sectionId);
     }
 
     public void registerLectureTime(LeLectureTimeDto leLectureTimeDto) {

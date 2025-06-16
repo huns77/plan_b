@@ -148,7 +148,7 @@ CREATE TABLE residence_payment_history
     id             INT PRIMARY KEY AUTO_INCREMENT,
     application_id INT,
     paid           VARCHAR(1) DEFAULT 'N' CHECK (paid in ('Y', 'N')),
-    created_at     DATETIME   DEFAULT NOW(),
+    paid_at        DATETIME,
 
     UNIQUE (application_id)
 );
