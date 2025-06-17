@@ -40,6 +40,8 @@ public interface consultSqlMapper {
 
     public EducationDto findCounselorEdu(int id);
 
+    public void updateCounselor(CounselorDto counselorDto);
+
     // 시간 등록
     public void createSingle(RealScheduleDto RealScheduleDto);
     public void createRepeat(RepeatScheduleDto repeatScheduleDto);

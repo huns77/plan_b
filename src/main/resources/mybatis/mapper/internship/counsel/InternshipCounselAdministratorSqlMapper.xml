@@ -123,7 +123,7 @@ WHERE id NOT IN (
     FROM isp_counsel_place icp
     INNER JOIN isp_choice_counsel_place iccp ON iccp.counsel_place_id = icp.id
     INNER JOIN isp_counsel ic ON ic.id = iccp.counsel_id
-    WHERE ic.process = "success" or ic.process="wait"
+    WHERE (ic.process = "success" or ic.process="wait" )and ic.counsel_time_id =#{counselTimeId}
 ) 
 </select>
 <insert id="registerChoicePlace">
@@ -134,6 +134,20 @@ insert into isp_choice_counsel_place(
 </insert>
 <update id="updateCounselSuccess">
     UPDATE isp_counsel SET process = 'success' where id = #{counselId}
-</update>
+</update> 
+<select id="registerChoiceReason">
+insert into isp_counsel_change_reason(
+    counsel_id,
+    type,
+    content,
+    reason
+)values(#{counselId},#{type},#{content},#{reason})
+</select>
+<select id="findCounselPlaceByCounselId">
+select icp.*
+from isp_counsel_place icp
+inner join isp_choice_counsel_place iccp on icp.id=iccp.counsel_place_id
+where iccp.counsel_id =#{counselId}
+</select>
 
 </mapper>
