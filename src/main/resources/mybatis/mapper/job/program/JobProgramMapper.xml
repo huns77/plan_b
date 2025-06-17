@@ -78,6 +78,27 @@
         )
     </insert>
 
+    <!-- [관리자]프로그램 등록 - 회차 등록 -->
+    <insert id="registerLecturePlan">
+        INSERT INTO job_program_daily_lecture_plan (
+            program_id,
+            lecture_round,
+            attendance_date,
+            daily_begins_at,
+            daily_ends_at,
+            detail_lecture_title,
+            detail_lecture_description
+        ) VALUES (
+            #{programId},
+            #{lectureRound},
+            #{attendanceDate},
+            #{dailyBeginsAt},
+            #{dailyEndsAt},
+            #{detailLectureTitle},
+            #{detailLectureDescription}
+        )
+    </insert>
+
 
 
 
@@ -86,10 +107,15 @@
     <!-- 2. [관리자]신청인원 수, 접수상태, 진행상태 계산 + 검색 + 필터링 (카테고리 / 접수상태 / 진행상태) -->
     <select id="findProgramListByFilters" resultType="map">
         SELECT 
-            jp.*,
             jp.program_id AS programId,
             jp.program_title AS programTitle,
+            jp.apply_start_date AS applyStartDate,
+            jp.apply_end_date AS applyEndDate,
+            jp.run_start_date AS runStartDate,
+            jp.run_end_date AS runEndDate,
+            jp.recruit_limit_count AS recruitLimitCount,
             jpc.category_name AS categoryName,
+
             -- 신청인원 수 계산
             (SELECT COUNT(*) FROM job_program_apply a WHERE a.program_id = jp.program_id) AS applicantCount,
             
@@ -211,43 +237,9 @@
 
 
     <!-- 4. [관리자]출석 상세 관리 -->
-<select id="findAttendanceDetails" resultType="com.choongang.univ.job.program.dto.JobProgramAttendanceDetailDto">
-    SELECT
-        jp.program_id AS programId,
-        jpl.daily_lecture_id AS dailyLectureId,
-        jpl.lecture_round AS lectureRound,
-        jpl.exact_date AS exactDate,
-        jpl.detail_lecture_title AS detailLectureTitle,
-        jpl.detail_lecture_description AS detailLectureDescription,
-
-        s.student_id AS studentId,
-        s.name AS studentName,
-        s.student_number AS studentNumber,
-        d.department_name AS departmentName,
-
-        ja.status_code AS statusCode,
-        sc.status_name AS statusName,
-        ja.attendance_note AS attendanceNote,
-
-        '80' AS attendanceRate,             -- 출석률 (예: 문자열로 임시값)
-        '수료' AS isCompleted               -- 문자열로 수료 여부 표시
-
-    FROM job_program_lecture_plan jpl
-    JOIN job_program jp ON jp.program_id = jpl.program_id
-    JOIN job_program_apply apply ON jp.program_id = apply.program_id
-    JOIN student s ON apply.student_id = s.student_id
-    JOIN department d ON s.department_id = d.department_id
-    LEFT JOIN job_program_attendance ja ON ja.student_id = s.student_id AND ja.daily_lecture_id = jpl.daily_lecture_id
-    LEFT JOIN job_attendance_status_code sc ON ja.status_code = sc.status_code
-
-    WHERE jp.program_id = #{programId}
-      AND jpl.daily_lecture_id = #{dailyLectureId}
-</select>
-
-
-    <!-- 4.[관리자]출석 상세 관리
-    출석 회차 정보 조회 -->
-    <select id="findLectureListByProgramId" resultType="com.choongang.univ.job.program.dto.JobProgramDailyLectureDto">
+    <!-- 출석 조회용 -->
+    <!-- 1. 특정 프로그램의 회차 리스트 조회 -->
+    <select id="findLectureListByProgramId" resultType="com.choongang.univ.job.program.dto.JobProgramDailyLecturePlanDto">
         SELECT 
             daily_lecture_id AS dailyLectureId,
             program_id AS programId,
@@ -263,6 +255,85 @@
         WHERE program_id = #{programId}
         ORDER BY lecture_round ASC
     </select>
+
+    <!-- 2. 회차 ID로 단건 조회 -->
+    <select id="findLectureByDailyLectureId" resultType="com.choongang.univ.job.program.dto.JobProgramDailyLecturePlanDto">
+        SELECT 
+            daily_lecture_id AS dailyLectureId,
+            program_id AS programId,
+            lecture_round AS lectureRound,
+            attendance_date AS attendanceDate,
+            daily_begins_at AS dailyBeginsAt,
+            daily_ends_at AS dailyEndsAt,
+            detail_lecture_title AS detailLectureTitle,
+            detail_lecture_description AS detailLectureDescription,
+            created_at AS createdAt,
+            updated_at AS updatedAt
+        FROM job_program_daily_lecture_plan
+        WHERE daily_lecture_id = #{dailyLectureId}
+    </select>
+
+    <!-- 3. 출석 상세 정보 -->
+    <select id="findAttendanceDetails" resultType="com.choongang.univ.job.program.dto.JobProgramAttendanceDetailDto">
+        SELECT 
+            jpa.student_id AS studentId,
+            s.name AS studentName,
+            s.student_no AS studentNumber,
+            d.name AS departmentName,
+            jpa.status_code AS statusCode,
+            jpa.attendance_note AS attendanceNote
+        FROM job_program_attendance jpa
+        LEFT JOIN student s ON jpa.student_id = s.id
+        LEFT JOIN department d ON s.major = d. id
+        WHERE jpa.daily_lecture_id = #{dailyLectureId}
+    </select>
+
+    <!-- 총 회차 수 조회 -->
+    <select id="getTotalLectureCount" resultType="int">
+        SELECT COUNT(*) 
+        FROM job_program_daily_lecture_plan
+        WHERE program_id = #{programId}
+    </select>
+
+    <!-- 학생이 출석(P)한 회차 수 조회 -->
+    <select id="getAttendedLectureCount" resultType="int">
+        SELECT COUNT(*) 
+        FROM job_program_attendance jpa
+        JOIN job_program_daily_lecture_plan jpdlp ON jpa.daily_lecture_id = jpdlp.daily_lecture_id
+        WHERE student_id = #{studentId}
+            AND jpdlp.program_id = #{programId}
+            AND jpa.status_code = 'P'
+    </select>
+
+
+    
+    <!-- 4. [관리자]출석 상세 관리 -->
+    <!-- 출석 저장용 -->
+    <!-- 1. 단건 출석 저장 -->
+    <insert id="insertAttendance">
+        INSERT INTO job_program_attendance (
+            student_id, daily_lecture_id, status_code, attendance_note, created_at
+        ) VALUES (
+            #{studentId}, #{dailyLectureId}, #{statusCode}, #{attendanceNote}, NOW()
+        )
+    </insert>
+
+    <!-- 2. 기존 출석 있는지 확인 -->
+    <select id="findExistingAttendance" resultType="com.choongang.univ.job.program.dto.JobProgramAttendanceDto">
+        SELECT *
+        FROM job_program_attendance
+        WHERE student_id = #{studentId}
+          AND daily_lecture_id = #{dailyLectureId}
+    </select>
+
+    <!-- 3. 기존 출석 수정 -->
+    <update id="updateAttendance">
+        UPDATE job_program_attendance
+        SET status_code = #{statusCode},
+            attendance_note = #{attendanceNote}
+        WHERE student_id = #{studentId}
+          AND daily_lecture_id = #{dailyLectureId}
+    </update>
 
 
 

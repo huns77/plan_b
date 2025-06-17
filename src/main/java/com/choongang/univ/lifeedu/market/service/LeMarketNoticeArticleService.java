@@ -66,13 +66,6 @@ public class LeMarketNoticeArticleService {
         leMarketArticleSqlMapper.updateArticleById(leMarketArticleDto);
     }
 
-    // 일반게시글
-
-        // 게시글 최신순
-        
-        // 게시글 조회수
-
-
     // 일반게시글 댓글
     public List<Map<String, Object>> getCommentList(int articleId){
         List<Map<String, Object>> dataList = new ArrayList<>();
@@ -119,9 +112,11 @@ public class LeMarketNoticeArticleService {
         return map;
     }
 
+    // // session
+    // public LeStudentDto getStudent getStudentByExRelationId(int exRelationId){
+    //     return leEduStudentSqlMapper.
+    // }
 
-
-
-    // 사진첨부
+    // 사진첨부n
 
 }

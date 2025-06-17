@@ -10,7 +10,7 @@ import com.choongang.univ.job.program.dto.JobProgramAttendanceDetailDto;
 import com.choongang.univ.job.program.dto.JobProgramAttendanceDto;
 import com.choongang.univ.job.program.dto.JobProgramAttendanceStatusCodeDto;
 import com.choongang.univ.job.program.dto.JobProgramCategoryDto;
-import com.choongang.univ.job.program.dto.JobProgramDailyLectureDto;
+import com.choongang.univ.job.program.dto.JobProgramDailyLecturePlanDto;
 import com.choongang.univ.job.program.dto.JobProgramDetailImageDto;
 import com.choongang.univ.job.program.dto.JobProgramDto;
 import com.choongang.univ.job.program.dto.JobProgramGradeLevelDto;
@@ -31,7 +31,7 @@ public interface JobProgramMapper {
 
     // 1.[관리자]프로그램 등록 관련
     // 1.[관리자]프로그램 등록
-    public void registerProgramInfo(JobProgramDto jobProgramDto);
+    public int registerProgramInfo(JobProgramDto jobProgramDto);
 
     // 1.[관리자]프로그램 등록 - 선택 학과 등록
     public void registerProgramDepartmentInfo(
@@ -40,6 +40,9 @@ public interface JobProgramMapper {
 
     // 1.[관리자]프로그램 등록 - 상세이미지 등록
     public void registerProgramInfoDetailImage(JobProgramDetailImageDto jobProgramDetailImageDto);
+
+    // 1.[관리자]프로그램 등록 - 회차 등록
+    public void registerLecturePlan(JobProgramDailyLecturePlanDto dto);
 
 
 
@@ -79,15 +82,41 @@ public interface JobProgramMapper {
 
 
     // 4.[관리자]출석 상세 관리
-    // 출석 상세 정보 조회
-    List<JobProgramAttendanceDetailDto> findAttendanceDetails(
+    // 출석 조회용
+    // 출석 상세 관리 페이지 상단의 프로그램 정보 출력 
+    public JobProgramDto findProgramById(int programId);
+
+    // 프로그램 ID 로 전체 회차 조회
+    public List<JobProgramDailyLecturePlanDto> findLectureListByProgramId(int programId);
+
+    // 특정 회차 ID 로 단일 회차 정보 조회
+    public JobProgramDailyLecturePlanDto findLectureByDailyLectureId(int dailyLectureId);
+
+    // 프로그램 ID 와 회차 ID로 출석 상세 정보 조회 (출석상태, 학생정보 포함된 join 결과)
+    public List<JobProgramAttendanceDetailDto> findAttendanceDetails(
         @Param("programId") int programId,
         @Param("dailyLectureId") int dailyLectureId
     );
 
-    // 4.[관리자]출석 상세 관리
-    // 출석 회차 정보 조회
-    List<JobProgramDailyLectureDto> findLectureListByProgramId(@Param("programId") int programId);
+    // 총 회차 수 조회 (해당 프로그램의 전체 강의 수)
+    public int getTotalLectureCount(@Param("programId") int programId);
+
+    // 해당 학생의 출석(Present) 회차 수 조회
+    public int getAttendedLectureCount(@Param("studentId") int studentId, @Param("programId") int programId);
+
+
+
+    // 출석 저장용
+    // 단건 출석 저장
+    public void insertAttendance(JobProgramAttendanceDto dto);
+
+    // 기존 출석 있는지 조회 (update 여부 판단용)
+    public JobProgramAttendanceDto findExistingAttendance(
+        @Param("studentId") int studentId,
+        @Param("dailyLectureId") int dailyLectureId);
+
+    // 기존 출석 수정
+    public void updateAttendance(JobProgramAttendanceDto dto);
 
 
 }

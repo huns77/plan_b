@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import com.choongang.univ.barrierfree.community.feedback.dto.BarrierfreeFeedbackAnswer;
 import com.choongang.univ.barrierfree.community.feedback.dto.BarrierfreeFeedbackDto;
 import com.choongang.univ.barrierfree.community.feedback.service.BarrierfreeFeedbackServiceImpl;
+import com.choongang.univ.portal.dto.StudentDto;
 
 @Controller
 @RequestMapping("admin/barrierFree")
@@ -67,9 +68,12 @@ public class BarrierfreeFeedbackManagement {
 
         BarrierfreeFeedbackDto feedbackData = feedbackService.getFeedback(id);
         BarrierfreeFeedbackAnswer answerData = feedbackService.getAnswerByFeedbackId(id);
+        
+        StudentDto student = feedbackService.getStudentById(feedbackData.getStudentId());
 
         model.addAttribute("feedbackData", feedbackData);
         model.addAttribute("answer", answerData); // null일 수도 있다
+        model.addAttribute("writerName", student != null ? student.getName() : "알 수 없음");
 
         return "barrierfree/community/admin/readFeedback";
     }

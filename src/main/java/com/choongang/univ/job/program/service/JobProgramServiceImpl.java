@@ -11,9 +11,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.choongang.univ.job.program.dto.JobProgramAttendanceDetailDto;
+import com.choongang.univ.job.program.dto.JobProgramAttendanceDto;
 import com.choongang.univ.job.program.dto.JobProgramAttendanceStatusCodeDto;
 import com.choongang.univ.job.program.dto.JobProgramCategoryDto;
-import com.choongang.univ.job.program.dto.JobProgramDailyLectureDto;
+import com.choongang.univ.job.program.dto.JobProgramDailyLecturePlanDto;
 import com.choongang.univ.job.program.dto.JobProgramDetailImageDto;
 import com.choongang.univ.job.program.dto.JobProgramDto;
 import com.choongang.univ.job.program.dto.JobProgramGradeLevelDto;
@@ -48,8 +49,8 @@ public class JobProgramServiceImpl {
 
 
     // 1.[관리자]프로그램 등록
-    public void registerProgram(JobProgramDto jobProgramDto) {
-        jobProgramMapper.registerProgramInfo(jobProgramDto);
+    public int registerProgram(JobProgramDto jobProgramDto) {
+        return jobProgramMapper.registerProgramInfo(jobProgramDto);
     }
 
     // 1.[관리자]프로그램 학과 저장
@@ -62,7 +63,7 @@ public class JobProgramServiceImpl {
         }
     }
 
-    // 1.[관리자]프로그램 등록-상세이미지 등록
+    // 1.[관리자]프로그램 등록 - 상세이미지 등록
     public void registerProgramDetailImage(
         int programId,
         List<MultipartFile> files) {
@@ -78,6 +79,13 @@ public class JobProgramServiceImpl {
 
                 jobProgramMapper.registerProgramInfoDetailImage(detailImageDto);
             }
+        }
+    }
+
+    // 1.[관리자]프로그램 등록 - 회차 정보
+    public void registerLecturePlans(List<JobProgramDailyLecturePlanDto> lecturePlans) {
+    for (JobProgramDailyLecturePlanDto dto : lecturePlans) {
+        jobProgramMapper.registerLecturePlan(dto);
         }
     }
 
@@ -160,16 +168,70 @@ public class JobProgramServiceImpl {
 
     
     // 4.[관리자]출석 상세 관리
-    // 출석 상세 정보 조회
-    public List<JobProgramAttendanceDetailDto> getAttendanceDetails(int programId, int dailyLectureId) {
-        return jobProgramMapper.findAttendanceDetails(programId, dailyLectureId);
+    // 출석 조회용
+    // 출석 상세 관리 페이지 상단의 프로그램 정보 출력에 사용
+    public JobProgramDto getProgramByProgramId(int programId) {
+        return jobProgramMapper.findProgramByProgramId(programId);
     }
 
-    // 4.[관리자]출석 상세 관리
-    // 출석 출석 회차 정보 조회
-    public List<JobProgramDailyLectureDto> getLectureListByProgramId(int programId) {
+    // 프로그램 ID 로 전체 회차 조회 (드롭다운에서 회차 선택 시 사용)
+    public List<JobProgramDailyLecturePlanDto> getLectureListByProgramId(int programId) {
         return jobProgramMapper.findLectureListByProgramId(programId);
-}
+    }
+
+    // 특정 회차 ID 로 단일 회차 정보 조회 (회차 선택 시 각 회차정보 상세출력 시 사용)
+    public JobProgramDailyLecturePlanDto getLectureById(int dailyLectureId) {
+        return jobProgramMapper.findLectureByDailyLectureId(dailyLectureId);
+    }
+
+    // 프로그램 ID 와 회차 ID로 출석 상세 정보 조회
+    public List<JobProgramAttendanceDetailDto> getAttendanceDetails(int programId, int dailyLectureId) {
+        // 1. 출석 상세 리스트 조회
+        List<JobProgramAttendanceDetailDto> list = jobProgramMapper.findAttendanceDetails(programId, dailyLectureId);
+
+        // 2. 전체 회차 수 조회 (출석률 계산에 활용)
+        int totalLectureCount = jobProgramMapper.getTotalLectureCount(programId);
+
+        for (JobProgramAttendanceDetailDto dto : list) {
+            // 3. 출석 상태 코드가 'A'이면 결석으로 표시, 아니면 출석
+            if ("A".equals(dto.getStatusCode())) {
+                dto.setIsAbsent("결석");
+            } else {
+                dto.setIsAbsent("출석");
+            }
+
+            // 4. 출석률 계산용: 출석한 회차 수 조회
+            int attendedCount = jobProgramMapper.getAttendedLectureCount(dto.getStudentId(), programId);
+                    int attendanceRate = 0;
+                    if (totalLectureCount > 0) {
+                        attendanceRate = (int)((attendedCount / (double)totalLectureCount) * 100);
+                    }
+                    dto.setAttendanceRate(attendanceRate); // int
+
+            // 5. 수료 여부: 80% 이상이면 "수료", 아니면 "미수료"
+            if (attendanceRate >= 80) {
+                dto.setIsCompleted("수료");
+            } else {
+                dto.setIsCompleted("미수료");
+            }
+        }
+
+        return list; 
+    }
+
+
+    // 출석 저장용
+    public void saveAttendance(List<JobProgramAttendanceDto> attendanceList) {
+        for (JobProgramAttendanceDto dto : attendanceList) {
+            JobProgramAttendanceDto existing = jobProgramMapper.findExistingAttendance(dto.getStudentId(), dto.getDailyLectureId());
+
+            if (existing == null) {
+                jobProgramMapper.insertAttendance(dto); // 신규 출석 데이터 삽입
+            } else {
+                jobProgramMapper.updateAttendance(dto); // 기존 출석 데이터 수정
+            }
+        }
+    }
 
 
 

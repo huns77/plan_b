@@ -40,6 +40,8 @@ public interface JobCareerStudentMapper {
     public JobCareerRecruitmentPostingDto findRecruitmetById(int recruitmentId);
     // 공고 지원하기
     public void registerApplication(@Param("resumeId") int resumeId, @Param("recruitmentId") int recruitmentId);
+    // 특정 공고 상세 조회
+    public Map<String,Object> findRecruitmentDetailInfoById(int recruitmentId);
 
 
 
