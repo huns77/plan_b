@@ -343,7 +343,7 @@
     </update>
 
     <!-- 납부 시점에 기숙사생 삽입 -->
-    <!-- 사실상 입사내역 테이블... -->
+    <!-- 중복된 학생 id가 있을 시 최신 방 배정 정보로 업데이트 -->
     <insert id="createResidenceStudent">
         insert into residence_student(student_id, room_assignment_id)
         select ra.student_id, rra.id
@@ -351,5 +351,6 @@
              inner join residence_application ra on rph.application_id = ra.id
              inner join residence_room_assignment rra on rra.application_id = ra.id
         where rph.id = #{paymentHistoryId}
+        on duplicate key update room_assignment_id = values(room_assignment_id)
     </insert>
 </mapper>
