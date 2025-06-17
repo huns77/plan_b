@@ -55,6 +55,12 @@ public interface residenceRentalMapper {
     public String findBigCategoryItemId(int id);
     public List<String> findImgsByitemId(int id);
 
+    // 작은카테로 큰카테 찾기
+    public residenceRentalItemCategoryDTO findCategoryByDetailedCateId(int id);
+    public residenceRentalItemDetailedCategoryDTO findDetailCateDtoByDetailedCateId(int id);
+
+    public int findRegisterCountByItemName(String name);
+
     // 즐찾 여부
     public int isStudentLikeItemOrNot(@Param("studentId")int studentId, @Param("itemId")int itemId);
     // 즐찾 추가
@@ -65,6 +71,8 @@ public interface residenceRentalMapper {
     // 대여 신청
     public void createApply(@Param("residenceStudentId")int residenceStudentId, @Param("itemId")int itemId);
     public void updateStatusToApply(int id);
+
+    public List<residenceRentalItemDTO> findlItemDtoListByItemName(String name);
 
     // 학생번호로 기숙사생 번호 찾기
     public ResidenceStudentDto findResidenceStudentIdByStId(int studentId);
@@ -83,7 +91,10 @@ public interface residenceRentalMapper {
     public List<Map<String, Object>> findStudentRentalItemByResiStudentId(int residenceStudentId);
 
     // 대여 가능한 물품수
-    public int findAvailableCountByDetailedCategoryId(int detailedCategoryId);
+    public int findAvailableCountByItemName(String name);
 
     public residenceRentalItemDTO findItemDtoByItemId(int id);
+
+    // 대여 가능 물픔 번호
+    public int findRentalAvailableItemIdByItemId(int id);
 }

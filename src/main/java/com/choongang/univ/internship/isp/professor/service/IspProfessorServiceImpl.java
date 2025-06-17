@@ -6,6 +6,9 @@ import java.util.List;
 import java.util.Map;
 
 import com.choongang.univ.internship.isp.dto.InternshipExRelationDto;
+import com.choongang.univ.internship.isp.dto.IspInternshipStudentDto;
+import com.choongang.univ.internship.isp.dto.IspInternshipStudentScoreDto;
+import com.choongang.univ.internship.isp.dto.IspProfessorStudentScoreDto;
 import com.choongang.univ.internship.isp.dto.IspRecruitDto;
 import com.choongang.univ.portal.dto.DepartmentDto;
 import com.choongang.univ.portal.dto.StudentDto;
@@ -40,6 +43,9 @@ public class IspProfessorServiceImpl {
             List<Map<String,Object>> studentMap = getStudentList(recruitDto.getId());
             map.put("studentMap", studentMap);
 
+            List<Map<String,Object>> internList = getInternList(recruitDto.getId());
+            map.put("internList", internList);
+
             list.add(map);
         }
         return list;
@@ -60,6 +66,34 @@ public class IspProfessorServiceImpl {
             list.add(map);
         }
         return list;
+    }
+
+
+    // //////////////////////////////////////// 학점 입력 //////////////////////////////////////////
+
+
+    // 해당 실습에 실습생 리스트 가져오기
+    public List<Map<String, Object>> getInternList(int recruitId){
+        List<Map<String, Object>> list = new ArrayList<>();
+        List<IspInternshipStudentDto> internList = ispProfessorSqlMapper.getInternListByRecruitId(recruitId);
+        for(IspInternshipStudentDto intern : internList){
+            Map<String, Object> map = new HashMap<>();
+            StudentDto studentDto = ispProfessorSqlMapper.getStudentDtoByInternId(intern.getId());
+            String department = ispProfessorSqlMapper.getDepartmentByInternId(intern.getId());
+            IspInternshipStudentScoreDto internScore = ispProfessorSqlMapper.getInternStudentScoreByInternId(intern.getId());
+            IspInternshipStudentDto internshipStudentDto = ispProfessorSqlMapper.getInternDtoByInternId(intern.getId());
+            map.put("studentDto", studentDto);
+            map.put("department", department);
+            map.put("internScoreDto", internScore);
+            map.put("internshipStudentDto", internshipStudentDto);
+            list.add(map);
+        }
+        return list;
+    }
+
+    // 점수 입력하기
+    public void insertGrade (IspProfessorStudentScoreDto ispProfessorStudentScoreDto){
+        ispProfessorSqlMapper.insertGrade(ispProfessorStudentScoreDto);
     }
 
 }
