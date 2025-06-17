@@ -63,4 +63,17 @@ public class RestJobCareerStudentController {
         System.out.println(map);
         return map;
     }
+
+
+    @RequestMapping("recruitmentDetailPage")
+    public Map<String, Object> recruitmentDetailPage(
+        @RequestParam("recruitmentId") int recruitmentId
+    ) {
+        Map<String,Object> map = jobCareerStudentService.findRecruitmentDetailInfoById(recruitmentId);
+        System.out.println(map);
+        return map;
+    }
+
+
+
 }

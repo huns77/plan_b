@@ -137,8 +137,30 @@
         )
     </insert>
 
-    <select id="findRecruitmentDetailInfoById">
-        SELECT * FROM job_career_recruitment_posting WHERE id = #{recruitmentId}
+    <select id="findRecruitmentDetailInfoById" resultType="map">
+        SELECT
+            jcrp.*,
+            jcec.name AS company_name,
+            jcec.registration_number,
+            jcec.address AS company_original_address,
+            jcec.founded_year,
+            jcec.hompage_link,
+            jcmwc.name AS middle_cate_name,
+            jcmajorwc.name AS major_cate_name,
+            jcet.name AS employment_type_name,
+            jcct.type_name AS company_type_name,
+            jcims.middle_sector_name,
+            jcis.sector_name
+        FROM job_career_recruitment_posting jcrp
+        INNER JOIN job_career_external_company jcec ON jcrp.external_company_id = jcec.id
+        INNER JOIN job_career_recruitment_work_category jcrwc ON jcrp.id = jcrwc.recruitment_id
+        INNER JOIN job_career_middle_work_category jcmwc ON jcmwc.id = jcrwc.middle_work_category_id
+        INNER JOIN job_career_major_work_catgory jcmajorwc ON jcmajorwc.id = jcmwc.major_category_id
+        INNER JOIN job_career_employment_type jcet ON jcrp.employment_type_id = jcet.id
+        INNER JOIN job_career_company_type jcct ON jcct.id = jcec.company_type_id
+        INNER JOIN job_career_industry_middle_sector jcims ON jcims.id = jcec.industry_middle_sector_id
+        INNER JOIN job_career_industry_sector jcis ON jcis.id = jcims.sector_id
+        WHERE jcrp.id = #{recruitmentId}
     </select>
 
 
