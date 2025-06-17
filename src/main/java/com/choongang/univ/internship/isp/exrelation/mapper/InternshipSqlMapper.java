@@ -74,8 +74,10 @@ public interface InternshipSqlMapper {
     public int getRecruitPeopleByRecruitId(@Param("recruitId") int recruitId);
 
     // 업체번호와 실습번호로 실습의 만족도 평가 평균(int)
-    public int getRecruitAvgScoreByExRelationIdAndRecruitId(@Param("recruitId") int recruitId);
+    public Integer getRecruitAvgScoreByExRelationIdAndRecruitId(@Param("exRelationId")int exRelationId, @Param("recruitId") int recruitId);
 
+    // 평가했는지 여부 확인
+    public Boolean checkedHasEvaluationByExRelationIdAndRecruitId(@Param("exRelationId")int exRelationId, @Param("recruitId") int recruitId);
     
 
 
