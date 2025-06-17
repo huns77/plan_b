@@ -205,16 +205,67 @@
             });
         }
 
-
-
-
-
-
-
         function returnClassroomPage() {
             location.href=`/exRelation/lifeEduStudent/education/classroom?enrollmentId=${enrollmentId}&studentId=${studentId}`;
         }
-        
+
+        function getKoreanDayIndex(korDay) {
+    const map = { "일": 0, "월": 1, "화": 2, "수": 3, "목": 4, "금": 5, "토": 6 };
+    return map[korDay];
+}
+
+function formatDate(date) {
+    return `${date.getFullYear()}.${(date.getMonth() + 1).toString().padStart(2, "0")}.${date.getDate().toString().padStart(2, "0")}`;
+}
+
+function getAttendanceDate(startDateStr, sessionNo, dayOfWeekKor) {
+    const startDate = new Date(startDateStr); // 개강일
+    const startDay = startDate.getDay();
+    const targetDay = getKoreanDayIndex(dayOfWeekKor);
+
+    let firstClassDate = new Date(startDate);
+    firstClassDate.setDate(firstClassDate.getDate() + ((7 + targetDay - startDay) % 7));
+    firstClassDate.setDate(firstClassDate.getDate() + 7 * (sessionNo - 1));
+
+    return firstClassDate;
+}
+
+function showAttendanceList() {
+    fetch(`/api/exRelation/lifeEduStudent/getAttendance?enrollmentId=${enrollmentId}`)
+        .then(response => response.json())
+        .then(json => {
+            const container = document.getElementById("attendanceListBody");
+            container.innerHTML = "";
+
+            // console.log("👀 응답 구조 확인:", json);
+            json.forEach(item => {
+                const row = document.createElement("tr");
+                row.innerHTML = `
+                    <td>${item.sessionNo}차시</td>
+                    <td>${formatDate(new Date(item.date))}</td>
+                    <td>${item.dayOfWeek}</td>
+                    <td>${item.startTime} ~ ${item.endTime}</td>
+                    <td>${item.status}</td>
+                `;
+                container.appendChild(row);
+            });
+
+        })
+        .catch(error => {
+            console.error("출결 정보 불러오기 실패:", error);
+            alert("출결 정보를 불러오는 중 오류가 발생했습니다.");
+        });
+}
+
+
+
+        function clickAttendance() {
+            document.getElementById("attendanceListContainer").classList.remove("d-none");
+            document.getElementById("assignmentList").style.display = "none";
+            document.getElementById("examList").style.display = "none";
+            document.getElementById("evaluationList").style.display = "none";
+            showAttendanceList();
+        }
 
         function clickEvaluation() {
             document.getElementById("evaluationList").style.display = "block";
@@ -224,10 +275,8 @@
             document.getElementById("evaluationContentContainer").classList.remove("d-none");
             document.getElementById("evaluationEvaluationContainer").classList.remove("d-none");
             
-
             showEvaluationList();
         }
-        
 
         function clickExam() {
             document.getElementById("examList").style.display = "block";
@@ -277,7 +326,7 @@
                         <div class="col">
                             게시글
                         </div>
-                        <div class="col">
+                        <div class="col" onclick="clickAttendance()">
                             출결
                         </div>
                         <div class="col" onclick="clickAssignment()">
@@ -425,6 +474,29 @@
                             </div>
                         </div>
                     </div>
+
+                    <!-- 출결 -->
+                    <!-- 출결 목록 테이블 추가 -->
+                    <div class="row mt-2 d-none" id="attendanceListContainer">
+                        <div class="col">
+                            <table class="table table-bordered">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>차시</th>
+                                        <th>날짜</th>
+                                        <th>요일</th>
+                                        <th>시간</th>
+                                        <th>출결 상태</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="attendanceListBody">
+                                    <!-- JS로 채워짐 -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+
 
                 </div>
                 <div class="col-1"></div>
