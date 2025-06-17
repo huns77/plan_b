@@ -1,0 +1,37 @@
+package com.choongang.univ.barrierfree.linku.controller;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+
+import com.choongang.univ.barrierfree.linku.dto.LinkuNoticeDto;
+import com.choongang.univ.barrierfree.linku.service.LinkuServiceImpl;
+
+@Controller
+@RequestMapping("barrierFree/linku")
+public class NoticeController {
+
+    @Autowired
+    private LinkuServiceImpl linkuService;
+
+    @RequestMapping("noticePage")
+    public String noticePage(Model model) {
+
+    List<LinkuNoticeDto> noticeList = linkuService.getAllLinkuNotices();
+    model.addAttribute("notice", noticeList);
+
+        return "barrierFree/linku/noticePage";
+    }
+
+    @RequestMapping("noticeReadArticlePage")
+public String noticeReadArticlePage(@RequestParam("id") int id, Model model) {
+    LinkuNoticeDto notice = linkuService.getNoticeById(id);
+    model.addAttribute("notice", notice);
+    return "barrierFree/linku/noticeReadArticlePage";
+}
+
+}

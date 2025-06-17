@@ -22,6 +22,24 @@ public class InternshipController {
     @Autowired
     private ExRelationServiceImpl exRelationService;
 
+    // ///////////////////////////////////// 페이지 ////////////////////////////////
+
+    // 만족도 결과 페이지
+    @RequestMapping("internshipFeedback")
+    public String internshipFeedback(HttpSession session){
+        ExRelationDto exRelationDto = (ExRelationDto)session.getAttribute("exRelationLoginInfo");
+
+        if (exRelationDto == null) {
+            return "/portal/auth/login/exRelationLoginPage";  // 세션에 로그인 정보 없음
+        }
+
+        
+        return "/internship/isp/exrelation/internshipFeedback";
+    }
+
+
+
+
     // ////////////////////////////// 프로세스 /////////////////////////////////
 
     // 글 등록 프로세스

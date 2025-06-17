@@ -54,7 +54,7 @@
 
     /* 활성 탭 */
     .nav-tabs .nav-link.active {
-        color: #ffffff(0, 0, 0);
+        color: #000000;
         background-color: #c8c8c8; /* 활성 탭 배경 */
         border-color: #dee2e6 #dee2e6 #fff;
         border-radius: 8px 8px 0 0;
@@ -133,14 +133,97 @@
                         <div class="tab-content border border-top-0 rounded-bottom p-4 bg-white shadow-sm" id="rentalTabContent">
                             <!-- 대여중인 기기 -->
                             <div class="tab-pane fade show active" id="device-tab-pane" role="tabpanel" aria-labelledby="device-tab" tabindex="0">
-                                <p class="mb-0">현재 대여중인 기기 목록</p>
-                                <!-- 여기에 테이블 삽입 -->
+                                <p class="mb-0">현재 대여중인 기기 목록</p><br>
+                                    <!-- 여기에 테이블 삽입 -->
+
+                                    
+                                    <table class="table table-hover table-bordered text-center align-middle">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th scope="col">상태</th>
+                                                <th scope="col">대여번호</th>
+                                                <th scope="col">유형</th>
+                                                <th scope="col">기기번호</th>
+                                                <th scope="col">기기명</th>
+                                                <th scope="col">대여학생</th>
+                                                <th scope="col">대여시작일</th>
+                                                <th scope="col">반납예정일</th>
+                                                <th scope="col">반납처리</th>
+                                                <th scope="col">상세보기</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <!-- 여기에 Thymeleaf로 반복문 돌려서 데이터 뿌려주면 됨 -->
+                                            <tr th:each="rental : ${deviceList}">
+                                                <td>
+                                                    <span class="badge bg-primary" th:if="${rental.status == '대여중'}">대여중</span>
+                                                    <span class="badge bg-danger" th:if="${rental.status == '연체'}">연체</span>
+                                                </td>
+                                                <td th:text="${rental.rental_id}">1</td>
+                                                <td th:text="${rental.disabled_name}">청각보조</td>
+                                                <td th:text="${rental.equipment_id}">2</td>
+                                                <td th:text="${rental.category_name}">스마트워치</td>
+                                                <td th:text="${rental.student_name}">홍길동</td>
+                                                <td th:text="${rental.start_date}">2025-06-01</td>
+                                                <td th:text="${rental.end_date}">2025-06-10</td>
+                                                <td>
+                                                    <form th:action="@{/admin/barrierFree/rental/updateReturnedAt/{id}(id=${rental.rental_id})}" method="post">
+                                                        <button type="submit" class="btn btn-sm btn-secondary">반납</button>
+                                                    </form>
+                                                </td>
+                                                <td>
+                                                    <button type="button" class="btn btn-sm btn-outline-secondary"
+                                                            th:onclick="|location.href='@{/admin/barrierFree/detailForEquipment?(equipmentId=${rental.equipment_id})}'|">
+                                                        보기
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+
+
+
                             </div>
     
                             <!-- 대여중인 학생 -->
                             <div class="tab-pane fade" id="student-tab-pane" role="tabpanel" aria-labelledby="student-tab" tabindex="0">
-                                <p class="mb-0">기기를 대여 중인 학생 목록</p>
-                                <!-- 여기에 테이블 삽입 -->
+                                <p class="mb-0">기기를 대여 중인 학생 목록</p><br>
+                                    <table class="table table-bordered text-center align-middle">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th>상태</th>
+                                                <th>대여번호</th>
+                                                <th>이름</th>
+                                                <th>학과</th>
+                                                <th>학번</th>
+                                                <th>전화번호</th>
+                                                <th>대여시작일</th>
+                                                <th>반납예정일</th>
+                                                <th>연체일수</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr th:each="student : ${rentStudentList}">
+                                                <!-- 상태: 연체면 빨간색 -->
+                                                <td>
+                                                    <span class="badge bg-danger" th:if="${student.overdue_days > 0}">연체</span>
+                                                    <span class="badge bg-primary" th:unless="${student.overdue_days > 0}">대여중</span>
+                                                </td>
+                                                <td th:text="${student.rental_id}">대여번호</td>
+                                                <td th:text="${student.student_name}">이름</td>
+                                                <td th:text="${student.department_name}">학과</td>
+                                                <td th:text="${student.student_no}">학번</td>
+                                                <td th:text="${student.phone}">전화번호</td>
+                                                <td th:text="${#temporals.format(student.start_date, 'yyyy-MM-dd')}">시작일</td>
+                                                <td th:text="${#temporals.format(student.end_date, 'yyyy-MM-dd')}">반납예정일</td>
+                                                <td>
+                                                    <span th:if="${student.overdue_days > 0}" th:text="${student.overdue_days + '일'}"></span>
+                                                    <span th:unless="${student.overdue_days > 0}">-</span>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+
                             </div>
     
                             <!-- 대여제한 관리 -->

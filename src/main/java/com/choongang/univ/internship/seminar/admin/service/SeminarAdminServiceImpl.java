@@ -26,8 +26,8 @@ public class SeminarAdminServiceImpl {
         return seminarAdminSqlMapper.findSeminarByStatusList(statusList);
     }
     
-    public List<Map<String,Object>> attendedManagerList(){
-        return seminarAdminSqlMapper.attendedManagerList();
+    public List<Map<String,Object>> attendedManagerList(Integer seminarId){
+        return seminarAdminSqlMapper.attendedManagerList(seminarId);
     }
 
     public void updateStudentStatus(int seminarId, List<Map<String,Object>> list){
