@@ -42,9 +42,18 @@ public class BarrierfreeNoticeManagement {
 
     @RequestMapping("noticeManagement")
     public String notice(Model model,
+            HttpSession session,
             @RequestParam(value = "searchOption", required = false) String searchOption,
             @RequestParam(value = "searchWord", required = false) String searchWord,
             @RequestParam(value = "page", required = false, defaultValue = "1") int page) {
+
+        // 관리자 로그인 정보 확인
+        AdministrationDto administrationDto = (AdministrationDto) session.getAttribute("adminLoginInfo");
+        if (administrationDto == null) {
+            // 관리자 로그인 정보가 없다면 로그인 페이지로 리다이렉트
+            return "redirect:/portal/adminLoginPage"; // 관리자 로그인 페이지로 리다이렉트
+        }
+
         int pageSize = 10;
         int offset = (page - 1) * pageSize;
 
@@ -86,32 +95,44 @@ public class BarrierfreeNoticeManagement {
     }
 
     @RequestMapping("writeNotice")
-    public String writeNotice() {
+    public String writeNotice(HttpSession session) {
+
+        // 관리자 로그인 정보 확인
+        AdministrationDto administrationDto = (AdministrationDto) session.getAttribute("adminLoginInfo");
+        if (administrationDto == null) {
+            // 관리자 로그인 정보가 없다면 로그인 페이지로 리다이렉트
+            return "redirect:/portal/adminLoginPage"; // 관리자 로그인 페이지로 리다이렉트
+        }
 
         return "barrierfree/community/admin/writeNotice";
     }
 
-    @RequestMapping("writeNoticeProcess")
-    public String writeNoticeProcess(
-            HttpSession session,
-            @ModelAttribute BarrierfreeNoticeDto params,
-            @RequestParam("uploadFiles") List<MultipartFile> uploadFiles) {
+@RequestMapping("writeNoticeProcess")
+public String writeNoticeProcess(
+        HttpSession session,
+        @ModelAttribute BarrierfreeNoticeDto params,
+        @RequestParam("uploadFiles") List<MultipartFile> uploadFiles,
+        @RequestParam(value = "isTopNotice", defaultValue = "0") int isTopNotice) { // defaultValue를 사용하여 체크되지 않았을 때 0으로 설정
 
-        AdministrationDto administrationDto = (AdministrationDto)session.getAttribute("adminLoginInfo");
-        params.setAdminId(administrationDto.getId());
+    // 관리자 정보 가져오기
+    AdministrationDto administrationDto = (AdministrationDto) session.getAttribute("adminLoginInfo");
+    params.setAdminId(administrationDto.getId());
+    
+    // isTopNotice 값 설정 (1 또는 0)
+    params.setIsTopNotice(isTopNotice);  
 
-        try {
-            // 파일 저장 및 다운로드 링크 생성 포함
-            noticeService.registerNoticeWithAttachments(params, uploadFiles);
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-
-        return "redirect:/barrierFree/community/admin/noticeManagement";
+    try {
+        // 파일 저장 및 다운로드 링크 생성 포함
+        noticeService.registerNoticeWithAttachments(params, uploadFiles);
+    } catch (Exception e) {
+        e.printStackTrace();
     }
 
+    return "redirect:/admin/barrierFree/noticeManagement";
+}
+
     @RequestMapping("readNotice")
-        public String readNotice(Model model, @RequestParam("id") int id) {
+    public String readNotice(Model model, @RequestParam("id") int id) {
 
         List<NoticeAttachmentDto> attachmentList = noticeService.getAttachmentsByNoticeId(id);
 
@@ -145,14 +166,14 @@ public class BarrierfreeNoticeManagement {
         return "barrierFree/community/admin/updateNotice";
     }
 
-    @RequestMapping("updateNoticeProcess")
-    public String updateNoticeProcess(@ModelAttribute BarrierfreeNoticeDto params) {
+@RequestMapping("updateNoticeProcess")
+public String updateNoticeProcess(@ModelAttribute BarrierfreeNoticeDto params) {
+    // 서버에서 `params.getIsTopNotice()` 값 확인
+    System.out.println("isTopNotice value: " + params.getIsTopNotice());
 
-        noticeService.updateNotice(params);
-
-        return "redirect:/admin/barrierFree/readNotice?id=" + params.getId();
-    }
-
+    noticeService.updateNotice(params);
+    return "redirect:/admin/barrierFree/readNotice?id=" + params.getId();
+}
     @GetMapping("downloadNoticeFile")
     public ResponseEntity<Resource> downloadNoticeFile(
             @RequestParam("filePath") String filePath,

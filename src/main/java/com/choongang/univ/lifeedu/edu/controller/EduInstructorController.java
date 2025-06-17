@@ -91,4 +91,27 @@ public class EduInstructorController {
 
         return "lifeedu/edu/instructor/attendence";
     }
+
+    @RequestMapping("testPage")
+    public String testPage(
+        @RequestParam("sectionId") int sectionId, 
+        Model model
+    ) {
+        // 분반 정보 조회
+        LeLectureSectionDto sectionDto = leEduInstructorServiceImpl.getLectureSectionById(sectionId);
+        model.addAttribute("section", sectionDto);
+
+        // 시간 정보 조회
+        List<LeLectureTimeDto> timeList = leEduInstructorServiceImpl.getLectureTimeListBySectionId(sectionId);
+        model.addAttribute("timeList", timeList);
+
+        // 강의 정보
+        LeLectureDto lectureDto = leEduInstructorServiceImpl.getLectureById(sectionDto.getLectureId());
+        model.addAttribute("lecture", lectureDto);
+
+        // 총원
+        model.addAttribute("studentCount", leEduInstructorServiceImpl.getStudentCountBySectionId(sectionId));
+
+        return "lifeedu/edu/instructor/testPage";
+    }
 }

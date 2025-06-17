@@ -42,4 +42,8 @@ public interface BarrierfreeRentalSqlMapper {
     public void insertReview(@Param("rentalId") int rentalId, @Param("content") String content, @Param("rate") int rate);
 
     public List<Map<String, Object>> findCurrentRentalList();
+    
+    public void updateReturnedAt(@Param("rentalId") int rentalId);
+
+    public List<Map<String, Object>> findCurrentRentalStudentList();
 }
