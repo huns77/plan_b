@@ -2,11 +2,14 @@ package com.choongang.univ.job.idea.service;
 
 import java.util.List;
 
+import javax.management.RuntimeErrorException;
+
 import org.apache.ibatis.annotations.Param;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.choongang.univ.job.idea.dto.CategoryItemDto;
+import com.choongang.univ.job.idea.dto.IdeaCommentDto;
 import com.choongang.univ.job.idea.dto.IdeaDto;
 import com.choongang.univ.job.idea.mapper.IdeaCategoryMapper;
 import com.choongang.univ.job.idea.mapper.IdeaMapper;
@@ -36,10 +39,33 @@ public class IdeaServiceImpl {
         return ideaMapper.selectIdeaWithStudentById(ideaId); // 아이디어 + 학생 정보 조회
     }
     
-    
-    
-    
-    
-    
+    public void insertIdeaComment(IdeaCommentDto ideaCommentDto) {
+        ideaMapper.insertIdeaComment(ideaCommentDto);
+    }
+    public List<IdeaCommentDto> selectCommentListByIdeaId(int ideaId) {
+        return ideaMapper.selectCommentListByIdeaId(ideaId);
+    }
 
+    // 댓글 수정 기능
+    public void updateIdeaComment(IdeaCommentDto ideaCommentDto, int sessionStudentId){
+        // 1. commentId로 기존 댓글 하나 가져오기
+        IdeaCommentDto origin = ideaMapper.selectIdeaCommentById(ideaCommentDto.getCommentId());
+        if(origin.getStudentId()== sessionStudentId) {
+            ideaMapper.updateIdeaComment(ideaCommentDto);
+        }else {
+            throw new RuntimeException("댓글 수정 권한이 없습니다.");
+        }
+    }
+
+        public void deleteIdeaComment(IdeaCommentDto ideaCommentDto, int sessionStudentId){
+            // 1. 기존 댓글 1개 조회
+            IdeaCommentDto origin = ideaMapper.selectIdeaCommentById(ideaCommentDto.getCommentId());
+            // 2. 로그인한 사용자가 작성자인 경우에만 삭제
+            if(origin.getStudentId()== sessionStudentId) {
+                ideaMapper.deleteIdeaComment(sessionStudentId);
+            }else {
+                throw new RuntimeException("댓글 삭제 권한이 없습니다.");
+            }
+    }
 }
+    
