@@ -64,6 +64,10 @@ public class LeNoticeService {
         LeNoticeDto leNoticeDto = leNoticeMapper.findLeNoticeById(id);
         // 학생 불러와야지
         List<LeNoticeCommentDto> commentList = leNoticeMapper.findNoticeCommentListByNoticeId(id);
+        // for(LeNoticeCommentDto comment : commentList) {
+            
+        // }
+
         map.put("leNoticeDto", leNoticeDto);
         // 학생 map.put();
         map.put("commentList", commentList);
