@@ -26,6 +26,7 @@ import com.choongang.univ.internship.seminar.dto.InternshipCategoryDto;
 import com.choongang.univ.internship.seminar.dto.InternshipSeminarDto;
 import com.choongang.univ.internship.seminar.dto.InternshipSeminarRoomDto;
 import com.choongang.univ.internship.seminar.exrelation.service.SeminarExRelationServiceImpl;
+import com.choongang.univ.internship.seminar.student.service.SeminarListStudentService;
 import com.choongang.univ.portal.dto.AdministrationDto;
 import com.choongang.univ.portal.dto.ExRelationDto;
 
@@ -45,6 +46,8 @@ public class SeminarExRelationRestController {
     @Autowired
     private SeminarRoomImageServiceImpl seminarRoomImageServiceImpl;
 
+    @Autowired
+    private SeminarListStudentService seminarListStudentService;
 
     @PostMapping("seminarRegisters")
     public Map<String, Object> addSeminar(
@@ -138,7 +141,6 @@ public class SeminarExRelationRestController {
         if(ex == null){
             return List.of();
         }
-        
         return seminarExRelationServiceImpl.findSeminarByagencyId(ex.getId());
     }
 

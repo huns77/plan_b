@@ -93,6 +93,10 @@ public class JobReserveServiceImpl {
     public String getCollegeNameService(int id){
         return jobReserveSqlMapper.getCollegeDto(id);
     }
+
+    public List<String> getImgLinkService(int roomId){
+        return jobReserveSqlMapper.getImgLink(roomId);
+    }
   
 
 }

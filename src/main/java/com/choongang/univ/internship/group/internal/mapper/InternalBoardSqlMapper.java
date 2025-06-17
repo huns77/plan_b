@@ -1,0 +1,39 @@
+package com.choongang.univ.internship.group.internal.mapper;
+
+import java.util.List;
+
+import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
+
+import com.choongang.univ.internship.group.dto.GroupPrivateBoardDto;
+import com.choongang.univ.portal.dto.StudentDto;
+
+@Mapper
+public interface InternalBoardSqlMapper {
+
+
+    //
+    public List<GroupPrivateBoardDto> findArticleByGroupId(int groupId);
+
+    public List<GroupPrivateBoardDto> findAll();
+
+    public int createGroupArticle(GroupPrivateBoardDto groupPrivateBoardDto);
+
+    public int showCommentCountAtGroupList (int groupId);
+
+    public StudentDto findStudentById(@Param("id") int studentId);
+
+    public int increaseReadCount (int id);
+
+    public GroupPrivateBoardDto findArticleById (int id);
+
+    public void deleteGroupArticleById(int id);
+
+    public void updateGroupArticleById (GroupPrivateBoardDto groupPrivateBoardDto);
+
+    
+
+
+
+
+}

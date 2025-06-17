@@ -16,7 +16,7 @@ import com.choongang.univ.job.program.dto.JobProgramDto;
 import com.choongang.univ.job.program.dto.JobProgramGradeLevelDto;
 
 @Mapper
-public interface JobProgramMapper {
+public interface JobProgramAdminMapper {
 
     // 프로그램 분류 카테고리 가져오기
     public List<JobProgramCategoryDto> findAllCategories();

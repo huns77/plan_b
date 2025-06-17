@@ -23,4 +23,6 @@ public interface SeminarSqlMapper {
     public int seminarRoomCapacity(int id);
     
     public List<String> getReservedTimesByDate(String date);
+    
+    public int findCountSeminarStudent(Integer id);
 }

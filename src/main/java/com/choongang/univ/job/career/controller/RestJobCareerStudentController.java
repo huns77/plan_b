@@ -74,6 +74,15 @@ public class RestJobCareerStudentController {
         return map;
     }
 
+    @RequestMapping("plusReadCount")
+    public Map<String, Object> plusReadCount(
+        @RequestParam("recruitmentId") int recruitmentId
+    ) {
+        Map<String, Object> map = new HashMap<>();
+        jobCareerStudentService.plusReadCount(recruitmentId);
+        map.put("result", "success");
+        return map;
+    }
 
 
 }

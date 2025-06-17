@@ -41,4 +41,18 @@ public class AdminConsultService {
     public void updateState(int requestId, String newState){
         adminConsultMapper.updateState(requestId, newState);
     }
+
+    public void insertRejectProcess(int requestId, String newState, String comment){
+        CounselProcessDto dto = new CounselProcessDto();
+        dto.setCounselRequestId(requestId);
+        dto.setIsApproved(newState);
+        dto.setCounselorComment(comment);
+        dto.setCreatedAt(LocalDateTime.now());
+        adminConsultMapper.insertProcess(dto);
+        adminConsultMapper.updateCounselState(requestId, newState);
+    }
+
+    public List<Map<String, Object>> getConsultLogs(){
+        return adminConsultMapper.findAllconsultLogs();
+    }
 }

@@ -61,16 +61,29 @@ public class LeNoticeController {
         return "lifeedu/notice/readNoticePage";
     }
 
-    // 댓글 작성.. - 학생, 관리자
+    // 댓글 작성.. - 학생
     @RequestMapping("writeNoticeCommentProcess")
-    public String writeNoticeComment(@ModelAttribute LeNoticeCommentDto params) {
+    public String writeNoticeComment(Model model, @RequestParam("id") int id, @ModelAttribute LeNoticeCommentDto params) {
         
         leNoticeService.writeNoticeComment(params);
+        Map<String, Object> noticeData = leNoticeService.getLeNotice(id);
+        // 대학교의 학생불러옴.. 나중에 수정할것
+        // StudentDto studentDto = (StudentDto)session.getAttribute("studentLoginInfo");
+        model.addAttribute("noticeData", noticeData);
         
         return "lifeedu/notice/readNoticePage";
     }
 
-    // 댓글 삭제.. - 작성자(학생), 관리자
+    // // 댓글 작성 - 관리자
+    // @RequestMapping("writeNoticeCommentProcess")
+    // public String writeNoticeComment(@ModelAttribute LeNoticeCommentDto params) {
+        
+    //     leNoticeService.writeNoticeComment(params);
+        
+    //     return "lifeedu/notice/readNoticePage";
+    // }
+
+    // 댓글 삭제.. - 작성자(학생)
     @RequestMapping("deleteNoticeComment")
     public String deleteNoticeComment(@RequestParam("id")int id) {
 
@@ -78,6 +91,15 @@ public class LeNoticeController {
 
         return "redirect:/exRelation/lifeEduStudent/readNotice";
     }
+
+    // // 댓글 삭제 - 관리자
+    // @RequestMapping("deleteNoticeComment")
+    // public String deleteNoticeComment(@RequestParam("id")int id) {
+
+    //     leNoticeService.deleteNoticeComment(id);
+
+    //     return "redirect:/exRelation/lifeEduStudent/readNotice";
+    // }
 
     // // 모든 댓글 삭제 - 관리자
     // @RequestMapping("deleteNoticeCommentEvery")
@@ -88,7 +110,7 @@ public class LeNoticeController {
     //     return "redirect:/exRelation/lifeEduStudent/readNotice";
     // }
     
-    // 댓글 수정 - 작성자(학생), 관리자
+    // 댓글 수정 - 작성자(학생)
     @RequestMapping("updateNoticeComment")
     public String updateNoticeComment(@ModelAttribute LeNoticeCommentDto params) {
         
@@ -96,5 +118,14 @@ public class LeNoticeController {
 
         return "redirect:/exRelation/lifeEduStudent/readNotice?id=" + params.getId();
     }
+
+    // // 댓글 수정 - 관리자
+    // @RequestMapping("updateNoticeComment")
+    // public String updateNoticeComment(@ModelAttribute LeNoticeCommentDto params) {
+        
+    //     leNoticeService.updateNoticeComment(params);
+
+    //     return "redirect:/exRelation/lifeEduStudent/readNotice?id=" + params.getId();
+    // }
 
 }
