@@ -3,10 +3,21 @@ package com.choongang.univ.job.consult.mapper;
 import java.util.List;
 
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 
 import com.choongang.univ.job.consult.dto.AdminConsultListDto;
+import com.choongang.univ.job.consult.dto.CounselProcessDto;
+import com.choongang.univ.job.consult.dto.CounselRequestSaveDto;
 
 @Mapper
 public interface AdminConsultMapper {
     public List<AdminConsultListDto> selectAllAdminConsultList();
+    public CounselRequestSaveDto findById(int id);
+    //승인처리
+    public void insertProcess(CounselProcessDto dto);
+    public void updateState(@Param("requestId") int requestId, @Param("newState") String newState);
+
+    //반려처리
+    public CounselProcessDto findLatestProcessByRequestId(int requestId);
+    public void updateCounselState(@Param("requestId") int requestId, @Param("newState") String newState);
 }

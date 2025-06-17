@@ -14,6 +14,8 @@ import com.choongang.univ.lifeedu.edu.dto.LeStudentDto;
 import com.choongang.univ.lifeedu.market.dto.LeMarketArticleDto;
 import com.choongang.univ.lifeedu.market.dto.LeMarketTradeArticleDto;
 import com.choongang.univ.lifeedu.market.service.LeMarketTradeArticleService;
+import com.choongang.univ.portal.dto.ExRelationDto;
+import com.choongang.univ.portal.dto.StudentDto;
 
 import jakarta.servlet.http.HttpSession;
 
@@ -26,13 +28,22 @@ public class LeMarketTradeController {
 
     // 판매게시글
     @RequestMapping("")
-    public String tradeMainPage(Model model) {
-
+    public String tradeMainPage(HttpSession session, Model model) {
+       
         List<Map<String, Object>> articleList = articleService.getArticleList();
+
+        // 승원님
+        // ExRelationDto exRelationDto = (ExRelationDto)session.getAttribute("exRelationLoginInfo");
+        // LeStudentDto leStudentDto = articleService.getStudent(exRelationDto);
+    
+
+    
         for(Map<String, Object> xxx: articleList){
 
         }
         model.addAttribute("articleList", articleList);
+        // 승원님
+        // model.addAttribute("leStudentDto", leStudentDto);
 
         return "lifeedu/market/tradeMainPage";
     }

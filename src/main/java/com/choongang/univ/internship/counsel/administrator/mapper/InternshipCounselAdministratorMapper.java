@@ -2,6 +2,7 @@ package com.choongang.univ.internship.counsel.administrator.mapper;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -45,7 +46,11 @@ public void deletePlaceimageByPlaceId(int placeId);
 public void updateCounselPlace(InternshipCounselPlaceDto internshipCounselPlaceDto);
 public void updateCounselPlace1(InternshipCounselPlaceDto internshipCounselPlaceDto);
 public void deletePlace(int placeId);
-public List<InternshipCounselPlaceDto> findCounselPlaceList();
+public List<InternshipCounselPlaceDto> findCounselPlaceList(int counselTimeId);
 public void registerChoicePlace(InternshipChoiceCounselPlaceDto internshipChoiceCounselPlaceDto);
 public void updateCounselSuccess(int counselId );
+public void registerChoiceReason(InternshipCounselChangeReasonDto internshipCounselChangeReasonDto);
+public InternshipCounselPlaceDto findCounselPlaceByCounselId(int counselId);
+public List<Map<String,Object>> findSeminar(int studentId);
+public List<Map<String,Object>> findIsp(int studentId);
 }

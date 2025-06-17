@@ -9,10 +9,15 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.choongang.univ.lifeedu.edu.dto.LeAnswerSubmissionDto;
+import com.choongang.univ.lifeedu.edu.dto.LeAssignmentDto;
+import com.choongang.univ.lifeedu.edu.dto.LeAssignmentSubmissionDto;
 import com.choongang.univ.lifeedu.edu.dto.LeEnrollmentDto;
 import com.choongang.univ.lifeedu.edu.dto.LeExamDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLectureDto;
+import com.choongang.univ.lifeedu.edu.dto.LeLectureEvaluationAnswerDto;
+import com.choongang.univ.lifeedu.edu.dto.LeLectureEvaluationQuestionDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLectureSectionDto;
+import com.choongang.univ.lifeedu.edu.dto.LeLectureTimeDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLecturerDto;
 import com.choongang.univ.lifeedu.edu.dto.LePaymentDto;
 import com.choongang.univ.lifeedu.edu.dto.LeQuestionDto;
@@ -38,11 +43,13 @@ public class LeEduStudentServiceImpl {
             LeLectureSectionDto leLectureSectionDto = leEduStudentSqlMapper.findLectureSectionById(leEnrollmentDto.getLectureSectionId());
             LeLectureDto leLectureDto = leEduStudentSqlMapper.findLectureById(leLectureSectionDto.getLectureId());
             LeLecturerDto leLecturerDto = leEduStudentSqlMapper.findLecturerById(leLectureDto.getLecturerId());
+            List<LeLectureTimeDto> leLectureTimeList = leEduStudentSqlMapper.findLectureTimeByLectureSectionId(leLectureSectionDto.getId());
 
             map.put("leEnrollmentDto", leEnrollmentDto);
             map.put("leLectureSectionDto", leLectureSectionDto);
             map.put("leLectureDto", leLectureDto);
             map.put("leLecturerDto", leLecturerDto);
+            map.put("leLectureTimeList", leLectureTimeList);
 
             dataList.add(map);
         }
@@ -63,12 +70,14 @@ public class LeEduStudentServiceImpl {
             LeLectureDto leLectureDto = leEduStudentSqlMapper.findLectureById(leLectureSectionDto.getLectureId());
             LeLecturerDto leLecturerDto = leEduStudentSqlMapper.findLecturerById(leLectureDto.getLecturerId());
             LePaymentDto lePaymentDto = leEduStudentSqlMapper.findPaymentByEnrollmentId(leEnrollmentDto.getId());
+            List<LeLectureTimeDto> leLectureTimeList = leEduStudentSqlMapper.findLectureTimeByLectureSectionId(leLectureSectionDto.getId());
 
             map.put("leEnrollmentDto", leEnrollmentDto);
             map.put("leLectureSectionDto", leLectureSectionDto);
             map.put("leLectureDto", leLectureDto);
             map.put("leLecturerDto", leLecturerDto);
             map.put("lePaymentDto", lePaymentDto);
+            map.put("leLectureTimeList", leLectureTimeList);
 
             dataList.add(map);
         }
@@ -88,11 +97,13 @@ public class LeEduStudentServiceImpl {
             LeLectureSectionDto leLectureSectionDto = leEduStudentSqlMapper.findLectureSectionById(leEnrollmentDto.getLectureSectionId());
             LeLectureDto leLectureDto = leEduStudentSqlMapper.findLectureById(leLectureSectionDto.getLectureId());
             LeLecturerDto leLecturerDto = leEduStudentSqlMapper.findLecturerById(leLectureDto.getLecturerId());
+            List<LeLectureTimeDto> leLectureTimeList = leEduStudentSqlMapper.findLectureTimeByLectureSectionId(leLectureSectionDto.getId());
 
             map.put("leEnrollmentDto", leEnrollmentDto);
             map.put("leLectureSectionDto", leLectureSectionDto);
             map.put("leLectureDto", leLectureDto);
             map.put("leLecturerDto", leLecturerDto);
+            map.put("leLectureTimeList", leLectureTimeList);
 
             dataList.add(map);
         }
@@ -365,8 +376,55 @@ public class LeEduStudentServiceImpl {
     }
 
     // 시험 id로 수강 정보 가져오기
-    public LeEnrollmentDto getEnrollmentData(int examId) {
+    public LeEnrollmentDto getEnrollmentDataByExamId(int examId) {
         return leEduStudentSqlMapper.findEnrollmentByExamId(examId);
     }
 
+    // 과목 별 과제 목록 가져오기
+    public List<LeAssignmentDto> getLectureAssignmentList(int enrollmentId) {
+        return leEduStudentSqlMapper.findLectureAssignmenList(enrollmentId);
+    }
+
+    // 과제 페이지에서의 과목 정보 가져오기
+    public Map<String, Object> getAssignmentLectureData(int id) {
+        Map<String, Object> map = new HashMap<>();
+        
+        LeAssignmentDto leAssignmentDto = leEduStudentSqlMapper.findAssignmentById(id);
+        LeLectureSectionDto leLectureSectionDto = leEduStudentSqlMapper.findLectureSectionById(leAssignmentDto.getLectureSectionId());
+        LeLectureDto leLectureDto = leEduStudentSqlMapper.findLectureById(leLectureSectionDto.getLectureId());
+        LeLecturerDto leLecturerDto = leEduStudentSqlMapper.findLecturerById(leLectureDto.getLecturerId());
+
+        map.put("leAssignmentDto", leAssignmentDto);
+        map.put("leLectureSectionDto", leLectureSectionDto);
+        map.put("leLectureDto", leLectureDto);
+        map.put("leLecturerDto", leLecturerDto);
+
+        return map;
+    }
+
+    // 과제 제출
+    public void insertAssignmentAnswer(LeAssignmentSubmissionDto leAssignmentSubmissionDto) {
+        leEduStudentSqlMapper.insertAssignmentAnswer(leAssignmentSubmissionDto);
+    }
+
+    // 시험 id로 수강 정보 가져오기
+    public LeEnrollmentDto getEnrollmentDataByAssignmentId(int assignmentId) {
+        return leEduStudentSqlMapper.findEnrollmentByAssignmentId(assignmentId);
+    }
+
+    // 강의 id로 해당 설문 리스트 가져오기
+    public List<LeLectureEvaluationQuestionDto> getLectureEvaluationQuestionList(int enrollmentId) {
+        return leEduStudentSqlMapper.findLectureEvaluationQuestionByEnrollmentId(enrollmentId);
+    }
+
+    // 강의 id로 해당 설문 리스트 중 텍스트 부분 가져오기
+    public LeLectureEvaluationQuestionDto getLectureEvaluationQuestionText(int enrollmentId) {
+        return leEduStudentSqlMapper.findLectureEvaluationQuestionTextByEnrollmentId(enrollmentId);
+    }
+
+    // 설문 제출
+    public void insertLectureEvaluationAnswers(List<LeLectureEvaluationAnswerDto> list) {
+        leEduStudentSqlMapper.insertLectureEvaluationAnswers(list);
+    }
+    
 }

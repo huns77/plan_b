@@ -6,10 +6,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.choongang.univ.residence.community.dto.ResidenceCommunityAllArticleLogDto;
+import com.choongang.univ.residence.community.dto.ResidenceCommunityAllCommentOnArticleLogDto;
 import com.choongang.univ.residence.community.dto.ResidenceCommunityArticleOf1stBoardDto;
 import com.choongang.univ.residence.community.dto.ResidenceCommunityArticleOf2ndBoardDto;
 import com.choongang.univ.residence.community.dto.ResidenceCommunityArticleOf3rdBoardDto;
 import com.choongang.univ.residence.community.dto.ResidenceCommunityBoardDto;
+import com.choongang.univ.residence.community.dto.ResidenceCommunityCommentOf1stBoardDto;
+import com.choongang.univ.residence.community.dto.ResidenceCommunityCommentOf2ndBoardDto;
+import com.choongang.univ.residence.community.dto.ResidenceCommunityCommentOf3rdBoardDto;
 import com.choongang.univ.residence.community.mapper.ResidenceCommunitySqlMapper;
 
 @Service
@@ -159,6 +163,139 @@ public class ResidenceCommunityService {
     public void deleteArticleOn3rdBoardByArticleId(int articleId) {
 
         residenceCommunitySqlMapper.deleteArticleOn3rdBoardByArticleId(articleId);
+
+    }
+
+    public void writeCommentOnArticleOn1stBoard(ResidenceCommunityCommentOf1stBoardDto residenceCommunityCommentOf1stBoardDto) {
+
+        residenceCommunitySqlMapper.writeCommentOnArticleOn1stBoard(residenceCommunityCommentOf1stBoardDto);
+
+    }
+
+    public void writeCommentOnArticleOn2ndBoard(ResidenceCommunityCommentOf2ndBoardDto residenceCommunityCommentOf2ndBoardDto) {
+
+        residenceCommunitySqlMapper.writeCommentOnArticleOn2ndBoard(residenceCommunityCommentOf2ndBoardDto);
+
+    }
+
+    public void writeCommentOnArticleOn3rdBoard(ResidenceCommunityCommentOf3rdBoardDto residenceCommunityCommentOf3rdBoardDto) {
+
+        residenceCommunitySqlMapper.writeCommentOnArticleOn3rdBoard(residenceCommunityCommentOf3rdBoardDto);
+
+    }
+
+    public void writeLogAboutCommentOnArticle(ResidenceCommunityAllCommentOnArticleLogDto residenceCommunityAllCommentOnArticleLogDto) {
+
+        residenceCommunitySqlMapper.writeLogAboutCommentOnArticle(residenceCommunityAllCommentOnArticleLogDto);
+
+    }
+
+    public void updateCommentOfCommentIdOnArticleOn1stBoardWhenItIsMainComment(int id) {
+
+        residenceCommunitySqlMapper.updateCommentOfCommentIdOnArticleOn1stBoardWhenItIsMainComment(id);
+
+    }
+
+    public void updateCommentOfCommentIdOnArticleOn1stBoardWhenItIsCommentOfComment(int id, int commentId) {
+
+        residenceCommunitySqlMapper.updateCommentOfCommentIdOnArticleOn1stBoardWhenItIsCommentOfComment(id, commentId);
+
+    }
+
+    public void updateCommentOfCommentIdOnArticleOn2ndBoardWhenItIsMainComment(int id) {
+
+        residenceCommunitySqlMapper.updateCommentOfCommentIdOnArticleOn2ndBoardWhenItIsMainComment(id);
+
+    }
+
+    public void updateCommentOfCommentIdOnArticleOn2ndBoardWhenItIsCommentOfComment(int id, int commentId) {
+
+        residenceCommunitySqlMapper.updateCommentOfCommentIdOnArticleOn2ndBoardWhenItIsCommentOfComment(id, commentId);
+
+    }
+
+    
+    public void updateCommentOfCommentIdOnArticleOn3rdBoardWhenItIsMainComment(int id) {
+
+        residenceCommunitySqlMapper.updateCommentOfCommentIdOnArticleOn3rdBoardWhenItIsMainComment(id);
+
+    }
+
+    public void updateCommentOfCommentIdOnArticleOn3rdBoardWhenItIsCommentOfComment(int id, int commentId) {
+
+        residenceCommunitySqlMapper.updateCommentOfCommentIdOnArticleOn3rdBoardWhenItIsCommentOfComment(id, commentId);
+
+    }
+
+    public List<ResidenceCommunityCommentOf1stBoardDto> get1stBoardCommentListOnArticle(int articleId) {
+
+        return residenceCommunitySqlMapper.get1stBoardCommentListOnArticle(articleId);
+
+    }
+
+    public List<ResidenceCommunityCommentOf2ndBoardDto> get2ndBoardCommentListOnArticle(int articleId) {
+
+        return residenceCommunitySqlMapper.get2ndBoardCommentListOnArticle(articleId);
+
+    }
+
+    public List<ResidenceCommunityCommentOf3rdBoardDto> get3rdBoardCommentListOnArticle(int articleId) {
+
+        return residenceCommunitySqlMapper.get3rdBoardCommentListOnArticle(articleId);
+
+    }
+
+    public ResidenceCommunityCommentOf1stBoardDto getCommentDtoOn1stBoardByBoardIdAndArticleIdAndCommentId(int articleId, int commentId) {
+
+        return residenceCommunitySqlMapper.getCommentDtoOn1stBoardByBoardIdAndArticleIdAndCommentId(articleId, commentId);
+
+    }
+
+    public ResidenceCommunityCommentOf2ndBoardDto getCommentDtoOn2ndBoardByBoardIdAndArticleIdAndCommentId(int articleId, int commentId) {
+
+        return residenceCommunitySqlMapper.getCommentDtoOn2ndBoardByBoardIdAndArticleIdAndCommentId(articleId, commentId);
+
+    }
+
+    public ResidenceCommunityCommentOf3rdBoardDto getCommentDtoOn3rdBoardByBoardIdAndArticleIdAndCommentId(int articleId, int commentId) {
+
+        return residenceCommunitySqlMapper.getCommentDtoOn3rdBoardByBoardIdAndArticleIdAndCommentId(articleId, commentId);
+
+    }
+
+    public void editCommentContentOnArticleByCommentIdOn1stBoard(ResidenceCommunityCommentOf1stBoardDto residenceCommunityCommentOf1stBoardDto) {
+
+        residenceCommunitySqlMapper.editCommentContentOnArticleByCommentIdOn1stBoard(residenceCommunityCommentOf1stBoardDto);
+
+    }
+
+    public void editCommentContentOnArticleByCommentIdOn2ndBoard(ResidenceCommunityCommentOf2ndBoardDto residenceCommunityCommentOf2ndBoardDto) {
+
+        residenceCommunitySqlMapper.editCommentContentOnArticleByCommentIdOn2ndBoard(residenceCommunityCommentOf2ndBoardDto);
+
+    }
+
+    public void editCommentContentOnArticleByCommentIdOn3rdBoard(ResidenceCommunityCommentOf3rdBoardDto residenceCommunityCommentOf3rdBoardDto) {
+
+        residenceCommunitySqlMapper.editCommentContentOnArticleByCommentIdOn3rdBoard(residenceCommunityCommentOf3rdBoardDto);
+
+    }
+
+    public void deleteCommentOnArticleOn1stBoard(int commentId) {
+
+        residenceCommunitySqlMapper.deleteCommentOnArticleOn1stBoard(commentId);
+
+    }
+
+    public void deleteCommentOnArticleOn2ndBoard(int commentId) {
+
+        residenceCommunitySqlMapper.deleteCommentOnArticleOn2ndBoard(commentId);
+
+    }
+
+    public void deleteCommentOnArticleOn3rdBoard(int commentId) {
+
+        residenceCommunitySqlMapper.deleteCommentOnArticleOn3rdBoard(commentId);
 
     }
 

@@ -11,6 +11,6 @@ public class BarrierfreeNoticeDto {
     private String title;
     private String content;
     private int readCount;
-    private boolean isTopNotice;
+    private int isTopNotice;
     private LocalDateTime createdAt;
 }

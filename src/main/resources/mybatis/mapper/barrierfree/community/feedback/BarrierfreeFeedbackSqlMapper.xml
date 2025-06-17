@@ -45,16 +45,11 @@
         </where>
     </select>
 
-    <!-- 장애학생 조회 -->
-    <select id="findDisabilityStudentById" parameterType="int" resultType="com.choongang.univ.barrierfree.register.dto.BfRegisterDisabilityStudentDto">
-        SELECT * FROM bf_register_disability_student WHERE id = #{id}
-    </select>
-
-    <select id="findDisabilityStudentByStudentId" resultType="com.choongang.univ.barrierfree.register.dto.BfRegisterDisabilityStudentDto">
-        SELECT *
-        FROM bf_register_disability_student
-        WHERE find_std_id = #{studentId}
-    </select>
+    <update id="updateFeedbackTitleAndContent" parameterType="com.choongang.univ.barrierfree.community.feedback.dto.BarrierfreeFeedbackDto">
+        UPDATE bf_feedback
+        SET title = #{title}, content = #{content}
+        WHERE id = #{id}
+    </update>
 
     <!-- 일반 학생 이름 조회 -->
     <select id="findStudentById" parameterType="int" resultType="com.choongang.univ.portal.dto.StudentDto">
@@ -100,8 +95,8 @@
     </select>
 
     <insert id="insertAnswer" parameterType="com.choongang.univ.barrierfree.community.feedback.dto.BarrierfreeFeedbackAnswer">
-        INSERT INTO bf_answer (feedback_id, content, created_at)
-        VALUES (#{feedbackId}, #{content}, NOW())
+        INSERT INTO bf_answer (feedback_id, content, admin_id, created_at)
+        VALUES (#{feedbackId}, #{content}, #{adminId}, NOW())
     </insert>
 
     <delete id="deleteAnswerById" parameterType="int">
@@ -113,5 +108,9 @@
         SET content = #{content}, created_at = NOW()
         WHERE id = #{id}
     </update>
+
+    <delete id="deleteFeedback" parameterType="int">
+        DELETE FROM bf_feedback WHERE id = #{id}
+    </delete>
 
 </mapper>
