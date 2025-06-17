@@ -51,4 +51,8 @@ public class AdminConsultService {
         adminConsultMapper.insertProcess(dto);
         adminConsultMapper.updateCounselState(requestId, newState);
     }
+
+    public List<Map<String, Object>> getConsultLogs(){
+        return adminConsultMapper.findAllconsultLogs();
+    }
 }
