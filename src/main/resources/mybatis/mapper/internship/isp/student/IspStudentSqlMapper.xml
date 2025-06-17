@@ -56,4 +56,75 @@
         WHERE s.id = #{studentId} AND iis.recruit_id = #{recruitId}
     </select>
 
+
+<!-- /////////////////////////////////////////// 학점 ///////////////////////////////////////// -->
+
+
+    <!-- 내가 선발된 실습모집정보(리스트) -->
+    <select id="getMyInternshipList">
+        SELECT ir.* FROM isp_recruit ir
+        INNER jOIN isp_internship_student iis ON ir.id = iis.recruit_id
+        WHERE iis.student_id = #{studentId}
+    </select>
+
+    <!-- 실습정보(dto) -->
+    <select id="getRecruitDtoByRecruitId">
+        SELECT * FROM isp_recruit ir
+        WHERE ir.id = #{recruitId}
+    </select>
+
+    <!-- 기관정보(dto) -->
+    <select id="getExRelationDtoByRecruitId">
+        SELECT * FROM isp_ex_relation ier 
+        INNER JOIN isp_recruit ir ON ir.ex_relation_id = ier.ex_relation_id
+        WHERE ir.id = #{recruitId}
+    </select>
+
+    <!-- 지도교수정보(dto) -->
+    <select id="getProfDtoByRecruitId">
+        SELECT p.* FROM isp_recruit ir 
+        INNER JOIN professor p ON p.id = ir.professor_id
+        INNER JOIN department d ON d.id = p.department_id
+        INNER JOIN isp_professor_student_score ipss ON ipss.professor_id
+        WHERE ir.id = #{recruitId}
+    </select>
+
+    <!-- 지도교수전공(String) -->
+    <select id="getProfMajorByRecruitId">
+        SELECT d.name FROM isp_recruit ir 
+        INNER JOIN professor p ON p.id = ir.professor_id
+        INNER JOIN department d ON d.id = p.department_id
+        INNER JOIN isp_professor_student_score ipss ON ipss.professor_id
+        WHERE ir.id = #{recruitId}
+    </select>
+
+    <!-- 학점(dto) -->
+    <select id="getGradeByRecruitId">
+        SELECT ipss.* FROM isp_recruit ir 
+        INNER JOIN professor p ON p.id = ir.professor_id
+        INNER JOIN department d ON d.id = p.department_id
+        INNER JOIN isp_professor_student_score ipss ON ipss.professor_id
+        WHERE ir.id = #{recruitId}
+    </select>
+
+
+    <!-- 년도필터를 위한 년도추출 -->
+    <select id="getAllRecruitEndYear">
+        SELECT DISTINCT YEAR(ir.end_date) AS year
+        FROM isp_recruit ir
+        JOIN isp_application ia ON ir.id = ia.recruit_id
+        JOIN isp_student_application isa ON ia.student_application_id = isa.id
+        JOIN isp_internship_student iis ON isa.student_id = iis.student_id
+        WHERE isa.student_id = #{studentId} AND ir.progress = '실습종료'
+        ORDER BY year DESC;
+    </select>
+
+    <!-- 실습글 종료년도 맞춰서 불러오기 -->
+    <select id="getRecruitEndYearByYearAndStudentId">
+        SELECT ir.* FROM isp_recruit ir
+        INNER jOIN isp_internship_student iis ON ir.id = iis.recruit_id
+        WHERE iis.student_id = #{studentId} AND YEAR(ir.end_date) = #{year}
+    </select>
+
+
 </mapper>

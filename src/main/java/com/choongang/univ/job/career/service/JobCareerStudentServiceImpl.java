@@ -122,6 +122,11 @@ public class JobCareerStudentServiceImpl {
         return jobCareerStudentMapper.findRecruitmentDetailInfoById(recruitmentId);
     }
 
+    // 조회수 증가
+    public void plusReadCount(int recruitmentId) {
+        jobCareerStudentMapper.plusReadCount(recruitmentId);
+    }
+
 
 
     // 이거는 날짜 T나오는거 삭제하려고 적어둠.. 파라미터로 날짜값 받는 코드 추가해야할 거 같음..

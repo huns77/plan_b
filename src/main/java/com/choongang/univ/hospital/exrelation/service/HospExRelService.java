@@ -8,7 +8,9 @@ import java.util.List;
 
 public interface HospExRelService {
     List<HospPtDto> getWaitingPTList();
-    List<HospPtWithStudentDto> getWaitingHospPTStudentList();
+    List<HospPtWithStudentDto> getWaitingAndTreatHospPtStudentList();
+
+    List<HospPtWithStudentDto> getWaitingHospPtStudentList();
 
     List<HospPtDetailDto> getPersonalChart(int stdId);
 
