@@ -36,37 +36,210 @@
 
 <body>
     <div class="container-fluid min-vh-100 d-flex flex-column" style="width: 1440px; margin: 0 auto;">
-
-        <!-- Topbar (전체 너비) -->
-        <div>
-            <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
+        <!-- Topbar -->
+        <div class="row gx-0">
+            <div class="col-12">
+                <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
+            </div>
         </div>
 
-        <!-- Body (1440px 제한) -->
-        <div class="body-wrapper flex-grow-1 mt-3">
-            <div class="row gx-0">
-                <!-- Sidebar -->
-                <div class="col-2">
-                    <div th:replace="~{barrierfree/common/disSidebar::sideNavi}"></div>
-                </div>
 
-                <!-- Main content -->
-                <div class="col-10 mt-4">
-                    <div class="container mt-5">
-                       예약 현황 띄우기
+        <!-- Body -->
+        <div class="row gx-0">
+            <!-- Sidebar -->
+            <div class="col-2">
+                <div th:replace="~{barrierfree/common/disSidebar::sideNavi}"></div>
+            </div>
+
+            <!-- Main content -->
+            <!-- 대여내역 테이블 스타일 통일 + 후기 버튼 처리 -->
+            <div class="col-10 p-4">
+                <h4 class="mt-4 mb-3 fw-bold">나의 상담 현황</h4>
+                <table class="table text-center align-middle" style="border: 1px solid #dee2e6;">
+                    <thead style="background-color: #002375;">
+                        <tr>
+                            <th>상담사</th>
+                            <th>상담 분야</th>
+                            <th>상담 날짜</th>
+                            <th>상담 시간</th>
+                            <th>상태</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- 반복문 돌리기th:if="${item.status != '상담 완료'}" -->
+                        <tr th:each="item : ${reservationList}" th:if="${item.name != '상담완료' and item.name != '취소'}">
+                            <td th:text="${item.counselor_name}">상담사 이름</td>
+                            <td th:text="${item.counselor_type_name}">상담 분야</td>
+                            <td th:text="${item.schedule_date}">2025-06-20</td>
+                            <td th:text="${item.start_time + ' ~ ' + item.end_time}">10:00 ~ 11:00</td>
+                            <td th:text="${item.name}">예약 상태</td>
+                        </tr>
+                        <!-- <tr th:if="${#lists.select(reservationList, i -> i.status != '상담 완료').isEmpty()}">
+                            <td colspan="5" class="text-muted">예정된 상담이 없습니다.</td>
+                        </tr> -->
+                    </tbody>
+                </table>
+
+                <h4 class="mt-5 mb-3 fw-bold">과거 이용 내역</h4>
+                <table class="table text-center align-middle" style="border: 1px solid #dee2e6;">
+                    <thead style="background-color: #002f9e;">
+                        <tr>
+                            <th>상담사</th>
+                            <th>상담 분야</th>
+                            <th>상담 날짜</th>
+                            <th>상담 시간</th>
+                            <th>상태</th>
+                            <th>내 후기</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- 넣기 -->
+                        <tr th:each="item : ${reservationList}"
+                            th:if="${item.name == '상담완료' || item.name == '취소' || item.name=='노쇼'}">
+                            <td th:text="${item.counselor_name}">상담사 이름</td>
+                            <td th:text="${item.counselor_type_name}">상담 분야</td>
+                            <td th:text="${item.schedule_date}">2025-06-20</td>
+                            <td th:text="${item.start_time + ' ~ ' + item.end_time}">10:00 ~ 11:00</td>
+                            <td th:text="${item.name}">예약 상태</td>
+                            <!-- <td th:text="${item.id}"></td> -->
+                            <td>
+                                <button type="button" class="btn btn-sm btn-primary reviewModalBtn"
+                                    th:data-id="${item.id}" th:if="${item.name == '상담완료'}">
+                                    <!-- id는 예약 아이디나 고유값 -->
+                                    후기 작성
+                                </button>
+                                <span th:if="${item.name != '상담완료'}">-</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <!-- 상담 후기 모달 -->
+            <div class="modal fade" id="consultingReviewModal" tabindex="-1"
+                aria-labelledby="consultingReviewModalLabel" aria-hidden="true">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="consultingReviewModalLabel">상담 후기 작성</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
+                        </div>
+
+                        <div class="modal-body">
+                            <div class="mb-3">
+                                <label for="consultingReviewStarscore" class="form-label">별점</label>
+                                <select class="form-select" id="consultingReviewStarscore">
+                                    <option value="" disabled selected>별점을 선택해주세요</option>
+                                    <option value="5">⭐️⭐️⭐️⭐️⭐️ (5점)</option>
+                                    <option value="4">⭐️⭐️⭐️⭐️ (4점)</option>
+                                    <option value="3">⭐️⭐️⭐️ (3점)</option>
+                                    <option value="2">⭐️⭐️ (2점)</option>
+                                    <option value="1">⭐️ (1점)</option>
+                                </select>
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="consultingReviewContent" class="form-label">후기 내용</label>
+                                <textarea class="form-control" id="consultingReviewContent" rows="3"
+                                    placeholder="후기를 작성해주세요."></textarea>
+                            </div>
+                        </div>
+
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-primary" data-bs-dismiss="modal">닫기</button>
+                            <button type="button" class="btn btn-secondary" onclick="submitConsultingReview()">후기
+                                제출</button>
+                        </div>
+
                     </div>
                 </div>
             </div>
-
-            <!-- Footer (전체 너비) -->
-            <div>
-                <div th:replace="~{common/studentFooter::studentFooter}"></div>
-            </div>
         </div>
+    </div>
 
-        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
-            integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
-            crossorigin="anonymous"></script>
+    <!-- Footer -->
+    <div class="row gx-0">
+        <div class="col-12">
+            <div th:replace="~{common/studentFooter::studentFooter}"></div>
+        </div>
+    </div>
+
+    <!-- 여기서 큰 컨테이너 끝 -->
+    </div>
+
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
+        crossorigin="anonymous"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            // 후기 작성 버튼 클릭 시 모달 열기
+            document.querySelectorAll(".reviewModalBtn").forEach(button => {
+                button.addEventListener("click", function () {
+                    const reservationId = this.getAttribute("data-id");
+                    openConsultingReviewModal(reservationId); // 이 함수 이미 정의돼 있음
+                });
+            });
+        });
+
+        function openConsultingReviewModal(reservationId) {
+            const modal = document.getElementById("consultingReviewModal");
+            modal.setAttribute("data-reservation-id", reservationId);
+
+            document.getElementById("consultingReviewContent").value = "";
+            document.getElementById("consultingReviewStarscore").value = "";
+
+            const reviewModal = bootstrap.Modal.getOrCreateInstance(modal);
+            reviewModal.show();
+        }
+
+        function submitConsultingReview() {
+            const modal = document.getElementById("consultingReviewModal");
+            const reservationId = modal.dataset.reservationId;
+            const counselorRating = document.getElementById("consultingReviewStarscore").value;
+            const content = document.getElementById("consultingReviewContent").value.trim();
+
+            if (!counselorRating) {
+                alert("별점을 선택해주세요.");
+                return;
+            }
+
+            if (!content) {
+                alert("후기 내용을 입력해주세요.");
+                return;
+            }
+
+            const bodyData = `reservationId=${encodeURIComponent(reservationId)}&counselorRating=${encodeURIComponent(counselorRating)}&content=${encodeURIComponent(content)}`;
+
+            fetch("/api/disstudent/registerReview", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/x-www-form-urlencoded"
+                },
+                body: bodyData
+            })
+                .then(data => {
+                    alert("후기가 성공적으로 등록되었습니다.");
+
+                    // 모달 닫기
+                    bootstrap.Modal.getInstance(modal).hide();
+
+                    // 해당 버튼 찾아서 바꾸기 (reservationId로 버튼 찾기)
+                    const buttons = document.querySelectorAll(".reviewModalBtn");
+                    buttons.forEach(button => {
+                        if (button.getAttribute("data-id") === reservationId) {
+                            button.textContent = "작성 완료";
+                            button.disabled = true;
+                            button.classList.remove("btn-primary");
+                            button.classList.add("btn-secondary");
+                        }
+                    });
+
+                    // location.reload(); // 새로고침은 제거
+                })
+        }
+    </script>
 </body>
 
 </html>

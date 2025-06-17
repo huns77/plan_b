@@ -28,4 +28,6 @@ public class HospPtWithStudentDto {
     private String idPhotoLoc;
     private String status;
     private int grade;
+
+    private HospDxDetailDto hospDxDetailDto;
 }

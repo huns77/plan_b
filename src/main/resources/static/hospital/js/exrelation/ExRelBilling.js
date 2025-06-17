@@ -1,0 +1,50 @@
+// DOMContentLoaded 시 initDatePicker 실행
+window.addEventListener('DOMContentLoaded', function () {
+    initDatePicker();
+});
+
+
+
+// 달력 UI 생성 및 이벤트 바인딩
+const initDatePicker = function () {
+    // const dateBox = document.querySelector('.col-2.py-3.text-center');
+    // const titleCol = dateBox.querySelector('.row:nth-child(1) .col');
+    // const displayCol = document.getElementById('localDateTime');
+    //
+    // // 달력 input 요소를 titleCol에 붙임
+    // titleCol.innerHTML = `
+    // <input
+    //   type="date"
+    //   id="datePicker"
+    //   class="form-control form-control-sm"
+    //   style="display:inline-block; width:auto; margin-left:0.5rem; background-color: rgb(223,225,229)"
+    // >`;
+    const picker = document.getElementById('datePicker');
+
+    // 기본값 오늘 날짜 세팅
+    const today = new Date();
+    picker.value = toInputValue(today);
+    // displayCol.innerText = toDisplayText(today);
+
+    // 사용자가 날짜 선택 시 화면 갱신
+    picker.addEventListener('change', function () {
+        if (!this.value) return;
+        const [yy, mm, dd] = this.value.split('-').map(Number);
+        const selected = new Date(yy, mm - 1, dd);
+        // displayCol.innerText = toDisplayText(selected);
+
+        // ⚡ 필요 시 AJAX 재호출:
+        // fetch(`/api/...?date=${this.value}`)
+        //   .then(res => res.json())
+        //   .then(data => { /* 화면 리렌더링 */ });
+    });
+};
+
+
+// 날짜 문자열 ↔ input value 포맷 변환 함수
+const toInputValue = function (date) {
+    const yy = date.getFullYear();
+    const mm = String(date.getMonth() + 1).padStart(2, '0');
+    const dd = String(date.getDate()).padStart(2, '0');
+    return `${yy}-${mm}-${dd}`;
+};

@@ -12,11 +12,11 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 import com.choongang.univ.barrierfree.linku.controller.AdminController;
-import com.choongang.univ.barrierfree.rental.service.BarrierfreeRentalServiceImpl;
 import com.choongang.univ.internship.seminar.admin.service.SeminarAdminServiceImpl;
 import com.choongang.univ.internship.seminar.admin.service.SeminarRoomImageServiceImpl;
 import com.choongang.univ.internship.seminar.dto.InternshipSeminarDto;
@@ -146,4 +146,44 @@ public class SeminarAdminRestController {
         return map;
     }   
 
+    @GetMapping("attendedManagerList")
+    public Map<String,Object> attendedManagerList(@RequestParam(value = "seminarId",required = false)Integer seminarId){
+        Map<String,Object> map = new HashMap<>();
+        List<Map<String,Object>> list = seminarAdminServiceImpl.attendedManagerList(seminarId);
+        System.out.println(list);
+        map.put("attendList", list);
+        return map;
+    }
+
+    @PostMapping("attendance")
+    public Map<String,Object> updateStatus(@RequestBody Map<String,Object> request){
+        Map<String,Object> response = new HashMap<>();
+        System.out.println(request);
+        try {
+            int seminarId = (int) request.get("seminarId");
+            List<Map<String, Object>> attendances = (List<Map<String, Object>>) request.get("attendances");
+
+            seminarAdminServiceImpl.updateStudentStatus(seminarId, attendances);
+            response.put("result", "success");
+        } catch (Exception e) {
+            e.printStackTrace();
+            response.put("result", "fail");
+        }
+        return response;
+    }
+    @GetMapping("attendSeminarList")
+    public Map<String,Object> attendSeminarList(){
+        Map<String,Object> map = new HashMap<>();
+        List<InternshipSeminarDto> list = seminarAdminServiceImpl.findSeminarLists();
+        System.out.println(list);
+        map.put("seminarLists", list);
+        return map;
+    }
+    @GetMapping("searchoffSetSeminar")
+    public Map<String,Object> searchoffSetSeminar(@RequestParam("keyWord")String keyWord){
+        List<InternshipSeminarDto> list =  seminarAdminServiceImpl.searchoffSetSeminar(keyWord);
+        Map<String,Object> map = new HashMap<>();
+        map.put("offSetList", list);
+        return map;
+    }
 }

@@ -1,6 +1,7 @@
 package com.choongang.univ.internship.seminar.admin.service;
 
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -42,6 +43,9 @@ public class SeminarRoomImageServiceImpl {
     public int seminarRoomCapacity(int id){
         return seminarSqlMapper.seminarRoomCapacity(id);
     }
+
+
+
 
 
 }

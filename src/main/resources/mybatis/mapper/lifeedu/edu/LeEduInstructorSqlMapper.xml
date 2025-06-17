@@ -21,4 +21,193 @@
         WHERE ll.relation_id = #{exRelationId};
     </select>
 
+    <!-- 강의 정보 -->
+    <select id="getLectureById" resultType="com.choongang.univ.lifeedu.edu.dto.LeLectureDto">
+        select * from le_lecture ls
+        WHERE ls.id = #{id};
+    </select>
+
+    <!-- 분반 정보 -->
+    <select id="getLectureSectionById" resultType="com.choongang.univ.lifeedu.edu.dto.LeLectureSectionDto">
+        select * from le_lecture_section lls
+        WHERE lls.id = #{sectionId};
+    </select>
+
+    <!-- 시간 정보 -->
+    <select id="getLectureTimeListBySectionId" resultType="com.choongang.univ.lifeedu.edu.dto.LeLectureTimeDto">
+        select * from le_lecture_time lls
+        WHERE lls.lecture_section_id = #{sectionId};
+    </select>
+
+    <!-- 학생 정보 -->
+    <select id="getStudentListBySectionId" resultType="com.choongang.univ.lifeedu.edu.dto.LeStudentDto">
+        select ls.* from le_enrollment le
+        JOIN le_student ls ON le.student_id = ls.id
+        WHERE le.lecture_section_id = #{sectionId};
+    </select>
+
+    <!-- 학생 수 -->
+    <select id="getStudentCountBySectionId" resultType="int">
+        select COUNT(*) from le_enrollment le
+        JOIN le_student ls ON le.student_id = ls.id
+        WHERE le.lecture_section_id = #{sectionId};
+    </select>
+
+    <!-- 출석 등록 -->
+    <insert id="createAttendence" parameterType="com.choongang.univ.lifeedu.edu.dto.LeAttendenceDto">
+        INSERT INTO le_attendence (
+            `enrollment_id`, `session_no`, `status`
+        ) VALUES (
+            #{enrollmentId}, #{sessionNo}, #{status}
+        );
+    </insert>
+
+    <!-- 출석 정보 조회 -->
+    <select id="findAttendence" parameterType="com.choongang.univ.lifeedu.edu.dto.LeAttendenceDto" resultType="com.choongang.univ.lifeedu.edu.dto.LeAttendenceDto">
+        SELECT * FROM le_attendence
+        WHERE enrollment_id = #{enrollmentId} AND session_no = #{sessionNo};
+    </select>
+
+    <!-- 출석 정보 수정 -->
+    <update id="updateAttendence" parameterType="com.choongang.univ.lifeedu.edu.dto.LeAttendenceDto">
+        UPDATE le_attendence
+        SET status = #{status}
+        WHERE enrollment_id = #{enrollmentId} AND session_no = #{sessionNo};
+    </update>
+
+    <!-- 수강 -->
+    <select id="getEnrollmentBySectionIdAndStudentId" resultType="com.choongang.univ.lifeedu.edu.dto.LeEnrollmentDto">
+        select le.* from le_enrollment le
+        JOIN le_student ls ON le.student_id = ls.id
+        JOIN le_lecture_section lls ON le.lecture_section_id = lls.id
+        WHERE ls.id = #{studentId} AND lls.id = #{sectionId};
+    </select>
+
+    <!-- 시험 등록 -->
+    <insert id="registerExam" parameterType="com.choongang.univ.lifeedu.edu.dto.LeExamDto">
+        INSERT INTO le_exam (
+            `lecture_section_id`, `title`, `start_time`, `end_time`
+        ) VALUES (
+            #{lectureSectionId}, #{title}, #{startTime}, #{endTime}
+        );
+    </insert>
+
+    <!-- 시험 문제 등록 -->
+    <insert id="registerQuestion" parameterType="com.choongang.univ.lifeedu.edu.dto.LeQuestionDto">
+        INSERT INTO le_question (
+            `exam_id`, `question_number`, `question_content`, `answer`, `score`
+        ) VALUES (
+            #{examId}, #{questionNumber}, #{questionContent}, #{answer}, #{score}
+        );
+    </insert>
+
+    <!-- 시험 조회 -->
+    <select id="getExamByLectureSectionId" resultType="com.choongang.univ.lifeedu.edu.dto.LeExamDto">
+        SELECT * FROM le_exam
+        WHERE lecture_section_id = #{lectureSectionId};
+    </select>
+
+    <!-- 시험 문제 조회 -->
+    <select id="getQuestionByExamId" resultType="com.choongang.univ.lifeedu.edu.dto.LeQuestionDto">
+        SELECT * FROM le_question
+        WHERE exam_id = #{examId}
+        ORDER BY created_at DESC;
+    </select>
+
+    <!-- 시험 삭제 -->
+    <delete id="deleteExam">
+        DELETE FROM le_exam 
+        WHERE id = #{examId};
+    </delete>
+
+    <!-- 문제 삭제 -->
+    <delete id="deleteQuestion">
+        DELETE FROM le_question 
+        WHERE id = #{questionId}
+    </delete>
+
+    <!-- 시험 ID로 문제 삭제 -->
+    <delete id="deleteQuestionsByExamId">
+        DELETE FROM le_question 
+        WHERE exam_id = #{examId}
+    </delete>
+
+    <!-- 문제 update -->
+    <update id="updateQuestion">
+        UPDATE le_question
+        SET question_number = #{questionNumber},
+            question_content = #{questionContent},
+            answer = #{answer},
+            score = #{score}
+        WHERE id = #{id}
+    </update>
+
+    <!-- 과제 등록 -->
+    <insert id="registerAssignment" parameterType="com.choongang.univ.lifeedu.edu.dto.LeAssignmentDto">
+        INSERT INTO le_assignment (
+            lecture_section_id,
+            title,
+            description,
+            start_time,
+            end_time,
+            score,
+            file_address
+        ) VALUES (
+            #{lectureSectionId},
+            #{title},
+            #{description},
+            #{startTime},
+            #{endTime},
+            #{score},
+            #{fileAddress}
+        );
+    </insert>
+
+    <!-- 과제 수정 -->
+    <update id="updateAssignment" parameterType="com.choongang.univ.lifeedu.edu.dto.LeAssignmentDto">
+        UPDATE le_assignment
+        SET
+            title = #{title},
+            description = #{description},
+            start_time = #{startTime},
+            end_time = #{endTime},
+            score = #{score},
+            file_address = #{fileAddress}
+        WHERE id = #{id};
+    </update>
+
+    <!-- 과제 삭제 -->
+    <delete id="deleteAssignment" parameterType="int">
+        DELETE FROM le_assignment
+        WHERE id = #{assignmentId};
+    </delete>
+
+    <!-- 특정 과제 조회 -->
+    <select id="getAssignmentById" parameterType="int" resultType="com.choongang.univ.lifeedu.edu.dto.LeAssignmentDto">
+        SELECT *
+        FROM le_assignment
+        WHERE id = #{assignmentId};
+    </select>
+
+    <!-- 섹션별 과제 목록 조회 -->
+    <select id="getAssignmentsByLectureSectionId" parameterType="int" resultType="com.choongang.univ.lifeedu.edu.dto.LeAssignmentDto">
+        SELECT *
+        FROM le_assignment
+        WHERE lecture_section_id = #{lectureSectionId}
+        ORDER BY created_at DESC;
+    </select>
+
+    <!-- 과제 답 검색 -->
+    <select id="selectAssignmentSubmissionByStudentIdAndAssignmentId" parameterType="com.choongang.univ.lifeedu.edu.dto.LeAssignmentSubmissionDto" resultType="com.choongang.univ.lifeedu.edu.dto.LeAssignmentSubmissionDto">
+        SELECT * FROM le_assignment_submission
+        WHERE student_id = #{studentId} AND assignment_id = #{assignmentId};
+    </select>
+
+    <!-- 과제 점수 update -->
+    <update id="updateReceivedScore" parameterType="com.choongang.univ.lifeedu.edu.dto.LeAssignmentSubmissionDto">
+        UPDATE le_assignment_submission
+        SET received_score = #{receivedScore}
+        WHERE id = #{id};
+    </update>
+
 </mapper>

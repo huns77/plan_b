@@ -9,6 +9,8 @@ import java.util.stream.Collectors;
 import com.choongang.univ.internship.isp.dto.IspApplicationDto;
 import com.choongang.univ.internship.isp.dto.IspStudentApplicationDto;
 import com.choongang.univ.internship.isp.exrelation.mapper.InternshipSqlMapper;
+import com.choongang.univ.internship.isp.student.mapper.IspStudentSqlMapper;
+import com.choongang.univ.portal.dto.DepartmentDto;
 import com.choongang.univ.portal.dto.StudentDto;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -23,6 +25,8 @@ public class IspAdminServiceImpl {
     private IspAdminSqlMapper ispAdminSqlMapper;
     @Autowired
     private InternshipSqlMapper internshipSqlMapper;
+    @Autowired
+    private IspStudentSqlMapper ispStudentSqlMapper;
     
 
     public List<InternshipExRelationDto> getExRelationInfoList(){
@@ -85,6 +89,9 @@ public class IspAdminServiceImpl {
 
             IspApplicationDto ispApplicationDto = ispAdminSqlMapper.getApplicationDtoByApplicationId(application.getId());
             map.put("ispApplicationDto", ispApplicationDto);
+
+            DepartmentDto major = internshipSqlMapper.getStudentDepartmentByStudentId(studentDto.getId(), recruitId);
+            map.put("major", major);
 
             list.add(map);
         }

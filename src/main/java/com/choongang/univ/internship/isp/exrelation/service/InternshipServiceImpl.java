@@ -93,6 +93,45 @@ public class InternshipServiceImpl {
         return internshipSqlMapper.getInternByStudentIdAndRecruitId(studentId, recruitId);
     }
 
+    // 점수줬는지 확인
+    public int isItScore(int recruitId, int studentId){
+        return internshipSqlMapper.IsInputScoreByRecruitIdAndStudentId(recruitId, studentId);
+    }
+
+
+
+    // /////////////////////////////////////////////////////////// 만족도 평가 //////////////////////////////////////////////////////////////////////
+    // 만족도 평가 리스트 가져오기
+    public List<Map<String, Object>> getMyScoreList(int exRelationId){
+        List<Map<String, Object>> list = new ArrayList<>();
+        List<IspRecruitDto> recruitList = internshipSqlMapper.getMyRecruitListByExRelationId(exRelationId);
+        for(IspRecruitDto recruit : recruitList){
+            Map<String, Object> map = new HashMap<>();
+            IspRecruitDto ispRecruitDto = internshipSqlMapper.getRecruitInfoById(recruit.getId());
+            int internCount = internshipSqlMapper.getRecruitPeopleByRecruitId(recruit.getId());
+            Integer scoreAvg = internshipSqlMapper.getRecruitAvgScoreByExRelationIdAndRecruitId(exRelationId, recruit.getId());
+            ProfessorDto professorDto = internshipSqlMapper.getProfessorDtoByRecruitId(recruit.getId());
+            String department = internshipSqlMapper.getProfessorDepartmentByRecruitId(recruit.getId());
+            Boolean evaluationCheck = internshipSqlMapper.checkedHasEvaluationByExRelationIdAndRecruitId(exRelationId, recruit.getId());
+
+            map.put("ispRecruitDto", ispRecruitDto);
+            map.put("internCount", internCount);
+            map.put("scoreAvg", scoreAvg);
+            map.put("professorDto", professorDto);
+            map.put("department", department);
+            map.put("evaluationCheck", evaluationCheck);
+            list.add(map);
+        }
+        return list;
+    }
+    
+
+
+
+
+
+
+
 
 
 

@@ -15,6 +15,8 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.choongang.univ.internship.counsel.administrator.service.InternshipCounselAdministratorService;
+import com.choongang.univ.internship.counsel.dto.InternshipChoiceCounselPlaceDto;
+import com.choongang.univ.internship.counsel.dto.InternshipCounselChangeReasonDto;
 import com.choongang.univ.internship.counsel.dto.InternshipCounselDto;
 import com.choongang.univ.internship.counsel.dto.InternshipCounselPlaceDto;
 import com.choongang.univ.internship.counsel.dto.InternshipCounselPlaceImageDto;
@@ -43,43 +45,45 @@ public class InternshipCounselAdministratorRestController {
 
     @RequestMapping("findCounselScheduleByAdministratorIdProcess")
     public List<InternshipCounselScheduleDto> findCounselScheduleByAdministratorIdProcess(HttpSession session) {
-        // AdministrationDto administrationDto = (AdministrationDto)session.getAttribute("adminLoginInfo");
-        // List<InternshipCounselScheduleDto> administratorList = administratorService.findAdministratorScheduleByAdministratorIdService(administrationDto.getId());
-        List<InternshipCounselScheduleDto> administratorList = administratorService.findAdministratorScheduleByAdministratorIdService(3);
+        AdministrationDto administrationDto = (AdministrationDto)session.getAttribute("adminLoginInfo");
+        List<InternshipCounselScheduleDto> administratorList = administratorService.findAdministratorScheduleByAdministratorIdService(administrationDto.getId());
+        // List<InternshipCounselScheduleDto> administratorList = administratorService.findAdministratorScheduleByAdministratorIdService(3);
         return administratorList;
     }
 
     @RequestMapping("findWaitCounselByAdministratorIdProcess")
-    public List<Map<String,Object>> findWaitCounselByAdministratorIdProcess() {
-        // AdministrationDto administrationDto = (AdministrationDto)session.getAttribute("adminLoginInfo");
-        // List<InternshipCounselDto> dataList = internshipCounselStudentService.findWaitCounselByAdministratorIdService(administrationDto.getId());
-         List<Map<String,Object>> dataList = internshipCounselStudentService.findWaitCounselByAdministratorIdService(3);
+    public List<Map<String,Object>> findWaitCounselByAdministratorIdProcess(HttpSession session) {
+        AdministrationDto administrationDto = (AdministrationDto)session.getAttribute("adminLoginInfo");
+        List<Map<String,Object>> dataList = internshipCounselStudentService.findWaitCounselByAdministratorIdService(administrationDto.getId());
+        //  List<Map<String,Object>> dataList = internshipCounselStudentService.findWaitCounselByAdministratorIdService(3);
         return dataList;
     }
 
     @PostMapping("registerCounselRoom")
     public Map<String, Object> raegisterCounselRoom(
         @RequestPart("data") InternshipCounselPlaceDto dto,
-        @RequestPart("files") List<MultipartFile> image,
+        @RequestPart("files") List<MultipartFile> image, //이미지를 받아요
         HttpSession session
     ) {
         Map<String, Object> map = new HashMap<>();
 
-        AdministrationDto admin = (AdministrationDto) session.getAttribute("adminLoginInfo");
+        AdministrationDto admin = (AdministrationDto) session.getAttribute("adminLoginInfo"); //교직원 정보를 가져와와
 
-        dto.setAdministratorId(admin.getId());
-        List<InternshipCounselPlaceImageDto> imageList = new ArrayList<>();
+        dto.setAdministratorId(admin.getId()); // 그 게시판의 id 나 저는 뭐 장소데이터안에 필요하니까 교직원 아이디 저장장
+        List<InternshipCounselPlaceImageDto> imageList = new ArrayList<>(); //이미지 리스트 만들기 값이 널인
 
-        try {
+        try { //예외처리
 
-            if (image != null) {
-                for (MultipartFile e:image) {
+            if (image != null) { //이미지가 널이 아닐경우우
+                for (MultipartFile e:image) { //돌리면서서
                     
-                    if (e.isEmpty()) {
-                        continue;
+                    if (e.isEmpty()) { //돌리면서 이미지가 널일경우
+                        continue; //for 문 벗어나기..!
                     }
-                    InternshipCounselPlaceImageDto internshipCounselPlaceImageDto = administratorService.saveImageProcessService(e.getBytes(),e.getOriginalFilename());
-                    imageList.add(internshipCounselPlaceImageDto);
+                    InternshipCounselPlaceImageDto internshipCounselPlaceImageDto = administratorService.saveImageProcessService(e.getBytes(),e.getOriginalFilename()); 
+                    //이미지를 컴퓨터에 저장 여기서 서비스 갔다가 오기
+                    // 후 가져오기(아까 이미지 저장한거..링크)
+                    imageList.add(internshipCounselPlaceImageDto); // 이미지 리스트에 이미지 저장
                     
                 }
             }
@@ -89,8 +93,8 @@ public class InternshipCounselAdministratorRestController {
             map.put("result", "fail");
         }
 
-        dto.setImageLink(imageList.get(0).getImageLink());        
-        administratorService.registerplaceService(dto,imageList);
+        dto.setImageLink(imageList.get(0).getImageLink());   //이미지 리스트의 첫번째 이미지를 장소데이터에 저장      
+        administratorService.registerplaceService(dto,imageList); // 장소 데이터랑 이미지들 데이터 db 저장장
         return map;
     }   
     
@@ -101,47 +105,48 @@ public class InternshipCounselAdministratorRestController {
     }
     
     @RequestMapping("updatePlaceProcess")
-public Map<String, Object> updatePlaceProcess(
+    public Map<String, Object> updatePlaceProcess(
     @RequestParam("id") int id,
     @RequestParam("name") String name,
     @RequestParam("address") String address,
-    @RequestPart(value = "files", required = false) List<MultipartFile> image, // 수정 포인트
+    @RequestPart(value = "files", required = false) List<MultipartFile> image, // 이미지를 받아와서서
     HttpSession session
-) {
+    ) {
     Map<String, Object> map = new HashMap<>();
     List<InternshipCounselPlaceImageDto> imageList = new ArrayList<>();
 
     InternshipCounselPlaceDto dto = new InternshipCounselPlaceDto();
     dto.setId(id);
     dto.setName(name);
-    dto.setAddress(address);
+    dto.setAddress(address); //이건 그 이미지 dto 설정정
 
+    //다중이미지일때
     try {
-        if (image != null && !image.isEmpty()) {
-            for (MultipartFile e : image) {
+        if (image != null && !image.isEmpty()) { //리스트가 널이 아니경우
+            for (MultipartFile e : image) { //이미지 리스트를 돌리면서
                 if (e.isEmpty()) continue;
 
                 InternshipCounselPlaceImageDto imageDto =
-                    administratorService.saveImageProcessService(e.getBytes(), e.getOriginalFilename());
+                    administratorService.saveImageProcessService(e.getBytes(), e.getOriginalFilename()); // getByte, 원래 이름 내 컴퓨터 파일에 저장
 
-                imageList.add(imageDto);
+                imageList.add(imageDto); //이미지리스트에 이미지지 데이터를 저장
             }
 
             // 대표 이미지 1개 지정
-            if (!imageList.isEmpty()) {
-                dto.setImageLink(imageList.get(0).getImageLink());
+            if (!imageList.isEmpty()) { //이미지 리스트가 비어있지 않으면 
+                dto.setImageLink(imageList.get(0).getImageLink()); //첫번째 이미지를 저장
             }
 
-            administratorService.registerplaceService(dto, imageList);
-        } else {
-            administratorService.updatePlaceServiceExctionimage(dto);
+            administratorService.registerplaceService(dto, imageList); // 후 db에 저장..!
+        } else { //이미지가 널인경우우
+            administratorService.updatePlaceServiceExctionimage(dto); //이건 혹시 변경할때 할려고 만든건 참고 ㄴㄴㄴ
         }
 
         map.put("result", "success");
     } catch (Exception e) {
         e.printStackTrace();
         map.put("result", "fail");
-    }
+    } //이건 자바스크립트 보낼려고 무시 해두 되는거거
 
     return map;
 }
@@ -154,6 +159,77 @@ public Map<String, Object> deletePlaceProcess(@RequestParam("id") int placeId) {
      return map;
 }
 
+@RequestMapping("findCounselPlaceListProcess")
+public List<InternshipCounselPlaceDto> findCounselPlaceListProcess(@RequestParam("counselTimeId") int counselTimeId) {
+   List<InternshipCounselPlaceDto> dataList = administratorService.findCounselPlaceListService(counselTimeId);
+   return dataList;
+}
+
+@RequestMapping("registerChoicePlaceProcess")
+public Map<String, Object> registerChoicePlaceProcess(@RequestParam("counselId") int counselId,@RequestParam("choiceplaceId") int CounselPlaceId ) {
+    Map<String, Object> map = new HashMap<>();
+    InternshipChoiceCounselPlaceDto internshipChoiceCounselPlaceDto = new InternshipChoiceCounselPlaceDto();
+    internshipChoiceCounselPlaceDto.setCounselId(counselId);
+    internshipChoiceCounselPlaceDto.setCounselPlaceId(CounselPlaceId);
+    administratorService.registerChoicePlaceService(internshipChoiceCounselPlaceDto);
+    map.put("result", "success");
+    return map;
+
+}
+
+@RequestMapping("updateCounselSuccessProcess")
+    public Map<String, Object>  updateCounselSuccessProcess(@RequestParam("counselId") int counselId) {
+       administratorService.updateCounselSuccessService(counselId);
+       Map<String, Object> map = new HashMap<>();
+       map.put("result", "success");
+       return map;
+    }
+
+    @RequestMapping("registerChoiceReasonProcess")
+    public Map<String, Object> registerChoiceReasonProcess(@RequestParam("counselId") int counselId,@RequestParam("reason") String reason,@RequestParam("cancelReason") String cancelReason) {
+        InternshipCounselChangeReasonDto internshipCounselChangeReasonDto = new InternshipCounselChangeReasonDto();
+        internshipCounselChangeReasonDto.setCounselId(counselId);
+        internshipCounselChangeReasonDto.setContent(cancelReason);
+        internshipCounselChangeReasonDto.setType("취소");
+        internshipCounselChangeReasonDto.setReason(reason);
+        administratorService.registerChoiceReasonService(internshipCounselChangeReasonDto);
+        Map<String, Object> map = new HashMap<>();
+        return map;
+    }
+    
+    @RequestMapping("findSuccessCounselByAdministratorIdProcess")
+    public List<Map<String,Object>> findSuccessCounselByAdministratorIdProcess(HttpSession session){
+        AdministrationDto administrationDto = (AdministrationDto)session.getAttribute("adminLoginInfo");
+        List<Map<String,Object>> dataList = internshipCounselStudentService.findSuccessCounselByAdministratorIdService(administrationDto.getId());
+        return dataList;
+        
+
+    }
+
+    @RequestMapping("findSeminarList")
+    public List<Map<String,Object>> findSeminarListProcess(@RequestParam("studentId") int studentId) {
+        List<Map<String,Object>> datalist = administratorService.findSeminarService(studentId);
+        return datalist;
+    }
+
+    @RequestMapping("findIspList")
+    public List<Map<String,Object>> findIspProcess(@RequestParam("studentId") int studentId) {
+        List<Map<String,Object>> datalist = administratorService.findIspService(studentId);
+        return datalist;
+    }
+    
+
+    @RequestMapping("registerChoiceReasonProcessAlter")
+    public Map<String, Object> registerChoiceReasonProcessAlter(@RequestParam("counselId") int counselId,@RequestParam("reason") String reason,@RequestParam("alterReason") String alterReason) {
+        InternshipCounselChangeReasonDto internshipCounselChangeReasonDto = new InternshipCounselChangeReasonDto();
+        internshipCounselChangeReasonDto.setCounselId(counselId);
+        internshipCounselChangeReasonDto.setContent(alterReason);
+        internshipCounselChangeReasonDto.setType("변경경");
+        internshipCounselChangeReasonDto.setReason(reason);
+        administratorService.registerChoiceReasonService(internshipCounselChangeReasonDto);
+        Map<String, Object> map = new HashMap<>();
+        return map;
+    }
     
 
 }

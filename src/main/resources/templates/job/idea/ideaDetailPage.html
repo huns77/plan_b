@@ -23,61 +23,80 @@
 </head>
 <body>
     <!-- 이거는 학생 액터쪽 기본 코드 -->
-    <div class="container-fluid d-flex flex-column min-vh-100" style="width: 1440px; margin: 0 auto;">
+    <div class="container-fluid d-flex flex-column min-vh-100" style="padding:0;">
 
         <!-- Topbar -->
         <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
 
         <!-- Body -->
-        <div class="row">
-            <div class="col-2 sideBar">
-                <div th:replace="~{job/common/jobStudentSideBar::jobStudentSideBar}"></div>
-            </div>
-            <div class="col-auto">
+        <div class="row mx-auto" style="width: 1440px;">
 
-            </div>
-
-            <div class="col content mb-4">
-                <!-- 각 페이지 제목 쓰시면 됩니다. -->
-                <div class="row mb-4">
-                    <div class="col">
-                        <span class="font-2 fw-bold">페이지 제목</span>
-                    </div>
-                </div>
-                
-                <!-- 여기가 본문이 들어갈 곳!!!! -->
-                <!-- row 안에 col 구조 꼭 유지해주세요 -->
-                <!-- 학생 액터인 페이지의 코드는 여기 div 안에서 쓰시면 됩니다 -->
+            <!-- 사이드바 , col-2 -->
+            <div th:replace="~{job/common/jobStudentSideBar::jobStudentSideBar}"></div>
+            <div class="col">
                 <div class="container py-5">
-                  <h2 class="mb-4" th:text="${idea.title}">아이디어 제목</h2>
-              
-              
-                    <div class="card p-4">
-                      <p><strong>작성자 이름:</strong> <span th:text="${idea.studentName}"></span></p>
-                          <p><strong>학번:</strong> <span th:text="${idea.studentNo}"></span></p>
-                          <p><strong>카테고리:</strong> <span th:text="${idea.categoryCode}"></span></p>
-                          <p><strong>창업 동기:</strong> <span th:text="${idea.ideaPurpose}"></span></p>
-                          <p><strong>해결하고자 하는 문제:</strong> <span th:text="${idea.problemStatement}"></span></p>
-                          <p><strong>해결 방안:</strong> <span th:text="${idea.solution}"></span></p>
-                          <p><strong>주요 고객:</strong> <span th:text="${idea.targetCustomer}"></span></p>
-                          <p><strong>기대 효과:</strong> <span th:text="${idea.expectedEffect}"></span></p>
-                          <p><strong>모집 인원:</strong> <span th:text="${idea.recruitPeopleCount}"></span></p>
-                          <p><strong>모집 기간:</strong> 
-                              <span th:text="${idea.startDate}"></span> ~ 
-                              <span th:text="${idea.endDate}"></span>
-                          </p>
-                          <p><strong>등록일:</strong> <span th:text="${idea.createdAt}"></span></p>
+                    <h2 class="mb-4" th:text="${idea.title}">아이디어 제목</h2>
+                
+                
+                      <div class="card p-4">
+                        <p><strong>작성자 이름:</strong> <span th:text="${idea.studentName}"></span></p>
+                            <p><strong>학번:</strong> <span th:text="${idea.studentNo}"></span></p>
+                            <p><strong>카테고리:</strong> <span th:text="${idea.categoryCode}"></span></p>
+                            <p><strong>창업 동기:</strong> <span th:text="${idea.ideaPurpose}"></span></p>
+                            <p><strong>해결하고자 하는 문제:</strong> <span th:text="${idea.problemStatement}"></span></p>
+                            <p><strong>해결 방안:</strong> <span th:text="${idea.solution}"></span></p>
+                            <p><strong>주요 고객:</strong> <span th:text="${idea.targetCustomer}"></span></p>
+                            <p><strong>기대 효과:</strong> <span th:text="${idea.expectedEffect}"></span></p>
+                            <p><strong>모집 인원:</strong> <span th:text="${idea.recruitPeopleCount}"></span></p>
+                            <p><strong>모집 기간:</strong> 
+                                <span th:text="${idea.startDate}"></span> ~ 
+                                <span th:text="${idea.endDate}"></span>
+                            </p>
+                            <p><strong>등록일:</strong> <span th:text="${idea.createdAt}"></span></p>
+                      </div>
+                      <!-- 댓글 작성폼 -->
+                      <div class="mt-5">
+                          <h4>댓글작성</h4>
+                          <form action="/job/idea/insertComment" method="post">
+                              <input type="hidden" name="ideaId" th:value="${idea.ideaId}">
+                              <div class="mb-3">
+                                  <textarea class="form-control" name="content" rows="1" placeholder="댓글을 입력하세요" required></textarea>
+                              </div>
+                              <button type="submit" class="btn btn-primary">등록</button>
+                          </form>
+                      </div>
+                      <!-- 댓글목록 -->
+                      <div class="mt-5">
+                          <h4>댓글 목록</h4>
+                          <div th:each="comment : ${commentList}" class="card mb-2 p-3">
+                              <p class="mb-1"><strong th:text="${comment.studentName}">작성자</strong></p>
+                              <p class="mb-1"><strong th:text="${comment.content}">댓글내용</strong></p>
+                              <p class="text-muted small" th:text="${#temporals.format(comment.createdAt, 'yyyy-MM-dd HH:mm')}">작성일시</p>
+                          
+                              <th:block th:if="${sessionUser != null and comment.studentId == sessionUser.id}">
+                                  <!-- 수정 폼 바로 표시 -->
+                                  <form th:action="@{/job/idea/updateComment}" method="post" class="mt-2">
+                                      <input type="hidden" name="commentId" th:value="${comment.commentId}" />
+                                      <input type="hidden" name="ideaId" th:value="${comment.ideaId}" />
+                                      <textarea name="content" class="form-control mb-2" rows="2">[[${comment.content}]]</textarea>
+                                      <button type="submit" class="btn btn-sm btn-outline-success">수정</button>
+                                  </form>
+                          
+                                  <!-- 삭제 폼 -->
+                                  <form th:action="@{/job/idea/deleteComment}" method="post" class="mt-2">
+                                      <input type="hidden" name="commentId" th:value="${comment.commentId}" />
+                                      <input type="hidden" name="ideaId" th:value="${comment.ideaId}" />
+                                      <button type="submit" class="btn btn-sm btn-outline-danger">삭제</button>
+                                  </form>
+                              </th:block>
+                          </div>
+                    <div class="mt-4">
+                      <a href="/job/idea/ideaListPage" class="btn btn-secondary">목록으로</a>
                     </div>
-              
-                  <div class="mt-4">
-                    <a href="/job/idea/ideaListPage" class="btn btn-secondary">목록으로</a>
                   </div>
-                </div>
-              
-
-
-                  <!--하단-->
             </div>
+
+
         </div>
 
 
@@ -92,3 +111,4 @@
             crossorigin="anonymous"></script>
 </body>
 </html>
+

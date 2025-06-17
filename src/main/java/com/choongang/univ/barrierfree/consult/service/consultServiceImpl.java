@@ -130,6 +130,11 @@ public class consultServiceImpl {
         return map;
     }
 
+    //상담사 수정
+    public void updateCounselorById(CounselorDto counselorDto){
+        consultSqlMapper.updateCounselor(counselorDto);
+    }
+
     // 상담사 이름만
     public List<CounselorDto> getNameList() {
         return consultSqlMapper.selectName();

@@ -34,5 +34,10 @@ public class SeminarExRelationServiceImpl {
     public List<String> getReservedTimesByDate(String date){
         return seminarSqlMapper.getReservedTimesByDate(date);
     }
-    
+    public int findCountSeminarStudent(Integer id){
+        return seminarSqlMapper.findCountSeminarStudent(id);
+    }   
+    public InternshipSeminarDto getSeminarById(int id){
+        return seminarSqlMapper.getSeminarById(id);
+    }
 }

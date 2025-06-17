@@ -1,7 +1,11 @@
 package com.choongang.univ.internship.group.recruit.mapper;
 
-import org.apache.ibatis.annotations.Mapper;
+import java.util.List;
 
+import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
+
+import com.choongang.univ.internship.group.dto.GroupDto;
 import com.choongang.univ.internship.group.dto.GroupMemberDto;
 
 @Mapper
@@ -12,16 +16,18 @@ public interface GroupMemberSqlMapper {
     // 그룹 멤버 몇명인지 계산해
     public int countGroupByStudentId(int StudentId);
     // 그룹 멤버야?
-    public boolean isGroupMember (int groupId,int studentId);
+    public boolean isGroupMember (@Param ("groupId") int groupId, @Param ("studentId") int studentId);
     // 해당 그룹에 몇명임?
     public int countMemberInGroup (int groupId);
 
     //그룹 멤버 들어가 있냐?
-    public boolean checkGroupMember (int groupId, int studentId);
+    public boolean checkGroupMember (@Param ("groupId") int groupId, @Param ("studentId") int studentId);
 
     // 멤버 지워
-    public int removeMember(int groupId, int studentId);
+    public int removeMember(@Param ("groupId") int groupId, @Param ("studentId") int studentId);
+
+    // 해당 멤버가 어떤 그룹들에 들어가 있음?
+    public List<GroupDto> findGroupsByStudentId(int studentId);
 
 
-    
 }

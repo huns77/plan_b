@@ -2,6 +2,7 @@ package com.choongang.univ.residence.main.controller;
 
 import com.choongang.univ.portal.dto.AdministrationDto;
 import com.choongang.univ.residence.main.dto.*;
+import com.choongang.univ.residence.main.dto.search.ResidenceApplicationCancelSearchDto;
 import com.choongang.univ.residence.main.service.ResidenceManageServiceImpl;
 import jakarta.servlet.http.HttpSession;
 import lombok.extern.slf4j.Slf4j;
@@ -180,8 +181,45 @@ public class ResidenceManageRestController {
             @RequestParam(value = "scheduleId", required = false, defaultValue = "0") int scheduleId,
             @RequestParam(value = "roomTypeId", required = false, defaultValue = "0") int roomTypeId,
             @RequestParam(value = "page", required = false, defaultValue = "1") int page) {
-        List<Map<String, Object>> assignments = manageService.getAllRoomAssignments(year, term, scheduleId, roomTypeId, page);
+        List<Map<String, Object>> assignments = manageService.getRoomAssignments(year, term, scheduleId, roomTypeId, page);
 
         return Map.of("result", assignments);
+    }
+
+    @GetMapping("payments")
+    public Map<String, Object> getPayments(
+            @RequestParam(value = "year", required = false, defaultValue = "0") int year,
+            @RequestParam(value = "term", required = false) String term,
+            @RequestParam(value = "scheduleId", required = false, defaultValue = "0") int scheduleId,
+            @RequestParam(value = "roomTypeId", required = false, defaultValue = "0") int roomTypeId,
+            @RequestParam(value = "page", required = false, defaultValue = "1") int page) {
+
+        List<Map<String, Object>> payments = manageService.getPayments(year, term, scheduleId, roomTypeId, page);
+
+        return Map.of("result", payments);
+    }
+
+    @PutMapping("payments")
+    public Map<String, Object> putPayments(@RequestBody List<ResidencePaymentHistoryDto> request) {
+        manageService.completePaymentAndRegisterStudent(request);
+
+        return Map.of();
+    }
+
+    @GetMapping("applicationCancels")
+    public Map<String, Object> getApplicationCancels(
+            @ModelAttribute ResidenceApplicationCancelSearchDto request,
+            @RequestParam(value = "page", required = false, defaultValue = "1") int page) {
+        List<Map<String, Object>> cancels = manageService.getApplicationCancels(request, page);
+
+        return Map.of("result", cancels);
+    }
+
+    // 사용자 입장에선 post가 맞지만 관리자 입장에선 put?
+    @PutMapping("applicationCancel")
+    public Map<String, Object> putApplicationCancel(@RequestBody List<ResidenceApplicationCancelDto> request) {
+        manageService.doApplicationCancels(request);
+
+        return Map.of();
     }
 }

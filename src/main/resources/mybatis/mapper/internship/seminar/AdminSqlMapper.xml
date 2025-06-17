@@ -65,4 +65,28 @@
     <update id="seminarUpdatedAt">
         update isp_seminar set updated_at = now() where id =#{id};
     </update>
+
+    <select id="attendedManagerList" resultType="map">
+        SELECT s.id, s.name, sem.manager_name, s.student_no, s.major, sem.title, a.status 
+        FROM isp_seminar_application a
+        JOIN student s ON s.id = a.student_id
+        JOIN isp_seminar sem ON sem.id = a.seminar_id
+        WHERE (a.status = '출석확인중' OR a.status = '출석완료')
+        <if test="seminarId != null">
+            AND a.seminar_id = #{seminarId}
+        </if>
+    </select>
+    <update id="updateStudentStatus">
+        UPDATE isp_seminar_application
+        SET status = #{status}
+        WHERE seminar_id = #{seminarId} AND student_id = #{studentId}
+    </update>
+    <select id="findSeminarLists">
+        SELECT * FROM isp_seminar
+        WHERE status = '종료된 세미나'
+        ORDER BY end_date DESC
+    </select>
+    <select id="searchoffSetSeminar">
+        select * from isp_seminar where title like concat('%', #{keyword}, '%');
+    </select>
 </mapper>

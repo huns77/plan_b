@@ -111,6 +111,19 @@ insert into hosp_dx (pt_id, symptom, history, treat_ex, medication, temp, exam, 
 values (5, '배아파3', '과민성 대장 증후군3', '보건소','일반 지사제3', '37.43', '청진기 진찰3', '과민성 대장 증후군으로 인한 장염3', '장염3', '약 다먹고도 아프면 다시 내원3', '약 드세요3', '기타는 기타5');
 
 
+insert into hosp_receipt (dx_id, amount)
+values (1, 20000);
+insert into hosp_receipt (dx_id, amount)
+values (2, 20000);
+insert into hosp_receipt (dx_id, amount)
+values (3, 20000);
+insert into hosp_receipt (dx_id, amount)
+values (4, 20000);
+
+insert into hosp_payment (receipt_id, method)
+values (1, '카드');
+
+
 insert into hosp_rx (dx_id, comment, expiry)
 values (1, '1번 처방전', 3);
 
@@ -136,30 +149,30 @@ values (4, 6);
 insert into hosp_dx_dis (dx_id, dis_id)
 values (4, 7);
 
-insert into hosp_rx_me (rx_id, med_id, date_count, frequency, caution)
-values (1, 1, 3, 3, '주의1');
-insert into hosp_rx_me (rx_id, med_id, date_count, frequency, caution)
-values (1, 3, 3, 3, '주의2');
+insert into hosp_rx_me (rx_id, med_id, duration, frequency, count, caution)
+values (1, 1, 3, 3, 1, '주의1');
+insert into hosp_rx_me (rx_id, med_id, duration, frequency, count, caution)
+values (1, 3, 3, 3, 1, '주의2');
 
 
-insert into hosp_rx_me (rx_id, med_id, date_count, frequency, caution)
-values (2, 2, 5, 2, '주의3');
-insert into hosp_rx_me (rx_id, med_id, date_count, frequency, caution)
-values (2, 4, 5, 1, '주의4');
-insert into hosp_rx_me (rx_id, med_id, date_count, frequency, caution)
-values (2, 5, 5, 3, '주의5');
+insert into hosp_rx_me (rx_id, med_id, duration, frequency, count, caution)
+values (2, 2, 5, 2, 1,'주의3');
+insert into hosp_rx_me (rx_id, med_id, duration, frequency, count, caution)
+values (2, 4, 5, 1, 3,'주의4');
+insert into hosp_rx_me (rx_id, med_id, duration, frequency, count, caution)
+values (2, 5, 5, 3, 1,'주의5');
 
-insert into hosp_rx_me (rx_id, med_id, date_count, frequency, caution)
-values (3, 1, 3, 3, '주의6');
-insert into hosp_rx_me (rx_id, med_id, date_count, frequency, caution)
-values (3, 6, 3, 1, '주의7');
-insert into hosp_rx_me (rx_id, med_id, date_count, frequency, caution)
-values (3, 7, 3, 1, '주의8');
+insert into hosp_rx_me (rx_id, med_id, duration, frequency, count, caution)
+values (3, 1, 3, 3, 1,'주의6');
+insert into hosp_rx_me (rx_id, med_id, duration, frequency, count, caution)
+values (3, 6, 3, 1, 2,'주의7');
+insert into hosp_rx_me (rx_id, med_id, duration, frequency, count, caution)
+values (3, 7, 3, 1, 1,'주의8');
 
-insert into hosp_rx_me (rx_id, med_id, date_count, frequency, caution)
-values (4, 2, 3, 3, '주의9');
-insert into hosp_rx_me (rx_id, med_id, date_count, frequency, caution)
-values (4, 5, 3, 3, '주의10');
+insert into hosp_rx_me (rx_id, med_id, duration, frequency, count, caution)
+values (4, 2, 3, 3, 1,'주의9');
+insert into hosp_rx_me (rx_id, med_id, duration, frequency, count, caution)
+values (4, 5, 3, 3, 1,'주의10');
 
 
 

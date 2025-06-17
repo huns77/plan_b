@@ -1,6 +1,7 @@
 package com.choongang.univ.internship.seminar.admin.mapper;
 
 import java.util.List;
+import java.util.Map;
 
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -39,6 +40,15 @@ public interface SeminarAdminSqlMapper {
     public int saveRoom(InternshipSeminarRoomDto internshipSeminarRoomDto);
 
     public void updateRoomImage(@Param("seminarRoomId") int seminarRoomId, @Param("roomImg") String roomImg);
+    
+    public List<Map<String,Object>> attendedManagerList(@Param("seminarId")Integer seminarId);
+
+    public void updateStudentStatus(@Param("seminarId")int seminarId, @Param("studentId")int studentId, @Param("status")String status);
+    
+    //attended쪽 세미나 리스트
+    public List<InternshipSeminarDto> findSeminarLists();
+
+    public List<InternshipSeminarDto> searchoffSetSeminar(String keyWord);
 }
 
 

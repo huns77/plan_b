@@ -8,6 +8,12 @@
         where ls.id = #{id}
     </select>
 
+    <!-- 외부 관계자 id로 학생 정보 찾는 쿼리 -->
+    <select id="findStudentByRelationId">
+        select * from le_student ls
+        where ls.relation_id = #{relationId}
+    </select>
+
     <!-- 학생별로 수강 중인 강의 목록 찾는 쿼리 -->
     <select id="findEnrollmentInProgressListByStudent">
         select le.* from le_enrollment le
@@ -248,4 +254,128 @@
 	        where lq.exam_id = #{examId}
         ) and le.is_passed = 0 and le.active = 0
     </select>
+
+    <!-- 과목 별 과제 리스트 찾기 -->
+    <select id="findLectureAssignmenList">
+        select * from le_assignment la 
+        where la.lecture_section_id = (
+	        select lls.id from le_lecture_section lls 
+	        where lls.id = (
+		        select le.lecture_section_id from le_enrollment le 
+		        where le.id = #{enrollmentId}
+	        )
+        )
+    </select>
+
+    <!-- 과제 id로 과제 정보 찾기 -->
+    <select id="findAssignmentById">
+        select * from le_assignment la
+        where la.id = #{id}
+    </select>
+
+    <!-- 과제 제출 -->
+    <insert id="insertAssignmentAnswer">
+        insert into le_assignment_submission(assignment_id, student_id, answer)
+        values(#{assignmentId}, #{studentId}, #{answer})
+    </insert>
+
+    <!-- 과제 id로 해당 수강 정보 찾기 -->
+    <select id="findEnrollmentByAssignmentId">
+        select * from le_enrollment le 
+        where le.student_id = 1 and le.lecture_section_id = (
+	        select lls.id from le_lecture_section lls 
+	        where lls.id = (
+		        select la.lecture_section_id from le_assignment la
+		        where la.id = 2
+	        )
+        ) and le.is_passed = 0 and le.active = 0
+    </select>
+
+    <!-- 수강 id로 강의 설문에 대한 리스트 찾기(텍스트 부분 말고 가져오기) -->
+    <select id="findLectureEvaluationQuestionByEnrollmentId">
+        SELECT * 
+        FROM le_lecture_evaluation_question lleq
+        WHERE lleq.lecture_id = (
+            SELECT ll.id 
+            FROM le_lecture ll 
+            WHERE ll.id = (
+                SELECT lls.lecture_id 
+                FROM le_lecture_section lls 
+                WHERE lls.id = (
+                    SELECT le.lecture_section_id 
+                    FROM le_enrollment le 
+                    WHERE le.id = #{enrolmentId}
+                )
+            )
+        )
+        AND lleq.id NOT IN (
+            SELECT MAX(id) 
+            FROM le_lecture_evaluation_question 
+            WHERE lecture_id = (
+                SELECT ll.id 
+                FROM le_lecture ll 
+                WHERE ll.id = (
+                    SELECT lls.lecture_id 
+                    FROM le_lecture_section lls 
+                    WHERE lls.id = (
+                        SELECT le.lecture_section_id 
+                        FROM le_enrollment le 
+                        WHERE le.id = #{enrolmentId}
+                    )
+                )
+            )
+        )
+    </select>  
+
+    <!-- 설문 텍스트 질문 가져오기 -->
+    <select id="findLectureEvaluationQuestionTextByEnrollmentId">
+        select * from le_lecture_evaluation_question lleq1
+        where lleq1.id = (
+	        select max(lleq.id) from le_lecture_evaluation_question lleq 
+	        where lleq.lecture_id = (
+		        select ll.id from le_lecture ll 
+		        where ll.id = (
+		 	        select lls.lecture_id from le_lecture_section lls 
+		 	        where lls.id = (
+			  	        select le.lecture_section_id from le_enrollment le 
+			  	        where le.id = #{enrollmentId}
+		 	        )
+		        )
+	        )
+        )
+    </select>
+
+    <!-- 설문 제출하는 쿼리 -->
+    <insert id="insertLectureEvaluationAnswers">
+    INSERT INTO le_lecture_evaluation_answer (
+        lecture_evaluation_question_id,
+        enrollment_id,
+        score,
+        content,
+        created_at
+    )
+    VALUES
+        <foreach collection="list" item="item" separator=",">
+            (
+                #{item.lectureEvaluationQuestionId},
+                #{item.enrollmentId},
+                #{item.score},
+                #{item.content},
+                NOW()
+            )
+        </foreach>
+    </insert>
+
+    <!-- 강의 시간 찾는 쿼리 -->
+    <select id="findLectureTimeByLectureSectionId">
+        select * from le_lecture_time llt
+        where llt.lecture_section_id = #{lectureSectionId}
+    </select>
+
+    <!-- 강의에 대한 출결 정보 찾기 -->
+    <select id="findAttendenceByEnrollmentId"> 
+        select * from le_attendence la 
+        where la.enrollment_id = #{enrollmentId}
+    </select>
+
 </mapper>

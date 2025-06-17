@@ -1,8 +1,28 @@
 package com.choongang.univ.internship.seminar.dto;
 
+import java.time.LocalDateTime;
+
 import lombok.Data;
 
 @Data
 public class InternshipSeminarTempDto {
+    private int id;
+    private int seminarId;
+    private int categoryId;
+    private int seminarRoomId;
+    private String title;
+    private String description;
+    private LocalDateTime recruitStartDate;
+    private LocalDateTime recruitEndDate;
+    private LocalDateTime startDate;
+    private LocalDateTime endDate;
+    private String image;
+    private int capacity;
+    private String managerName;
+    private String managerPhone;
+    private String managerEmail;
+    private LocalDateTime updatedAt;
+    private LocalDateTime createdAt;
 
+    
 }

@@ -7,6 +7,8 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
  
@@ -18,9 +20,14 @@ public class HospExRelRestController {
 
     private final HospExRelService hospExRelService;
 
+    @GetMapping("/waitingAndTreatPTList")
+    public List<HospPtWithStudentDto> showWaitingAndTreatPTList() {
+        return hospExRelService.getWaitingAndTreatHospPtStudentList();
+    }
+
     @GetMapping("/waitingPTList")
     public List<HospPtWithStudentDto> showWaitingPTList() {
-        return hospExRelService.getWaitingHospPTStudentList();
+        return hospExRelService.getWaitingHospPtStudentList();
     }
 
     @RequestMapping("/personalChart")
@@ -28,6 +35,22 @@ public class HospExRelRestController {
             @RequestParam("stdId") int stdId
     ) {
         return hospExRelService.getPersonalChart(stdId);
+    }
+
+    @GetMapping("/personalSequence")
+    public List<HospPtDetailDto> showPersonalSequence(
+            @RequestParam(name = "date", defaultValue = "0", required = false) String date
+    ) {
+        System.out.println("date = " + date);
+
+        if (date.equals("0")) {
+            LocalDate today = LocalDate.now();
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+            date = today.format(formatter);
+        }
+//        return hospExRelService.getPersonalSequence("2025-06-17");
+        return hospExRelService.getPersonalSequence(date);
+//        return List.of();
     }
 
     @RequestMapping("/enteringPt")

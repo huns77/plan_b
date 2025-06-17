@@ -9,13 +9,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.choongang.univ.barrierfree.community.feedback.dto.BarrierfreeFeedbackAnswer;
 import com.choongang.univ.barrierfree.community.feedback.dto.BarrierfreeFeedbackDto;
 import com.choongang.univ.barrierfree.community.feedback.service.BarrierfreeFeedbackServiceImpl;
-import com.choongang.univ.barrierfree.register.dto.BfRegisterDisabilityStudentDto;
 import com.choongang.univ.portal.dto.StudentDto;
 
 import jakarta.servlet.http.HttpSession;
@@ -31,8 +32,13 @@ public class BarrierfreeFeedbackController {
     public String feedback(Model model,
             @RequestParam(value = "page", required = false, defaultValue = "1") int page,
             @RequestParam(value = "searchOption", required = false) String searchOption,
-            @RequestParam(value = "searchWord", required = false) String searchWord) {
-        int pageSize = 10;
+            @RequestParam(value = "searchWord", required = false) String searchWord,
+            HttpSession session) {
+
+        // 세션에서 로그인된 사용자 정보 가져오기
+        StudentDto loggedInStudent = (StudentDto) session.getAttribute("studentLoginInfo");
+
+        int pageSize = 15;
         int offset = (page - 1) * pageSize;
 
         int totalCount = feedbackService.getFeedbackTotalCount(searchOption, searchWord);
@@ -43,7 +49,17 @@ public class BarrierfreeFeedbackController {
         if (endPage > lastPage)
             endPage = lastPage;
 
-        List<Map<String, Object>> feedbackList = feedbackService.getFeedbackListPage(offset, pageSize, searchOption, searchWord);
+        List<Map<String, Object>> feedbackList = feedbackService.getFeedbackListPage(offset, pageSize, searchOption,
+                searchWord);
+
+        // 본인 작성글인지 여부를 판별하여 model에 추가
+        for (Map<String, Object> feedbackMap : feedbackList) {
+            BarrierfreeFeedbackDto feedbackDto = (BarrierfreeFeedbackDto) feedbackMap.get("feedbackDto");
+
+            // 본인 글인지 확인
+            boolean isOwnPost = loggedInStudent != null && feedbackDto.getStudentId() == loggedInStudent.getId();
+            feedbackMap.put("isOwnPost", isOwnPost);
+        }
 
         String searchQuery = "";
         if (searchOption != null)
@@ -66,7 +82,14 @@ public class BarrierfreeFeedbackController {
 
     // 글쓰기
     @RequestMapping("writeFeedback")
-    public String writeFeedback() {
+    public String writeFeedback(HttpSession session) {
+        // 세션에서 로그인 정보 확인
+        StudentDto studentDto = (StudentDto) session.getAttribute("studentLoginInfo");
+
+        // 로그인되어 있지 않으면 로그인 페이지로 리다이렉트
+        if (studentDto == null) {
+            return "redirect:/login"; // 로그인 페이지 URL로 리다이렉트
+        }
         return "barrierFree/community/feedback/writeFeedback";
     }
 
@@ -95,6 +118,47 @@ public class BarrierfreeFeedbackController {
             e.printStackTrace();
         }
 
+        return "redirect:/barrierFree/feedback";
+    }
+
+    @RequestMapping("readFeedback")
+    public String readFeedback(@RequestParam("id") int id, Model model, HttpSession session) {
+        StudentDto student = (StudentDto) session.getAttribute("studentLoginInfo");
+        if (student == null)
+            return "redirect:/login";
+
+        BarrierfreeFeedbackDto feedback = feedbackService.getFeedback(id);
+        BarrierfreeFeedbackAnswer answer = feedbackService.getAnswerByFeedbackId(id);
+
+        model.addAttribute("feedbackData", feedback);
+        model.addAttribute("answer", answer);
+        return "barrierfree/community/feedback/readFeedback"; // 항상 학생용 페이지
+    }
+
+    @PostMapping("updateFeedback")
+    public String updateFeedback(HttpSession session,
+            @ModelAttribute BarrierfreeFeedbackDto dto) {
+
+        StudentDto student = (StudentDto) session.getAttribute("studentLoginInfo");
+
+        if (student == null || dto.getStudentId() != student.getId()) {
+            return "redirect:/error"; // 또는 경고 메시지
+        }
+
+        feedbackService.updateFeedbackTitleAndContent(dto); // 제목과 내용 수정
+        return "redirect:/barrierFree/readFeedback?id=" + dto.getId();
+    }
+
+    @PostMapping("deleteFeedback")
+    public String deleteFeedback(@RequestParam("id") int id, HttpSession session) {
+        StudentDto student = (StudentDto) session.getAttribute("studentLoginInfo");
+
+        BarrierfreeFeedbackDto feedback = feedbackService.getFeedback(id);
+        if (student == null || feedback == null || feedback.getStudentId() != student.getId()) {
+            return "redirect:/error";
+        }
+
+        feedbackService.deleteFeedbackById(id);
         return "redirect:/barrierFree/feedback";
     }
 

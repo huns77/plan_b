@@ -4,7 +4,9 @@ import java.util.List;
 import java.util.Map;
 
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 
+import com.choongang.univ.job.career.dto.JobCareerRecruitmentPostingDto;
 import com.choongang.univ.job.career.dto.JobCareerResumeDto;
 import com.choongang.univ.portal.dto.StudentDto;
 
@@ -34,5 +36,14 @@ public interface JobCareerStudentMapper {
 
     // 해당 이력서에 대한 지원 내역이 있는지 확인
     public int findApplyCountByResumeId(int resumeId);
+    // 채용 공고 아이디로 불러오기
+    public JobCareerRecruitmentPostingDto findRecruitmetById(int recruitmentId);
+    // 공고 지원하기
+    public void registerApplication(@Param("resumeId") int resumeId, @Param("recruitmentId") int recruitmentId);
+    // 특정 공고 상세 조회
+    public Map<String,Object> findRecruitmentDetailInfoById(int recruitmentId);
+    // 조회수 증가
+    public void plusReadCount(int recruitmentId);
+
 
 }

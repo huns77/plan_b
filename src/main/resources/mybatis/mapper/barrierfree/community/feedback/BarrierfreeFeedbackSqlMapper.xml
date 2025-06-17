@@ -45,6 +45,63 @@
         </where>
     </select>
 
+<select id="selectFilteredFeedbackList" resultType="com.choongang.univ.barrierfree.community.feedback.dto.BarrierfreeFeedbackDto">
+    SELECT bf.id, bf.category_id AS category, bf.title, s.name AS writer, bf.created_at AS createdAt,
+           (CASE WHEN ba.content IS NOT NULL THEN '답변완료' ELSE '미답변' END) AS answerStatus
+    FROM bf_feedback bf
+    LEFT JOIN bf_answer ba ON bf.id = ba.feedback_id
+    LEFT JOIN student s ON bf.student_id = s.id
+    WHERE
+        -- 카테고리 필터 처리
+        (#{categoryFilter} IS NULL OR #{categoryFilter} = 'all' OR bf.category_id = #{categoryFilter})
+
+        -- 답변 상태 필터 처리
+        AND (#{answerFilter} IS NULL OR #{answerFilter} = 'all' 
+            OR (#{answerFilter} = '답변완료' AND ba.content IS NOT NULL)
+            OR (#{answerFilter} = '미답변' AND ba.content IS NULL))
+
+        -- 검색 조건 처리
+        AND (
+            (#{searchOption} = 'title' AND bf.title LIKE CONCAT('%', #{searchWord}, '%'))
+            OR (#{searchOption} = 'content' AND bf.content LIKE CONCAT('%', #{searchWord}, '%'))
+            OR (#{searchOption} = 'title_content' AND (bf.title LIKE CONCAT('%', #{searchWord}, '%') OR bf.content LIKE CONCAT('%', #{searchWord}, '%')))
+            OR (#{searchOption} IS NULL AND #{searchWord} IS NULL)  <!-- 검색 조건이 없을 때 -->
+        )
+    LIMIT #{offset}, #{limit}
+</select>
+
+<select id="countFilteredFeedback" resultType="int">
+    SELECT COUNT(*) 
+    FROM bf_feedback bf
+    LEFT JOIN bf_answer ba ON bf.id = ba.feedback_id
+    WHERE
+        -- 카테고리 필터링
+        (#{categoryFilter} IS NULL OR bf.category_id = #{categoryFilter})
+        
+        -- 답변 상태 필터링
+        AND (#{answerFilter} IS NULL OR 
+            (#{answerFilter} = '답변완료' AND ba.content IS NOT NULL)
+            OR (#{answerFilter} = '미답변' AND ba.content IS NULL))
+        
+        -- 검색 조건 (제목, 내용, 제목+내용)
+        AND (
+            (#{searchOption} = 'title' AND bf.title LIKE CONCAT('%', #{searchWord}, '%'))
+            OR (#{searchOption} = 'content' AND bf.content LIKE CONCAT('%', #{searchWord}, '%'))
+            OR (#{searchOption} = 'title_content' AND (bf.title LIKE CONCAT('%', #{searchWord}, '%') OR bf.content LIKE CONCAT('%', #{searchWord}, '%')))
+        )
+</select>
+
+    <update id="updateFeedbackTitleAndContent" parameterType="com.choongang.univ.barrierfree.community.feedback.dto.BarrierfreeFeedbackDto">
+        UPDATE bf_feedback
+        SET title = #{title}, content = #{content}
+        WHERE id = #{id}
+    </update>
+
+    <!-- 일반 학생 이름 조회 -->
+    <select id="findStudentById" parameterType="int" resultType="com.choongang.univ.portal.dto.StudentDto">
+        SELECT * FROM student WHERE id = #{id}
+    </select>
+
     <select id="findFeedbackById" resultType="com.choongang.univ.barrierfree.community.feedback.dto.BarrierfreeFeedbackDto">
         SELECT * FROM bf_feedback bf
         WHERE bf.id = #{id}
@@ -68,5 +125,38 @@
         SELECT * FROM bf_feedback_attachment
         WHERE feedback_id = #{feedbackId}
     </select>
+
+    <select id="existsAnswerByFeedbackId" resultType="boolean">
+    SELECT EXISTS (
+        SELECT 1
+        FROM bf_answer
+        WHERE feedback_id = #{feedbackId}
+    )
+    </select>
+
+    <select id="selectAnswerByFeedbackId" parameterType="int" resultType="com.choongang.univ.barrierfree.community.feedback.dto.BarrierfreeFeedbackAnswer">
+        SELECT *
+        FROM bf_answer
+        WHERE feedback_id = #{feedbackId}
+    </select>
+
+    <insert id="insertAnswer" parameterType="com.choongang.univ.barrierfree.community.feedback.dto.BarrierfreeFeedbackAnswer">
+        INSERT INTO bf_answer (feedback_id, content, admin_id, created_at)
+        VALUES (#{feedbackId}, #{content}, #{adminId}, NOW())
+    </insert>
+
+    <delete id="deleteAnswerById" parameterType="int">
+        DELETE FROM bf_answer WHERE id = #{answerId}
+    </delete>
+
+    <update id="updateAnswer" parameterType="com.choongang.univ.barrierfree.community.feedback.dto.BarrierfreeFeedbackAnswer">
+        UPDATE bf_answer
+        SET content = #{content}, created_at = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteFeedback" parameterType="int">
+        DELETE FROM bf_feedback WHERE id = #{id}
+    </delete>
 
 </mapper>

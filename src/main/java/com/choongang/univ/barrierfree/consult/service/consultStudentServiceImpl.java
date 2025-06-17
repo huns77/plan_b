@@ -11,17 +11,33 @@ import org.springframework.stereotype.Service;
 
 import com.choongang.univ.barrierfree.consult.dto.CounselorDto;
 import com.choongang.univ.barrierfree.consult.dto.CounselorTypeDto;
+import com.choongang.univ.barrierfree.consult.dto.EducationDto;
+import com.choongang.univ.barrierfree.consult.dto.ExperienceDto;
 import com.choongang.univ.barrierfree.consult.dto.RealScheduleDto;
 import com.choongang.univ.barrierfree.consult.dto.ReservationDto;
+import com.choongang.univ.barrierfree.consult.dto.ReviewDto;
 import com.choongang.univ.barrierfree.consult.mapper.consultSqlMapper;
-
-import jakarta.servlet.http.HttpSession;
 
 @Service
 public class consultStudentServiceImpl {
 
     @Autowired
     consultSqlMapper consultSqlMapper;
+
+    public Map<String, Object> getCounselor(int id) {
+        Map<String, Object> map = new HashMap<>();
+        CounselorDto counselorDto = consultSqlMapper.choseCounselor(id);
+        ExperienceDto experienceDto = consultSqlMapper.findCounselorExperience(id);
+        EducationDto educationDto = consultSqlMapper.findCounselorEdu(id);
+        CounselorTypeDto counselorTypeDto = consultSqlMapper.findTypeById(id);
+
+        map.put("counselorDto", counselorDto);
+        map.put("experienceDto", experienceDto);
+        map.put("educationDto", educationDto);
+        map.put("counselorTypeDto", counselorTypeDto);
+
+        return map;
+    }
 
     public List<Map<String, Object>> getScheduleByCounselorId(int counselorId) {
         List<Map<String, Object>> dataList = new ArrayList<>();
@@ -42,6 +58,7 @@ public class consultStudentServiceImpl {
             map.put("realScheduleDto", dto);
             map.put("counselorDto", counselorDto);
             map.put("counselorTypeDto", counselorTypeDto);
+
             dataList.add(map);
         }
 
@@ -58,8 +75,17 @@ public class consultStudentServiceImpl {
         return consultSqlMapper.selectName();
     }
 
-    //예약하기
-    public void registerReservation(ReservationDto reservationDto){
+    // 예약하기
+    public void registerReservation(ReservationDto reservationDto) {
         consultSqlMapper.reservationRegisterById(reservationDto);
+    }
+
+    public List<Map<String, Object>> getReservationListByStudentId(int registerDisabilityStudentId) {
+        return consultSqlMapper.reservationListById(registerDisabilityStudentId);
+    }
+
+    //리뷰
+    public void registerReivew(ReviewDto reviewDto){
+        consultSqlMapper.createReivew(reviewDto);
     }
 }
