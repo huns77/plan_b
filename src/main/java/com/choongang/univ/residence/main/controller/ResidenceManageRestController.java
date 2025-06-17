@@ -1,14 +1,12 @@
 package com.choongang.univ.residence.main.controller;
 
 import com.choongang.univ.portal.dto.AdministrationDto;
-import com.choongang.univ.residence.main.dto.ResidenceApplicationDto;
-import com.choongang.univ.residence.main.dto.ResidenceRoomRecruitDto;
-import com.choongang.univ.residence.main.dto.ResidenceApplicationScheduleDto;
-import com.choongang.univ.residence.main.dto.ResidenceBuildingDto;
+import com.choongang.univ.residence.main.dto.*;
 import com.choongang.univ.residence.main.service.ResidenceManageServiceImpl;
 import jakarta.servlet.http.HttpSession;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
@@ -64,6 +62,12 @@ public class ResidenceManageRestController {
         manageService.setRoomsType(roomTypeId, roomIdList);
 
         return Map.of();
+    }
+
+    @GetMapping("roomTypes")
+    public Map<String, Object> getRoomTypes(@RequestParam(value = "gender", required = false) String gender) {
+        List<ResidenceRoomTypeDto> roomTypes = manageService.getRoomTypes(gender);
+        return Map.of("result", roomTypes);
     }
 
     @GetMapping("schedules")
@@ -177,8 +181,28 @@ public class ResidenceManageRestController {
             @RequestParam(value = "scheduleId", required = false, defaultValue = "0") int scheduleId,
             @RequestParam(value = "roomTypeId", required = false, defaultValue = "0") int roomTypeId,
             @RequestParam(value = "page", required = false, defaultValue = "1") int page) {
-        List<Map<String, Object>> assignments = manageService.getAllRoomAssignments(year, term, scheduleId, roomTypeId, page);
+        List<Map<String, Object>> assignments = manageService.getRoomAssignments(year, term, scheduleId, roomTypeId, page);
 
         return Map.of("result", assignments);
+    }
+
+    @GetMapping("payments")
+    public Map<String, Object> getPayments(
+            @RequestParam(value = "year", required = false, defaultValue = "0") int year,
+            @RequestParam(value = "term", required = false) String term,
+            @RequestParam(value = "scheduleId", required = false, defaultValue = "0") int scheduleId,
+            @RequestParam(value = "roomTypeId", required = false, defaultValue = "0") int roomTypeId,
+            @RequestParam(value = "page", required = false, defaultValue = "1") int page) {
+
+        List<Map<String, Object>> payments = manageService.getPayments(year, term, scheduleId, roomTypeId, page);
+
+        return Map.of("result", payments);
+    }
+
+    @PutMapping("payments")
+    public Map<String, Object> putPayments(@RequestBody List<ResidencePaymentHistoryDto> request) {
+        manageService.editPayments(request);
+
+        return Map.of();
     }
 }

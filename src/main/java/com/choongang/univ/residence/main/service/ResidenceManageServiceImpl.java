@@ -5,6 +5,7 @@ import com.choongang.univ.residence.main.mapper.ManageSqlMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Map;
@@ -47,7 +48,11 @@ public class ResidenceManageServiceImpl {
     }
 
     public List<ResidenceRoomTypeDto> getRoomTypes() {
-        return manageSqlMapper.findAllRoomType();
+        return manageSqlMapper.findAllRoomType("");
+    }
+
+    public List<ResidenceRoomTypeDto> getRoomTypes(String gender) {
+        return manageSqlMapper.findAllRoomType(gender);
     }
 
     public List<Map<String, Object>> getRooms(int buildingId) {
@@ -133,7 +138,27 @@ public class ResidenceManageServiceImpl {
         }
     }
 
-    public List<Map<String, Object>> getAllRoomAssignments(int year, String term, int scheduleId, int roomTypeId, int page) {
+    public List<Map<String, Object>> getRoomAssignments(int year, String term, int scheduleId, int roomTypeId, int page) {
         return manageSqlMapper.findAllRoomAssignments(year, term, scheduleId, roomTypeId, (page - 1) * PAGE_COUNT, PAGE_COUNT);
+    }
+
+    public List<Map<String, Object>> getPayments(int year, String term, int scheduleId, int roomTypeId, int page) {
+        return manageSqlMapper.findAllPaymentHistories(year, term, scheduleId, roomTypeId, (page - 1) * PAGE_COUNT, PAGE_COUNT);
+    }
+
+    @Transactional
+    public void editPayments(List<ResidencePaymentHistoryDto> payments) {
+        for (ResidencePaymentHistoryDto payment : payments) {
+            editPayment(payment);
+            addResidenceStudent(payment.getId());
+        }
+    }
+
+    public int editPayment(ResidencePaymentHistoryDto payment) {
+        return manageSqlMapper.updatePaymentHistory(payment);
+    }
+
+    public void addResidenceStudent(int paymentHistoryId) {
+        manageSqlMapper.createResidenceStudent(paymentHistoryId);
     }
 }

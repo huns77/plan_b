@@ -4,9 +4,11 @@ import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.RequestMapping;
 
 import com.choongang.univ.residence.main.dto.ResidenceBuildingDto;
+import com.choongang.univ.residence.main.dto.ResidenceSpaceDto;
 import com.choongang.univ.residence.main.service.ResidenceStudentServiceImpl;
 
 @Controller
@@ -40,8 +42,28 @@ public class ResidenceStudentController {
     }
 
     @RequestMapping("residenceStudentReadSpacePage")
-    public String residenceStudentReadSpacePage(){
+    public String residenceStudentReadSpacePage(Model model){
+        List<ResidenceSpaceDto> spaceList= residenceStudentService.getSpaces();
+        
+        // 더미뭐시기
+        ResidenceSpaceDto Dummy = new ResidenceSpaceDto();
+        Dummy.setContent("떡보끼");
+        Dummy.setId(0);
+        Dummy.setName("죠스떡볶이");
+        Dummy.setLocation("바나나관 1층");
 
+        spaceList.add(Dummy);
+
+        ResidenceSpaceDto Dummy2 = new ResidenceSpaceDto();
+        Dummy2.setContent("떡보끼");
+        Dummy2.setId(0);
+        Dummy2.setName("죠스떡볶이");
+        Dummy2.setLocation("바나나관 1층");
+
+        spaceList.add(Dummy2);
+
+
+        model.addAttribute("spaceList", spaceList);
         return "residence/student/residenceStudentReadSpacePage";
     }
 
@@ -51,6 +73,7 @@ public class ResidenceStudentController {
 
         return "residence/student/residenceStudentReadFeePage";
     }
+
 
 
 }

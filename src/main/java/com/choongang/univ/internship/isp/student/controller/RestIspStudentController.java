@@ -72,4 +72,38 @@ public class RestIspStudentController {
         return map;
     }
 
+    // 내 실습신청서 자세히 보기
+    @RequestMapping("detailStudentApplicationInfo")
+    public Map<String, Object> detailStudentApplicationInfo(
+        HttpSession session,
+        @RequestParam("studentApplicationId") int studentApplicationId
+    ){
+        Map<String, Object> map = new HashMap<>();
+
+        List<Map<String, Object>> studentApplicationData = ispApplicationService.getStudentApplicationInfoAllData(studentApplicationId);
+        map.put("result", studentApplicationData);
+
+        return map;
+    }
+
+
+    // 날짜필터
+    @RequestMapping("yearList")
+    public List<Integer> getYearList (HttpSession session){
+        StudentDto studentDto = (StudentDto)session.getAttribute("studentLoginInfo");
+        return ispStudentService.recruitEndYear(studentDto.getId());
+    }
+
+    // 날짜대로 리스트 불러오기
+    @RequestMapping("getYearList")
+    public Map<String, Object> getYearList (
+        HttpSession session,
+        @RequestParam("year") int year){
+            Map<String, Object> map = new HashMap<>();
+            StudentDto studentDto = (StudentDto)session.getAttribute("studentLoginInfo");
+            List<Map<String,Object>> list = ispStudentService.getMyGradeInfoToFilter(studentDto.getId(), year);
+            map.put("result", list);
+            return map;
+    }
+
 }

@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.autoconfigure.jms.JmsProperties.Listener.Session;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -12,9 +13,12 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import com.choongang.univ.barrierfree.register.dto.BfRegisterDisabilityStudentDto;
 import com.choongang.univ.barrierfree.rental.dto.BfRentalMyPenaltyHistoryDto;
 import com.choongang.univ.barrierfree.rental.dto.BfRentalMyRentalHistoryDto;
 import com.choongang.univ.barrierfree.rental.service.BarrierfreeRentalServiceImpl;
+
+import jakarta.servlet.http.HttpSession;
 
 @Controller
 @RequestMapping("barrierFree")
@@ -24,7 +28,7 @@ public class BarrierfreeRentalController {
     private BarrierfreeRentalServiceImpl barrierfreeRentalService;
 
 
-    // 모든 기기 보유 현황
+    // 모든 기기 보유 현황 - 로그인 필요없음
     @RequestMapping("showPresentPossession")
     public String showPresentPossession(org.springframework.ui.Model model) {
         List<Map<String, Object>> groupedList = barrierfreeRentalService.getGroupedEquipmentListByCategory();
@@ -32,15 +36,33 @@ public class BarrierfreeRentalController {
         return "barrierFree/rental/showPresentPossession"; // html 파일
     }
 
-    // 기기 대여 메인페이지
+    
+    // 기기 대여 메인페이지 - 로그인 필요
     @RequestMapping("everyListForRental")
-    public String everyListForRental() {
+    public String everyListForRental(HttpSession session) {
+        BfRegisterDisabilityStudentDto studentDto = (BfRegisterDisabilityStudentDto) session
+                .getAttribute("bfRegisterDisabilityStudentDto");
+
+
+        if (studentDto == null) {
+            return "redirect:/portal/studentLoginPage";
+        }
+
         return "barrierFree/rental/everyListForRental";
     }
 
     // 기기(카테고리)별 페이지
     @RequestMapping("categoryDetail")
-    public String categoryDetail(@RequestParam("categoryId") int categoryId, Model model) {
+    public String categoryDetail(HttpSession session, @RequestParam("categoryId") int categoryId, Model model) {
+
+        BfRegisterDisabilityStudentDto studentDto = (BfRegisterDisabilityStudentDto) session
+                .getAttribute("bfRegisterDisabilityStudentDto");
+
+
+        if (studentDto == null) {
+            return "redirect:/portal/studentLoginPage";
+        }
+
         List<Map<String, Object>> equipmentList = barrierfreeRentalService.findByCategoryId(categoryId);
         model.addAttribute("equipmentList", equipmentList);
         System.out.println(equipmentList);
@@ -49,7 +71,16 @@ public class BarrierfreeRentalController {
 
     // 특정 기기의 상세 내역 보기
     @RequestMapping("rental/detailAndRequest")
-    public String detailAndRequest(@RequestParam("equipment_id") int equipmentId, Model model) {
+    public String detailAndRequest(HttpSession session, @RequestParam("equipment_id") int equipmentId, Model model) {
+
+        BfRegisterDisabilityStudentDto studentDto = (BfRegisterDisabilityStudentDto) session
+                .getAttribute("bfRegisterDisabilityStudentDto");
+
+
+        if (studentDto == null) {
+            return "redirect:/portal/studentLoginPage";
+        }
+
         Map<String, Object> equipment = barrierfreeRentalService.getDetailByEquipmentId(equipmentId).get(0);
         List<Map<String, Object>> reviewList = barrierfreeRentalService.getReviewListByEquipmentId(equipmentId);
 
@@ -60,10 +91,20 @@ public class BarrierfreeRentalController {
     }
 
     @PostMapping("/rentalRequestProcess")
-    public String requestRentalProcess(@RequestParam("equipmentId") int equipmentId) {
-        int studentId = 1; // 임시로 수동 지정. 나중에 세션에서 꺼내쓰면 됨
+    public String requestRentalProcess(HttpSession session, @RequestParam("equipmentId") int equipmentId) {
+
+        BfRegisterDisabilityStudentDto studentDto = (BfRegisterDisabilityStudentDto) session
+                .getAttribute("bfRegisterDisabilityStudentDto");
+
+
+        if (studentDto == null) {
+            return "redirect:/portal/studentLoginPage";
+        }
+
+        int studentId = studentDto.getId();
 
         barrierfreeRentalService.insertRentalRecord(equipmentId, studentId);
+        System.out.println("rentalRequestProcess에서 학생Id는: " + studentId);
 
         // 나중에 모달 띄우고 싶으면 리다이렉트 후 param으로 띄우기
         return "redirect:/barrierFree/myRental";
@@ -73,10 +114,19 @@ public class BarrierfreeRentalController {
     
 
     @RequestMapping("myRental")
-    public String myRental(Model model, @ModelAttribute("reviewSuccess") String reviewSuccess) {
+    public String myRental(HttpSession session, Model model, @ModelAttribute("reviewSuccess") String reviewSuccess) {
 
-        // 나중에 session으로 수정
-        int studentId = 1;
+        BfRegisterDisabilityStudentDto studentDto = (BfRegisterDisabilityStudentDto) session
+                .getAttribute("bfRegisterDisabilityStudentDto");
+
+
+        if (studentDto == null) {
+            return "redirect:/portal/studentLoginPage";
+        }
+
+        // 일반적인 학생 등록번호
+        int studentId = studentDto.getId();
+
         List<BfRentalMyRentalHistoryDto> rentalList = barrierfreeRentalService.getMyRentalList(studentId);
         List<BfRentalMyPenaltyHistoryDto> penaltyList = barrierfreeRentalService.getMyPenaltyList(studentId);
 
@@ -89,10 +139,22 @@ public class BarrierfreeRentalController {
     }
 
     @PostMapping("/review/writeProcess")
-    public String insertReview(@RequestParam("rentalId") int rentalId,
+    public String insertReview(
+                            HttpSession session,
+                            @RequestParam("rentalId") int rentalId,
                             @RequestParam("content") String content,
                             @RequestParam("rate") int rate,
                             RedirectAttributes redirectAttributes) {
+
+        BfRegisterDisabilityStudentDto studentDto = (BfRegisterDisabilityStudentDto) session
+                .getAttribute("bfRegisterDisabilityStudentDto");
+
+
+        if (studentDto == null) {
+            return "redirect:/portal/studentLoginPage";
+        }
+
+
         barrierfreeRentalService.insertReview(rentalId, content, rate);
         // 여기서 플래시 속성으로 성공 메시지 전달
         redirectAttributes.addFlashAttribute("reviewSuccess", true);

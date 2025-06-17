@@ -142,7 +142,7 @@
 
     <br><br>
 
-    <div> <!-- 조건 1 : 생활관 커뮤니티 회원일 시 (회원만 접근 가능함, 비회원일 시 별도의 출력 화면 존재함) -->
+    <div th:if = "${session.studentLoginInfo != null && accessPermitted == 1}"> <!-- 조건 1 : 생활관 커뮤니티 회원일 시 (회원만 접근 가능함, 비회원일 시 별도의 출력 화면 존재함) -->
         <!-- 비회원일 시 별도의 템플릿으로 출력시킬 예정. 
          (게시물 제목, 내용, 게시물의 댓글 표시를 '로그인이 필요합니다.' 로 출력할 예정. 즉 데이터베이스에서 작성된 게시글 정보를 불러오지 않음.)-->
 
@@ -185,6 +185,17 @@
             <br> 
             (좋아요 버튼) , (보관함 저장 버튼) , (수정 버튼) , (삭제 버튼)
 
+            <br><br>
+
+            <span th:if = "${session.studentLoginInfo.id} == ${residenceCommunityArticleOf1stBoardDto.residenceCommunityUserId}">
+
+                <a th:href = "|/residence/community/editArticlePage?boardId=${boardId}&articleId=${articleId}|" th:text = "|수정|"></a>
+                <br>
+                <a th:href = "|/residence/community/deleteArticleProcess?boardId=${boardId}&articleId=${articleId}|" th:text = "|삭제|"></a>
+                // (3차 내용 적용 이후) alert 창으로 삭제 경고창을 띄우고, 여유 시 모달 창으로 경고창을 만듭니다.
+
+            </span>
+
         </div>
 
         <div th:if = "${boardId} == 2"> <!-- 수정 및 삭제는 작성자에게만 보임 -->
@@ -216,6 +227,17 @@
             (좋아요 개수) + (조회수)
             <br> 
             (좋아요 버튼) , (보관함 저장 버튼) , (수정 버튼) , (삭제 버튼)
+
+            <br><br>
+
+            <span th:if = "${session.studentLoginInfo.id} == ${residenceCommunityArticleOf2ndBoardDto.residenceCommunityUserId}">
+
+                <a th:href = "|/residence/community/editArticlePage?boardId=${boardId}&articleId=${articleId}|" th:text = "|수정|"></a>
+                <br>
+                <a th:href = "|/residence/community/deleteArticleProcess?boardId=${boardId}&articleId=${articleId}|" th:text = "|삭제|"></a>
+                // (3차 내용 적용 이후) alert 창으로 삭제 경고창을 띄우고, 여유 시 모달 창으로 경고창을 만듭니다.
+
+            </span>
 
         </div>
 
@@ -251,6 +273,17 @@
             <br> 
             (좋아요 버튼) , (보관함 저장 버튼) , (수정 버튼) , (삭제 버튼)
 
+            <br><br>
+
+            <span th:if = "${session.studentLoginInfo.id} == ${residenceCommunityArticleOf3rdBoardDto.residenceCommunityUserId}">
+
+                <a th:href = "|/residence/community/editArticlePage?boardId=${boardId}&articleId=${articleId}|" th:text = "|수정|"></a>
+                <br>
+                <a th:href = "|/residence/community/deleteArticleProcess?boardId=${boardId}&articleId=${articleId}|" th:text = "|삭제|"></a>
+                // (3차 내용 적용 이후) alert 창으로 삭제 경고창을 띄우고, 여유 시 모달 창으로 경고창을 만듭니다.
+
+            </span>
+
         </div>
 
         <br><br>
@@ -269,13 +302,34 @@
 
         <div>
 
-            (댓글 입력 공간)
-            <br>
-            (허용/비허용) 댓글 작성 시점 기준 본인의 생활관 거주 정보 공개하기
-            <br>
-            (허용/비허용) 댓글 작성자 정보에서 본인의 프로필 공개하기 (익명 여부)
-            <br>
-            (댓글 등록 버튼)
+            <form th:action = "|/residence/community/articlePage?boardId=${boardId}&articleId=${articleId}|" method = "post">
+
+                <div>
+
+                    (댓글 입력 공간)
+                    <textarea name = "content"></textarea>
+
+                    <br>
+
+                </div>
+
+                <div>
+
+                    댓글 작성 시점 기준 본인의 생활관 거주 정보 공개하기 :
+                    <input type = "radio" name = "isUserResidenceInfoPublic" value = "Y" th:text = "|허용|">
+                    <input type = "radio" name = "isUserResidenceInfoPublic" value = "N" th:text = "|비허용|" checked>
+                    <br>
+                    댓글 작성자 정보에서 본인의 프로필 공개하기 :
+                    <input type = "radio" name = "isProfileOfCommentWriterPublic" value = "Y" th:text = "|허용|">
+                    <input type = "radio" name = "isProfileOfCommentWriterPublic" value = "N" th:text = "|비허용|" checked>
+                    <br>
+
+                    (댓글 등록 버튼)
+                    <input type = "submit" value = "등록">
+
+                </div>
+
+            </form>
 
         </div>
 
@@ -298,6 +352,12 @@
             (게시글 목록 버튼)
 
         </div>
+
+    </div>
+
+    <div th:unless = "${session.studentLoginInfo != null && accessPermitted == 1}">
+
+        접근 권한이 없습니다.
 
     </div>
 

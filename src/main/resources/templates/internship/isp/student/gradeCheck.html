@@ -78,7 +78,7 @@
         .top-button {
             position: fixed;
             bottom: 20px;       /* 아래 여백 */
-            right: 20px;        /* 오른쪽 여백 */
+            right: calc((100vw - 1440px) / 2 + 20px);       /* 오른쪽 여백 */
             width: 48px;
             height: 48px;
             background-color: #ffffff;
@@ -127,6 +127,50 @@
 
     </style>
 
+    <script>
+    document.addEventListener("DOMContentLoaded", function () {
+    // 연도 불러오기
+    fetch("/api/internship/isp/student/yearList")
+        .then(res => res.json())
+        .then(data => {
+        const select = document.getElementById("yearSelect");
+        data.forEach(year => {
+            const option = document.createElement("option");
+            option.value = year;
+            option.textContent = `${year}년`;
+            select.appendChild(option);
+        });
+        });
+
+    // 연도 변경 시 Ajax 요청으로 테이블 갱신
+    document.getElementById("yearSelect").addEventListener("change", function () {
+        const selectedYear = this.value;
+        fetch(`/api/internship/isp/student/getYearList?year=${selectedYear}`)
+        .then(res => res.json())
+        .then(data => {
+            const gradeList = data.result; // ← 여기서 .result 사용
+            const tbody = document.querySelector("table tbody");
+            tbody.innerHTML = "";
+
+            gradeList.forEach((grade, index) => {
+            const row = document.createElement("tr");
+            row.innerHTML = `
+                <td>${index + 1}</td>
+                <td>${grade.ispRecruitDto.title}</td>
+                <td>${grade.internshipExRelationDto.exRelationName}</td>
+                <td>${grade.ispRecruitDto.startDate} ~ ${grade.ispRecruitDto.endDate}</td>
+                <td>${grade.professorDto.name}</td>
+                <td>${grade.ispProfessorStudentScoreDto.grade}</td>
+                <td>-</td>
+            `;
+            tbody.appendChild(row);
+            });
+        })
+        .catch(err => console.error("연도별 성적 조회 실패", err));
+    });
+    });
+    </script>
+
 
 
 
@@ -147,40 +191,85 @@
     <main  class="flex-grow-1 wrapper">
         <div class="row gx-0" style="min-height: 100%;">
             <!-- 사이드바 -->
-            <div class="col-2 p-0 d-flex flex-column sideNavi" style="overflow-y: auto;">
+            <div class="col-2 p-0 d-flex flex-column sideNavi" style="overflow-y: auto; position: sticky; top: 84.24px;">
                 <div th:replace="~{internship/common/studentSideNavi(page='gradeCheck')}"></div>
             </div>
 
             <!-- 본문 -->
             <div class="col content">
-
                 <div class="row">
                     <!-- 본문 내용 -->
                     <!-- 제목 -->
-                    <div class="col mx-4">
+                     
+                    <div class="col m-4">
                         <div class="row">
                             <div class="col mb-4">
-                                <span style="font-size: xx-large;">현장실습 신청</span>
+                                <span style="font-size: xx-large;">성적 조회</span>
                                 <hr>
                             </div>
                         </div>
 
-                        <!-- 내용 -->
+                        <!-- 연도 필터 -->
+                        <div class="row mb-3">
+                            <div class="col-3">
+                                <label for="yearSelect" class="form-label">연도 선택</label>
+                                <select id="yearSelect" class="form-select">
+                                    <option selected disabled>연도 선택</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- 본문 -->
+                        <div class="row">
+                            <div class="col">
+                                <table class="table table-bordered align-middle text-center">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th scope="col" width="5%">No.</th>
+                                            <th scope="col">현장실습명</th>
+                                            <th scope="col">기관명</th>
+                                            <th scope="col">실습기간</th>
+                                            <th scope="col" width="10%">지도교수명</th>
+                                            <th scope="col" width="5%">학점</th>
+                                            <th scope="col">비고</th>
+                                            
+                                            <!-- 비고란은 만족도평가를 완료했는지 보여주기 -->
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr th:each="grade : ${gradeInfo}">
+                                            <td th:text="${grade.ispRecruitDto.id}"></td>
+                                            <td th:text="${grade.ispRecruitDto.title}"></td>
+                                            <td th:text="${grade.internshipExRelationDto.exRelationName}"></td>
+                                            <td>
+                                                <span th:text="${grade.ispRecruitDto.startDate}"></span>
+                                                <span> ~ </span>
+                                                <span th:text="${grade.ispRecruitDto.endDate}"></span>
+                                            </td>
+                                            <td th:text="${grade.professorDto.name}"></td>
+                                            <td th:text="${grade.ispProfessorStudentScoreDto.grade}"></td>
+                                            <td>
+                                                ss
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
 
                     </div>
 
-                    <!-- 오른쪽 여백 -->
-<!--                    <div class="col-1">-->
-<!--                        <a href="#top" class="top-button" style="color: inherit; text-decoration: none;">-->
-<!--                            <i class="bi bi-chevron-up" style="color: #a3a3a3;"></i>-->
-<!--                        </a>-->
-<!--                    </div>-->
-                </div>
 
-                <!-- 밑공간 여백 -->
-                <div class="row">
-                    <div class="col" style="margin-bottom: 10em;"></div>
                 </div>
+            </div>
+        </div>
+        <!-- 하단 올라가기 버튼 -->
+        <div class="row">
+            <div class="col">
+                <a href="#top" class="top-button" style="color: inherit; text-decoration: none;">
+                    <i class="bi bi-chevron-up" style="color: #a3a3a3;"></i>
+                </a>
             </div>
         </div>
         <!-- 푸터 -->
@@ -195,6 +284,30 @@
 
 
 </div>
+
+<!-- 하단버튼 푸터 안가리게 -->
+<script>
+    window.addEventListener('scroll', function () {
+        const button = document.querySelector('.top-button');
+
+        if (!button) return;
+
+        const scrollBottom = window.scrollY + window.innerHeight;
+        const documentHeight = document.documentElement.scrollHeight;
+        const footerHeight = 76.4; // ← 정확히 고정된 푸터 높이(px)
+
+        const distanceToBottom = documentHeight - scrollBottom;
+
+        if (distanceToBottom <= footerHeight) {
+            // 푸터가 보이면 → 버튼을 푸터 위로 올림
+            const extra = footerHeight - distanceToBottom;
+            button.style.bottom = `${20 + extra}px`;
+        } else {
+            // 푸터가 보이지 않으면 → 기본 위치 유지
+            button.style.bottom = '20px';
+        }
+    });
+</script>
 
 
 

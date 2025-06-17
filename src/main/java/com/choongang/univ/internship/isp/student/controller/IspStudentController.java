@@ -103,6 +103,7 @@ public class IspStudentController {
             supportCountMap.put(application.getId(), count);
         }
         model.addAttribute("applyCount", supportCountMap);
+
         
 
         return "/internship/isp/student/applicationManagement";
@@ -123,6 +124,35 @@ public class IspStudentController {
 
         return "/internship/isp/student/registerApplication";
     }
+
+
+
+
+
+    // 성적 조회 페이지
+    @RequestMapping("gradeCheck")
+    public String gradeCheck(HttpSession session, Model model){
+        StudentDto studentDto = (StudentDto)session.getAttribute("studentLoginInfo");
+        if (studentDto == null) {
+            return "/portal/auth/login/studentLoginPage";  // 세션에 로그인 정보 없음
+        }
+
+        List<Map<String, Object>> gradeInfo = ispStudentService.getMyGradeInfo(studentDto.getId());
+        model.addAttribute("gradeInfo", gradeInfo);
+
+        return "/internship/isp/student/gradeCheck";
+    }
+
+
+
+
+
+
+
+
+
+
+
 
     // 테스트 페이지
     @RequestMapping("lala")

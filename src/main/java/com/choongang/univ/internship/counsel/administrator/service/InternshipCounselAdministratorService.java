@@ -32,7 +32,7 @@ public class InternshipCounselAdministratorService {
 
     @Autowired
     @Qualifier("fileRootPath")
-    private String fileRootPath;
+    private String fileRootPath; // 준영님이 만들어준 파일 경로
     
     public void resisterCounselScheduleService(InternshipCounselScheduleDto internshipCounselScheduleDto){
     administratorMapper.resisterCounselSchedule(internshipCounselScheduleDto);
@@ -84,42 +84,43 @@ public class InternshipCounselAdministratorService {
     return internshipCounselTimeList;
   }
 
-  public InternshipCounselPlaceImageDto saveImageProcessService(byte[] buffer, String originalFilename){
+  public InternshipCounselPlaceImageDto saveImageProcessService(byte[] buffer, String originalFilename){ // 컴퓨터 저장
     // // 저장 경로: fileRootPath/counselRoom
-      String saveDir = fileRootPath + "counselRoom/";
-      String uuid =UUID.randomUUID().toString();
-      long currentTime =System.currentTimeMillis();
+      String saveDir = fileRootPath + "counselRoom/"; // 준영님이 설정해준 저장경로 + 내가 저장할 폴더이름
+      String uuid =UUID.randomUUID().toString(); //랜덤 이름 부여..
+      long currentTime =System.currentTimeMillis(); //최근 시간 저장..!
 
-      String filename= uuid + "_"+ currentTime;
-      String ext = originalFilename.substring(originalFilename.lastIndexOf("."));
-      filename += ext;
+      String filename= uuid + "_"+ currentTime; //파일이름 랜덤이름 + 오늘 저장할 시간 
+      String ext = originalFilename.substring(originalFilename.lastIndexOf(".")); //이미지 파일에서 만약 aaa.jpg일경우 jpg빼오기 (.뒤에 있는 거 )
+      filename += ext; // 파일 이름에 붙이기 
 
-      SimpleDateFormat simpleDateFormat = new SimpleDateFormat("yyy/MM/dd/");
-      String todayPath = simpleDateFormat.format(new Date());
+      SimpleDateFormat simpleDateFormat = new SimpleDateFormat("yyy/MM/dd/"); //파일 저장 경로 만들기
+      String todayPath = simpleDateFormat.format(new Date()); // 오늘 날짜로 위에있는 ("yyy/MM/dd/") 형ㅌ로 저장장
 
-      File fileTodatPath = new File (saveDir + todayPath);
+      File fileTodatPath = new File (saveDir + todayPath); // 저장경로 위의준영님 설정해준 저장경로 + 폴더이름 
 
-      if (!fileTodatPath.exists()){ fileTodatPath.mkdirs();}
+      if (!fileTodatPath.exists()){ fileTodatPath.mkdirs();} //파일에 저장경로 + 폴더이름 없으면 생성
 
-       ByteArrayInputStream inputStream = new ByteArrayInputStream(buffer);
+       ByteArrayInputStream inputStream = new ByteArrayInputStream(buffer); //이건 이미지 저장 설정 이해 못해도 됨. 
          try {
                 Thumbnails.of(inputStream) //이미지 컨트롤러..
                 // .size(300,300)
                 .scale(1.0)
-                .toFile(saveDir + todayPath + filename);
+                .toFile(saveDir + todayPath + filename);//아마 여기서 저장?
                 
          } catch (Exception e) {
             e.printStackTrace();
          }
          
-         InternshipCounselPlaceImageDto imageDto =new InternshipCounselPlaceImageDto();
-         imageDto.setImageLink(todayPath+filename);
+         InternshipCounselPlaceImageDto imageDto =new InternshipCounselPlaceImageDto(); //이미지 저장 후 이미지 링크 다시 컨트롤러에보내기 위한 설정
+         imageDto.setImageLink(todayPath+filename); // 이미지 이름
          
          return imageDto;
 
   }
 
   public void registerplaceService(InternshipCounselPlaceDto dto , List<InternshipCounselPlaceImageDto> imageList){
+    //이제 추가 여기는 업데이트땜에 넣은 설정..
     if(dto.getId() > 0){
         administratorMapper.deletePlaceimageByPlaceId(dto.getId());
         administratorMapper.updateCounselPlace(dto);
@@ -128,9 +129,10 @@ public class InternshipCounselAdministratorService {
           administratorMapper.registerplaceImage(e);
       }
     }else{
+      //여기만 보시오 장소를 저장한후 저장한 아이디를 가져와서서
       int counselplaceId = administratorMapper.registerCounselPlace(dto);
       for(InternshipCounselPlaceImageDto e : imageList){
-          e.setCounselPlaceId(counselplaceId);
+          e.setCounselPlaceId(counselplaceId); //가져와서 설정후 이미지들 db에 저장
           administratorMapper.registerplaceImage(e);
           
       }
@@ -148,5 +150,18 @@ public class InternshipCounselAdministratorService {
 
   public void deleteplaceService(int id){
     administratorMapper.deletePlace(id);
+  }
+
+  public List<InternshipCounselPlaceDto> findCounselPlaceListService(){
+    List<InternshipCounselPlaceDto> counselPlaceList = administratorMapper.findCounselPlaceList();
+    return counselPlaceList;
+  }
+
+  public void registerChoicePlaceService(InternshipChoiceCounselPlaceDto internshipChoiceCounselPlaceDto){
+    administratorMapper.registerChoicePlace(internshipChoiceCounselPlaceDto);
+
+  }
+  public void updateCounselSuccessService(int counselId){
+    administratorMapper.updateCounselSuccess(counselId);
   }
 }

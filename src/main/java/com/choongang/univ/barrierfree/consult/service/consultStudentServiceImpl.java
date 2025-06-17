@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import com.choongang.univ.barrierfree.consult.dto.CounselorDto;
 import com.choongang.univ.barrierfree.consult.dto.CounselorTypeDto;
 import com.choongang.univ.barrierfree.consult.dto.RealScheduleDto;
+import com.choongang.univ.barrierfree.consult.dto.ReservationDto;
 import com.choongang.univ.barrierfree.consult.mapper.consultSqlMapper;
 
 @Service
@@ -54,4 +55,49 @@ public class consultStudentServiceImpl {
     public List<CounselorDto> getNameList() {
         return consultSqlMapper.selectName();
     }
+
+    // 예약하기
+    public void registerReservation(ReservationDto reservationDto) {
+        consultSqlMapper.reservationRegisterById(reservationDto);
+    }
+
+    public List<Map<String, Object>> getReservationListByStudentId(int registerDisabilityStudentId) {
+        return consultSqlMapper.reservationListById(registerDisabilityStudentId);
+    }
+
+    // public List<Map<String, Object>> getReservationListByStudentId(int
+    // registerDisabilityStudentId) {
+    // List<Map<String, Object>> dataList = new ArrayList<>();
+    // List<ReservationDto> reservationDtoList =
+    // consultSqlMapper.reservationListById(registerDisabilityStudentId);
+
+    // for (ReservationDto reservationDto : reservationDtoList) {
+    // Map<String, Object> map = new HashMap<>();
+    // map.put("reservationDto", reservationDto);
+
+    // // 1. 실일정 가져오기
+    // RealScheduleDto realScheduleDto =
+    // consultSqlMapper.findRealScheduleById(reservationDto.getScheduleId());
+    // map.put("realScheduleDto", realScheduleDto);
+
+    // if (realScheduleDto != null) {
+    // int counselorId = realScheduleDto.getCounselorId();
+
+    // // 2. 상담사 정보들 가져오기
+    // CounselorDto counselorDto = consultSqlMapper.choseCounselor(counselorId);
+    // CounselorTypeDto counselorTypeDto = null;
+
+    // if (counselorDto != null) {
+    // counselorTypeDto =
+    // consultSqlMapper.findTypeById(counselorDto.getCounselorTypeId());
+    // }
+
+    // map.put("counselorDto", counselorDto);
+    // map.put("counselorTypeDto", counselorTypeDto);
+    // }
+
+    // dataList.add(map);
+    // }
+
+    // }
 }
