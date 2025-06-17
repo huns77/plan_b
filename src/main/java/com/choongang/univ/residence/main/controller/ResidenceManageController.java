@@ -127,4 +127,14 @@ public class ResidenceManageController {
     public String cancelApplicationPage() {
         return "residence/manage/applicationCancelPage";
     }
+
+    @RequestMapping("/spaces")
+    public String spacePage() {
+        return "residence/manage/spacePage";
+    }
+
+    @RequestMapping("/articles")
+    public String articlesPage() {
+        return "residence/manage/articlePage";
+    }
 }
