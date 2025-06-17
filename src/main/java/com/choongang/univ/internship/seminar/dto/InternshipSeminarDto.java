@@ -32,6 +32,8 @@ public class InternshipSeminarDto {
     
     // 기관정보
     private String exRelationName;
-    // 
+    // 카테고리 이름
     private String categoryName;
+    // 신청 수
+    private Integer applicationCount;
 }
