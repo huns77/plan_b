@@ -25,4 +25,6 @@ public interface SeminarSqlMapper {
     public List<String> getReservedTimesByDate(String date);
     
     public int findCountSeminarStudent(Integer id);
+
+    public InternshipSeminarDto getSeminarById(int id);
 }
