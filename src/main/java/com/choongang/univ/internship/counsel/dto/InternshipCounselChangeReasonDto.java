@@ -11,4 +11,5 @@ public class InternshipCounselChangeReasonDto {
 	private String type ;
 	private String content;
 	private LocalDateTime createdAt;
+	private String reason;
 }
