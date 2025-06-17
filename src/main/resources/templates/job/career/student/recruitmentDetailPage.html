@@ -144,6 +144,11 @@
             color: #f27474;
         }
 
+        .companyInfoBtn:hover,
+        .companyInfoBtn:active {
+            color: #959595;
+        }
+
     </style>
     <script>
 
@@ -314,9 +319,26 @@
 
 
 
-        // window.addEventListener("DOMContentLoaded", () => {
-        //     bootstrap.Modal.getOrCreateInstance(document.querySelector("#applyResumeListModal")).show();
-        // });
+        window.addEventListener("DOMContentLoaded", () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const recruitmentId = urlParams.get('recruitmentId');
+            fetch(`/api/job/student/recruitmentDetailPage?recruitmentId=${recruitmentId}`)
+                .then(response => response.json())
+                .then(json => {
+                    // console.log(json.result);
+
+                    function formatTextWithLineBreaks(text) {
+                        return text.replace(/\r\n|\n/g, '<br>'); // 줄바꿈을 <br>로 변환
+                    }
+
+                    // 각 항목에 줄바꿈 처리된 값 넣기
+                    document.querySelector(".recruitmentQualificationSpan").innerHTML = formatTextWithLineBreaks(json.qualification);
+                    document.querySelector(".preferenceSpan").innerHTML = formatTextWithLineBreaks(json.preference);
+                    document.querySelector(".benefitSpan").innerHTML = formatTextWithLineBreaks(json.benefit);
+
+                });
+
+        });
 
 
 
@@ -383,7 +405,7 @@
                                         </div>
                                         <div class="row mb-1 font-0-8">
                                             <div class="col-3 font-gray-959595 pe-0">고용형태</div>
-                                            <div class="col text-primary ps-0 workTypeSpan" th:text="${recruitmentData.employment_type_name}"></div>
+                                            <div class="col ps-0 workTypeSpan" th:text="${recruitmentData.employment_type_name}"></div>
                                         </div>
                                         <div class="row mb-1 font-0-8">
                                             <div class="col-3 font-gray-959595 pe-0">급여</div><div class="col ps-0 workSalarySpan">
@@ -420,7 +442,7 @@
                                                 <span class="">산업(업종)</span>
                                             </div>
                                             <div class="col">
-                                                <span class="text-end workCateSpan">직원훈련기관</span>
+                                                <span class="workAddressSpan" th:text="${recruitmentData.sector_name + ' > ' + recruitmentData.middle_sector_name}"></span>
                                             </div>
                                         </div>
                                         <div class="row mb-1 font-0-8">
@@ -428,7 +450,9 @@
                                                 <span class="">설립년도</span>
                                             </div>
                                             <div class="col">
-                                                <span class="text-end foundYearSpan">1982년 (44년차)</span>
+                                                <span class="text-end foundYearSpan"
+                                                    th:text="${#dates.year(recruitmentData.founded_year) + '년 (' + (T(java.time.Year).now().value - #dates.year(recruitmentData.founded_year)) + '년차)'}">
+                                                </span>
                                             </div>
                                         </div>
                                         <div class="row mb-1 font-0-8">
@@ -436,7 +460,7 @@
                                                 <span class="">기업형태</span>
                                             </div>
                                             <div class="col">
-                                                <span class="text-end companyTypeSpan">공공기관 (비상장)</span>
+                                                <span class="text-end companyTypeSpan" th:text="${recruitmentData.company_type_name}"></span>
                                             </div>
                                         </div>
                                         <div class="row mb-2 font-0-8">
@@ -444,14 +468,14 @@
                                                 <span class="">홈페이지</span>
                                             </div>
                                             <div class="col">
-                                                <span class="text-end homepageLinkSpan">hrdkorea.or.kr</span>
+                                                <span class="text-end homepageLinkSpan" th:text="${recruitmentData.hompage_link}"></span>
                                             </div>
                                         </div>
                                         <div class="row mt-1">
                                             <div class="col gap-2">
-                                                <button class="btn btn-outline-secondary rounded-0 btn-sm font-0-8">
+                                                <button class="btn border rounded-0 btn-sm font-0-8 font-gray-959595 companyInfoBtn">
                                                     <span>기업정보</span>
-                                                    <i class="bi bi-chevron-right"></i>
+                                                    <i class="bi bi-chevron-right text-primary "></i>
                                                 </button>
                                             </div>
                                         </div>
@@ -470,18 +494,87 @@
                 </div>
 
                 <!-- 채용 공고 상세 -->
-                <div class="row">
+                <div class="row textBody">
                     <div class="col">
-
                         <div class="row">
-                            <div class="col">
+                            <div class="col border p-5">
+
+                                <div class="row">
+                                    <div class="col">
+                                        <span class="fw-bold font-0-9">상세요강</span>
+                                    </div>
+                                </div>
+
+                                <div class="row pb-4 mb-3">
+                                    <div class="col">
+                                        <i class="bi bi-stack font-0-9"></i>
+                                        <span class="font-0-9 font-gray-959595">4대보험 가입정보 - </span>
+                                        <span class="font-0-9">국민연금, 건강보험, 고용보험, 산재보험</span>
+                                    </div>
+                                </div>
+
+                                <div class="row mb-5">
+                                    <div class="col">
+                                        <div class="row">
+                                            <div class="col mb-3">
+                                                <span class="font-1-4"><i class="bi bi-record-circle-fill text-primary font-1-2 fw-bold"></i> 모집인원</span>
+                                            </div>
+                                        </div>
+
+                                        <div class="row ps-4">
+                                            <div class="col">
+                                                <span class="" th:text="${recruitmentData.recruit_count + '명'}"></span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- 지원자격 항목 -->
+                                <div class="row mb-5">
+                                    <div class="col">
+                                        <div class="row mb-3">
+                                            <div class="col font-1-4"><i class="bi bi-record-circle-fill text-primary font-1-2 fw-bold"></i> 지원자격</div>
+                                        </div>
+                                        <div class="row ps-4">
+                                            <div class="col recruitmentQualificationSpan"></div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- 우대사항 항목 -->
+                                <div class="row mb-5">
+                                    <div class="col">
+                                        <div class="row mb-3">
+                                            <div class="col font-1-4"><i class="bi bi-record-circle-fill text-primary font-1-2 fw-bold"></i> 우대사항</div>
+                                        </div>
+                                        <div class="row ps-4">
+                                            <div class="col preferenceSpan"></div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- 복리후생 항목 -->
+                                <div class="row mb-5">
+                                    <div class="col">
+                                        <div class="row mb-3">
+                                            <div class="col font-1-4"><i class="bi bi-record-circle-fill text-primary font-1-2 fw-bold"></i> 복리후생</div>
+                                        </div>
+                                        <div class="row ps-4">
+                                            <div class="col benefitSpan"></div>
+                                        </div>
+                                    </div>
+                                </div>
+
 
 
                             </div>
                         </div>
 
+
+
                     </div>
                 </div>
+
 
 
 

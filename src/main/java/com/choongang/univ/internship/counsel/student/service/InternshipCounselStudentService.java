@@ -9,8 +9,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.choongang.univ.internship.counsel.administrator.mapper.InternshipCounselAdministratorMapper;
+import com.choongang.univ.internship.counsel.dto.InternshipChoiceCounselPlaceDto;
 import com.choongang.univ.internship.counsel.dto.InternshipCounselChangeReasonDto;
 import com.choongang.univ.internship.counsel.dto.InternshipCounselDto;
+import com.choongang.univ.internship.counsel.dto.InternshipCounselPlaceDto;
 import com.choongang.univ.internship.counsel.dto.InternshipCounselTimeDto;
 import com.choongang.univ.internship.counsel.student.mapper.InternshipCounselStudentMapper;
 import com.choongang.univ.portal.dto.AdministrationDto;
@@ -38,10 +40,12 @@ public class InternshipCounselStudentService {
         Map<String,Object> map = new HashMap<>();
         InternshipCounselChangeReasonDto internshipCounselChangeReasonDto = internshipCounselAdministratorMapper.findCancelReasonByCancelId(e.getId());
         InternshipCounselTimeDto internshipCounselTimeDto = internshipCounselAdministratorMapper.findCounselTimeByCounselTimeId(e.getCounselTimeId());
+        InternshipCounselPlaceDto internshipChoiceCounselPlaceDto = internshipCounselAdministratorMapper.findCounselPlaceByCounselId(e.getId());
         map.put("cancel", internshipCounselChangeReasonDto);
         map.put("time",internshipCounselTimeDto);
         map.put("counsel", e);
         map.put("student", studentDto);
+        map.put("place",internshipChoiceCounselPlaceDto);
         dataList.add(map);
 
        }
