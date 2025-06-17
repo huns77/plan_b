@@ -250,5 +250,21 @@ public class residenceStudentRentalRestController {
         }
     }
 
+    // 반납 신청
+    @RequestMapping("returnRentalItem")
+    public Map<String, Object> returnRentalItem(@RequestParam("applyId")int applyId){
+        Map<String, Object> map = new HashMap<>();
+        residenceRentalService.updateStatusToApplyReturnByApplyId(applyId);
+        map.put("result", "success");
+        return map;
+    }
+    // 반납 신청
+    @RequestMapping("cancleRental")
+    public Map<String, Object> cancleRental(@RequestParam("applyId")int applyId){
+        Map<String, Object> map = new HashMap<>();
+        residenceRentalService.cancleRental(applyId);
+        map.put("result", "success");
+        return map;
+    }
     
 }

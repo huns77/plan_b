@@ -6,6 +6,7 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 import com.choongang.univ.lifeedu.edu.dto.LeAssignmentDto;
+import com.choongang.univ.lifeedu.edu.dto.LeAssignmentSubmissionDto;
 import com.choongang.univ.lifeedu.edu.dto.LeAttendenceDto;
 import com.choongang.univ.lifeedu.edu.dto.LeEnrollmentDto;
 import com.choongang.univ.lifeedu.edu.dto.LeExamDto;
@@ -48,5 +49,11 @@ public interface LeEduInstructorSqlMapper {
     public void updateQuestion(LeQuestionDto leQuestionDto);
 
     public void registerAssignment(LeAssignmentDto leAssignmentDto);
-    // public void 
+    public void updateAssignment(LeAssignmentDto leAssignmentDto);
+    public void deleteAssignment(int assignmentId);
+    public LeAssignmentDto getAssignmentById(int assignmentId);
+    public List<LeAssignmentDto> getAssignmentsByLectureSectionId(int lectureSectionId);
+
+    public LeAssignmentSubmissionDto selectAssignmentSubmissionByStudentIdAndAssignmentId(@Param("studentId") int studentId, @Param("assignmentId") int assignmentId);
+    public void updateReceivedScore(LeAssignmentSubmissionDto leAssignmentSubmissionDto);
 }

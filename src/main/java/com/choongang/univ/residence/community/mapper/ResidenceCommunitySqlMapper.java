@@ -30,19 +30,22 @@ public interface ResidenceCommunitySqlMapper {
     public List<ResidenceCommunityBoardDto> findAllBoardInfos();
 
     public List<ResidenceCommunityArticleOf1stBoardDto> get1stBoardArticleListForPage
-    (@Param("startingPointOfArticleId") int startingPointOfArticleId, @Param("articleCountForPage") int articleCountForPage);
+    (@Param("searchOption") String searchOption, @Param("searchWord") String searchWord,
+    @Param("startingPointOfArticleId") int startingPointOfArticleId, @Param("articleCountForPage") int articleCountForPage);
 
     public List<ResidenceCommunityArticleOf2ndBoardDto> get2ndBoardArticleListForPage
-    (@Param("startingPointOfArticleId") int startingPointOfArticleId, @Param("articleCountForPage") int articleCountForPage);
+    (@Param("searchOption") String searchOption, @Param("searchWord") String searchWord,
+    @Param("startingPointOfArticleId") int startingPointOfArticleId, @Param("articleCountForPage") int articleCountForPage);
 
     public List<ResidenceCommunityArticleOf3rdBoardDto> get3rdBoardArticleListForPage
-    (@Param("startingPointOfArticleId") int startingPointOfArticleId, @Param("articleCountForPage") int articleCountForPage);
+    (@Param("searchOption") String searchOption, @Param("searchWord") String searchWord,
+    @Param("startingPointOfArticleId") int startingPointOfArticleId, @Param("articleCountForPage") int articleCountForPage);
 
-    public int getArticleCountOf1stBoard();
+    public int getArticleCountOf1stBoard(@Param("searchOption") String searchOption, @Param("searchWord") String searchWord);
 
-    public int getArticleCountOf2ndBoard();
+    public int getArticleCountOf2ndBoard(@Param("searchOption") String searchOption, @Param("searchWord") String searchWord);
 
-    public int getArticleCountOf3rdBoard();
+    public int getArticleCountOf3rdBoard(@Param("searchOption") String searchOption, @Param("searchWord") String searchWord);
 
     public void writeArticleOn1stBoard(ResidenceCommunityArticleOf1stBoardDto residenceCommunityArticleOf1stBoardDto);
 
@@ -81,15 +84,18 @@ public interface ResidenceCommunitySqlMapper {
 
     public void updateCommentOfCommentIdOnArticleOn1stBoardWhenItIsMainComment(int id);
 
-    public void updateCommentOfCommentIdOnArticleOn1stBoardWhenItIsCommentOfComment(int id, int commentId);
+    public void updateCommentOfCommentIdOnArticleOn1stBoardWhenItIsCommentOfComment
+    (@Param("id") int id, @Param("commentId") int commentId);
 
     public void updateCommentOfCommentIdOnArticleOn2ndBoardWhenItIsMainComment(int id);
 
-    public void updateCommentOfCommentIdOnArticleOn2ndBoardWhenItIsCommentOfComment(int id, int commentId);
+    public void updateCommentOfCommentIdOnArticleOn2ndBoardWhenItIsCommentOfComment
+    (@Param("id") int id, @Param("commentId") int commentId);
 
     public void updateCommentOfCommentIdOnArticleOn3rdBoardWhenItIsMainComment(int id);
 
-    public void updateCommentOfCommentIdOnArticleOn3rdBoardWhenItIsCommentOfComment(int id, int commentId);
+    public void updateCommentOfCommentIdOnArticleOn3rdBoardWhenItIsCommentOfComment
+    (@Param("id") int id, @Param("commentId") int commentId);
 
     public List<ResidenceCommunityCommentOf1stBoardDto> get1stBoardCommentListOnArticle(int articleId);
 

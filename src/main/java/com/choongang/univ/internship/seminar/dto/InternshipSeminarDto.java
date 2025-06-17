@@ -12,7 +12,7 @@ public class InternshipSeminarDto {
     private int seminarRoomId;
     private int viewCount;
     private String title;
-    private String roomAddress;
+
     private String description;
     private LocalDateTime recruitStartDate;
     private LocalDateTime recruitEndDate;
@@ -29,7 +29,7 @@ public class InternshipSeminarDto {
 
     // 세미나실에 대한 정보
     private String roomName;
-    
+    private String roomAddress;
     // 기관정보
     private String exRelationName;
     // 카테고리 이름

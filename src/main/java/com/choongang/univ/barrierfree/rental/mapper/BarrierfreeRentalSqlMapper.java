@@ -46,4 +46,8 @@ public interface BarrierfreeRentalSqlMapper {
     public void updateReturnedAt(@Param("rentalId") int rentalId);
 
     public List<Map<String, Object>> findCurrentRentalStudentList();
+    
+    public List<Map<String, Object>> findPenaltytList();
+
+    
 }

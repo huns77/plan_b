@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import com.choongang.univ.lifeedu.edu.dto.LeLectureEvaluationQuestionDto;
+import com.choongang.univ.lifeedu.edu.dto.LeStudentDto;
 import com.choongang.univ.lifeedu.edu.service.LeEduStudentServiceImpl;
 
 import jakarta.servlet.http.HttpSession;
@@ -22,29 +23,41 @@ public class EduStudentController {
     @Autowired
     private LeEduStudentServiceImpl leEduStudentService;
 
+    // 테스트
+    @RequestMapping("testPage")
+    public String testPage(
+        HttpSession session,
+        Model model) {
+
+            LeStudentDto sessionLeStudentDto = (LeStudentDto)session.getAttribute("leStudentLoginInfo");
+            model.addAttribute("sessionLeStudentDto", sessionLeStudentDto);
+        return "lifeedu/testPage";
+    }
+
     @RequestMapping("education")
     public String education(
         HttpSession session,
         Model model,
         @RequestParam("id") int id) {
+            LeStudentDto sessionLeStudentDto = (LeStudentDto)session.getAttribute("leStudentLoginInfo");
+            model.addAttribute("sessionLeStudentDto", sessionLeStudentDto);
 
-
+            // LeStudentDto leStudentLoginInfo = (LeStudentDto)session.getAttribute("leStudentLoginInfo");
             Map<String, Object> enrollmentCountData = leEduStudentService.getEnrollmentCountData(id);
             
             model.addAttribute("enrollmentCountData", enrollmentCountData);
+            // model.addAttribute("leStudentLoginInfo", leStudentLoginInfo);
 
         return "lifeedu/edu/student/mainPage"; 
     }
 
-    // @RequestMapping("lectureHome")
-    // public String lectureHome(@RequestParam("enrolmentId") int enrolmentId) {
-    //     return "lifeedu/edu/lectureHome";
-    // }
-
     @RequestMapping("courseApply")
     public String courseApply(
         Model model,
+        HttpSession session,
         @RequestParam("studentId") int studentId) {
+            LeStudentDto sessionLeStudentDto = (LeStudentDto)session.getAttribute("leStudentLoginInfo");
+            model.addAttribute("sessionLeStudentDto", sessionLeStudentDto);
 
             List<Map<String, Object>> lectureApplyData = leEduStudentService.getLectureApplyList(studentId);
 
@@ -55,9 +68,13 @@ public class EduStudentController {
     @RequestMapping("education/classroom")
     public String classroom(
         Model model,
+        HttpSession session, 
         @RequestParam("studentId") int studentId,
         @RequestParam("enrollmentId") int enrollmentId
         ) {
+            LeStudentDto sessionLeStudentDto = (LeStudentDto)session.getAttribute("leStudentLoginInfo");
+            model.addAttribute("sessionLeStudentDto", sessionLeStudentDto);
+
             Map<String, Object> classroomData = leEduStudentService.getClassRoomData(enrollmentId);
             LeLectureEvaluationQuestionDto leLectureEvaluationQuestionDto = leEduStudentService.getLectureEvaluationQuestionText(enrollmentId);
 
@@ -69,15 +86,23 @@ public class EduStudentController {
 
     @RequestMapping("education/management")
     public String management(
+        HttpSession session,
+        Model model,
         @RequestParam("studentId") int studentId) {
+            LeStudentDto sessionLeStudentDto = (LeStudentDto)session.getAttribute("leStudentLoginInfo");
+            model.addAttribute("sessionLeStudentDto", sessionLeStudentDto);
+
         return "lifeedu/edu/student/management";
     }
 
     @RequestMapping("education/refundLecturePage")
     public String refundLecturePage(
+        HttpSession session,
         Model model,
         @RequestParam("paymentId") int paymentId,
         @RequestParam("studentId") int studentId) {
+            LeStudentDto sessionLeStudentDto = (LeStudentDto)session.getAttribute("leStudentLoginInfo");
+            model.addAttribute("sessionLeStudentDto", sessionLeStudentDto);
 
             Map<String, Object> getRefundData = leEduStudentService.getRefundLectureData(paymentId);
 
@@ -88,6 +113,7 @@ public class EduStudentController {
     
     @RequestMapping("education/classroom/examPage") 
     public String examPage(
+        HttpSession session,
         Model model,
         @RequestParam("examId") int examId,
         @RequestParam("studentId") int studentId
@@ -100,10 +126,14 @@ public class EduStudentController {
 
     @RequestMapping("education/classroom/assignmentPage") 
     public String assignmentPage(
+        HttpSession session,
         Model model,
         @RequestParam("assignmentId") int assignmentId,
         @RequestParam("studentId") int studentId
     ) {
+        LeStudentDto sessionLeStudentDto = (LeStudentDto)session.getAttribute("leStudentLoginInfo");
+        model.addAttribute("sessionLeStudentDto", sessionLeStudentDto);
+
         Map<String, Object> getAssignmentData = leEduStudentService.getAssignmentLectureData(assignmentId);
 
         model.addAttribute("getAssignmentData", getAssignmentData);
