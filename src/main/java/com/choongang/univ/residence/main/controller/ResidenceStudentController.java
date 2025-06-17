@@ -5,8 +5,11 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
+import com.choongang.univ.residence.main.dto.ResidenceApplicationDto;
 import com.choongang.univ.residence.main.dto.ResidenceBuildingDto;
 import com.choongang.univ.residence.main.dto.ResidenceSpaceDto;
 import com.choongang.univ.residence.main.service.ResidenceStudentServiceImpl;
@@ -86,8 +89,9 @@ public class ResidenceStudentController {
     }
     
     @RequestMapping("residenceStudentApplicationProcess")
-    public String residenceStudentApplicationProcess() {
-        return "residence/student/residenceStudentApplicationProcess";
+    public String residenceStudentApplicationProcess(@ModelAttribute ResidenceApplicationDto residenceApplicationDto) {
+        residenceStudentService.createApplication(residenceApplicationDto);
+        return "redirect:/residence/student/residenceStudentMyPage";
     }
     
     @RequestMapping("residenceStudentApplicationCancelPage")
@@ -96,8 +100,10 @@ public class ResidenceStudentController {
     }
     
     @RequestMapping("residenceStudentApplicationCancelProcess")
-    public String residenceStudentApplicationCancelProcess() {
-        return "residence/student/residenceStudentApplicationCancelProcess";
+    public String residenceStudentApplicationCancelProcess(@RequestParam("studentId") int studentId) {
+        
+        residenceManageServiceImpl.deleteApplication(studentId);
+        return "redirect:/residence/student/residenceStudentMyPage";
     }
 
     
