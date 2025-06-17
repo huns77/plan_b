@@ -41,7 +41,7 @@ public class BarrierfreeFeedbackManagement {
             return "redirect:/portal/adminLoginPage"; // 관리자 로그인 페이지로 리다이렉트
         }
 
-        int pageSize = 10;
+        int pageSize = 15;
         int offset = (page - 1) * pageSize;
 
         int totalCount = feedbackService.getFeedbackTotalCount(searchOption, searchWord);
