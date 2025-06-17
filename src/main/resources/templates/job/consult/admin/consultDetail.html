@@ -61,7 +61,7 @@
                         <div class="mb-3">
                             <p><strong>Q1. 가장 필요한 것?</strong> → <span th:text="${consult.interestJob}"></span></p>
                             <p><strong>Q2. 원하는 상담 방식?</strong> → <span th:text="${consult.jobReadyState}"></span></p>
-                            <p><strong>Q3. 상담에서 기대하는 바?</strong> → <span th:text="${consult.counselState}"></span></p>
+                            <p><strong>Q3. 상담에서 기대하는 바?</strong> → <span th:text="${consult.counselExpectation}"></span></p>
                         </div>
 
                         <hr>
@@ -72,11 +72,38 @@
                         </div>
 
                         <div class="d-flex gap-2">
-                            <button class="btn btn-primary">승인</button>
-                            <button class="btn btn-secondary">반려</button>
+                            <form method="post" action="/job/consult/admin/approveConsult">
+                                <input type="hidden" name="requestId" th:value="${consult.id}">
+                                <button type="submit" class="btn btn-primary">승인</button>
+                            </form>
+
+                            <!--반려-->
+                            <button type="button" class="btn btn-secondary" data-bs-toggle="modal" data-bs-target="#rejectModal">
+                                반려
+                            </button>
                             <a href="/job/consult/admin/consultList" class="btn btn-dark">목록으로 돌아가기</a>
                         </div>
 
+                        <!--반려모달-->
+                        <div class="modal fade" id="rejectModal" tabindex="-1" aria-labelledby="rejectModalLabel" aria-hidden="true">
+                            <div class="modal-dialog">
+                                <form method="post" action="/job/consult/admin/reject">
+                                    <input type="hidden" name="requestId" th:value="${consult.id}" />
+                                    <div class="modal-content">
+                                        <div class="modal-header">
+                                            <h5 class="modal-title" id="rejectModalLabel">반려 사유 입력</h5>
+                                        </div>
+                                        <div class="modal-body">
+                                            <textarea class="form-control" name="counselorComment" rows="4" placeholder="사유를 입력하세요."></textarea>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="submit" class="btn btn-danger">반려 처리</button>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                        
                     </div>
 
 
