@@ -26,5 +26,7 @@ public interface AdminConsultMapper {
     public List<Map<String, Object>> findAllconsultLogs();
 
     //세부
-    public List<Map<String, Object>> findAllStudentConsultLogs(int requestId);
+    public List<Map<String, Object>> findAllStudentConsultLogs(int request);
+
+    public String findFeedbackByRequestId(int requestId);
 }

@@ -497,7 +497,7 @@ https://cdn.jsdelivr.net/npm/@openfonts/noto-sans-kr_korean@1.44.1/index.min.css
                                             담당자 전화번호
                                         </div>
                                         <div class="col">
-                                            <input type="eamil" class="form-control underline-only" id="managerPhone" placeholder="담당자 전화번호" required>
+                                            <input type="text" maxlength="13" class="form-control underline-only" id="managerPhone" placeholder="담당자 전화번호( - 없이 입력)" required>
                                         </div>
                                     </div>
                                 </div>
@@ -519,23 +519,6 @@ https://cdn.jsdelivr.net/npm/@openfonts/noto-sans-kr_korean@1.44.1/index.min.css
                 </div>
             </div>
         </main>
-
-
-
-
-
-
-
-
-
-
-
-
-
-                
-
-
-
 
         <!-- 컨테이너 끝 -->
     </div>
@@ -565,7 +548,17 @@ const editor = new toastui.Editor({
         ['link']
     ]
 });
+document.getElementById("managerPhone").addEventListener("input", function (e) {
+    let value = e.target.value.replace(/\D/g, ""); // 숫자만 남기기
 
+    if (value.length < 4) {
+        e.target.value = value;
+    } else if (value.length < 8) {
+        e.target.value = value.slice(0, 3) + "-" + value.slice(3);
+    } else {
+        e.target.value = value.slice(0, 3) + "-" + value.slice(3, 7) + "-" + value.slice(7, 11);
+    }
+});
 function getContent() {
     return editor.getHTML();
 }
@@ -615,6 +608,12 @@ const calendar = flatpickr("#calendar", {
 
         // 날짜 선택됨
         if (dateStr) {
+            const recruitStartDate = document.getElementById("recruitStartDate");
+            const recruitEndDate = document.getElementById("recruitEndDate");
+            if(!recruitStartDate.value || !recruitEndDate.value){
+                alert("접수 기간을 먼저 설정해주세요.");
+                return;
+            }
             timeform.classList.add("show");
             fetch(`/api/seminarExRelation/reservedTimes?date=${selectedDate}`)
             .then(res => res.json())

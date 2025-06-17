@@ -52,39 +52,45 @@ public class ResidenceCommunityService {
 
     }
 
-    public List<ResidenceCommunityArticleOf1stBoardDto> get1stBoardArticleListForPage(int currentPage, int articleCountForPage) {
+    public List<ResidenceCommunityArticleOf1stBoardDto> get1stBoardArticleListForPage
+    (String searchOption, String searchWord, int currentPage, int articleCountForPage) {
 
-        return residenceCommunitySqlMapper.get1stBoardArticleListForPage((currentPage - 1) * articleCountForPage, articleCountForPage);
-
-    }
-
-    public List<ResidenceCommunityArticleOf2ndBoardDto> get2ndBoardArticleListForPage(int currentPage, int articleCountForPage) {
-
-        return residenceCommunitySqlMapper.get2ndBoardArticleListForPage((currentPage - 1) * articleCountForPage, articleCountForPage);
+        return residenceCommunitySqlMapper.get1stBoardArticleListForPage
+        (searchOption, searchWord, (currentPage - 1) * articleCountForPage, articleCountForPage);
 
     }
 
-    public List<ResidenceCommunityArticleOf3rdBoardDto> get3rdBoardArticleListForPage(int currentPage, int articleCountForPage) {
+    public List<ResidenceCommunityArticleOf2ndBoardDto> get2ndBoardArticleListForPage
+    (String searchOption, String searchWord, int currentPage, int articleCountForPage) {
 
-        return residenceCommunitySqlMapper.get3rdBoardArticleListForPage((currentPage - 1) * articleCountForPage, articleCountForPage);
-
-    }
-
-    public int getArticleCountOf1stBoard() {
-
-        return residenceCommunitySqlMapper.getArticleCountOf1stBoard();
+        return residenceCommunitySqlMapper.get2ndBoardArticleListForPage
+        (searchOption, searchWord, (currentPage - 1) * articleCountForPage, articleCountForPage);
 
     }
 
-    public int getArticleCountOf2ndBoard() {
+    public List<ResidenceCommunityArticleOf3rdBoardDto> get3rdBoardArticleListForPage
+    (String searchOption, String searchWord, int currentPage, int articleCountForPage) {
 
-        return residenceCommunitySqlMapper.getArticleCountOf2ndBoard();
+        return residenceCommunitySqlMapper.get3rdBoardArticleListForPage
+        (searchOption, searchWord, (currentPage - 1) * articleCountForPage, articleCountForPage);
 
     }
 
-    public int getArticleCountOf3rdBoard() {
+    public int getArticleCountOf1stBoard(String searchOption, String searchWord) {
 
-        return residenceCommunitySqlMapper.getArticleCountOf3rdBoard();
+        return residenceCommunitySqlMapper.getArticleCountOf1stBoard(searchOption, searchWord);
+
+    }
+
+    public int getArticleCountOf2ndBoard(String searchOption, String searchWord) {
+
+        return residenceCommunitySqlMapper.getArticleCountOf2ndBoard(searchOption, searchWord);
+
+    }
+
+    public int getArticleCountOf3rdBoard(String searchOption, String searchWord) {
+
+        return residenceCommunitySqlMapper.getArticleCountOf3rdBoard(searchOption, searchWord);
 
     }
 

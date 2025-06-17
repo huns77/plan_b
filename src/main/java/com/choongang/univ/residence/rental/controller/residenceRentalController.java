@@ -99,7 +99,7 @@ public class residenceRentalController {
             e.printStackTrace();
         }
 
-        return "redirect:/residence/rental/adminRentalMainPage";
+        return "redirect:/residence/rental/adminAllItemPage";
     }
 
     @RequestMapping("adminApproveRequestPage")

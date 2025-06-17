@@ -58,7 +58,7 @@ public class BarrierfreeRentalAdminController {
                     params.setPhoto(multipartFile.getOriginalFilename()); // 또는 경로
 
                     System.out.println("파일 업로드 완료: " + multipartFile.getOriginalFilename());
-                    break; // 하나만 저장한다면 break, 여러 개 저장할 거면 리스트로 받아야 해
+                    break; // 하나만 저장한다면 break, 여러 개 저장할 거면 리스트로 받아야 함.
                     // 여러장 올릴거면 DTO도 List<String> photoList로 바꾸고, 사진 경로를 다른 테이블에 저장하는 방식으로 확장.
                 }
             }
