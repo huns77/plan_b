@@ -19,6 +19,24 @@ public interface BarrierfreeFeedbackSqlMapper {
         @Param("searchWord") String searchWord
     );
 
+        // 필터링된 피드백 목록 조회
+    List<BarrierfreeFeedbackDto> selectFilteredFeedbackList(
+        @Param("categoryFilter") String categoryFilter,
+        @Param("answerFilter") String answerFilter,
+        @Param("searchOption") String searchOption,
+        @Param("searchWord") String searchWord,
+        @Param("offset") int offset,
+        @Param("limit") int limit
+    );
+
+    // 필터링된 피드백 총 개수 조회
+    int countFilteredFeedback(
+        @Param("categoryFilter") String categoryFilter,
+        @Param("answerFilter") String answerFilter,
+        @Param("searchOption") String searchOption,
+        @Param("searchWord") String searchWord
+    );
+
     public void updateFeedbackTitleAndContent(BarrierfreeFeedbackDto dto);
     
     public StudentDto findStudentById(int id);

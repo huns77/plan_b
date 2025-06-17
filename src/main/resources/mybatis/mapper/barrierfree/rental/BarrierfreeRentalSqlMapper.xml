@@ -156,13 +156,21 @@
     <!-- 기기번호별 리뷰 -->
     <select id="selectReviewByEquipmentId" resultType="map">
         SELECT 
+            s.student_no,
+            s.name AS student_name,
+            d.name AS department_name,
             rv.content,
             rv.rate,
             rv.created_at,
-            rr.disability_student_id AS disability_student_id
+            rr.start_date,
+            rr.returned_at,
+            rr.end_date
         FROM bf_rental_review rv
-        JOIN bf_rental_rental_record rr ON rv.rental_id = rr.rental_id
-        WHERE rr.equipment_id = #{equipmentId}
+        INNER JOIN bf_rental_rental_record rr ON rv.rental_id = rr.rental_id
+        INNER JOIN bf_register_disability_student brds ON brds.id = rr.disability_student_id
+        INNER JOIN student s ON s.id = brds.find_std_id
+        INNER JOIN department d ON d.id = s.major
+        WHERE equipment_id = #{equipmentId}
         ORDER BY rv.created_at DESC
     </select>
 

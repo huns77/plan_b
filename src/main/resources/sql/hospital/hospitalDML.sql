@@ -117,6 +117,8 @@ insert into hosp_receipt (dx_id, amount)
 values (2, 20000);
 insert into hosp_receipt (dx_id, amount)
 values (3, 20000);
+insert into hosp_receipt (dx_id, amount)
+values (4, 20000);
 
 insert into hosp_payment (receipt_id, method)
 values (1, '카드');
