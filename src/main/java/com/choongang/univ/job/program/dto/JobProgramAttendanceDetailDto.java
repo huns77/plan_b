@@ -9,7 +9,7 @@ public class JobProgramAttendanceDetailDto {
     private int programId;                    // 프로그램 번호
     private int dailyLectureId;               // 회차 계획 번호 (job_program_lecture_plan PK)
     private int lectureRound;                 // 회차 번호
-    private String exactDate;                 // 해당 날짜 (DATE)
+    private String attendanceDate;                 // 해당 날짜 (DATE)
 
     private String detailLectureTitle;        // 강의 제목
     private String detailLectureDescription;  // 강의 설명

@@ -126,6 +126,11 @@
         insert into residence_rental_apply(residence_student_id, item_id) 
         values(#{residenceStudentId}, #{itemId})
     </insert>
+    <!--대여 가능 물품 id 가져오기-->
+    <select id="findRentalAvailableItemIdByItemId">
+        select rri.id from residence_rental_item rri where rri.name = (select rri.name from residence_rental_item rri where rri.id = #{id}) and status = '대여 가능' limit 1;
+    </select>
+    
     <update id="updateStatusToApply">
         UPDATE residence_rental_item
         SET status = '대여 신청'
@@ -177,9 +182,9 @@
     </select>
 
 <!--대여 가능 물품수 보기-->
-    <select id="findAvailableCountByDetailedCategoryId">
+    <select id="findAvailableCountByItemName">
         SELECT count(*) from residence_rental_item
-        where detailed_category_id = #{detailedCategoryId} and status ='대여 가능'
+        where name = #{name} and status ='대여 가능'
     </select>
 
 

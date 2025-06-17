@@ -91,7 +91,10 @@ public interface residenceRentalMapper {
     public List<Map<String, Object>> findStudentRentalItemByResiStudentId(int residenceStudentId);
 
     // 대여 가능한 물품수
-    public int findAvailableCountByDetailedCategoryId(int detailedCategoryId);
+    public int findAvailableCountByItemName(String name);
 
     public residenceRentalItemDTO findItemDtoByItemId(int id);
+
+    // 대여 가능 물픔 번호
+    public int findRentalAvailableItemIdByItemId(int id);
 }

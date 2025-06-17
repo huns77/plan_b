@@ -52,8 +52,7 @@ public class JobReserveAdminController {
             // 1. 대표 이미지 저장
             if (!img.isEmpty()) {
                 byte[] buffer = img.getBytes();
-                String collegeName = jobReserveAdminService.selectCollegeName(roomDto.getBuildingId());
-                String savedFileName = jobReserveAdminService.saveImage(buffer, img.getOriginalFilename(), collegeName);
+                String savedFileName = jobReserveAdminService.saveImage(buffer, img.getOriginalFilename(), "main");
                 roomDto.setImgLink(savedFileName); // 대표 이미지 링크 DTO에 저장
             }
 
@@ -63,9 +62,8 @@ public class JobReserveAdminController {
             // 3. 상세 이미지 저장
             for (MultipartFile file : imgLists) {
                 if (!file.isEmpty()) {
-                    byte[] buffer = file.getBytes();
-                    String collegeName = jobReserveAdminService.selectCollegeName(roomDto.getBuildingId());
-                    String savedFileName = jobReserveAdminService.saveImage(buffer, file.getOriginalFilename(), collegeName+"detail");
+                    byte[] buffer = file.getBytes();                    
+                    String savedFileName = jobReserveAdminService.saveImage(buffer, file.getOriginalFilename(), "detail");
                     jobReserveAdminService.insertRoomImageService(roomId, savedFileName);
                 }
             }
