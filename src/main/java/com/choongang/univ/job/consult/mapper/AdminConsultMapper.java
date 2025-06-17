@@ -1,6 +1,7 @@
 package com.choongang.univ.job.consult.mapper;
 
 import java.util.List;
+import java.util.Map;
 
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -20,4 +21,7 @@ public interface AdminConsultMapper {
     //반려처리
     public CounselProcessDto findLatestProcessByRequestId(int requestId);
     public void updateCounselState(@Param("requestId") int requestId, @Param("newState") String newState);
+
+    //상담 일지
+    public List<Map<String, Object>> findAllconsultLogs();
 }
