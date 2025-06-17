@@ -45,7 +45,9 @@ public void deletePlaceimageByPlaceId(int placeId);
 public void updateCounselPlace(InternshipCounselPlaceDto internshipCounselPlaceDto);
 public void updateCounselPlace1(InternshipCounselPlaceDto internshipCounselPlaceDto);
 public void deletePlace(int placeId);
-public List<InternshipCounselPlaceDto> findCounselPlaceList();
+public List<InternshipCounselPlaceDto> findCounselPlaceList(int counselTimeId);
 public void registerChoicePlace(InternshipChoiceCounselPlaceDto internshipChoiceCounselPlaceDto);
 public void updateCounselSuccess(int counselId );
+public void registerChoiceReason(InternshipCounselChangeReasonDto internshipCounselChangeReasonDto);
+public InternshipCounselPlaceDto findCounselPlaceByCounselId(int counselId);
 }

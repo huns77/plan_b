@@ -18,9 +18,14 @@ public class HospExRelRestController {
 
     private final HospExRelService hospExRelService;
 
+    @GetMapping("/waitingAndTreatPTList")
+    public List<HospPtWithStudentDto> showWaitingAndTreatPTList() {
+        return hospExRelService.getWaitingAndTreatHospPtStudentList();
+    }
+
     @GetMapping("/waitingPTList")
     public List<HospPtWithStudentDto> showWaitingPTList() {
-        return hospExRelService.getWaitingHospPTStudentList();
+        return hospExRelService.getWaitingHospPtStudentList();
     }
 
     @RequestMapping("/personalChart")

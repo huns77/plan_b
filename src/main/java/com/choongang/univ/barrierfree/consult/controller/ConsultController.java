@@ -35,7 +35,7 @@ public class ConsultController {
 
     @RequestMapping("counselorDetailPage")
     public String counselorDetailPage(Model model, @RequestParam("id") int id) {
-        Map<String, Object> counselorData = consultService.getCounselor(id);
+        Map<String, Object> counselorData =consultStudentService.getCounselor(id);
 
         model.addAttribute("counselorData", counselorData);
         return "barrierFree/consult/student/counselorDetailPage";
@@ -86,7 +86,6 @@ public class ConsultController {
                 .getReservationListByStudentId(studentDto.getId());
 
         model.addAttribute("reservationList", reservationList); // 키 이름도 맞게 바꾸기
-        
         System.out.println(reservationList);
 
         return "barrierFree/consult/student/reservationStatusPage";

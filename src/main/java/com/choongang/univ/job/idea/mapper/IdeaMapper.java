@@ -6,6 +6,7 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 import com.choongang.univ.job.idea.dto.CategoryItemDto;
+import com.choongang.univ.job.idea.dto.IdeaCommentDto;
 import com.choongang.univ.job.idea.dto.IdeaDto;
 
 @Mapper
@@ -20,6 +21,22 @@ public interface IdeaMapper {
     
     // 조회수 증가
     public int incrementViewCount(int ideaId);
+
+    
+    
+    // 댓글작성
+    public int insertIdeaComment(IdeaCommentDto ideaCommentDto);
+    // 댓글목록조회 - 아이디어 ID로 모든 댓글 가져오기
+    public List<IdeaCommentDto> selectCommentListByIdeaId(int ideaId);
+
+    // 댓글 1개 조회 - 수정/삭제 권한 확인용
+    public IdeaCommentDto selectIdeaCommentById(int commentId);
+
+    // 댓글 수정 - 본인일 경우에만 가능 (Service에서 체크)
+    public void updateIdeaComment(IdeaCommentDto ideaCommentDto);
+
+    // 댓글 삭제 - 본인 경우 가능
+    public void deleteIdeaComment(int commentId);
 
 
     
