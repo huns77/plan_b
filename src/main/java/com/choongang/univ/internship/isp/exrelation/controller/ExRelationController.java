@@ -20,7 +20,6 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 
 import com.choongang.univ.internship.isp.dto.InternshipExRelationDto;
-import com.choongang.univ.internship.isp.dto.IspRecruitDto;
 import com.choongang.univ.internship.isp.exrelation.service.ExRelationServiceImpl;
 import com.choongang.univ.internship.isp.exrelation.service.InternshipServiceImpl;
 import com.choongang.univ.portal.dto.ExRelationDto;
@@ -156,6 +155,13 @@ public class ExRelationController {
 
 
     // //////////////////// 프로세스 /////////////////////////
+
+    // 로그아웃
+    @RequestMapping("logoutProcess")
+    public String logoutProcess(HttpSession session){
+        session.invalidate();
+        return "/portal/auth/login/exRelationLoginPage";
+    }
 
     // 정보 등록
     @RequestMapping("registerInfoProcess")

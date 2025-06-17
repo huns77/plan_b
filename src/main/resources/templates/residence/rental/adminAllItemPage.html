@@ -8,17 +8,98 @@
           integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
 
     <title>adminRentalMainPage</title>
+    <style>
+        #categoryTabs .nav-link {
+            border-radius: 0;
+            color: #333;
+        }
+        #categoryTabs .nav-link.active {
+            border-bottom: 2px solid #002e74;
+            color: #002e74;
+            background-color: transparent;
+        }
+        /*위에 카테고리*/
+    </style>
     <script>
+        let selectedCategory = "전체";
+        let onlyAvailable = false;
+
         window.addEventListener("DOMContentLoaded", () => {
+            loadCategoryTabs();  // 카테고리 탭 로드
             renderItemTable();
         });
 
-        function renderItemTable(){
-            fetch(`/api/residence/rental/renderItemListInAdminMain`) 
+        // 카테고리 탭 동적 생성
+        function loadCategoryTabs() {
+            fetch('/api/residence/student/rental/categories')
+                .then(response => response.json())
+                .then(categories => {
+                    const categoryTabs = document.getElementById("categoryTabs");
+                    categoryTabs.innerHTML = "";
+
+                    // '전체' 항목을 맨 앞에 수동 추가 (혹은 백엔드에서 포함되었으면 생략 가능)
+                    const allTab = document.createElement("li");
+                    allTab.className = "nav-item";
+                    allTab.innerHTML = `<button class="nav-link active" onclick="handleCategoryFilter('전체', this)">전체</button>`;
+                    categoryTabs.appendChild(allTab);
+
+                    // 나머지 카테고리 동적으로 추가
+                    categories.forEach(category => {
+                        if (category === "전체") return;  // 이미 추가했으므로 건너뜀
+                        const li = document.createElement("li");
+                        li.className = "nav-item";
+                        li.innerHTML = `<button class="nav-link" onclick="handleCategoryFilter('${category.id}', this)">${category.name}</button>`
+                        categoryTabs.appendChild(li);
+                    });
+                });
+        }
+
+        function handleCategoryFilter(categoryId, button) {
+            selectedCategory = categoryId;
+
+            // 버튼 active 처리
+            const allButtons = document.querySelectorAll("#categoryTabs .nav-link");
+            allButtons.forEach(btn => btn.classList.remove("active"));
+            button.classList.add("active");
+
+            // 렌더링
+            renderItemTable({
+                categoryId: categoryId !== "전체" ? categoryId : null,
+                onlyAvailable
+            });
+        }
+
+        function handleRequestFilter(checkbox) {
+            onlyAvailable = checkbox.checked;
+
+            renderItemTable({
+                onlyAvailable,
+                categoryId: selectedCategory !== "전체" ? selectedCategory : null
+            });
+        }
+
+        function renderItemTable({onlyAvailable = false, categoryId = null } = {}){
+            let url = `/api/residence/rental/renderItemListInAdminMain`;
+
+            const params = new URLSearchParams();
+            if (onlyAvailable) params.append("onlyAvailable", "true");
+            if (categoryId !== null) params.append("categoryId", categoryId);
+            if (params.toString()) url += "?" + params.toString();
+
+            fetch(url)
                 .then(response => response.json())
                 .then(json =>{ 
                     const itemListBox = document.getElementById("itemListBox");
                     itemListBox.innerHTML = "";
+
+                    if (json.length === 0) {
+                        itemListBox.innerHTML = `
+                            <tr>
+                                <td colspan="9" class="text-center">등록된 물품이 없습니다.</td>
+                            </tr>
+                        `;
+                        return;
+                    }
 
                     json.forEach((item, index) => {
                         const template = document.getElementById("itemTemplete");
@@ -204,10 +285,7 @@
                 <div class="mb-4">
                     <ul class="nav flex-column">
                         <li class="nav-item">
-                            <a href="/residence/rental/adminAllItemPage" style="color: black;" class="nav-link ps-3">전체 물품 목록</a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="/residence/rental/adminCategoryItemPage" style="color: black;" class="nav-link ps-3">카테고리별 물품</a>
+                            <a href="/residence/rental/adminAllItemPage" style="color: black;" class="nav-link ps-3">물품 목록</a>
                         </li>
                         <li class="nav-item">
                             <a href="/residence/rental/adminRegisterItemPage" style="color: black;" class="nav-link ps-3">물품 등록</a>
@@ -226,53 +304,70 @@
             </div>
         </div>
         <div class="col p-4 ms-auto" style="max-width: calc(100% - 250px);">
-            <h3 class="mb-4">전체 물품 목록</h3>
-            <div class="table-responsive">
-                <table class="table table-hover table-bordered align-middle text-center">
-                    <thead class="table-dark">
-                        <tr>
-                            <th>번호</th>
-                            <th>물품명</th>
-                            <th>대분류</th>
-                            <th>중분류</th>
-                            <th>사용 시간</th>
-                            <th>포인트</th>
-                            <th>수량</th>
-                            <th>등록 날짜</th>
-                            <th>관리</th>
-                        </tr>
-                    </thead>
-                    <tbody id="itemListBox">
-                        <!-- 여기 아이템들이 렌더링됩니다 -->
-                    </tbody>
-                    <template id="itemTemplete">
-                        <tr class="itemListWrapper">
-                            <td class="number">001</td>
-                            <td class="name">전자레인지</td>
-                            <td class="detailCate">가전제품</td>
-                            <td class="bigCate">주방</td>
-                            <td class="limitHours">2시간</td>
-                            <td class="point">50</td>
-                            <td class="quantity">3개</td>
-                            <td class="createdAt">2025-06-11</td>
-                            <td>
-                                <button class="btn btn-dark btn-lg">
-                                    상세보기
-                                </button>
-                            </td>
-                        </tr>
-                    </template>
-                    <template id="detailTemplate"> <!--상세보기 -->
-                        <tr class="detailRow" style="display:none;">
-                            <td colspan="9" class="text-start">
-                                <!-- 상세 내용 영역 (임시) -->
-                                <div class="detailContent p-3 bg-light border rounded">
-                                    상세 정보가 여기에 표시됩니다.
-                                </div>
-                            </td>
-                        </tr>
-                    </template>
-                </table>
+            <div class="row px-3 py-2 align-items-center justify-content-between border-bottom">
+                <div class="col-auto">
+                    <div class="col-auto">
+                        <ul class="nav nav-pills" id="categoryTabs"></ul>
+                    </div>
+                </div>
+                <div class="col-auto">
+                    <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" id="availableOnlyToggle" onchange="handleRequestFilter(this)">
+                    <label class="form-check-label" for="availableOnlyToggle">승인 대기 중인 물품</label>
+                    </div>
+                </div>
+            </div>
+            <div class="table-responsive py-3">
+                <div class="table-responsive rounded shadow-sm bg-white p-3">
+                    <table class="table table-bordered table-hover table-striped align-middle text-center mb-0" style="table-layout: fixed;">
+                        <thead class="table-dark">
+                            <tr>
+                                <th colspan="9" class="text-center fs-5">📋 등록 물품 목록</th>
+                            </tr>
+                            <tr>
+                                <th style="width: 5%;">No</th>
+                                <th style="width: 15%;">물품명</th>
+                                <th style="width: 10%;">중분류</th>
+                                <th style="width: 10%;">대분류</th>
+                                <th style="width: 12%;">이용 제한</th>
+                                <th style="width: 12%;">대여 포인트</th>
+                                <th style="width: 10%;">재고</th>
+                                <th style="width: 13%;">등록일</th>
+                                <th style="width: 13%;">관리</th>
+                            </tr>
+                        </thead>
+                        <tbody id="itemListBox">
+                            <!-- 여기 아이템들이 렌더링됩니다 -->
+                        </tbody>
+                        <template id="itemTemplete">
+                            <tr class="itemListWrapper">
+                                <td class="number">001</td>
+                                <td class="name">전자레인지</td>
+                                <td class="detailCate">가전제품</td>
+                                <td class="bigCate">주방</td>
+                                <td class="limitHours">2시간</td>
+                                <td class="point">50</td>
+                                <td class="quantity">3개</td>
+                                <td class="createdAt">2025-06-11</td>
+                                <td>
+                                    <button class="btn btn-dark">
+                                        상세보기
+                                    </button>
+                                </td>
+                            </tr>
+                        </template>
+                        <template id="detailTemplate"> <!--상세보기 -->
+                            <tr class="detailRow" style="display:none;">
+                                <td colspan="9" class="text-start">
+                                    <!-- 상세 내용 영역 (임시) -->
+                                    <div class="detailContent p-3 bg-light border rounded">
+                                        상세 정보가 여기에 표시됩니다.
+                                    </div>
+                                </td>
+                            </tr>
+                        </template>
+                    </table>
+                </div>
             </div>
         </div>
     </div>
