@@ -26,7 +26,7 @@ const renderWaitingList = function () {
             const entered = json.filter(item => item.enter === true);
             const treatingStdName = document.getElementById('treatingStdName');
             if (entered.length > 0) { // entered 배열에 항목이 있는지 확인
-                treatingStdName.innerText = entered[0].name + '(' + entered[0]['studentNo'] + ') 진료'; // 첫 번째 항목의 name 속성 접근
+                treatingStdName.innerText = entered[0].name + '(' + entered[0]['studentNo'] + ') 진료 중'; // 첫 번째 항목의 name 속성 접근
             } else {
                 treatingStdName.innerText = '진료중인 환자 없음';
             }

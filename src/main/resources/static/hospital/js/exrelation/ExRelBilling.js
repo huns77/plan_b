@@ -3,6 +3,8 @@ window.addEventListener('DOMContentLoaded', function () {
     initDatePicker();
 });
 
+
+
 // 달력 UI 생성 및 이벤트 바인딩
 const initDatePicker = function () {
     // const dateBox = document.querySelector('.col-2.py-3.text-center');
