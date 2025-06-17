@@ -187,8 +187,43 @@
     
                             <!-- 대여중인 학생 -->
                             <div class="tab-pane fade" id="student-tab-pane" role="tabpanel" aria-labelledby="student-tab" tabindex="0">
-                                <p class="mb-0">기기를 대여 중인 학생 목록</p>
-                                <!-- 여기에 테이블 삽입 -->
+                                <p class="mb-0">기기를 대여 중인 학생 목록</p><br>
+                                    <table class="table table-bordered text-center align-middle">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th>상태</th>
+                                                <th>대여번호</th>
+                                                <th>이름</th>
+                                                <th>학과</th>
+                                                <th>학번</th>
+                                                <th>전화번호</th>
+                                                <th>대여시작일</th>
+                                                <th>반납예정일</th>
+                                                <th>연체일수</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr th:each="student : ${rentStudentList}">
+                                                <!-- 상태: 연체면 빨간색 -->
+                                                <td>
+                                                    <span class="badge bg-danger" th:if="${student.overdue_days > 0}">연체</span>
+                                                    <span class="badge bg-primary" th:unless="${student.overdue_days > 0}">대여중</span>
+                                                </td>
+                                                <td th:text="${student.rental_id}">대여번호</td>
+                                                <td th:text="${student.student_name}">이름</td>
+                                                <td th:text="${student.department_name}">학과</td>
+                                                <td th:text="${student.student_no}">학번</td>
+                                                <td th:text="${student.phone}">전화번호</td>
+                                                <td th:text="${#temporals.format(student.start_date, 'yyyy-MM-dd')}">시작일</td>
+                                                <td th:text="${#temporals.format(student.end_date, 'yyyy-MM-dd')}">반납예정일</td>
+                                                <td>
+                                                    <span th:if="${student.overdue_days > 0}" th:text="${student.overdue_days + '일'}"></span>
+                                                    <span th:unless="${student.overdue_days > 0}">-</span>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+
                             </div>
     
                             <!-- 대여제한 관리 -->

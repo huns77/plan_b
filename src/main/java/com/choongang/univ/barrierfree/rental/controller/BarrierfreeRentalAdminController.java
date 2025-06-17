@@ -107,6 +107,7 @@ public class BarrierfreeRentalAdminController {
     @RequestMapping("rentalHistory")
     public String rentalHistory(Model model) {
 
+        // 대여중인 기기
         List<Map<String, Object>> deviceList = barrierfreeRentalService.getCurrentRentalList();
         LocalDate today = LocalDate.now();
 
@@ -125,8 +126,27 @@ public class BarrierfreeRentalAdminController {
                 item.put("status", "날짜없음");
             }
         }
-
         model.addAttribute("deviceList", deviceList);
+
+        // 대여중인 학생
+        List<Map<String, Object>> rentStudentList = barrierfreeRentalService.getCurrentRentalStudentList();
+            for (Map<String, Object> student : rentStudentList) {
+                Object startDateObj = student.get("start_date");
+                Object endDateObj = student.get("end_date");
+
+                if (startDateObj instanceof java.sql.Date) {
+                    student.put("start_date", ((java.sql.Date) startDateObj).toLocalDate());
+                }
+                if (endDateObj instanceof java.sql.Date) {
+                    student.put("end_date", ((java.sql.Date) endDateObj).toLocalDate());
+                }
+        }
+
+
+
+        model.addAttribute("rentStudentList", rentStudentList);
+
+
         return "barrierfree/rental/admin/rentalHistory";
     }
 

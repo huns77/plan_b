@@ -15,6 +15,7 @@ import com.choongang.univ.barrierfree.consult.dto.EducationDto;
 import com.choongang.univ.barrierfree.consult.dto.ExperienceDto;
 import com.choongang.univ.barrierfree.consult.dto.RealScheduleDto;
 import com.choongang.univ.barrierfree.consult.dto.ReservationDto;
+import com.choongang.univ.barrierfree.consult.dto.ReviewDto;
 import com.choongang.univ.barrierfree.consult.mapper.consultSqlMapper;
 
 @Service
@@ -22,7 +23,7 @@ public class consultStudentServiceImpl {
 
     @Autowired
     consultSqlMapper consultSqlMapper;
-    
+
     public Map<String, Object> getCounselor(int id) {
         Map<String, Object> map = new HashMap<>();
         CounselorDto counselorDto = consultSqlMapper.choseCounselor(id);
@@ -37,6 +38,7 @@ public class consultStudentServiceImpl {
 
         return map;
     }
+
     public List<Map<String, Object>> getScheduleByCounselorId(int counselorId) {
         List<Map<String, Object>> dataList = new ArrayList<>();
         List<RealScheduleDto> scheduleList = consultSqlMapper.findScheduleById(counselorId);
@@ -56,6 +58,7 @@ public class consultStudentServiceImpl {
             map.put("realScheduleDto", dto);
             map.put("counselorDto", counselorDto);
             map.put("counselorTypeDto", counselorTypeDto);
+
             dataList.add(map);
         }
 
@@ -81,4 +84,8 @@ public class consultStudentServiceImpl {
         return consultSqlMapper.reservationListById(registerDisabilityStudentId);
     }
 
+    //리뷰
+    public void registerReivew(ReviewDto reviewDto){
+        consultSqlMapper.createReivew(reviewDto);
+    }
 }
