@@ -153,7 +153,7 @@ public class JobCareerCompanyController {
         }
         model.addAttribute("recruitmentPostingList", recruitmentPostingList);
         // System.out.println(recruitmentPostingList);
-        return "/job/career/company/recruitmentListPage";
+        return "job/career/company/recruitmentListPage";
     }
 
     // 채용 공고 상세 조회
@@ -163,7 +163,7 @@ public class JobCareerCompanyController {
         model.addAttribute("recruitmentDetailData", recruitmentDetailData);
 
         // 이거 채용 공고 상세 내용 페이지로
-        return "/job/career/company/recruitmentDetailPage";
+        return "job/career/company/recruitmentDetailPage";
     }
 
     // 공고 수정 페이지
@@ -193,7 +193,7 @@ public class JobCareerCompanyController {
         List<JobCareerMiddleWorkCategoryDto> allMiddleCategoryList = jobCareerCompanyService.findWorkMiddleCategoryByMajorCategoryId(selectedMajorCategoryDto.getId());
         model.addAttribute("allMiddleCategoryList", allMiddleCategoryList);
         // System.out.println(model);
-        return "/job/career/company/recruitmentUpdatePage";
+        return "job/career/company/recruitmentUpdatePage";
     }
 
     @RequestMapping("updateRecruitmentProcess")
@@ -228,5 +228,24 @@ public class JobCareerCompanyController {
         jobCareerCompanyService.updateRecruitmentIsEndById(recruitmentId);
         return "redirect:/job/career/company/recruitmentListPage";
     }
+
+    @RequestMapping("companyApplicationListPage")
+    public String companyApplicationListPage(
+        // @ModelAttribute JobCareerRecruitmentPostingDto params,
+        // @RequestParam("middleWorkCategoryId") int middleWorkCategoryId,
+        // @ModelAttribute("exRelationLoginInfo") ExRelationDto exRelationLoginInfo
+    ) {
+
+        // 테이블 = 지원 번호, 지원자 성명, 공고 제목, 생년월일, 접수일자, 희망연봉, 지원직무, 열람여부, 지원상태
+
+        // 끌어올거 지원내역, 채용공고, 이력서, 채용공고 직무 중분류, 직무 중분류, 직무 대분류
+
+
+
+        return "job/career/company/companyApplicationListPage";
+    }
+
+
+
 
 }
