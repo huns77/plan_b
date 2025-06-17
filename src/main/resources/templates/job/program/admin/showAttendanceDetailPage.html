@@ -20,139 +20,134 @@
 <body>
     <!-- 센터 관리자 액터쪽 기본 코드 -->
     <div class="container-fluid d-flex flex-column min-vh-100">
-        <div style="max-width: 1440px; margin: 0 auto; width: 100%;">
-            
-            <!-- 상단 네비게이션 -->
-            <div class="row">
+
+        <!-- Topbar -->
+        <div th:replace="~{job/admin/common/jobAdminTopNavi::jobAdminTopNavi}"></div>
+
+            <!-- Body -->
+            <div class="row mx-auto" style="width: 1440px;">
+                <div th:replace="~{job/admin/common/jobAdminSideBar::jobAdminSideBar}"></div>                         
                 <div class="col">
-                    <div th:replace="~{job/admin/common/jobAdminTopNavi::jobAdminTopNavi}"></div>
-                </div>
-            </div>
+                <!-- 내부에 코드 작성 -->
 
-            <div class="row topWrapper">
-                <!-- 사이드바 -->
-                <div class="col-auto sideBar" style="width: 16rem;">
-                    <div th:replace="~{job/admin/common/jobAdminSideBar::jobAdminSideBar}"></div>
-                </div>
-
-                <!-- 본문 -->
-                <div class="col mt-4 ps-4 content">
-                    
-                    <!-- 페이지 경로 -->
-                    <div class="row mb-4 text-end">
-                        <div class="col text-secondary fw-semibold" style="font-size: 0.9em;">
-                            취업 지원 프로그램 &gt; 출석 상세 관리
-                        </div>
-                    </div>
-
-                    <!-- 페이지 제목 -->
-                    <div class="row mb-2">
-                        <div class="col">
-                            <span class="fw-bold font-2">출석 상세 관리</span>
-                        </div>
-                    </div>
-
-                    <!-- 페이지 설명 -->
-                    <div class="row mb-4">
-                        <div class="col">
-                            <span class="text-muted" style="font-size: 0.8em;">회차별 출석 여부를 관리합니다</span>
-                        </div>
-                    </div>
-
-                    <!-- 프로그램 정보 -->
-                    <div class="mb-4 border rounded p-3 bg-light">
-                        <p><strong>제목:</strong> <span th:text="${program.programTitle}"></span></p>
-                        <p><strong>접수 기간:</strong> <span th:text="${program.applyStartDate}"></span> ~ <span th:text="${program.applyEndDate}"></span></p>
-                        <p><strong>진행 기간:</strong> <span th:text="${program.runStartDate}"></span> ~ <span th:text="${program.runEndDate}"></span></p>
-                        <p><strong>진행 장소:</strong> <span th:text="${program.runLocation}"></span></p>
-                        <p><strong>신청 인원:</strong> <span th:text="${program.applicantCount}"></span>명</p>
-                        <p><strong>모집 정원:</strong> <span th:text="${program.recruitLimitCount}"></span>명</p>
-                    </div>
-
-                    <!-- 회차 선택 드롭다운 -->
-                    <form method="get" th:action="@{/job/program/admin/showAttendanceDetailPage}">
-                    <input type="hidden" name="programId" th:value="${programId}"/>
-                        <div class="mb-3">
-                            <label class="form-label fw-bold">회차 선택</label>
-                            <select class="form-select" name="dailyLectureId" onchange="this.form.submit()">
-                                <option value="" disabled selected>회차를 선택하세요</option>
-                                <option th:each="lecture : ${lectureList}"
-                                        th:value="${lecture.dailyLectureId}"
-                                        th:selected="${dailyLectureId} == ${lecture.dailyLectureId}"
-                                        th:text="|${lecture.lectureRound}회차 (${lecture.attendanceDate})|">
-                                </option>
-                            </select>
-                        </div>
-                    </form>
-
-                    <!-- 회차 상세 정보 및 출석 목록 -->
-                    <div th:if="${dailyLectureId != null}">
-                    <form method="post" th:action="@{/job/program/admin/updateAttendance}">
-                        <input type="hidden" name="programId" th:value="${program.programId}" />
-                        <input type="hidden" name="dailyLectureId" th:value="${dailyLectureId}" />
-
-                        <div class="row mb-3">
-                        <div class="col-md-3">
-                            <label class="form-label">회차 정보</label>
-                            <input type="text" class="form-control" th:value="${selectedLecture.lectureRound + '회차'}" readonly>
-                        </div>
-                        <div class="col-md-3">
-                            <label class="form-label">출석 날짜</label>
-                            <input type="date" class="form-control" th:value="${selectedLecture.attendanceDate}" readonly>
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label">강의 제목</label>
-                            <input type="text" class="form-control" th:value="${selectedLecture.detailLectureTitle}" readonly>
-                        </div>
+                    <!-- 본문 -->
+                    <div class="col mt-4 ps-4 content">
+                        
+                        <!-- 페이지 경로 -->
+                        <div class="row mb-4 text-end">
+                            <div class="col text-secondary fw-semibold" style="font-size: 0.9em;">
+                                취업 지원 프로그램 &gt; 출석 상세 관리
+                            </div>
                         </div>
 
-                        <div class="mb-3">
-                        <label class="form-label">강의 설명</label>
-                        <textarea class="form-control" readonly th:text="${selectedLecture.detailLectureDescription}"></textarea>
+                        <!-- 페이지 제목 -->
+                        <div class="row mb-2">
+                            <div class="col">
+                                <span class="fw-bold font-2">출석 상세 관리</span>
+                            </div>
                         </div>
 
-                        <!-- 출석 테이블 -->
-                        <table class="table table-bordered text-center align-middle">
-                        <thead>
-                        <tr class="table-light">
-                            <th>번호</th>
-                            <th>이름</th>
-                            <th>학번</th>
-                            <th>학과</th>
-                            <th>출석 상태</th>
-                            <th>비고</th>
-                        </tr>
-                        </thead>
-                        <tbody>
-                        <tr th:each="row, iterStat : ${attendanceList}">
-                            <td th:text="${iterStat.count}"></td>
-                            <td th:text="${row.studentName}"></td>
-                            <td th:text="${row.studentNumber}"></td>
-                            <td th:text="${row.departmentName}"></td>
-                            <td>
-                            <select name="statusCodes" class="form-select">
-                                <option th:each="code : ${statusCodeList}"
-                                        th:value="${code.statusCode}"
-                                        th:text="${code.statusName}"
-                                        th:selected="${code.statusCode == row.statusCode}">
-                                </option>
-                            </select>
-                            </td>
-                            <td><input type="text" class="form-control" name="attendanceNotes" th:value="${row.attendanceNote}"></td>
-                        </tr>
-                        </tbody>
-                        </table>
-
-                        <div class="text-end">
-                        <button type="submit" class="btn btn-primary">저장</button>
+                        <!-- 페이지 설명 -->
+                        <div class="row mb-4">
+                            <div class="col">
+                                <span class="text-muted" style="font-size: 0.8em;">회차별 출석 여부를 관리합니다</span>
+                            </div>
                         </div>
-                    </form>
-                    </div>
 
-              </div> <!-- col -->
-          </div> <!-- row topWrapper -->
-      </div> <!-- max-width wrapper -->
-  </div> <!-- container-fluid -->
+                        <!-- 프로그램 정보 -->
+                        <div class="mb-4 border rounded p-3 bg-light">
+                            <p><strong>제목:</strong> <span th:text="${program.programTitle}"></span></p>
+                            <p><strong>접수 기간:</strong> <span th:text="${program.applyStartDate}"></span> ~ <span th:text="${program.applyEndDate}"></span></p>
+                            <p><strong>진행 기간:</strong> <span th:text="${program.runStartDate}"></span> ~ <span th:text="${program.runEndDate}"></span></p>
+                            <p><strong>진행 장소:</strong> <span th:text="${program.runLocation}"></span></p>
+                            <p><strong>신청 인원:</strong> <span th:text="${program.applicantCount}"></span>명</p>
+                            <p><strong>모집 정원:</strong> <span th:text="${program.recruitLimitCount}"></span>명</p>
+                        </div>
+
+                        <!-- 회차 선택 드롭다운 -->
+                        <form method="get" th:action="@{/job/program/admin/showAttendanceDetailPage}">
+                        <input type="hidden" name="programId" th:value="${programId}"/>
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">회차 선택</label>
+                                <select class="form-select" name="dailyLectureId" onchange="this.form.submit()">
+                                    <option value="" disabled selected>회차를 선택하세요</option>
+                                    <option th:each="lecture : ${lectureList}"
+                                            th:value="${lecture.dailyLectureId}"
+                                            th:selected="${dailyLectureId} == ${lecture.dailyLectureId}"
+                                            th:text="|${lecture.lectureRound}회차 (${lecture.attendanceDate})|">
+                                    </option>
+                                </select>
+                            </div>
+                        </form>
+
+                        <!-- 회차 상세 정보 및 출석 목록 -->
+                        <div th:if="${dailyLectureId != null}">
+                        <form method="post" th:action="@{/job/program/admin/updateAttendance}">
+                            <input type="hidden" name="programId" th:value="${program.programId}" />
+                            <input type="hidden" name="dailyLectureId" th:value="${dailyLectureId}" />
+
+                            <div class="row mb-3">
+                            <div class="col-md-3">
+                                <label class="form-label">회차 정보</label>
+                                <input type="text" class="form-control" th:value="${selectedLecture.lectureRound + '회차'}" readonly>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">출석 날짜</label>
+                                <input type="date" class="form-control" th:value="${selectedLecture.attendanceDate}" readonly>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">강의 제목</label>
+                                <input type="text" class="form-control" th:value="${selectedLecture.detailLectureTitle}" readonly>
+                            </div>
+                            </div>
+
+                            <div class="mb-3">
+                            <label class="form-label">강의 설명</label>
+                            <textarea class="form-control" readonly th:text="${selectedLecture.detailLectureDescription}"></textarea>
+                            </div>
+
+                            <!-- 출석 테이블 -->
+                            <table class="table table-bordered text-center align-middle">
+                            <thead>
+                            <tr class="table-light">
+                                <th>번호</th>
+                                <th>이름</th>
+                                <th>학번</th>
+                                <th>학과</th>
+                                <th>출석 상태</th>
+                                <th>비고</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="row, iterStat : ${attendanceList}">
+                                <td th:text="${iterStat.count}"></td>
+                                <td th:text="${row.studentName}"></td>
+                                <td th:text="${row.studentNumber}"></td>
+                                <td th:text="${row.departmentName}"></td>
+                                <td>
+                                <select name="statusCodes" class="form-select">
+                                    <option th:each="code : ${statusCodeList}"
+                                            th:value="${code.statusCode}"
+                                            th:text="${code.statusName}"
+                                            th:selected="${code.statusCode == row.statusCode}">
+                                    </option>
+                                </select>
+                                </td>
+                                <td><input type="text" class="form-control" name="attendanceNotes" th:value="${row.attendanceNote}"></td>
+                            </tr>
+                            </tbody>
+                            </table>
+
+                            <div class="text-end">
+                            <button type="submit" class="btn btn-primary">저장</button>
+                            </div>
+                        </form>
+                        </div>
+
+              </div> <!-- code col -->
+          </div> <!-- code col -->
+      </div> <!-- Body -->
+  </div> <!-- container -->
 
   <!-- Bootstrap JS -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
