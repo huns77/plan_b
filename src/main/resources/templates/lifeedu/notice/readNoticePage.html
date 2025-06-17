@@ -19,27 +19,8 @@
 
     <!-- Body -->
     <div class="row"> 
-        <div class="col-2" style="border-right: 1px solid #bebebe;">
-            <div class="row">
-                <div class="col">
-                    <a href="/exRelation/lifeEduStudent/notice">공지사항</a>
-                </div>
-            </div>
-            <div class="row">
-                <div class="col">
-                    <a href="/exRelation/lifeEduStudent/market">장터</a>
-                </div>
-            </div>
-            <div class="row">
-                <div class="col">
-                    <a href="/exRelation/lifeEduStudent/funding">펀딩</a>
-                </div>
-            </div>
-            <div class="row">
-                <div class="col">
-                    <a href="/exRelation/lifeEduStudent/education">교육</a>
-                </div>
-            </div>
+        <div class="col-2 p-0 d-flex flex-column sideNavi">
+            <div th:replace="~{lifeedu/common/studentSidebar::studentSidebar}"></div>
         </div>
 
         <!-- seol 작성.. 학생이 보는 페이지..  -->
@@ -60,20 +41,29 @@
 
             <br><br>
 
-            <!-- 댓글.. -->
+            <!-- 댓글 작성 -->
             <h4>댓글작성</h4>
-            <div th:each="comment : ${noticeData.commentList}">
-                <!-- 댓글 내용 -->
-                <!-- 작성자 -->
-                <span th:text="${comment.studentId}"></span>
-                <!-- 작성일 -->
-                <span th:text="${#temporals.format(comment.createdAt, 'yyyy-MM-dd')}"></span><br>
-                <!-- 내용 -->
-                <span th:utext="${comment.content}"></span>
-                <!-- 작성 버튼 -->
-                <div class="col-5">
-                    <span>작성</span>
+            <form th:action="@{/exRelation/lifeEduStudent/writeNoticeCommentProcess(id=${noticeData.leNoticeDto.id})}" method="post">
+                <!-- 어떤 게시글에 대한 댓글 -->
+                <input type="hidden" name="noticeId" th:value="${noticeData.leNoticeDto.id}">
+                <div class="mb-2">
+                    <textarea name="content" rows="3" class="form-control" placeholder="댓글 입력"></textarea>
                 </div>
+                <button type="submit" class="btn btn-sm btn-primary">등록</button>
+            </form>
+
+            <!-- 댓글 목록 -->
+            <div th:each="comment : ${noticeData.commentList}" class="mb-3">
+                <!-- 댓글 작성자, 작성일 한줄에 -->
+                <div>
+                    <!-- 댓글 작성자 -->
+                    <span th:text="${comment.studentId}"></span>
+                    <!-- 작성일 -->
+                    <span class="text-muted ms-2" th:text="${#temporals.format(comment.createdAt, 'yyyy-MM-dd')}"></span><br>
+                </div>
+                <!-- 내용 -->
+                <!-- <span th:utext="${comment.content}"></span> -->
+                <div class="p-2 border rounded bg-light mt-1" th:utext="${comment.content}"></div>
             </div>
             
         </div>

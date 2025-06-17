@@ -15,7 +15,6 @@ import org.springframework.web.util.HtmlUtils;
 
 import com.choongang.univ.internship.group.dto.GroupDto;
 import com.choongang.univ.internship.group.dto.PracticeCategoryDto;
-import com.choongang.univ.internship.group.recruit.mapper.GroupStudentSqlMapper;
 import com.choongang.univ.internship.group.recruit.service.GroupMemberServiceImpl;
 import com.choongang.univ.internship.group.recruit.service.GroupServiceImpl;
 import com.choongang.univ.internship.group.recruit.service.PracticeCategoryServiceImpl;

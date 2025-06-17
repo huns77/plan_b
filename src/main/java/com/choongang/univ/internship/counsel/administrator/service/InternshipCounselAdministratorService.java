@@ -8,6 +8,7 @@ import java.time.LocalDate;
 import java.time.temporal.TemporalAdjusters;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -171,6 +172,21 @@ public class InternshipCounselAdministratorService {
 
   public void registerChoiceReasonService(InternshipCounselChangeReasonDto internshipCounselChangeReasonDto){
     administratorMapper.registerChoiceReason(internshipCounselChangeReasonDto);
-    internshipCounselStudentMapper.cancelCounsel(internshipCounselChangeReasonDto.getCounselId());
+    if(internshipCounselChangeReasonDto.getType().equals("취소")){
+      internshipCounselStudentMapper.cancelCounsel(internshipCounselChangeReasonDto.getCounselId());
+    }else{
+      
+    }
   }
+
+  public List<Map<String,Object>> findSeminarService(int studentId){
+    List<Map<String,Object>> seminar = administratorMapper.findSeminar(studentId);
+    return seminar;
+  }
+
+  public List<Map<String,Object>> findIspService(int studentId){
+    List<Map<String,Object>> isp = administratorMapper.findIsp(studentId);
+    return isp;
+  }
+  
 }

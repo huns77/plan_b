@@ -13,6 +13,7 @@ public class ResidenceApplicationDto {
     private String requirement;
     private String applicationStatus;
     private String applicationPassed;
+    private String applicationCanceled;
     private double gpa;
     private int gpaScore;
     private double distance;

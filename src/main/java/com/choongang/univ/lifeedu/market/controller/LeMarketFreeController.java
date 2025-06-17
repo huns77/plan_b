@@ -18,7 +18,7 @@ import com.choongang.univ.lifeedu.market.service.LeMarketFreeArticleService;
 import jakarta.servlet.http.HttpSession;
 
 @Controller
-@RequestMapping("exRelation/lifeEduStudent/market/Free")
+@RequestMapping("exRelation/lifeEduStudent/market/free")
 public class LeMarketFreeController {
 
     @Autowired

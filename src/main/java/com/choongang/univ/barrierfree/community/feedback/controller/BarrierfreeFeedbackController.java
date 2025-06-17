@@ -38,7 +38,7 @@ public class BarrierfreeFeedbackController {
         // 세션에서 로그인된 사용자 정보 가져오기
         StudentDto loggedInStudent = (StudentDto) session.getAttribute("studentLoginInfo");
 
-        int pageSize = 10;
+        int pageSize = 15;
         int offset = (page - 1) * pageSize;
 
         int totalCount = feedbackService.getFeedbackTotalCount(searchOption, searchWord);

@@ -6,6 +6,7 @@ import com.choongang.univ.hospital.dto.HospPtWithStudentDto;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Mapper
@@ -23,6 +24,8 @@ public interface HospExRelSqlMapper {
 //            @Param("stdId") int stdId);
 
     List<HospPtDetailDto> selectPersonalChart(@Param("stdId") int stdId);
+    List<HospPtDetailDto> selectPersonalSequence(@Param("date") LocalDate date);
+
 
     void updatePtEntering(@Param("ptId") int ptId);
     void updatePtWaiting(@Param("ptId") int ptId);

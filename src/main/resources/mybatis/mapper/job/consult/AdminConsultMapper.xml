@@ -78,4 +78,41 @@
         SET counsel_state = #{newState}
         WHERE id = #{requestId}
     </update>
+
+    <select id="findAllconsultLogs" resultType="map">
+        SELECT 
+            cr.id AS requestId,
+            cr.counsel_date AS counselDate,
+            s.name AS studentName,
+            s.student_no AS studentNo,
+            ct.name AS counselTypeName,
+            cp.counselor_comment AS counselorComment,
+            cr.created_at AS createdAt
+        FROM counsel_request cr
+        INNER JOIN counsel_process cp ON cp.counsel_request_id = cr.id
+        INNER JOIN student s ON cr.student_id = s.id
+        INNER JOIN counsel_type ct ON ct.id = cr.counsel_type_id
+        ORDER BY cr.created_at DESC
+    </select>
+
+    <select id="findAllStudentConsultLogs" resultType="map">
+        SELECT
+            cr.*,
+            s.name AS studentName,
+            s.student_no As studentNo,
+            cr.counsel_date AS counselDate,
+            ct.name AS counselTypeName,
+            jc.name AS counselorName
+        FROM counsel_request cr
+        INNER JOIN student s ON cr.student_id = s.id
+        INNER JOIN counsel_type ct ON cr.counsel_type_id = ct.id
+        INNER JOIN job_counselor jc ON cr.job_counselor_id = jc.id
+        WHERE cr.id = #{requestId}
+    </select>
+
+    <select id="findFeedbackByRequestId" resultType="string">
+        SELECT comment
+        FROM student_feedback
+        WHERE counsel_request_id = #{requestId}
+    </select>
 </mapper>

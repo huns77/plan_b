@@ -1,5 +1,8 @@
 package com.choongang.univ.job.program.service;
 
+import java.sql.Date;
+import java.sql.Time;
+import java.sql.Timestamp;
 import java.util.List;
 import java.util.Map;
 
@@ -14,13 +17,47 @@ public class JobProgramStudentServiceImpl {
     @Autowired
     private JobProgramStudentMapper jobProgramStudentMapper;
 
-    // 1. [학생] 프로그램 목록 조회
-    public List<Map<String, Object>> getAllRegisteredPrograms() {
-        return jobProgramStudentMapper.findAllRegisteredProgramList();
+    // 1. [학생] 전체 프로그램 목록 조회
+    public List<Map<String, Object>> getAllRegisteredProgramList() {
+        List<Map<String, Object>> list = jobProgramStudentMapper.findAllRegisteredProgramList();
+        convertDateTimeFields(list);
+        return list;
     }
 
-    // 1. [학생] 프로그램 목록 조회 (접수 상태 필터)
-    public List<Map<String, Object>> getProgramListByApplyStatues(List<String> statusList) {
-    return jobProgramStudentMapper.findProgramListByApplyStatuses(statusList);
-}
+    // 1. [학생] 접수 상태 필터 기반 조회
+    public List<Map<String, Object>> getProgramListByApplyStatues(List<String> applyStatusList) {
+        List<Map<String, Object>> list = jobProgramStudentMapper.findProgramListByApplyStatuses(applyStatusList);
+        convertDateTimeFields(list);
+        return list;
+    }
+
+    // 날짜 및 시간 필드 변환 처리 (내가 dto말고 map을 선택했기에...흑흑)
+    private void convertDateTimeFields(List<Map<String, Object>> list) {
+        for (Map<String, Object> program : list) {
+            Object runStartDate = program.get("runStartDate");
+            if (runStartDate instanceof java.sql.Date) {
+                program.put("runStartDate", ((java.sql.Date) runStartDate).toLocalDate());
+            }
+
+            Object runEndDate = program.get("runEndDate");
+            if (runEndDate instanceof java.sql.Date) {
+                program.put("runEndDate", ((java.sql.Date) runEndDate).toLocalDate());
+            }
+
+            Object beginsAt = program.get("beginsAt");
+            if (beginsAt instanceof java.sql.Time) {
+                program.put("beginsAt", ((java.sql.Time) beginsAt).toLocalTime());
+            }
+
+            Object endsAt = program.get("endsAt");
+            if (endsAt instanceof java.sql.Time) {
+                program.put("endsAt", ((java.sql.Time) endsAt).toLocalTime());
+            }
+
+            Object createdAt = program.get("createdAt");
+            if (createdAt instanceof java.sql.Timestamp) {
+                program.put("createdAt", ((java.sql.Timestamp) createdAt).toLocalDateTime());
+            }
+        }
+    }
 }

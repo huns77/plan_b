@@ -84,4 +84,12 @@ public interface IspAdminSqlMapper {
     public IspApplicationDto getApplicationDtoByApplicationId(@Param("applicationId") int applicationId);
 
 
+    // //////////////////////////////////////////////// 진행상태 변경 ////////////////////////////////////////////////////////////
+    // 실습예정으로
+    public void updateProgressUpcoming(@Param("recruitId") int recruitId);
+
+
+
+
+
 }
