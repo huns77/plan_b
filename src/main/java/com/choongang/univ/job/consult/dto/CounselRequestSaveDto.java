@@ -16,5 +16,8 @@ public class CounselRequestSaveDto {
     private String interestJob;
     private String jobReadyState;
     private String counselState;
+    private String studentName;
+    private String studentNo;
+    private String typeName;
     private LocalDateTime createdAt;
 }
