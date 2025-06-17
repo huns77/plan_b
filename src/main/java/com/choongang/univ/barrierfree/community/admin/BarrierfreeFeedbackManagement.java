@@ -15,7 +15,10 @@ import org.springframework.web.bind.annotation.RequestParam;
 import com.choongang.univ.barrierfree.community.feedback.dto.BarrierfreeFeedbackAnswer;
 import com.choongang.univ.barrierfree.community.feedback.dto.BarrierfreeFeedbackDto;
 import com.choongang.univ.barrierfree.community.feedback.service.BarrierfreeFeedbackServiceImpl;
+import com.choongang.univ.portal.dto.AdministrationDto;
 import com.choongang.univ.portal.dto.StudentDto;
+
+import jakarta.servlet.http.HttpSession;
 
 @Controller
 @RequestMapping("admin/barrierFree")
@@ -26,9 +29,18 @@ public class BarrierfreeFeedbackManagement {
 
     @RequestMapping("feedbackManagement")
     public String feedback(Model model,
+            HttpSession session,
             @RequestParam(value = "page", required = false, defaultValue = "1") int page,
             @RequestParam(value = "searchOption", required = false) String searchOption,
             @RequestParam(value = "searchWord", required = false) String searchWord) {
+
+        // 관리자 로그인 정보 확인
+        AdministrationDto administrationDto = (AdministrationDto) session.getAttribute("adminLoginInfo");
+        if (administrationDto == null) {
+            // 관리자 로그인 정보가 없다면 로그인 페이지로 리다이렉트
+            return "redirect:/portal/adminLoginPage"; // 관리자 로그인 페이지로 리다이렉트
+        }
+
         int pageSize = 10;
         int offset = (page - 1) * pageSize;
 
@@ -68,7 +80,7 @@ public class BarrierfreeFeedbackManagement {
 
         BarrierfreeFeedbackDto feedbackData = feedbackService.getFeedback(id);
         BarrierfreeFeedbackAnswer answerData = feedbackService.getAnswerByFeedbackId(id);
-        
+
         StudentDto student = feedbackService.getStudentById(feedbackData.getStudentId());
 
         model.addAttribute("feedbackData", feedbackData);
@@ -79,11 +91,21 @@ public class BarrierfreeFeedbackManagement {
     }
 
     @RequestMapping("writeAnswer")
-    public String writeAnswer(@RequestParam("feedbackId") int feedbackId,
+    public String writeAnswer(HttpSession session,
+            @RequestParam("feedbackId") int feedbackId,
             @RequestParam("content") String content) {
+
+        // 관리자 로그인 정보 확인
+        AdministrationDto administrationDto = (AdministrationDto) session.getAttribute("adminLoginInfo");
+        if (administrationDto == null) {
+            // 관리자 로그인 정보가 없다면 로그인 페이지로 리다이렉트
+            return "redirect:/portal/adminLoginPage"; // 관리자 로그인 페이지로 리다이렉트
+        }
+
         BarrierfreeFeedbackAnswer answerDto = new BarrierfreeFeedbackAnswer();
         answerDto.setFeedbackId(feedbackId);
         answerDto.setContent(content);
+        answerDto.setAdminId(administrationDto.getId());
 
         feedbackService.registerAnswer(answerDto);
 
@@ -97,7 +119,8 @@ public class BarrierfreeFeedbackManagement {
     }
 
     @RequestMapping("updateAnswer")
-    public String updateAnswer(@ModelAttribute BarrierfreeFeedbackAnswer answerDto,
+    public String updateAnswer(
+            @ModelAttribute BarrierfreeFeedbackAnswer answerDto,
             @RequestParam("feedbackId") int feedbackId) {
         feedbackService.updateAnswer(answerDto);
         return "redirect:/admin/barrierFree/readFeedback?id=" + feedbackId;

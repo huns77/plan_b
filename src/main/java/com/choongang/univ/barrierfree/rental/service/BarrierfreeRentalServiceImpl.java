@@ -156,5 +156,15 @@ public class BarrierfreeRentalServiceImpl {
         return barrierfreeRentalSqlMapper.findCurrentRentalList();
     }
 
+    // 관리자 - 실제반납일 update
+    public void updateReturnedAtDate(int rentalId) {
+        barrierfreeRentalSqlMapper.updateReturnedAt(rentalId);
+    }
+
+    // 관리자 - 현재 대여중인 학생 목록
+    public List<Map<String, Object>> getCurrentRentalStudentList() {
+        return barrierfreeRentalSqlMapper.findCurrentRentalStudentList();
+    }
+
 
 }
