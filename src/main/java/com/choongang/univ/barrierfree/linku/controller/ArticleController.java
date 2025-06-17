@@ -196,6 +196,35 @@ public String linkuReadArticlePage(
         return "redirect:/barrierFree/linku/linkuReadArticlePage?id=" + articleId;
     }
 
+    @RequestMapping("categoryPage")
+public String categoryPage(
+        @RequestParam("categoryId") int categoryId,
+        @RequestParam(value = "sort", required = false) String sort,
+        @RequestParam(value = "page", required = false, defaultValue = "1") int page,
+        Model model) {
+
+    int pageSize = 10;
+
+    // 1) 카테고리별 총 게시글 수
+    int totalCount = linkuService.getTotalArticleCountByCategory(categoryId);
+    int totalPage = (int) Math.ceil((double) totalCount / pageSize);
+
+    // 2) 카테고리별 게시글 목록 (페이징+정렬)
+    List<Map<String, Object>> articles = linkuService.getArticlesByCategoryPaging(categoryId, page, pageSize, sort);
+
+    // 3) 카테고리별 인기글 Top3
+    List<Map<String, Object>> popularList = linkuService.getTop3PopularArticlesByCategory(categoryId);
+
+    model.addAttribute("dataList", articles);         // 일반 게시글
+    model.addAttribute("popularList", popularList);   // 인기글
+    model.addAttribute("currentPage", page);
+    model.addAttribute("totalPage", totalPage);
+    model.addAttribute("categoryId", categoryId);     // 정렬 링크에 categoryId 유지
+    model.addAttribute("sort", sort);
+
+    return "barrierFree/linku/categoryPage";
+}
+
     
 
 }

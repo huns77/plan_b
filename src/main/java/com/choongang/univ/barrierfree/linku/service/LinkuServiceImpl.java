@@ -283,6 +283,57 @@ public class LinkuServiceImpl {
             return linkuSqlMapper.findNoticeById(id);
         }
 
+        public void NoticeReadCount (int id) {
+            linkuSqlMapper.increaseNoticeReadCount(id);
+        }
+
+        public List<Map<String, Object>> getArticlesByCategoryPaging(int categoryId, int page, int pageSize, String sort) {
+    int offset = (page - 1) * pageSize;
+
+    List<LinkuArticleDto> articles = linkuSqlMapper.findArticlesByCategoryPaging(categoryId, offset, pageSize, sort);
+
+    List<Map<String, Object>> dataList = new ArrayList<>();
+    for (LinkuArticleDto article : articles) {
+        Map<String, Object> map = new HashMap<>();
+        LinkuStudentDto student = linkuSqlMapper.findStudentById(article.getLinkuStudentId());
+        int commentCount = linkuSqlMapper.getCommentCountByArticleId(article.getId());
+        int articleCount = linkuSqlMapper.getArticleLikeCountByArticleId(article.getId());
+
+        map.put("linkuStudentDto", student);
+        map.put("linkuArticleDto", article);
+        map.put("commentCount", commentCount);
+        map.put("articleCount", articleCount);
+        dataList.add(map);
+    }
+    return dataList;
+}
+
+public List<Map<String, Object>> getTop3PopularArticlesByCategory(int categoryId) {
+    List<LinkuArticleDto> topArticles = linkuSqlMapper.findTop3PopularArticlesByCategory(categoryId);
+    List<Map<String, Object>> dataList = new ArrayList<>();
+    for (LinkuArticleDto article : topArticles) {
+        Map<String, Object> map = new HashMap<>();
+        LinkuStudentDto student = linkuSqlMapper.findStudentById(article.getLinkuStudentId());
+        int commentCount = linkuSqlMapper.getCommentCountByArticleId(article.getId());
+        int articleCount = linkuSqlMapper.getArticleLikeCountByArticleId(article.getId());
+
+        map.put("linkuStudentDto", student);
+        map.put("linkuArticleDto", article);
+        map.put("commentCount", commentCount);
+        map.put("articleCount", articleCount);
+        dataList.add(map);
+    }
+    return dataList;
+}
+
+public int getTotalArticleCountByCategory(int categoryId) {
+    return linkuSqlMapper.getTotalArticleCountByCategory(categoryId);
+}
+
+
+
+
+
         
 
 }
