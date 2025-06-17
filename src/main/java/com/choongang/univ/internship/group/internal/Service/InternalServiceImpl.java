@@ -7,7 +7,6 @@ import org.springframework.stereotype.Service;
 
 import com.choongang.univ.internship.group.dto.GroupDto;
 import com.choongang.univ.internship.group.recruit.mapper.GroupMemberSqlMapper;
-import com.choongang.univ.internship.group.recruit.mapper.GroupSqlMapper;
 
 @Service
 public class InternalServiceImpl {
