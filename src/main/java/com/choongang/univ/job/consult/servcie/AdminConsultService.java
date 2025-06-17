@@ -55,4 +55,8 @@ public class AdminConsultService {
     public List<Map<String, Object>> getConsultLogs(){
         return adminConsultMapper.findAllconsultLogs();
     }
+
+    public List<Map<String, Object>> getStudentLogsDetail(int requestId){
+        return adminConsultMapper.findAllStudentConsultLogs(requestId);
+    }
 }
