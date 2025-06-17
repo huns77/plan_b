@@ -85,6 +85,7 @@
                     총 게시물 개수: <span th:text="${totalCount}"></span>건
                 </div>
 
+                <!-- 상단 고정 게시글 5개 -->
                 <table class="table table-hover">
                     <thead>
                         <tr>
@@ -97,55 +98,71 @@
                         </tr>
                     </thead>
                     <tbody class="table-group-divider">
+                        <!-- 상단 고정 게시글 5개 -->
+                        <tr th:each="topNotice : ${topNoticeList}">
+                            <th scope="row">공지</th>
+                            <td>
+                                <a th:href="|/barrierFree/readNotice?id=${topNotice.id}|"
+                                    th:text="${topNotice.title}"></a>
+                            </td>
+                            <td>장애학생관리센터</td>
+                            <td th:text="${#temporals.format(topNotice.createdAt, 'yyyy-MM-dd')}"></td>
+                            <td></td>
+                            <td th:text="${topNotice.readCount}"></td>
+                        </tr>
 
+                        <!-- 나머지 게시글 (상단 고정 게시글 5개를 제외한 나머지) -->
                         <tr th:each="notice : ${noticeList}">
                             <th scope="row" th:text="${notice.id}"></th>
-                            <th scope="row">
-                                <a th:href="|/barrierFree/readNotice?id=${notice.id}|" th:text="|${notice.title}|"></a>
-                            </th>
-                            <th scope="row">장애학생관리센터</th>
-                            <th scope="row" th:text="${#temporals.format(notice.createdAt, 'yyyy-MM-dd')}"></th>
-                            <th scope="row"></th>
-                            <th scope="row" th:text="${notice.readCount}"></th>
+                            <td>
+                                <a th:href="|/barrierFree/readNotice?id=${notice.id}|"
+                                    th:text="${notice.title}"></a>
+                            </td>
+                            <td>장애학생관리센터</td>
+                            <td th:text="${#temporals.format(notice.createdAt, 'yyyy-MM-dd')}"></td>
+                            <td></td>
+                            <td th:text="${notice.readCount}"></td>
                         </tr>
-            </tbody>
-            </table>
-            <div class="d-flex justify-content-center my-3">
-                <nav aria-label="페이지 네비게이션">
-                    <ul class="pagination my-0">
-                        <!-- 이전 버튼 -->
-                        <li class="page-item" th:classappend="${currentPage <= 1} ? 'disabled'">
-                            <a class="page-link" th:if="${currentPage > 1}"
-                                th:href="|/barrierFree/notice?page=${currentPage - 1}|">&lt;</a>
-                            <span class="page-link" th:if="${currentPage <= 1}">&lt;</span>
-                        </li>
+                    </tbody>
+                </table>
 
-                        <!-- 페이지 번호 -->
-                        <li th:each="i : ${#numbers.sequence(startPage, endPage)}" class="page-item"
-                            th:classappend="${currentPage == i} ? 'active'">
-                            <a class="page-link" th:text="${i}" th:href="|/barrierFree/notice?page=${i}|"></a>
-                        </li>
 
-                        <!-- 다음 버튼 -->
-                        <li class="page-item" th:classappend="${currentPage >= lastPage} ? 'disabled'">
-                            <a class="page-link" th:if="${currentPage < lastPage}"
-                                th:href="|/barrierFree/notice?page=${currentPage + 1}|">&gt;</a>
-                            <span class="page-link" th:if="${currentPage >= lastPage}">&gt;</span>
-                        </li>
-                    </ul>
-                </nav>
+                <div class="d-flex justify-content-center my-3">
+                    <nav aria-label="페이지 네비게이션">
+                        <ul class="pagination my-0">
+                            <!-- 이전 버튼 -->
+                            <li class="page-item" th:classappend="${currentPage <= 1} ? 'disabled'">
+                                <a class="page-link" th:if="${currentPage > 1}"
+                                    th:href="|/barrierFree/notice?page=${currentPage - 1}|">&lt;</a>
+                                <span class="page-link" th:if="${currentPage <= 1}">&lt;</span>
+                            </li>
+
+                            <!-- 페이지 번호 -->
+                            <li th:each="i : ${#numbers.sequence(startPage, endPage)}" class="page-item"
+                                th:classappend="${currentPage == i} ? 'active'">
+                                <a class="page-link" th:text="${i}" th:href="|/barrierFree/notice?page=${i}|"></a>
+                            </li>
+
+                            <!-- 다음 버튼 -->
+                            <li class="page-item" th:classappend="${currentPage >= lastPage} ? 'disabled'">
+                                <a class="page-link" th:if="${currentPage < lastPage}"
+                                    th:href="|/barrierFree/notice?page=${currentPage + 1}|">&gt;</a>
+                                <span class="page-link" th:if="${currentPage >= lastPage}">&gt;</span>
+                            </li>
+                        </ul>
+                    </nav>
+                </div>
+
+
             </div>
-
-
         </div>
-    </div>
 
-    <!-- Footer -->
-    <div class="row gx-0">
-        <div class="col-12">
-            <div th:replace="~{common/studentFooter::studentFooter}"></div>
+        <!-- Footer -->
+        <div class="row gx-0">
+            <div class="col-12">
+                <div th:replace="~{common/studentFooter::studentFooter}"></div>
+            </div>
         </div>
-    </div>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"

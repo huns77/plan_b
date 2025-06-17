@@ -3,6 +3,7 @@ package com.choongang.univ.internship.group.recruit.controller;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.choongang.univ.internship.group.recruit.service.GroupMemberServiceImpl;
@@ -18,7 +19,7 @@ public class GroupMemberController {
     public GroupMemberServiceImpl groupMemberServiceImpl;
 
     @RequestMapping("joinGroupMember")
-    public String joinGroupMember(int groupId,HttpSession session,RedirectAttributes redirectAttributes) {
+    public String joinGroupMember(@RequestParam("groupId") int groupId ,HttpSession session,RedirectAttributes redirectAttributes) {
 
         StudentDto studentDto = (StudentDto)session.getAttribute("studentLoginInfo");
             if(studentDto == null) {
@@ -35,7 +36,7 @@ public class GroupMemberController {
     }
 
     @RequestMapping("leaveGroupMember")
-    public String leaveGroupMember(int groupId,HttpSession session,RedirectAttributes redirectAttributes) {
+    public String leaveGroupMember(@RequestParam("groupId") int groupId,HttpSession session,RedirectAttributes redirectAttributes) {
         StudentDto studentDto = (StudentDto)session.getAttribute("studentLoginInfo");
             if(studentDto == null)
                 return "redirect:/internship/group/recruit/readRecruitArticlePage?id=" + groupId;

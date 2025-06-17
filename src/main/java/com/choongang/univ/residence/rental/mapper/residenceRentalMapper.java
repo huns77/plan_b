@@ -61,6 +61,8 @@ public interface residenceRentalMapper {
 
     public int findRegisterCountByItemName(String name);
 
+    public List<residenceRentalItemDTO> findRentalItemDtoListByBigCateId(int categoryId);
+
     // 즐찾 여부
     public int isStudentLikeItemOrNot(@Param("studentId")int studentId, @Param("itemId")int itemId);
     // 즐찾 추가
@@ -72,7 +74,17 @@ public interface residenceRentalMapper {
     public void createApply(@Param("residenceStudentId")int residenceStudentId, @Param("itemId")int itemId);
     public void updateStatusToApply(int id);
 
+    // 요청 테이블
+    public List<Map<String, Object>> findRequestRentalItemList();
+
+    // 대여중
+    public void updateStatusToRentalByItemId(int id);
+
     public List<residenceRentalItemDTO> findlItemDtoListByItemName(String name);
+
+    //신청중인애들
+    public List<residenceRentalItemDTO> findRentalItemDtoListWhereWaitForApprove();
+    public residenceRentalItemDTO findItemDtoWhereWaitForApproveByItemId(int id);
 
     // 학생번호로 기숙사생 번호 찾기
     public ResidenceStudentDto findResidenceStudentIdByStId(int studentId);

@@ -118,8 +118,92 @@
         margin: 0 auto;
     }
 
-
 </style>
+
+<script>
+
+    function checkStudentList(recruitId) {
+        // 예: 서버에서 Ajax로 데이터 받아오기
+        fetch(`/api/internship/isp/professor/studentList?recruitId=` + recruitId)
+            .then(response => response.json())
+            .then(data => {
+                const list = document.getElementById("studentList");
+                list.innerHTML = "";
+
+                const students = data.result;
+                if (!Array.isArray(students) || students.length === 0) {
+                    list.innerHTML = "<li class='list-group-item'>학생 없음</li>";
+                    return;
+                }
+
+                students.forEach(studentMap => {
+                    const s = studentMap.studentDto;
+                    const d = studentMap.departmentDto;
+
+                    const photoUrl = s.idPhotoLoc ? `/uploadFiles/${s.idPhotoLoc}` : "";
+
+                    const card = document.createElement("div");
+                    card.className = "card d-flex flex-row align-items-center p-3 mb-3";
+
+                    // 이미지 객체 생성
+                    const img = document.createElement("img");
+                    img.src = photoUrl;
+                    img.alt = "증명사진";
+                    img.style.width = "100%";
+                    img.style.maxWidth = "120px";
+                    img.style.height = "120px";
+                    img.style.objectFit = "cover";
+                    img.style.backgroundColor = "#e0e0e0";
+                    img.className = "img-fluid rounded";
+
+                    // 오류 발생 시 회색 처리
+                    img.onerror = function () {
+                        this.src = "";
+                        this.style.background = "#ccc";
+                        this.style.objectFit = "contain";
+                        this.style.border = "1px solid #ddd";
+                        this.alt = "사진 없음";
+                    };
+
+                    // 카드 왼쪽 영역 (이미지)
+                    const imgContainer = document.createElement("div");
+                    imgContainer.className = "me-3";
+                    imgContainer.style.flex = "1";
+                    imgContainer.appendChild(img);
+
+                    // 카드 오른쪽 영역 (정보)
+                    const info = document.createElement("div");
+                    info.style.flex = "2";
+                    info.innerHTML = `
+                        <p><strong>이름:</strong> ${s.name}</p>
+                        <p><strong>학번:</strong> ${s.studentNo}</p>
+                        <p><strong>전공:</strong> ${d.name}</p>
+                        <p><strong>연락처:</strong> ${s.phone}</p>
+                        <p><strong>이메일:</strong> ${s.email}</p>
+                        <p><strong>주소:</strong> ${s.address}</p>
+                        <p><strong>학년:</strong> ${s.grade}</p>
+                    `;
+
+                    // 카드 조립
+                    card.appendChild(imgContainer);
+                    card.appendChild(info);
+
+                    // 오프캔버스에 추가
+                    document.getElementById("studentList").appendChild(card);
+            });
+
+                const offcanvas = new bootstrap.Offcanvas(document.getElementById('studentListCanvas'));
+                offcanvas.show();
+            })
+            .catch(err => {
+                console.error("학생 정보 조회 오류:", err);
+                alert("학생 목록을 불러오는 데 실패했습니다.");
+            });
+        }
+
+
+</script>
+
 <body>
 <div class="container d-flex flex-column min-vh-100" style="padding:0;">
     <div class="row gx-0">
@@ -153,8 +237,9 @@
                                     <th scope="col">현장실습명</th>
                                     <th scope="col" width="25%">기간</th>
                                     <th scope="col">기관명</th>
-                                    <th scope="col" width="10%">모집인원</th>
+                                    <!-- <th scope="col" width="10%">모집인원</th> -->
                                     <th scope="col">상태</th>
+                                    <th>진행상태</th>
                                     <th scope="col" width="10%">학생확인</th>
                                 </tr>
                                 </thead>
@@ -168,14 +253,16 @@
                                         <span th:text="${recruit.get('ispRecruitDto').endDate}"></span>
                                     </td>
                                     <td th:text="${recruit.get('internshipExRelationDto').exRelationName}"></td>
-                                    <td>
+                                    <!-- <td>
                                         <span th:text="${recruit.get('ispRecruitDto').recruitCount}"></span>
                                         <span>명</span>
-                                    </td>
+                                    </td> -->
                                     <td th:text="${recruit.get('ispRecruitDto').state}"></td>
+                                    <td th:text="${recruit.get('ispRecruitDto').progress}"></td>
                                     <td>
                                         <a href="#">
-                                            <button class="btn btn-primary btn-sm">확인</button>
+                                            <button class="btn btn-primary btn-sm"
+                                            th:onclick="'checkStudentList(' + ${recruit.get('ispRecruitDto').id} + ')'">확인</button>
                                         </a>
                                     </td>
                                 </tr>
@@ -187,12 +274,28 @@
             </div>
         </div>
     </div>
-
-
-
-
-
 </div>
+
+
+
+<!-- 컨테이너 밖 공간 -->
+
+<!-- 학생 목록 오프캔버스 -->
+<div class="offcanvas offcanvas-end" tabindex="-1" id="studentListCanvas" aria-labelledby="studentListLabel">
+  <div class="offcanvas-header">
+    <h5 class="offcanvas-title" id="studentListLabel">학생 목록</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+  </div>
+  <div class="offcanvas-body">
+    <div id="studentList" class="row gy-4">
+      <!-- JS로 카드 삽입 -->
+    </div>
+  </div>
+</div>
+
+
+
+
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
         integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"

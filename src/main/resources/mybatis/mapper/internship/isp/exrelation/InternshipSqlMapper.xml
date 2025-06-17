@@ -121,5 +121,43 @@
     WHERE iis.recruit_id = #{recruitId} AND iis.student_id = #{studentId}
 </select>
 
+<!-- ///////////////////////////////////////////// 만족도 평가 보기 //////////////////////////////////////// -->
+<!-- 해당 기업 실습리스트 보기(list) -->
+<select id="getMyRecruitListByExRelationId">
+    SELECT * FROM isp_recruit ir
+    WHERE ir.ex_relation_id = #{exRelationId} AND ir.progress = '실습종료'
+</select>
+
+<!-- 실습리스트의 총 참여인원수(int) -->
+<select id="getRecruitPeopleByRecruitId">
+    SELECT COUNT(*) FROM isp_recruit ir
+    INNER JOIN isp_internship_student iis ON iis.recruit_id = ir.id
+    WHERE ir.id = #{recruitId}
+</select>
+
+<!-- 업체번호와 실습번호로 실습의 만족도 평가 평균(int) -->
+<select id="getRecruitAvgScoreByExRelationIdAndRecruitId">
+    SELECT AVG(score) FROM isp_internship_evaluation iie
+    INNER JOIN isp_internship_student iis ON iie.internship_student_id = iis.id
+    INNER JOIN isp_recruit ir ON ir.id = iis.recruit_id
+    WHERE ir.ex_relation_id = #{exRelationId} AND recruit_id = #{recruitId}
+</select>
+
+<!-- 지도교수 전공 가져오기(String) -->
+<select id="getDepartmentByRecruitId">
+    SELECT d.name FROM isp_recruit ir
+    INNER JOIN professor p ON ir.professor_id = p.id
+    INNER JOIN department d ON d.id = p.department_id
+    WHERE ir.id = #{recruitId}
+</select>
+
+<!-- 평가한 사람이 있는지 확인(0일 경우 null인지 0점인지 체크 위함) -->
+<select id="checkedHasEvaluationByExRelationIdAndRecruitId">
+    SELECT iis.* FROM isp_internship_evaluation iie
+    INNER JOIN isp_internship_student iis ON iie.internship_student_id = iis.id
+    INNER JOIN isp_recruit ir ON ir.id = iis.recruit_id
+    WHERE ir.ex_relation_id = #{exRelationId} AND recruit_id = #{recruitId}
+</select>
+
 
 </mapper>
