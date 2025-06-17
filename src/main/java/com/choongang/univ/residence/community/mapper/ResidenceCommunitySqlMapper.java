@@ -30,13 +30,13 @@ public interface ResidenceCommunitySqlMapper {
     public List<ResidenceCommunityBoardDto> findAllBoardInfos();
 
     public List<ResidenceCommunityArticleOf1stBoardDto> get1stBoardArticleListForPage
-    (@Param("startingPointOfArticleId") int startingPointOfArticleId, @Param("articleCountForPage")int articleCountForPage);
+    (@Param("startingPointOfArticleId") int startingPointOfArticleId, @Param("articleCountForPage") int articleCountForPage);
 
     public List<ResidenceCommunityArticleOf2ndBoardDto> get2ndBoardArticleListForPage
-    (@Param("startingPointOfArticleId") int startingPointOfArticleId, @Param("articleCountForPage")int articleCountForPage);
+    (@Param("startingPointOfArticleId") int startingPointOfArticleId, @Param("articleCountForPage") int articleCountForPage);
 
     public List<ResidenceCommunityArticleOf3rdBoardDto> get3rdBoardArticleListForPage
-    (@Param("startingPointOfArticleId") int startingPointOfArticleId, @Param("articleCountForPage")int articleCountForPage);
+    (@Param("startingPointOfArticleId") int startingPointOfArticleId, @Param("articleCountForPage") int articleCountForPage);
 
     public int getArticleCountOf1stBoard();
 
@@ -96,6 +96,27 @@ public interface ResidenceCommunitySqlMapper {
     public List<ResidenceCommunityCommentOf2ndBoardDto> get2ndBoardCommentListOnArticle(int articleId);
 
     public List<ResidenceCommunityCommentOf3rdBoardDto> get3rdBoardCommentListOnArticle(int articleId);
+
+    public ResidenceCommunityCommentOf1stBoardDto getCommentDtoOn1stBoardByBoardIdAndArticleIdAndCommentId
+    (@Param("articleId") int articleId, @Param("commentId") int commentId);
+
+    public ResidenceCommunityCommentOf2ndBoardDto getCommentDtoOn2ndBoardByBoardIdAndArticleIdAndCommentId
+    (@Param("articleId") int articleId, @Param("commentId") int commentId);
+
+    public ResidenceCommunityCommentOf3rdBoardDto getCommentDtoOn3rdBoardByBoardIdAndArticleIdAndCommentId
+    (@Param("articleId") int articleId, @Param("commentId") int commentId);
+
+    public void editCommentContentOnArticleByCommentIdOn1stBoard(ResidenceCommunityCommentOf1stBoardDto residenceCommunityCommentOf1stBoardDto);
+
+    public void editCommentContentOnArticleByCommentIdOn2ndBoard(ResidenceCommunityCommentOf2ndBoardDto residenceCommunityCommentOf2ndBoardDto);
+
+    public void editCommentContentOnArticleByCommentIdOn3rdBoard(ResidenceCommunityCommentOf3rdBoardDto residenceCommunityCommentOf3rdBoardDto);
+
+    public void deleteCommentOnArticleOn1stBoard(int commentId);
+
+    public void deleteCommentOnArticleOn2ndBoard(int commentId);
+
+    public void deleteCommentOnArticleOn3rdBoard(int commentId);
 
 }
 

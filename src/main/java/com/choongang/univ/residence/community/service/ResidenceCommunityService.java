@@ -245,6 +245,60 @@ public class ResidenceCommunityService {
 
     }
 
+    public ResidenceCommunityCommentOf1stBoardDto getCommentDtoOn1stBoardByBoardIdAndArticleIdAndCommentId(int articleId, int commentId) {
+
+        return residenceCommunitySqlMapper.getCommentDtoOn1stBoardByBoardIdAndArticleIdAndCommentId(articleId, commentId);
+
+    }
+
+    public ResidenceCommunityCommentOf2ndBoardDto getCommentDtoOn2ndBoardByBoardIdAndArticleIdAndCommentId(int articleId, int commentId) {
+
+        return residenceCommunitySqlMapper.getCommentDtoOn2ndBoardByBoardIdAndArticleIdAndCommentId(articleId, commentId);
+
+    }
+
+    public ResidenceCommunityCommentOf3rdBoardDto getCommentDtoOn3rdBoardByBoardIdAndArticleIdAndCommentId(int articleId, int commentId) {
+
+        return residenceCommunitySqlMapper.getCommentDtoOn3rdBoardByBoardIdAndArticleIdAndCommentId(articleId, commentId);
+
+    }
+
+    public void editCommentContentOnArticleByCommentIdOn1stBoard(ResidenceCommunityCommentOf1stBoardDto residenceCommunityCommentOf1stBoardDto) {
+
+        residenceCommunitySqlMapper.editCommentContentOnArticleByCommentIdOn1stBoard(residenceCommunityCommentOf1stBoardDto);
+
+    }
+
+    public void editCommentContentOnArticleByCommentIdOn2ndBoard(ResidenceCommunityCommentOf2ndBoardDto residenceCommunityCommentOf2ndBoardDto) {
+
+        residenceCommunitySqlMapper.editCommentContentOnArticleByCommentIdOn2ndBoard(residenceCommunityCommentOf2ndBoardDto);
+
+    }
+
+    public void editCommentContentOnArticleByCommentIdOn3rdBoard(ResidenceCommunityCommentOf3rdBoardDto residenceCommunityCommentOf3rdBoardDto) {
+
+        residenceCommunitySqlMapper.editCommentContentOnArticleByCommentIdOn3rdBoard(residenceCommunityCommentOf3rdBoardDto);
+
+    }
+
+    public void deleteCommentOnArticleOn1stBoard(int commentId) {
+
+        residenceCommunitySqlMapper.deleteCommentOnArticleOn1stBoard(commentId);
+
+    }
+
+    public void deleteCommentOnArticleOn2ndBoard(int commentId) {
+
+        residenceCommunitySqlMapper.deleteCommentOnArticleOn2ndBoard(commentId);
+
+    }
+
+    public void deleteCommentOnArticleOn3rdBoard(int commentId) {
+
+        residenceCommunitySqlMapper.deleteCommentOnArticleOn3rdBoard(commentId);
+
+    }
+
 }
 
 // [ explanations ]

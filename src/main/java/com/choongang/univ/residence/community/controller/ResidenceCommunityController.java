@@ -853,6 +853,141 @@ public class ResidenceCommunityController {
 
     }
 
+
+
+    @RequestMapping("editCommentTest") // 3차 내용 적용 시 사라짐 (restController 로 전부 이사할 예정)
+    public String editCommentTest(
+        Model model,
+        @RequestParam("boardId") int boardId, @RequestParam("articleId") int articleId, @RequestParam("commentId") int commentId
+    ) {
+
+        if (boardId == 1) {
+
+            ResidenceCommunityCommentOf1stBoardDto residenceCommunityCommentOf1stBoardDto = new ResidenceCommunityCommentOf1stBoardDto();
+            residenceCommunityCommentOf1stBoardDto = 
+            residenceCommunityService.getCommentDtoOn1stBoardByBoardIdAndArticleIdAndCommentId(articleId, commentId);
+
+            model.addAttribute("residenceCommunityCommentOf1stBoardDto", residenceCommunityCommentOf1stBoardDto);
+
+        } else if (boardId == 2) {
+
+            ResidenceCommunityCommentOf2ndBoardDto residenceCommunityCommentOf2ndBoardDto = new ResidenceCommunityCommentOf2ndBoardDto();
+            residenceCommunityCommentOf2ndBoardDto =
+            residenceCommunityService.getCommentDtoOn2ndBoardByBoardIdAndArticleIdAndCommentId(articleId, commentId);
+
+            model.addAttribute("residenceCommunityCommentOf2ndBoardDto", residenceCommunityCommentOf2ndBoardDto);
+
+        } else if (boardId == 3) {
+
+            ResidenceCommunityCommentOf3rdBoardDto residenceCommunityCommentOf3rdBoardDto = new ResidenceCommunityCommentOf3rdBoardDto();
+            residenceCommunityCommentOf3rdBoardDto =
+            residenceCommunityService.getCommentDtoOn3rdBoardByBoardIdAndArticleIdAndCommentId(articleId, commentId);
+
+            model.addAttribute("residenceCommunityCommentOf3rdBoardDto", residenceCommunityCommentOf3rdBoardDto);
+        
+        }
+
+        model.addAttribute("boardId", boardId);
+        model.addAttribute("articleId", articleId);
+        model.addAttribute("commentId", commentId);
+
+        return "residence/community/editCommentTest";
+
+    }
+
+
+
+    @RequestMapping("editCommentProcessTest")
+    public String editCommentProcess(
+        @RequestParam("boardId") int boardId, @RequestParam("articleId") int articleId, @RequestParam("commentId") int commentId,
+        @RequestParam("content") String content,
+        @RequestParam("isUserResidenceInfoPublic") String isUserResidenceInfoPublic,
+        @RequestParam("isProfileOfCommentWriterPublic") String isProfileOfCommentWriterPublic
+    ) {
+
+        if (boardId == 1) {
+
+            ResidenceCommunityCommentOf1stBoardDto residenceCommunityCommentOf1stBoardDto = new ResidenceCommunityCommentOf1stBoardDto();
+
+            residenceCommunityCommentOf1stBoardDto.setResidenceCommunityArticleId(articleId);
+            residenceCommunityCommentOf1stBoardDto.setId(commentId);
+            residenceCommunityCommentOf1stBoardDto.setContent(content);
+            residenceCommunityCommentOf1stBoardDto.setIsUserResidenceInfoPublic(isUserResidenceInfoPublic);
+            residenceCommunityCommentOf1stBoardDto.setIsProfileOfCommentWriterPublic(isProfileOfCommentWriterPublic);
+
+            residenceCommunityService.editCommentContentOnArticleByCommentIdOn1stBoard(residenceCommunityCommentOf1stBoardDto);
+
+        } else if (boardId == 2) {
+
+            ResidenceCommunityCommentOf2ndBoardDto residenceCommunityCommentOf2ndBoardDto = new ResidenceCommunityCommentOf2ndBoardDto();
+
+            residenceCommunityCommentOf2ndBoardDto.setResidenceCommunityArticleId(articleId);
+            residenceCommunityCommentOf2ndBoardDto.setId(commentId);
+            residenceCommunityCommentOf2ndBoardDto.setContent(content);
+            residenceCommunityCommentOf2ndBoardDto.setIsUserResidenceInfoPublic(isUserResidenceInfoPublic);
+            residenceCommunityCommentOf2ndBoardDto.setIsProfileOfCommentWriterPublic(isProfileOfCommentWriterPublic);
+
+            residenceCommunityService.editCommentContentOnArticleByCommentIdOn2ndBoard(residenceCommunityCommentOf2ndBoardDto);
+
+        } else if (boardId == 3) {
+
+            ResidenceCommunityCommentOf3rdBoardDto residenceCommunityCommentOf3rdBoardDto = new ResidenceCommunityCommentOf3rdBoardDto();
+
+            residenceCommunityCommentOf3rdBoardDto.setResidenceCommunityArticleId(articleId);
+            residenceCommunityCommentOf3rdBoardDto.setId(commentId);
+            residenceCommunityCommentOf3rdBoardDto.setContent(content);
+            residenceCommunityCommentOf3rdBoardDto.setIsUserResidenceInfoPublic(isUserResidenceInfoPublic);
+            residenceCommunityCommentOf3rdBoardDto.setIsProfileOfCommentWriterPublic(isProfileOfCommentWriterPublic);
+
+            residenceCommunityService.editCommentContentOnArticleByCommentIdOn3rdBoard(residenceCommunityCommentOf3rdBoardDto);
+
+        }
+
+        String redirString = "";
+        redirString = "redirect:/residence/community/articlePage?boardId=";
+        redirString = redirString + boardId;
+        redirString = redirString + "&articleId=";
+        redirString = redirString + articleId;
+        redirString = redirString + "&commentId=";
+        redirString = redirString + commentId;
+
+        return redirString;
+
+    }
+
+
+
+    @RequestMapping("deleteCommentProcess") // 3차 내용 적용 시 사라짐 (restController 로 전부 이사할 예정)
+    public String deleteCommentProcess(
+        @RequestParam("boardId") int boardId, @RequestParam("articleId") int articleId, @RequestParam("commentId") int commentId
+    ) {
+
+        if (boardId == 1) {
+
+            residenceCommunityService.deleteCommentOnArticleOn1stBoard(commentId);
+
+        } else if (boardId == 2) {
+
+            residenceCommunityService.deleteCommentOnArticleOn2ndBoard(commentId);
+
+        } else if (boardId == 3) {
+
+            residenceCommunityService.deleteCommentOnArticleOn3rdBoard(commentId);
+
+        }
+
+        String redirString = "";
+        redirString = "redirect:/residence/community/articlePage?boardId=";
+        redirString = redirString + boardId;
+        redirString = redirString + "&articleId=";
+        redirString = redirString + articleId;
+
+        return redirString;
+
+    }
+
+
+
     @RequestMapping("commentOfCommentOnArticleTest") // 3차 내용 적용 시 사라짐 (restController 로 전부 이사할 예정)
     public String commentOfCommentOnArticleTest(
         @RequestParam("boardId") int boardId, @RequestParam("articleId") int articleId, @RequestParam("commentId") int commentId
@@ -868,7 +1003,7 @@ public class ResidenceCommunityController {
 
     @RequestMapping("commentOfCommentOnArticleProcessTest") // 3차 내용 적용 시 사라짐 (restController 로 전부 이사할 예정)
     public String commentOfCommentOnArticleProcessTest(
-        @RequestParam("boardId") int boardId, @RequestParam("articleId") int articleId
+        @RequestParam("boardId") int boardId, @RequestParam("articleId") int articleId, @RequestParam("commentId") int commentId
     ) {
 
         String redirString = "";
