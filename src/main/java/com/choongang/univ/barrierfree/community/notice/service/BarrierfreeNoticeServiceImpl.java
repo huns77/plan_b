@@ -71,6 +71,11 @@ public class BarrierfreeNoticeServiceImpl {
 
         return noticeDtoList;
     }
+    
+    public List<BarrierfreeNoticeDto> getTopNotices() {
+        List<BarrierfreeNoticeDto> topNotices = noticeSqlMapper.findTopNotices();
+        return topNotices;
+    }
 
     // 총 개수 계산 + 검색 조건
     public int getNoticeTotalCount(String searchOption, String searchWord) {
