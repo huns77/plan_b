@@ -10,6 +10,6 @@ public class BfRentalReviewDto {
     private int rentalId;
     private int rate;
     private String content;
-    private String isPublic; // 'Y' / 'N' 문자열로 쓰는 거라면 유지
+    private String isPublic; //
     private LocalDateTime createdAt;
 }
