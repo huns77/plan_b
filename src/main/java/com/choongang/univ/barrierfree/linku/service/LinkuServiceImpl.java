@@ -279,6 +279,10 @@ public class LinkuServiceImpl {
             return linkuSqlMapper.findAllLinkuNotices();
         }
 
+        public LinkuNoticeDto getNoticeById(int id) {
+            return linkuSqlMapper.findNoticeById(id);
+        }
+
         
 
 }
