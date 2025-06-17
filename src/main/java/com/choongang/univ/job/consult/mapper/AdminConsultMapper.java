@@ -16,4 +16,8 @@ public interface AdminConsultMapper {
     //승인처리
     public void insertProcess(CounselProcessDto dto);
     public void updateState(@Param("requestId") int requestId, @Param("newState") String newState);
+
+    //반려처리
+    public CounselProcessDto findLatestProcessByRequestId(int requestId);
+    public void updateCounselState(@Param("requestId") int requestId, @Param("newState") String newState);
 }
