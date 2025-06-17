@@ -11,8 +11,6 @@ import org.springframework.stereotype.Service;
 
 import com.choongang.univ.barrierfree.consult.dto.CounselorDto;
 import com.choongang.univ.barrierfree.consult.dto.CounselorTypeDto;
-import com.choongang.univ.barrierfree.consult.dto.EducationDto;
-import com.choongang.univ.barrierfree.consult.dto.ExperienceDto;
 import com.choongang.univ.barrierfree.consult.dto.RealScheduleDto;
 import com.choongang.univ.barrierfree.consult.dto.ReservationDto;
 import com.choongang.univ.barrierfree.consult.mapper.consultSqlMapper;
