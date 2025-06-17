@@ -5,10 +5,10 @@ import java.time.LocalDateTime;
 import lombok.Data;
 
 @Data
-public class LinkuFileAnnouncementDto {
+public class LinkuFileNoticeDto {
 
     private int id;
-    private int announcementId;
+    private int notcieId;
     private String linkuImages;
     private LocalDateTime createdAt;
 

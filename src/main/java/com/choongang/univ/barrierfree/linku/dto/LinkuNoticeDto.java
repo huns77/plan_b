@@ -5,7 +5,7 @@ import java.time.LocalDateTime;
 import lombok.Data;
 
 @Data
-public class LinkuAnnouncementDto {
+public class LinkuNoticeDto {
 
     private int id;
     private int adminId;
