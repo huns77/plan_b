@@ -50,11 +50,23 @@ public class residenceRentalRestController {
     }
 
     @RequestMapping("renderItemListInAdminMain")
-    public List<Map<String, Object>> renderItemListInAdminMain(){
+    public List<Map<String, Object>> renderItemListInAdminMain(
+        @RequestParam(value = "categoryId", required = false) Integer categoryId,
+        @RequestParam(value = "onlyAvailable", required = false, defaultValue = "false") boolean onlyAvailable
+    ){
         List<Map<String, Object>> list = new ArrayList<>();
-        List<residenceRentalItemDTO> allItemList = residenceRentalService.getAllItemList();
-        for(residenceRentalItemDTO i : allItemList){
-            System.out.println(i);
+        List<residenceRentalItemDTO> itemList;
+        if (categoryId != null) {
+            itemList = residenceRentalService.getRentalItemDtoListByBigCateId(categoryId);
+        } else {
+            itemList = residenceRentalService.getAllItemList();
+        }
+
+        for(residenceRentalItemDTO i : itemList){
+            residenceRentalItemDTO waitApproveItemDto = residenceRentalService.getItemDtoWhereWaitForApproveByItemId(i.getId());
+        
+            if (onlyAvailable && waitApproveItemDto==null) continue;
+
             residenceRentalItemCategoryDTO bigCateDto = residenceRentalService.getCategoryByDetailedCateId(i.getDetailedCategoryId());
             Map<String, Object> map = new HashMap<>();
             map.put("bigCate", bigCateDto.getName());  // 대분류 이름
@@ -67,11 +79,25 @@ public class residenceRentalRestController {
         }
         return list;
     }
-
     // 작은표 리스트
     @RequestMapping("renderItemInfo")
     public List<residenceRentalItemDTO> renderItemInfo(@RequestParam("name")String name){
         List<residenceRentalItemDTO> itemList = residenceRentalService.getlItemDtoListByItemName(name);
         return itemList;
+    }
+
+    @RequestMapping("renderRequestTable")
+    public List<Map<String, Object>> renderRequestTable(){
+        System.out.println(residenceRentalService.getRequestRentalItemList());
+        return residenceRentalService.getRequestRentalItemList();
+    }
+
+    // 대여 승인
+    @RequestMapping("approveRental")
+    public Map<String, Object> approveRental(@RequestParam("applyId")int applyId){
+        residenceRentalService.updateStatusToRentalByItemId(applyId);
+        Map<String, Object> map = new HashMap<>();
+        map.put("result", "success");
+        return map;
     }
 }

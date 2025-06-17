@@ -14,6 +14,7 @@ public interface HospExRelSqlMapper {
     List<HospPtDto> selectWaitingHospPTList();
 
     List<HospPtWithStudentDto> selectWaitingHospPTStudentList();
+    List<HospPtWithStudentDto> selectWaitingAndTreatHospPTStudentList();
 
 //    HospStdDetailDto selectStdDetailDtoResChartList(
 //            @Param("stdId") int stdId);

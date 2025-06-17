@@ -107,7 +107,7 @@
         <!-- 상단 네비게이션 -->
         <div class="row">
             <div class="col p-0">
-                <div th:replace="~{internship/common/exRelationTopNavi::agencyTopNavi}"></div>
+                <div th:replace="~{internship/common/exRelationTopNavi::exRelationTopNavi}"></div>
             </div>
         </div>
 
@@ -202,64 +202,67 @@
         crossorigin="anonymous"></script>
     <script>
         function loadSeminarList() {
-    fetch("/api/seminarExRelation/seminarList")
-        .then(res => res.json())
-        .then(data => {
-            const tbody = document.getElementById("seminarListBody");
-            tbody.innerHTML = ""; // 기존 데이터 지우기
+            fetch("/api/seminarExRelation/seminarList")
+            .then(res => res.json())
+            .then(data => {
+                const tbody = document.getElementById("seminarListBody");
+                tbody.innerHTML = ""; // 기존 데이터 지우기
 
-            data.forEach(seminar => {
-                const tr = document.createElement("tr");
-
-                // 세미나 일정 문자열 포맷
-                const date = seminar.startDate?.split("T")[0] ?? "";
-                const startTime = seminar.startDate?.split("T")[1]?.slice(0,5) ?? "";
-                const endTime = seminar.endDate?.split("T")[1]?.slice(0,5) ?? "";
-                let statusClass = "bg-secondary"; // 기본
-                switch (seminar.status) {
-                    case "승인대기":
-                        statusClass = "bg-secondary";
-                        break;
-                    case "접수중":
-                        statusClass = "bg-success";
-                        break;
-                    case "승인거절":
-                        statusClass = "bg-danger";
-                        break;
-                    case "삭제":
-                        statusClass = "bg-secondary";
-                        break;
-                    case "세미나 진행중":
-                        statusClass = "bg-info text-dark";
-                        break;
-                    case "종료된 세미나":
-                        statusClass = "bg-dark";
-                        break;
-                }
-                tr.innerHTML = `
-                    <td><a href="/internship/seminar/student/seminarDetailStudent?id=${seminar.id}">${seminar.title}</a></td>
-                    <td>${seminar.roomName ?? '미정'}</td>
-                    <td>${date}<br><span>${startTime} ~ ${endTime}</span></td>
-                    <td>${seminar.applicationCount ?? 0} / ${seminar.capacity}</td>
-                    <td><span class="badge ${statusClass} badge-status">${seminar.status}</span></td>
-                    <td>
-                    <span>
-                        ${seminar.updatedAt ? seminar.updatedAt.split("T")[0] : "-"}
-                    </span><br>
-                    <span>
-                        ${seminar.updatedAt ? seminar.updatedAt.split("T")[1]?.slice(0,5) : ""}
-                    </span>
-                    </td>
-                    <td>${seminar.createdAt?.split("T")[0]}</td>
-                    <td>
-                        <button class="btn btn-sm btn-outline-warning">수정요청</button>
-                        <button class="btn btn-sm btn-outline-danger">삭제요청</button>
-                    </td>
-                `;
-                tbody.appendChild(tr);
+                data.forEach(seminar => {
+                    const tr = document.createElement("tr");
+                    console.log(seminar.applicationCount);
+                    // 세미나 일정 문자열 포맷
+                    const date = seminar.startDate?.split("T")[0] ?? "";
+                    const startTime = seminar.startDate?.split("T")[1]?.slice(0,5) ?? "";
+                    const endTime = seminar.endDate?.split("T")[1]?.slice(0,5) ?? "";
+                    let statusClass = "bg-secondary"; // 기본
+                    switch (seminar.status) {
+                        case "승인대기":
+                            statusClass = "bg-secondary";
+                            break;
+                        case "접수중":
+                            statusClass = "bg-success";
+                            break;
+                        case "승인거절":
+                            statusClass = "bg-danger";
+                            break;
+                        case "삭제":
+                            statusClass = "bg-secondary";
+                            break;
+                        case "세미나 진행중":
+                            statusClass = "bg-info text-dark";
+                            break;
+                        case "종료된 세미나":
+                            statusClass = "bg-dark";
+                            break;
+                    }
+                    tr.innerHTML = `
+                        <td><a href="/internship/seminar/student/seminarDetailStudent?id=${seminar.id}">${seminar.title}</a></td>
+                        <td>${seminar.roomName ?? '미정'}</td>
+                        <td>${date}<br><span>${startTime} ~ ${endTime}</span></td>
+                        <td>${seminar.applicationCount ?? 0} / ${seminar.capacity}</td>
+                        <td><span class="badge ${statusClass} badge-status">${seminar.status}</span></td>
+                        <td>
+                        <span>
+                            ${seminar.updatedAt ? seminar.updatedAt.split("T")[0] : "-"}
+                        </span><br>
+                        <span>
+                            ${seminar.updatedAt ? seminar.updatedAt.split("T")[1]?.slice(0,5) : ""}
+                        </span>
+                        </td>
+                        <td>${seminar.createdAt?.split("T")[0]}</td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-warning" onclick="updateSeminarInfo">수정</button>
+                            <button class="btn btn-sm btn-outline-danger">삭제요청</button>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
             });
-        });
-}
+        }
+        function updateSeminarInfo(){
+            location.href="";
+        }
         document.addEventListener("DOMContentLoaded", () => {
             loadSeminarList();
         })

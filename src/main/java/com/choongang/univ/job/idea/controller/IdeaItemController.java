@@ -61,11 +61,14 @@ public class IdeaItemController {
 
     // 4. 아이디어 상세페이지 보기
     @RequestMapping("ideaDetailPage")
-    public String ideaDetailPage(Model model,@RequestParam("ideaId") int ideaId) {
+    public String ideaDetailPage(HttpSession session, Model model,@RequestParam("ideaId") int ideaId) {
         // 1) 해당 ID의 아이디어 하나 가져오기 (Service 호출)
         IdeaDto idea = ideaService.selectIdeaById(ideaId); // 특정 아이디어 조회
         // 3) 댓글목록 추가 
         List<IdeaCommentDto> commentList = ideaService.selectCommentListByIdeaId(ideaId);
+        // 4) 세션에서 사용자 정보 꺼내야해 댓글 하는중이야
+        StudentDto studentDto = (StudentDto) session.getAttribute("studentLoginInfo");
+        model.addAttribute("sessionUser", studentDto);
         // 2) 모델에 담아서 View로 넘기
         model.addAttribute("idea", idea);
         model.addAttribute("commentList", commentList);
