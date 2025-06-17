@@ -148,9 +148,10 @@ public class SeminarAdminRestController {
     }   
 
     @GetMapping("attendedManagerList")
-    public Map<String,Object> attendedManagerList(){
+    public Map<String,Object> attendedManagerList(@RequestParam(value = "seminarId",required = false)Integer seminarId){
         Map<String,Object> map = new HashMap<>();
-        List<Map<String,Object>> list = seminarAdminServiceImpl.attendedManagerList();
+        List<Map<String,Object>> list = seminarAdminServiceImpl.attendedManagerList(seminarId);
+        System.out.println(list);
         map.put("attendList", list);
         return map;
     }
