@@ -15,34 +15,24 @@
             margin: 0 auto;
             
         }
-
-        .sideBar {
-            width: 15rem;
-        }
-
-        .content {
-            width: calc(1440px - 15rem);
-            margin: 0 auto;
-        }         */
+     */
 
     .filter {
         border: 1px solid #dee2e6;
         padding: 1rem;
         background-color: #f8f9fa;
+        
+        /* width: auto; */
         /* border-radius: 0.5rem; */
     }
-    /* .search {
-        border: 1px solid #0e3e6e;
-        padding: 0.3rem;
-        background-color: #2069b1;        
-    } */
+
 .search {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     width: 100%;
     height: 38px;
-    padding: 0 0.75rem;
+    /* padding: 0 0.75rem; */
     font-size: 0.875rem;
     font-weight: 500;
     color: #ffffff;
@@ -60,7 +50,13 @@
 
 .no-radius {
     border-radius: 0 !important;    
-}    
+} 
+
+.k {
+  margin-left: 0;
+  margin-right: 0;
+}
+
     </style>
 
         <script>
@@ -141,7 +137,7 @@
 
             pageData.forEach((room, index) => {
                 const html = `
-                    <div class="row text-center py-2 border-bottom">
+                    <div class="row text-center py-2 border-bottom mx-auto">
                         <div class="col-1">${start + index + 1}</div>
                         <div class="col-2">${room.buildingName}</div>
                         <div class="col-2">${room.name}</div>                        
@@ -187,7 +183,7 @@
                     list.forEach((room, index) => {
                         const number = (page - 1) * pageSize + index + 1;
                         const html = `
-                            <div class="row text-center py-2 border-bottom">
+                            <div class="row text-center py-2 border-bottom mx-auto">
                                 <div class="col-1">${number}</div>
                                 <div class="col-2">${room.buildingName || ''}</div>
                                 <div class="col-2">${room.name || ''}</div>                                
@@ -320,111 +316,91 @@ function renderFilteredPagination() {
 <body>
 
     <div class="container-fluid d-flex flex-column min-vh-100" style="padding:0;">
-        <div class="row gx-0">
-            <div class="col-12">
-                <!-- 센터 관리자 액터쪽 상단 네비게이션 -->
-                <div th:replace="~{job/admin/common/jobAdminTopNavi::jobAdminTopNavi}"></div>
-            </div>
-        </div>
-        <div class="topWrapper">
-        <div class="row" >
-            <div class="col">
+        <!-- 센터 관리자 액터쪽 상단 네비게이션 -->
+        <div th:replace="~{job/admin/common/jobAdminTopNavi::jobAdminTopNavi}"></div>
+        <!-- 바디 -->
+        <div class="row mx-auto" style="width: 1440px;">
+                <!-- 사이드바는 col-2 잡혀있음 -->
+                <div th:replace="~{job/admin/common/jobAdminSideBar::jobAdminSideBar}"></div>                         
+                <div class="col">
 
-                <div class="row">
-                    <div class="col-2 sideBar">
-                        <div th:replace="~{job/admin/common/jobAdminSideBar::jobAdminSideBar}"></div>
-                         <!-- <div th:replace="~{job/reserve/admin/jobImpliSideBar::jobAdminImpliSideBar}"></div> -->
-                    </div>
-                    <div class="col content">
-                        <!-- 여기가 센터 관리자 페이지들 내용 들어갈 곳 -->
-                        <!-- row 안에 col 구조 꼭 유지해주세요 -->
-                         <div><span >강의실 관리</span></div>
+                <!-- 여기가 센터 관리자 페이지들 내용 들어갈 곳 -->
+                <!-- row 안에 col 구조 꼭 유지해주세요 -->                         
+
+                
+                        <div class="row mx-auto">
+                            <div class="col fw-bold border-bottom pb-2 mb-3"><i class="bi bi-square-fill" style="color: #2e3a56; font-size: 1.35rem;"></i>&nbsp;<span style="font-size: larger;">강의실 관리</span></div>
+                        </div>
 
                         <!-- 필터 영역 -->
-                            <div class="p-3 ">
-                                <h5 class="fw-bold border-bottom pb-2 mb-3"><i class="bi bi-square-fill" style="color: #2e3a56; font-size: 1.35rem;"></i>&nbsp;강의실 관리</h5>
-
-                                <!-- 필터 영역 -->
-                                 
-                                <div class="row g-2 mb-4 align-items-end filter">
-                                    <div class="col-md-3">
-                                        <label for="collegeFilter" class="form-label mb-1 ">단과대</label>
-                                        <select class="form-select no-radius" id="collegeFilter">
-                                            <option value="">선택</option>
-                                            <option th:each="college : ${collegeList}" th:value="${college.id}" th:text="${college.name}"></option>
-                                        </select>
-                                    </div>
-                                    <div class="col-md-3">
-                                        <label for="buildingFilter" class="form-label mb-1">건물</label>
-                                        <select class="form-select no-radius" id="buildingFilter">
-                                            <option value="">선택</option>
-                                        </select>
-                                    </div>
-                                    <div class="col-md-2">
-                                        <label for="roomFilter" class="form-label mb-1">강의실</label>
-                                        <select class="form-select no-radius" id="roomFilter">
-                                            <option value="">선택</option>
-                                        </select>
-                                    </div>
-                                    <div class="col-md-2">
-                                        <label for="statusFilter" class="form-label mb-1">유형</label>
-                                        <select class="form-select no-radius" id="statusFilter">
-                                            <option value="">선택</option>
-                                            <option value="1">일반강의실</option>
-                                            <option value="2">세미나실</option>
-                                            <option value="3">실습실</option>
-                                        </select>
-                                    </div>
-                                    <div class="col-md-2 ">
-                                        <label class="form-label mb-1 invisible">검색</label>
-                                        <span class="search-box search" onclick="filterRooms()">
-                                            <i class="bi bi-search me-1"></i>검색
-                                        </span>
-                                    </div>
-                                </div>
-
-                          
-
-                                <!-- 리스트 헤더 -->
-                                <div class="row fw-bold text-center border-bottom bg-light py-2">
-                                    <div class="col-1 border-end">번호</div>
-                                    <div class="col-2 border-end">건물</div>
-                                    <div class="col-2 border-end">강의실명</div>                                    
-                                    <div class="col-2 border-end">유형</div>
-                                    <div class="col-2 border-end">정원</div>
-                                    <div class="col-2 border-end">층</div>
-                                    <div class="col-1">관리</div>
-                                </div>
-
-                                <!-- 리스트 내용 -->
-                                <div id="roomListContainer">
-                                    <!-- JS로 row-col 동적 생성 -->
-                                    <div class="row text-center py-3">
-                                        <div class="col">강의실 정보를 불러오는 중입니다...</div>
-                                    </div>
-                                </div>
-
-                                <!-- 페이징 -->
-                                <div id="paginationContainer" class="mt-4 text-center"></div>
+                            
+                        <div class="row g-2 mb-4 align-items-end filter mx-auto">
+                            <div class="col-3">
+                                <label for="collegeFilter" class="form-label mb-1 ">단과대</label>
+                                <select class="form-select no-radius" id="collegeFilter">
+                                    <option value="">선택</option>
+                                    <option th:each="college : ${collegeList}" th:value="${college.id}" th:text="${college.name}"></option>
+                                </select>
                             </div>
+                            <div class="col-3">
+                                <label for="buildingFilter" class="form-label mb-1">건물</label>
+                                <select class="form-select no-radius" id="buildingFilter">
+                                    <option value="">선택</option>
+                                </select>
+                            </div>
+                            <div class="col-2">
+                                <label for="roomFilter" class="form-label mb-1">강의실</label>
+                                <select class="form-select no-radius" id="roomFilter">
+                                    <option value="">선택</option>
+                                </select>
+                            </div>
+                            <div class="col-2">
+                                <label for="statusFilter" class="form-label mb-1">유형</label>
+                                <select class="form-select no-radius" id="statusFilter">
+                                    <option value="">선택</option>
+                                    <option value="1">일반강의실</option>
+                                    <option value="2">세미나실</option>
+                                    <option value="3">실습실</option>
+                                </select>
+                            </div>
+                            <div class="col-2 ">
+                                <label class="form-label mb-1 invisible">검색</label>
+                                <span class="search-box search" onclick="filterRooms()">
+                                    <i class="bi bi-search me-1"></i>검색
+                                </span>
+                            </div>
+                        </div>
+
+                    
+
+                        <!-- 리스트 헤더 -->
+                        <div class="row mx-auto fw-bold text-center border-bottom bg-light py-2 mx-auto">
+                            <div class="col-1 border-end">번호</div>
+                            <div class="col-2 border-end">건물</div>
+                            <div class="col-2 border-end">강의실명</div>                                    
+                            <div class="col-2 border-end">유형</div>
+                            <div class="col-2 border-end">정원</div>
+                            <div class="col-2 border-end">층</div>
+                            <div class="col-1">관리</div>
+                        </div>
+
+                        <!-- 리스트 내용 -->
+                        <div id="roomListContainer">
+                            <!-- JS로 row-col 동적 생성 -->
+                            <div class="row mx-auto  text-center py-3">
+                                <div class="col">강의실 정보를 불러오는 중입니다...</div>
+                            </div>
+                        </div>
+
+                        <!-- 페이징 -->
+                        <div id="paginationContainer" class="mt-4 text-center"></div>
 
 
 
-
-                        <!-- 끝끝 -->
-                    </div>
-                </div>
-                </div>
-
+                <!-- 끝끝 -->
             </div>
-        </div>
+        </div>        
 
-        <div class="row gx-0">
-            <div class="col-12">
-                <!-- 센터 관리자 액터쪽 하단 푸터 -->
-                <div th:replace="~{common/studentFooter::studentFooter}"></div>
-            </div>
-        </div>
     </div>
 
 

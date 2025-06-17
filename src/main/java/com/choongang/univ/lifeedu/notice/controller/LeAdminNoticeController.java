@@ -10,14 +10,10 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
-import com.choongang.univ.lifeedu.edu.dto.LeStudentDto;
 import com.choongang.univ.lifeedu.notice.dto.LeNoticeCommentDto;
 import com.choongang.univ.lifeedu.notice.dto.LeNoticeDto;
 import com.choongang.univ.lifeedu.notice.service.LeAdminNoticeService;
 import com.choongang.univ.lifeedu.notice.service.LeNoticeService;
-import com.choongang.univ.portal.dto.StudentDto;
-
-import jakarta.servlet.http.HttpSession;
 
 @Controller
 @RequestMapping("admin/lifeEduStudent")
@@ -75,9 +71,13 @@ public class LeAdminNoticeController {
         @ModelAttribute LeNoticeDto params, 
         @RequestParam(value="isFixed", required = false) String isFixed) {
             // required = false 해두면 없어도 오류안나게 하는것..
+        params.setIsFixed(isFixed != null);
+        
         leNoticeService.writeNotice(params);
+        // System.out.println(params);
+        // System.out.println(isFixed);
 
-        return "redirect:/lifeedu/notice/admin/writeNoticePage";
+        return "redirect:/admin/lifeEduStudent/adminNotice";
     }
 
     // 공지사항 삭제 처리
@@ -86,7 +86,7 @@ public class LeAdminNoticeController {
 
         leAdminNoticeService.deleteLeNotice(id);
 
-        return "redirect:/admin/lifeEduStudent/notice";
+        return "redirect:/admin/lifeEduStudent/adminNotice";
     }
 
     // 공지사항 수정 페이지
@@ -105,7 +105,7 @@ public class LeAdminNoticeController {
 
         leAdminNoticeService.updateLeNotice(params);
 
-        return "redirect:/admin/lifeEduStudent/adminReadNotice?id=" + params.getId();
+        return "redirect:/admin/lifeEduStudent/adminReadNoticePage?id=" + params.getId();
     }
 
     // 댓글 작성.. - 학생, 관리자

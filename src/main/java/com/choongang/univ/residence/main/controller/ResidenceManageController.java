@@ -52,7 +52,7 @@ public class ResidenceManageController {
     @RequestMapping("/roomRecruits")
     public String roomRecruitPage(Model model) {
         List<ResidenceApplicationScheduleDto> schedules = manageService.getApplicationSchedules(1);
-        List<ResidenceRoomTypeDto> roomTypes = manageService.getRoomTypes();
+        List<ResidenceRoomTypeDto> roomTypes = manageService.getRoomTypes("M");
 
         model.addAttribute("schedules", schedules);
         model.addAttribute("roomTypes", roomTypes);
@@ -111,12 +111,30 @@ public class ResidenceManageController {
     }
 
     @RequestMapping("/payments")
-    public String paymentsPage() {
+    public String paymentsPage(Model model) {
+        List<Integer> years = manageService.getApplicationScheduleYears();
+        List<ResidenceApplicationScheduleDto> schedules = manageService.getApplicationSchedules(1);
+        List<ResidenceRoomTypeDto> roomTypes = manageService.getRoomTypes();
+
+        model.addAttribute("years", years);
+        model.addAttribute("schedules", schedules);
+        model.addAttribute("roomTypes", roomTypes);
+
         return "residence/manage/paymentPage";
     }
 
     @RequestMapping("/applicationCancel")
     public String cancelApplicationPage() {
         return "residence/manage/applicationCancelPage";
+    }
+
+    @RequestMapping("/spaces")
+    public String spacePage() {
+        return "residence/manage/spacePage";
+    }
+
+    @RequestMapping("/articles")
+    public String articlesPage() {
+        return "residence/manage/articlePage";
     }
 }

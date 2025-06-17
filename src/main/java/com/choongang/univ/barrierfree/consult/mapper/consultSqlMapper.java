@@ -2,6 +2,7 @@ package com.choongang.univ.barrierfree.consult.mapper;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -12,6 +13,7 @@ import com.choongang.univ.barrierfree.consult.dto.EducationDto;
 import com.choongang.univ.barrierfree.consult.dto.ExperienceDto;
 import com.choongang.univ.barrierfree.consult.dto.RealScheduleDto;
 import com.choongang.univ.barrierfree.consult.dto.RepeatScheduleDto;
+import com.choongang.univ.barrierfree.consult.dto.ReservationDto;
 
 @Mapper
 public interface consultSqlMapper {
@@ -38,6 +40,8 @@ public interface consultSqlMapper {
 
     public EducationDto findCounselorEdu(int id);
 
+    public void updateCounselor(CounselorDto counselorDto);
+
     // 시간 등록
     public void createSingle(RealScheduleDto RealScheduleDto);
     public void createRepeat(RepeatScheduleDto repeatScheduleDto);
@@ -46,4 +50,9 @@ public interface consultSqlMapper {
     public List<RealScheduleDto> findScheduleById(int counselorId);
     public List<RealScheduleDto> findAllSchedules();
     public List<RealScheduleDto> findScheduleAndDateById(@Param("counselorId") int counselorId, @Param("date") LocalDate date);
+
+    //예약 등록
+    public void reservationRegisterById(ReservationDto reservationDto);
+    //예약 리스트 학생
+    public List<Map<String, Object>> reservationListById(int registerDisabilityStudentId);
 }

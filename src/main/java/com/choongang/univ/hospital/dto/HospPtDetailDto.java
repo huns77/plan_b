@@ -12,6 +12,7 @@ public class HospPtDetailDto {
     private LocalDateTime createdAt;
     private int std_id;
     private String comment;
+    private double temp;
 
     private HospDxDetailDto hospDxDetailDto;
 }

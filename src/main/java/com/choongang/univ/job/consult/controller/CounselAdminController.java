@@ -2,27 +2,43 @@ package com.choongang.univ.job.consult.controller;
 
 import java.util.List;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
+import com.choongang.univ.job.consult.dto.AdminConsultListDto;
 import com.choongang.univ.job.consult.dto.CounselRequestSaveDto;
+import com.choongang.univ.job.consult.servcie.AdminConsultService;
 import com.choongang.univ.portal.dto.ExRelationDto;
 
-import ch.qos.logback.core.model.Model;
 import jakarta.servlet.http.HttpSession;
 
 @Controller
 @RequestMapping("job/consult/admin")
 public class CounselAdminController {
 
+    @Autowired
+    private AdminConsultService adminConsultService;
+
     @RequestMapping("consultList")
-    public String consultList(HttpSession session, Model model){
-        ExRelationDto exRelationDto = (ExRelationDto)session.getAttribute("exRelationLoginInfo");
-        System.out.println(exRelationDto);
-        if(exRelationDto == null){
-            return "redirect:/portal/studentLoginPage"; //임시로 학생페이지 해놓음.. 관리자로 수정해야함
+    public String consultList(Model model){
+        List<AdminConsultListDto> consultList = adminConsultService.getAllconsultListForAdmin();
+        model.addAttribute("consultList", consultList);
+        System.out.println("consultList size : " + consultList.size());
+        for (AdminConsultListDto dto : consultList) {
+            System.out.println(dto);
         }
-        // List<CounselRequestSaveDto> counselLists = 
         return "job/consult/admin/consultList";
+    }
+
+    //상세내역 조회
+    @RequestMapping("consultDetail")
+    public String consultDetail(@RequestParam("id") int requestId, Model model){
+        CounselRequestSaveDto dto = adminConsultService.findById(requestId);
+        model.addAttribute("consult", dto);
+        System.out.println(dto);
+        return "job/consult/admin/consultDetail";
     }
 }

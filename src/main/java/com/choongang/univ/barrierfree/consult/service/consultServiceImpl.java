@@ -92,7 +92,7 @@ public class consultServiceImpl {
         }
 
         CounselorDto counselorDto = new CounselorDto();
-        counselorDto.setProfileLink("/uploadFiles/"+todayPath + filename);
+        counselorDto.setProfileLink(todayPath + filename);
 
         return counselorDto;
     }
@@ -128,6 +128,11 @@ public class consultServiceImpl {
         map.put("counselorTypeDto", counselorTypeDto);
 
         return map;
+    }
+
+    //상담사 수정
+    public void updateCounselorById(CounselorDto counselorDto){
+        consultSqlMapper.updateCounselor(counselorDto);
     }
 
     // 상담사 이름만

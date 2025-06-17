@@ -173,5 +173,28 @@
         LIMIT #{offset}, #{limit}
     </select>
 
+    <!--top3글 찾기-->
+    <select id="findArticlesByPagingExcludingTop3" parameterType="map" resultType="com.choongang.univ.barrierfree.linku.dto.LinkuArticleDto">
+        SELECT *
+        FROM bf_linku_article
+        WHERE id NOT IN
+        <foreach item="id" collection="top3Ids" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        ORDER BY id DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <!-- 공지사항 등록 -->
+    <insert id="insertLinkuNotice" parameterType="com.choongang.univ.barrierfree.linku.dto.LinkuNoticeDto">
+        INSERT INTO bf_linku_notice (admin_id, title, content)
+        VALUES (#{adminId}, #{title}, #{content})
+    </insert>
+
+    <!-- 공지사항 목록 -->
+    <select id="findAllLinkuNotices" resultType="com.choongang.univ.barrierfree.linku.dto.LinkuNoticeDto">
+        SELECT * FROM bf_linku_notice ORDER BY created_at DESC
+    </select>
+
 
 </mapper>

@@ -14,6 +14,7 @@ public class HospPtWithStudentDto {
     private boolean isEnter;
     private boolean isEr;
     private String comment;
+    private double temp;
     private LocalDateTime createdAt;
 
     private String studentNo;

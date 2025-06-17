@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.choongang.univ.lifeedu.edu.mapper.LeEduInstructorSqlMapper">
+    
+    <!-- 모든 분반 list -->
+    <select id="getAllLectureSectionList" resultType="com.choongang.univ.lifeedu.edu.dto.LeLectureSectionDto">
+        select lls.* from le_lecture_section lls
+        JOIN le_lecture l ON lls.lecture_id = l.id
+        WHERE l.lecturer_id = #{lecturerId};
+    </select>
+
+    <!-- 모든 강의 list -->
+    <select id="getAllLectureList" resultType="com.choongang.univ.lifeedu.edu.dto.LeLectureDto">
+        select * from le_lecture ll
+        WHERE ll.lecturer_id = #{lecturerId};
+    </select>
+
+    <!-- 강사 정보 -->
+    <select id="getLecturerByExRelationId" resultType="com.choongang.univ.lifeedu.edu.dto.LeLecturerDto">
+        select * from le_lecturer ll
+        WHERE ll.relation_id = #{exRelationId};
+    </select>
+
+    <!-- 강의 정보 -->
+    <select id="getLectureById" resultType="com.choongang.univ.lifeedu.edu.dto.LeLectureDto">
+        select * from le_lecture ls
+        WHERE ls.id = #{id};
+    </select>
+
+    <!-- 분반 정보 -->
+    <select id="getLectureSectionById" resultType="com.choongang.univ.lifeedu.edu.dto.LeLectureSectionDto">
+        select * from le_lecture_section lls
+        WHERE lls.id = #{sectionId};
+    </select>
+
+    <!-- 시간 정보 -->
+    <select id="getLectureTimeListBySectionId" resultType="com.choongang.univ.lifeedu.edu.dto.LeLectureTimeDto">
+        select * from le_lecture_time lls
+        WHERE lls.lecture_section_id = #{sectionId};
+    </select>
+
+    <!-- 학생 정보 -->
+    <select id="getStudentListBySectionId" resultType="com.choongang.univ.lifeedu.edu.dto.LeStudentDto">
+        select ls.* from le_enrollment le
+        JOIN le_student ls ON le.student_id = ls.id
+        WHERE le.lecture_section_id = #{sectionId};
+    </select>
+
+    <!-- 학생 수 -->
+    <select id="getStudentCountBySectionId" resultType="int">
+        select COUNT(*) from le_enrollment le
+        JOIN le_student ls ON le.student_id = ls.id
+        WHERE le.lecture_section_id = #{sectionId};
+    </select>
+
+    <!-- 출석 등록 -->
+    <insert id="createAttendence" parameterType="com.choongang.univ.lifeedu.edu.dto.LeAttendenceDto">
+        INSERT INTO le_attendence (
+            `enrollment_id`, `session_no`, `status`
+        ) VALUES (
+            #{enrollmentId}, #{sessionNo}, #{status}
+        );
+    </insert>
+
+    <!-- 출석 정보 조회 -->
+    <select id="findAttendence" parameterType="com.choongang.univ.lifeedu.edu.dto.LeAttendenceDto" resultType="com.choongang.univ.lifeedu.edu.dto.LeAttendenceDto">
+        SELECT * FROM le_attendence
+        WHERE enrollment_id = #{enrollmentId} AND session_no = #{sessionNo};
+    </select>
+
+    <!-- 출석 정보 수정 -->
+    <update id="updateAttendence" parameterType="com.choongang.univ.lifeedu.edu.dto.LeAttendenceDto">
+        UPDATE le_attendence
+        SET status = #{status}
+        WHERE enrollment_id = #{enrollmentId} AND session_no = #{sessionNo};
+    </update>
+
+    <!-- 수강 -->
+    <select id="getEnrollmentBySectionIdAndStudentId" resultType="com.choongang.univ.lifeedu.edu.dto.LeEnrollmentDto">
+        select le.* from le_enrollment le
+        JOIN le_student ls ON le.student_id = ls.id
+        JOIN le_lecture_section lls ON le.lecture_section_id = lls.id
+        WHERE ls.id = #{studentId} AND lls.id = #{sectionId};
+    </select>
+
+</mapper>

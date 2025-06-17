@@ -8,6 +8,7 @@ import org.apache.ibatis.annotations.Param;
 import com.choongang.univ.barrierfree.linku.dto.LinkuArticleDto;
 import com.choongang.univ.barrierfree.linku.dto.LinkuCategoryDto;
 import com.choongang.univ.barrierfree.linku.dto.LinkuCommentDto;
+import com.choongang.univ.barrierfree.linku.dto.LinkuNoticeDto;
 import com.choongang.univ.barrierfree.linku.dto.LinkuStudentDto;
 
 @Mapper
@@ -91,6 +92,16 @@ public interface LinkuSqlMapper {
 
     // 페이징 처리된 게시글 목록 가져오기
     public List<LinkuArticleDto> findArticlesByPaging(@Param("offset") int offset, @Param("limit") int limit);
+
+    // top3글 찾기
+    List<LinkuArticleDto> findArticlesByPagingExcludingTop3();
+
+    // 공지사항 등록
+    public void insertLinkuNotice(LinkuNoticeDto noticeDto);
+
+    // 공지사항 목록
+    public List<LinkuNoticeDto> findAllLinkuNotices();
+    
 
 
 

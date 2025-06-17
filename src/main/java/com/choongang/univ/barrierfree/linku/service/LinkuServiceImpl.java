@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 
 import com.choongang.univ.barrierfree.linku.dto.LinkuArticleDto;
 import com.choongang.univ.barrierfree.linku.dto.LinkuCommentDto;
+import com.choongang.univ.barrierfree.linku.dto.LinkuNoticeDto;
 import com.choongang.univ.barrierfree.linku.dto.LinkuStudentDto;
 import com.choongang.univ.barrierfree.linku.mapper.LinkuSqlMapper;
 import com.choongang.univ.barrierfree.register.dto.BfRegisterDisabilityInfoDto;
@@ -241,38 +242,42 @@ public class LinkuServiceImpl {
         }
 
         // 전체 게시글 수 반환
-public int getTotalArticleCount() {
-    return linkuSqlMapper.getTotalArticleCount();
-}
+        public int getTotalArticleCount() {
+            return linkuSqlMapper.getTotalArticleCount();
+        }
 
-// 페이징 처리된 게시글 목록 반환
-public List<Map<String, Object>> getArticleListByPaging(int page, int pageSize) {
-    int offset = (page - 1) * pageSize;
+        // 페이징 처리된 게시글 목록 반환
+        public List<Map<String, Object>> getArticleListByPaging(int page, int pageSize) {
+            int offset = (page - 1) * pageSize;
 
-    Map<String, Object> paramMap = new HashMap<>();
-    paramMap.put("offset", offset);
-    paramMap.put("limit", pageSize);
+            List<LinkuArticleDto> articles = linkuSqlMapper.findArticlesByPaging(offset, pageSize);
 
-    List<LinkuArticleDto> articles = linkuSqlMapper.findArticlesByPaging(offset, offset);
+            List<Map<String, Object>> dataListP = new ArrayList<>();
 
-    List<Map<String, Object>> dataListP = new ArrayList<>();
+            for (LinkuArticleDto linkuArticleDto : articles) {
+                Map<String, Object> map = new HashMap<>();
+                LinkuStudentDto linkuStudentDto = linkuSqlMapper.findStudentById(linkuArticleDto.getLinkuStudentId());
+                int commentCount = linkuSqlMapper.getCommentCountByArticleId(linkuArticleDto.getId());
+                int articleCount = linkuSqlMapper.getArticleLikeCountByArticleId(linkuArticleDto.getId());
 
-    for (LinkuArticleDto linkuArticleDto : articles) {
-        Map<String, Object> map = new HashMap<>();
-        LinkuStudentDto linkuStudentDto = linkuSqlMapper.findStudentById(linkuArticleDto.getLinkuStudentId());
-        int commentCount = linkuSqlMapper.getCommentCountByArticleId(linkuArticleDto.getId());
-        int articleCount = linkuSqlMapper.getArticleLikeCountByArticleId(linkuArticleDto.getId());
+                map.put("linkuStudentDto", linkuStudentDto);
+                map.put("linkuArticleDto", linkuArticleDto);
+                map.put("commentCount", commentCount);
+                map.put("articleCount", articleCount);
 
-        map.put("linkuStudentDto", linkuStudentDto);
-        map.put("linkuArticleDto", linkuArticleDto);
-        map.put("commentCount", commentCount);
-        map.put("articleCount", articleCount);
+                dataListP.add(map);
+            }
 
-        dataListP.add(map);
-    }
+            return dataListP;
+        }
 
-    return dataListP;
-}
+        public void registerLinkuNotice(LinkuNoticeDto noticeDto) {
+            linkuSqlMapper.insertLinkuNotice(noticeDto);
+        }
+
+        public List<LinkuNoticeDto> getAllLinkuNotices() {
+            return linkuSqlMapper.findAllLinkuNotices();
+        }
 
         
 
