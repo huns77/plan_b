@@ -35,7 +35,7 @@
         }
     </style>
 
-    <title>lifeEduAdminPage</title>
+    <title>lifeEduInstructorPage</title>
 
 </head>
 <body th:data-section-id="${section.id}">
@@ -150,7 +150,6 @@
                     method: "GET",
                     data: { sectionId: sectionId },
                     success: function (students) {
-                        let html = '';
                         const promises = students.map(student => {
                             return $.ajax({
                                 url: "/api/exRelation/lifeEduStudent/instructor/getEnrollmentBySectionIdAndStudentId",
@@ -170,29 +169,40 @@
                                         sessionNo: currentTimeId
                                     }
                                 }).then(attendance => {
-                                    const status = attendance ? attendance.status : "출석"; 
-
-                                    html += `
-                                        <tr>
-                                            <td>${student.name}</td>
-                                            <td>${student.relationId}</td>
-                                            <td>
-                                                <select class="form-select attendance-select"
-                                                        data-enrollment-id="${enrollmentId}"
-                                                        data-time-id="${currentTimeId}">
-                                                    <option value="출석" ${status === "출석" ? "selected" : ""}>출석</option>
-                                                    <option value="지각" ${status === "지각" ? "selected" : ""}>지각</option>
-                                                    <option value="결석" ${status === "결석" ? "selected" : ""}>결석</option>
-                                                    <option value="조퇴" ${status === "조퇴" ? "selected" : ""}>조퇴</option>
-                                                </select>
-                                            </td>
-                                        </tr>
-                                    `;
+                                    const status = attendance ? attendance.status : "출석";
+                                    return {
+                                        name: student.name,
+                                        relationId: student.relationId,
+                                        enrollmentId: enrollmentId,
+                                        status: status
+                                    };
                                 });
                             });
                         });
 
-                        Promise.all(promises).then(() => {
+                        Promise.all(promises).then(studentDataList => {
+                            studentDataList.sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+
+                            let html = '';
+                            studentDataList.forEach(data => {
+                                html += `
+                                    <tr>
+                                        <td>${data.name}</td>
+                                        <td>${data.relationId}</td>
+                                        <td>
+                                            <select class="form-select attendance-select"
+                                                    data-enrollment-id="${data.enrollmentId}"
+                                                    data-time-id="${currentTimeId}">
+                                                <option value="출석" ${data.status === "출석" ? "selected" : ""}>출석</option>
+                                                <option value="지각" ${data.status === "지각" ? "selected" : ""}>지각</option>
+                                                <option value="결석" ${data.status === "결석" ? "selected" : ""}>결석</option>
+                                                <option value="조퇴" ${data.status === "조퇴" ? "selected" : ""}>조퇴</option>
+                                            </select>
+                                        </td>
+                                    </tr>
+                                `;
+                            });
+
                             $("#student-attendance-body-modal").html(html);
                             const modal = new bootstrap.Modal(document.getElementById('attendanceModal'));
                             modal.show();
@@ -205,6 +215,7 @@
                     }
                 });
             });
+
 
             // 개별 출결 상태 변경 시 바로 저장
             $(document).on("change", ".attendance-select", function () {
