@@ -12,6 +12,7 @@ import com.choongang.univ.lifeedu.edu.dto.LeStudentDto;
 import com.choongang.univ.lifeedu.edu.mapper.LeEduStudentSqlMapper;
 import com.choongang.univ.lifeedu.market.dto.LeMarketTradeArticleDto;
 import com.choongang.univ.lifeedu.market.mapper.LeMarketTradeArticleSqlMapper;
+import com.choongang.univ.portal.dto.ExRelationDto;
 
 @Service
 public class LeMarketTradeArticleService {
@@ -22,6 +23,12 @@ public class LeMarketTradeArticleService {
 
     @Autowired
     private LeEduStudentSqlMapper leEduStudentSqlMapper;
+
+    // 승원님
+    // public LeStudentDto getStudent(ExRelationDto exRelationDto) {
+    //     LeStudentDto leStudentDto = leEduStudentSqlMapper.findStudentById(exRelationDto.getId());
+    //     return leStudentDto;
+    // }
 
     public void createArticle(LeMarketTradeArticleDto leMarketTradeArticleDto){
         leMarketTradeArticleSqlMapper.createTradeArticle(leMarketTradeArticleDto);
