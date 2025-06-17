@@ -43,11 +43,11 @@ public class residenceRentalRestController {
         return rentalItemDTOList;
     }
 
-    @RequestMapping("renderAllItemList")
-    public List<Map<String, Object>> renderAllItemList(){
-        List<Map<String, Object>> mapList = new ArrayList<>();
-        return mapList;
-    }
+    // @RequestMapping("renderAllItemList")
+    // public List<Map<String, Object>> renderAllItemList(){
+    //     List<Map<String, Object>> mapList = new ArrayList<>();
+    //     return mapList;
+    // }
 
     @RequestMapping("renderItemListInAdminMain")
     public List<Map<String, Object>> renderItemListInAdminMain(
@@ -88,7 +88,6 @@ public class residenceRentalRestController {
 
     @RequestMapping("renderRequestTable")
     public List<Map<String, Object>> renderRequestTable(){
-        System.out.println(residenceRentalService.getRequestRentalItemList());
         return residenceRentalService.getRequestRentalItemList();
     }
 
@@ -96,6 +95,33 @@ public class residenceRentalRestController {
     @RequestMapping("approveRental")
     public Map<String, Object> approveRental(@RequestParam("applyId")int applyId){
         residenceRentalService.updateStatusToRentalByItemId(applyId);
+        Map<String, Object> map = new HashMap<>();
+        map.put("result", "success");
+        return map;
+    }
+    // 반납 승인
+    @RequestMapping("approveReturn")
+    public Map<String, Object> approveReturn(@RequestParam("applyId")int applyId){
+        // 대여 가능으로 status 바꾸고
+        residenceRentalService.updateStatusToAvailableByapplyId(applyId);
+        // 반납 테이블 추가(기록)
+        residenceRentalService.addReturnTable(applyId);
+
+        Map<String, Object> map = new HashMap<>();
+        map.put("result", "success");
+        return map;
+    }
+
+    // 반납 승인 테이블
+    @RequestMapping("renderReturnRequestTable")
+    public List<Map<String, Object>> renderReturnRequestTable(){
+        return residenceRentalService.getRequestReturnItemList();
+    }
+
+    // 물품 삭제
+    @RequestMapping("deleteItem")
+    public Map<String, Object> deleteItem(@RequestParam("itemId")int itemId){
+        residenceRentalService.deleteItem(itemId);
         Map<String, Object> map = new HashMap<>();
         map.put("result", "success");
         return map;

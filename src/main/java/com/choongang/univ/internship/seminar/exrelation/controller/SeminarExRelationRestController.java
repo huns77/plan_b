@@ -46,8 +46,6 @@ public class SeminarExRelationRestController {
     @Autowired
     private SeminarRoomImageServiceImpl seminarRoomImageServiceImpl;
 
-    @Autowired
-    private SeminarListStudentService seminarListStudentService;
 
     @PostMapping("seminarRegisters")
     public Map<String, Object> addSeminar(
@@ -147,7 +145,13 @@ public class SeminarExRelationRestController {
     @GetMapping("reservedTimes")
     public List<String> getSeminar(@RequestParam("date")String date){
         List<String> getDate = seminarExRelationServiceImpl.getReservedTimesByDate(date);
-        System.out.println(getDate);
         return getDate;
+    }
+
+    @PostMapping("getSeminarById")  
+    public InternshipSeminarDto getSeminarById(@RequestParam("id")int id){
+        InternshipSeminarDto dto = seminarExRelationServiceImpl.getSeminarById(id);
+        System.out.println(dto);
+        return dto;
     }
 }

@@ -37,4 +37,7 @@ public class SeminarExRelationServiceImpl {
     public int findCountSeminarStudent(Integer id){
         return seminarSqlMapper.findCountSeminarStudent(id);
     }   
+    public InternshipSeminarDto getSeminarById(int id){
+        return seminarSqlMapper.getSeminarById(id);
+    }
 }
