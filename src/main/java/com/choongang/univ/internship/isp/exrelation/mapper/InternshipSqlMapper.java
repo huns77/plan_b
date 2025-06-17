@@ -2,6 +2,7 @@ package com.choongang.univ.internship.isp.exrelation.mapper;
 
 import java.util.List;
 
+import com.choongang.univ.portal.dto.DepartmentDto;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
@@ -51,8 +52,8 @@ public interface InternshipSqlMapper {
     // 학생정보확인(studentDto)
     public StudentDto getStudentDtoByStudentId(@Param("studentId") int studentId);
 
-    // 학생 전공 확인(department(String))
-    public String getStudentDepartmentByStudentId(@Param("studentId") int studentId);
+    // 학생 전공 확인(department(dto))
+    public DepartmentDto getStudentDepartmentByStudentId(@Param("studentId") int studentId, @Param("recruitId") int recruitId);
 
     // 학생점수입력
     public void inputInternshipStudentScoreByInternshipStudentIdAndScore(@Param("internshipStudentId") int internshipStudentId, @Param("score") int score);
