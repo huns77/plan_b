@@ -202,6 +202,16 @@ public class BarrierfreeRegisterServiceImpl {
         return barrierfreeRegisterSqlMapper.nowHelperList();
     }
 
+    // 매칭 취소 사유 보는 모달
+    public Map<String, Object> forCancel(int matchingId){
+        return barrierfreeRegisterSqlMapper.forCancelModalMap(matchingId);
+    }
+
+    // 매칭 id로 매칭 기본정보만
+    public BfRegisterHelperMatchingDto getMatchingInfoById(int id){
+        return barrierfreeRegisterSqlMapper.findMatchingInfoById(id);
+    }
+
 
 
 
