@@ -67,11 +67,7 @@ public class IspApplicationController {
         return "/internship/isp/student/detailStudentApplicationInfo";
     }
 
-    // 학점 확인
-    @RequestMapping("gradeCheck")
-    public String gradeCheck(){
-        return "/internship/isp/student/gradeCheck";
-    }
+
 
 
 
