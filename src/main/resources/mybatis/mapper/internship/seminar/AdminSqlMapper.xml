@@ -66,11 +66,15 @@
         update isp_seminar set updated_at = now() where id =#{id};
     </update>
 
-    <select id="attendedManagerList" resultType="Map">
-    select s.id,s.name, s.student_no, s.major, sem.title, a.status from isp_seminar_application a
-    join student s on s.id = a.student_id
-    join isp_seminar sem on sem.id = a.seminar_id
-    where a.status = '출석확인중' or a.status = '출석완료';
+    <select id="attendedManagerList" resultType="map">
+        SELECT s.id, s.name, s.student_no, s.major, sem.title, a.status 
+        FROM isp_seminar_application a
+        JOIN student s ON s.id = a.student_id
+        JOIN isp_seminar sem ON sem.id = a.seminar_id
+        WHERE (a.status = '출석확인중' OR a.status = '출석완료')
+        <if test="seminarId != null">
+            AND a.seminar_id = #{seminarId}
+        </if>
     </select>
     <update id="updateStudentStatus">
         UPDATE isp_seminar_application

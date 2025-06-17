@@ -27,6 +27,7 @@
             cr.interest_job AS interestJob,
             cr.job_ready_state AS jobReadyState,
             cr.counsel_state AS counselState,
+            cr.counsel_expectation AS counselExpectation,
             cr.created_at AS createdAt,
             s.name AS studentName,
             s.student_no AS studentNo,
@@ -36,4 +37,25 @@
         LEFT JOIN counsel_type ct ON cr.counsel_type_id = ct.id
         WHERE cr.id = #{id}
     </select>
+
+    <insert id="insertProcess">
+        INSERT INTO counsel_process(
+            counsel_request_id,
+            is_approved,
+            counselor_comment,
+            created_at
+        )
+        VALUES(
+            #{counselRequestId},
+            #{isApproved},
+            #{counselorComment},
+            NOW()
+        )
+    </insert>
+
+    <update id="updateState">
+        UPDATE counsel_request
+        SET counsel_state = #{newState}
+        WHERE id = #{requestId}
+    </update>
 </mapper>
