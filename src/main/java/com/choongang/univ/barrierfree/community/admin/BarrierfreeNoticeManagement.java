@@ -107,24 +107,29 @@ public class BarrierfreeNoticeManagement {
         return "barrierfree/community/admin/writeNotice";
     }
 
-    @RequestMapping("writeNoticeProcess")
-    public String writeNoticeProcess(
-            HttpSession session,
-            @ModelAttribute BarrierfreeNoticeDto params,
-            @RequestParam("uploadFiles") List<MultipartFile> uploadFiles) {
+@RequestMapping("writeNoticeProcess")
+public String writeNoticeProcess(
+        HttpSession session,
+        @ModelAttribute BarrierfreeNoticeDto params,
+        @RequestParam("uploadFiles") List<MultipartFile> uploadFiles,
+        @RequestParam(value = "isTopNotice", defaultValue = "0") int isTopNotice) { // defaultValue를 사용하여 체크되지 않았을 때 0으로 설정
 
-        AdministrationDto administrationDto = (AdministrationDto) session.getAttribute("adminLoginInfo");
-        params.setAdminId(administrationDto.getId());
+    // 관리자 정보 가져오기
+    AdministrationDto administrationDto = (AdministrationDto) session.getAttribute("adminLoginInfo");
+    params.setAdminId(administrationDto.getId());
+    
+    // isTopNotice 값 설정 (1 또는 0)
+    params.setIsTopNotice(isTopNotice);  
 
-        try {
-            // 파일 저장 및 다운로드 링크 생성 포함
-            noticeService.registerNoticeWithAttachments(params, uploadFiles);
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-
-        return "redirect:/admin/barrierFree/noticeManagement";
+    try {
+        // 파일 저장 및 다운로드 링크 생성 포함
+        noticeService.registerNoticeWithAttachments(params, uploadFiles);
+    } catch (Exception e) {
+        e.printStackTrace();
     }
+
+    return "redirect:/admin/barrierFree/noticeManagement";
+}
 
     @RequestMapping("readNotice")
     public String readNotice(Model model, @RequestParam("id") int id) {
@@ -161,14 +166,14 @@ public class BarrierfreeNoticeManagement {
         return "barrierFree/community/admin/updateNotice";
     }
 
-    @RequestMapping("updateNoticeProcess")
-    public String updateNoticeProcess(@ModelAttribute BarrierfreeNoticeDto params) {
+@RequestMapping("updateNoticeProcess")
+public String updateNoticeProcess(@ModelAttribute BarrierfreeNoticeDto params) {
+    // 서버에서 `params.getIsTopNotice()` 값 확인
+    System.out.println("isTopNotice value: " + params.getIsTopNotice());
 
-        noticeService.updateNotice(params);
-
-        return "redirect:/admin/barrierFree/readNotice?id=" + params.getId();
-    }
-
+    noticeService.updateNotice(params);
+    return "redirect:/admin/barrierFree/readNotice?id=" + params.getId();
+}
     @GetMapping("downloadNoticeFile")
     public ResponseEntity<Resource> downloadNoticeFile(
             @RequestParam("filePath") String filePath,
