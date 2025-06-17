@@ -41,12 +41,14 @@ public interface SeminarAdminSqlMapper {
 
     public void updateRoomImage(@Param("seminarRoomId") int seminarRoomId, @Param("roomImg") String roomImg);
     
-    public List<Map<String,Object>> attendedManagerList();
+    public List<Map<String,Object>> attendedManagerList(@Param("seminarId")Integer seminarId);
 
     public void updateStudentStatus(@Param("seminarId")int seminarId, @Param("studentId")int studentId, @Param("status")String status);
     
     //attended쪽 세미나 리스트
     public List<InternshipSeminarDto> findSeminarLists();
+
+    public List<InternshipSeminarDto> searchoffSetSeminar(String keyWord);
 }
 
 

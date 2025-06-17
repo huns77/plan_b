@@ -6,6 +6,7 @@ import java.util.Map;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
+import com.choongang.univ.residence.main.dto.ResidenceApplicationDto;
 import com.choongang.univ.residence.main.dto.ResidenceBuildingDto;
 import com.choongang.univ.residence.main.dto.ResidenceRoomTypeDto;
 import com.choongang.univ.residence.main.dto.ResidenceSpaceDto;
@@ -21,5 +22,6 @@ public interface StudentSqlMapper {
 
     public List<ResidenceSpaceDto> findAllSpaces();
 
+    public void createApplication(ResidenceApplicationDto residenceApplicationDto);
 
 }

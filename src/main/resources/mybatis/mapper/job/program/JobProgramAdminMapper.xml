@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
-<mapper namespace="com.choongang.univ.job.program.mapper.JobProgramMapper">
+<mapper namespace="com.choongang.univ.job.program.mapper.JobProgramAdminMapper">
 
     <!-- 프로그램 분류 카테고리 목록 조회 -->
     <select id="findAllCategories" resultType="com.choongang.univ.job.program.dto.JobProgramCategoryDto">
@@ -78,6 +78,27 @@
         )
     </insert>
 
+    <!-- [관리자]프로그램 등록 - 회차 등록 -->
+    <insert id="registerLecturePlan">
+        INSERT INTO job_program_daily_lecture_plan (
+            program_id,
+            lecture_round,
+            attendance_date,
+            daily_begins_at,
+            daily_ends_at,
+            detail_lecture_title,
+            detail_lecture_description
+        ) VALUES (
+            #{programId},
+            #{lectureRound},
+            #{attendanceDate},
+            #{dailyBeginsAt},
+            #{dailyEndsAt},
+            #{detailLectureTitle},
+            #{detailLectureDescription}
+        )
+    </insert>
+
 
 
 
@@ -86,10 +107,15 @@
     <!-- 2. [관리자]신청인원 수, 접수상태, 진행상태 계산 + 검색 + 필터링 (카테고리 / 접수상태 / 진행상태) -->
     <select id="findProgramListByFilters" resultType="map">
         SELECT 
-            jp.*,
             jp.program_id AS programId,
             jp.program_title AS programTitle,
+            jp.apply_start_date AS applyStartDate,
+            jp.apply_end_date AS applyEndDate,
+            jp.run_start_date AS runStartDate,
+            jp.run_end_date AS runEndDate,
+            jp.recruit_limit_count AS recruitLimitCount,
             jpc.category_name AS categoryName,
+
             -- 신청인원 수 계산
             (SELECT COUNT(*) FROM job_program_apply a WHERE a.program_id = jp.program_id) AS applicantCount,
             
@@ -231,7 +257,7 @@
     </select>
 
     <!-- 2. 회차 ID로 단건 조회 -->
-    <select id="findLectureById" resultType="com.choongang.univ.job.program.dto.JobProgramDailyLecturePlanDto">
+    <select id="findLectureByDailyLectureId" resultType="com.choongang.univ.job.program.dto.JobProgramDailyLecturePlanDto">
         SELECT 
             daily_lecture_id AS dailyLectureId,
             program_id AS programId,
@@ -250,18 +276,35 @@
     <!-- 3. 출석 상세 정보 -->
     <select id="findAttendanceDetails" resultType="com.choongang.univ.job.program.dto.JobProgramAttendanceDetailDto">
         SELECT 
-            ad.student_id AS studentId,
-            s.name,
-            s.department,
-            ad.is_absent AS absent,
-            ad.note,
-            ad.attendance_rate AS attendanceRate,
-            ad.is_completed AS completed
-        FROM job_program_attendance_detail ad
-        LEFT JOIN student s ON ad.student_id = s.student_id
-        WHERE ad.program_id = #{programId}
-          AND ad.daily_lecture_id = #{dailyLectureId}
+            jpa.student_id AS studentId,
+            s.name AS studentName,
+            s.student_no AS studentNumber,
+            d.name AS departmentName,
+            jpa.status_code AS statusCode,
+            jpa.attendance_note AS attendanceNote
+        FROM job_program_attendance jpa
+        LEFT JOIN student s ON jpa.student_id = s.id
+        LEFT JOIN department d ON s.major = d. id
+        WHERE jpa.daily_lecture_id = #{dailyLectureId}
     </select>
+
+    <!-- 총 회차 수 조회 -->
+    <select id="getTotalLectureCount" resultType="int">
+        SELECT COUNT(*) 
+        FROM job_program_daily_lecture_plan
+        WHERE program_id = #{programId}
+    </select>
+
+    <!-- 학생이 출석(P)한 회차 수 조회 -->
+    <select id="getAttendedLectureCount" resultType="int">
+        SELECT COUNT(*) 
+        FROM job_program_attendance jpa
+        JOIN job_program_daily_lecture_plan jpdlp ON jpa.daily_lecture_id = jpdlp.daily_lecture_id
+        WHERE student_id = #{studentId}
+            AND jpdlp.program_id = #{programId}
+            AND jpa.status_code = 'P'
+    </select>
+
 
     
     <!-- 4. [관리자]출석 상세 관리 -->

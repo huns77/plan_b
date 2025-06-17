@@ -101,6 +101,9 @@ public interface LinkuSqlMapper {
 
     // 공지사항 목록
     public List<LinkuNoticeDto> findAllLinkuNotices();
+
+    // 공지사항 조회
+    public LinkuNoticeDto findNoticeById(int id);
     
 
 

@@ -7,6 +7,7 @@ import lombok.Data;
 @Data
 public class CounselProcessDto {
     private int id;
+    private int counselRequestId;
     private String isApproved;
     private String counselorComment;
     private LocalDateTime createdAt;

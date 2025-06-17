@@ -155,6 +155,12 @@
         where ra.id = #{id};
     </select>
 
+    <select id="findApplicationIdByApplicationCancelId">
+        select application_id
+        from residence_application_cancel
+        where id = #{applicationCancelId}
+    </select>
+
     <update id="updateApplication">
         update residence_application
         <set>
@@ -287,12 +293,11 @@
         limit #{index}, #{limit}
     </select>
 
-    <!-- 입사취소나 기숙사비 미납시 방배정 취소 -->
+    <!-- 입사취소나 기숙사비 미납시 방배정 취소 + 납부 내역도 제거 -->
     <delete id="deleteRoomAssignment">
         delete
         from residence_room_assignment
-        where room_id = #{roomId}
-          and application_id = #{applicationId}
+        where application_id = #{applicationId}
     </delete>
 
     <!-- 방 배정시 납부내역 생성 -->
@@ -342,8 +347,15 @@
         where id = #{id}
     </update>
 
+    <!-- 입사 취소시 납부 내역 삭제 -->
+    <delete id="deletePaymentHistoryByApplicationId">
+        delete
+        from residence_payment_history
+        where application_id = #{applicationId}
+    </delete>
+
     <!-- 납부 시점에 기숙사생 삽입 -->
-    <!-- 사실상 입사내역 테이블... -->
+    <!-- 중복된 학생 id가 있을 시 최신 방 배정 정보로 업데이트 -->
     <insert id="createResidenceStudent">
         insert into residence_student(student_id, room_assignment_id)
         select ra.student_id, rra.id
@@ -351,5 +363,65 @@
              inner join residence_application ra on rph.application_id = ra.id
              inner join residence_room_assignment rra on rra.application_id = ra.id
         where rph.id = #{paymentHistoryId}
+        on duplicate key update room_assignment_id = values(room_assignment_id)
     </insert>
+
+    <select id="findAllApplicationCancels">
+        select rac.id,
+        s.name as studentName,
+        s.gender,
+        s.birth,
+        s.phone,
+        concat(rrt.capacity, '인실 (', rrt.gender, ')') as roomTypeName,
+        rac.status,
+        ras.year,
+        ras.term,
+        ras.name scheduleName,
+        rac.created_at as createdAt
+        from residence_application_cancel rac
+        inner join residence_application ra on rac.application_id = ra.id
+        inner join student s on ra.student_id = s.id
+        inner join residence_room_recruit rrr on ra.room_recruit_id = rrr.id
+        inner join residence_application_schedule ras on rrr.application_schedule_id = ras.id
+        inner join residence_room_type rrt on rrr.room_type_id = rrt.id
+        <where>
+            <if test="status != null and status != ''">
+                and rac.status = #{status}
+            </if>
+            <if test="year != null">
+                and ras.year = #{year}
+            </if>
+            <if test="term != null and term != ''">
+                and ras.term = #{term}
+            </if>
+            <if test="roomTypeId != null">
+                and rrt.id = #{roomTypeId}
+            </if>
+            <if test="scheduleName != null and scheduleName != ''">
+                and ras.name like concat('%', #{scheduleName}, '%')
+            </if>
+            <if test="studentName != null and studentName != ''">
+                and s.name like concat('%', #{studentName}, '%')
+            </if>
+            <if test="gender != null and gender != ''">
+                and s.gender = #{gender}
+            </if>
+            <if test="phone != null and phone != ''">
+                and s.phone like concat('%', #{phone}, '%')
+            </if>
+            <if test="birth != null and birth != ''">
+                and date_format(s.birth, '%Y%m%d') like concat('%', #{birth}, '%')
+            </if>
+            <if test="createdAt != null">
+                and rac.created_at = #{createdAt}
+            </if>
+        </where>
+        limit #{index}, #{limit}
+    </select>
+
+    <update id="updateApplicationCancel">
+        update residence_application_cancel
+        set status = #{status}
+        where id = #{id}
+    </update>
 </mapper>

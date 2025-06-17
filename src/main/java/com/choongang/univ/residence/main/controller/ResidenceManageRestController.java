@@ -2,11 +2,11 @@ package com.choongang.univ.residence.main.controller;
 
 import com.choongang.univ.portal.dto.AdministrationDto;
 import com.choongang.univ.residence.main.dto.*;
+import com.choongang.univ.residence.main.dto.search.ResidenceApplicationCancelSearchDto;
 import com.choongang.univ.residence.main.service.ResidenceManageServiceImpl;
 import jakarta.servlet.http.HttpSession;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
@@ -201,7 +201,24 @@ public class ResidenceManageRestController {
 
     @PutMapping("payments")
     public Map<String, Object> putPayments(@RequestBody List<ResidencePaymentHistoryDto> request) {
-        manageService.editPayments(request);
+        manageService.completePaymentAndRegisterStudent(request);
+
+        return Map.of();
+    }
+
+    @GetMapping("applicationCancels")
+    public Map<String, Object> getApplicationCancels(
+            @ModelAttribute ResidenceApplicationCancelSearchDto request,
+            @RequestParam(value = "page", required = false, defaultValue = "1") int page) {
+        List<Map<String, Object>> cancels = manageService.getApplicationCancels(request, page);
+
+        return Map.of("result", cancels);
+    }
+
+    // 사용자 입장에선 post가 맞지만 관리자 입장에선 put?
+    @PutMapping("applicationCancel")
+    public Map<String, Object> putApplicationCancel(@RequestBody List<ResidenceApplicationCancelDto> request) {
+        manageService.doApplicationCancels(request);
 
         return Map.of();
     }

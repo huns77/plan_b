@@ -5,11 +5,16 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
+import com.choongang.univ.residence.main.dto.ResidenceApplicationDto;
 import com.choongang.univ.residence.main.dto.ResidenceBuildingDto;
 import com.choongang.univ.residence.main.dto.ResidenceSpaceDto;
 import com.choongang.univ.residence.main.service.ResidenceStudentServiceImpl;
+import com.choongang.univ.residence.main.service.ResidenceManageServiceImpl;
+
 
 @Controller
 @RequestMapping("residence/student")
@@ -17,6 +22,9 @@ public class ResidenceStudentController {
 
     @Autowired
     private ResidenceStudentServiceImpl residenceStudentService;
+
+    @Autowired
+    private ResidenceManageServiceImpl residenceManageServiceImpl;
 
 
     @RequestMapping("residenceStudentMyPage")
@@ -73,6 +81,32 @@ public class ResidenceStudentController {
 
         return "residence/student/residenceStudentReadFeePage";
     }
+
+    @RequestMapping("residenceStudentApplicationPage")
+    public String residenceStudentApplicationPage(){
+
+        return "residence/student/residenceStudentApplicationPage";
+    }
+    
+    @RequestMapping("residenceStudentApplicationProcess")
+    public String residenceStudentApplicationProcess(@ModelAttribute ResidenceApplicationDto residenceApplicationDto) {
+        residenceStudentService.createApplication(residenceApplicationDto);
+        return "redirect:/residence/student/residenceStudentMyPage";
+    }
+    
+    @RequestMapping("residenceStudentApplicationCancelPage")
+    public String residenceStudentApplicationCancelPage() {
+        return "residence/student/residenceStudentApplicationCancelPage";
+    }
+    
+    @RequestMapping("residenceStudentApplicationCancelProcess")
+    public String residenceStudentApplicationCancelProcess(@RequestParam("studentId") int studentId) {
+        
+        residenceManageServiceImpl.deleteApplication(studentId);
+        return "redirect:/residence/student/residenceStudentMyPage";
+    }
+
+    
 
 
 

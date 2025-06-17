@@ -7,10 +7,12 @@ import org.springframework.stereotype.Service;
 
 import com.choongang.univ.lifeedu.edu.dto.LeAttendenceDto;
 import com.choongang.univ.lifeedu.edu.dto.LeEnrollmentDto;
+import com.choongang.univ.lifeedu.edu.dto.LeExamDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLectureDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLectureSectionDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLectureTimeDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLecturerDto;
+import com.choongang.univ.lifeedu.edu.dto.LeQuestionDto;
 import com.choongang.univ.lifeedu.edu.dto.LeStudentDto;
 import com.choongang.univ.lifeedu.edu.mapper.LeEduInstructorSqlMapper;
 
@@ -66,5 +68,33 @@ public class LeEduInstructorServiceImpl {
 
     public LeEnrollmentDto getEnrollmentBySectionIdAndStudentId(int studentId, int sectionId) {
         return leEduInstructorSqlMapper.getEnrollmentBySectionIdAndStudentId(sectionId, studentId);
+    }
+
+    public void registerExam(LeExamDto leExamDto) {
+        leEduInstructorSqlMapper.registerExam(leExamDto);
+    }
+
+    public void registerQuestion(LeQuestionDto leQuestionDto) {
+        leEduInstructorSqlMapper.registerQuestion(leQuestionDto);
+    }
+
+    public List<LeExamDto> getExamByLectureSectionId(int lectureSectionId) {
+        return leEduInstructorSqlMapper.getExamByLectureSectionId(lectureSectionId);
+    }
+    public List<LeQuestionDto> getQuestionByExamId(int examId) {
+        return leEduInstructorSqlMapper.getQuestionByExamId(examId);
+    }
+    
+    public void deleteExam(int examId) {
+        leEduInstructorSqlMapper.deleteQuestionsByExamId(examId); // 문제 먼저 삭제
+        leEduInstructorSqlMapper.deleteExam(examId);
+    }
+
+    public void deleteQuestion(int questionId) {
+        leEduInstructorSqlMapper.deleteQuestion(questionId);
+    }
+
+    public void updateQuestion(LeQuestionDto dto) {
+        leEduInstructorSqlMapper.updateQuestion(dto);
     }
 }
