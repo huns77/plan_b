@@ -185,20 +185,140 @@
 
     <delete id = "deleteArticleOn1stBoardByArticleId">
 
-        DELETE FROM residence_community_article_info_of_1st_board WHERE id = #{articleId};
+        DELETE FROM residence_community_article_info_of_1st_board WHERE id = #{articleId}
 
     </delete>
 
     <delete id = "deleteArticleOn2ndBoardByArticleId">
 
-        DELETE FROM residence_community_article_info_of_2nd_board WHERE id = #{articleId};
+        DELETE FROM residence_community_article_info_of_2nd_board WHERE id = #{articleId}
 
     </delete>
 
     <delete id = "deleteArticleOn3rdBoardByArticleId">
 
-        DELETE FROM residence_community_article_info_of_3rd_board WHERE id = #{articleId};
+        DELETE FROM residence_community_article_info_of_3rd_board WHERE id = #{articleId}
 
     </delete>
+
+    <insert id = "writeCommentOnArticleOn1stBoard">
+
+        <selectKey keyProperty = "id,createdAt" 
+        resultType = "com.choongang.univ.residence.community.dto.ResidenceCommunityCommentOf1stBoardDto" order = "AFTER">
+
+            SELECT id, created_at AS createdAt FROM residence_community_comment_info_of_1st_board rcci1
+            WHERE rcci1.residence_community_user_id = #{residenceCommunityUserId} ORDER BY id DESC LIMIT 0, 1
+
+        </selectKey>
+
+        INSERT INTO residence_community_comment_info_of_1st_board
+        (residence_community_article_id, residence_community_user_id, content, is_user_residence_info_public, is_profile_of_comment_writer_public)
+        VALUES (#{residenceCommunityArticleId}, #{residenceCommunityUserId}, #{content}, 
+        #{isUserResidenceInfoPublic}, #{isProfileOfCommentWriterPublic})
+
+    </insert>
+
+    <insert id = "writeCommentOnArticleOn2ndBoard">
+
+        <selectKey keyProperty = "id,createdAt" 
+        resultType = "com.choongang.univ.residence.community.dto.ResidenceCommunityCommentOf2ndBoardDto" order = "AFTER">
+
+            SELECT id, created_at AS createdAt FROM residence_community_comment_info_of_2nd_board rcci2
+            WHERE rcci2.residence_community_user_id = #{residenceCommunityUserId} ORDER BY id DESC LIMIT 0, 1
+
+        </selectKey>
+
+        INSERT INTO residence_community_comment_info_of_2nd_board
+        (residence_community_article_id, residence_community_user_id, content, is_user_residence_info_public, is_profile_of_comment_writer_public)
+        VALUES (#{residenceCommunityArticleId}, #{residenceCommunityUserId}, #{content}, 
+        #{isUserResidenceInfoPublic}, #{isProfileOfCommentWriterPublic})
+
+    </insert>
+
+    <insert id = "writeCommentOnArticleOn3rdBoard">
+
+        <selectKey keyProperty = "id,createdAt" 
+        resultType = "com.choongang.univ.residence.community.dto.ResidenceCommunityCommentOf3rdBoardDto" order = "AFTER">
+
+            SELECT id, created_at AS createdAt FROM residence_community_comment_info_of_3rd_board rcci3
+            WHERE rcci3.residence_community_user_id = #{residenceCommunityUserId} ORDER BY id DESC LIMIT 0, 1
+
+        </selectKey>
+
+        INSERT INTO residence_community_comment_info_of_3rd_board
+        (residence_community_article_id, residence_community_user_id, content, is_user_residence_info_public, is_profile_of_comment_writer_public)
+        VALUES (#{residenceCommunityArticleId}, #{residenceCommunityUserId}, #{content}, 
+        #{isUserResidenceInfoPublic}, #{isProfileOfCommentWriterPublic})
+
+    </insert>
+
+    <insert id = "writeLogAboutCommentOnArticle">
+
+        INSERT INTO residence_community_all_comment_on_article_log
+        (residence_community_board_id, residence_community_article_id, residence_community_comment_id, residence_community_user_id, created_at)
+        VALUES(#{residenceCommunityBoardId}, #{residenceCommunityArticleId}, #{residenceCommunityCommentId}, 
+        #{residenceCommunityUserId}, #{createdAt})
+
+    </insert>
+
+    <update id = "updateCommentOfCommentIdOnArticleOn1stBoardWhenItIsMainComment">
+
+        UPDATE residence_community_comment_info_of_1st_board rcci1 SET comment_of_comment_id = #{id}
+        WHERE id = #{id}
+
+    </update>
+
+    <update id = "updateCommentOfCommentIdOnArticleOn1stBoardWhenItIsCommentOfComment">
+
+        UPDATE residence_community_comment_info_of_1st_board rcci1 SET comment_of_comment_id = #{commentId}
+        WHERE id = #{id}
+
+    </update>
+
+    <update id = "updateCommentOfCommentIdOnArticleOn2ndBoardWhenItIsMainComment">
+
+        UPDATE residence_community_comment_info_of_2nd_board rcci2 SET comment_of_comment_id = #{id}
+        WHERE id = #{id}
+
+    </update>
+
+    <update id = "updateCommentOfCommentIdOnArticleOn2ndBoardWhenItIsCommentOfComment">
+
+        UPDATE residence_community_comment_info_of_2nd_board rcci2 SET comment_of_comment_id = #{commentId}
+        WHERE id = #{id}
+
+    </update>
+
+    <update id = "updateCommentOfCommentIdOnArticleOn3rdBoardWhenItIsMainComment">
+
+        UPDATE residence_community_comment_info_of_3rd_board rcci3 SET comment_of_comment_id = #{id}
+        WHERE id = #{id}
+
+    </update>
+
+    <update id = "updateCommentOfCommentIdOnArticleOn3rdBoardWhenItIsCommentOfComment">
+
+        UPDATE residence_community_comment_info_of_3rd_board rcci3 SET comment_of_comment_id = #{commentId}
+        WHERE id = #{id}
+
+    </update>
+
+    <select id = "get1stBoardCommentListOnArticle" resultType = "com.choongang.univ.residence.community.dto.ResidenceCommunityCommentOf1stBoardDto">
+
+        SELECT * FROM residence_community_comment_info_of_1st_board WHERE residence_community_article_id = #{articleId}
+
+    </select>
+
+    <select id = "get2ndBoardCommentListOnArticle" resultType = "com.choongang.univ.residence.community.dto.ResidenceCommunityCommentOf2ndBoardDto">
+
+        SELECT * FROM residence_community_comment_info_of_2nd_board WHERE residence_community_article_id = #{articleId}
+
+    </select>
+
+    <select id = "get3rdBoardCommentListOnArticle" resultType = "com.choongang.univ.residence.community.dto.ResidenceCommunityCommentOf3rdBoardDto">
+
+        SELECT * FROM residence_community_comment_info_of_3rd_board WHERE residence_community_article_id = #{articleId}
+
+    </select>
 
 </mapper>

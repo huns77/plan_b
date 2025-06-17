@@ -7,10 +7,14 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 import com.choongang.univ.residence.community.dto.ResidenceCommunityAllArticleLogDto;
+import com.choongang.univ.residence.community.dto.ResidenceCommunityAllCommentOnArticleLogDto;
 import com.choongang.univ.residence.community.dto.ResidenceCommunityArticleOf1stBoardDto;
 import com.choongang.univ.residence.community.dto.ResidenceCommunityArticleOf2ndBoardDto;
 import com.choongang.univ.residence.community.dto.ResidenceCommunityArticleOf3rdBoardDto;
 import com.choongang.univ.residence.community.dto.ResidenceCommunityBoardDto;
+import com.choongang.univ.residence.community.dto.ResidenceCommunityCommentOf1stBoardDto;
+import com.choongang.univ.residence.community.dto.ResidenceCommunityCommentOf2ndBoardDto;
+import com.choongang.univ.residence.community.dto.ResidenceCommunityCommentOf3rdBoardDto;
 
 @Mapper
 public interface ResidenceCommunitySqlMapper {
@@ -66,6 +70,32 @@ public interface ResidenceCommunitySqlMapper {
     public void deleteArticleOn2ndBoardByArticleId(int articleId);
 
     public void deleteArticleOn3rdBoardByArticleId(int articleId);
+
+    public void writeCommentOnArticleOn1stBoard(ResidenceCommunityCommentOf1stBoardDto residenceCommunityCommentOf1stBoardDto);
+
+    public void writeCommentOnArticleOn2ndBoard(ResidenceCommunityCommentOf2ndBoardDto residenceCommunityCommentOf2ndBoardDto);
+
+    public void writeCommentOnArticleOn3rdBoard(ResidenceCommunityCommentOf3rdBoardDto residenceCommunityCommentOf3rdBoardDto);
+
+    public void writeLogAboutCommentOnArticle(ResidenceCommunityAllCommentOnArticleLogDto residenceCommunityAllCommentOnArticleLogDto);
+
+    public void updateCommentOfCommentIdOnArticleOn1stBoardWhenItIsMainComment(int id);
+
+    public void updateCommentOfCommentIdOnArticleOn1stBoardWhenItIsCommentOfComment(int id, int commentId);
+
+    public void updateCommentOfCommentIdOnArticleOn2ndBoardWhenItIsMainComment(int id);
+
+    public void updateCommentOfCommentIdOnArticleOn2ndBoardWhenItIsCommentOfComment(int id, int commentId);
+
+    public void updateCommentOfCommentIdOnArticleOn3rdBoardWhenItIsMainComment(int id);
+
+    public void updateCommentOfCommentIdOnArticleOn3rdBoardWhenItIsCommentOfComment(int id, int commentId);
+
+    public List<ResidenceCommunityCommentOf1stBoardDto> get1stBoardCommentListOnArticle(int articleId);
+
+    public List<ResidenceCommunityCommentOf2ndBoardDto> get2ndBoardCommentListOnArticle(int articleId);
+
+    public List<ResidenceCommunityCommentOf3rdBoardDto> get3rdBoardCommentListOnArticle(int articleId);
 
 }
 
