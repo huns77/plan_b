@@ -86,7 +86,6 @@ public class ConsultController {
                 .getReservationListByStudentId(studentDto.getId());
 
         model.addAttribute("reservationList", reservationList); // 키 이름도 맞게 바꾸기
-        
         System.out.println(reservationList);
 
         return "barrierFree/consult/student/reservationStatusPage";

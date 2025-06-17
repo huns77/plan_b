@@ -10,4 +10,6 @@ public class JobBuildingDto {
     private int collegeId;
     private String address;
     private String img;
+    private float latitude;   // ← 위도
+    private float longitude;  // ← 경도
 }
