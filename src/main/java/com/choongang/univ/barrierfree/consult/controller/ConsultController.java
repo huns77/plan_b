@@ -9,7 +9,6 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
-import com.choongang.univ.barrierfree.consult.dto.RealScheduleDto;
 import com.choongang.univ.barrierfree.consult.dto.ReservationDto;
 import com.choongang.univ.barrierfree.consult.service.consultServiceImpl;
 import com.choongang.univ.barrierfree.consult.service.consultStudentServiceImpl;
