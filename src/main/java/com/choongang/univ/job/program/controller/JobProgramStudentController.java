@@ -29,7 +29,7 @@ public class JobProgramStudentController {
 
         if (applyStatusList == null || applyStatusList.isEmpty()) {
             // 접수 상태 필터 없을 경우: 전체 접수 중인 프로그램 목록
-            programList = jobProgramStudentService.getAllRegisteredPrograms();
+            programList = jobProgramStudentService.getAllRegisteredProgramList();
         } else {
             // 접수 상태 필터 있는 경우
             programList = jobProgramStudentService.getProgramListByApplyStatues(applyStatusList);
