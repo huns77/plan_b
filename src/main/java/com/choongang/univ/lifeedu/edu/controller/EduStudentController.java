@@ -9,6 +9,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import com.choongang.univ.lifeedu.edu.dto.LeLectureEvaluationQuestionDto;
 import com.choongang.univ.lifeedu.edu.service.LeEduStudentServiceImpl;
 
 import jakarta.servlet.http.HttpSession;
@@ -58,8 +59,10 @@ public class EduStudentController {
         @RequestParam("enrollmentId") int enrollmentId
         ) {
             Map<String, Object> classroomData = leEduStudentService.getClassRoomData(enrollmentId);
+            LeLectureEvaluationQuestionDto leLectureEvaluationQuestionDto = leEduStudentService.getLectureEvaluationQuestionText(enrollmentId);
 
             model.addAttribute("classroomData", classroomData);
+            model.addAttribute("leLectureEvaluationQuestionDto", leLectureEvaluationQuestionDto);
 
         return "lifeedu/edu/student/classroom";
     }
@@ -94,4 +97,26 @@ public class EduStudentController {
         model.addAttribute("getExamData", getExamData);
         return "lifeedu/edu/student/examPage";
     }
+
+    @RequestMapping("education/classroom/assignmentPage") 
+    public String assignmentPage(
+        Model model,
+        @RequestParam("assignmentId") int assignmentId,
+        @RequestParam("studentId") int studentId
+    ) {
+        Map<String, Object> getAssignmentData = leEduStudentService.getAssignmentLectureData(assignmentId);
+
+        model.addAttribute("getAssignmentData", getAssignmentData);
+
+        return "lifeedu/edu/student/assignmentPage";
+    }
+
+    // @RequestMapping("education/classroom/evaluationPage")
+    // public String evaluationPage(
+    //     Model model,
+    //     @RequestParam("lectureId") int lectureId,
+    //     @RequestParam("studentId") int studentId
+    // ) {
+
+    // }
 }

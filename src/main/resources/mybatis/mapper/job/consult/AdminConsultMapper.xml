@@ -15,4 +15,67 @@
         LEFT JOIN student s ON cr.student_id = s.id
         LEFT JOIN counsel_type ct ON cr.counsel_type_id = ct.id;
     </select>
+
+    <select id="findById" resultType="com.choongang.univ.job.consult.dto.CounselRequestSaveDto">
+        SELECT
+            cr.id AS id,
+            cr.student_id AS studentId,
+            cr.job_counselor_id AS jobCounselorId,
+            cr.counsel_date AS counselDate,
+            cr.counsel_time AS counselTime,
+            cr.counsel_type_id AS counselTypeId,
+            cr.interest_job AS interestJob,
+            cr.job_ready_state AS jobReadyState,
+            cr.counsel_state AS counselState,
+            cr.counsel_expectation AS counselExpectation,
+            cr.created_at AS createdAt,
+            s.name AS studentName,
+            s.student_no AS studentNo,
+            ct.name AS typeName
+        FROM counsel_request cr
+        JOIN student s ON cr.student_id = s.id
+        LEFT JOIN counsel_type ct ON cr.counsel_type_id = ct.id
+        WHERE cr.id = #{id}
+    </select>
+
+    <insert id="insertProcess">
+        INSERT INTO counsel_process(
+            counsel_request_id,
+            is_approved,
+            counselor_comment,
+            created_at
+        )
+        VALUES(
+            #{counselRequestId},
+            #{isApproved},
+            #{counselorComment},
+            NOW()
+        )
+    </insert>
+
+    <update id="updateState">
+        UPDATE counsel_request
+        SET counsel_state = #{newState}
+        WHERE id = #{requestId}
+    </update>
+
+    <!--학생쪽에서 모달띄울때 필요함-->
+    <select id="findLatestProcessByRequestId" resultType="com.choongang.univ.job.consult.dto.CounselProcessDto">
+        SELECT
+            id,
+            counsel_request_id,
+            is_approved,
+            counselor_comment,
+            created_at
+        FROM counsel_process
+        WHERE counsel_request_id = #{requestId}
+        ORDER BY created_at DESC
+        LIMIT 1
+    </select>
+
+    <update id="updateCounselState">
+        UPDATE counsel_request
+        SET counsel_state = #{newState}
+        WHERE id = #{requestId}
+    </update>
 </mapper>

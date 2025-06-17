@@ -181,11 +181,12 @@ public class JobCareerStudentController {
 
     @RequestMapping("companyInfoPage")
     public String companyInfoPage(
-        Model model
+        Model model,
+        @RequestParam("companyId") int companyId
     ) {
         // 걍 회사 모든 정보 나오게 하면 됨..
         List<Map<String,Object>> recruitmentList = jobCareerStudentService.findAllRecruitment();
-        System.out.println(recruitmentList);
+        // System.out.println(recruitmentList);
         model.addAttribute("recruitmentList", recruitmentList);
         return "job/career/student/companyInfoPage";
     }
@@ -196,7 +197,7 @@ public class JobCareerStudentController {
         @RequestParam("recruitmentId") int recruitmentId
     ) {
         Map<String,Object> recruitmentData = jobCareerStudentService.findRecruitmentDetailInfoById(recruitmentId);
-        System.out.println(recruitmentData);
+        // System.out.println(recruitmentData);
         model.addAttribute("recruitmentData", recruitmentData);
         return "job/career/student/recruitmentDetailPage";
     }

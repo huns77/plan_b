@@ -23,7 +23,12 @@ public class HospExRelServiceImpl implements  HospExRelService{
     }
 
     @Override
-    public List<HospPtWithStudentDto> getWaitingHospPTStudentList() {
+    public List<HospPtWithStudentDto> getWaitingAndTreatHospPtStudentList() {
+        return hospExRelSqlMapper.selectWaitingAndTreatHospPTStudentList();
+    }
+
+    @Override
+    public List<HospPtWithStudentDto> getWaitingHospPtStudentList() {
         return hospExRelSqlMapper.selectWaitingHospPTStudentList();
     }
 

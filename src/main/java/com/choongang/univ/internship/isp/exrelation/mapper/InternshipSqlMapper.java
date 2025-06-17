@@ -66,5 +66,23 @@ public interface InternshipSqlMapper {
     // 점수줬는지 확인.
     public int IsInputScoreByRecruitIdAndStudentId(@Param("recruitId") int recruitId, @Param("studentId") int studentId);
 
+    // ///////////////////////////////////////////////////// 만족도 평가 /////////////////////////////////////////////////////////
+    // 해당 기업 실습리스트 불러오기 (리스트)
+    public List<IspRecruitDto> getMyRecruitListByExRelationId (@Param("exRelationId") int exRelationId);
+
+    // 실습리스트의 총 인원 수 (int)
+    public int getRecruitPeopleByRecruitId(@Param("recruitId") int recruitId);
+
+    // 업체번호와 실습번호로 실습의 만족도 평가 평균(int)
+    public int getRecruitAvgScoreByExRelationIdAndRecruitId(@Param("recruitId") int recruitId);
+
+    
+
+
+
+
+
+
+
 
 }

@@ -63,10 +63,10 @@ public class LeNoticeService {
         Map<String, Object> map = new HashMap<>();
         LeNoticeDto leNoticeDto = leNoticeMapper.findLeNoticeById(id);
         // 학생 불러와야지
-        // LeStudentDto leStudentDto = leNoticeMapper.
+        List<LeNoticeCommentDto> commentList = leNoticeMapper.findNoticeCommentListByNoticeId(id);
         map.put("leNoticeDto", leNoticeDto);
         // 학생 map.put();
-        // map.put("leStudentDto", leStudentDto);
+        map.put("commentList", commentList);
         return map;
     }
 

@@ -6,8 +6,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import com.choongang.univ.job.consult.dto.AdminConsultListDto;
+import com.choongang.univ.job.consult.dto.CounselProcessDto;
 import com.choongang.univ.job.consult.dto.CounselRequestSaveDto;
 import com.choongang.univ.job.consult.servcie.AdminConsultService;
 import com.choongang.univ.portal.dto.ExRelationDto;
@@ -30,5 +33,33 @@ public class CounselAdminController {
             System.out.println(dto);
         }
         return "job/consult/admin/consultList";
+    }
+
+    //상세내역 조회
+    @RequestMapping("consultDetail")
+    public String consultDetail(@RequestParam("id") int requestId, Model model){
+        CounselRequestSaveDto dto = adminConsultService.findById(requestId);
+        model.addAttribute("consult", dto);
+        System.out.println(dto);
+        return "job/consult/admin/consultDetail";
+    }
+
+    //승인
+    @RequestMapping("approveConsult")
+    public String approveConsult(@RequestParam("requestId") int requestId){
+        adminConsultService.insertProcess(requestId, "승인", null);
+        adminConsultService.updateState(requestId, "승인");
+        return "redirect:/job/consult/admin/consultList";
+    }
+
+    //반려
+    @RequestMapping(value = "rejectConsult", method = RequestMethod.POST)
+    public String rejectConsult(@RequestParam("requestId") int requestId,
+                                @RequestParam("newState") String newState,
+                                @RequestParam("counselorComment") String comment){
+        adminConsultService.insertProcess(requestId, newState, comment);
+        adminConsultService.updateState(requestId, newState);
+
+        return "redirect:/job/consult/admin/consultList";
     }
 }
