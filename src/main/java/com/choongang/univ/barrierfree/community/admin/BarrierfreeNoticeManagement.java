@@ -42,9 +42,18 @@ public class BarrierfreeNoticeManagement {
 
     @RequestMapping("noticeManagement")
     public String notice(Model model,
+            HttpSession session,
             @RequestParam(value = "searchOption", required = false) String searchOption,
             @RequestParam(value = "searchWord", required = false) String searchWord,
             @RequestParam(value = "page", required = false, defaultValue = "1") int page) {
+
+        // 관리자 로그인 정보 확인
+        AdministrationDto administrationDto = (AdministrationDto) session.getAttribute("adminLoginInfo");
+        if (administrationDto == null) {
+            // 관리자 로그인 정보가 없다면 로그인 페이지로 리다이렉트
+            return "redirect:/portal/adminLoginPage"; // 관리자 로그인 페이지로 리다이렉트
+        }
+
         int pageSize = 10;
         int offset = (page - 1) * pageSize;
 
@@ -86,7 +95,14 @@ public class BarrierfreeNoticeManagement {
     }
 
     @RequestMapping("writeNotice")
-    public String writeNotice() {
+    public String writeNotice(HttpSession session) {
+
+        // 관리자 로그인 정보 확인
+        AdministrationDto administrationDto = (AdministrationDto) session.getAttribute("adminLoginInfo");
+        if (administrationDto == null) {
+            // 관리자 로그인 정보가 없다면 로그인 페이지로 리다이렉트
+            return "redirect:/portal/adminLoginPage"; // 관리자 로그인 페이지로 리다이렉트
+        }
 
         return "barrierfree/community/admin/writeNotice";
     }
@@ -97,7 +113,7 @@ public class BarrierfreeNoticeManagement {
             @ModelAttribute BarrierfreeNoticeDto params,
             @RequestParam("uploadFiles") List<MultipartFile> uploadFiles) {
 
-        AdministrationDto administrationDto = (AdministrationDto)session.getAttribute("adminLoginInfo");
+        AdministrationDto administrationDto = (AdministrationDto) session.getAttribute("adminLoginInfo");
         params.setAdminId(administrationDto.getId());
 
         try {
@@ -107,11 +123,11 @@ public class BarrierfreeNoticeManagement {
             e.printStackTrace();
         }
 
-        return "redirect:/barrierFree/community/admin/noticeManagement";
+        return "redirect:/admin/barrierFree/noticeManagement";
     }
 
     @RequestMapping("readNotice")
-        public String readNotice(Model model, @RequestParam("id") int id) {
+    public String readNotice(Model model, @RequestParam("id") int id) {
 
         List<NoticeAttachmentDto> attachmentList = noticeService.getAttachmentsByNoticeId(id);
 
