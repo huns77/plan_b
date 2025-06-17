@@ -41,4 +41,12 @@ public class CounselAdminController {
         System.out.println(dto);
         return "job/consult/admin/consultDetail";
     }
+
+    //승인
+    @RequestMapping("approveConsult")
+    public String approveConsult(@RequestParam("requestId") int requestId){
+        adminConsultService.insertProcess(requestId, "승인", null);
+        adminConsultService.updateState(requestId, "승인");
+        return "redirect:/job/consult/admin/consultList";
+}
 }
