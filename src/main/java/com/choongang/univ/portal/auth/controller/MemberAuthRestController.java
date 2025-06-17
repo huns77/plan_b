@@ -1,6 +1,8 @@
 package com.choongang.univ.portal.auth.controller;
 
 import com.choongang.univ.barrierfree.register.dto.BfRegisterDisabilityStudentDto;
+import com.choongang.univ.lifeedu.edu.dto.LeLecturerDto;
+import com.choongang.univ.lifeedu.edu.dto.LeStudentDto;
 import com.choongang.univ.portal.auth.service.*;
 
 import com.choongang.univ.portal.dto.*;
@@ -45,6 +47,21 @@ public class MemberAuthRestController {
             return Map.of("result", false);
         } else {
             session.setAttribute("exRelationLoginInfo", exRelationDto);
+            System.out.println("exRelationDto = " + exRelationDto);
+
+            if (exRelationDto.getCenter().equals("lifeEduStudent")) {
+                LeStudentDto leStudentDto = memberAuthService.leStudentInfoWithExRelLogin(exRelationDto);
+                if (leStudentDto != null) {
+                    System.out.println("leStudentDto = " + leStudentDto);
+                    session.setAttribute("leStudentDto", leStudentDto);
+                }
+            } else if (exRelationDto.getCenter().equals("lifeEduInstructor")) {
+                LeLecturerDto leLecturerDto = memberAuthService.leLecturerInfoWithExRelLogin(exRelationDto);
+                if (leLecturerDto != null) {
+                    System.out.println("leLecturerDto = " + leLecturerDto);
+                    session.setAttribute("leLecturerDto", leLecturerDto);
+                }
+            }
 
             return Map.of("result", exRelationDto);
         }

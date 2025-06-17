@@ -2,11 +2,14 @@ window.addEventListener("DOMContentLoaded", () => {
     renderWaitingList();
     treatFin();
     // renderChart();
+
+    setInterval(renderWaitingList, 3000);
+
 });
 
 
 const renderWaitingList = function () {
-    fetch(`/api/hosp/exrelation/waitingPTList`)
+    fetch(`/api/hosp/exrelation/waitingAndTreatPTList`)
         .then(response => response.json())
         .then(list => {
             console.log(list);
@@ -127,12 +130,6 @@ const treatBtnAction = function (ptId, stdId) {
 const renderChart = function (patient) {
     console.log(patient);
 
-    // if (patient === undefined) {
-    //     const chartStdId = document.getElementById('chartStdId');
-    //     chartStdId.innerText = '진료 중인 환자가 없습니다';
-    //     return;
-    // }
-    // console.log('renderChart' + stdId);
     fetch(`/api/hosp/exrelation/personalChart?stdId=${patient['stdId']}`)
         .then(response => response.json())
         .then(list => {
