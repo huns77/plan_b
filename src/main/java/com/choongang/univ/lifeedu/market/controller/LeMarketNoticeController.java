@@ -10,7 +10,6 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
-import com.choongang.univ.internship.group.dto.CommentDto;
 import com.choongang.univ.lifeedu.edu.dto.LeStudentDto;
 import com.choongang.univ.lifeedu.market.dto.LeMarketArticleDto;
 import com.choongang.univ.lifeedu.market.dto.LeMarketCommentDto;
@@ -119,10 +118,7 @@ public class LeMarketNoticeController {
     public String updateCommentPage(Model model, @RequestParam("id") int id){
         
         Map<String, Object> commentData = articleService.getComment(id);
-        // model.addAttribute("commentData", commentData);
-        model.addAttribute("leStudentDto", commentData.get("leStudentDto"));
-        model.addAttribute("leMarketCommentDto", commentData.get("leMarketCommentDto"));
-        model.addAttribute("leMarketArticleDto", commentData.get("leMarketArticleDto"));
+        model.addAttribute("commentData", commentData);
 
         return "lifeedu/market/updateCommentPage";
     }

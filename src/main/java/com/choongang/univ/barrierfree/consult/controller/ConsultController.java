@@ -35,7 +35,7 @@ public class ConsultController {
 
     @RequestMapping("counselorDetailPage")
     public String counselorDetailPage(Model model, @RequestParam("id") int id) {
-        Map<String, Object> counselorData = consultService.getCounselor(id);
+        Map<String, Object> counselorData =consultStudentService.getCounselor(id);
 
         model.addAttribute("counselorData", counselorData);
         return "barrierFree/consult/student/counselorDetailPage";

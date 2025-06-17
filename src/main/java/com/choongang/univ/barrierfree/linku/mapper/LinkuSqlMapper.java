@@ -8,6 +8,7 @@ import org.apache.ibatis.annotations.Param;
 import com.choongang.univ.barrierfree.linku.dto.LinkuArticleDto;
 import com.choongang.univ.barrierfree.linku.dto.LinkuCategoryDto;
 import com.choongang.univ.barrierfree.linku.dto.LinkuCommentDto;
+import com.choongang.univ.barrierfree.linku.dto.LinkuNoticeDto;
 import com.choongang.univ.barrierfree.linku.dto.LinkuStudentDto;
 
 @Mapper
@@ -94,6 +95,13 @@ public interface LinkuSqlMapper {
 
     // top3글 찾기
     List<LinkuArticleDto> findArticlesByPagingExcludingTop3();
+
+    // 공지사항 등록
+    public void insertLinkuNotice(LinkuNoticeDto noticeDto);
+
+    // 공지사항 목록
+    public List<LinkuNoticeDto> findAllLinkuNotices();
+    
 
 
 

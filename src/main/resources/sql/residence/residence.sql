@@ -139,9 +139,9 @@ CREATE TABLE residence_application_cancel
 (
     id             INT PRIMARY KEY AUTO_INCREMENT,
     application_id INT,
-    status         VARCHAR(100),
+    status         VARCHAR(100) DEFAULT '대기' CHECK (status in ('대기', '승인')),
     reason         VARCHAR(500),
-    created_at     DATETIME DEFAULT NOW(),
+    created_at     DATETIME     DEFAULT NOW(),
 
     UNIQUE (application_id)
 );
