@@ -160,8 +160,8 @@ public Map<String, Object> deletePlaceProcess(@RequestParam("id") int placeId) {
 }
 
 @RequestMapping("findCounselPlaceListProcess")
-public List<InternshipCounselPlaceDto> findCounselPlaceListProcess() {
-   List<InternshipCounselPlaceDto> dataList = administratorService.findCounselPlaceListService();
+public List<InternshipCounselPlaceDto> findCounselPlaceListProcess(@RequestParam("counselTimeId") int counselTimeId) {
+   List<InternshipCounselPlaceDto> dataList = administratorService.findCounselPlaceListService(counselTimeId);
    return dataList;
 }
 
@@ -184,6 +184,19 @@ public Map<String, Object> registerChoicePlaceProcess(@RequestParam("counselId")
        map.put("result", "success");
        return map;
     }
+
+    @RequestMapping("registerChoiceReasonProcess")
+    public Map<String, Object> registerChoiceReasonProcess(@RequestParam("counselId") int counselId,@RequestParam("reason") String reason,@RequestParam("cancelReason") String cancelReason) {
+        InternshipCounselChangeReasonDto internshipCounselChangeReasonDto = new InternshipCounselChangeReasonDto();
+        internshipCounselChangeReasonDto.setCounselId(counselId);
+        internshipCounselChangeReasonDto.setContent(cancelReason);
+        internshipCounselChangeReasonDto.setType("취소");
+        internshipCounselChangeReasonDto.setReason(reason);
+        administratorService.registerChoiceReasonService(internshipCounselChangeReasonDto);
+        Map<String, Object> map = new HashMap<>();
+        return map;
+    }
+    
 
 
 

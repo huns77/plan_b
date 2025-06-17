@@ -49,8 +49,8 @@ public class JobProgramServiceImpl {
 
 
     // 1.[관리자]프로그램 등록
-    public void registerProgram(JobProgramDto jobProgramDto) {
-        jobProgramMapper.registerProgramInfo(jobProgramDto);
+    public int registerProgram(JobProgramDto jobProgramDto) {
+        return jobProgramMapper.registerProgramInfo(jobProgramDto);
     }
 
     // 1.[관리자]프로그램 학과 저장
@@ -63,7 +63,7 @@ public class JobProgramServiceImpl {
         }
     }
 
-    // 1.[관리자]프로그램 등록-상세이미지 등록
+    // 1.[관리자]프로그램 등록 - 상세이미지 등록
     public void registerProgramDetailImage(
         int programId,
         List<MultipartFile> files) {
@@ -79,6 +79,13 @@ public class JobProgramServiceImpl {
 
                 jobProgramMapper.registerProgramInfoDetailImage(detailImageDto);
             }
+        }
+    }
+
+    // 1.[관리자]프로그램 등록 - 회차 정보
+    public void registerLecturePlans(List<JobProgramDailyLecturePlanDto> lecturePlans) {
+    for (JobProgramDailyLecturePlanDto dto : lecturePlans) {
+        jobProgramMapper.registerLecturePlan(dto);
         }
     }
 
@@ -179,7 +186,37 @@ public class JobProgramServiceImpl {
 
     // 프로그램 ID 와 회차 ID로 출석 상세 정보 조회
     public List<JobProgramAttendanceDetailDto> getAttendanceDetails(int programId, int dailyLectureId) {
-        return jobProgramMapper.findAttendanceDetails(programId, dailyLectureId);
+        // 1. 출석 상세 리스트 조회
+        List<JobProgramAttendanceDetailDto> list = jobProgramMapper.findAttendanceDetails(programId, dailyLectureId);
+
+        // 2. 전체 회차 수 조회 (출석률 계산에 활용)
+        int totalLectureCount = jobProgramMapper.getTotalLectureCount(programId);
+
+        for (JobProgramAttendanceDetailDto dto : list) {
+            // 3. 출석 상태 코드가 'A'이면 결석으로 표시, 아니면 출석
+            if ("A".equals(dto.getStatusCode())) {
+                dto.setIsAbsent("결석");
+            } else {
+                dto.setIsAbsent("출석");
+            }
+
+            // 4. 출석률 계산용: 출석한 회차 수 조회
+            int attendedCount = jobProgramMapper.getAttendedLectureCount(dto.getStudentId(), programId);
+                    int attendanceRate = 0;
+                    if (totalLectureCount > 0) {
+                        attendanceRate = (int)((attendedCount / (double)totalLectureCount) * 100);
+                    }
+                    dto.setAttendanceRate(attendanceRate); // int
+
+            // 5. 수료 여부: 80% 이상이면 "수료", 아니면 "미수료"
+            if (attendanceRate >= 80) {
+                dto.setIsCompleted("수료");
+            } else {
+                dto.setIsCompleted("미수료");
+            }
+        }
+
+        return list; 
     }
 
 

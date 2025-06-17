@@ -38,6 +38,15 @@ public class CounselAdminController {
     public String consultDetail(@RequestParam("id") int requestId, Model model){
         CounselRequestSaveDto dto = adminConsultService.findById(requestId);
         model.addAttribute("consult", dto);
+        System.out.println(dto);
         return "job/consult/admin/consultDetail";
     }
+
+    //승인
+    @RequestMapping("approveConsult")
+    public String approveConsult(@RequestParam("requestId") int requestId){
+        adminConsultService.insertProcess(requestId, "승인", null);
+        adminConsultService.updateState(requestId, "승인");
+        return "redirect:/job/consult/admin/consultList";
+}
 }
