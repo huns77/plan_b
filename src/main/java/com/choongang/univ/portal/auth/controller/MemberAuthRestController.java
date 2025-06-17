@@ -47,19 +47,16 @@ public class MemberAuthRestController {
             return Map.of("result", false);
         } else {
             session.setAttribute("exRelationLoginInfo", exRelationDto);
-            System.out.println("exRelationDto = " + exRelationDto);
 
             if (exRelationDto.getCenter().equals("lifeEduStudent")) {
                 LeStudentDto leStudentDto = memberAuthService.leStudentInfoWithExRelLogin(exRelationDto);
                 if (leStudentDto != null) {
-                    System.out.println("leStudentDto = " + leStudentDto);
-                    session.setAttribute("leStudentDto", leStudentDto);
+                    session.setAttribute("leStudentLoginInfo", leStudentDto);
                 }
             } else if (exRelationDto.getCenter().equals("lifeEduInstructor")) {
                 LeLecturerDto leLecturerDto = memberAuthService.leLecturerInfoWithExRelLogin(exRelationDto);
                 if (leLecturerDto != null) {
-                    System.out.println("leLecturerDto = " + leLecturerDto);
-                    session.setAttribute("leLecturerDto", leLecturerDto);
+                    session.setAttribute("leLecturerLoginInfo", leLecturerDto);
                 }
             }
 

@@ -18,6 +18,7 @@ const initDatePicker = function () {
     //   style="display:inline-block; width:auto; margin-left:0.5rem; background-color: rgb(223,225,229)"
     // >`;
     const picker = document.getElementById('datePicker');
+    // const ptStatusDate
 
     // 기본값 오늘 날짜 세팅
     const today = new Date();
