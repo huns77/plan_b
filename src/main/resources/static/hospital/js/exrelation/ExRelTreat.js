@@ -3,7 +3,7 @@ window.addEventListener("DOMContentLoaded", () => {
     treatFin();
     // renderChart();
 
-    setInterval(renderWaitingList, 3000);
+    // setInterval(renderWaitingList, 3000);
 
 });
 
