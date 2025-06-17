@@ -1,20 +1,81 @@
 // DOMContentLoaded 시 initDatePicker 실행
 window.addEventListener('DOMContentLoaded', function () {
     initDatePicker();
-    personalSequence();
+    // personalSequence();
 });
 
-const personalSequence = function () {
-    fetch(`/api/hosp/exrelation/personalSequence`)
+const personalSequence = function (date) {
+    fetch(`/api/hosp/exrelation/personalSequence?date=${date}`)
         .then(response => response.json())
         .then(list => {
 
             const colPersonalSequenceListBox = document.getElementById('colPersonalSequenceListBox');
             colPersonalSequenceListBox.innerHTML = '';
 
-            for (let personalSequence of list) {
 
+            if (list.length > 0) {
+                const listCount = list.length;
+                let count = 1;
+
+                let paymentCompleteCount = 0;
+                let paymentCompleteAmount = 0;
+
+
+                for (let personalSequence of list) {
+
+                    const rowEachPersonalSequence = document.querySelector('#template .rowEachPersonalSequence').cloneNode(true);
+
+                    const colPersonalName = rowEachPersonalSequence.querySelector('.colPersonalName');
+                    colPersonalName.innerText = personalSequence['name'];
+
+                    const colPersonalStdNo = rowEachPersonalSequence.querySelector('.colPersonalStdNo');
+                    colPersonalStdNo.innerText = personalSequence['studentNo'];
+
+                    const colPersonalBirth = rowEachPersonalSequence.querySelector('.colPersonalBirth');
+                    colPersonalBirth.innerText = personalSequence['birth'];
+
+                    const colPersonalComment = rowEachPersonalSequence.querySelector('.colPersonalComment');
+                    colPersonalComment.innerText = personalSequence['comment'];
+
+                    const colPersonalStatus = rowEachPersonalSequence.querySelector('.colPersonalStatus');
+                    if (personalSequence['enter'] === false) {
+                        colPersonalStatus.innerText = '대기 중';
+                    } else if (personalSequence['hospDxDetailDto']['id'] === 0) {
+                        colPersonalStatus.innerText = '진료 중';
+                    } else if (personalSequence['hospDxDetailDto']['hospReceiptDetailDto']['hospPaymentDto']['id'] === 0) {
+                        colPersonalStatus.innerText = '수납 대기 중';
+                    } else {
+                        colPersonalStatus.innerText = '수납 완료';
+                        paymentCompleteCount++;
+                        paymentCompleteAmount += personalSequence['hospDxDetailDto']['hospReceiptDetailDto']['amount'];
+
+                        console.log(paymentCompleteCount);
+                        console.log(paymentCompleteAmount);
+                    }
+
+                    colPersonalSequenceListBox.appendChild(rowEachPersonalSequence);
+
+                    if (count < listCount) {
+                        console.log(count + '-' + listCount);
+                        const rowBorder = document.querySelector('#template .rowBorder').cloneNode(true);
+                        colPersonalSequenceListBox.appendChild(rowBorder);
+                        count++;
+                    }
+
+                }
+
+
+                const spanPaymentCompleteCount = document.getElementById('spanPaymentCompleteCount');
+                spanPaymentCompleteCount.innerText = paymentCompleteCount + '건';
+
+                const colPaymentCompleteAmount = document.getElementById('colPaymentCompleteAmount');
+                colPaymentCompleteAmount.innerText = paymentCompleteAmount.toLocaleString('ko-KR') + '원';
+
+            } else {
+                colPersonalSequenceListBox.style.textAlign = 'center';
+                colPersonalSequenceListBox.innerText = "해당일의 환자가 없습니다";
             }
+
 
         });
 }
@@ -41,7 +102,7 @@ const initDatePicker = function () {
     picker.value = toInputValue(today);
     ptStatusDate.innerText = '(' + toDisplayText(today) + ')';
 
-
+    personalSequence(toInputValue(today));
 
 
     // 사용자가 날짜 선택 시 화면 갱신
@@ -51,6 +112,8 @@ const initDatePicker = function () {
         const selected = new Date(yy, mm - 1, dd);
         // displayCol.innerText = toDisplayText(selected);
         ptStatusDate.innerText = '(' + toDisplayText(selected) + ')';
+
+        personalSequence(toInputValue(selected));
 
         // ⚡ 필요 시 AJAX 재호출:
         // fetch(`/api/...?date=${this.value}`)
@@ -72,4 +135,3 @@ const toInputValue = function (date) {
 const toDisplayText = function (date) {
     return `${date.getFullYear()}년 ${date.getMonth() + 1}월 ${date.getDate()}일`;
 };
-

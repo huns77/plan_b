@@ -78,6 +78,48 @@ public class BarrierfreeFeedbackServiceImpl {
         }
     }
 
+    // 기존 getFeedbackListPage와 유사한 방식으로 필터링된 피드백 목록 반환
+    public List<Map<String, Object>> getFilteredFeedbackList(String categoryFilter, String answerFilter,
+            String searchOption, String searchWord,
+            int offset, int limit) {
+
+                    // 로그로 파라미터 확인
+    System.out.println("Fetching feedback list with filters: ");
+    System.out.println("categoryFilter = " + categoryFilter);
+    System.out.println("answerFilter = " + answerFilter);
+    System.out.println("searchOption = " + searchOption);
+    System.out.println("searchWord = " + searchWord);
+
+        List<Map<String, Object>> dataList = new ArrayList<>();
+        List<BarrierfreeFeedbackDto> feedbackDtoList = feedbackSqlMapper.selectFilteredFeedbackList(
+                categoryFilter, answerFilter, searchOption, searchWord, offset, limit);
+
+                    // 쿼리 실행 결과 확인
+    System.out.println("Fetched feedback DTO list size: " + feedbackDtoList.size());
+
+        for (BarrierfreeFeedbackDto feedbackDto : feedbackDtoList) {
+            Map<String, Object> map = new HashMap<>();
+            boolean isAnswered = feedbackSqlMapper.existsAnswerByFeedbackId(feedbackDto.getId());
+
+            // 학생 이름 가져오기
+            StudentDto student = feedbackSqlMapper.findStudentById(feedbackDto.getStudentId());
+
+            map.put("studentName", student != null ? student.getName() : "알 수 없음");
+            map.put("feedbackDto", feedbackDto);
+            map.put("isAnswered", isAnswered); // 답변 여부
+
+            dataList.add(map);
+        }
+
+        return dataList;
+    }
+
+    // 필터링된 피드백의 총 개수를 반환
+    public int getFilteredFeedbackTotalCount(String categoryFilter, String answerFilter,
+            String searchOption, String searchWord) {
+        return feedbackSqlMapper.countFilteredFeedback(categoryFilter, answerFilter, searchOption, searchWord);
+    }
+
     public BarrierfreeFeedbackDto getFeedback(int id) {
 
         return feedbackSqlMapper.findFeedbackById(id);

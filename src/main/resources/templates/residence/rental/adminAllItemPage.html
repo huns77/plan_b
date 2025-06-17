@@ -172,9 +172,11 @@
                     if (subItem.status === "대여 가능") {
                         actionCellContent  = `<button class="btn btn-sm btn-danger" onclick="deleteItem(${subItem.id})">삭제하기</button>`;
                     } else if (subItem.status === "대여 신청") {
-                        actionCellContent  = `<button class="btn btn-sm btn-primary" onclick="deleteItem(${subItem.id})">승인하기</button>`;
+                        actionCellContent  = `<button class="btn btn-sm btn-primary" onclick="approveRental(${subItem.id})">대여승인</button>`;
                     } else if (subItem.status === "대여 중") {
-                        actionCellContent  = `뿌잉 ${subItem.usageLimitHours ?? '날짜 정보 없음'}`;
+                        actionCellContent  = `대여 중`;
+                    } else if (subItem.status === "반납 신청") {
+                        actionCellContent  = `<button class="btn btn-sm btn-success" onclick="approveReturn(${subItem.id})">반납승인</button>`;
                     }
 
                     itemRowsHtml += `
@@ -211,6 +213,22 @@
 
             tr.parentNode.insertBefore(detailClone, tr.nextSibling);
             slideDown(detailClone);
+        }
+
+        function deleteItem(itemId){
+            const confirmDelete = confirm("정말 해당 물품을 삭제하시겠습니까?");
+            if (!confirmDelete) return;  // 취소 시 종료
+            fetch(`/api/residence/rental/deleteItem?itemId=${itemId}`) 
+                .then(response => response.json())
+                .then(json => {
+                    if(json.result==="success"){
+                        alert("해당 물품이 정상적으로 삭제되었습니다.");
+                    }else{
+                        alert("알 수 없는 오류가 발생되었습니다.");
+                    }
+                    loadCategoryTabs();  // 카테고리 탭 로드
+                    renderItemTable();
+                });
         }
 
         function slideDown(element) {
