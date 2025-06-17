@@ -9,6 +9,54 @@
         where is_enter = false;
     </select>
 
+    <resultMap id="selectWaitingAndTreatHospPTStudentListResultMap" type="com.choongang.univ.hospital.dto.HospPtWithStudentDto">
+        <id property="id" column="hpt_id"/>
+        <result property="stdId" column="hpt_std_id"/>
+        <result property="isEnter" column="hpt_is_enter"/>
+        <result property="isEr" column="hpt_is_er"/>
+        <result property="comment" column="hpt_comment"/>
+        <result property="temp" column="hpt_temp"/>
+        <result property="createdAt" column="hpt_created_at"/>
+
+        <result property="studentNo" column="std_student_no"/>
+        <result property="name" column="std_name"/>
+        <result property="registrationId" column="std_registration_id"/>
+        <result property="birth" column="std_birth"/>
+        <result property="gender" column="std_gender"/>
+        <result property="email" column="std_email"/>
+        <result property="phone" column="std_phone"/>
+        <result property="address" column="std_address"/>
+        <result property="idPhotoLoc" column="std_id_photo_loc"/>
+        <result property="status" column="std_status"/>
+        <result property="grade" column="std_grade"/>
+    </resultMap>
+
+    <select id="selectWaitingAndTreatHospPTStudentList" resultMap="selectWaitingAndTreatHospPTStudentListResultMap">
+        select hpt.id              as hpt_id,
+               hpt.std_id          as hpt_std_id,
+               hpt.is_enter        as hpt_is_enter,
+               hpt.is_er           as hpt_is_er,
+               hpt.comment         as hpt_comment,
+               hpt.temp            as hpt_temp,
+               hpt.created_at      as hpt_created_at,
+               std.student_no      as std_student_no,
+               std.name            as std_name,
+               std.registration_id as std_registration_id,
+               std.birth           as std_birth,
+               std.gender          as std_gender,
+               std.email           as std_email,
+               std.phone           as std_phone,
+               std.address         as std_address,
+               std.id_photo_loc    as std_id_photo_loc,
+               std.status          as std_status,
+               std.grade           as std_grade
+        from hosp_pt hpt
+                 inner join student std on hpt.std_id = std.id
+        where hpt.is_enter = false or (hpt.id  not in (select dx.pt_id from hosp_dx dx))
+        order by hpt.id asc;
+    </select>
+
+
     <resultMap id="selectWaitingHospPTStudentListResultMap" type="com.choongang.univ.hospital.dto.HospPtWithStudentDto">
         <id property="id" column="hpt_id"/>
         <result property="stdId" column="hpt_std_id"/>
@@ -52,7 +100,7 @@
                std.grade           as std_grade
         from hosp_pt hpt
                  inner join student std on hpt.std_id = std.id
-        where hpt.is_enter = false or (hpt.id  not in (select dx.pt_id from hosp_dx dx))
+        where hpt.is_enter = false
         order by hpt.id asc;
     </select>
 
@@ -152,7 +200,8 @@
         <id property="id" column="rxme_id"/>
         <result property="rxId" column="rx_id"/>
         <result property="medId" column="med_id"/>
-        <result property="dateCount" column="rxme_date_count"/>
+        <result property="duration" column="rxme_duration"/>
+        <result property="count" column="rxme_count"/>
         <result property="frequency" column="rxme_frequency"/>
         <result property="caution" column="rxme_caution"/>
         <result property="createdAt" column="rxme_created_at"/>
@@ -217,7 +266,8 @@
                rxme.id         AS rxme_id,
                rxme.rx_id      AS rx_id,
                rxme.med_id     AS med_id,
-               rxme.date_count AS rxme_date_count,
+               rxme.duration AS rxme_duration,
+               rxme.count AS rxme_count,
                rxme.frequency  AS rxme_frequency,
                rxme.caution    AS rxme_caution,
                rxme.created_at AS rxme_created_at,
