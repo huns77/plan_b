@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 
 import com.choongang.univ.residence.main.dto.ResidenceBuildingDto;
 import com.choongang.univ.residence.main.dto.ResidenceRoomTypeDto;
+import com.choongang.univ.residence.main.dto.ResidenceSpaceDto;
 import com.choongang.univ.residence.main.mapper.StudentSqlMapper;
 
 @Service
@@ -18,6 +19,10 @@ public class ResidenceStudentServiceImpl {
 
     public List<ResidenceBuildingDto> getBuildings() {
         return studentSqlMapper.findAllBuildings();
+    }
+
+    public List<ResidenceSpaceDto> getSpaces() {
+        return studentSqlMapper.findAllSpaces();
     }
 
     public List<ResidenceRoomTypeDto> getAllRooms() {
