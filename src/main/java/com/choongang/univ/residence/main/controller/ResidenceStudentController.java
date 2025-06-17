@@ -10,6 +10,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import com.choongang.univ.residence.main.dto.ResidenceBuildingDto;
 import com.choongang.univ.residence.main.dto.ResidenceSpaceDto;
 import com.choongang.univ.residence.main.service.ResidenceStudentServiceImpl;
+import com.choongang.univ.residence.main.service.ResidenceManageServiceImpl;
+
 
 @Controller
 @RequestMapping("residence/student")
@@ -17,6 +19,9 @@ public class ResidenceStudentController {
 
     @Autowired
     private ResidenceStudentServiceImpl residenceStudentService;
+
+    @Autowired
+    private ResidenceManageServiceImpl residenceManageServiceImpl;
 
 
     @RequestMapping("residenceStudentMyPage")
@@ -73,6 +78,29 @@ public class ResidenceStudentController {
 
         return "residence/student/residenceStudentReadFeePage";
     }
+
+    @RequestMapping("residenceStudentApplicationPage")
+    public String residenceStudentApplicationPage(){
+
+        return "residence/student/residenceStudentApplicationPage";
+    }
+    
+    @RequestMapping("residenceStudentApplicationProcess")
+    public String residenceStudentApplicationProcess() {
+        return "residence/student/residenceStudentApplicationProcess";
+    }
+    
+    @RequestMapping("residenceStudentApplicationCancelPage")
+    public String residenceStudentApplicationCancelPage() {
+        return "residence/student/residenceStudentApplicationCancelPage";
+    }
+    
+    @RequestMapping("residenceStudentApplicationCancelProcess")
+    public String residenceStudentApplicationCancelProcess() {
+        return "residence/student/residenceStudentApplicationCancelProcess";
+    }
+
+    
 
 
 
