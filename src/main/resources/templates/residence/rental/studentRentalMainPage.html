@@ -14,8 +14,8 @@
         color: #333;
     }
     #categoryTabs .nav-link.active {
-        border-bottom: 2px solid #0d6efd;
-        color: #0d6efd;
+        border-bottom: 2px solid #00245a;
+        color: #00245a;
         background-color: transparent;
     }
     /*위에 카테고리*/
@@ -133,6 +133,9 @@
     }
     </style>
     <script>
+    let selectedCategory = "전체";
+    let onlyAvailable = false;
+    
     window.addEventListener("DOMContentLoaded", ()=>{
         // 정렬 순서 옵션
         // const sortSelect = document.getElementById("sortOption");
@@ -142,10 +145,12 @@
         // 선택값 바뀔 때마다 다시 렌더링
         // sortSelect.addEventListener("change", function() {renderItemCard(this.value);})
         loadCategoryTabs();  // 카테고리 탭 로드
-        renderItemCard();
+        renderItemCard({
+            categoryId: selectedCategory !== "전체" ? selectedCategory : null,
+            onlyAvailable
+        });  // ✅ 필터 조건 반영해서 렌더링
     })
-    let selectedCategory = "전체";
-    let onlyAvailable = false;
+
 
     // 카테고리 탭 동적 생성
     function loadCategoryTabs() {
@@ -171,6 +176,7 @@
                 });
             });
     }
+    
     function handleCategoryFilter(categoryId, button) {
         selectedCategory = categoryId;
 
@@ -187,70 +193,65 @@
     }
 
     function handleAvailableFilter(checkbox) {
-        onlyAvailable = checkbox.checked; // ✅ 전역 변수로 할당
+        onlyAvailable = checkbox.checked;
 
-        // active 클래스 토글 (카테고리)
-        // const buttons = document.querySelectorAll('#categoryTabs .nav-link');
-        // buttons.forEach(btn => btn.classList.remove("active"));
-        // if (button) {
-        //     button.classList.add("active");
-        // }
-
-        renderItemCard(onlyAvailable);  // 파라미터로 넘김
+        renderItemCard({
+            onlyAvailable,
+            categoryId: selectedCategory !== "전체" ? selectedCategory : null
+        });
     }
 
-    function renderItemCard({ onlyAvailable = false, categoryId = null } = {}) {
-    let url = `/api/residence/student/rental/renderAllItemList`;
+    function renderItemCard({onlyAvailable = false, categoryId = null } = {}) {
+        let url = `/api/residence/student/rental/renderAllItemList`;
 
-    const params = new URLSearchParams();
-    if (onlyAvailable) params.append("onlyAvailable", "true");
-    if (categoryId !== null) params.append("categoryId", categoryId);
-    if (params.toString()) url += "?" + params.toString();
+        const params = new URLSearchParams();
+        if (onlyAvailable) params.append("onlyAvailable", "true");
+        if (categoryId !== null) params.append("categoryId", categoryId);
+        if (params.toString()) url += "?" + params.toString();
 
-    fetch(url)
-        .then(response => response.json())
-        .then(json => {
-            const itemBox = document.getElementById("itemBox");
-            itemBox.innerHTML = "";
+        fetch(url)
+            .then(response => response.json())
+            .then(json => {
+                const itemBox = document.getElementById("itemBox");
+                itemBox.innerHTML = "";
 
-            const filteredData = onlyAvailable
-                ? json.filter(item => item.availableQ > 0)
-                : json;
+                const filteredData = onlyAvailable
+                    ? json.filter(item => item.availableQ > 0)
+                    : json;
 
-            for (const itemData of filteredData) {
-                const itemBoxWrapper = document.querySelector("#itemBoxTemplete .itemBoxWrapper").cloneNode(true);
+                for (const itemData of filteredData) {
+                    const itemBoxWrapper = document.querySelector("#itemBoxTemplete .itemBoxWrapper").cloneNode(true);
 
-                const imgTag = itemBoxWrapper.querySelector("img.card-img-top");
-                imgTag.src = itemData.imgLink || "https://th.bing.com/th/id/R.34689b2067159d3dcb98f89c7cc89a38?rik=T0wgZCy5WRZyUQ&riu=http%3a%2f%2fwww.boxok.co.kr%2fcompany%2fimages%2fsub%2fcert-00.png&ehk=qT3kztdABr9mRZTI0zJxwRFzrM8w8cxDlZigF5UrZCU%3d&risl=&pid=ImgRaw&r=0";
-                imgTag.alt = itemData.itemName || "상품 이미지";
+                    const imgTag = itemBoxWrapper.querySelector("img.card-img-top");
+                    imgTag.src = itemData.imgLink || "https://th.bing.com/th/id/R.34689b2067159d3dcb98f89c7cc89a38?rik=T0wgZCy5WRZyUQ&riu=http%3a%2f%2fwww.boxok.co.kr%2fcompany%2fimages%2fsub%2fcert-00.png&ehk=qT3kztdABr9mRZTI0zJxwRFzrM8w8cxDlZigF5UrZCU%3d&risl=&pid=ImgRaw&r=0";
+                    imgTag.alt = itemData.itemName || "상품 이미지";
 
-                itemBoxWrapper.querySelector(".itemName").innerText = itemData.itemName;
-                itemBoxWrapper.querySelector(".limitHours").innerText = itemData.limitHours + "시간";
-                itemBoxWrapper.querySelector(".point").innerText = itemData.point + "포인트";
-                itemBoxWrapper.querySelector(".itemQ").innerText = itemData.availableQ + "개";
+                    itemBoxWrapper.querySelector(".itemName").innerText = itemData.itemName;
+                    itemBoxWrapper.querySelector(".limitHours").innerText = itemData.limitHours + "시간";
+                    itemBoxWrapper.querySelector(".point").innerText = itemData.point + "포인트";
+                    itemBoxWrapper.querySelector(".itemQ").innerText = itemData.availableQ + "개";
 
-                const card = itemBoxWrapper.querySelector(".card");
-                const itemId = itemData.itemId;
-                card.setAttribute("data-id", itemId);
-                card.addEventListener("click", () => {
-                    window.location.href = `/residence/student/rental/detailedItemPage?itemId=${itemId}`;
-                });
+                    const card = itemBoxWrapper.querySelector(".card");
+                    const itemId = itemData.itemId;
+                    card.setAttribute("data-id", itemId);
+                    card.addEventListener("click", () => {
+                        window.location.href = `/residence/student/rental/detailedItemPage?itemId=${itemId}`;
+                    });
 
-                // 즐겨찾기
-                if (itemData.studentLikeItem) {
-                    const bookmarkToggle = itemBoxWrapper.querySelector("#bookmarkToggle");
-                    bookmarkToggle.classList.remove("bi-bookmark");
-                    bookmarkToggle.classList.add("bi-bookmark-fill");
+                    // 즐겨찾기
+                    if (itemData.studentLikeItem) {
+                        const bookmarkToggle = itemBoxWrapper.querySelector("#bookmarkToggle");
+                        bookmarkToggle.classList.remove("bi-bookmark");
+                        bookmarkToggle.classList.add("bi-bookmark-fill");
+                    }
+
+                    const likeBtn = itemBoxWrapper.querySelector(".like-btn");
+                    likeBtn.setAttribute("data-itemid", itemId);
+
+                    itemBox.appendChild(itemBoxWrapper);
                 }
-
-                const likeBtn = itemBoxWrapper.querySelector(".like-btn");
-                likeBtn.setAttribute("data-itemid", itemId);
-
-                itemBox.appendChild(itemBoxWrapper);
-            }
-        });
-}
-
+            });
+    }
     
     function toggleLike(buttonElement){
         event.stopPropagation(); // 부모로 이벤트 전파 방지 // 하트 부분은 페이지 이동 방지
