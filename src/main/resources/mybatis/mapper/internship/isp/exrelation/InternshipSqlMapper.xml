@@ -86,12 +86,12 @@
 
 <!-- 실습학생 전공확인 -->
 <select id="getStudentDepartmentByStudentId">
-    SELECT d.name FROM isp_recruit ir
+    SELECT d.* FROM isp_recruit ir
     INNER JOIN isp_internship_student iis ON ir.id = iis.recruit_id
     INNER JOIN student s ON s.id = iis.student_id
     INNER JOIN department d ON d.id = s.major
-    WHERE iis.id = (SELECT iis2.id FROM isp_internship_student iis2
-    WHERE student_id = #{studentId})
+    WHERE iis.id IN (SELECT iis2.id FROM isp_internship_student iis2
+    WHERE iis2.student_id = #{studentId}) AND iis2.recruit_id = #{recruitId})
 </select>
 
 <!-- ////////////////////////////////////학생 성적///////////////////////////////////////// -->
