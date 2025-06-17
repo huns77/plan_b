@@ -38,6 +38,7 @@ public class CounselAdminController {
     public String consultDetail(@RequestParam("id") int requestId, Model model){
         CounselRequestSaveDto dto = adminConsultService.findById(requestId);
         model.addAttribute("consult", dto);
+        System.out.println(dto);
         return "job/consult/admin/consultDetail";
     }
 }
