@@ -83,4 +83,63 @@
         WHERE ls.id = #{studentId} AND lls.id = #{sectionId};
     </select>
 
+    <!-- 시험 등록 -->
+    <insert id="registerExam" parameterType="com.choongang.univ.lifeedu.edu.dto.LeExamDto">
+        INSERT INTO le_exam (
+            `lecture_section_id`, `title`, `start_time`, `end_time`
+        ) VALUES (
+            #{lectureSectionId}, #{title}, #{startTime}, #{endTime}
+        );
+    </insert>
+
+    <!-- 시험 문제 등록 -->
+    <insert id="registerQuestion" parameterType="com.choongang.univ.lifeedu.edu.dto.LeQuestionDto">
+        INSERT INTO le_question (
+            `exam_id`, `question_number`, `question_content`, `answer`, `score`
+        ) VALUES (
+            #{examId}, #{questionNumber}, #{questionContent}, #{answer}, #{score}
+        );
+    </insert>
+
+    <!-- 시험 조회 -->
+    <select id="getExamByLectureSectionId" resultType="com.choongang.univ.lifeedu.edu.dto.LeExamDto">
+        SELECT * FROM le_exam
+        WHERE lecture_section_id = #{lectureSectionId};
+    </select>
+
+    <!-- 시험 문제 조회 -->
+    <select id="getQuestionByExamId" resultType="com.choongang.univ.lifeedu.edu.dto.LeQuestionDto">
+        SELECT * FROM le_question
+        WHERE exam_id = #{examId};
+    </select>
+
+    <!-- 시험 삭제 -->
+    <delete id="deleteExam">
+        DELETE FROM le_exam 
+        WHERE id = #{examId};
+    </delete>
+
+    <!-- 문제 삭제 -->
+    <delete id="deleteQuestion">
+        DELETE FROM le_question 
+        WHERE id = #{questionId}
+    </delete>
+
+    <!-- 시험 ID로 문제 삭제 -->
+    <delete id="deleteQuestionsByExamId">
+        DELETE FROM le_question 
+        WHERE exam_id = #{examId}
+    </delete>
+
+    <!-- 문제 update -->
+    <update id="updateQuestion">
+        UPDATE le_question
+        SET question_number = #{questionNumber},
+            question_content = #{questionContent},
+            answer = #{answer},
+            score = #{score}
+        WHERE id = #{id}
+    </update>
+
+
 </mapper>

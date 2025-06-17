@@ -31,7 +31,7 @@ public interface JobProgramMapper {
 
     // 1.[관리자]프로그램 등록 관련
     // 1.[관리자]프로그램 등록
-    public void registerProgramInfo(JobProgramDto jobProgramDto);
+    public int registerProgramInfo(JobProgramDto jobProgramDto);
 
     // 1.[관리자]프로그램 등록 - 선택 학과 등록
     public void registerProgramDepartmentInfo(
@@ -40,6 +40,9 @@ public interface JobProgramMapper {
 
     // 1.[관리자]프로그램 등록 - 상세이미지 등록
     public void registerProgramInfoDetailImage(JobProgramDetailImageDto jobProgramDetailImageDto);
+
+    // 1.[관리자]프로그램 등록 - 회차 등록
+    public void registerLecturePlan(JobProgramDailyLecturePlanDto dto);
 
 
 
@@ -94,6 +97,13 @@ public interface JobProgramMapper {
         @Param("programId") int programId,
         @Param("dailyLectureId") int dailyLectureId
     );
+
+    // 총 회차 수 조회 (해당 프로그램의 전체 강의 수)
+    public int getTotalLectureCount(@Param("programId") int programId);
+
+    // 해당 학생의 출석(Present) 회차 수 조회
+    public int getAttendedLectureCount(@Param("studentId") int studentId, @Param("programId") int programId);
+
 
 
     // 출석 저장용

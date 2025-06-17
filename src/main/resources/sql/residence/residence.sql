@@ -1,12 +1,15 @@
 DROP TABLE IF EXISTS residence_student;
 
 # 기숙사생
+# 최신 방 배정정보를 담는 테이블
 CREATE TABLE residence_student
 (
     id                 INT PRIMARY KEY AUTO_INCREMENT,
     student_id         INT,
     room_assignment_id INT,
-    created_at         DATETIME DEFAULT NOW()
+    created_at         DATETIME DEFAULT NOW(),
+    
+    UNIQUE (student_id) # 삽입시 키 충돌이면 room_assignment_id만 업데이트
 );
 
 DROP TABLE IF EXISTS residence_building;
