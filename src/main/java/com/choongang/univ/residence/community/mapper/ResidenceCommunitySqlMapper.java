@@ -81,15 +81,18 @@ public interface ResidenceCommunitySqlMapper {
 
     public void updateCommentOfCommentIdOnArticleOn1stBoardWhenItIsMainComment(int id);
 
-    public void updateCommentOfCommentIdOnArticleOn1stBoardWhenItIsCommentOfComment(int id, int commentId);
+    public void updateCommentOfCommentIdOnArticleOn1stBoardWhenItIsCommentOfComment
+    (@Param("id") int id, @Param("commentId") int commentId);
 
     public void updateCommentOfCommentIdOnArticleOn2ndBoardWhenItIsMainComment(int id);
 
-    public void updateCommentOfCommentIdOnArticleOn2ndBoardWhenItIsCommentOfComment(int id, int commentId);
+    public void updateCommentOfCommentIdOnArticleOn2ndBoardWhenItIsCommentOfComment
+    (@Param("id") int id, @Param("commentId") int commentId);
 
     public void updateCommentOfCommentIdOnArticleOn3rdBoardWhenItIsMainComment(int id);
 
-    public void updateCommentOfCommentIdOnArticleOn3rdBoardWhenItIsCommentOfComment(int id, int commentId);
+    public void updateCommentOfCommentIdOnArticleOn3rdBoardWhenItIsCommentOfComment
+    (@Param("id") int id, @Param("commentId") int commentId);
 
     public List<ResidenceCommunityCommentOf1stBoardDto> get1stBoardCommentListOnArticle(int articleId);
 
