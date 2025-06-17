@@ -301,4 +301,106 @@
     </update>
 
 
+    <!-- 1. 결제(Payment) 매핑 -->
+    <resultMap id="PersonalPaymentResultMap"
+               type="com.choongang.univ.hospital.dto.HospPaymentDto">
+        <id     property="id"         column="payment_id"/>
+        <result property="receiptId"  column="receipt_id"/>
+        <result property="method"     column="method"/>
+        <result property="createdAt"  column="payment_created_at"/>
+    </resultMap>
+
+    <!-- 2. 영수증(Receipt) 매핑 -->
+    <resultMap id="PersonalReceiptDetailResultMap"
+               type="com.choongang.univ.hospital.dto.HospReceiptDetailDto">
+        <id     property="id"        column="receipt_id"/>
+        <result property="dxId"      column="dx_id"/>
+        <result property="amount"    column="amount"/>
+        <result property="createdAt" column="receipt_created_at"/>
+        <association property="hospPaymentDto"
+                     resultMap="PersonalPaymentResultMap"
+                     column="receipt_id"/>
+    </resultMap>
+
+    <!-- 3. 진단(Dx) 매핑 -->
+    <resultMap id="PersonalDxDetailResultMap"
+               type="com.choongang.univ.hospital.dto.HospDxDetailDto">
+        <id     property="id"          column="dx_id"/>
+        <result property="ptId"        column="pt_id"/>
+        <result property="symptom"     column="dx_symptom"/>
+        <result property="history"     column="dx_history"/>
+        <result property="medication"  column="dx_medication"/>
+        <result property="temp"        column="dx_temp"/>
+        <result property="exam"        column="dx_exam"/>
+        <result property="judge"       column="dx_judge"/>
+        <result property="dx"          column="dx_dx"/>
+        <result property="followPlan"  column="dx_follow_plan"/>
+        <result property="guide"       column="dx_guide"/>
+        <result property="comment"     column="dx_comment"/>
+        <result property="createdAt"   column="dx_created_at"/>
+        <association property="hospReceiptDetailDto"
+                     resultMap="PersonalReceiptDetailResultMap"
+                     column="dx_id"/>
+    </resultMap>
+
+    <!-- 4. 접수(Pt) 매핑 -->
+    <resultMap id="PersonalPtDetailResultMap"
+               type="com.choongang.univ.hospital.dto.HospPtDetailDto">
+        <id     property="id"        column="pt_id"/>
+        <result property="isEnter"   column="is_enter"/>
+        <result property="isEr"      column="is_er"/>
+        <result property="createdAt" column="pt_created_at"/>
+        <result property="std_id"    column="std_id"/>
+        <result property="comment"   column="pt_comment"/>
+        <result property="temp"      column="pt_temp"/>
+        <association property="hospDxDetailDto"
+                     resultMap="PersonalDxDetailResultMap"
+                     column="pt_id"/>
+    </resultMap>
+
+    <!-- 5. selectPersonalSequence -->
+    <select id="selectPersonalSequence"
+            parameterType="java.time.LocalDate"
+            resultMap="PersonalPtDetailResultMap">
+        SELECT
+            pt.id            AS pt_id,
+            pt.is_enter      AS is_enter,
+            pt.is_er         AS is_er,
+            pt.created_at    AS pt_created_at,
+            pt.std_id        AS std_id,
+            pt.comment       AS pt_comment,
+            pt.temp          AS pt_temp,
+
+            dx.id            AS dx_id,
+            dx.pt_id         AS pt_id,
+            dx.symptom       AS dx_symptom,
+            dx.history       AS dx_history,
+            dx.medication    AS dx_medication,
+            dx.temp          AS dx_temp,
+            dx.exam          AS dx_exam,
+            dx.judge         AS dx_judge,
+            dx.dx            AS dx_dx,
+            dx.follow_plan   AS dx_follow_plan,
+            dx.guide         AS dx_guide,
+            dx.comment       AS dx_comment,
+            dx.created_at    AS dx_created_at,
+
+            rec.id           AS receipt_id,
+            rec.dx_id        AS dx_id,
+            rec.amount       AS amount,
+            rec.created_at   AS receipt_created_at,
+
+            pay.id           AS payment_id,
+            pay.receipt_id   AS receipt_id,
+            pay.method       AS method,
+            pay.created_at   AS payment_created_at
+
+        FROM hosp_pt pt
+                 LEFT JOIN hosp_dx      dx  ON dx.pt_id       = pt.id
+                 LEFT JOIN hosp_receipt rec ON rec.dx_id       = dx.id
+                 LEFT JOIN hosp_payment pay ON pay.receipt_id  = rec.id
+        WHERE DATE(pt.created_at) = #{date, jdbcType=DATE}
+        ORDER BY pt.created_at desc;
+    </select>
+
 </mapper>

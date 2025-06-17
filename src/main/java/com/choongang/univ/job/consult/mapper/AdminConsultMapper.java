@@ -24,4 +24,7 @@ public interface AdminConsultMapper {
 
     //상담 일지
     public List<Map<String, Object>> findAllconsultLogs();
+
+    //세부
+    public List<Map<String, Object>> findAllStudentConsultLogs(int requestId);
 }

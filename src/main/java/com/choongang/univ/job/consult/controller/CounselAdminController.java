@@ -73,7 +73,9 @@ public class CounselAdminController {
     }
 
     @RequestMapping("logDetail")
-    public String logDetail(){
+    public String logDetail(@RequestParam("requestId") int requestId, Model model){
+        List<Map<String, Object>> logDetailStudent = adminConsultService.getStudentLogsDetail(requestId);
+        model.addAttribute("studentLogs", logDetailStudent);
         return "job/consult/admin/logDetail";
     }
 }

@@ -1,7 +1,23 @@
 // DOMContentLoaded 시 initDatePicker 실행
 window.addEventListener('DOMContentLoaded', function () {
     initDatePicker();
+    personalSequence();
 });
+
+const personalSequence = function () {
+    fetch(`/api/hosp/exrelation/personalSequence`)
+        .then(response => response.json())
+        .then(list => {
+
+            const colPersonalSequenceListBox = document.getElementById('colPersonalSequenceListBox');
+            colPersonalSequenceListBox.innerHTML = '';
+
+            for (let personalSequence of list) {
+
+            }
+
+        });
+}
 
 // 달력 UI 생성 및 이벤트 바인딩
 const initDatePicker = function () {
@@ -18,12 +34,15 @@ const initDatePicker = function () {
     //   style="display:inline-block; width:auto; margin-left:0.5rem; background-color: rgb(223,225,229)"
     // >`;
     const picker = document.getElementById('datePicker');
-    // const ptStatusDate
+    const ptStatusDate = document.getElementById('ptStatusDate');
 
     // 기본값 오늘 날짜 세팅
     const today = new Date();
     picker.value = toInputValue(today);
-    // displayCol.innerText = toDisplayText(today);
+    ptStatusDate.innerText = '(' + toDisplayText(today) + ')';
+
+
+
 
     // 사용자가 날짜 선택 시 화면 갱신
     picker.addEventListener('change', function () {
@@ -31,6 +50,7 @@ const initDatePicker = function () {
         const [yy, mm, dd] = this.value.split('-').map(Number);
         const selected = new Date(yy, mm - 1, dd);
         // displayCol.innerText = toDisplayText(selected);
+        ptStatusDate.innerText = '(' + toDisplayText(selected) + ')';
 
         // ⚡ 필요 시 AJAX 재호출:
         // fetch(`/api/...?date=${this.value}`)

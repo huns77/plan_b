@@ -1,8 +1,6 @@
 package com.choongang.univ.barrierfree.rental.controller;
 
-import java.sql.Date;
 import java.time.LocalDate;
-import java.time.ZoneId;
 import java.util.List;
 import java.util.Map;
 
@@ -142,10 +140,12 @@ public class BarrierfreeRentalAdminController {
                 }
         }
 
-
-
         model.addAttribute("rentStudentList", rentStudentList);
 
+
+        // 대여 제한 내역
+        List<Map<String, Object>> penaltyList = barrierfreeRentalService.getPenaltyList();
+        model.addAttribute("penaltyList", penaltyList);
 
         return "barrierfree/rental/admin/rentalHistory";
     }
