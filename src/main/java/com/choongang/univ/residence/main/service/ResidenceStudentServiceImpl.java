@@ -6,6 +6,7 @@ import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.choongang.univ.residence.main.dto.ResidenceApplicationDto;
 import com.choongang.univ.residence.main.dto.ResidenceBuildingDto;
 import com.choongang.univ.residence.main.dto.ResidenceRoomTypeDto;
 import com.choongang.univ.residence.main.dto.ResidenceSpaceDto;
@@ -31,6 +32,10 @@ public class ResidenceStudentServiceImpl {
 
     public List<Map<String, Object>> getRoomsByBuildingIt(int buildingId) {
         return studentSqlMapper.findAllRoomsByBuildingId(buildingId);
+    }
+
+    public void createApplication(ResidenceApplicationDto residenceApplicationDto){
+        studentSqlMapper.createApplication(residenceApplicationDto);
     }
 
 }

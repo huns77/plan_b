@@ -1,5 +1,8 @@
 package com.choongang.univ.barrierfree.rental.controller;
 
+import java.sql.Date;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.Map;
 
@@ -7,6 +10,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
@@ -71,11 +76,7 @@ public class BarrierfreeRentalAdminController {
     }
 
 
-    // 보조기기 대여관리
-    @RequestMapping("rentalHistory")
-    public String rentalHistory() {
-        return "barrierfree/rental/admin/rentalHistory";
-    }
+
 
     // 카테고리별 페이지
     @RequestMapping("/equipmentCategory")
@@ -101,5 +102,61 @@ public class BarrierfreeRentalAdminController {
         System.out.println(reviewList);
         return "barrierfree/rental/admin/detailForEquipment";
     }
+
+    // 보조기기 대여관리
+    @RequestMapping("rentalHistory")
+    public String rentalHistory(Model model) {
+
+        // 대여중인 기기
+        List<Map<String, Object>> deviceList = barrierfreeRentalService.getCurrentRentalList();
+        LocalDate today = LocalDate.now();
+
+        for (Map<String, Object> item : deviceList) {
+            Object endDateObj = item.get("end_date");
+
+            if (endDateObj instanceof java.sql.Date) {
+                LocalDate endDate = ((java.sql.Date) endDateObj).toLocalDate();
+
+                if (endDate.isBefore(today)) {
+                    item.put("status", "연체");
+                } else {
+                    item.put("status", "대여중");
+                }
+            } else {
+                item.put("status", "날짜없음");
+            }
+        }
+        model.addAttribute("deviceList", deviceList);
+
+        // 대여중인 학생
+        List<Map<String, Object>> rentStudentList = barrierfreeRentalService.getCurrentRentalStudentList();
+            for (Map<String, Object> student : rentStudentList) {
+                Object startDateObj = student.get("start_date");
+                Object endDateObj = student.get("end_date");
+
+                if (startDateObj instanceof java.sql.Date) {
+                    student.put("start_date", ((java.sql.Date) startDateObj).toLocalDate());
+                }
+                if (endDateObj instanceof java.sql.Date) {
+                    student.put("end_date", ((java.sql.Date) endDateObj).toLocalDate());
+                }
+        }
+
+
+
+        model.addAttribute("rentStudentList", rentStudentList);
+
+
+        return "barrierfree/rental/admin/rentalHistory";
+    }
+
+    // 실제 반납일 update
+    @PostMapping("/rental/updateReturnedAt/{id}")
+    public String updateReturnedAt(@PathVariable("id") int rentalId) {
+        barrierfreeRentalService.updateReturnedAtDate(rentalId);
+        return "redirect:/admin/barrierFree/rentalHistory";
+    }
+
+
 
 }

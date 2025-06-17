@@ -1,6 +1,8 @@
 package com.choongang.univ.portal.auth.service;
 
 import com.choongang.univ.barrierfree.register.dto.BfRegisterDisabilityStudentDto;
+import com.choongang.univ.lifeedu.edu.dto.LeLecturerDto;
+import com.choongang.univ.lifeedu.edu.dto.LeStudentDto;
 import com.choongang.univ.portal.auth.mapper.MemberAuthSqlMapper;
 import com.choongang.univ.portal.dto.*;
 
@@ -43,5 +45,14 @@ public class MemberAuthServiceImpl implements MemberAuthService {
         return memberAuthSqlMapper.selectBfStdDtoByStudentDto(studentDto);
     }
 
+    @Override
+    public LeLecturerDto leLecturerInfoWithExRelLogin(ExRelationDto exRelationDto) {
+        return memberAuthSqlMapper.selectLeLecturerDtoByExRelDto(exRelationDto);
+    }
+
+    @Override
+    public LeStudentDto leStudentInfoWithExRelLogin(ExRelationDto exRelationDto) {
+        return memberAuthSqlMapper.selectLeStudentDtoByExRelDto(exRelationDto);
+    }
 }
 
