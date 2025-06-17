@@ -41,4 +41,8 @@ public class SeminarAdminServiceImpl {
     public List<InternshipSeminarDto> findSeminarLists(){
         return seminarAdminSqlMapper.findSeminarLists();
     }
+
+    public List<InternshipSeminarDto> searchoffSetSeminar(String keyWord){
+        return seminarAdminSqlMapper.searchoffSetSeminar(keyWord);
+    }
 }

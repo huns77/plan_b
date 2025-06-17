@@ -62,7 +62,7 @@ public class IdeaServiceImpl {
             IdeaCommentDto origin = ideaMapper.selectIdeaCommentById(ideaCommentDto.getCommentId());
             // 2. 로그인한 사용자가 작성자인 경우에만 삭제
             if(origin.getStudentId()== sessionStudentId) {
-                ideaMapper.deleteIdeaComment(sessionStudentId);
+                ideaMapper.deleteIdeaComment(ideaCommentDto.getCommentId());
             }else {
                 throw new RuntimeException("댓글 삭제 권한이 없습니다.");
             }

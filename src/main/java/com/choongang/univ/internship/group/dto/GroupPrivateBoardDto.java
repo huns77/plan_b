@@ -11,6 +11,7 @@ public class GroupPrivateBoardDto {
     private int groupId;
     private int studentId;
     private String content;
+    private int readCount;
     private LocalDate createdAt;
 
 }

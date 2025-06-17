@@ -18,7 +18,7 @@ import com.choongang.univ.lifeedu.market.service.LeMarketSupportArticleService;
 import jakarta.servlet.http.HttpSession;
 
 @Controller
-@RequestMapping("exRelation/lifeEduStudent/market/Support")
+@RequestMapping("exRelation/lifeEduStudent/market/support")
 public class LeMarketSupportController {
 
     @Autowired

@@ -33,9 +33,14 @@
 	</select>
 	<!-- 기관별 세미나 목록 조회-->
 	<select id="findSeminarByagencyId">
-		select s.*, r.room_name as roomName from isp_seminar s
-		left join isp_seminar_room r on s.seminar_room_id = r.id
-		where s.agency_id = #{agencyId} ORDER BY s.start_date DESC
+		SELECT s.*, r.room_name AS roomName,
+			(SELECT COUNT(*) 
+			FROM isp_seminar_application a 
+			WHERE a.seminar_id = s.id) AS applicationCount
+		FROM isp_seminar s
+		LEFT JOIN isp_seminar_room r ON s.seminar_room_id = r.id
+		WHERE s.agency_id = #{agencyId}
+		ORDER BY s.start_date DESC
 	</select>
 	<select id="seminarRoomCapacity">
 		select capacity from isp_seminar_room where id = #{id};
@@ -45,4 +50,7 @@
 		FROM isp_seminar
 		WHERE DATE(start_date) = #{date}
 	</select>
+    <select id="findCountSeminarStudent" resultType="int">
+    select count(*) from isp_seminar_application where seminar_id = #{seminarId};
+    </select> 
 </mapper>
