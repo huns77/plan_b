@@ -6,8 +6,6 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.RequestMapping;
 
 import com.choongang.univ.internship.group.internal.Service.InternalServiceImpl;
-import com.choongang.univ.internship.group.recruit.service.GroupMemberServiceImpl;
-import com.choongang.univ.internship.group.recruit.service.GroupServiceImpl;
 import com.choongang.univ.portal.dto.StudentDto;
 
 import jakarta.servlet.http.HttpSession;
@@ -18,13 +16,6 @@ public class InternalController {
 
     @Autowired
     private InternalServiceImpl internalServiceImpl;
-
-    @Autowired
-    private GroupServiceImpl groupServiceImpl;
-
-    @Autowired
-    private GroupMemberServiceImpl groupMemberServiceImpl;
-
     
 
     @RequestMapping("GroupList")

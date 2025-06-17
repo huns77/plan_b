@@ -35,6 +35,11 @@ public class HospExRelRestController {
         return hospExRelService.getPersonalChart(stdId);
     }
 
+    @GetMapping("/personalSequence")
+    public List<HospPtDetailDto> showPersonalSequence() {
+        return hospExRelService.getPersonalSequence("2025-06-17");
+    }
+
     @RequestMapping("/enteringPt")
     public Map<String, Object> enteringPt(
             @RequestParam("ptId") int ptId

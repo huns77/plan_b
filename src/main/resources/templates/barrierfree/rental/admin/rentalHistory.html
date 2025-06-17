@@ -153,7 +153,6 @@
                                             </tr>
                                         </thead>
                                         <tbody>
-                                            <!-- 여기에 Thymeleaf로 반복문 돌려서 데이터 뿌려주면 됨 -->
                                             <tr th:each="rental : ${deviceList}">
                                                 <td>
                                                     <span class="badge bg-primary" th:if="${rental.status == '대여중'}">대여중</span>
@@ -187,7 +186,7 @@
     
                             <!-- 대여중인 학생 -->
                             <div class="tab-pane fade" id="student-tab-pane" role="tabpanel" aria-labelledby="student-tab" tabindex="0">
-                                <p class="mb-0">기기를 대여 중인 학생 목록</p><br>
+                                <p class="mb-0">현재 대여중인 학생 목록</p><br>
                                     <table class="table table-bordered text-center align-middle">
                                         <thead class="table-light">
                                             <tr>
@@ -228,8 +227,39 @@
     
                             <!-- 대여제한 관리 -->
                             <div class="tab-pane fade" id="penalty-tab-pane" role="tabpanel" aria-labelledby="penalty-tab" tabindex="0">
-                                <p class="mb-0">연체 및 제재자 관리 목록</p>
-                                <!-- 여기에 테이블 삽입 -->
+                                <p class="mb-0">대여 제한학생 관리 목록</p><br>
+                                    <table class="table table-bordered text-center align-middle">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th>상태</th>
+                                                <th>학과</th>
+                                                <th>학번</th>
+                                                <th>이름</th>
+                                                <th>전화번호</th>
+                                                <th>제재 시작일</th>
+                                                <th>제재 종료일</th>
+                                                <th>사유</th>
+                                                <th>누적 제한 횟수</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr th:each="student : ${penaltyList}">
+                                                <td>
+                                                    <span class="badge bg-danger" th:if="${student.status == '제한중'}">대여제한</span>
+                                                    <span class="badge bg-secondary" th:if="${student.status == '종료'}">종료</span>
+                                                </td>
+                                                <td th:text="${student.department_name}">학과</td>
+                                                <td th:text="${student.student_no}">학번</td>
+                                                <td th:text="${student.student_name}">이름</td>
+                                                <td th:text="${student.phone}">전화번호</td>
+                                                <td th:text="${#dates.format(student.restrict_start, 'yyyy-MM-dd')}">제재시작일</td>
+                                                <td th:text="${#dates.format(student.restrict_end, 'yyyy-MM-dd')}">제재종료일</td>
+                                                <td th:text="${student.reason}">사유</td>
+                                                <td th:text="${student.penalty_order}">제재횟수</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+
                             </div>
                         </div>
                         
