@@ -1,5 +1,8 @@
 package com.choongang.univ.barrierfree.rental.controller;
 
+import java.sql.Date;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.Map;
 
@@ -71,11 +74,7 @@ public class BarrierfreeRentalAdminController {
     }
 
 
-    // 보조기기 대여관리
-    @RequestMapping("rentalHistory")
-    public String rentalHistory() {
-        return "barrierfree/rental/admin/rentalHistory";
-    }
+
 
     // 카테고리별 페이지
     @RequestMapping("/equipmentCategory")
@@ -101,5 +100,34 @@ public class BarrierfreeRentalAdminController {
         System.out.println(reviewList);
         return "barrierfree/rental/admin/detailForEquipment";
     }
+
+    // 보조기기 대여관리
+    @RequestMapping("rentalHistory")
+    public String rentalHistory(Model model) {
+
+        List<Map<String, Object>> deviceList = barrierfreeRentalService.getCurrentRentalList();
+        LocalDate today = LocalDate.now();
+
+        for (Map<String, Object> item : deviceList) {
+            Object endDateObj = item.get("end_date");
+
+            if (endDateObj instanceof java.sql.Date) {
+                LocalDate endDate = ((java.sql.Date) endDateObj).toLocalDate();
+
+                if (endDate.isBefore(today)) {
+                    item.put("status", "연체");
+                } else {
+                    item.put("status", "대여중");
+                }
+            } else {
+                item.put("status", "날짜없음");
+            }
+        }
+
+        model.addAttribute("deviceList", deviceList);
+        return "barrierfree/rental/admin/rentalHistory";
+    }
+
+
 
 }
