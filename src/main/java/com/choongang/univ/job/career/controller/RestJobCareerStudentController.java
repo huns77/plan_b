@@ -48,7 +48,7 @@ public class RestJobCareerStudentController {
         @RequestParam("recruitmentId") int recruitmentId
     ) {
         Map<String, Object> map = jobCareerStudentService.findResumeTitleAndRecruitmentTitle(resumeId, recruitmentId);
-        System.out.println(map);
+        // System.out.println(map);
         return map;
     }
 
@@ -60,12 +60,19 @@ public class RestJobCareerStudentController {
         Map<String, Object> map = new HashMap<>();
         jobCareerStudentService.registerApplication(resumeId, recruitmentId);
         map.put("result", "success");
-        System.out.println(map);
+        // System.out.println(map);
         return map;
     }
 
 
-
+    @RequestMapping("recruitmentDetailPage")
+    public Map<String, Object> recruitmentDetailPage(
+        @RequestParam("recruitmentId") int recruitmentId
+    ) {
+        Map<String,Object> map = jobCareerStudentService.findRecruitmentDetailInfoById(recruitmentId);
+        // System.out.println(map);
+        return map;
+    }
 
 
 
