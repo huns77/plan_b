@@ -78,4 +78,12 @@ public class CounselAdminController {
         model.addAttribute("studentLogs", logDetailStudent);
         return "job/consult/admin/logDetail";
     }
+
+    @RequestMapping("feedbackDetail")
+    public String feedbackDetail(@RequestParam("requestId") int requestId, Model model){
+        String feedback = adminConsultService.getStudentFeedback(requestId);
+        model.addAttribute("studentFeedback", feedback != null ? feedback : "학생 피드백 없음");
+        System.out.println("피드백 값 확인: " + feedback);
+        return "job/consult/admin/logDetail";
+    }
 }
