@@ -93,6 +93,11 @@ public class InternshipServiceImpl {
         return internshipSqlMapper.getInternByStudentIdAndRecruitId(studentId, recruitId);
     }
 
+    // 점수줬는지 확인
+    public int isItScore(int recruitId, int studentId){
+        return internshipSqlMapper.IsInputScoreByRecruitIdAndStudentId(recruitId, studentId);
+    }
+
 
 
 

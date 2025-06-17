@@ -45,6 +45,17 @@
         </where>
     </select>
 
+    <update id="updateFeedbackTitleAndContent" parameterType="com.choongang.univ.barrierfree.community.feedback.dto.BarrierfreeFeedbackDto">
+        UPDATE bf_feedback
+        SET title = #{title}, content = #{content}
+        WHERE id = #{id}
+    </update>
+
+    <!-- 일반 학생 이름 조회 -->
+    <select id="findStudentById" parameterType="int" resultType="com.choongang.univ.portal.dto.StudentDto">
+        SELECT * FROM student WHERE id = #{id}
+    </select>
+
     <select id="findFeedbackById" resultType="com.choongang.univ.barrierfree.community.feedback.dto.BarrierfreeFeedbackDto">
         SELECT * FROM bf_feedback bf
         WHERE bf.id = #{id}
@@ -68,5 +79,38 @@
         SELECT * FROM bf_feedback_attachment
         WHERE feedback_id = #{feedbackId}
     </select>
+
+    <select id="existsAnswerByFeedbackId" resultType="boolean">
+    SELECT EXISTS (
+        SELECT 1
+        FROM bf_answer
+        WHERE feedback_id = #{feedbackId}
+    )
+    </select>
+
+    <select id="selectAnswerByFeedbackId" parameterType="int" resultType="com.choongang.univ.barrierfree.community.feedback.dto.BarrierfreeFeedbackAnswer">
+        SELECT *
+        FROM bf_answer
+        WHERE feedback_id = #{feedbackId}
+    </select>
+
+    <insert id="insertAnswer" parameterType="com.choongang.univ.barrierfree.community.feedback.dto.BarrierfreeFeedbackAnswer">
+        INSERT INTO bf_answer (feedback_id, content, created_at)
+        VALUES (#{feedbackId}, #{content}, NOW())
+    </insert>
+
+    <delete id="deleteAnswerById" parameterType="int">
+        DELETE FROM bf_answer WHERE id = #{answerId}
+    </delete>
+
+    <update id="updateAnswer" parameterType="com.choongang.univ.barrierfree.community.feedback.dto.BarrierfreeFeedbackAnswer">
+        UPDATE bf_answer
+        SET content = #{content}, created_at = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteFeedback" parameterType="int">
+        DELETE FROM bf_feedback WHERE id = #{id}
+    </delete>
 
 </mapper>

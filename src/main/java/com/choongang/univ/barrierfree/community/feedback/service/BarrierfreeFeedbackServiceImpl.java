@@ -16,10 +16,10 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.choongang.univ.barrierfree.community.feedback.dto.BarrierfreeFeedbackAnswer;
 import com.choongang.univ.barrierfree.community.feedback.dto.BarrierfreeFeedbackDto;
 import com.choongang.univ.barrierfree.community.feedback.dto.FeedbackAttachmentDto;
 import com.choongang.univ.barrierfree.community.feedback.mapper.BarrierfreeFeedbackSqlMapper;
-import com.choongang.univ.barrierfree.register.dto.BfRegisterDisabilityStudentDto;
 import com.choongang.univ.portal.dto.StudentDto;
 
 import net.coobird.thumbnailator.Thumbnails;
@@ -34,14 +34,20 @@ public class BarrierfreeFeedbackServiceImpl {
 
     public List<Map<String, Object>> getFeedbackListPage(int offset, int limit, String searchOption,
             String searchWord) {
-            List<Map<String, Object>> dataList = new ArrayList<>();
-            List<BarrierfreeFeedbackDto> feedbackDtoList = feedbackSqlMapper.selectFeedbackListPage(offset, limit, searchOption, searchWord);
+        List<Map<String, Object>> dataList = new ArrayList<>();
+        List<BarrierfreeFeedbackDto> feedbackDtoList = feedbackSqlMapper.selectFeedbackListPage(offset, limit,
+                searchOption, searchWord);
 
-            for(BarrierfreeFeedbackDto feedbackDto : feedbackDtoList) {
-                Map<String, Object> map = new HashMap<>();
-                BfRegisterDisabilityStudentDto studentDto = feedbackSqlMapper.findStudentById(feedbackDto.getStudentId());
-                map.put("studentDto", studentDto);
-                map.put("feedbackDto", feedbackDto);
+        for (BarrierfreeFeedbackDto feedbackDto : feedbackDtoList) {
+            Map<String, Object> map = new HashMap<>();
+            boolean isAnswered = feedbackSqlMapper.existsAnswerByFeedbackId(feedbackDto.getId());
+
+            StudentDto student = feedbackSqlMapper.findStudentById(feedbackDto.getStudentId());
+
+            map.put("studentName", student != null ? student.getName() : "알 수 없음");
+            map.put("feedbackDto", feedbackDto);
+            map.put("isAnswered", isAnswered); // true/false
+
             dataList.add(map);
         }
 
@@ -55,17 +61,13 @@ public class BarrierfreeFeedbackServiceImpl {
     public void registerFeedbackWithAttachments(BarrierfreeFeedbackDto feedbackDto, List<MultipartFile> files)
             throws IOException {
 
-        System.out.println(">>> registerFeedbackWithAttachments 호출됨");
-        System.out.println("DTO: " + feedbackDto);
-
-        feedbackSqlMapper.insertFeedback(feedbackDto); // 글 저장 → id 생성됨
+        feedbackSqlMapper.insertFeedback(feedbackDto);
 
         for (MultipartFile file : files) {
             if (!file.isEmpty()) {
                 String savedFileName = saveFile(file.getBytes(), file.getOriginalFilename(), feedbackDto.getId());
                 String relativePath = "feedback/" + feedbackDto.getId() + "/" + savedFileName;
 
-                // 첨부파일 DTO 생성 및 insert
                 FeedbackAttachmentDto attachDto = new FeedbackAttachmentDto();
                 attachDto.setFeedbackId(feedbackDto.getId());
                 attachDto.setFilePath(relativePath);
@@ -79,6 +81,10 @@ public class BarrierfreeFeedbackServiceImpl {
     public BarrierfreeFeedbackDto getFeedback(int id) {
 
         return feedbackSqlMapper.findFeedbackById(id);
+    }
+
+    public void updateFeedbackTitleAndContent(BarrierfreeFeedbackDto dto) {
+        feedbackSqlMapper.updateFeedbackTitleAndContent(dto);
     }
 
     private String saveFile(byte[] buffer, String originalFilename, int feedbackId) {
@@ -107,4 +113,29 @@ public class BarrierfreeFeedbackServiceImpl {
     public List<FeedbackAttachmentDto> getAttachmentsByFeedbackId(int feedbackId) {
         return feedbackSqlMapper.selectAttachmentsByFeedbackId(feedbackId);
     }
+
+    public BarrierfreeFeedbackAnswer getAnswerByFeedbackId(int feedbackId) {
+        return feedbackSqlMapper.selectAnswerByFeedbackId(feedbackId);
+    }
+
+    public void registerAnswer(BarrierfreeFeedbackAnswer answerDto) {
+        feedbackSqlMapper.insertAnswer(answerDto);
+    }
+
+    public void deleteAnswer(int answerId) {
+        feedbackSqlMapper.deleteAnswerById(answerId);
+    }
+
+    public void updateAnswer(BarrierfreeFeedbackAnswer answerDto) {
+        feedbackSqlMapper.updateAnswer(answerDto);
+    }
+
+    public StudentDto getStudentById(int studentId) {
+        return feedbackSqlMapper.findStudentById(studentId);
+    }
+
+    public void deleteFeedbackById(int id) {
+        feedbackSqlMapper.deleteFeedback(id);
+    }
+
 }

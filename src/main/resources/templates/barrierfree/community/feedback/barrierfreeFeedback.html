@@ -78,20 +78,31 @@
                             </tr>
                         </thead>
                         <tbody class="table-group-divider">
-                            <tr th:each="item : ${feedbackList}">
-                                <td th:text="${item.id}"></td>
-                                <td th:text="${item.categoryId == 1 ? '문의' : (item.categoryId == 2 ? '건의' : '기타')}">
+                            <tr th:each="feedbackData : ${feedbackList}">
+                                <td th:text="${feedbackData.feedbackDto.id}"></td>
+                                <td
+                                    th:text="${feedbackData.feedbackDto.categoryId == 1 ? '문의' : (feedbackData.feedbackDto.categoryId == 2 ? '건의' : '기타')}">
                                 </td>
                                 <td>
-                                    <span th:text="'비밀글 입니다.'"></span>
+                                    <!-- 비밀글일 경우 제목을 링크가 아닌 그냥 텍스트로 표시 -->
+                                    <span th:if="${feedbackData.isOwnPost}">
+                                        <a th:href="@{|/barrierFree/readFeedback?id=${feedbackData.feedbackDto.id}|}"
+                                            th:text="${feedbackData.feedbackDto.title}"
+                                            th:title="${feedbackData.feedbackDto.title}"></a>
+                                    </span>
+                                    <!-- 비밀글일 경우 텍스트만 표시 -->
+                                    <span th:if="${!feedbackData.isOwnPost}">
+                                        비밀글 입니다.
+                                    </span>
                                 </td>
-                                <td th:text="${#temporals.format(item.createdAt, 'yyyy-MM-dd')}"></td>
+                                <td th:text="${#temporals.format(feedbackData.feedbackDto.createdAt, 'yyyy-MM-dd')}">
+                                </td>
                             </tr>
                         </tbody>
                     </table>
 
                     <!-- 글쓰기 버튼 -->
-                    <div class="text-end mb-2">
+                    <div class="text-end mb-2" th:if="${session.studentLoginInfo != null}">
                         <a class="btn btn-primary" href="/barrierFree/writeFeedback">글쓰기</a>
                     </div>
 
@@ -100,20 +111,20 @@
                         <nav aria-label="Page navigation">
                             <ul class="pagination my-0">
                                 <!-- 이전 -->
-                                <li class="page-item" th:classappend="${currentPage <= 1} ? 'disabled'">
+                                <li class="page-feedbackData" th:classappend="${currentPage <= 1} ? 'disabled'">
                                     <a class="page-link"
                                         th:href="|/barrierFree/feedback?page=${currentPage - 1}${searchQuery}|">&lt;</a>
                                 </li>
 
                                 <!-- 숫자 -->
-                                <li th:each="i : ${#numbers.sequence(startPage, endPage)}" class="page-item"
+                                <li th:each="i : ${#numbers.sequence(startPage, endPage)}" class="page-feedbackData"
                                     th:classappend="${currentPage == i} ? 'active'">
                                     <a class="page-link" th:text="${i}"
                                         th:href="|/barrierFree/feedback?page=${i}${searchQuery}|"></a>
                                 </li>
 
                                 <!-- 다음 -->
-                                <li class="page-item" th:classappend="${currentPage >= lastPage} ? 'disabled'">
+                                <li class="page-feedbackData" th:classappend="${currentPage >= lastPage} ? 'disabled'">
                                     <a class="page-link"
                                         th:href="|/barrierFree/feedback?page=${currentPage + 1}${searchQuery}|">&gt;</a>
                                 </li>

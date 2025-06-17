@@ -1,17 +1,14 @@
-package com.choongang.univ.barrierfree.linku.dto;
+package com.choongang.univ.barrierfree.community.feedback.dto;
 
 import java.time.LocalDateTime;
 
 import lombok.Data;
 
 @Data
-public class LinkuAnnouncementDto {
-
+public class BarrierfreeFeedbackAnswer {
     private int id;
     private int adminId;
-    private String title;
+    private int feedbackId;
     private String content;
-    private int readCount;
     private LocalDateTime createdAt;
-
 }

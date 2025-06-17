@@ -8,11 +8,14 @@ import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import com.choongang.univ.barrierfree.community.feedback.dto.BarrierfreeFeedbackAnswer;
 import com.choongang.univ.barrierfree.community.feedback.dto.BarrierfreeFeedbackDto;
 import com.choongang.univ.barrierfree.community.feedback.service.BarrierfreeFeedbackServiceImpl;
+import com.choongang.univ.portal.dto.StudentDto;
 
 @Controller
 @RequestMapping("admin/barrierFree")
@@ -60,15 +63,44 @@ public class BarrierfreeFeedbackManagement {
     }
 
     @RequestMapping("readFeedback")
-        public String readNotice(Model model, 
-            @RequestParam("id") int id
-        ) {
+    public String readNotice(Model model,
+            @RequestParam("id") int id) {
 
         BarrierfreeFeedbackDto feedbackData = feedbackService.getFeedback(id);
+        BarrierfreeFeedbackAnswer answerData = feedbackService.getAnswerByFeedbackId(id);
+        
+        StudentDto student = feedbackService.getStudentById(feedbackData.getStudentId());
 
         model.addAttribute("feedbackData", feedbackData);
+        model.addAttribute("answer", answerData); // null일 수도 있다
+        model.addAttribute("writerName", student != null ? student.getName() : "알 수 없음");
 
         return "barrierfree/community/admin/readFeedback";
+    }
+
+    @RequestMapping("writeAnswer")
+    public String writeAnswer(@RequestParam("feedbackId") int feedbackId,
+            @RequestParam("content") String content) {
+        BarrierfreeFeedbackAnswer answerDto = new BarrierfreeFeedbackAnswer();
+        answerDto.setFeedbackId(feedbackId);
+        answerDto.setContent(content);
+
+        feedbackService.registerAnswer(answerDto);
+
+        return "redirect:/admin/barrierFree/readFeedback?id=" + feedbackId;
+    }
+
+    @RequestMapping("deleteAnswer")
+    public String deleteAnswer(@RequestParam("id") int answerId, @RequestParam("feedbackId") int feedbackId) {
+        feedbackService.deleteAnswer(answerId);
+        return "redirect:/admin/barrierFree/readFeedback?id=" + feedbackId;
+    }
+
+    @RequestMapping("updateAnswer")
+    public String updateAnswer(@ModelAttribute BarrierfreeFeedbackAnswer answerDto,
+            @RequestParam("feedbackId") int feedbackId) {
+        feedbackService.updateAnswer(answerDto);
+        return "redirect:/admin/barrierFree/readFeedback?id=" + feedbackId;
     }
 
 }

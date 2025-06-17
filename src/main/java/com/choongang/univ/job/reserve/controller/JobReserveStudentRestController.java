@@ -14,6 +14,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.choongang.univ.job.reserve.service.JobReserveServiceImpl;
+import com.choongang.univ.portal.dto.StudentDto;
+
+import jakarta.servlet.http.HttpSession;
 
 @RestController
 @RequestMapping("api/job/reserve/student")
@@ -60,5 +63,12 @@ public class JobReserveStudentRestController {
         return ResponseEntity.ok(Map.of("result", "ok"));
     }
 
+    @RequestMapping("sessionCheck")
+    public Map<String, Object> sessionCheck(HttpSession session) {
+        StudentDto dto = (StudentDto) session.getAttribute("studentLoginInfo");
+        return (dto != null)
+            ? Map.of("login", true)
+            : Map.of("login", false);
+    }
         
 }

@@ -40,7 +40,7 @@
                 <div>
                     <div class="d-flex justify-content-between align-items-center mb-3">
                         <h4>강의 목록</h4>
-                        <button class="btn btn-primary" id="btnOpenLectureRegister">
+                        <button class="btn btn-outline-dark" id="btnOpenLectureRegister">
                             <i class="bi bi-plus-circle"></i> 강의 등록
                         </button>
                     </div>
@@ -299,15 +299,20 @@
                     lectureRegisterModal.show();
                 });
 
-                // 분반 및 시간 입력 UI 추가 함수
                 function createSectionInput(index) {
                     return `
                     <div class="border rounded p-3 mb-3 section-block" data-index="${index}">
                         <div class="d-flex justify-content-between align-items-center mb-2">
                             <h6>분반 #${index + 1}</h6>
-                            <button type="button" class="btn btn-sm btn-danger btnRemoveSection"><i class="bi bi-trash"></i> 삭제</button>
+                            <button type="button" class="btn btn-sm btn-danger btnRemoveSection">
+                                <i class="bi bi-trash"></i> 삭제
+                            </button>
                         </div>
                         <div class="row g-3 mb-2">
+                            <div class="col-md-4">
+                                <label class="form-label">분류</label>
+                                <input type="text" name="sections[${index}].classification" class="form-control" required />
+                            </div>
                             <div class="col-md-4">
                                 <label class="form-label">최대 수강 인원</label>
                                 <input type="number" name="sections[${index}].maxEnrollment" class="form-control" min="1" required />
@@ -316,11 +321,13 @@
                                 <label class="form-label">총 차시</label>
                                 <input type="number" name="sections[${index}].totalSession" class="form-control" min="1" required />
                             </div>
-                            <div class="col-md-4">
+                        </div>
+                        <div class="row g-3 mb-2">
+                            <div class="col-md-6">
                                 <label class="form-label">시작일</label>
                                 <input type="date" name="sections[${index}].startDate" class="form-control" required />
                             </div>
-                            <div class="col-md-4">
+                            <div class="col-md-6">
                                 <label class="form-label">종료일</label>
                                 <input type="date" name="sections[${index}].endDate" class="form-control" required />
                             </div>
@@ -335,6 +342,7 @@
                     </div>
                     `;
                 }
+
 
                 // 시간 입력 UI 추가 함수
                 function createTimeInput(sectionIndex, timeIndex) {
@@ -479,11 +487,12 @@
                                 const $elem = $(elem);
                                 sections.push({
                                     lectureId: lectureId,
+                                    classification: $elem.find(`[name="sections[${i}].classification"]`).val(),
                                     maxEnrollment: $elem.find(`[name="sections[${i}].maxEnrollment"]`).val(),
                                     startDate: $elem.find(`[name="sections[${i}].startDate"]`).val(),
                                     endDate: $elem.find(`[name="sections[${i}].endDate"]`).val(),
                                     totalSession: $elem.find(`[name="sections[${i}].totalSession"]`).val(),
-                                    times: []  // 시간은 나중에 따로 보낼거임
+                                    times: []
                                 });
                             });
 
