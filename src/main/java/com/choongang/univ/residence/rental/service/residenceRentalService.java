@@ -269,27 +269,27 @@ public class residenceRentalService {
                     : "날짜 없음";
             // 수리 시간
             Timestamp repairAtTs = (Timestamp) row.get("repair_at");
-            String repairAt = lostAtTs != null
+            String repairAt = repairAtTs != null
                     ? repairAtTs.toLocalDateTime().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"))
                     : "날짜 없음";
             // 수리 시간
             Timestamp returnAtTs = (Timestamp) row.get("return_at");
-            String returnAt = lostAtTs != null
+            String returnAt = returnAtTs != null
                     ? returnAtTs.toLocalDateTime().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"))
                     : "날짜 없음";
             String repairMemo = row.get("repair_memo") != null ? (String) row.get("repair_memo") : "수리 내역 없음";
             if(lostAtTs != null){
                 map.put("status", "분실");
                 map.put("lostAt", lostAt);
-            }else if(repairAt != null){
-                map.put("repairAt", repairAt);
+            }else if(repairAtTs != null){
                 if(repairMemo!= null){
                     map.put("status", "수리 완료");
+                    map.put("repairAt", repairAt);
                 }else{
                     map.put("status", "수리 중");
+                    map.put("repairAt", repairAt);
                 }
-                map.put("status", "수리");
-            }else if(returnAt != null){
+            }else if(returnAtTs != null){
                 map.put("status", "반납 완료");
                 map.put("returnAt", returnAt);
             }else{
