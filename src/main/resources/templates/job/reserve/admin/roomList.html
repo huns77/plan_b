@@ -60,44 +60,53 @@
     </style>
 
         <script>
-        document.addEventListener("DOMContentLoaded", () => {
-            // 🔹 최초 로딩 시 기본 목록 + 페이징 처리
-            loadRoomList();
 
-            // 🔹 셀렉트 박스 연동 (단과대 → 건물 → 강의실)
-            const collegeFilter = document.getElementById("collegeFilter");
-            const buildingFilter = document.getElementById("buildingFilter");
-            const roomFilter = document.getElementById("roomFilter");
+function openRoomModal(roomId) {
+  const modal = new bootstrap.Modal(document.getElementById("editRoomModal"));
+  modal.show();
+}            
+    document.addEventListener("DOMContentLoaded", () => {
+        // 🔹 최초 로딩 시 기본 목록 + 페이징 처리
+        loadRoomList();
 
-            collegeFilter.addEventListener("change", function () {
-            fetch(`/api/job/reserve/admin/getBuildings?collegeId=${this.value}`)
-                .then(res => res.json())
-                .then(data => {
-                buildingFilter.innerHTML = '<option value="">건물 선택</option>';
-                roomFilter.innerHTML = '<option value="">강의실 선택</option>';
-                data.forEach(building => {
-                    const opt = document.createElement("option");
-                    opt.value = building.id;
-                    opt.textContent = building.name;
-                    buildingFilter.appendChild(opt);
-                });
-                });
+        // 🔹 셀렉트 박스 연동 (단과대 → 건물 → 강의실)
+        const collegeFilter = document.getElementById("collegeFilter");
+        const buildingFilter = document.getElementById("buildingFilter");
+        const roomFilter = document.getElementById("roomFilter");
+
+        collegeFilter.addEventListener("change", function () {
+        fetch(`/api/job/reserve/admin/getBuildings?collegeId=${this.value}`)
+            .then(res => res.json())
+            .then(data => {
+            buildingFilter.innerHTML = '<option value="">건물 선택</option>';
+            roomFilter.innerHTML = '<option value="">강의실 선택</option>';
+            data.forEach(building => {
+                const opt = document.createElement("option");
+                opt.value = building.id;
+                opt.textContent = building.name;
+                buildingFilter.appendChild(opt);
             });
-
-            buildingFilter.addEventListener("change", function ()  {
-            fetch(`/api/job/reserve/admin/getRooms?buildingId=${this.value}`)
-                .then(res => res.json())
-                .then(data => {
-                roomFilter.innerHTML = '<option value="">강의실 선택</option>';
-                data.forEach(room => {
-                    const opt = document.createElement("option");
-                    opt.value = room.id;
-                    opt.textContent = room.name;
-                    roomFilter.appendChild(opt);
-                });
-                });
             });
         });
+
+        buildingFilter.addEventListener("change", function ()  {
+        fetch(`/api/job/reserve/admin/getRooms?buildingId=${this.value}`)
+            .then(res => res.json())
+            .then(data => {
+            roomFilter.innerHTML = '<option value="">강의실 선택</option>';
+            data.forEach(room => {
+                const opt = document.createElement("option");
+                opt.value = room.id;
+                opt.textContent = room.name;
+                roomFilter.appendChild(opt);
+            });
+            });
+        });
+
+        
+    });
+
+
 
 
         let filteredData = [];
@@ -145,7 +154,7 @@
                         <div class="col-2">${room.capacity}</div>
                         <div class="col-2">${room.room_floor}</div>
                         <div class="col-1">
-                            <a href="/admin/room/edit?id=${room.id}" class="btn btn-sm no-radius" style=" background-color: #4a5a87; border: 1px solid #3c4a6b;color:#ffffff;">관리</a>
+                            <a href="#" onclick="openRoomModal(${room.id}); return false;" class="btn btn-sm no-radius"style="background-color: #4a5a87; border: 1px solid #3c4a6b; color:#ffffff;">관리</a>
                         </div>
                     </div>
                 `;
@@ -191,7 +200,7 @@
                                 <div class="col-2">${room.capacity || ''}</div>
                                 <div class="col-2">${room.room_floor || ''}</div>
                                 <div class="col-1">
-                                    <a href="/admin/room/edit?id=${room.id}" class="btn btn-sm no-radius" style=" background-color: #4a5a87; border: 1px solid #3c4a6b;color:#ffffff;">관리</a>
+                                    <a href="#" onclick="openRoomModal(${room.id}); return false;" class="btn btn-sm no-radius"style="background-color: #4a5a87; border: 1px solid #3c4a6b; color:#ffffff;">관리</a>
                                 </div>
                             </div>
                         `;
@@ -398,6 +407,42 @@ function renderFilteredPagination() {
                         <div class="col-12 text-end mt-3">
                         <a href="/job/reserve/admin/registerPage" class="btn btn-primary no-radius" style="background-color: #4a5a87;">강의실등록</a>
                         </div>                        
+
+
+<!-- #1 -->
+ <!-- 모달: 페이지 하단 아무 곳에 추가 modal-lg = 넓은창 -->
+<!-- <div class="modal fade" id="editRoomModal" tabindex="-1" aria-labelledby="editRoomLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="editRoomLabel">강의실 정보 수정</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
+      </div>
+      <div class="modal-body" id="editRoomModalBody">
+        로딩 중...
+      </div>
+    </div>
+  </div>
+</div> -->
+
+<div class="modal fade" id="editRoomModal" tabindex="-1" aria-labelledby="editRoomLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">강의실 작업 선택</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
+      </div>
+      <div class="modal-body text-center">
+        <p class="fw-bold mb-4">원하는 작업을 선택하세요</p>
+        <div class="d-grid gap-2">
+          <button class="btn btn-outline-primary" id="modalEditBtn">✏️ 수정</button>
+          <button class="btn btn-outline-danger" id="modalDeleteBtn">🗑 삭제</button>
+          <button class="btn btn-outline-success" id="modalManageBtn">🛠 관리</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
 
                 <!-- 끝끝 -->
             </div>
