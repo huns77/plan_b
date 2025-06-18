@@ -45,12 +45,12 @@ public class ResidenceStudentController {
     public String residenceStudentReadBuildingPage(Model model) {
 
         List<ResidenceBuildingDto> buildingList = residenceStudentService.getBuildings();
+        List<ResidenceRoomByBuildingDto> totalList = new ArrayList<>();
 
         for(ResidenceBuildingDto building : buildingList){
             int buildingId = building.getId();
             List<ResidenceRoomDto> roomList = residenceStudentService.getAllRoomsByBuildingId(buildingId);
             int totalStudentByBuilding = 0;
-            List<ResidenceRoomByBuildingDto> totalList = new ArrayList<>();
 
 
             ResidenceRoomByBuildingDto residenceRoomByBuildingDto = new ResidenceRoomByBuildingDto();
@@ -74,6 +74,7 @@ public class ResidenceStudentController {
         
         model.addAttribute("buildingList", buildingList);
 
+        model.addAttribute("totalList", totalList);
 
         return "residence/student/residenceStudentReadBuildingPage";
     }
