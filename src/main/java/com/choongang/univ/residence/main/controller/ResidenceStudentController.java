@@ -155,5 +155,13 @@ public class ResidenceStudentController {
         return "redirect:/residence/student/residenceStudentMyPage";
     }
 
+    @RequestMapping("residenceStudentRoomAssignmentPage")
+    public String residenceStudentRoomAssignmentPage(HttpSession session, Model model) {
+        StudentDto student = (StudentDto) session.getAttribute("studentLoginInfo");
+        List<Map<String, Object>> assignments = residenceStudentService.getRoomAssignments(student.getId());
 
+        model.addAttribute("assignments", assignments);
+
+        return "residence/student/residenceStudentRoomAssignmentPage";
+    }
 }
