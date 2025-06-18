@@ -34,9 +34,11 @@ public class ResidenceStudentController {
     }
 
     @RequestMapping("residenceStudentReadBuildingPage")
-    public String residenceStudentReadBuildingPage() {
+    public String residenceStudentReadBuildingPage(Model model) {
 
         List<ResidenceBuildingDto> buildingList = residenceStudentService.getBuildings();
+
+        model.addAttribute("buildingList", buildingList);
 
 
         return "residence/student/residenceStudentReadBuildingPage";
