@@ -22,8 +22,8 @@ public class LeFundingParticipantController {
 
     @RequestMapping("/detail/{fundingId}/participants")
     public String showParticipantTab(@PathVariable("fundingId") int fundingId, Model model) {
-    List<Map<String, Object>> participantList = leFundingParticipantService.getParticipantsByFundingId(fundingId);
-    model.addAttribute("participantList", participantList);  // ← 모델에 등록
-    return "lifeedu/funding/tab/tab-participants";           // ← html 파일로 이동
+        List<Map<String, Object>> participantList = leFundingParticipantService.getParticipantsByFundingId(fundingId);
+        model.addAttribute("participantsList", participantList);  
+        return "lifeedu/funding/fundingDetail";         
     }
 }

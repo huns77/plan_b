@@ -84,8 +84,13 @@ public class InternshipCounselStudentRestController {
     }
 
   
+    @RequestMapping("studentListProcess")
+    public List<StudentDto> studentListProcess() {
+        return internshipCounselStudentService.findallStudentService();
+    }
     
 
+  
     
     
     

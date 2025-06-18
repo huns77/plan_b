@@ -96,4 +96,9 @@ public class InternshipCounselStudentService {
         }
         return datalist;
     }
+
+    public List<StudentDto> findallStudentService(){
+        return internshipCounselStudentMapper.findallStudent();
+    }
+
 }

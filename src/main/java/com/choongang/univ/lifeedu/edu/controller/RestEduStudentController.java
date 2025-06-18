@@ -213,4 +213,10 @@ public class RestEduStudentController {
     public void submitEvaluation(@RequestBody List<LeLectureEvaluationAnswerDto> answerList) {
         leEduStudentService.insertLectureEvaluationAnswers(answerList);
     }
+
+    // 출결 정보
+    @RequestMapping("getAttendance")
+    public List<Map<String, Object>> getAttendance(@RequestParam("enrollmentId") int enrollmentId) {
+        return leEduStudentService.getAttendenceList(enrollmentId);
+    }
 }

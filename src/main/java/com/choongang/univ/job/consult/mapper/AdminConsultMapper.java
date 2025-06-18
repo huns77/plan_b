@@ -7,8 +7,10 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 import com.choongang.univ.job.consult.dto.AdminConsultListDto;
+import com.choongang.univ.job.consult.dto.CounselJournalDto;
 import com.choongang.univ.job.consult.dto.CounselProcessDto;
 import com.choongang.univ.job.consult.dto.CounselRequestSaveDto;
+import com.choongang.univ.job.consult.dto.recommendLinkCategoryDto;
 
 @Mapper
 public interface AdminConsultMapper {
@@ -29,4 +31,29 @@ public interface AdminConsultMapper {
     public List<Map<String, Object>> findAllStudentConsultLogs(int request);
 
     public String findFeedbackByRequestId(int requestId);
+
+    //상담일지상세내역 작성
+    public void insertJournal(CounselJournalDto counselJournalDto);
+
+    //상담일지상세내역 뷰
+    public void updateJournal(CounselJournalDto dto);
+
+    public CounselJournalDto findJournalByRequestId(int requestId); 
+
+    //링크
+    public List<recommendLinkCategoryDto> selectAllRecommendLinkCategories();
+
+
+    //총 상담 건수
+    public int countTotalConsults();
+    //승인 완료
+    public int countApprovedConsults();
+    //대기중
+    public int countWaitinngConsults();
+
+    //상담유형별
+    public List<Map<String, Object>> getCounselTypeCounts();
+
+    //7일간
+    public List<Map<String, Object>> getDailyConsultCounts();
 }

@@ -4,6 +4,7 @@ import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.IOException;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -25,6 +26,8 @@ import com.choongang.univ.internship.seminar.admin.service.SeminarRoomImageServi
 import com.choongang.univ.internship.seminar.dto.InternshipCategoryDto;
 import com.choongang.univ.internship.seminar.dto.InternshipSeminarDto;
 import com.choongang.univ.internship.seminar.dto.InternshipSeminarRoomDto;
+import com.choongang.univ.internship.seminar.dto.InternshipSeminarTempDto;
+import com.choongang.univ.internship.seminar.dto.InternshipSeminarUpdateDto;
 import com.choongang.univ.internship.seminar.exrelation.service.SeminarExRelationServiceImpl;
 import com.choongang.univ.internship.seminar.student.service.SeminarListStudentService;
 import com.choongang.univ.portal.dto.AdministrationDto;
@@ -46,13 +49,12 @@ public class SeminarExRelationRestController {
     @Autowired
     private SeminarRoomImageServiceImpl seminarRoomImageServiceImpl;
 
-    @Autowired
-    private SeminarListStudentService seminarListStudentService;
 
-    @PostMapping("seminarRegisters")
+    @PostMapping("updateSeminar")
     public Map<String, Object> addSeminar(
-        @RequestPart("data") InternshipSeminarDto dto,
+        @RequestPart("data") InternshipSeminarTempDto dto,
         @RequestPart(value = "file", required = false) MultipartFile file,
+        @RequestParam(value = "memo", required = false)String memo,
         HttpSession session,
         @RequestParam(value = "ignoreImageCheck", required = false) String ignoreImageCheck
     ) {
@@ -80,11 +82,8 @@ public class SeminarExRelationRestController {
                 }
             }
 
-            // 4. 기본 세팅
-            dto.setStatus("승인대기");
-            dto.setAgencyId(exRelationDto.getId());
 
-            // 5. 이미지가 있을 때만 저장 처리
+            // 4. 이미지가 있을 때만 저장 처리
             if (file != null && !file.isEmpty()) {
                 // 파일 저장 경로 설정
                 String saveDir = fileRootPath + "seminar/";
@@ -102,9 +101,18 @@ public class SeminarExRelationRestController {
                 String relativePath = "/uploadFiles/seminar/" + fileName;
                 dto.setImage(relativePath);
             }
-
-            // 6. DB 저장
-            seminarExRelationServiceImpl.addSeminar(dto);
+            // 수정요청 true/false 처리
+            if(seminarExRelationServiceImpl.getUpdateTemp(dto.getId())){
+                map.put("result", "duplicateRequest");
+                return map;
+            }
+            // 5. DB 저장
+            seminarExRelationServiceImpl.updateSeminar(dto);
+            InternshipSeminarUpdateDto internshipSeminarUpdateDto = new InternshipSeminarUpdateDto();
+            internshipSeminarUpdateDto.setStatus("대기");
+            internshipSeminarUpdateDto.setSeminarTempId(dto.getId());
+            internshipSeminarUpdateDto.setMemo(memo !=null ? memo : "");
+            seminarExRelationServiceImpl.insertSeminarUpdate(internshipSeminarUpdateDto);
             map.put("result", "success");
 
         } catch (Exception e) {
@@ -145,9 +153,20 @@ public class SeminarExRelationRestController {
     }
 
     @GetMapping("reservedTimes")
-    public List<String> getSeminar(@RequestParam("date")String date){
-        List<String> getDate = seminarExRelationServiceImpl.getReservedTimesByDate(date);
-        System.out.println(getDate);
-        return getDate;
+    public Map<String, Object> getSeminar(@RequestParam("date")String date,HttpSession session){
+        ExRelationDto exRelationDto = (ExRelationDto)session.getAttribute("exRelationLoginInfo");
+        int exRelationId = exRelationDto.getId();
+        Map<String,Object> map = new HashMap<>();
+        List<Map<String, Object>> reservedList = seminarExRelationServiceImpl.getReservedTimeWithOwner(date);
+        map.put("exRelationId", exRelationId);
+        map.put("reservedList", reservedList);
+        return map;
+    }
+
+    @PostMapping("getSeminarById")  
+    public InternshipSeminarDto getSeminarById(@RequestParam("id")int id){
+        InternshipSeminarDto dto = seminarExRelationServiceImpl.getSeminarById(id);
+        System.out.println(dto);
+        return dto;
     }
 }

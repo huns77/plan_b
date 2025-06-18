@@ -230,6 +230,33 @@ public Map<String, Object> registerChoicePlaceProcess(@RequestParam("counselId")
         Map<String, Object> map = new HashMap<>();
         return map;
     }
+
+    @RequestMapping("findCounselAdminListProcess")
+    public List<AdministrationDto> findCounselAdminListProcess() {
+        List<AdministrationDto> dataList = administratorService.findCounselAdminListService();
+        return dataList;
+    }
+
+    @RequestMapping("updateCounselAdminAndAddressProcess")
+    public Map<String, Object> updateCounselAdminAndAddressProcess(@RequestParam("counselId") int counselId,@RequestParam("adminSelect") int administratorId,@RequestParam("placeSelect") int placeId) {
+       administratorService.updateCounselAdminAndAddressService(counselId,administratorId,placeId);
+       Map<String, Object> map = new HashMap<>();
+        return map;
+    }
+    
+      @RequestMapping("registerCounselProcessAdmin")
+        public Map<String,Object> requestMethodName(@RequestParam("studentId") int studentId,@RequestParam("counselCategory") String counselCategory, @RequestParam("counselTimeId") Integer counselTimeId , @RequestParam("content") String content) {
+        InternshipCounselDto internshipCounselDto = new InternshipCounselDto();
+        internshipCounselDto.setContent(content);
+        internshipCounselDto.setCounselCategory(counselCategory);
+        internshipCounselDto.setCounselTimeId(counselTimeId);
+        internshipCounselDto.setStudentId(studentId);
+        // internshipCounselDto.setStudentId(1);
+        internshipCounselStudentService.registerCounselService(internshipCounselDto);
+        Map<String,Object> map = new HashMap<>();
+        map.put("result", "sucess");
+        return map;
+    }
     
 
 }

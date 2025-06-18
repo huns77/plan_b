@@ -207,7 +207,7 @@
                 .then(res => res.json())
                 .then(data => {
                     const list = data.result;
-                    if (!list || list.length === 0) {
+                    if (!list ||list.length === 0) {
                         targetArea.innerHTML = '<div class="text-muted">신청한 학생이 없습니다.</div>';
                         return;
                     }
@@ -219,14 +219,15 @@
                         const student = item.studentDto;
                         const stuApp = item.ispApplicationDto;
                         const appId = stuApp.id;
+                        const major = item.major
 
                         const div = document.createElement('div');
                         div.className = 'list-group-item d-flex justify-content-between align-items-center';
 
                         div.innerHTML = `
                     <div>
-                        <strong>${student.name}</strong> (${student.major})
-                        <small class="text-muted"> / ${stuApp.grade}학년 ${stuApp.semester}학기</small>
+                        <strong>${student.name}</strong> (${major.name})
+                        <small class="text-muted"> / ${student.grade}학년</small>
                     </div>
                 `;
 
@@ -322,6 +323,8 @@
         // 콜랩스 저장
         function saveSelection(recruitId) {
             const selected = selectedMap[recruitId] || [];
+            const modalElement = document.getElementById('completeModal');
+            const completeModal = new bootstrap.Modal(modalElement);
 
             console.log("✅ 전송할 데이터", {
                 recruitId: recruitId,
@@ -338,9 +341,9 @@
             })
                 .then(res => {
                     if (res.ok) {
-                        alert("선발 저장 완료");
+                        completeModal.show();
                     } else {
-                        alert("선발 저장 실패");
+                        completeModal.show();
                     }
                 })
                 .catch(err => {
@@ -458,7 +461,10 @@
                                                         <td th:text="${list.id}"></td>
                                                         <td th:text="${list.title}"></td>
                                                         <td th:text="${list.major}"></td>
-                                                        <td th:text="${list.recruitCount}"></td>
+                                                        <td>
+                                                            <span th:text="${list.recruitCount}" class="p-0"></span>
+                                                            <span class="p-0">명</span>
+                                                        </td>
                                                         <td>
                                                             <span th:text="${list.startDate}"></span>
                                                             <span> ~ </span>
