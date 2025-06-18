@@ -9,47 +9,36 @@
 
     <title>adminRentalMainPage</title>
     <script>
+        let pendingApproveApplyId = null;
         document.addEventListener("DOMContentLoaded", () => {
-            renderRentalRequestTable();
-            renderReturnRequestTable();
+            renderRepairItemTable();
+            renderLostItemTable();
 
             // 승인 버튼 클릭 시 approveReturn 실행
-            document.getElementById("confirmApproveReturnBtn").addEventListener("click", () => {
+            document.getElementById("confirmApproveRepairBtn").addEventListener("click", () => {
                 if (!pendingApproveApplyId) return;
-                approveReturn(pendingApproveApplyId);
-            });
-
-            // 상태 선택 라디오 변경 시 상세입력창 toggle
-            document.querySelectorAll('input[name="returnStatus"]').forEach(el => {
-                el.addEventListener("change", () => {
-                    const detailGroup = document.getElementById("damageDetailContainer");
-                    const checkedValue = document.querySelector('input[name="returnStatus"]:checked').value;
-                    detailGroup.style.display = (checkedValue === "파손") ? "block" : "none";
-                    // 여기에서 요소 참조
-                    const imageUpload = document.getElementById("damageImage");
-                    imageUpload.style.display = (checkedValue === "파손") ? "block" : "none";
-                });
+                approveRepair(pendingApproveApplyId);
             });
         });
 
-        function renderRentalRequestTable(){
-            fetch(`/api/residence/rental/renderRequestTable`) 
+        function renderRepairItemTable(){
+            fetch(`/api/residence/rental/renderRepairItemTable`) 
                 .then(response => response.json())
                 .then(json =>{ 
-                    const itemListBox = document.getElementById("rentalRequestListBox");
+                    const itemListBox = document.getElementById("repairItemListBox");
                     itemListBox.innerHTML = "";
 
                     if (json.length === 0) {
                         itemListBox.innerHTML = `
                             <tr>
-                                <td colspan="10" class="text-center">승인 대기 중인 요청이 없습니다.</td>
+                                <td colspan="13" class="text-center">수리 중인 물품이 없습니다.</td>
                             </tr>
                         `;
                         return;
                     }
 
                     json.forEach((item, index) => {
-                        const template = document.getElementById("rentalRequestTemplete");
+                        const template = document.getElementById("repairItemTemplete");
                         const clone = template.content.firstElementChild.cloneNode(true);
                         clone.classList.remove("d-none");
                         clone.removeAttribute("id");
@@ -63,39 +52,44 @@
                         clone.querySelector(".buildingName").textContent = item.buildingName;
                         clone.querySelector(".roomNumber").textContent = item.roomNumber;
                         clone.querySelector(".phone").textContent = item.phone;
+                        clone.querySelector(".damageContent").textContent = item.damageContent;
 
-                        const btn = clone.querySelector("button");
-                        btn.addEventListener("click", () => approveRental(item.applyId));
+                        const btn = clone.querySelector(".approve-btn");
+                        btn.addEventListener("click", () => {
+                            pendingApproveApplyId = item.applyId;
+                            const modal = new bootstrap.Modal(document.getElementById('approveRepairModal'));
+                            modal.show();
+                        });
 
                         itemListBox.appendChild(clone);
                     });
                 });
         }
 
-        function renderReturnRequestTable(){
-            fetch(`/api/residence/rental/renderReturnRequestTable`) 
+        function renderLostItemTable(){
+            fetch(`/api/residence/rental/renderLostItemTable`) 
                 .then(response => response.json())
                 .then(json =>{ 
-                    const itemListBox = document.getElementById("returnRequestListBox");
+                    const itemListBox = document.getElementById("lostItemListBox");
                     itemListBox.innerHTML = "";
 
                     if (json.length === 0) {
                         itemListBox.innerHTML = `
                             <tr>
-                                <td colspan="10" class="text-center">승인 대기 중인 요청이 없습니다.</td>
+                                <td colspan="10" class="text-center">분실 물품이 없습니다.</td>
                             </tr>
                         `;
                         return;
                     }
 
                     json.forEach((item, index) => {
-                        const template = document.getElementById("returnRequestTemplete");
+                        const template = document.getElementById("lostItemTemplete");
                         const clone = template.content.firstElementChild.cloneNode(true);
                         clone.classList.remove("d-none");
                         clone.removeAttribute("id");
 
                         clone.querySelector(".number").textContent = index + 1;
-                        clone.querySelector(".appliedAt").textContent = item.appliedAt;
+                        clone.querySelector(".lostAt").textContent = item.lostAt;
                         clone.querySelector(".itemId").textContent = item.itemId;
                         clone.querySelector(".itemName").textContent = item.itemName;
                         clone.querySelector(".studentName").textContent = item.studentName;
@@ -104,25 +98,58 @@
                         clone.querySelector(".roomNumber").textContent = item.roomNumber;
                         clone.querySelector(".phone").textContent = item.phone;
 
-                        const btn = clone.querySelector("button");
+                        const btn = clone.querySelector(".delete-btn");
                         btn.addEventListener("click", () => {
-                            pendingApproveApplyId = item.applyId;
-                            const modal = new bootstrap.Modal(document.getElementById('approveReturnModal'));
-                            modal.show();
+                            if (!confirm("정말 삭제하시겠습니까?")) return;
+
+                            fetch(`/api/residence/rental/deleteItem?itemId=${item.itemId}`, {
+                                method: "DELETE"
+                            })
+                            .then(response => response.json())
+                            .then(json => {
+                                if (json.result === "success") {
+                                    alert("삭제가 완료되었습니다.");
+                                    renderRepairItemTable();
+                                    renderLostItemTable();
+                                } else {
+                                    alert("삭제 중 오류가 발생했습니다.");
+                                    renderRepairItemTable();
+                                    renderLostItemTable();
+                                }
+                            })
+                            .catch(error => {
+                                console.error(error);
+                                alert("서버와 통신 중 문제가 발생했습니다.");
+                                renderRepairItemTable();
+                                renderLostItemTable();
+                            });
                         });
                         itemListBox.appendChild(clone);
                     });
                 });
         }
 
-        function approveRental(applyId) {
-            if (!confirm("대여 신청을 승인하시겠습니까?")) return;
+        function approveRepair(applyId) {
+            if (!confirm("물품 수리가 완료되었습니까나리?")) return;
 
-            fetch(`/api/residence/rental/approveRental?applyId=${applyId}`)
+             // 모달 내 입력값 가져오기
+            const repairCost = document.getElementById("repairCost").value.trim();
+            const repairDetail = document.getElementById("repairDetail").value.trim();
+
+            // 간단한 유효성 검사
+            if (!repairDetail || repairCost === "") {
+                alert("수리 내용과 비용을 모두 입력해주세요.");
+                return;
+            }
+
+            // URL 인코딩 처리하여 GET 방식으로 전달
+            const url = `/api/residence/rental/approveRepair?applyId=${applyId}&repairCost=${encodeURIComponent(repairCost)}&repairDetail=${encodeURIComponent(repairDetail)}`;
+
+            fetch(url)
                 .then(response => response.json())
                 .then(json => { 
                     if(json.result === "success"){
-                        alert("대여 승인 처리가 완료되었습니다.");
+                        alert("수리가 완료되었습니다.");
                         location.reload();
                     } else {
                         alert("알 수 없는 오류가 발생하였습니다.");
@@ -132,47 +159,6 @@
                     console.error(err);
                     alert("서버와의 통신 중 오류가 발생했습니다.");
                 });
-        }
-
-        function approveReturn(applyId) {
-            const status = document.querySelector('input[name="returnStatus"]:checked')?.value || "양호";
-            const damageDetail = document.getElementById("damageDetail")?.value || "";
-            const damageImage = document.getElementById("damageImage")?.files[0];  // 이미지 한 장만
-
-            const formData = new FormData();
-            formData.append("applyId", applyId);
-            formData.append("status", status);
-            formData.append("damageDetail", damageDetail);
-            if (damageImage) {
-                formData.append("damageImage", damageImage);
-            }
-
-            const url = (status === "파손")
-                ? `/api/residence/rental/approveDamaged`
-                : `/api/residence/rental/approveReturn`;
-
-            fetch(url, {
-                method: "POST",
-                body: formData
-            })
-            .then(response => response.json())
-            .then(json => {
-                if (json.result === "success") {
-                    alert(status === "파손" ? "물품 수리가 접수 되었습니다." : "반납이 정상 처리되었습니다.");
-                    if(status === "파손"){
-                        window.location.href = "/residence/rental/adminItemIssuesPage";
-                        return; // 아래 reload를 막기 위해 return
-                    }
-                    location.reload();
-                } else {
-                    alert("알 수 없는 오류가 발생하였습니다.");
-                    location.reload();
-                }
-            })
-            .catch(err => {
-                console.error(err);
-                alert("서버와의 통신 중 오류가 발생했습니다.");
-            });
         }
 
     </script>
@@ -220,19 +206,26 @@
                 <table class="table table-bordered table-hover table-striped align-middle text-center mb-0">
                     <thead class="table-dark">
                         <tr>
-                            <th colspan="10" class="text-center fs-5">📋 수리 물품 목록</th>
+                            <th colspan="13" class="text-center fs-5">📋 수리 물품 목록</th>
                         </tr>
-                        <tr class="align-middle">
-                            <th scope="col">No</th>
-                            <th scope="col">파손 일시</th>
+                        <tr>
+                            <th rowspan="1" scope="col">No</th>
+                            <th colspan="2" scope="col">파손 정보</th>
+                            <th colspan="2" scope="col">물품 정보</th>
+                            <th colspan="5" scope="col">관련 학생 정보</th>
+                            <th rowspan="2" scope="col">관리</th>
+                        </tr>
+                        <tr>
+                            <th scope="col"></th>
+                            <th scope="col">날짜</th>
+                            <th scope="col">내용</th>
                             <th scope="col">물품 번호</th>
                             <th scope="col">물품명</th>
-                            <th scope="col">파손 학생</th>
+                            <th scope="col">이름</th>
                             <th scope="col">학번</th>
                             <th scope="col">건물명</th>
                             <th scope="col">방호수</th>
                             <th scope="col">전화번호</th>
-                            <th scope="col">관리</th>
                         </tr>
                     </thead>
                     <tbody id="repairItemListBox">
@@ -241,16 +234,25 @@
                     <template id="repairItemTemplete">
                         <tr class="repairItemListWrapper bg-light">
                             <td class="number fw-bold"></td>
+
+                            <!-- 파손 정보 -->
                             <td class="appliedAt"></td>
+                            <td class="damageContent text-start"></td>
+
+                            <!-- 물품 정보 -->
                             <td class="itemId text-secondary"></td>
                             <td class="itemName fw-semibold text-primary"></td>
+
+                            <!-- 학생 정보 -->
                             <td class="studentName"></td>
                             <td class="studentNumber text-muted"></td>
                             <td class="buildingName"></td>
                             <td class="roomNumber"></td>
                             <td class="phone"></td>
+
+                            <!-- 관리 버튼 -->
                             <td>
-                                <button class="btn btn-sm btn-outline-primary d-flex align-items-center justify-content-center gap-1">
+                                <button class="btn btn-sm approve-btn btn-primary d-flex align-items-center justify-content-center gap-1">
                                     <i class="bi bi-check2-circle"></i> 수리 완료
                                 </button>
                             </td>
@@ -266,7 +268,7 @@
                         </tr>
                         <tr class="align-middle">
                             <th scope="col">No</th>
-                            <th scope="col">분실 일시</th>
+                            <th scope="col">분실 날짜</th>
                             <th scope="col">물품 번호</th>
                             <th scope="col">물품명</th>
                             <th scope="col">분실 학생</th>
@@ -292,8 +294,8 @@
                             <td class="roomNumber"></td>
                             <td class="phone"></td>
                             <td>
-                                <button class="btn btn-sm btn-outline-success d-flex align-items-center justify-content-center gap-1">
-                                    <i class="bi bi-check2-circle"></i> 삭제
+                                <button class="btn btn-sm delete-btn btn-danger d-flex align-items-center justify-content-center gap-1">
+                                    삭제
                                 </button>
                             </td>
                         </tr>
@@ -306,39 +308,30 @@
 </div>
 
 </div>
-<!--반납 모달-->
-<!-- 반납 승인 모달 -->
-<div class="modal fade" id="approveReturnModal" tabindex="-1" aria-labelledby="approveReturnModalLabel" aria-hidden="true">
+
+<!-- 수리 완료 모달 -->
+<div class="modal fade" id="approveRepairModal" tabindex="-1" aria-labelledby="approveRepairModalLabel" aria-hidden="true">
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="approveReturnModalLabel">반납 승인 확인</h5>
+        <h5 class="modal-title" id="approveRepairModalLabel">수리 완료 확인서</h5>
       </div>
       <div class="modal-body">
         
+        <div id="repairInfoSection" class="border rounded p-3 bg-light">
         <div class="mb-3">
-          <label class="form-label">반납 상태</label><br>
-          <div class="form-check form-check-inline">
-            <input class="form-check-input" type="radio" name="returnStatus" id="statusGood" value="양호" checked>
-            <label class="form-check-label" for="statusGood">양호</label>
-          </div>
-          <div class="form-check form-check-inline">
-            <input class="form-check-input" type="radio" name="returnStatus" id="statusDamaged" value="파손">
-            <label class="form-check-label" for="statusDamaged">파손</label>
-          </div>
+            <label for="repairCost" class="form-label">수리 비용 (₩)</label>
+            <input type="number" class="form-control" id="repairCost" name="repairCost" min="0" placeholder="예: 10000">
         </div>
-
-        <div class="mb-3" id="damageDetailContainer" style="display: none;">
-          <label for="damageDetail" class="form-label">파손 상세 내용</label>
-          <textarea class="form-control" id="damageDetail" rows="3" placeholder="물품의 상태를 자세히 입력해주세요."></textarea>
-          <label for="damageImage" class="form-label mt-2">파손 사진 업로드</label>
-          <input class="form-control" type="file" id="damageImage" accept="image/*">
+        <div class="mb-3">
+            <label for="repairDetail" class="form-label">수리 내용</label>
+            <textarea class="form-control" id="repairDetail" name="repairDetail" rows="3" placeholder="수리 내역을 입력하세요."></textarea>
         </div>
       </div>
 
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">취소</button>
-        <button type="button" class="btn btn-primary" id="confirmApproveReturnBtn">승인</button>
+        <button type="button" class="btn btn-primary" id="confirmApproveRepairBtn">수리완료</button>
       </div>
     </div>
   </div>

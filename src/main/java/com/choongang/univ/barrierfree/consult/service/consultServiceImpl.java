@@ -240,4 +240,22 @@ public class consultServiceImpl {
     public List<Map<String,Object>> getReservationsByCounselor(int counselorId){
         return consultSqlMapper.findReservationByCounselor(counselorId);
     }
+
+    public int updateReservationStatus(int reservationId, String reservationStatus) {
+        return consultSqlMapper.updateReservationStatus(reservationId, reservationStatus);
+    }
+    public List<Map<String, Object>> getReservationStatusList() {
+        return consultSqlMapper.getReservationStatusList();
+    }
+
+    public List<Map<String, Object>> getAllReviews() {
+        return consultSqlMapper.findAllReviews();
+    }
+
+    public List<Map<String, Object>> getReviewsByCounselor(int counselorId) {
+        return consultSqlMapper.findReviewsByCounselor(counselorId);
+    }
+    public int deleteReview(int id) {
+        return consultSqlMapper.deleteReview(id);
+    }
 }

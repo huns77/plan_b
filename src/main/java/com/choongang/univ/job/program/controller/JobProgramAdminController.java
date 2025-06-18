@@ -32,7 +32,7 @@ public class JobProgramAdminController {
     private JobProgramAdminServiceImpl jobProgramAdminService;
 
     @Autowired
-    private MemberRegisterService memberRegisterService; // 학과 목록 불러오느라 사용 좀 할게요~
+    private MemberRegisterService memberRegisterService; // 학과 목록 불러오느라 사용 좀 할게요!
 
 
     // 1. [관리자]프로그램 등록 페이지
@@ -57,13 +57,13 @@ public class JobProgramAdminController {
         @RequestParam(value = "gradeLevelIds", required = false) List<Integer> gradeLevelIds,
         @RequestParam Map<String, String> paramMap) {
 
-        // ✅ 바인딩 수동 주입
+        // 바인딩 수동 주입
         jobProgramDto.setDepartmentIds(departmentIds);
         jobProgramDto.setGradeCodes(gradeLevelIds);
 
-        // ✅ 로그 확인
-        System.out.println("✅ 학과 ID 리스트: " + jobProgramDto.getDepartmentIds());
-        System.out.println("✅ 학년 코드 리스트: " + jobProgramDto.getGradeCodes());
+        // 로그 확인
+        System.out.println(" 학과 ID 리스트: " + jobProgramDto.getDepartmentIds());
+        System.out.println(" 학년 코드 리스트: " + jobProgramDto.getGradeCodes());
 
         // 1. 프로그램 등록
         int programId = jobProgramAdminService.registerProgram(jobProgramDto);
@@ -280,18 +280,13 @@ public class JobProgramAdminController {
         return "job/program/admin/showAttendanceDetailPage";
     }
 
-    // 출석 저장용
-    @RequestMapping("saveAttendance")
-    public String saveAttendance(
-            @ModelAttribute JobProgramAttendanceFormDto form,
-            RedirectAttributes redirectAttributes
-    ) {
-        jobProgramAdminService.saveAttendance(form.getAttendanceList());
+    // // 출석 저장용
+    // @RequestMapping("saveAttendance")
+    // public String saveAttendance(@ModelAttribute JobProgramAttendanceFormDto jobProgramAttendanceFormDto) {
+    //     jobProgramAdminService.saveAttendance(jobProgramAttendanceFormDto);
+    //     return "redirect:/job/program/admin/showAttendanceDetailPage?programId=" + jobProgramAttendanceFormDto.getProgramId();
+    // }
 
-        redirectAttributes.addAttribute("programId", form.getProgramId());
-        redirectAttributes.addAttribute("dailyLectureId", form.getDailyLectureId());
-        return "redirect:/job/program/admin/showAttendanceDetailPage";
-    }
 
 
 

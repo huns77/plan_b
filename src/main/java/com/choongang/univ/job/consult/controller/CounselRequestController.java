@@ -145,8 +145,15 @@ public class CounselRequestController {
         return "job/consult/submitFeedbackForm";
     }
 
+
+    //여기에서부터 해야 함
     @RequestMapping("studentCounselorList")
     public String studentCounselorList(){
         return "job/consult/studentCounselorList";
+    }
+
+    @RequestMapping("selfTest")
+    public String selfTest(){
+        return "job/consult/selfTest";
     }
 }
