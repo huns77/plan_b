@@ -111,6 +111,10 @@ public class ResidenceManageServiceImpl {
         return manageSqlMapper.findApplicationById(id);
     }
 
+    public void createArticle(ResidenceArticleDto residenceArticleDto){
+        manageSqlMapper.createArticle(residenceArticleDto);
+    }
+
     public int editApplication(ResidenceApplicationDto application) {
         return manageSqlMapper.updateApplication(application);
     }
