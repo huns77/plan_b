@@ -29,7 +29,7 @@ public interface StudentSqlMapper {
 
 
 
-    public List<Map<String, Object>> findAllRoomRecruits();
+    public List<Map<String, Object>> findAllRoomRecruits(int studentId);
 
     public List<Map<String, Object>> findAllCancelableApplications(int studentId);
 
