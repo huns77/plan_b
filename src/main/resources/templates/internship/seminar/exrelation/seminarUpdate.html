@@ -508,11 +508,30 @@ https://cdn.jsdelivr.net/npm/@openfonts/noto-sans-kr_korean@1.44.1/index.min.css
                                     </div>
                                 </div>
                             </div>
+ <!-- 수정 사유 -->
+                            <div class="row">
+                                <div class="col">
+                                    <!-- 부제목 -->
+                                    <div class="row">
+                                        <div class="col">
+                                            <div class="subtitle">수정 사유 및 요청사항</div>
+                                        </div>
+                                    </div>
+                                    <div class="row my-4">
+                                        <div class="col-3 basic">
+                                            수정 요청사항
+                                        </div>
+                                        <div class="col">
+                                            <textarea style="width:100%; height: 200px;" class="form-control border-secondary" id="memoValue" placeholder="ex) 포스트업로드, 제목수정, 일정수정 등.."></textarea>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
                             <div class="row">
                                 <div class="col">
 
                                 </div>
-                                <div class="col-auto my-4">
+                                <div class="p-0 col-auto my-4">
                                     <button type="button" class="btn w-100 px-4 py-2 " onclick="seminarRegisters()" style="background-color: #002453; color: white; font-weight: bold;">수정 요청</button>
                                 </div>
                             </div>
@@ -763,6 +782,7 @@ document.getElementById("recruitEndDate").addEventListener("change", function ()
 
 function seminarRegisters(){
     const seminarIds = seminarTempId;
+    const memoValue = document.getElementById("memoValue").value;
     console.log(seminarIds);
     const title = document.getElementById("title").value;
     const description = getContent();
@@ -802,12 +822,11 @@ function seminarRegisters(){
         categoryId: categoryId,
         seminarRoomId : roomId
     };
-
     console.log(requestData);
     const formData = new FormData();
     formData.append("data", new Blob([JSON.stringify(requestData)], { type: "application/json" }));
     formData.append("file", file);
-
+    formData.append("memo",memoValue);
     fetch("/api/seminarExRelation/updateSeminar", {
         method:'POST',
         body: formData,
@@ -819,7 +838,7 @@ function seminarRegisters(){
             location.href="/portal/exRelationLoginPage";
         }
         if(json.result === "success" ){
-            alert("등록 성공");
+            alert("수정 요청 성공");
             location.href="/internship/seminar/exrelation/seminarList";
         }
         if(json.result === "capacityFail"){
@@ -836,7 +855,7 @@ function seminarRegisters(){
                 });
                 const retryJson = await retryRes.json();
                 if(retryJson.result === "success"){
-                    alert("포스터이미지없이 등록되었습니다.");
+                    alert("포스터이미지없이 수정요청되었습니다.");
                     location.href="/internship/seminar/exrelation/seminarList";
                 } else if (retryJson.result === "duplicateRequest") {
                     alert("이미 수정 요청된 세미나가 있어 등록할 수 없습니다.");

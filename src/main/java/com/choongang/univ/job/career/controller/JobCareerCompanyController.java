@@ -127,9 +127,10 @@ public class JobCareerCompanyController {
         // 오늘 날짜 가져오기
         LocalDate today = LocalDate.now();
 
-
-
         for(Map<String,Object> post : recruitmentPostingList) {
+            // 해당 공고에 대한 지원인원 수 찾기
+            int apply_count = jobCareerCompanyService.findApplicationCountByRecruitmentId(Integer.parseInt(post.get("recruitment_id").toString()));
+            post.put("apply_count", apply_count);
             // created_at 값을 문자열로 가져오기
             String createdAtStr = post.get("created_at").toString();
             String recruitmentTitle = post.get("recruitment_title").toString();

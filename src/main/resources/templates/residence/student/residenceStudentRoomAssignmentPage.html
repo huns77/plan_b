@@ -23,9 +23,8 @@
       <div class="row mt-3">
         <div class="col-6 mx-auto text-center">
           <h2 class="mb-4">방 배정 조회 & 납부</h2>
-          <div th:if="${#lists.size(assignments) > 0}">
+          <div th:if="${assignment != null}">
             <div class="row">
-              방 배정 결과
               <table class="table table-bordered">
                 <thead>
                 <tr>
@@ -33,16 +32,14 @@
                   <th>건물</th>
                   <th>호수</th>
                   <th>방 유형</th>
-                  <th>납부 여부</th>
                 </tr>
                 </thead>
                 <tbody>
-                <tr th:each="assignment : ${assignments}">
+                <tr>
                   <td th:text="${assignment.applicationScheduleName}"></td>
                   <td th:text="${assignment.buildingName}"></td>
                   <td th:text="${assignment.roomNumber}"></td>
                   <td th:text="${assignment.roomTypeName}"></td>
-                  <td th:text="${assignment.paid}"></td>
                 </tr>
                 </tbody>
               </table>
@@ -50,23 +47,21 @@
 
             <form action="/residence/student/residenceStudentPaymentProcess" method="post">
               <div class="row">
-
-<!--                <select name="assignmentId" class="form-control rounded-4 mt-1 mb-3">-->
-<!--                  <option th:each="assignment : ${assignments}" th:value="${assignment.id}"-->
-<!--                          th:text="|${assignment.applicationScheduleName} - ${assignment.buildingName} ${assignment.roomNumber}호 (${assignment.roomTypeName})|"></option>-->
-<!--                </select>-->
-
                 <div class="row mb-3">
                   <div class="col text-center">
-                    <button type="submit" class="btn btn-dark border rounded-4" style="width: 300px;">납부</button>
+                    <button th:if="${assignment.paid == 'N'}" type="submit" class="btn btn-dark border rounded-4" style="width: 300px;">납부</button>
+                    <button th:unless="${assignment.paid == 'N'}" type="button" class="btn btn-dark border rounded-4" style="width: 300px;" disabled>납부 완료</button>
                   </div>
                 </div>
+
+                <input type="hidden" name="id" th:value="${assignment.paymentId}">
+                <input type="hidden" name="paid" value="Y">
              </div>
 
             </form>
           </div>
-          <div th:unless="${#lists.size(assignments) > 0}">
-            <span>배정된 결과가 없습니다.</span>
+          <div th:unless="${assignment != null}">
+            <span>배정된 결과가 없거나 조회 기간이 아닙니다.</span>
             <a href="/residence/student/residenceStudentMyPage">마이페이지로</a>
           </div>
         </div>

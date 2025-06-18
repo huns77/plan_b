@@ -1,12 +1,8 @@
 package com.choongang.univ.residence.rental.mapper;
-
 import java.util.List;
 import java.util.Map;
-
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
-import org.springframework.web.bind.annotation.ModelAttribute;
-
 import com.choongang.univ.portal.dto.StudentDto;
 import com.choongang.univ.residence.main.dto.ResidenceRoomDto;
 import com.choongang.univ.residence.main.dto.ResidenceStudentDto;
@@ -41,6 +37,9 @@ public interface residenceRentalMapper {
     // 사진 저장
     public void saveRentalImage(residenceRentalItemImageDTO dto);
 
+    // 분실물 목록
+    public List<Map<String, Object>> findLostItemList();
+
     // 물품 목록 전체 불러오기
     public List<residenceRentalItemDTO> showAllItemList();
     public int showAllItemQuantityByItemName(String name);
@@ -49,6 +48,15 @@ public interface residenceRentalMapper {
     public List<residenceRentalItemDTO> showCategoryItemList(int itemId);
     // 큰 카테고리에 작은 카테고리 불러오기
     public List<String> findCategoryListByBigCateId(int id);
+
+    // 수리중 리스트
+    public List<Map<String, Object>> findRepairItemList();
+
+    // 수리 완료
+    public void updateDamagedInfo(residenceDamagedItemDTO damagedItemDTO);
+
+    // 전체 대여 목록 불러오기
+    public List<Map<String, Object>> findAllRentalRecordList();
 
 
     // 물품 디테일 페이지

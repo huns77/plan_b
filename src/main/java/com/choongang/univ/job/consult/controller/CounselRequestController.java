@@ -145,4 +145,8 @@ public class CounselRequestController {
         return "job/consult/submitFeedbackForm";
     }
 
+    @RequestMapping("studentCounselorList")
+    public String studentCounselorList(){
+        return "job/consult/studentCounselorList";
+    }
 }
