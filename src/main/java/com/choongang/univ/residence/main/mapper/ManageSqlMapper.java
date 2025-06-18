@@ -24,8 +24,6 @@ public interface ManageSqlMapper {
             @Param("limit") int limit
     );
 
-    public List<Map<String, Object>> findAllRoomByBuildingId(int buildingId);
-
     public List<ResidenceRoomTypeDto> findAllRoomType(String gender);
 
     public void createApplicationSchedule(ResidenceApplicationScheduleDto applicationSchedule);

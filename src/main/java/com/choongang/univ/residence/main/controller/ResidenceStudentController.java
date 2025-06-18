@@ -50,6 +50,8 @@ public class ResidenceStudentController {
             int buildingId = building.getId();
             List<ResidenceRoomDto> roomList = residenceStudentService.getAllRoomsByBuildingId(buildingId);
             int totalStudentByBuilding = 0;
+            List<ResidenceRoomByBuildingDto> totalList = new ArrayList<>();
+
 
             ResidenceRoomByBuildingDto residenceRoomByBuildingDto = new ResidenceRoomByBuildingDto();
             residenceRoomByBuildingDto.setBuildingId(buildingId);
@@ -67,7 +69,7 @@ public class ResidenceStudentController {
             } 
             residenceRoomByBuildingDto.setTotalStudentByBuilding(totalStudentByBuilding);
 
-
+            totalList.add(residenceRoomByBuildingDto);
         }
         
         model.addAttribute("buildingList", buildingList);
