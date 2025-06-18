@@ -1,14 +1,12 @@
 package com.choongang.univ.job.program.service;
 
-import java.sql.Date;
-import java.sql.Time;
-import java.sql.Timestamp;
 import java.util.List;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.choongang.univ.job.program.dto.LoginStudentDto;
 import com.choongang.univ.job.program.mapper.JobProgramStudentMapper;
 
 @Service
@@ -16,6 +14,15 @@ public class JobProgramStudentServiceImpl {
 
     @Autowired
     private JobProgramStudentMapper jobProgramStudentMapper;
+
+    // 로그인
+    public LoginStudentDto login(String studentNo, String password) {
+        return jobProgramStudentMapper.findByStudentIdAndPassword(studentNo, password);
+    }   
+
+
+
+
 
     // 1. [학생] 전체 프로그램 목록 조회
     public List<Map<String, Object>> getAllRegisteredProgramList() {
