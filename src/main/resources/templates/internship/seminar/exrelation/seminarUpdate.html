@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="kr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
+          <link href="
+https://cdn.jsdelivr.net/npm/@openfonts/noto-sans-kr_korean@1.44.1/index.min.css
+" rel="stylesheet">
+      <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/main.min.css" rel="stylesheet" />
+<link rel="stylesheet" href="https://uicdn.toast.com/editor/latest/toastui-editor.min.css" />
+
+    <title>internshipExRelationPage</title>
+
+    <style>
+
+        html, body {
+            height: 100%;
+        }
+
+        .container-fluid {
+            /*min-height: 100vh;*/
+            display: flex;
+            flex-direction: column;
+        }
+
+        .row.flex-grow-1 {
+            flex-grow: 1;
+        }
+
+        #sidebar {
+            min-height: 100vh; /* 기본 높이 보장 */
+            height: 100%;
+            /* background-color: rgb(0, 36, 83);
+            color: white; */
+        }
+
+        /* 아코디언 버튼에 경계선 제거 */
+        .accordion-button {
+            border: none !important;
+            box-shadow: none !important;
+            /* background-color: rgb(17, 18, 90);
+            color: white; */
+        }
+
+        /* .accordion-button.collapsed::after,
+        .accordion-button:not(.collapsed)::after {
+            filter: brightness(0) invert(1); 
+            흰색 아이콘
+        } */
+
+        .accordion-item,
+        .accordion-collapse,
+        .accordion-body,
+        .accordion {
+            border: none !important;
+            box-shadow: none !important;
+            outline: none !important;
+        }
+
+        /* 아코디언 선택 시 색상빼기 */
+        .accordion-button:not(.collapsed) {
+            background-color: #ffffff !important;
+            color: inherit; /* 글자색 유지 */
+        }
+
+        /* 해당 페이지 들어가면 글자 강조 */
+        .active-menu {
+            color: #0d6efd !important;
+            font-weight: bold;
+        }
+
+        a {
+            color: inherit;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        .top-button {
+            position: fixed;
+            bottom: 20px;       /* 아래 여백 */
+            right: calc((100vw - 1440px) / 2 + 20px);        /* 오른쪽 여백 */
+            width: 48px;
+            height: 48px;
+            background-color: #ffffff;
+            color: white;
+            text-align: center;
+            line-height: 48px;
+            border-radius: 50%;
+            font-size: 24px;
+            font-weight: bold;
+            text-decoration: none;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+            z-index: 1000;
+        }
+
+        .top-button:hover {
+            background-color: #ffffff;
+        }
+
+        /* 길이조절 */
+        .sideNavi{
+            width: 16em;
+            height: 100vh;
+        }
+
+        .content{
+            width: calc(1440px - 16em);
+            /* 가운데 정렬 */
+            margin: 0 auto;
+        }
+
+        .wrapper {
+            min-width: 1440px;
+            margin: 0 auto;
+            padding-top: 61.59px;
+        }
+
+        .row {
+            margin-right: 0;
+            margin-left: 0;
+        }
+
+        .col {
+            padding-right: 0;
+            padding-left: 0;
+        }
+        .top-nav-fixed {
+            position: fixed;
+            top: 0;
+            z-index: 1030;
+        }
+
+        /* 핵심 hover 조건 유지 */
+        .nav-wrapper:hover .bottom-menu {
+            max-height: 300px;
+        }
+        /* 부제목 스타일 */
+        .subtitle {
+            font-weight: bold;
+            font-size: 1.3em;
+            margin-top: 20px;
+            margin-bottom: 10px;
+        }
+        /* 기본정보 스타일 */
+        .basic{
+            padding-left: 2em;
+            padding-right: 2em;
+        }
+        .form-control.underline-only {
+            border: none;
+            border-bottom: 1px solid lightslategray;
+            border-radius: 0;
+            box-shadow: none;
+            width: 100%;
+            padding-left: 0;
+            padding-right: 0;
+        }
+
+        .form-control.underline-only:focus {
+            border-bottom: 1px solid #0d6efd;
+            box-shadow: none;
+
+        }
+        .time-box {
+        display: inline-block;
+        margin: 6px;
+        }
+
+        .time-button {
+        background-color: #e0e0e0;
+        border: none;
+        padding: 10px 20px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: 0.2s ease;
+        }
+
+        .time-button:hover {
+        background-color: #cbd1ff;
+        }
+
+        .flatpickr-calendar {
+            border: none;
+            font-family: 'Pretendard', sans-serif;
+            width: auto;
+              font-size: 1.2rem;
+            padding: 2rem;
+        }
+
+        .flatpickr-months {
+            display: flex;
+            justify-content: center;
+            font-size: 1.0rem;
+            font-weight: bold;
+        }
+
+        .flatpickr-current-month {
+            font-size: 1.2rem;
+        }
+
+        .flatpickr-weekday {
+            color: black;
+            font-weight: 500;
+        }
+
+        .flatpickr-day {
+            border-radius: 50%;
+            transition: background-color 0.2s ease;
+            font-weight: 500;
+        }
+
+        .flatpickr-day.selected,
+        .flatpickr-day.startRange,
+        .flatpickr-day.endRange,
+        .flatpickr-day:focus {
+            background-color: #5c7cfa !important;
+            color: white;
+        }
+
+        .flatpickr-day:hover {
+            background-color: #dee2e6;
+        }
+        #calendar {
+            margin-left: auto;
+            margin-right: auto;
+        }
+        /* 달력 전체 크기 */
+        .flatpickr-calendar {
+            transform: scale(1.0); /* 1.0 = 기본, 1.3 = 130% 확대 */
+        }
+        .time-button.selected {
+        background-color: #5c7cfa;
+        color: white;
+        }
+        .fade-slide-in {
+            opacity: 0;
+            transform: translateY(-10px);
+            transition: all 0.3s ease;
+        }
+
+        .fade-slide-in.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .summary-box {
+            background-color: #f8f9fa;
+            border-radius: 0.75rem;
+            padding: 1rem;
+            height: 100%;
+            position: relative;
+            transition: box-shadow 0.2s ease;
+        }
+
+        .summary-box:hover {
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .summary-icon {
+            cursor: pointer;
+            font-size: 1.2rem;
+            color: #888;
+            transition: color 0.2s ease;
+        }
+
+        .summary-icon:hover {
+            color: #dc3545; /* 부트스트랩 danger 색상 */
+        }
+
+        .summary-label {
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: #333;
+        }
+
+        .summary-value {
+            color: #007bff;
+            font-weight: bold;
+        }
+        .time-button.disabled-time {
+        background-color: #ddd !important;
+        color: #888;
+        cursor: not-allowed;
+        pointer-events: none;
+        opacity: 0.6;
+        }
+    </style>
+
+</head>
+<body>
+
+    <div class="container-fluid">
+        <!-- 컨테이너 시작 -->
+        <main class="flex-grow-1 wrapper">
+            <!-- 상단 네비게이션 -->
+            <div class="row" style="width: 1440px;">
+                <div class="col-12 p-0 top-nav-fixed" style="position: fixed;">
+                    <div th:replace="~{internship/common/exRelationTopNavi::exRelationTopNavi}"></div>
+                </div>
+            </div>
+            <div class="row gx-0" style="min-height: 100%;">
+                <!-- 사이드바 -->
+                <div class="col-2 p-0 d-flex flex-column sideNavi" style="overflow-y: auto; position: sticky; top: 61.59px;">
+                    <div th:replace="~{internship/common/exRelationSideNavi(page='seminarList')}"></div>
+                </div>
+                <div class="col content m-4">
+                    <!-- 본문시작 여기서부터 써주세용(row부터 잡기) -->
+                    <div class="row">
+                        <div class="col mb-4">
+                            <span style="font-size: xx-large;">세미나 수정</span>
+                            <hr>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col text-center">
+                            <span style="color: #007bff;">세미나 수정 페이지입니다.</span>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-1"></div>
+                        <div class="col">
+                            <!-- 세미나 기본정보 입력 -->
+                            <div class="row">
+                                <div class="col">
+                                    <!-- 부제목 -->
+                                    <div class="row">
+                                        <div class="col">
+                                            <div class="subtitle">세미나 기본정보</div>
+                                        </div>
+                                    </div>
+                                    <!-- 내용 -->
+                                    <div class="row my-4">
+                                        <div class="col-3 basic">
+                                            세미나명 
+                                        </div>
+                                        <div class="col">
+                                            <input type="text" class="form-control underline-only" id="title" placeholder="세미나 명" required>
+                                        </div>
+                                    </div>
+                                    <!-- 카테고리 -->
+                                    <div class="row my-4">
+                                        <div class="col-3 basic">
+                                            카테고리
+                                        </div>
+                                        <div class="col">
+                                            <select class="form-select shadow-sm rounded" id="categorySelect">
+                                                <option disabled selected>카테고리 선택</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <!-- 상세 설명 -->
+                                    <div class="row mb-4">
+                                        <div class="col-3 basic">
+                                            <label for="description" class="form-label">상세설명</label>
+                                        </div>
+                                        <div class="col">
+                                            <div id="description" style="border: 1px solid #ddd; border-radius: 4px;"></div>
+                                        </div>
+                                    </div>
+                                    <div class="row my-5">
+                                        <div class="col-3 basic">
+                                            포스터업로드
+                                        </div>
+                                        <div class="col">
+                                            <input class="form-control" type="file" id="image">
+                                            <img id="imagePreview" style="max-width: 200px; margin-top: 10px; display: none;" alt="미리보기">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- 일정 및 모집 정보 -->
+                            <div class="row">
+                                <div class="col">
+                                    <!-- 부제목 -->
+                                    <div class="row">
+                                        <div class="col">
+                                            <div class="subtitle">일정 및 모집 정보</div>
+                                        </div>
+                                    </div>
+                                    <div class="row my-4">
+                                        <div class="col-3 basic">
+                                            접수 기간
+                                        </div>
+                                        <div class="col">
+                                            <input type="datetime-local" class="form-control" id="recruitStartDate">
+                                        </div>
+                                        <div class="col-auto">~</div>
+                                        <div class="col">
+                                            <input type="datetime-local" class="form-control" id="recruitEndDate">
+                                        </div>
+                                    </div>
+                                    <div class="row justify-content-center mb-4">
+                                        <!-- 달력 -->
+                                        <div class="col-auto">
+                                            <label class="form-label fw-bold">세미나 일정</label><br>
+                                            <div id="calendar"></div>
+                                        </div>
+
+                                        <!-- 시간 선택 -->
+                                        <div class="col-md-6 timeform fade-slide-in">
+                                            <div class="fw-bold mb-2 times">시간 선택</div>
+
+                                            <div class="border rounded p-3 pb-5">
+                                            <!-- 오전 -->
+                                            <div class="mb-2 fw-semibold text-muted">오전</div>
+                                            <div class="d-flex gap-2 flex-wrap mb-3">
+                                                <button type="button" class="btn btn-outline-primary time-button" data-start="09:00" data-end="11:00">09:00 ~ 11:00</button>
+                                                <button type="button" class="btn btn-outline-primary time-button" data-start="11:00" data-end="13:00">11:00 ~ 13:00</button>
+                                            </div>
+
+                                            <!-- 오후 -->
+                                            <div class="my-3 pb-1 fw-semibold text-muted">오후</div>
+                                            <div class="d-flex gap-2 flex-wrap">
+                                                <button type="button" class="btn btn-outline-primary time-button" data-start="14:00" data-end="16:00">14:00 ~ 16:00</button>
+                                                <button type="button" class="btn btn-outline-primary time-button" data-start="16:00" data-end="18:00">16:00 ~ 18:00</button>
+                                                <button type="button" class="btn btn-outline-primary time-button" data-start="18:00" data-end="20:00">18:00 ~ 20:00</button>
+                                            </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row my-4 fade-slide-in roomSelect">
+                                        <div class="col-3 basic">
+                                            세미나실 선택
+                                        </div>
+                                        <div class="col">
+                                            <select class="form-select shadow-sm rounded seleteds" id="roomSeleted">
+                                                <option value="" disabled selected>선택</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="row align-items-center mb-3">
+                                        <div class="col-md-3 basic">
+                                            <label for="capacity" class="form-label">모집인원</label>
+                                        </div>
+                                        <div class="col">
+                                            <input type="number" id="capacity" class="form-control" min="1">
+                                        </div>
+                                    </div>
+                                    <div class="row my-4 g-3 align-items-center">
+                                        <!-- 날짜 -->
+                                        <div class="col-md-4">
+                                            <div class="border border-1 border-secondary-subtle rounded p-3 d-flex justify-content-between align-items-center">
+                                            <div>
+                                                <div class="summary-value" id="calendarcheck"></div>
+                                            </div>
+                                            <i class="bi bi-x summary-icon" onclick="cancelButton1()"></i>
+                                            </div>
+                                        </div>
+
+                                        <!-- 시간 -->
+                                        <div class="col-md-4">
+                                            <div class="border border-1 border-secondary-subtle rounded p-3 d-flex justify-content-between align-items-center">
+                                            <div>
+                                                <div class="summary-value" id="timecheck"></div>
+                                            </div>
+                                            <i class="bi bi-x summary-icon" onclick="cancelButton2()"></i>
+                                            </div>
+                                        </div>
+
+                                        <!-- 장소 -->
+                                        <div class="col-md-4">
+                                            <div class="border border-1 border-secondary-subtle rounded p-3 d-flex justify-content-between align-items-center">
+                                            <div>
+                                                <div class="summary-value" id="addresscheck"></div>
+                                            </div>
+                                            <i class="bi bi-x summary-icon" onclick="cancelButton3()"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- 담당자 정보 -->
+                            <div class="row">
+                                <div class="col">
+                                    <!-- 부제목 -->
+                                    <div class="row">
+                                        <div class="col">
+                                            <div class="subtitle">담당자 정보</div>
+                                        </div>
+                                    </div>
+                                    <div class="row my-4">
+                                        <div class="col-3 basic">
+                                            담당자명 (강사명)
+                                        </div>
+                                        <div class="col">
+                                            <input type="text" class="form-control underline-only" id="managerName" placeholder="담당자명" required>
+                                        </div>
+                                    </div>
+                                    <div class="row my-4">
+                                        <div class="col-3 basic">
+                                            담당자 이메일
+                                        </div>
+                                        <div class="col">
+                                            <input type="email" class="form-control underline-only" id="managerEmail" placeholder="담당자 이메일" required>
+                                        </div>
+                                    </div>
+                                    <div class="row my-4">
+                                        <div class="col-3 basic">
+                                            담당자 전화번호
+                                        </div>
+                                        <div class="col">
+                                            <input type="text" maxlength="13" class="form-control underline-only" id="managerPhone" placeholder="담당자 전화번호( - 없이 입력)" required>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col">
+
+                                </div>
+                                <div class="col-auto my-4">
+                                    <button type="button" class="btn w-100 px-4 py-2 " onclick="seminarRegisters()" style="background-color: #002453; color: white; font-weight: bold;">수정 요청</button>
+                                </div>
+                            </div>
+                        </div>
+                    <div class="col-1"></div>
+                </div>
+                
+            </div>
+        </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- 컨테이너 끝 -->
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.18/locales-all.min.js"></script>
+     <script src='https://cdn.jsdelivr.net/npm/fullcalendar/index.global.min.js'></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/ko.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
+        crossorigin="anonymous"></script>
+        <script src="https://uicdn.toast.com/editor/latest/toastui-editor-all.min.js"></script>
+<script>
+        let description = "";
+        let seminarTempId = "";
+        let selectedRoomValue = null;
+        let selectedRoomText = null;
+        let selectedValue = null;
+        let selectedText = null;
+        const editor = new toastui.Editor({
+            el: document.querySelector('#description'),
+            height: '400px',
+            initialEditType: 'wysiwyg',
+            previewStyle: 'vertical',
+            toolbarItems: [
+                ['bold', 'italic', 'strike'],
+                ['hr'],
+                ['ul', 'ol'],
+                ['table'],
+                ['link']
+            ]
+        });
+        document.getElementById("managerPhone").addEventListener("input", function (e) {
+            let value = e.target.value.replace(/\D/g, ""); // 숫자만 남기기
+
+            if (value.length < 4) {
+                e.target.value = value;
+            } else if (value.length < 8) {
+                e.target.value = value.slice(0, 3) + "-" + value.slice(3);
+            } else {
+                e.target.value = value.slice(0, 3) + "-" + value.slice(3, 7) + "-" + value.slice(7, 11);
+            }
+        });
+        function getUpdateSeminarInfo() {
+            const seminarId = sessionStorage.getItem("seminarId");
+            if (!seminarId) {
+                alert("잘못된 접근입니다.");
+                window.location.href = "/internship/seminar/exrelation/seminarList";
+                return;
+            }
+
+            fetch("/api/seminarExRelation/getSeminarById", {
+                method: 'POST',
+                headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                body: new URLSearchParams({ id: seminarId })
+            })
+            .then(res => res.json())
+            .then(json => {
+                seminarTempId = seminarId;
+                sessionStorage.removeItem("seminarId");
+
+                // 기본 정보 세팅
+                document.getElementById("title").value = json.title;
+                const categoryId = document.getElementById("categorySelect").value = json.categoryId;
+                selectedValue = categoryId;
+
+                editor.setHTML(json.description);
+                document.getElementById("capacity").value = json.capacity;
+                document.getElementById("managerName").value = json.managerName;
+                document.getElementById("managerEmail").value = json.managerEmail;
+                document.getElementById("managerPhone").value = json.managerPhone;
+                document.getElementById("recruitStartDate").value = json.recruitStartDate?.slice(0, 16);
+                document.getElementById("recruitEndDate").value = json.recruitEndDate?.slice(0, 16);
+                document.getElementById("recruitEndDate").setAttribute("min", json.recruitStartDate?.slice(0, 16));
+
+                // 세미나 날짜 선택
+                const preselectedDate = json.startDate;
+                if (preselectedDate) {
+                    calendar.setDate(preselectedDate, true);
+                }
+                // 시간 버튼 세팅
+                const preselectedStart = json.startDate?.slice(11, 16);
+                const preselectedEnd = json.endDate?.slice(11, 16);
+                const timecheck = document.getElementById("timecheck");
+                const timeform = document.querySelector(".timeform");
+
+                document.querySelectorAll('.time-button').forEach(btn => {
+                    btn.classList.remove('selected');
+                    if (btn.getAttribute("data-start") === preselectedStart) {
+                        btn.classList.add('selected');
+
+                        // ✅ UI 반영
+                        timecheck.innerText = `${preselectedStart} ~ ${preselectedEnd}`;
+                        timeform.classList.add("show");
+
+                        // ✅ 내부 값 세팅
+                        selectedStartTime = preselectedStart;
+                        selectedEndTime = preselectedEnd;
+                    }
+                });
+                // 세미나실 세팅
+                const roomId = json.seminarRoomId;
+                const roomSelect = document.querySelector(".roomSelect");
+
+                if (roomSelect) {
+                    roomSelect.classList.add("show");
+                    const roomValues = document.getElementById("roomSeleted").value = json.seminarRoomId;
+                    console.log(roomSelect.value);
+                    selectedRoomValue = roomId;
+                    console.log(selectedRoomValue);
+                    selectedRoomText = json.roomName;
+                    console.log(selectedRoomText);
+                    document.getElementById("addresscheck").innerText = json.roomName;
+                }
+
+            });
+        }
+
+        function getContent() {
+            return editor.getHTML();
+        }
+
+let selectedDate = null; //날짜 
+let selectedStartTime = null; // 시작시간
+let selectedEndTime = null; //끝나는 시간
+
+document.querySelectorAll('.time-button').forEach(button => {
+    button.addEventListener('click', function () {
+        const roomSelect = document.querySelector(".roomSelect");
+
+        // 트랜지션 재실행 위해 클래스 잠깐 제거 후 재추가
+        roomSelect.classList.remove("show");
+        void roomSelect.offsetWidth;
+        roomSelect.classList.add("show");
+
+        // 시간 데이터 처리
+        selectedStartTime = this.dataset.start;
+        selectedEndTime = this.dataset.end;
+
+        const timecheck = document.getElementById("timecheck");
+        document.querySelectorAll('.time-button').forEach(btn => btn.classList.remove('selected'));
+        timecheck.innerText = selectedStartTime + " ~ " + selectedEndTime;
+        this.classList.add('selected');
+    });
+});
+
+console.log("FullCalendar is", typeof FullCalendar);
+
+// 달력
+const calendar = flatpickr("#calendar", {
+    locale: "ko",
+    inline: true,
+    showMonths: 1,
+    minDate: "today",
+    
+    onChange: function(selectedDates, dateStr, instance) {
+        const calendarcheck = document.getElementById("calendarcheck");
+        const timeform = document.querySelector(".timeform");
+        const timecheck = document.getElementById("timecheck");
+        const roomSelect = document.querySelector(".roomSelect");
+
+        // UI 반영
+        calendarcheck.innerText = dateStr;
+        selectedDate = dateStr;
+
+        // 날짜 선택됨
+        if (dateStr) {
+            const recruitStartDate = document.getElementById("recruitStartDate");
+            const recruitEndDate = document.getElementById("recruitEndDate");
+            if(!recruitStartDate.value || !recruitEndDate.value){
+                alert("접수 기간을 먼저 설정해주세요.");
+                return;
+            }
+            timeform.classList.add("show");
+            fetch(`/api/seminarExRelation/reservedTimes?date=${selectedDate}`)
+            .then(res => res.json())
+            .then(json => {
+                const myId = json.exRelationId;
+                const reservedList = json.reservedList;
+
+                // 모든 버튼 초기화
+                document.querySelectorAll('.time-button').forEach(btn => {
+                    btn.disabled = false;
+                    btn.classList.remove("disabled-time");
+                });
+
+                // 예약된 시간대를 disabled 처리
+                reservedList.forEach(time => {
+                    const button = document.querySelector(`.time-button[data-start="${time}"]`);
+                    if (button && time.reservedBy != myId) {
+                        button.disabled = true;
+                        button.classList.add("disabled-time");
+                    }
+                });
+            });
+        }
+    },
+    onValueUpdate: function(selectedDates, dateStr, instance) {
+        // 선택이 해제되면 호출됨
+        if (!dateStr) {
+            const calendarcheck = document.getElementById("calendarcheck");
+            const timeform = document.querySelector(".timeform");
+            const timecheck = document.getElementById("timecheck");
+            const roomSelect = document.querySelector(".roomSelect");
+
+            // 초기화
+            calendarcheck.innerText = "";
+            timeform.classList.remove("show");
+            document.querySelectorAll('.time-button').forEach(btn => btn.classList.remove('selected'));
+            roomSelect.classList.remove("show");
+            timecheck.innerText = "";
+            timecheck.value = "";
+            selectedDate = null;
+        }
+    }
+    
+});
+document.getElementById("recruitEndDate").addEventListener("change", function () {
+    const endDateInput = this.value;
+
+    if (endDateInput) {
+        const endDate = new Date(endDateInput);
+        const nextDay = new Date(endDate.getTime() + 24 * 60 * 60 * 1000); // 다음 날
+
+        
+        const formatted = nextDay.toISOString().split("T")[0];
+
+        
+        calendar.set("minDate", formatted);
+
+        console.log("세미나 일정 최소 날짜:", formatted);
+    }
+});
+
+function seminarRegisters(){
+    const seminarIds = seminarTempId;
+    console.log(seminarIds);
+    const title = document.getElementById("title").value;
+    const description = getContent();
+    const recruitStartDate = document.getElementById("recruitStartDate").value;
+    const recruitEndDate = document.getElementById("recruitEndDate").value;
+    const startDate = selectedDate + "T" + selectedStartTime + ":00";
+    const endDate = selectedDate + "T" + selectedEndTime + ":00";
+    const capacity = document.getElementById("capacity").value;
+    const managerName = document.getElementById("managerName").value;
+    const managerEmail = document.getElementById("managerEmail").value;
+    const managerPhone = document.getElementById("managerPhone").value;
+    const categoryId = selectedValue;
+    const roomId = selectedRoomValue;
+    const fileInput = document.getElementById("image");
+    const file = fileInput.files[0];
+    if (!selectedDate || !selectedStartTime || !selectedEndTime) {
+        alert("세미나 일정과 시간을 모두 선택해 주세요.");
+        return;
+    }
+    if (!title || !description || !recruitStartDate || !recruitEndDate || !capacity || !managerName || !managerEmail || !managerPhone || !categoryId || !roomId) {
+        alert("모든 필수 정보를 입력해 주세요.");
+        console.log();
+        return;
+    }
+    const requestData = {
+        seminarId: seminarIds,
+        title: title,
+        description: description,
+        recruitStartDate: recruitStartDate,
+        recruitEndDate: recruitEndDate,
+        startDate: startDate,      
+        endDate: endDate,             
+        capacity: capacity,
+        managerName: managerName,
+        managerEmail: managerEmail,
+        managerPhone: managerPhone,
+        categoryId: categoryId,
+        seminarRoomId : roomId
+    };
+
+    console.log(requestData);
+    const formData = new FormData();
+    formData.append("data", new Blob([JSON.stringify(requestData)], { type: "application/json" }));
+    formData.append("file", file);
+
+    fetch("/api/seminarExRelation/updateSeminar", {
+        method:'POST',
+        body: formData,
+    })
+    .then(response => response.json())
+    .then(async (json) => {
+        if(json.result === "unauthorized"){
+            alert("로그인이 필요합니다.");
+            location.href="/portal/exRelationLoginPage";
+        }
+        if(json.result === "success" ){
+            alert("등록 성공");
+            location.href="/internship/seminar/exrelation/seminarList";
+        }
+        if(json.result === "capacityFail"){
+            alert("모집인원이 세미나실 최대 수용인원보다 높습니다.");
+        }
+        if(json.result === "notImage"){
+            const confirmResult = confirm("포스터의 이미지가 등록되지않았습니다. 그래도 수정요청하시겠습니까?");
+            if(confirmResult){
+                formData.append("ignoreImageCheck", "true");
+                const retryRes = await fetch("/api/seminarExRelation/updateSeminar", {
+                    method : 'POST',
+                    body : formData,
+                    credentials : 'include'
+                });
+                const retryJson = await retryRes.json();
+                if(retryJson.result === "success"){
+                    alert("포스터이미지없이 등록되었습니다.");
+                    location.href="/internship/seminar/exrelation/seminarList";
+                } else if (retryJson.result === "duplicateRequest") {
+                    alert("이미 수정 요청된 세미나가 있어 등록할 수 없습니다.");
+                }else if (retryJson.result === "capacityFail") {
+                    alert("모집인원이 세미나실 수용 인원을 초과합니다.");
+                } else {
+                    alert("알 수 없는 이유로 등록 실패!");
+                }
+        }}
+        if(json.result === "duplicateRequest"){
+            alert("이미 수정 요청된 세미나가있습니다.");
+            location.href="/internship/seminar/exrelation/seminarList";
+        }
+    });
+}
+
+    function getCategory(selectedCategoryId = null) {
+        return fetch("/api/seminarExRelation/seminarCategory")
+            .then(response => response.json())
+            .then(json => {
+                const categorySelect = document.getElementById("categorySelect");
+                for (const category of json) {
+                    const option = document.createElement('option');
+                    option.value = category.id;
+                    option.textContent = category.categoryName;
+                    categorySelect.appendChild(option);
+                }
+
+                // ✅ 수정 시 서버에서 넘겨받은 categoryId 반영
+                if (selectedCategoryId !== null) {
+                    categorySelect.value = selectedCategoryId;
+                    selectedValue = selectedCategoryId;
+                    selectedText = categorySelect.options[categorySelect.selectedIndex].text;
+                }
+
+                // 사용자 선택 감지
+                categorySelect.addEventListener("change", function () {
+                    selectedValue = this.value;
+                    selectedText = this.options[this.selectedIndex].text;
+                });
+            });
+    }
+
+    function getRooms() {
+        fetch("/api/seminarExRelation/seminarRooms")
+            .then(response => response.json())
+            .then(json => {
+                
+                const roomSelect = document.getElementById("roomSeleted");
+
+                for (const room of json) {
+                    const option = document.createElement('option');
+                    option.value = room.id;
+                    option.textContent = room.roomName;
+                    roomSelect.appendChild(option);
+                }
+
+                roomSelect.addEventListener("change", function () {
+                    selectedRoomValue = this.value;
+                    selectedRoomText = this.options[this.selectedIndex].text;
+
+                    // 주소 표시
+                    const addresscheck = document.getElementById("addresscheck");
+                    addresscheck.innerText = selectedRoomText;
+
+                    //선택된 방의 정원 placeholder 불러오기
+                    loadCaps(selectedRoomValue);
+                });
+            });
+        function loadCaps(roomId) {
+            const capacityInput = document.getElementById("capacity");
+            fetch(`/api/seminarExRelation/capResult?roomId=${roomId}`)
+                .then(res => res.json())
+                .then(json => {
+                    console.log(json)
+                    capacityInput.setAttribute("placeholder", "최대 수용 인원 : " + json.cap + "명");
+                    console.log("최대 수용 인원:", json.cap);
+                    capacityInput.setAttribute("max", json.cap);
+                    console.log(capacityInput.max)
+                });
+        }
+    }
+    function settingtrecruitDate(){
+        const recruitStartDate = document.getElementById("recruitStartDate");
+        const recruitEndDate = document.getElementById("recruitEndDate");
+        const now = new Date().toISOString().slice(0, 16);
+        recruitStartDate.setAttribute("min",now);
+        document.getElementById("recruitStartDate").addEventListener("change", function () {
+            const start = this.value;
+            document.getElementById("recruitEndDate").setAttribute("min", start);
+        });
+
+    }
+function cancelButton1() {
+    // 달력 선택 초기화
+    calendar.clear();
+
+    // 날짜 UI 초기화
+    const calendarcheck = document.getElementById("calendarcheck");
+    calendarcheck.innerText = "";
+
+    // 시간 초기화
+    const timecheck = document.getElementById("timecheck");
+    timecheck.innerText = "";
+    document.querySelectorAll('.time-button').forEach(btn => btn.classList.remove('selected'));
+
+    // 시간 선택 폼 숨김
+    const timeform = document.querySelector(".timeform");
+    timeform.classList.remove("show");
+
+    // 세미나실 초기화
+    const roomSelect = document.querySelector(".roomSelect");
+    roomSelect.classList.remove("show");
+    document.getElementById("roomSeleted").value = "";
+    document.getElementById("addresscheck").innerText = "";
+
+    // 내부 값 초기화
+    selectedDate = null;
+    selectedStartTime = null;
+    selectedEndTime = null;
+    selectedRoomValue = null;
+    selectedRoomText = null;
+}
+    function cancelButton2(){
+        const timecheck = document.getElementById("timecheck");
+        const roomSelect = document.querySelector(".roomSelect");
+        const timeform = document.querySelector(".timeform");
+        document.querySelectorAll('.time-button').forEach(btn => btn.classList.remove('selected'));
+        roomSelect.classList.remove("show");
+        timecheck.innerText = "";
+        timecheck.value = "";
+        timeform.classList.remove("show");
+
+    }
+    function cancelButton3(){
+        const roomSelect = document.querySelector(".roomSelect");
+        roomSelect.value = "";
+        const addresscheck = document.getElementById("addresscheck");
+        roomSelect.classList.remove("show");
+        addresscheck.innerText = "";
+        addresscheck.value = "";
+    }
+
+    document.addEventListener("DOMContentLoaded", async () => {
+        settingtrecruitDate();
+        await getCategory();
+        await getRooms();
+        getUpdateSeminarInfo();
+    });
+
+  </script>
+
+</body>
+</html>

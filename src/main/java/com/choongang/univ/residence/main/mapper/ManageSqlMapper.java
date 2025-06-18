@@ -1,9 +1,11 @@
 package com.choongang.univ.residence.main.mapper;
 
 import com.choongang.univ.residence.main.dto.*;
+import com.choongang.univ.residence.main.dto.search.ResidenceApplicationCancelSearchDto;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
@@ -21,7 +23,7 @@ public interface ManageSqlMapper {
             @Param("index") int index,
             @Param("limit") int limit
     );
-
+        
     public List<Map<String, Object>> findAllRoomByBuildingId(int buildingId);
 
     public List<ResidenceRoomTypeDto> findAllRoomType(String gender);
@@ -55,6 +57,8 @@ public interface ManageSqlMapper {
 
     public Map<String, Object> findApplicationById(int id);
 
+    public int findApplicationIdByApplicationCancelId(int applicationCancelId);
+
     public int updateApplication(ResidenceApplicationDto application);
 
     public int deleteApplicationById(int id);
@@ -79,9 +83,7 @@ public interface ManageSqlMapper {
             @Param("index") int index,
             @Param("limit") int limit);
 
-    public int deleteRoomAssignment(
-            @Param("roomId") int roomId,
-            @Param("applicationId") int applicationId);
+    public int deleteRoomAssignment(int applicationId);
 
     public void createPaymentHistory(int applicationId);
 
@@ -95,5 +97,12 @@ public interface ManageSqlMapper {
 
     public int updatePaymentHistory(ResidencePaymentHistoryDto paymentHistory);
 
+    public int deletePaymentHistoryByApplicationId(int applicationId);
+
     public void createResidenceStudent(int paymentHistoryId);
+
+    public List<Map<String, Object>> findAllApplicationCancels(
+            ResidenceApplicationCancelSearchDto searchDto);
+
+    public int updateApplicationCancel(ResidenceApplicationCancelDto cancelDto);
 }

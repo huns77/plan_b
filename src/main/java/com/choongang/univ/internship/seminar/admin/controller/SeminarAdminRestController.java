@@ -17,7 +17,6 @@ import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 import com.choongang.univ.barrierfree.linku.controller.AdminController;
-import com.choongang.univ.barrierfree.rental.service.BarrierfreeRentalServiceImpl;
 import com.choongang.univ.internship.seminar.admin.service.SeminarAdminServiceImpl;
 import com.choongang.univ.internship.seminar.admin.service.SeminarRoomImageServiceImpl;
 import com.choongang.univ.internship.seminar.dto.InternshipSeminarDto;
@@ -176,7 +175,15 @@ public class SeminarAdminRestController {
     public Map<String,Object> attendSeminarList(){
         Map<String,Object> map = new HashMap<>();
         List<InternshipSeminarDto> list = seminarAdminServiceImpl.findSeminarLists();
+        System.out.println(list);
         map.put("seminarLists", list);
+        return map;
+    }
+    @GetMapping("searchoffSetSeminar")
+    public Map<String,Object> searchoffSetSeminar(@RequestParam("keyWord")String keyWord){
+        List<InternshipSeminarDto> list =  seminarAdminServiceImpl.searchoffSetSeminar(keyWord);
+        Map<String,Object> map = new HashMap<>();
+        map.put("offSetList", list);
         return map;
     }
 }

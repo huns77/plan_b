@@ -44,4 +44,23 @@ public class LeFundingParticipantService {
 
         return dataList;
     }
+
+    // 펀딩 참여 등록
+    public void participate(LeFundingParticipantDto dto) {
+        Boolean alreadyParticipated = leFundingParticipantMapper.isStudentParticipated(dto);
+        if (!alreadyParticipated) {
+            leFundingParticipantMapper.insertFundingParticipant(dto);
+        }
+    }
+    // 펀딩 참여 검사
+    public boolean isStudentParticipated(int fundingId, int studentId) {
+        LeFundingParticipantDto dto = new LeFundingParticipantDto();
+        dto.setFundingId(fundingId);
+        dto.setStudentId(studentId);
+        return leFundingParticipantMapper.isStudentParticipated(dto);
+    }
+    // 펀딩 참여 취소
+    public void cancelParticipation(int fundingId, int studentId) {
+    leFundingParticipantMapper.deleteParticipation(fundingId, studentId);
+}
 }

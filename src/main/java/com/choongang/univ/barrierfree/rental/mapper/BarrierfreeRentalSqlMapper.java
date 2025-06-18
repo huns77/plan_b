@@ -10,6 +10,8 @@ import com.choongang.univ.barrierfree.rental.dto.BfRentalEquipmentCategoryDto;
 import com.choongang.univ.barrierfree.rental.dto.BfRentalEquipmentDto;
 import com.choongang.univ.barrierfree.rental.dto.BfRentalMyPenaltyHistoryDto;
 import com.choongang.univ.barrierfree.rental.dto.BfRentalMyRentalHistoryDto;
+import com.choongang.univ.barrierfree.rental.dto.BfRentalPenaltyRecordDto;
+import com.choongang.univ.barrierfree.rental.dto.BfRentalRentalRecordDto;
 
 @Mapper
 public interface BarrierfreeRentalSqlMapper {
@@ -46,4 +48,14 @@ public interface BarrierfreeRentalSqlMapper {
     public void updateReturnedAt(@Param("rentalId") int rentalId);
 
     public List<Map<String, Object>> findCurrentRentalStudentList();
+
+    public List<Map<String, Object>> findPenaltytList();
+
+    public BfRentalRentalRecordDto findRentalRecordByRentalId(@Param("rentalId") int rentalId);
+
+    public int countPenaltyByStudentId(@Param("studentId") int studentId);
+
+    public void insertPenaltyRecord(BfRentalPenaltyRecordDto bfRentalPenaltyRecordDto);
+
+    
 }

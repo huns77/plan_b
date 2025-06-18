@@ -8,6 +8,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -45,12 +46,26 @@ public class BarrierfreeNoticeController {
             @RequestParam(value = "searchOption", required = false) String searchOption,
             @RequestParam(value = "searchWord", required = false) String searchWord,
             @RequestParam(value = "page", required = false, defaultValue = "1") int page) {
+
         int pageSize = 10;
         int offset = (page - 1) * pageSize;
 
-        // 검색 적용된 데이터
-        List<BarrierfreeNoticeDto> noticeList = noticeService.getNoticeList(offset, pageSize, searchOption,
-                searchWord);
+        // 상단 고정 게시글 5개 가져오기
+        List<BarrierfreeNoticeDto> topNotices = noticeService.getTopNotices();
+
+        // 상단 고정 게시글 5개만 추출
+        List<BarrierfreeNoticeDto> topNoticesLimit5 = topNotices.stream()
+
+                .collect(Collectors.toList());
+
+        // 나머지 상단 고정 게시글 (5개를 제외한 나머지)
+        List<BarrierfreeNoticeDto> remainingTopNotices = topNotices.stream()
+                .skip(5)
+                .collect(Collectors.toList());
+
+        // 일반 게시글 가져오기
+        List<BarrierfreeNoticeDto> noticeList = noticeService.getNoticeList(offset, pageSize, searchOption, searchWord);
+
         int totalCount = noticeService.getNoticeTotalCount(searchOption, searchWord);
         int lastPage = (int) Math.ceil(totalCount / 10.0);
 
@@ -61,26 +76,18 @@ public class BarrierfreeNoticeController {
         if (endPage <= 0)
             endPage = 1;
 
-        // 검색 파라미터 URL 유지용
-        String searchQuery = "";
-        if (searchOption != null) {
-            searchQuery += "&searchOption=" + searchOption;
-        }
-        if (searchWord != null) {
-            searchQuery += "&searchWord=" + URLEncoder.encode(searchWord, StandardCharsets.UTF_8);
-        }
+        // 모델에 데이터 추가
+        model.addAttribute("topNoticeList", topNoticesLimit5); // 상단 고정 5개 게시글
+        model.addAttribute("remainingTopNotices", remainingTopNotices); // 나머지 상단 고정 게시글
+        model.addAttribute("noticeList", noticeList); // 일반 게시글
 
-        model.addAttribute("noticeList", noticeList);
         model.addAttribute("totalCount", totalCount);
-
         model.addAttribute("currentPage", page);
         model.addAttribute("startPage", startPage);
         model.addAttribute("endPage", endPage);
         model.addAttribute("lastPage", lastPage);
-
         model.addAttribute("searchOption", searchOption);
         model.addAttribute("searchWord", searchWord);
-        model.addAttribute("searchQuery", searchQuery);
 
         return "barrierfree/community/notice/barrierfreeNotice";
     }

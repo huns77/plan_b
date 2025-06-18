@@ -190,12 +190,21 @@
         rri.usage_limit_hours as limit_hours,
         rri.required_point as point,
         rri.status as status,
-        rra.created_at as applied_at
+        rra.created_at as applied_at,
+        rra.id as apply_id
         from residence_rental_apply rra 
         inner join residence_rental_item rri on rri.id = rra.item_id
         where rra.residence_student_id = #{residenceStudentId}
         and rri.status != '대여 가능';
     </select>
+
+    <!--반납 신청-->
+    <update id="updateStatusToApplyReturnByApplyId">
+        UPDATE residence_rental_item rri
+        inner join residence_rental_apply rra on rra.item_id = rri.id
+        SET status = '반납 신청'
+        WHERE rra.id = #{id};
+    </update>
 
 <!--대여 가능 물품수 보기-->
     <select id="findAvailableCountByItemName">
@@ -226,6 +235,52 @@
         where rri.status = '대여 신청'
         order BY rra.created_at ASC
     </select>
+<!--반납 요청 테이블-->
+    <select id="findRequestReturnItemList" resultType="map">
+        select 
+        rra.created_at as applied_at, 
+        rri.id as item_id,
+        rri.name as item_name,
+        s.name as student_name,
+        s.student_no as student_number,
+        rb.name as building_name,
+        rr.number as room_number,
+        s.phone as student_phone,
+        rra.id as apply_id
+        from residence_rental_apply rra
+        inner join residence_student rs on rra.residence_student_id = rs.id
+        inner join residence_rental_item rri on rri.id = rra.item_id
+        inner join residence_room_assignment rra2 on rra2.id = rs.room_assignment_id
+        inner join residence_room rr on rr.id = rra2.room_id
+        inner join residence_building rb on rb.id = rr.building_id
+        inner join residence_application ra on ra.id = rra2.application_id
+        inner join student s on s.id = rs.student_id
+        where rri.status = '반납 신청'
+        order BY rra.created_at ASC
+    </select>
+
+    <!--반납 완료 후 status 대여 가능으로 바꾸기-->
+    <update id="updateStatusToAvailableByapplyId">
+        update residence_rental_item rri
+        inner join residence_rental_apply rra on rri.id = rra.item_id
+        set rri.status = '대여 가능'
+        where rra.id = #{id}
+    </update>
+    <insert id="addReturnTable">
+        insert into residence_return_rental_item(apply_id) values(#{applyId})
+    </insert>
+
+<!--물품 삭제-->
+    <delete id="deleteItemByItemId">
+        delete FROM residence_rental_item 
+        where id = #{id}
+    </delete>
+
+    <!--신청 취소-->
+    <delete id="cancleRentalByApplyId">
+        delete FROM residence_rental_apply
+        where id = #{id}
+    </delete>
 
 <!--itemId로 itemDto-->
     <select id="findItemDtoByItemId">

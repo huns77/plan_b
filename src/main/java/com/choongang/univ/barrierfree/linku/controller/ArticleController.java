@@ -77,46 +77,46 @@ public class ArticleController {
     }
 
     @RequestMapping("linkuReadArticlePage")
-public String linkuReadArticlePage(
-        HttpSession session,
-        Model model,
-        @RequestParam("id") int id) {
+    public String linkuReadArticlePage(
+            HttpSession session,
+            Model model,
+            @RequestParam("id") int id) {
 
-    // === 1) 게시글 데이터 ===
-    Map<String, Object> articleData = linkuService.getArticle(id);
-    int likeCount = linkuService.getArticleLikeCount(id);
-    List<Map<String, Object>> linkuCommentList = linkuService.getLinkuCommentListByArticleId(id);
+        // === 1) 게시글 데이터 ===
+        Map<String, Object> articleData = linkuService.getArticle(id);
+        int likeCount = linkuService.getArticleLikeCount(id);
+        List<Map<String, Object>> linkuCommentList = linkuService.getLinkuCommentListByArticleId(id);
 
-    model.addAttribute("articleData", articleData);
-    model.addAttribute("likeCount", likeCount);
-    model.addAttribute("linkuCommentList", linkuCommentList);
+        model.addAttribute("articleData", articleData);
+        model.addAttribute("likeCount", likeCount);
+        model.addAttribute("linkuCommentList", linkuCommentList);
 
-    // === 2) 세션에서 studentDto 직접 가져오기 ===
-    StudentDto studentDto = (StudentDto) session.getAttribute("studentLoginInfo");
-    System.out.println("세션 studentDto = " + studentDto);
+        // === 2) 세션에서 studentDto 직접 가져오기 ===
+        StudentDto studentDto = (StudentDto) session.getAttribute("studentLoginInfo");
+        System.out.println("세션 studentDto = " + studentDto);
 
-    if (studentDto != null) {
-        BfRegisterDisabilityStudentDto bfRegisterDisabilityStudentDto =
-                memberAuthService.bfStdInfoWithStdLogin(studentDto);
+        if (studentDto != null) {
+            BfRegisterDisabilityStudentDto bfRegisterDisabilityStudentDto =
+                    memberAuthService.bfStdInfoWithStdLogin(studentDto);
 
-        if (bfRegisterDisabilityStudentDto != null) {
-            int findStdId = bfRegisterDisabilityStudentDto.getFindStdId();
-            LinkuStudentDto linkuStudentInfo = linkuService.getByDsStudentId(findStdId);
-            session.setAttribute("linkuStudentInfo", linkuStudentInfo);
+            if (bfRegisterDisabilityStudentDto != null) {
+                int findStdId = bfRegisterDisabilityStudentDto.getFindStdId();
+                LinkuStudentDto linkuStudentInfo = linkuService.getByDsStudentId(findStdId);
+                session.setAttribute("linkuStudentInfo", linkuStudentInfo);
+            } else {
+                session.setAttribute("linkuStudentInfo", null);
+            }
+
+            System.out.println("학생세션 bfRegisterDisabilityStudentDto: " + bfRegisterDisabilityStudentDto);
+            System.out.println("학생세션 linkuStudentInfo: " + session.getAttribute("linkuStudentInfo"));
+
         } else {
+            System.out.println("포털 로그인 세션 없음!");
             session.setAttribute("linkuStudentInfo", null);
         }
 
-        System.out.println("학생세션 bfRegisterDisabilityStudentDto: " + bfRegisterDisabilityStudentDto);
-        System.out.println("학생세션 linkuStudentInfo: " + session.getAttribute("linkuStudentInfo"));
-
-    } else {
-        System.out.println("포털 로그인 세션 없음!");
-        session.setAttribute("linkuStudentInfo", null);
+        return "barrierFree/linku/linkuReadArticlePage";
     }
-
-    return "barrierFree/linku/linkuReadArticlePage";
-}
 
     @RequestMapping("linkuFreeBoarPage")
     public String linkuFreeBoardPage() {
@@ -195,6 +195,35 @@ public String linkuReadArticlePage(
 
         return "redirect:/barrierFree/linku/linkuReadArticlePage?id=" + articleId;
     }
+
+    @RequestMapping("categoryPage")
+public String categoryPage(
+        @RequestParam("categoryId") int categoryId,
+        @RequestParam(value = "sort", required = false) String sort,
+        @RequestParam(value = "page", required = false, defaultValue = "1") int page,
+        Model model) {
+
+    int pageSize = 10;
+
+    // 1) 카테고리별 총 게시글 수
+    int totalCount = linkuService.getTotalArticleCountByCategory(categoryId);
+    int totalPage = (int) Math.ceil((double) totalCount / pageSize);
+
+    // 2) 카테고리별 게시글 목록 (페이징+정렬)
+    List<Map<String, Object>> articles = linkuService.getArticlesByCategoryPaging(categoryId, page, pageSize, sort);
+
+    // 3) 카테고리별 인기글 Top3
+    List<Map<String, Object>> popularList = linkuService.getTop3PopularArticlesByCategory(categoryId);
+
+    model.addAttribute("dataList", articles);         // 일반 게시글
+    model.addAttribute("popularList", popularList);   // 인기글
+    model.addAttribute("currentPage", page);
+    model.addAttribute("totalPage", totalPage);
+    model.addAttribute("categoryId", categoryId);     // 정렬 링크에 categoryId 유지
+    model.addAttribute("sort", sort);
+
+    return "barrierFree/linku/categoryPage";
+}
 
     
 

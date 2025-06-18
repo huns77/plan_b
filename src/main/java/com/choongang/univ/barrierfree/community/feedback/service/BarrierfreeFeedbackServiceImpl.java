@@ -138,4 +138,27 @@ public class BarrierfreeFeedbackServiceImpl {
         feedbackSqlMapper.deleteFeedback(id);
     }
 
+    public List<Map<String, Object>> getStudentFeedbackListPage(int id, int offset, int limit, String searchOption,
+            String searchWord) {
+        List<Map<String, Object>> dataList = new ArrayList<>();
+        List<BarrierfreeFeedbackDto> feedbackDtoList = feedbackSqlMapper.selectStudentFeedbackListPage(id, offset, limit,
+                searchOption, searchWord);
+
+        for (BarrierfreeFeedbackDto feedbackDto : feedbackDtoList) {
+            Map<String, Object> map = new HashMap<>();
+            boolean isAnswered = feedbackSqlMapper.existsAnswerByFeedbackId(feedbackDto.getId());
+
+            map.put("feedbackDto", feedbackDto);
+            map.put("isAnswered", isAnswered); // true/false
+
+            dataList.add(map);
+        }
+
+        return dataList;
+    }
+
+    public int getStudentFeedbackTotalCount(int id, String searchOption, String searchWord) {
+        return feedbackSqlMapper.countStudentFeedback(id, searchOption, searchWord);
+    }
+
 }
