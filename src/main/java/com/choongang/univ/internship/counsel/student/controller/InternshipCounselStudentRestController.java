@@ -89,11 +89,5 @@ public class InternshipCounselStudentRestController {
         return internshipCounselStudentService.findallStudentService();
     }
     
-
-  
-    
-    
-    
-    
     
 }
