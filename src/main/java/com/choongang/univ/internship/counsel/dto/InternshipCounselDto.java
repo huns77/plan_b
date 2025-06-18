@@ -13,4 +13,5 @@ public class InternshipCounselDto {
 	private String content;
 	private String process;
 	private LocalDateTime createdAt;
+	
 }
