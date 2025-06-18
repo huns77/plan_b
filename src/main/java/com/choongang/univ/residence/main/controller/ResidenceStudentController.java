@@ -36,7 +36,10 @@ public class ResidenceStudentController {
 
 
     @RequestMapping("residenceStudentMyPage")
-    public String residenceStudentmyPage() {
+    public String residenceStudentmyPage(HttpSession session, Model model) {
+        StudentDto student = (StudentDto) session.getAttribute("studentLoginInfo");
+
+        model.addAttribute("student", student);
 
         return "residence/student/residenceStudentMyPage";
     }
