@@ -165,7 +165,7 @@
                     if (json.length === 0) {
                         myRentalBox.innerHTML = `
                             <tr>
-                                <td class="text-center" colspan="6">대여 중인 물품이 없습니다.</td>
+                                <td class="text-center" colspan="7">대여 중인 물품이 없습니다.</td>
                             </tr>
                         `;
                         return;
@@ -198,9 +198,12 @@
                         const point = itemListWrapper.querySelector(".point");
                         point.innerText = item.point+"p";
                         const ststus = itemListWrapper.querySelector(".ststus");
-                        if(item.status === "반납 신청" || item.status === "대여 신청"){
+                        if(item.status === "반납 신청" || item.status === "대여 신청" || item.status === "분실"){
                             ststus.innerText = item.status;
                             // 시간 출력 안 함
+                            if(item.status === "분실"){
+                                ststus.style.color = "red";
+                            }
                         } else {
                             ststus.innerText = item.status;
                             const manage = itemListWrapper.querySelector(".manage");
@@ -233,42 +236,81 @@
                         }
 
                         const updateStatusButtonTd = itemListWrapper.querySelector(".updateStatusButton");
+                        const reportLostButtonTd = itemListWrapper.querySelector(".reportLostButton");
 
+                        updateStatusButtonTd.innerHTML = "";
+                        reportLostButtonTd.innerHTML = "";
+                        
                         // 기존 innerText 설정 대신 버튼을 새로 만들어서 넣기
-                        const btn = document.createElement("button");
-                        btn.classList.add("btn", "btn-sm");
-
                         if(item.status === "대여 신청"){
-                            btn.classList.add("btn-secondary");  // 빨간색 버튼
-                            btn.innerText = "신청 취소";
-                            btn.onclick = () => {
+                            const cancelBtn = document.createElement("button");
+                            cancelBtn.classList.add("btn", "btn-sm", "btn-secondary");
+                            cancelBtn.innerText = "신청 취소";
+                            cancelBtn.onclick = () => {
                                 cancleRental(item.applyId);
                             };
-                        }else if(item.status === "대여 중"){
-                            btn.classList.add("btn-primary"); 
-                            btn.innerText = "반납";
-                            btn.addEventListener("click", () => returnRentalItem(item.applyId));
-                        }else if(item.status === "반납 신청"){
-                            // 버튼 대신 문구 출력
-                            btn.innerText = "반납 대기 중";
-                            btn.disabled = true; // 클릭 안 되게 비활성화
-                            btn.style.border = "none";
-                            btn.style.background = "none";
-                            btn.style.padding = "0";
-                            btn.style.color = "black"; // 글자색 필요 시 지정
-                            btn.style.cursor = "default"; // 마우스 모양 기본으로
-                        }else{
-                            btn.innerText = "형이 왜 거기서 나와..?";
-                            btn.onclick = () => {
+                            updateStatusButtonTd.appendChild(cancelBtn);
+
+                        } else if(item.status === "대여 중") {
+                            // 반납 버튼
+                            const returnBtn = document.createElement("button");
+                            returnBtn.classList.add("btn", "btn-sm", "btn-primary", "me-1"); // Bootstrap spacing
+                            returnBtn.innerText = "반납";
+                            returnBtn.addEventListener("click", () => returnRentalItem(item.applyId));
+                            updateStatusButtonTd.appendChild(returnBtn);
+
+                            // 분실 신고 버튼
+                            const reportBtn = document.createElement("button");
+                            reportBtn.classList.add("btn", "btn-sm", "btn-warning");
+                            reportBtn.innerText = "분실 신고";
+                            reportBtn.addEventListener("click", () => applyLostItem(item.applyId));
+                            reportLostButtonTd.appendChild(reportBtn); // ✅ 분실 버튼은 여기!
+
+                        } else if(item.status === "반납 신청"){
+                            const waitingText = document.createElement("span");
+                            waitingText.innerText = "반납 대기 중";
+                            waitingText.style.color = "black";
+                            updateStatusButtonTd.appendChild(waitingText);
+
+                        } else if(item.status === "분실"){
+                            const waitingText = document.createElement("span");
+                            waitingText.innerText = "";
+
+                        } else {
+                            const unknownBtn = document.createElement("button");
+                            unknownBtn.classList.add("btn", "btn-sm", "btn-danger");
+                            unknownBtn.innerText = "형이 왜 거기서 나와..?";
+                            unknownBtn.onclick = () => {
                                 alert("알 수 없는 상태입니다.");
                             };
+                            updateStatusButtonTd.appendChild(unknownBtn);
                         }
 
-                        // 기존에 있던 내용 초기화 후 버튼 삽입
-                        updateStatusButtonTd.innerHTML = "";
-                        updateStatusButtonTd.appendChild(btn);
-
                         myRentalBox.appendChild(itemListWrapper);
+                    }
+                })
+        }
+
+        // 분실 신고
+        function applyLostItem(applyId){
+            const confirmDelete = confirm("해당 물품의 분실 신고를 진행하시겠습니까?");
+            if (!confirmDelete) return;  // 취소 시 종료
+            // const reason = prompt("분실 신고 사유나 자세한 내용을 입력해주세요:");
+            // if(reason === null) return;  // 사용자가 취소했을 때 종료
+            // if(reason.trim() === "") {
+            //     alert("분실 신고 사유를 입력해야 합니다.");
+            //     return;
+            // }
+            fetch(`/api/residence/student/rental/reportLostItem?applyId=${applyId}`) // &reason=${encodeURIComponent(reason)}
+                .then(response => response.json())
+                .then(json => {
+                    if(json.result==="success"){
+                        alert("분실 신고가 정상적으로 접수되었습니다.");
+                        renderMyInfo();
+                        renderBookmarkItemCard();
+                        renderResiStuRentalTable();
+                    }else{
+                        alert("알 수 없는 오류가 발생했습니다.");
                     }
                 })
         }
@@ -287,7 +329,6 @@
                 }else{
                     alert("알 수 없는 오류가 발생했습니다.");
                 }
-                
             })
         }
 
@@ -440,6 +481,7 @@
                                         <th>포인트</th>
                                         <th>상태</th>
                                         <th>관리</th>
+                                        <th>신고</th>
                                         </tr>
                                     </thead>
                                     <tbody  id="myRentalBox">
@@ -504,6 +546,7 @@
             <div class="row"><div class="manage"></div></div>
         </td>
         <td class="updateStatusButton"></td>
+        <td class="reportLostButton"></td>
     </tr>
 </template>
 

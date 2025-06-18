@@ -125,6 +125,12 @@ public interface LinkuSqlMapper {
 
     public List<LinkuFileArticleDto> getLinkuFileArticleByArticleId(int articleId);
 
+    public List<LinkuFileArticleDto> selectLinkuPicturesByPaging(@Param("offset") int offset, @Param("pageSize") int pageSize);
+
+    public int getTotalLinkuPicturesCount();
+
+
+
     
 
 

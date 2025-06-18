@@ -56,6 +56,11 @@ public interface JobCareerCompanyMapper {
     public JobCareerApplicationDto findApplicationById(int applicationId);
     // 고용(근무)형태 불러오기
     public JobCareerEmploymentTypeDto findEmploymentTypeById(int employmentTypeId);
-
+    // 지원결과 서류합격으로 변경
+    public void updateApplyResultById(int applicationId);
+    // 지원서 열람으로 변경
+    public void updateApplyIsReadById(int applicationId);
+    // 지원결과 서류합격으로 변경
+    public void updateApplyResulttNotPassById(int applicationId);
 
 }

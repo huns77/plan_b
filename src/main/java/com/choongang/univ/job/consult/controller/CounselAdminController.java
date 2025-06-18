@@ -165,4 +165,9 @@ public class CounselAdminController {
         model.addAttribute("statistics", statistics);
         return "job/consult/admin/adminDashboard";
     }
+    
+    @RequestMapping("adminConsultMain")
+    public String adminConsultMain(){
+        return "job/consult/admin/adminConsultMain";
+    }
 }
