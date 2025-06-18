@@ -1,5 +1,6 @@
 package com.choongang.univ.job.idea.controller;
 
+import java.io.File;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -8,6 +9,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.choongang.univ.job.idea.dto.CategoryItemDto;
 import com.choongang.univ.job.idea.dto.IdeaCommentDto;
@@ -44,20 +46,34 @@ public class IdeaItemController {
     }
     // 2. 아이디어 등록 처리
     @RequestMapping("ideaInsertProcess")
-        public String ideaInsertProcess(HttpSession session, @ModelAttribute("ideaDto") IdeaDto ideaDto
-        ) {
+        public String ideaInsertProcess(HttpSession session, @ModelAttribute("ideaDto") IdeaDto ideaDto,
+        @RequestParam("mainImageFile") MultipartFile file,Model model) {
         // 1. 세션에서 로그인한 사용자 정보 꺼내기
         StudentDto studentDto = (StudentDto) session.getAttribute("studentLoginInfo");
         if (studentDto == null) {
             // 로그인 정보가 없으면 로그인 페이지로 리다이렉트
             return "redirect:/login";
         }
+        // 1. 파일이름 추출
+        String fileName = file.getOriginalFilename();
+        // 2. 저장경로 설정
+        String savePath = "src/main/resources/static/uploads/" + fileName;
+        // 3. 실제로 파일 저장
+        try {
+            file.transferTo(new File(savePath)); // 실제 파일 저장 시도
+            ideaDto.setMainImageUrl("/upload/" + fileName); // DB에는 저장된 이미지 경로만 입력
+        } catch (Exception e) {
+            e.printStackTrace(); // 에러가 발생했을 때 콘솔에 메시지 출력
+            model.addAttribute("errorMessage", "파일 업로드 중 오류가 발생했습니다.");
+        }// TODO: handle exception
+            
         // 아이디어 작성자 ID 설정 (중앙정보에서 가져온 학생 PK)
         ideaDto.setStudentId(studentDto.getId());
         ideaService.insertIdea(ideaDto);
     
         return "redirect:/job/idea/ideaMainPage";
     }
+
 
     // 4. 아이디어 상세페이지 보기
     @RequestMapping("ideaDetailPage")

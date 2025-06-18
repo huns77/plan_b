@@ -3,58 +3,10 @@
 
 <head>
     <meta charset="UTF-8">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
-        integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
     <title>barrierFreeAdminPage</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet">
 
-    <script>
-        function renderReservationList(counselorId){
-            let url = "/api/counselor/getReservationAllList";
-            if (counselorId) {
-                url = `/api/counselor/getReservationByCounselor?counselorId=${counselorId}`;
-            }
-            fetch(url)
-                .then(response=>response.json())
-                .then(json=>{
-                    const reservationList = document.getElementById("reservationList");
-                    reservationList.innerHTML="";
-
-                    for(const reData of json){
-                        const reservationWrapper = document.querySelector("#templete .reservationWrapper").cloneNode(true);
-
-                        const reservationCounselor = reservationWrapper.querySelector(".reservationCounselor");
-                        reservationCounselor.innerText = reData.counselorDto.name;
-                    }
-
-                });
-                reservationList.appendChild(reservationWrapper);
-        }
-
-
-
-        //상담사 이름 셀렉티드
-        function loadCounselorList() {
-            fetch("/api/counselor/getCounselorName")
-                .then(response => response.json())
-                .then(data => {
-                    const select = document.getElementById("counselorSelect");
-                    data.forEach(counselor => {
-                        const option = document.createElement("option");
-                        option.value = counselor.id;    // value에 상담사 ID
-                        option.textContent = counselor.name;  // 보이는 텍스트는 이름
-                        select.appendChild(option);
-                    });
-                });
-        }
-
-
-        window.addEventListener("DOMContentLoaded", () => {
-            loadCounselorList();
-
-
-        });
-    </script>
     <style>
         .side-menu {
             width: 100%;
@@ -88,6 +40,79 @@
             font-weight: bold;
         }
     </style>
+
+    <script>
+        function renderReservationList(counselorId) {
+            let url = "/api/counselor/getReservationAllList";
+            if (counselorId && counselorId !== "") {
+                url = `/api/counselor/getReservationByCounselor?counselorId=${counselorId}`;
+            }
+
+            fetch(url)
+                .then(response => response.json())
+                .then(json => {
+                    const reservationList = document.getElementById("reservationList");
+                    reservationList.innerHTML = "";
+
+                    if (!json || json.length === 0) {
+                        const tr = document.createElement("tr");
+                        const td = document.createElement("td");
+                        td.colSpan = 8;
+                        td.classList.add("text-center", "text-muted");
+                        td.innerHTML = "예약건이 없습니다.<br>예약을 추가해주세요.";
+                        tr.appendChild(td);
+                        reservationList.appendChild(tr);
+                        return;
+                    }
+
+                    for (const reData of json) {
+                        const reservationWrapperTemplate = document.querySelector("#templete .reservationWrapper");
+                        if (!reservationWrapperTemplate) {
+                            console.error("템플릿이 존재하지 않음");
+                            return;
+                        }
+
+                        const reservationWrapper = reservationWrapperTemplate.cloneNode(true);
+
+                        reservationWrapper.querySelector(".reservationNo").innerText = reData.student_no;
+                        reservationWrapper.querySelector(".reservationName").innerText = reData.student_name;
+                        reservationWrapper.querySelector(".reservationCounselor").innerText = reData.counselor_name;
+                        reservationWrapper.querySelector(".reservationType").innerText = reData.specialty || "";
+                        reservationWrapper.querySelector(".reservationDate").innerText = reData.date || "";
+                        reservationWrapper.querySelector(".reservationTime").innerText = reData.start_time;
+                        reservationWrapper.querySelector(".reservationStatus").innerText = reData.reservation_status;
+
+                        const select = reservationWrapper.querySelector(".reservationStatusSelect");
+                        select.value = reData.reservation_status;
+
+                        reservationList.appendChild(reservationWrapper);
+                    }
+                });
+        }
+
+        function loadCounselorList() {
+            fetch("/api/counselor/getCounselorName")
+                .then(response => response.json())
+                .then(data => {
+                    const select = document.getElementById("counselorSelect");
+                    data.forEach(counselor => {
+                        const option = document.createElement("option");
+                        option.value = counselor.id;
+                        option.textContent = counselor.name;
+                        select.appendChild(option);
+                    });
+                });
+        }
+
+        window.addEventListener("DOMContentLoaded", () => {
+            loadCounselorList();
+            const select = document.getElementById("counselorSelect");
+            select.addEventListener("change", (e) => {
+                renderReservationList(e.target.value);
+            });
+            renderReservationList();
+        });
+    </script>
 </head>
 
 <body>
@@ -95,92 +120,79 @@
         <!-- Topbar -->
         <div th:replace="~{barrierfree/common/new_admin_top::topNavi}"></div>
 
-        <!-- Body -->
         <div class="row gx-0">
-            <!-- Sidebar -->
             <div class="col-2">
                 <div th:replace="~{barrierfree/common/new_admin_side::sideNavi}"></div>
             </div>
 
-            <!-- Main content -->
             <div class="col-10 p-4">
                 <div class="row">
                     <div class="col">
-                        <!-- 여기에 소제목 작성 -->
                         <h3 class="mb-1 fw-bold">예약관리</h3>
                     </div>
                 </div>
 
                 <div class="row">
                     <div class="col">
-
-                        <!-- 본문 작성 -->
                         <div class="d-flex justify-content-between align-items-center mb-3">
                             <div>
                                 <label for="counselorSelect" class="me-2 fw-bold">상담사:</label>
                                 <select id="counselorSelect" class="form-select d-inline-block" style="width: 200px;">
                                     <option value="">전체 상담사</option>
-                                    <!-- JS로 채울 예정 -->
                                 </select>
                             </div>
                         </div>
 
-                        <!-- 상담 목록 테이블 -->
                         <table class="table table-hover align-middle text-center">
                             <thead class="table-light">
                                 <tr>
-                                    <th scope="col">학번</th>
-                                    <th scope="col">학생이름</th>
-                                    <th scope="col">상담사</th>
-                                    <th scope="col">전문분야</th>
-                                    <th scope="col">날짜</th>
-                                    <th scope="col">시간</th>
-                                    <th scope="col">신청현황</th>
-                                    <th scope="col">변경</th>
+                                    <th>학번</th>
+                                    <th>학생이름</th>
+                                    <th>상담사</th>
+                                    <th>전문분야</th>
+                                    <th>날짜</th>
+                                    <th>시간</th>
+                                    <th>신청현황</th>
+                                    <th>변경</th>
                                 </tr>
                             </thead>
                             <tbody id="reservationList">
-                                <!-- 자바스크립트로 동적 삽입 -->
+                                <!-- 동적으로 삽입 -->
                             </tbody>
                         </table>
                     </div>
                 </div>
             </div>
         </div>
-        <!-- 상담사 템플릿 -->
-        <div id="templete" class="d-none">
-            <form action="#" method="post">
-                <table>
-                    <tbody>
-                        <tr class="reservationWrapper">
-                            <td class="reservationNo"></td>
-                            <td class="reservationName"></td>
-                            <td class="reservationCounselor"></td>
-                            <td class="reservationType"></td>
-                            <td class="reservationDate"></td>
-                            <td class="reservationTime"></td>
-                            <td class="d-flex align-items-center justify-content-center gap-2 reservationStatusTd">
-                                <span class="reservationStatus">활성</span>
-                                <select class="form-select form-select-sm w-auto reservationStatusSelect">
-                                    <option value="근무">근무</option>
-                                    <option value="휴무">휴무</option>
-                                    <option value="퇴사">퇴사</option>
-                                </select>
-                            </td>
-                            <td>
-                                <button type="button"
-                                    class="btn btn-outline-secondary btn-sm reservationUpdate">수정</button>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-            </form>
-        </div>
 
+        <!-- 템플릿 -->
+        <table class="d-none">
+            <tbody id="templete">
+                <tr class="reservationWrapper">
+                    <td class="reservationNo"></td>
+                    <td class="reservationName"></td>
+                    <td class="reservationCounselor"></td>
+                    <td class="reservationType"></td>
+                    <td class="reservationDate"></td>
+                    <td class="reservationTime"></td>
+                    <td class="d-flex align-items-center justify-content-center gap-2">
+                        <span class="reservationStatus">예약완료</span>
+                        <select class="form-select form-select-sm w-auto reservationStatusSelect">
+                            <option value="예약대기">예약대기</option>
+                            <option value="예약완료">예약완료</option>
+                            <option value="상담완료">상담완료</option>
+                            <option value="노쇼">노쇼</option>
+                        </select>
+                    </td>
+                    <td>
+                        <button type="button" class="btn btn-outline-secondary btn-sm reservationUpdate">수정</button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
 
-        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
-            integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
-            crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 
 </html>

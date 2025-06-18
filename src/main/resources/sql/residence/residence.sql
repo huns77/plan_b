@@ -69,12 +69,12 @@ CREATE TABLE residence_room_type
 # 생활관 방 종류 삽입
 INSERT INTO residence_room_type (capacity, gender, room_size, room_content)
 VALUES (0, null, null, null),
-       (1, 'M', null, null),
-       (2, 'M', null, null),
-       (4, 'M', null, null),
-       (1, 'F', null, null),
-       (2, 'F', null, null),
-       (4, 'F', null, null);
+       (1, 'M', 24.50, '책상, 의자, 옷장, 조명 스탠드, 다리미, 드라이기'),
+       (2, 'M', 49.80, '책상, 의자, 옷장, 조명 스탠드, 다리미, 드라이기, 프린터기'),
+       (4, 'M', 99.50, '책상, 의자, 옷장, 조명 스탠드, 다리미, 드라이기, 프린터기, 개인 사물함, 신발장, 냉장고, 전자레인지'),
+       (1, 'F', 24.50, '책상, 의자, 옷장, 조명 스탠드, 다리미, 드라이기'),
+       (2, 'F', 49.80, '책상, 의자, 옷장, 조명 스탠드, 다리미, 드라이기, 프린터기'),
+       (4, 'F', 99.50, '책상, 의자, 옷장, 조명 스탠드, 다리미, 드라이기, 프린터기, 개인 사물함, 신발장, 냉장고, 전자레인지');
 
 DROP TABLE IF EXISTS residence_room_type_image;
 
