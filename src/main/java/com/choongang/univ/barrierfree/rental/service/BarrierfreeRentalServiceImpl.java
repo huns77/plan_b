@@ -4,6 +4,7 @@ import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.IOException;
 import java.text.SimpleDateFormat;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
@@ -19,6 +20,7 @@ import com.choongang.univ.barrierfree.rental.dto.BfRentalEquipmentCategoryDto;
 import com.choongang.univ.barrierfree.rental.dto.BfRentalEquipmentDto;
 import com.choongang.univ.barrierfree.rental.dto.BfRentalMyPenaltyHistoryDto;
 import com.choongang.univ.barrierfree.rental.dto.BfRentalMyRentalHistoryDto;
+import com.choongang.univ.barrierfree.rental.dto.BfRentalPenaltyRecordDto;
 import com.choongang.univ.barrierfree.rental.dto.BfRentalRentalRecordDto;
 import com.choongang.univ.barrierfree.rental.mapper.BarrierfreeRentalSqlMapper;
 
@@ -173,11 +175,42 @@ public class BarrierfreeRentalServiceImpl {
         return barrierfreeRentalSqlMapper.findPenaltytList();
     }
     
-    // 관리자 - 
-    // public Map<String, Object> checkPenaltyStatus(int rentalId) {
-    //     // rental_id 해당 대여 정보 가져오기
-    //     BfRentalRentalRecordDto rental = barrierfreeRentalSqlMapper.findRentalRecordByRentalId(rentalId);
-    //     boolean isOverDue = rental.
+    public BfRentalRentalRecordDto getRentalRecordByRentalId(int rentalId) {
+        return barrierfreeRentalSqlMapper.findRentalRecordByRentalId(rentalId);
+    }
+    
+    // 관리자 - 제재 기록 추가
+    public void insertPenalty(int rentalId){
 
-    // }
+        // 1. rental 정보 가져오기
+        BfRentalRentalRecordDto rental = barrierfreeRentalSqlMapper.findRentalRecordByRentalId(rentalId);
+
+        // 2. 해당 학생의 기존 제재 횟수 조회
+        int count = barrierfreeRentalSqlMapper.countPenaltyByStudentId(rental.getDisabilityStudentId());
+
+        // 3. category(제재 기간 종류) 계산
+        int categoryId = switch (count + 1) {
+            case 1-> 1;
+            case 2 -> 2;
+            default -> 3;
+        };
+
+        // 4.제재 시작일/종료일 계산
+        LocalDate start = rental.getReturnedAt().toLocalDate();
+        LocalDate end = (categoryId == 3) ? null : start.plusMonths(categoryId == 1 ? 1 : 6);
+
+        // 5. DTO 구성
+        BfRentalPenaltyRecordDto dto = new BfRentalPenaltyRecordDto();
+        dto.setRentalId(rentalId);
+        dto.setCategoryId(categoryId);
+        dto.setStartDate(start);
+        dto.setEndDate(end);
+        dto.setReason("연체");
+
+        // 6. insert 실행
+        barrierfreeRentalSqlMapper.insertPenaltyRecord(dto);
+    }
+
+
+
 }

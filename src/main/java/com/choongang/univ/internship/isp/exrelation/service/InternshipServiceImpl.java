@@ -27,6 +27,11 @@ public class InternshipServiceImpl {
         internshipSqlMapper.createRecruitInfo(ispRecruitDto);
     }
 
+    // 실습모집글 수정
+    public void updateRecruit(IspRecruitDto ispRecruitDto){
+        internshipSqlMapper.updateRecruitInfo(ispRecruitDto);
+    }
+
     // 실습모집글 리스트 불러오기 (교수까지)
     public List<Map<String, Object>> getMyRecruit(int exRelationId){
         List<Map<String, Object>> list = new ArrayList<>();

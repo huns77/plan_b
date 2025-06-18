@@ -64,9 +64,18 @@ public class IspApplicationController {
         List<Map<String, Object>> studentApplicationData = ispApplicationService.getStudentApplicationInfoAllData(studentApplicationId);
         model.addAttribute("studentApplicationData", studentApplicationData);
 
+        System.out.println("studentApplicationData = " + studentApplicationData);
+        
         return "/internship/isp/student/detailStudentApplicationInfo";
     }
 
+
+    // 신청서 수정 페이지
+    @RequestMapping("updateApplication")
+    public String updateApplication(@RequestParam("studentApplicationId") int studentApplicationId){
+        
+        return "/internship/isp/student/updateApplication";
+    }
 
 
 

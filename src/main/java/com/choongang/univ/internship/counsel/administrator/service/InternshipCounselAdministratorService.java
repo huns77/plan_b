@@ -25,6 +25,7 @@ import com.choongang.univ.internship.counsel.dto.InternshipCounselPlaceImageDto;
 import com.choongang.univ.internship.counsel.dto.InternshipCounselScheduleDto;
 import com.choongang.univ.internship.counsel.dto.InternshipCounselTimeDto;
 import com.choongang.univ.internship.counsel.student.mapper.InternshipCounselStudentMapper;
+import com.choongang.univ.portal.dto.AdministrationDto;
 
 import net.coobird.thumbnailator.Thumbnails;
 
@@ -76,6 +77,7 @@ public class InternshipCounselAdministratorService {
               internshipCounselTimeDto.setCounselScheduleId(e.getId());
               internshipCounselTimeDto.setCounselDate(date);
               internshipCounselTimeDto.setCounselTime(e.getRecurrenceTime());
+              internshipCounselTimeDto.setAdministratorId(e.getAdministratorId());
               administratorMapper.resisterCounselTime(internshipCounselTimeDto);
           }
         }
@@ -187,6 +189,16 @@ public class InternshipCounselAdministratorService {
   public List<Map<String,Object>> findIspService(int studentId){
     List<Map<String,Object>> isp = administratorMapper.findIsp(studentId);
     return isp;
+  }
+
+  public List<AdministrationDto> findCounselAdminListService(){
+    List<AdministrationDto> administrationDtos = administratorMapper.findcounselAdminList();
+    return administrationDtos;
+  }
+
+  public void updateCounselAdminAndAddressService(int counselId,int administratorId,int placeId){
+    administratorMapper.updateChoiceCounselPlaceByCounselId(counselId,placeId);
+    administratorMapper.updateIspCounselTimeByCounselId(counselId,administratorId);
   }
   
 }

@@ -3,7 +3,6 @@ package com.choongang.univ.residence.main.service;
 import java.util.List;
 import java.util.Map;
 
-import com.choongang.univ.portal.dto.StudentDto;
 import com.choongang.univ.residence.main.dto.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -28,8 +27,12 @@ public class ResidenceStudentServiceImpl {
         return studentSqlMapper.findAllRooms();
     }
 
-    public List<Map<String, Object>> getRoomsByBuildingIt(int buildingId) {
+    public List<ResidenceRoomDto> getAllRoomsByBuildingId(int buildingId) {
         return studentSqlMapper.findAllRoomsByBuildingId(buildingId);
+    }
+
+    public List<ResidenceRoomDto> getAllRoomsByBuildingIdStudent(int buildingId) {
+        return studentSqlMapper.findAllRoomsByBuildingIdStudent(buildingId);
     }
 
     public void createApplication(ResidenceApplicationDto residenceApplicationDto) {
@@ -41,10 +44,14 @@ public class ResidenceStudentServiceImpl {
     }
 
     public List<Map<String,Object>> getCancelableApplications(int studentId) {
-        return studentSqlMapper.findAllCancelableApplications(studentId);
+        return studentSqlMapper.findAllCancelableApplicationsByStudentId(studentId);
     }
 
     public void doApplicationCancel(ResidenceApplicationCancelDto applicationCancel) {
         studentSqlMapper.createApplicationCancel(applicationCancel);
+    }
+
+    public List<Map<String, Object>> getRoomAssignments(int studentId) {
+        return studentSqlMapper.findAllRoomAssignmentByStudentId(studentId);
     }
 }

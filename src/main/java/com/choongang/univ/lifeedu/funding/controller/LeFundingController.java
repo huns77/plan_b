@@ -16,6 +16,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.choongang.univ.lifeedu.edu.dto.LeStudentDto;
 import com.choongang.univ.lifeedu.funding.dto.LeFundingDto;
+import com.choongang.univ.lifeedu.funding.dto.LeFundingImageDto;
 import com.choongang.univ.lifeedu.funding.dto.LeFundingParticipantDto;
 import com.choongang.univ.lifeedu.funding.service.LeFundingCommentService;
 import com.choongang.univ.lifeedu.funding.service.LeFundingMyPageService;
@@ -100,12 +101,12 @@ public class LeFundingController {
     // 펀딩 상세
     @RequestMapping("/funding/detail/{fundingId}")
     public String showFundingDetail(@PathVariable("fundingId") int fundingId, Model model, HttpSession session) {
-        ExRelationDto exRelationDto = (ExRelationDto) session.getAttribute("exRelationLoginInfo");
 
         LeFundingDto funding = leFundingService.getFundingDetailById(fundingId);
         int participantCount = leFundingService.getParticipantCountByFundingId(fundingId);
         String studentName = leFundingService.getStudentNameByFundingId(fundingId);
         String categoryLabel = leFundingService.getCategoryLabelByFundingId(fundingId);
+        List<LeFundingImageDto> images = leFundingService.getFundingImagesByFundingId(fundingId);
 
         // 새소식 리스트
         List<Map<String, Object>> newsList = leFundingNewsService.getNewsListByFundingId(fundingId);
@@ -115,20 +116,21 @@ public class LeFundingController {
         List<Map<String, Object>> commentList = leFundingCommentService.getFundingComments(fundingId);
         // Q&A 리스트
         List<Map<String, Object>> qnaList = leFundingQnaService.getQnaListByFundingId(fundingId);
-
-        int relationId = exRelationDto.getId();
-        LeStudentDto studentInfo = leFundingMyPageService.getStudentByRelationId(relationId);
-        model.addAttribute("sessionLeStudentDto", studentInfo);  // ✔ sidebar에서 사용하는 변수로 등록
+        
 
 
         // 펀딩 참여 여부 확인
         ExRelationDto loginInfo = (ExRelationDto) session.getAttribute("exRelationLoginInfo");
+        if (loginInfo != null) {
+            LeStudentDto studentInfo = leFundingMyPageService.getStudentByRelationId(loginInfo.getId());
+            model.addAttribute("sessionLeStudentDto", studentInfo);
+        }
         boolean alreadyParticipated = false;
         if (loginInfo != null) {
             alreadyParticipated = leFundingParticipantService.isStudentParticipated(fundingId, loginInfo.getId());
         }
         model.addAttribute("alreadyParticipated", alreadyParticipated);
-
+        model.addAttribute("images", images);
         model.addAttribute("funding", funding);
         model.addAttribute("participantCount", participantCount);
         model.addAttribute("studentName", studentName);
