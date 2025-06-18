@@ -12,6 +12,5 @@ public class HospResDetailDto {
     private String comment;
     private LocalDateTime createdAt;
 
-    private HospResTimeDto hospResTimeDto;
-    private HospPtDto hospPtDto;
+    private HospResTimeDetailDto hospResTimeDetailDto;
 }

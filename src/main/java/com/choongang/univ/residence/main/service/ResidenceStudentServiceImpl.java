@@ -28,16 +28,27 @@ public class ResidenceStudentServiceImpl {
         return studentSqlMapper.findAllRooms();
     }
 
-    public List<Map<String, Object>> getRoomsByBuildingIt(int buildingId) {
+    public List<ResidenceRoomDto> getAllRoomsByBuildingId(int buildingId) {
         return studentSqlMapper.findAllRoomsByBuildingId(buildingId);
+    }
+
+    public List<ResidenceRoomDto> getAllRoomsByBuildingIdStudent(int buildingId) {
+        return studentSqlMapper.findAllRoomsByBuildingIdStudent(buildingId);
     }
 
     public void createApplication(ResidenceApplicationDto residenceApplicationDto) {
         studentSqlMapper.createApplication(residenceApplicationDto);
     }
 
-    public List<Map<String, Object>> getRoomRecruits() {
-        return studentSqlMapper.findAllRoomRecruits();
+    public List<Map<String, Object>> getRoomRecruits(int studentId) {
+        return studentSqlMapper.findAllRoomRecruits(studentId);
     }
 
+    public List<Map<String,Object>> getCancelableApplications(int studentId) {
+        return studentSqlMapper.findAllCancelableApplications(studentId);
+    }
+
+    public void doApplicationCancel(ResidenceApplicationCancelDto applicationCancel) {
+        studentSqlMapper.createApplicationCancel(applicationCancel);
+    }
 }

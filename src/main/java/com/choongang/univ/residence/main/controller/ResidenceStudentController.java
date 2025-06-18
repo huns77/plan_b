@@ -1,9 +1,12 @@
 package com.choongang.univ.residence.main.controller;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 import com.choongang.univ.portal.dto.StudentDto;
+import com.choongang.univ.residence.main.dto.ResidenceApplicationCancelDto;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -14,6 +17,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import com.choongang.univ.residence.main.dto.ResidenceApplicationDto;
 import com.choongang.univ.residence.main.dto.ResidenceBuildingDto;
+import com.choongang.univ.residence.main.dto.ResidenceRoomByBuildingDto;
+import com.choongang.univ.residence.main.dto.ResidenceRoomDto;
 import com.choongang.univ.residence.main.dto.ResidenceSpaceDto;
 import com.choongang.univ.residence.main.service.ResidenceStudentServiceImpl;
 import com.choongang.univ.residence.main.service.ResidenceManageServiceImpl;
@@ -31,7 +36,10 @@ public class ResidenceStudentController {
 
 
     @RequestMapping("residenceStudentMyPage")
-    public String residenceStudentmyPage() {
+    public String residenceStudentmyPage(HttpSession session, Model model) {
+        StudentDto student = (StudentDto) session.getAttribute("studentLoginInfo");
+
+        model.addAttribute("student", student);
 
         return "residence/student/residenceStudentMyPage";
     }
@@ -41,6 +49,32 @@ public class ResidenceStudentController {
 
         List<ResidenceBuildingDto> buildingList = residenceStudentService.getBuildings();
 
+        for(ResidenceBuildingDto building : buildingList){
+            int buildingId = building.getId();
+            List<ResidenceRoomDto> roomList = residenceStudentService.getAllRoomsByBuildingId(buildingId);
+            int totalStudentByBuilding = 0;
+            List<ResidenceRoomByBuildingDto> totalList = new ArrayList<>();
+
+
+            ResidenceRoomByBuildingDto residenceRoomByBuildingDto = new ResidenceRoomByBuildingDto();
+            residenceRoomByBuildingDto.setBuildingId(buildingId);
+            for(ResidenceRoomDto room : roomList){
+                if(room.getRoomTypeId() == 2 | room.getRoomTypeId() == 5){
+                    totalStudentByBuilding += 1;
+                }
+                if(room.getRoomTypeId() == 3 | room.getRoomTypeId() == 6){
+                    totalStudentByBuilding += 2;
+                }
+                if(room.getRoomTypeId() == 4 | room.getRoomTypeId() == 7){
+                    totalStudentByBuilding += 4;
+                }
+                
+            } 
+            residenceRoomByBuildingDto.setTotalStudentByBuilding(totalStudentByBuilding);
+
+            totalList.add(residenceRoomByBuildingDto);
+        }
+        
         model.addAttribute("buildingList", buildingList);
 
 
@@ -89,7 +123,7 @@ public class ResidenceStudentController {
     @RequestMapping("residenceStudentApplicationPage")
     public String residenceStudentApplicationPage(HttpSession session, Model model) {
         StudentDto student = (StudentDto) session.getAttribute("studentLoginInfo");
-        List<Map<String,Object>> recruits = residenceStudentService.getRoomRecruits();
+        List<Map<String,Object>> recruits = residenceStudentService.getRoomRecruits(student.getId());
 
         model.addAttribute("student", student);
         model.addAttribute("recruits", recruits);
@@ -104,14 +138,20 @@ public class ResidenceStudentController {
     }
 
     @RequestMapping("residenceStudentCancelApplicationPage")
-    public String residenceStudentApplicationCancelPage() {
+    public String residenceStudentApplicationCancelPage(HttpSession session, Model model) {
+        StudentDto student = (StudentDto) session.getAttribute("studentLoginInfo");
+        List<Map<String, Object>> apps = residenceStudentService.getCancelableApplications(student.getId());
+
+        model.addAttribute("student", student);
+        model.addAttribute("apps", apps);
+
         return "residence/student/residenceStudentCancelApplicationPage";
     }
 
     @RequestMapping("residenceStudentApplicationCancelProcess")
-    public String residenceStudentApplicationCancelProcess(@RequestParam("studentId") int studentId) {
+    public String residenceStudentApplicationCancelProcess(@ModelAttribute ResidenceApplicationCancelDto applicationCancelDto) {
+        residenceStudentService.doApplicationCancel(applicationCancelDto);
 
-        residenceManageServiceImpl.deleteApplication(studentId);
         return "redirect:/residence/student/residenceStudentMyPage";
     }
 
