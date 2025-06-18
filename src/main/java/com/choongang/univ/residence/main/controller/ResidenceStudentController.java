@@ -183,10 +183,12 @@ public class ResidenceStudentController {
 
 
     @RequestMapping("residenceStudentReadArticlePage")
-    public String residenceStudentReadArticlePage(Model model, @RequestParam("id") int id, @ModelAttribute ResidenceArticleDto residenceArticleDto) {
+    public String residenceStudentReadArticlePage(Model model, @RequestParam("id") int id) {
+        
+        ResidenceArticleDto residenceArticleDto = residenceManageServiceImpl.getArticleByCategoryId(id);
         String content = residenceArticleDto.getContent();
         int categoryId = residenceArticleDto.getCategoryId();
-        
+
         Map<Integer, String> categoryMap = residenceStudentService.categoryMap;
 
         String category = categoryMap.get(categoryId);
