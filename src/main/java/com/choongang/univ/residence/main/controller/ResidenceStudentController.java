@@ -45,42 +45,58 @@ public class ResidenceStudentController {
     }
 
     @RequestMapping("residenceStudentReadBuildingPage")
-    public String residenceStudentReadBuildingPage(Model model) {
+    public String residenceStudentReadBuildingPage(Model model, @RequestParam("id") int buildingId) {
+    List<ResidenceBuildingDto> buildingList = residenceStudentService.getBuildings();
+    List<ResidenceRoomByBuildingDto> totalList = new ArrayList<>();
 
-        List<ResidenceBuildingDto> buildingList = residenceStudentService.getBuildings();
-        List<ResidenceRoomByBuildingDto> totalList = new ArrayList<>();
-
-        for(ResidenceBuildingDto building : buildingList){
-            int buildingId = building.getId();
-            List<ResidenceRoomDto> roomList = residenceStudentService.getAllRoomsByBuildingId(buildingId);
-            int totalStudentByBuilding = 0;
-
-
-            ResidenceRoomByBuildingDto residenceRoomByBuildingDto = new ResidenceRoomByBuildingDto();
-            residenceRoomByBuildingDto.setBuildingId(buildingId);
-            for(ResidenceRoomDto room : roomList){
-                if(room.getRoomTypeId() == 2 | room.getRoomTypeId() == 5){
-                    totalStudentByBuilding += 1;
-                }
-                if(room.getRoomTypeId() == 3 | room.getRoomTypeId() == 6){
-                    totalStudentByBuilding += 2;
-                }
-                if(room.getRoomTypeId() == 4 | room.getRoomTypeId() == 7){
-                    totalStudentByBuilding += 4;
-                }
-                
-            } 
-            residenceRoomByBuildingDto.setTotalStudentByBuilding(totalStudentByBuilding);
-
-            totalList.add(residenceRoomByBuildingDto);
-        }
+    for (ResidenceBuildingDto building : buildingList) {
+        int currentBuildingId = building.getId();
+        List<ResidenceRoomDto> roomList = residenceStudentService.getAllRoomsByBuildingId(currentBuildingId);
+        int totalStudentByBuilding = 0;
+        String gender = "";
         
-        model.addAttribute("buildingList", buildingList);
+        ResidenceRoomByBuildingDto dto = new ResidenceRoomByBuildingDto();
+        dto.setBuildingId(currentBuildingId);
+        for (ResidenceRoomDto room : roomList) {
+            if (room.getRoomTypeId() == 2) {
+                totalStudentByBuilding += 1;
+                gender = gender.concat("M");
+            } else if (room.getRoomTypeId() == 3) {
+                totalStudentByBuilding += 2;
+                gender = gender.concat("M");
+            } else if (room.getRoomTypeId() == 4) {
+                totalStudentByBuilding += 4;
+                gender = gender.concat("M");
+            } else if (room.getRoomTypeId() == 5) {
+                totalStudentByBuilding += 1;
+                gender = gender.concat("F");
+            } else if (room.getRoomTypeId() == 6) {
+                totalStudentByBuilding += 2;
+                gender = gender.concat("F");
+            } else if (room.getRoomTypeId() == 7) {
+                totalStudentByBuilding += 4;
+                gender = gender.concat("F");
+            }
+        }
+        if(gender.contains("M") & gender.contains("F")){
+            dto.setGenderDisplay("남/여");
+        } else if(gender.contains("M")) {
+            dto.setGenderDisplay("남");
+        } else if(gender.contains("F")) {
+            dto.setGenderDisplay("여");
+        }
 
-        model.addAttribute("totalList", totalList);
 
-        return "residence/student/residenceStudentReadBuildingPage";
+        dto.setTotalStudentByBuilding(totalStudentByBuilding);
+        totalList.add(dto);
     }
+
+    model.addAttribute("buildingList", buildingList);
+    model.addAttribute("totalList", totalList);
+    model.addAttribute("selectedId", buildingId); 
+
+    return "residence/student/residenceStudentReadBuildingPage";
+}
 
     @RequestMapping("residenceStudentReadRoomPage")
     public String residenceStudentReadRoomPage() {

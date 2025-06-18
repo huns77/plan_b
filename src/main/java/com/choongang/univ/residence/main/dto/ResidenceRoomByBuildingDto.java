@@ -6,4 +6,5 @@ import lombok.Data;
 public class ResidenceRoomByBuildingDto {
     private int buildingId;
     private int totalStudentByBuilding;
+    private String genderDisplay;
 }
