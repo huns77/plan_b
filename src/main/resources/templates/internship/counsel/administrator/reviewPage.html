@@ -149,6 +149,29 @@
                 button.style.bottom = '20px';
             }
         });
+
+            window.addEventListener("DOMContentLoaded", () => {
+                renderReview();
+            });
+    </script>
+
+    <script>
+        function renderReview(){
+
+            fetch("/api/internship/counsel/admin/reviewListProcess")
+            .then(response => response.json())
+            .then(json => {
+                const reviewList = document.getElementById("reviewList");
+                reviewList.innerHTML = "";
+                for(data of json){
+                    const reviewWrapper = document.querySelector("#template .reviewWrapper").cloneNode(true);
+                    const review =reviewWrapper.querySelector(".review");
+                    review.innerText=data.review;
+                     reviewList.appendChild(reviewWrapper);
+                }
+            });
+           
+        }
     </script>
 
 
@@ -183,11 +206,16 @@
                         <!-- 제목 -->
                         <div class="row">
                             <div class="col mb-4">
-                                <span style="font-size: xx-large;">홈</span>
+                                <span style="font-size: xx-large;">후기목록</span>
                                 <hr>
                             </div>
                         </div>
                         <!-- 내용. row부터잡기 -->
+                         <div class="row">
+                            <div class="col " id="reviewList">
+                                
+                            </div>
+                         </div>
 
                         
                     </div>
@@ -204,6 +232,14 @@
                 </a>
             </div>
         </div>
+        
+            <div id="template" class=" d-none">
+                <div class="row  reviewWrapper pt-2">
+                    <div class="col border review fs-5 d-flex justify-content-around align-items-center " style="height: 5em;">
+                        상담 너무 도움이 됬어요
+                    </div>
+                </div>
+            </div>
     </main>
 
 

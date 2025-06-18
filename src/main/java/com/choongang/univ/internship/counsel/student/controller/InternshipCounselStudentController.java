@@ -22,10 +22,7 @@ public class InternshipCounselStudentController {
         return "internship/counsel/student/applicationStatusPage";
     }
 
-     @RequestMapping("counselHome")
-    public String counselHome() {
-        return "internship/counsel/student/counselHome";
-    }
+    
     
     @RequestMapping("consultationResultPage")
     public String consultationResultPage() {
