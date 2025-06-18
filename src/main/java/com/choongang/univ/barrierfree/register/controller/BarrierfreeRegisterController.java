@@ -1,82 +1,65 @@
 package com.choongang.univ.barrierfree.register.controller;
 
 
-import java.io.File;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
+
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
+
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.ResponseBody;
+
 import org.springframework.web.multipart.MultipartFile;
 
 import com.choongang.univ.barrierfree.register.dto.BfRegisterAskHelperDto;
 import com.choongang.univ.barrierfree.register.dto.BfRegisterDisabilityInfoDto;
 import com.choongang.univ.barrierfree.register.dto.BfRegisterDisabilityStudentDto;
-import com.choongang.univ.barrierfree.register.dto.BfRegisterHelperMatchingDto;
+
 import com.choongang.univ.barrierfree.register.dto.BfRegisterHelperStudentDto;
-import com.choongang.univ.barrierfree.register.dto.BfRegisterMatchingInfoDto;
-import com.choongang.univ.barrierfree.register.dto.BfRegisterWeekScheduleDto;
+
 import com.choongang.univ.barrierfree.register.service.BarrierfreeRegisterServiceImpl;
+
 import com.choongang.univ.portal.dto.SemesterDto;
 import com.choongang.univ.portal.dto.StudentDto;
 
 import jakarta.servlet.http.HttpSession;
-import jakarta.websocket.OnClose;
+
 
 @Controller
 @RequestMapping("barrierFree/register")
 public class BarrierfreeRegisterController {
-    
+
+
     @Autowired
     private BarrierfreeRegisterServiceImpl barrierfreeRegisterService;
 
     @RequestMapping("barrierFreeHelperCheckPage")
     public String barrierFreeHelperCheckPage(Model model, HttpSession session) {
         StudentDto studentLoginInfo = (StudentDto) session.getAttribute("studentLoginInfo");
-        BfRegisterDisabilityStudentDto disabilityStudentDto  = barrierfreeRegisterService.getDisabilityStudentByFindStdId(studentLoginInfo.getId());
+        int findStdId = studentLoginInfo.getId();
 
+        // 장애학생 정보 조회
+        BfRegisterDisabilityStudentDto disabilityStudentDto = barrierfreeRegisterService.getDisabilityStudentByFindStdId(findStdId);
         int dsId = disabilityStudentDto.getId();
 
+        // 현재 장애학생 상세 정보 조회
         Map<String, Object> nowInfo = barrierfreeRegisterService.getNowDsInfo(dsId);
         model.addAttribute("nowInfo", nowInfo);
 
-        // matching_id 꺼내기 (안전하게 int로 변환)
-        int matchingId = 0;
-        Object matchingIdObj = nowInfo.get("matching_id");
-        if (matchingIdObj != null && matchingIdObj instanceof Number) {
-            matchingId = ((Number) matchingIdObj).intValue();
-        }
+        // 매칭 아이디 조회 (서비스 메서드 활용)
+        int matchingId = barrierfreeRegisterService.getMatchingIdByStdId(findStdId);
+        model.addAttribute("matchingId", matchingId);
 
-        List<Map<String, Object>> rawList = barrierfreeRegisterService.getHelperStatusByMatchingId(matchingId);
-        List<Map<String, Object>> convertedList = new ArrayList<>();
-
-        for (Map<String, Object> map : rawList) {
-            Map<String, Object> newMap = new HashMap<>(map);
-
-            // start_date 변환
-            java.sql.Date startDateSql = (java.sql.Date) map.get("start_date");
-            if (startDateSql != null) {
-                newMap.put("start_date", startDateSql.toLocalDate());
-            }
-
-            // end_date 변환
-            java.sql.Date endDateSql = (java.sql.Date) map.get("end_date");
-            if (endDateSql != null) {
-                newMap.put("end_date", endDateSql.toLocalDate());
-            }
-
-            convertedList.add(newMap);
-        }
+        // 도우미 상태 리스트 조회 및 변환
+        List<Map<String, Object>> rawStatusList = barrierfreeRegisterService.getHelperStatusByMatchingId(matchingId);
+        List<Map<String, Object>> convertedList = convertHelperStatusList(rawStatusList, matchingId);
 
         model.addAttribute("checkList", convertedList);
         model.addAttribute("today", LocalDate.now());
@@ -84,17 +67,47 @@ public class BarrierfreeRegisterController {
         return "barrierFree/register/barrierFreeHelperCheckPage";
     }
 
+    private List<Map<String, Object>> convertHelperStatusList(List<Map<String, Object>> rawList, int matchingId) {
+        List<Map<String, Object>> resultList = new ArrayList<>();
+
+        for (Map<String, Object> map : rawList) {
+            Map<String, Object> newMap = new HashMap<>(map);
+
+            // Date 타입을 LocalDate로 변환
+            convertSqlDateToLocalDate(newMap, "start_date");
+            convertSqlDateToLocalDate(newMap, "end_date");
+
+            // matchingId 추가
+            newMap.put("real_matching_id", matchingId);
+
+            resultList.add(newMap);
+        }
+
+        return resultList;
+    }
+
+    private void convertSqlDateToLocalDate(Map<String, Object> map, String key) {
+        Object obj = map.get(key);
+        if (obj instanceof java.sql.Date sqlDate) {
+            map.put(key, sqlDate.toLocalDate());
+        }
+    }
     // 어드민 헬퍼 체크 페이지 (뒤지게 힘들다)
     @RequestMapping("barrierFreeAdminMatchingCheckPage")
-    public String barrierFreeAdminMatchingCheckPage(Model model, @RequestParam("matchingId") int matchingId){
+    public String barrierFreeAdminMatchingCheckPage(Model model, @RequestParam("matchingId") int matchingId) {
         model.addAttribute("matchingId", matchingId);
         System.out.println("matchingId : " + matchingId);
 
+        // 도우미-장애학생 매칭 상세 정보
         Map<String, Object> nowInfo = barrierfreeRegisterService.getMatchingDetailById(matchingId);
         model.addAttribute("nowInfo", nowInfo);
 
-        List<Map<String, Object>> checkList = barrierfreeRegisterService.getHelperStatusByMatchingId(matchingId);
+        // 상태 리스트 조회 및 날짜 변환 처리
+        List<Map<String, Object>> rawList = barrierfreeRegisterService.getHelperStatusByMatchingId(matchingId);
+        List<Map<String, Object>> checkList = convertHelperStatusList(rawList, matchingId); // 재사용
+
         model.addAttribute("checkList", checkList);
+        model.addAttribute("today", LocalDate.now());
 
         return "barrierFree/register/barrierFreeAdminMatchingCheckPage";
     }
@@ -258,6 +271,18 @@ public class BarrierfreeRegisterController {
     @RequestMapping("barrierFreeAdminCanMatchingPage")
     public String barrierFreeAdminCanMatchingPage(Model model){
 
+    SemesterDto nextSemester = barrierfreeRegisterService.getNextSemester();
+
+    int existingWeekCount = barrierfreeRegisterService.countWeekSchedules(nextSemester.getId());
+
+    if (existingWeekCount > 0) {
+        System.out.println("이미 해당 학기의 주차가 등록되어 있습니다.");
+    } else {
+        // 주차가 등록되어 있지 않으면 새로 등록
+        barrierfreeRegisterService.registerAllWeekSchedules(nextSemester.getId());
+        System.out.println("주차 등록 완료");
+    }
+
         List<Map<String, Object>> dsList = barrierfreeRegisterService.getAllDsMatching();
         model.addAttribute("dsList", dsList);
 
@@ -273,6 +298,22 @@ public class BarrierfreeRegisterController {
 
         List<Map<String, Object>> matchingList = barrierfreeRegisterService.getMatchingList();
         model.addAttribute("matchingList", matchingList);
+
+        LocalDate today = LocalDate.now();
+
+        Integer semesterId = barrierfreeRegisterService.getCurrentSemesterId(today);
+        if (semesterId == null) {
+            System.out.println("현재 진행중인 학기가 없습니다");
+        }
+
+        LocalDate semesterEndDate = barrierfreeRegisterService.getSemesterEndDateById(semesterId);
+
+        if (today.isAfter(semesterEndDate)) {
+            barrierfreeRegisterService.updateMatchingBySemesterId(semesterId);
+            System.out.println("학기 종료에 따라 매칭 상태가 업데이트 되었습니다.");
+        } else {
+            System.out.println("아직 학기가 종료되지 않았습니다.");
+        }
 
         return "barrierFree/register/barrierFreeAdminMatchingDetailPage";
     }
@@ -310,6 +351,15 @@ public class BarrierfreeRegisterController {
         model.addAttribute("nowInfo", nowInfo);
 
         List<Map<String, Object>> beforeList = barrierfreeRegisterService.getBeforeDsInfoList(dsId);
+
+        for (Map<String, Object> map : beforeList) {
+        Integer eachMatchingId = (Integer) map.get("matching_id");
+        boolean reviewExist = false;
+        if (eachMatchingId != null) {
+            reviewExist = barrierfreeRegisterService.doesReviewExist(eachMatchingId);
+        }
+        map.put("reviewExist", reviewExist);
+    }
         model.addAttribute("beforeList", beforeList);
 
         return "barrierFree/register/barrierFreeMyMatchingPage";
@@ -384,6 +434,14 @@ public class BarrierfreeRegisterController {
         model.addAttribute("nowInfo", nowInfo);
         
         List<Map<String, Object>> beforeList = barrierfreeRegisterService.getBeforeHelperInfoList(id);
+        for (Map<String, Object> map : beforeList) {
+        Integer eachMatchingId = (Integer) map.get("matching_id");
+        boolean reviewExist = false;
+        if (eachMatchingId != null) {
+            reviewExist = barrierfreeRegisterService.doesReviewExist(eachMatchingId);
+        }
+        map.put("reviewExist", reviewExist);
+        }
         model.addAttribute("beforeList", beforeList);
 
         return "barrierFree/register/barrierFreeAdminHelperDetailPage";
@@ -405,22 +463,22 @@ public class BarrierfreeRegisterController {
         return "barrierFree/register/barrierFreeAdminHelperBlackPage";
     }
 
-@RequestMapping("barrierFreeAdminRegisterWeekSchedulePage")
-public String barrierFreeAdminRegisterWeekSchedulePage(Model model) {
-    SemesterDto nextSemester = barrierfreeRegisterService.getNextSemester();
+// @RequestMapping("barrierFreeAdminRegisterWeekSchedulePage")
+// public String barrierFreeAdminRegisterWeekSchedulePage(Model model) {
+//     SemesterDto nextSemester = barrierfreeRegisterService.getNextSemester();
 
-    int existingWeekCount = barrierfreeRegisterService.countWeekSchedules(nextSemester.getId());
+//     int existingWeekCount = barrierfreeRegisterService.countWeekSchedules(nextSemester.getId());
 
-    if (existingWeekCount > 0) {
-        model.addAttribute("message", "이미 해당 학기의 주차가 등록되어 있습니다.");
-    } else {
-        // 주차가 등록되어 있지 않으면 새로 등록
-        barrierfreeRegisterService.registerAllWeekSchedules(nextSemester.getId());
-        model.addAttribute("message", "주차 등록 완료!");
-    }
+//     if (existingWeekCount > 0) {
+//         model.addAttribute("message", "이미 해당 학기의 주차가 등록되어 있습니다.");
+//     } else {
+//         // 주차가 등록되어 있지 않으면 새로 등록
+//         barrierfreeRegisterService.registerAllWeekSchedules(nextSemester.getId());
+//         model.addAttribute("message", "주차 등록 완료!");
+//     }
 
-    return "barrierFree/register/barrierFreeAdminRegisterWeekSchedulePage"; // 이 HTML 만들어두면 됨
-}
+//     return "barrierFree/register/barrierFreeAdminRegisterWeekSchedulePage"; // 이 HTML 만들어두면 됨
+// }
 
 
 
