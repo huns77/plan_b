@@ -65,7 +65,6 @@ public class ResidenceConvenienceAdminController {
         List<ResidenceConvenienceDto> list = service.getAllConveniencesWithThumbnail();
         model.addAttribute("facilityList", list);
         model.addAttribute("selectedSection", "listFacility"); // ⭐ 추가
-        System.out.println("✅ 시설 수: " + list.size());
 
         return "residence/convenience/residenceConvenienceAdminPage";
     }

@@ -112,7 +112,7 @@ public class AdminConsultService {
     }
 
     //유형별
-    public List<Map<String, Object>> getCOunselTypeData() {
+    public List<Map<String, Object>> getCounselTypeData() {
         return adminConsultMapper.getCounselTypeCounts();
     }
 }
