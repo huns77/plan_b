@@ -23,7 +23,7 @@ public interface StudentSqlMapper {
 
 
 
-
+    public List<ResidenceRoomDto> findAllRoomsByBuildingIdStudent(int buildingId);
 
 
 

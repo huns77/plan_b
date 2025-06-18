@@ -32,6 +32,9 @@ public class ResidenceStudentServiceImpl {
         return studentSqlMapper.findAllRoomsByBuildingId(buildingId);
     }
 
+    public List<ResidenceRoomDto> getAllRoomsByBuildingIdStudent(int buildingId) {
+        return studentSqlMapper.findAllRoomsByBuildingIdStudent(buildingId);
+    }
 
     public void createApplication(ResidenceApplicationDto residenceApplicationDto) {
         studentSqlMapper.createApplication(residenceApplicationDto);
