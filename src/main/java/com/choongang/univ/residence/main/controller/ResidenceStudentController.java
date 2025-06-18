@@ -110,10 +110,10 @@ public class ResidenceStudentController {
 
         // 더미뭐시기
         ResidenceSpaceDto Dummy = new ResidenceSpaceDto();
-        Dummy.setContent("떡보끼");
+        Dummy.setContent("우하하");
         Dummy.setId(0);
-        Dummy.setName("죠스떡볶이");
-        Dummy.setLocation("바나나관 1층");
+        Dummy.setName("신전떡볶이");
+        Dummy.setLocation("뽀로로 1층");
 
         spaceList.add(Dummy);
 
