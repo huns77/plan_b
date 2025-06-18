@@ -16,7 +16,6 @@ const reservationByDate = function (date) {
             spanTotalReservationCount.innerText = list.length;
 
             const colReservationDateListBox = document.getElementById('colReservationDateListBox');
-            console.log(colReservationDateListBox);
             colReservationDateListBox.innerHTML = '';
 
             if (list.length > 0) {
@@ -53,7 +52,7 @@ const reservationByDate = function (date) {
                 }
             } else {
                 colReservationDateListBox.style.textAlign = 'center';
-                colReservationDateListBox.innerText = "해당일의 환자가 없습니다";
+                colReservationDateListBox.innerText = "해당일의 예약자가 없습니다";
             }
         });
 
