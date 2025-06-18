@@ -1,13 +1,13 @@
 package com.choongang.univ.residence.main.controller;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 import com.choongang.univ.portal.dto.StudentDto;
-import com.choongang.univ.residence.main.dto.ResidenceApplicationCancelDto;
+import com.choongang.univ.residence.main.dto.*;
 import jakarta.servlet.http.HttpSession;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -15,17 +15,11 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
-import com.choongang.univ.residence.main.dto.ResidenceApplicationDto;
-import com.choongang.univ.residence.main.dto.ResidenceArticleDto;
-import com.choongang.univ.residence.main.dto.ResidenceBuildingDto;
-import com.choongang.univ.residence.main.dto.ResidenceRoomByBuildingDto;
-import com.choongang.univ.residence.main.dto.ResidenceRoomDto;
-import com.choongang.univ.residence.main.dto.ResidenceRoomTypeDto;
-import com.choongang.univ.residence.main.dto.ResidenceSpaceDto;
 import com.choongang.univ.residence.main.service.ResidenceStudentServiceImpl;
 import com.choongang.univ.residence.main.service.ResidenceManageServiceImpl;
 
 
+@Slf4j
 @Controller
 @RequestMapping("residence/student")
 public class ResidenceStudentController {
@@ -183,18 +177,9 @@ public class ResidenceStudentController {
 
 
     @RequestMapping("residenceStudentReadArticlePage")
-    public String residenceStudentReadArticlePage(Model model, @RequestParam("id") int id, @ModelAttribute ResidenceArticleDto residenceArticleDto) {
-        String content = residenceArticleDto.getContent();
-        int categoryId = residenceArticleDto.getCategoryId();
-        
-        Map<Integer, String> categoryMap = residenceStudentService.categoryMap;
+    public String residenceStudentReadArticlePage(@RequestParam("id") int id) {
 
-        String category = categoryMap.get(categoryId);
-
-        model.addAttribute("category", category);
-        model.addAttribute("content", content);
-
-        return "residence/student/residenceStudentReadArticlePage";
+        return "residence/student/residenceStudentReadArticlePage?id"+id;
     }
 
     @RequestMapping("residenceStudentApplicationPage")
@@ -235,10 +220,19 @@ public class ResidenceStudentController {
     @RequestMapping("residenceStudentRoomAssignmentPage")
     public String residenceStudentRoomAssignmentPage(HttpSession session, Model model) {
         StudentDto student = (StudentDto) session.getAttribute("studentLoginInfo");
-        List<Map<String, Object>> assignments = residenceStudentService.getRoomAssignments(student.getId());
+        Map<String, Object> assignment = residenceStudentService.getRoomAssignment(student.getId());
 
-        model.addAttribute("assignments", assignments);
+        model.addAttribute("assignment", assignment);
 
         return "residence/student/residenceStudentRoomAssignmentPage";
+    }
+
+    @RequestMapping("residenceStudentPaymentProcess")
+    public String residenceStudentPaymentProcess(@ModelAttribute ResidencePaymentHistoryDto param) {
+
+        log.info(param.toString());
+        residenceManageServiceImpl.completePaymentAndRegisterStudent(List.of(param));
+
+        return "redirect:/residence/student/residenceStudentMyPage";
     }
 }

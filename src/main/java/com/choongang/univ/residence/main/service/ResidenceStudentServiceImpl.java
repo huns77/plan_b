@@ -51,8 +51,8 @@ public class ResidenceStudentServiceImpl {
         studentSqlMapper.createApplicationCancel(applicationCancel);
     }
 
-    public List<Map<String, Object>> getRoomAssignments(int studentId) {
-        return studentSqlMapper.findAllRoomAssignmentByStudentId(studentId);
+    public Map<String, Object> getRoomAssignment(int studentId) {
+        return studentSqlMapper.findRecentRoomAssignmentByStudentId(studentId);
     }
 
     public final Map<Integer, String> categoryMap = Map.of(
