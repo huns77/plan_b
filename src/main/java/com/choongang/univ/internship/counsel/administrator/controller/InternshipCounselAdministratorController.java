@@ -138,6 +138,22 @@ public class InternshipCounselAdministratorController{
     public String registerCounselPage() {
         return "internship/counsel/administrator/registerCounselPage";
     }
+
+    @RequestMapping("counselingListPage")
+    public String counselingListPage() {
+        return "internship/counsel/administrator/counselingListPage";
+    }
+    
+     @RequestMapping("counselHome")
+    public String counselHome() {
+        return "internship/counsel/administrator/counselHome";
+    }
+
+    @RequestMapping("reviewPage")
+    public String reviewPage() {
+        return "internship/counsel/administrator/reviewPage";
+    }
+    
     
     
     

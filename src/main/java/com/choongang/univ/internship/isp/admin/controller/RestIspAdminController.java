@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+import com.choongang.univ.internship.isp.dto.IspStudentApplicationDto;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.ui.Model;
@@ -80,6 +81,29 @@ public class RestIspAdminController {
 
         List<Map<String, Object>> list = ispAdminService.applyStudentInfo(recruitId);
         map.put("result", list);
+        return map;
+    }
+
+
+    // 각 실습글에 학생 정보
+    @RequestMapping("studentList")
+    public Map<String, Object> studentList(Model model, @RequestParam("recruitId") int recruitId){
+        Map<String, Object> map = new HashMap<>();
+
+        List<Map<String, Object>> list = ispAdminService.getStudentList(recruitId);
+        map.put("result", list);
+        return map;
+    }
+
+    // 오프캔버스에 신청서 띄우기
+    @RequestMapping("confirmApplication")
+    public Map<String, Object> confirmApplication(
+            Model model,
+            @RequestParam("studentApplicationId") int studentApplicationId
+    ){
+        Map<String, Object> map = new HashMap<>();
+        IspStudentApplicationDto dto = ispAdminService.getStudentApplicationDto(studentApplicationId);
+        map.put("result", dto);
         return map;
     }
 

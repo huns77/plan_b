@@ -13,6 +13,9 @@ import java.util.Map;
 public interface ManageSqlMapper {
     public void createBuilding(ResidenceBuildingDto building);
 
+    public ResidenceArticleDto findArticleByCategoryId(int categoryId);
+
+    
     public void createBuildingImage();
 
     public void createRoom(ResidenceRoomDto room);

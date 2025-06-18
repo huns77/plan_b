@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 
 import com.choongang.univ.lifeedu.edu.dto.LeExRelationDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLectureDto;
+import com.choongang.univ.lifeedu.edu.dto.LeLectureEvaluationQuestionDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLectureSectionDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLectureTimeDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLecturerDto;
@@ -90,5 +91,56 @@ public class LeEduAdminServiceImpl {
     public void registerLectureTime(LeLectureTimeDto leLectureTimeDto) {
         leEduAdminSqlMapper.registerLectureTime(leLectureTimeDto);
         return;
+    }
+
+    public void updateStudent(LeStudentDto leStudentDto) {
+        leEduAdminSqlMapper.updateStudent(leStudentDto);
+    }
+
+    public void deleteStudent(int id) {
+        int exRelationId = leEduAdminSqlMapper.getStudentById(id).getRelationId();
+        
+        leEduAdminSqlMapper.deleteStudent(id);
+        leEduAdminSqlMapper.deleteExRelation(exRelationId);
+    }
+
+    public LeStudentDto getStudentById(int id) {
+        return leEduAdminSqlMapper.getStudentById(id);
+    }
+
+    public void updateLecturer(LeLecturerDto leLecturerDto) {
+        leEduAdminSqlMapper.updateLecturer(leLecturerDto);
+    }
+
+    public void deleteLecturer(int id) {
+        int exRelationId = leEduAdminSqlMapper.getLecturerById(id).getRelationId();
+        
+        leEduAdminSqlMapper.deleteLecturer(id);
+        leEduAdminSqlMapper.deleteExRelation(exRelationId);
+    }
+
+    public LeLecturerDto getLecturerById(int id) {
+        return leEduAdminSqlMapper.getLecturerById(id);
+    }
+
+    public void registerLectureEvaluationQuestion(LeLectureEvaluationQuestionDto leLectureEvaluationQuestionDto) {
+        leEduAdminSqlMapper.registerLectureEvaluationQuestion(leLectureEvaluationQuestionDto);
+    }
+
+    public void updateLectureEvaluationQuestion(LeLectureEvaluationQuestionDto leLectureEvaluationQuestionDto) {
+        leEduAdminSqlMapper.updateLectureEvaluationQuestion(leLectureEvaluationQuestionDto);
+    }
+
+    public void deleteLectureEvaluationQuestion(int id) {
+        leEduAdminSqlMapper.deleteLectureEvaluationAnswer(id);
+        leEduAdminSqlMapper.deleteLectureEvaluationQuestion(id);
+    }
+
+    public LeLectureEvaluationQuestionDto getLectureEvaluationQuestionById(int id) {
+        return leEduAdminSqlMapper.getLectureEvaluationQuestionById(id);
+    }
+
+    public List<LeLectureEvaluationQuestionDto> getLectureEvaluationQuestionList(int lectureId) {
+        return leEduAdminSqlMapper.getLectureEvaluationQuestionList(lectureId);
     }
 }
