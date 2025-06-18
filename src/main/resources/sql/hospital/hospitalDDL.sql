@@ -31,6 +31,7 @@ create table hosp_pt
 #     res_id     int      default 0,
 #     reg_id     int      default 0,
     std_id     int,
+    doc_id     int,
     comment    varchar(200),
     is_enter   boolean,
     is_er      boolean,
