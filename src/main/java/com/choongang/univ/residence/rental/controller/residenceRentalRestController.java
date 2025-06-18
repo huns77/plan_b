@@ -180,4 +180,34 @@ public class residenceRentalRestController {
         map.put("result", "success");
         return map;
     }
+
+    // 분실물 테이블
+    @RequestMapping("renderLostItemTable")
+    public List<Map<String, Object>> renderLostItemTable(){
+        return residenceRentalService.findLostItemList();
+    }
+
+    // 수리 중 테이블
+    @RequestMapping("renderRepairItemTable")
+    public List<Map<String, Object>> renderRepairItemTable(){
+        List<Map<String, Object>> repairItemList = residenceRentalService.findRepairItemList();
+        return repairItemList;
+    }
+
+    // 수리 완료
+    @RequestMapping("approveRepair")
+    public Map<String, Object> approveRepair(
+        @RequestParam("applyId") int applyId, @RequestParam("repairCost") Integer repairCost, @RequestParam("repairDetail") String repairDetail
+    ){
+        residenceRentalService.updateStatusToAvailableByapplyId(applyId);
+        residenceDamagedItemDTO damagedItemDTO = new residenceDamagedItemDTO();
+        damagedItemDTO.setApplyId(applyId);
+        damagedItemDTO.setRepairPrice(repairCost);
+        damagedItemDTO.setRepairMemo(repairDetail);
+        residenceRentalService.updateDamagedInfo(damagedItemDTO);
+
+        Map<String, Object> map = new HashMap<>();
+        map.put("result", "success");
+        return map;
+    }
 }
