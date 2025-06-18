@@ -64,11 +64,9 @@ public class LeMarketTradeController {
     }
 
     @RequestMapping("writeTradeArticleProcess")
-    public String writeTradeArticleProcess(HttpSession session, @ModelAttribute LeMarketTradeArticleDto params){
-        LeStudentDto sessionStudentDto = (LeStudentDto)session.getAttribute("sessionUserInfo");
-        params.setStudentId(sessionStudentDto.getId());
-
-        articleService.createArticle(params);
+    public String writeTradeArticleProcess(HttpSession session, Model model, @ModelAttribute LeMarketTradeArticleDto params){
+        LeStudentDto sessionLeStudentDto = (LeStudentDto)session.getAttribute("leStudentLoginInfo");
+        model.addAttribute("sessionLeStudentDto", sessionLeStudentDto);
 
         return "redirect:/lifeedu/market/TradeMainPage";
     }
