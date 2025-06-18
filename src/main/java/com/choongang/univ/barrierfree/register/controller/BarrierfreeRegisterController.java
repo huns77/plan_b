@@ -338,7 +338,9 @@ public class BarrierfreeRegisterController {
         }
         BfRegisterDisabilityStudentDto disabilityStudentDto  = barrierfreeRegisterService.getDisabilityStudentByFindStdId(studentLoginInfo.getId());
         model.addAttribute("disabilityStudentDto", disabilityStudentDto);
-
+        if (disabilityStudentDto == null) {
+            return "barrierFree/register/barrierFreeRegisterDsPageAlert";
+        }
         int dsId = disabilityStudentDto.getId();
 
         Map<String, Object> dsInfo = barrierfreeRegisterService.getDsInfo(dsId);
@@ -388,41 +390,54 @@ public class BarrierfreeRegisterController {
     @RequestMapping("barrierFreeHelperMyPage")
     public String barrierFreeHelperMyPage(Model model, HttpSession session) {
 
-    StudentDto studentLoginInfo = (StudentDto) session.getAttribute("studentLoginInfo");
-    if (studentLoginInfo == null) {
-        return "barrierFree/register/barrierFreeRegisterloginAlert";
-    }
+        StudentDto studentLoginInfo = (StudentDto) session.getAttribute("studentLoginInfo");
+        if (studentLoginInfo == null) {
+            // 1. 로그인 정보가 없으면 바로 로그인 알림 페이지로 이동
+            return "barrierFree/register/barrierFreeRegisterloginAlert";
+        }
 
-    model.addAttribute("studentLoginInfo", studentLoginInfo);
+        model.addAttribute("studentLoginInfo", studentLoginInfo);
 
-    // 장애학생 여부 확인
-    BfRegisterDisabilityStudentDto disabilityStudentDto =
-        barrierfreeRegisterService.getDisabilityStudentByFindStdId(studentLoginInfo.getId());
-    if (disabilityStudentDto != null) {
-        model.addAttribute("defense", true);
-    }
+        // 2. 장애학생 여부 확인: 장애 학생은 도우미 마이페이지에 접근 불가
+        BfRegisterDisabilityStudentDto disabilityStudentDto =
+            barrierfreeRegisterService.getDisabilityStudentByFindStdId(studentLoginInfo.getId());
+        if (disabilityStudentDto != null) {
+            
+            return "barrierFree/register/barrierFreeRegisterDsAlert"; // defense 스크립트가 있는 페이지를 반환
+        }
 
-    // 도우미 여부 확인 및 정보 처리
-    BfRegisterHelperStudentDto helperStudentDto =
-        barrierfreeRegisterService.getHelperStudent(studentLoginInfo.getId());
+        // 3. 도우미 여부 확인: 도우미가 아니면 접근 불가
+        BfRegisterHelperStudentDto helperStudentDto =
+            barrierfreeRegisterService.getHelperStudent(studentLoginInfo.getId());
+        if (helperStudentDto == null) {
+            
+            return "barrierFree/register/barrierFreeRegisterDsAlert"; // defense 스크립트가 있는 페이지를 반환
+        }
 
-    if (helperStudentDto != null) {
+        // --- 여기까지 왔다면, 로그인되어 있고, 장애학생이 아니며, 도우미로 등록된 사용자임이 확실합니다. ---
+        // 이제 안전하게 도우미 관련 정보를 불러와 모델에 추가합니다.
         int hsId = helperStudentDto.getId();
 
         Map<String, Object> helperInfo = barrierfreeRegisterService.getHsInfo(hsId);
-        model.addAttribute("helperInfo", helperInfo);
+        // getHsInfo가 null을 반환할 가능성이 있다면 여기서도 null 체크 필요
+        if (helperInfo != null) {
+            model.addAttribute("helperInfo", helperInfo);
+        } else {
+            // 이 경우는 거의 없겠지만, helperInfo가 null인 예외 상황도 처리할 수 있습니다.
+            // 예를 들어, defense를 true로 다시 설정하거나, 다른 오류 메시지를 표시합니다.
+            
+            return "barrierFree/register/barrierFreeRegisterDsAlert";
+        }
+
 
         Map<String, Object> nowInfo = barrierfreeRegisterService.getNowHelperInfo(hsId);
         model.addAttribute("nowInfo", nowInfo);
 
         List<Map<String, Object>> beforeList = barrierfreeRegisterService.getBeforeHelperInfoList(hsId);
         model.addAttribute("beforeList", beforeList);
-    } else {
-        // 도우미 등록이 안 된 경우
-        model.addAttribute("defense", true);
-    }
 
-    return "barrierFree/register/barrierFreeHelperMyPage";
+        // 모든 조건 통과 및 데이터 로딩 완료
+        return "barrierFree/register/barrierFreeHelperMyPage";
     }
 
     @RequestMapping("barrierFreeAdminHelperDetailPage")
