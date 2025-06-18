@@ -42,9 +42,9 @@ public class InternalBoardServiceImpl {
     }
 
     //그룹 게시글 리스트 가져오자
-    public List<Map<String,Object>>getGroupArticleList() {
+    public List<Map<String,Object>>getGroupArticleList(int groupId) {
         List<Map<String,Object>> groupArticleList = new ArrayList<>();
-        List<GroupPrivateBoardDto> groupPrivateBoardList = internalBoardSqlMapper.findAll();
+         List<GroupPrivateBoardDto> groupPrivateBoardList = internalBoardSqlMapper.findArticleByGroupId(groupId);
 
         for(GroupPrivateBoardDto groupPrivateBoardDto: groupPrivateBoardList) {
             Map<String,Object> map = new HashMap<>();

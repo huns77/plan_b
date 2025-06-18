@@ -33,22 +33,25 @@ public class InternalCommentController {
         }
         params.setStudentId(sessionStudentInfo.getId());
         internalCommentServiceImpl.writeComment(params);
-        return "redirect:/internship/group/internal/groupArticlePage?id=" + params.getGroupPrivateBoardId();
+        System.out.println("DEBUG 댓글 작성 groupPrivateBoardId: " + params.getGroupPrivateBoardId());
+        return "redirect:/internship/group/internal/groupArticlePage?groupId=" + params.getGroupId();
     }
 
-    @RequestMapping("deleteCommentProcess")
-    public String deleteCommentProcess(@RequestParam("id") int id,@RequestParam("groupPrivateBoardId") int groupPrivateBoardId,HttpSession session) {
-    
-        StudentDto studentDto = (StudentDto)session.getAttribute("studentLoginInfo");
-        GroupPrivateCommentDto groupPrivateCommentDto = internalCommentServiceImpl.getComment(id);
-        if(studentDto == null ||groupPrivateCommentDto == null|| studentDto.getId() != groupPrivateCommentDto.getStudentId()) {
-            return "redirect:/internship/group/recruit/readRecruitArticlePage?id=" + groupPrivateBoardId;
+        @RequestMapping("deleteCommentProcess")
+        public String deleteCommentProcess(
+            @RequestParam("id") int id,
+            @RequestParam("groupPrivateBoardId") int groupPrivateBoardId,
+            @RequestParam("groupId") int groupId,  
+            HttpSession session
+        ) {
+            StudentDto studentDto = (StudentDto)session.getAttribute("studentLoginInfo");
+            GroupPrivateCommentDto groupPrivateCommentDto = internalCommentServiceImpl.getComment(id);
+            if (studentDto == null || groupPrivateCommentDto == null || studentDto.getId() != groupPrivateCommentDto.getStudentId()) {
+                return "redirect:/internship/group/internal/readGroupArticlePage?id=" + groupPrivateBoardId;
+            }
+            internalCommentServiceImpl.deleteComment(id);
+            return "redirect:/internship/group/internal/readGroupArticlePage?id=" + groupPrivateBoardId;
         }
-        internalCommentServiceImpl.deleteComment(id);
-        return "redirect:/internship/group/internal/groupArticlePage?id=" + groupPrivateBoardId;
-
-
-    }
 
         // 댓글 수정 ajax 버전
     @RequestMapping("editComment")
@@ -56,6 +59,7 @@ public class InternalCommentController {
     public Map<String,Object> editComment(
         @RequestParam("id") int id,
         @RequestParam("content") String content,
+        @RequestParam("groupId") int groupId, 
         HttpSession session
     ) {
         Map<String,Object> result = new HashMap<>();

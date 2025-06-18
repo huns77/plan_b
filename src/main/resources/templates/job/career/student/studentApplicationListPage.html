@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
+            integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/spoqa-han-sans@2.1.2/css/SpoqaHanSansNeo.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/job/public/css/job.css}" />
+
+    <title>취창업센터</title>
+
+    <style>
+        /* 다른 센터랑 위화감 들어서 폰트 부분은 일단 주석 처리 */
+        /* body {
+            font-family: 'Spoqa Han Sans Neo', 'sans-serif';
+        } */
+
+        .bg-my-gray {
+            background-color: #cecece;
+        }
+
+        .font-my-gray {
+            color: #575757;
+        }
+
+        .font-gray-818181 {
+            color: #818181;
+        }
+
+        /* readonly 상태에서 배경색을 고정 */
+        input[readonly] {
+            background-color: #cecece;
+        }
+
+        /* 포커스를 주었을 때에도 배경색이 변경되지 않도록 */
+        input[readonly]:focus {
+            background-color: #cecece !important;
+            box-shadow: none; /* 포커스 시 기본적인 박스 쉐도우 제거 */
+        }
+
+        .tip-box {
+            background-color: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 0.5rem;
+        }
+
+
+        .fade-in {
+            animation: fadeIn 1s ease-in;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+/*
+        .resumeListRow:last-child {
+            border-bottom: none !important;
+        } */
+
+        .btnborder {
+            border : 1px solid #d2d2d2;
+        }
+
+        .title-box {
+            background-color: #f7f7f7;
+        }
+
+        .table-font-color {
+            color : #585b5c;
+        }
+
+        .table-border {
+            border-color: #dedede;
+        }
+
+        .gray-btn-border:hover {
+            border-color: #dee2e6 !important;
+        }
+
+    </style>
+</head>
+<body>
+    <!-- 이거는 학생 액터쪽 기본 코드 -->
+    <div class="container-fluid d-flex flex-column min-vh-100" style="width: 1440px; margin: 0 auto;">
+
+        <!-- Topbar -->
+        <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
+
+        <!-- Body -->
+        <div class="row">
+            <!-- <div class="col-2 sideBar"> -->
+                <div th:replace="~{job/common/jobStudentSideBar::jobStudentSideBar}"></div>
+            <!-- </div> -->
+            <div class="col-auto">
+
+            </div>
+
+            <div class="col content mb-4">
+
+                <!-- 지원 내역 페이지 -->
+                <div class="row mb-3">
+                    <div class="col">
+                        <span class="font-2 fw-bold">지원 내역 관리</span>
+                    </div>
+                </div>
+
+                <!-- 지원 내역 목록 -->
+                <div class="row">
+                    <div class="col">
+
+                        <div class="row mb-3">
+                            <div class="col">
+
+
+                                <!-- 지원 이력이 있을 때 -->
+                                <!-- <div class="row mb-3" th:unless="${jobCareerResumeDtoList.size() == 0}"> -->
+                                <div class="row mb-3" >
+                                    <div class="col">
+
+                                        <div class="row">
+                                            <div class="col-10"></div>
+                                        </div>
+
+                                        <div class="row mb-2">
+                                            <div class="col">
+                                                <!-- 테이블 헤더 -->
+                                                <div class="row border title-box">
+                                                    <div class="col-2 text-center border-end py-2">
+                                                        <span class="fw-bold">지원일</span>
+                                                    </div>
+                                                    <div class="col-4 text-center border-end py-2">
+                                                        <span class="fw-bold">지원내역</span>
+                                                    </div>
+                                                    <div class="col-2 text-center border-end py-2">
+                                                        <span class="fw-bold">공고진행상태</span>
+                                                    </div>
+                                                    <div class="col text-center border-end py-2">
+                                                        <span class="fw-bold">열람여부</span>
+                                                    </div>
+                                                    <div class="col text-center border-end py-2">
+                                                        <span class="fw-bold">서합여부</span>
+                                                    </div>
+                                                    <div class="col-2 text-center py-2">
+                                                        <span class="fw-bold">지원취소</span>
+                                                    </div>
+                                                </div>
+
+                                                <!-- 테이블 내용(반복) -->
+                                                <div class="row border-bottom border-start border-end resumeListRow">
+
+                                                    <div class="col-2 border-end p-2 d-flex flex-column justify-content-center">
+                                                        <!-- <span th:text="${jobCareerResumeDto.title}"></span> -->
+                                                    </div>
+
+                                                    <div class="col-4 border-end py-2 text-center d-flex flex-column justify-content-center">
+                                                        <!-- <span th:text="${formattedDateList[iterStat.index].formattedCreatedAt}"></span> -->
+                                                    </div>
+
+                                                    <div class="col-2 border-end py-2 text-center d-flex flex-column justify-content-center">
+                                                        <!-- <span th:text="${formattedDateList[iterStat.index].formattedUpdatedAt != null ? formattedDateList[iterStat.index].formattedUpdatedAt : formattedDateList[iterStat.index].formattedCreatedAt}"></span> -->
+                                                    </div>
+
+                                                    <div class="col border-end py-2 text-center d-flex flex-column justify-content-center">
+                                                        <!-- <span th:text="${formattedDateList[iterStat.index].formattedUpdatedAt != null ? formattedDateList[iterStat.index].formattedUpdatedAt : formattedDateList[iterStat.index].formattedCreatedAt}"></span> -->
+                                                    </div>
+
+                                                    <div class="col border-end py-2 text-center d-flex flex-column justify-content-center">
+                                                        <!-- <span th:text="${formattedDateList[iterStat.index].formattedUpdatedAt != null ? formattedDateList[iterStat.index].formattedUpdatedAt : formattedDateList[iterStat.index].formattedCreatedAt}"></span> -->
+                                                    </div>
+
+
+                                                    <div class="col-2 py-2 align-content-center d-flex flex-column justify-content-center">
+                                                        <div class="row">
+                                                            <!-- <div class="col text-center" th:unless="${applyCountList[iterStat.index].applyCount == 0}">
+                                                                <a th:href="|/job/career/student/resumeUpdatePage?resumeId=${jobCareerResumeDto.id}|"
+                                                                   class="btn btnborder rounded-0 font-0-8 fw-bold gray-btn-border">수정</a>
+                                                            </div> -->
+
+                                                        </div>
+                                                    </div>
+
+
+
+
+
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- <div class="row">
+                                            <div class="col p-3" style="background-color: #f8f9fa;">
+                                                <span class="font-0-8 table-font-color">입사지원을 한 후 해당하는 이력서의 삭제가 불가능하오니 신중하게 작성 부탁드립니다.</span>
+                                            </div>
+                                        </div> -->
+
+                                    </div>
+                                </div>
+
+
+
+                                <div class="row mt-4">
+                                    <div class="col  rounded tip-box">
+
+                                        <!-- 하단부 남는 공간인데 뭐 넣을 게 없다;;; -->
+
+
+
+                                    </div>
+                                    <div class="col-auto"></div>
+                                    <div class="col  rounded tip-box" style="background-color: #fafafa;">
+                                        <div class="row">
+                                            <div class="col">
+
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                </div>
+
+
+
+
+                            </div>
+                            <!-- <div class="col-2"></div> -->
+                        </div>
+
+
+
+                    </div>
+                </div>
+
+
+
+            </div>
+        </div>
+
+
+        <!-- Footer -->
+        <div th:replace="~{common/studentFooter::studentFooter}"></div>
+    </div>
+
+    <script th:src="@{/job/career/js/jobCareerStudent.js}"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
+            crossorigin="anonymous"></script>
+</body>
+</html>

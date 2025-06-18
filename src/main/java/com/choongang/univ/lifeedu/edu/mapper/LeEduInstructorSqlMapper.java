@@ -10,7 +10,10 @@ import com.choongang.univ.lifeedu.edu.dto.LeAssignmentSubmissionDto;
 import com.choongang.univ.lifeedu.edu.dto.LeAttendenceDto;
 import com.choongang.univ.lifeedu.edu.dto.LeEnrollmentDto;
 import com.choongang.univ.lifeedu.edu.dto.LeExamDto;
+import com.choongang.univ.lifeedu.edu.dto.LeLectureArticleDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLectureDto;
+import com.choongang.univ.lifeedu.edu.dto.LeLectureEvaluationAnswerDto;
+import com.choongang.univ.lifeedu.edu.dto.LeLectureEvaluationQuestionDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLectureSectionDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLectureTimeDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLecturerDto;
@@ -33,6 +36,7 @@ public interface LeEduInstructorSqlMapper {
     
     public void createAttendence(LeAttendenceDto leAttendenceDto);
     public LeAttendenceDto findAttendence(LeAttendenceDto leAttendenceDto);
+    public List<LeAttendenceDto> findAllAttendenceById(int enrollmentId);
     public void updateAttendence(LeAttendenceDto leAttendenceDto);
 
     public LeEnrollmentDto getEnrollmentBySectionIdAndStudentId(@Param("sectionId") int sectionId, @Param("studentId") int studentId);
@@ -56,4 +60,20 @@ public interface LeEduInstructorSqlMapper {
 
     public LeAssignmentSubmissionDto selectAssignmentSubmissionByStudentIdAndAssignmentId(@Param("studentId") int studentId, @Param("assignmentId") int assignmentId);
     public void updateReceivedScore(LeAssignmentSubmissionDto leAssignmentSubmissionDto);
+
+    public Integer getScoreByStudentIdAndExamId(@Param("studentId") int studentId, @Param("examId") int examId);
+    public Integer getTotalScoreByExamId(int examId);
+
+    public LeLectureDto getLectureBySectionId(int sectionId);
+
+    public void updateIsPassed(@Param("enrollmentId") int enrollmentId, @Param("isPassed") boolean isPassed);
+
+    public List<LeLectureEvaluationQuestionDto> getLectureEvaluationByLectureId(int lectureId);
+    public List<LeLectureEvaluationAnswerDto> getLectureEvaluationAnswerByQuestionId(int lectureEvaluationQuestionId);
+
+    public void insertArticle(LeLectureArticleDto dto);
+    public void updateArticle(LeLectureArticleDto dto);
+    public void deleteArticle(int id);
+    public LeLectureArticleDto getArticleById(int id);
+    public List<LeLectureArticleDto> getAllArticleList(int lectureSectionId);
 }

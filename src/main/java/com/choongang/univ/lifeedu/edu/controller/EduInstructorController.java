@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import com.choongang.univ.lifeedu.edu.dto.LeLectureDto;
+import com.choongang.univ.lifeedu.edu.dto.LeLectureEvaluationQuestionDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLectureSectionDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLectureTimeDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLecturerDto;
@@ -93,5 +94,14 @@ public class EduInstructorController {
         model.addAttribute("assignment", leEduInstructorServiceImpl.getAssignmentById(assignmentId));
         setCommonModelAttributes(sectionId, model);
         return "lifeedu/edu/instructor/gradeAssignment";
+    }
+
+    @GetMapping("survey")
+    public String lectureEvaluationPage(@RequestParam("sectionId") int sectionId, Model model) {
+        int lectureId = leEduInstructorServiceImpl.getLectureBySectionId(sectionId).getId();
+        List<LeLectureEvaluationQuestionDto> questionList = leEduInstructorServiceImpl.getLectureEvaluationByLectureId(lectureId);
+        model.addAttribute("questionList", questionList);
+        setCommonModelAttributes(sectionId, model);
+        return "lifeedu/edu/instructor/survey";
     }
 }
