@@ -11,8 +11,50 @@ const reservationByDate = function (date) {
 
             const spanReservationCountDate = document.getElementById('spanReservationCountDate');
             spanReservationCountDate.innerText = list.length + '건';
-        });
 
+            const spanTotalReservationCount = document.getElementById('spanTotalReservationCount');
+            spanTotalReservationCount.innerText = list.length;
+
+            const colReservationDateListBox = document.getElementById('colReservationDateListBox');
+            colReservationDateListBox.innerHTML = '';
+
+            if (list.length > 0) {
+                const listCount = list.length;
+                let count = 1;
+
+                for (let reservation of list) {
+
+                    const rowEachReservation = document.querySelector('#template .rowEachReservation').cloneNode(true);
+
+                    const spanReservationName = rowEachReservation.querySelector('.spanReservationName');
+                    spanReservationName.innerText = reservation['name'];
+
+                    const spanReservationStdNo = rowEachReservation.querySelector('.spanReservationStdNo');
+                    spanReservationStdNo.innerText = '(' + reservation['studentNo'] + ')';
+
+                    const colReservationTime = rowEachReservation.querySelector('.colReservationTime');
+                    colReservationTime.innerText = reservation['hospResTimeDetailDto']['time'].substring(0, 5);
+
+                    const colReservationDoc = rowEachReservation.querySelector('.colReservationDoc');
+                    colReservationDoc.innerText = reservation['hospResTimeDetailDto']['hospDocDto']['name'];
+
+                    const colReservationComment = rowEachReservation.querySelector('.colReservationComment');
+                    colReservationComment.innerText = reservation['comment'];
+
+                    colReservationDateListBox.appendChild(rowEachReservation);
+
+                    if (count < listCount) {
+                        // console.log(count + '-' + listCount);
+                        const rowBorder = document.querySelector('#template .rowBorder').cloneNode(true);
+                        colReservationDateListBox.appendChild(rowBorder);
+                        count++;
+                    }
+                }
+            } else {
+                colReservationDateListBox.style.textAlign = 'center';
+                colReservationDateListBox.innerText = "해당일의 예약자가 없습니다";
+            }
+        });
 
 };
 
@@ -55,26 +97,32 @@ const personalSequence = function (date) {
                     const colPersonalDoc = rowEachPersonalSequence.querySelector('.colPersonalDoc');
                     colPersonalDoc.innerText = personalSequence['hospDocDto']['name'];
 
-                    const colPersonalStatus = rowEachPersonalSequence.querySelector('.colPersonalStatus');
+                    const spanPersonalStatus = rowEachPersonalSequence.querySelector('.spanPersonalStatus');
+                    const spanPersonalStatusTime = rowEachPersonalSequence.querySelector('.spanPersonalStatusTime');
                     if (personalSequence['enter'] === false) {
-                        colPersonalStatus.innerText = '대기 중';
+                        spanPersonalStatus.innerText = '대기 중 ';
+                        spanPersonalStatusTime.innerText = '(' + personalSequence['createdAt'].substring(11, 16) + ')';
                     } else if (personalSequence['hospDxDetailDto']['id'] === 0) {
-                        colPersonalStatus.innerText = '진료 중';
-                    } else if (personalSequence['hospDxDetailDto']['hospReceiptDetailDto']['hospPaymentDto']['id'] === 0) {
-                        colPersonalStatus.innerText = '수납 대기 중';
+                        spanPersonalStatus.innerText = '진료 중 ';
+                        // spanPersonalStatusTime.innerText = '(' + personalSequence['createdAt'] + ')';
+                    } else if (personalSequence['hospDxDetailDto']['hospReceiptDetailDto']['hospPaymentDto']['id']=== 0) {
+                        spanPersonalStatus.innerText = '수납 대기 ';
+                        spanPersonalStatusTime.innerText = '(' + personalSequence['hospDxDetailDto']['hospReceiptDetailDto']['createdAt'].substring(11, 16) + ')';
                     } else {
-                        colPersonalStatus.innerText = '수납 완료';
+                        spanPersonalStatus.innerText = '수납 완료 ';
                         paymentCompleteCount++;
-                        paymentCompleteAmount += personalSequence['hospDxDetailDto']['hospReceiptDetailDto']['amount'];
 
-                        console.log(paymentCompleteCount);
-                        console.log(paymentCompleteAmount);
+                        paymentCompleteAmount += personalSequence['hospDxDetailDto']['hospReceiptDetailDto']['amount'];
+                        spanPersonalStatusTime.innerText = '(' + personalSequence['hospDxDetailDto']['hospReceiptDetailDto']['hospPaymentDto']['createdAt'].substring(11, 16) + ')';
+
+                        // console.log(paymentCompleteCount);
+                        // console.log(paymentCompleteAmount);
                     }
 
                     colPersonalSequenceListBox.appendChild(rowEachPersonalSequence);
 
                     if (count < listCount) {
-                        console.log(count + '-' + listCount);
+                        // console.log(count + '-' + listCount);
                         const rowBorder = document.querySelector('#template .rowBorder').cloneNode(true);
                         colPersonalSequenceListBox.appendChild(rowBorder);
                         count++;

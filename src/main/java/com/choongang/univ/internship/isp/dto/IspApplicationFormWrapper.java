@@ -6,7 +6,7 @@ import lombok.Data;
 
 @Data
 public class IspApplicationFormWrapper {
-    private IspStudentApplicationDto IspStudentApplicationDto;
+    private IspStudentApplicationDto ispStudentApplicationDto;
     private List<IspCertificationDto> ispCertificationDtos;
     private List<IspLanguageDto> ispLanguageDtos;
 }

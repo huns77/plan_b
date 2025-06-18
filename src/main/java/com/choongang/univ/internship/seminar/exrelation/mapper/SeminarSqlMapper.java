@@ -36,4 +36,7 @@ public interface SeminarSqlMapper {
     public void insertSeminarUpdate(InternshipSeminarUpdateDto internshipSeminarUpdateDto);
 
     public int getUpdateTemp(int seminarTempId);
+
+    public InternshipSeminarDto selectById(int id);
+
 }

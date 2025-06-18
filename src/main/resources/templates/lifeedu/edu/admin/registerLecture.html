@@ -36,28 +36,33 @@
 
             <div class="col-md-10 col-lg-10">
 
-                <!-- 강의 목록 -->
-                <div>
-                    <div class="d-flex justify-content-between align-items-center mb-3">
-                        <h4>강의 목록</h4>
-                        <button class="btn btn-outline-dark" id="btnOpenLectureRegister">
+                <!-- 검색 및 등록 버튼 -->
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h4>강의 목록</h4>
+                    <div class="d-flex align-items-center mb-3">
+                        <input type="text" id="lectureSearchInput" class="form-control" style="width: 200px; height: 38px;" placeholder="강의명/강사명 검색" />
+                        <button class="btn btn-outline-dark ms-2" id="btnOpenLectureRegister" style="height: 38px;">
                             <i class="bi bi-plus-circle"></i> 강의 등록
                         </button>
                     </div>
-                    <table class="table table-bordered" id="lectureTable">
-                        <thead class="table-light">
-                            <tr>
-                                <th>ID</th>
-                                <th>강의명</th>
-                                <th>강사명</th>
-                                <th>등록일</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <!-- 강의 데이터 -->
-                        </tbody>
-                    </table>
                 </div>
+
+                <table class="table table-bordered" id="lectureTable">
+                    <thead class="table-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>강의명</th>
+                            <th>강사명</th>
+                            <th>등록일</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+
+                <!-- 페이징 영역 -->
+                <nav>
+                    <ul class="pagination justify-content-center" id="lecturePagination"></ul>
+                </nav>
 
                 <!-- 분반 및 시간 -->
                 <div>
@@ -155,26 +160,26 @@
 
             <script>
             $(function() {
-                let selectedLectureId = null;
-                let selectedSectionId = null;
+                let currentLecturePage = 1;
+                const pageSize = 10;
+                let allLectures = [];          // 전체 강의 목록
+                let filteredLectures = [];     // 검색 후 필터링된 강의 목록
+                let lecturerMap = {};          // 강사 ID → 이름 매핑
+
                 const lectureTableBody = $('#lectureTable tbody');
-                const sectionTableBody = $('#sectionTable tbody');
-                const timeTableBody = $('#timeTable tbody');
-                const lectureRegisterModal = new bootstrap.Modal($('#lectureRegisterModal')[0]);
+                const lecturePagination = $('#lecturePagination');
+                const searchInput = $('#lectureSearchInput');
 
-                let lecturerMap = {};  // 강사 id → 이름 매핑 저장소
-
-                // 강사목록 불러오기
                 function loadLecturers() {
                     return $.ajax({
                         url: '/api/exRelation/lifeEduStudent/admin/getAllLecturerList',
                         method: 'GET',
                         success: function(data) {
+                            lecturerMap = {};
                             const select = $('#lecturerSelect');
                             select.empty().append('<option value="">-- 강사 선택 --</option>');
-                            lecturerMap = {}; // 초기화
                             data.forEach(l => {
-                                lecturerMap[l.id] = l.name;  // 매핑 저장
+                                lecturerMap[l.id] = l.name;
                                 select.append(`<option value="${l.id}">${l.name}</option>`);
                             });
                         },
@@ -182,103 +187,148 @@
                     });
                 }
 
-                // 강의 목록 불러오기
                 function loadLectures() {
                     $.ajax({
                         url: '/api/exRelation/lifeEduStudent/admin/getAllLectureList',
                         method: 'GET',
                         success: function(data) {
-                            lectureTableBody.empty();
-                            if(data.length === 0) {
-                                lectureTableBody.append('<tr><td colspan="4" class="text-center">등록된 강의가 없습니다.</td></tr>');
-                                return;
-                            }
-                            data.forEach(lec => {
-                                const created = lec.createdAt ? new Date(lec.createdAt).toLocaleDateString() : '-';
-                                // id 대신 강사명으로 표시
-                                const lecturerName = lecturerMap[lec.lecturerId] || lec.lecturerId;
-                                const row = $(`<tr class="pointer" data-id="${lec.id}">
-                                    <td>${lec.id}</td>
-                                    <td>${lec.title}</td>
-                                    <td>${lecturerName}</td>
-                                    <td>${created}</td>
-                                </tr>`);
-                                lectureTableBody.append(row);
-                            });
+                            allLectures = data;
+                            applySearchAndRender();
                         },
                         error: () => alert('강의 목록 불러오기 실패')
                     });
                 }
 
-                // 분반 목록 불러오기
-                function loadSections(lectureId) {
-                    if (!lectureId) {
-                        sectionTableBody.empty();
-                        timeTableBody.empty();
+                function applySearchAndRender() {
+                    const keyword = searchInput.val().toLowerCase().trim();
+                    filteredLectures = allLectures.filter(lec => {
+                        const title = lec.title?.toLowerCase() || '';
+                        const lecturerName = (lecturerMap[lec.lecturerId] || '').toLowerCase();
+                        return title.includes(keyword) || lecturerName.includes(keyword);
+                    });
+                    currentLecturePage = 1;
+                    renderLectureTable();
+                    renderLecturePagination();
+                }
+
+                function renderLectureTable() {
+                    lectureTableBody.empty();
+
+                    const start = (currentLecturePage - 1) * pageSize;
+                    const end = start + pageSize;
+                    const pageLectures = filteredLectures.slice(start, end);
+
+                    if (pageLectures.length === 0) {
+                        lectureTableBody.append('<tr><td colspan="4" class="text-center">해당 강의가 없습니다.</td></tr>');
                         return;
                     }
-                    $.ajax({
-                        url: '/api/exRelation/lifeEduStudent/admin/getAllLectureSectionListByLectureId',
-                        method: 'GET',
-                        data: { lectureId },
-                        success: function(data) {
-                            sectionTableBody.empty();
-                            timeTableBody.empty();
-                            if(data.length === 0) {
-                                sectionTableBody.append('<tr><td colspan="4" class="text-center">분반 정보가 없습니다.</td></tr>');
-                                return;
-                            }
-                            data.forEach(section => {
-                                const row = $(`<tr class="pointer" data-id="${section.id}">
-                                    <td>${section.id}</td>
-                                    <td>${section.maxEnrollment}</td>
-                                    <td>${section.startDate}</td>
-                                    <td>${section.endDate}</td>
-                                </tr>`);
-                                sectionTableBody.append(row);
-                            });
-                        },
-                        error: () => alert('분반 목록 불러오기 실패')
+
+                    pageLectures.forEach(lec => {
+                        const created = lec.createdAt ? new Date(lec.createdAt).toLocaleDateString() : '-';
+                        const lecturerName = lecturerMap[lec.lecturerId] || lec.lecturerId;
+                        const row = $(`<tr class="pointer" data-id="${lec.id}">
+                            <td>${lec.id}</td>
+                            <td>${lec.title}</td>
+                            <td>${lecturerName}</td>
+                            <td>${created}</td>
+                        </tr>`);
+                        lectureTableBody.append(row);
                     });
                 }
 
-                // 시간 목록 불러오기
-                function loadTimes(sectionId) {
-                    if(!sectionId) {
-                        timeTableBody.empty();
-                        return;
+                function renderLecturePagination() {
+                    lecturePagination.empty();
+                    const pageCount = Math.ceil(filteredLectures.length / pageSize);
+                    if (pageCount <= 1) return;
+
+                    for (let i = 1; i <= pageCount; i++) {
+                        const active = (i === currentLecturePage) ? 'active' : '';
+                        const pageBtn = $(`
+                            <li class="page-item ${active}">
+                                <a class="page-link" href="#">${i}</a>
+                            </li>
+                        `);
+                        pageBtn.click(function(e) {
+                            e.preventDefault();
+                            currentLecturePage = i;
+                            renderLectureTable();
+                            renderLecturePagination();
+                        });
+                        lecturePagination.append(pageBtn);
                     }
+                }
+
+                function loadSections(lectureId) {
                     $.ajax({
-                        url: '/api/exRelation/lifeEduStudent/admin/getLectureTimeListBySectionId',
+                        url: `/api/exRelation/lifeEduStudent/admin/getAllLectureSectionListByLectureId?lectureId=${lectureId}`,
                         method: 'GET',
-                        data: { sectionId },
-                        success: function(data) {
-                            timeTableBody.empty();
-                            if(data.length === 0) {
-                                timeTableBody.append('<tr><td colspan="4" class="text-center">시간 정보가 없습니다.</td></tr>');
+                        success: function (data) {
+                            const sectionTableBody = $('#sectionTable tbody');
+                            sectionTableBody.empty();
+
+                            if (data.length === 0) {
+                                sectionTableBody.append('<tr><td colspan="4" class="text-center">분반 정보 없음</td></tr>');
                                 return;
                             }
-                            data.forEach(t => {
-                                const row = `<tr>
-                                    <td>${t.dayOfWeek}</td>
-                                    <td>${t.startTime}</td>
-                                    <td>${t.endTime}</td>
-                                    <td>${t.room}</td>
-                                </tr>`;
+
+                            data.forEach(sec => {
+                                const row = $(`
+                                    <tr class="pointer" data-id="${sec.id}">
+                                        <td>${sec.id}</td>
+                                        <td>${sec.maxEnrollment}</td>
+                                        <td>${sec.startDate}</td>
+                                        <td>${sec.endDate}</td>
+                                    </tr>
+                                `);
+                                sectionTableBody.append(row);
+                            });
+                        },
+                        error: () => alert('분반 정보를 불러오지 못했습니다.')
+                    });
+                }
+
+                function loadTimes(sectionId) {
+                    $.ajax({
+                        url: `/api/exRelation/lifeEduStudent/admin/getLectureTimeListBySectionId?sectionId=${sectionId}`,
+                        method: 'GET',
+                        success: function (data) {
+                            const timeTableBody = $('#timeTable tbody');
+                            timeTableBody.empty();
+
+                            if (data.length === 0) {
+                                timeTableBody.append('<tr><td colspan="4" class="text-center">시간 정보 없음</td></tr>');
+                                return;
+                            }
+
+                            data.forEach(time => {
+                                const row = $(`
+                                    <tr>
+                                        <td>${time.dayOfWeek}</td>
+                                        <td>${time.startTime}</td>
+                                        <td>${time.endTime}</td>
+                                        <td>${time.classroomId}</td>
+                                    </tr>
+                                `);
                                 timeTableBody.append(row);
                             });
                         },
-                        error: () => alert('시간 목록 불러오기 실패')
+                        error: () => alert('시간 정보를 불러오지 못했습니다.')
                     });
                 }
+
+
+                // 강의 검색
+                searchInput.on('input', function() {
+                    applySearchAndRender();
+                });
 
                 // 강의 선택
                 $('#lectureTable').on('click', 'tr.pointer', function() {
                     $('#lectureTable tr').removeClass('section-selected');
                     $(this).addClass('section-selected');
-                    selectedLectureId = $(this).data('id');
+                    const selectedLectureId = $(this).data('id');
                     loadSections(selectedLectureId);
-                    timeTableBody.empty();
+                    $('#timeTable tbody').empty();
                 });
 
                 // 분반 선택

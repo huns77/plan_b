@@ -143,6 +143,58 @@
 }
   </style>
 <script>
+
+  function renderMap(latitude, longitude) {
+  const container = document.getElementById('map'); // 지도를 표시할 div
+  const options = {
+    center: new kakao.maps.LatLng(latitude, longitude),
+    level: 3
+  };
+
+  const map = new kakao.maps.Map(container, options);
+
+  // 마커 추가
+  const marker = new kakao.maps.Marker({
+    position: new kakao.maps.LatLng(latitude, longitude),
+    map: map
+  });
+}
+
+function kakao() {
+  console.log("📍 kakao() 함수 실행됨");
+
+  const address = document.getElementById("buildingAddress")?.value;
+  if (!address) {
+    console.error("❌ buildingAddress가 비어 있거나 없음");
+    return;
+  }
+
+  console.log("🔍 주소:", address);
+
+  fetch(`https://dapi.kakao.com/v2/local/search/address.json?query=${encodeURIComponent(address)}`, {
+    headers: {
+      Authorization: "KakaoAK 8cd0971a32103003f16cea9c8890de77"
+    }
+  })
+  .then(res => res.json())
+  .then(data => {
+    console.log("✅ fetch 응답 도착:", data);
+    if (data.documents && data.documents.length > 0) {
+      const first = data.documents[0];
+      const latitude = first.y;
+      const longitude = first.x;
+      console.log("📌 위도:", latitude, "경도:", longitude);
+      renderMap(latitude, longitude);
+    } else {
+      alert("주소를 찾을 수 없습니다.");
+    }
+  })
+  .catch(error => {
+    console.error("📛 fetch 에러:", error);
+  });
+}
+
+
 function showReservationModal() {
   if (!selectedDateStr) {
     alert("날짜를 선택해주세요.");
@@ -417,6 +469,7 @@ for (let i = 0; i < firstDay; i++) {
 
 
       window.addEventListener("DOMContentLoaded", () => {
+         kakao(); // 실제로 호출되도록!
         const monthYearEl = document.getElementById("monthYear");
         const calendarDatesEl = document.getElementById("calendarDates");
 
@@ -473,6 +526,9 @@ toggleRow.addEventListener("click", toggleCalendarVisibility);
   document.getElementById("goToReservationPage").addEventListener("click", () => {
   window.location.href = "/job/reserve/student/myPage";
 });
+ 
+
+
       });
 
 
@@ -522,14 +578,14 @@ toggleRow.addEventListener("click", toggleCalendarVisibility);
                                 <h2>한국외대 도서관 1층 로비</h2>
                                 <p class="text-muted"><i class="bi bi-geo-alt-fill"></i>서울 동대문구</p>
 
-<div class="alert alert-light border d-flex align-items-start" style="background-color: #f9f9f9;">
-  <i class="bi bi-exclamation-circle-fill text-danger me-2" style="font-size: 1.2rem;"></i>
-  <div>
-    <strong class="text-danger">예약 유의사항 안내</strong><br>
-    무단 예약 또는 예약 후 미사용 시 향후 예약이 제한될 수 있습니다.<br>
-    강의실은 등록된 사용자 본인만 사용 가능하며, 타인에게 양도할 수 없습니다.
-  </div>
-</div>                                
+                                            <div class="alert alert-light border d-flex align-items-start" style="background-color: #f9f9f9;">
+                                              <i class="bi bi-exclamation-circle-fill text-danger me-2" style="font-size: 1.2rem;"></i>
+                                              <div>
+                                                <strong class="text-danger">예약 유의사항 안내</strong><br>
+                                                무단 예약 또는 예약 후 미사용 시 향후 예약이 제한될 수 있습니다.<br>
+                                                강의실은 등록된 사용자 본인만 사용 가능하며, 타인에게 양도할 수 없습니다.
+                                              </div>
+                                            </div>                                
 
                                 <!--  -->
                                         <!-- 공간 정보 -->
@@ -569,6 +625,17 @@ toggleRow.addEventListener("click", toggleCalendarVisibility);
                                             
 
                                         </ul>
+
+                        <div class="row mx-auto">
+                          <div class="col">
+                          <!-- 지도 -->
+                            <div class="section-title">위치</div>
+                            <div id="map" style=" width: 100%; height: 300px;"></div>
+
+                            <input type="hidden" id="buildingAddress" th:value="${jobBuildingDto.address}" />
+
+                          </div>                
+                        </div>                                        
 
 
                                 <!--  -->
@@ -640,14 +707,8 @@ toggleRow.addEventListener("click", toggleCalendarVisibility);
 
 
 
-                        <!-- 지도 -->
-                        <div class="section-title">위치</div>
-                        <div style="height:300px; background:#eee;">(지도 API)</div>
 
-
-
-                        </div>                
-
+                        </div>
 
 
             </div>
@@ -696,12 +757,13 @@ toggleRow.addEventListener("click", toggleCalendarVisibility);
   </div>
 </div>
 
+
         <!-- Footer -->
         <div th:replace="~{common/studentFooter::studentFooter}"></div>
     </div>
 
 
-
+    <script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=f068db46b7449bfe324a6b08406c77b3"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
             integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
             crossorigin="anonymous"></script>

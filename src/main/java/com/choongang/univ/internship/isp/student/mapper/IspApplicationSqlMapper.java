@@ -57,7 +57,14 @@ public interface IspApplicationSqlMapper {
     public void deleteStudentApplicationByStudentApplicationId(@Param("studentApplicationId") int studentApplicationId);
 
 
+    // 자격증 삭제(수정 시 날리기)
+    public void deleteCertiByStudentApplicationId(@Param("studentApplicationId") int studentApplicationId);
 
+    // 어학 삭제(수정 시 날리기)
+    public void deleteLangByStudentApplicationId(@Param("studentApplicationId") int studentApplicationId);
+
+    // 신청서 수정(기본정보)
+    public void updateStudentApplicationByStudentApplicationId(IspStudentApplicationDto ispStudentApplicationDto);
 
 
 
