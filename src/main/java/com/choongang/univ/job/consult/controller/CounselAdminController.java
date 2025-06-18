@@ -1,6 +1,7 @@
 package com.choongang.univ.job.consult.controller;
 
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -62,4 +63,29 @@ public class CounselAdminController {
 
         return "redirect:/job/consult/admin/consultList";
     }
+
+    //상담일지..
+    @RequestMapping("consultLog")
+    public String consultLog(Model model){
+        List<Map<String, Object>> consultLogs = adminConsultService.getConsultLogs();
+        model.addAttribute("consultLogs", consultLogs);
+        return "job/consult/admin/consultLog";
+    }
+
+    @RequestMapping("logDetail")
+    public String logDetail(@RequestParam("requestId") int requestId, Model model){
+        List<Map<String, Object>> logDetailStudent = adminConsultService.getStudentLogsDetail(requestId);
+        String feedback = adminConsultService.getStudentFeedback(requestId);
+        model.addAttribute("studentLogs", logDetailStudent);
+        model.addAttribute("studentFeedback", feedback != null ? feedback : "학생 피드백 없음");
+        return "job/consult/admin/logDetail";
+    }
+
+    // @RequestMapping("feedbackDetail")
+    // public String feedbackDetail(@RequestParam("requestId") int requestId, Model model){
+    //     String feedback = adminConsultService.getStudentFeedback(requestId);
+    //     model.addAttribute("studentFeedback", feedback != null ? feedback : "학생 피드백 없음");
+    //     System.out.println("피드백 값 확인: " + feedback);
+    //     return "job/consult/admin/logDetail";
+    // }
 }

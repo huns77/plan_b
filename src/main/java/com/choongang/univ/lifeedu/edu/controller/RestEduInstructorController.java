@@ -11,6 +11,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.choongang.univ.lifeedu.edu.dto.LeAssignmentDto;
+import com.choongang.univ.lifeedu.edu.dto.LeAssignmentSubmissionDto;
 import com.choongang.univ.lifeedu.edu.dto.LeAttendenceDto;
 import com.choongang.univ.lifeedu.edu.dto.LeEnrollmentDto;
 import com.choongang.univ.lifeedu.edu.dto.LeExamDto;
@@ -129,5 +131,40 @@ public class RestEduInstructorController {
     @PutMapping("updateQuestion")
     public void updateQuestion(@RequestBody LeQuestionDto dto) {
         leEduInstructorServiceImpl.updateQuestion(dto);
+    }
+
+    @PostMapping("registerAssignment")
+    public void registerAssignment(@RequestBody LeAssignmentDto leAssignmentDto) {
+        leEduInstructorServiceImpl.registerAssignment(leAssignmentDto);
+    }
+
+    @PutMapping("updateAssignment")
+    public void updateAssignment(@RequestBody LeAssignmentDto leAssignmentDto) {
+        leEduInstructorServiceImpl.updateAssignment(leAssignmentDto);
+    }
+
+    @DeleteMapping("deleteAssignment")
+    public void deleteAssignment(@RequestParam int assignmentId) {
+        leEduInstructorServiceImpl.deleteAssignment(assignmentId);
+    }
+
+    @GetMapping("getAssignmentById")
+    public LeAssignmentDto getAssignmentById(@RequestParam int assignmentId) {
+        return leEduInstructorServiceImpl.getAssignmentById(assignmentId);
+    }
+
+    @GetMapping("getAssignmentsByLectureSectionId")
+    public List<LeAssignmentDto> getAssignmentsByLectureSectionId(@RequestParam int lectureSectionId) {
+        return leEduInstructorServiceImpl.getAssignmentsByLectureSectionId(lectureSectionId);
+    }
+
+    @GetMapping("selectAssignmentSubmissionByStudentIdAndAssignmentId")
+    public LeAssignmentSubmissionDto selectAssignmentSubmissionByStudentIdAndAssignmentId(@RequestParam int studentId, @RequestParam int assignmentId) {
+        return leEduInstructorServiceImpl.selectAssignmentSubmissionByStudentIdAndAssignmentId(studentId, assignmentId);
+    }
+
+    @PutMapping("updateReceivedScore")
+    public void updateReceivedScore(@RequestBody LeAssignmentSubmissionDto leAssignmentSubmissionDto) {
+        leEduInstructorServiceImpl.updateReceivedScore(leAssignmentSubmissionDto);
     }
 }

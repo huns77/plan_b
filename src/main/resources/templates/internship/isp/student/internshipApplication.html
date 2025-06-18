@@ -113,15 +113,15 @@
             margin: 0 auto;
         }
 
-    .row {
-      margin-right: 0;
-      margin-left: 0;
-    }
+        .row {
+        margin-right: 0;
+        margin-left: 0;
+        }
 
-    .col {
-      padding-right: 0;
-      padding-left: 0;
-    }
+        .col {
+        padding-right: 0;
+        padding-left: 0;
+        }
 
 
         
@@ -154,17 +154,19 @@
 
         // 신청서 확인
         function applyRecruit(button){
+            areYouLogin();
+
             if (mySessionId === null) {
                 alert("세션 정보를 불러오는 중입니다. 잠시 후 다시 시도해주세요.");
                 return;
             }
-            areYouLogin();
+            
             globalRecruitId = button.getAttribute('data-recruit-id');
             console.log("신청서 확인함수 시행")
             fetch('/api/internship/isp/student/myApplication', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                body: `id=${encodeURIComponent(mySessionId)}`
+                body: `id=${encodeURIComponent(mySessionId)}&recruitId=${encodeURIComponent(globalRecruitId)}`
             }).then(response => response.json())
             .then(json => {
                 if(!json.result || json.result.length === 0){
@@ -173,7 +175,12 @@
                         location.href="/internship/isp/student/registerApplication"
                     }
                     return false;
-                } else {
+                } 
+                if(json.check != 0){
+                    alert("이미 지원한 현장실습입니다.");
+                    return;
+                }
+                else {
                     console.log("신청서 있다")
 
                     // Bootstrap 5 모달 띄우기
@@ -403,6 +410,48 @@
         </div>
     </div>
 </div>
+
+<!-- Confirm Modal -->
+<div class="modal fade" id="customConfirmModal" tabindex="-1" aria-labelledby="customConfirmModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content" style="border-radius: 0">
+      <div class="modal-header" style="border-bottom: none">
+        <h5 class="modal-title" id="customConfirmModalLabel">신청서 삭제</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
+      </div>
+      <div class="modal-body" id="customConfirmMessage">
+        신청서를 삭제하시겠습니까?
+        삭제한 신청서는 되돌릴 수 없습니다.
+      </div>
+      <div class="modal-footer justify-content-center" style="border: none">
+        <button type="button" class="btn btn-secondary" id="customConfirmCancel" data-bs-dismiss="modal" style="border: 0;">닫기</button>
+        <button type="button" class="btn btn-danger" id="customConfirmOk" style="border: 0;">삭제</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ✅ 처리 완료 모달 (공통) -->
+<div class="modal fade" id="completeModal" tabindex="-1" aria-labelledby="completeModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius: 0">
+            <div class="modal-header" style="border-bottom: none">
+                <h5 class="modal-title" id="completeModalLabel">알림</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center">
+                요청이 정상적으로 처리되었습니다.
+            </div>
+            <div class="modal-footer justify-content-center" style="border: none">
+                <button type="button" class="btn btn-primary" data-bs-dismiss="modal"
+                        onclick="window.location.href='/internship/isp/admin/approvalRequests'">확인</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
 
 <!-- 하단버튼 푸터 안가리게 -->
 <script>

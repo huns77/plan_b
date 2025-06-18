@@ -165,6 +165,11 @@ public class BarrierfreeRentalServiceImpl {
     public List<Map<String, Object>> getCurrentRentalStudentList() {
         return barrierfreeRentalSqlMapper.findCurrentRentalStudentList();
     }
-
-
+    
+    // 관리자 - 대여 제한 기록
+    
+    public List<Map<String, Object>> getPenaltyList() {
+        return barrierfreeRentalSqlMapper.findPenaltytList();
+    }
+    
 }
