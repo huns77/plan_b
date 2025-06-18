@@ -169,4 +169,46 @@
         FROM recommend_link_category
         ORDER BY id;
     </select>
+    
+    <!--총 상담 건수-->
+    <select id="countTotalConsults" resultType="int">
+        SELECT COUNT(*)
+        FROM counsel_request;
+    </select>
+
+    <select id="countApprovedConsults" resultType="int">
+        SELECT COUNT(*)
+        FROM counsel_request
+        WHERE counsel_state = '승인';
+    </select>
+    
+    <select id="countWaitinngConsults" resultType="int">
+        SELECT COUNT(*)
+        FROM counsel_request
+        WHERE counsel_state = '대기';
+    </select>
+
+    <select id="getCounselTypeCounts" resultType="map">
+        SELECT
+            ct.name AS typeName, COUNT(cr.id) AS count FROM
+            counsel_request cr
+        JOIN
+            counsel_type ct ON cr.counsel_type_id = ct.id
+        GROUP BY
+            ct.name
+        ORDER BY
+            count DESC;
+    </select>
+
+    <!--날짜 잡고 해봄..-->
+    <!-- <select id="getDailyConsultCounts" resultType="int">
+        SELECT 
+    </select> -->
+
+
+    <select id="countEmptyJournals" resultType="int">
+        SELECT COUNT(*)
+        FROM counsel_journal
+        WHERE counsel_summary IS NULL OR TRIM(counsel_summary) = ''; 
+    </select>
 </mapper>

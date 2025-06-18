@@ -136,4 +136,47 @@ public class CounselAdminController {
         System.out.println(journalDto);
         return "redirect:/job/consult/admin/logDetail?requestId=" + journalDto.getRequestId();
     }
+
+    @RequestMapping("adminDashboard")
+    public String adminDashboard(Model model){
+        Map<String, Object> statistics = new HashMap();
+        
+        //총 상담, 승인, 대기
+        statistics.put("totalConsultCount", adminConsultService.getTotalConsultCount());
+        statistics.put("approvedConsultCount", adminConsultService.getApprovedConsultCount());
+        statistics.put("waitingConsultCount", adminConsultService.getWaitingConsultCount());
+
+        //차트
+        List<Map<String, Object>> counselTypeData = adminConsultService.getCounselTypeData();
+        statistics.put("counselTypeData", counselTypeData);
+
+        // ★★★ 이 부분 추가 ★★★
+        System.out.println("컨트롤러에서 counselTypeData 확인: " + counselTypeData);
+        if (counselTypeData != null) {
+            System.out.println("counselTypeData 크기: " + counselTypeData.size());
+            for (Map<String, Object> item : counselTypeData) {
+                System.out.println("  Map 아이템: " + item);
+            }
+        } else {
+            System.out.println("counselTypeData가 null 입니다.");
+        }
+        // ★★★ 여기까지 추가 ★★★
+
+        model.addAttribute("statistics", statistics);
+        return "job/consult/admin/adminDashboard";
+    }
+    
+    @RequestMapping("adminConsultMain")
+    public String adminConsultMain(Model model){
+        int waitCount = adminConsultService.getNewWaitingConsult();
+        int emptyJournals = adminConsultService.getEmptyJournals();
+        model.addAttribute("waitCount", waitCount);
+        model.addAttribute("emptyJournals", emptyJournals);
+        return "job/consult/admin/adminConsultMain";
+    }
+    
+    @RequestMapping("counselorList")
+    public String counselorList(){
+        return "job/consult/admin/counselorList";
+    }
 }

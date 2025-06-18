@@ -95,4 +95,32 @@ public class AdminConsultService {
     public List<recommendLinkCategoryDto> getAllRecommendLinkCategories(){
         return adminConsultMapper.selectAllRecommendLinkCategories();
     }
+
+    //총
+    public int getTotalConsultCount(){
+        return adminConsultMapper.countTotalConsults();
+    }
+
+    //승인
+    public int getApprovedConsultCount(){
+        return adminConsultMapper.countApprovedConsults();
+    }
+
+    //대기,
+    public int getWaitingConsultCount(){
+        return adminConsultMapper.countWaitinngConsults();
+    }
+
+    //유형별
+    public List<Map<String, Object>> getCounselTypeData() {
+        return adminConsultMapper.getCounselTypeCounts();
+    }
+    //새로운 상담
+    public int getNewWaitingConsult(){
+        return adminConsultMapper.countWaitinngConsults();
+    }
+
+    public int getEmptyJournals(){
+        return adminConsultMapper.countEmptyJournals();
+    }
 }

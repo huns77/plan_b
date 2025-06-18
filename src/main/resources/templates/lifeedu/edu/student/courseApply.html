@@ -21,6 +21,7 @@
         const studentId = urlParam.get("studentId");
 
         window.addEventListener("DOMContentLoaded", () => {
+
             showLectureApplyList();
         });
 
@@ -39,6 +40,9 @@
 
                         const lectureSectionId = lectureListWrapper.querySelector(".lectureSectionId");
                         lectureSectionId.innerText = lectureApplyData.leLectureSectionDto.id;
+
+                        const lectureSectionClass = lectureListWrapper.querySelector(".lectureSectionClass");
+                        lectureSectionClass.innerText = lectureApplyData.leLectureSectionDto.classification;
 
                         const lecturerName = lectureListWrapper.querySelector(".lecturerName");
                         lecturerName.innerText = lectureApplyData.leLecturerDto.name;
@@ -64,10 +68,40 @@
                             .padStart(2, '0')}.${String(EndDateCreatedAt.getDate()).padStart(2, '0')}`;
                         lecturerSectionEndDate.innerText = endFormattedDate;
 
+                        const lectureTime = lectureListWrapper.querySelector(".lectureTimeList");
+                        const lectureTimeList = lectureApplyData.leLectureTimeList;
+
+                        if (lectureTimeList && lectureTimeList.length > 0) {
+                            const timeStrList = lectureTimeList.map(time => {
+                                const start = time.startTime?.slice(0, 5) ?? "00:00";
+                                const end = time.endTime?.slice(0, 5) ?? "00:00";
+                                return `${time.dayOfWeek} ${start}~${end}`;
+                            });
+                            lectureTime.innerText = timeStrList.join(', ');
+                        } else {
+                            lectureTime.innerText = '시간 미정';
+                        }
+
+
+                        // console.log("lectureApplyData:", lectureApplyData);
+                        // console.log("lectureTimeList:", lectureApplyData.leLectureTimeList);
+
+
                         // 강의 신청
                         const enrollInLectureButton = lectureListWrapper.querySelector(".enrollInLectureButton");
-                        enrollInLectureButton.setAttribute("onclick", `showEnrollmentAgreeInfo(${studentId}, ${lectureApplyData.leLectureSectionDto.id})`);
+                        // enrollInLectureButton.setAttribute("onclick", `showEnrollmentAgreeInfo(${studentId}, ${lectureApplyData.leLectureSectionDto.id})`);
 
+                        if (lectureApplyData.enrollmentLectureStatus === true) {
+                            // 신청한 상태 → 버튼 비활성 + 텍스트만
+                            enrollInLectureButton.innerText = "완료";
+                            enrollInLectureButton.classList.add("text-muted"); // 회색 처리 등
+                            enrollInLectureButton.style.cursor = "default";
+                        } else {
+                            // 신청 안 한 상태 → 클릭 가능
+                            enrollInLectureButton.innerText = "신청";
+                            enrollInLectureButton.setAttribute("onclick", `showEnrollmentAgreeInfo(${studentId}, ${lectureApplyData.leLectureSectionDto.id})`);
+                            enrollInLectureButton.style.cursor = "pointer";
+                        }
                         
                         lectureApplyList.appendChild(lectureListWrapper);
                     }
@@ -79,47 +113,54 @@
             fetch(`/api/exRelation/lifeEduStudent/showEnrollmentAgreeInfo?studentId=${studentId}&lectureSectionId=${lectureSectionId}`)
                 .then(response => response.json())
                 .then(json => {
+                    const enrollmentLectureStatus = json.enrollmentLectureStatus;
+
+                    console.log(json);
+
+                    // 이미 신청한 강의인지 체크
+                    // if (enrollmentLectureStatus === true) {
+                    //     bootstrap.Modal.getOrCreateInstance(document.getElementById('enrollmentModal'));
+                    //     const alreadyModal = bootstrap.Modal.getOrCreateInstance(document.getElementById('alreadyEnrolledModal'));
+                    //     alreadyModal.show();
+                    //     return;
+                    // }
+
                     const leLectureDto = json.leLectureDto;
                     const leLecturerDto = json.leLecturerDto;
 
-                    console.log(leLectureDto);
-                    console.log(leLecturerDto);
+                    // console.log(leLectureDto);
+                    // console.log(leLecturerDto);
 
                     const professorName = document.getElementById("professorName");
                     professorName.innerText = leLecturerDto.name;
 
                     const lectureTitle = document.getElementById("lectureTitle");
                     lectureTitle.innerText = leLectureDto.title;
-                    
-                    // const lectureSectionIdUse = lectureSectionId;
+
                     document.getElementById("lectureSectionIdInput").value = lectureSectionId;
 
                     // 모달 띄우기
-                    const modal = new bootstrap.Modal(document.getElementById('enrollmentModal'));
+                    // bootstrap.Modal.getOrCreateInstance(document.getElementById('alreadyEnrolledModal'));
+                    const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('enrollmentModal'));
                     modal.show();
                 })
             ;
         }
+        
 
         function enrollmentInLecture() {
-            const prevModal = bootstrap.Modal.getInstance(document.getElementById('enrollmentModal'));
-            if (prevModal) prevModal.hide();
+            const prevModal = bootstrap.Modal.getOrCreateInstance(document.getElementById('enrollmentModal'));
+            prevModal.hide();
 
             const lectureSectionId = document.getElementById("lectureSectionIdInput").value;
 
             fetch(`/api/exRelation/lifeEduStudent/enrollmentInLecture?studentId=${studentId}&lectureSectionId=${lectureSectionId}`)
                 .then(response => response.json())
                 .then(json => {
-                    // 모달 띄우기
-                    const modal = new bootstrap.Modal(document.getElementById('enrollmentDecidedModal'));
-                    modal.show();
+                    
+                    location.href=`/exRelation/lifeEduStudent/courseApply?studentId=${studentId}`;
                 })
         }
-
-        function returnMainPage() {
-            location.href=`/exRelation/lifeEduStudent/education/classroom?id=${studentId}`;
-        }
-
         
 
     </script>
@@ -165,6 +206,7 @@
                                             <div class="col">
                                                 <div class="row">
                                                     <div class="col-auto fw-bold lectureName"></div>
+                                                    (<div class="col-auto lectureSectionClass fw-bold px-1"></div>)
                                                     (<div class="col-auto fw-bold px-1 lectureSectionId"></div>)
                                                     <div class="col-auto pe-1 lecturerName"></div>강사
                                                 </div>
@@ -177,6 +219,9 @@
                                                     <div class="col-auto pe-1 ps-0 lecturAppliedPeople"></div>
                                                     <div class="col-auto px-0">/</div>
                                                     <div class="col ps-1 lectureMaxPeople"></div>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col-auto lectureTimeList text-muted small"></div>
                                                 </div>
                                             </div>
                                             <div class="col-auto d-flex align-items-center enrollInLectureButton">
@@ -274,7 +319,7 @@
 </div>
 
 <!-- 수강 신청 확정하는 모달 -->
-<div class="modal fade" id="enrollmentDecidedModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+<!-- <div class="modal fade" id="enrollmentDecidedModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
       <div class="modal-header">
@@ -288,12 +333,31 @@
             </div>
         </div>
       <div class="modal-footer">
-        <!-- <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">취소</button> -->
-        <button type="button" class="btn btn-primary" data-bs-dismiss="modal" onclick="returnMainPage()">확인</button>
+
+        <button type="button" class="btn btn-primary" data-bs-dismiss="modal" onclick="returnApplyPage()">확인</button>
+      </div>
+    </div>
+  </div>
+</div> -->
+
+<!-- 이미 신청된 강의 알림 모달 -->
+<div class="modal fade" id="alreadyEnrolledModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5">수강 신청</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
+      </div>
+      <div class="modal-body">
+        이미 신청한 강의입니다.
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" data-bs-dismiss="modal">확인</button>
       </div>
     </div>
   </div>
 </div>
+
 
 </body>
 </html>

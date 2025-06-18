@@ -40,7 +40,7 @@ where id = #{counselId}
  from isp_counsel ic 
  inner join isp_counsel_time ict on ic.counsel_time_id = ict.id
  inner join isp_counsel_schedule ics on ict.counsel_schedule_id = ics.id
- where administrator_id =#{administratorId} and process="wait"
+ where ict.administrator_id =#{administratorId} and process="wait"
  order by ic.id desc
 </select>
 <select id="findSuccessCounselByAdministratorId">
@@ -48,7 +48,7 @@ where id = #{counselId}
  from isp_counsel ic 
  inner join isp_counsel_time ict on ic.counsel_time_id = ict.id
  inner join isp_counsel_schedule ics on ict.counsel_schedule_id = ics.id
- where administrator_id =#{administratorId} and process="success"
+ where ict.administrator_id =#{administratorId} and ic.process="success"
  order by ict.counsel_date asc, ict.counsel_time asc
 </select>
 <select id="findGpa">
@@ -57,5 +57,28 @@ where id = #{counselId}
     inner join student s on s.id= ses.student_id
     where s.id=#{studentId}
 </select>
-
+<select id="findallStudent">
+select *
+from student
+</select>
+<select id="findCounselByAdminId">
+select ic.*
+from isp_counsel ic
+inner join isp_counsel_time ict on ic.counsel_time_id = ict.id 
+where ict.administrator_id = #{administratorId} and (ic.process="cancel" or ic.process="complete")
+order by id desc
+</select> 
+<insert id="registerReview">
+insert into isp_counsel_review(
+  counsel_id,
+  review,
+  score
+) values(#{counselId},#{review},#{score})
+</insert>
+<select id="findCounselReviewByCounselId">
+select *
+from isp_counsel_review
+where counsel_id = #{counselId}
+ order by id desc
+</select>
 </mapper>

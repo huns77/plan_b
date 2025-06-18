@@ -62,10 +62,16 @@
         );
     </insert>
 
-    <!-- 출석 정보 조회 -->
+    <!-- 출석 정보 조회1 -->
     <select id="findAttendence" parameterType="com.choongang.univ.lifeedu.edu.dto.LeAttendenceDto" resultType="com.choongang.univ.lifeedu.edu.dto.LeAttendenceDto">
         SELECT * FROM le_attendence
         WHERE enrollment_id = #{enrollmentId} AND session_no = #{sessionNo};
+    </select>
+
+    <!-- 출석 정보 조회2 -->
+    <select id="findAllAttendenceById" parameterType="int" resultType="com.choongang.univ.lifeedu.edu.dto.LeAttendenceDto">
+        SELECT * FROM le_attendence
+        WHERE enrollment_id = #{enrollmentId};
     </select>
 
     <!-- 출석 정보 수정 -->
@@ -209,5 +215,82 @@
         SET received_score = #{receivedScore}
         WHERE id = #{id};
     </update>
+
+    <!-- 시험 점수 검색 -->
+    <select id="getScoreByStudentIdAndExamId" resultType="Integer">
+        SELECT SUM(lq.score) FROM le_question lq
+        JOIN le_answer_submission las ON las.question_id = lq.id
+        WHERE las.student_id = #{studentId} AND lq.exam_id = #{examId} AND las.answer = lq.answer;
+    </select>
+
+    <!-- 시험 총점 -->
+    <select id="getTotalScoreByExamId" resultType="Integer">
+        SELECT SUM(score)
+        FROM le_question
+        WHERE exam_id = #{examId};
+    </select>
+
+    <!-- 분반으로 강의찾기 -->
+    <select id="getLectureBySectionId" parameterType="int" resultType="com.choongang.univ.lifeedu.edu.dto.LeLectureDto">
+        SELECT ll.* FROM le_lecture ll
+        JOIN le_lecture_section lls ON lls.lecture_id = ll.id
+        WHERE lls.id = #{sectionId};
+    </select>
+
+    <!-- 패스 update -->
+    <update id="updateIsPassed">
+        UPDATE le_enrollment
+        SET is_passed = #{isPassed}
+        WHERE id = #{enrollmentId}
+    </update>
+
+    <!-- 강의평가 질문 -->
+    <select id="getLectureEvaluationByLectureId" parameterType="int" resultType="com.choongang.univ.lifeedu.edu.dto.LeLectureEvaluationQuestionDto">
+        SELECT * FROM le_lecture_evaluation_question
+        WHERE lecture_id = #{lectureId};
+    </select>
+
+    <!-- 강의평가 by 질문 -->
+    <select id="getLectureEvaluationAnswerByQuestionId" parameterType="int" resultType="com.choongang.univ.lifeedu.edu.dto.LeLectureEvaluationAnswerDto">
+        SELECT * FROM le_lecture_evaluation_answer
+        WHERE lecture_evaluation_question_id = #{lectureEvaluationQuestionId};
+    </select>
+
+    <!-- 게시글 CRUD -->
+    <insert id="insertArticle" parameterType="com.choongang.univ.lifeedu.edu.dto.LeLectureArticleDto">
+        INSERT INTO le_lecture_article (
+            lecture_section_id, type, title, content, material_address
+        ) VALUES (
+            #{lectureSectionId}, #{type}, #{title}, #{content}, #{materialAddress}
+        )
+    </insert>
+
+    <update id="updateArticle" parameterType="com.choongang.univ.lifeedu.edu.dto.LeLectureArticleDto">
+        UPDATE le_lecture_article
+        SET
+            lecture_section_id = #{lectureSectionId},
+            type = #{type},
+            title = #{title},
+            content = #{content},
+            material_address = #{materialAddress}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteArticle" parameterType="int">
+        DELETE FROM le_lecture_article WHERE id = #{id}
+    </delete>
+
+    <select id="getArticleById" parameterType="int" resultType="com.choongang.univ.lifeedu.edu.dto.LeLectureArticleDto">
+        SELECT *
+        FROM le_lecture_article
+        WHERE id = #{id}
+    </select>
+
+    <select id="getAllArticleList" resultType="com.choongang.univ.lifeedu.edu.dto.LeLectureArticleDto">
+        SELECT *
+        FROM le_lecture_article
+        WHERE lecture_section_id = #{lectureSectionId}
+        ORDER BY CASE WHEN type = '공지' THEN 0 ELSE 1 END, created_at DESC
+    </select>
 
 </mapper>

@@ -17,34 +17,30 @@
     </style>
 
     <script>
-        // window.addEventListener("DOMContentLoaded", () => {
-        //     document.getElementById("evaluationSubmitButtonContainer").style.display = "none";
-        //     document.getElementById("evaluationContentContainer").style.display = "none";
-        // });
-
         window.addEventListener("DOMContentLoaded", () => {
             document.getElementById("evaluationSubmitButtonContainer").classList.add("d-none");
             document.getElementById("evaluationContentContainer").classList.add("d-none");
             document.getElementById("evaluationEvaluationContainer").classList.add("d-none");
+            document.getElementById("attendanceListContainer").classList.add("d-none");
+            getlectureData();
         });
 
 
         const urlParam = new URL(window.location.href).searchParams;
         const studentId = urlParam.get("studentId");
         const enrollmentId = urlParam.get("enrollmentId");
-        let lectureId = null;
+        let lectureSectionId = null;
 
         function getlectureData() {
-            fetch(`/api/exRelation/lifeEduStudent/getlectureDataByenrollmentId?enrollmentId=${enrollmentId}`)
+            fetch(`/api/exRelation/lifeEduStudent/getLectureSectionData?enrollmentId=${enrollmentId}`)
             .then(response => response.json())
             .then(json => {
-                lectureId = json.id;
+                lectureSectionId = json.id;
             })
             ;
         }
 
-        
-
+        // 시험
         function showExamList() {
             fetch(`/api/exRelation/lifeEduStudent/getLectureExam?enrollmentId=${enrollmentId}`)
                 .then(response => response.json())
@@ -82,10 +78,12 @@
                 });
         }
 
+        // 시험 페이지 이동
         function showDetailExamPage(id) {
             location.href=`/exRelation/lifeEduStudent/education/classroom/examPage?examId=${id}&studentId=${studentId}`;
         }
 
+        // 과제
         function showAssignmentList() {
             fetch(`/api/exRelation/lifeEduStudent/getLectureAssignment?enrollmentId=${enrollmentId}`)
                 .then(response => response.json())
@@ -123,10 +121,12 @@
                 });
         }
 
+        // 과제 페이지 이동
         function showDetailAssignmentPage(id) {
             location.href=`/exRelation/lifeEduStudent/education/classroom/assignmentPage?assignmentId=${id}&studentId=${studentId}`;
         }
 
+        // 설문
         function showEvaluationList() {
             fetch(`/api/exRelation/lifeEduStudent/getLectureEvaluationQuestion?enrollmentId=${enrollmentId}`)
                 .then(response => response.json())
@@ -157,6 +157,7 @@
                 });
         }
 
+        // 설문 제출
         function submitEvaluation() {
             const evaluationWrappers = document.querySelectorAll("#evaluationList .evaluationWrapper");
             const answerList = [];
@@ -205,96 +206,259 @@
             });
         }
 
+        // 과목 홈 페이지 이동
         function returnClassroomPage() {
             location.href=`/exRelation/lifeEduStudent/education/classroom?enrollmentId=${enrollmentId}&studentId=${studentId}`;
         }
 
+        // 
         function getKoreanDayIndex(korDay) {
-    const map = { "일": 0, "월": 1, "화": 2, "수": 3, "목": 4, "금": 5, "토": 6 };
-    return map[korDay];
-}
+            const map = { "일": 0, "월": 1, "화": 2, "수": 3, "목": 4, "금": 5, "토": 6 };
+            return map[korDay];
+        }
 
-function formatDate(date) {
-    return `${date.getFullYear()}.${(date.getMonth() + 1).toString().padStart(2, "0")}.${date.getDate().toString().padStart(2, "0")}`;
-}
+        // 
+        function formatDate(date) {
+            return `${date.getFullYear()}.${(date.getMonth() + 1).toString().padStart(2, "0")}.${date.getDate().toString().padStart(2, "0")}`;
+        }
 
-function getAttendanceDate(startDateStr, sessionNo, dayOfWeekKor) {
-    const startDate = new Date(startDateStr); // 개강일
-    const startDay = startDate.getDay();
-    const targetDay = getKoreanDayIndex(dayOfWeekKor);
+        // 
+        function getAttendanceDate(startDateStr, sessionNo, dayOfWeekKor) {
+            const startDate = new Date(startDateStr); // 개강일
+            const startDay = startDate.getDay();
+            const targetDay = getKoreanDayIndex(dayOfWeekKor);
 
-    let firstClassDate = new Date(startDate);
-    firstClassDate.setDate(firstClassDate.getDate() + ((7 + targetDay - startDay) % 7));
-    firstClassDate.setDate(firstClassDate.getDate() + 7 * (sessionNo - 1));
+            let firstClassDate = new Date(startDate);
+            firstClassDate.setDate(firstClassDate.getDate() + ((7 + targetDay - startDay) % 7));
+            firstClassDate.setDate(firstClassDate.getDate() + 7 * (sessionNo - 1));
 
-    return firstClassDate;
-}
+            return firstClassDate;
+        }
 
-function showAttendanceList() {
-    fetch(`/api/exRelation/lifeEduStudent/getAttendance?enrollmentId=${enrollmentId}`)
-        .then(response => response.json())
-        .then(json => {
-            const container = document.getElementById("attendanceListBody");
-            container.innerHTML = "";
+        // 출결 리스트
+        function showAttendanceList() {
+            fetch(`/api/exRelation/lifeEduStudent/getAttendance?enrollmentId=${enrollmentId}`)
+                .then(response => response.json())
+                .then(json => {
+                    const container = document.getElementById("attendanceListBody");
+                    container.innerHTML = "";
 
-            // console.log("👀 응답 구조 확인:", json);
-            json.forEach(item => {
-                const row = document.createElement("tr");
-                row.innerHTML = `
-                    <td>${item.sessionNo}차시</td>
-                    <td>${formatDate(new Date(item.date))}</td>
-                    <td>${item.dayOfWeek}</td>
-                    <td>${item.startTime} ~ ${item.endTime}</td>
-                    <td>${item.status}</td>
-                `;
-                container.appendChild(row);
-            });
+                    json.forEach(item => {
+                        const startTime = formatTime(item.startTime);
+                        const endTime = formatTime(item.endTime);
 
-        })
-        .catch(error => {
-            console.error("출결 정보 불러오기 실패:", error);
-            alert("출결 정보를 불러오는 중 오류가 발생했습니다.");
-        });
-}
+                        const row = document.createElement("tr");
+                        row.innerHTML = `
+                            <td>${item.sessionNo}차시</td>
+                            <td>${formatDate(new Date(item.date))}</td>
+                            <td>${item.dayOfWeek}</td>
+                            <td>${startTime} ~ ${endTime}</td>
+                            <td>${item.status}</td>
+                        `;
+                        container.appendChild(row);
+                    });
+                })
+                .catch(error => {
+                    console.error("출결 정보 불러오기 실패:", error);
+                    alert("출결 정보를 불러오는 중 오류가 발생했습니다.");
+                });
+        }
+
+        // 시:분 형식으로 포맷 (ex: "13:00:00" → "13:00")
+        function formatTime(timeStr) {
+            if (!timeStr || timeStr === "00:00:00") {
+                return "00:00";
+            }
+            return timeStr.slice(0, 5); // "HH:mm:ss" → "HH:mm"
+        }
+
+
+        // 과목의 성적 중 과제 부분
+        function showScoreAssignmentList() {
+            fetch(`/api/exRelation/lifeEduStudent/getScoreAssignment?studentId=${studentId}&lectureSectionId=${lectureSectionId}`)
+                .then(response => response.json())
+                .then(json => {
+                    const scoreAssignmentList = document.getElementById("scoreAssignmentList");
+                    scoreAssignmentList.innerHTML = "";
+
+                    for(scoreAssignmentData of json) {
+                        const scoreAssignmentWrapper = document.querySelector("#templete41 .scoreAssignmentWrapper").cloneNode(true);
+
+                        const scoreAssignmentTitle = scoreAssignmentWrapper.querySelector(".scoreAssignmentTitle");
+                        scoreAssignmentTitle.innerText = scoreAssignmentData.leAssignmentDto.title;
+
+                        const scoreAssignmentMyScore = scoreAssignmentWrapper.querySelector(".scoreAssignmentMyScore");
+                        scoreAssignmentMyScore.innerText = scoreAssignmentData.leAssignmentSubmissionDto.receivedScore;
+
+                        const scoreAssignmentTotalScore = scoreAssignmentWrapper.querySelector(".scoreAssignmentTotalScore");
+                        scoreAssignmentTotalScore.innerText = scoreAssignmentData.leAssignmentDto.score;
+
+                        scoreAssignmentList.appendChild(scoreAssignmentWrapper);
+                    }
+                });
+        }
+
+        // 과목의 성적 중 시험 부분
+        function showScoreExamList() {
+            fetch(`/api/exRelation/lifeEduStudent/getScoreExam?studentId=${studentId}&lectureSectionId=${lectureSectionId}`)
+                .then(response => response.json())
+                .then(json => {
+                    const scoreExamList = document.getElementById("scoreExamList");
+                    scoreExamList.innerHTML = "";
+
+                    for(scoreExamData of json) {
+                        const scoreExamWrapper = document.querySelector("#templete42 .scoreExamWrapper").cloneNode(true);
+
+                        const scoreExamTitle = scoreExamWrapper.querySelector(".scoreExamTitle");
+                        scoreExamTitle.innerText = scoreExamData.leExamDto.title;
+
+                        const scoreExamMyScore = scoreExamWrapper.querySelector(".scoreExamMyScore");
+                        scoreExamMyScore.innerText = scoreExamData.receivedScore;
+
+                        const scoreExamTotalScore = scoreExamWrapper.querySelector(".scoreExamTotalScore");
+                        scoreExamTotalScore.innerText = scoreExamData.totalScore;
+
+                        scoreExamList.appendChild(scoreExamWrapper);
+                    }
+                });
+        }
+
+        // 게시글 출력
+        function showArticleList() {
+             fetch(`/api/exRelation/lifeEduStudent/getLectureArticle?lectureSectionId=${lectureSectionId}`)
+                .then(response => response.json())
+                .then(json => {
+                    const container = document.getElementById("articleListBody");
+                    container.innerHTML = "";
+
+                    json.forEach(item => {
+                        const row = document.createElement("tr");
+                        row.innerHTML = `
+                            <td class="text-primary" style="cursor:pointer;" onclick="openArticleModal('${escapeQuotes(item.title)}', '${escapeQuotes(item.content)}')">
+                                ${item.title}
+                            </td>
+                            <td>${formatDate(new Date(item.createdAt))}</td>
+                        `;
+                        container.appendChild(row);
+                    });
+
+                })
+                .catch(error => {
+                    console.error("출결 정보 불러오기 실패:", error);
+                    alert("출결 정보를 불러오는 중 오류가 발생했습니다.");
+                });
+        }
+
+        function openArticleModal(title, content) {
+            const modalTitle = document.querySelector("#readDetailArticle .modal-title");
+            const modalBody = document.querySelector("#readDetailArticle .modal-body");
+
+            modalTitle.innerText = title;
+            modalBody.innerText = content;
+
+            const modal = new bootstrap.Modal(document.getElementById("readDetailArticle"));
+            modal.show();
+        }
+
+
+        function escapeQuotes(str) {
+            if (!str) return "";
+            return str.replace(/'/g, "\\'").replace(/"/g, "&quot;").replace(/\n/g, "\\n");
+        }
 
 
 
+        // 선택 바에서 출결 클릭
         function clickAttendance() {
             document.getElementById("attendanceListContainer").classList.remove("d-none");
             document.getElementById("assignmentList").style.display = "none";
             document.getElementById("examList").style.display = "none";
             document.getElementById("evaluationList").style.display = "none";
+            document.getElementById("scoreAssignmentList").style.display = "none";
+            document.getElementById("scoreExamList").style.display = "none";
+            document.getElementById("evaluationEvaluationContainer").classList.add("d-none");
+            document.getElementById("evaluationSubmitButtonContainer").classList.add("d-none");
+            document.getElementById("articleListContainer").classList.add("d-none");
+
             showAttendanceList();
         }
 
+        // 선택 바에서 설문 클릭
         function clickEvaluation() {
             document.getElementById("evaluationList").style.display = "block";
             document.getElementById("examList").style.display = "none";
             document.getElementById("assignmentList").style.display = "none";
+            document.getElementById("scoreAssignmentList").style.display = "none";
+            document.getElementById("scoreExamList").style.display = "none";
             document.getElementById("evaluationSubmitButtonContainer").classList.remove("d-none");
             document.getElementById("evaluationContentContainer").classList.remove("d-none");
             document.getElementById("evaluationEvaluationContainer").classList.remove("d-none");
+            document.getElementById("attendanceListContainer").classList.add("d-none");
+            document.getElementById("articleListContainer").classList.add("d-none");
             
             showEvaluationList();
         }
 
+        // 선택 바에서 시험 클릭
         function clickExam() {
             document.getElementById("examList").style.display = "block";
             document.getElementById("assignmentList").style.display = "none";
             document.getElementById("evaluationList").style.display = "none";
+            document.getElementById("scoreAssignmentList").style.display = "none";
+            document.getElementById("scoreExamList").style.display = "none";
+            document.getElementById("evaluationEvaluationContainer").classList.add("d-none");
+            document.getElementById("evaluationSubmitButtonContainer").classList.add("d-none");
+            document.getElementById("attendanceListContainer").classList.add("d-none");
+            document.getElementById("articleListContainer").classList.add("d-none");
 
             showExamList();
         }
 
+        // 선택 바에서 과제 클릭
         function clickAssignment() {
             document.getElementById("assignmentList").style.display = "block";
             document.getElementById("examList").style.display = "none";
             document.getElementById("evaluationList").style.display = "none";
+            document.getElementById("scoreAssignmentList").style.display = "none";
+            document.getElementById("scoreExamList").style.display = "none";
+            document.getElementById("evaluationEvaluationContainer").classList.add("d-none");
+            document.getElementById("evaluationSubmitButtonContainer").classList.add("d-none");
+            document.getElementById("attendanceListContainer").classList.add("d-none");
+            document.getElementById("articleListContainer").classList.add("d-none");
 
             showAssignmentList();
         }
 
+        // 선택 바에서 성적 클릭
+        function clickScore() {
+            document.getElementById("scoreAssignmentList").style.display = "block";
+            document.getElementById("scoreExamList").style.display = "block";
+            document.getElementById("assignmentList").style.display = "none";
+            document.getElementById("examList").style.display = "none";
+            document.getElementById("evaluationList").style.display = "none";
+            document.getElementById("evaluationEvaluationContainer").classList.add("d-none");
+            document.getElementById("evaluationSubmitButtonContainer").classList.add("d-none");
+            document.getElementById("attendanceListContainer").classList.add("d-none");
+            document.getElementById("articleListContainer").classList.add("d-none");
+
+            showScoreAssignmentList();
+            showScoreExamList();
+        }
         
+        // 선택 바에서 게시글 클릭
+        function clickArticle() {
+            document.getElementById("scoreAssignmentList").style.display = "none";
+            document.getElementById("scoreExamList").style.display = "none";
+            document.getElementById("assignmentList").style.display = "none";
+            document.getElementById("examList").style.display = "none";
+            document.getElementById("evaluationList").style.display = "none";
+            document.getElementById("articleListContainer").classList.remove("d-none");
+            document.getElementById("evaluationEvaluationContainer").classList.add("d-none");
+            document.getElementById("evaluationSubmitButtonContainer").classList.add("d-none");
+            document.getElementById("attendanceListContainer").classList.add("d-none");
+
+            showArticleList();
+        }
 
     </script>
 
@@ -323,7 +487,7 @@ function showAttendanceList() {
 
                     <div class="row text-center mt-3">
                         
-                        <div class="col">
+                        <div class="col" onclick="clickArticle()">
                             게시글
                         </div>
                         <div class="col" onclick="clickAttendance()">
@@ -335,8 +499,8 @@ function showAttendanceList() {
                         <div class="col" onclick="clickExam()">
                             시험
                         </div>
-                        <div class="col">
-                            평가
+                        <div class="col" onclick="clickScore()">
+                            성적
                         </div>
                         <div class="col" onclick="clickEvaluation()">
                             설문
@@ -397,9 +561,6 @@ function showAttendanceList() {
                                                     <div class="col-auto">~</div>
                                                     <div class="col-auto assignmentEndDate"></div>
                                                 </div>
-                                                <!-- <div class="row">
-                                                    <div class="col lecturerName"></div>
-                                                </div> -->
                                             </div>
                                             <div class="col-auto text-end d-flex align-items-center">
                                                 <span class="assignmentButton">과제</span>
@@ -476,7 +637,6 @@ function showAttendanceList() {
                     </div>
 
                     <!-- 출결 -->
-                    <!-- 출결 목록 테이블 추가 -->
                     <div class="row mt-2 d-none" id="attendanceListContainer">
                         <div class="col">
                             <table class="table table-bordered">
@@ -490,6 +650,86 @@ function showAttendanceList() {
                                     </tr>
                                 </thead>
                                 <tbody id="attendanceListBody">
+                                    <!-- JS로 채워짐 -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- 성적 중 과제 -->
+                    <div class="row mt-2">
+                        <div class="col" id="scoreAssignmentList">
+
+                        </div>
+                    </div>
+
+                    <div id="templete41" class="d-none">
+                        <div class="row scoreAssignmentWrapper">
+                            <div class="col">
+                                <div class="row scoreAssignmentDataRow mt-2">
+                                    <div class="col">
+                                        <div class="row rounded-1 border py-2" style="border-color: #bebebe;">
+                                            <div class="col">
+                                                <div class="row">
+                                                    <div class="col scoreAssignmentTitle"></div>
+                                                    <div class="col scoreAssignmentMyScore"></div>
+                                                    <div class="col scoreAssignmentTotalScore"></div>
+                                                    <!-- <div class="col-auto examStartDate"></div>
+                                                    <div class="col-auto">~</div>
+                                                    <div class="col-auto examEndDate"></div> -->
+                                                </div>
+                                                <!-- <div class="row">
+                                                    <div class="col lecturerName"></div>
+                                                </div> -->
+                                            </div>
+                                            <!-- <div class="col-auto text-end d-flex align-items-center">
+                                                <span class="examButton">시험</span>
+                                            </div> -->
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 성적 중 시험 -->
+                    <div class="row mt-2">
+                        <div class="col" id="scoreExamList">
+
+                        </div>
+                    </div>
+
+                    <div id="templete42" class="d-none">
+                        <div class="row scoreExamWrapper">
+                            <div class="col">
+                                <div class="row scoreExamDataRow mt-2">
+                                    <div class="col">
+                                        <div class="row rounded-1 border py-2" style="border-color: #bebebe;">
+                                            <div class="col">
+                                                <div class="row">
+                                                    <div class="col scoreExamTitle"></div>
+                                                    <div class="col scoreExamMyScore"></div>
+                                                    <div class="col scoreExamTotalScore"></div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 게시판 -->
+                    <div class="row mt-2 d-none" id="articleListContainer">
+                        <div class="col">
+                            <table class="table table-bordered">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>제목</th>
+                                        <th>날짜</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="articleListBody">
                                     <!-- JS로 채워짐 -->
                                 </tbody>
                             </table>
@@ -531,6 +771,23 @@ function showAttendanceList() {
   </div>
 </div>
 
+<!-- 공지사항에서 내용 보는 모달 -->
+<div class="modal fade" id="readDetailArticle" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="staticBackdropLabel">게시글</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" data-bs-dismiss="modal">확인</button>
+      </div>
+    </div>
+  </div>
+</div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
         integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"

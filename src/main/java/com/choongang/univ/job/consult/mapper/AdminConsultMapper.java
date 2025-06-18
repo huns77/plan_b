@@ -42,4 +42,24 @@ public interface AdminConsultMapper {
 
     //링크
     public List<recommendLinkCategoryDto> selectAllRecommendLinkCategories();
+
+
+    //총 상담 건수
+    public int countTotalConsults();
+    //승인 완료
+    public int countApprovedConsults();
+    //대기중
+    public int countWaitinngConsults();
+
+    //상담유형별
+    public List<Map<String, Object>> getCounselTypeCounts();
+
+    //7일간
+    public List<Map<String, Object>> getDailyConsultCounts();
+
+    //오늘 완료된 상담
+    public int getWaitingRequestCount();
+
+    //업데이트필요한상담
+    public int countEmptyJournals();
 }

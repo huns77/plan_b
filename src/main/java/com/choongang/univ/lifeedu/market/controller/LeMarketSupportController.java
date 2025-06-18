@@ -63,9 +63,9 @@ public class LeMarketSupportController {
     }
 
     @RequestMapping("writeArticleProcess")
-    public String writeArticleProcess(HttpSession session, @ModelAttribute LeMarketArticleDto params){
-        LeStudentDto sessionStudentDto = (LeStudentDto)session.getAttribute("sessionUserInfo");
-        params.setStudentId(sessionStudentDto.getId());
+    public String writeArticleProcess(HttpSession session, Model model, @ModelAttribute LeMarketArticleDto params){
+        LeStudentDto sessionLeStudentDto = (LeStudentDto)session.getAttribute("leStudentLoginInfo");
+        model.addAttribute("sessionLeStudentDto", sessionLeStudentDto);
 
         return "redirect:/lifeedu/market/support";
     }
@@ -95,11 +95,9 @@ public class LeMarketSupportController {
 
     // 일반게시글 댓글
     @RequestMapping("writeCommentProcess")
-    public String writeCommentProcess(HttpSession session, @ModelAttribute LeMarketCommentDto params){
-        LeStudentDto sessionStudentDto = (LeStudentDto)session.getAttribute("sessionUserInfo");
-        params.setStudentId(sessionStudentDto.getId());
-
-        articleService.writeComment(params);
+    public String writeCommentProcess(HttpSession session, Model model, @ModelAttribute LeMarketCommentDto params){
+        LeStudentDto sessionLeStudentDto = (LeStudentDto)session.getAttribute("leStudentLoginInfo");
+        model.addAttribute("sessionLeStudentDto", sessionLeStudentDto);
         
         return "redirect:/lifeedu/market/readSupportPage?id="+params.getArticleId();
     }

@@ -464,8 +464,14 @@ public class LinkuServiceImpl {
     public List<LinkuFileArticleDto> getAllLinkuPictures() {
         return linkuSqlMapper.selectAllLinkuPictures();
     }
-    
 
+    public int getTotalLinkuPicturesCount() {
+        return linkuSqlMapper.getTotalLinkuPicturesCount();
+    }
+
+    public List<LinkuFileArticleDto> getLinkuPicturesByPaging(int offset, int pageSize) {
+        return linkuSqlMapper.selectLinkuPicturesByPaging(offset, pageSize);
+    }
 
 }
 

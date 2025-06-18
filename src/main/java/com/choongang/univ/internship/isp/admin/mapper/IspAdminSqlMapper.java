@@ -91,5 +91,25 @@ public interface IspAdminSqlMapper {
 
 
 
+    // ////////////////////////////////////////// 실습 현황 체크 ////////////////////////////////////////////
+    // 실습글에 신청한 학생 리스트
+    public List<StudentDto> getStudentListByRecruitId(@Param("recruitId") int recruitId);
+
+    // 학생아이디로 학생정보
+    public StudentDto getStudentDtoByStudentId(@Param("studentId") int studentId);
+    // 학생아이디로 전공이름
+    public String getDepartmentNameByStudentId(@Param("studentId") int studentId);
+    // 학생아이디와 실습번호로 신청서정보
+    public IspStudentApplicationDto getStudentApplicationDtoByStudentIdAndRecruitId(@Param("studentId") int studentId, @Param("recruitId") int recruitId);
+    // studentApplicationId로 신청서 정보 오프캔버스에 띄우기 용
+    public IspStudentApplicationDto getStudentApplicationDtoById(@Param("studentApplicationId") int studentApplicationId);
+
+
+
+    // 실습글 번호로 dto
+    public IspRecruitDto getRecruitDtoById(@Param("recruitId") int recruitId);
+
+
 
 }
+

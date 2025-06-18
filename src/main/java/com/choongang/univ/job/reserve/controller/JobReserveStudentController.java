@@ -62,7 +62,10 @@ public class JobReserveStudentController {
         return "job/reserve/student/bookingPage";
     }
 
-
+    @RequestMapping("reserveSurvey")
+    public String reserveSurvey(){
+        return "job/reserve/student/reserveSurvey"; 
+    }
 
 
 }

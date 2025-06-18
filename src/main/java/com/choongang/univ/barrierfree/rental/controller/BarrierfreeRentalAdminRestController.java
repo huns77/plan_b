@@ -1,13 +1,18 @@
 package com.choongang.univ.barrierfree.rental.controller;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.choongang.univ.barrierfree.rental.dto.BfRentalRentalRecordDto;
 import com.choongang.univ.barrierfree.rental.service.BarrierfreeRentalServiceImpl;
 
 @RestController
@@ -28,12 +33,36 @@ public class BarrierfreeRentalAdminRestController {
         }    
     }
 
-    // 연체 여부 판단 및 누적 제재 횟수 응답
-    // @RequestMapping("/checkPenalty")
-    // public Map<String, Object> checkPenalty(@RequestParam("rentalId") int rentalId) {
-    //     return barrierfreeRentalService.checkPenaltyStatus(rentalId);
-    // }
+    // 반납 처리
+    @PostMapping("/processReturn")
+    public ResponseEntity<?> processReturn(@RequestParam("rentalId") int rentalId) {
 
+        // 1. 반납일 업데이트 (공통)
+        barrierfreeRentalService.updateReturnedAtDate(rentalId);
+
+        // 2. 대여 정보 다시 조회
+        BfRentalRentalRecordDto rental = barrierfreeRentalService.getRentalRecordByRentalId(rentalId);
+
+        if (rental.getReturnedAt() == null) {
+            rental.setReturnedAt(LocalDateTime.now());
+        }
+
+        // 3. 연체 여부 판단
+        LocalDate returnedAt = rental.getReturnedAt().toLocalDate();
+        LocalDate endDate = rental.getEndDate().toLocalDate();
+
+        // 4. 연체인 경우 제재 등록
+        if (returnedAt.isAfter(endDate)) {
+            barrierfreeRentalService.insertPenalty(rentalId);
+        }
+
+        // 5. 클라이언트에 응답
+        return ResponseEntity.ok().body(Map.of(
+            "isOverdue", returnedAt.isAfter(endDate)
+        ));
+ 
+
+    }
 
 
 }

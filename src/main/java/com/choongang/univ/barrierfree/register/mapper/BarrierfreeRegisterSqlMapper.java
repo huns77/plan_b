@@ -8,18 +8,21 @@ import java.util.Map;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
+
 import com.choongang.univ.barrierfree.register.dto.BfRegisterAskHelperDto;
 import com.choongang.univ.barrierfree.register.dto.BfRegisterDisabilityInfoDto;
-import com.choongang.univ.barrierfree.register.dto.BfRegisterDisabilityLevelDto;
+
 import com.choongang.univ.barrierfree.register.dto.BfRegisterDisabilityStudentDto;
-import com.choongang.univ.barrierfree.register.dto.BfRegisterDisabilityTypeDto;
+
 import com.choongang.univ.barrierfree.register.dto.BfRegisterHelperMatchingDto;
+import com.choongang.univ.barrierfree.register.dto.BfRegisterHelperStatusDto;
 import com.choongang.univ.barrierfree.register.dto.BfRegisterHelperStudentDto;
+import com.choongang.univ.barrierfree.register.dto.BfRegisterMatchingAfterDto;
 import com.choongang.univ.barrierfree.register.dto.BfRegisterMatchingCancelDto;
 import com.choongang.univ.barrierfree.register.dto.BfRegisterMatchingInfoDto;
 import com.choongang.univ.barrierfree.register.dto.BfRegisterWeekScheduleDto;
 import com.choongang.univ.portal.dto.SemesterDto;
-import com.choongang.univ.portal.dto.StudentDto;
+
 
 @Mapper
 public interface BarrierfreeRegisterSqlMapper {
@@ -100,6 +103,35 @@ public interface BarrierfreeRegisterSqlMapper {
 
     public int countWeekSchedulesBySemesterId(@Param("semesterId") int semesterId);
 
+    public List<Map<String, Object>> findHelperStatusByMatchingId(@Param("matchingId") int matchingId);
+
+    public Map<String, Object> findMatchingDetailById(@Param("matchingId") int matchingId);
+
+    public Map<String, Object> forCheckModalMap(@Param("matchingId") int matchingId, @Param("weekId") int weekId);
+
+    public void createPresent(@Param("matchingId") int matchingId, @Param("weekId") int weekId);
+
+    public void changeHelperPresent(BfRegisterHelperStatusDto helperStatusDto);
+
+    public int findMatchingIdByStdId(@Param("findStdId") int findStdId);
+
+    public void insertMatchingAfter(BfRegisterMatchingAfterDto afterDto);
+
+    public int checkMatchingAfterExists(@Param("matchingId") int matchingId);
+
+    public Map<String, Object> forAfterModalMap(@Param("matchingId") int matchingId);
+
+    public LocalDate findSemesterEndDateById(@Param("id") int id);
+
+    public Integer findCurrentSemesterId(LocalDate today);
+
+    public void changeMatchingBySemesterId(@Param("id") int id);
+
+
+}
+
+
+
 
     //     <select id="findHelperByFindStdId" parameterType="int">
     //     SELECT * FROM bf_register_helper_student WHERE find_std_id = #{findStdId} LIMIT 1
@@ -128,4 +160,4 @@ public interface BarrierfreeRegisterSqlMapper {
 
 
 
-}
+
