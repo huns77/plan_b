@@ -1,6 +1,7 @@
 package com.choongang.univ.barrierfree.linku.mapper;
 
 import java.util.List;
+import java.util.Map;
 
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -8,6 +9,7 @@ import org.apache.ibatis.annotations.Param;
 import com.choongang.univ.barrierfree.linku.dto.LinkuArticleDto;
 import com.choongang.univ.barrierfree.linku.dto.LinkuCategoryDto;
 import com.choongang.univ.barrierfree.linku.dto.LinkuCommentDto;
+import com.choongang.univ.barrierfree.linku.dto.LinkuFileArticleDto;
 import com.choongang.univ.barrierfree.linku.dto.LinkuNoticeDto;
 import com.choongang.univ.barrierfree.linku.dto.LinkuStudentDto;
 
@@ -114,8 +116,14 @@ public interface LinkuSqlMapper {
     public List<LinkuArticleDto> findTop3PopularArticlesByCategory(int categoryId);
 
     public int getTotalArticleCountByCategory(int categoryId);
-    
 
+    public List<Map<String, Object>> selectAllCategoryRaw();
+
+    public void insertLinkuFileArticle(LinkuFileArticleDto fileArticleDto);
+
+    public List<LinkuFileArticleDto> getLinkuFileArticleByArticleId(int articleId);
+
+    
 
 
 
