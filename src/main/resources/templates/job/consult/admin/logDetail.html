@@ -37,50 +37,53 @@
                 <div class="col px-5">
                     <h3 class="mb-4 mt-5"><i class="bi bi-pencil-square"></i> 상담일지 작성/상세 보기</h3>
 
-                        <div th:each="log : ${studentLogs}">
+                        <!-- <div th:each="log : ${log}"> -->
 
-                            <div class="mb-3">
-                                <label class="form-label">학생 이름</label>
-                                <input type="text" class="form-control" th:value="${log.studentName}" readonly>
-                            </div>
-                                                        
-                            
-                            <div class="mb-3">
-                                <label class="form-label">학번</label>
-                                <input type="text" class="form-control" th:value="${log.studentNo}" readonly>
-                            </div>
-                                                    
-                            <div class="mb-3">
-                                <label class="form-label">상담 일시</label>
-                                <input type="text" class="form-control" th:value="${log.counselDate}" readonly>
-                            </div>
-
-                            <div class="mb-3">
-                                <label class="form-label">상담 유형</label>
-                                <input type="text" class="form-control" th:value="${log.counselTypeName}" readonly>
-                            </div>
-                                                    
-                            <div class="mb-3">
-                                <label class="form-label">상담사 이름</label>
-                                <input type="text" class="form-control" th:value="${log.counselorName}" readonly>
-                            </div>
-                                                    
-                            <div class="mb-3">
-                                <label class="form-label">작성일</label>
-                                <input type="text" class="form-control" value="2025. 06. 09." readonly> 
-                            </div>
+                        <!-- 학생 이름 -->
+                        <div class="mb-3">
+                            <label class="form-label">학생 이름</label>
+                            <input type="text" class="form-control" th:value="${log.studentName} ?: ''" readonly>
                         </div>
+
+                        <!-- 학번 -->
+                        <div class="mb-3">
+                            <label class="form-label">학번</label>
+                            <input type="text" class="form-control" th:value="${log.studentNo} ?: ''" readonly>
+                        </div>
+
+                        <!-- 상담일시 -->
+                        <div class="mb-3">
+                            <label class="form-label">상담 일시</label>
+                            <input type="text" class="form-control" th:value="${log.counselDate} ?: ''" readonly>
+                        </div>
+
+                        <!-- 상담유형 -->
+                        <div class="mb-3">
+                            <label class="form-label">상담 유형</label>
+                            <input type="text" class="form-control" th:value="${log.counselTypeName} ?: ''" readonly>
+                        </div>
+
+                        <!-- 상담사 이름 -->
+                        <div class="mb-3">
+                            <label class="form-label">상담사 이름</label>
+                            <input type="text" class="form-control" th:value="${log.counselorName} ?: ''" readonly>
+                        </div>
+
                             <hr>
 
+                        <form th:action="@{/job/consult/admin/saveLog}" method="post">
+                            <input type="hidden" name="requestId" th:value="${journal.requestId}" />
+                            <!-- 상담 내용 요약 -->
+                            <div th:each="journal : ${journal}">
                             <h5 class="text-primary mb-2"><i class="bi bi-list-task"></i> 상담 내용 요약</h5>
-                            <textarea class="form-control mb-4" rows="3">d</textarea>
+                            <textarea name="counselSummary" class="form-control mb-4" rows="4" th:text="${journal.counselSummary} ?: ''"></textarea>
 
                             <h5 class="text-primary mb-2"><i class="bi bi-journal-bookmark"></i> 상담자 메모</h5>
-                            <textarea class="form-control mb-4" rows="4">자기소개서 항목별로 개선 방향 제시함.</textarea>
-             
-                            <h5 class="text-primary mb-2">
-                                <i class="bi bi-chat-dots"></i> 학생 피드백
-                            </h5>
+                            <textarea name="counselMemo" class="form-control mb-4" rows="4" 
+                                    th:text="${journal.counselMemo} ?: ''"></textarea>
+
+                            <!-- 학생 피드백 -->
+                            <h5 class="text-primary mb-2"><i class="bi bi-chat-dots"></i> 학생 피드백</h5>
                             <textarea class="form-control mb-5" rows="3" readonly
                                     th:text="${studentFeedback} ?: '피드백 제출 필요'">테스트용</textarea>
 
@@ -89,13 +92,13 @@
                                     <i class="bi bi-plus-circle"></i> 추천 외부 자료 추가        
                                 </button>  
                             </div>
-
                             <div class="d-flex justify-content-center gap-2">
-                                <button type="submit" class="btn btn-light">수정</button>
                                 <button type="submit" class="btn btn-primary">저장</button>
                                 <a href="/job/consult/admin/consultLog" class="btn btn-secondary">목록으로 돌아가기</a>
                             </div>
-                                                    
+                            </div>
+                        </form>
+                    </div>
             <!--닫히는 바디-->
         </div>
         <!-- 각 센터 관리자는 푸터 없음 -->

@@ -19,6 +19,7 @@ import com.choongang.univ.barrierfree.rental.dto.BfRentalEquipmentCategoryDto;
 import com.choongang.univ.barrierfree.rental.dto.BfRentalEquipmentDto;
 import com.choongang.univ.barrierfree.rental.dto.BfRentalMyPenaltyHistoryDto;
 import com.choongang.univ.barrierfree.rental.dto.BfRentalMyRentalHistoryDto;
+import com.choongang.univ.barrierfree.rental.dto.BfRentalRentalRecordDto;
 import com.choongang.univ.barrierfree.rental.mapper.BarrierfreeRentalSqlMapper;
 
 import net.coobird.thumbnailator.Thumbnails;
@@ -172,4 +173,11 @@ public class BarrierfreeRentalServiceImpl {
         return barrierfreeRentalSqlMapper.findPenaltytList();
     }
     
+    // 관리자 - 
+    // public Map<String, Object> checkPenaltyStatus(int rentalId) {
+    //     // rental_id 해당 대여 정보 가져오기
+    //     BfRentalRentalRecordDto rental = barrierfreeRentalSqlMapper.findRentalRecordByRentalId(rentalId);
+    //     boolean isOverDue = rental.
+
+    // }
 }

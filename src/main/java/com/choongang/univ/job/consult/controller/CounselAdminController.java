@@ -1,16 +1,19 @@
 package com.choongang.univ.job.consult.controller;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import com.choongang.univ.job.consult.dto.AdminConsultListDto;
+import com.choongang.univ.job.consult.dto.CounselJournalDto;
 import com.choongang.univ.job.consult.dto.CounselProcessDto;
 import com.choongang.univ.job.consult.dto.CounselRequestSaveDto;
 import com.choongang.univ.job.consult.servcie.AdminConsultService;
@@ -73,11 +76,35 @@ public class CounselAdminController {
     }
 
     @RequestMapping("logDetail")
-    public String logDetail(@RequestParam("requestId") int requestId, Model model){
+    public String logDetail(@RequestParam("requestId") int requestId,Model model){
+
+        //기본정보조회
         List<Map<String, Object>> logDetailStudent = adminConsultService.getStudentLogsDetail(requestId);
+        if(!logDetailStudent.isEmpty()){
+            model.addAttribute("log", logDetailStudent.get(0));
+        }else{
+            Map<String, Object> emptyLog = new HashMap();
+                emptyLog.put("studentName", "");
+                emptyLog.put("studentNo", "");
+                emptyLog.put("counselDate", "");
+                emptyLog.put("counselTypeName", "");
+                emptyLog.put("counselorName", "");
+                model.addAttribute("log", emptyLog);
+        }
+
+        //피드백
         String feedback = adminConsultService.getStudentFeedback(requestId);
-        model.addAttribute("studentLogs", logDetailStudent);
         model.addAttribute("studentFeedback", feedback != null ? feedback : "학생 피드백 없음");
+
+        //상담일지
+        CounselJournalDto journal = adminConsultService.getJournalByRequestId(requestId);
+        if (journal == null) {
+        journal = new CounselJournalDto();  // 빈 객체 생성
+        journal.setRequestId(requestId);
+        }
+        model.addAttribute("journal", journal);
+        System.out.println("컨트롤러 진입합니다..");
+        System.out.println(journal);
         return "job/consult/admin/logDetail";
     }
 
@@ -88,4 +115,11 @@ public class CounselAdminController {
     //     System.out.println("피드백 값 확인: " + feedback);
     //     return "job/consult/admin/logDetail";
     // }
+
+    @RequestMapping("saveLog")
+    public String saveLog(@ModelAttribute CounselJournalDto journalDto){
+        adminConsultService.writeJournal(journalDto);
+        System.out.println(journalDto);
+        return "redirect:/job/consult/admin/logDetail?requestId=" + journalDto.getRequestId();
+    }
 }

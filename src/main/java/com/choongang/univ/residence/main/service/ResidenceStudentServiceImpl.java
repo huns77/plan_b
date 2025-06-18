@@ -40,4 +40,11 @@ public class ResidenceStudentServiceImpl {
         return studentSqlMapper.findAllRoomRecruits();
     }
 
+    public List<Map<String,Object>> getCancelableApplications(int studentId) {
+        return studentSqlMapper.findAllCancelableApplications(studentId);
+    }
+
+    public void doApplicationCancel(ResidenceApplicationCancelDto applicationCancel) {
+        studentSqlMapper.createApplicationCancel(applicationCancel);
+    }
 }
