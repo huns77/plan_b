@@ -1,5 +1,6 @@
 package com.choongang.univ.job.career.controller;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
@@ -197,8 +198,34 @@ public class JobCareerStudentController {
         @RequestParam("recruitmentId") int recruitmentId
     ) {
         Map<String,Object> recruitmentData = jobCareerStudentService.findRecruitmentDetailInfoById(recruitmentId);
-        // System.out.println(recruitmentData);
+        System.out.println(recruitmentData);
         model.addAttribute("recruitmentData", recruitmentData);
+
+        int currentYear = LocalDate.now().getYear();  // 현재 연도
+        model.addAttribute("currentYear", currentYear);
+
+        Object foundedYearObj = recruitmentData.get("founded_year");
+        int foundedYearInt = 0;
+        int yearsInBusiness = 0;
+
+        if (foundedYearObj != null && foundedYearObj instanceof String) {
+            String foundedYearStr = (String) foundedYearObj;
+            String[] dateParts = foundedYearStr.split("-");
+            if (dateParts.length > 0) {
+                foundedYearInt = Integer.parseInt(dateParts[0]);
+            }
+        } else if (foundedYearObj != null && foundedYearObj instanceof java.sql.Date) {
+            java.sql.Date foundedDate = (java.sql.Date) foundedYearObj;
+            LocalDate localFoundedDate = foundedDate.toLocalDate();
+            foundedYearInt = localFoundedDate.getYear();
+        }
+
+        // 현재 연도에서 설립 연도를 빼서 몇 년차인지 계산
+        yearsInBusiness = currentYear - foundedYearInt;
+        model.addAttribute("yearsInBusiness", yearsInBusiness);
+
+        // System.out.println(model);
+
         return "job/career/student/recruitmentDetailPage";
     }
 

@@ -139,4 +139,21 @@ public class ResidenceConvenienceService {
         return repo.getCategoryIdByConvenienceId(convenienceId);
     }
 
+    public List<ResidenceConvenienceDto> getAllConveniencesWithThumbnail() {
+        List<ResidenceConvenienceDto> list = repo.getAllConveniences();
+        for (ResidenceConvenienceDto dto : list) {
+            String thumb = repo.getFirstImageByConvenienceId(dto.getId());
+            dto.setThumbnail(thumb != null ? thumb : "/img/default.png");
+        }
+        return list;
+    }
+
+    public void deleteConvenienceById(int id) {
+        repo.deleteConvenience(id);
+    }
+
+    public void updateConvenience(ResidenceConvenienceDto dto) {
+        repo.updateConvenience(dto);
+    }
+
 }
