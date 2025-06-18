@@ -1,6 +1,7 @@
 package com.choongang.univ.barrierfree.register.service;
 
 import java.io.File;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -12,7 +13,7 @@ import org.apache.ibatis.annotations.Param;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
-
+import com.choongang.univ.barrierfree.community.feedback.service.BarrierfreeFeedbackServiceImpl;
 import com.choongang.univ.barrierfree.register.dto.BfRegisterAskHelperDto;
 import com.choongang.univ.barrierfree.register.dto.BfRegisterDisabilityInfoDto;
 import com.choongang.univ.barrierfree.register.dto.BfRegisterDisabilityStudentDto;
@@ -21,6 +22,7 @@ import com.choongang.univ.barrierfree.register.dto.BfRegisterHelperStatusDto;
 import com.choongang.univ.barrierfree.register.dto.BfRegisterHelperStudentDto;
 import com.choongang.univ.barrierfree.register.dto.BfRegisterMatchingCancelDto;
 import com.choongang.univ.barrierfree.register.dto.BfRegisterMatchingInfoDto;
+import com.choongang.univ.barrierfree.register.dto.BfRegisterWeekScheduleDto;
 import com.choongang.univ.barrierfree.register.mapper.BarrierfreeRegisterSqlMapper;
 import com.choongang.univ.portal.dto.SemesterDto;
 import com.choongang.univ.portal.dto.StudentDto;
@@ -28,8 +30,16 @@ import com.choongang.univ.portal.dto.StudentDto;
 @Service
 public class BarrierfreeRegisterServiceImpl {
 
+    private final BarrierfreeFeedbackServiceImpl barrierfreeFeedbackServiceImpl;
+
     @Autowired
     private BarrierfreeRegisterSqlMapper barrierfreeRegisterSqlMapper;
+
+    
+
+    BarrierfreeRegisterServiceImpl(BarrierfreeFeedbackServiceImpl barrierfreeFeedbackServiceImpl) {
+        this.barrierfreeFeedbackServiceImpl = barrierfreeFeedbackServiceImpl;
+    }
 
     // 학생 등록
     public void disabilityStudentRegister(BfRegisterDisabilityStudentDto disabilityStudentDto){
@@ -201,6 +211,43 @@ public class BarrierfreeRegisterServiceImpl {
     public List<Map<String, Object>> getNowHelperList(){
         return barrierfreeRegisterSqlMapper.nowHelperList();
     }
+
+    // 매칭 취소 사유 보는 모달
+    public Map<String, Object> forCancel(int matchingId){
+        return barrierfreeRegisterSqlMapper.forCancelModalMap(matchingId);
+    }
+
+    // 매칭 id로 매칭 기본정보만
+    public BfRegisterHelperMatchingDto getMatchingInfoById(int id){
+        return barrierfreeRegisterSqlMapper.findMatchingInfoById(id);
+    }
+
+    // 주차 등록을 위한 gpt와의 협업
+
+    public void registerWeekSchedule(BfRegisterWeekScheduleDto dto) {
+        System.out.println("받은 DTO: " + dto);
+        LocalDate semesterStart = barrierfreeRegisterSqlMapper.selectSemesterStartDateById(dto.getSemesterId());
+        System.out.println("학기 시작일: " + semesterStart);
+        dto.calculateWeekNum(semesterStart);
+        System.out.println("계산 후 DTO: " + dto);
+        barrierfreeRegisterSqlMapper.insertWeekSchedule(dto);
+        System.out.println("insert 완료");
+    }
+
+    public void registerAllWeekSchedules(int semesterId) {
+        LocalDate semesterStart = barrierfreeRegisterSqlMapper.selectSemesterStartDateById(semesterId);
+        int totalWeeks = 15; // 필요한 주차 수
+
+        for (int i = 0; i < totalWeeks; i++) {
+            BfRegisterWeekScheduleDto dto = new BfRegisterWeekScheduleDto();
+            dto.setSemesterId(semesterId);
+            dto.setStartDate(semesterStart.plusWeeks(i));
+            dto.setEndDate(semesterStart.plusWeeks(i).plusDays(6));
+            dto.calculateWeekNum(semesterStart);
+            barrierfreeRegisterSqlMapper.insertWeekSchedule(dto); 
+        }
+    }
+
 
 
 

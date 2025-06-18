@@ -1,7 +1,10 @@
 package com.choongang.univ.residence.main.controller;
 
 import java.util.List;
+import java.util.Map;
 
+import com.choongang.univ.portal.dto.StudentDto;
+import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -28,31 +31,32 @@ public class ResidenceStudentController {
 
 
     @RequestMapping("residenceStudentMyPage")
-    public String residenceStudentmyPage(){
+    public String residenceStudentmyPage() {
 
         return "residence/student/residenceStudentMyPage";
     }
 
     @RequestMapping("residenceStudentReadBuildingPage")
-    public String residenceStudentReadBuildingPage(){
-        
+    public String residenceStudentReadBuildingPage(Model model) {
+
         List<ResidenceBuildingDto> buildingList = residenceStudentService.getBuildings();
 
-        
+        model.addAttribute("buildingList", buildingList);
+
 
         return "residence/student/residenceStudentReadBuildingPage";
     }
 
     @RequestMapping("residenceStudentReadRoomPage")
-    public String residenceStudentReadRoomPage(){
+    public String residenceStudentReadRoomPage() {
 
         return "residence/student/residenceStudentReadRoomPage";
     }
 
     @RequestMapping("residenceStudentReadSpacePage")
-    public String residenceStudentReadSpacePage(Model model){
-        List<ResidenceSpaceDto> spaceList= residenceStudentService.getSpaces();
-        
+    public String residenceStudentReadSpacePage(Model model) {
+        List<ResidenceSpaceDto> spaceList = residenceStudentService.getSpaces();
+
         // 더미뭐시기
         ResidenceSpaceDto Dummy = new ResidenceSpaceDto();
         Dummy.setContent("떡보끼");
@@ -77,37 +81,39 @@ public class ResidenceStudentController {
 
 
     @RequestMapping("residenceStudentReadArticlePage")
-    public String residenceStudentReadFeePage(){
+    public String residenceStudentReadFeePage() {
 
         return "residence/student/residenceStudentReadFeePage";
     }
 
     @RequestMapping("residenceStudentApplicationPage")
-    public String residenceStudentApplicationPage(){
+    public String residenceStudentApplicationPage(HttpSession session, Model model) {
+        StudentDto student = (StudentDto) session.getAttribute("studentLoginInfo");
+        List<Map<String,Object>> recruits = residenceStudentService.getRoomRecruits();
+
+        model.addAttribute("student", student);
+        model.addAttribute("recruits", recruits);
 
         return "residence/student/residenceStudentApplicationPage";
     }
-    
+
     @RequestMapping("residenceStudentApplicationProcess")
     public String residenceStudentApplicationProcess(@ModelAttribute ResidenceApplicationDto residenceApplicationDto) {
         residenceStudentService.createApplication(residenceApplicationDto);
         return "redirect:/residence/student/residenceStudentMyPage";
     }
-    
-    @RequestMapping("residenceStudentApplicationCancelPage")
+
+    @RequestMapping("residenceStudentCancelApplicationPage")
     public String residenceStudentApplicationCancelPage() {
-        return "residence/student/residenceStudentApplicationCancelPage";
+        return "residence/student/residenceStudentCancelApplicationPage";
     }
-    
+
     @RequestMapping("residenceStudentApplicationCancelProcess")
     public String residenceStudentApplicationCancelProcess(@RequestParam("studentId") int studentId) {
-        
+
         residenceManageServiceImpl.deleteApplication(studentId);
         return "redirect:/residence/student/residenceStudentMyPage";
     }
-
-    
-
 
 
 }
