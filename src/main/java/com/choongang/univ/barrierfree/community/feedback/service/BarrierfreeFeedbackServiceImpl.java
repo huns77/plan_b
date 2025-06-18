@@ -20,7 +20,6 @@ import com.choongang.univ.barrierfree.community.feedback.dto.BarrierfreeFeedback
 import com.choongang.univ.barrierfree.community.feedback.dto.BarrierfreeFeedbackDto;
 import com.choongang.univ.barrierfree.community.feedback.dto.FeedbackAttachmentDto;
 import com.choongang.univ.barrierfree.community.feedback.mapper.BarrierfreeFeedbackSqlMapper;
-import com.choongang.univ.barrierfree.register.dto.BfRegisterDisabilityStudentDto;
 import com.choongang.univ.portal.dto.StudentDto;
 
 import net.coobird.thumbnailator.Thumbnails;
@@ -43,20 +42,9 @@ public class BarrierfreeFeedbackServiceImpl {
             Map<String, Object> map = new HashMap<>();
             boolean isAnswered = feedbackSqlMapper.existsAnswerByFeedbackId(feedbackDto.getId());
 
-            // 1단계: 일반 학생 ID → 장애학생 정보 조회 (역으로)
-            BfRegisterDisabilityStudentDto disabilityStudent = feedbackSqlMapper
-                    .findDisabilityStudentByStudentId(feedbackDto.getStudentId());
+            StudentDto student = feedbackSqlMapper.findStudentById(feedbackDto.getStudentId());
 
-            // null이면 논리 오류이므로 예외 던지기 or 로그 찍기
-            if (disabilityStudent == null) {
-                throw new IllegalStateException("장애학생 정보가 없습니다. 잘못된 피드백입니다.");
-            }
-
-            // 2단계: 일반 학생 정보 조회
-            StudentDto student = feedbackSqlMapper.findStudentById(disabilityStudent.getFindStdId());
-
-            // 3단계: 이름만 map에 담기
-            map.put("studentName", student.getName());
+            map.put("studentName", student != null ? student.getName() : "알 수 없음");
             map.put("feedbackDto", feedbackDto);
             map.put("isAnswered", isAnswered); // true/false
 
@@ -73,17 +61,7 @@ public class BarrierfreeFeedbackServiceImpl {
     public void registerFeedbackWithAttachments(BarrierfreeFeedbackDto feedbackDto, List<MultipartFile> files)
             throws IOException {
 
-        // ⭐ 장애학생 PK가 아닌 일반 학생 PK를 studentId로 세팅
-        BfRegisterDisabilityStudentDto disabilityStudent = feedbackSqlMapper
-                .findDisabilityStudentById(feedbackDto.getStudentId());
-
-        if (disabilityStudent == null) {
-            throw new IllegalArgumentException("해당 학생은 장애학생이 아닙니다.");
-        }
-
-        feedbackDto.setStudentId(disabilityStudent.getFindStdId()); // ✅ 핵심 수정
-
-        feedbackSqlMapper.insertFeedback(feedbackDto); // 글 저장 → id 생성됨
+        feedbackSqlMapper.insertFeedback(feedbackDto);
 
         for (MultipartFile file : files) {
             if (!file.isEmpty()) {
@@ -103,6 +81,10 @@ public class BarrierfreeFeedbackServiceImpl {
     public BarrierfreeFeedbackDto getFeedback(int id) {
 
         return feedbackSqlMapper.findFeedbackById(id);
+    }
+
+    public void updateFeedbackTitleAndContent(BarrierfreeFeedbackDto dto) {
+        feedbackSqlMapper.updateFeedbackTitleAndContent(dto);
     }
 
     private String saveFile(byte[] buffer, String originalFilename, int feedbackId) {
@@ -146,6 +128,37 @@ public class BarrierfreeFeedbackServiceImpl {
 
     public void updateAnswer(BarrierfreeFeedbackAnswer answerDto) {
         feedbackSqlMapper.updateAnswer(answerDto);
+    }
+
+    public StudentDto getStudentById(int studentId) {
+        return feedbackSqlMapper.findStudentById(studentId);
+    }
+
+    public void deleteFeedbackById(int id) {
+        feedbackSqlMapper.deleteFeedback(id);
+    }
+
+    public List<Map<String, Object>> getStudentFeedbackListPage(int id, int offset, int limit, String searchOption,
+            String searchWord) {
+        List<Map<String, Object>> dataList = new ArrayList<>();
+        List<BarrierfreeFeedbackDto> feedbackDtoList = feedbackSqlMapper.selectStudentFeedbackListPage(id, offset, limit,
+                searchOption, searchWord);
+
+        for (BarrierfreeFeedbackDto feedbackDto : feedbackDtoList) {
+            Map<String, Object> map = new HashMap<>();
+            boolean isAnswered = feedbackSqlMapper.existsAnswerByFeedbackId(feedbackDto.getId());
+
+            map.put("feedbackDto", feedbackDto);
+            map.put("isAnswered", isAnswered); // true/false
+
+            dataList.add(map);
+        }
+
+        return dataList;
+    }
+
+    public int getStudentFeedbackTotalCount(int id, String searchOption, String searchWord) {
+        return feedbackSqlMapper.countStudentFeedback(id, searchOption, searchWord);
     }
 
 }

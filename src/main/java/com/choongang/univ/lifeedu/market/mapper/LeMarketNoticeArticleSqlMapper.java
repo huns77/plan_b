@@ -9,24 +9,24 @@ import com.choongang.univ.lifeedu.market.dto.LeMarketCommentDto;
 
 @Mapper
 public interface LeMarketNoticeArticleSqlMapper {
-    // 일반게시글
+    // 공지 게시글
+    
     public void createArticle(LeMarketArticleDto leMarketArticleDto);
+
+    // 게시글 최신순 정렬
     public List<LeMarketArticleDto> findAll();
 
     public LeMarketArticleDto findArticleById (int id);
-
+    
+    // 조회수 증가
     public void increaseReadCount(int id);
 
     public void deleteArticleById(int id);
 
     public void updateArticleById(LeMarketArticleDto leMarketArticleDto);
 
-        // 게시글 최신순
-        
-        // 게시글 조회수
 
-
-    // 일반게시글 댓글
+    // 공지게시글 댓글
     public List<LeMarketCommentDto>findCommentByArticleId(int articleId);
 
     public void writeComment(LeMarketCommentDto leMarketCommentDto);

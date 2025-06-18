@@ -3,7 +3,6 @@ package com.choongang.univ.job.reserve.service;
 import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.IOException;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -86,9 +85,14 @@ public class JobReserveAdminServiceImpl {
         public List<Map<String, Object>> getFilteredRooms(Map<String, Object> filterParams) {
             return jobResereveAdminSqlMapper.selectRoomWithBuilding(filterParams);
         }
-
+        // 강의실 여러개
         public List<Map<String, Object>> getRooms(){
             return jobResereveAdminSqlMapper.roomListAndBuildingName();
+        }
+
+        // 강의실 단1개
+        public JobRoomDto roomDtoService(int id){
+            return jobResereveAdminSqlMapper.getRoomDto(id);
         }
 
 }

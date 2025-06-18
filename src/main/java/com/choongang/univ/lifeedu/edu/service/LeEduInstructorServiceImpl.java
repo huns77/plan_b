@@ -1,17 +1,29 @@
 package com.choongang.univ.lifeedu.edu.service;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.choongang.univ.lifeedu.edu.dto.LeAssignmentDto;
+import com.choongang.univ.lifeedu.edu.dto.LeAssignmentSubmissionDto;
 import com.choongang.univ.lifeedu.edu.dto.LeAttendenceDto;
 import com.choongang.univ.lifeedu.edu.dto.LeEnrollmentDto;
+import com.choongang.univ.lifeedu.edu.dto.LeExamDto;
+import com.choongang.univ.lifeedu.edu.dto.LeGradeTableMetaDto;
+import com.choongang.univ.lifeedu.edu.dto.LeLectureArticleDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLectureDto;
+import com.choongang.univ.lifeedu.edu.dto.LeLectureEvaluationAnswerDto;
+import com.choongang.univ.lifeedu.edu.dto.LeLectureEvaluationQuestionDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLectureSectionDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLectureTimeDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLecturerDto;
+import com.choongang.univ.lifeedu.edu.dto.LeQuestionDto;
 import com.choongang.univ.lifeedu.edu.dto.LeStudentDto;
+import com.choongang.univ.lifeedu.edu.dto.LeStudentGradeDto;
 import com.choongang.univ.lifeedu.edu.mapper.LeEduInstructorSqlMapper;
 
 @Service
@@ -66,5 +78,202 @@ public class LeEduInstructorServiceImpl {
 
     public LeEnrollmentDto getEnrollmentBySectionIdAndStudentId(int studentId, int sectionId) {
         return leEduInstructorSqlMapper.getEnrollmentBySectionIdAndStudentId(sectionId, studentId);
+    }
+
+    public void registerExam(LeExamDto leExamDto) {
+        leEduInstructorSqlMapper.registerExam(leExamDto);
+    }
+
+    public void registerQuestion(LeQuestionDto leQuestionDto) {
+        leEduInstructorSqlMapper.registerQuestion(leQuestionDto);
+    }
+
+    public List<LeExamDto> getExamByLectureSectionId(int lectureSectionId) {
+        return leEduInstructorSqlMapper.getExamByLectureSectionId(lectureSectionId);
+    }
+    public List<LeQuestionDto> getQuestionByExamId(int examId) {
+        return leEduInstructorSqlMapper.getQuestionByExamId(examId);
+    }
+
+    public void deleteExam(int examId) {
+        leEduInstructorSqlMapper.deleteQuestionsByExamId(examId); // 문제 먼저 삭제
+        leEduInstructorSqlMapper.deleteExam(examId);
+    }
+
+    public void deleteQuestion(int questionId) {
+        leEduInstructorSqlMapper.deleteQuestion(questionId);
+    }
+
+    public void updateQuestion(LeQuestionDto dto) {
+        leEduInstructorSqlMapper.updateQuestion(dto);
+    }
+
+    public void registerAssignment(LeAssignmentDto leAssignmentDto) {
+        leEduInstructorSqlMapper.registerAssignment(leAssignmentDto);
+    }
+
+    public void updateAssignment(LeAssignmentDto leAssignmentDto) {
+        leEduInstructorSqlMapper.updateAssignment(leAssignmentDto);
+    }
+
+    public void deleteAssignment(int assignmentId) {
+        leEduInstructorSqlMapper.deleteAssignment(assignmentId);
+    }
+
+    public LeAssignmentDto getAssignmentById(int assignmentId) {
+        return leEduInstructorSqlMapper.getAssignmentById(assignmentId);
+    }
+
+    public List<LeAssignmentDto> getAssignmentsByLectureSectionId(int lectureSectionId) {
+        return leEduInstructorSqlMapper.getAssignmentsByLectureSectionId(lectureSectionId);
+    }
+
+    public LeAssignmentSubmissionDto selectAssignmentSubmissionByStudentIdAndAssignmentId(int studentId, int assignmentId) {
+        return leEduInstructorSqlMapper.selectAssignmentSubmissionByStudentIdAndAssignmentId(studentId, assignmentId);
+    }
+
+    public void updateReceivedScore(LeAssignmentSubmissionDto leAssignmentSubmissionDto) {
+        leEduInstructorSqlMapper.updateReceivedScore(leAssignmentSubmissionDto);
+    }
+
+    public Integer getScoreByStudentIdAndExamId(int studentId, int examId) {
+        return leEduInstructorSqlMapper.getScoreByStudentIdAndExamId(studentId, examId);
+    }
+
+    public Integer getTotalScoreByExamId(int examId) {
+        return leEduInstructorSqlMapper.getTotalScoreByExamId(examId);
+    }
+
+    public LeGradeTableMetaDto getGradeListByLectureSection(int lectureSectionId) {
+        LeGradeTableMetaDto result = new LeGradeTableMetaDto();
+
+        // 1. 강의 정보
+        LeLectureSectionDto section = leEduInstructorSqlMapper.getLectureSectionById(lectureSectionId);
+        LeLectureDto lecture = leEduInstructorSqlMapper.getLectureById(section.getLectureId());
+
+        // 2. 과제 / 시험 전체 목록
+        List<LeAssignmentDto> assignmentList = leEduInstructorSqlMapper.getAssignmentsByLectureSectionId(lectureSectionId);
+        List<LeExamDto> examList = leEduInstructorSqlMapper.getExamByLectureSectionId(lectureSectionId);
+
+        result.setAssignmentList(assignmentList);
+        result.setExamList(examList);
+
+        // 3. 학생 목록
+        List<LeStudentDto> studentList = leEduInstructorSqlMapper.getStudentListBySectionId(lectureSectionId);
+        List<LeStudentGradeDto> gradeList = new ArrayList<>();
+
+        for (LeStudentDto student : studentList) {
+            LeStudentGradeDto grade = new LeStudentGradeDto();
+            int studentId = student.getId();
+            LeEnrollmentDto enroll = leEduInstructorSqlMapper.getEnrollmentBySectionIdAndStudentId(lectureSectionId, studentId);
+            grade.setStudentId(studentId);
+            grade.setStudentName(student.getName());
+            grade.setPassed(enroll.isPassed());
+            grade.setEnrollmentId(enroll.getId());
+
+            // --- 3-1. 출석 점수 계산 ---
+            List<LeAttendenceDto> attendences = leEduInstructorSqlMapper.findAllAttendenceById(enroll.getId());
+            double totalSession = section.getTotalSession();
+            double presentScore = 0;
+
+            // 1. 저장된 출석 점수 계산
+            for (LeAttendenceDto dto : attendences) {
+                switch (dto.getStatus()) {
+                    case "출석": presentScore += 1; break;
+                    case "지각":
+                    case "조퇴": presentScore += 0.5; break;
+                    default: break;
+                }
+            }
+
+            // 2. 출석이 저장되지 않은 일수는 전원 출석 처리
+            int recordedSessions = attendences.size();
+            int unrecordedSessions = (int) totalSession - recordedSessions;
+            if (unrecordedSessions > 0) {
+                presentScore += unrecordedSessions;
+            }
+
+            double attendenceRatio = lecture.getAttendenceRatio() / 100.0;
+            double attendenceScore = (totalSession == 0) ? 0 : (presentScore / totalSession) * 100;
+            grade.setAttendenceScore(attendenceScore * attendenceRatio);
+
+
+            // --- 3-2. 과제 점수 계산 ---
+            Map<Integer, Integer> assignmentScores = new HashMap<>();
+            double assignmentTotal = 0;
+            for (LeAssignmentDto a : assignmentList) {
+                LeAssignmentSubmissionDto submission = leEduInstructorSqlMapper.selectAssignmentSubmissionByStudentIdAndAssignmentId(student.getId(), a.getId());
+                int score = (submission != null && submission.getReceivedScore() != null) ? submission.getReceivedScore() : 0;
+                assignmentScores.put(a.getId(), score);
+                assignmentTotal += score;
+            }
+            double assignmentAvg = assignmentList.size() > 0 ? assignmentTotal / assignmentList.size() : 0;
+            grade.setAssignmentScores(assignmentScores);
+
+            // --- 3-3. 시험 점수 계산 ---
+            Map<Integer, Integer> examScores = new HashMap<>();
+            double examTotal = 0;
+            for (LeExamDto e : examList) {
+                Integer scoreObj = leEduInstructorSqlMapper.getScoreByStudentIdAndExamId(student.getId(), e.getId());
+                int score = (scoreObj != null) ? scoreObj : 0;
+                Integer totalScoreObj = leEduInstructorSqlMapper.getTotalScoreByExamId(e.getId()); // 시험 총점
+                int totalScore = (totalScoreObj != null) ? totalScoreObj : 0;
+
+                double normalizedScore = (totalScore > 0) ? ((double) score / totalScore) * 100 : 0;
+                examScores.put(e.getId(), score);  // 원점수는 그대로 저장
+
+                examTotal += normalizedScore;
+            }
+            double examAvg = examList.size() > 0 ? examTotal / examList.size() : 0;
+            grade.setExamScores(examScores);
+
+            // --- 3-4. 총점 계산 ---
+            double totalScore = 
+                grade.getAttendenceScore()
+                + assignmentAvg * (lecture.getAssignmentRatio() / 100.0)
+                + examAvg * (lecture.getExamRatio() / 100.0);
+            grade.setTotalScore(totalScore);
+
+            gradeList.add(grade);
+        }
+
+        result.setStudentGrades(gradeList);
+        return result;
+    }
+
+    public void updateIsPassed(int enrollmentId, boolean isPassed) {
+        leEduInstructorSqlMapper.updateIsPassed(enrollmentId, isPassed);
+    }
+
+    public List<LeLectureEvaluationQuestionDto> getLectureEvaluationByLectureId(int lectureId) {
+        return leEduInstructorSqlMapper.getLectureEvaluationByLectureId(lectureId);
+    }
+
+    public List<LeLectureEvaluationAnswerDto> getLectureEvaluationAnswerByQuestionId(int lectureEvaluationQuestionId) {
+        return leEduInstructorSqlMapper.getLectureEvaluationAnswerByQuestionId(lectureEvaluationQuestionId);
+    }
+
+    public LeLectureDto getLectureBySectionId(int sectionId) {
+        return leEduInstructorSqlMapper.getLectureBySectionId(sectionId);
+    }
+
+    public void registerArticle(LeLectureArticleDto dto) {
+        leEduInstructorSqlMapper.insertArticle(dto);
+    }
+
+    public void updateArticle(LeLectureArticleDto dto) {
+        leEduInstructorSqlMapper.updateArticle(dto);
+    }
+
+    public void deleteArticle(int id) {
+        leEduInstructorSqlMapper.deleteArticle(id);
+    }
+
+    public LeLectureArticleDto getArticleById(int id) {
+        return leEduInstructorSqlMapper.getArticleById(id);
+    }
+
+    public List<LeLectureArticleDto> getAllArticleList(int lectureSectionId) {
+        return leEduInstructorSqlMapper.getAllArticleList(lectureSectionId);
     }
 }

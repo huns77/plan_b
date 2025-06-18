@@ -16,6 +16,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.choongang.univ.job.reserve.dto.JobBuildingDto;
+import com.choongang.univ.job.reserve.dto.JobLectureReserveDto;
 import com.choongang.univ.job.reserve.dto.JobRoomDto;
 import com.choongang.univ.job.reserve.mapper.JobReserveSqlMapper;
 
@@ -27,9 +28,9 @@ public class JobReserveServiceImpl {
     private JobReserveSqlMapper jobReserveSqlMapper;
 
     public List<String> searchDate( int roomId  ,LocalDate date){
-        int a = 1;  // 임시로 둔 방번호 나중에 받아오기 roomId로 수정
+          // 임시로 둔 방번호 나중에 받아오기 roomId로 수정
 
-        List<LocalTime> reserveTimes = jobReserveSqlMapper.getReservedTimes(a, date);
+        List<LocalTime> reserveTimes = jobReserveSqlMapper.getReservedTimes(roomId, date);
 
         // 전체 가능한 시간 목록 (예시: 9:00 ~ 18:00까지 매 시간 단위로 예약 가능)
         List<LocalTime> allTimes = new ArrayList<>();
@@ -53,31 +54,41 @@ public class JobReserveServiceImpl {
         return reservedOnly;
     }
 
-    public void insertBatch(List<Map<String, Object>> list) {
-        for (Map<String, Object> a : list) {
-            LocalDate date = null;
-            LocalTime time = null;
+        // public void insertBatch(List<Map<String, Object>> list) {
+        //     for (Map<String, Object> a : list) {
+        //         LocalDate date = null;
+        //         LocalTime time = null;
 
-            for (Map.Entry<String, Object> entry : a.entrySet()) {
-                String key = entry.getKey();
-                Object value = entry.getValue();
+        //         for (Map.Entry<String, Object> entry : a.entrySet()) {
+        //             String key = entry.getKey();
+        //             Object value = entry.getValue();
 
-                if ("date".equals(key)) {
-                    date = LocalDate.parse((String) value);
-                } else if ("time".equals(key)) {
-                    time = LocalTime.parse((String) value);
-                }
-            }
+        //             if ("date".equals(key)) {
+        //                 date = LocalDate.parse((String) value);
+        //             } else if ("time".equals(key)) {
+        //                 time = LocalTime.parse((String) value);
+        //             }
+        //         }
 
-            // date, time 둘 다 null이 아닐 때만 DB 저장
-            if (date != null && time != null) {
-                jobReserveSqlMapper.testRecord(date, time);
-            } else {
-                // 로그 찍거나 에러 던질 수도 있음
-                System.err.println("date 또는 time 누락: " + a);
-            }
+        //         // date, time 둘 다 null이 아닐 때만 DB 저장
+        //         if (date != null && time != null) {
+        //             jobReserveSqlMapper.testRecord(date, time); // reserve에 예약해야함 
+        //         } else {
+        //             // 로그 찍거나 에러 던질 수도 있음
+        //             System.err.println("date 또는 time 누락: " + a);
+        //         }
+        //     }
+        // }
+    public void insertBatch(List<JobLectureReserveDto> list) {
+    for (JobLectureReserveDto dto : list) {
+        if (dto.getReserveDate() != null && dto.getReserveTime() != null) {
+            jobReserveSqlMapper.lectureReserve(dto);  // testRecord(dto) 호출 가능
+        } else {
+            System.err.println("누락된 정보 있음: " + dto);
         }
     }
+}
+
 
     // 강의실 Dto
     public JobRoomDto getRoomDtoService(int id){
@@ -92,6 +103,10 @@ public class JobReserveServiceImpl {
     // 단과대
     public String getCollegeNameService(int id){
         return jobReserveSqlMapper.getCollegeDto(id);
+    }
+
+    public List<String> getImgLinkService(int roomId){
+        return jobReserveSqlMapper.getImgLink(roomId);
     }
   
 

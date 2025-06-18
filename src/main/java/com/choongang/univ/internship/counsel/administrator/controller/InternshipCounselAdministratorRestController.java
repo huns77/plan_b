@@ -20,6 +20,7 @@ import com.choongang.univ.internship.counsel.dto.InternshipCounselChangeReasonDt
 import com.choongang.univ.internship.counsel.dto.InternshipCounselDto;
 import com.choongang.univ.internship.counsel.dto.InternshipCounselPlaceDto;
 import com.choongang.univ.internship.counsel.dto.InternshipCounselPlaceImageDto;
+import com.choongang.univ.internship.counsel.dto.InternshipCounselReviewDto;
 import com.choongang.univ.internship.counsel.dto.InternshipCounselScheduleDto;
 import com.choongang.univ.internship.counsel.student.service.InternshipCounselStudentService;
 import com.choongang.univ.internship.seminar.dto.InternshipSeminarRoomDto;
@@ -45,17 +46,17 @@ public class InternshipCounselAdministratorRestController {
 
     @RequestMapping("findCounselScheduleByAdministratorIdProcess")
     public List<InternshipCounselScheduleDto> findCounselScheduleByAdministratorIdProcess(HttpSession session) {
-        // AdministrationDto administrationDto = (AdministrationDto)session.getAttribute("adminLoginInfo");
-        // List<InternshipCounselScheduleDto> administratorList = administratorService.findAdministratorScheduleByAdministratorIdService(administrationDto.getId());
-        List<InternshipCounselScheduleDto> administratorList = administratorService.findAdministratorScheduleByAdministratorIdService(3);
+        AdministrationDto administrationDto = (AdministrationDto)session.getAttribute("adminLoginInfo");
+        List<InternshipCounselScheduleDto> administratorList = administratorService.findAdministratorScheduleByAdministratorIdService(administrationDto.getId());
+        // List<InternshipCounselScheduleDto> administratorList = administratorService.findAdministratorScheduleByAdministratorIdService(3);
         return administratorList;
     }
 
     @RequestMapping("findWaitCounselByAdministratorIdProcess")
-    public List<Map<String,Object>> findWaitCounselByAdministratorIdProcess() {
-        // AdministrationDto administrationDto = (AdministrationDto)session.getAttribute("adminLoginInfo");
-        // List<InternshipCounselDto> dataList = internshipCounselStudentService.findWaitCounselByAdministratorIdService(administrationDto.getId());
-         List<Map<String,Object>> dataList = internshipCounselStudentService.findWaitCounselByAdministratorIdService(3);
+    public List<Map<String,Object>> findWaitCounselByAdministratorIdProcess(HttpSession session) {
+        AdministrationDto administrationDto = (AdministrationDto)session.getAttribute("adminLoginInfo");
+        List<Map<String,Object>> dataList = internshipCounselStudentService.findWaitCounselByAdministratorIdService(administrationDto.getId());
+        //  List<Map<String,Object>> dataList = internshipCounselStudentService.findWaitCounselByAdministratorIdService(3);
         return dataList;
     }
 
@@ -160,8 +161,8 @@ public Map<String, Object> deletePlaceProcess(@RequestParam("id") int placeId) {
 }
 
 @RequestMapping("findCounselPlaceListProcess")
-public List<InternshipCounselPlaceDto> findCounselPlaceListProcess() {
-   List<InternshipCounselPlaceDto> dataList = administratorService.findCounselPlaceListService();
+public List<InternshipCounselPlaceDto> findCounselPlaceListProcess(@RequestParam("counselTimeId") int counselTimeId) {
+   List<InternshipCounselPlaceDto> dataList = administratorService.findCounselPlaceListService(counselTimeId);
    return dataList;
 }
 
@@ -185,8 +186,103 @@ public Map<String, Object> registerChoicePlaceProcess(@RequestParam("counselId")
        return map;
     }
 
+    @RequestMapping("registerChoiceReasonProcess")
+    public Map<String, Object> registerChoiceReasonProcess(@RequestParam("counselId") int counselId,@RequestParam("reason") String reason,@RequestParam("cancelReason") String cancelReason) {
+        InternshipCounselChangeReasonDto internshipCounselChangeReasonDto = new InternshipCounselChangeReasonDto();
+        internshipCounselChangeReasonDto.setCounselId(counselId);
+        internshipCounselChangeReasonDto.setContent(cancelReason);
+        internshipCounselChangeReasonDto.setType("취소");
+        internshipCounselChangeReasonDto.setReason(reason);
+        administratorService.registerChoiceReasonService(internshipCounselChangeReasonDto);
+        Map<String, Object> map = new HashMap<>();
+        return map;
+    }
+    
+    @RequestMapping("findSuccessCounselByAdministratorIdProcess")
+    public List<Map<String,Object>> findSuccessCounselByAdministratorIdProcess(HttpSession session){
+        AdministrationDto administrationDto = (AdministrationDto)session.getAttribute("adminLoginInfo");
+        List<Map<String,Object>> dataList = internshipCounselStudentService.findSuccessCounselByAdministratorIdService(administrationDto.getId());
+        return dataList;
+        
 
+    }
 
+    @RequestMapping("findSeminarList")
+    public List<Map<String,Object>> findSeminarListProcess(@RequestParam("studentId") int studentId) {
+        List<Map<String,Object>> datalist = administratorService.findSeminarService(studentId);
+        return datalist;
+    }
+
+    @RequestMapping("findIspList")
+    public List<Map<String,Object>> findIspProcess(@RequestParam("studentId") int studentId) {
+        List<Map<String,Object>> datalist = administratorService.findIspService(studentId);
+        return datalist;
+    }
+    
+
+    @RequestMapping("registerChoiceReasonProcessAlter")
+    public Map<String, Object> registerChoiceReasonProcessAlter(@RequestParam("counselId") int counselId,@RequestParam("reason") String reason,@RequestParam("alterReason") String alterReason) {
+        InternshipCounselChangeReasonDto internshipCounselChangeReasonDto = new InternshipCounselChangeReasonDto();
+        internshipCounselChangeReasonDto.setCounselId(counselId);
+        internshipCounselChangeReasonDto.setContent(alterReason);
+        internshipCounselChangeReasonDto.setType("수정");
+        internshipCounselChangeReasonDto.setReason(reason);
+        administratorService.registerChoiceReasonService(internshipCounselChangeReasonDto);
+        Map<String, Object> map = new HashMap<>();
+        return map;
+    }
+
+    @RequestMapping("findCounselAdminListProcess")
+    public List<AdministrationDto> findCounselAdminListProcess() {
+        List<AdministrationDto> dataList = administratorService.findCounselAdminListService();
+        return dataList;
+    }
+
+    @RequestMapping("updateCounselAdminAndAddressProcess")
+    public Map<String, Object> updateCounselAdminAndAddressProcess(@RequestParam("counselId") int counselId,@RequestParam("adminSelect") int administratorId,@RequestParam("placeSelect") int placeId) {
+       administratorService.updateCounselAdminAndAddressService(counselId,administratorId,placeId);
+       Map<String, Object> map = new HashMap<>();
+        return map;
+    }
+    
+      @RequestMapping("registerCounselProcessAdmin")
+        public Map<String,Object> requestMethodName(@RequestParam("studentId") int studentId,@RequestParam("counselCategory") String counselCategory, @RequestParam("counselTimeId") Integer counselTimeId , @RequestParam("content") String content) {
+        InternshipCounselDto internshipCounselDto = new InternshipCounselDto();
+        internshipCounselDto.setContent(content);
+        internshipCounselDto.setCounselCategory(counselCategory);
+        internshipCounselDto.setCounselTimeId(counselTimeId);
+        internshipCounselDto.setStudentId(studentId);
+        // internshipCounselDto.setStudentId(1);
+        internshipCounselStudentService.registerCounselService(internshipCounselDto);
+        Map<String,Object> map = new HashMap<>();
+        map.put("result", "sucess");
+        return map;
+    }
+
+    @RequestMapping("registerResultProcess")
+    public Map<String,Object> registerResultProcess(@RequestParam("counselId") int counselId ,@RequestParam("result") String result) {
+        administratorService.registerResultAndUpdateProcessCompleteService(counselId,result);
+        Map<String,Object> map = new HashMap<>();
+        map.put("result", "sucess");
+        return map;
+    }
+
+    @RequestMapping("findCancelCompleteCounselByAdminByAdminId")
+    public List<Map<String,Object>> findCancelCompleteCounselByAdminByAdminId(HttpSession session) {
+         AdministrationDto administrationDto = (AdministrationDto)session.getAttribute("adminLoginInfo");
+         List<Map<String,Object>> dataList = administratorService.findCancelCompleteCounselByAdminByAdminIdService(administrationDto.getId());
+        return  dataList;
+    }
+
+    @RequestMapping("reviewListProcess")
+    public List<InternshipCounselReviewDto> reviewListProcess(HttpSession session) {
+         AdministrationDto administrationDto = (AdministrationDto)session.getAttribute("adminLoginInfo");
+        List<InternshipCounselReviewDto> reviewList = administratorService.reviewListService(administrationDto.getId());
+        return reviewList;
+    }
+    
+    
+    
     
 
 }

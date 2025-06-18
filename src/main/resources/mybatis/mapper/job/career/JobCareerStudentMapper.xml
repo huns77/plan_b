@@ -73,9 +73,13 @@
     </select>
 
     <select id="findStudentMajorName" resultType="map">
-        SELECT s.*, d.name AS department_name, d2.name AS department_name2
+        SELECT s.*,
+            d.name AS department_name,
+            CASE WHEN s.sub_major = 0 THEN '없음'
+                    ELSE COALESCE(d2.name, '없음')
+            END AS department_name2
         FROM student s
-        INNER JOIN department d ON s.major = d.id
+        LEFT JOIN department d ON s.major = d.id
         LEFT JOIN department d2 ON s.sub_major = d2.id
         WHERE s.id = #{studentId}
     </select>
@@ -140,22 +144,61 @@
     <select id="findRecruitmentDetailInfoById" resultType="map">
         SELECT
             jcrp.*,
+            jcec.id AS company_id,
             jcec.name AS company_name,
+            jcec.founded_year,
             jcec.registration_number,
             jcec.address AS company_original_address,
-            jcec.founded_year,
             jcec.hompage_link,
             jcmwc.name AS middle_cate_name,
             jcmajorwc.name AS major_cate_name,
-            jcet.name AS employment_type_name
+            jcet.name AS employment_type_name,
+            jcct.type_name AS company_type_name,
+            jcims.middle_sector_name,
+            jcis.sector_name
         FROM job_career_recruitment_posting jcrp
         INNER JOIN job_career_external_company jcec ON jcrp.external_company_id = jcec.id
         INNER JOIN job_career_recruitment_work_category jcrwc ON jcrp.id = jcrwc.recruitment_id
         INNER JOIN job_career_middle_work_category jcmwc ON jcmwc.id = jcrwc.middle_work_category_id
         INNER JOIN job_career_major_work_catgory jcmajorwc ON jcmajorwc.id = jcmwc.major_category_id
         INNER JOIN job_career_employment_type jcet ON jcrp.employment_type_id = jcet.id
+        INNER JOIN job_career_company_type jcct ON jcct.id = jcec.company_type_id
+        INNER JOIN job_career_industry_middle_sector jcims ON jcims.id = jcec.industry_middle_sector_id
+        INNER JOIN job_career_industry_sector jcis ON jcis.id = jcims.sector_id
         WHERE jcrp.id = #{recruitmentId}
     </select>
+
+    <select id="findApplicationByStudentId" resultType="map">
+        SELECT
+            jca.*,
+            jcrp.title AS recruitment_title,
+            jcrp.title AS recruitment_title,
+            jcrp.created_at AS recruitment_created_at,
+            jcrp.is_end,
+            jcrp.apply_deadline,
+            jcec.name AS company_name,
+            jcr.name AS person_name,
+            jcr.birth,
+            jcmwc.name AS middle_cate_name,
+            jcmajorwc.name AS major_cate_name
+        FROM job_career_application jca
+        INNER JOIN job_career_recruitment_posting jcrp ON jca.recruitment_id = jcrp.id
+        INNER JOIN job_career_resume jcr ON jca.resume_id = jcr.id
+        INNER JOIN job_career_external_company jcec ON jcrp.external_company_id = jcec.id
+        INNER JOIN job_career_employment_type jcet ON jcrp.employment_type_id = jcet.id
+        INNER JOIN job_career_recruitment_work_category jcrwc ON jcrwc.recruitment_id = jcrp.id
+        INNER JOIN job_career_middle_work_category jcmwc ON jcrwc.middle_work_category_id = jcmwc.id
+        INNER JOIN job_career_major_work_catgory jcmajorwc ON jcmwc.major_category_id = jcmajorwc.id
+        WHERE jcr.student_id = #{studentId}
+        ORDER BY jca.created_at DESC
+    </select>
+
+    <insert id="plusReadCount">
+        UPDATE job_career_recruitment_posting SET
+            read_count =  read_count + 1
+        WHERE id = #{recruitmentId}
+    </insert>
+
 
 
 </mapper>

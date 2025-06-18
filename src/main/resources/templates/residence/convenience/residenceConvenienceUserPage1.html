@@ -10,13 +10,16 @@
         .carousel-wrapper {
             position: relative;
             padding: 0 40px;
+            width: 900px;
             /* 👈 좌우 마진 추가 */
         }
+        
 
         .carousel-inner-custom {
             display: flex;
             overflow: hidden;
             scroll-behavior: smooth;
+            flex-wrap: nowrap;
         }
 
         .facility-card {
@@ -70,8 +73,8 @@
     </style>
 </head>
 
-<body>
-    <div class="container-fluid d-flex flex-column min-vh-100 p-0" style="width: 1440px; min-width: 1440px;">
+<body style="overflow-x: auto;">
+    <div class="container-fluid" style="width: 1440px; min-width: 1440px; margin: 0 auto;">
         <!-- 글로벌네비 -->
         <div class="row gx-0">
             <div class="col-12">
@@ -88,54 +91,47 @@
             <!-- 상단 네이비 배너 영역 -->
         <div class="row">
             <div class="col-12">
-                <div class="bg-primary text-white text-center py-4">
-                    <h4>당신을 위한 <strong>서울 추천 편의시설</strong></h4>
-                    <button class="btn btn-light btn-sm mt-2 me-2">다른 지역 선택</button>
-                    <button class="btn btn-outline-light btn-sm mt-2">현 위치로 설정</button>
+                <!-- 배너 텍스트를 완전 가운데로 정렬 -->
+                <div class="bg-primary text-white d-flex justify-content-center align-items-center" style="height: 100px;">
+                    <h4 class="m-0">생활관 근처 <strong>편의시설 안내</strong></h4>
                 </div>
             </div>
         </div>
 
-        <!-- 설명 텍스트 -->
-        <div class="row">
-            <div class="col-12">
-                <div class="text-center text-muted my-2">
-                    내 근처 시설을 추천받고 싶다면 브라우저의 위치권한을 허용해주세요
-                </div>
-            </div>
-        </div>
         <!-- 추천 시설 목록 -->
         <div class="row">
-            <div class="col-12">
-                <div th:each="a : ${dataList}" class="container my-4 bg-white rounded-4 p-4 shadow-sm" >
+            <div class="col"></div>
+            <div class="col-10">
+                <div th:each="a, loop : ${dataList}" class="my-4 p-4 shadow-sm bg-white rounded-4" style="width: 100%;">
                     <div class="d-flex justify-content-between align-items-center mb-3">
                         <!-- 왼쪽: # + 카테고리명 + (개수) -->
                         <div class="d-flex align-items-center">
                             <h5 class="me-2 mb-0">#</h5>
                             <h5 class="mb-0" th:text="${a.CateName}">카테고리명</h5>
-                            <span class="text-muted fs-6 ms-2">(44)</span>
                         </div>
 
                         <!-- 오른쪽: 자세히 보기 버튼 -->
                         <a th:href="@{/residence/convenience/mapView(cateId=${a.CateId})}" class="btn btn-sm btn-light">자세히 보기</a>
 
                     </div>
+                    <div style="width: 900px; margin: 0 auto;" >
+                        <div class="carousel-wrapper">
+                            <div class="carousel-arrow left" th:attr="onclick=|scrollCarousel(-1, 'carouselInner__${loop.index}')|">&#9664;</div>
+                            <div class="carousel-arrow right" th:attr="onclick=|scrollCarousel(1, 'carouselInner__${loop.index}')|">&#9654;</div>
 
-                    <div class="carousel-wrapper">
-                        <div class="carousel-arrow left" onclick="scrollCarousel(-1)">&#9664;</div>
-                        <div class="carousel-arrow right" onclick="scrollCarousel(1)">&#9654;</div>
-
-                        <div class="carousel-inner-custom" id="carouselInner">
+                            <div class="carousel-inner-custom" th:attr="id=|carouselInner__${loop.index}|">
                             <div th:each="name, stat : ${a.NameList}" class="card facility-card">
-                                <img th:src="@{${a.ImageList[__${stat.index}__]}}" class="card-img-top" alt="..." />
+                                <img th:src="@{${a.ImageList[__${stat.index}__]}}" class="card-img-top" />
                                 <div class="card-body p-2 text-center">
-                                    <p class="mb-0 small" th:text="${name}"></p>
+                                <p class="mb-0 small" th:text="${name}"></p>
                                 </div>
+                            </div>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
+            <div class="col"></div>
         </div>
         </div>       
         <!-- 푸터 -->
@@ -147,11 +143,14 @@
     </div>
     </div>
     <script>
-        function scrollCarousel(direction) {
-            const carousel = document.getElementById('carouselInner');
+        function scrollCarousel(direction, carouselId) {
+            const carousel = document.getElementById(carouselId);
             const cardWidth = 260; // 카드 폭 + 여백
-            carousel.scrollBy({ left: direction * cardWidth * 4, behavior: 'smooth' });
+            if (carousel) {
+                carousel.scrollBy({ left: direction * cardWidth * 4, behavior: 'smooth' });
+            }
         }
+
 
         function showCategoryDetail(cateId) {
             fetch(`/residence/convenience/getByCategory?cateId=${cateId}`)

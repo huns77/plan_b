@@ -49,6 +49,44 @@ public class IspApplicationServiceImpl {
 
     }
 
+
+    // 신청서 수정
+    public void updateStudentApplicationAllData(
+        int studentApplicationId,
+        IspStudentApplicationDto ispStudentApplicationDto,
+        List<IspCertificationDto> ispCertificationDtos,
+        List<IspLanguageDto> ispLanguageDtos
+    ){
+        
+        // 기본 신청서 정보 업데이트
+        ispApplicationSqlMapper.updateStudentApplicationByStudentApplicationId(ispStudentApplicationDto);
+
+        // 기존 자격/어학정보 삭제
+        ispApplicationSqlMapper.deleteCertiByStudentApplicationId(studentApplicationId);
+        ispApplicationSqlMapper.deleteLangByStudentApplicationId(studentApplicationId);
+
+        // 자격/어학정보 새로 생성
+        if(ispCertificationDtos != null){
+            for(IspCertificationDto certi : ispCertificationDtos){
+                certi.setStudentApplicationId(studentApplicationId);
+                ispApplicationSqlMapper.createCertification(certi);
+            }
+        }
+
+        if(ispLanguageDtos != null){
+            for(IspLanguageDto lang : ispLanguageDtos){
+                lang.setStudentApplicationId(studentApplicationId);
+                ispApplicationSqlMapper.createLanguage(lang);
+            }
+        }
+
+    }
+
+
+
+
+
+
     // 학생 전공 가져오기
     public String getStudentMajor(int id){
         return ispApplicationSqlMapper.getStudentMajorById(id);
@@ -120,6 +158,24 @@ public class IspApplicationServiceImpl {
         
         return list;
     }
+
+
+
+
+    // 중복신청 방지
+    public int countApplications(int studentId, int recruitId){
+        return ispApplicationSqlMapper.countApplicationsByStudentIdAndRecruitId(studentId, recruitId);
+    }
+
+    // 신청서 삭제
+    public void deleteStudentApplication(int studentApplicationId){
+        ispApplicationSqlMapper.deleteStudentApplicationByStudentApplicationId(studentApplicationId);
+    }
+
+
+
+
+
 
 
 

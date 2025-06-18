@@ -4,6 +4,7 @@ import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.IOException;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -25,7 +26,10 @@ import com.choongang.univ.internship.seminar.admin.service.SeminarRoomImageServi
 import com.choongang.univ.internship.seminar.dto.InternshipCategoryDto;
 import com.choongang.univ.internship.seminar.dto.InternshipSeminarDto;
 import com.choongang.univ.internship.seminar.dto.InternshipSeminarRoomDto;
+import com.choongang.univ.internship.seminar.dto.InternshipSeminarTempDto;
+import com.choongang.univ.internship.seminar.dto.InternshipSeminarUpdateDto;
 import com.choongang.univ.internship.seminar.exrelation.service.SeminarExRelationServiceImpl;
+import com.choongang.univ.internship.seminar.student.service.SeminarListStudentService;
 import com.choongang.univ.portal.dto.AdministrationDto;
 import com.choongang.univ.portal.dto.ExRelationDto;
 
@@ -46,6 +50,78 @@ public class SeminarExRelationRestController {
     private SeminarRoomImageServiceImpl seminarRoomImageServiceImpl;
 
 
+    @PostMapping("updateSeminar")
+    public Map<String, Object> addSeminar(
+        @RequestPart("data") InternshipSeminarTempDto dto,
+        @RequestPart(value = "file", required = false) MultipartFile file,
+        @RequestParam(value = "memo", required = false)String memo,
+        HttpSession session,
+        @RequestParam(value = "ignoreImageCheck", required = false) String ignoreImageCheck
+    ) {
+        Map<String, Object> map = new HashMap<>();
+        try {
+            // 1. 로그인 체크
+            ExRelationDto exRelationDto = (ExRelationDto) session.getAttribute("exRelationLoginInfo");
+            if (exRelationDto == null) {
+                map.put("result", "unauthorized");
+                return map;
+            }
+
+            // 2. 수용인원 체크
+            int count = seminarRoomImageServiceImpl.seminarRoomCapacity(dto.getSeminarRoomId());
+            if (dto.getCapacity() > count) {
+                map.put("result", "capacityFail");
+                return map;
+            }
+
+            // 3. 이미지 체크
+            if (file == null || file.isEmpty()) {
+                if (!"true".equals(ignoreImageCheck)) {
+                    map.put("result", "notImage");
+                    return map;
+                }
+            }
+
+
+            // 4. 이미지가 있을 때만 저장 처리
+            if (file != null && !file.isEmpty()) {
+                // 파일 저장 경로 설정
+                String saveDir = fileRootPath + "seminar/";
+                File dir = new File(saveDir);
+                if (!dir.exists()) dir.mkdirs();
+
+                // 파일 저장
+                String originalFileName = file.getOriginalFilename();
+                String fileName = UUID.randomUUID() + "_" + originalFileName;
+                String filePath = saveDir + "/" + fileName;
+
+                file.transferTo(new File(filePath));
+
+                // 상대 경로 DTO에 세팅 (웹에서 접근할 수 있는 경로)
+                String relativePath = "/uploadFiles/seminar/" + fileName;
+                dto.setImage(relativePath);
+            }
+            // 수정요청 true/false 처리
+            if(seminarExRelationServiceImpl.getUpdateTemp(dto.getId())){
+                map.put("result", "duplicateRequest");
+                System.out.println(dto.getId());
+                return map;
+            }
+            // 5. DB 저장
+            seminarExRelationServiceImpl.updateSeminar(dto);
+            InternshipSeminarUpdateDto internshipSeminarUpdateDto = new InternshipSeminarUpdateDto();
+            internshipSeminarUpdateDto.setStatus("대기");
+            internshipSeminarUpdateDto.setSeminarTempId(dto.getId());
+            internshipSeminarUpdateDto.setMemo(memo !=null ? memo : "");
+            seminarExRelationServiceImpl.insertSeminarUpdate(internshipSeminarUpdateDto);
+            map.put("result", "success");
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            map.put("result", "fail");
+        }
+        return map;
+    }
     @PostMapping("seminarRegisters")
     public Map<String, Object> addSeminar(
         @RequestPart("data") InternshipSeminarDto dto,
@@ -110,7 +186,6 @@ public class SeminarExRelationRestController {
         }
         return map;
     }
-
     @GetMapping("/capResult")
     public Map<String,Object> getCapacity(@RequestParam("roomId")int id){
         Map<String,Object> map = new HashMap<>();
@@ -138,14 +213,35 @@ public class SeminarExRelationRestController {
         if(ex == null){
             return List.of();
         }
-        
         return seminarExRelationServiceImpl.findSeminarByagencyId(ex.getId());
     }
 
     @GetMapping("reservedTimes")
-    public List<String> getSeminar(@RequestParam("date")String date){
-        List<String> getDate = seminarExRelationServiceImpl.getReservedTimesByDate(date);
-        System.out.println(getDate);
-        return getDate;
+    public Map<String, Object> getSeminar(@RequestParam("date")String date,HttpSession session){
+        ExRelationDto exRelationDto = (ExRelationDto)session.getAttribute("exRelationLoginInfo");
+        int exRelationId = exRelationDto.getId();
+        Map<String,Object> map = new HashMap<>();
+        List<Map<String, Object>> reservedList = seminarExRelationServiceImpl.getReservedTimeWithOwner(date);
+        map.put("exRelationId", exRelationId);
+        map.put("reservedList", reservedList);
+        return map;
+    }
+
+    @PostMapping("getSeminarById")  
+    public InternshipSeminarDto getSeminarById(@RequestParam("id")int id){
+        InternshipSeminarDto dto = seminarExRelationServiceImpl.getSeminarById(id);
+        System.out.println(dto);
+        return dto;
+    }
+    @GetMapping("DetailStudent")
+    public Map<String,Object> DetailStudent(@RequestParam("id")int id){
+        Map<String,Object> map = new HashMap<>();
+        InternshipSeminarDto internshipSeminarDto = seminarExRelationServiceImpl.selectById(id);
+        if(internshipSeminarDto == null){
+            map.put("result", "notfound");
+            return map;
+        }
+        map.put("detailSeminar", internshipSeminarDto);
+        return map;
     }
 }

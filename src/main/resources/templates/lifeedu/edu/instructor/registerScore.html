@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="kr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+
+    <!-- Bootstrap CSS & Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet" />
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <title>lifeEduInstructorPage</title>
+
+</head>
+<body th:data-section-id="${section.id}">
+
+    <div class="container-fluid d-flex flex-column min-vh-100" style="width: 1440px; margin: 0 auto;">
+
+        <div class="row gx-0 flex-grow-1" style="min-height: 0; flex-grow: 1; display: flex; overflow: hidden;">
+            <!-- Leftbar (sidebar) -->
+            <div class="col-md-2 col-lg-2" style="height: 100%; border-right: 1px solid #bebebe;">
+                <div th:replace="~{lifeedu/edu/instructor/instructorLectureLeftbar::instructorLectureLeftbar}"></div>
+            </div>
+
+            <div class="col-md-10 col-lg-10">
+                <!-- main content -->
+                <h2>성적 관리</h2>
+
+                <div class="mb-3">
+                    <label>합격 기준 점수 (P 기준): </label>
+                    <input type="number" id="passThreshold" class="form-control d-inline-block" style="width: 120px;" value="60" min="0" max="100">
+                    <button class="btn btn-sm btn-secondary" id="applyPassFilter">P/F 자동 적용</button>
+                </div>
+
+                <div id="sectionInfo" class="alert alert-info mb-3"></div>
+
+                <div class="table-responsive">
+                    <table class="table table-bordered text-center" id="gradeTable">
+                        <thead class="table-light">
+                        <tr id="gradeHeader">
+                            <th>이름</th>
+                            <th>출석점수</th>
+                            <!-- 과제/시험 열 추가 -->
+                        </tr>
+                        </thead>
+                        <tbody id="gradeBody"></tbody>
+                    </table>
+                </div>
+
+                <div class="text-end">
+                    <button class="btn btn-primary" id="saveBtn">등록</button>
+                </div>
+            </div>
+
+            <script>
+                const sectionId = $("body").data("section-id");
+                let enrollmentMap = {}; // studentId -> enrollmentId
+
+                $(document).ready(function () {
+                    $.get(`/api/exRelation/lifeEduStudent/instructor/getGradeListByLectureSection?lectureSectionId=${sectionId}`, function (data) {
+                        const assignments = data.assignmentList || [];
+                        const exams = data.examList || [];
+                        const students = data.studentGrades || [];
+                        const isManyAssignments = assignments.length >= 5;
+
+                        const headerRow = $("#gradeHeader");
+                        const body = $("#gradeBody");
+
+                        // 헤더 구성
+                        if (isManyAssignments) {
+                            headerRow.append(`<th>과제 총점</th>`);
+                        } else {
+                            assignments.forEach(a => {
+                                headerRow.append(`<th>${a.title ?? a.name ?? "과제 " + a.id}</th>`);
+                            });
+                        }
+
+                        exams.forEach(e => {
+                            headerRow.append(`<th>${e.title ?? e.name ?? "시험 " + e.id}</th>`);
+                        });
+
+                        headerRow.append(`<th>총점</th>`);
+                        headerRow.append(`<th>P/F</th>`);
+
+                        // 학생별 행 구성
+                        students.forEach(s => {
+                            let row = `<tr data-student-id="${s.studentId}">`;
+                            row += `<td>${s.studentName}</td>`;
+                            row += `<td>${s.attendenceScore.toFixed(1)}</td>`;
+
+                            if (isManyAssignments) {
+                                let total = 0;
+                                assignments.forEach(a => total += s.assignmentScores[a.id] ?? 0);
+                                row += `<td>${total}</td>`;
+                            } else {
+                                assignments.forEach(a => {
+                                    row += `<td>${s.assignmentScores[a.id] ?? 0}</td>`;
+                                });
+                            }
+
+                            exams.forEach(e => {
+                                row += `<td>${s.examScores[e.id] ?? 0}</td>`;
+                            });
+
+                            // ✅ 총점은 마지막에 추가
+                            row += `<td><strong>${s.totalScore.toFixed(1)}</strong></td>`;
+
+                            // ✅ P/F 드롭다운
+                            const isPassedStr = s.passed ? "true" : "false"; // 문자열로 변환
+
+                            row += `
+                            <td>
+                                <select class="form-select form-select-sm isPassedSelect" data-student-id="${s.studentId}">
+                                <option value="true" ${isPassedStr === "true" ? "selected" : ""}>P</option>
+                                <option value="false" ${isPassedStr === "false" ? "selected" : ""}>F</option>
+                                </select>
+                            </td>`;
+
+                            body.append(row);
+
+                            // enrollmentId 저장
+                            enrollmentMap[s.studentId] = s.enrollmentId;
+                        });
+
+                        // 분반 정보
+                        $("#sectionInfo").html(`
+                            <strong>분반 ID:</strong> ${sectionId} &nbsp;&nbsp;
+                            <strong>학생 수:</strong> ${students.length}명
+                        `);
+                    });
+                });
+
+                // 기준 점수로 P/F 자동 적용
+                $("#applyPassFilter").on("click", function () {
+                    const threshold = parseFloat($("#passThreshold").val());
+                    $("#gradeBody tr").each(function () {
+                        const totalScore = parseFloat($(this).find("td").eq(-2).text());
+                        const studentId = $(this).data("student-id");
+                        const pfSelect = $(`select.isPassedSelect[data-student-id="${studentId}"]`);
+                        pfSelect.val(totalScore >= threshold ? "true" : "false");
+                    });
+                });
+
+                // 등록 버튼
+                $("#saveBtn").on("click", function () {
+                    $(".isPassedSelect").each(function () {
+                        const studentId = $(this).data("student-id");
+                        const isPassed = $(this).val() === "true";
+                        const enrollmentId = enrollmentMap[studentId];
+
+                        $.ajax({
+                            url: "/api/exRelation/lifeEduStudent/instructor/updateIsPassed",
+                            method: "PUT",
+                            data: { enrollmentId, isPassed },
+                            success: function () {
+                                console.log(`저장 완료: studentId=${studentId}, enroll=${enrollmentId}, isPassed=${isPassed}`);
+                            },
+                            error: function () {
+                                alert(`저장 실패: studentId=${studentId}, enroll=${enrollmentId}, isPassed=${isPassed}`);
+                            }
+                        });
+                    });
+                    alert("저장 요청이 완료되었습니다.");
+                });
+            </script>
+            </div>
+            
+        </div>
+    </div>
+
+</body>
+</html>

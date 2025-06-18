@@ -1,23 +1,44 @@
 package com.choongang.univ.barrierfree.linku.service;
 
+import java.io.ByteArrayInputStream;
+import java.io.File;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
+import java.util.Date;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.choongang.univ.barrierfree.linku.dto.LinkuArticleDto;
+import com.choongang.univ.barrierfree.linku.dto.LinkuCategoryDto;
 import com.choongang.univ.barrierfree.linku.dto.LinkuCommentDto;
+import com.choongang.univ.barrierfree.linku.dto.LinkuFileArticleDto;
+import com.choongang.univ.barrierfree.linku.dto.LinkuNoticeDto;
 import com.choongang.univ.barrierfree.linku.dto.LinkuStudentDto;
 import com.choongang.univ.barrierfree.linku.mapper.LinkuSqlMapper;
 import com.choongang.univ.barrierfree.register.dto.BfRegisterDisabilityInfoDto;
 import com.choongang.univ.barrierfree.register.mapper.BarrierfreeRegisterSqlMapper;
+import com.choongang.univ.portal.dto.StudentDto;
+
+import jakarta.servlet.http.HttpSession;
+import net.coobird.thumbnailator.Thumbnails;
 
 @Service
 public class LinkuServiceImpl {
+
+    // 파일 업로드
+    @Autowired
+    @Qualifier("fileRootPath")
+    private String fileRootPath;
+
+
 
     @Autowired
     private LinkuSqlMapper linkuSqlMapper;
@@ -102,10 +123,15 @@ public class LinkuServiceImpl {
 
         linkuSqlMapper.increaseReadCount(id);
 
+        // ✅ 첨부 이미지 리스트도 같이 가져오기
+        List<LinkuFileArticleDto> fileList = linkuSqlMapper.getLinkuFileArticleByArticleId(id);
+
         LinkuArticleDto linkuArticleDto = linkuSqlMapper.findLinkuArticleDto(id);
         LinkuStudentDto linkuStudentDto = linkuSqlMapper.findStudentById(linkuArticleDto.getLinkuStudentId());
         map.put("linkuArticleDto", linkuArticleDto);
         map.put("linkuStudentDto", linkuStudentDto);
+        map.put("fileList", fileList);
+
         return map;
     }
 
@@ -241,36 +267,211 @@ public class LinkuServiceImpl {
         }
 
         // 전체 게시글 수 반환
-public int getTotalArticleCount() {
-    return linkuSqlMapper.getTotalArticleCount();
-}
+        public int getTotalArticleCount() {
+            return linkuSqlMapper.getTotalArticleCount();
+        }
 
-// 페이징 처리된 게시글 목록 반환
-public List<Map<String, Object>> getArticleListByPaging(int page, int pageSize) {
+        // 페이징 처리된 게시글 목록 반환
+        public List<Map<String, Object>> getArticleListByPaging(int page, int pageSize) {
+            int offset = (page - 1) * pageSize;
+
+            List<LinkuArticleDto> articles = linkuSqlMapper.findArticlesByPaging(offset, pageSize);
+
+            List<Map<String, Object>> dataListP = new ArrayList<>();
+
+            for (LinkuArticleDto linkuArticleDto : articles) {
+                Map<String, Object> map = new HashMap<>();
+                LinkuStudentDto linkuStudentDto = linkuSqlMapper.findStudentById(linkuArticleDto.getLinkuStudentId());
+                int commentCount = linkuSqlMapper.getCommentCountByArticleId(linkuArticleDto.getId());
+                int articleCount = linkuSqlMapper.getArticleLikeCountByArticleId(linkuArticleDto.getId());
+
+                map.put("linkuStudentDto", linkuStudentDto);
+                map.put("linkuArticleDto", linkuArticleDto);
+                map.put("commentCount", commentCount);
+                map.put("articleCount", articleCount);
+
+                dataListP.add(map);
+            }
+
+            return dataListP;
+        }
+
+        public void registerLinkuNotice(LinkuNoticeDto noticeDto) {
+            linkuSqlMapper.insertLinkuNotice(noticeDto);
+        }
+
+        public List<LinkuNoticeDto> getAllLinkuNotices() {
+            return linkuSqlMapper.findAllLinkuNotices();
+        }
+
+        public LinkuNoticeDto getNoticeById(int id) {
+            return linkuSqlMapper.findNoticeById(id);
+        }
+
+        public void NoticeReadCount (int id) {
+            linkuSqlMapper.increaseNoticeReadCount(id);
+        }
+
+        public List<Map<String, Object>> getArticlesByCategoryPaging(int categoryId, int page, int pageSize, String sort) {
     int offset = (page - 1) * pageSize;
 
-    List<LinkuArticleDto> articles = linkuSqlMapper.findArticlesByPaging(offset, pageSize);
+    List<LinkuArticleDto> articles = linkuSqlMapper.findArticlesByCategoryPaging(categoryId, offset, pageSize, sort);
 
-    List<Map<String, Object>> dataListP = new ArrayList<>();
-
-    for (LinkuArticleDto linkuArticleDto : articles) {
+    List<Map<String, Object>> dataList = new ArrayList<>();
+    for (LinkuArticleDto article : articles) {
         Map<String, Object> map = new HashMap<>();
-        LinkuStudentDto linkuStudentDto = linkuSqlMapper.findStudentById(linkuArticleDto.getLinkuStudentId());
-        int commentCount = linkuSqlMapper.getCommentCountByArticleId(linkuArticleDto.getId());
-        int articleCount = linkuSqlMapper.getArticleLikeCountByArticleId(linkuArticleDto.getId());
+        LinkuStudentDto student = linkuSqlMapper.findStudentById(article.getLinkuStudentId());
+        int commentCount = linkuSqlMapper.getCommentCountByArticleId(article.getId());
+        int articleCount = linkuSqlMapper.getArticleLikeCountByArticleId(article.getId());
 
-        map.put("linkuStudentDto", linkuStudentDto);
-        map.put("linkuArticleDto", linkuArticleDto);
+        map.put("linkuStudentDto", student);
+        map.put("linkuArticleDto", article);
+        map.put("commentCount", commentCount);
+        map.put("articleCount", articleCount);
+        dataList.add(map);
+    }
+    return dataList;
+    }
+
+    public List<Map<String, Object>> getTop3PopularArticlesByCategory(int categoryId) {
+        List<LinkuArticleDto> topArticles = linkuSqlMapper.findTop3PopularArticlesByCategory(categoryId);
+        List<Map<String, Object>> dataList = new ArrayList<>();
+        for (LinkuArticleDto article : topArticles) {
+            Map<String, Object> map = new HashMap<>();
+            LinkuStudentDto student = linkuSqlMapper.findStudentById(article.getLinkuStudentId());
+            int commentCount = linkuSqlMapper.getCommentCountByArticleId(article.getId());
+            int articleCount = linkuSqlMapper.getArticleLikeCountByArticleId(article.getId());
+
+            map.put("linkuStudentDto", student);
+            map.put("linkuArticleDto", article);
+            map.put("commentCount", commentCount);
+            map.put("articleCount", articleCount);
+            dataList.add(map);
+    }
+    return dataList;
+    }
+
+    public int getTotalArticleCountByCategory(int categoryId) {
+        return linkuSqlMapper.getTotalArticleCountByCategory(categoryId);
+    }
+
+    public List<LinkuCategoryDto> getAllCategories() {
+        return linkuSqlMapper.selectAllCategory();
+    }
+
+    public Map<String, String> saveImageWithThumbnail(MultipartFile uploadFile) {
+
+        String originalFilename = uploadFile.getOriginalFilename();
+    
+        String uuid = UUID.randomUUID().toString();
+        long currentTime = System.currentTimeMillis();
+        String filename = uuid + "_" + currentTime;
+    
+        String ext = originalFilename.substring(originalFilename.lastIndexOf("."));
+        filename += ext;
+    
+        // 저장 경로 : 원본
+        String todayPath = new SimpleDateFormat("yyyy/MM/dd/").format(new Date());
+        String saveDirPath = fileRootPath + todayPath;
+    
+        File saveDir = new File(saveDirPath);
+        if (!saveDir.exists()) {
+            saveDir.mkdirs();
+        }
+    
+        // 원본 저장
+        String originalFullPath = saveDirPath + filename;
+    
+        try {
+            ByteArrayInputStream inputStream = new ByteArrayInputStream(uploadFile.getBytes());
+            Thumbnails.of(inputStream)
+                      .scale(1.0)
+                      .toFile(originalFullPath);
+    
+            // 썸네일 저장 경로: 별도 폴더
+            String thumbDirPath = saveDirPath + "thumb/";
+            File thumbDir = new File(thumbDirPath);
+            if (!thumbDir.exists()) {
+                thumbDir.mkdirs();
+            }
+    
+            String thumbFullPath = thumbDirPath + filename;
+    
+            ByteArrayInputStream thumbInputStream = new ByteArrayInputStream(uploadFile.getBytes());
+            Thumbnails.of(thumbInputStream)
+                      .size(200, 200)  // 썸네일 크기 조절 예시
+                      .toFile(thumbFullPath);
+    
+            // ✅ 원본 경로, 썸네일 경로 반환 (DB 저장용 상대경로)
+            Map<String, String> resultMap = new HashMap<>();
+            resultMap.put("original", todayPath + filename);
+            resultMap.put("thumb", todayPath + "thumb/" + filename);
+    
+            return resultMap;
+    
+        } catch (Exception e) {
+            e.printStackTrace();
+            throw new RuntimeException("파일 업로드 실패!");
+        }
+    }
+
+    public void saveLinkuFileArticle(LinkuFileArticleDto fileArticleDto) {
+    linkuSqlMapper.insertLinkuFileArticle(fileArticleDto);
+    }
+
+    public List<Map<String, Object>> getMyFavoritesArticles(HttpSession session) {
+
+    // 세션에서 LinkuStudentDto 먼저 꺼내기
+    LinkuStudentDto linkuStudentInfo = (LinkuStudentDto) session.getAttribute("linkuStudentInfo");
+    // 없으면 StudentDto 로 다시 찾아서 세션에 세팅
+    if (linkuStudentInfo == null) {
+        StudentDto studentDto = (StudentDto) session.getAttribute("studentLoginInfo");
+        if (studentDto != null) {
+            linkuStudentInfo = getByDsStudentId(studentDto.getId());
+            session.setAttribute("linkuStudentInfo", linkuStudentInfo);
+        }
+    }
+    System.out.println("linkuStudentInfo: " + linkuStudentInfo);
+    if (linkuStudentInfo == null) {
+        return new ArrayList<>(); // 로그인 안된 경우
+    }
+
+     // ✅ 핵심: dsStudentId 를 사용해야 함
+     int dsStudentId = linkuStudentInfo.getDsStudentId();
+
+
+    // 좋아요한 글 조회
+    List<LinkuArticleDto> likedArticles = linkuSqlMapper.findLikedArticlesByStudentId(dsStudentId);
+    List<Map<String, Object>> dataList = new ArrayList<>();
+
+    for (LinkuArticleDto article : likedArticles) {
+        Map<String, Object> map = new HashMap<>();
+        LinkuStudentDto student = linkuSqlMapper.findStudentById(article.getLinkuStudentId());
+        int commentCount = linkuSqlMapper.getCommentCountByArticleId(article.getId());
+        int articleCount = linkuSqlMapper.getArticleLikeCountByArticleId(article.getId());
+
+        map.put("linkuStudentDto", student);
+        map.put("linkuArticleDto", article);
         map.put("commentCount", commentCount);
         map.put("articleCount", articleCount);
 
-        dataListP.add(map);
+        dataList.add(map);
     }
 
-    return dataListP;
-}
+    return dataList;
+    }
 
-        
+    public List<LinkuFileArticleDto> getAllLinkuPictures() {
+        return linkuSqlMapper.selectAllLinkuPictures();
+    }
+
+    public int getTotalLinkuPicturesCount() {
+        return linkuSqlMapper.getTotalLinkuPicturesCount();
+    }
+
+    public List<LinkuFileArticleDto> getLinkuPicturesByPaging(int offset, int pageSize) {
+        return linkuSqlMapper.selectLinkuPicturesByPaging(offset, pageSize);
+    }
 
 }
 

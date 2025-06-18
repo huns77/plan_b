@@ -1,6 +1,7 @@
 package com.choongang.univ.job.career.service;
 
 import java.sql.Timestamp;
+import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -41,7 +42,60 @@ public class JobCareerStudentServiceImpl {
 
     // 학생의 모든 이력서 가져오기
     public List<JobCareerResumeDto> findResumeListByStudentId(int studentId) {
+        // System.out.println(jobCareerStudentMapper.findResumeListByStudentId(studentId));
         return jobCareerStudentMapper.findResumeListByStudentId(studentId);
+    }
+
+    // 학생이 지원한 모든 내역 가져오기
+    public List<Map<String,Object>> findApplicationByStudentId(int studentId) {
+        List<Map<String, Object>> applicationList = jobCareerStudentMapper.findApplicationByStudentId(studentId);
+
+        // 현재 날짜
+        LocalDate currentDate = LocalDate.now();
+
+        for (Map<String, Object> application : applicationList) {
+            // major_cate_name > middle_cate_name
+            String majorCateName = (String) application.get("major_cate_name");
+            application.put("middle_cate_name", majorCateName);
+
+            // is_read 값 변경 (Y -> 열람, N -> 미열람)
+            String isRead = (String) application.get("is_read");
+            if ("Y".equals(isRead)) {
+                application.put("is_read", "열람");
+            } else if ("N".equals(isRead)) {
+                application.put("is_read", "미열람");
+            }
+
+            // 공고 진행상태 (apply_deadline 비교)
+            String applyDeadline = (String) application.get("apply_deadline");
+            LocalDate deadline = LocalDate.parse(applyDeadline); // apply_deadline을 LocalDate로 변환
+            if (currentDate.isAfter(deadline)) {
+                application.put("recruitment_status", "마감");
+            } else {
+                String isEnd = (String) application.get("is_end");
+                if ("Y".equals(isEnd)) {
+                    application.put("recruitment_status", "마감");
+                } else {
+                    application.put("recruitment_status", "진행중");
+                }
+            }
+
+            // 서류합격여부 (is_resume_pass)
+            String applyResult = (String) application.get("apply_result");
+            if ("서류합격".equals(applyResult)) {
+                application.put("is_resume_pass", "서류합격");
+            } else if ("불합격".equals(applyResult)) {
+                application.put("is_resume_pass", "불합격");
+            } else if ("지원완료".equals(applyResult)) {
+                if (currentDate.isBefore(deadline)) {
+                    application.put("is_resume_pass", "지원완료");
+                } else {
+                    application.put("is_resume_pass", "불합격");
+                }
+            }
+        }
+
+        return applicationList;
     }
 
     public JobCareerResumeDto findResumeById(int resumeId) {
@@ -74,7 +128,7 @@ public class JobCareerStudentServiceImpl {
                 map.put("job_category_full_name", major +  " > " + middle );
             }
         }
-        System.out.println(list);
+        // System.out.println(list);
 
         return list;
     }
@@ -95,6 +149,7 @@ public class JobCareerStudentServiceImpl {
         JobCareerRecruitmentPostingDto recruitmentDto = jobCareerStudentMapper.findRecruitmetById(recruitmentId);
 
         String resumeTitle = resumeDto.getTitle();
+        String resumePersonName = resumeDto.getName();
         String recruitmentTitle = recruitmentDto.getTitle();
 
         resultMap.put("resumeTitle", shorten(resumeTitle));
@@ -120,6 +175,11 @@ public class JobCareerStudentServiceImpl {
     // 특정 공고 상세 조회
     public Map<String,Object> findRecruitmentDetailInfoById(int recruitmentId) {
         return jobCareerStudentMapper.findRecruitmentDetailInfoById(recruitmentId);
+    }
+
+    // 조회수 증가
+    public void plusReadCount(int recruitmentId) {
+        jobCareerStudentMapper.plusReadCount(recruitmentId);
     }
 
 

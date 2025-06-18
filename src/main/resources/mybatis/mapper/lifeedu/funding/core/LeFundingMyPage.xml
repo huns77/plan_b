@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.choongang.univ.lifeedu.funding.mapper.LeFundingMyPageMapper">
+
+    <!-- 🔍 마이페이지 - 학생 기본 정보 조회 (relation_id로 조회) -->
+    <select id="selectStudentByRelationId" resultType="com.choongang.univ.lifeedu.edu.dto.LeStudentDto">
+        SELECT * FROM le_student
+        WHERE relation_id = #{relationId}
+    </select>
+    
+    <!-- 🔍 마이페이지 - 내가 제안한 펀딩 -->
+    <select id="selectProposedFundingList" resultType="com.choongang.univ.lifeedu.funding.dto.LeFundingDto">
+        SELECT f.*
+        FROM le_funding f
+        JOIN le_student s ON f.student_id = s.id
+        WHERE s.relation_id = #{relationId}
+    </select>
+    
+    <!-- 🔍 마이페이지 - 내가 참여한 펀딩 -->
+    <select id="selectParticipatedFundingList" resultType="com.choongang.univ.lifeedu.funding.dto.LeFundingDto">
+        SELECT f.*
+        FROM le_funding f
+        JOIN le_funding_participants p ON f.id = p.funding_id
+        JOIN le_student s ON p.student_id = s.id
+        WHERE s.relation_id = #{relationId}
+    </select>
+    
+    <!-- 🔍 마이페이지 - 알림 신청한 펀딩 -->
+    <select id="selectSubscribedFundingList" resultType="com.choongang.univ.lifeedu.funding.dto.LeFundingDto">
+        SELECT f.*
+        FROM le_funding f
+        JOIN le_funding_alarm_subscriptions s ON f.id = s.funding_id
+        JOIN le_student st ON s.student_id = st.id
+        WHERE st.relation_id = #{relationId}
+    </select>
+    
+    <!-- 🔍 마이페이지 - 알림 발송 내역 -->
+    <select id="selectFundingAlarmLogs" resultType="map">
+        SELECT f.title, l.type, l.sent_at, l.is_read
+        FROM le_funding_alarm_log l
+        JOIN le_funding_alarm_send s ON l.send_id = s.id
+        JOIN le_funding f ON s.funding_id = f.id
+        JOIN le_student st ON l.student_id = st.id
+        WHERE st.relation_id = #{relationId}
+        ORDER BY l.sent_at DESC
+    </select>
+    
+    <!-- 🔍 마이페이지 - 내가 작성한 응원 댓글 -->
+    <select id="selectMyFundingComments" resultType="map">
+        SELECT f.title, c.content, c.created_at
+        FROM le_funding_comments c
+        JOIN le_funding f ON c.funding_id = f.id
+        JOIN le_student st ON c.student_id = st.id
+        WHERE st.relation_id = #{relationId}
+        ORDER BY c.created_at DESC
+    </select>
+    
+    <!-- 🔍 마이페이지 - 내가 작성한 Q&A -->
+    <select id="selectMyFundingQna" resultType="map">
+        SELECT f.title, q.question, q.created_at
+        FROM le_funding_qna q
+        JOIN le_funding f ON q.funding_id = f.id
+        JOIN le_student st ON q.student_id = st.id
+        WHERE st.relation_id = #{relationId}
+        ORDER BY q.created_at DESC
+    </select>
+</mapper>

@@ -41,15 +41,20 @@ public class JobReserveStudentController {
         JobBuildingDto jobBuildingDto = jobReserveService.getBuildingDtoService(buildingId);
         int collegeId = jobBuildingDto.getCollegeId();
         String collegeName = jobReserveService.getCollegeNameService(collegeId);
+        List<String> imgList = jobReserveService.getImgLinkService(roomId);
         model.addAttribute("collegeName", collegeName);
         model.addAttribute("jobBuildingDto", jobBuildingDto);
         model.addAttribute("jobRoomDto", jobRoomDto);
+        model.addAttribute("imgList", imgList);
 
         return "job/reserve/student/reservePage";
     }
     
-
-
+    @RequestMapping("myPage")
+    public String myPage(){
+        return "job/reserve/student/myPage";
+    }
+    
 
     // 예약 등록 페이지  - test용도
     @RequestMapping("bookingPage")
@@ -57,7 +62,10 @@ public class JobReserveStudentController {
         return "job/reserve/student/bookingPage";
     }
 
-
+    @RequestMapping("reserveSurvey")
+    public String reserveSurvey(){
+        return "job/reserve/student/reserveSurvey"; 
+    }
 
 
 }

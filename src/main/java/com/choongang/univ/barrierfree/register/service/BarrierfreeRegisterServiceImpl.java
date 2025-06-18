@@ -1,35 +1,46 @@
 package com.choongang.univ.barrierfree.register.service;
 
 import java.io.File;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.HashMap;
+
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-import org.apache.ibatis.annotations.Param;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.web.multipart.MultipartFile;
 
+import org.springframework.web.multipart.MultipartFile;
+import com.choongang.univ.barrierfree.community.feedback.service.BarrierfreeFeedbackServiceImpl;
 import com.choongang.univ.barrierfree.register.dto.BfRegisterAskHelperDto;
 import com.choongang.univ.barrierfree.register.dto.BfRegisterDisabilityInfoDto;
 import com.choongang.univ.barrierfree.register.dto.BfRegisterDisabilityStudentDto;
 import com.choongang.univ.barrierfree.register.dto.BfRegisterHelperMatchingDto;
 import com.choongang.univ.barrierfree.register.dto.BfRegisterHelperStatusDto;
 import com.choongang.univ.barrierfree.register.dto.BfRegisterHelperStudentDto;
+import com.choongang.univ.barrierfree.register.dto.BfRegisterMatchingAfterDto;
 import com.choongang.univ.barrierfree.register.dto.BfRegisterMatchingCancelDto;
 import com.choongang.univ.barrierfree.register.dto.BfRegisterMatchingInfoDto;
+import com.choongang.univ.barrierfree.register.dto.BfRegisterWeekScheduleDto;
 import com.choongang.univ.barrierfree.register.mapper.BarrierfreeRegisterSqlMapper;
 import com.choongang.univ.portal.dto.SemesterDto;
-import com.choongang.univ.portal.dto.StudentDto;
+
 
 @Service
 public class BarrierfreeRegisterServiceImpl {
 
+    private final BarrierfreeFeedbackServiceImpl barrierfreeFeedbackServiceImpl;
+
     @Autowired
     private BarrierfreeRegisterSqlMapper barrierfreeRegisterSqlMapper;
+
+    
+
+    BarrierfreeRegisterServiceImpl(BarrierfreeFeedbackServiceImpl barrierfreeFeedbackServiceImpl) {
+        this.barrierfreeFeedbackServiceImpl = barrierfreeFeedbackServiceImpl;
+    }
 
     // 학생 등록
     public void disabilityStudentRegister(BfRegisterDisabilityStudentDto disabilityStudentDto){
@@ -201,6 +212,111 @@ public class BarrierfreeRegisterServiceImpl {
     public List<Map<String, Object>> getNowHelperList(){
         return barrierfreeRegisterSqlMapper.nowHelperList();
     }
+
+    // 매칭 취소 사유 보는 모달
+    public Map<String, Object> forCancel(int matchingId){
+        return barrierfreeRegisterSqlMapper.forCancelModalMap(matchingId);
+    }
+
+    // 후기 보는 모달
+    public Map<String, Object> forAfter(int matchingId){
+        return barrierfreeRegisterSqlMapper.forAfterModalMap(matchingId);
+    }
+
+    // 매칭 id로 매칭 기본정보만
+    public BfRegisterHelperMatchingDto getMatchingInfoById(int id){
+        return barrierfreeRegisterSqlMapper.findMatchingInfoById(id);
+    }
+
+    // 매칭 id로 장애학생, 도우미학생 정보만
+    public Map<String, Object> getMatchingDetailById(int matchingId){
+        return barrierfreeRegisterSqlMapper.findMatchingDetailById(matchingId);
+    }
+
+    // 활동 후기 보는 모달
+    public Map<String, Object> forCheckInfo(int matchingId, int weekId){
+        return barrierfreeRegisterSqlMapper.forCheckModalMap(matchingId, weekId);
+    }
+
+    // 기본적으로 후기 등록할때 쓰는 것
+    public void presentRegister(int matchingId, int weekId){
+        barrierfreeRegisterSqlMapper.createPresent(matchingId, weekId);
+
+    }
+
+    // 이상 있을 때
+    public void updateHelperPresent(BfRegisterHelperStatusDto helperStatusDto){
+        barrierfreeRegisterSqlMapper.changeHelperPresent(helperStatusDto);
+    }
+
+    // 이건 한 학기 끝나고 종합 후기 쓸때
+    public void matchingAfter(BfRegisterMatchingAfterDto afterDto){
+        barrierfreeRegisterSqlMapper.insertMatchingAfter(afterDto);
+    }
+
+    // 얘가 학기 끝나고 후기 썼는지 안썼는지 알기 위함
+    public boolean doesReviewExist(int matchingId) {
+        return barrierfreeRegisterSqlMapper.checkMatchingAfterExists(matchingId) > 0;
+    }
+
+    // 학기id로 학기 끝나는 날을 구해보자
+    public LocalDate getSemesterEndDateById(int id){
+        return barrierfreeRegisterSqlMapper.findSemesterEndDateById(id);
+    }
+
+    // 현재를 기준으로 학기id를 가져온다
+    public Integer getCurrentSemesterId(LocalDate today) {
+        return barrierfreeRegisterSqlMapper.findCurrentSemesterId(today);
+    }
+
+    // 학기 끝나고 매칭 상태 변경을 위함
+    public void updateMatchingBySemesterId(int id){
+        barrierfreeRegisterSqlMapper.changeMatchingBySemesterId(id);
+    }
+
+
+
+    // 주차 등록을 위한 gpt와의 협업
+
+    public void registerWeekSchedule(BfRegisterWeekScheduleDto dto) {
+        System.out.println("받은 DTO: " + dto);
+        LocalDate semesterStart = barrierfreeRegisterSqlMapper.selectSemesterStartDateById(dto.getSemesterId());
+        System.out.println("학기 시작일: " + semesterStart);
+        dto.calculateWeekNum(semesterStart);
+        System.out.println("계산 후 DTO: " + dto);
+        barrierfreeRegisterSqlMapper.insertWeekSchedule(dto);
+        System.out.println("insert 완료");
+    }
+
+    public void registerAllWeekSchedules(int semesterId) {
+        LocalDate semesterStart = barrierfreeRegisterSqlMapper.selectSemesterStartDateById(semesterId);
+        int totalWeeks = 16; // 필요한 주차 수
+
+        for (int i = 0; i < totalWeeks; i++) {
+            BfRegisterWeekScheduleDto dto = new BfRegisterWeekScheduleDto();
+            dto.setSemesterId(semesterId);
+            dto.setStartDate(semesterStart.plusWeeks(i));
+            dto.setEndDate(semesterStart.plusWeeks(i).plusDays(6));
+            dto.calculateWeekNum(semesterStart);
+            barrierfreeRegisterSqlMapper.insertWeekSchedule(dto); 
+        }
+    }
+
+    // 날짜 중복등록 방지용
+    public int countWeekSchedules(int semesterId){
+        return barrierfreeRegisterSqlMapper.countWeekSchedulesBySemesterId(semesterId);
+    }
+
+    // 매칭 페이지용 표
+    public List<Map<String, Object>> getHelperStatusByMatchingId(int matchingId){
+        return barrierfreeRegisterSqlMapper.findHelperStatusByMatchingId(matchingId);
+    }
+
+    // 진짜 뭐하는 짓이냐 세션id로 매칭 아이디 찾을라고
+    public int getMatchingIdByStdId(int findStdId){
+        return barrierfreeRegisterSqlMapper.findMatchingIdByStdId(findStdId);
+    }
+
 
 
 

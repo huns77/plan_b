@@ -7,33 +7,32 @@
             integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link href="https://cdn.jsdelivr.net/npm/spoqa-han-sans@2.1.2/css/SpoqaHanSansNeo.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/job/public/css/job.css}" />
 
-    <title>취창업센터 관리자</title>
+    <title>취창업센터</title>
 
     <style>
         /* 다른 센터랑 위화감 들어서 폰트 부분은 일단 주석 처리 */
         /* body {
             font-family: 'Spoqa Han Sans Neo', 'sans-serif';
         } */
-
     </style>
 </head>
 <body>
+    <!-- 이거는 학생 액터쪽 기본 코드 -->
+    <div class="container-fluid d-flex flex-column min-vh-100" style="padding:0;">
 
-    <!-- 이거는 센터 관리자 액터쪽 기본 코드 -->
-    <div class="container-fluid d-flex flex-column min-vh-100" style="width: 1440px; margin: 0 auto;">
-
-        <!-- 센터 관리자 액터쪽 상단 네비게이션 -->
+        <!-- Topbar -->
         <div th:replace="~{job/admin/common/jobAdminTopNavi::jobAdminTopNavi}"></div>
 
         <!-- Body -->
-        <div class="row">
-            <div class="col-2 ps-0" style="width: 16rem;">
-                <div th:replace="~{job/admin/common/jobAdminSideBar::jobAdminSideBar}"></div>
-            </div>
+        <div class="row mx-auto" style="width: 1440px;">
+            <!-- 사이드바는 col-2 잡혀있음 -->
+            <div th:replace="~{job/admin/common/jobAdminSideBar::jobAdminSideBar}"></div>                         
             <div class="col">
-
-                <div class="row mb-4">
+                <!-- 내부에 코드 작성 -->
+                <!-- row 잡았는데 이상하면 mx-auto쓰세요 -->
+                                 <div class="row mb-4">
                     <div class="col">
                         <span class="fw-bold font-2">센터관리자 페이지의 제목</span>
                     </div>
@@ -42,7 +41,6 @@
                 <!-- 여기가 우리 센터 관리자 페이지들 내용 들어갈 곳 -->
                 <!-- row 안에 col 구조 꼭 유지해주세요 -->
                     <div class="container mt-5">
-
                         <h3 class="mb-4"><i class="bi bi-file-earmark-text"></i> 상담 상세 보기</h3>
 
                         <div class="mb-3">
@@ -60,9 +58,9 @@
 
                         <h5><i class="bi bi-journal-text"></i> 설문 응답</h5>
                         <div class="mb-3">
-                            <p><strong>Q1. 가장 필요한 것?</strong> → <span th:text="${answers[0].content}"></span></p>
-                            <p><strong>Q2. 원하는 상담 방식?</strong> → <span th:text="${answers[1].content}"></span></p>
-                            <p><strong>Q3. 상담에서 기대하는 바?</strong> → <span th:text="${answers[2].content}"></span></p>
+                            <p><strong>Q1. 가장 필요한 것?</strong> → <span th:text="${consult.interestJob}"></span></p>
+                            <p><strong>Q2. 원하는 상담 방식?</strong> → <span th:text="${consult.jobReadyState}"></span></p>
+                            <p><strong>Q3. 상담에서 기대하는 바?</strong> → <span th:text="${consult.counselExpectation}"></span></p>
                         </div>
 
                         <hr>
@@ -73,24 +71,44 @@
                         </div>
 
                         <div class="d-flex gap-2">
-                            <button class="btn btn-primary">승인</button>
-                            <button class="btn btn-secondary">반려</button>
+                            <form method="post" action="/job/consult/admin/approveConsult">
+                                <input type="hidden" name="requestId" th:value="${consult.id}">
+                                <button type="submit" class="btn btn-primary">승인</button>
+                            </form>
+
+                            <!--반려-->
+                            <button type="button" class="btn btn-secondary" data-bs-toggle="modal" data-bs-target="#rejectModal">
+                                반려
+                            </button>
                             <a href="/job/consult/admin/consultList" class="btn btn-dark">목록으로 돌아가기</a>
                         </div>
 
+                        <!--반려모달-->
+                        <div class="modal fade" id="rejectModal" tabindex="-1" aria-labelledby="rejectModalLabel" aria-hidden="true">
+                            <div class="modal-dialog">
+                                <form method="post" action="/job/consult/admin/rejectConsult">
+                                    <input type="hidden" name="requestId" th:value="${consult.id}" />
+                                    <input type="hidden" name="newState" value="반려" />
+                                    <div class="modal-content">
+                                        <div class="modal-header">
+                                            <h5 class="modal-title" id="rejectModalLabel">반려 사유 입력</h5>
+                                        </div>
+                                        <div class="modal-body">
+                                            <textarea class="form-control" name="counselorComment" rows="4" placeholder="사유를 입력하세요."></textarea>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="submit" class="btn btn-danger">반려 처리</button>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
                     </div>
-
-
-
-
-
-
             </div>
         </div>
-
         <!-- 각 센터 관리자는 푸터 없음 -->
-
     </div>
+
 
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"

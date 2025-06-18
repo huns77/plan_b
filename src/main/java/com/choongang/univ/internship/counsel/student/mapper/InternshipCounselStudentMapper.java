@@ -6,7 +6,11 @@ import org.apache.ibatis.annotations.Mapper;
 
 import com.choongang.univ.internship.counsel.dto.InternshipCounselChangeReasonDto;
 import com.choongang.univ.internship.counsel.dto.InternshipCounselDto;
+import com.choongang.univ.internship.counsel.dto.InternshipCounselReviewDto;
+import com.choongang.univ.internship.seminar.dto.InternshipSeminarDto;
+import com.choongang.univ.portal.dto.AdministrationDto;
 import com.choongang.univ.portal.dto.StudentDto;
+import com.choongang.univ.portal.dto.StudentEnrollSemester;
 
 @Mapper
 public interface InternshipCounselStudentMapper {
@@ -16,4 +20,10 @@ public interface InternshipCounselStudentMapper {
  public void updateCounsel(InternshipCounselDto internshipCounselDto);
  public void cancelCounsel(int counselId);
  public List<InternshipCounselDto> findWaitCounselByAdministratorId(int administratorId);
+ public List<InternshipCounselDto> findSuccessCounselByAdministratorId(int administratorId);
+ public double findGpa(int studentId);
+ public List<StudentDto> findallStudent();
+ public List<InternshipCounselDto>findCounselByAdminId(int administratorId);
+ public void registerReview(InternshipCounselReviewDto internshipCounselReviewDto);
+ public InternshipCounselReviewDto findCounselReviewByCounselId(int counselId);
 }

@@ -11,8 +11,11 @@ import org.springframework.stereotype.Service;
 
 import com.choongang.univ.barrierfree.consult.dto.CounselorDto;
 import com.choongang.univ.barrierfree.consult.dto.CounselorTypeDto;
+import com.choongang.univ.barrierfree.consult.dto.EducationDto;
+import com.choongang.univ.barrierfree.consult.dto.ExperienceDto;
 import com.choongang.univ.barrierfree.consult.dto.RealScheduleDto;
 import com.choongang.univ.barrierfree.consult.dto.ReservationDto;
+import com.choongang.univ.barrierfree.consult.dto.ReviewDto;
 import com.choongang.univ.barrierfree.consult.mapper.consultSqlMapper;
 
 @Service
@@ -20,6 +23,21 @@ public class consultStudentServiceImpl {
 
     @Autowired
     consultSqlMapper consultSqlMapper;
+
+    public Map<String, Object> getCounselor(int id) {
+        Map<String, Object> map = new HashMap<>();
+        CounselorDto counselorDto = consultSqlMapper.choseCounselor(id);
+        ExperienceDto experienceDto = consultSqlMapper.findCounselorExperience(id);
+        EducationDto educationDto = consultSqlMapper.findCounselorEdu(id);
+        CounselorTypeDto counselorTypeDto = consultSqlMapper.findTypeById(id);
+
+        map.put("counselorDto", counselorDto);
+        map.put("experienceDto", experienceDto);
+        map.put("educationDto", educationDto);
+        map.put("counselorTypeDto", counselorTypeDto);
+
+        return map;
+    }
 
     public List<Map<String, Object>> getScheduleByCounselorId(int counselorId) {
         List<Map<String, Object>> dataList = new ArrayList<>();
@@ -40,6 +58,7 @@ public class consultStudentServiceImpl {
             map.put("realScheduleDto", dto);
             map.put("counselorDto", counselorDto);
             map.put("counselorTypeDto", counselorTypeDto);
+
             dataList.add(map);
         }
 
@@ -65,39 +84,8 @@ public class consultStudentServiceImpl {
         return consultSqlMapper.reservationListById(registerDisabilityStudentId);
     }
 
-    // public List<Map<String, Object>> getReservationListByStudentId(int
-    // registerDisabilityStudentId) {
-    // List<Map<String, Object>> dataList = new ArrayList<>();
-    // List<ReservationDto> reservationDtoList =
-    // consultSqlMapper.reservationListById(registerDisabilityStudentId);
-
-    // for (ReservationDto reservationDto : reservationDtoList) {
-    // Map<String, Object> map = new HashMap<>();
-    // map.put("reservationDto", reservationDto);
-
-    // // 1. 실일정 가져오기
-    // RealScheduleDto realScheduleDto =
-    // consultSqlMapper.findRealScheduleById(reservationDto.getScheduleId());
-    // map.put("realScheduleDto", realScheduleDto);
-
-    // if (realScheduleDto != null) {
-    // int counselorId = realScheduleDto.getCounselorId();
-
-    // // 2. 상담사 정보들 가져오기
-    // CounselorDto counselorDto = consultSqlMapper.choseCounselor(counselorId);
-    // CounselorTypeDto counselorTypeDto = null;
-
-    // if (counselorDto != null) {
-    // counselorTypeDto =
-    // consultSqlMapper.findTypeById(counselorDto.getCounselorTypeId());
-    // }
-
-    // map.put("counselorDto", counselorDto);
-    // map.put("counselorTypeDto", counselorTypeDto);
-    // }
-
-    // dataList.add(map);
-    // }
-
-    // }
+    //리뷰
+    public void registerReivew(ReviewDto reviewDto){
+        consultSqlMapper.createReivew(reviewDto);
+    }
 }

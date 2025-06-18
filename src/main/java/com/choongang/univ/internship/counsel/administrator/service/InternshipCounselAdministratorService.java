@@ -6,8 +6,11 @@ import java.text.SimpleDateFormat;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.temporal.TemporalAdjusters;
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,10 +21,17 @@ import org.springframework.stereotype.Service;
 
 import com.choongang.univ.internship.counsel.administrator.mapper.InternshipCounselAdministratorMapper;
 import com.choongang.univ.internship.counsel.dto.InternshipChoiceCounselPlaceDto;
+import com.choongang.univ.internship.counsel.dto.InternshipCounselChangeReasonDto;
+import com.choongang.univ.internship.counsel.dto.InternshipCounselDto;
 import com.choongang.univ.internship.counsel.dto.InternshipCounselPlaceDto;
 import com.choongang.univ.internship.counsel.dto.InternshipCounselPlaceImageDto;
+import com.choongang.univ.internship.counsel.dto.InternshipCounselResultDto;
+import com.choongang.univ.internship.counsel.dto.InternshipCounselReviewDto;
 import com.choongang.univ.internship.counsel.dto.InternshipCounselScheduleDto;
 import com.choongang.univ.internship.counsel.dto.InternshipCounselTimeDto;
+import com.choongang.univ.internship.counsel.student.mapper.InternshipCounselStudentMapper;
+import com.choongang.univ.portal.dto.AdministrationDto;
+import com.choongang.univ.portal.dto.StudentDto;
 
 import net.coobird.thumbnailator.Thumbnails;
 
@@ -29,6 +39,8 @@ import net.coobird.thumbnailator.Thumbnails;
 public class InternshipCounselAdministratorService {
     @Autowired
     private InternshipCounselAdministratorMapper administratorMapper;
+    @Autowired
+    private InternshipCounselStudentMapper internshipCounselStudentMapper;
 
     @Autowired
     @Qualifier("fileRootPath")
@@ -71,6 +83,7 @@ public class InternshipCounselAdministratorService {
               internshipCounselTimeDto.setCounselScheduleId(e.getId());
               internshipCounselTimeDto.setCounselDate(date);
               internshipCounselTimeDto.setCounselTime(e.getRecurrenceTime());
+              internshipCounselTimeDto.setAdministratorId(e.getAdministratorId());
               administratorMapper.resisterCounselTime(internshipCounselTimeDto);
           }
         }
@@ -152,8 +165,8 @@ public class InternshipCounselAdministratorService {
     administratorMapper.deletePlace(id);
   }
 
-  public List<InternshipCounselPlaceDto> findCounselPlaceListService(){
-    List<InternshipCounselPlaceDto> counselPlaceList = administratorMapper.findCounselPlaceList();
+  public List<InternshipCounselPlaceDto> findCounselPlaceListService(int counselTimeId){
+    List<InternshipCounselPlaceDto> counselPlaceList = administratorMapper.findCounselPlaceList(counselTimeId);
     return counselPlaceList;
   }
 
@@ -164,4 +177,66 @@ public class InternshipCounselAdministratorService {
   public void updateCounselSuccessService(int counselId){
     administratorMapper.updateCounselSuccess(counselId);
   }
+
+  public void registerChoiceReasonService(InternshipCounselChangeReasonDto internshipCounselChangeReasonDto){
+    administratorMapper.registerChoiceReason(internshipCounselChangeReasonDto);
+    if(internshipCounselChangeReasonDto.getType().equals("취소")){
+      internshipCounselStudentMapper.cancelCounsel(internshipCounselChangeReasonDto.getCounselId());
+    }else{
+      
+    }
+  }
+
+  public List<Map<String,Object>> findSeminarService(int studentId){
+    List<Map<String,Object>> seminar = administratorMapper.findSeminar(studentId);
+    return seminar;
+  }
+
+  public List<Map<String,Object>> findIspService(int studentId){
+    List<Map<String,Object>> isp = administratorMapper.findIsp(studentId);
+    return isp;
+  }
+
+  public List<AdministrationDto> findCounselAdminListService(){
+    List<AdministrationDto> administrationDtos = administratorMapper.findcounselAdminList();
+    return administrationDtos;
+  }
+
+  public void updateCounselAdminAndAddressService(int counselId,int administratorId,int placeId){
+    administratorMapper.updateChoiceCounselPlaceByCounselId(counselId,placeId);
+    administratorMapper.updateIspCounselTimeByCounselId(counselId,administratorId);
+  }
+
+  public void registerResultAndUpdateProcessCompleteService(int counselId,String content){
+    administratorMapper.registerResult(counselId,content);
+    administratorMapper.updateProcessComplete(counselId);
+  }
+
+  public List<Map<String,Object>> findCancelCompleteCounselByAdminByAdminIdService(int administratorId){
+    List<Map<String,Object>> dataList = new ArrayList<>(); 
+        List<InternshipCounselDto> internshipCounselList = internshipCounselStudentMapper.findCounselByAdminId(administratorId);
+        
+       for(InternshipCounselDto e : internshipCounselList){
+        Map<String,Object> map = new HashMap<>();
+        InternshipCounselChangeReasonDto internshipCounselChangeReasonDto = administratorMapper.findCancelReasonByCancelId(e.getId());
+        InternshipCounselTimeDto internshipCounselTimeDto = administratorMapper.findCounselTimeByCounselTimeId(e.getCounselTimeId());
+        InternshipCounselPlaceDto internshipChoiceCounselPlaceDto = administratorMapper.findCounselPlaceByCounselId(e.getId());
+        StudentDto studentDto = internshipCounselStudentMapper.findStudentDtoByStudentId(e.getStudentId());
+        InternshipCounselResultDto internshipCounselResultDto = administratorMapper.findCounselResultByCounselId(e.getId());
+        map.put("cancel", internshipCounselChangeReasonDto);
+        map.put("time",internshipCounselTimeDto);
+        map.put("counsel", e);
+        map.put("student", studentDto);
+        map.put("place",internshipChoiceCounselPlaceDto);
+        map.put("result", internshipCounselResultDto);
+        dataList.add(map);
+
+       }
+       return dataList;
+  }
+
+  public List<InternshipCounselReviewDto> reviewListService(int administratorId){
+    return administratorMapper.reviewListByadministratorId(administratorId);
+  }
+  
 }

@@ -15,7 +15,6 @@ import com.choongang.univ.residence.main.dto.ResidenceRoomDto;
 import com.choongang.univ.residence.main.dto.ResidenceStudentDto;
 import com.choongang.univ.residence.rental.dto.residenceRentalItemCategoryDTO;
 import com.choongang.univ.residence.rental.dto.residenceRentalItemDTO;
-import com.choongang.univ.residence.rental.dto.residenceRentalItemImageDTO;
 import com.choongang.univ.residence.rental.service.residenceRentalService;
 
 import jakarta.servlet.http.HttpSession;
@@ -27,16 +26,29 @@ public class residenceStudentRentalRestController {
     private residenceRentalService residenceRentalService;
 
     @RequestMapping("renderAllItemList")
-    public List<Map<String, Object>> renderAllItemList(HttpSession session){
+    public List<Map<String, Object>> renderAllItemList(HttpSession session,
+        @RequestParam(value = "categoryId", required = false) Integer categoryId,
+        @RequestParam(value = "onlyAvailable", required = false, defaultValue = "false") boolean onlyAvailable
+    ){
         List<Map<String, Object>> mapList = new ArrayList<>();
         // 사진, 포인트, 상태, 사용 가능 시간
 
-        List<residenceRentalItemDTO> itemList = residenceRentalService.getAllItemList();
+        List<residenceRentalItemDTO> itemList;
+        if (categoryId != null) {
+            itemList = residenceRentalService.getRentalItemDtoListByBigCateId(categoryId);
+        } else {
+            itemList = residenceRentalService.getAllItemList();
+        }
+
         for(residenceRentalItemDTO item : itemList){
+            int availableQuantity = residenceRentalService.getAvailableCountByItemName(item.getName());
+        
+            if (onlyAvailable && availableQuantity == 0) continue;
+
             Map<String, Object> map = new HashMap<>();
             int itemQ = residenceRentalService.getAllItemQuantityByItemName(item.getName());
             String imgLink = residenceRentalService.getImageByItemId(item.getId());
-            int availableQuantity = residenceRentalService.getAvailableCountByItemName(item.getName());
+            availableQuantity = residenceRentalService.getAvailableCountByItemName(item.getName());
             map.put("availableQ", availableQuantity);
             map.put("itemQ", itemQ);
             map.put("imgLink", imgLink);
@@ -238,5 +250,30 @@ public class residenceStudentRentalRestController {
         }
     }
 
+    // 반납 신청
+    @RequestMapping("returnRentalItem")
+    public Map<String, Object> returnRentalItem(@RequestParam("applyId")int applyId){
+        Map<String, Object> map = new HashMap<>();
+        residenceRentalService.updateStatusToApplyReturnByApplyId(applyId);
+        map.put("result", "success");
+        return map;
+    }
+    // 반납 신청
+    @RequestMapping("cancleRental")
+    public Map<String, Object> cancleRental(@RequestParam("applyId")int applyId){
+        Map<String, Object> map = new HashMap<>();
+        residenceRentalService.cancleRental(applyId);
+        map.put("result", "success");
+        return map;
+    }
+
+    // 분실 신고
+    @RequestMapping("reportLostItem")
+    public Map<String, Object> reportLostItem(@RequestParam("applyId")int applyId){
+        Map<String, Object> map = new HashMap<>();
+        residenceRentalService.reportLostItem(applyId);
+        map.put("result", "success");
+        return map;
+    }
     
 }

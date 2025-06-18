@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.choongang.univ.internship.group.internal.mapper.InternalBoardSqlMapper">
+    
+<select id="findArticleByGroupId" resultType="com.choongang.univ.internship.group.dto.GroupPrivateBoardDto">
+    SELECT *
+      FROM isp_group_private_board
+     WHERE group_id = #{groupId}
+     ORDER BY created_at DESC
+</select>
+
+  <select id="findAll" resultType="com.choongang.univ.internship.group.dto.GroupPrivateBoardDto">
+      SELECT * FROM isp_group_private_board igb
+      ORDER BY igb.id DESC
+  </select>
+
+    <insert id="createGroupArticle" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO isp_group_private_board(group_id,student_id,title,content,created_at)
+        VALUES (#{groupId},#{studentId},#{title},#{content},#{createdAt})
+    </insert>
+
+  <select id="showCommentCountAtGroupList">
+      SELECT COUNT(*)                                                                                                              
+      FROM isp_group_private_board igb
+      WHERE igb.group_id = #{groupId}
+  </select>
+
+  <select id="findStudentById" resultType="com.choongang.univ.portal.dto.StudentDto">
+      SELECT * FROM student st
+      WHERE st.id = #{id}
+  </select>      
+
+  <update id="increaseReadCount">
+      UPDATE isp_group_private_board igb 
+      SET igb.read_count = igb.read_count + 1
+      WHERE igb.id = #{id}        
+  </update>  
+
+
+  <select id="findArticleById" resultType="com.choongang.univ.internship.group.dto.GroupPrivateBoardDto">
+      SELECT * FROM isp_group_private_board igb WHERE igb.id = #{id}
+  </select>    
+
+  <delete id="deleteGroupArticleById">
+    DELETE FROM isp_group_private_board WHERE id = #{id}
+  </delete>
+
+  <update id="updateGroupArticleById">
+    UPDATE isp_group_private_board igb 
+    SET igb.title = #{title}, igb.content = #{content}
+    WHERE igb.id = #{id}        
+  </update>        
+
+  <select id="findLatestPostsByGroupId" resultType="map">
+    SELECT gb.*, 
+           s.name AS writerName,
+           (SELECT COUNT(*) FROM isp_group_private_comment c WHERE c.group_private_board_id = gb.id) AS commentCount
+    FROM isp_group_private_board gb
+    JOIN student s ON gb.student_id = s.id
+    WHERE gb.group_id = #{groupId}
+    ORDER BY gb.created_at DESC
+    LIMIT 5
+  </select>
+
+
+</mapper>

@@ -130,6 +130,11 @@ public class consultServiceImpl {
         return map;
     }
 
+    //상담사 수정
+    public void updateCounselorById(CounselorDto counselorDto){
+        consultSqlMapper.updateCounselor(counselorDto);
+    }
+
     // 상담사 이름만
     public List<CounselorDto> getNameList() {
         return consultSqlMapper.selectName();
@@ -226,5 +231,13 @@ public class consultServiceImpl {
         }
 
         return dataList;
+    }
+
+    //관리자 전체 에약 리스트
+    public List<Map<String,Object>> getAllReservations(){
+        return consultSqlMapper.findReservationAll();
+    }
+    public List<Map<String,Object>> getReservationsByCounselor(int counselorId){
+        return consultSqlMapper.findReservationByCounselor(counselorId);
     }
 }

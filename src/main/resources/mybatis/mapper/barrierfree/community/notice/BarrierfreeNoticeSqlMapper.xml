@@ -3,14 +3,14 @@
 
 <mapper namespace="com.choongang.univ.barrierfree.community.notice.mapper.BarrierfreeNoticeSqlMapper">
 
-    <insert id="createNotice">
-        INSERT INTO fp_article(admin_id, title, content)
+    <insert id="createNotice" parameterType="com.choongang.univ.barrierfree.community.notice.dto.BarrierfreeNoticeDto" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO bf_notice(admin_id, title, content)
         VALUES (#{adminId}, #{title}, #{content})
     </insert>
 
     <update id="increasesReadCount">
         UPDATE bf_notice bn
-        SET bn.read_count = bn.read_count + 1
+        SET bn.read_count = bn.read_count + 1   
         WHERE bn.id = #{id}
     </update>
 
@@ -20,7 +20,7 @@
 
     <update id="updateNoticeById">
         UPDATE bf_notice bn
-        SET bn.title = #{title}, bn.content = #{content}
+        SET bn.title = #{title}, bn.content = #{content}, bn.is_top_notice = #{isTopNotice}
         WHERE bn.id = #{id}
     </update>
 
@@ -43,11 +43,19 @@
         LIMIT 1
     </select>
 
+    <!-- 상단 고정 게시글 -->
+    <select id="findTopNotices" resultType="com.choongang.univ.barrierfree.community.notice.dto.BarrierfreeNoticeDto">
+        SELECT *
+        FROM bf_notice
+        WHERE is_top_notice = 1
+        ORDER BY id DESC
+    </select>
+
     <!-- 검색 + 페이징 포함: 공지사항 목록 조회 -->
     <select id="findNoticeList" resultType="com.choongang.univ.barrierfree.community.notice.dto.BarrierfreeNoticeDto">
         SELECT *
         FROM bf_notice
-        WHERE 1 = 1
+        WHERE 1 = 1 AND is_top_notice = 0
 
         <if test="searchOption != null and searchWord != null and searchWord != ''">
             <choose>
@@ -108,5 +116,11 @@
         SELECT * FROM bf_notice_attachment
         WHERE notice_id = #{noticeId}
     </select>
+
+    <!-- 첨부파일 조회 -->
+<select id="findNoticeAttachmentsByNoticeId" resultType="com.choongang.univ.barrierfree.community.notice.dto.NoticeAttachmentDto">
+    SELECT * FROM bf_notice_attachment
+    WHERE notice_id = #{noticeId}
+</select>
 
 </mapper>

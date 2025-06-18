@@ -36,4 +36,24 @@
           AND student_id = #{studentId}
     </delete>
 
+<select id="findGroupsByStudentId" resultType="com.choongang.univ.internship.group.dto.GroupDto">
+    SELECT g.id,
+           g.group_name,
+           g.title,
+           g.created_at AS createdAt
+      FROM isp_group g
+      INNER JOIN isp_group_member gm ON g.id = gm.group_id
+     WHERE gm.student_id = #{studentId}
+     ORDER BY g.created_at DESC
+</select>
+
+<select id="findMembersByGroupId" resultType="map">
+    SELECT gm.*, s.name AS memberName
+    FROM isp_group_member gm
+    JOIN student s ON gm.student_id = s.id
+    WHERE gm.group_id = #{groupId}
+    ORDER BY gm.created_at ASC
+</select>
+
+
 </mapper>

@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/spoqa-han-sans@2.1.2/css/SpoqaHanSansNeo.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/job/public/css/job.css}" />
+
+    <title>취창업센터</title>
+</head>
+<body>
+<div class="container-fluid d-flex flex-column min-vh-100" style="padding:0;">
+
+    <!-- Topbar -->
+    <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
+
+    <!-- Body -->
+    <div class="row mx-auto" style="width: 1440px;">
+
+        <!-- 사이드바 , col-2 -->
+        <div th:replace="~{job/common/jobStudentSideBar::jobStudentSideBar}"></div>
+
+        <!-- 본문 col-10 -->
+        <div class="col py-5 px-4">
+
+            <span class="fw-bold font-2">이달의 프로그램 일정</span>
+
+            <!-- 접수 상태 필터 버튼 -->
+            <form method="get" action="/job/program/student/showStudentProgramListPage" id="filterForm">
+            <div class="mb-4 btn-group" role="group" aria-label="접수 상태 필터">
+                <input type="checkbox" class="btn-check" id="btn1" name="applyStatus" value="접수예정"
+                    th:checked="${applyStatusList != null and #lists.contains(applyStatusList, '접수예정')}">
+                <label class="btn btn-outline-warning" for="btn1">접수예정</label>
+
+                <input type="checkbox" class="btn-check" id="btn2" name="applyStatus" value="접수중"
+                    th:checked="${applyStatusList != null and #lists.contains(applyStatusList, '접수중')}">
+                <label class="btn btn-outline-success" for="btn2">접수중</label>
+
+                <input type="checkbox" class="btn-check" id="btn3" name="applyStatus" value="접수마감"
+                    th:checked="${applyStatusList != null and #lists.contains(applyStatusList, '접수마감')}">
+                <label class="btn btn-outline-secondary" for="btn3">접수마감</label>
+            </div>
+            </form>
+
+            <!-- 카테고리 필터 -->
+            <div class="mb-5">
+                <form method="get" action="/job/program/student/showStudentProgramListPage" id="categoryForm">
+                    <input type="hidden" name="category" id="selectedCategoryInput">
+
+                    <button type="submit"
+                            class="btn btn-sm me-2"
+                            th:classappend="${selectedCategory == '공기업'} ? 'btn-dark' : 'btn-outline-dark'"
+                            onclick="selectCategory('공기업')">공기업
+                    </button>
+
+                    <button type="submit"
+                            class="btn btn-sm me-2"
+                            th:classappend="${selectedCategory == '사기업'} ? 'btn-dark' : 'btn-outline-dark'"
+                            onclick="selectCategory('사기업')">사기업
+                    </button>
+
+                    <button type="submit"
+                            class="btn btn-sm me-2"
+                            th:classappend="${selectedCategory == '자격증'} ? 'btn-dark' : 'btn-outline-dark'"
+                            onclick="selectCategory('자격증')">자격증
+                    </button>
+
+                    <button type="submit"
+                            class="btn btn-sm me-2"
+                            th:classappend="${selectedCategory == '채용'} ? 'btn-dark' : 'btn-outline-dark'"
+                            onclick="selectCategory('채용')">채용
+                    </button>
+
+                    <button type="submit"
+                            class="btn btn-sm me-2"
+                            th:classappend="${selectedCategory == '창업'} ? 'btn-dark' : 'btn-outline-dark'"
+                            onclick="selectCategory('창업')">창업
+                    </button>
+
+                    <button type="submit"
+                            class="btn btn-sm me-2"
+                            th:classappend="${selectedCategory == '어학'} ? 'btn-dark' : 'btn-outline-dark'"
+                            onclick="selectCategory('어학')">어학
+                    </button>
+
+                </form>
+            </div>
+
+            <!-- 프로그램 카드 리스트 -->
+            <div class="row g-4 mt-4" th:if="${programList != null}">
+                <div class="col-12 col-sm-6 col-md-3" th:each="program : ${programList}">
+                    <a th:href="@{'/job/program/student/showStudentProgramDetailPage?programId=' + ${program['programId']}}" style="text-decoration: none;">
+                        <div class="card h-100 border-0 bg-transparent">
+                            <!-- 포스터 이미지 -->
+                            <img th:src="@{'/job/upload/' + ${program['thumbnailPath']}}"
+                                class="card-img-top rounded-4 shadow-sm"
+                                style="height: 270px; object-fit: cover;"
+                                alt="포스터 이미지">
+
+                            <!-- 텍스트 정보 -->
+                            <div class="card-body px-0">
+                                <p class="text-muted mt-3 mb-1 small"
+                                th:text="|${#temporals.format(program['runStartDate'], 'yyyy.MM.dd')} ~ ${#temporals.format(program['runEndDate'], 'yyyy.MM.dd')}|">
+                                    2025.05.28 ~ 2025.06.30
+                                </p>
+                                <p class="fw-semibold mb-1 text-dark text-truncate"
+                                th:text="${program['programTitle']}">
+                                    프로그램 제목입니다
+                                </p>
+                                <p class="text-secondary small text-truncate"
+                                th:if="${program['programSummary'] != null}"
+                                th:text="${program['programSummary']}">
+                                    프로그램 요약 설명
+                                </p>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            </div>
+
+
+
+
+            <!-- 프로그램이 없을 경우 -->
+            <div th:if="${programList == null or programList.size() == 0}" class="text-center text-muted mt-5">
+                <i class="bi bi-exclamation-circle"></i> 현재 진행 중인 프로그램이 없습니다.
+            </div>
+
+            <!-- 페이지네이션 자리 -->
+            <div class="mt-5 text-center">
+                <nav>
+                    <ul class="pagination justify-content-center">
+                        <li class="page-item"><a class="page-link">1</a></li>
+                        <li class="page-item"><a class="page-link">2</a></li>
+                        <li class="page-item"><a class="page-link">3</a></li>
+                        <!-- 추후 동적 처리 -->
+                    </ul>
+                </nav>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div th:replace="~{common/studentFooter::studentFooter}"></div>
+</div>
+
+    <!-- 접수 상태 필터 버튼 스크립트 -->
+    <script>
+    const btns = document.querySelectorAll('input[type="checkbox"][name="applyStatus"]');
+    btns.forEach(btn => btn.addEventListener('change', () => document.getElementById('filterForm').submit()));
+    </script>
+
+    <!-- 카테고리 색상 채움 추가 스크립트 -->
+    <script>
+    function selectCategory(category) {
+        document.getElementById('selectedCategoryInput').value = category;
+    }
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
+            crossorigin="anonymous">
+    </script>
+
+
+</body>
+</html>

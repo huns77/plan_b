@@ -156,14 +156,14 @@
                         <!-- 제목 -->
                         <div class="row">
                             <div class="col mb-4">
-                                <span style="font-size: xx-large;">신청서 관리</span>
+                                <span style="font-size: xx-large; font-weight: bold;">신청서 관리</span>
                                 <a href="/internship/isp/student/registerApplication" style="color: inherit; text-decoration: none;">
                                     <button class="btn btn-dark">
                                         <i class="bi bi-plus"></i>
                                         신청서 작성
                                     </button>
                                 </a>
-                                <hr>
+                                <!-- <hr> -->
                             </div>
                         </div>
 
@@ -182,7 +182,8 @@
                         </div>
 
                         <!-- 신청서가 있을 경우 -->
-                        <div class="row mx-3">
+                        <!-- 건수 -->
+                        <div class="row mx-3" th:unless="${applicationList.isEmpty()}">
                             <div class="col">
                                 <span>총 </span>
                                 <span th:text="${applicationCount}"></span>
@@ -238,10 +239,12 @@
                                         <span th:text="${#temporals.format(list.createdAt, 'yyyy.MM.dd')}"></span>
                                     </div> -->
                                     <div class="col-auto ms-auto mt-auto">
-                                        <button class="btn btn-primary">수정하기</button>
+                                        <a th:href="|/internship/isp/student/updateApplication?id=${list.id}|" style="color: inherit; text-decoration: none;">
+                                            <button class="btn btn-primary">수정하기</button>
+                                        </a>
                                     </div>
                                     <div class="col-auto mt-auto">
-                                        <button class="btn btn-primary">삭제하기</button>
+                                        <button class="btn btn-primary" th:onclick="'deleteApplication(' + ${list.id} + ')'">삭제하기</button>
                                     </div>
                                 </div>
                                 <hr>
@@ -279,6 +282,10 @@
     </main>
 
 </div>
+<!-- 컨테이너 끝 -->
+
+
+
 
 <!-- 신청서 정보 모달 -->
 <div class="modal fade" id="applicationModal" tabindex="-1" aria-labelledby="applicationModalLabel" aria-hidden="true">
@@ -297,6 +304,50 @@
         </div>
     </div>
 </div>
+
+
+<!-- Confirm Modal -->
+<div class="modal fade" id="customDeleteConfirmModal" tabindex="-1" aria-labelledby="customDeleteConfirmModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content" style="border-radius: 0">
+      <div class="modal-header" style="border-bottom: none">
+        <h5 class="modal-title" id="customDeleteConfirmModalLabel">신청서 삭제</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
+      </div>
+      <div class="modal-body" id="customConfirmMessage">
+        신청서를 삭제하시겠습니까?<br>
+        삭제한 신청서는 되돌릴 수 없습니다.
+      </div>
+      <div class="modal-footer justify-content-center" style="border: none">
+        <button type="button" class="btn btn-secondary" id="customConfirmCancel" data-bs-dismiss="modal" style="border-radius: 0;">닫기</button>
+        <button type="button" class="btn btn-danger" id="customConfirmOk" style="border-radius: 0;">삭제</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 처리 완료 모달 (공통) -->
+<div class="modal fade" id="completeModal" tabindex="-1" aria-labelledby="completeModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius: 0">
+            <div class="modal-header" style="border-bottom: none">
+                <h5 class="modal-title" id="completeModalLabel">알림</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center">
+                요청이 정상적으로 처리되었습니다.
+            </div>
+            <div class="modal-footer justify-content-center" style="border: none">
+                <button type="button" class="btn btn-primary" data-bs-dismiss="modal" style="border-radius: 0;"
+                        onclick="window.location.href='/internship/isp/student/applicationManagement'">확인</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
 
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
@@ -346,8 +397,7 @@ document.addEventListener('DOMContentLoaded', function () {
         applicationModal.querySelector('#modal-count').textContent = count;
     });
 });
-</script>
-<script>
+
     window.addEventListener('scroll', function () {
         const button = document.querySelector('.top-button');
 
@@ -368,6 +418,52 @@ document.addEventListener('DOMContentLoaded', function () {
             button.style.bottom = '20px';
         }
     });
+
+
+    // 신청서 삭제
+    let targetApplicationId = null;
+
+    function deleteApplication(id){
+        targetApplicationId = id;
+        // 모달 띄우기
+        const modalElement = document.getElementById('customDeleteConfirmModal');
+        const modal = new bootstrap.Modal(modalElement);
+        modal.show();
+
+        // 확인 버튼 리스너 설정 (기존 리스너 제거 후 등록)
+        const okBtn = document.getElementById('customConfirmOk');
+        // 새 버튼 교체
+        const newBtn = okBtn.cloneNode(true);
+        // 기존 버튼을 새버튼으로 교체
+        okBtn.parentNode.replaceChild(newBtn, okBtn);
+
+        newBtn.addEventListener('click', () => {
+
+            newBtn.blur(); // 포커스 제거
+
+            // 모달 닫기
+            const instance = bootstrap.Modal.getInstance(modalElement);
+            instance.hide();
+
+            fetch(`/api/internship/isp/student/deleteApplication?studentApplicationId=${targetApplicationId}`, {
+                method: 'DELETE'
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.result === "success") {
+                    // 삭제 완료 모달 띄우기
+                    const completeModal = new bootstrap.Modal(document.getElementById('completeModal'));
+                    completeModal.show();
+                } else {
+                    alert("삭제에 실패했습니다.");
+                }
+            }).catch(err => {
+                console.error(err);
+                alert("서버 오류가 발생했습니다.");
+            });
+        });
+    }
+
 </script>
 
 

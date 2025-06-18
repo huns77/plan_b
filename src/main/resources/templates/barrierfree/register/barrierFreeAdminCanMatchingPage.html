@@ -85,6 +85,21 @@
       border: none;
     }
   </style>
+
+      <!-- <!— session 확인용: 인터셉터 설정전 임시 스니펫 —> -->
+    <script>
+    window.addEventListener("DOMContentLoaded", () => {
+    fetch("/api/portal/auth/adminSessionCheck")
+        .then(res => res.json())
+        .then(data => {
+            const {login} = data;
+
+            if (!login) {
+                location.href = "/portal/adminLoginPage";
+            }
+        });
+    });
+    </script>
 </head>
 
 <body>
@@ -144,7 +159,11 @@
                               th:data-student-no="${ds.student_no}">
                           </td>
                           <td class="text-center" th:text="${iterStat.index + 1}">1</td>
-                          <td class="text-center" th:text="${ds.name}">이름없음</td>
+                          <td class="text-center">
+                              <a th:href="@{'/barrierFree/register/barrierFreeAdminDsDetailPage'(id=${ds.ds_id})}"
+                                  th:text="${ds.name}"
+                                  class="text-decoration-none text-black">이름없음</a>
+                          </td>
                           <td class="text-center" th:text="${ds.student_no}">학번없음</td>
                           <td class="text-center">
                             <button class="btn btn-secondary btn-sm rounded-0" th:data-pdf="${ds.file_link}" onclick="showLeftPdfModal(this)">신청서 보기</button>
@@ -185,7 +204,11 @@
                               th:data-student-no="${hs.student_no}">
                           </td>
                           <td class="text-center" th:text="${iterStat.index + 1}">1</td>
-                          <td class="text-center" th:text="${hs.name}">이름없음</td>
+                          <td class="text-center">
+                            <a th:href="@{'/barrierFree/register/barrierFreeAdminHelperDetailPage'(id=${hs.id})}"
+                                th:text="${hs.name}"
+                                class="text-decoration-none text-black">이름없음</a>
+                          </td>
                           <td class="text-center" th:text="${hs.student_no}">학번없음</td>
                           <td class="text-center">
                             <button class="btn btn-secondary btn-sm rounded-0" th:data-pdf="${hs.file_link}" onclick="showRightPdfModal(this)">지원서 보기</button>

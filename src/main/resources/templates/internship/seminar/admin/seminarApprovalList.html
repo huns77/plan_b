@@ -7,23 +7,25 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
           integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
 
-    <title>internshipAdminPage</title>
+    <title>internshipStudentPage</title>
 
     <style>
+        html, body {
+            height: 100%;
+        }
 
-
-        /*.container-fluid {*/
-        /*    min-height: 100vh;*/
-        /*    display: flex;*/
-        /*    flex-direction: column;*/
-        /*}*/
+        .container-fluid {
+            /* min-height: 100vh; */
+            display: flex;
+            flex-direction: column;
+        }
 
         .row.flex-grow-1 {
             flex-grow: 1;
         }
 
         #sidebar {
-            height: 100vh; /* 기본 높이 보장 */
+            min-height: 100vh; /* 기본 높이 보장 */
             height: 100%;
             /* background-color: rgb(0, 36, 83);
             color: white; */
@@ -64,13 +66,11 @@
             font-weight: bold;
         }
 
+        /* a태그 */
         a {
             color: inherit;
-            text-decoration: none;
         }
-        td a:hover {
-            color: #0d6efd;
-        }
+
         html {
             scroll-behavior: smooth;
         }
@@ -78,7 +78,7 @@
         .top-button {
             position: fixed;
             bottom: 20px;       /* 아래 여백 */
-            right: 20px;        /* 오른쪽 여백 */
+            right: calc((100vw - 1440px) / 2 + 20px);       /* 오른쪽 여백 */
             width: 48px;
             height: 48px;
             background-color: #ffffff;
@@ -91,15 +91,16 @@
             text-decoration: none;
             box-shadow: 0 2px 6px rgba(0,0,0,0.3);
             z-index: 1000;
+            /*transition: transform 0.2s ease-in-out;*/
         }
 
         .top-button:hover {
             background-color: #ffffff;
         }
 
-        /* 길이조절 */
         .sideNavi{
             width: 16em;
+            height: 100vh;
         }
 
         .content{
@@ -111,6 +112,16 @@
         .wrapper {
             min-width: 1440px;
             margin: 0 auto;
+        }
+
+        .row {
+            margin-right: 0;
+            margin-left: 0;
+        }
+
+        .col {
+            padding-right: 0;
+            padding-left: 0;
         }
         button.nav-link {
         position: relative;
@@ -138,76 +149,133 @@
             font-size: 0.8rem;
             border-radius: 0.5rem;
         }
+
+
     </style>
 
-</head>
-<body>
+    <script>
+        window.addEventListener('scroll', function () {
+            const button = document.querySelector('.top-button');
 
-<div class="container-fluid min-vh-100 d-flex flex-column" style="width: 1440px; margin: 0 auto;">
+            if (!button) return;
+
+            const scrollBottom = window.scrollY + window.innerHeight;
+            const documentHeight = document.documentElement.scrollHeight;
+            const footerHeight = 76.4; // ← 정확히 고정된 푸터 높이(px)
+
+            const distanceToBottom = documentHeight - scrollBottom;
+
+            if (distanceToBottom <= footerHeight) {
+                // 푸터가 보이면 → 버튼을 푸터 위로 올림
+                const extra = footerHeight - distanceToBottom;
+                button.style.bottom = `${20 + extra}px`;
+            } else {
+                // 푸터가 보이지 않으면 → 기본 위치 유지
+                button.style.bottom = '20px';
+            }
+        });
+    </script>
+
+
+
+
+
+
+
+</head>
+<body class="min-vh-100 d-flex flex-column" id="top">
+
+<div class="container-fluid flex-grow-1 p-0">
     <!-- 상단바 -->
     <div class="row gx-0">
         <div class="col-12">
             <div th:replace="~{internship/common/adminTopbar::adminTopbar}"></div>
         </div>
     </div>
-    <div class="row">
-        <div class="col-2" style="overflow-y: auto;">
-            <div th:replace="~{internship/common/adminTopNaviTest(page='seminarApprovalPage')}"></div>
-        </div>
-        <div class="col">
-            <!-- 여기서 부터 -->
+
+    <!-- 본문 영역 + 사이드바 -->
+    <main  class="flex-grow-1 wrapper">
+        <div class="row gx-0" style="min-height: 100%;">
+            <!-- 사이드바 -->
+            <div class="col-2 p-0 d-flex flex-column sideNavi" style="overflow-y: auto; position: sticky; top: 84.24px;">
+		        <div th:replace="~{internship/common/adminTopNaviTest(page='seminarApprovalPage')}"></div>
+            </div>
+
+            <!-- 본문 -->
+            <div class="col content">
                 <div class="row">
-                    <div class="col mb-4">
-                        <span style="font-size: xx-large;">승인 대기 목록</span>
-                         <hr>
-                    </div>
-                    <div class="row">
-                        <div class="col ps-lg-4">
+                    <div class="col mx-4">
+                        <!-- 내용. row부터잡기 -->
+                        <div class="container my-5">
                             <div class="row">
-                                <div class="col">
-                                    <ul class="nav nav-tabs">
-                                        <li class="nav-item"><button class="nav-link active navs" onclick="activateTab('approval')" id="tab-approval">승인 대기</button></li>
-                                        <li class="nav-item"><button class="nav-link navs" onclick="activateTab('approved')" id="tab-approved">승인 완료</button></li>
-                                    </ul>
+                                <div class="col mx-3">
+                                    <h3 class="mb-4"><i class="bi bi-journal-check"></i> 등록 승인 목록</h3>
                                 </div>
-                            </div>
-                            <div class="row">
-                                <div class="col">
-                                    <div class="table-wrapper rounded shadow-sm bg-white pb-1 pt-3">
-                                        <table class="table  align-middle text-center">
-                                            <thead class="table-primary ">
-                                                <tr>
-                                                    <th style="width: 16%;">세미나명</th>
-                                                    <th style="width: 10%;">기관명</th>
-                                                    <th style="width: 14%;">시작일</th>
-                                                    <th style="width: 12%">장소</th>
-                                                    <th style="width: 8%">모집인원</th>
-                                                    <th style="width: 20%;">요청시간</th>
-                                                    <th style="width: 13%;">상태</th>
-                                                    <th style="width: 6%;">관리</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody id="seminarListBody"></tbody>
-                                        </table>
+                                <div class="row">
+                                    <div class="col ps-lg-4">
+                                        <div class="row">
+                                            <div class="col">
+                                                <ul class="nav nav-tabs">
+                                                    <li class="nav-item"><button class="nav-link active navs" onclick="activateTab('approval')" id="tab-approval">승인 대기</button></li>
+                                                    <li class="nav-item"><button class="nav-link navs" onclick="activateTab('approved')" id="tab-approved">승인 완료</button></li>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col">
+                                                <div class=" rounded shadow-sm bg-white pb-1 pt-3">
+                                                    <table class="table  align-middle text-center">
+                                                        <thead class="table-primary ">
+                                                            <tr>
+                                                                <th style="width: 16%;">세미나명</th>
+                                                                <th style="width: 10%;">기관명</th>
+                                                                <th style="width: 14%;">시작일</th>
+                                                                <th style="width: 12%">장소</th>
+                                                                <th style="width: 8%">모집인원</th>
+                                                                <th style="width: 20%;">요청시간</th>
+                                                                <th style="width: 13%;">상태</th>
+                                                                <th style="width: 6%;">관리</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody id="seminarListBody"></tbody>
+                                                    </table>
+                                                </div>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
                     </div>
-
-                    
                 </div>
+
+
+            </div>
         </div>
-    </div>
+        <!-- 하단 올라가기 버튼 -->
+        <div class="row">
+            <div class="col">
+                <a href="#top" class="top-button" style="color: inherit; text-decoration: none;">
+                    <i class="bi bi-chevron-up" style="color: #a3a3a3;"></i>
+                </a>
+            </div>
+        </div>
+    </main>
+
+
+
 </div>
-<!-- 컨테이너 끝 -->
+
+
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
         integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
         crossorigin="anonymous"></script>
-    <script>
+<script>
          function updateProgress(event) {
+
             event.preventDefault();
+                        console.log("클릭됌");
             const progress = event.target.getAttribute('data-progress');
             const button = event.target.closest('.dropdown').querySelector('button');
             const seminarId = event.target.getAttribute('data-id');
@@ -409,4 +477,11 @@
     </script>
 </body>
 </html>
+
+
+
+
+
+
+
 

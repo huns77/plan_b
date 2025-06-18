@@ -1,0 +1,116 @@
+package com.choongang.univ.job.program.service;
+
+import java.util.List;
+import java.util.Map;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.choongang.univ.job.program.dto.LoginStudentDto;
+import com.choongang.univ.job.program.mapper.JobProgramStudentMapper;
+
+@Service
+public class JobProgramStudentServiceImpl {
+
+    @Autowired
+    private JobProgramStudentMapper jobProgramStudentMapper;
+
+    // 로그인
+    public LoginStudentDto login(String studentNo, String password) {
+        return jobProgramStudentMapper.findByStudentIdAndPassword(studentNo, password);
+    }   
+
+
+
+
+
+    // 1. [학생] 전체 프로그램 목록 조회
+    public List<Map<String, Object>> getAllRegisteredProgramList() {
+        List<Map<String, Object>> list = jobProgramStudentMapper.findAllRegisteredProgramList();
+        convertDateTimeFields(list);
+        return list;
+    }
+
+    // 1. [학생] 접수 상태 필터 기반 조회
+    public List<Map<String, Object>> getProgramListByApplyStatues(List<String> applyStatusList) {
+        List<Map<String, Object>> list = jobProgramStudentMapper.findProgramListByApplyStatuses(applyStatusList);
+        convertDateTimeFields(list);
+        return list;
+    }
+
+    // 날짜 및 시간 필드 변환 처리 (내가 dto말고 map을 선택했기에...흑흑)
+    private void convertDateTimeFields(List<Map<String, Object>> list) {
+        for (Map<String, Object> program : list) {
+            Object runStartDate = program.get("runStartDate");
+            if (runStartDate instanceof java.sql.Date) {
+                program.put("runStartDate", ((java.sql.Date) runStartDate).toLocalDate());
+            }
+
+            Object runEndDate = program.get("runEndDate");
+            if (runEndDate instanceof java.sql.Date) {
+                program.put("runEndDate", ((java.sql.Date) runEndDate).toLocalDate());
+            }
+
+            Object beginsAt = program.get("beginsAt");
+            if (beginsAt instanceof java.sql.Time) {
+                program.put("beginsAt", ((java.sql.Time) beginsAt).toLocalTime());
+            }
+
+            Object endsAt = program.get("endsAt");
+            if (endsAt instanceof java.sql.Time) {
+                program.put("endsAt", ((java.sql.Time) endsAt).toLocalTime());
+            }
+
+            Object createdAt = program.get("createdAt");
+            if (createdAt instanceof java.sql.Timestamp) {
+                program.put("createdAt", ((java.sql.Timestamp) createdAt).toLocalDateTime());
+            }
+        }
+    }
+
+
+
+    // 2. [학생] 프로그램 상세 조회
+    public Map<String, Object> getProgramDetailByProgramId(int programId) {
+        // 프로그램 상세 정보 단건
+        Map<String, Object> program = jobProgramStudentMapper.findProgramDetailByProgramId(programId);
+        
+        // 날짜 변환
+        Object applyStartDate = program.get("applyStartDate");
+        if (applyStartDate instanceof java.sql.Date) {
+            program.put("applyStartDate", applyStartDate.toString());
+        }
+        Object applyEndDate = program.get("applyEndDate");
+        if (applyEndDate instanceof java.sql.Date) {
+            program.put("applyEndDate", applyEndDate.toString());
+        }
+        Object runStartDate = program.get("runStartDate");
+        if (runStartDate instanceof java.sql.Date) {
+            program.put("runStartDate", runStartDate.toString());
+        }
+        Object runEndDate = program.get("runEndDate");
+        if (runEndDate instanceof java.sql.Date) {
+            program.put("runEndDate", runEndDate.toString());
+        }
+        
+        return program;
+    }
+
+
+    // 상세 이미지 리스트
+    public List<String> getProgramDetailImagesByProgramId(int programId) {
+        return jobProgramStudentMapper.findDetailImagesByProgramId(programId);
+    }
+
+    // 모집 학과
+    public List<String> getTargetDepartmentNamesByProgramId(int programId) {
+        return jobProgramStudentMapper.findTargetDepartmentNamesByProgramId(programId);
+    }
+
+    // 모집 학년
+    public List<String> getTargetGradeLevelNamesByProgramId(int programId) {
+        return jobProgramStudentMapper.findTargetGradeLevelNamesByProgramId(programId);
+    }
+
+
+}

@@ -1,7 +1,6 @@
 package com.choongang.univ.job.reserve.controller;
 
 import java.util.List;
-import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -14,6 +13,9 @@ import org.springframework.web.multipart.MultipartFile;
 import com.choongang.univ.job.reserve.dto.JobCollegeDto;
 import com.choongang.univ.job.reserve.dto.JobRoomDto;
 import com.choongang.univ.job.reserve.service.JobReserveAdminServiceImpl;
+import com.choongang.univ.portal.dto.AdministrationDto;
+
+import jakarta.servlet.http.HttpSession;
 
 
 
@@ -26,20 +28,28 @@ public class JobReserveAdminController {
 
     // 
     @RequestMapping("roomList")
-    public String roomList(Model model){
+    public String roomList(Model model,HttpSession session){
+        AdministrationDto administrationDto = (AdministrationDto) session.getAttribute("adminLoginInfo");
+        if(administrationDto != null){
         List<JobCollegeDto>collegeList = jobReserveAdminService.getAllColleges();
         model.addAttribute("collegeList", collegeList);
 
         return "job/reserve/admin/roomList";
+        }
+        return "redirect:/portal/adminLoginPage";
     }
 
     // 강의실 등록 
     @RequestMapping("registerPage")
-    public String resgisterPage(Model model){
+    public String resgisterPage(Model model,HttpSession session){
+        AdministrationDto administrationDto = (AdministrationDto) session.getAttribute("adminLoginInfo");
+        if(administrationDto != null){
         List<JobCollegeDto>collegeList = jobReserveAdminService.getAllColleges();    
         model.addAttribute("collegeList", collegeList);
 
-        return "job/reserve/admin/registerPage";    
+        return "job/reserve/admin/registerPage";              
+        }
+        return "redirect:/portal/adminLoginPage";
     }
 
     @RequestMapping("registerProcess")
@@ -76,18 +86,21 @@ public class JobReserveAdminController {
         return "redirect:/job/reserve/admin/roomList";
     }
 
-    // public String registerSuccess(){
+    @RequestMapping("updatePage")
+    public String updatePage(Model model,@RequestParam("id") int id ){ // roomId
+        // 강의실 Dto 가져오기
+        model.addAttribute("JobRoomDto", jobReserveAdminService.roomDtoService(id)) ;
+        return "job/reserve/admin/updatePage";
+    }
 
-    // }
-
-
-    // 강의실 관리
-    // public String 
-
-
-    // 강의실 정보 수정
-
-    // 강의실 정보 삭제
+    @RequestMapping("updateProcess")
+    public String updateProcess(@ModelAttribute JobRoomDto jobRoomDto){
+        return "redirect:/job/reserve/admin/roomList";
+    }
+    
+    // 강의실 정보 삭제 - 삭제시 예약한 학생이 있을 확률 99
+    // 삭제시 예약은 취소처리되고 , 
+    // 삭제로 인한 취소와 본인 취소를 구분지어 마이페이지 들어갈시에 분기 구분해서 정리
 
 
 }

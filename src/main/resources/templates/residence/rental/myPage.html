@@ -11,7 +11,6 @@
     <style>
         /* 레이아웃 잡기 */
         .row.fw-bold.fs-5 > .col {
-            padding-left: 5%; /* 표가 90% 너비에 가운데 정렬되었으니, 좌우 여백이 5%씩 생김. 그 중 좌측 여백 5% + 표 셀 padding 7.5%로 맞춤 */
             text-align: left;
             margin-bottom: 5px; /* 약간 여유 */
         }
@@ -26,7 +25,7 @@
         #myRentalBoxTableWrapper table {
             margin: 0 auto;
             border-collapse: collapse;
-            width: 90%; /* 적당한 너비 */
+            width: 95%; /* 적당한 너비 */
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             box-shadow: 0 2px 6px rgba(0,0,0,0.15);
             background: white;
@@ -160,9 +159,17 @@
             fetch(`/api/residence/student/rental/resiStuRentalTable`)
                 .then(response => response.json())
                 .then(json => {
-
                     const myRentalBox = document.getElementById("myRentalBox");
                     myRentalBox.innerHTML = "";
+                    
+                    if (json.length === 0) {
+                        myRentalBox.innerHTML = `
+                            <tr>
+                                <td class="text-center" colspan="7">대여 중인 물품이 없습니다.</td>
+                            </tr>
+                        `;
+                        return;
+                    }
 
                     const template = document.getElementById("itemTemplete");
 
@@ -191,72 +198,154 @@
                         const point = itemListWrapper.querySelector(".point");
                         point.innerText = item.point+"p";
                         const ststus = itemListWrapper.querySelector(".ststus");
-                        ststus.innerText = item.status;
-                        const manage = itemListWrapper.querySelector(".manage");
-                        // 시간 계산을 위한 Date 객체 생성
-                        const appliedAtDate = new Date(item.appliedAt);
-                        const limitHours = parseInt(item.limitHours);  // 시간 정수화
-
-                        // 대여 종료 시간 계산
-                        const expiryDate = new Date(appliedAtDate.getTime() + limitHours * 60 * 60 * 1000);
-
-                        // 현재 시간과의 차이 계산
-                        const now = new Date();
-                        const remainingTimeMs = expiryDate - now;
-
-                        if (remainingTimeMs <= 0) {
-                            // 초과된 시간(ms)
-                            const overTimeMs = Math.abs(remainingTimeMs);
-                            const overHours = Math.floor(overTimeMs / (1000 * 60 * 60));
-                            const overMinutes = Math.floor((overTimeMs % (1000 * 60 * 60)) / (1000 * 60));
-                            
-                            manage.innerText = `연체 시간 : ${overHours}시간 ${overMinutes}분`;
-                            manage.style.color = "red";
+                        if(item.status === "반납 신청" || item.status === "대여 신청" || item.status === "분실"){
+                            ststus.innerText = item.status;
+                            // 시간 출력 안 함
+                            if(item.status === "분실"){
+                                ststus.style.color = "red";
+                            }
                         } else {
-                            // 아직 대여 중 → 남은 시간 표시 + 파란색
-                            const remainingHours = Math.floor(remainingTimeMs / (1000 * 60 * 60));
-                            const remainingMinutes = Math.floor((remainingTimeMs % (1000 * 60 * 60)) / (1000 * 60));
-                            manage.innerText = `남은 시간 : ${remainingHours}시간 ${remainingMinutes}분`;
-                            manage.style.color = "blue";
+                            ststus.innerText = item.status;
+                            const manage = itemListWrapper.querySelector(".manage");
+                            // 시간 계산을 위한 Date 객체 생성
+                            const appliedAtDate = new Date(item.appliedAt);
+                            const limitHours = parseInt(item.limitHours);  // 시간 정수화
+    
+                            // 대여 종료 시간 계산
+                            const expiryDate = new Date(appliedAtDate.getTime() + limitHours * 60 * 60 * 1000);
+    
+                            // 현재 시간과의 차이 계산
+                            const now = new Date();
+                            const remainingTimeMs = expiryDate - now;
+    
+                            if (remainingTimeMs <= 0) {
+                                // 초과된 시간(ms)
+                                const overTimeMs = Math.abs(remainingTimeMs);
+                                const overHours = Math.floor(overTimeMs / (1000 * 60 * 60));
+                                const overMinutes = Math.floor((overTimeMs % (1000 * 60 * 60)) / (1000 * 60));
+                                
+                                manage.innerText = `연체 시간 : ${overHours}시간 ${overMinutes}분`;
+                                manage.style.color = "red";
+                            } else {
+                                // 아직 대여 중 → 남은 시간 표시 + 파란색
+                                const remainingHours = Math.floor(remainingTimeMs / (1000 * 60 * 60));
+                                const remainingMinutes = Math.floor((remainingTimeMs % (1000 * 60 * 60)) / (1000 * 60));
+                                manage.innerText = `남은 시간 : ${remainingHours}시간 ${remainingMinutes}분`;
+                                manage.style.color = "blue";
+                            }
                         }
 
                         const updateStatusButtonTd = itemListWrapper.querySelector(".updateStatusButton");
+                        const reportLostButtonTd = itemListWrapper.querySelector(".reportLostButton");
 
+                        updateStatusButtonTd.innerHTML = "";
+                        reportLostButtonTd.innerHTML = "";
+                        
                         // 기존 innerText 설정 대신 버튼을 새로 만들어서 넣기
-                        const btn = document.createElement("button");
-                        btn.classList.add("btn", "btn-sm");
-
                         if(item.status === "대여 신청"){
-                            btn.classList.add("btn-secondary");  // 빨간색 버튼
-                            btn.innerText = "신청 취소";
-                            btn.onclick = () => {
-                                // 신청 취소 기능 실행
-                                console.log("신청 취소 버튼 클릭됨");
-                                // 여기에 신청 취소 기능 코드 작성
+                            const cancelBtn = document.createElement("button");
+                            cancelBtn.classList.add("btn", "btn-sm", "btn-secondary");
+                            cancelBtn.innerText = "신청 취소";
+                            cancelBtn.onclick = () => {
+                                cancleRental(item.applyId);
                             };
-                        }else if(item.status === "대여 중"){
-                            btn.classList.add("btn-primary"); 
-                            btn.innerText = "반납";
-                            btn.onclick = () => {
-                                // 반납 기능 실행
-                                console.log("반납 버튼 클릭됨");
-                                // 여기에 반납 기능 코드 작성
-                            };
-                        }else{
-                            btn.innerText = "형이 왜 거기서 나와..?";
-                            btn.onclick = () => {
+                            updateStatusButtonTd.appendChild(cancelBtn);
+
+                        } else if(item.status === "대여 중") {
+                            // 반납 버튼
+                            const returnBtn = document.createElement("button");
+                            returnBtn.classList.add("btn", "btn-sm", "btn-primary", "me-1"); // Bootstrap spacing
+                            returnBtn.innerText = "반납";
+                            returnBtn.addEventListener("click", () => returnRentalItem(item.applyId));
+                            updateStatusButtonTd.appendChild(returnBtn);
+
+                            // 분실 신고 버튼
+                            const reportBtn = document.createElement("button");
+                            reportBtn.classList.add("btn", "btn-sm", "btn-warning");
+                            reportBtn.innerText = "분실 신고";
+                            reportBtn.addEventListener("click", () => applyLostItem(item.applyId));
+                            reportLostButtonTd.appendChild(reportBtn); // ✅ 분실 버튼은 여기!
+
+                        } else if(item.status === "반납 신청"){
+                            const waitingText = document.createElement("span");
+                            waitingText.innerText = "반납 대기 중";
+                            waitingText.style.color = "black";
+                            updateStatusButtonTd.appendChild(waitingText);
+
+                        } else if(item.status === "분실"){
+                            const waitingText = document.createElement("span");
+                            waitingText.innerText = "";
+
+                        } else {
+                            const unknownBtn = document.createElement("button");
+                            unknownBtn.classList.add("btn", "btn-sm", "btn-danger");
+                            unknownBtn.innerText = "형이 왜 거기서 나와..?";
+                            unknownBtn.onclick = () => {
                                 alert("알 수 없는 상태입니다.");
                             };
+                            updateStatusButtonTd.appendChild(unknownBtn);
                         }
-
-                        // 기존에 있던 내용 초기화 후 버튼 삽입
-                        updateStatusButtonTd.innerHTML = "";
-                        updateStatusButtonTd.appendChild(btn);
-
 
                         myRentalBox.appendChild(itemListWrapper);
                     }
                 })
+        }
+
+        // 분실 신고
+        function applyLostItem(applyId){
+            const confirmDelete = confirm("해당 물품의 분실 신고를 진행하시겠습니까?");
+            if (!confirmDelete) return;  // 취소 시 종료
+            // const reason = prompt("분실 신고 사유나 자세한 내용을 입력해주세요:");
+            // if(reason === null) return;  // 사용자가 취소했을 때 종료
+            // if(reason.trim() === "") {
+            //     alert("분실 신고 사유를 입력해야 합니다.");
+            //     return;
+            // }
+            fetch(`/api/residence/student/rental/reportLostItem?applyId=${applyId}`) // &reason=${encodeURIComponent(reason)}
+                .then(response => response.json())
+                .then(json => {
+                    if(json.result==="success"){
+                        alert("분실 신고가 정상적으로 접수되었습니다.");
+                        renderMyInfo();
+                        renderBookmarkItemCard();
+                        renderResiStuRentalTable();
+                    }else{
+                        alert("알 수 없는 오류가 발생했습니다.");
+                    }
+                })
+        }
+
+        function cancleRental(applyId){
+            const confirmDelete = confirm("해당 물품 대여 신청을 취소하시겠습니까?");
+            if (!confirmDelete) return;  // 취소 시 종료
+            fetch(`/api/residence/student/rental/cancleRental?applyId=${applyId}`)
+            .then(response => response.json())
+            .then(json => {
+                if(json.result==="success"){
+                    alert("물품 대여 신청이 취소되었습니다.");
+                    renderMyInfo();
+                    renderBookmarkItemCard();
+                    renderResiStuRentalTable();
+                }else{
+                    alert("알 수 없는 오류가 발생했습니다.");
+                }
+            })
+        }
+
+        function returnRentalItem(applyId){
+            fetch(`/api/residence/student/rental/returnRentalItem?applyId=${applyId}`)
+            .then(response => response.json())
+            .then(json => {
+                if(json.result==="success"){
+                    alert("물품 반납 요청이 접수되었습니다.");
+                    renderMyInfo();
+                    renderBookmarkItemCard();
+                    renderResiStuRentalTable();
+                }else{
+                    alert("알 수 없는 오류가 발생했습니다.");
+                }
+                
+            })
         }
 
         function renderMyInfo(){
@@ -377,17 +466,14 @@
                             </div>
                         </div>
                     </div>
-                    <div class="row my-5">
-                        <div class="col"><hr></div>
-                    </div>
                     <div class="row">
                         <div class="col">
-                            <div class="row fw-bold fs-5" style="padding-left: 12px;">
-                                <div class="col">나의 물품 대여</div>
-                            </div>
-                            <div class="row" id="myRentalBoxTableWrapper" style="padding-left: 12px;">
-                                <table>
+                            <div id="myRentalBoxTableWrapper" class="table-responsive rounded shadow-sm bg-white p-3">
+                                <table class="table table-bordered table-hover table-striped align-middle text-center mb-0">
                                     <thead>
+                                        <tr>
+                                            <th colspan="10" class="text-center fs-5">나의 물품 대여</th>
+                                        </tr>
                                         <tr>
                                         <th>대여신청</th>
                                         <th>물품명</th>
@@ -395,6 +481,7 @@
                                         <th>포인트</th>
                                         <th>상태</th>
                                         <th>관리</th>
+                                        <th>신고</th>
                                         </tr>
                                     </thead>
                                     <tbody  id="myRentalBox">
@@ -458,9 +545,8 @@
             <div class="row"><div class="ststus"></div></div>
             <div class="row"><div class="manage"></div></div>
         </td>
-        <td class="updateStatusButton">
-            
-        </td>
+        <td class="updateStatusButton"></td>
+        <td class="reportLostButton"></td>
     </tr>
 </template>
 

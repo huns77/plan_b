@@ -39,6 +39,10 @@
             border: none;
             border-radius: 0;
         }
+        thead.custom-dark th {
+        background-color: black;
+        color: white;
+        }
     </style>
 </head>
 
@@ -61,7 +65,93 @@
 
             <!-- Main content -->
             <div class="col mt-4 ms-4 me-4">
-                
+                <div class="row mt-1">
+                    <div class="col fw-bold fs-4">
+                        장애 학생 - 도우미 활동 확인
+                    </div>
+                </div>
+                <div class="row mt-5">
+                    <div class="col">
+                        <span class="fw-bold fs-4">현재 매칭내역</span>
+                        <table class="table table-bordered mt-3">
+                            <colgroup>   <!-- 번호 -->
+                            <col style="width: 150px;">  <!-- 학기 -->
+                            <col style="width: 150px;"> 
+                            <col style="width: 150px;">  <!-- 요일 및 시간 --> 
+                            </colgroup>
+                            <thead class="custom-dark">
+                            <tr>
+                                <th scope="col" class="text-center">학기</th>
+                                <th scope="col" class="text-center">도우미 학생</th>
+                                <th scope="col" class="text-center">요일 및 시간 확인</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                                <tbody>
+                                <tr>
+                                    <td class="text-center" th:text="${nowInfo.year + ' - ' + nowInfo.semester}">XXXX - X</td>
+                                    <td class="text-center" th:text="${nowInfo.name}">이름없음</td>
+                                    <td class="text-center">
+                                    <button class="btn btn-info btn-sm rounded-0 matching-info-btn" th:data-id="${nowInfo.matching_id}">
+                                        요일 및 시간 확인
+                                    </button>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="row mt-5">
+                    <div class="col">
+                        <span class="fw-bold fs-4">도우미 활동 내역</span>
+                        <table class="table table-bordered mt-3">
+                        <colgroup> 
+                            <col style="width: 150px;">
+                            <col style="width: 150px;"> 
+                            <col style="width: 150px;"> 
+                        </colgroup>
+                        <thead class="custom-dark">
+                            <tr>
+                                <th scope="col" class="text-center">주차</th>
+                                <th scope="col" class="text-center">도우미 활동 확인</th>
+                                <th scope="col" class="text-center">내용 입력</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="cl : ${checkList}">
+                                <td class="text-center">
+                                    <strong th:text="${cl['week_num'] + '주차 : '}"></strong>
+                                    <span th:text="${cl['start_date'] != null ? #temporals.format(cl['start_date'], 'MM-dd') : '날짜 없음'}"></span>
+                                    <span> - </span>
+                                    <span th:text="${cl['end_date'] != null ? #temporals.format(cl['end_date'], 'MM-dd') : '날짜 없음'}"></span>
+                                </td>
+                                <td class="text-center" th:text="${cl['check_id'] == null ? '미완료' : '완료'}"></td>
+                                <td class="text-center">
+                                <span th:if="${cl['check_id'] == null}">
+                                    <span th:if="${today.isBefore(cl['start_date']) or today.isAfter(cl['end_date'])}">
+                                        입력기간이 아닙니다
+                                    </span>
+                                    <span th:unless="${today.isBefore(cl['start_date']) or today.isAfter(cl['end_date'])}">
+                                        <button type="button" 
+                                                class="btn btn-warning btn-sm rounded-0 content-input-btn"
+                                                th:data-matching-id="${matchingId}"
+                                                th:data-week-id="${cl['real_week_id']}"
+                                                style="background-color: #ffc0cb; color: black; border: none;">
+                                            내용 입력하기
+                                        </button>
+                                    </span>
+                                </span>
+                                <span th:if="${cl['check_id'] != null}">
+                                    -
+                                </span>
+                            </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    </div>
+                </div>
+                <div class="row mt-5"></div>
             </div>
         </div>
 
@@ -76,6 +166,226 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
         integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
         crossorigin="anonymous"></script>
+
+<div class="modal fade" id="matchingInfoModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content p-3">
+            <div class="modal-header">
+                <h5 class="modal-title">요일 및 시간 정보</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
+            </div>
+            <div class="modal-body">
+                <p><strong>장애학생 - </strong> <span id="dsName"></span></p>
+                <p><strong>도우미학생 - </strong> <span id="hsName"></span></p>
+                <hr>
+                <p><strong>활동 요일 - </strong> <span id="workDayCount"></span>일</p>
+                <div id="timeList"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 주차별 상태 입력 모달 -->
+<div class="modal fade" id="contentInputModal" tabindex="-1" aria-labelledby="contentInputModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="contentInputModalLabel">주차별 상태 입력</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
+      </div>
+      <div class="modal-body">
+        <div>
+          <p><strong>도우미 학생:</strong> <span id="modalHelperName"></span></p>
+          <p><strong>주차:</strong> <span id="modalWeekNum"></span>주차</p>
+        </div>
+        <hr/>
+        <form id="contentInputForm">
+          <input type="hidden" id="modalMatchingId" name="matchingId" />
+          <input type="hidden" id="modalWeekId" name="weekId" />
+
+          <div class="mb-3">
+            <label class="form-label">상태</label><br/>
+            <div class="form-check form-check-inline">
+              <input class="form-check-input" type="radio" name="present" id="presentNone" value="이상 없음" checked>
+              <label class="form-check-label" for="presentNone">이상 없음</label>
+            </div>
+            <div class="form-check form-check-inline">
+              <input class="form-check-input" type="radio" name="present" id="presentIssue" value="이상 있음">
+              <label class="form-check-label" for="presentIssue">이상 있음</label>
+            </div>
+          </div>
+
+          <div class="mb-3" id="statusDetailGroup" style="display:none;">
+            <label for="statusDetail" class="form-label">상세 내용</label>
+            <textarea class="form-control" id="statusDetail" name="statusDetail" rows="3"></textarea>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="modalSaveBtn" class="btn btn-primary">확인</button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">취소</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 상태 저장 완료 모달 -->
+<div class="modal fade" id="statusSaveModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-sm modal-dialog-centered">
+    <div class="modal-content rounded-3">
+      <div class="modal-body text-center">
+        <p class="mb-0">내용이 입력되었습니다.</p>
+        <button 
+          type="button" 
+          class="btn btn-primary mt-3" 
+          data-bs-dismiss="modal" 
+          id="statusSaveConfirmBtn"
+        >
+          확인
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  // ===========================
+  // matchingInfoModal 관련 처리 (수정 없음)
+  // ===========================
+  const modalElement = document.getElementById('matchingInfoModal');
+  if (modalElement) {
+    const modal = new bootstrap.Modal(modalElement);
+
+    document.querySelectorAll(".matching-info-btn").forEach(button => {
+      button.addEventListener("click", function () {
+        const matchingId = this.dataset.id;
+
+        fetch(`/api/barrierFree/register/matchingInfoModal?id=${matchingId}`)
+          .then(response => response.json())
+          .then(data => {
+            if (data.length > 0) {
+              const info = data[0];
+              document.getElementById("dsName").textContent = info.ds_name;
+              document.getElementById("hsName").textContent = info.hs_name;
+
+              const timeList = data.map(item => {
+                return `<div><strong>${convertDay(item.day_of_week)}</strong> ${item.start_time} ~ ${item.end_time}</div>`;
+              }).join("");
+
+              document.getElementById("timeList").innerHTML = timeList;
+
+              const uniqueDays = [...new Set(data.map(item => item.day_of_week))];
+              document.getElementById("workDayCount").textContent = uniqueDays.length;
+            }
+            modal.show();
+          });
+      });
+    });
+  }
+
+  // ===========================
+  // contentInputModal 관련 처리
+  // ===========================
+  document.querySelectorAll('.content-input-btn').forEach(button => {
+    button.addEventListener('click', function() {
+      const matchingId = this.getAttribute('data-matching-id');
+      const weekId = this.getAttribute('data-week-id');
+      console.log('클릭시 data값:', matchingId, weekId);
+      const helperName = this.getAttribute('data-name') || '정보 없음';
+      const weekNum = this.getAttribute('data-week-num') || '정보 없음';
+
+      // 폼 안에 데이터 세팅
+      document.getElementById('modalMatchingId').value = matchingId;
+      document.getElementById('modalWeekId').value = weekId;
+      document.getElementById('modalHelperName').textContent = helperName;
+      document.getElementById('modalWeekNum').textContent = weekNum;
+
+      // 상태 상세 영역 초기화 및 숨김 처리
+      document.getElementById('statusDetailGroup').style.display = 'none';
+      document.getElementById('statusDetail').value = '';
+      document.getElementById('presentNone').checked = true;
+
+      // 모달 띄우기
+      const modal = new bootstrap.Modal(document.getElementById('contentInputModal'));
+      modal.show();
+    });
+  });
+
+  // 라디오 버튼 클릭 시 textarea show/hide
+  document.querySelectorAll('input[name="present"]').forEach(radio => {
+    radio.addEventListener('change', function() {
+      if (this.value === '이상 있음') {
+        document.getElementById('statusDetailGroup').style.display = 'block';
+      } else {
+        document.getElementById('statusDetailGroup').style.display = 'none';
+        document.getElementById('statusDetail').value = '';
+      }
+    });
+  });
+
+  // 확인 버튼 클릭 시 폼 데이터 전송
+  const saveBtn = document.getElementById('modalSaveBtn');
+  if (saveBtn) {
+    saveBtn.addEventListener('click', function() {
+      const dto = {
+        matchingId: document.getElementById('modalMatchingId').value,
+        weekId: document.getElementById('modalWeekId').value,
+        present: document.querySelector('input[name="present"]:checked').value,
+        statusDetail: document.getElementById('statusDetail').value
+      };
+
+      fetch('/api/barrierFree/register/presentProcess', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(dto)
+      })
+      .then(response => {
+        if (!response.ok) throw new Error('저장 실패');
+
+        // 모달 닫기
+        const contentInputModalEl = document.getElementById('contentInputModal');
+        const contentInputModal = bootstrap.Modal.getInstance(contentInputModalEl);
+        if (contentInputModal) contentInputModal.hide();
+
+        // 저장 완료 모달 띄우기
+        const statusSaveModalEl = document.getElementById('statusSaveModal');
+      const statusSaveModal = new bootstrap.Modal(statusSaveModalEl);
+      statusSaveModal.show();
+
+      // 확인 버튼 누르면 새로고침
+      const confirmBtn = document.getElementById('statusSaveConfirmBtn');
+      confirmBtn.addEventListener('click', () => {
+        location.reload();
+      }, { once: true }); // 한 번만 실행하도록
+    })
+        .catch(() => {
+        alert('저장 중 오류가 발생했습니다.');
+        });
+    });
+    }
+
+  // ===========================
+  // 헬퍼 함수
+  // ===========================
+  function convertDay(dayNum) {
+    const days = {
+      1: "월",
+      2: "화",
+      3: "수",
+      4: "목",
+      5: "금",
+      6: "토",
+      7: "일"
+    };
+    return days[dayNum] || dayNum;
+  }
+});
+</script>
+
+
 </body>
 
 </html>

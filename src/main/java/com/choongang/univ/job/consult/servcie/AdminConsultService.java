@@ -1,5 +1,6 @@
 package com.choongang.univ.job.consult.servcie;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
@@ -7,7 +8,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.choongang.univ.job.consult.dto.AdminConsultListDto;
+import com.choongang.univ.job.consult.dto.CounselJournalDto;
+import com.choongang.univ.job.consult.dto.CounselProcessDto;
 import com.choongang.univ.job.consult.dto.CounselRequestSaveDto;
+import com.choongang.univ.job.consult.dto.recommendLinkCategoryDto;
 import com.choongang.univ.job.consult.mapper.AdminConsultMapper;
 
 @Service
@@ -24,4 +28,99 @@ public class AdminConsultService {
         CounselRequestSaveDto dto = adminConsultMapper.findById(id);
         return dto;
     };
+
+    //승인처리
+    public void insertProcess(int requestId, String isApproved, String counselorComment){
+        CounselProcessDto dto = new CounselProcessDto();
+        dto.setCounselRequestId(requestId);
+        dto.setIsApproved(isApproved);
+        dto.setCounselorComment(counselorComment);
+        dto.setCreatedAt(LocalDateTime.now());
+
+        adminConsultMapper.insertProcess(dto);
+    }
+
+    public void updateState(int requestId, String newState){
+        adminConsultMapper.updateState(requestId, newState);
+    }
+
+    public void insertRejectProcess(int requestId, String newState, String comment){
+        CounselProcessDto dto = new CounselProcessDto();
+        dto.setCounselRequestId(requestId);
+        dto.setIsApproved(newState);
+        dto.setCounselorComment(comment);
+        dto.setCreatedAt(LocalDateTime.now());
+        adminConsultMapper.insertProcess(dto);
+        adminConsultMapper.updateCounselState(requestId, newState);
+    }
+
+    public List<Map<String, Object>> getConsultLogs(){
+        return adminConsultMapper.findAllconsultLogs();
+    }
+
+    public List<Map<String, Object>> getStudentLogsDetail(int requestId){
+        return adminConsultMapper.findAllStudentConsultLogs(requestId);
+    }
+
+    public String getStudentFeedback(int requestId){
+        return adminConsultMapper.findFeedbackByRequestId(requestId);
+    }
+
+    public void writeJournal(CounselJournalDto journalDto){
+        // 컨트롤러에서 넘어온 journalDto의 상태를 확인 (이제는 값이 제대로 찍힐 겁니다)
+        System.out.println("Service - saveLog로부터 받은 journalDto (before find): " + journalDto);
+
+        // existingJournal을 찾을 때 DTO의 requestId 필드 사용
+        CounselJournalDto existingJournal = adminConsultMapper.findJournalByRequestId(journalDto.getRequestId()); // ★★★ 변경: getCounselRequestId() -> getRequestId() ★★★
+
+        if(existingJournal != null){
+            // 기존 일지가 있다면 업데이트
+            // 업데이트를 위해서는 DB의 고유 ID (PK)가 필요합니다.
+            // existingJournal에서 ID를 가져와서 journalDto에 설정해줘야 합니다.
+            journalDto.setId(existingJournal.getId()); // ★★★ 이 줄 추가! ★★★
+            adminConsultMapper.updateJournal(journalDto);
+            System.out.println("Service - 기존 일지 업데이트 완료: " + journalDto);
+        }else{
+            // 일지가 없다면 새로 삽입
+            adminConsultMapper.insertJournal(journalDto);
+            System.out.println("Service - 새 일지 삽입 완료: " + journalDto);
+        }
+    }
+
+    public CounselJournalDto getJournalByRequestId(int requestId){
+        // findJournalByRequestId 쿼리에 LIMIT 1이 있으므로 단일 객체 반환이 예상됩니다.
+        return adminConsultMapper.findJournalByRequestId(requestId);
+    }
+
+    public List<recommendLinkCategoryDto> getAllRecommendLinkCategories(){
+        return adminConsultMapper.selectAllRecommendLinkCategories();
+    }
+
+    //총
+    public int getTotalConsultCount(){
+        return adminConsultMapper.countTotalConsults();
+    }
+
+    //승인
+    public int getApprovedConsultCount(){
+        return adminConsultMapper.countApprovedConsults();
+    }
+
+    //대기,
+    public int getWaitingConsultCount(){
+        return adminConsultMapper.countWaitinngConsults();
+    }
+
+    //유형별
+    public List<Map<String, Object>> getCounselTypeData() {
+        return adminConsultMapper.getCounselTypeCounts();
+    }
+    //새로운 상담
+    public int getNewWaitingConsult(){
+        return adminConsultMapper.countWaitinngConsults();
+    }
+
+    public int getEmptyJournals(){
+        return adminConsultMapper.countEmptyJournals();
+    }
 }

@@ -58,4 +58,76 @@ public class IspStudentServiceImpl {
         return ispStudentSqlMapper.getInternshipEvaluationByStudentIdAndRecruitId(studentId, recruitId);
     }
 
+
+
+    // ////////////////////////////////////////// 학점 ///////////////////////////////////////
+
+    // 학점페이지에서 정보 다 담아오기
+    public List<Map<String, Object>> getMyGradeInfo(int studentId){
+        List<Map<String, Object>> list = new ArrayList<>();
+        List<IspRecruitDto> recruitList = ispStudentSqlMapper.getMyInternshipList(studentId);
+        for(IspRecruitDto recruit : recruitList){
+            Map<String, Object> map = new HashMap<>();
+
+            IspRecruitDto ispRecruitDto = ispStudentSqlMapper.getRecruitDtoByRecruitId(recruit.getId());
+            InternshipExRelationDto internshipExRelationDto = ispStudentSqlMapper.getExRelationDtoByRecruitId(recruit.getId());
+            ProfessorDto professorDto = ispStudentSqlMapper.getProfDtoByRecruitId(recruit.getId());
+            String department = ispStudentSqlMapper.getProfMajorByRecruitId(recruit.getId());
+            IspProfessorStudentScoreDto ispProfessorStudentScoreDto = ispStudentSqlMapper.getGradeByRecruitId(recruit.getId());
+
+            map.put("ispRecruitDto", ispRecruitDto);
+            map.put("internshipExRelationDto", internshipExRelationDto);
+            map.put("professorDto", professorDto);
+            map.put("department", department);
+            map.put("ispProfessorStudentScoreDto", ispProfessorStudentScoreDto);
+            
+            list.add(map);
+        }
+        return list;
+    }
+
+    // 년도필터를 위한 년도추출
+    public List<Integer> recruitEndYear (int studentId){
+        return ispStudentSqlMapper.getAllRecruitEndYear(studentId);
+    }
+
+    // 실습글마다 종료년도
+    // 학점페이지에서 정보 다 담아오기
+    public List<Map<String, Object>> getMyGradeInfoToFilter(int studentId, int year){
+        List<Map<String, Object>> list = new ArrayList<>();
+        List<IspRecruitDto> recruitList = ispStudentSqlMapper.getRecruitEndYearByYearAndStudentId(studentId, year);
+        for(IspRecruitDto recruit : recruitList){
+            Map<String, Object> map = new HashMap<>();
+
+            IspRecruitDto ispRecruitDto = ispStudentSqlMapper.getRecruitDtoByRecruitId(recruit.getId());
+            InternshipExRelationDto internshipExRelationDto = ispStudentSqlMapper.getExRelationDtoByRecruitId(recruit.getId());
+            ProfessorDto professorDto = ispStudentSqlMapper.getProfDtoByRecruitId(recruit.getId());
+            String department = ispStudentSqlMapper.getProfMajorByRecruitId(recruit.getId());
+            IspProfessorStudentScoreDto ispProfessorStudentScoreDto = ispStudentSqlMapper.getGradeByRecruitId(recruit.getId());
+
+            map.put("ispRecruitDto", ispRecruitDto);
+            map.put("internshipExRelationDto", internshipExRelationDto);
+            map.put("professorDto", professorDto);
+            map.put("department", department);
+            map.put("ispProfessorStudentScoreDto", ispProfessorStudentScoreDto);
+            
+            list.add(map);
+        }
+        return list;
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 }

@@ -6,10 +6,17 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 import com.choongang.univ.lifeedu.edu.dto.LeAnswerSubmissionDto;
+import com.choongang.univ.lifeedu.edu.dto.LeAssignmentDto;
+import com.choongang.univ.lifeedu.edu.dto.LeAssignmentSubmissionDto;
+import com.choongang.univ.lifeedu.edu.dto.LeAttendenceDto;
 import com.choongang.univ.lifeedu.edu.dto.LeEnrollmentDto;
 import com.choongang.univ.lifeedu.edu.dto.LeExamDto;
+import com.choongang.univ.lifeedu.edu.dto.LeLectureArticleDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLectureDto;
+import com.choongang.univ.lifeedu.edu.dto.LeLectureEvaluationAnswerDto;
+import com.choongang.univ.lifeedu.edu.dto.LeLectureEvaluationQuestionDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLectureSectionDto;
+import com.choongang.univ.lifeedu.edu.dto.LeLectureTimeDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLecturerDto;
 import com.choongang.univ.lifeedu.edu.dto.LePaymentDto;
 import com.choongang.univ.lifeedu.edu.dto.LeQuestionDto;
@@ -21,6 +28,9 @@ public interface LeEduStudentSqlMapper {
 
     // 학생 id로 학생 정보 찾기
     public LeStudentDto findStudentById(int id);
+
+    // 외부 관계자 id로 학생 정보 찾기
+    public LeStudentDto findStudentByRelationId(int relationId);
 
     // 분반 id로 분반 정보 찾기
     public LeLectureSectionDto findLectureSectionById(int id);
@@ -42,6 +52,26 @@ public interface LeEduStudentSqlMapper {
 
     // 시험 id로 시험 정보 찾기
     public LeExamDto findExamById(int id);
+
+    // 과제 id로 과제 정보 찾기
+    public LeAssignmentDto findAssignmentById(int id);
+
+    // 질문 id로 질문 정보 찾기
+    public LeQuestionDto findQuestionById(int id);
+
+    // 과제 id로 과제 답변 정보 찾기
+    public LeAssignmentSubmissionDto findAssignmentSubmissionByAssignmentIdAndStudentId(
+        @Param("studentId") int studentId, 
+        @Param("assignmentId") int assignmentId
+    );
+
+    // 시험 id로 질문 정보 찾기
+    public List<LeQuestionDto> findQuestionByExamId(int examId);
+
+    public LeAnswerSubmissionDto findExamSubmissionByQuestionIdAndStudentId(
+        @Param("studentId") int studentId, 
+        @Param("questionId") int questionId
+    );
 
     //////////////
 
@@ -105,6 +135,56 @@ public interface LeEduStudentSqlMapper {
     // 시험 문제 제출
     public void insertExamAnswer(@Param("list") List<LeAnswerSubmissionDto> leAssignmentSubmissionDto);
 
+    // 과목별 과제 리스트 가져오기
+    public List<LeAssignmentDto> findLectureAssignmenList(int enrollmentId);
+
     // 시험 id로 해당 수강 정보 가져오기
     public LeEnrollmentDto findEnrollmentByExamId(int examId);
+
+    // 과제 제출
+    public void insertAssignmentAnswer(LeAssignmentSubmissionDto leAssignmentSubmissionDto);
+
+    // 과제 id로 해당 수강 정보 가져오기
+    public LeEnrollmentDto findEnrollmentByAssignmentId(int assignmentId);
+
+    // 강의 id로 해당 설문 리스트 가져오기
+    public List<LeLectureEvaluationQuestionDto> findLectureEvaluationQuestionByEnrollmentId(int enrollmentId);
+
+    // 강의 id로 해당 설문 리스트 중 텍스트 입력 가져오기
+    public LeLectureEvaluationQuestionDto findLectureEvaluationQuestionTextByEnrollmentId(int enrollmentId);
+
+    // 설문 제출
+    public void insertLectureEvaluationAnswers(@Param("list") List<LeLectureEvaluationAnswerDto> leLectureEvaluationAnswerDto);
+
+    // 분반 테이블 id로 강의 시간 조회
+    public List<LeLectureTimeDto> findLectureTimeByLectureSectionId(int lectureSectionId);
+
+    // 강의에 대한 출결 리스트 가져오기
+    public List<LeAttendenceDto> findAttendenceByEnrollmentId(int enrollmentId);
+
+    // 강의에 대한 과제 성적 리스트 출력
+    public List<LeAssignmentDto> findAssignmentScoreList(
+        @Param("studentId") int studentId,
+        @Param("lectureSectionId") int lectureSectionId);
+
+    // 수강 id로 분반 정보 가져오기
+    public LeLectureSectionDto findLectureSectionDataByEnrollmentId(int enrollmentId);
+
+    // 강의에서 시험 성적 리스트 출력
+    public List<LeExamDto> findExamScoreList(@Param("lectureSectionId") int lectureSectionId);
+
+    // 분반 id로 게시글 리스트 가져오기
+    public List<LeLectureArticleDto> findLectureArticleByLectureSectionId(int lectureSectionId);
+
+    // 강의 신청했는지 확인
+    public LeEnrollmentDto findLectureApplied(
+        @Param("studentId") int studentId,
+        @Param("lectureSectionId") int lectureSectionId
+    );
+
+    // 강의 설문했는지 확인
+    public List<LeLectureEvaluationAnswerDto> findLectureEvaluationCheck(
+        @Param("studentId") int studentId,
+        @Param("enrollmentId") int enrollmentId
+    );
 }

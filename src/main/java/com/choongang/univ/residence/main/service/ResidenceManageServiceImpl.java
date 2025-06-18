@@ -1,6 +1,7 @@
 package com.choongang.univ.residence.main.service;
 
 import com.choongang.univ.residence.main.dto.*;
+import com.choongang.univ.residence.main.dto.search.ResidenceApplicationCancelSearchDto;
 import com.choongang.univ.residence.main.mapper.ManageSqlMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -110,6 +111,13 @@ public class ResidenceManageServiceImpl {
         return manageSqlMapper.findApplicationById(id);
     }
 
+    public ResidenceArticleDto getArticleByCategoryId(int categoryId){
+        return manageSqlMapper.findArticleByCategoryId(categoryId);
+    }
+    public void createArticle(ResidenceArticleDto residenceArticleDto){
+        manageSqlMapper.createArticle(residenceArticleDto);
+    }
+
     public int editApplication(ResidenceApplicationDto application) {
         return manageSqlMapper.updateApplication(application);
     }
@@ -147,18 +155,44 @@ public class ResidenceManageServiceImpl {
     }
 
     @Transactional
-    public void editPayments(List<ResidencePaymentHistoryDto> payments) {
+    public void completePaymentAndRegisterStudent(List<ResidencePaymentHistoryDto> payments) {
         for (ResidencePaymentHistoryDto payment : payments) {
-            editPayment(payment);
-            addResidenceStudent(payment.getId());
+            processSinglePaymentAndRegistration(payment);
         }
     }
 
-    public int editPayment(ResidencePaymentHistoryDto payment) {
-        return manageSqlMapper.updatePaymentHistory(payment);
+    public void processSinglePaymentAndRegistration(ResidencePaymentHistoryDto payment) {
+        // 결제 내역 업데이트 (실제론 여기에 결제 작업이 들어가야함)
+        manageSqlMapper.updatePaymentHistory(payment);
+
+        // 학생 등록
+        manageSqlMapper.createResidenceStudent(payment.getId());
     }
 
-    public void addResidenceStudent(int paymentHistoryId) {
-        manageSqlMapper.createResidenceStudent(paymentHistoryId);
+    public List<Map<String, Object>> getApplicationCancels(ResidenceApplicationCancelSearchDto searchDto, int page) {
+        searchDto.setIndex((page - 1) * PAGE_COUNT);
+        searchDto.setLimit(PAGE_COUNT);
+        return manageSqlMapper.findAllApplicationCancels(searchDto);
+    }
+
+    @Transactional
+    public void doApplicationCancels(List<ResidenceApplicationCancelDto> cancels) {
+        for (ResidenceApplicationCancelDto cancel : cancels) {
+            processSingleApplicationCancel(cancel);
+        }
+    }
+
+    public void processSingleApplicationCancel(ResidenceApplicationCancelDto cancel) {
+        int applicationId = manageSqlMapper.findApplicationIdByApplicationCancelId(cancel.getId());
+
+        // 입사신청 취소시 그에 해당하는 데이터도 제거 되어야함 (납부내역, 방배정)
+        manageSqlMapper.deletePaymentHistoryByApplicationId(applicationId);
+        manageSqlMapper.deleteRoomAssignment(applicationId);
+
+        // TODO: 입사신청 내역 삭제를 어떻게 처리할지?
+        // 입사신청 내역은 실제로 삭제하지 않아야 문제가 안생김 (조인 불가능)
+        // manageSqlMapper.deleteApplicationById(applicationId);
+
+        manageSqlMapper.updateApplicationCancel(cancel);
     }
 }

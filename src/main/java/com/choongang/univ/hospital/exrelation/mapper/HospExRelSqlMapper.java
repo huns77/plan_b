@@ -3,9 +3,11 @@ package com.choongang.univ.hospital.exrelation.mapper;
 import com.choongang.univ.hospital.dto.HospPtDetailDto;
 import com.choongang.univ.hospital.dto.HospPtDto;
 import com.choongang.univ.hospital.dto.HospPtWithStudentDto;
+import com.choongang.univ.hospital.dto.HospResWithStudentDto;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Mapper
@@ -14,6 +16,7 @@ public interface HospExRelSqlMapper {
     List<HospPtDto> selectWaitingHospPTList();
 
     List<HospPtWithStudentDto> selectWaitingHospPTStudentList();
+    List<HospPtWithStudentDto> selectWaitingAndTreatHospPTStudentList();
 
 //    HospStdDetailDto selectStdDetailDtoResChartList(
 //            @Param("stdId") int stdId);
@@ -22,6 +25,9 @@ public interface HospExRelSqlMapper {
 //            @Param("stdId") int stdId);
 
     List<HospPtDetailDto> selectPersonalChart(@Param("stdId") int stdId);
+
+    List<HospPtDetailDto> selectPersonalSequence(@Param("date") LocalDate date);
+    List<HospResWithStudentDto> selectReservationList(@Param("date") LocalDate date);
 
     void updatePtEntering(@Param("ptId") int ptId);
     void updatePtWaiting(@Param("ptId") int ptId);

@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="kr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
+
+    <title>internshipStudentPage</title>
+
+    <style>
+        html, body {
+            height: 100%;
+        }
+
+        .container-fluid {
+            /* min-height: 100vh; */
+            display: flex;
+            flex-direction: column;
+        }
+
+        .row.flex-grow-1 {
+            flex-grow: 1;
+        }
+
+        #sidebar {
+            min-height: 100vh; /* 기본 높이 보장 */
+            height: 100%;
+            /* background-color: rgb(0, 36, 83);
+            color: white; */
+        }
+
+        /* 아코디언 버튼에 경계선 제거 */
+        .accordion-button {
+            border: none !important;
+            box-shadow: none !important;
+            /* background-color: rgb(17, 18, 90);
+            color: white; */
+        }
+
+        /* .accordion-button.collapsed::after,
+        .accordion-button:not(.collapsed)::after {
+            filter: brightness(0) invert(1);
+            흰색 아이콘
+        } */
+
+        .accordion-item,
+        .accordion-collapse,
+        .accordion-body,
+        .accordion {
+            border: none !important;
+            box-shadow: none !important;
+            outline: none !important;
+        }
+
+        /* 아코디언 선택 시 색상빼기 */
+        .accordion-button:not(.collapsed) {
+            background-color: #ffffff !important;
+            color: inherit; /* 글자색 유지 */
+        }
+
+        /* 해당 페이지 들어가면 글자 강조 */
+        .active-menu {
+            color: #0d6efd !important;
+            font-weight: bold;
+        }
+
+        /* a태그 */
+        a {
+            color: inherit;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        .top-button {
+            position: fixed;
+            bottom: 20px;       /* 아래 여백 */
+            right: calc((100vw - 1440px) / 2 + 20px);       /* 오른쪽 여백 */
+            width: 48px;
+            height: 48px;
+            background-color: #ffffff;
+            color: white;
+            text-align: center;
+            line-height: 48px;
+            border-radius: 50%;
+            font-size: 24px;
+            font-weight: bold;
+            text-decoration: none;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+            z-index: 1000;
+            /*transition: transform 0.2s ease-in-out;*/
+        }
+
+        .top-button:hover {
+            background-color: #ffffff;
+        }
+
+        .sideNavi{
+            width: 16em;
+            height: 100vh;
+        }
+
+        .content{
+            width: calc(1440px - 16em);
+            /* 가운데 정렬 */
+            margin: 0 auto;
+        }
+
+        .wrapper {
+            min-width: 1440px;
+            margin: 0 auto;
+        }
+
+        .row {
+            margin-right: 0;
+            margin-left: 0;
+        }
+
+        .col {
+            padding-right: 0;
+            padding-left: 0;
+        }
+
+
+
+    </style>
+
+    <script>
+        window.addEventListener('scroll', function () {
+            const button = document.querySelector('.top-button');
+
+            if (!button) return;
+
+            const scrollBottom = window.scrollY + window.innerHeight;
+            const documentHeight = document.documentElement.scrollHeight;
+            const footerHeight = 76.4; // ← 정확히 고정된 푸터 높이(px)
+
+            const distanceToBottom = documentHeight - scrollBottom;
+
+            if (distanceToBottom <= footerHeight) {
+                // 푸터가 보이면 → 버튼을 푸터 위로 올림
+                const extra = footerHeight - distanceToBottom;
+                button.style.bottom = `${20 + extra}px`;
+            } else {
+                // 푸터가 보이지 않으면 → 기본 위치 유지
+                button.style.bottom = '20px';
+            }
+        });
+    </script>
+
+
+
+
+
+
+
+</head>
+<body class="min-vh-100 d-flex flex-column" id="top">
+
+<div class="container-fluid flex-grow-1 p-0">
+    <!-- 상단바 -->
+    <div class="row gx-0">
+        <div class="col-12">
+            <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
+        </div>
+    </div>
+
+    <!-- 본문 영역 + 사이드바 -->
+    <main  class="flex-grow-1 wrapper">
+        <div class="row gx-0" style="min-height: 100%;">
+            <!-- 사이드바 -->
+            <div class="col-2 p-0 d-flex flex-column sideNavi" style="overflow-y: auto; position: sticky; top: 84.24px;">
+                <div th:replace="~{internship/common/studentSideNavi(page='groupListPage')}"></div>
+            </div>
+
+            <!-- 본문 -->
+            <div class="col content">
+                <div class="row">
+                    <div class="col mx-4">
+                        <!-- 제목 -->
+                        <div class="row">
+                            <div class="col mb-4">
+                                <span style="font-size: xx-large;">그룹 상세페이지</span>
+                                <hr>
+                            </div>
+                        </div>
+                        <!-- 여기부터 -->
+                        <div class="container-fluid py-5">
+                            <div class="row mb-4">
+                                <div class="col text-center">
+                                    <h3 class="fw-bold mb-0" style="letter-spacing:2px; color:#002060;">나의 그룹</h3>
+                                </div>                       
+                            </div>
+                            <!-- 헤더 -->
+                            <div class="row border-2 pb-2 mb-2"  style="border-bottom: 2px solid #002060;">
+                                <div class="col-1 fw-bold">#</div>
+                                <div class="col-5 fw-bold">그룹 이름</div>
+                                <div class="col-4 fw-bold">모집 게시글 제목</div>
+                                <div class="col-2 fw-bold text-center">생성일</div>
+                            </div>
+                            <!-- 그룹 리스트 반복 -->
+                            <div th:each="group, stat : ${groupList}" class="row align-items-center py-3 border-bottom" style="font-size: 1.05em;">
+                                <div class="col-1" th:text="${stat.count}">1</div>
+                                <div class="col-5" th:text="${group.groupName}">그룹 이름</div>
+                                <div class="col-4">
+                                    <a th:href="@{'/internship/group/internal/groupMainPage'(groupId=${group.id})}" style="text-decoration: underline; color: #002060;"
+                                    th:text="${group.title}">모집 게시글 제목</a>
+                                </div>
+                                <div class="col-2 text-center" th:text="${#temporals.format(group.createdAt, 'yyyy-MM-dd')}"></div>
+                            </div>
+                        </div>
+                         <!-- 여기까지 -->
+                    </div>
+                </div>
+
+
+            </div>
+        </div>
+        <!-- 하단 올라가기 버튼 -->
+        <div class="row">
+            <div class="col">
+                <a href="#top" class="top-button" style="color: inherit; text-decoration: none;">
+                    <i class="bi bi-chevron-up" style="color: #a3a3a3;"></i>
+                </a>
+            </div>
+        </div>
+        <!-- 푸터 -->
+        <div class="row gx-0">
+            <div class="col-12">
+                <div id="footer" th:replace="~{common/studentFooter::studentFooter}"></div>
+            </div>
+        </div>
+
+    </main>
+
+
+
+</div>
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
+        crossorigin="anonymous"></script>
+
+</body>
+</html>

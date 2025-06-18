@@ -10,7 +10,9 @@ public class GroupPrivateBoardDto {
     private int id;
     private int groupId;
     private int studentId;
+    private String title;
     private String content;
+    private int readCount;
     private LocalDate createdAt;
 
 }

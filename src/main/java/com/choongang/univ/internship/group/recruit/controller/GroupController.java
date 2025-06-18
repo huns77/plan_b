@@ -15,7 +15,6 @@ import org.springframework.web.util.HtmlUtils;
 
 import com.choongang.univ.internship.group.dto.GroupDto;
 import com.choongang.univ.internship.group.dto.PracticeCategoryDto;
-import com.choongang.univ.internship.group.recruit.mapper.GroupStudentSqlMapper;
 import com.choongang.univ.internship.group.recruit.service.GroupMemberServiceImpl;
 import com.choongang.univ.internship.group.recruit.service.GroupServiceImpl;
 import com.choongang.univ.internship.group.recruit.service.PracticeCategoryServiceImpl;
@@ -79,7 +78,6 @@ public class GroupController {
         
         GroupDto groupDto = (GroupDto)recruitArticleData.get("groupDto");
 
-        // HTML 줄바꿈 처리
         String content = groupDto.getContent();
         int leaderStudentId = groupDto.getStudentId();
         String leaderStudentName = groupService.getStudentNameById(leaderStudentId);
@@ -91,7 +89,6 @@ public class GroupController {
         StudentDto loginUser = (StudentDto) session.getAttribute("studentLoginInfo");
         recruitArticleData.put("leaderStudentName", leaderStudentName);
         
-           // 기본 값들
             boolean isWriter = false;
             boolean isAlreadyMember = false;
             boolean isFull = false;

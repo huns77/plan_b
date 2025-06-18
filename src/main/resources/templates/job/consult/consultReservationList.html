@@ -23,73 +23,90 @@
 </head>
 <body>
     <!-- 이거는 학생 액터쪽 기본 코드 -->
-    <div class="container-fluid d-flex flex-column min-vh-100" style="width: 1440px; margin: 0 auto;">
+    <div class="container-fluid d-flex flex-column min-vh-100" style="padding:0;">
 
         <!-- Topbar -->
         <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
 
         <!-- Body -->
-        <div class="row">
-            <div class="col-2 sideBar">
-                <div th:replace="~{job/common/jobStudentSideBar::jobStudentSideBar}"></div>
-            </div>
-            <div class="col-auto">
+        <div class="row mx-auto" style="width: 1440px;">
 
-            </div>
+            <!-- 사이드바 , col-2 -->
+            <div th:replace="~{job/common/jobStudentSideBar::jobStudentSideBar}"></div>
+            <div class="col">
+                <!-- 내부에 코드 작성 -->
+                <div class="container py-5">
+                    <h2 class="text-center mb-5">상담 신청 내역</h2>
 
-            <div class="col content mb-4">
-                <!-- 각 페이지 제목 쓰시면 됩니다. -->
-                <div class="row mb-4">
-                    <div class="col">
-                        <span class="font-2 fw-bold">페이지 제목</span>
+                    <div class="row justify-content-center">
+                        <div class="col-md-10">
+                            <table class="table table-bordered table-hover text-center align-middle">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>상담일</th>
+                                        <th>시간</th>
+                                        <th>상담 유형</th>
+                                        <th>상담사</th>
+                                        <th>상태</th>
+                                        <th>상세</th>
+                                        <th>피드백</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="reservation : ${reservations}">
+                                        <td th:text="${reservation['request'].counselDate}"></td>
+                                        <td th:text="${reservation['request'].counselTime}"></td>
+                                        <td th:text="${reservation['type'].name}"></td>
+                                        <td th:text="${reservation['counselor'].name}"></td>
+                                        <td th:text="${reservation['request'].counselState}"></td>
+                                        <td>
+                                            <th:block th:if="${reservation['request'].counselState == '반려'}">
+                                                <button type="button" class="btn btn-sm btn-outline-danger"
+                                                        data-bs-toggle="modal"
+                                                        th:attr="data-bs-target='#rejectedReasonModal__' + ${reservation['request'].id}">
+                                                    반려 사유 보기
+                                                </button>
+                                            </th:block>
+
+                                            <div class="modal fade"
+                                                th:id="'rejectedReasonModal__' + ${reservation['request'].id}"
+                                                tabindex="-1"
+                                                aria-labelledby="rejectedReasonModalLabel"
+                                                aria-hidden="true">
+                                                <div class="modal-dialog">
+                                                    <div class="modal-content">
+                                                        <div class="modal-header">
+                                                            <h5 class="modal-title">반려 사유</h5>
+                                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                        </div>
+                                                        <div class="modal-body">
+                                                            <th:block th:if="${reservation['process'] != null}">
+                                                                <span th:text="${reservation['process'].counselorComment}">코멘트</span>
+                                                            </th:block>
+                                                            <th:block th:unless="${reservation['process'] != null}">
+                                                                <span>처리 내역 없음</span>
+                                                            </th:block>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <button class="btn btn-sm btn-outline-primary"
+                                                    th:if="${reservation['request'].counselState == '완료' and reservation['request'].id != null}"
+                                                    th:onclick="'location.href=\'/job/consult/studentFeedbackForm?counselRequestId=' + ${reservation['request'].id} + '\';'">
+                                                피드백 작성
+                                            </button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                 </div>
-                
-                <!-- 여기가 본문이 들어갈 곳!!!! -->
-                <!-- row 안에 col 구조 꼭 유지해주세요 -->
-                <!-- 학생 액터인 페이지의 코드는 여기 div 안에서 쓰시면 됩니다 -->
-<h2>상담 신청 내역</h2>
-
-                    <table>
-                      <thead>
-                        <tr>
-                            <th>상담일</th>
-                            <th>시간</th>
-                            <th>상담 유형</th>
-                            <th>상담사</th>
-                            <th>상태</th>
-                            <th>상세</th>
-                            <th>피드백</th> <!-- 새로 추가 -->
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr th:each="reservation : ${reservations}">
-                        <td th:text="${reservation['request'].counselDate}"></td>
-                        <td th:text="${reservation['request'].counselTime}"></td>
-                        <td th:text="${reservation['type'].name}"></td>
-                        <!-- 상담사 이름은 일단 주석처리 -->
-                        <td th:text="${reservation['counselor'].name}"></td>
-                        <td th:text="${reservation['request'].counselState}"></td>
-                        <td>
-                            <!-- 상세보기 링크 자리 -->
-                        </td>
-                        <td>
-                            <button class="btn btn-sm btn-outline-primary"
-                                th:if="${reservation['request'].counselState == '완료' and reservation['request'].id != null}"
-                                th:onclick="'location.href=\'/job/consult/studentFeedbackForm?counselRequestId=' + ${reservation['request'].id} + '\';'">
-                                피드백 작성
-                            </button>
-                        </td>
-                    </tr>
-                    </tbody>
-                    </table>
-
-
-
+                <!--하단-->
             </div>
         </div>
-
-
         <!-- Footer -->
         <div th:replace="~{common/studentFooter::studentFooter}"></div>
     </div>

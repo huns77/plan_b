@@ -95,7 +95,9 @@ public class IspAdminController {
 
     // 실습모집현황
     @RequestMapping("internshipApplicantManagement")
-    public String internshipApplicantManagement(){
+    public String internshipApplicantManagement(Model model){
+        List<Map<String, Object>> list = ispAdminService.allRecruit();
+        model.addAttribute("recruitlist", list);
 
         return  "internship/isp/admin/internshipApplicantManagement";
     }

@@ -1,6 +1,7 @@
 package com.choongang.univ.barrierfree.linku.mapper;
 
 import java.util.List;
+import java.util.Map;
 
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -8,6 +9,8 @@ import org.apache.ibatis.annotations.Param;
 import com.choongang.univ.barrierfree.linku.dto.LinkuArticleDto;
 import com.choongang.univ.barrierfree.linku.dto.LinkuCategoryDto;
 import com.choongang.univ.barrierfree.linku.dto.LinkuCommentDto;
+import com.choongang.univ.barrierfree.linku.dto.LinkuFileArticleDto;
+import com.choongang.univ.barrierfree.linku.dto.LinkuNoticeDto;
 import com.choongang.univ.barrierfree.linku.dto.LinkuStudentDto;
 
 @Mapper
@@ -95,6 +98,40 @@ public interface LinkuSqlMapper {
     // top3글 찾기
     List<LinkuArticleDto> findArticlesByPagingExcludingTop3();
 
+    // 공지사항 등록
+    public void insertLinkuNotice(LinkuNoticeDto noticeDto);
+
+    // 공지사항 목록
+    public List<LinkuNoticeDto> findAllLinkuNotices();
+
+    // 공지사항 조회
+    public LinkuNoticeDto findNoticeById(int id);
+
+    // 공지사항 조회수 증가
+    public void increaseNoticeReadCount(int id);
+    
+    //카테고리 가져오기
+    public List<LinkuArticleDto> findArticlesByCategoryPaging(@Param("categoryId") int categoryId, @Param("offset") int offset, @Param("limit") int limit, @Param("sort") String sort);
+
+    public List<LinkuArticleDto> findTop3PopularArticlesByCategory(int categoryId);
+
+    public int getTotalArticleCountByCategory(int categoryId);
+
+    public List<Map<String, Object>> selectAllCategoryRaw();
+
+    public void insertLinkuFileArticle(LinkuFileArticleDto fileArticleDto);
+
+    public List<LinkuFileArticleDto> selectAllLinkuPictures();
+
+    public List<LinkuFileArticleDto> getLinkuFileArticleByArticleId(int articleId);
+
+    public List<LinkuFileArticleDto> selectLinkuPicturesByPaging(@Param("offset") int offset, @Param("pageSize") int pageSize);
+
+    public int getTotalLinkuPicturesCount();
+
+
+
+    
 
 
 

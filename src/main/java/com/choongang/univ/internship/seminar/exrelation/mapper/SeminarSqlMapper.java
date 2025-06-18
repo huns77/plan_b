@@ -2,11 +2,14 @@ package com.choongang.univ.internship.seminar.exrelation.mapper;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 
 import org.apache.ibatis.annotations.Mapper;
 
 import com.choongang.univ.internship.seminar.dto.InternshipCategoryDto;
 import com.choongang.univ.internship.seminar.dto.InternshipSeminarDto;
+import com.choongang.univ.internship.seminar.dto.InternshipSeminarTempDto;
+import com.choongang.univ.internship.seminar.dto.InternshipSeminarUpdateDto;
 
 @Mapper
 public interface SeminarSqlMapper {
@@ -22,5 +25,18 @@ public interface SeminarSqlMapper {
 
     public int seminarRoomCapacity(int id);
     
-    public List<String> getReservedTimesByDate(String date);
+    public List<Map<String, Object>> getReservedTimeWithOwner(String date);
+    
+    public int findCountSeminarStudent(Integer id);
+
+    public InternshipSeminarDto getSeminarById(int id);
+    
+    public void updateSeminar(InternshipSeminarTempDto internshipSeminarTempDto);
+
+    public void insertSeminarUpdate(InternshipSeminarUpdateDto internshipSeminarUpdateDto);
+
+    public int getUpdateTemp(int seminarTempId);
+
+    public InternshipSeminarDto selectById(int id);
+
 }

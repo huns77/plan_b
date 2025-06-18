@@ -6,6 +6,7 @@ import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.choongang.univ.job.career.dto.JobCareerApplicationDto;
 import com.choongang.univ.job.career.dto.JobCareerEmploymentTypeDto;
 import com.choongang.univ.job.career.dto.JobCareerExternalCompanyDto;
 import com.choongang.univ.job.career.dto.JobCareerMajorWorkCategoryDto;
@@ -94,6 +95,9 @@ public class JobCareerCompanyServiceImpl {
         return map;
     }
 
+    public int findApplicationCountByRecruitmentId(int recruitmentId) {
+        return jobCareerCompanyMapper.findApplicationCountByRecruitmentId(recruitmentId);
+    }
 
     public JobCareerRecruitmentWorkCategoryDto findRecruitmentWorkCategory(int recruitmentId) {
         return jobCareerCompanyMapper.findRecruitmentWorkCategory(recruitmentId);
@@ -125,5 +129,35 @@ public class JobCareerCompanyServiceImpl {
 
     public void updateRecruitment(JobCareerRecruitmentPostingDto recruitmentPostingDto) {
         jobCareerCompanyMapper.updateRecruitment(recruitmentPostingDto);
+    }
+
+    public List<Map<String,Object>> findAllApplicationByCompanyId(int externalCompanyId) {
+        List<Map<String,Object>> applicationList = jobCareerCompanyMapper.findAllApplicationByCompanyId(externalCompanyId);
+        System.out.println(applicationList);
+        return applicationList;
+    }
+
+    public JobCareerRecruitmentPostingDto findRecruitmentByApplicationId(int findRecruitmentByApplicationId) {
+        return jobCareerCompanyMapper.findRecruitmentByApplicationId(findRecruitmentByApplicationId);
+    }
+
+    public JobCareerApplicationDto findApplicationById(int applicationId) {
+        return jobCareerCompanyMapper.findApplicationById(applicationId);
+    }
+
+    public JobCareerEmploymentTypeDto findEmploymentTypeById(int employmentTypeId) {
+        return jobCareerCompanyMapper.findEmploymentTypeById(employmentTypeId);
+    }
+
+    public void updateApplyResultById(int applicationId) {
+        jobCareerCompanyMapper.updateApplyResultById(applicationId);
+    }
+
+    public void updateApplyIsReadById(int applicationId){
+        jobCareerCompanyMapper.updateApplyIsReadById(applicationId);
+    }
+
+    public void updateApplyResulttNotPassById(int applicationId) {
+        jobCareerCompanyMapper.updateApplyResulttNotPassById(applicationId);
     }
 }

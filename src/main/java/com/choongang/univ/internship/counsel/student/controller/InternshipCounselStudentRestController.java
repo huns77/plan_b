@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.choongang.univ.internship.counsel.administrator.service.InternshipCounselAdministratorService;
 import com.choongang.univ.internship.counsel.dto.InternshipCounselDto;
+import com.choongang.univ.internship.counsel.dto.InternshipCounselReviewDto;
 import com.choongang.univ.internship.counsel.dto.InternshipCounselTimeDto;
 import com.choongang.univ.internship.counsel.student.service.InternshipCounselStudentService;
 import com.choongang.univ.portal.dto.StudentDto;
@@ -83,9 +84,22 @@ public class InternshipCounselStudentRestController {
         return map;
     }
 
+  
+    @RequestMapping("studentListProcess")
+    public List<StudentDto> studentListProcess() {
+        return internshipCounselStudentService.findallStudentService();
+    }
     
-    
-    
-    
+    @RequestMapping("registerReview")
+    public Map<String,Object> registerReview(@RequestParam("counselId") int counselId,@RequestParam("review") String review,@RequestParam("score") int score) {
+       InternshipCounselReviewDto internshipCounselReviewDto = new InternshipCounselReviewDto();
+       internshipCounselReviewDto.setCounselId(counselId);
+       internshipCounselReviewDto.setReview(review);
+       internshipCounselReviewDto.setScore(score);
+       internshipCounselStudentService.registerReviewService(internshipCounselReviewDto);
+        Map<String,Object> map = new HashMap<>();
+        map.put("result", "sucess");
+        return map;
+    }
     
 }

@@ -42,6 +42,10 @@ public interface JobCareerStudentMapper {
     public void registerApplication(@Param("resumeId") int resumeId, @Param("recruitmentId") int recruitmentId);
     // 특정 공고 상세 조회
     public Map<String,Object> findRecruitmentDetailInfoById(int recruitmentId);
+    // 조회수 증가
+    public void plusReadCount(int recruitmentId);
+    // 학생이 지원한 내역 다 끌어오기
+    public List<Map<String,Object>> findApplicationByStudentId(int studentId);
 
 
 

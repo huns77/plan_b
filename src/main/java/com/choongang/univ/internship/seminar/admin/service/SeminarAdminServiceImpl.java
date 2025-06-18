@@ -1,13 +1,16 @@
 package com.choongang.univ.internship.seminar.admin.service;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.choongang.univ.internship.seminar.admin.mapper.SeminarAdminSqlMapper;
 import com.choongang.univ.internship.seminar.dto.InternshipSeminarDto;
+import com.choongang.univ.internship.seminar.dto.InternshipSeminarTempDto;
 
 @Service
 public class SeminarAdminServiceImpl {
@@ -26,8 +29,8 @@ public class SeminarAdminServiceImpl {
         return seminarAdminSqlMapper.findSeminarByStatusList(statusList);
     }
     
-    public List<Map<String,Object>> attendedManagerList(){
-        return seminarAdminSqlMapper.attendedManagerList();
+    public List<Map<String,Object>> attendedManagerList(Integer seminarId){
+        return seminarAdminSqlMapper.attendedManagerList(seminarId);
     }
 
     public void updateStudentStatus(int seminarId, List<Map<String,Object>> list){
@@ -41,4 +44,30 @@ public class SeminarAdminServiceImpl {
     public List<InternshipSeminarDto> findSeminarLists(){
         return seminarAdminSqlMapper.findSeminarLists();
     }
+
+    public List<InternshipSeminarDto> searchoffSetSeminar(String keyWord){
+        return seminarAdminSqlMapper.searchoffSetSeminar(keyWord);
+    }
+
+    public List<Map<String,Object>> updateApprovalList(){
+        return seminarAdminSqlMapper.updateApprovalList();
+    }
+
+    public Map<String,Object> selectSeminarComparison(int tempId){
+        return seminarAdminSqlMapper.selectSeminarComparison(tempId);
+    }
+
+
+    @Transactional
+    public void approveUpdate(int tempId){
+        InternshipSeminarTempDto tempDto = seminarAdminSqlMapper.selectTempSeminarById(tempId);
+        seminarAdminSqlMapper.updateSeminarFromTemp(tempDto);
+        seminarAdminSqlMapper.updateTempStatus(tempId);
+
+    }
+
+    public void updateStatusChange(int tempId, String rejectReason){
+        seminarAdminSqlMapper.updateStatusChange(tempId, rejectReason);
+    }
+
 }

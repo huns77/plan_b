@@ -60,153 +60,185 @@
 
             <div class="col-md-10 col-lg-10">
                 <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h3>학생 목록</h3>
-                    <button id="btnOpenRegister" class="btn btn-outline-dark">
-                        <i class="bi bi-person-plus"></i> 학생 등록
-                    </button>
-                </div>
+                <h3>학생 목록</h3>
+                <button id="btnOpenRegister" class="btn btn-outline-dark">
+                    <i class="bi bi-person-plus"></i> 학생 등록
+                </button>
+            </div>
 
-                <table class="table table-bordered" id="studentTable">
-                    <thead>
-                    <tr>
-                        <th>학생 ID</th>
-                        <th>이름</th>
-                        <th>성별</th>
-                        <th>등록일</th>
-                    </tr>
-                    </thead>
-                    <tbody>
-                    <!-- AJAX로 데이터 출력 --> 
-                    </tbody>
-                </table>
+            <table class="table table-bordered" id="studentTable">
+                <thead>
+                <tr>
+                    <th>학생 ID</th>
+                    <th>이름</th>
+                    <th>성별</th>
+                    <th>등록일</th>
+                    <th>관리</th>
+                </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+
+        <!-- 등록/수정 모달 -->
+        <div class="modal fade" id="registerStudentModal" tabindex="-1" aria-labelledby="registerStudentModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-lg modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">학생 등록</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
+                    </div>
+                    <div class="modal-body">
+                        <form id="studentRegisterForm">
+                            <input type="hidden" id="studentId" name="id" />
+                            <div class="mb-3">
+                                <label class="form-label">이름</label>
+                                <input type="text" class="form-control" id="name" name="name" required />
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label d-block">성별</label>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="gender" id="genderMale" value="M" required>
+                                    <label class="form-check-label" for="genderMale">남성</label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="gender" id="genderFemale" value="F">
+                                    <label class="form-check-label" for="genderFemale">여성</label>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">전화번호</label>
+                                <input type="text" class="form-control" id="phone" name="phone" required />
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">주소</label>
+                                <input type="text" class="form-control" id="address" name="address" required />
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">생년월일</label>
+                                <input type="date" class="form-control" id="birth" name="birth" required />
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">이메일</label>
+                                <input type="email" class="form-control" id="email" name="email" required />
+                            </div>
+                            <div class="text-end">
+                                <button type="submit" class="btn btn-outline-dark" id="registerBtn">등록</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
             </div>
         </div>
 
-    </div>
+        <script>
+        $(document).ready(function () {
+            const studentTableBody = $('#studentTable tbody');
+            const registerModal = new bootstrap.Modal($('#registerStudentModal')[0]);
 
-    <!-- 등록 모달 -->
-    <div class="modal fade" id="registerStudentModal" tabindex="-1" aria-labelledby="registerStudentModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-lg modal-dialog-centered">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">학생 등록</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
-                </div>
-                <div class="modal-body">
-                    <form id="studentRegisterForm">
-                        <div class="mb-3">
-                            <label class="form-label">이름</label>
-                            <input type="text" class="form-control" id="name" name="name" required />
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label d-block">성별</label>
-                            <div class="form-check form-check-inline">
-                                <input class="form-check-input" type="radio" name="gender" id="genderMale" value="M" required>
-                                <label class="form-check-label" for="genderMale">남성</label>
-                            </div>
-                            <div class="form-check form-check-inline">
-                                <input class="form-check-input" type="radio" name="gender" id="genderFemale" value="F">
-                                <label class="form-check-label" for="genderFemale">여성</label>
-                            </div>
-                        </div>
-
-                        <div class="mb-3">
-                            <label class="form-label">전화번호</label>
-                            <input type="text" class="form-control" id="phone" name="phone" required />
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label">주소</label>
-                            <input type="text" class="form-control" id="address" name="address" required />
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label">생년월일</label>
-                            <input type="date" class="form-control" id="birth" name="birth" required />
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label">이메일</label>
-                            <input type="email" class="form-control" id="email" name="email" required />
-                        </div>
-                        <div class="text-end">
-                            <button type="submit" class="btn btn-outline-dark">등록</button>
-                        </div>
-                    </form>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <script>
-    $(document).ready(function() {
-        const studentTableBody = $('#studentTable tbody');
-        const registerModal = new bootstrap.Modal($('#registerStudentModal')[0]);
-
-        function loadStudentList() {
-            $.ajax({
-                url: '/api/exRelation/lifeEduStudent/admin/getAllStudentList',
-                method: 'GET',
-                dataType: 'json',
-                success: function(data) {
+            function loadStudentList() {
+                $.get('/api/exRelation/lifeEduStudent/admin/getAllStudentList', function (data) {
                     studentTableBody.empty();
                     if (data.length === 0) {
-                        studentTableBody.append('<tr><td colspan="4" class="text-center">학생 데이터가 없습니다.</td></tr>');
+                        studentTableBody.append('<tr><td colspan="5" class="text-center">학생 데이터가 없습니다.</td></tr>');
                         return;
                     }
 
-                    data.forEach(function(student) {
+                    data.forEach(function (student) {
                         let genderText = student.gender === 'M' ? '남성' : '여성';
                         let createdAt = student.createdAt ? new Date(student.createdAt).toLocaleDateString() : '-';
 
-                        let row = `<tr>
+                        let row = `<tr data-id="${student.id}">
                             <td>${student.id}</td>
                             <td>${student.name}</td>
                             <td>${genderText}</td>
                             <td>${createdAt}</td>
+                            <td>
+                                <button class="btn btn-sm btn-outline-primary btn-edit me-2">수정</button>
+                                <button class="btn btn-sm btn-outline-danger btn-delete">삭제</button>
+                            </td>
                         </tr>`;
                         studentTableBody.append(row);
                     });
-                },
-                error: function() {
+                }).fail(function () {
                     alert('학생 목록을 불러오는 데 실패했습니다.');
+                });
+            }
+
+            $('#btnOpenRegister').on('click', function () {
+                $('#studentRegisterForm')[0].reset();
+                $('#studentId').val('');
+                $('#registerBtn').text('등록');
+                registerModal.show();
+            });
+
+            studentTableBody.on('click', '.btn-edit', function () {
+                const id = $(this).closest('tr').data('id');
+                $.get('/api/exRelation/lifeEduStudent/admin/getStudentById', { id }, function (student) {
+                    $('#studentId').val(student.id);
+                    $('#name').val(student.name);
+                    $('#genderMale').prop('checked', student.gender === 'M');
+                    $('#genderFemale').prop('checked', student.gender === 'F');
+                    $('#phone').val(student.phone);
+                    $('#address').val(student.address);
+                    $('#birth').val(student.birth);
+                    $('#email').val(student.email);
+                    $('#registerBtn').text('수정');
+                    registerModal.show();
+                });
+            });
+
+            studentTableBody.on('click', '.btn-delete', function () {
+                const id = $(this).closest('tr').data('id');
+                if (confirm('정말 삭제하시겠습니까?')) {
+                    $.ajax({
+                        url: '/api/exRelation/lifeEduStudent/admin/deleteStudent',
+                        method: 'POST',
+                        contentType: 'application/json',
+                        data: JSON.stringify({ id }),
+                        success: function () {
+                            alert('삭제되었습니다.');
+                            loadStudentList();
+                        },
+                        error: function () {
+                            alert('삭제 실패');
+                        }
+                    });
                 }
             });
-        }
 
-        $('#btnOpenRegister').on('click', function() {
-            $('#studentRegisterForm')[0].reset();
-            registerModal.show();
-        });
+            $('#studentRegisterForm').on('submit', function (e) {
+                e.preventDefault();
+                const formData = {
+                    id: $('#studentId').val(),
+                    name: $('#name').val(),
+                    gender: $('input[name="gender"]:checked').val(),
+                    phone: $('#phone').val(),
+                    address: $('#address').val(),
+                    birth: $('#birth').val(),
+                    email: $('#email').val()
+                };
+                const isEdit = formData.id !== "";
 
-        $('#studentRegisterForm').on('submit', function(e) {
-            e.preventDefault();
-
-            const formData = {
-                name: $('#name').val(),
-                gender: $('input[name="gender"]:checked').val(),
-                phone: $('#phone').val(),
-                address: $('#address').val(),
-                birth: $('#birth').val(),
-                email: $('#email').val()
-            };
-
-            $.ajax({
-                url: '/api/exRelation/lifeEduStudent/admin/registerStudentProcess',
-                method: 'POST',
-                contentType: 'application/json',
-                data: JSON.stringify(formData),
-                success: function(accountName) {
-                    alert('학생이 등록되었습니다.\n계정명: ' + accountName + '\n비밀번호: 1111');
-                    registerModal.hide();
-                    loadStudentList();
-                },
-                error: function() {
-                    alert('학생 등록에 실패했습니다.');
-                }
+                $.ajax({
+                    url: isEdit ? '/api/exRelation/lifeEduStudent/admin/updateStudentProcess' : '/api/exRelation/lifeEduStudent/admin/registerStudentProcess',
+                    method: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify(formData),
+                    success: function (res) {
+                        alert(isEdit ? '수정되었습니다.' : `등록되었습니다.\n계정명: ${res}\n초기 비밀번호: 1111`);
+                        registerModal.hide();
+                        loadStudentList();
+                    },
+                    error: function () {
+                        alert(isEdit ? '수정 실패' : '등록 실패');
+                    }
+                });
             });
-        });
 
-        loadStudentList();
-    });
-    </script>
+            loadStudentList();
+        });
+        </script>
 
 
 </body>

@@ -139,7 +139,6 @@
                             .padStart(2, '0')}.${String(EndDateCreatedAt.getDate()).padStart(2, '0')}`;
                         lecturerSectionEndDate.innerText = endFormattedDate;
 
-
                         // 환불 신청
                         const printRefundButton = lecturePaidWrapper.querySelector(".printRefundButton");
                         // productDeleteButton.classList.remove("d-none");
@@ -213,7 +212,21 @@
                         lecturerSectionEndDate.innerText = endFormattedDate;
 
                         const lectureRefundStatus = lectureRefundWrapper.querySelector(".lectureRefundStatus");
-                        lectureRefundStatus.innerText = lectureRefundData.leRefundDto.status;
+                        const status = lectureRefundData.leRefundDto.status;
+                        let statusText = '';
+
+                        switch (status) {
+                            case 'REQUESTED':
+                                statusText = '환불 대기';
+                                break;
+                            case 'APPROVED':
+                                statusText = '환불 완료';
+                                break;
+                            default:
+                                statusText = '상태 미정';
+                        }
+
+                        lectureRefundStatus.innerText = statusText;
 
                         
                         // 환불 신청
@@ -276,35 +289,8 @@
 
     <!-- Body -->
     <div class="row"> 
-        <div class="col-2" style="border-right: 1px solid #bebebe;">
-            <div class="row">
-                <div class="col">
-                    <a href="/exRelation/lifeEduStudent/notice">공지사항</a>
-                </div>
-            </div>
-            <div class="row">
-                <div class="col">
-                    <a href="/exRelation/lifeEduStudent/market">장터</a>
-                </div>
-            </div>
-            <div class="row">
-                <div class="col">
-                    <a href="/exRelation/lifeEduStudent/funding">펀딩</a>
-                </div>
-            </div>
-            <div class="row">
-                <div class="col">
-                    <a href="/exRelation/lifeEduStudent/education">교육</a>
-                </div>
-            </div>
-            <div class="row">
-                <div class="col">
-                    <ul class="no-style-list">
-                        <li><a href="/exRelation/lifeEduStudent/education/management">내 학사 관리</a></li>
-                        <!-- <li><a href="/exRelation/lifeEduStudent/education/lectureRoom">내 강의실</a></li> -->
-                    </ul>
-                </div>
-            </div>
+        <div class="col-2 p-0 d-flex flex-column sideNavi">
+            <div th:replace="~{lifeedu/common/studentSidebar::studentSidebar}"></div>
         </div>
 
         <div class="col">
@@ -485,16 +471,16 @@
       <div class="modal-body">
         <div class="row">
             <div class="col">
-                <table style="width: 100%; border-collapse: collapse; text-align: center;" >
+                <table style="width: 100%; border-collapse: collapse; text-align: center;" class="table table-bordered text-center align-middle mb-2">
                     <tr>
-                        <td>은행명</td>
-                        <td>계좌번호</td>
-                        <td>금액</td>
+                        <th>은행명</th>
+                        <th>계좌번호</th>
+                        <th>금액</th>
                     </tr>
                     <tr>
-                        <td id="bankName">은행명</td>
-                        <td id="bankAccount">계좌번호</td>
-                        <td id="lectureMoney">금액</td>
+                        <td id="bankName"></td>
+                        <td id="bankAccount"></td>
+                        <td id="lectureMoney"></td>
                     </tr>
 
                 </table>
@@ -502,11 +488,11 @@
         </div>
         <div class="row mt-2">
             <div class="col">
-                <span>위 금액은 강의 등록금 고지서 기준입니다.</span>
+                <span class="text-muted small fst-italic">※ 위 금액은 강의 등록금 고지서 기준입니다.</span>
             </div>
         </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">취소</button>
+        <!-- <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">취소</button> -->
         <button type="button" class="btn btn-primary" data-bs-dismiss="modal">확인</button>
       </div>
     </div>

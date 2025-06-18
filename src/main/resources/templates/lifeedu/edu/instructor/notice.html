@@ -7,11 +7,12 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
           integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 
-    <title>lifeEduAdminPage</title>
+    <title>lifeEduInstructorPage</title>
 
 </head>
-<body>
+<body th:data-lecture-section-id="${section.id}">
 
     <div class="container-fluid d-flex flex-column min-vh-100" style="width: 1440px; margin: 0 auto;">
 
@@ -23,19 +24,208 @@
 
             <div class="col-md-10 col-lg-10">
                 <!-- main content -->
-                 <h2>공지/자료</h2>
+                <h3 class="mb-3">게시글 관리</h3>
+
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <input type="text" id="searchKeyword" class="form-control" placeholder="제목 검색" style="width: 200px;">
+                    </div>
+                    <button id="btnOpenRegister" class="btn btn-outline-primary">게시글 등록</button>
+                </div>
+
+                <table class="table table-bordered">
+                    <thead>
+                    <tr>
+                        <th>번호</th>
+                        <th>유형</th>
+                        <th>제목</th>
+                        <th>작성일</th>
+                        <th>관리</th>
+                    </tr>
+                    </thead>
+                    <tbody id="articleTableBody"></tbody>
+                </table>
+
+                <nav>
+                    <ul class="pagination justify-content-center" id="pagination"></ul>
+                </nav>
+            </div>
+
+            <!-- 등록/수정 모달 -->
+            <div class="modal fade" id="articleModal" tabindex="-1">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <form id="articleForm">
+                            <div class="modal-header">
+                                <h5 class="modal-title">게시글</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body">
+                                <input type="hidden" id="articleId">
+                                <div class="mb-3">
+                                    <label class="form-label">유형</label>
+                                    <select id="type" class="form-select" required>
+                                        <option value="공지">공지</option>
+                                        <option value="자료">자료</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">제목</label>
+                                    <input type="text" id="title" class="form-control" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">내용</label>
+                                    <textarea id="content" class="form-control" rows="5"></textarea>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="submit" class="btn btn-primary">저장</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"></script>
+            <script>
+                $(function () {
+                    const baseUrl = '/api/exRelation/lifeEduStudent/instructor';
+                    const articleModal = new bootstrap.Modal($('#articleModal')[0]);
+
+                    let currentPage = 1;
+                    let pageSize = 10;
+
+                    function loadArticles(page = 1) {
+                        const keyword = $('#searchKeyword').val();
+                        const lectureSectionId = $('body').data('lecture-section-id'); // ✅ 섹션 ID 가져오기
+
+                        $.ajax({
+                            url: `${baseUrl}/getAllArticleList?lectureSectionId=${lectureSectionId}`, // ✅ 섹션 ID 쿼리파라미터로 전송
+                            method: 'GET',
+                            success: function (articles) {
+                                if (keyword) {
+                                    articles = articles.filter(a => a.title.includes(keyword));
+                                }
+                                articles.sort((a, b) => {
+                                    const aPriority = a.type === '공지' ? 0 : 1;
+                                    const bPriority = b.type === '공지' ? 0 : 1;
+                                    if (aPriority !== bPriority) return aPriority - bPriority;
+                                    return new Date(b.createdAt) - new Date(a.createdAt);
+                                });
+                                renderTable(articles, page);
+                            }
+                        });
+                    }
+
+
+                    function renderTable(data, page) {
+                        const tbody = $('#articleTableBody');
+                        tbody.empty();
+
+                        const start = (page - 1) * pageSize;
+                        const pageData = data.slice(start, start + pageSize);
+
+                        pageData.forEach(article => {
+                            const row = `
+                            <tr>
+                                <td>${article.id}</td>
+                                <td>${article.type}</td>
+                                <td>${article.title}</td>
+                                <td>${article.createdAt ? article.createdAt.split('T')[0] : '-'}</td>
+                                <td>
+                                    <button class="btn btn-sm btn-outline-secondary me-1" onclick="editArticle(${article.id})">수정</button>
+                                    <button class="btn btn-sm btn-outline-danger" onclick="deleteArticle(${article.id})">삭제</button>
+                                </td>
+                            </tr>`;
+                            tbody.append(row);
+                        });
+
+                        renderPagination(data.length, page);
+                    }
+
+                    function renderPagination(totalItems, current) {
+                        const pageCount = Math.ceil(totalItems / pageSize);
+                        const pagination = $('#pagination');
+                        pagination.empty();
+
+                        for (let i = 1; i <= pageCount; i++) {
+                            const li = `<li class="page-item ${i === current ? 'active' : ''}">
+                                        <a class="page-link" href="#">${i}</a>
+                                        </li>`;
+                            pagination.append(li);
+                        }
+
+                        $('.page-link').click(function (e) {
+                            e.preventDefault();
+                            currentPage = parseInt($(this).text());
+                            loadArticles(currentPage);
+                        });
+                    }
+
+                    $('#btnOpenRegister').click(function () {
+                        $('#articleForm')[0].reset();
+                        $('#articleId').val('');
+                        articleModal.show();
+                    });
+
+                    $('#articleForm').submit(function (e) {
+                        e.preventDefault();
+                        const dto = {
+                            id: $('#articleId').val(),
+                            type: $('#type').val(),
+                            title: $('#title').val(),
+                            content: $('#content').val(),
+                            lectureSectionId: $('body').data('lecture-section-id')
+                        };
+                        const url = dto.id ? `${baseUrl}/updateArticle` : `${baseUrl}/registerArticle`;
+
+                        $.ajax({
+                            url: url,
+                            method: 'POST',
+                            contentType: 'application/json',
+                            data: JSON.stringify(dto),
+                            success: function () {
+                                articleModal.hide();
+                                loadArticles(currentPage);
+                            }
+                        });
+                    });
+
+                    window.editArticle = function (id) {
+                        $.get(`${baseUrl}/getArticleById?id=${id}`, function (article) {
+                            $('#articleId').val(article.id);
+                            $('#type').val(article.type);
+                            $('#title').val(article.title);
+                            $('#content').val(article.content);
+                            articleModal.show();
+                        });
+                    }
+
+                    window.deleteArticle = function (id) {
+                        if (!confirm('삭제하시겠습니까?')) return;
+                        $.ajax({
+                            url: `${baseUrl}/deleteArticle`,
+                            method: 'POST',
+                            contentType: 'application/json',
+                            data: JSON.stringify({ id }),
+                            success: function () {
+                                loadArticles(currentPage);
+                            }
+                        });
+                    }
+
+                    $('#searchKeyword').on('keyup', function () {
+                        currentPage = 1;
+                        loadArticles(currentPage);
+                    });
+
+                    loadArticles(currentPage);
+                });
+            </script>
             </div>
             
         </div>
     </div>
 
-</body>
-</html>
-    
-
-
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
-    integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
-    crossorigin="anonymous"></script>
 </body>
 </html>

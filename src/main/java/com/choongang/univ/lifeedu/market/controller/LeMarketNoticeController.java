@@ -10,14 +10,12 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
-import com.choongang.univ.internship.group.dto.CommentDto;
 import com.choongang.univ.lifeedu.edu.dto.LeStudentDto;
 import com.choongang.univ.lifeedu.market.dto.LeMarketArticleDto;
 import com.choongang.univ.lifeedu.market.dto.LeMarketCommentDto;
 import com.choongang.univ.lifeedu.market.service.LeMarketNoticeArticleService;
 
 import jakarta.servlet.http.HttpSession;
-
 
 
 
@@ -67,9 +65,9 @@ public class LeMarketNoticeController {
     }
 
     @RequestMapping("writeArticleProcess")
-    public String writeArticleProcess(HttpSession session, @ModelAttribute LeMarketArticleDto params){
-        LeStudentDto sessionStudentDto = (LeStudentDto)session.getAttribute("sessionUserInfo");
-        params.setStudentId(sessionStudentDto.getId());
+    public String writeArticleProcess(HttpSession session, Model model, @ModelAttribute LeMarketArticleDto params){
+        LeStudentDto sessionLeStudentDto = (LeStudentDto)session.getAttribute("leStudentLoginInfo");
+        model.addAttribute("sessionLeStudentDto", sessionLeStudentDto);
 
         return "redirect:/lifeedu/market/notice";
     }
@@ -99,11 +97,9 @@ public class LeMarketNoticeController {
 
     // 일반게시글 댓글
     @RequestMapping("writeCommentProcess")
-    public String writeCommentProcess(HttpSession session, @ModelAttribute LeMarketCommentDto params){
-        LeStudentDto sessionStudentDto = (LeStudentDto)session.getAttribute("sessionUserInfo");
-        params.setStudentId(sessionStudentDto.getId());
-
-        articleService.writeComment(params);
+    public String writeCommentProcess(HttpSession session, Model model, @ModelAttribute LeMarketCommentDto params){
+        LeStudentDto sessionLeStudentDto = (LeStudentDto)session.getAttribute("LeStudentLoginInfo");
+        model.addAttribute("sessionLeStudentDto", sessionLeStudentDto);
         
         return "redirect:/lifeedu/market/readNoticePage?id="+params.getArticleId();
     }
@@ -119,11 +115,8 @@ public class LeMarketNoticeController {
     public String updateCommentPage(Model model, @RequestParam("id") int id){
         
         Map<String, Object> commentData = articleService.getComment(id);
-        // model.addAttribute("commentData", commentData);
-        model.addAttribute("leStudentDto", commentData.get("leStudentDto"));
-        model.addAttribute("leMarketCommentDto", commentData.get("leMarketCommentDto"));
-        model.addAttribute("leMarketArticleDto", commentData.get("leMarketArticleDto"));
-
+        model.addAttribute("commentData", commentData);
+        
         return "lifeedu/market/updateCommentPage";
     }
 
