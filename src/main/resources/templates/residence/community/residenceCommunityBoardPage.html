@@ -33,16 +33,58 @@
         <div th:if = "${session.studentLoginInfo != null && accessPermitted == 1}"> <!-- 조건 1-1 : 회원일 시 -->
 
             [ 회원 정보 표시 ]
+
+            <br><br>
+
+            내 프로필 사진 :
+
             <br>
-            프로필 사진
+            profileImage????????
+
+            <br><br>
+
+            내 닉네임 :
+
             <br>
-            아이디 표시
+            <span th:text = "|${residenceCommunityUserDto.nickname}|"></span>
+
+            <br><br>
+
+            내 아이디 :
+
             <br>
-            자기소개말 표시
+            <span th:text = "|${session.studentLoginInfo.studentNo}|"></span>
+
+            <br><br>
+
+            내 소개말 :
+
             <br>
-            현재 생활관 거주 정보 표시
+            <span th:text = "|${residenceCommunityUserDto.profileIntroduction}|"></span>
+
+            <br><br>
+
+            내 현재 생활관 거주 정보 :
+
             <br>
-            (내 정보 관리) , (내 활동 관리) , (보관함 관리) , (로그아웃) 
+            <span th:text = "|정보 끌어오기 후 구현됩니다....|"></span>
+
+            <br><br>
+
+            (내 정보 관리) 
+            <a th:href = "|/residence/community/editMyProfile?residenceCommunityUserId=${residenceCommunityUserDto.residenceStudentId}|" 
+            th:text = "|내 정보 관리하기|"></a>
+            
+            <br>
+            
+            (내 활동 관리) 
+            
+            <br>
+
+            (보관함 관리)
+            
+            <br>
+
 
         </div>
 
@@ -80,7 +122,7 @@
             <br>
             #2 : 생활관에 현재 거주 중이 아닐 시, 생활관 거주 이력이 있는 우리 학교 포탈의 회원)
             <br>
-            회원 가입하기
+            <a th:href = |/residence/community/registerResidenceCommunityUserPage| th:text = "|회원 가입하기|"></a>
 
         </div>
 
@@ -163,7 +205,7 @@
 
                 <div th:each = "eachDto1 : ${residenceCommunityArticleOf1stBoardDtoList}"> <!-- 게시글 관련 정보 -->
 
-                    <a th:href = "|/residence/community/articlePage?boardId=${boardId}&articleId=${eachDto1.id}|"
+                    <a th:href = "@{|/residence/community/articlePage?boardId=${boardId}&articleId=${eachDto1.id}${searchQuery}|(articleCountForPage=${articleCountForPage}, currentPage=${currentPage})}"
                     th:text = "|${eachDto1.title} + ${eachDto1.content} + ${eachDto1.viewedCount} + ${eachDto1.createdAt} 
                     + ${eachDto1.residenceCommunityUserId}|">
                     </a>
@@ -181,7 +223,7 @@
 
                 <span th:each = "eachDto1 : ${residenceCommunityArticleOf2ndBoardDtoList}"> <!-- 게시글 관련 정보 -->
 
-                    <a th:href = "|/residence/community/articlePage?boardId=${boardId}&articleId=${eachDto1.id}|"
+                    <a th:href = "@{|/residence/community/articlePage?boardId=${boardId}&articleId=${eachDto1.id}${searchQuery}|(articleCountForPage=${articleCountForPage}, currentPage=${currentPage})}"
                     th:text = "|${eachDto1.title} + ${eachDto1.content} + ${eachDto1.viewedCount} + ${eachDto1.createdAt} 
                     + ${eachDto1.residenceCommunityUserId}|">
                     </a>
@@ -199,7 +241,7 @@
 
                 <span th:each = "eachDto1 : ${residenceCommunityArticleOf3rdBoardDtoList}"> <!-- 게시글 관련 정보 -->
 
-                    <a th:href = "|/residence/community/articlePage?boardId=${boardId}&articleId=${eachDto1.id}|"
+                    <a th:href = "@{|/residence/community/articlePage?boardId=${boardId}&articleId=${eachDto1.id}${searchQuery}|(articleCountForPage=${articleCountForPage}, currentPage=${currentPage})}"
                     th:text = "|${eachDto1.title} + ${eachDto1.content} + ${eachDto1.viewedCount} + ${eachDto1.createdAt} 
                     + ${eachDto1.residenceCommunityUserId}|">
                     </a>
@@ -252,10 +294,21 @@
 
             <div>
 
-                <form th:action = "@{|/residence/community/boardPage?boardId=${boardId}${searchQuery}|(articleCountForPage=${articleCountForPage}, currentPage=1)}|"
-                 method = "post">
+                <form th:action = "|/residence/community/boardPage|" method = "get">
 
                     <input type = "hidden" name = "boardId" th:value = "${boardId}">
+                    
+                    <span th:if = "${searchOption != null}">
+
+                        <input type = "hidden" name = "searchOption" th:value = "${searchOption}">
+
+                    </span>
+
+                    <span th:if = "${searchWord != null}">
+
+                        <input type = "hidden" name = "searchWord" th:value = "${searchWord}">
+
+                    </span>
 
                     <select name = "articleCountForPage">
 
@@ -266,6 +319,8 @@
                         <option th:selected = "${articleCountForPage} == 30" value = "30"> 30 개씩 표시 </option>
 
                     </select>
+
+                    <input type = "hidden" name = "currentPage" th:value = "1">
 
                     <input type = "submit" value = "반영하기">
 
@@ -279,9 +334,10 @@
 
         <div>
 
-            검색 옵션 바 ( (검색 대상) + (검색어 입력 공간) + (검색 버튼) )
-            <form th:action = "@{|/residence/community/boardPage?boardId=${boardId}${searchQuery}|(articleCountForPage=${articleCountForPage}, currentPage=1)}|"
-            method = "post">
+            검색으로 게시글 찾기
+
+            <form th:action = "|/residence/community/boardPage|"
+            method = "get">
 
                 <input type = "hidden" name = "boardId" th:value = "${boardId}">
                 
@@ -294,6 +350,7 @@
 
                 <input type = "text" name = "searchWord" th:value = "${param.searchWord}">
                 <input type = "hidden" name = "articleCountForPage" th:value = "${articleCountForPage}">
+                <input type = "hidden" name = "currentPage" th:value = "1">
 
                 <input type = "submit" value = "검색하기">
 

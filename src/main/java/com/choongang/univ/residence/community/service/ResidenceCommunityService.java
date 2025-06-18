@@ -14,6 +14,7 @@ import com.choongang.univ.residence.community.dto.ResidenceCommunityBoardDto;
 import com.choongang.univ.residence.community.dto.ResidenceCommunityCommentOf1stBoardDto;
 import com.choongang.univ.residence.community.dto.ResidenceCommunityCommentOf2ndBoardDto;
 import com.choongang.univ.residence.community.dto.ResidenceCommunityCommentOf3rdBoardDto;
+import com.choongang.univ.residence.community.dto.ResidenceCommunityUserDto;
 import com.choongang.univ.residence.community.mapper.ResidenceCommunitySqlMapper;
 
 @Service
@@ -21,6 +22,30 @@ public class ResidenceCommunityService {
 
     @Autowired
     private ResidenceCommunitySqlMapper residenceCommunitySqlMapper;
+
+    public int checkUserIdForResidenceCommunity(int userId) {
+
+        return residenceCommunitySqlMapper.checkUserIdForResidenceCommunity(userId);
+
+    }
+
+    public void residenceCommunityUserInfoSettings(int userId, int registerCondition) {
+
+        residenceCommunitySqlMapper.residenceCommunityUserInfoSettings(userId, registerCondition);
+
+    }
+
+    public void registerResidenceCommunityUserAndInsertUserInformation(ResidenceCommunityUserDto residenceCommunityUserDto) {
+
+        residenceCommunitySqlMapper.registerResidenceCommunityUserAndInsertUserInformation(residenceCommunityUserDto);
+
+    }
+
+    public void activateResidenceCommunityMemberCondition(int userId) {
+
+        residenceCommunitySqlMapper.activateResidenceCommunityMemberCondition(userId);
+
+    }
 
     public int checkResidenceCommunityUser(int userId) {
 
@@ -30,7 +55,19 @@ public class ResidenceCommunityService {
 
     public int checkConditionAboutCommunityRegister(int userId) {
 
-        return residenceCommunitySqlMapper.checkConditionForCommunityRegister(userId);
+        return residenceCommunitySqlMapper.checkConditionAboutCommunityRegister(userId);
+
+    }
+
+    public ResidenceCommunityUserDto findUserInformationByUserId(int userId) {
+
+        return residenceCommunitySqlMapper.findUserInformationByUserId(userId);
+
+    }
+
+    public void editUserInformationByUserId(ResidenceCommunityUserDto residenceCommunityUserDto) {
+
+        residenceCommunitySqlMapper.editUserInformationByUserId(residenceCommunityUserDto);
 
     }
 
@@ -49,6 +86,18 @@ public class ResidenceCommunityService {
     public List<ResidenceCommunityBoardDto> findAllBoardInfos() {
 
         return residenceCommunitySqlMapper.findAllBoardInfos();
+
+    }
+
+    public List<ResidenceCommunityArticleOf1stBoardDto> get1stBoardArticleListForMainPage() {
+
+        return residenceCommunitySqlMapper.get1stBoardArticleListForMainPage();
+
+    }
+
+    public List<ResidenceCommunityArticleOf2ndBoardDto> get2ndBoardArticleListForMainPage() {
+
+        return residenceCommunitySqlMapper.get2ndBoardArticleListForMainPage();
 
     }
 
@@ -133,6 +182,42 @@ public class ResidenceCommunityService {
     public ResidenceCommunityArticleOf3rdBoardDto getArticleFrom3rdBoardByArticleId(int articleId) {
 
         return residenceCommunitySqlMapper.getArticleFrom3rdBoardByArticleId(articleId);
+
+    }
+
+    public ResidenceCommunityArticleOf1stBoardDto getPreviousArticleOn1stBoardByArticleId(int articleId) {
+
+        return residenceCommunitySqlMapper.getPreviousArticleOn1stBoardByArticleId(articleId);
+
+    }
+
+    public ResidenceCommunityArticleOf1stBoardDto getNextArticleOn1stBoardByArticleId(int articleId) {
+
+        return residenceCommunitySqlMapper.getNextArticleOn1stBoardByArticleId(articleId);
+
+    }
+
+    public ResidenceCommunityArticleOf2ndBoardDto getPreviousArticleOn2ndBoardByArticleId(int articleId) {
+
+        return residenceCommunitySqlMapper.getPreviousArticleOn2ndBoardByArticleId(articleId);
+
+    }
+
+    public ResidenceCommunityArticleOf2ndBoardDto getNextArticleOn2ndBoardByArticleId(int articleId) {
+
+        return residenceCommunitySqlMapper.getNextArticleOn2ndBoardByArticleId(articleId);
+
+    }
+
+    public ResidenceCommunityArticleOf3rdBoardDto getPreviousArticleOn3rdBoardByArticleId(int articleId) {
+
+        return residenceCommunitySqlMapper.getPreviousArticleOn3rdBoardByArticleId(articleId);
+
+    }
+
+    public ResidenceCommunityArticleOf3rdBoardDto getNextArticleOn3rdBoardByArticleId(int articleId) {
+
+        return residenceCommunitySqlMapper.getNextArticleOn3rdBoardByArticleId(articleId);
 
     }
 
@@ -302,6 +387,18 @@ public class ResidenceCommunityService {
     public void deleteCommentOnArticleOn3rdBoard(int commentId) {
 
         residenceCommunitySqlMapper.deleteCommentOnArticleOn3rdBoard(commentId);
+
+    }
+
+    public void deleteMyResidenceCommunityUserInformation(int residenceStudentId) {
+
+        residenceCommunitySqlMapper.deleteMyResidenceCommunityUserInformation(residenceStudentId);
+
+    }
+
+    public void deactivateResidenceCommunityMemberCondition(int userId) {
+
+        residenceCommunitySqlMapper.deactivateResidenceCommunityMemberCondition(userId);
 
     }
 

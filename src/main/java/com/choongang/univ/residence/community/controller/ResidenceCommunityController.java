@@ -22,6 +22,7 @@ import com.choongang.univ.residence.community.dto.ResidenceCommunityBoardDto;
 import com.choongang.univ.residence.community.dto.ResidenceCommunityCommentOf1stBoardDto;
 import com.choongang.univ.residence.community.dto.ResidenceCommunityCommentOf2ndBoardDto;
 import com.choongang.univ.residence.community.dto.ResidenceCommunityCommentOf3rdBoardDto;
+import com.choongang.univ.residence.community.dto.ResidenceCommunityUserDto;
 import com.choongang.univ.residence.community.service.ResidenceCommunityService;
 
 import jakarta.servlet.http.HttpSession;
@@ -42,14 +43,32 @@ public class ResidenceCommunityController {
         int registerPermitted = 0;
         int boardCount = 0;
         List<ResidenceCommunityBoardDto> residenceCommunityBoardDtoList = new ArrayList<>();
+        List<ResidenceCommunityArticleOf1stBoardDto> residenceCommunityArticleOf1stBoardDtoListForMainPage = new ArrayList<>();
+        List<ResidenceCommunityArticleOf2ndBoardDto> residenceCommunityArticleOf2ndBoardDtoListForMainPage = new ArrayList<>();
 
         if (session != null) {
 
             if (session.getAttribute("studentLoginInfo") != null) {
 
                 StudentDto sessionStudentDto = (StudentDto)session.getAttribute("studentLoginInfo");
+
+                if (residenceCommunityService.checkUserIdForResidenceCommunity(sessionStudentDto.getId()) == 0) {
+
+                    residenceCommunityService.residenceCommunityUserInfoSettings(sessionStudentDto.getId(), 1);
+
+                }
+
                 accessPermitted = residenceCommunityService.checkResidenceCommunityUser(sessionStudentDto.getId());
                 registerPermitted = residenceCommunityService.checkConditionAboutCommunityRegister(sessionStudentDto.getId());
+
+                if (accessPermitted == 1) {
+
+                    ResidenceCommunityUserDto residenceCommunityUserDto = new ResidenceCommunityUserDto();
+                    residenceCommunityUserDto = residenceCommunityService.findUserInformationByUserId(sessionStudentDto.getId()); // Dto
+
+                    model.addAttribute("residenceCommunityUserDto", residenceCommunityUserDto);
+
+                }
 
             }
 
@@ -59,10 +78,15 @@ public class ResidenceCommunityController {
 
         residenceCommunityBoardDtoList = residenceCommunityService.findAllBoardInfos();
 
+        residenceCommunityArticleOf1stBoardDtoListForMainPage = residenceCommunityService.get1stBoardArticleListForMainPage();
+        residenceCommunityArticleOf2ndBoardDtoListForMainPage = residenceCommunityService.get2ndBoardArticleListForMainPage();
+
         model.addAttribute("accessPermitted", accessPermitted);
         model.addAttribute("registerPermitted", registerPermitted);
         model.addAttribute("boardCount", boardCount);
         model.addAttribute("residenceCommunityBoardDtoList", residenceCommunityBoardDtoList);
+        model.addAttribute("residenceCommunityArticleOf1stBoardDtoListForMainPage", residenceCommunityArticleOf1stBoardDtoListForMainPage);
+        model.addAttribute("residenceCommunityArticleOf2ndBoardDtoListForMainPage", residenceCommunityArticleOf2ndBoardDtoListForMainPage);
 
         return "residence/community/residenceCommunityMainPage";
 
@@ -78,17 +102,85 @@ public class ResidenceCommunityController {
 
     //
 
-    @RequestMapping("editMyProfile")
-    public String editMyProfile() {
+    @RequestMapping("registerResidenceCommunityUserPage")
+    public String registerResidenceCommunityUserPage(
+        Model model, HttpSession session) {
 
-        return "residence/community/residenceCommunityEditMyProfile";
+        if (session != null) {
+
+        int accessPermitted = 0;
+        int registerPermitted = 0;
+
+        if (session != null) {
+
+            if (session.getAttribute("studentLoginInfo") != null) {
+
+                StudentDto sessionStudentDto = (StudentDto)session.getAttribute("studentLoginInfo");
+                accessPermitted = residenceCommunityService.checkResidenceCommunityUser(sessionStudentDto.getId());
+                registerPermitted = residenceCommunityService.checkConditionAboutCommunityRegister(sessionStudentDto.getId());
+
+                if (accessPermitted == 1) {
+
+                    ResidenceCommunityUserDto residenceCommunityUserDto = new ResidenceCommunityUserDto();
+                    residenceCommunityUserDto = residenceCommunityService.findUserInformationByUserId(sessionStudentDto.getId()); // Dto
+
+                    model.addAttribute("residenceCommunityUserDto", residenceCommunityUserDto);
+
+                }
+
+            }
+
+        }
+
+        model.addAttribute("accessPermitted", accessPermitted);
+        model.addAttribute("registerPermitted", registerPermitted);
+
+        }
+
+        return "residence/community/residenceCommunityRegisterUserPage";
 
     }
 
-    @RequestMapping("registerUserPage")
-    public String registerUserPage() {
+    @RequestMapping("registerResidenceCommunityUserCompleted")
+    public String registerResidenceCommunityUserCompleted() {
 
-        return "residence/community/residenceCommunityRegisterUserPage";
+        return "residence/community/registerResidenceCommunityTestCompleted";
+
+    }
+
+    @RequestMapping("editMyProfile")
+    public String editMyProfile(
+        Model model, HttpSession session, 
+        @RequestParam("residenceCommunityUserId") int residenceCommunityUserId) {
+
+        int accessPermitted = 0;
+        int registerPermitted = 0;
+
+        if (session != null) {
+
+            if (session.getAttribute("studentLoginInfo") != null) {
+
+                StudentDto sessionStudentDto = (StudentDto)session.getAttribute("studentLoginInfo");
+                accessPermitted = residenceCommunityService.checkResidenceCommunityUser(sessionStudentDto.getId());
+                registerPermitted = residenceCommunityService.checkConditionAboutCommunityRegister(sessionStudentDto.getId());
+
+                if (accessPermitted == 1) {
+
+                    ResidenceCommunityUserDto residenceCommunityUserDto = new ResidenceCommunityUserDto();
+                    residenceCommunityUserDto = residenceCommunityService.findUserInformationByUserId(sessionStudentDto.getId()); // Dto
+
+                    model.addAttribute("residenceCommunityUserDto", residenceCommunityUserDto);
+
+                }
+
+            }
+
+        }
+
+        model.addAttribute("accessPermitted", accessPermitted);
+        model.addAttribute("registerPermitted", registerPermitted);
+
+        return "residence/community/residenceCommunityEditMyProfile";
 
     }
 
@@ -105,7 +197,7 @@ public class ResidenceCommunityController {
         Model model, HttpSession session, 
         @RequestParam("boardId") int boardId,
         @RequestParam(value = "currentPage", required = false, defaultValue = "1") int currentPage,
-        @RequestParam(value = "articleCountForPage", required = false, defaultValue = "2") int articleCountForPage,
+        @RequestParam(value = "articleCountForPage", required = false, defaultValue = "10") int articleCountForPage,
         @RequestParam(value = "searchOption", required = false) String searchOption,
         @RequestParam(value = "searchWord", required = false) String searchWord
     ) {
@@ -143,6 +235,15 @@ public class ResidenceCommunityController {
                 StudentDto sessionStudentDto = (StudentDto)session.getAttribute("studentLoginInfo");
                 accessPermitted = residenceCommunityService.checkResidenceCommunityUser(sessionStudentDto.getId());
                 registerPermitted = residenceCommunityService.checkConditionAboutCommunityRegister(sessionStudentDto.getId());
+
+                if (accessPermitted == 1) {
+
+                    ResidenceCommunityUserDto residenceCommunityUserDto = new ResidenceCommunityUserDto();
+                    residenceCommunityUserDto = residenceCommunityService.findUserInformationByUserId(sessionStudentDto.getId()); // Dto
+
+                    model.addAttribute("residenceCommunityUserDto", residenceCommunityUserDto);
+
+                }
 
             }
 
@@ -303,7 +404,11 @@ public class ResidenceCommunityController {
     @RequestMapping("articlePage")
     public String articlePage(
         Model model, HttpSession session, 
-        @RequestParam("boardId") int boardId, @RequestParam("articleId") int articleId
+        @RequestParam("boardId") int boardId, @RequestParam("articleId") int articleId,
+        @RequestParam(value = "currentPage", required = false, defaultValue = "1") int currentPage,
+        @RequestParam(value = "articleCountForPage", required = false, defaultValue = "10") int articleCountForPage,
+        @RequestParam(value = "searchOption", required = false) String searchOption,
+        @RequestParam(value = "searchWord", required = false) String searchWord
     ) {
 
         int accessPermitted = 0;
@@ -312,6 +417,7 @@ public class ResidenceCommunityController {
         int boardCount = 0;
         ResidenceCommunityBoardDto residenceCommunityBoardDto = new ResidenceCommunityBoardDto();
         List<ResidenceCommunityBoardDto> residenceCommunityBoardDtoList = new ArrayList<>();
+        String searchQuery = "";
 
         if (session != null) {
 
@@ -322,6 +428,15 @@ public class ResidenceCommunityController {
                 registerPermitted = residenceCommunityService.checkConditionAboutCommunityRegister(sessionStudentDto.getId());
                 residenceCommunityUserId = sessionStudentDto.getId();
 
+                if (accessPermitted == 1) {
+
+                    ResidenceCommunityUserDto residenceCommunityUserDto = new ResidenceCommunityUserDto();
+                    residenceCommunityUserDto = residenceCommunityService.findUserInformationByUserId(sessionStudentDto.getId()); // Dto
+
+                    model.addAttribute("residenceCommunityUserDto", residenceCommunityUserDto);
+
+                }
+
             }
 
         }
@@ -331,11 +446,35 @@ public class ResidenceCommunityController {
         residenceCommunityBoardDto = residenceCommunityService.findBoardInfo(boardId);
         residenceCommunityBoardDtoList = residenceCommunityService.findAllBoardInfos();
 
+        if (searchOption != null) {
+
+            searchQuery = searchQuery + "&searchOption=" + searchOption;
+
+        }
+
+        if (searchWord != null) {
+
+            searchQuery = searchQuery + "&searchWord=" + URLEncoder.encode(searchWord, StandardCharsets.UTF_8);
+
+        } 
+
+        System.out.println("searchQuery = " + searchQuery);
+
         if (boardId == 1) {
 
             ResidenceCommunityArticleOf1stBoardDto residenceCommunityArticleOf1stBoardDto = new ResidenceCommunityArticleOf1stBoardDto();
             residenceCommunityArticleOf1stBoardDto = residenceCommunityService.getArticleFrom1stBoardByArticleId(articleId);
             model.addAttribute("residenceCommunityArticleOf1stBoardDto", residenceCommunityArticleOf1stBoardDto); // Dto
+
+            ResidenceCommunityArticleOf1stBoardDto previousResidenceCommunityArticleOf1stBoardDto =
+            new ResidenceCommunityArticleOf1stBoardDto();
+            previousResidenceCommunityArticleOf1stBoardDto = residenceCommunityService.getPreviousArticleOn1stBoardByArticleId(articleId);
+            model.addAttribute("previousResidenceCommunityArticleOf1stBoardDto", previousResidenceCommunityArticleOf1stBoardDto); // Dto
+
+            ResidenceCommunityArticleOf1stBoardDto nextResidenceCommunityArticleOf1stBoardDto =
+            new ResidenceCommunityArticleOf1stBoardDto();
+            nextResidenceCommunityArticleOf1stBoardDto = residenceCommunityService.getNextArticleOn1stBoardByArticleId(articleId);
+            model.addAttribute("nextResidenceCommunityArticleOf1stBoardDto", nextResidenceCommunityArticleOf1stBoardDto); // Dto
 
             List<ResidenceCommunityCommentOf1stBoardDto> residenceCommunityCommentOf1stBoardDtoList =
             residenceCommunityService.get1stBoardCommentListOnArticle(articleId);
@@ -348,6 +487,16 @@ public class ResidenceCommunityController {
             residenceCommunityArticleOf2ndBoardDto = residenceCommunityService.getArticleFrom2ndBoardByArticleId(articleId);
             model.addAttribute("residenceCommunityArticleOf2ndBoardDto", residenceCommunityArticleOf2ndBoardDto); // Dto
 
+            ResidenceCommunityArticleOf2ndBoardDto previousResidenceCommunityArticleOf2ndBoardDto =
+            new ResidenceCommunityArticleOf2ndBoardDto();
+            previousResidenceCommunityArticleOf2ndBoardDto = residenceCommunityService.getPreviousArticleOn2ndBoardByArticleId(articleId);
+            model.addAttribute("previousResidenceCommunityArticleOf2ndBoardDto", previousResidenceCommunityArticleOf2ndBoardDto); // Dto
+
+            ResidenceCommunityArticleOf2ndBoardDto nextResidenceCommunityArticleOf2ndBoardDto =
+            new ResidenceCommunityArticleOf2ndBoardDto();
+            nextResidenceCommunityArticleOf2ndBoardDto = residenceCommunityService.getNextArticleOn2ndBoardByArticleId(articleId);
+            model.addAttribute("nextResidenceCommunityArticleOf2ndBoardDto", nextResidenceCommunityArticleOf2ndBoardDto); // Dto
+
             List<ResidenceCommunityCommentOf2ndBoardDto> residenceCommunityCommentOf2ndBoardDtoList =
             residenceCommunityService.get2ndBoardCommentListOnArticle(articleId);
             model.addAttribute("residenceCommunityCommentOf2ndBoardDtoList", residenceCommunityCommentOf2ndBoardDtoList); // Dto + List
@@ -357,6 +506,16 @@ public class ResidenceCommunityController {
             ResidenceCommunityArticleOf3rdBoardDto residenceCommunityArticleOf3rdBoardDto = new ResidenceCommunityArticleOf3rdBoardDto();
             residenceCommunityArticleOf3rdBoardDto = residenceCommunityService.getArticleFrom3rdBoardByArticleId(articleId);
             model.addAttribute("residenceCommunityArticleOf3rdBoardDto", residenceCommunityArticleOf3rdBoardDto); // Dto
+
+            ResidenceCommunityArticleOf3rdBoardDto previousResidenceCommunityArticleOf3rdBoardDto =
+            new ResidenceCommunityArticleOf3rdBoardDto();
+            previousResidenceCommunityArticleOf3rdBoardDto = residenceCommunityService.getPreviousArticleOn3rdBoardByArticleId(articleId);
+            model.addAttribute("previousResidenceCommunityArticleOf3rdBoardDto", previousResidenceCommunityArticleOf3rdBoardDto); // Dto
+
+            ResidenceCommunityArticleOf3rdBoardDto nextResidenceCommunityArticleOf3rdBoardDto =
+            new ResidenceCommunityArticleOf3rdBoardDto();
+            nextResidenceCommunityArticleOf3rdBoardDto = residenceCommunityService.getNextArticleOn3rdBoardByArticleId(articleId);
+            model.addAttribute("nextResidenceCommunityArticleOf3rdBoardDto", nextResidenceCommunityArticleOf3rdBoardDto); // Dto
 
             List<ResidenceCommunityCommentOf3rdBoardDto> ResidenceCommunityCommentOf3rdBoardDtoList =
             residenceCommunityService.get3rdBoardCommentListOnArticle(articleId);
@@ -370,7 +529,12 @@ public class ResidenceCommunityController {
         model.addAttribute("boardCount", boardCount);
         model.addAttribute("residenceCommunityBoardDto", residenceCommunityBoardDto);
         model.addAttribute("residenceCommunityBoardDtoList", residenceCommunityBoardDtoList);
+        model.addAttribute("searchQuery", searchQuery);
+        model.addAttribute("searchOption", searchOption);
+        model.addAttribute("searchWord", searchWord);
         
+        model.addAttribute("currentPage", currentPage);
+        model.addAttribute("articleCountForPage", articleCountForPage);
         model.addAttribute("boardId", boardId);
         model.addAttribute("articleId", articleId);
 
@@ -465,8 +629,49 @@ public class ResidenceCommunityController {
 
     //
 
+    @RequestMapping("withdrawMyResidenceCommunityUserStatusCompleted")
+    public String withdrawMyResidenceCommunityUserStatus() {
+
+        return "residence/community/withdrawResidenceCommunityCompletedTest";
+
+    }
+
+    @RequestMapping("registerResidenceCommunityUserProcess")
+    public String registerUserOnResidenceCommunityProcess(
+        @RequestParam("residenceStudentId") int residenceStudentId,
+        @RequestParam("nickname") String nickname,
+        @RequestParam(value = "profileImage", required = false) String profileImage,
+        @RequestParam("profileIntroduction") String profileIntroduction
+    ) {
+
+        ResidenceCommunityUserDto residenceCommunityUserDto = new ResidenceCommunityUserDto();
+
+        residenceCommunityUserDto.setResidenceStudentId(residenceStudentId);
+        residenceCommunityUserDto.setNickname(nickname);
+        residenceCommunityUserDto.setProfileImage(profileImage);
+        residenceCommunityUserDto.setProfileIntroduction(profileIntroduction);
+
+        residenceCommunityService.registerResidenceCommunityUserAndInsertUserInformation(residenceCommunityUserDto);
+        residenceCommunityService.activateResidenceCommunityMemberCondition(residenceStudentId);
+
+        return "redirect:/residence/community/registerResidenceCommunityUserCompleted";
+
+    }
+
     @RequestMapping("editMyProfileProcess")
-    public String editMyProfileProcess() {
+    public String editMyProfileProcess(
+        @RequestParam("residenceStudentId") int residenceStudentId,
+        @RequestParam("nickname") String nickname,
+        @RequestParam("profileIntroduction") String profileIntroduction
+    ) {
+
+        ResidenceCommunityUserDto residenceCommunityUserDto = new ResidenceCommunityUserDto();
+
+        residenceCommunityUserDto.setResidenceStudentId(residenceStudentId);
+        residenceCommunityUserDto.setNickname(nickname);
+        residenceCommunityUserDto.setProfileIntroduction(profileIntroduction);
+
+        residenceCommunityService.editUserInformationByUserId(residenceCommunityUserDto);
 
         return "redirect:/residence/community/mainPage";
 
@@ -1084,10 +1289,6 @@ public class ResidenceCommunityController {
             int id = 0; // 임시 매개변수용 (댓글 생성 시 나오는 id)
             id = residenceCommunityCommentOf1stBoardDto.getId();
 
-            System.out.println(id);
-            System.out.println(commentId);
-            System.out.println(isCommentOfCommentId);
-
             if (!isCommentOfCommentId.equals("Y")) {
 
                 residenceCommunityService.updateCommentOfCommentIdOnArticleOn1stBoardWhenItIsMainComment(id);
@@ -1179,6 +1380,18 @@ public class ResidenceCommunityController {
         redirString = redirString + articleId;
 
         return redirString;
+
+    }
+
+    @RequestMapping("withdrawMyResidenceCommunityUserStatusProcess")
+    public String withdrawMyResidenceCommunityUserStatusProcess(
+        @RequestParam("residenceStudentId") int residenceStudentId
+    ) {
+
+        residenceCommunityService.deleteMyResidenceCommunityUserInformation(residenceStudentId);
+        residenceCommunityService.deactivateResidenceCommunityMemberCondition(residenceStudentId);
+
+        return "redirect:/residence/community/withdrawMyResidenceCommunityUserStatusCompleted";
 
     }
     
