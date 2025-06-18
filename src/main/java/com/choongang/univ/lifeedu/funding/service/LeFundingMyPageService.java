@@ -1,0 +1,119 @@
+package com.choongang.univ.lifeedu.funding.service;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.choongang.univ.lifeedu.edu.dto.LeStudentDto;
+import com.choongang.univ.lifeedu.funding.dto.LeFundingDto;
+import com.choongang.univ.lifeedu.funding.mapper.LeFundingMapper;
+import com.choongang.univ.lifeedu.funding.mapper.LeFundingMyPageMapper;
+
+@Service
+public class LeFundingMyPageService {
+
+    @Autowired
+    private LeFundingMyPageMapper leFundingMyPageMapper;
+    @Autowired
+    private LeFundingMapper leFundingMapper;
+
+    // 🔍 학생 기본 정보 조회 (relationId 사용)
+    public LeStudentDto getStudentByRelationId(int relationId) {
+        return leFundingMyPageMapper.selectStudentByRelationId(relationId);
+    }
+
+    // 🔍 내가 제안한 펀딩
+    public List<Map<String, Object>> getFundingListByRelationId(int relationId) {
+        List<Map<String, Object>> resultList = new ArrayList<>();
+        List<LeFundingDto> fundingList = leFundingMyPageMapper.selectParticipatedFundingList(relationId);
+
+        for (LeFundingDto funding : fundingList) {
+            Map<String, Object> map = new HashMap<>();
+            int participantCount = leFundingMapper.selectParticipantCountByFundingId(funding.getId());
+            LeStudentDto leStudentDto = leFundingMapper.findUserById(funding.getStudentId());
+            map.put("funding", funding);
+            map.put("participantCount", participantCount);
+            map.put("studentName", leStudentDto != null ? leStudentDto.getName() : "이름없음");
+            resultList.add(map);
+        }
+        return resultList;
+    }
+
+    // 🔍 내가 참여한 펀딩
+    public List<Map<String, Object>> getParticipatedFundingList(int relationId) {
+        List<Map<String, Object>> resultList = new ArrayList<>();
+        List<LeFundingDto> fundingList = leFundingMyPageMapper.selectParticipatedFundingList(relationId);
+
+        for (LeFundingDto funding : fundingList) {
+            Map<String, Object> map = new HashMap<>();
+            int participantCount = leFundingMapper.selectParticipantCountByFundingId(funding.getId());
+            LeStudentDto leStudentDto = leFundingMapper.findUserById(funding.getStudentId());
+            map.put("funding", funding);
+            map.put("participantCount", participantCount);
+            map.put("studentName", leStudentDto != null ? leStudentDto.getName() : "이름없음");
+            resultList.add(map);
+        }
+
+        return resultList;
+    }
+
+    // 내가 작성한 펀딩 댓글
+    public List<Map<String, Object>> getMyFundingComments(int relationId) {
+        List<Map<String, Object>> resultList = new ArrayList<>();
+        List<Map<String, Object>> dataList = leFundingMyPageMapper.selectMyFundingComments(relationId);
+        for (Map<String, Object> item : dataList) {
+            Map<String, Object> map = new HashMap<>(item);
+            resultList.add(map);
+        }
+        return resultList;
+    }
+
+    // 내가 작성한 Q&A (
+    public List<Map<String, Object>> getMyFundingQna(int relationId) {
+        List<Map<String, Object>> resultList = new ArrayList<>();
+        List<Map<String, Object>> dataList = leFundingMyPageMapper.selectMyFundingQna(relationId);
+        for (Map<String, Object> item : dataList) {
+            Map<String, Object> map = new HashMap<>(item);
+            resultList.add(map);
+        }
+        return resultList;
+    }
+
+    // 🔍 알림 신청한 펀딩
+    // public List<Map<String, Object>> getSubscribedFundingList(int studentId) {
+    // List<Map<String, Object>> resultList = new ArrayList<>();
+    // List<LeFundingDto> fundingList =
+    // leFundingMyPageMapper.selectSubscribedFundingList(studentId);
+
+    // for (LeFundingDto funding : fundingList) {
+    // Map<String, Object> map = new HashMap<>();
+    // int participantCount =
+    // leFundingMapper.selectParticipantCountByFundingId(funding.getId());
+    // LeStudentDto leStudentDto =
+    // leFundingMapper.findUserById(funding.getStudentId());
+    // map.put("funding", funding);
+    // map.put("participantCount", participantCount);
+    // map.put("studentName", leStudentDto != null ? leStudentDto.getName() :
+    // "이름없음");
+    // resultList.add(map);
+    // }
+    // return resultList;
+    // }
+
+    // 🔍 알림 발송 내역
+    // public List<Map<String, Object>> getFundingAlarmLogs(int studentId) {
+    // List<Map<String, Object>> rawList =
+    // leFundingMyPageMapper.selectFundingAlarmLogs(studentId);
+    // List<Map<String, Object>> resultList = new ArrayList<>();
+    // for (Map<String, Object> item : rawList) {
+    // Map<String, Object> map = new HashMap<>(item);
+    // resultList.add(map);
+    // }
+    // return resultList;
+    // }
+
+}

@@ -24,7 +24,7 @@
     </insert>
 
     <!--글쓰기 등록-->
-    <insert id="createArticle">
+    <insert id="createArticle" useGeneratedKeys="true" keyProperty="id">
         INSERT INTO bf_linku_article (linku_student_id, category_id, title, content)
         VALUES (#{linkuStudentId}, #{categoryId}, #{title}, #{content})
     </insert>
@@ -199,6 +199,77 @@
     <!--특정 공지사항 조회-->
     <select id="findNoticeById" resultType="com.choongang.univ.barrierfree.linku.dto.LinkuNoticeDto">
         SELECT * FROM bf_linku_notice WHERE id = #{id}
+    </select>
+
+    <update id="increaseNoticeReadCount">
+        UPDATE bf_linku_notice
+        SET read_count = read_count + 1 
+        WHERE id = #{id}
+    </update>
+
+    <!-- 1) 카테고리별 페이징 + 정렬 -->
+    <select id="findArticlesByCategoryPaging" resultType="com.choongang.univ.barrierfree.linku.dto.LinkuArticleDto">
+        SELECT *
+        FROM bf_linku_article
+        WHERE category_id = #{categoryId}
+        <choose>
+            <when test="sort == 'oldest'">
+                ORDER BY id ASC
+            </when>
+            <otherwise>
+                ORDER BY id DESC
+            </otherwise>
+        </choose>
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <!-- 2) 카테고리별 좋아요 순 Top3 -->
+    <select id="findTop3PopularArticlesByCategory" resultType="com.choongang.univ.barrierfree.linku.dto.LinkuArticleDto">
+        SELECT 
+            a.id,
+            a.linku_student_id,
+            a.category_id,
+            a.title,
+            a.content,
+            a.read_count,
+            a.created_at
+        FROM bf_linku_article a
+        LEFT JOIN (
+            SELECT article_id, COUNT(*) AS like_count 
+            FROM bf_linku_like 
+            GROUP BY article_id
+        ) l ON a.id = l.article_id
+        WHERE a.category_id = 1 -- 원하는 카테고리 ID로 변경
+        ORDER BY IFNULL(l.like_count, 0) DESC
+        LIMIT 3;
+    </select>
+
+    <!-- 3) 카테고리별 전체 게시글 수 -->
+    <select id="getTotalArticleCountByCategory" resultType="int">
+        SELECT COUNT(*)
+        FROM bf_linku_article
+        WHERE category_id = #{categoryId}
+    </select>
+
+    <!-- 전체 카테고리 Map 반환 -->
+    <select id="selectAllCategoryRaw" resultType="map">
+        SELECT id, category_name
+        FROM bf_linku_category
+    </select>
+
+    <insert id="insertLinkuFileArticle" parameterType="com.choongang.univ.barrierfree.linku.dto.LinkuFileArticleDto">
+        INSERT INTO bf_linku_file_article 
+        (article_id, linku_images)
+        VALUES (#{articleId}, #{linkuImages})
+    </insert>
+
+    <select id="selectAllLinkuPictures" resultType="com.choongang.univ.barrierfree.linku.dto.LinkuFileArticleDto">
+        SELECT * FROM bf_linku_file_article ORDER BY created_at DESC
+    </select>
+
+    <!--게시글 아이디로 파일 가져오기-->
+    <select id="getLinkuFileArticleByArticleId" parameterType="int" resultType="com.choongang.univ.barrierfree.linku.dto.LinkuFileArticleDto">
+        SELECT * FROM bf_linku_file_article WHERE article_id = #{articleId}
     </select>
 
 

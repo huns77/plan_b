@@ -87,7 +87,10 @@ public interface BarrierfreeRegisterSqlMapper {
     public List<Map<String, Object>> nowHelperList();
 
     public List<Map<String, Object>> forMatchingModalMap(@Param("id") int id);
+    
+    public Map<String, Object> forCancelModalMap(@Param("matchingId") int matchingId);
 
+    public BfRegisterHelperMatchingDto findMatchingInfoById(@Param("id") int id);
 
 
     //     <select id="findHelperByFindStdId" parameterType="int">

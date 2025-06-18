@@ -13,6 +13,7 @@ public interface HospExRelService {
     List<HospPtWithStudentDto> getWaitingHospPtStudentList();
 
     List<HospPtDetailDto> getPersonalChart(int stdId);
+    List<HospPtDetailDto> getPersonalSequence(String dateString);
 
     void enteringPt(int ptId);
 

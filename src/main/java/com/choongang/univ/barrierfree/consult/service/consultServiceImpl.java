@@ -232,4 +232,12 @@ public class consultServiceImpl {
 
         return dataList;
     }
+
+    //관리자 전체 에약 리스트
+    public List<Map<String,Object>> getAllReservations(){
+        return consultSqlMapper.findReservationAll();
+    }
+    public List<Map<String,Object>> getReservationsByCounselor(int counselorId){
+        return consultSqlMapper.findReservationByCounselor(counselorId);
+    }
 }

@@ -135,7 +135,6 @@ public class BarrierfreeRegisterController {
 
             if (disabilityStudentDto != null) {
                 model.addAttribute("defense", true);
-                return "redirect:/barrierFree";
             }
 
         } else {
@@ -222,13 +221,23 @@ public class BarrierfreeRegisterController {
     }
 
     @RequestMapping("barrierFreeMyMatchingPage")
-    public String barrierFreeMyMatchingPage(Model model, HttpSession session){
-        int dsId = barrierfreeRegisterService.getDisabilityStudentByFindStdId(
-            ((StudentDto) session.getAttribute("studentLoginInfo")).getId()
-        ).getId();
+    public String barrierFreeMyMatchingPage(Model model, HttpSession session) {
+
+        StudentDto studentLoginInfo = (StudentDto) session.getAttribute("studentLoginInfo");
+        if (studentLoginInfo == null) {
+            // 로그인 안 한 경우
+            return "barrierFree/register/barrierFreeRegisterloginAlert";
+        }
+        BfRegisterDisabilityStudentDto disabilityStudentDto  = barrierfreeRegisterService.getDisabilityStudentByFindStdId(studentLoginInfo.getId());
+        model.addAttribute("disabilityStudentDto", disabilityStudentDto);
+
+        int dsId = disabilityStudentDto.getId();
 
         Map<String, Object> dsInfo = barrierfreeRegisterService.getDsInfo(dsId);
         model.addAttribute("dsInfo", dsInfo);
+
+        List<Map<String, Object>> detailInfo = barrierfreeRegisterService.forDsInfo(dsId);
+        model.addAttribute("detailInfo", detailInfo);
 
         Map<String, Object> nowInfo = barrierfreeRegisterService.getNowDsInfo(dsId);
         model.addAttribute("nowInfo", nowInfo);
@@ -236,7 +245,7 @@ public class BarrierfreeRegisterController {
         List<Map<String, Object>> beforeList = barrierfreeRegisterService.getBeforeDsInfoList(dsId);
         model.addAttribute("beforeList", beforeList);
 
-        return "barrierFree/register/barrierFreeMyMatchingPage?dsId = " + dsId;
+        return "barrierFree/register/barrierFreeMyMatchingPage";
     }
 
     @RequestMapping("barrierFreeAdminDsDetailPage")
@@ -245,6 +254,10 @@ public class BarrierfreeRegisterController {
 
         Map<String, Object> dsInfo = barrierfreeRegisterService.getDsInfo(id);
         model.addAttribute("dsInfo", dsInfo);
+        System.out.println("dsInfo for id " + id + " = " + dsInfo);
+
+        List<Map<String, Object>> detailInfo = barrierfreeRegisterService.forDsInfo(id);
+        model.addAttribute("detailInfo", detailInfo);
 
         Map<String, Object> nowInfo = barrierfreeRegisterService.getNowDsInfo(id);
         model.addAttribute("nowInfo", nowInfo);
@@ -252,25 +265,47 @@ public class BarrierfreeRegisterController {
         List<Map<String, Object>> beforeList = barrierfreeRegisterService.getBeforeDsInfoList(id);
         model.addAttribute("beforeList", beforeList);
 
-        return "barrierFree/register/barrierFreeAdminDsDetailPage?dsId = " + id;
+        return "barrierFree/register/barrierFreeAdminDsDetailPage";
     }
 
     @RequestMapping("barrierFreeHelperMyPage")
-    public String barrierFreeHelperMyPage(Model model, HttpSession session){
-        int hsId = barrierfreeRegisterService.getHelperStudent(
-            ((StudentDto) session.getAttribute("studentLoginInfo")).getId()
-        ).getId();
+    public String barrierFreeHelperMyPage(Model model, HttpSession session) {
+
+    StudentDto studentLoginInfo = (StudentDto) session.getAttribute("studentLoginInfo");
+    if (studentLoginInfo == null) {
+        return "barrierFree/register/barrierFreeRegisterloginAlert";
+    }
+
+    model.addAttribute("studentLoginInfo", studentLoginInfo);
+
+    // 장애학생 여부 확인
+    BfRegisterDisabilityStudentDto disabilityStudentDto =
+        barrierfreeRegisterService.getDisabilityStudentByFindStdId(studentLoginInfo.getId());
+    if (disabilityStudentDto != null) {
+        model.addAttribute("defense", true);
+    }
+
+    // 도우미 여부 확인 및 정보 처리
+    BfRegisterHelperStudentDto helperStudentDto =
+        barrierfreeRegisterService.getHelperStudent(studentLoginInfo.getId());
+
+    if (helperStudentDto != null) {
+        int hsId = helperStudentDto.getId();
 
         Map<String, Object> helperInfo = barrierfreeRegisterService.getHsInfo(hsId);
         model.addAttribute("helperInfo", helperInfo);
 
         Map<String, Object> nowInfo = barrierfreeRegisterService.getNowHelperInfo(hsId);
         model.addAttribute("nowInfo", nowInfo);
-        
+
         List<Map<String, Object>> beforeList = barrierfreeRegisterService.getBeforeHelperInfoList(hsId);
         model.addAttribute("beforeList", beforeList);
+    } else {
+        // 도우미 등록이 안 된 경우
+        model.addAttribute("defense", true);
+    }
 
-        return "barrierFree/register/barrierFreeHelperMyPage?hsId = " + hsId;
+    return "barrierFree/register/barrierFreeHelperMyPage";
     }
 
     @RequestMapping("barrierFreeAdminHelperDetailPage")
@@ -284,7 +319,7 @@ public class BarrierfreeRegisterController {
         List<Map<String, Object>> beforeList = barrierfreeRegisterService.getBeforeHelperInfoList(id);
         model.addAttribute("beforeList", beforeList);
 
-        return "barrierFree/register/barrierFreeAdminHelperDetailPage?hsId = " + id;
+        return "barrierFree/register/barrierFreeAdminHelperDetailPage";
     }
 
     @RequestMapping("barrierFreeAdminAllHelperPage")

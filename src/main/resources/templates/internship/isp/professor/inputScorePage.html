@@ -12,28 +12,22 @@
 </head>
 
 <style>
-
     html, body {
         height: 100%;
     }
 
-    .container {
-        height: 100%;
+    .container-fluid {
+        /*min-height: 100vh;*/
+        display: flex;
+        flex-direction: column;
     }
-
-
-    /*.container-fluid {*/
-    /*    min-height: 100vh;*/
-    /*    display: flex;*/
-    /*    flex-direction: column;*/
-    /*}*/
 
     .row.flex-grow-1 {
         flex-grow: 1;
     }
 
     #sidebar {
-        height: 100vh; /* 기본 높이 보장 */
+        min-height: 100vh; /* 기본 높이 보장 */
         height: 100%;
         /* background-color: rgb(0, 36, 83);
         color: white; */
@@ -85,7 +79,7 @@
     .top-button {
         position: fixed;
         bottom: 20px;       /* 아래 여백 */
-        right: 20px;        /* 오른쪽 여백 */
+        right: calc((100vw - 1440px) / 2 + 20px);        /* 오른쪽 여백 */
         width: 48px;
         height: 48px;
         background-color: #ffffff;
@@ -104,195 +98,208 @@
         background-color: #ffffff;
     }
 
-    /* 해당 페이지 들어가면 글자 강조 */
-    .active-menu {
-        color: #0d6efd !important;
-        font-weight: bold;
-    }
-
     /* 길이조절 */
     .sideNavi{
         width: 16em;
+        height: 100vh;
     }
 
     .content{
         width: calc(1440px - 16em);
         /* 가운데 정렬 */
         margin: 0 auto;
-        height: 100%;
     }
 
     .wrapper {
         min-width: 1440px;
         margin: 0 auto;
-        height: 100%;
+        padding-top: 61.59px;
     }
 
+    .row {
+        margin-right: 0;
+        margin-left: 0;
+    }
+
+    .col {
+        padding-right: 0;
+        padding-left: 0;
+    }
+    .top-nav-fixed {
+        position: fixed;
+        top: 0;
+        z-index: 1030;
+    }
 
 </style>
-<body>
-<div class="container d-flex flex-column min-vh-100" style="padding:0;">
-    <div class="row gx-0">
-        <div class="col-12">
-            <!-- topbar 사용 -->
-            <div th:replace="~{common/professorTopbar::professorTopbar}"></div>
+<body class="min-vh-100 d-flex flex-column" id="top">
+<div class="container-fluid flex-grow-1 p-0">
+    <main class="flex-grow-1 wrapper">
+        <div class="row" style="width: 1440px;">
+            <div class="col-12 p-0 top-nav-fixed" style="position: fixed;">
+                <!-- topbar 사용 -->
+                <div th:replace="~{common/professorTopbar::professorTopbar}"></div>
+            </div>
         </div>
-    </div>
-    <div class="row wrapper">
-        <div class="col-2 sideBar">
-            <div th:replace="~{internship/common/profSideNavi(page='inputScorePage')}"></div>
-        </div>
-        <div class="col content m-3">
-            <div class="row">
-                <div class="col">
-                    <!-- 시작 (row부터)-->
-                    <!-- 제목 -->
-                    <div class="row">
-                        <div class="col mb-4">
-                            <span style="font-size: xx-large;">성적입력</span>
-                            <hr>
-                        </div>
-                    </div>
-                    <!-- 본문 -->
-                    <div class="row">
-                        <div class="col mx-3">
-                            <!-- 필터 둘 공간... -->
-                            <div class="row mb-2">
-                                <div class="col-auto">
-                                    <button class="btn btn-primary" style="border-radius: 25px">
-                                        전체
-                                    </button>
-                                </div>
-                                <div class="col-auto ps-0">
-                                    <button class="btn btn-primary" style="border-radius: 25px">
-                                        실습예정
-                                    </button>
-                                </div>
-                                <div class="col-auto ps-0">
-                                    <button class="btn btn-primary" style="border-radius: 25px">
-                                        진행중
-                                    </button>
-                                </div>
-                                <div class="col-auto ps-0">
-                                    <button class="btn btn-primary" style="border-radius: 25px">
-                                        실습종료
-                                    </button>
-                                </div>
+        <div class="row wrapper">
+            <div class="col-2 p-0 d-flex flex-column sideNavi" style="overflow-y: auto; position: sticky; top: 61.59px;">
+                <div th:replace="~{internship/common/profSideNavi(page='inputScorePage')}"></div>
+            </div>
+            <div class="col content m-3">
+                <div class="row">
+                    <div class="col">
+                        <!-- 시작 (row부터)-->
+                        <!-- 제목 -->
+                        <div class="row">
+                            <div class="col mb-4">
+                                <span style="font-size: xx-large;">성적입력</span>
+                                <hr>
                             </div>
-                            <div class="row">
-                                <div class="col">
-                                    <div style="overflow-x: auto;">
-                                        <table class="table table-bordered align-middle text-center" style="min-width: 1000px; white-space: nowrap;">
-                                            <thead class="table-light">
-                                            <tr>
-                                                <th>No.</th>
-                                                <th>현장실습명</th>
-                                                <th>기간</th>
-                                                <th>기관명</th>
-                                                <th>상태</th>
-                                                <th>학생확인</th>
-                                            </tr>
-                                            </thead>
-                                            <tbody>
-                                            <!-- 실습 항목 -->
-                                            <th:block th:each="recruit, iterStat : ${myRecruitList}">
+                        </div>
+                        <!-- 본문 -->
+                        <div class="row">
+                            <div class="col mx-3">
+                                <!-- 필터 둘 공간... -->
+                                <div class="row mb-2">
+                                    <div class="col-auto">
+                                        <button class="btn btn-primary" style="border-radius: 25px">
+                                            전체
+                                        </button>
+                                    </div>
+                                    <div class="col-auto ps-0">
+                                        <button class="btn btn-primary" style="border-radius: 25px">
+                                            실습예정
+                                        </button>
+                                    </div>
+                                    <div class="col-auto ps-0">
+                                        <button class="btn btn-primary" style="border-radius: 25px">
+                                            진행중
+                                        </button>
+                                    </div>
+                                    <div class="col-auto ps-0">
+                                        <button class="btn btn-primary" style="border-radius: 25px">
+                                            실습종료
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col">
+                                        <div style="overflow-x: auto;">
+                                            <table class="table table-bordered align-middle text-center" style="min-width: 1000px; white-space: nowrap;">
+                                                <thead class="table-light">
                                                 <tr>
-                                                    <td th:text="${recruit.get('ispRecruitDto').id}"></td>
-                                                    <td th:text="${recruit.get('ispRecruitDto').title}"></td>
-                                                    <td>
-                                                        <span th:text="${recruit.get('ispRecruitDto').startDate}"></span>
-                                                        <span> ~ </span>
-                                                        <span th:text="${recruit.get('ispRecruitDto').endDate}"></span>
-                                                    </td>
-                                                    <td th:text="${recruit.get('internshipExRelationDto').exRelationName}"></td>
-                                                    <td th:text="${recruit.get('ispRecruitDto').progress}"></td>
-                                                    <td th:if="${recruit.get('ispRecruitDto').progress} == '실습종료'">
-                                                        <button class="btn btn-sm btn-primary"
-                                                                data-bs-toggle="collapse"
-                                                                th:attr="data-bs-target='#collapse-' + ${iterStat.index}"
-                                                                th:attrappend="aria-controls='collapse-' + ${iterStat.index}">
-                                                            확인
-                                                        </button>
-                                                    </td>
-                                                    <td th:if="${recruit.get('ispRecruitDto').progress} != '실습종료'">
-                                                        <button class="btn btn-sm btn-primary" data-bs-toggle="collapse" data-bs-target="#collapse-1" aria-expanded="false" aria-controls="collapse-1" disabled>
-                                                            확인
-                                                        </button>
-                                                    </td>
+                                                    <th>No.</th>
+                                                    <th>현장실습명</th>
+                                                    <th>기간</th>
+                                                    <th>기관명</th>
+                                                    <th>상태</th>
+                                                    <th>학생확인</th>
                                                 </tr>
-                                                <!-- collapse 확장 영역 -->
-                                                <tr class="collapse collapse-custom" th:id="'collapse-' + ${iterStat.index}">
-                                                    <td colspan="6">
-                                                        <div class="p-3 border bg-light">
-                                                            <!-- 여기에 학생 리스트 및 성적 입력 UI 배치 -->
-                                                            <div class="text-start">
-                                                                <h6>학생 목록</h6>
-                                                                <!-- 예시 구조만 -->
-                                                                
+                                                </thead>
+                                                <tbody>
+                                                <!-- 실습 항목 -->
+                                                <th:block th:each="recruit, iterStat : ${myRecruitList}">
+                                                    <tr>
+                                                        <td th:text="${recruit.get('ispRecruitDto').id}"></td>
+                                                        <td th:text="${recruit.get('ispRecruitDto').title}"></td>
+                                                        <td>
+                                                            <span th:text="${recruit.get('ispRecruitDto').startDate}"></span>
+                                                            <span> ~ </span>
+                                                            <span th:text="${recruit.get('ispRecruitDto').endDate}"></span>
+                                                        </td>
+                                                        <td th:text="${recruit.get('internshipExRelationDto').exRelationName}"></td>
+                                                        <td th:text="${recruit.get('ispRecruitDto').progress}"></td>
+                                                        <td th:if="${recruit.get('ispRecruitDto').progress} == '실습종료'">
+                                                            <button class="btn btn-sm btn-primary"
+                                                                    data-bs-toggle="collapse"
+                                                                    th:attr="data-bs-target='#collapse-' + ${iterStat.index}"
+                                                                    th:attrappend="aria-controls='collapse-' + ${iterStat.index}">
+                                                                확인
+                                                            </button>
+                                                        </td>
+                                                        <td th:if="${recruit.get('ispRecruitDto').progress} != '실습종료'">
+                                                            <button class="btn btn-sm btn-primary" data-bs-toggle="collapse" data-bs-target="#collapse-1" aria-expanded="false" aria-controls="collapse-1" disabled>
+                                                                확인
+                                                            </button>
+                                                        </td>
+                                                    </tr>
+                                                    <!-- collapse 확장 영역 -->
+                                                    <tr class="collapse collapse-custom" th:id="'collapse-' + ${iterStat.index}">
+                                                        <td colspan="6">
+                                                            <div class="p-3 border bg-light">
+                                                                <!-- 여기에 학생 리스트 및 성적 입력 UI 배치 -->
+                                                                <div class="text-start">
+                                                                    <h6>학생 목록</h6>
+                                                                    <!-- 예시 구조만 -->
+
                                                                     <table class="table table-sm">
                                                                         <thead>
-                                                                            <tr class="text-center">
-                                                                                <th>이름</th>
-                                                                                <th>학번</th>
-                                                                                <th>전공</th>
-                                                                                <th>연락처</th>
-                                                                                <th>이메일</th>
-                                                                                <th>실습기업점수</th>
-                                                                                <th>성적 입력</th>
-                                                                            </tr>
+                                                                        <tr class="text-center">
+                                                                            <th>이름</th>
+                                                                            <th>학번</th>
+                                                                            <th>전공</th>
+                                                                            <th>연락처</th>
+                                                                            <th>이메일</th>
+                                                                            <th>실습기업점수</th>
+                                                                            <th>성적 입력</th>
+                                                                        </tr>
                                                                         </thead>
                                                                         <tbody th:each="intern : ${recruit.get('internList')}">
-                                                                            <tr class="text-center grade-row">
-                                                                            
-                                                                                <td th:text="${intern.get('studentDto').name}"></td>
-                                                                                <td th:text="${intern.get('studentDto').studentNo}"></td>
-                                                                                <td th:text="${intern.get('department')}"></td>
-                                                                                <td th:text="${intern.get('studentDto').phone}"></td>
-                                                                                <td th:text="${intern.get('studentDto').email}"></td>
-                                                                                <td>
-                                                                                    <span th:text="${intern.get('internScoreDto').score}"></span>
-                                                                                    <span>점</span>
-                                                                                </td>
-                                                                                <td>
-                                                                                    <select class="form-select form-select-sm" name="grade">
-                                                                                        <option value="">선택</option>
-                                                                                        <option>A+</option>
-                                                                                        <option>A</option>
-                                                                                        <option>A-</option>
-                                                                                        <option>B+</option>
-                                                                                        <option>B</option>
-                                                                                        <option>B-</option>
-                                                                                        <option>C+</option>
-                                                                                        <option>C</option>
-                                                                                        <option>C-</option>
-                                                                                        <option>F</option>
-                                                                                    </select>
-                                                                                    <input type="hidden" name="internshipStudentId" th:value="${intern.get('internshipStudentDto').Id}" />
-                                                                                </td>
-                                                                                
-                                                                            </tr>
+                                                                        <tr class="text-center grade-row">
+
+                                                                            <td th:text="${intern.get('studentDto').name}"></td>
+                                                                            <td th:text="${intern.get('studentDto').studentNo}"></td>
+                                                                            <td th:text="${intern.get('department')}"></td>
+                                                                            <td th:text="${intern.get('studentDto').phone}"></td>
+                                                                            <td th:text="${intern.get('studentDto').email}"></td>
+                                                                            <td th:if="${intern.get('internScoreDto') != null}">
+                                                                                <span th:text="${intern.get('internScoreDto').score}"></span>
+                                                                                <span>점</span>
+                                                                            </td>
+                                                                            <td th:if="${intern.get('internScoreDto') == null}">
+                                                                                <span>미입력</span>
+                                                                            </td>
+                                                                            <td>
+                                                                                <select class="form-select form-select-sm" name="grade">
+                                                                                    <option value="">선택</option>
+                                                                                    <option>A+</option>
+                                                                                    <option>A</option>
+                                                                                    <option>A-</option>
+                                                                                    <option>B+</option>
+                                                                                    <option>B</option>
+                                                                                    <option>B-</option>
+                                                                                    <option>C+</option>
+                                                                                    <option>C</option>
+                                                                                    <option>C-</option>
+                                                                                    <option>F</option>
+                                                                                </select>
+                                                                                <input type="hidden" name="internshipStudentId" th:value="${intern.get('internshipStudentDto').Id}" />
+                                                                            </td>
+
+                                                                        </tr>
                                                                         </tbody>
                                                                     </table>
                                                                     <div th:each="internDto : ${recruit.get('internshipStudentDto')}">
                                                                         <input type="hidden" name="professorId" th:value="${session.profLoginInfo.id}" />
-                                                                        
+
                                                                     </div>
-                                                                    
+
                                                                     <div class="text-end">
                                                                         <button class="btn btn-sm btn-success" th:attr="onclick=|submitGrades(${iterStat.index})|">저장</button>
                                                                     </div>
-                                                                
+
+                                                                </div>
                                                             </div>
-                                                        </div>
-                                                    </td>
-                                                </tr>
-                                            </th:block>
-                                                
+                                                        </td>
+                                                    </tr>
+                                                </th:block>
 
-                                            <!-- 추가 실습 항목 복제 가능 (collapse-2, 3, ...) -->
 
-                                            </tbody>
-                                        </table>
+                                                <!-- 추가 실습 항목 복제 가능 (collapse-2, 3, ...) -->
+
+                                                </tbody>
+                                            </table>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -301,7 +308,8 @@
                 </div>
             </div>
         </div>
-    </div>
+    </main>
+
 
 
 
