@@ -53,4 +53,8 @@ public class SeminarExRelationServiceImpl {
         if (seminarTempId == 0) return false; // id가 유효하지 않으면 무시
         return seminarSqlMapper.getUpdateTemp(seminarTempId) >= 1;
     }
+
+    public InternshipSeminarDto selectById(int id){
+        return seminarSqlMapper.selectById(id);
+    }
 }

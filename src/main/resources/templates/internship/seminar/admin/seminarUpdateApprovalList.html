@@ -184,7 +184,7 @@
                         <div class="container my-5">
                             <div class="row">
                                 <div class="col mx-3">
-                                    <h3 class="mb-4"><i class="bi bi-journal-check"></i> 등록 승인 목록</h3>
+                                    <h3 class="mb-4"><i class="bi bi-journal-check"></i> 수정/삭제 요청</h3>
                                 </div>
                                 <div class="row">
                                     <div class="col ps-lg-4">
@@ -240,21 +240,38 @@
 
 </div>
 
+<!-- 반려 사유 작성 모달-->
+ <div class="modal" id="rejectReasonModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">반려사유</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <textarea style="color: gray;" class="form-control" placeholder="반려사유를 작성해주세요." id="rejectReason"></textarea>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-danger" id="rejectButton">반려처리</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">닫기</button>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- 수정 전/후 보는 모달-->
 <div class="modal fade" id="updateLogModal" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-xl">
     <div class="modal-content rounded-4 shadow">
-<div class="modal-header d-flex justify-content-center align-items-center position-relative">
+        <div class="modal-header d-flex justify-content-center align-items-center position-relative">
         <h5 class="modal-title fw-bold mb-1 pe-5">세미나 수정 내역</h5>
-  <div class="text-center w-50">
-      현재 : 수정 <span id="check">전</span> 내용
-</div>
-    <div class="small text-end">
-      <button class="btn btn-sm btn-outline-primary ms-2" onclick="toggleContent()">
-        수정 <span id="check">후</span> 내용보기
-      </button>
-
-  </div>
-
+        <div class="text-center w-50">
+            현재 : 수정 <span id="check">전</span> 내용
+        </div>
+        <div class="small text-end">
+            <button class="btn btn-sm btn-outline-primary ms-2" onclick="toggleContent()">
+                수정 <span id="check">후</span> 내용보기
+            </button>
+        </div>
   <!-- 닫기 버튼을 오른쪽 끝에 띄움 -->
   <button type="button" class="btn-close position-absolute end-0 top-0 mt-3 me-3" data-bs-dismiss="modal" aria-label="Close"></button>
 </div>
@@ -358,10 +375,11 @@
                     .then(json => {
                         console.log(json);
                         const approval = document.getElementById("approvalTableBody");
-                        const tr = document.createElement("tr");
+
 
                         for(data of json.getUpdateApprovalList){
                             const date = formatDateTimeKorean(data.createdAt);
+                            const tr = document.createElement("tr");
                             tr.innerHTML = ` 
                                 <td>${data.relationName}</td>
                                 <td>${data.title}</td>
@@ -370,16 +388,80 @@
                                 <td>${data.status}</td>
                                 <td><button class="btn btn-primary" onclick="updateLog(${data.id})">수정확인</button></td>
                             ` 
+                            approval.appendChild(tr);
                         }
-                        approval.appendChild(tr);
+
                     })
             }
-
-            function okButton(){
-                const json = seminarLogData;
-                if(!json) reutrn;
-                
+                //승인 버튼 클릭시
+                function okButton() {
+                if (!seminarLogData || !seminarLogData.tempId) {
+                    alert("데이터를 불러오는 데 문제가 발생했습니다.");
+                    return;
+                }
+                const updateModal = bootstrap.Modal.getInstance(document.getElementById("updateLogModal"));
+                if (updateModal) updateModal.hide();
+                const confirmResult = confirm("이 수정 요청을 승인하시겠습니까?");
+                if (!confirmResult) return;
+                console.log(seminarLogData.tempId);
+                fetch(`/api/admin/seminar/approveUpdate?tempId=${seminarLogData.tempId}`, {
+                    method: "POST",
+                    credentials: "include"
+                })
+                .then(res => res.json())
+                .then(json => {
+                    if (json.result === "success") {
+                        alert("수정 요청이 승인되었습니다.");
+                        bootstrap.Modal.getInstance(document.getElementById("updateLogModal")).hide();
+                        location.reload() // 리스트 다시 불러오기
+                    } else {
+                        alert("승인 처리에 실패했습니다.");
+                    }
+                });
             }
+            //반려 버튼 클릭시
+            function failButton() {
+                if (!seminarLogData || !seminarLogData.tempId) {
+                    alert("데이터를 불러오는 데 문제가 발생했습니다.");
+                    return;
+                }
+                const modalElement = document.getElementById('updateLogModal');
+                const modal = bootstrap.Modal.getOrCreateInstance(modalElement);
+                modal.hide();
+                const rejectModal = new bootstrap.Modal(document.getElementById("rejectReasonModal"));
+                rejectModal.show();
+
+                const rejectButton = document.getElementById("rejectButton");
+
+                rejectButton.onclick = () => {
+                    const rejectReason = document.getElementById("rejectReason").value;
+
+                    fetch(`/api/admin/seminar/approveDelete?tempId=${seminarLogData.tempId}&rejectReason=${encodeURIComponent(rejectReason)}`, {
+                        method: "POST",
+                        credentials: "include"
+                    })
+                    .then(res => res.json())
+                    .then(json => {
+                        if (json.result === "success") {
+                            alert("반려 처리 완료");
+
+                            // ✅ update 모달도 닫기
+                            const updateModalEl = document.getElementById("updateLogModal");
+                            const updateModal = bootstrap.Modal.getOrCreateInstance(updateModalEl);
+                            updateModal.hide();
+
+                            // ✅ reject 모달 닫기
+                            const rejectModal = bootstrap.Modal.getInstance(document.getElementById("rejectReasonModal"));
+                            rejectModal.hide();
+
+                            renderUpdateApproval();
+                        } else {
+                            alert("반려 처리 실패");
+                        }
+                    });
+                };
+            }
+
             function updateLog(tempId) {
                 fetch(`/api/admin/seminar/getSeminarComparison?tempId=${tempId}`)
                     .then(res => res.json())

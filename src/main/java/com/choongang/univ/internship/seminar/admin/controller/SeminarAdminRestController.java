@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestPart;
+import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 import com.choongang.univ.barrierfree.linku.controller.AdminController;
@@ -198,5 +199,31 @@ public class SeminarAdminRestController {
     @GetMapping("/getSeminarComparison")
     public Map<String,Object> getSeminarComparison(@RequestParam("tempId")int tempId){
         return seminarAdminServiceImpl.selectSeminarComparison(tempId);
+    }
+    @PostMapping("/approveUpdate")
+    public Map<String, Object> approveUpdate(@RequestParam("tempId")int tempId) {
+        Map<String, Object> map = new HashMap<>();
+        try {
+            seminarAdminServiceImpl.approveUpdate(tempId);
+            map.put("result", "success");
+        } catch (Exception e) {
+            map.put("result", "fail");
+            map.put("message", e.getMessage());
+            e.printStackTrace();
+        }
+        return map;
+    }
+    @PostMapping("/approveDelete")
+    public Map<String, Object> approveDelete(@RequestParam("tempId")int tempId, @RequestParam("rejectReason")String rejectReason) {
+        Map<String, Object> map = new HashMap<>();
+        try {
+            seminarAdminServiceImpl.updateStatusChange(tempId, rejectReason);
+            map.put("result", "success");
+        } catch (Exception e) {
+            map.put("result", "fail");
+            map.put("message", e.getMessage());
+            e.printStackTrace();
+        }
+        return map;
     }
 }
