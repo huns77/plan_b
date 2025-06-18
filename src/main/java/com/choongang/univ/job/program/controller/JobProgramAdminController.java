@@ -54,6 +54,7 @@ public class JobProgramAdminController {
         @ModelAttribute JobProgramDto jobProgramDto,
         @RequestParam("detailImageFiles") List<MultipartFile> detailImageFiles,
         @RequestParam(value = "selectedDepartments", required = false) List<Integer> departmentIds,
+        @RequestParam(value = "selectedGrades", required = false) List<Integer> gradeLevelIds,
         @RequestParam Map<String, String> paramMap) {
 
         // + 파일 업로드 아직 안함
@@ -66,10 +67,15 @@ public class JobProgramAdminController {
             jobProgramAdminService.registerProgramDepartments(jobProgramDto.getProgramId(), departmentIds);
         }
 
-        // 3. 프로그램 등록 - 상세이미지 리스트 등록
+        // 3. 선택 학년 저장
+        if (gradeLevelIds != null && !gradeLevelIds.isEmpty()) {
+            jobProgramAdminService.registerProgramGrades(programId, gradeLevelIds);
+        }
+
+        // 4. 프로그램 등록 - 상세이미지 리스트 등록
         jobProgramAdminService.registerProgramDetailImage(jobProgramDto.getProgramId(), detailImageFiles);
 
-        // 4. 프로그램 등록 - 회차 등록
+        // 5. 프로그램 등록 - 회차 등록
         // 회차 등록을 위한 빈 리스트 생성
         List<JobProgramDailyLecturePlanDto> lecturePlans = new ArrayList<>();
 

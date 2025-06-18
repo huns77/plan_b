@@ -33,11 +33,15 @@ public interface JobProgramAdminMapper {
     // 1.[관리자]프로그램 등록
     public int registerProgramInfo(JobProgramDto jobProgramDto);
 
-    // 1.[관리자]프로그램 등록 - 선택 학과 등록
+    // 1.[관리자]프로그램 등록 - 모집 학과 등록
     public void registerProgramDepartmentInfo(
         @Param("programId") int programId,
         @Param("departmentId") int departmentId);
 
+    // 1. 프로그램 등록 - 모집 학년 등록
+    public void registerProgramGradeInfo(@Param("programId") int programId, @Param("gradeLevelId") int gradeLevelId);
+
+        
     // 1.[관리자]프로그램 등록 - 상세이미지 등록
     public void registerProgramInfoDetailImage(JobProgramDetailImageDto jobProgramDetailImageDto);
 

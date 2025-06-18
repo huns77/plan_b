@@ -63,6 +63,13 @@ public class JobProgramAdminServiceImpl {
         }
     }
 
+    // 1. [관리자]프로그램 학년 저장
+    public void registerProgramGrades(int programId, List<Integer> gradeLevelIds) {
+        for (Integer gradeId : gradeLevelIds) {
+            jobProgramAdminMapper.registerProgramGradeInfo(programId, gradeId);
+        }
+    }
+
     // 1.[관리자]프로그램 등록 - 상세이미지 등록
     public void registerProgramDetailImage(
         int programId,
