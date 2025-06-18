@@ -19,6 +19,11 @@
         SELECT * FROM job_career_employment_type
     </select>
 
+    <select id="findEmploymentTypeById">
+        SELECT * FROM job_career_employment_type WHERE id = #{employmentTypeId}
+    </select>
+
+
     <insert id="registerRecruitment">
         <selectKey keyProperty="id" resultType="int" order="AFTER">
             SELECT MAX(jcrp.id) FROM job_career_recruitment_posting jcrp
@@ -136,6 +141,7 @@
         SELECT
             jcrp.*,
             jcec.name AS company_name,
+            jcec.founded_year,
             jcmwc.name AS middle_cate_name,
             jcmajorwc.name AS major_cate_name,
             jcet.name AS employment_type_name
@@ -163,6 +169,42 @@
     <update id="updateRecruitmentIsEndById">
         UPDATE job_career_recruitment_posting SET is_end = 'Y' WHERE id = #{recruitmentId}
     </update>
+
+    <select id="findRecruitmentByApplicationId">
+        SELECT * FROM job_career_recruitment_posting jcrp
+        INNER JOIN job_career_application jca ON jca.recruitment_id = jcrp.id
+        WHERE jca.id = #{applicationId}
+    </select>
+
+    <select id="findApplicationById">
+        SELECT * FROM job_career_application jca
+        WHERE jca.id = #{applicationId}
+    </select>
+
+
+    <select id="findAllApplicationByCompanyId" resultType="map">
+        SELECT
+            jca.*,
+            jcrp.title AS recruitment_title,
+            jcrp.created_at AS recruitment_created_at,
+            jcrp.apply_deadline,
+            jcrp.salary_type,
+            jcrp.salary,
+            jcrp.salary,
+            jcr.name AS person_name,
+            jcr.birth,
+            jcmwc.name AS middle_cate_name,
+            jcmajorwc.name AS major_cate_name
+        FROM job_career_application jca
+        INNER JOIN job_career_recruitment_posting jcrp ON jca.recruitment_id = jcrp.id
+        INNER JOIN job_career_resume jcr ON jca.resume_id = jcr.id
+        INNER JOIN job_career_employment_type jcet ON jcrp.employment_type_id = jcet.id
+        INNER JOIN job_career_recruitment_work_category jcrwc ON jcrwc.recruitment_id = jcrp.id
+        INNER JOIN job_career_middle_work_category jcmwc ON jcrwc.middle_work_category_id = jcmwc.id
+        INNER JOIN job_career_major_work_catgory jcmajorwc ON jcmwc.major_category_id = jcmajorwc.id
+        WHERE jcrp.external_company_id = #{externalCompanyId} AND (jcrp.is_end = 'N' OR jcrp.apply_deadline &gt;= CURDATE())
+        ORDER BY jca.created_at DESC
+    </select>
 
 
 

@@ -4,7 +4,9 @@ import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
@@ -57,4 +59,27 @@ public class ResidenceConvenienceAdminController {
 
         return "residence/convenience/residenceConvenienceAdminPage";
     }
+
+    @RequestMapping("list")
+    public String showConvenienceList(Model model) {
+        List<ResidenceConvenienceDto> list = service.getAllConveniencesWithThumbnail();
+        model.addAttribute("facilityList", list);
+        model.addAttribute("selectedSection", "listFacility"); // ⭐ 추가
+        System.out.println("✅ 시설 수: " + list.size());
+
+        return "residence/convenience/residenceConvenienceAdminPage";
+    }
+
+    @RequestMapping("delete")   
+    public String deleteConvenience(@RequestParam("id") int id) {
+        service.deleteConvenienceById(id);
+        return "redirect:/admin/residence/convenience/list";
+    }
+
+    @PostMapping("update")
+    public String updateFacility(@ModelAttribute ResidenceConvenienceDto dto) {
+        service.updateConvenience(dto);
+        return "redirect:/admin/residence/convenience/list";
+    }
+
 }
