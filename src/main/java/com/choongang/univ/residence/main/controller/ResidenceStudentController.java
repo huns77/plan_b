@@ -182,9 +182,9 @@ public class ResidenceStudentController {
 
 
     @RequestMapping("residenceStudentReadArticlePage")
-    public String residenceStudentReadFeePage() {
+    public String residenceStudentReadArticlePage(@RequestParam("id") int id) {
 
-        return "residence/student/residenceStudentReadFeePage";
+        return "residence/student/residenceStudentReadFeePage?id"+id;
     }
 
     @RequestMapping("residenceStudentApplicationPage")
