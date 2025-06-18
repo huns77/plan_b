@@ -174,4 +174,9 @@ public class CounselAdminController {
         model.addAttribute("emptyJournals", emptyJournals);
         return "job/consult/admin/adminConsultMain";
     }
+    
+    @RequestMapping("counselorList")
+    public String counselorList(){
+        return "job/consult/admin/counselorList";
+    }
 }
