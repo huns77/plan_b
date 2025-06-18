@@ -1,9 +1,12 @@
 package com.choongang.univ.residence.main.controller;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 import com.choongang.univ.portal.dto.StudentDto;
+import com.choongang.univ.residence.main.dto.ResidenceApplicationCancelDto;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -14,6 +17,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import com.choongang.univ.residence.main.dto.ResidenceApplicationDto;
 import com.choongang.univ.residence.main.dto.ResidenceBuildingDto;
+import com.choongang.univ.residence.main.dto.ResidenceRoomByBuildingDto;
+import com.choongang.univ.residence.main.dto.ResidenceRoomDto;
 import com.choongang.univ.residence.main.dto.ResidenceSpaceDto;
 import com.choongang.univ.residence.main.service.ResidenceStudentServiceImpl;
 import com.choongang.univ.residence.main.service.ResidenceManageServiceImpl;
@@ -31,21 +36,67 @@ public class ResidenceStudentController {
 
 
     @RequestMapping("residenceStudentMyPage")
-    public String residenceStudentmyPage() {
+    public String residenceStudentmyPage(HttpSession session, Model model) {
+        StudentDto student = (StudentDto) session.getAttribute("studentLoginInfo");
+
+        model.addAttribute("student", student);
 
         return "residence/student/residenceStudentMyPage";
     }
 
     @RequestMapping("residenceStudentReadBuildingPage")
-    public String residenceStudentReadBuildingPage(Model model) {
+    public String residenceStudentReadBuildingPage(Model model, @RequestParam("id") int buildingId) {
+    List<ResidenceBuildingDto> buildingList = residenceStudentService.getBuildings();
+    List<ResidenceRoomByBuildingDto> totalList = new ArrayList<>();
 
-        List<ResidenceBuildingDto> buildingList = residenceStudentService.getBuildings();
+    for (ResidenceBuildingDto building : buildingList) {
+        int currentBuildingId = building.getId();
+        List<ResidenceRoomDto> roomList = residenceStudentService.getAllRoomsByBuildingId(currentBuildingId);
+        int totalStudentByBuilding = 0;
+        String gender = "";
+        
+        ResidenceRoomByBuildingDto dto = new ResidenceRoomByBuildingDto();
+        dto.setBuildingId(currentBuildingId);
+        for (ResidenceRoomDto room : roomList) {
+            if (room.getRoomTypeId() == 2) {
+                totalStudentByBuilding += 1;
+                gender = gender.concat("M");
+            } else if (room.getRoomTypeId() == 3) {
+                totalStudentByBuilding += 2;
+                gender = gender.concat("M");
+            } else if (room.getRoomTypeId() == 4) {
+                totalStudentByBuilding += 4;
+                gender = gender.concat("M");
+            } else if (room.getRoomTypeId() == 5) {
+                totalStudentByBuilding += 1;
+                gender = gender.concat("F");
+            } else if (room.getRoomTypeId() == 6) {
+                totalStudentByBuilding += 2;
+                gender = gender.concat("F");
+            } else if (room.getRoomTypeId() == 7) {
+                totalStudentByBuilding += 4;
+                gender = gender.concat("F");
+            }
+        }
+        if(gender.contains("M") & gender.contains("F")){
+            dto.setGenderDisplay("남/여");
+        } else if(gender.contains("M")) {
+            dto.setGenderDisplay("남");
+        } else if(gender.contains("F")) {
+            dto.setGenderDisplay("여");
+        }
 
-        model.addAttribute("buildingList", buildingList);
 
-
-        return "residence/student/residenceStudentReadBuildingPage";
+        dto.setTotalStudentByBuilding(totalStudentByBuilding);
+        totalList.add(dto);
     }
+
+    model.addAttribute("buildingList", buildingList);
+    model.addAttribute("totalList", totalList);
+    model.addAttribute("selectedId", buildingId); 
+
+    return "residence/student/residenceStudentReadBuildingPage";
+}
 
     @RequestMapping("residenceStudentReadRoomPage")
     public String residenceStudentReadRoomPage() {
@@ -59,10 +110,10 @@ public class ResidenceStudentController {
 
         // 더미뭐시기
         ResidenceSpaceDto Dummy = new ResidenceSpaceDto();
-        Dummy.setContent("떡보끼");
+        Dummy.setContent("우하하");
         Dummy.setId(0);
-        Dummy.setName("죠스떡볶이");
-        Dummy.setLocation("바나나관 1층");
+        Dummy.setName("신전떡볶이");
+        Dummy.setLocation("뽀로로 1층");
 
         spaceList.add(Dummy);
 
@@ -89,7 +140,7 @@ public class ResidenceStudentController {
     @RequestMapping("residenceStudentApplicationPage")
     public String residenceStudentApplicationPage(HttpSession session, Model model) {
         StudentDto student = (StudentDto) session.getAttribute("studentLoginInfo");
-        List<Map<String,Object>> recruits = residenceStudentService.getRoomRecruits();
+        List<Map<String,Object>> recruits = residenceStudentService.getRoomRecruits(student.getId());
 
         model.addAttribute("student", student);
         model.addAttribute("recruits", recruits);
@@ -104,16 +155,30 @@ public class ResidenceStudentController {
     }
 
     @RequestMapping("residenceStudentCancelApplicationPage")
-    public String residenceStudentApplicationCancelPage() {
+    public String residenceStudentApplicationCancelPage(HttpSession session, Model model) {
+        StudentDto student = (StudentDto) session.getAttribute("studentLoginInfo");
+        List<Map<String, Object>> apps = residenceStudentService.getCancelableApplications(student.getId());
+
+        model.addAttribute("student", student);
+        model.addAttribute("apps", apps);
+
         return "residence/student/residenceStudentCancelApplicationPage";
     }
 
     @RequestMapping("residenceStudentApplicationCancelProcess")
-    public String residenceStudentApplicationCancelProcess(@RequestParam("studentId") int studentId) {
+    public String residenceStudentApplicationCancelProcess(@ModelAttribute ResidenceApplicationCancelDto applicationCancelDto) {
+        residenceStudentService.doApplicationCancel(applicationCancelDto);
 
-        residenceManageServiceImpl.deleteApplication(studentId);
         return "redirect:/residence/student/residenceStudentMyPage";
     }
 
+    @RequestMapping("residenceStudentRoomAssignmentPage")
+    public String residenceStudentRoomAssignmentPage(HttpSession session, Model model) {
+        StudentDto student = (StudentDto) session.getAttribute("studentLoginInfo");
+        List<Map<String, Object>> assignments = residenceStudentService.getRoomAssignments(student.getId());
 
+        model.addAttribute("assignments", assignments);
+
+        return "residence/student/residenceStudentRoomAssignmentPage";
+    }
 }

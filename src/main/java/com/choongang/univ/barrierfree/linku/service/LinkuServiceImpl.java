@@ -459,7 +459,11 @@ public class LinkuServiceImpl {
     }
 
     return dataList;
-}
+    }
+
+    public List<LinkuFileArticleDto> getAllLinkuPictures() {
+        return linkuSqlMapper.selectAllLinkuPictures();
+    }
     
 
 

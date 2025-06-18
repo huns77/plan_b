@@ -38,6 +38,7 @@ public class LeFundingMyPageController {
         List<Map<String, Object>> myComments = leFundingMyPageService.getMyFundingComments(relationId);
         List<Map<String, Object>> myQna = leFundingMyPageService.getMyFundingQna(relationId);
     
+        model.addAttribute("sessionLeStudentDto", studentInfo);  // ✔ sidebar에서 사용하는 변수로 등록
         model.addAttribute("studentInfo", studentInfo);
         model.addAttribute("myProposalList", myProposalList);
         model.addAttribute("myParticipatedList", myParticipatedList);

@@ -24,13 +24,23 @@
     <div class="row h-100 flex-nowrap">
       <div class="col-auto p-0 collapse collapse-horizontal show bg-light h-100" id="sidebarMenu">
         <div class="d-flex flex-column p-3 border-end h-100" style="width: 250px">
-          <h5 class="fw-bold">편의시설 관리</h5>
+          <h5 class="fw-bold">관리 메뉴</h5>
           <ul class="nav flex-column">
             <li class="nav-item">
-              <a href="#" class="nav-link ps-3" onclick="showSection('registerFacility')">편의시설 등록</a>
-            </li>
-            <li class="nav-item">
-              <a href="#" class="nav-link ps-3" onclick="showSection('deleteFacility')">편의시설 삭제</a>
+              <a class="nav-link ps-3" data-bs-toggle="collapse show" href="#facilityManage" role="button" aria-expanded="false" aria-controls="facilityManage">
+                편의시설 관리
+              </a>
+              <div class="collapse show ps-4" id="facilityManage">
+                <ul class="nav flex-column">
+                  <li class="nav-item">
+                    <a th:href="@{/admin/residence/convenience/list}" class="nav-link">편의시설 관리</a>
+                  </li>
+                  <li class="nav-item">
+                    <a href="#" class="nav-link"  onclick="showSection('registerFacility')">편의시설 등록</a>
+                  </li>
+                  </li>
+                </ul>
+              </div>
             </li>
           </ul>
         </div>
@@ -98,29 +108,89 @@
                 <button type="submit" class="btn btn-secondary px-5" id="goToStep2Btn">등록</button>
               </div>
             </form>
-
-            <!-- <div id="step2Container" style="display: none;">
-              <hr />
-              <h5 class="mt-4">추가 정보 입력</h5>
-              <form id="step2Form">
-                <div class="mb-3">
-                  <label class="form-label">시설 사진 업로드(최대 4장 선택)</label>
-                  <input type="file" class="form-control" name="facilityImage" />
-                </div>
-                <div class="mb-3">
-                  <label class="form-label">찾아오는 길</label>
-                  <textarea class="form-control" name="description" rows="3"></textarea>
-                </div>
-                <div class="text-center">
-                  <button type="submit" class="btn btn-primary px-5">등록하기</button>
-                </div>
-              </form>
-            </div> -->
           </div>
 
-          <div id="deleteFacility" style="display: none;">
-            <h4>편의시설 삭제</h4>
-            <p>삭제 기능은 추후 구현됩니다.</p>
+          <div id="listFacility" style="display: none;">
+            <h4 class="mb-4">등록된 편의시설 목록</h4>
+
+            <table class="table table-hover align-middle">
+              <thead class="table-light">
+                <tr class="text-center">
+                  <th style="width: 5%;">번호</th>
+                  <th style="width: 12%;">이미지</th>
+                  <th style="width: 20%;">이름</th>
+                  <th style="width: 30%;">주소</th>
+                  <th style="width: 15%;">전화번호</th>
+                  <th style="width: 18%;">관리</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr th:each="facility, stat : ${facilityList}" class="align-middle text-center">
+                  <td th:text="${stat.count}">1</td>
+                  <td>
+                    <img th:src="${facility.thumbnail}"
+                        style="width: 100px; height: 75px; object-fit: cover; border-radius: 6px;"
+                        class="shadow-sm border" />
+                  </td>
+                  <td th:text="${facility.name}" class="fw-bold text-dark">편의시설명</td>
+                  <td th:text="${facility.address}">주소</td>
+                  <td th:text="${facility.tel}">전화번호</td>
+                  <td>
+                    <div class="d-flex justify-content-center gap-2">
+                      <a href="#" class="btn btn-outline-primary btn-sm"
+                        th:attr="data-id=${facility.id}, 
+                                  data-name=${facility.name}, 
+                                  data-tel=${facility.tel}, 
+                                  data-operatinghour=${facility.operatingHour}, 
+                                  data-waydescription=${facility.wayDescription}"
+                        onclick="openEditModal(this)">
+                        수정
+                      </a>
+                      <a th:href="@{/admin/residence/convenience/delete(id=${facility.id})}" class="btn btn-outline-danger btn-sm" onclick="return confirm('정말 삭제하시겠습니까?')">삭제</a>
+                    </div>
+                  </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(facilityList)}">
+                  <td colspan="6" class="text-center text-muted py-4">등록된 편의시설이 없습니다.</td>
+                </tr>
+              </tbody>
+            </table>
+            <!-- 수정 모달 -->
+            <div class="modal fade" id="editModal" tabindex="-1" aria-labelledby="editModalLabel" aria-hidden="true">
+              <div class="modal-dialog modal-lg">
+                <form class="modal-content" method="post" th:action="@{/admin/residence/convenience/update}">
+                  <div class="modal-header">
+                    <h5 class="modal-title" id="editModalLabel">편의시설 수정</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                  </div>
+                  <div class="modal-body row g-3 px-4">
+                    <input type="hidden" name="id" id="editId" />
+
+                    <div class="col-6">
+                      <label class="form-label">이름</label>
+                      <input type="text" class="form-control" name="name" id="editName" />
+                    </div>
+                    <div class="col-6">
+                      <label class="form-label">전화번호</label>
+                      <input type="text" class="form-control" name="tel" id="editTel" />
+                    </div>
+                    <div class="col-12">
+                      <label class="form-label">운영시간</label>
+                      <input type="text" class="form-control" name="operatingHour" id="editOperatingHour" />
+                    </div>
+                    <div class="col-12">
+                      <label class="form-label">찾아오는 길</label>
+                      <textarea class="form-control" name="wayDescription" id="editWayDescription"></textarea>
+                    </div>
+                  </div>
+                  <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">닫기</button>
+                    <button type="submit" class="btn btn-primary">저장</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+
           </div>
         </div>
       </main>
@@ -132,21 +202,6 @@
 
   <!-- 기능 Script -->
   <script>
-    // function showSection(sectionId) {
-    //   document.getElementById("registerFacility").style.display = sectionId === "registerFacility" ? "block" : "none";
-    //   document.getElementById("deleteFacility").style.display = sectionId === "deleteFacility" ? "block" : "none";
-
-    //   if (sectionId === "registerFacility") {
-    //     resetFacilityForm();
-    //   }
-    // }
-
-    // function resetFacilityForm() {
-    //   document.getElementById("step1Form").style.display = "block";
-    //   document.getElementById("step2Container").style.display = "none";
-    //   document.getElementById("step1Form").reset();
-    //   document.getElementById("step2Form").reset();
-    // }
 
     function openKakaoAddress() {
       new daum.Postcode({
@@ -184,14 +239,39 @@
     document.getElementById("address").value = `${address1+address2}`;
     });
 
-    // document.getElementById("goToStep2Btn").addEventListener("click", function () {
-    //   document.getElementById("step1Form").style.display = "none";
-    //   document.getElementById("step2Container").style.display = "block";
-    // });
-    console.log("주소:", document.getElementById("address").value);
-    console.log("전화번호:", document.getElementById("telFull").value);
+    function showSection(sectionId) {
+      const sections = ['listFacility','registerFacility', 'deleteFacility', 'editFacility'];
+      sections.forEach(id => {
+        document.getElementById(id).style.display = (id === sectionId) ? 'block' : 'none';
+      });
+    }
+
+    function openEditModal(button) {
+      const id = button.getAttribute('data-id');
+      const name = button.getAttribute('data-name');
+      const tel = button.getAttribute('data-tel');
+      const operatingHour = button.getAttribute('data-operatinghour');
+      const wayDescription = button.getAttribute('data-waydescription');
+
+      document.getElementById("editId").value = id;
+      document.getElementById("editName").value = name;
+      document.getElementById("editTel").value = tel;
+      document.getElementById("editOperatingHour").value = operatingHour;
+      document.getElementById("editWayDescription").value = wayDescription;
+
+      new bootstrap.Modal(document.getElementById("editModal")).show();
+    }
 
   </script>
+
+  <script th:inline="javascript">
+  /*<![CDATA[*/
+  const selected = /*[[${selectedSection}]]*/ 'registerFacility';
+  showSection(selected);
+  /*]]>*/
+</script>
+
+
 
   <!-- Bootstrap JS -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>

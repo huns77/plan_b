@@ -13,4 +13,5 @@ public class InternshipCounselTimeDto {
 	private LocalDate counselDate;
     private LocalTime counselTime;
 	private LocalDateTime createdAt;
+	private int administratorId;
 }
