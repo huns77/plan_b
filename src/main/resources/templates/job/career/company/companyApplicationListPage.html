@@ -56,15 +56,27 @@
         }
 
         .table-content-wrapper .col {
-            max-width: 150px;  /* col 너비 제한 (원하는 크기로 조정) */
-            overflow: hidden;  /* 넘치는 내용 숨김 처리 */
+            /* col 너비 제한 (원하는 크기로 조정) */
+            min-width: 100px;
+            /* 넘치는 내용 숨김 처리 */
+            overflow: hidden;
         }
+
+
 
         .table-header-width .col {
-            max-width: 150px;
+            min-width: 100px;
         }
 
+
     </style>
+    <script>
+        // function moveApplicationDetailPage(applictionId){
+        //     console.log(applictionId);
+
+        // }
+    </script>
+
 </head>
 <body>
     <div class="container-fluid d-flex flex-column min-vh-100" style="width: 1440px; margin: 0 auto;">
@@ -91,7 +103,7 @@
                                 <span class="fw-bold">번호</span>
                             </div>
                             <div class="col text-center">
-                                <span class="fw-bold">지원자 성명</span>
+                                <span class="fw-bold">지원자성명</span>
                             </div>
                             <div class="col text-center">
                                 <span class="fw-bold">공고 제목</span>
@@ -120,37 +132,59 @@
                         </div>
 
 
-                        <div class="scrollable-row">
-                            <div class="row gx-0 py-2 align-items-center border-bottom table-content-wrapper">
+                        <div class="scrollable-row" th:if="${dataList}">
+                            <div class="row gx-0 py-2 align-items-center border-bottom table-content-wrapper" th:each="data : ${dataList}">
                                 <div class="col-1 text-center px-0">
-                                    <span class="text-overflow">sddGdfsgsrdgtyseryerayhgyjhgkfujyhkuyhkiuyr</span>
+                                    <span class="text-overflow" th:text="${data.id}"></span>
                                 </div>
                                 <div class="col text-center">
-                                    <span class="text-overflow">sddGdfsgsrdgtyseryerayhgyjhgkfujyhkuyhkiuyr</span>
+                                    <span class="text-overflow" th:text="${data.person_name}"></span>
                                 </div>
                                 <div class="col text-center">
-                                    <span class="text-overflow">sddGdfsgsrdgtyseryerayhgyjhgkfujyhkuyhkiuyr</span>
+                                    <span class="text-overflow" th:text="${data.recruitment_title}"></span>
                                 </div>
                                 <div class="col text-center">
-                                    <span class="text-overflow">sddGdfsgsrdgtyseryerayhgyjhgkfujyhkuyhkiuyr</span>
+                                    <span class="text-overflow" th:text="${data.birth}"></span>
                                 </div>
                                 <div class="col text-center">
-                                    <span class="text-overflow">sddGdfsgsrdgtyseryerayhgyjhgkfujyhkuyhkiuyr</span>
+                                    <span class="text-overflow" th:text="${data.created_at}"></span>
+                                </div>
+                                <!-- <div class="col text-center">
+                                    <span class="text-overflow" th:text="${data.id}"></span> -->
+                                    <!-- <span th:if="${data.apply_result == '지원완료' and data.apply_deadline > ${currentDate}}" class="text-overflow">지원완료</span>
+                                    <span th:if="${data.apply_result == '서류합격'}" class="text-overflow">서류합격</span>
+                                    <span th:if="${data.apply_result == '지원완료' and data.apply_deadline <= ${currentDate}}" class="text-overflow">불합격</span> -->
+
+                                    <!-- <span th:if="${data.apply_result == '지원완료' and data.apply_deadline > ${T(java.time.LocalDate).now()}}" class="text-overflow">지원완료</span>
+                                    <span th:if="${data.apply_result == '서류합격'}" class="text-overflow">서류합격</span>
+                                    <span th:if="${data.apply_result == '지원완료' and data.apply_deadline <= ${T(java.time.LocalDate).now()}}" class="text-overflow">불합격</span> -->
+
+                                <!-- </div> -->
+
+                                <div class="col text-center">
+                                    <span class="text-overflow" th:text="${data.apply_result_status}"></span> <!-- 자바에서 처리한 상태 출력 -->
                                 </div>
                                 <div class="col text-center">
-                                    <span class="text-overflow">sddGdfsgsrdgtyseryerayhgyjhgkfujyhkuyhkiuyr</span>
+                                    <span class="text-overflow" th:text="${data.major_cate_name + ' > ' + data.middle_cate_name}"></span>
                                 </div>
                                 <div class="col text-center">
-                                    <span class="text-overflow">sddGdfsgsrdgtyseryerayhgyjhgkfujyhkuyhkiuyr</span>
+                                    <span class="text-overflow" th:if="${is_read == 'Y'}" th:text="열람"></span>
+                                    <span class="text-overflow text-danger" th:unless="${is_read == 'Y'}" th:text="미열람"></span>
                                 </div>
                                 <div class="col text-center">
-                                    <span class="text-overflow">sddGdfsgsrdgtyseryerayhgyjhgkfujyhkuyhkiuyr</span>
-                                </div>
-                                <div class="col text-center">
-                                    <span class="text-overflow">sddGdfsgsrdgtyseryerayhgyjhgkfujyhkuyhkiuyr</span>
+                                    <!-- <span class="btn btn-dark text-overflow" th:onclick="'moveApplicationDetailPage(' + ${data.id} + ')'">조회</span> -->
+                                    <a class="btn btn-dark text-overflow" th:href="|/job/career/company/companyApplictionDetailPage?applicationId=${data.id}|">조회</a>
                                 </div>
                             </div>
                             <!-- 반복될 부분 추가 가능 -->
+                        </div>
+
+                        <div class="scrollable-row" th:unless="${dataList}">
+                            <div class="row gx-0 py-2 align-items-center border-bottom table-content-wrapper" th:each="data : ${dataList}">
+                                <div class="col-1 text-center px-0">
+                                    <span>회사에 지원한 지원자가 없습니다.</span>
+                                </div>
+                            </div>
                         </div>
 
                     </div>

@@ -77,20 +77,42 @@
 
     <!-- 관리자쪽에서 상담사마다 예약건 보기 -->
     <select id="findReservationByCounselor" resultType="map">
-        select br.*, bs.*, bc.*
-        from bf_reservation br
-        inner join bf_schedule bs 
-        on bs.id = br.schedule_id 
-        inner join bf_counselor bc 
-        on bc.id = bs.counselor_id
-        where bs.id=#{id}
+      SELECT 
+            s.name AS student_name,
+            s.student_no,
+            bc.name AS counselor_name,
+            bct.name AS counselor_type,
+            bs.date AS schedule_date,
+            bs.start_time,
+            bs.end_time,
+            brs.name AS reservation_status
+        FROM bf_reservation br
+        INNER JOIN bf_schedule bs ON br.schedule_id = bs.id
+        INNER JOIN bf_counselor bc ON bs.counselor_id = bc.id
+        LEFT JOIN bf_counselor_type bct ON bc.counselor_type_id = bct.id
+        LEFT JOIN bf_reservation_status brs ON br.reservation_status = brs.id
+        INNER JOIN bf_register_disability_student rd ON br.register_disability_student_id = rd.id
+        INNER JOIN student s ON rd.find_std_id = s.id
+        WHERE bc.id = #{counselorId}
+        ORDER BY bs.date DESC, bs.start_time DESC
     </select>
     <select id="findReservationAll" resultType="map">
-        select br.*, bs.*, bc.*
-        from bf_reservation br
-        inner join bf_schedule bs 
-        on bs.id = br.schedule_id 
-        inner join bf_counselor bc 
-        on bc.id = bs.counselor_id
+    SELECT 
+            s.name AS student_name,
+            s.student_no,
+            bc.name AS counselor_name,
+            bct.name AS counselor_type,
+            bs.date AS schedule_date,
+            bs.start_time,
+            bs.end_time,
+            brs.name AS reservation_status
+        FROM bf_reservation br
+        INNER JOIN bf_schedule bs ON br.schedule_id = bs.id
+        INNER JOIN bf_counselor bc ON bs.counselor_id = bc.id
+        LEFT JOIN bf_counselor_type bct ON bc.counselor_type_id = bct.id
+        LEFT JOIN bf_reservation_status brs ON br.reservation_status = brs.id
+        INNER JOIN bf_register_disability_student rd ON br.register_disability_student_id = rd.id
+        INNER JOIN student s ON rd.find_std_id = s.id
+        ORDER BY bs.date DESC, bs.start_time DESC
     </select>
 </mapper>

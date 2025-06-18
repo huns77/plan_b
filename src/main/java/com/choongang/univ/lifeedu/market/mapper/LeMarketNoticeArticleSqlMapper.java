@@ -26,7 +26,7 @@ public interface LeMarketNoticeArticleSqlMapper {
     public void updateArticleById(LeMarketArticleDto leMarketArticleDto);
 
 
-    // 일반게시글 댓글
+    // 공지게시글 댓글
     public List<LeMarketCommentDto>findCommentByArticleId(int articleId);
 
     public void writeComment(LeMarketCommentDto leMarketCommentDto);

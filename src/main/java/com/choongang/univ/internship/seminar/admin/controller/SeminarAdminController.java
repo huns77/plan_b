@@ -46,10 +46,18 @@ public class SeminarAdminController {
     }
     @RequestMapping("seminarStatsAdmin")
     public String seminarStatsAdmin(HttpSession session){
-         AdministrationDto administrationDto = (AdministrationDto) session.getAttribute("adminLoginInfo");
+        AdministrationDto administrationDto = (AdministrationDto) session.getAttribute("adminLoginInfo");
         if(administrationDto == null){
             return "redirect:/portal/adminLoginPage";
         }
         return "internship/seminar/admin/seminarStatsAdmin";
+    }
+    @RequestMapping("seminarUpdateApprovalPage")
+    public String seminarUpdateApprovalList(HttpSession session){
+        AdministrationDto administrationDto = (AdministrationDto) session.getAttribute("adminLoginInfo");
+        if(administrationDto == null){
+            return "redirect:/portal/adminLoginPage";
+        }
+        return "internship/seminar/admin/seminarUpdateApprovalList";
     }
 }
