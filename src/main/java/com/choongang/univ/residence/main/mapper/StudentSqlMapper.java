@@ -21,5 +21,17 @@ public interface StudentSqlMapper {
 
     public void createApplication(ResidenceApplicationDto residenceApplicationDto);
 
+
+
+
+
+
+
+
+
     public List<Map<String, Object>> findAllRoomRecruits();
+
+    public List<Map<String, Object>> findAllCancelableApplications(int studentId);
+
+    public void createApplicationCancel(ResidenceApplicationCancelDto applicationCancel);
 }
