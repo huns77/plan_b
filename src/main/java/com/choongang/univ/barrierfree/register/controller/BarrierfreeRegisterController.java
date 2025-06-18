@@ -190,6 +190,12 @@ public class BarrierfreeRegisterController {
         ) {
         StudentDto studentLoginInfo = (StudentDto) session.getAttribute("studentLoginInfo");
 
+        // 뒤늦게 추가 - 문제 생기면 지울것
+        if (studentLoginInfo == null) {
+            // 1. 로그인 정보가 없으면 바로 로그인 알림 페이지로 이동
+            return "barrierFree/register/barrierFreeRegisterloginAlert";
+        }
+
         BfRegisterDisabilityStudentDto needDsId = barrierfreeRegisterService.getDisabilityStudentByFindStdId(studentLoginInfo.getId());
 
         SemesterDto nextSemester = barrierfreeRegisterService.getNextSemester();
@@ -236,6 +242,12 @@ public class BarrierfreeRegisterController {
         @RequestParam("file") MultipartFile file
     ){
         StudentDto studentLoginInfo = (StudentDto) session.getAttribute("studentLoginInfo");
+
+        // 뒤늦게 추가 - 문제 생기면 지울것
+        if (studentLoginInfo == null) {
+            // 1. 로그인 정보가 없으면 바로 로그인 알림 페이지로 이동
+            return "barrierFree/register/barrierFreeRegisterloginAlert";
+        }
 
         SemesterDto nextSemester = barrierfreeRegisterService.getNextSemester();
 
