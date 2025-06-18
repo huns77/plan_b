@@ -116,4 +116,57 @@
         FROM student_feedback
         WHERE counsel_request_id = #{requestId}
     </select>
+
+    <insert id="insertJournal">
+        INSERT INTO counsel_journal(
+            counsel_request_id,
+            counsel_summary,
+            counsel_memo,
+            url_title,
+            url_description,
+            url,
+            recommend_link_category_id
+        )VALUES(
+            #{requestId},         
+            #{counselSummary},
+            #{counselMemo},
+            #{urlTitle},
+            #{urlDescription},
+            #{url},
+            #{recommendLinkCategoryId}
+        );
+    </insert>
+
+    <update id="updateJournal">
+        UPDATE counsel_journal
+        SET
+            counsel_summary = #{counselSummary},
+            counsel_memo = #{counselMemo},
+            url_title = #{urlTitle}, 
+            url_description = #{urlDescription}, 
+            url=#{url}, 
+            recommend_link_category_id = #{recommendLinkCategoryId}
+        WHERE id = #{id} </update>
+
+    <select id="findJournalByRequestId" resultType="com.choongang.univ.job.consult.dto.CounselJournalDto">
+        SELECT
+            id,        
+            counsel_request_id AS requestId,
+            counsel_summary,
+            counsel_memo,
+            url_title AS urlTitle,
+            url_description AS urlDescription,
+            url AS url,
+            recommend_link_category_id AS recommendLinkCategoryId,
+            created_at
+        FROM counsel_journal
+        WHERE counsel_request_id = #{requestId}
+        LIMIT 1
+    </select>
+
+    <select id="selectAllRecommendLinkCategories" resultType="com.choongang.univ.job.consult.dto.recommendLinkCategoryDto">
+        SElECT id, name, created_at AS createdAt
+        FROM recommend_link_category
+        ORDER BY id;
+    </select>
 </mapper>

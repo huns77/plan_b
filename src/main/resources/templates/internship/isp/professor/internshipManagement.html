@@ -10,19 +10,41 @@
     <title>internshipProfPage</title>
 
     <style>
+
+        html, body {
+            height: 100%;
+        }
+
+        .container-fluid {
+            /*min-height: 100vh;*/
+            display: flex;
+            flex-direction: column;
+        }
+
         .row.flex-grow-1 {
             flex-grow: 1;
         }
 
         #sidebar {
-            height: 100vh;
+            min-height: 100vh; /* 기본 높이 보장 */
             height: 100%;
+            /* background-color: rgb(0, 36, 83);
+            color: white; */
         }
 
+        /* 아코디언 버튼에 경계선 제거 */
         .accordion-button {
             border: none !important;
             box-shadow: none !important;
+            /* background-color: rgb(17, 18, 90);
+            color: white; */
         }
+
+        /* .accordion-button.collapsed::after,
+        .accordion-button:not(.collapsed)::after {
+            filter: brightness(0) invert(1);
+            흰색 아이콘
+        } */
 
         .accordion-item,
         .accordion-collapse,
@@ -33,11 +55,13 @@
             outline: none !important;
         }
 
+        /* 아코디언 선택 시 색상빼기 */
         .accordion-button:not(.collapsed) {
             background-color: #ffffff !important;
-            color: inherit;
+            color: inherit; /* 글자색 유지 */
         }
 
+        /* 해당 페이지 들어가면 글자 강조 */
         .active-menu {
             color: #0d6efd !important;
             font-weight: bold;
@@ -53,8 +77,8 @@
 
         .top-button {
             position: fixed;
-            bottom: 20px;
-            right: 20px;
+            bottom: 20px;       /* 아래 여백 */
+            right: calc((100vw - 1440px) / 2 + 20px);        /* 오른쪽 여백 */
             width: 48px;
             height: 48px;
             background-color: #ffffff;
@@ -73,37 +97,40 @@
             background-color: #ffffff;
         }
 
-        .sideNavi {
+        /* 길이조절 */
+        .sideNavi{
             width: 16em;
+            height: 100vh;
         }
 
-        .content {
+        .content{
             width: calc(1440px - 16em);
+            /* 가운데 정렬 */
             margin: 0 auto;
         }
 
         .wrapper {
             min-width: 1440px;
             margin: 0 auto;
+            padding-top: 5em;
         }
 
-        /* 학생증 스타일 */
-        .student-id-card {
-            max-width: 500px;
-            border-radius: 10px;
-            border: 1px solid #ccc;
-            background: linear-gradient(to right, #f8f9fa, #ffffff);
-            padding: 1.2rem;
-            font-family: 'Pretendard', sans-serif;
+        .row {
+            margin-right: 0;
+            margin-left: 0;
         }
 
-        .student-photo {
-            width: 80px;
-            height: 100px;
-            object-fit: cover;
-            border: 1px solid #999;
-            background: #e0e0e0;
+        .col {
+            padding-right: 0;
+            padding-left: 0;
         }
+        .top-nav-fixed {
+            position: fixed;
+            top: 0;
+            z-index: 1030;
+            width: 1440px;
+        }
+
     </style>
 
     <script>
@@ -168,67 +195,77 @@
     </script>
 </head>
 
-<body>
-<div class="container d-flex flex-column min-vh-100" style="padding:0;">
-    <div class="row gx-0">
-        <div class="col-12">
-            <div th:replace="~{common/professorTopbar::professorTopbar}"></div>
+<body class="min-vh-100 d-flex flex-column" id="top">
+<div class="container-fluid flex-grow-1 p-0">
+
+    <main class="flex-grow-1 wrapper">
+        <!-- 상단바 -->
+        <div class="row gx-0">
+            <div class="col-12 p-0 top-nav-fixed" style="position: fixed; background-color: white;">
+                <div th:replace="~{common/professorTopbar::professorTopbar}"></div>
+            </div>
         </div>
-    </div>
-    <div class="row wrapper">
-        <div class="col-2 sideBar">
-            <div th:replace="~{internship/common/profSideNavi(page='internshipManagement')}"></div>
-        </div>
-        <div class="col content m-3">
-            <div class="row">
-                <div class="col">
-                    <div class="row">
-                        <div class="col mb-4">
-                            <span style="font-size: xx-large;">현장실습관리</span>
-                            <hr>
+        <!-- 본문 영역 + 사이드바 -->
+        <div class="row gx-0" style="min-height: 100%;">
+
+            <!-- 사이드바 -->
+            <div class="col-2 p-0 d-flex flex-column sideNavi" style="overflow-y: auto; position: sticky; top: 61.59px;">
+                <div th:replace="~{internship/common/profSideNavi(page='internshipManagement')}"></div>
+            </div>
+            <!-- 본문 -->
+            <div class="col content m-3">
+                <div class="row">
+                    <div class="col">
+                        <div class="row">
+                            <div class="col mb-4">
+                                <span style="font-size: xx-large;">현장실습관리</span>
+                                <hr>
+                            </div>
                         </div>
-                    </div>
-                    <div class="row">
-                        <div class="col">
-                            <table class="table table-bordered align-middle text-center">
-                                <thead class="table-light">
-                                <tr>
-                                    <th scope="col" width="5%">No.</th>
-                                    <th scope="col">현장실습명</th>
-                                    <th scope="col" width="25%">기간</th>
-                                    <th scope="col">기관명</th>
-                                    <th scope="col">상태</th>
-                                    <th>진행상태</th>
-                                    <th scope="col" width="10%">학생확인</th>
-                                </tr>
-                                </thead>
-                                <tbody>
-                                <tr th:each="recruit : ${recruitList}">
-                                    <td th:text="${recruit.get('ispRecruitDto').id}"></td>
-                                    <td th:text="${recruit.get('ispRecruitDto').title}"></td>
-                                    <td>
-                                        <span th:text="${recruit.get('ispRecruitDto').startDate}"></span>
-                                        <span> ~ </span>
-                                        <span th:text="${recruit.get('ispRecruitDto').endDate}"></span>
-                                    </td>
-                                    <td th:text="${recruit.get('internshipExRelationDto').exRelationName}"></td>
-                                    <td th:text="${recruit.get('ispRecruitDto').state}"></td>
-                                    <td th:text="${recruit.get('ispRecruitDto').progress}"></td>
-                                    <td>
-                                        <a href="#">
-                                            <button class="btn btn-primary btn-sm"
-                                                    th:onclick="'checkStudentList(' + ${recruit.get('ispRecruitDto').id} + ')'">확인</button>
-                                        </a>
-                                    </td>
-                                </tr>
-                                </tbody>
-                            </table>
+                        <div class="row">
+                            <div class="col">
+                                <table class="table table-bordered align-middle text-center">
+                                    <thead class="table-light">
+                                    <tr>
+                                        <th scope="col" width="5%">No.</th>
+                                        <th scope="col">현장실습명</th>
+                                        <th scope="col" width="25%">기간</th>
+                                        <th scope="col">기관명</th>
+                                        <th scope="col">상태</th>
+                                        <th>진행상태</th>
+                                        <th scope="col" width="10%">학생확인</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody>
+                                    <tr th:each="recruit : ${recruitList}">
+                                        <td th:text="${recruit.get('ispRecruitDto').id}"></td>
+                                        <td th:text="${recruit.get('ispRecruitDto').title}"></td>
+                                        <td>
+                                            <span th:text="${recruit.get('ispRecruitDto').startDate}"></span>
+                                            <span> ~ </span>
+                                            <span th:text="${recruit.get('ispRecruitDto').endDate}"></span>
+                                        </td>
+                                        <td th:text="${recruit.get('internshipExRelationDto').exRelationName}"></td>
+                                        <td th:text="${recruit.get('ispRecruitDto').state}"></td>
+                                        <td th:text="${recruit.get('ispRecruitDto').progress}"></td>
+                                        <td>
+                                            <a href="#">
+                                                <button class="btn btn-primary btn-sm"
+                                                        th:onclick="'checkStudentList(' + ${recruit.get('ispRecruitDto').id} + ')'">확인</button>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    </tbody>
+                                </table>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
+
         </div>
-    </div>
+
+    </main>
 </div>
 
 <!-- 오프캔버스 -->

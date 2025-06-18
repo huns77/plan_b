@@ -74,7 +74,7 @@ public class JobCareerStudentServiceImpl {
                 map.put("job_category_full_name", major +  " > " + middle );
             }
         }
-        System.out.println(list);
+        // System.out.println(list);
 
         return list;
     }

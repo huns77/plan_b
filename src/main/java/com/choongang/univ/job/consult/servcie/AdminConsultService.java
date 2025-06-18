@@ -8,8 +8,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.choongang.univ.job.consult.dto.AdminConsultListDto;
+import com.choongang.univ.job.consult.dto.CounselJournalDto;
 import com.choongang.univ.job.consult.dto.CounselProcessDto;
 import com.choongang.univ.job.consult.dto.CounselRequestSaveDto;
+import com.choongang.univ.job.consult.dto.recommendLinkCategoryDto;
 import com.choongang.univ.job.consult.mapper.AdminConsultMapper;
 
 @Service
@@ -62,5 +64,35 @@ public class AdminConsultService {
 
     public String getStudentFeedback(int requestId){
         return adminConsultMapper.findFeedbackByRequestId(requestId);
+    }
+
+    public void writeJournal(CounselJournalDto journalDto){
+        // 컨트롤러에서 넘어온 journalDto의 상태를 확인 (이제는 값이 제대로 찍힐 겁니다)
+        System.out.println("Service - saveLog로부터 받은 journalDto (before find): " + journalDto);
+
+        // existingJournal을 찾을 때 DTO의 requestId 필드 사용
+        CounselJournalDto existingJournal = adminConsultMapper.findJournalByRequestId(journalDto.getRequestId()); // ★★★ 변경: getCounselRequestId() -> getRequestId() ★★★
+
+        if(existingJournal != null){
+            // 기존 일지가 있다면 업데이트
+            // 업데이트를 위해서는 DB의 고유 ID (PK)가 필요합니다.
+            // existingJournal에서 ID를 가져와서 journalDto에 설정해줘야 합니다.
+            journalDto.setId(existingJournal.getId()); // ★★★ 이 줄 추가! ★★★
+            adminConsultMapper.updateJournal(journalDto);
+            System.out.println("Service - 기존 일지 업데이트 완료: " + journalDto);
+        }else{
+            // 일지가 없다면 새로 삽입
+            adminConsultMapper.insertJournal(journalDto);
+            System.out.println("Service - 새 일지 삽입 완료: " + journalDto);
+        }
+    }
+
+    public CounselJournalDto getJournalByRequestId(int requestId){
+        // findJournalByRequestId 쿼리에 LIMIT 1이 있으므로 단일 객체 반환이 예상됩니다.
+        return adminConsultMapper.findJournalByRequestId(requestId);
+    }
+
+    public List<recommendLinkCategoryDto> getAllRecommendLinkCategories(){
+        return adminConsultMapper.selectAllRecommendLinkCategories();
     }
 }

@@ -98,7 +98,7 @@
         <div class="row">
             <div class="col"></div>
             <div class="col-10">
-                <div th:each="a : ${dataList}" class="container my-4 bg-white rounded-4 p-4 shadow-sm" >
+                <div th:each="a, loop : ${dataList}" class="container my-4 bg-white rounded-4 p-4 shadow-sm" >
                     <div class="d-flex justify-content-between align-items-center mb-3">
                         <!-- 왼쪽: # + 카테고리명 + (개수) -->
                         <div class="d-flex align-items-center">
@@ -113,16 +113,16 @@
                     </div>
 
                     <div class="carousel-wrapper">
-                        <div class="carousel-arrow left" onclick="scrollCarousel(-1)">&#9664;</div>
-                        <div class="carousel-arrow right" onclick="scrollCarousel(1)">&#9654;</div>
+                        <div class="carousel-arrow left" th:attr="onclick=|scrollCarousel(-1, 'carouselInner__${loop.index}')|">&#9664;</div>
+                        <div class="carousel-arrow right" th:attr="onclick=|scrollCarousel(1, 'carouselInner__${loop.index}')|">&#9654;</div>
 
-                        <div class="carousel-inner-custom" id="carouselInner">
-                            <div th:each="name, stat : ${a.NameList}" class="card facility-card">
-                                <img th:src="@{${a.ImageList[__${stat.index}__]}}" class="card-img-top" alt="..." />
-                                <div class="card-body p-2 text-center">
-                                    <p class="mb-0 small" th:text="${name}"></p>
-                                </div>
+                        <div class="carousel-inner-custom" th:attr="id=|carouselInner__${loop.index}|">
+                        <div th:each="name, stat : ${a.NameList}" class="card facility-card">
+                            <img th:src="@{${a.ImageList[__${stat.index}__]}}" class="card-img-top" />
+                            <div class="card-body p-2 text-center">
+                            <p class="mb-0 small" th:text="${name}"></p>
                             </div>
+                        </div>
                         </div>
                     </div>
                 </div>
@@ -139,11 +139,14 @@
     </div>
     </div>
     <script>
-        function scrollCarousel(direction) {
-            const carousel = document.getElementById('carouselInner');
+        function scrollCarousel(direction, carouselId) {
+            const carousel = document.getElementById(carouselId);
             const cardWidth = 260; // 카드 폭 + 여백
-            carousel.scrollBy({ left: direction * cardWidth * 4, behavior: 'smooth' });
+            if (carousel) {
+                carousel.scrollBy({ left: direction * cardWidth * 4, behavior: 'smooth' });
+            }
         }
+
 
         function showCategoryDetail(cateId) {
             fetch(`/residence/convenience/getByCategory?cateId=${cateId}`)

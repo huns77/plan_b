@@ -11,6 +11,7 @@ public class HospPtWithStudentDto {
     //    private int resId;
 //    private int regId;
     private int stdId;
+    private int docId;
     private boolean isEnter;
     private boolean isEr;
     private String comment;
@@ -30,4 +31,5 @@ public class HospPtWithStudentDto {
     private int grade;
 
     private HospDxDetailDto hospDxDetailDto;
+    private HospDocDto hospDocDto;
 }
