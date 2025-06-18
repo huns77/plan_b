@@ -15,7 +15,7 @@
         }
 
         .container-fluid {
-            min-height: 100vh;
+            /* min-height: 100vh; */
             display: flex;
             flex-direction: column;
         }
@@ -41,7 +41,7 @@
 
         /* .accordion-button.collapsed::after,
         .accordion-button:not(.collapsed)::after {
-            filter: brightness(0) invert(1); 
+            filter: brightness(0) invert(1);
             흰색 아이콘
         } */
 
@@ -66,6 +66,7 @@
             font-weight: bold;
         }
 
+        /* a태그 */
         a {
             color: inherit;
         }
@@ -77,7 +78,7 @@
         .top-button {
             position: fixed;
             bottom: 20px;       /* 아래 여백 */
-            right: 20px;        /* 오른쪽 여백 */
+            right: calc((100vw - 1440px) / 2 + 20px);       /* 오른쪽 여백 */
             width: 48px;
             height: 48px;
             background-color: #ffffff;
@@ -90,15 +91,16 @@
             text-decoration: none;
             box-shadow: 0 2px 6px rgba(0,0,0,0.3);
             z-index: 1000;
+            /*transition: transform 0.2s ease-in-out;*/
         }
 
         .top-button:hover {
             background-color: #ffffff;
         }
 
-               /* 길이조절 */
-               .sideNavi{
+        .sideNavi{
             width: 16em;
+            height: 100vh;
         }
 
         .content{
@@ -112,12 +114,42 @@
             margin: 0 auto;
         }
 
-        .myAccordionUnderline.collapsed {
-            border-bottom: 2px solid black !important;
+        .row {
+            margin-right: 0;
+            margin-left: 0;
+        }
+
+        .col {
+            padding-right: 0;
+            padding-left: 0;
         }
 
 
+
     </style>
+
+    <script>
+        window.addEventListener('scroll', function () {
+            const button = document.querySelector('.top-button');
+
+            if (!button) return;
+
+            const scrollBottom = window.scrollY + window.innerHeight;
+            const documentHeight = document.documentElement.scrollHeight;
+            const footerHeight = 76.4; // ← 정확히 고정된 푸터 높이(px)
+
+            const distanceToBottom = documentHeight - scrollBottom;
+
+            if (distanceToBottom <= footerHeight) {
+                // 푸터가 보이면 → 버튼을 푸터 위로 올림
+                const extra = footerHeight - distanceToBottom;
+                button.style.bottom = `${20 + extra}px`;
+            } else {
+                // 푸터가 보이지 않으면 → 기본 위치 유지
+                button.style.bottom = '20px';
+            }
+        });
+    </script>
 
     <style>
 
@@ -560,132 +592,145 @@
 
 </head>
 <body class="min-vh-100 d-flex flex-column" id="top">
-  <div class="container-fluid flex-grow-1 p-0">
+
+<div class="container-fluid flex-grow-1 p-0">
     <!-- 상단바 -->
     <div class="row gx-0">
-      <div class="col-12">
-        <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
-      </div>
+        <div class="col-12">
+            <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
+        </div>
     </div>
 
-    <main class="flex-grow-1 wrapper">
-      <div class="row gx-0 h-100">
-        <!-- 사이드바 -->
-        <div class="col-2 p-0 d-flex flex-column sideNavi">
-          <div th:replace="~{internship/common/studentSideNavi(page='applicationStatusPage')}"></div>
-        </div>
+    <!-- 본문 영역 + 사이드바 -->
+    <main  class="flex-grow-1 wrapper">
+        <div class="row gx-0" style="min-height: 100%;">
+            <!-- 사이드바 -->
+            <div class="col-2 p-0 d-flex flex-column sideNavi" style="overflow-y: auto; position: sticky; top: 84.24px;">
+                <div th:replace="~{internship/common/studentSideNavi(page='applicationStatusPage')}"></div>
+            </div>
 
-        <!-- 본문 -->
-        <div class="col-10 p-0 content">
-          <!-- 위쪽 여백 -->
-          <div class="row">
-            <div class="col my-4"></div>
-          </div>
-          <div class="row">
-            <div class="col-1"></div>
-            <div class="col-10">
-              <div class="row">
-                <div class="col border-bottom pb-2" style="font-size: xx-large">내 신청내역 조회</div>
-              </div>
-              <div class="row pt-4 pb-2">
-                    <div class=" pb-1 col-auto d-flex justify-content-center align-items-center">
-                        상담 구분 : 
-                    </div>
-                    <div class="col-4 d-grid d-flex justify-content-center align-items-center">
-                        <select class="form-control">
-                            <option>현장실습</option>
-                            <option>단체실습</option>
-                            <option>세미나</option>
-                            <option>멘토링</option>
-                        </select>
-                    </div>
-                    <div  class="pb-1 col-auto d-flex justify-content-center align-items-center">
-                        상담상태 :
-                    </div>
-                    <div class="col-4 d-grid d-flex justify-content-center align-items-center">
-                        <select class="form-control">
-                            <option>대기</option>
-                            <option>확정</option>
-                            <option>완료</option>
-                            <option>취소</option>
-                        </select>
-                    </div>
-                </div>
-                <div class="row pb-2">
-                    <div class="pb-1 pb-2 col-auto d-flex justify-content-center align-items-center">상담 날짜 : </div>
-                    <div class="col-4">
-                        <input type="date" class="form-control" id="startDate">
-                    </div>
-                    <div class=" pb-2 col-auto d-flex justify-content-center align-items-center col-auto">
-                         ~
-                    </div> 
-                    <div class="col-4 pb-2">
-                        <input type="date" class="form-control" id="endDate">
-                    </div>
-                </div>
-                <div class="row pb-4">
-                    <div class="col-10  pe-5"> </div>
-                    <div class="col d-grid">
-                        <button class=" btn btn-primary" style="border: none;  background-color: rgb(17, 18, 90);">조회하기</button>
-                    </div>
-                </div>
-                     
-                            
-              <!-- (검색/필터 영역은 생략) -->
-              
-              <!-- <hr style="color: rgb(17, 18, 90)" class="mb-0"> -->
-              <div class="row  pb-1 border  " style="background-color: #1d1d1d; ">
-                <div class="col-11 ">
-                    <div class="row">
-                    <div class="col-1 p-0 m-0"></div>
-                    <div class="col-1 ps-1 pt-1 " style="color: #ffffff;">이름</div>
-                    <div class="col-1 m-1"></div>
-                    <div class="col-2 pt-1 ps-5 " style="color: #ffffff;">날짜</div>
-                    <div class="col-1"></div>
-                    <div class="col-2 pt-1 ps-3" style="color: #ffffff;">시간</div>
-                    <div class="col-2 pt-1 ps-2" style="color: #ffffff;">카테고리</div>
-                    <div class="col">    
+            <!-- 본문 -->
+            <div class="col content">
+                <div class="row">
+                    <div class="col px-4">
+                        <!-- 제목 -->
                         <div class="row">
-                            <div class="col-4 pe-5"></div>
-                            <div class="pt-1 col" style="color: #ffffff;">상태</div>
+                            <div class="col mb-2">
+                                <span style="font-size: xx-large;">내 신청내역 조회 </span>
+                                <hr>
+                            </div>
                         </div>
+                        <!-- 내용. row부터잡기 -->
+                        <div class="row px-5">
+                            
+                            <div class="col">
+                                <div class="row  pb-2">
+                                    <div class=" pb-1 col-auto d-flex justify-content-center align-items-center">
+                                        상담 구분 : 
+                                    </div>
+                                    <div class="col-4 d-grid d-flex justify-content-center align-items-center">
+                                        <select class="form-control">
+                                            <option>현장실습</option>
+                                            <option>단체실습</option>
+                                            <option>세미나</option>
+                                            <option>멘토링</option>
+                                        </select>
+                                    </div>
+                                    <div  class="pb-1 col-auto d-flex justify-content-center align-items-center">
+                                        상담상태 :
+                                    </div>
+                                    <div class="col-4 d-grid d-flex justify-content-center align-items-center">
+                                        <select class="form-control">
+                                            <option>대기</option>
+                                            <option>확정</option>
+                                            <option>완료</option>
+                                            <option>취소</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="row pb-2">
+                                    <div class="pb-1 pb-2 col-auto d-flex justify-content-center align-items-center">상담 날짜 : </div>
+                                    <div class="col-4">
+                                        <input type="date" class="form-control" id="startDate">
+                                    </div>
+                                    <div class=" pb-2 col-auto d-flex justify-content-center align-items-center col-auto">
+                                        ~
+                                    </div> 
+                                    <div class="col-4 pb-2">
+                                        <input type="date" class="form-control" id="endDate">
+                                    </div>
+                                </div>
+                                <div class="row pb-4">
+                                    <div class="col-10  pe-5"> </div>
+                                    <div class="col d-grid">
+                                        <button class=" btn btn-primary" style="border: none;  background-color: rgb(17, 18, 90);">조회하기</button>
+                                    </div>
+                                </div>
+                                    
+                                            
+                                <!-- (검색/필터 영역은 생략) -->
+                                
+                                <!-- <hr style="color: rgb(17, 18, 90)" class="mb-0"> -->
+                                <div class="row  pb-2 border  " style="background-color: #1d1d1d; ">
+                                    <div class="col-11 ">
+                                        <div class="row ms-2">
+                                            <div class="col-2 ps-4 pt-1 text-center " style="color: #ffffff;">이름</div>
+                                            <div class="col-1 ms-3"></div>
+                                            <div class="col-2 pt-1 ps-4 " style="color: #ffffff;">날짜</div>
+                                            <div class="col-1"></div>
+                                            <div class="col-2 pt-1 ps-2" style="color: #ffffff;">시간</div>
+                                            <div class="col-2 pt-1 ps-2" style="color: #ffffff;">카테고리</div>
+                                            <div class="col">    
+                                                <div class="row">
+                                                    <div class="col-4 pe-5"></div>
+                                                    <div class="pt-1 ps-3 col" style="color: #ffffff;">상태</div>
+                                                </div>
+                                            </div>
+                                        
+                                        </div>
+                                        <!-- <div class="col-1"></div> -->
+                                    </div>
+                                    
+                                </div>
+
+                                <!-- <hr class="m-0"> -->
+
+                                <div class="row">
+                                    <div class="col p-0" id="counselList"></div>
+                                </div>
+                            
+                                <div class="col-1">
+                                    <a href="#top" class="top-button" style="color: inherit; text-decoration: none">
+                                        <i class="bi bi-chevron-up" style="color: #a3a3a3"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        
                     </div>
-                    
-                    </div>
-                    <!-- <div class="col-1"></div> -->
                 </div>
-                
-              </div>
 
-              <!-- <hr class="m-0"> -->
 
-              <div class="row">
-                <div class="col p-0" id="counselList"></div>
-              </div>
             </div>
-            <div class="col-1">
-              <a href="#top" class="top-button" style="color: inherit; text-decoration: none">
-                <i class="bi bi-chevron-up" style="color: #a3a3a3"></i>
-              </a>
-            </div>
-          </div>
         </div>
-      </div>
-    </main>
+        <!-- 하단 올라가기 버튼 -->
+        <div class="row">
+            <div class="col">
+                <a href="#top" class="top-button" style="color: inherit; text-decoration: none;">
+                    <i class="bi bi-chevron-up" style="color: #a3a3a3;"></i>
+                </a>
+            </div>
+        </div>
+        <!-- 푸터 -->
+        <div class="row gx-0">
+            <div class="col-12">
+                <div id="footer" th:replace="~{common/studentFooter::studentFooter}"></div>
+            </div>
+        </div>
 
 
-
-
-
-
-    <!-- 푸터 -->
-    <div class="row gx-0 mt-auto">
-      <div class="col-12">
-        <div id="footer" th:replace="~{common/studentFooter::studentFooter}"></div>
-      </div>
-    </div>
-
-    <!-- 주차 템플릿 -->
+        <!-- 주차 템플릿 -->
     <div id="week-template" class="d-none">
       <div class="row text-center week-row" style="height: 2.5em">
         <div class="col border day-cell pt-2" style="color: red"></div>
@@ -816,11 +861,11 @@
                   </div>
                 </div>
 
-                <div class="row pt-3 pb-3 text-end">
+                <div class="row pt-3 pb-3  pe-3 text-end">
                   <div class="col">
                     <button class="btn btn-primary updateBtn" style="border: none; background-color: rgb(17, 18, 90)">예약수정</button>
                     <button class="btn btn-primary cancelBtn" style="border: none; background-color: rgb(17, 18, 90)">예약취소</button>
-                    <button class="btn btn-primary closeBtn applyBtn" style="border: none; background-color: rgb(17, 18, 90)">닫기</button>
+                    <button class=" btn btn-primary closeBtn applyBtn" style="border: none; background-color: rgb(17, 18, 90)">닫기</button>
                   </div>
                 </div>
               </div>
@@ -887,8 +932,8 @@
                 
 
                     <div class="row pt-3 pb-3 text-end p-0 m-0">
-                    <div class="col">
-                        <button class="btn btn-primary closeBtn applyBtn" style="border: none; background-color: rgb(17, 18, 90)">닫기</button>
+                    <div class="col pe-3">
+                        <button class="  btn btn-primary closeBtn applyBtn" style="border: none; background-color: rgb(17, 18, 90)">닫기</button>
                     </div>
                     </div>
                 </div>
@@ -899,69 +944,75 @@
 
     <!-- 확정 된 상담 -->
     <div id="counseltemplate2" class="d-none">
-      <div class="accordion-item2">
-        <h2 class="accordion-header" id="heading-TEMPLATE">
-          <button
-            class="accordion-button collapsed "
-            type="button"
-            
-            data-bs-toggle="collapse"
-            data-bs-target="#collapse-TEMPLATE"
-            aria-expanded="false"
-            aria-controls="collapse-TEMPLATE"
-          >
-            <div class="name col-2 d-flex justify-content-center align-items-center">이름</div>
-            <div class="counselDate col-3 d-flex justify-content-center align-items-center">날짜</div>
-            <div class="counselTime col-2 d-flex justify-content-center align-items-center">시간</div>
-            <div class="category col-2 d-flex justify-content-center align-items-center">카테고리</div>
-            <div class="process col-3 d-flex justify-content-center align-items-center">상태</div> 
-        </button>
-        </h2>
-        <div
-          id="collapse-TEMPLATE"
-          class="accordion-collapse collapse"
-          aria-labelledby="heading-TEMPLATE"
-          data-bs-parent="#accordionGroup"
-        >
-          <div class="accordion-body">
-                <div class="row border ">
-                    <div class="col">
-                        <div class="row pt-3">
-                            <div class="col-auto">상담 종류 :</div>
-                            <div class="col-4 counselCategory"> </div>
-                            <div class="col-auto">상담날짜 :</div>
-                            <div class="col-auto counselDate1"></div>
-                            <div class="col counselTime1"></div>
-                        </div>
-                        <div class="row pt-3">
-                            <div class="col-2">추가 기재사항 : </div>
-                            
-                        </div>
-                        <input type="hidden" class="counselId">
-                        <div class="row ps-3 pe-3 pt-2">
-                            <div class ="col border content " ></div>
-                        </div>
-                        <div class="row fs-5 pt-3 d-flex justify-content-center align-items-center ">
-                            <div class="col-auto auto "> 상담장소 : </div>
-                            <div class="col-auto placeName"></div>
-                        </div>
-                      
-                    </div>
+        <div class="accordion-item2">
+            <h2 class="accordion-header" id="heading-TEMPLATE">
+            <button
+                class="accordion-button collapsed "
+                type="button"
                 
+                data-bs-toggle="collapse"
+                data-bs-target="#collapse-TEMPLATE"
+                aria-expanded="false"
+                aria-controls="collapse-TEMPLATE"
+            >
+                <div class="name col-2 d-flex justify-content-center align-items-center">이름</div>
+                <div class="counselDate col-3 d-flex justify-content-center align-items-center">날짜</div>
+                <div class="counselTime col-2 d-flex justify-content-center align-items-center">시간</div>
+                <div class="category col-2 d-flex justify-content-center align-items-center">카테고리</div>
+                <div class="process col-3 d-flex justify-content-center align-items-center">상태</div> 
+            </button>
+            </h2>
+            <div
+                id="collapse-TEMPLATE"
+                class="accordion-collapse collapse"
+                aria-labelledby="heading-TEMPLATE"
+                data-bs-parent="#accordionGroup">
+                <div class="accordion-body">
+                    <div class="row border ">
+                        <div class="col">
+                            <div class="row pt-3">
+                                <div class="col-auto">상담 종류 :</div>
+                                <div class="col-4 counselCategory"> </div>
+                                <div class="col-auto">상담날짜 :</div>
+                                <div class="col-auto counselDate1"></div>
+                                <div class="col counselTime1"></div>
+                            </div>
+                            <div class="row pt-3">
+                                <div class="col-2">추가 기재사항 : </div>
+                                
+                            </div>
+                            <input type="hidden" class="counselId">
+                            <div class="row ps-3 pe-3 pt-2">
+                                <div class ="col border content " ></div>
+                            </div>
+                            <div class="row fs-5 pt-3 d-flex justify-content-center align-items-center ">
+                                <div class="col-auto auto "> 상담장소 : </div>
+                                <div class="col-auto placeName"></div>
+                            </div>
+                        
+                        </div>
+                    
 
-                    <div class="row pt-3 pb-3 text-end p-0 m-0">
-                    <div class="col">
-                        <button class="btn btn-primary cancelBtn" style="border: none; background-color: rgb(17, 18, 90)">예약취소</button>
-                        <button class="btn btn-primary closeBtn applyBtn" style="border: none; background-color: rgb(17, 18, 90)">닫기</button>
-                    </div>
+                        <div class="row pt-3 pb-3 text-end p-0 m-0">
+                        <div class="col  pe-3">
+                            <button class="btn btn-primary cancelBtn" style="border: none; background-color: rgb(17, 18, 90)">예약취소</button>
+                            <button class="btn btn-primary closeBtn applyBtn" style="border: none; background-color: rgb(17, 18, 90)">닫기</button>
+                        </div>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
-    </div>
+
+    </main>
+
+
+
 
 </div>
+
+
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
         integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"

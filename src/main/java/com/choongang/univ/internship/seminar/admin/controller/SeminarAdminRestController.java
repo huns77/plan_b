@@ -186,4 +186,17 @@ public class SeminarAdminRestController {
         map.put("offSetList", list);
         return map;
     }
+
+    @GetMapping("updateApprovalList")
+    public Map<String,Object> updateApprovalList(){
+        List<Map<String,Object>> list = seminarAdminServiceImpl.updateApprovalList();
+        Map<String,Object> map = new HashMap<>();
+        map.put("getUpdateApprovalList",list);
+        return map;
+
+    }
+    @GetMapping("/getSeminarComparison")
+    public Map<String,Object> getSeminarComparison(@RequestParam("tempId")int tempId){
+        return seminarAdminServiceImpl.selectSeminarComparison(tempId);
+    }
 }

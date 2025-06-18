@@ -49,6 +49,11 @@ public interface SeminarAdminSqlMapper {
     public List<InternshipSeminarDto> findSeminarLists();
 
     public List<InternshipSeminarDto> searchoffSetSeminar(String keyWord);
+
+    //수정 요청 목록
+    public List<Map<String,Object>> updateApprovalList();
+
+    public Map<String,Object> selectSeminarComparison(int tempId);
 }
 
 
