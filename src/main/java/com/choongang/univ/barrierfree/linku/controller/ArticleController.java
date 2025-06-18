@@ -14,7 +14,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import com.choongang.univ.barrierfree.linku.dto.LinkuArticleDto;
 import com.choongang.univ.barrierfree.linku.dto.LinkuCommentDto;
-import com.choongang.univ.barrierfree.linku.dto.LinkuFileArticleDto;
 import com.choongang.univ.barrierfree.linku.dto.LinkuStudentDto;
 import com.choongang.univ.barrierfree.linku.service.LinkuServiceImpl;
 import com.choongang.univ.barrierfree.register.dto.BfRegisterDisabilityStudentDto;
@@ -78,46 +77,46 @@ public class ArticleController {
     }
 
     @RequestMapping("linkuReadArticlePage")
-public String linkuReadArticlePage(
-        HttpSession session,
-        Model model,
-        @RequestParam("id") int id) {
+    public String linkuReadArticlePage(
+            HttpSession session,
+            Model model,
+            @RequestParam("id") int id) {
 
-    // === 1) 게시글 데이터 ===
-    Map<String, Object> articleData = linkuService.getArticle(id);
-    int likeCount = linkuService.getArticleLikeCount(id);
-    List<Map<String, Object>> linkuCommentList = linkuService.getLinkuCommentListByArticleId(id);
+        // === 1) 게시글 데이터 ===
+        Map<String, Object> articleData = linkuService.getArticle(id);
+        int likeCount = linkuService.getArticleLikeCount(id);
+        List<Map<String, Object>> linkuCommentList = linkuService.getLinkuCommentListByArticleId(id);
 
-    model.addAttribute("articleData", articleData);
-    model.addAttribute("likeCount", likeCount);
-    model.addAttribute("linkuCommentList", linkuCommentList);
+        model.addAttribute("articleData", articleData);
+        model.addAttribute("likeCount", likeCount);
+        model.addAttribute("linkuCommentList", linkuCommentList);
 
-    // === 2) 세션에서 studentDto 직접 가져오기 ===
-    StudentDto studentDto = (StudentDto) session.getAttribute("studentLoginInfo");
-    System.out.println("세션 studentDto = " + studentDto);
+        // === 2) 세션에서 studentDto 직접 가져오기 ===
+        StudentDto studentDto = (StudentDto) session.getAttribute("studentLoginInfo");
+        System.out.println("세션 studentDto = " + studentDto);
 
-    if (studentDto != null) {
-        BfRegisterDisabilityStudentDto bfRegisterDisabilityStudentDto =
-                memberAuthService.bfStdInfoWithStdLogin(studentDto);
+        if (studentDto != null) {
+            BfRegisterDisabilityStudentDto bfRegisterDisabilityStudentDto =
+                    memberAuthService.bfStdInfoWithStdLogin(studentDto);
 
-        if (bfRegisterDisabilityStudentDto != null) {
-            int findStdId = bfRegisterDisabilityStudentDto.getFindStdId();
-            LinkuStudentDto linkuStudentInfo = linkuService.getByDsStudentId(findStdId);
-            session.setAttribute("linkuStudentInfo", linkuStudentInfo);
+            if (bfRegisterDisabilityStudentDto != null) {
+                int findStdId = bfRegisterDisabilityStudentDto.getFindStdId();
+                LinkuStudentDto linkuStudentInfo = linkuService.getByDsStudentId(findStdId);
+                session.setAttribute("linkuStudentInfo", linkuStudentInfo);
+            } else {
+                session.setAttribute("linkuStudentInfo", null);
+            }
+
+            System.out.println("학생세션 bfRegisterDisabilityStudentDto: " + bfRegisterDisabilityStudentDto);
+            System.out.println("학생세션 linkuStudentInfo: " + session.getAttribute("linkuStudentInfo"));
+
         } else {
+            System.out.println("포털 로그인 세션 없음!");
             session.setAttribute("linkuStudentInfo", null);
         }
 
-        System.out.println("학생세션 bfRegisterDisabilityStudentDto: " + bfRegisterDisabilityStudentDto);
-        System.out.println("학생세션 linkuStudentInfo: " + session.getAttribute("linkuStudentInfo"));
-
-    } else {
-        System.out.println("포털 로그인 세션 없음!");
-        session.setAttribute("linkuStudentInfo", null);
+        return "barrierFree/linku/linkuReadArticlePage";
     }
-
-    return "barrierFree/linku/linkuReadArticlePage";
-}
 
     @RequestMapping("linkuFreeBoarPage")
     public String linkuFreeBoardPage() {

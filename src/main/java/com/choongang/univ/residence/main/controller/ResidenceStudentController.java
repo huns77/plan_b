@@ -19,6 +19,7 @@ import com.choongang.univ.residence.main.dto.ResidenceApplicationDto;
 import com.choongang.univ.residence.main.dto.ResidenceBuildingDto;
 import com.choongang.univ.residence.main.dto.ResidenceRoomByBuildingDto;
 import com.choongang.univ.residence.main.dto.ResidenceRoomDto;
+import com.choongang.univ.residence.main.dto.ResidenceRoomTypeDto;
 import com.choongang.univ.residence.main.dto.ResidenceSpaceDto;
 import com.choongang.univ.residence.main.service.ResidenceStudentServiceImpl;
 import com.choongang.univ.residence.main.service.ResidenceManageServiceImpl;
@@ -91,6 +92,31 @@ public class ResidenceStudentController {
         totalList.add(dto);
     }
 
+    List<ResidenceRoomTypeDto> roomTypeList = residenceManageServiceImpl.getRoomTypes();
+
+    ResidenceRoomTypeDto room2 = roomTypeList.get(3);
+    ResidenceRoomTypeDto room3 = roomTypeList.get(4);
+    ResidenceRoomTypeDto room4 = roomTypeList.get(5);
+
+
+        // Room 2
+    String content2 = room2.getRoomContent();
+    String size2 = room2.getRoomSize();
+    model.addAttribute("content2", content2);
+    model.addAttribute("size2", size2);
+
+    // Room 3
+    String content3 = room3.getRoomContent();
+    String size3 = room3.getRoomSize();
+    model.addAttribute("content3", content3);
+    model.addAttribute("size3", size3);
+
+    // Room 4
+    String content4 = room4.getRoomContent();
+    String size4 = room4.getRoomSize();
+    model.addAttribute("content4", content4);
+    model.addAttribute("size4", size4);
+
     model.addAttribute("buildingList", buildingList);
     model.addAttribute("totalList", totalList);
     model.addAttribute("selectedId", buildingId); 
@@ -99,8 +125,32 @@ public class ResidenceStudentController {
 }
 
     @RequestMapping("residenceStudentReadRoomPage")
-    public String residenceStudentReadRoomPage() {
+    public String residenceStudentReadRoomPage(Model model) {
 
+        List<ResidenceRoomTypeDto> roomTypeList = residenceManageServiceImpl.getRoomTypes();
+
+        ResidenceRoomTypeDto room2 = roomTypeList.get(3);
+        ResidenceRoomTypeDto room3 = roomTypeList.get(4);
+        ResidenceRoomTypeDto room4 = roomTypeList.get(5);
+    
+    
+            // Room 2
+        String content2 = room2.getRoomContent();
+        String size2 = room2.getRoomSize();
+        model.addAttribute("content2", content2);
+        model.addAttribute("size2", size2);
+    
+        // Room 3
+        String content3 = room3.getRoomContent();
+        String size3 = room3.getRoomSize();
+        model.addAttribute("content3", content3);
+        model.addAttribute("size3", size3);
+    
+        // Room 4
+        String content4 = room4.getRoomContent();
+        String size4 = room4.getRoomSize();
+        model.addAttribute("content4", content4);
+        model.addAttribute("size4", size4);
         return "residence/student/residenceStudentReadRoomPage";
     }
 
@@ -132,9 +182,9 @@ public class ResidenceStudentController {
 
 
     @RequestMapping("residenceStudentReadArticlePage")
-    public String residenceStudentReadFeePage() {
+    public String residenceStudentReadArticlePage(@RequestParam("id") int id) {
 
-        return "residence/student/residenceStudentReadFeePage";
+        return "residence/student/residenceStudentReadArticlePage?id"+id;
     }
 
     @RequestMapping("residenceStudentApplicationPage")

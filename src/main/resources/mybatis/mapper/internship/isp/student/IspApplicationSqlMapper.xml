@@ -23,6 +23,26 @@
         VALUES (#{studentApplicationId}, #{languageName}, #{examName}, #{score}, #{langPassDate});
     </insert>
 
+    <!-- 자격증 삭제(수정 시 날리기) -->
+    <delete id="deleteCertiByStudentApplicationId">
+        DELETE FROM isp_certification
+        WHERE student_application_id  = #{studentApplicationId}
+    </delete>
+
+    <!-- 어학 삭제(수정 시 날리기) -->
+    <delete id="deleteLangByStudentApplicationId">
+        DELETE FROM isp_language
+        WHERE student_application_id = #{studentApplicationId}
+    </delete>
+
+    <!-- 신청서 수정(기본정보) -->
+    <update id="updateStudentApplicationByStudentApplicationId">
+        UPDATE isp_student_application isa
+        SET isa.title = #{title}, isa.information = #{information}, isa.motivation = '#{motivation}', 
+        isa.personality = #{personality}
+        WHERE isa.id = #{id}
+    </update>
+
     <!-- 학생 전공 가져오기 -->
     <select id="getStudentMajorById" resultType="String">
         SELECT d.name FROM student s
@@ -71,10 +91,8 @@
     </select>
     <!--  학생 신청서번호로 신청서 정보 가져오기(Dto)  -->
     <select id="getStudentApplicationInfoByStudentApplicationId" resultType="com.choongang.univ.internship.isp.dto.IspStudentApplicationDto">
-        SELECT isa.* FROM isp_application ia
-        INNER JOIN isp_recruit ir ON ia.recruit_id = ir.id
-        INNER JOIN isp_student_application isa ON isa.id = ia.student_application_id
-        WHERE ia.student_application_id  = #{studentApplicationId}
+        SELECT * FROM isp_student_application isa
+        WHERE id = #{studentApplicationId}
     </select>
     <!--  신청한 아이디로 신청정보  -->
     <select id="getApplicationInfoByApplicationId" resultType="com.choongang.univ.internship.isp.dto.IspApplicationDto">
@@ -108,6 +126,9 @@
         DELETE FROM isp_student_application
         WHERE id = #{studentApplicationId}
     </delete>
+
+    <!-- 학생신청서 수정 시 서티 삭제버튼 누르면 삭제 -->
+
 
 
 

@@ -224,7 +224,7 @@ public Map<String, Object> registerChoicePlaceProcess(@RequestParam("counselId")
         InternshipCounselChangeReasonDto internshipCounselChangeReasonDto = new InternshipCounselChangeReasonDto();
         internshipCounselChangeReasonDto.setCounselId(counselId);
         internshipCounselChangeReasonDto.setContent(alterReason);
-        internshipCounselChangeReasonDto.setType("변경경");
+        internshipCounselChangeReasonDto.setType("수정");
         internshipCounselChangeReasonDto.setReason(reason);
         administratorService.registerChoiceReasonService(internshipCounselChangeReasonDto);
         Map<String, Object> map = new HashMap<>();
