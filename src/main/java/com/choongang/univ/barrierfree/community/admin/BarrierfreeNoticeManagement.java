@@ -7,6 +7,7 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -113,30 +114,61 @@ public class BarrierfreeNoticeManagement {
         return "barrierfree/community/admin/writeNotice";
     }
 
-    @RequestMapping("writeNoticeProcess")
-    public String writeNoticeProcess(
-            HttpSession session,
-            @ModelAttribute BarrierfreeNoticeDto params,
-            @RequestParam("uploadFiles") List<MultipartFile> uploadFiles,
-            @RequestParam(value = "isTopNotice", defaultValue = "0") int isTopNotice) { // defaultValue를 사용하여 체크되지 않았을 때
-                                                                                        // 0으로 설정
+@RequestMapping("writeNoticeProcess")
+public String writeNoticeProcess(
+        HttpSession session,
+        @ModelAttribute BarrierfreeNoticeDto params,
+        @RequestParam("uploadFiles") List<MultipartFile> uploadFiles,
+        @RequestParam(value = "isTopNotice", defaultValue = "0") int isTopNotice) { // defaultValue를 사용하여 체크되지 않았을 때
+                                                                                    // 0으로 설정
 
-        // 관리자 정보 가져오기
-        AdministrationDto administrationDto = (AdministrationDto) session.getAttribute("adminLoginInfo");
-        params.setAdminId(administrationDto.getId());
+    // 관리자 정보 가져오기
+    AdministrationDto administrationDto = (AdministrationDto) session.getAttribute("adminLoginInfo");
+    params.setAdminId(administrationDto.getId());
 
-        // isTopNotice 값 설정 (1 또는 0)
-        params.setIsTopNotice(isTopNotice);
+    // isTopNotice 값 설정 (1 또는 0)
+    params.setIsTopNotice(isTopNotice);
 
-        try {
-            // 파일 저장 및 다운로드 링크 생성 포함
-            noticeService.registerNoticeWithAttachments(params, uploadFiles);
-        } catch (Exception e) {
-            e.printStackTrace();
+    try {
+        List<String> filePaths = new ArrayList<>(); // 첨부파일 경로 저장 리스트
+
+        // 여러 파일 처리
+        if (uploadFiles != null && !uploadFiles.isEmpty()) {
+            for (MultipartFile multipartFile : uploadFiles) {
+                if (multipartFile.isEmpty())
+                    continue;
+
+                // 1. 파일 저장
+                String savedFileName = noticeService.makeFileLocation(multipartFile.getBytes(),
+                        multipartFile.getOriginalFilename());
+
+                // 2. 경로를 리스트에 추가
+                filePaths.add(savedFileName);
+            }
         }
 
-        return "redirect:/admin/barrierFree/noticeManagement";
+        // 4. 공지사항 등록 (이제 여기서 ID가 생성됨)
+        noticeService.writeNotice(params);
+
+        System.out.println("공지사항 ID: " + params.getId()); // ID 값 확인
+
+        // 3. 첨부파일 경로들을 DB에 저장
+        for (String filePath : filePaths) {
+            NoticeAttachmentDto attachmentDto = new NoticeAttachmentDto();
+            attachmentDto.setNoticeId(params.getId()); // 공지사항 ID
+            attachmentDto.setFilePath(filePath); // 파일 경로
+            attachmentDto.setFileName(filePath.substring(filePath.lastIndexOf("/") + 1)); // 파일명만 저장
+
+            noticeService.saveAttachment(attachmentDto);
+        }
+
+    } catch (Exception e) {
+        e.printStackTrace();
     }
+
+    return "redirect:/admin/barrierFree/noticeManagement";
+}
+
 
     @RequestMapping("readNotice")
     public String readNotice(Model model, @RequestParam("id") int id) {
