@@ -91,6 +91,7 @@ public class IspApplicationController {
         model.addAttribute("studentApplicationData", studentApplicationData);
 
         model.addAttribute("studentApplicationId", studentApplicationId);
+        
 
         return "/internship/isp/student/updateApplication";
     }
@@ -132,7 +133,6 @@ public class IspApplicationController {
     public String updateStudentApplicationProcess(
         HttpSession session,
         Model model,
-        @RequestParam("id") int studentApplicationId,
         @ModelAttribute IspApplicationFormWrapper formWrapper){
 
         StudentDto studentDto = (StudentDto) session.getAttribute("studentLoginInfo");
@@ -140,11 +140,16 @@ public class IspApplicationController {
             return "/portal/auth/login/studentLoginPage";
         }
 
+        int studentApplicationId = formWrapper.getIspStudentApplicationDto().getId();
         ispApplicationService.updateStudentApplicationAllData(
             studentApplicationId, 
             formWrapper.getIspStudentApplicationDto(),
             formWrapper.getIspCertificationDtos(), 
             formWrapper.getIspLanguageDtos());
+
+    System.out.println("🔍 전달된 id: " + studentApplicationId);
+    System.out.println("🔍 전달된 title: " + formWrapper.getIspStudentApplicationDto().getTitle());
+    System.out.println("🔍 전달된 info.id: " + formWrapper.getIspStudentApplicationDto().getId());
 
         return "redirect:/internship/isp/student/applicationManagement";
     }

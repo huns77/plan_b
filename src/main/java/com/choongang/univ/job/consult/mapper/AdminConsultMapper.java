@@ -56,4 +56,10 @@ public interface AdminConsultMapper {
 
     //7일간
     public List<Map<String, Object>> getDailyConsultCounts();
+
+    //오늘 완료된 상담
+    public int getWaitingRequestCount();
+
+    //업데이트필요한상담
+    public int countEmptyJournals();
 }
