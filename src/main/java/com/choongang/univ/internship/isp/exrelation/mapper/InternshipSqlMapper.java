@@ -19,6 +19,9 @@ public interface InternshipSqlMapper {
     // 실습모집글 등록
     public void createRecruitInfo(IspRecruitDto ispRecruitDto);
 
+    // 실습모집글 수정
+    public void updateRecruitInfo(IspRecruitDto ispRecruitDto);
+
     // 실습모집글 리스트 가져오기
     public List<IspRecruitDto> getMyRecruitByExRelationId(@Param("exRelationId") int exRelationId);
 
