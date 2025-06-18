@@ -74,7 +74,7 @@ public class JobCareerStudentServiceImpl {
                 map.put("job_category_full_name", major +  " > " + middle );
             }
         }
-        System.out.println(list);
+        // System.out.println(list);
 
         return list;
     }
@@ -120,6 +120,11 @@ public class JobCareerStudentServiceImpl {
     // 특정 공고 상세 조회
     public Map<String,Object> findRecruitmentDetailInfoById(int recruitmentId) {
         return jobCareerStudentMapper.findRecruitmentDetailInfoById(recruitmentId);
+    }
+
+    // 조회수 증가
+    public void plusReadCount(int recruitmentId) {
+        jobCareerStudentMapper.plusReadCount(recruitmentId);
     }
 
 

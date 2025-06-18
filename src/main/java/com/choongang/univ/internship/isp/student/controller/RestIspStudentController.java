@@ -36,11 +36,16 @@ public class RestIspStudentController {
 
     // 신청서 리스트 가져오기
     @RequestMapping("myApplication")
-    public Map<String, Object> myApplication(HttpSession session, @RequestParam("id") int id) {
+    public Map<String, Object> myApplication(
+        HttpSession session, 
+        @RequestParam("id") int id,
+        @RequestParam("recruitId") int recruitId) {
         StudentDto studentDto = (StudentDto) session.getAttribute("studentLoginInfo");
         List<IspStudentApplicationDto> list = ispStudentService.getMyApplicationList(studentDto.getId());
+        int check = ispApplicationService.countApplications(studentDto.getId(), recruitId);
         Map<String, Object> map = new HashMap<>();
         map.put("result", list);
+        map.put("check", check);
         return map;
     }
 
@@ -105,5 +110,20 @@ public class RestIspStudentController {
             map.put("result", list);
             return map;
     }
+
+
+
+    // 학생 신청서 삭제
+    @RequestMapping("deleteApplication")
+    public Map<String, Object> deleteApplication(@RequestParam("studentApplicationId") int studentApplicationId){
+        Map<String, Object> map = new HashMap<>();
+        ispApplicationService.deleteStudentApplication(studentApplicationId);
+        map.put("result", "success");
+        return map;
+    }
+
+
+
+
 
 }

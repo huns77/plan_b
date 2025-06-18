@@ -8,6 +8,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Slf4j
@@ -23,14 +24,24 @@ public class HospExRelServiceImpl implements  HospExRelService{
     }
 
     @Override
-    public List<HospPtWithStudentDto> getWaitingHospPTStudentList() {
+    public List<HospPtWithStudentDto> getWaitingAndTreatHospPtStudentList() {
+        return hospExRelSqlMapper.selectWaitingAndTreatHospPTStudentList();
+    }
+
+    @Override
+    public List<HospPtWithStudentDto> getWaitingHospPtStudentList() {
         return hospExRelSqlMapper.selectWaitingHospPTStudentList();
     }
 
     @Override
     public List<HospPtDetailDto> getPersonalChart(int stdId) {
         return hospExRelSqlMapper.selectPersonalChart(stdId);
-//        return null;
+    }
+
+    @Override
+    public List<HospPtDetailDto> getPersonalSequence(String dateString) {
+        LocalDate date = LocalDate.parse(dateString);
+        return hospExRelSqlMapper.selectPersonalSequence(date);
     }
 
     @Override

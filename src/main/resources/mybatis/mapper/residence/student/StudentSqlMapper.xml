@@ -26,5 +26,31 @@
         from residence_space
     </select>
 
+    <insert id="createApplication">
+        insert into residence_application (
+            student_id,
+            room_recruit_id,
+            address,
+            requirement,
+            gpa,
+            distance
+        ) values (
+            #{studentId},
+            #{roomRecruitId},
+            #{address},
+            #{requirement},
+            #{gpa},
+            #{distance}
+        )
+    </insert>
+    
+    <select id="findAllRoomRecruits">
+        select rrr.*,
+               ras.name as applicationScheduleName,
+               concat(rrt.capacity, '인실 (', rrt.gender, ')') as roomTypeName
+        from residence_room_recruit rrr
+             inner join residence_application_schedule ras on rrr.application_schedule_id = ras.id
+             inner join residence_room_type rrt on rrr.room_type_id = rrt.id
+    </select>
 
 </mapper>

@@ -290,6 +290,8 @@
 
         <div> <!-- 수정 및 삭제는 댓글 작성자에게만 보임, 댓글 수에 따라 반복문으로 보여 줌 -->
 
+            [기본 틀]
+            <br>
             (댓글 작성자 정보 (공개내역 설정에 따른 현재 상활관 거주 상태)) + (생성 날짜)
             <br>
             (댓글 내용)
@@ -300,9 +302,98 @@
 
         <br><br>
 
+        <div th:if = "${boardId} == 1">
+
+            <div th:each = "eachDto1 : ${residenceCommunityCommentOf1stBoardDtoList}"> <!-- 수정 및 삭제는 댓글 작성자에게만 보임, 댓글 수에 따라 반복문으로 보여 줌 -->
+
+                (댓글 작성자 정보 (공개내역 설정에 따른 현재 상활관 거주 상태) + 생성 날짜 : )
+                <br> <span th:text = "|${eachDto1.residenceCommunityUserId} + ${eachDto1.createdAt}|"></span>
+                <br>
+                (댓글 내용 : )
+                <br> 
+                
+                <span th:if = "${eachDto1.id} == ${eachDto1.commentOfCommentId}">
+
+                    <span th:text = "${eachDto1.content}"></span>
+                
+                </span>
+
+                <span th:unless = "${eachDto1.id} == ${eachDto1.commentOfCommentId}">
+
+                    <span th:text = "|⇒ ${eachDto1.content}|"></span>
+                
+                </span>
+                
+                <br> <!-- 대댓글 버튼은 대댓글이 아닌 댓글에만 표시됨 -->
+
+                <span th:if = "${eachDto1.id} == ${eachDto1.commentOfCommentId}">
+
+                    <a th:href = 
+                    "|/residence/community/commentOfCommentOnArticleTest?boardId=${boardId}&articleId=${articleId}&commentId=${eachDto1.id}|"
+                    th:text = "|대댓글 작성|">
+                    </a>
+
+                </span>
+                
+                <span th:if = "${session.studentLoginInfo.id} == ${eachDto1.residenceCommunityUserId}">
+
+                    <a th:href = "|/residence/community/editCommentTest?boardId=${boardId}&articleId=${articleId}&commentId=${eachDto1.id}|"
+                    th:text = "|댓글 수정하기|"></a>
+
+                    <a th:href = "|/residence/community/deleteCommentProcess?boardId=${boardId}&articleId=${articleId}&commentId=${eachDto1.id}|"
+                    th:text = "|댓글 삭제하기|"></a>
+
+                    <br> #1
+
+                </span>
+
+            </div>
+
+        </div>
+
+        <div th:if = "${boardId} == 2">
+
+            <div th:each = "eachDto1 : ${residenceCommunityCommentOf2ndBoardDtoList}"> <!-- 수정 및 삭제는 댓글 작성자에게만 보임, 댓글 수에 따라 반복문으로 보여 줌 -->
+
+                (댓글 작성자 정보 (공개내역 설정에 따른 현재 상활관 거주 상태)) + (생성 날짜)
+                <br>
+                (댓글 내용)
+                <br> <!-- 대댓글 버튼은 대댓글이 아닌 댓글에만 표시됨 -->
+                (대댓글 버튼) ,
+                <span th:if = "${session.studentLoginInfo.id} == ${eachDto1.residenceCommunityUserId}">
+
+                    (수정 버튼) , (삭제 버튼) #2
+
+                </span>
+
+            </div>
+
+        </div>
+
+        <div th:if = "${boardId} == 3">
+
+            <div th:each = "eachDto1 : ${residenceCommunityCommentOf3rdBoardDtoList}"> <!-- 수정 및 삭제는 댓글 작성자에게만 보임, 댓글 수에 따라 반복문으로 보여 줌 -->
+
+                (댓글 작성자 정보 (공개내역 설정에 따른 현재 상활관 거주 상태)) + (생성 날짜)
+                <br>
+                (댓글 내용)
+                <br> <!-- 대댓글 버튼은 대댓글이 아닌 댓글에만 표시됨 -->
+                (대댓글 버튼) ,
+                <span th:if = "${session.studentLoginInfo.id} == ${eachDto1.residenceCommunityUserId}">
+
+                    (수정 버튼) , (삭제 버튼) #3
+
+                </span>
+
+            </div>
+
+        </div>
+
+        <br><br>
+
         <div>
 
-            <form th:action = "|/residence/community/articlePage?boardId=${boardId}&articleId=${articleId}|" method = "post">
+            <form th:action = "|/residence/community/writeCommentOnArticleProcess?boardId=${boardId}&articleId=${articleId}|" method = "post">
 
                 <div>
 
@@ -323,6 +414,11 @@
                     <input type = "radio" name = "isProfileOfCommentWriterPublic" value = "Y" th:text = "|허용|">
                     <input type = "radio" name = "isProfileOfCommentWriterPublic" value = "N" th:text = "|비허용|" checked>
                     <br>
+
+                    <input type = "hidden" name = "residenceCommunityUserId" th:value = "${residenceCommunityUserId}">
+                    <input type = "hidden" name = "boardId" th:value = "${boardId}">
+                    <input type = "hidden" name = "articleId" th:value = "${articleId}">
+                    <input type = "hidden" name = "isCommentOfCommentId" th:value = "|N|">
 
                     (댓글 등록 버튼)
                     <input type = "submit" value = "등록">

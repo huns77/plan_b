@@ -1,5 +1,8 @@
 package com.choongang.univ.internship.isp.exrelation.controller;
 
+import java.util.List;
+import java.util.Map;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -21,6 +24,26 @@ public class InternshipController {
     private InternshipServiceImpl internshipService;
     @Autowired
     private ExRelationServiceImpl exRelationService;
+
+    // ///////////////////////////////////// 페이지 ////////////////////////////////
+
+    // 만족도 결과 페이지
+    @RequestMapping("internshipFeedback")
+    public String internshipFeedback(HttpSession session, Model model){
+        ExRelationDto exRelationDto = (ExRelationDto)session.getAttribute("exRelationLoginInfo");
+
+        if (exRelationDto == null) {
+            return "/portal/auth/login/exRelationLoginPage";  // 세션에 로그인 정보 없음
+        }
+
+        List<Map<String, Object>> recruitList = internshipService.getMyScoreList(exRelationDto.getId());
+        model.addAttribute("recruitList", recruitList);
+        
+        return "/internship/isp/exrelation/internshipFeedback";
+    }
+
+
+
 
     // ////////////////////////////// 프로세스 /////////////////////////////////
 

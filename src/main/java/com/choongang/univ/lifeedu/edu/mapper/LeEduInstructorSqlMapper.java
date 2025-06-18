@@ -5,12 +5,16 @@ import java.util.List;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
+import com.choongang.univ.lifeedu.edu.dto.LeAssignmentDto;
+import com.choongang.univ.lifeedu.edu.dto.LeAssignmentSubmissionDto;
 import com.choongang.univ.lifeedu.edu.dto.LeAttendenceDto;
 import com.choongang.univ.lifeedu.edu.dto.LeEnrollmentDto;
+import com.choongang.univ.lifeedu.edu.dto.LeExamDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLectureDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLectureSectionDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLectureTimeDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLecturerDto;
+import com.choongang.univ.lifeedu.edu.dto.LeQuestionDto;
 import com.choongang.univ.lifeedu.edu.dto.LeStudentDto;
 
 @Mapper
@@ -32,4 +36,24 @@ public interface LeEduInstructorSqlMapper {
     public void updateAttendence(LeAttendenceDto leAttendenceDto);
 
     public LeEnrollmentDto getEnrollmentBySectionIdAndStudentId(@Param("sectionId") int sectionId, @Param("studentId") int studentId);
+
+    public void registerExam(LeExamDto leExamDto);
+    public void registerQuestion(LeQuestionDto leQuestionDto);
+
+    public List<LeExamDto> getExamByLectureSectionId(int lectureSectionId);
+    public List<LeQuestionDto> getQuestionByExamId(int examId);
+
+    public void deleteExam(int examId);
+    public void deleteQuestionsByExamId(int examId);
+    public void deleteQuestion(int questionId);
+    public void updateQuestion(LeQuestionDto leQuestionDto);
+
+    public void registerAssignment(LeAssignmentDto leAssignmentDto);
+    public void updateAssignment(LeAssignmentDto leAssignmentDto);
+    public void deleteAssignment(int assignmentId);
+    public LeAssignmentDto getAssignmentById(int assignmentId);
+    public List<LeAssignmentDto> getAssignmentsByLectureSectionId(int lectureSectionId);
+
+    public LeAssignmentSubmissionDto selectAssignmentSubmissionByStudentIdAndAssignmentId(@Param("studentId") int studentId, @Param("assignmentId") int assignmentId);
+    public void updateReceivedScore(LeAssignmentSubmissionDto leAssignmentSubmissionDto);
 }

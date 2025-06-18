@@ -1,5 +1,7 @@
 package com.choongang.univ.lifeedu.edu.service;
 
+import java.time.DayOfWeek;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -11,6 +13,7 @@ import org.springframework.stereotype.Service;
 import com.choongang.univ.lifeedu.edu.dto.LeAnswerSubmissionDto;
 import com.choongang.univ.lifeedu.edu.dto.LeAssignmentDto;
 import com.choongang.univ.lifeedu.edu.dto.LeAssignmentSubmissionDto;
+import com.choongang.univ.lifeedu.edu.dto.LeAttendenceDto;
 import com.choongang.univ.lifeedu.edu.dto.LeEnrollmentDto;
 import com.choongang.univ.lifeedu.edu.dto.LeExamDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLectureDto;
@@ -426,5 +429,92 @@ public class LeEduStudentServiceImpl {
     public void insertLectureEvaluationAnswers(List<LeLectureEvaluationAnswerDto> list) {
         leEduStudentSqlMapper.insertLectureEvaluationAnswers(list);
     }
-    
+
+    // 강의 출결 리스트
+    // public List<Map<String, Object>> getAttendenceList(int enrollmentId) {
+    //     List<Map<String, Object>> dataList = new ArrayList<>();
+
+    //     List<LeAttendenceDto> leAttendenceList = leEduStudentSqlMapper.findAttendenceByEnrollmentId(enrollmentId);
+
+    //     for(LeAttendenceDto leAttendenceDto : leAttendenceList) {
+    //         Map<String, Object> map = new HashMap<>();
+
+    //         LeEnrollmentDto leEnrollmentDto = leEduStudentSqlMapper.findEnrollmentById(leAttendenceDto.getEnrollmentId());
+    //         LeLectureSectionDto leLectureSectionDto = leEduStudentSqlMapper.findLectureSectionById(leEnrollmentDto.getLectureSectionId());
+    //         List<LeLectureTimeDto> leLectureTimeList = leEduStudentSqlMapper.findLectureTimeByLectureSectionId(leLectureSectionDto.getId());
+
+    //         map.put("leAttendenceDto", leAttendenceDto);
+    //         map.put("leEnrollmentDto", leEnrollmentDto);
+    //         map.put("leLectureSectionDto", leLectureSectionDto);
+    //         map.put("leLectureTimeList", leLectureTimeList);
+
+    //         dataList.add(map);
+    //     }
+
+    //     return dataList;
+    // }
+    // 요일 문자열 "월", "화" 등을 정수로 변환 (1~7)
+private int getDayIndexKor(String kor) {
+    switch (kor) {
+        case "월": return 1;
+        case "화": return 2;
+        case "수": return 3;
+        case "목": return 4;
+        case "금": return 5;
+        case "토": return 6;
+        case "일": return 7;
+        default: throw new IllegalArgumentException("잘못된 요일: " + kor);
+    }
+}
+
+// java.time.DayOfWeek → 1~7 정수로
+private int getDayIndex(DayOfWeek dayOfWeek) {
+    return dayOfWeek.getValue(); // 월:1, ..., 일:7
+}
+
+
+    public List<Map<String, Object>> getAttendenceList(int enrollmentId) {
+    List<Map<String, Object>> result = new ArrayList<>();
+
+    List<LeAttendenceDto> attendList = leEduStudentSqlMapper.findAttendenceByEnrollmentId(enrollmentId);
+    LeEnrollmentDto enrollment = leEduStudentSqlMapper.findEnrollmentById(enrollmentId);
+    LeLectureSectionDto section = leEduStudentSqlMapper.findLectureSectionById(enrollment.getLectureSectionId());
+    List<LeLectureTimeDto> timeList = leEduStudentSqlMapper.findLectureTimeByLectureSectionId(section.getId());
+
+    if (timeList.isEmpty()) return result;
+
+    LocalDate startDate = section.getStartDate();
+
+    for (LeAttendenceDto att : attendList) {
+        int sessionNo = att.getSessionNo();
+
+        // 시간표는 주차별 반복되므로 (차시 - 1) % n 개로 매칭
+        LeLectureTimeDto time = timeList.get((sessionNo - 1) % timeList.size());
+
+        // 요일 문자열 그대로 사용 (월, 화, ...)
+        String dayKor = time.getDayOfWeek();
+
+        // 요일을 기준으로 해당 주차의 수업 날짜 계산
+        int baseWeek = (sessionNo - 1) / timeList.size();
+        int startDay = getDayIndex(startDate.getDayOfWeek());  // ex. MON → 1
+        int lectureDay = getDayIndexKor(dayKor);                // ex. "월" → 1
+
+        int daysOffset = (lectureDay - startDay + 7) % 7;
+        LocalDate firstLectureDate = startDate.plusDays(daysOffset);
+        LocalDate sessionDate = firstLectureDate.plusWeeks(baseWeek);
+
+        Map<String, Object> map = new HashMap<>();
+        map.put("sessionNo", sessionNo);
+        map.put("date", sessionDate.toString());
+        map.put("dayOfWeek", dayKor);  // 그대로 월, 화, 수
+        map.put("startTime", time.getStartTime());
+        map.put("endTime", time.getEndTime());
+        map.put("status", att.getStatus());
+
+        result.add(map);
+    }
+
+    return result;
+}
+
 }

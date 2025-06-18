@@ -1,8 +1,11 @@
 package com.choongang.univ.internship.group.recruit.mapper;
 
+import java.util.List;
+
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
+import com.choongang.univ.internship.group.dto.GroupDto;
 import com.choongang.univ.internship.group.dto.GroupMemberDto;
 
 @Mapper
@@ -22,6 +25,9 @@ public interface GroupMemberSqlMapper {
 
     // 멤버 지워
     public int removeMember(@Param ("groupId") int groupId, @Param ("studentId") int studentId);
+
+    // 해당 멤버가 어떤 그룹들에 들어가 있음?
+    public List<GroupDto> findGroupsByStudentId(int studentId);
 
 
 }

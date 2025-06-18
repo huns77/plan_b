@@ -18,13 +18,13 @@ import com.choongang.univ.lifeedu.market.service.LeMarketFreeArticleService;
 import jakarta.servlet.http.HttpSession;
 
 @Controller
-@RequestMapping("exRelation/lifeEduStudent/market/Free")
+@RequestMapping("exRelation/lifeEduStudent/market/free")
 public class LeMarketFreeController {
 
     @Autowired
     private LeMarketFreeArticleService articleService;
 
-    // 일반게시글
+    // 자유게시판
     // 게시판 카데고리별 보여주기
     @RequestMapping("mainPage")
     public String market(Model model) {
@@ -56,7 +56,6 @@ public class LeMarketFreeController {
         return "lifeedu/market/readFreePage";
     }
 
-
     @RequestMapping("writeArticlePage")
     public String writeArticlePage(){
         return "lifeedu/market/writeFreePage";
@@ -67,7 +66,7 @@ public class LeMarketFreeController {
         LeStudentDto sessionStudentDto = (LeStudentDto)session.getAttribute("sessionUserInfo");
         params.setStudentId(sessionStudentDto.getId());
 
-        return "redirect:/lifeedu/market/free";
+        return "redirect:/exRelation/lifeEduStudent/market/free";
     }
 
     // 공지게시글 수정,삭제
@@ -82,7 +81,7 @@ public class LeMarketFreeController {
     @RequestMapping("updateFreeProcess")
     public String updateFreeProcess(@ModelAttribute LeMarketArticleDto params){
         articleService.updateArticle(params);
-        return "redirect:/lifeedu/market/readFreePage?id="+params.getId();
+        return "redirect:/exRelation/lifeEduStudent/market/readFreePage?id="+params.getId();
     }
 
     @RequestMapping("deleteArticleProcess")
@@ -101,14 +100,14 @@ public class LeMarketFreeController {
 
         articleService.writeComment(params);
         
-        return "redirect:/lifeedu/market/readFreePage?id="+params.getArticleId();
+        return "redirect:/exRelation/lifeEduStudent/market/readNoticePage?id="+params.getArticleId();
     }
     
     @RequestMapping("deleteCommentProcess")
     public String deleteComment(@RequestParam("id") int id){
         LeMarketCommentDto leMarketCommentDto = articleService.findCommentById(id);
         articleService.deleteCommentById(id);
-        return "redirect:/lifeedu/market/readFreePage?id="+leMarketCommentDto.getArticleId();
+        return "redirect:/exRelation/lifeEduStudent/market/readFreePage?id="+leMarketCommentDto.getArticleId();    
     }
 
     @RequestMapping("updateCommentPage")
@@ -125,7 +124,7 @@ public class LeMarketFreeController {
         articleService.updateCommentById(params);
         LeMarketCommentDto commentDto = articleService.findCommentById(params.getId());
         
-        return "redirect:/lifeedu/market/readFreePage?id="+commentDto.getArticleId();
+        return "redirect:/exRelation/lifeEduStudent/market/readFreePage?id="+commentDto.getArticleId();
     }
 
 
