@@ -6,6 +6,7 @@ import java.util.Map;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
+import com.choongang.univ.job.career.dto.JobCareerApplicationDto;
 import com.choongang.univ.job.career.dto.JobCareerEmploymentTypeDto;
 import com.choongang.univ.job.career.dto.JobCareerExternalCompanyDto;
 import com.choongang.univ.job.career.dto.JobCareerMajorWorkCategoryDto;
@@ -47,6 +48,14 @@ public interface JobCareerCompanyMapper {
 
     public void updateRecruitmentIsEndById(int recruitmentId);
 
+    // 특정 기업에 지원한 모든 지원자 내역 가져오기
+    public List<Map<String,Object>> findAllApplicationByCompanyId(int externalCompanyId);
+    // 지원한 사람이 어느 공고에 지원했는지 정보 불러오기
+    public JobCareerRecruitmentPostingDto findRecruitmentByApplicationId(int applicationId);
+    // 지원이력 불러오기
+    public JobCareerApplicationDto findApplicationById(int applicationId);
+    // 고용(근무)형태 불러오기
+    public JobCareerEmploymentTypeDto findEmploymentTypeById(int employmentTypeId);
 
 
 }
