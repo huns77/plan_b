@@ -11,6 +11,7 @@ import com.choongang.univ.job.consult.dto.AdminConsultListDto;
 import com.choongang.univ.job.consult.dto.CounselJournalDto;
 import com.choongang.univ.job.consult.dto.CounselProcessDto;
 import com.choongang.univ.job.consult.dto.CounselRequestSaveDto;
+import com.choongang.univ.job.consult.dto.recommendLinkCategoryDto;
 import com.choongang.univ.job.consult.mapper.AdminConsultMapper;
 
 @Service
@@ -89,5 +90,9 @@ public class AdminConsultService {
     public CounselJournalDto getJournalByRequestId(int requestId){
         // findJournalByRequestId 쿼리에 LIMIT 1이 있으므로 단일 객체 반환이 예상됩니다.
         return adminConsultMapper.findJournalByRequestId(requestId);
+    }
+
+    public List<recommendLinkCategoryDto> getAllRecommendLinkCategories(){
+        return null;
     }
 }
