@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.List;
+import java.util.Map;
 
 @Slf4j
 @Controller
@@ -142,7 +143,16 @@ public class ResidenceManageController {
     }
 
     @RequestMapping("/articles")
-    public String articlesPage() {
+    public String articlesPage(Model model) {
+        Map<Integer, String> categoryMap = Map.of(
+            1, "기숙사비",
+            2, "입사포기",
+            3, "선발 기준",
+            4, "규정",
+            5, "생활수칙",
+            6, "시설 이용"
+        );
+        model.addAttribute("categoryMap", categoryMap);
         return "residence/manage/articlePage";
     }
 }
