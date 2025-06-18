@@ -65,9 +65,9 @@ public class LeMarketNoticeController {
     }
 
     @RequestMapping("writeArticleProcess")
-    public String writeArticleProcess(HttpSession session, @ModelAttribute LeMarketArticleDto params){
-        LeStudentDto sessionStudentDto = (LeStudentDto)session.getAttribute("sessionUserInfo");
-        params.setStudentId(sessionStudentDto.getId());
+    public String writeArticleProcess(HttpSession session, Model model, @ModelAttribute LeMarketArticleDto params){
+        LeStudentDto sessionLeStudentDto = (LeStudentDto)session.getAttribute("leStudentLoginInfo");
+        model.addAttribute("sessionLeStudentDto", sessionLeStudentDto);
 
         return "redirect:/lifeedu/market/notice";
     }
