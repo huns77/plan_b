@@ -3,6 +3,7 @@ package com.choongang.univ.job.consult.controller;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -16,6 +17,7 @@ import com.choongang.univ.job.consult.dto.AdminConsultListDto;
 import com.choongang.univ.job.consult.dto.CounselJournalDto;
 import com.choongang.univ.job.consult.dto.CounselProcessDto;
 import com.choongang.univ.job.consult.dto.CounselRequestSaveDto;
+import com.choongang.univ.job.consult.dto.recommendLinkCategoryDto;
 import com.choongang.univ.job.consult.servcie.AdminConsultService;
 import com.choongang.univ.portal.dto.ExRelationDto;
 
@@ -98,13 +100,25 @@ public class CounselAdminController {
 
         //상담일지
         CounselJournalDto journal = adminConsultService.getJournalByRequestId(requestId);
-        if (journal == null) {
-        journal = new CounselJournalDto();  // 빈 객체 생성
-        journal.setRequestId(requestId);
-        }
-        model.addAttribute("journal", journal);
-        System.out.println("컨트롤러 진입합니다..");
-        System.out.println(journal);
+            if (journal == null) {
+                journal = new CounselJournalDto();  // 빈 객체 생성
+                journal.setRequestId(requestId);
+            }
+            model.addAttribute("journal", journal);
+            System.out.println("컨트롤러 진입합니다..");
+            System.out.println(journal);
+
+            //추천자료카테고리
+            List<recommendLinkCategoryDto> categories = adminConsultService.getAllRecommendLinkCategories();
+            model.addAttribute("categories", categories); // select 박스용
+
+            // 카테고리 ID -> 이름 매핑 맵 생성 (표시용)
+            // recommendLinkCategoryDto가 소문자로 시작해서 이 부분도 그렇게 썼습니다.
+            // RecommendLinkCategoryDto (대문자 R)로 바꾸셨다면 이 부분도 바꿔야 합니다.
+            Map<Integer, String> categoryMap = categories.stream()
+                .collect(Collectors.toMap(recommendLinkCategoryDto::getId, recommendLinkCategoryDto::getName));
+            model.addAttribute("categoryMap", categoryMap); // ★★★ 추가 ★★★
+        
         return "job/consult/admin/logDetail";
     }
 
@@ -121,5 +135,21 @@ public class CounselAdminController {
         adminConsultService.writeJournal(journalDto);
         System.out.println(journalDto);
         return "redirect:/job/consult/admin/logDetail?requestId=" + journalDto.getRequestId();
+    }
+
+    @RequestMapping("adminDashboard")
+    public String adminDashboard(Model model){
+        Map<String, Object> statistics = new HashMap();
+        
+        //총 상담, 승인, 대기
+        statistics.put("totalConsultCount", adminConsultService.getTotalConsultCount());
+        statistics.put("approvedConsultCount", adminConsultService.getApprovedConsultCount());
+        statistics.put("waitingConsultCount", adminConsultService.getWaitingConsultCount());
+
+        //차트
+        statistics.put("counselTypeData", adminConsultService.getCOunselTypeData());
+
+        model.addAttribute("statistics", statistics);
+        return "job/consult/admin/adminDashboard";
     }
 }
