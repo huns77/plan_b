@@ -8,6 +8,9 @@ import org.apache.ibatis.annotations.Param;
 
 import com.choongang.univ.residence.community.dto.ResidenceCommunityAllArticleLogDto;
 import com.choongang.univ.residence.community.dto.ResidenceCommunityAllCommentOnArticleLogDto;
+import com.choongang.univ.residence.community.dto.ResidenceCommunityArticleIdAndUserNicknameOn1stBoardDto;
+import com.choongang.univ.residence.community.dto.ResidenceCommunityArticleIdAndUserNicknameOn2ndBoardDto;
+import com.choongang.univ.residence.community.dto.ResidenceCommunityArticleIdAndUserNicknameOn3rdBoardDto;
 import com.choongang.univ.residence.community.dto.ResidenceCommunityArticleOf1stBoardDto;
 import com.choongang.univ.residence.community.dto.ResidenceCommunityArticleOf2ndBoardDto;
 import com.choongang.univ.residence.community.dto.ResidenceCommunityArticleOf3rdBoardDto;
@@ -20,6 +23,8 @@ import com.choongang.univ.residence.community.dto.ResidenceCommunityUserDto;
 @Mapper
 public interface ResidenceCommunitySqlMapper {
 
+    public int checkRegisterConditionForUnivId(int userId);
+    
     public int checkUserIdForResidenceCommunity(int userId);
     // 중복 입력 방지를 위한 카운트 체크
 
@@ -50,6 +55,10 @@ public interface ResidenceCommunitySqlMapper {
     public List<ResidenceCommunityArticleOf1stBoardDto> get1stBoardArticleListForMainPage();
 
     public List<ResidenceCommunityArticleOf2ndBoardDto> get2ndBoardArticleListForMainPage();
+
+    public ResidenceCommunityArticleOf1stBoardDto get1stTopicCardArticle(int articleId); // 알고리즘 보완 후 구현 예정...
+
+    public ResidenceCommunityArticleOf1stBoardDto get2ndTopicCardArticle(int articleId); // 알고리즘 보완 후 구현 예정...
 
     public List<ResidenceCommunityArticleOf1stBoardDto> get1stBoardArticleListForPage
     (@Param("searchOption") String searchOption, @Param("searchWord") String searchWord,

@@ -1,12 +1,18 @@
 package com.choongang.univ.residence.community.service;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.choongang.univ.residence.community.dto.ResidenceCommunityAllArticleLogDto;
 import com.choongang.univ.residence.community.dto.ResidenceCommunityAllCommentOnArticleLogDto;
+import com.choongang.univ.residence.community.dto.ResidenceCommunityArticleIdAndUserNicknameOn1stBoardDto;
+import com.choongang.univ.residence.community.dto.ResidenceCommunityArticleIdAndUserNicknameOn2ndBoardDto;
+import com.choongang.univ.residence.community.dto.ResidenceCommunityArticleIdAndUserNicknameOn3rdBoardDto;
 import com.choongang.univ.residence.community.dto.ResidenceCommunityArticleOf1stBoardDto;
 import com.choongang.univ.residence.community.dto.ResidenceCommunityArticleOf2ndBoardDto;
 import com.choongang.univ.residence.community.dto.ResidenceCommunityArticleOf3rdBoardDto;
@@ -22,6 +28,20 @@ public class ResidenceCommunityService {
 
     @Autowired
     private ResidenceCommunitySqlMapper residenceCommunitySqlMapper;
+
+    public int checkRegisterConditionForUnivId(int userId) {
+
+        int returnInt = 0;
+
+        if (residenceCommunitySqlMapper.checkRegisterConditionForUnivId(userId) >= 1) {
+
+            returnInt = 1;
+
+        }
+
+        return returnInt;
+
+    }
 
     public int checkUserIdForResidenceCommunity(int userId) {
 
@@ -106,6 +126,78 @@ public class ResidenceCommunityService {
 
         return residenceCommunitySqlMapper.get1stBoardArticleListForPage
         (searchOption, searchWord, (currentPage - 1) * articleCountForPage, articleCountForPage);
+
+    }
+
+    public List<Map<String, Object>> getWriterInfoAndArticleInfoAboutArticleOn1stBoard
+    (String searchOption, String searchWord, int startingPointOfArticleId, int articleCountForPage) {
+
+        List<Map<String, Object>> infoListOn1stBoard = new ArrayList<>();
+
+        List<ResidenceCommunityArticleOf1stBoardDto> residenceCommunityArticleOf1stBoardDtoList = 
+        residenceCommunitySqlMapper.get1stBoardArticleListForPage
+        (searchOption, searchWord, startingPointOfArticleId, articleCountForPage);
+
+        for(ResidenceCommunityArticleOf1stBoardDto residenceCommunityArticleOf1stBoardDto : residenceCommunityArticleOf1stBoardDtoList) {
+
+            Map<String, Object> map = new HashMap<>();
+            ResidenceCommunityUserDto residenceCommunityUserDto = 
+            residenceCommunitySqlMapper.findUserInformationByUserId(residenceCommunityArticleOf1stBoardDto.getResidenceCommunityUserId());
+            map.put("residenceCommunityUserDto", residenceCommunityUserDto);
+            map.put("residenceCommunityArticleOf1stBoardDto", residenceCommunityArticleOf1stBoardDto);
+            infoListOn1stBoard.add(map);
+
+        }
+
+        return infoListOn1stBoard;
+
+    }
+
+    public List<Map<String, Object>> getWriterInfoAndArticleInfoAboutArticleOn2ndBoard
+    (String searchOption, String searchWord, int startingPointOfArticleId, int articleCountForPage) {
+
+        List<Map<String, Object>> infoListOn2ndBoard = new ArrayList<>();
+
+        List<ResidenceCommunityArticleOf2ndBoardDto> residenceCommunityArticleOf2ndBoardDtoList = 
+        residenceCommunitySqlMapper.get2ndBoardArticleListForPage
+        (searchOption, searchWord, startingPointOfArticleId, articleCountForPage);
+
+        for(ResidenceCommunityArticleOf2ndBoardDto residenceCommunityArticleOf2ndBoardDto : residenceCommunityArticleOf2ndBoardDtoList) {
+
+            Map<String, Object> map = new HashMap<>();
+            ResidenceCommunityUserDto residenceCommunityUserDto = 
+            residenceCommunitySqlMapper.findUserInformationByUserId(residenceCommunityArticleOf2ndBoardDto.getResidenceCommunityUserId());
+            map.put("residenceCommunityUserDto", residenceCommunityUserDto);
+            map.put("residenceCommunityArticleOf2ndBoardDto", residenceCommunityArticleOf2ndBoardDto);
+            infoListOn2ndBoard.add(map);
+
+        }
+
+        return infoListOn2ndBoard;
+
+    }
+
+    public List<Map<String, Object>> getWriterInfoAndArticleInfoAboutArticleOn3rdBoard
+    (String searchOption, String searchWord, int startingPointOfArticleId, int articleCountForPage) {
+
+        List<Map<String, Object>> infoListOn3rdBoard = new ArrayList<>();
+
+        List<ResidenceCommunityArticleOf3rdBoardDto> residenceCommunityArticleOf3rdBoardDtoList = 
+        residenceCommunitySqlMapper.get3rdBoardArticleListForPage
+        (searchOption, searchWord, startingPointOfArticleId, articleCountForPage);
+
+        for(ResidenceCommunityArticleOf3rdBoardDto residenceCommunityArticleOf3rdBoardDto : residenceCommunityArticleOf3rdBoardDtoList) {
+
+            Map<String, Object> map = new HashMap<>();
+            ResidenceCommunityUserDto residenceCommunityUserDto = 
+            residenceCommunitySqlMapper.findUserInformationByUserId(residenceCommunityArticleOf3rdBoardDto.getResidenceCommunityUserId());
+            map.put("residenceCommunityUserDto", residenceCommunityUserDto);
+            map.put("residenceCommunityArticleOf3rdBoardDto", residenceCommunityArticleOf3rdBoardDto);
+            infoListOn3rdBoard.add(map);
+
+        }
+
+        return infoListOn3rdBoard;
 
     }
 

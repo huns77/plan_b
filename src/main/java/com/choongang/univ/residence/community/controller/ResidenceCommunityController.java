@@ -4,6 +4,7 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -15,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import com.choongang.univ.portal.dto.StudentDto;
 import com.choongang.univ.residence.community.dto.ResidenceCommunityAllArticleLogDto;
 import com.choongang.univ.residence.community.dto.ResidenceCommunityAllCommentOnArticleLogDto;
+import com.choongang.univ.residence.community.dto.ResidenceCommunityArticleIdAndUserNicknameOn1stBoardDto;
 import com.choongang.univ.residence.community.dto.ResidenceCommunityArticleOf1stBoardDto;
 import com.choongang.univ.residence.community.dto.ResidenceCommunityArticleOf2ndBoardDto;
 import com.choongang.univ.residence.community.dto.ResidenceCommunityArticleOf3rdBoardDto;
@@ -54,7 +56,15 @@ public class ResidenceCommunityController {
 
                 if (residenceCommunityService.checkUserIdForResidenceCommunity(sessionStudentDto.getId()) == 0) {
 
-                    residenceCommunityService.residenceCommunityUserInfoSettings(sessionStudentDto.getId(), 1);
+                    int registerCondition = 0;
+
+                    if (residenceCommunityService.checkRegisterConditionForUnivId(sessionStudentDto.getId()) >= 1) {
+
+                        registerCondition = 1;
+
+                    }
+
+                    residenceCommunityService.residenceCommunityUserInfoSettings(sessionStudentDto.getId(), registerCondition);
 
                 }
 
@@ -116,6 +126,21 @@ public class ResidenceCommunityController {
             if (session.getAttribute("studentLoginInfo") != null) {
 
                 StudentDto sessionStudentDto = (StudentDto)session.getAttribute("studentLoginInfo");
+
+                if (residenceCommunityService.checkUserIdForResidenceCommunity(sessionStudentDto.getId()) == 0) {
+
+                    int registerCondition = 0;
+
+                    if (residenceCommunityService.checkRegisterConditionForUnivId(sessionStudentDto.getId()) >= 1) {
+
+                        registerCondition = 1;
+
+                    }
+
+                    residenceCommunityService.residenceCommunityUserInfoSettings(sessionStudentDto.getId(), registerCondition);
+
+                }
+
                 accessPermitted = residenceCommunityService.checkResidenceCommunityUser(sessionStudentDto.getId());
                 registerPermitted = residenceCommunityService.checkConditionAboutCommunityRegister(sessionStudentDto.getId());
 
@@ -233,6 +258,21 @@ public class ResidenceCommunityController {
             if (session.getAttribute("studentLoginInfo") != null) {
 
                 StudentDto sessionStudentDto = (StudentDto)session.getAttribute("studentLoginInfo");
+
+                if (residenceCommunityService.checkUserIdForResidenceCommunity(sessionStudentDto.getId()) == 0) {
+
+                    int registerCondition = 0;
+
+                    if (residenceCommunityService.checkRegisterConditionForUnivId(sessionStudentDto.getId()) >= 1) {
+
+                        registerCondition = 1;
+
+                    }
+
+                    residenceCommunityService.residenceCommunityUserInfoSettings(sessionStudentDto.getId(), registerCondition);
+
+                }
+
                 accessPermitted = residenceCommunityService.checkResidenceCommunityUser(sessionStudentDto.getId());
                 registerPermitted = residenceCommunityService.checkConditionAboutCommunityRegister(sessionStudentDto.getId());
 
@@ -282,19 +322,37 @@ public class ResidenceCommunityController {
 
             List<ResidenceCommunityArticleOf1stBoardDto> residenceCommunityArticleOf1stBoardDtoList = 
             residenceCommunityService.get1stBoardArticleListForPage(searchOption, searchWord, currentPage, articleCountForPage);
+
+            List<Map<String, Object>> ResidenceCommunityArticleIdAndUserNicknameOn1stBoardDtoList =
+            residenceCommunityService.getWriterInfoAndArticleInfoAboutArticleOn1stBoard(searchOption, searchWord, currentPage, articleCountForPage);
+
             model.addAttribute("residenceCommunityArticleOf1stBoardDtoList", residenceCommunityArticleOf1stBoardDtoList); // Dto + List
+            model.addAttribute("ResidenceCommunityArticleIdAndUserNicknameOn1stBoardDtoList", ResidenceCommunityArticleIdAndUserNicknameOn1stBoardDtoList);
+            // List + Map
 
         } else if (boardId == 2) {
 
             List<ResidenceCommunityArticleOf2ndBoardDto> residenceCommunityArticleOf2ndBoardDtoList = 
             residenceCommunityService.get2ndBoardArticleListForPage(searchOption, searchWord, currentPage, articleCountForPage);
+
+            List<Map<String, Object>> ResidenceCommunityArticleIdAndUserNicknameOn2ndBoardDtoList =
+            residenceCommunityService.getWriterInfoAndArticleInfoAboutArticleOn2ndBoard(searchOption, searchWord, currentPage, articleCountForPage);
+
             model.addAttribute("residenceCommunityArticleOf2ndBoardDtoList", residenceCommunityArticleOf2ndBoardDtoList); // Dto + List
+            model.addAttribute("ResidenceCommunityArticleIdAndUserNicknameOn2ndBoardDtoList", ResidenceCommunityArticleIdAndUserNicknameOn2ndBoardDtoList);
+            // List + Map
 
         } else if (boardId == 3) {
 
             List<ResidenceCommunityArticleOf3rdBoardDto> residenceCommunityArticleOf3rdBoardDtoList = 
             residenceCommunityService.get3rdBoardArticleListForPage(searchOption, searchWord, currentPage, articleCountForPage);
+
+            List<Map<String, Object>> ResidenceCommunityArticleIdAndUserNicknameOn3rdBoardDtoList =
+            residenceCommunityService.getWriterInfoAndArticleInfoAboutArticleOn3rdBoard(searchOption, searchWord, currentPage, articleCountForPage);
+
             model.addAttribute("residenceCommunityArticleOf3rdBoardDtoList", residenceCommunityArticleOf3rdBoardDtoList); // Dto + List
+            model.addAttribute("ResidenceCommunityArticleIdAndUserNicknameOn3rdBoardDtoList", ResidenceCommunityArticleIdAndUserNicknameOn3rdBoardDtoList);
+            // List + Map
 
         }
 
@@ -365,9 +423,33 @@ public class ResidenceCommunityController {
             if (session.getAttribute("studentLoginInfo") != null) {
 
                 StudentDto sessionStudentDto = (StudentDto)session.getAttribute("studentLoginInfo");
+
+                if (residenceCommunityService.checkUserIdForResidenceCommunity(sessionStudentDto.getId()) == 0) {
+
+                    int registerCondition = 0;
+
+                    if (residenceCommunityService.checkRegisterConditionForUnivId(sessionStudentDto.getId()) >= 1) {
+
+                        registerCondition = 1;
+
+                    }
+
+                    residenceCommunityService.residenceCommunityUserInfoSettings(sessionStudentDto.getId(), registerCondition);
+
+                }
+
                 accessPermitted = residenceCommunityService.checkResidenceCommunityUser(sessionStudentDto.getId());
                 registerPermitted = residenceCommunityService.checkConditionAboutCommunityRegister(sessionStudentDto.getId());
                 residenceCommunityUserId = sessionStudentDto.getId();
+
+                if (accessPermitted == 1) {
+
+                    ResidenceCommunityUserDto residenceCommunityUserDto = new ResidenceCommunityUserDto();
+                    residenceCommunityUserDto = residenceCommunityService.findUserInformationByUserId(sessionStudentDto.getId()); // Dto
+
+                    model.addAttribute("residenceCommunityUserDto", residenceCommunityUserDto);
+
+                }
 
             }
 
@@ -424,6 +506,21 @@ public class ResidenceCommunityController {
             if (session.getAttribute("studentLoginInfo") != null) {
 
                 StudentDto sessionStudentDto = (StudentDto)session.getAttribute("studentLoginInfo");
+
+                if (residenceCommunityService.checkUserIdForResidenceCommunity(sessionStudentDto.getId()) == 0) {
+
+                    int registerCondition = 0;
+
+                    if (residenceCommunityService.checkRegisterConditionForUnivId(sessionStudentDto.getId()) >= 1) {
+
+                        registerCondition = 1;
+
+                    }
+
+                    residenceCommunityService.residenceCommunityUserInfoSettings(sessionStudentDto.getId(), registerCondition);
+
+                }
+
                 accessPermitted = residenceCommunityService.checkResidenceCommunityUser(sessionStudentDto.getId());
                 registerPermitted = residenceCommunityService.checkConditionAboutCommunityRegister(sessionStudentDto.getId());
                 residenceCommunityUserId = sessionStudentDto.getId();
@@ -568,8 +665,32 @@ public class ResidenceCommunityController {
             if (session.getAttribute("studentLoginInfo") != null) {
 
                 StudentDto sessionStudentDto = (StudentDto)session.getAttribute("studentLoginInfo");
+
+                if (residenceCommunityService.checkUserIdForResidenceCommunity(sessionStudentDto.getId()) == 0) {
+
+                    int registerCondition = 0;
+
+                    if (residenceCommunityService.checkRegisterConditionForUnivId(sessionStudentDto.getId()) >= 1) {
+
+                        registerCondition = 1;
+
+                    }
+
+                    residenceCommunityService.residenceCommunityUserInfoSettings(sessionStudentDto.getId(), registerCondition);
+
+                }
+
                 accessPermitted = residenceCommunityService.checkResidenceCommunityUser(sessionStudentDto.getId());
                 registerPermitted = residenceCommunityService.checkConditionAboutCommunityRegister(sessionStudentDto.getId());
+
+                if (accessPermitted == 1) {
+
+                    ResidenceCommunityUserDto residenceCommunityUserDto = new ResidenceCommunityUserDto();
+                    residenceCommunityUserDto = residenceCommunityService.findUserInformationByUserId(sessionStudentDto.getId()); // Dto
+
+                    model.addAttribute("residenceCommunityUserDto", residenceCommunityUserDto);
+
+                }
 
             }
 
@@ -1074,8 +1195,32 @@ public class ResidenceCommunityController {
             if (session.getAttribute("studentLoginInfo") != null) {
 
                 StudentDto sessionStudentDto = (StudentDto)session.getAttribute("studentLoginInfo");
+
+                if (residenceCommunityService.checkUserIdForResidenceCommunity(sessionStudentDto.getId()) == 0) {
+
+                    int registerCondition = 0;
+
+                    if (residenceCommunityService.checkRegisterConditionForUnivId(sessionStudentDto.getId()) >= 1) {
+
+                        registerCondition = 1;
+
+                    }
+
+                    residenceCommunityService.residenceCommunityUserInfoSettings(sessionStudentDto.getId(), registerCondition);
+
+                }
+
                 accessPermitted = residenceCommunityService.checkResidenceCommunityUser(sessionStudentDto.getId());
                 registerPermitted = residenceCommunityService.checkConditionAboutCommunityRegister(sessionStudentDto.getId());
+
+                if (accessPermitted == 1) {
+
+                    ResidenceCommunityUserDto residenceCommunityUserDto = new ResidenceCommunityUserDto();
+                    residenceCommunityUserDto = residenceCommunityService.findUserInformationByUserId(sessionStudentDto.getId()); // Dto
+
+                    model.addAttribute("residenceCommunityUserDto", residenceCommunityUserDto);
+
+                }
 
             }
 
@@ -1227,9 +1372,34 @@ public class ResidenceCommunityController {
             if (session.getAttribute("studentLoginInfo") != null) {
 
                 StudentDto sessionStudentDto = (StudentDto)session.getAttribute("studentLoginInfo");
+
+                if (residenceCommunityService.checkUserIdForResidenceCommunity(sessionStudentDto.getId()) == 0) {
+
+                    int registerCondition = 0;
+
+                    if (residenceCommunityService.checkRegisterConditionForUnivId(sessionStudentDto.getId()) >= 1) {
+
+                        registerCondition = 1;
+
+                    }
+
+                    residenceCommunityService.residenceCommunityUserInfoSettings(sessionStudentDto.getId(), registerCondition);
+
+                }
+
                 accessPermitted = residenceCommunityService.checkResidenceCommunityUser(sessionStudentDto.getId());
                 registerPermitted = residenceCommunityService.checkConditionAboutCommunityRegister(sessionStudentDto.getId());
+
                 residenceCommunityUserId = sessionStudentDto.getId();
+
+                if (accessPermitted == 1) {
+
+                    ResidenceCommunityUserDto residenceCommunityUserDto = new ResidenceCommunityUserDto();
+                    residenceCommunityUserDto = residenceCommunityService.findUserInformationByUserId(sessionStudentDto.getId()); // Dto
+
+                    model.addAttribute("residenceCommunityUserDto", residenceCommunityUserDto);
+
+                }
 
             }
 
