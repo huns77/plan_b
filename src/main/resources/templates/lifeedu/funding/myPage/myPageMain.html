@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="kr" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+      integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7"
+      crossorigin="anonymous"
+    />
+    <title>lifeEdu Layout Template</title>
+    <style>
+      .section-subtitle {
+        font-size: 18px;
+        color: #010218;
+        font-weight: bold;
+        font-family: Arial, Helvetica, sans-serif;
+        margin: 0;
+      }
+      .head-line {
+        font-size: 28px;
+        color: black;
+        font-weight: bold;
+        font-family: Arial, Helvetica, sans-serif;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container-fluid d-flex flex-column min-vh-100">
+      <div class="row gx-0">
+        <div class="col-12">
+          <!-- 프래그먼트 호출: :: 앞뒤 공백 반드시 -->
+          <div th:replace="~{common/studentTopbar :: studentTopbar}"></div>
+        </div>
+      </div>
+
+      <div class="row gx-0" style="width: 1440px; margin: 0 auto">
+        <div class="col-2" style="border-right: 1px solid #bebebe">
+          <!-- 사이드 메뉴 생략... -->
+          <div class="row">
+            <div class="col">
+              <a href="/exRelation/lifeEduStudent/notice">공지사항</a>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col">
+              <a href="/exRelation/lifeEduStudent/market">장터</a><br />
+              <a
+                href="/exRelation/lifeEduStudent/market/notice"
+                style="padding-left: 20px"
+                >공지사항</a
+              ><br />
+              <a
+                href="/exRelation/lifeEduStudent/market/trade"
+                style="padding-left: 20px"
+                >판매/구매</a
+              ><br />
+              <a
+                href="/exRelation/lifeEduStudent/market/free"
+                style="padding-left: 20px"
+                >자유게시판</a
+              ><br />
+              <a
+                href="/exRelation/lifeEduStudent/market/support"
+                style="padding-left: 20px"
+                >문의/신고</a
+              ><br />
+              <a
+                href="/exRelation/lifeEduStudent/market/mypage"
+                style="padding-left: 20px"
+                >마이페이지</a
+              ><br />
+            </div>
+          </div>
+          <div class="row">
+            <div class="col">
+              <a href="/exRelation/lifeEduStudent/funding">펀딩</a>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col">
+              <a href="/exRelation/lifeEduStudent/education">교육</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="col">
+          <!-- Banner -->
+          <div
+            class="w-100 d-flex align-items-center justify-content-between"
+            style="
+              border-bottom: 1px solid #ddd;
+              background-color: rgb(251, 243, 223);
+            "
+          >
+            <div>
+              <img
+                src="/lifeedu/funding/images/funding_logo.png"
+                alt="펀딩 로고"
+                style="height: 50px"
+              />
+            </div>
+            <div class="flex-grow-1 text-center">
+              <img
+                src="/lifeedu/funding/images/funding_banner.png"
+                alt="펀딩 배너"
+                style="height: 70px"
+              />
+            </div>
+            <div class="d-flex align-items-center gap-3 me-0">
+              <a href="/exRelation/lifeEduStudent/funding/fundingProposalForm">
+                <img
+                  src="/lifeedu/funding/images/create_funding_btn.png"
+                  alt="펀딩 만들기"
+                  style="height: 40px"
+                />
+              </a>
+              <a
+                href="/exRelation/lifeEduStudent/myPageMain"
+                class="btn p-0 border-0 bg-transparent"
+              >
+                <img
+                  src="/lifeedu/funding/images/usericon.png"
+                  alt="마이페이지"
+                  style="height: 50px"
+                />
+              </a>
+              <a href="/mypage/notifications" class="me-4">
+                <img
+                  src="/lifeedu/funding/images/alarm_icon.png"
+                  alt="알림 아이콘"
+                  style="height: 32px"
+                />
+              </a>
+            </div>
+          </div>
+
+          <!-- 본문 -->
+          <div class="container mt-4">
+            <!-- 로그인 유저 정보 -->
+            <div class="mb-4" th:if="${studentInfo != null}">
+              <h4>내 정보 🧍🏻‍♂️</h4>
+              <p>이름: <span th:text="${studentInfo.name}">이름없음</span></p>
+              <p>전화번호: <span th:text="${studentInfo.phone}">전화번호없음</span></p>
+              <p>이메일: <span th:text="${studentInfo.email}">이메일없음</span></p>
+            </div>
+
+            <!-- 탭 -->
+            <ul class="nav nav-tabs" id="myPageTab" role="tablist">
+              <li class="nav-item" role="presentation">
+                <button
+                  class="nav-link active"
+                  id="proposed-tab"
+                  data-bs-toggle="tab"
+                  data-bs-target="#proposed"
+                  type="button"
+                  role="tab"
+                >
+                  내가 제안한 펀딩 😎
+                </button>
+              </li>
+              <li class="nav-item" role="presentation">
+                <button
+                  class="nav-link"
+                  id="participated-tab"
+                  data-bs-toggle="tab"
+                  data-bs-target="#participated"
+                  type="button"
+                  role="tab"
+                >
+                  내가 참여한 펀딩 🤝
+                </button>
+              </li>
+              <li class="nav-item" role="presentation">
+                <button
+                  class="nav-link"
+                  id="comments-tab"
+                  data-bs-toggle="tab"
+                  data-bs-target="#comments"
+                  type="button"
+                  role="tab"
+                >
+                  작성한 댓글 💬
+                </button>
+              </li>
+              <li class="nav-item" role="presentation">
+                <button
+                  class="nav-link"
+                  id="qna-tab"
+                  data-bs-toggle="tab"
+                  data-bs-target="#qna"
+                  type="button"
+                  role="tab"
+                >
+                  작성한 Q&A 📚
+                </button>
+              </li>
+            </ul>
+
+            <div class="tab-content mt-3">
+              <!-- 제안한 펀딩 -->
+              <div
+                class="tab-pane fade show active"
+                id="proposed"
+                role="tabpanel"
+              >
+                <table class="table">
+                  <thead>
+                    <tr>
+                      <th>펀딩명</th>
+                      <th>카테고리</th>
+                      <th>상태</th>
+                      <th>등록일</th>
+                      <th>진행률</th>
+                      <th>상세</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr th:each="map : ${myProposalList}">
+                      <td
+                        th:text="${map.funding != null ? map.funding.title : '제목없음'}"
+                      ></td>
+                      <td
+                        th:text="${map.funding != null ? map.funding.category : '카테고리없음'}"
+                      ></td>
+                      <td
+                        th:text="${map.funding != null ? map.funding.status : '상태없음'}"
+                      ></td>
+                      <td
+                        th:text="${map.funding != null && map.funding.createdAt != null ? #temporals.format(map.funding.createdAt,'yyyy-MM-dd') : '날짜없음'}"
+                      ></td>
+                      <td
+                        th:text="${map.participantCount != null && map.funding != null && map.funding.goalCount != null ? map.participantCount + '명 / ' + map.funding.goalCount + '명' : '0명 / 0명'}"
+                      ></td>
+                      <td>
+                        <a
+                          th:if="${map.funding != null && map.funding.id != null}"
+                          th:href="@{/exRelation/lifeEduStudent/funding/detail/{id}(id=${map.funding.id})}"
+                          >보기</a
+                        >
+                        <span
+                          th:if="${map.funding == null || map.funding.id == null}"
+                          >-</span
+                        >
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- 참여한 펀딩 -->
+              <div class="tab-pane fade" id="participated" role="tabpanel">
+                <table class="table">
+                  <thead>
+                    <tr>
+                      <th>펀딩명</th>
+                      <th>카테고리</th>
+                      <th>제안자</th>
+                      <th>참여일</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr th:each="map : ${myParticipatedList}">
+                      <td
+                        th:text="${map.funding != null ? map.funding.title : '제목없음'}"
+                      ></td>
+                      <td
+                        th:text="${map.funding != null ? map.funding.category : '카테고리없음'}"
+                      ></td>
+                      <td
+                        th:text="${map.studentName != null ? map.studentName : '이름없음'}"
+                      ></td>
+                      <td
+                        th:text="${map.funding != null && map.funding.createdAt != null ? #temporals.format(map.funding.createdAt,'yyyy-MM-dd') : '날짜없음'}"
+                      ></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- 댓글 -->
+              <div class="tab-pane fade" id="comments" role="tabpanel">
+                <table class="table">
+                  <thead>
+                    <tr>
+                      <th>펀딩명</th>
+                      <th>댓글 내용</th>
+                      <th>작성일</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr th:each="comment : ${myComments}">
+                      <td
+                        th:text="${comment.title != null ? comment.title : '이름없음'}"
+                      ></td>
+                      <td
+                        th:text="${comment.content != null ? comment.content : '내용없음'}"
+                      ></td>
+                      <td
+                        th:text="${comment.created_at != null ? #dates.format(comment.created_at,'yyyy-MM-dd') : '날짜없음'}"
+                      ></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- Q&A -->
+              <div class="tab-pane fade" id="qna" role="tabpanel">
+                <table class="table">
+                  <thead>
+                    <tr>
+                      <th>펀딩명</th>
+                      <th>질문 내용</th>
+                      <th>작성일</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr th:each="qna : ${myQna}">
+                      <td
+                        th:text="${qna.title != null ? qna.title : '제목없음'}"
+                      ></td>
+                      <td
+                        th:text="${qna.question != null ? qna.question : '질문없음'}"
+                      ></td>
+                      <td
+                        th:text="${qna.created_at != null ? #dates.format(qna.created_at,'yyyy-MM-dd') : '날짜없음'}"
+                      ></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <!-- 본문 끝 -->
+        </div>
+      </div>
+
+      <div class="row gx-0">
+        <div class="col-12">
+          <div th:replace="~{common/studentFooter :: studentFooter}"></div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"></script>
+  </body>
+</html>
