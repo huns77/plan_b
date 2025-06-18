@@ -1,6 +1,9 @@
 package com.choongang.univ.job.program.controller;
 
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -35,10 +38,45 @@ public class JobProgramStudentController {
             programList = jobProgramStudentService.getProgramListByApplyStatues(applyStatusList);
         }
 
-        // model에 결과 저장
         model.addAttribute("programList", programList);
-        model.addAttribute("applyStatusList", applyStatusList); // 접수 상태 필터 유지용
-        model.addAttribute("selectedCategory", category); // 버튼 색상 채움 유지용
+        model.addAttribute("applyStatusList", applyStatusList);
+        model.addAttribute("selectedCategory", category);
         return "job/program/student/showStudentProgramListPage";
+    }
+
+    // 2. [학생] 프로그램 상세 페이지 조회
+    @RequestMapping("showStudentProgramDetailPage")
+    public String showStudentProgramDetailPage(@RequestParam("programId") int programId, Model model) {
+        Map<String, Object> program = jobProgramStudentService.getProgramDetailByProgramId(programId);
+        List<String> detailImages = jobProgramStudentService.getProgramDetailImagesByProgramId(programId);
+
+        // 학과 및 학년명 세팅
+        String departmentNames = program.get("departmentNames") != null ? program.get("departmentNames").toString() : "";
+        String gradeLevelNames = program.get("gradeLevels") != null ? program.get("gradeLevels").toString() : "";
+
+        // 시간 포맷 (오전/오후 h:mm)
+        DateTimeFormatter timeFormatter = DateTimeFormatter.ofPattern("a h:mm", Locale.KOREA);
+
+        try {
+            if (program.get("beginsAt") != null) {
+                LocalTime beginsAt = LocalTime.parse(program.get("beginsAt").toString());
+                program.put("formattedBeginsAt", beginsAt.format(timeFormatter));
+            }
+            if (program.get("endsAt") != null) {
+                LocalTime endsAt = LocalTime.parse(program.get("endsAt").toString());
+                program.put("formattedEndsAt", endsAt.format(timeFormatter));
+            }
+        } catch (Exception e) {
+            System.out.println("시간 포맷 오류: " + e.getMessage());
+        }
+
+        model.addAttribute("program", program);
+        model.addAttribute("detailImages", detailImages);
+        model.addAttribute("departmentNames", departmentNames);
+        model.addAttribute("gradeLevelNames", gradeLevelNames);
+
+        System.out.println("프로그램 상세정보: " + program);
+
+        return "job/program/student/showStudentProgramDetailPage";
     }
 }

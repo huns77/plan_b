@@ -147,7 +147,20 @@ public class CounselAdminController {
         statistics.put("waitingConsultCount", adminConsultService.getWaitingConsultCount());
 
         //차트
-        statistics.put("counselTypeData", adminConsultService.getCOunselTypeData());
+        List<Map<String, Object>> counselTypeData = adminConsultService.getCounselTypeData();
+        statistics.put("counselTypeData", counselTypeData);
+
+        // ★★★ 이 부분 추가 ★★★
+        System.out.println("컨트롤러에서 counselTypeData 확인: " + counselTypeData);
+        if (counselTypeData != null) {
+            System.out.println("counselTypeData 크기: " + counselTypeData.size());
+            for (Map<String, Object> item : counselTypeData) {
+                System.out.println("  Map 아이템: " + item);
+            }
+        } else {
+            System.out.println("counselTypeData가 null 입니다.");
+        }
+        // ★★★ 여기까지 추가 ★★★
 
         model.addAttribute("statistics", statistics);
         return "job/consult/admin/adminDashboard";
