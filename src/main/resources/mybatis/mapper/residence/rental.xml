@@ -131,9 +131,19 @@
         values(#{residenceStudentId}, #{itemId})
     </insert>
     <!--대여 가능 물품 id 가져오기-->
-    <select id="findRentalAvailableItemIdByItemId">
-        select rri.id from residence_rental_item rri where rri.name = (select rri.name from residence_rental_item rri where rri.id = #{id}) and status = '대여 가능' limit 1;
+    <select id="findRentalAvailableItemIdByItemIdForUpdate">
+        SELECT rri.id
+        FROM residence_rental_item rri
+        WHERE rri.name = (
+            SELECT name FROM residence_rental_item WHERE id = #{id}
+        ) AND status = '대여 가능'
+        LIMIT 1
+        FOR UPDATE;
     </select>
+    <!--FOR UPDATE 붙여서 동시 신청 막음-->
+    <!-- <select id="findRentalAvailableItemIdByItemId">
+        select rri.id from residence_rental_item rri where rri.name = (select rri.name from residence_rental_item rri where rri.id = #{id}) and status = '대여 가능' limit 1;
+    </select> -->
 
 <!--신청 들어간거 다 고르기-->
     <select id="findRentalItemDtoListWhereWaitForApprove">
@@ -267,7 +277,7 @@
         where rra.id = #{id}
     </update>
     <insert id="addReturnTable">
-        insert into residence_return_rental_item(apply_id) values(#{applyId})
+        insert into residence_return_rental_item(rental_apply_id) values(#{rentalApplyId})
     </insert>
 
 <!--물품 삭제-->
@@ -289,17 +299,38 @@
 
 <!--대여 승인-->
     <update id="updateStatusToRentalByItemId">
+        update residence_rental_item
+        set status = '대여 중'
+        where id = (
+            select item_id from residence_rental_apply where id = #{id}
+        )
+    </update>
+    <!-- <update id="updateStatusToRentalByItemId">
         update residence_rental_item rri
         inner join residence_rental_apply rra on rri.id = rra.item_id
         set status = '대여 중'
         where rra.id = #{id}
+    </update>   두개 선택될 가능성 있어서 위처럼 바꿈 -->
+
+<!--분실-->
+    <update id="setRentalItemStatusToLost">
+        update residence_rental_item rri
+        inner join residence_rental_apply rra on rri.id = rra.item_id 
+        set rri.status = '분실'
+        where rra.id = #{id}
     </update>
-<!--반납--><!--아직-->
-    <insert id="approveReturn">
-        insert into residence_rental(rental_apply_id) values(#{rentalApplyId});
+    <insert id="reportLostItemByApplyId">
+        insert into residence_rental_lost_item (rental_id) values(#{rentalId})
     </insert>
-<!--분실--><!--아직-->
-    <insert id="approveLost">
-        insert into residence_rental(rental_apply_id) values(#{rentalApplyId});
+
+<!--파손-->
+    <insert id="createDamagedItem">
+        insert into residence_damaged_item(apply_id, damaged_memo,img_link) values(#{applyId},#{damagedMemo},#{imgLink})
     </insert>
+    <update id="updateStatusToFixingByApplyId">
+        update residence_rental_item rri
+        inner join residence_rental_apply rra on rri.id = rra.item_id
+        set rri.status = '수리 중'
+        where rra.id = #{id}
+    </update>
 </mapper>

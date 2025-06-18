@@ -266,5 +266,14 @@ public class residenceStudentRentalRestController {
         map.put("result", "success");
         return map;
     }
+
+    // 분실 신고
+    @RequestMapping("reportLostItem")
+    public Map<String, Object> reportLostItem(@RequestParam("applyId")int applyId){
+        Map<String, Object> map = new HashMap<>();
+        residenceRentalService.reportLostItem(applyId);
+        map.put("result", "success");
+        return map;
+    }
     
 }

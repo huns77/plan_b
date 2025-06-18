@@ -5,10 +5,12 @@ import java.util.Map;
 
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
+import org.springframework.web.bind.annotation.ModelAttribute;
 
 import com.choongang.univ.portal.dto.StudentDto;
 import com.choongang.univ.residence.main.dto.ResidenceRoomDto;
 import com.choongang.univ.residence.main.dto.ResidenceStudentDto;
+import com.choongang.univ.residence.rental.dto.residenceDamagedItemDTO;
 import com.choongang.univ.residence.rental.dto.residenceRentalItemCategoryDTO;
 import com.choongang.univ.residence.rental.dto.residenceRentalItemDTO;
 import com.choongang.univ.residence.rental.dto.residenceRentalItemDetailedCategoryDTO;
@@ -82,10 +84,20 @@ public interface residenceRentalMapper {
     // 신청 취소
     public void cancleRentalByApplyId(int id);
 
+    // 분실 신고
+    public void setRentalItemStatusToLost(int id);
+    public void reportLostItemByApplyId(int rentalId);
+
+
     // 대여중
     public void updateStatusToRentalByItemId(int id);
-    public void updateStatusToAvailableByapplyId(int id);
-    public void addReturnTable(int id);
+    public void updateStatusToAvailableByapplyId(@Param("id") int id);
+    // 반납
+    public void addReturnTable(@Param("rentalApplyId")int rentalApplyId);
+
+    // 수리중 넘기기
+    public void updateStatusToFixingByApplyId(int id);
+    public void createDamagedItem(residenceDamagedItemDTO residenceDamagedItemDTO);
 
     public List<residenceRentalItemDTO> findlItemDtoListByItemName(String name);
 
@@ -120,5 +132,7 @@ public interface residenceRentalMapper {
     public residenceRentalItemDTO findItemDtoByItemId(int id);
 
     // 대여 가능 물픔 번호
-    public int findRentalAvailableItemIdByItemId(int id);
+    public int findRentalAvailableItemIdByItemIdForUpdate(int id);
+
+
 }

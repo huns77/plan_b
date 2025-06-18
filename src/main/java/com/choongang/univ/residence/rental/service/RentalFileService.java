@@ -60,4 +60,39 @@ public class RentalFileService {
             e.printStackTrace();
         }
     }
+
+    public String saveDamageImage(MultipartFile file, int applyId) {
+    try {
+        byte[] buffer = file.getBytes();
+        String originalFilename = file.getOriginalFilename();
+
+        String uuid = UUID.randomUUID().toString();
+        long currentTime = System.currentTimeMillis();
+        String filename = uuid + "_" + currentTime;
+
+        String ext = originalFilename.substring(originalFilename.lastIndexOf("."));
+        filename += ext;
+
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy/MM/dd/");
+        String todayPath = sdf.format(new Date());
+
+        String fullDirPath = fileRootPath + todayPath;
+        File dir = new File(fullDirPath);
+        if (!dir.exists()) {
+            dir.mkdirs();
+        }
+
+        // 썸네일 저장 (원본 이미지 그대로 저장)
+        Thumbnails.of(new ByteArrayInputStream(buffer))
+                  .scale(1.0)
+                  .toFile(fullDirPath + filename);
+
+        // 웹에서 접근 가능한 경로를 반환
+        return "/uploadFiles/" + todayPath + filename;
+
+    } catch (Exception e) {
+        e.printStackTrace();
+        return null;
+    }
+}
 }
