@@ -199,6 +199,25 @@
     ORDER BY matching_id DESC
     </select>
 
+    <select id="findMatchingDetailById" parameterType="int" resultType="map">
+        SELECT 
+            brhm.id AS matching_id,
+            s1.name AS ds_name,
+            s2.name AS hs_name,
+            s1.student_no AS ds_num,
+            s2.student_no AS hs_num,
+            brds.id AS ds_id,
+            brhs.id AS hs_id
+        FROM bf_register_helper_matching brhm
+        INNER JOIN bf_register_ask_helper brah ON brhm.ds_request_id = brah.id
+        INNER JOIN bf_register_helper_student brhs ON brhm.helper_id = brhs.id
+        INNER JOIN bf_register_disability_student brds ON brds.id = brah.ds_id
+        INNER JOIN student s1 ON brds.find_std_id = s1.id
+        INNER JOIN student s2 ON brhs.find_std_id = s2.id
+        WHERE matching_status = '현재 활동 O'
+        AND brhm.id = #{matchingId}
+    </select>
+
     <update id="changeMatchingCancel" parameterType="int">
     UPDATE bf_register_helper_matching
     SET matching_status = '현재 활동 X',
@@ -383,7 +402,21 @@
     </select>
 
     <select id="countWeekSchedulesBySemesterId" resultType="int">
-    SELECT COUNT(*) FROM week_schedule WHERE semester_id = #{semesterId}
+    SELECT COUNT(*) FROM bf_register_week_schedule WHERE semester_id = #{semesterId}
+    </select>
+
+    <select id="findHelperStatusByMatchingId" parameterType="int" resultType="map">
+    SELECT 
+        brws.*,
+        brhs.id AS check_id,
+        brhs.matching_id,
+        brhs.week_id,
+        brhs.present,
+        brhs.status_detail,
+        brhs.created_at
+    FROM bf_register_week_schedule brws
+    LEFT JOIN bf_register_helper_status brhs 
+        ON brhs.week_id = brws.id AND brhs.matching_id = #{matchingId}
     </select>
     
 

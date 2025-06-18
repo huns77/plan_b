@@ -38,6 +38,21 @@ public class LeFundingMyPageService {
             map.put("funding", funding);
             map.put("participantCount", participantCount);
             map.put("studentName", leStudentDto != null ? leStudentDto.getName() : "이름없음");
+             String category = funding.getCategory();
+             String categoryLabel;
+    switch (category) {
+        case "CURRICULUM":
+            categoryLabel = "교육"; break;
+        case "WELFARE":
+            categoryLabel = "복지/편의시설"; break;
+        case "SUPPORT":
+            categoryLabel = "장비/물품지원"; break;
+        case "ETC":
+            categoryLabel = "기타"; break;
+        default:
+            categoryLabel = "기타"; break;
+    }
+            map.put("categoryLabel", categoryLabel);
             resultList.add(map);
         }
         return resultList;
@@ -55,6 +70,21 @@ public class LeFundingMyPageService {
             map.put("funding", funding);
             map.put("participantCount", participantCount);
             map.put("studentName", leStudentDto != null ? leStudentDto.getName() : "이름없음");
+             String category = funding.getCategory();
+             String categoryLabel;
+    switch (category) {
+        case "CURRICULUM":
+            categoryLabel = "교육"; break;
+        case "WELFARE":
+            categoryLabel = "복지/편의시설"; break;
+        case "SUPPORT":
+            categoryLabel = "장비/물품지원"; break;
+        case "ETC":
+            categoryLabel = "기타"; break;
+        default:
+            categoryLabel = "기타"; break;
+    }
+            map.put("categoryLabel", categoryLabel);
             resultList.add(map);
         }
 

@@ -222,6 +222,12 @@ public class BarrierfreeRegisterServiceImpl {
         return barrierfreeRegisterSqlMapper.findMatchingInfoById(id);
     }
 
+    // 매칭 id로 장애학생, 도우미학생 정보만
+    public Map<String, Object> getMatchingDetailById(int matchingId){
+        return barrierfreeRegisterSqlMapper.findMatchingDetailById(matchingId);
+    }
+
+
     // 주차 등록을 위한 gpt와의 협업
 
     public void registerWeekSchedule(BfRegisterWeekScheduleDto dto) {
@@ -236,7 +242,7 @@ public class BarrierfreeRegisterServiceImpl {
 
     public void registerAllWeekSchedules(int semesterId) {
         LocalDate semesterStart = barrierfreeRegisterSqlMapper.selectSemesterStartDateById(semesterId);
-        int totalWeeks = 15; // 필요한 주차 수
+        int totalWeeks = 16; // 필요한 주차 수
 
         for (int i = 0; i < totalWeeks; i++) {
             BfRegisterWeekScheduleDto dto = new BfRegisterWeekScheduleDto();
@@ -246,6 +252,16 @@ public class BarrierfreeRegisterServiceImpl {
             dto.calculateWeekNum(semesterStart);
             barrierfreeRegisterSqlMapper.insertWeekSchedule(dto); 
         }
+    }
+
+    // 날짜 중복등록 방지용
+    public int countWeekSchedules(int semesterId){
+        return barrierfreeRegisterSqlMapper.countWeekSchedulesBySemesterId(semesterId);
+    }
+
+    // 매칭 페이지용 표
+    public List<Map<String, Object>> getHelperStatusByMatchingId(int matchingId){
+        return barrierfreeRegisterSqlMapper.findHelperStatusByMatchingId(matchingId);
     }
 
 

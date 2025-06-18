@@ -100,6 +100,16 @@ public interface BarrierfreeRegisterSqlMapper {
 
     public int countWeekSchedulesBySemesterId(@Param("semesterId") int semesterId);
 
+    public List<Map<String, Object>> findHelperStatusByMatchingId(@Param("matchingId") int matchingId);
+
+    public Map<String, Object> findMatchingDetailById(@Param("matchingId") int matchingId);
+
+
+
+}
+
+
+
 
     //     <select id="findHelperByFindStdId" parameterType="int">
     //     SELECT * FROM bf_register_helper_student WHERE find_std_id = #{findStdId} LIMIT 1
@@ -128,4 +138,4 @@ public interface BarrierfreeRegisterSqlMapper {
 
 
 
-}
+

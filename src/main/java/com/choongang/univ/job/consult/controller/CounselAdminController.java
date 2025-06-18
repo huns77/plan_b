@@ -136,4 +136,20 @@ public class CounselAdminController {
         System.out.println(journalDto);
         return "redirect:/job/consult/admin/logDetail?requestId=" + journalDto.getRequestId();
     }
+
+    @RequestMapping("adminDashboard")
+    public String adminDashboard(Model model){
+        Map<String, Object> statistics = new HashMap();
+        
+        //총 상담, 승인, 대기
+        statistics.put("totalConsultCount", adminConsultService.getTotalConsultCount());
+        statistics.put("approvedConsultCount", adminConsultService.getApprovedConsultCount());
+        statistics.put("waitingConsultCount", adminConsultService.getWaitingConsultCount());
+
+        //차트
+        statistics.put("counselTypeData", adminConsultService.getCOunselTypeData());
+
+        model.addAttribute("statistics", statistics);
+        return "job/consult/admin/adminDashboard";
+    }
 }
