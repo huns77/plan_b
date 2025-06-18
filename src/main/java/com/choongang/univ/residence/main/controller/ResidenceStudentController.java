@@ -1,7 +1,10 @@
 package com.choongang.univ.residence.main.controller;
 
 import java.util.List;
+import java.util.Map;
 
+import com.choongang.univ.portal.dto.StudentDto;
+import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -34,9 +37,11 @@ public class ResidenceStudentController {
     }
 
     @RequestMapping("residenceStudentReadBuildingPage")
-    public String residenceStudentReadBuildingPage() {
+    public String residenceStudentReadBuildingPage(Model model) {
 
         List<ResidenceBuildingDto> buildingList = residenceStudentService.getBuildings();
+
+        model.addAttribute("buildingList", buildingList);
 
 
         return "residence/student/residenceStudentReadBuildingPage";
@@ -82,7 +87,12 @@ public class ResidenceStudentController {
     }
 
     @RequestMapping("residenceStudentApplicationPage")
-    public String residenceStudentApplicationPage() {
+    public String residenceStudentApplicationPage(HttpSession session, Model model) {
+        StudentDto student = (StudentDto) session.getAttribute("studentLoginInfo");
+        List<Map<String,Object>> recruits = residenceStudentService.getRoomRecruits();
+
+        model.addAttribute("student", student);
+        model.addAttribute("recruits", recruits);
 
         return "residence/student/residenceStudentApplicationPage";
     }
