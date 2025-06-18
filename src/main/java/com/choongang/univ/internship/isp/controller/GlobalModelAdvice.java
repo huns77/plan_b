@@ -19,6 +19,7 @@ public class GlobalModelAdvice {
 
     @ModelAttribute("adminLoginInfo")
     public AdministrationDto adminLoginInfo(HttpSession session){
+         System.out.println("[GlobalAdvice] 세션 adminLoginInfo = " + session.getAttribute("adminLoginInfo"));
         return (AdministrationDto)session.getAttribute("adminLoginInfo");
     }
 

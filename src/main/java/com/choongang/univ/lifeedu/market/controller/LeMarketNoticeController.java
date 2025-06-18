@@ -119,7 +119,7 @@ public class LeMarketNoticeController {
         
         Map<String, Object> commentData = articleService.getComment(id);
         model.addAttribute("commentData", commentData);
-
+        
         return "lifeedu/market/updateCommentPage";
     }
 

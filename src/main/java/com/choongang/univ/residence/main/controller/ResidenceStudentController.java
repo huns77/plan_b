@@ -1,7 +1,12 @@
 package com.choongang.univ.residence.main.controller;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
+import com.choongang.univ.portal.dto.StudentDto;
+import com.choongang.univ.residence.main.dto.ResidenceApplicationCancelDto;
+import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -11,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import com.choongang.univ.residence.main.dto.ResidenceApplicationDto;
 import com.choongang.univ.residence.main.dto.ResidenceBuildingDto;
+import com.choongang.univ.residence.main.dto.ResidenceRoomDto;
 import com.choongang.univ.residence.main.dto.ResidenceSpaceDto;
 import com.choongang.univ.residence.main.service.ResidenceStudentServiceImpl;
 import com.choongang.univ.residence.main.service.ResidenceManageServiceImpl;
@@ -34,9 +40,32 @@ public class ResidenceStudentController {
     }
 
     @RequestMapping("residenceStudentReadBuildingPage")
-    public String residenceStudentReadBuildingPage() {
+    public String residenceStudentReadBuildingPage(Model model) {
 
         List<ResidenceBuildingDto> buildingList = residenceStudentService.getBuildings();
+        for(ResidenceBuildingDto building : buildingList){
+            int buildingId = building.getId();
+            List<ResidenceRoomDto> roomList = residenceManageServiceImpl.getAllRoomByBuildingId(buildingId);
+            int totalStudentByBuilding = 0;
+
+            for(ResidenceRoomDto room : roomList){
+                if(room.getRoomTypeId() == 2 | room.getRoomTypeId() == 5){
+                    totalStudentByBuilding += 1;
+                }
+                if(room.getRoomTypeId() == 3 | room.getRoomTypeId() == 6){
+                    totalStudentByBuilding += 2;
+                }
+                if(room.getRoomTypeId() == 4 | room.getRoomTypeId() == 7){
+                    totalStudentByBuilding += 4;
+                }
+                model.addAttribute("totalStudentByBuilding", totalStudentByBuilding);
+                
+            }
+
+
+        }
+        
+        model.addAttribute("buildingList", buildingList);
 
 
         return "residence/student/residenceStudentReadBuildingPage";
@@ -82,7 +111,12 @@ public class ResidenceStudentController {
     }
 
     @RequestMapping("residenceStudentApplicationPage")
-    public String residenceStudentApplicationPage() {
+    public String residenceStudentApplicationPage(HttpSession session, Model model) {
+        StudentDto student = (StudentDto) session.getAttribute("studentLoginInfo");
+        List<Map<String,Object>> recruits = residenceStudentService.getRoomRecruits(student.getId());
+
+        model.addAttribute("student", student);
+        model.addAttribute("recruits", recruits);
 
         return "residence/student/residenceStudentApplicationPage";
     }
@@ -94,14 +128,20 @@ public class ResidenceStudentController {
     }
 
     @RequestMapping("residenceStudentCancelApplicationPage")
-    public String residenceStudentApplicationCancelPage() {
+    public String residenceStudentApplicationCancelPage(HttpSession session, Model model) {
+        StudentDto student = (StudentDto) session.getAttribute("studentLoginInfo");
+        List<Map<String, Object>> apps = residenceStudentService.getCancelableApplications(student.getId());
+
+        model.addAttribute("student", student);
+        model.addAttribute("apps", apps);
+
         return "residence/student/residenceStudentCancelApplicationPage";
     }
 
     @RequestMapping("residenceStudentApplicationCancelProcess")
-    public String residenceStudentApplicationCancelProcess(@RequestParam("studentId") int studentId) {
+    public String residenceStudentApplicationCancelProcess(@ModelAttribute ResidenceApplicationCancelDto applicationCancelDto) {
+        residenceStudentService.doApplicationCancel(applicationCancelDto);
 
-        residenceManageServiceImpl.deleteApplication(studentId);
         return "redirect:/residence/student/residenceStudentMyPage";
     }
 

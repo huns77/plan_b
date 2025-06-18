@@ -3,13 +3,10 @@ package com.choongang.univ.residence.main.mapper;
 import java.util.List;
 import java.util.Map;
 
+import com.choongang.univ.portal.dto.StudentDto;
+import com.choongang.univ.residence.main.dto.*;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
-
-import com.choongang.univ.residence.main.dto.ResidenceApplicationDto;
-import com.choongang.univ.residence.main.dto.ResidenceBuildingDto;
-import com.choongang.univ.residence.main.dto.ResidenceRoomTypeDto;
-import com.choongang.univ.residence.main.dto.ResidenceSpaceDto;
 
 @Mapper
 public interface StudentSqlMapper {
@@ -24,4 +21,17 @@ public interface StudentSqlMapper {
 
     public void createApplication(ResidenceApplicationDto residenceApplicationDto);
 
+
+
+
+
+
+
+
+
+    public List<Map<String, Object>> findAllRoomRecruits(int studentId);
+
+    public List<Map<String, Object>> findAllCancelableApplications(int studentId);
+
+    public void createApplicationCancel(ResidenceApplicationCancelDto applicationCancel);
 }

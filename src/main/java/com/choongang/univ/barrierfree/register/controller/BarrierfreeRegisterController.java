@@ -1,15 +1,18 @@
 package com.choongang.univ.barrierfree.register.controller;
 
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.choongang.univ.barrierfree.register.dto.BfRegisterAskHelperDto;
@@ -18,6 +21,7 @@ import com.choongang.univ.barrierfree.register.dto.BfRegisterDisabilityStudentDt
 import com.choongang.univ.barrierfree.register.dto.BfRegisterHelperMatchingDto;
 import com.choongang.univ.barrierfree.register.dto.BfRegisterHelperStudentDto;
 import com.choongang.univ.barrierfree.register.dto.BfRegisterMatchingInfoDto;
+import com.choongang.univ.barrierfree.register.dto.BfRegisterWeekScheduleDto;
 import com.choongang.univ.barrierfree.register.service.BarrierfreeRegisterServiceImpl;
 import com.choongang.univ.portal.dto.SemesterDto;
 import com.choongang.univ.portal.dto.StudentDto;
@@ -35,7 +39,7 @@ public class BarrierfreeRegisterController {
     // 실험용?
     @RequestMapping("barrierFreeCompletePage")
     public String barrierFreeCompletePage(){
-        return "barrierFree/register/barrierFreeCompletePage";
+        return "barrierrFee/register/barrierFreeCompletePage";
     }
 
     // 등록 페이지
@@ -336,6 +340,15 @@ public class BarrierfreeRegisterController {
         model.addAttribute("blackList", blackList);
 
         return "barrierFree/register/barrierFreeAdminHelperBlackPage";
+    }
+
+
+    @RequestMapping("registerWeekSchedulePage")
+    public String registerWeekSchedulePage(Model model) {
+        SemesterDto nextSemester = barrierfreeRegisterService.getNextSemester();
+        barrierfreeRegisterService.registerAllWeekSchedules(nextSemester.getId());
+        model.addAttribute("message", "주차 등록 완료!");
+        return "barrierFree/register/barrierFreeAdminRegisterWeekSchedulePage"; // 이 HTML 만들어두면 됨
     }
 
 

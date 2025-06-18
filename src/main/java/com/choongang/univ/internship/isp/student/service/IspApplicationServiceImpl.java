@@ -123,4 +123,22 @@ public class IspApplicationServiceImpl {
 
 
 
+
+    // 중복신청 방지
+    public int countApplications(int studentId, int recruitId){
+        return ispApplicationSqlMapper.countApplicationsByStudentIdAndRecruitId(studentId, recruitId);
+    }
+
+    // 신청서 삭제
+    public void deleteStudentApplication(int studentApplicationId){
+        ispApplicationSqlMapper.deleteStudentApplicationByStudentApplicationId(studentApplicationId);
+    }
+
+
+
+
+
+
+
+
 }

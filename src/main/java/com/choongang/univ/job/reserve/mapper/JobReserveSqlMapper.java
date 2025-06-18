@@ -9,6 +9,7 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 import com.choongang.univ.job.reserve.dto.JobBuildingDto;
+import com.choongang.univ.job.reserve.dto.JobLectureReserveDto;
 import com.choongang.univ.job.reserve.dto.JobRoomDto;
 
 @Mapper
@@ -31,5 +32,8 @@ public interface JobReserveSqlMapper {
 
     // 강의실의 상세이미지
     public List<String> getImgLink(int roomId);
+
+    // 강의실 예약 등록
+    public void lectureReserve(JobLectureReserveDto jobLectureReserveDto);
 
 }

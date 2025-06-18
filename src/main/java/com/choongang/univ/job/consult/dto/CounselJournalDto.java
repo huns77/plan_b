@@ -7,7 +7,8 @@ import lombok.Data;
 @Data
 public class CounselJournalDto {
     private int id;
-    private int counselRequestId;
+    private int requestId;
+    // private int counselRequestId;
     private int recommendLinkCategoryId;
     private String counselSummary;
     private String counselMemo;

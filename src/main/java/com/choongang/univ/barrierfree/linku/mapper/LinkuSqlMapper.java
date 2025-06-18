@@ -121,6 +121,8 @@ public interface LinkuSqlMapper {
 
     public void insertLinkuFileArticle(LinkuFileArticleDto fileArticleDto);
 
+    public List<LinkuFileArticleDto> selectAllLinkuPictures();
+
     public List<LinkuFileArticleDto> getLinkuFileArticleByArticleId(int articleId);
 
     
