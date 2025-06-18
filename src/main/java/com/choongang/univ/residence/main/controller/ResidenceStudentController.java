@@ -45,6 +45,7 @@ public class ResidenceStudentController {
     public String residenceStudentReadBuildingPage(Model model) {
 
         List<ResidenceBuildingDto> buildingList = residenceStudentService.getBuildings();
+
         for(ResidenceBuildingDto building : buildingList){
             int buildingId = building.getId();
             List<ResidenceRoomDto> roomList = residenceStudentService.getAllRoomsByBuildingId(buildingId);
