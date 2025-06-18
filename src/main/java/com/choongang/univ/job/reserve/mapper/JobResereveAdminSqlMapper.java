@@ -7,11 +7,13 @@ import org.apache.ibatis.annotations.Mapper;
 
 import com.choongang.univ.job.reserve.dto.JobBuildingDto;
 import com.choongang.univ.job.reserve.dto.JobCollegeDto;
+import com.choongang.univ.job.reserve.dto.JobLectureReserveDto;
 import com.choongang.univ.job.reserve.dto.JobRoomDto;
 import com.choongang.univ.job.reserve.dto.JobRoomImageDto;
 
 @Mapper
 public interface JobResereveAdminSqlMapper {
+    /* 강의실 관련 */
 
     // 단과대 카테고리 가져오기
     public List<JobCollegeDto> findAllColleges();
@@ -42,6 +44,24 @@ public interface JobResereveAdminSqlMapper {
 
     // 타임리프로 가져올 기본 강의실 정보
     public List<Map<String,Object>> roomListAndBuildingName();
+
+    // 강의실 정보 가져오기
+    public JobRoomDto getRoomDto(int id);
+
+    // 건물정보기반 단과대 찾기
+    public int getCollegeId(int id);
+
+    // 강의실정보 수정
+    public void updateRoomDto(JobRoomDto jobRoomDto);
+
+    /* 예약 관련 */ 
+    
+    // 예약자 전체조회
+    public List<JobLectureReserveDto> selectAllReservation();
+
+    // 예약 취소 - 예약번호로
+    public void cancelReservation(int id);
+
 }
 
 

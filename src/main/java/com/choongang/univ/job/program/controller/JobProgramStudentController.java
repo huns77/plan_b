@@ -85,6 +85,11 @@ public class JobProgramStudentController {
         Map<String, Object> program = jobProgramStudentService.getProgramDetailByProgramId(programId);
         List<String> detailImages = jobProgramStudentService.getProgramDetailImagesByProgramId(programId);
 
+        if (program == null) {
+            model.addAttribute("errorMessage", "해당 프로그램 정보를 찾을 수 없습니다.");
+            return "job/program/student/showStudentProgramListPage"; // 또는 오류 페이지
+        }
+
         // 학과 및 학년명 세팅
         String departmentNames = program.get("departmentNames") != null ? program.get("departmentNames").toString() : "";
         String gradeLevelNames = program.get("gradeLevels") != null ? program.get("gradeLevels").toString() : "";
@@ -117,6 +122,9 @@ public class JobProgramStudentController {
         model.addAttribute("loginUser", session.getAttribute("loginUser"));
 
         System.out.println("프로그램 상세정보: " + program);
+
+        System.out.println("✅ 요청된 programId: " + programId);
+        System.out.println("✅ 조회된 program: " + program);
 
         return "job/program/student/showStudentProgramDetailPage";
     }

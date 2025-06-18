@@ -350,6 +350,7 @@
     
                         // // 닫기 버튼 이벤트
                         tmpl.querySelector(".closeBtn").addEventListener("click", (e) => closeCounsel(e.currentTarget));
+                        tmpl.querySelector(".completeBtn").addEventListener("click", (e) => completeCounsel(e.currentTarget));
                         tmpl.querySelector(".alterBtn").addEventListener("click",(e) => alterCounsellProcess(e.currentTarget));
                         
                         // 장소 select 채우기
@@ -362,6 +363,8 @@
                     listWrap.appendChild(group);
                 });
         }
+
+     
 
         function renderSeminarList(selectElement, studentId) {
             fetch(`/api/internship/counsel/admin/findSeminarList?studentId=${studentId}`)
@@ -406,6 +409,33 @@
             bsCollapse.hide();
         }
         setTimeout(() => renderCounsel(), 300); // 0.3초 후 다시 렌더링
+        }
+
+        function completeCounsel(btn){
+            const container = btn.closest(".accordion-item1");
+            document.getElementById("result").value = "";
+            const counselId = container.querySelector(".counselId").value;
+            const completeModal = bootstrap.Modal.getOrCreateInstance("#completeModal");
+            completeModal.show();
+            const conformBtn1 = document.getElementById("conformBtn1");
+            conformBtn1.addEventListener("click",()=>{
+               const result = document.getElementById("result").value
+                registerResult(counselId,result);
+            })
+        }
+
+        function registerResult(counselId,result){
+            fetch("/api/internship/counsel/admin/registerResultProcess",{
+                method:"POST",
+                headers:{
+                    "content-Type":"application/x-www-form-urlencoded"
+                },body:`counselId=${counselId}&result=${result}`
+            }).then(response => response.json())
+            .then(json=>{
+                const completeModal = bootstrap.Modal.getOrCreateInstance("#completeModal");
+                completeModal.hide();
+                renderCounsel();
+            });
         }
 
         function alterCounsellProcess(btn){
@@ -642,7 +672,7 @@
                             
                                                 </div>
                                                 <div class="col-2  text-end pb-4 pt-3">
-                                                    <button  class="btn w-100 btnHover" style=" background-color: #002453; color: white;" >저장</button>
+                                                    <button  class="btn w-100 btnHover" style=" background-color: #000000; color: white;" >저장</button>
                                                 </div>
                                             </div>
                                         </div>
@@ -657,7 +687,7 @@
                                             <div class="col pb-2">
                                                 <div class="row ">
                                                     <div class=" pt-3 col text-end p-0 ">
-                                                        <a href="/internship/counsel/admin/registerCounselPage" class=" btn btn-primary" style="border: none; background-color: rgb(17, 18, 90)">상담추가</a>
+                                                        <a href="/internship/counsel/admin/registerCounselPage" class=" btn btn-primary" style="border: none; background-color: rgb(0, 0, 0)">상담추가</a>
                                                     </div>
                                                 </div>
                                             </div>
@@ -835,14 +865,16 @@
                                     </div>
                                 </div>
                                 
-                                <div class="row p-0 m-0 pt-3 pb-3 justify-content-end ">
-                                    
+                                <div class="row m-0 pt-3 pb-3 justify-content-end ">
+                                     <div class="col-auto pe-1 m-0 ">
+                                        <div class="btn btn-primary completeBtn" style="border: none; background-color: rgb(0, 0, 0)">후기작성</div>
+                                    </div>
                                        
                                     <div class="col-auto p-0 m-0 ">
-                                        <div class="btn btn-primary alterBtn" style="border: none; background-color: rgb(17, 18, 90)">상담변경</div>
+                                        <div class="btn btn-primary alterBtn" style="border: none; background-color: rgb(0, 0, 0)">상담변경</div>
                                     </div>
-                                    <div class="col-auto ps-2 p-0 m-0 pe-3">
-                                        <div class="btn btn-primary  closeBtn" style="border: none; background-color: rgb(17, 18, 90)">닫기</div>
+                                    <div class="col-auto ps-1 p-0 m-0 pe-3">
+                                        <div class="btn btn-primary  closeBtn" style="border: none; background-color: rgb(0, 0, 0)">닫기</div>
                                     </div>
                             
                                     
@@ -907,6 +939,33 @@
                 <div class="modal-footer">
                     <button type="button" class="btn btn-primary " id="conformBtn" style="border: none; background-color: rgb(17, 18, 90)">확정</button>
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" style="border: none; background-color: rgb(17, 18, 90)">닫기</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="modal fade" id="completeModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered modal-lg">
+              <div class="modal-content ">
+                <div class="modal-body">
+                  
+                    <div class="row">
+                        <div class="col fs-5 fw-bold pb-4">
+                            상담 결과 작성
+                        </div>
+                    </div>
+                    
+                    <div class="row pb-3 ">
+                            <div class="col ps-0">
+                                <textarea  class="form-control" style="height: 10em;" id="result"></textarea>
+                            </div>
+                    </div>
+
+                  
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary " id="conformBtn1" style="border: none; background-color: rgb(0, 0, 0)">완료</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" style="border: none; background-color: rgb(0, 0, 0)">닫기</button>
                 </div>
               </div>
             </div>

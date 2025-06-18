@@ -4,8 +4,11 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -66,9 +69,21 @@ public class BarrierfreeNoticeServiceImpl {
         return noticeDtoList;
     }
 
-    public List<BarrierfreeNoticeDto> getTopNotices() {
-        List<BarrierfreeNoticeDto> topNotices = noticeSqlMapper.findTopNotices();
-        return topNotices;
+    public List<Map<String, Object>> getTopNotices() {
+        List<Map<String, Object>> result = new ArrayList<>();
+
+        List<BarrierfreeNoticeDto> topNoticesDto = noticeSqlMapper.findTopNotices();
+        
+        for (BarrierfreeNoticeDto topNotice : topNoticesDto) {
+            List<NoticeAttachmentDto> attachments = noticeSqlMapper.selectAttachmentsByNoticeId(topNotice.getId());
+
+            Map<String, Object> noticeWithAttachments = new HashMap<>();
+            noticeWithAttachments.put("notice", topNotice);
+            noticeWithAttachments.put("attachments", attachments);
+
+            result.add(noticeWithAttachments); // List에 추가
+        }
+        return result;
     }
 
     // 총 개수 계산 + 검색 조건
@@ -119,6 +134,10 @@ public class BarrierfreeNoticeServiceImpl {
 
     public void saveAttachment(NoticeAttachmentDto attachmentDto) {
         noticeSqlMapper.insertNoticeAttachment(attachmentDto); // 매퍼 호출
+    }
+
+    public List<NoticeAttachmentDto> getNoticeAttachments(int noticeId) {
+        return noticeSqlMapper.findNoticeAttachmentsByNoticeId(noticeId);
     }
 
 }

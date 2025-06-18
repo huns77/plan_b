@@ -2,13 +2,12 @@ package com.choongang.univ.barrierfree.community.admin;
 
 import org.springframework.stereotype.Controller;
 
-import java.io.IOException;
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,10 +15,9 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpHeaders;
-import org.springframework.http.MediaType;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -52,28 +50,41 @@ public class BarrierfreeNoticeManagement {
         // 관리자 로그인 정보 확인
         AdministrationDto administrationDto = (AdministrationDto) session.getAttribute("adminLoginInfo");
         if (administrationDto == null) {
-            // 관리자 로그인 정보가 없다면 로그인 페이지로 리다이렉트
             return "redirect:/portal/adminLoginPage"; // 관리자 로그인 페이지로 리다이렉트
         }
 
         int pageSize = 10;
         int offset = (page - 1) * pageSize;
 
-        // 상단 고정 게시글 5개 가져오기
-        List<BarrierfreeNoticeDto> topNotices = noticeService.getTopNotices();
+        // 상단 고정 게시글 가져오기
+        List<Map<String, Object>> topNotices = noticeService.getTopNotices();
 
-        // 상단 고정 게시글 5개만 추출
-        List<BarrierfreeNoticeDto> topNoticesLimit5 = topNotices.stream()
+        // 상단 고정 게시글에 첨부파일 정보 추가
+        List<Map<String, Object>> topNoticesWithAttachments = new ArrayList<>();
+        for (Map<String, Object> notice : topNotices) {
+            BarrierfreeNoticeDto noticeDto = (BarrierfreeNoticeDto) notice.get("notice");
 
-                .collect(Collectors.toList());
+            List<NoticeAttachmentDto> attachments = noticeService.getNoticeAttachments(noticeDto.getId());
 
-        // 나머지 상단 고정 게시글 (5개를 제외한 나머지)
-        List<BarrierfreeNoticeDto> remainingTopNotices = topNotices.stream()
-                .skip(5)
-                .collect(Collectors.toList());
+            Map<String, Object> noticeAttachments = new HashMap<>();
+            noticeAttachments.put("notice", noticeDto);
+            noticeAttachments.put("attachments", attachments);
+
+            topNoticesWithAttachments.add(noticeAttachments);
+        }
 
         // 일반 게시글 가져오기
         List<BarrierfreeNoticeDto> noticeList = noticeService.getNoticeList(offset, pageSize, searchOption, searchWord);
+
+        // 첨부파일 정보 추가
+        List<Map<String, Object>> attachmentsList = new ArrayList<>();
+        for (BarrierfreeNoticeDto notice : noticeList) {
+            List<NoticeAttachmentDto> attachments = noticeService.getNoticeAttachments(notice.getId());
+            Map<String, Object> noticeAttachments = new HashMap<>();
+            noticeAttachments.put("notice", notice);
+            noticeAttachments.put("attachments", attachments);
+            attachmentsList.add(noticeAttachments);
+        }
 
         int totalCount = noticeService.getNoticeTotalCount(searchOption, searchWord);
         int lastPage = (int) Math.ceil(totalCount / 10.0);
@@ -86,10 +97,9 @@ public class BarrierfreeNoticeManagement {
             endPage = 1;
 
         // 모델에 데이터 추가
-        model.addAttribute("topNoticeList", topNoticesLimit5); // 상단 고정 5개 게시글
-        model.addAttribute("remainingTopNotices", remainingTopNotices); // 나머지 상단 고정 게시글
-        model.addAttribute("noticeList", noticeList); // 일반 게시글
-
+        model.addAttribute("topNoticeList", topNoticesWithAttachments); // 상단 고정 게시글 첨부파일 포함
+        model.addAttribute("noticeList", noticeList);
+        model.addAttribute("attachmentsList", attachmentsList); // 일반 게시글 첨부파일 목록
         model.addAttribute("totalCount", totalCount);
         model.addAttribute("currentPage", page);
         model.addAttribute("startPage", startPage);
@@ -114,61 +124,60 @@ public class BarrierfreeNoticeManagement {
         return "barrierfree/community/admin/writeNotice";
     }
 
-@RequestMapping("writeNoticeProcess")
-public String writeNoticeProcess(
-        HttpSession session,
-        @ModelAttribute BarrierfreeNoticeDto params,
-        @RequestParam("uploadFiles") List<MultipartFile> uploadFiles,
-        @RequestParam(value = "isTopNotice", defaultValue = "0") int isTopNotice) { // defaultValue를 사용하여 체크되지 않았을 때
-                                                                                    // 0으로 설정
+    @RequestMapping("writeNoticeProcess")
+    public String writeNoticeProcess(
+            HttpSession session,
+            @ModelAttribute BarrierfreeNoticeDto params,
+            @RequestParam("uploadFiles") List<MultipartFile> uploadFiles,
+            @RequestParam(value = "isTopNotice", defaultValue = "0") int isTopNotice) { // defaultValue를 사용하여 체크되지 않았을 때
+                                                                                        // 0으로 설정
 
-    // 관리자 정보 가져오기
-    AdministrationDto administrationDto = (AdministrationDto) session.getAttribute("adminLoginInfo");
-    params.setAdminId(administrationDto.getId());
+        // 관리자 정보 가져오기
+        AdministrationDto administrationDto = (AdministrationDto) session.getAttribute("adminLoginInfo");
+        params.setAdminId(administrationDto.getId());
 
-    // isTopNotice 값 설정 (1 또는 0)
-    params.setIsTopNotice(isTopNotice);
+        // isTopNotice 값 설정 (1 또는 0)
+        params.setIsTopNotice(isTopNotice);
 
-    try {
-        List<String> filePaths = new ArrayList<>(); // 첨부파일 경로 저장 리스트
+        try {
+            List<String> filePaths = new ArrayList<>(); // 첨부파일 경로 저장 리스트
 
-        // 여러 파일 처리
-        if (uploadFiles != null && !uploadFiles.isEmpty()) {
-            for (MultipartFile multipartFile : uploadFiles) {
-                if (multipartFile.isEmpty())
-                    continue;
+            // 여러 파일 처리
+            if (uploadFiles != null && !uploadFiles.isEmpty()) {
+                for (MultipartFile multipartFile : uploadFiles) {
+                    if (multipartFile.isEmpty())
+                        continue;
 
-                // 1. 파일 저장
-                String savedFileName = noticeService.makeFileLocation(multipartFile.getBytes(),
-                        multipartFile.getOriginalFilename());
+                    // 1. 파일 저장
+                    String savedFileName = noticeService.makeFileLocation(multipartFile.getBytes(),
+                            multipartFile.getOriginalFilename());
 
-                // 2. 경로를 리스트에 추가
-                filePaths.add(savedFileName);
+                    // 2. 경로를 리스트에 추가
+                    filePaths.add(savedFileName);
+                }
             }
+
+            // 4. 공지사항 등록 (이제 여기서 ID가 생성됨)
+            noticeService.writeNotice(params);
+
+            System.out.println("공지사항 ID: " + params.getId()); // ID 값 확인
+
+            // 3. 첨부파일 경로들을 DB에 저장
+            for (String filePath : filePaths) {
+                NoticeAttachmentDto attachmentDto = new NoticeAttachmentDto();
+                attachmentDto.setNoticeId(params.getId()); // 공지사항 ID
+                attachmentDto.setFilePath(filePath); // 파일 경로
+                attachmentDto.setFileName(filePath.substring(filePath.lastIndexOf("/") + 1)); // 파일명만 저장
+
+                noticeService.saveAttachment(attachmentDto);
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
         }
 
-        // 4. 공지사항 등록 (이제 여기서 ID가 생성됨)
-        noticeService.writeNotice(params);
-
-        System.out.println("공지사항 ID: " + params.getId()); // ID 값 확인
-
-        // 3. 첨부파일 경로들을 DB에 저장
-        for (String filePath : filePaths) {
-            NoticeAttachmentDto attachmentDto = new NoticeAttachmentDto();
-            attachmentDto.setNoticeId(params.getId()); // 공지사항 ID
-            attachmentDto.setFilePath(filePath); // 파일 경로
-            attachmentDto.setFileName(filePath.substring(filePath.lastIndexOf("/") + 1)); // 파일명만 저장
-
-            noticeService.saveAttachment(attachmentDto);
-        }
-
-    } catch (Exception e) {
-        e.printStackTrace();
+        return "redirect:/admin/barrierFree/noticeManagement";
     }
-
-    return "redirect:/admin/barrierFree/noticeManagement";
-}
-
 
     @RequestMapping("readNotice")
     public String readNotice(Model model, @RequestParam("id") int id) {
@@ -214,20 +223,33 @@ public String writeNoticeProcess(
         return "redirect:/admin/barrierFree/readNotice?id=" + params.getId();
     }
 
-    @GetMapping("downloadNoticeFile")
-    public ResponseEntity<Resource> downloadNoticeFile(
-            @RequestParam("filePath") String filePath,
-            @RequestParam("fileName") String fileName) throws IOException {
+    @RequestMapping("downloadNoticeFile")
+    public ResponseEntity<Resource> downloadNoticeFile(@RequestParam("filePath") String filePath) {
+        try {
+            // 전체 경로를 만들기 위해 fileRootPath를 포함
+            String absolutePath = fileRootPath + "/notice/" + filePath; // 이 부분을 절대 경로로 수정
 
-        Path path = Paths.get(fileRootPath + "/" + filePath);
-        Resource resource = new FileSystemResource(path);
+            // 파일 경로 설정
+            Path path = Paths.get(absolutePath); // 전체 절대 경로 사용
 
-        String encodedName = URLEncoder.encode(fileName, StandardCharsets.UTF_8);
+            System.out.println("Download file path: " + absolutePath); // 경로 확인용 로그
 
-        return ResponseEntity.ok()
-                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + encodedName + "\"")
-                .contentType(MediaType.APPLICATION_OCTET_STREAM)
-                .body(resource);
+            // Resource 객체로 파일 읽기
+            Resource resource = new FileSystemResource(path);
+
+            if (resource.exists()) {
+                // 파일을 다운로드할 때는 Content-Disposition 헤더를 설정해 줍니다.
+                return ResponseEntity.ok()
+                        .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=" + resource.getFilename())
+                        .body(resource);
+            } else {
+                System.out.println("File not found at: " + absolutePath); // 파일 미존재 로그
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
     }
 
 }

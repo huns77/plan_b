@@ -12,6 +12,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.choongang.univ.job.program.dto.JobProgramAttendanceDetailDto;
 import com.choongang.univ.job.program.dto.JobProgramAttendanceDto;
+import com.choongang.univ.job.program.dto.JobProgramAttendanceFormDto;
 import com.choongang.univ.job.program.dto.JobProgramAttendanceStatusCodeDto;
 import com.choongang.univ.job.program.dto.JobProgramCategoryDto;
 import com.choongang.univ.job.program.dto.JobProgramDailyLecturePlanDto;
@@ -275,18 +276,19 @@ public class JobProgramAdminServiceImpl {
     }
 
 
-    // 출석 저장용
-    public void saveAttendance(List<JobProgramAttendanceDto> attendanceList) {
-        for (JobProgramAttendanceDto dto : attendanceList) {
-            JobProgramAttendanceDto existing = jobProgramAdminMapper.findExistingAttendance(dto.getStudentId(), dto.getDailyLectureId());
+    // // 출석 저장용
+    // public void saveAttendance(JobProgramAttendanceFormDto jobProgramAttendanceFormDto) {
+    //     int programId = jobProgramAttendanceFormDto.getProgramId();
 
-            if (existing == null) {
-                jobProgramAdminMapper.insertAttendance(dto); // 신규 출석 데이터 삽입
-            } else {
-                jobProgramAdminMapper.updateAttendance(dto); // 기존 출석 데이터 수정
-            }
-        }
-    }
+    //     // 기존 출석 기록 삭제
+    //     jobProgramAdminMapper.deleteAttendanceByProgramId(programId);
+
+    //     // 새 출석 기록 삽입
+    //     for (JobProgramAttendanceDto dto : jobProgramAttendanceFormDto.getAttendanceList()) {
+    //         dto.setProgramId(programId);  // 누락 방지
+    //         jobProgramAdminMapper.insertAttendance(dto);
+    //     }
+    // }
 
 
 
