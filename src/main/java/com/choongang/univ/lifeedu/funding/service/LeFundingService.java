@@ -30,10 +30,9 @@ public class LeFundingService {
     private LeFundingMapper leFundingMapper;
     @Autowired
     private LeFundingParticipantMapper leFundingParticipantMapper;
-
     @Autowired
     private LeFundingImageMapper leFundingImageMapper;
-    
+
     @Autowired
     @Qualifier("fileRootPath")
     private String fileRootPath;
@@ -50,6 +49,26 @@ public class LeFundingService {
             map.put("funding", funding);
             map.put("participantCount", participantCount);
             map.put("studentName", leStudentDto != null ? leStudentDto.getName() : "이름없음");
+            String category = funding.getCategory();
+            String categoryLabel;
+            switch (category) {
+                case "CURRICULUM":
+                    categoryLabel = "교육";
+                    break;
+                case "WELFARE":
+                    categoryLabel = "복지/편의시설";
+                    break;
+                case "SUPPORT":
+                    categoryLabel = "장비/물품지원";
+                    break;
+                case "ETC":
+                    categoryLabel = "기타";
+                    break;
+                default:
+                    categoryLabel = "기타";
+                    break;
+            }
+            map.put("categoryLabel", categoryLabel);
             resultList.add(map);
         }
         return resultList;
@@ -67,6 +86,26 @@ public class LeFundingService {
             map.put("funding", funding);
             map.put("participantCount", participantCount);
             map.put("studentName", leStudentDto != null ? leStudentDto.getName() : "이름없음");
+            String category = funding.getCategory();
+            String categoryLabel;
+            switch (category) {
+                case "CURRICULUM":
+                    categoryLabel = "교육";
+                    break;
+                case "WELFARE":
+                    categoryLabel = "복지/편의시설";
+                    break;
+                case "SUPPORT":
+                    categoryLabel = "장비/물품지원";
+                    break;
+                case "ETC":
+                    categoryLabel = "기타";
+                    break;
+                default:
+                    categoryLabel = "기타";
+                    break;
+            }
+            map.put("categoryLabel", categoryLabel);
             resultList.add(map);
         }
         return resultList;
@@ -84,6 +123,26 @@ public class LeFundingService {
             map.put("funding", funding);
             map.put("participantCount", participantCount);
             map.put("studentName", leStudentDto != null ? leStudentDto.getName() : "이름없음");
+            String category = funding.getCategory();
+            String categoryLabel;
+            switch (category) {
+                case "CURRICULUM":
+                    categoryLabel = "교육";
+                    break;
+                case "WELFARE":
+                    categoryLabel = "복지/편의시설";
+                    break;
+                case "SUPPORT":
+                    categoryLabel = "장비/물품지원";
+                    break;
+                case "ETC":
+                    categoryLabel = "기타";
+                    break;
+                default:
+                    categoryLabel = "기타";
+                    break;
+            }
+            map.put("categoryLabel", categoryLabel);
             resultList.add(map);
         }
         return resultList;
@@ -106,6 +165,26 @@ public class LeFundingService {
             map.put("funding", funding);
             map.put("participantCount", participantCount);
             map.put("studentName", leStudentDto != null ? leStudentDto.getName() : "이름없음");
+            String category = funding.getCategory();
+            String categoryLabel;
+            switch (category) {
+                case "CURRICULUM":
+                    categoryLabel = "교육";
+                    break;
+                case "WELFARE":
+                    categoryLabel = "복지/편의시설";
+                    break;
+                case "SUPPORT":
+                    categoryLabel = "장비/물품지원";
+                    break;
+                case "ETC":
+                    categoryLabel = "기타";
+                    break;
+                default:
+                    categoryLabel = "기타";
+                    break;
+            }
+            map.put("categoryLabel", categoryLabel);
             resultList.add(map);
         }
         return resultList;
@@ -128,11 +207,16 @@ public class LeFundingService {
         LeFundingDto funding = leFundingMapper.selectFundingDetailById(fundingId);
         String category = funding.getCategory();
         switch (category) {
-            case "CURRICULUM": return "교육";
-            case "WELFARE": return "복지/편의시설";
-            case "SUPPORT": return "장비/물품지원";
-            case "ETC": return "기타";
-            default: return "기타";
+            case "CURRICULUM":
+                return "교육";
+            case "WELFARE":
+                return "복지/편의시설";
+            case "SUPPORT":
+                return "장비/물품지원";
+            case "ETC":
+                return "기타";
+            default:
+                return "기타";
         }
     }
 
@@ -141,9 +225,9 @@ public class LeFundingService {
         // (2) 썸네일 저장
         if (thumbnailFile != null && !thumbnailFile.isEmpty()) {
             String orig = thumbnailFile.getOriginalFilename();
-            String ext  = orig != null && orig.contains(".")
-                        ? orig.substring(orig.lastIndexOf('.'))
-                        : "";
+            String ext = orig != null && orig.contains(".")
+                    ? orig.substring(orig.lastIndexOf('.'))
+                    : "";
             String savedName = UUID.randomUUID().toString() + ext;
             Path thumbDir = Paths.get(fileRootPath, "funding", "thumb");
             Path thumbPath = thumbDir.resolve(savedName);
@@ -158,7 +242,7 @@ public class LeFundingService {
         }
 
         // (3) 펀딩 기본 정보 INSERT
-        //     MyBatis 설정(useGeneratedKeys=true) 으로 dto.id에 PK가 채워집니다.
+        // MyBatis 설정(useGeneratedKeys=true) 으로 dto.id에 PK가 채워집니다.
         leFundingMapper.insertFunding(dto);
         int fundingId = dto.getId();
 
@@ -171,12 +255,13 @@ public class LeFundingService {
                 throw new RuntimeException("이미지 디렉터리 생성 실패", e);
             }
             for (MultipartFile mf : images) {
-                if (mf == null || mf.isEmpty()) continue;
+                if (mf == null || mf.isEmpty())
+                    continue;
 
                 String orig = mf.getOriginalFilename();
-                String ext  = orig != null && orig.contains(".")
-                            ? orig.substring(orig.lastIndexOf('.'))
-                            : "";
+                String ext = orig != null && orig.contains(".")
+                        ? orig.substring(orig.lastIndexOf('.'))
+                        : "";
                 String savedName = UUID.randomUUID().toString() + ext;
                 Path target = imgDir.resolve(savedName);
                 try {
@@ -196,10 +281,14 @@ public class LeFundingService {
         }
     }
 
-    //펀딩 삭제
+    // 펀딩 삭제
     public void cancelParticipation(int fundingId, int studentId) {
-    leFundingParticipantMapper.deleteParticipation(fundingId, studentId);
-}
-    
+        leFundingParticipantMapper.deleteParticipation(fundingId, studentId);
+    }
+
+    // 펀딩 이미지 불러오기
+    public List<LeFundingImageDto> getFundingImagesByFundingId(int fundingId) {
+        return leFundingImageMapper.selectFundingImagesByFundingId(fundingId);
+    }
 
 }
