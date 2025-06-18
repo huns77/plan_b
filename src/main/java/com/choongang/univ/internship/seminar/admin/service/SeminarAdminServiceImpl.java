@@ -1,5 +1,6 @@
 package com.choongang.univ.internship.seminar.admin.service;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -45,4 +46,13 @@ public class SeminarAdminServiceImpl {
     public List<InternshipSeminarDto> searchoffSetSeminar(String keyWord){
         return seminarAdminSqlMapper.searchoffSetSeminar(keyWord);
     }
+
+    public List<Map<String,Object>> updateApprovalList(){
+        return seminarAdminSqlMapper.updateApprovalList();
+    }
+
+    public Map<String,Object> selectSeminarComparison(int tempId){
+        return seminarAdminSqlMapper.selectSeminarComparison(tempId);
+    }
+
 }

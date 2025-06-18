@@ -239,9 +239,9 @@
                                     </div>
                                 </div>
                                 <!-- 신청서 내용(form 시작) -->
-                                <form action="/internship/isp/student/updateStudentApplicationProcess" method="post" th:each="application : ${studentApplicationData}">
+                                <form action="/internship/isp/student/updateStudentApplicationProcess" method="post">
                                     <div class="row">
-                                        <div class="col">
+                                        <div class="col" th:each="info : ${studentApplicationData}">
                                             <div class="row">
                                                 <div class="col mt-3">
                                                     <h5>신청서 제목</h5>
@@ -249,7 +249,7 @@
                                             </div>
                                             <div class="row">
                                                 <div class="col mb-5">
-                                                    <input type="text" name="ispStudentApplicationDto.title" th:value="${application.title}" class="form-control" style="border-radius: 0;">
+                                                    <input type="text" name="ispStudentApplicationDto.title" th:value="${info.ispStudentApplicationDto.title}" class="form-control" style="border-radius: 0;">
                                                 </div>
                                             </div>
 
@@ -329,37 +329,30 @@
                                                 </div>
                                             </div>
                                             <div id="language-container">
-                                                <!-- <div class="row">
-                                                    <div class="col mb-5">
-                                                        <div class="row">
-                                                            <div class="col-auto">
-                                                                <label for="languageSelect" class="form-label">언어</label>
-                                                                <select class="form-select" id="languageSelect" name="languageName" style="border-radius: 0;">
-                                                                    <option selected disabled>언어를 선택하세요</option>
-                                                                    <option value="한국어">한국어</option>
-                                                                    <option value="영어">영어</option>
-                                                                    <option value="중국어">중국어</option>
-                                                                    <option value="일본어">일본어</option>
-                                                                    <option value="불어">불어</option>
-                                                                    <option value="독일어">독일어</option>
-                                                                    <option value="기타">기타</option>
-                                                                </select>
-                                                            </div>
-                                                            <div class="col-3">
-                                                                <label class="form-label">시험명</label>
-                                                                <input type="text" class="form-control" name="examName" style="border-radius: 0;" placeholder="언어 선택 후 입력">
-                                                            </div>
-                                                            <div class="col-auto">
-                                                                <label class="form-label">취득일</label>
-                                                                <input type="date" class="form-control" name="langPassDate" style="border-radius: 0;">
-                                                            </div>
-                                                            <div class="col">
-                                                                <label class="form-label">점수</label>
-                                                                <input type="text" class="form-control" name="score" style="border-radius: 0;" placeholder="숫자만 기입">
-                                                            </div>
-                                                        </div>
+                                                <div class="row mb-3" th:each="lang, idx : ${info.languageList}">
+                                                    <div class="col-auto">
+                                                        <label class="form-label">언어</label>
+                                                        <select class="form-select" th:name="|ispLanguageDtos[${idx.index}].languageName|">
+                                                            <option value="한국어" th:selected="${lang.languageName == '한국어'}">한국어</option>
+                                                            <option value="영어" th:selected="${lang.languageName == '영어'}">영어</option>
+                                                            <option value="중국어" th:selected="${lang.languageName == '중국어'}">중국어</option>
+                                                            <option value="일본어" th:selected="${lang.languageName == '일본어'}">일본어</option>
+                                                            <option value="기타" th:selected="${lang.languageName == '기타'}">기타</option>
+                                                        </select>
                                                     </div>
-                                                </div> -->
+                                                    <div class="col-3">
+                                                        <label class="form-label">시험명</label>
+                                                        <input type="text" class="form-control" th:name="|ispLanguageDtos[${idx.index}].examName|" th:value="${lang.examName}">
+                                                    </div>
+                                                    <div class="col-auto">
+                                                        <label class="form-label">취득일</label>
+                                                        <input type="date" class="form-control" th:name="|ispLanguageDtos[${idx.index}].langPassDate|" th:value="${lang.langPassDate}">
+                                                    </div>
+                                                    <div class="col">
+                                                        <label class="form-label">점수</label>
+                                                        <input type="text" class="form-control" th:name="|ispLanguageDtos[${idx.index}].score|" th:value="${lang.score}">
+                                                    </div>
+                                                </div>
                                             </div>
 
 
@@ -369,24 +362,20 @@
                                                 </div>
                                             </div>
                                             <div id="cert-container">
-                                                <!-- <div class="row">
-                                                    <div class="col mb-5">
-                                                        <div class="row">
-                                                            <div class="col-4">
-                                                                <label class="form-label">자격증명</label>
-                                                                <input type="text" class="form-control" name="certificateName" style="border-radius: 0;">
-                                                            </div>
-                                                            <div class="col-auto">
-                                                                <label class="form-label">합격일</label>
-                                                                <input type="date" class="form-control" name="certiPassDate" style="border-radius: 0;">
-                                                            </div>
-                                                            <div class="col">
-                                                                <label class="form-label">발행처/기관</label>
-                                                                <input type="text" class="form-control" name="organizationName" style="border-radius: 0;">
-                                                            </div>
-                                                        </div>
+                                                <div class="row mb-3" th:each="cert, idx : ${info.certificationList}">
+                                                    <div class="col-4">
+                                                        <label class="form-label">자격증명</label>
+                                                        <input type="text" class="form-control" th:name="|ispCertificationDtos[${idx.index}].certificateName|" th:value="${cert.certificateName}">
                                                     </div>
-                                                </div> -->
+                                                    <div class="col-auto">
+                                                        <label class="form-label">합격일</label>
+                                                        <input type="date" class="form-control" th:name="|ispCertificationDtos[${idx.index}].certiPassDate|" th:value="${cert.certiPassDate}">
+                                                    </div>
+                                                    <div class="col">
+                                                        <label class="form-label">발행처/기관</label>
+                                                        <input type="text" class="form-control" th:name="|ispCertificationDtos[${idx.index}].organizationName|" th:value="${cert.organizationName}">
+                                                    </div>
+                                                </div>
                                             </div>
 
 
@@ -397,7 +386,7 @@
                                             </div>
                                             <div class="row">
                                                 <div class="col mb-5">
-                                                    <textarea name="ispStudentApplicationDto.information" class="form-control" style="border-radius: 0;"></textarea>
+                                                    <textarea name="ispStudentApplicationDto.information" th:text="${info.ispStudentApplicationDto.information}" class="form-control" style="border-radius: 0;"></textarea>
                                                 </div>
                                             </div>
 
@@ -408,7 +397,7 @@
                                             </div>
                                             <div class="row">
                                                 <div class="col mb-5">
-                                                    <textarea name="ispStudentApplicationDto.motivation" class="form-control" style="border-radius: 0;"></textarea>
+                                                    <textarea name="ispStudentApplicationDto.motivation" th:text="${info.ispStudentApplicationDto.motivation}" class="form-control" style="border-radius: 0;"></textarea>
                                                 </div>
                                             </div>
 
@@ -419,7 +408,7 @@
                                             </div>
                                             <div class="row">
                                                 <div class="col mb-5">
-                                                    <textarea name="ispStudentApplicationDto.personality" class="form-control" style="border-radius: 0;"></textarea>
+                                                    <textarea name="ispStudentApplicationDto.personality" th:text="${info.ispStudentApplicationDto.personality}" class="form-control" style="border-radius: 0;"></textarea>
                                                 </div>
                                             </div>
 
@@ -433,6 +422,8 @@
                                         </div>
                                     </div>
                                     <input type="hidden" name="ispStudentApplicationDto.id" th:value="${studentApplicationId}">
+                                    <!-- <input type="hidden" name="ispStudentApplicationDto.id" th:value="${info.ispStudentApplicationDto.id}"> -->
+
                                 </form>
 
                             </div>
