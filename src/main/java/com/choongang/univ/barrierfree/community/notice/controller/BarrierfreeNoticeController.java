@@ -1,6 +1,7 @@
 package com.choongang.univ.barrierfree.community.notice.controller;
 
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -9,7 +10,6 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-
 import com.choongang.univ.barrierfree.community.notice.dto.BarrierfreeNoticeDto;
 import com.choongang.univ.barrierfree.community.notice.dto.NoticeAttachmentDto;
 import com.choongang.univ.barrierfree.community.notice.service.BarrierfreeNoticeServiceImpl;
@@ -34,18 +34,8 @@ public class BarrierfreeNoticeController {
         int pageSize = 10;
         int offset = (page - 1) * pageSize;
 
-        // 상단 고정 게시글 5개 가져오기
-        List<BarrierfreeNoticeDto> topNotices = noticeService.getTopNotices();
-
-        // 상단 고정 게시글 5개만 추출
-        List<BarrierfreeNoticeDto> topNoticesLimit5 = topNotices.stream()
-
-                .collect(Collectors.toList());
-
-        // 나머지 상단 고정 게시글 (5개를 제외한 나머지)
-        List<BarrierfreeNoticeDto> remainingTopNotices = topNotices.stream()
-                .skip(5)
-                .collect(Collectors.toList());
+        // 상단 고정 게시글
+        List<Map<String, Object>> topNotices = noticeService.getTopNotices();
 
         // 일반 게시글 가져오기
         List<BarrierfreeNoticeDto> noticeList = noticeService.getNoticeList(offset, pageSize, searchOption, searchWord);
@@ -61,8 +51,7 @@ public class BarrierfreeNoticeController {
             endPage = 1;
 
         // 모델에 데이터 추가
-        model.addAttribute("topNoticeList", topNoticesLimit5); // 상단 고정 5개 게시글
-        model.addAttribute("remainingTopNotices", remainingTopNotices); // 나머지 상단 고정 게시글
+        model.addAttribute("topNoticeList", topNotices); // 상단 고정 게시글
         model.addAttribute("noticeList", noticeList); // 일반 게시글
 
         model.addAttribute("totalCount", totalCount);
