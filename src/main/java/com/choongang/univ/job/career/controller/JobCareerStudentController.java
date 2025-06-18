@@ -1,5 +1,6 @@
 package com.choongang.univ.job.career.controller;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
@@ -174,14 +175,15 @@ public class JobCareerStudentController {
     ) {
         // 회사이름, 공고 제목, 공고 직무 대분류, 주당 근무 일수, 고용형태, 공고 등록일, 마감일... 지원하기버튼(공고 번호 필요)
         List<Map<String,Object>> recruitmentList = jobCareerStudentService.findAllRecruitment();
-        // System.out.println(recruitmentList);
+        System.out.println(recruitmentList);
         model.addAttribute("recruitmentList", recruitmentList);
         return "job/career/student/recruitmentListPage";
     }
 
     @RequestMapping("companyInfoPage")
     public String companyInfoPage(
-        Model model
+        Model model,
+        @RequestParam("companyId") int companyId
     ) {
         // 걍 회사 모든 정보 나오게 하면 됨..
         List<Map<String,Object>> recruitmentList = jobCareerStudentService.findAllRecruitment();
@@ -196,8 +198,34 @@ public class JobCareerStudentController {
         @RequestParam("recruitmentId") int recruitmentId
     ) {
         Map<String,Object> recruitmentData = jobCareerStudentService.findRecruitmentDetailInfoById(recruitmentId);
-        // System.out.println(recruitmentData);
+        System.out.println(recruitmentData);
         model.addAttribute("recruitmentData", recruitmentData);
+
+        int currentYear = LocalDate.now().getYear();  // 현재 연도
+        model.addAttribute("currentYear", currentYear);
+
+        Object foundedYearObj = recruitmentData.get("founded_year");
+        int foundedYearInt = 0;
+        int yearsInBusiness = 0;
+
+        if (foundedYearObj != null && foundedYearObj instanceof String) {
+            String foundedYearStr = (String) foundedYearObj;
+            String[] dateParts = foundedYearStr.split("-");
+            if (dateParts.length > 0) {
+                foundedYearInt = Integer.parseInt(dateParts[0]);
+            }
+        } else if (foundedYearObj != null && foundedYearObj instanceof java.sql.Date) {
+            java.sql.Date foundedDate = (java.sql.Date) foundedYearObj;
+            LocalDate localFoundedDate = foundedDate.toLocalDate();
+            foundedYearInt = localFoundedDate.getYear();
+        }
+
+        // 현재 연도에서 설립 연도를 빼서 몇 년차인지 계산
+        yearsInBusiness = currentYear - foundedYearInt;
+        model.addAttribute("yearsInBusiness", yearsInBusiness);
+
+        // System.out.println(model);
+
         return "job/career/student/recruitmentDetailPage";
     }
 

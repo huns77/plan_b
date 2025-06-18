@@ -10,9 +10,11 @@ public class HospPtDetailDto {
     private boolean isEnter;
     private boolean isEr;
     private LocalDateTime createdAt;
-    private int std_id;
+    private int stdId;
+    private int docId;
     private String comment;
     private double temp;
 
     private HospDxDetailDto hospDxDetailDto;
+    private HospDocDto hospDocDto;
 }

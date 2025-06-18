@@ -31,6 +31,7 @@ create table hosp_pt
 #     res_id     int      default 0,
 #     reg_id     int      default 0,
     std_id     int,
+    doc_id     int,
     comment    varchar(200),
     is_enter   boolean,
     is_er      boolean,
@@ -47,7 +48,7 @@ create table hosp_dx
     symptom     varchar(200) default null,
     history     varchar(200) default null,
     medication  varchar(200) default null,
-    temp        varchar(10) default null,
+    temp        varchar(10)  default null,
     exam        varchar(200) default null,
     treat_ex    varchar(200) default null,
     judge       varchar(200) default null,
@@ -55,7 +56,7 @@ create table hosp_dx
     follow_plan varchar(200) default null,
     guide       varchar(200) default null,
     comment     varchar(200) default null,
-    created_at  datetime default now()
+    created_at  datetime     default now()
 );
 
 drop table if exists hosp_dx_dis;
@@ -199,4 +200,26 @@ create table hosp_medicine
     name       varchar(100),
     created_at datetime default now()
 );
+
+drop table if exists hosp_receipt;
+
+create table hosp_receipt
+(
+    id         int primary key auto_increment,
+    dx_id      int,
+    amount     double,
+    created_at datetime default now()
+);
+
+drop table if exists hosp_payment;
+
+create table hosp_payment
+(
+    id         int primary key auto_increment,
+    receipt_id int,
+    method     varchar(20),
+    created_at datetime default now()
+);
+
+
 

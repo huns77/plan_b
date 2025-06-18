@@ -113,4 +113,46 @@
         DELETE FROM bf_feedback WHERE id = #{id}
     </delete>
 
+    <select id="selectStudentFeedbackListPage" resultType="com.choongang.univ.barrierfree.community.feedback.dto.BarrierfreeFeedbackDto">
+        SELECT * FROM bf_feedback
+        WHERE student_id = #{id}
+        <where>
+            <if test="searchOption != null and searchWord != null">
+                <choose>
+                    <when test="searchOption == 'title'">
+                        title LIKE CONCAT('%', #{searchWord}, '%')
+                    </when>
+                    <when test="searchOption == 'content'">
+                        content LIKE CONCAT('%', #{searchWord}, '%')
+                    </when>
+                    <otherwise>
+                        (title LIKE CONCAT('%', #{searchWord}, '%') OR content LIKE CONCAT('%', #{searchWord}, '%'))
+                    </otherwise>
+                </choose>
+            </if>
+        </where>
+        ORDER BY id DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="countStudentFeedback" resultType="int">
+        SELECT COUNT(*) FROM bf_feedback
+        WHERE student_id = #{id}
+        <where>
+            <if test="searchOption != null and searchWord != null">
+                <choose>
+                    <when test="searchOption == 'title'">
+                        title LIKE CONCAT('%', #{searchWord}, '%')
+                    </when>
+                    <when test="searchOption == 'content'">
+                        content LIKE CONCAT('%', #{searchWord}, '%')
+                    </when>
+                    <otherwise>
+                        (title LIKE CONCAT('%', #{searchWord}, '%') OR content LIKE CONCAT('%', #{searchWord}, '%'))
+                    </otherwise>
+                </choose>
+            </if>
+        </where>
+    </select>
+
 </mapper>

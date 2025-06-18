@@ -8,6 +8,7 @@ import org.apache.ibatis.annotations.Param;
 import com.choongang.univ.lifeedu.edu.dto.LeAnswerSubmissionDto;
 import com.choongang.univ.lifeedu.edu.dto.LeAssignmentDto;
 import com.choongang.univ.lifeedu.edu.dto.LeAssignmentSubmissionDto;
+import com.choongang.univ.lifeedu.edu.dto.LeAttendenceDto;
 import com.choongang.univ.lifeedu.edu.dto.LeEnrollmentDto;
 import com.choongang.univ.lifeedu.edu.dto.LeExamDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLectureDto;
@@ -139,4 +140,7 @@ public interface LeEduStudentSqlMapper {
 
     // 분반 테이블 id로 강의 시간 조회
     public List<LeLectureTimeDto> findLectureTimeByLectureSectionId(int lectureSectionId);
+
+    // 강의에 대한 출결 리스트 가져오기
+    public List<LeAttendenceDto> findAttendenceByEnrollmentId(int enrollmentId);
 }

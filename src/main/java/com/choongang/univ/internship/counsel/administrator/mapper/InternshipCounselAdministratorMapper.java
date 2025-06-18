@@ -2,6 +2,7 @@ package com.choongang.univ.internship.counsel.administrator.mapper;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -12,6 +13,7 @@ import com.choongang.univ.internship.counsel.dto.InternshipCounselPlaceDto;
 import com.choongang.univ.internship.counsel.dto.InternshipCounselPlaceImageDto;
 import com.choongang.univ.internship.counsel.dto.InternshipCounselScheduleDto;
 import com.choongang.univ.internship.counsel.dto.InternshipCounselTimeDto;
+import com.choongang.univ.portal.dto.AdministrationDto;
 
 @Mapper
 public interface InternshipCounselAdministratorMapper {
@@ -50,4 +52,10 @@ public void registerChoicePlace(InternshipChoiceCounselPlaceDto internshipChoice
 public void updateCounselSuccess(int counselId );
 public void registerChoiceReason(InternshipCounselChangeReasonDto internshipCounselChangeReasonDto);
 public InternshipCounselPlaceDto findCounselPlaceByCounselId(int counselId);
+public List<Map<String,Object>> findSeminar(int studentId);
+public List<Map<String,Object>> findIsp(int studentId);
+
+public List<AdministrationDto> findcounselAdminList();
+public void updateChoiceCounselPlaceByCounselId(@Param("counselId") int counselId,@Param("placeId") int placeId);
+public void updateIspCounselTimeByCounselId(@Param("counselId") int counselId,@Param("administratorId") int administratorId);
 }

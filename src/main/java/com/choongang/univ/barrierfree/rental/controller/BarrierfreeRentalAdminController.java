@@ -1,8 +1,6 @@
 package com.choongang.univ.barrierfree.rental.controller;
 
-import java.sql.Date;
 import java.time.LocalDate;
-import java.time.ZoneId;
 import java.util.List;
 import java.util.Map;
 
@@ -10,8 +8,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
@@ -60,7 +56,7 @@ public class BarrierfreeRentalAdminController {
                     params.setPhoto(multipartFile.getOriginalFilename()); // 또는 경로
 
                     System.out.println("파일 업로드 완료: " + multipartFile.getOriginalFilename());
-                    break; // 하나만 저장한다면 break, 여러 개 저장할 거면 리스트로 받아야 해
+                    break; // 하나만 저장한다면 break, 여러 개 저장할 거면 리스트로 받아야 함.
                     // 여러장 올릴거면 DTO도 List<String> photoList로 바꾸고, 사진 경로를 다른 테이블에 저장하는 방식으로 확장.
                 }
             }
@@ -142,20 +138,16 @@ public class BarrierfreeRentalAdminController {
                 }
         }
 
-
-
         model.addAttribute("rentStudentList", rentStudentList);
 
+
+        // 대여 제한 내역
+        List<Map<String, Object>> penaltyList = barrierfreeRentalService.getPenaltyList();
+        model.addAttribute("penaltyList", penaltyList);
 
         return "barrierfree/rental/admin/rentalHistory";
     }
 
-    // 실제 반납일 update
-    @PostMapping("/rental/updateReturnedAt/{id}")
-    public String updateReturnedAt(@PathVariable("id") int rentalId) {
-        barrierfreeRentalService.updateReturnedAtDate(rentalId);
-        return "redirect:/admin/barrierFree/rentalHistory";
-    }
 
 
 

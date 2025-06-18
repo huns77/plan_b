@@ -73,9 +73,13 @@
     </select>
 
     <select id="findStudentMajorName" resultType="map">
-        SELECT s.*, d.name AS department_name, d2.name AS department_name2
+        SELECT s.*,
+            d.name AS department_name,
+            CASE WHEN s.sub_major = 0 THEN '없음'
+                    ELSE COALESCE(d2.name, '없음')
+            END AS department_name2
         FROM student s
-        INNER JOIN department d ON s.major = d.id
+        LEFT JOIN department d ON s.major = d.id
         LEFT JOIN department d2 ON s.sub_major = d2.id
         WHERE s.id = #{studentId}
     </select>
@@ -142,9 +146,9 @@
             jcrp.*,
             jcec.id AS company_id,
             jcec.name AS company_name,
+            jcec.founded_year,
             jcec.registration_number,
             jcec.address AS company_original_address,
-            jcec.founded_year,
             jcec.hompage_link,
             jcmwc.name AS middle_cate_name,
             jcmajorwc.name AS major_cate_name,
@@ -163,6 +167,13 @@
         INNER JOIN job_career_industry_sector jcis ON jcis.id = jcims.sector_id
         WHERE jcrp.id = #{recruitmentId}
     </select>
+
+    <insert id="plusReadCount">
+        UPDATE job_career_recruitment_posting SET
+            read_count =  read_count + 1
+        WHERE id = #{recruitmentId}
+    </insert>
+
 
 
 </mapper>

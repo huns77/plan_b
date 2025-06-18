@@ -2,14 +2,17 @@ package com.choongang.univ.hospital.exrelation.controller;
 
 import com.choongang.univ.hospital.dto.HospPtDetailDto;
 import com.choongang.univ.hospital.dto.HospPtWithStudentDto;
+import com.choongang.univ.hospital.dto.HospResWithStudentDto;
 import com.choongang.univ.hospital.exrelation.service.HospExRelService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
- 
+
 @Slf4j
 @RestController
 @RequiredArgsConstructor
@@ -23,6 +26,21 @@ public class HospExRelRestController {
         return hospExRelService.getWaitingAndTreatHospPtStudentList();
     }
 
+    @GetMapping("/reservationList")
+    public List<HospResWithStudentDto> showReservationList(
+            @RequestParam(name = "date", defaultValue = "0", required = false) String date
+    ) {
+        System.out.println("date = " + date);
+
+        if (date.equals("0")) {
+            LocalDate today = LocalDate.now();
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+            date = today.format(formatter);
+        }
+
+        return hospExRelService.getReservationList(date);
+    }
+
     @GetMapping("/waitingPTList")
     public List<HospPtWithStudentDto> showWaitingPTList() {
         return hospExRelService.getWaitingHospPtStudentList();
@@ -33,6 +51,20 @@ public class HospExRelRestController {
             @RequestParam("stdId") int stdId
     ) {
         return hospExRelService.getPersonalChart(stdId);
+    }
+
+    @GetMapping("/personalSequence")
+    public List<HospPtDetailDto> showPersonalSequence(
+            @RequestParam(name = "date", defaultValue = "0", required = false) String date
+    ) {
+//        System.out.println("date = " + date);
+
+        if (date.equals("0")) {
+            LocalDate today = LocalDate.now();
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+            date = today.format(formatter);
+        }
+        return hospExRelService.getPersonalSequence(date);
     }
 
     @RequestMapping("/enteringPt")

@@ -9,9 +9,7 @@ import lombok.Data;
 public class BfRegisterHelperStatusDto {
     private int id;
     private int matchingId;
-    private int weekNum;
-    private LocalDate startDate;
-    private LocalDate endDate;
+    private int weekId;
     private String present;
     private String statusDetail;
     private LocalDateTime createdAt;

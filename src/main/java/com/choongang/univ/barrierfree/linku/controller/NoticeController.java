@@ -28,7 +28,10 @@ public class NoticeController {
     }
 
     @RequestMapping("noticeReadArticlePage")
-public String noticeReadArticlePage(@RequestParam("id") int id, Model model) {
+    public String noticeReadArticlePage(@RequestParam("id") int id, Model model) {
+    
+    linkuService.NoticeReadCount(id);
+    
     LinkuNoticeDto notice = linkuService.getNoticeById(id);
     model.addAttribute("notice", notice);
     return "barrierFree/linku/noticeReadArticlePage";

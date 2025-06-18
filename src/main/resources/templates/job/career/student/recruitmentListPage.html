@@ -166,9 +166,9 @@
         let currentRecruitmentId = null;
         let resumeId = null;
 
-        function moveCompanyInfoPage() {
+        function moveCompanyInfoPage(companyId) {
             // 회사 내용 보는 페이지로
-            location.href = "/job/career/student/companyInfoPage";
+            location.href = "/job/career/student/companyInfoPage?companyId="+companyId;
 
         }
 
@@ -331,6 +331,13 @@
         }
 
         function moveRecruitmentDetailPage(recruitmentId) {
+            // 조회수 +1
+            fetch(`/api/job/student/plusReadCount?recruitmentId=${recruitmentId}`)
+                .then(response => response.json())
+                .then(json => {
+                    console.log(json.result);
+                });
+
             location.href = "/job/career/student/recruitmentDetailPage?recruitmentId=" + recruitmentId;
         }
 
@@ -348,20 +355,21 @@
     <div class="container-fluid d-flex flex-column min-vh-100" style="width: 1440px; margin: 0 auto;">
 
         <!-- Topbar -->
-        <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
+        <div th:replace="~{common/studentTopbar::studentTopbar}" ></div>
 
         <!-- Body -->
         <div class="row">
             <!-- <div class="col-2 sideBar"> -->
-                <div th:replace="~{job/common/jobStudentSideBar::jobStudentSideBar}"></div>
+                <div th:replace="~{job/common/jobStudentSideBar::jobStudentSideBar}" style="width: 15rem;"></div>
             <!-- </div> -->
-            <div class="col-auto"></div>
-            <div class="col content mb-4 pe-4 textBody">
+            <div class="col-auto" style="width: 24px;"></div>
+            <div class="col mb-4 pe-4 textBody w-100">
+            <!-- <div class="col mb-4 pe-4 textBody" style="width: calc(1440px-15rem-24px) !important;"> -->
 
                 <!-- 채용 공고 목록 제목 -->
                 <div class="row mb-4">
                     <div class="col">
-                        <span class="font-2 fw-bold">채용 공고</span>
+                        <span class="font-2 fw-bold">채용공고</span>
                     </div>
                 </div>
 
@@ -412,7 +420,7 @@
                             <div class="col" th:if="${recruitmentList}">
                                 <!-- 반복 부분 -->
                                 <div class="row border-bottom recruitmentEachRow"  th:each="recruitment : ${recruitmentList}">
-                                    <div class="col-2 border-end p-3" onclick="moveCompanyInfoPage()">
+                                    <div class="col-2 border-end p-3" th:onclick="'moveCompanyInfoPage('+ ${recruitment.external_company_id} +')'">
                                         <span class="pe-0" th:text="${recruitment.company_name}"></span>
                                         <i class="bi bi-chevron-right "></i>
                                     </div>

@@ -8,6 +8,7 @@ import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -41,7 +42,7 @@ public class BarrierfreeFeedbackManagement {
             return "redirect:/portal/adminLoginPage"; // 관리자 로그인 페이지로 리다이렉트
         }
 
-        int pageSize = 10;
+        int pageSize = 15;
         int offset = (page - 1) * pageSize;
 
         int totalCount = feedbackService.getFeedbackTotalCount(searchOption, searchWord);
@@ -126,4 +127,44 @@ public class BarrierfreeFeedbackManagement {
         return "redirect:/admin/barrierFree/readFeedback?id=" + feedbackId;
     }
 
+    @RequestMapping("studentFeedback")
+    public String studentFeedback(Model model,
+            HttpSession session,
+            @RequestParam("id") int id,
+            @RequestParam(value = "page", required = false, defaultValue = "1") int page,
+            @RequestParam(value = "searchOption", required = false) String searchOption,
+            @RequestParam(value = "searchWord", required = false) String searchWord) {
+
+        int pageSize = 15;
+        int offset = (page - 1) * pageSize;
+
+        int totalCount = feedbackService.getStudentFeedbackTotalCount(id, searchOption, searchWord);
+        int lastPage = (int) Math.ceil(totalCount / (double) pageSize);
+
+        int startPage = ((page - 1) / 5) * 5 + 1;
+        int endPage = startPage + 4;
+        if (endPage > lastPage)
+            endPage = lastPage;
+
+        List<Map<String, Object>> feedbackList = feedbackService.getStudentFeedbackListPage(id, offset, pageSize,
+                searchOption, searchWord);
+
+        String searchQuery = "";
+        if (searchOption != null)
+            searchQuery += "&searchOption=" + searchOption;
+        if (searchWord != null)
+            searchQuery += "&searchWord=" + URLEncoder.encode(searchWord, StandardCharsets.UTF_8);
+
+        model.addAttribute("studentFeedbackList", feedbackList);
+        model.addAttribute("totalCount", totalCount);
+        model.addAttribute("currentPage", page);
+        model.addAttribute("startPage", startPage);
+        model.addAttribute("endPage", endPage);
+        model.addAttribute("lastPage", lastPage);
+        model.addAttribute("searchOption", searchOption);
+        model.addAttribute("searchWord", searchWord);
+        model.addAttribute("searchQuery", searchQuery);
+
+        return "barrierfree/community/admin/studentFeedback";
+    }
 }

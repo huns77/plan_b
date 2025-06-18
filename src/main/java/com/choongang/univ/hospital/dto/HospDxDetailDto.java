@@ -22,5 +22,6 @@ public class HospDxDetailDto {
     private LocalDateTime createdAt;
 
     private List<HospDxDisDetailDto> hospDxDisDetailDtoList;
-    private HospRxDetailDto HospRxDetailDto;
+    private HospRxDetailDto hospRxDetailDto;
+    private HospReceiptDetailDto hospReceiptDetailDto;
 }

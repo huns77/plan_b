@@ -1,6 +1,7 @@
 package com.choongang.univ.barrierfree.community.feedback.mapper;
 
 import java.util.List;
+import java.util.Map;
 
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -12,7 +13,7 @@ import com.choongang.univ.portal.dto.StudentDto;
 
 @Mapper
 public interface BarrierfreeFeedbackSqlMapper {
-    List<BarrierfreeFeedbackDto> selectFeedbackListPage(
+    public List<BarrierfreeFeedbackDto> selectFeedbackListPage(
         @Param("offset") int offset,
         @Param("limit") int limit,
         @Param("searchOption") String searchOption,
@@ -46,4 +47,14 @@ public interface BarrierfreeFeedbackSqlMapper {
 
     public void deleteFeedback(int id);
 
+            
+    public int countStudentFeedback(@Param("id") int id, @Param("searchOption") String searchOption, @Param("searchWord") String searchWord);
+
+    public List<BarrierfreeFeedbackDto> selectStudentFeedbackListPage(
+        @Param("id") int id,
+        @Param("offset") int offset,
+        @Param("limit") int limit,
+        @Param("searchOption") String searchOption,
+        @Param("searchWord") String searchWord
+    );
 }
