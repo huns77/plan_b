@@ -53,60 +53,62 @@ public class JobProgramAdminController {
     public String registerProgramProcess(
         @ModelAttribute JobProgramDto jobProgramDto,
         @RequestParam("detailImageFiles") List<MultipartFile> detailImageFiles,
-        @RequestParam(value = "selectedDepartments", required = false) List<Integer> departmentIds,
+        @RequestParam(value = "departmentIds", required = false) List<Integer> departmentIds,
+        @RequestParam(value = "gradeLevelIds", required = false) List<Integer> gradeLevelIds,
         @RequestParam Map<String, String> paramMap) {
 
-        // + 파일 업로드 아직 안함
+        // ✅ 바인딩 수동 주입
+        jobProgramDto.setDepartmentIds(departmentIds);
+        jobProgramDto.setGradeCodes(gradeLevelIds);
+
+        // ✅ 로그 확인
+        System.out.println("✅ 학과 ID 리스트: " + jobProgramDto.getDepartmentIds());
+        System.out.println("✅ 학년 코드 리스트: " + jobProgramDto.getGradeCodes());
 
         // 1. 프로그램 등록
         int programId = jobProgramAdminService.registerProgram(jobProgramDto);
 
         // 2. 선택 학과 저장
         if(departmentIds != null && !departmentIds.isEmpty()) {
-            jobProgramAdminService.registerProgramDepartments(jobProgramDto.getProgramId(), departmentIds);
+            jobProgramAdminService.registerProgramDepartments(programId, departmentIds);
         }
 
-        // 3. 프로그램 등록 - 상세이미지 리스트 등록
-        jobProgramAdminService.registerProgramDetailImage(jobProgramDto.getProgramId(), detailImageFiles);
+        // 3. 선택 학년 저장
+        if (gradeLevelIds != null && !gradeLevelIds.isEmpty()) {
+            jobProgramAdminService.registerProgramGrades(programId, gradeLevelIds);
+        }
 
-        // 4. 프로그램 등록 - 회차 등록
-        // 회차 등록을 위한 빈 리스트 생성
+        // 4. 상세 이미지 저장
+        jobProgramAdminService.registerProgramDetailImage(programId, detailImageFiles);
+
+        // 5. 회차 등록
         List<JobProgramDailyLecturePlanDto> lecturePlans = new ArrayList<>();
-
-        // 회차 번호를 추적하기 위한 변수 초기화
         int sessionCounter = 1;
         while (true) {
-            // 파라미터 맵에서 각 회차의 값 추출 (날짜, 시간, 제목, 설명)
             String dateStr = paramMap.get("sessionDate_" + sessionCounter);
             String timeStr = paramMap.get("sessionTime_" + sessionCounter);
             String title = paramMap.get("sessionTitle_" + sessionCounter);
             String description = paramMap.get("sessionDescription_" + sessionCounter);
 
-            // 하나라도 값이 없으면 회차 등록 중단 (더 이상 회차가 없다는 의미)
             if (dateStr == null || timeStr == null || title == null || description == null) break;
 
-            // 회차 정보를 담을 DTO 객체 생성
             JobProgramDailyLecturePlanDto dto = new JobProgramDailyLecturePlanDto();
-            dto.setProgramId(programId); // 방금 등록된 프로그램 ID 설정
-            dto.setLectureRound(sessionCounter); // 회차 번호 설정
-            dto.setAttendanceDate(LocalDate.parse(dateStr));  // 날짜 파싱 후 설정
-            dto.setDailyBeginsAt(LocalTime.parse(timeStr)); // 시작 시각 설정
-            dto.setDailyEndsAt(LocalTime.parse(timeStr).plusHours(1)); // // 종료 시각은 시작시각 + 1시간으로 임시 지정
-            dto.setDetailLectureTitle(title); // 강의 제목 설정
-            dto.setDetailLectureDescription(description); // 강의 설명 설정
+            dto.setProgramId(programId);
+            dto.setLectureRound(sessionCounter);
+            dto.setAttendanceDate(LocalDate.parse(dateStr));
+            dto.setDailyBeginsAt(LocalTime.parse(timeStr));
+            dto.setDailyEndsAt(LocalTime.parse(timeStr).plusHours(1));
+            dto.setDetailLectureTitle(title);
+            dto.setDetailLectureDescription(description);
 
-            // 리스트에 DTO 추가
             lecturePlans.add(dto);
-
-            // 다음 회차로 증가
             sessionCounter++;
         }
-
-        // 모든 회차 등록 정보를 서비스로 전달하여 DB에 저장
         jobProgramAdminService.registerLecturePlans(lecturePlans);
-       
+
         return "redirect:/job/program/admin/showProgramListPage";
     }
+
 
 
 
@@ -167,18 +169,65 @@ public class JobProgramAdminController {
     @RequestMapping("updateProgramPage")
     public String updateProgramPage(@RequestParam("programId") int programId, Model model) {
         JobProgramDto programDto = jobProgramAdminService.getProgramById(programId);
+
         model.addAttribute("programDto", programDto);
+        model.addAttribute("departmentList", jobProgramAdminService.getAllDepartments());
+        model.addAttribute("gradeLevelList", jobProgramAdminService.getAllGradeLevels());
 
         return "job/program/admin/updateProgramPage";
     }
     
+
+
+
     // 2. [관리자]프로그램 수정 프로세스
-    @PostMapping("updateProgramProcess")
-    public String updateProgramProcess(@ModelAttribute JobProgramDto jobProgramDto) {
+    @RequestMapping("updateProgramProcess")
+    public String updateProgramProcess(
+        @ModelAttribute JobProgramDto jobProgramDto,
+        @RequestParam(value = "departmentIds", required = false) List<Integer> departmentIds,
+        @RequestParam(value = "gradeCodes", required = false) List<Integer> gradeCodes,
+        @RequestParam Map<String, String> paramMap,
+        @RequestParam("detailImageFiles") List<MultipartFile> detailImageFiles
+    ) {
+        // 수동 바인딩
+        jobProgramDto.setDepartmentIds(departmentIds);
+        jobProgramDto.setGradeCodes(gradeCodes);
+
+        // 회차 정보 수동 바인딩
+        List<JobProgramDailyLecturePlanDto> lecturePlans = new ArrayList<>();
+        int sessionCounter = 1;
+        while (true) {
+            String dateStr = paramMap.get("sessionDate_" + sessionCounter);
+            String timeStr = paramMap.get("sessionTime_" + sessionCounter);
+            String title = paramMap.get("sessionTitle_" + sessionCounter);
+            String description = paramMap.get("sessionDescription_" + sessionCounter);
+
+            if (dateStr == null || timeStr == null || title == null || description == null) break;
+
+            JobProgramDailyLecturePlanDto dto = new JobProgramDailyLecturePlanDto();
+            dto.setProgramId(jobProgramDto.getProgramId());
+            dto.setLectureRound(sessionCounter);
+            dto.setAttendanceDate(LocalDate.parse(dateStr));
+            dto.setDailyBeginsAt(LocalTime.parse(timeStr));
+            dto.setDailyEndsAt(LocalTime.parse(timeStr).plusHours(1));
+            dto.setDetailLectureTitle(title);
+            dto.setDetailLectureDescription(description);
+
+            lecturePlans.add(dto);
+            sessionCounter++;
+        }
+
+        jobProgramDto.setLecturePlans(lecturePlans);
+
+        // 서비스 호출
         jobProgramAdminService.updateProgram(jobProgramDto);
+
+        // 추가 처리: 이미지 등록/삭제 필요 시 추가 구현
+        jobProgramAdminService.registerProgramDetailImage(jobProgramDto.getProgramId(), detailImageFiles);
 
         return "redirect:/job/program/admin/showProgramListPage";
     }
+
 
 
 

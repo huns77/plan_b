@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="kr" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>기숙사 신청</title>
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
+</head>
+<body>
+
+  <div class="container-fluid d-flex flex-column min-vh-100" style="padding:0;">
+    <div class="row gx-0">
+      <div class="col-12">
+        <!-- topbar 사용 -->
+        <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
+      </div>
+    </div>
+
+    <!-- Main Form Content -->
+    <div class="container my-5">
+      <div class="row mt-3">
+        <div class="col-6 mx-auto text-center">
+          <h2 class="mb-4">방 배정 조회 & 납부</h2>
+          <div th:if="${#lists.size(assignments) > 0}">
+            <div class="row">
+              방 배정 결과
+              <table class="table table-bordered">
+                <thead>
+                <tr>
+                  <th>신청 일정</th>
+                  <th>건물</th>
+                  <th>호수</th>
+                  <th>방 유형</th>
+                  <th>납부 여부</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="assignment : ${assignments}">
+                  <td th:text="${assignment.applicationScheduleName}"></td>
+                  <td th:text="${assignment.buildingName}"></td>
+                  <td th:text="${assignment.roomNumber}"></td>
+                  <td th:text="${assignment.roomTypeName}"></td>
+                  <td th:text="${assignment.paid}"></td>
+                </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <form action="/residence/student/residenceStudentPaymentProcess" method="post">
+              <div class="row">
+
+<!--                <select name="assignmentId" class="form-control rounded-4 mt-1 mb-3">-->
+<!--                  <option th:each="assignment : ${assignments}" th:value="${assignment.id}"-->
+<!--                          th:text="|${assignment.applicationScheduleName} - ${assignment.buildingName} ${assignment.roomNumber}호 (${assignment.roomTypeName})|"></option>-->
+<!--                </select>-->
+
+                <div class="row mb-3">
+                  <div class="col text-center">
+                    <button type="submit" class="btn btn-dark border rounded-4" style="width: 300px;">납부</button>
+                  </div>
+                </div>
+             </div>
+
+            </form>
+          </div>
+          <div th:unless="${#lists.size(assignments) > 0}">
+            <span>배정된 결과가 없습니다.</span>
+            <a href="/residence/student/residenceStudentMyPage">마이페이지로</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="row gx-0 mt-auto">
+      <div class="col-12">
+        <div th:replace="~{common/studentFooter::studentFooter}"></div>
+      </div>
+    </div>
+  </div>
+
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
+          integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
+          crossorigin="anonymous"></script>
+</body>
+</html>

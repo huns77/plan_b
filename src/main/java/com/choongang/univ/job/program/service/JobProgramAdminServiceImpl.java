@@ -19,6 +19,7 @@ import com.choongang.univ.job.program.dto.JobProgramDetailImageDto;
 import com.choongang.univ.job.program.dto.JobProgramDto;
 import com.choongang.univ.job.program.dto.JobProgramGradeLevelDto;
 import com.choongang.univ.job.program.mapper.JobProgramAdminMapper;
+import com.choongang.univ.portal.dto.DepartmentDto;
 
 @Service
 public class JobProgramAdminServiceImpl {
@@ -60,6 +61,13 @@ public class JobProgramAdminServiceImpl {
     ) {
         for(int departmentId : departmentIds) {
             jobProgramAdminMapper.registerProgramDepartmentInfo(programId, departmentId);
+        }
+    }
+
+    // 1. [관리자]프로그램 학년 저장
+    public void registerProgramGrades(int programId, List<Integer> gradeLevelIds) {
+        for (Integer gradeId : gradeLevelIds) {
+            jobProgramAdminMapper.registerProgramGradeInfo(programId, gradeId);
         }
     }
 
@@ -149,12 +157,59 @@ public class JobProgramAdminServiceImpl {
 
     // 2.[관리자]프로그램 수정
     public JobProgramDto getProgramById(int programId) {
-        return jobProgramAdminMapper.findProgramByProgramId(programId);
+        JobProgramDto programDto = jobProgramAdminMapper.findProgramById(programId);
+
+        List<Integer> departmentIds = jobProgramAdminMapper.findDepartmentIdsByProgramId(programId);
+        List<Integer> gradeCodes = jobProgramAdminMapper.findGradeCodesByProgramId(programId);
+        List<JobProgramDailyLecturePlanDto> lecturePlans = jobProgramAdminMapper.findLecturePlansByProgramId(programId);
+
+        programDto.setDepartmentIds(departmentIds);
+        programDto.setGradeCodes(gradeCodes);
+        programDto.setLecturePlans(lecturePlans);
+
+        System.out.println("✔ 학과 선택값: " + departmentIds);
+        System.out.println("✔ 학년 선택값: " + gradeCodes);
+        System.out.println("✔ 회차 리스트: " + lecturePlans);
+
+
+        return programDto;
+    }
+
+    public List<DepartmentDto> getAllDepartments() {
+        List<DepartmentDto> list = jobProgramAdminMapper.findAllDepartments();
+        return list != null ? list : new ArrayList<>();
     }
 
     public void updateProgram(JobProgramDto jobProgramDto) {
         jobProgramAdminMapper.updateProgramInfo(jobProgramDto);
+
+        int programId = jobProgramDto.getProgramId();
+
+        // 학과 갱신
+        jobProgramAdminMapper.deleteTargetDepartmentsByProgramId(programId);
+        if (jobProgramDto.getDepartmentIds() != null) {
+            for (Integer id : jobProgramDto.getDepartmentIds()) {
+                jobProgramAdminMapper.registerProgramDepartmentInfo(programId, id);
+            }
+        }
+
+        // 학년 갱신
+        jobProgramAdminMapper.deleteProgramGradesByProgramId(programId); // XML에 새로 추가 필요
+        if (jobProgramDto.getGradeCodes() != null) {
+            for (Integer code : jobProgramDto.getGradeCodes()) {
+                jobProgramAdminMapper.registerProgramGradeInfo(programId, code);
+            }
+        }
+
+        // 회차 갱신
+        jobProgramAdminMapper.deleteLecturePlansByProgramId(programId); // XML에 새로 추가 필요
+        if (jobProgramDto.getLecturePlans() != null) {
+            for (JobProgramDailyLecturePlanDto plan : jobProgramDto.getLecturePlans()) {
+                jobProgramAdminMapper.registerLecturePlan(plan);
+            }
+        }
     }
+
 
 
 
@@ -171,7 +226,7 @@ public class JobProgramAdminServiceImpl {
     // 출석 조회용
     // 출석 상세 관리 페이지 상단의 프로그램 정보 출력에 사용
     public JobProgramDto getProgramByProgramId(int programId) {
-        return jobProgramAdminMapper.findProgramByProgramId(programId);
+        return jobProgramAdminMapper.findProgramById(programId);
     }
 
     // 프로그램 ID 로 전체 회차 조회 (드롭다운에서 회차 선택 시 사용)

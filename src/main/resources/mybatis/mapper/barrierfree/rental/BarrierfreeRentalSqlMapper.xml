@@ -235,6 +235,7 @@
             pp.category_name AS categoryName,
             p.reason,
             p.start_date,
+            p.end_date,
             r.returned_at
         FROM bf_rental_penalty_record p
         JOIN bf_rental_penalty_period pp ON p.category_id = pp.category_id
@@ -314,6 +315,7 @@
         GROUP BY r.rental_id
         ORDER BY r.end_date;
     </select>
+
     <select id="findPenaltytList" resultType="map">
         SELECT
             r.rental_id,
@@ -348,11 +350,42 @@
         INNER JOIN bf_register_disability_student ds ON ds.id = r.disability_student_id
         INNER JOIN student s ON s.id = ds.find_std_id
         INNER JOIN department d ON d.id = s.major
-        INNER JOIN bf_rental_review rr ON rr.rental_id = r.rental_id
+        LEFT JOIN bf_rental_review rr ON rr.rental_id = r.rental_id
         INNER JOIN bf_rental_penalty_record pr ON pr.rental_id = r.rental_id
         ORDER BY pr.end_date DESC;
     </select>
 
+
+
+
+    <select id="findRentalRecordByRentalId" resultType="com.choongang.univ.barrierfree.rental.dto.BfRentalRentalRecordDto">
+        SELECT * 
+        FROM bf_rental_rental_record
+        WHERE rental_id = #{rentalId}
+    </select>
+
+    <select id="countPenaltyByStudentId" resultType="int">
+        SELECT COUNT(*) 
+        FROM bf_rental_penalty_record pr
+        JOIN bf_rental_rental_record rr ON pr.rental_id = rr.rental_id
+        WHERE rr.disability_student_id = #{studentId};
+    </select>
+
+    <insert id="insertPenaltyRecord">
+        INSERT INTO bf_rental_penalty_record (
+            rental_id,
+            category_id,
+            start_date,
+            end_date,
+            reason
+        ) VALUES (
+            #{rentalId},
+            #{categoryId},
+            #{startDate},
+            #{endDate},
+            #{reason}
+        )
+    </insert>
 
 
 </mapper>

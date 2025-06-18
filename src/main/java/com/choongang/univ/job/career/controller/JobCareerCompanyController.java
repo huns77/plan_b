@@ -1,6 +1,7 @@
 package com.choongang.univ.job.career.controller;
 
 import java.time.LocalDate;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
@@ -12,14 +13,18 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import com.choongang.univ.barrierfree.linku.controller.AdminController;
+import com.choongang.univ.job.career.dto.JobCareerApplicationDto;
 import com.choongang.univ.job.career.dto.JobCareerEmploymentTypeDto;
 import com.choongang.univ.job.career.dto.JobCareerExternalCompanyDto;
 import com.choongang.univ.job.career.dto.JobCareerMajorWorkCategoryDto;
 import com.choongang.univ.job.career.dto.JobCareerMiddleWorkCategoryDto;
 import com.choongang.univ.job.career.dto.JobCareerRecruitmentPostingDto;
 import com.choongang.univ.job.career.dto.JobCareerRecruitmentWorkCategoryDto;
+import com.choongang.univ.job.career.dto.JobCareerResumeDto;
 import com.choongang.univ.job.career.service.JobCareerCompanyServiceImpl;
+import com.choongang.univ.job.career.service.JobCareerStudentServiceImpl;
 import com.choongang.univ.portal.dto.ExRelationDto;
+import com.choongang.univ.portal.dto.StudentDto;
 
 import jakarta.servlet.http.HttpSession;
 
@@ -30,6 +35,8 @@ public class JobCareerCompanyController {
     private final AdminController adminController;
     @Autowired
     private JobCareerCompanyServiceImpl jobCareerCompanyService;
+    @Autowired
+    private JobCareerStudentServiceImpl jobCareerStudentService;
 
 
     JobCareerCompanyController(AdminController adminController) {
@@ -119,13 +126,14 @@ public class JobCareerCompanyController {
         LocalDate today = LocalDate.now();
 
 
+
         for(Map<String,Object> post : recruitmentPostingList) {
             // created_at 값을 문자열로 가져오기
             String createdAtStr = post.get("created_at").toString();
             String recruitmentTitle = post.get("recruitment_title").toString();
             String summaryRecruitmentTitle;
-            if (recruitmentTitle.length() >= 15) {
-                summaryRecruitmentTitle = recruitmentTitle.substring(0, 15);
+            if (recruitmentTitle.length() >= 10) {
+                summaryRecruitmentTitle = recruitmentTitle.substring(0, 10);
                 summaryRecruitmentTitle += "...";
             } else {
                 summaryRecruitmentTitle = recruitmentTitle;
@@ -161,7 +169,7 @@ public class JobCareerCompanyController {
     public String recruitmentDetailPage(Model model, @RequestParam("recruitmentId") int recruitmentId) {
         Map<String,Object> recruitmentDetailData = jobCareerCompanyService.findRecruitmentPostingById(recruitmentId);
         model.addAttribute("recruitmentDetailData", recruitmentDetailData);
-
+        System.out.println(recruitmentDetailData);
         // 이거 채용 공고 상세 내용 페이지로
         return "job/career/company/recruitmentDetailPage";
     }
@@ -231,20 +239,121 @@ public class JobCareerCompanyController {
 
     @RequestMapping("companyApplicationListPage")
     public String companyApplicationListPage(
-        // @ModelAttribute JobCareerRecruitmentPostingDto params,
-        // @RequestParam("middleWorkCategoryId") int middleWorkCategoryId,
-        // @ModelAttribute("exRelationLoginInfo") ExRelationDto exRelationLoginInfo
+        Model model,
+        @ModelAttribute("exRelationLoginInfo") ExRelationDto exRelationLoginInfo
     ) {
-
         // 테이블 = 지원 번호, 지원자 성명, 공고 제목, 생년월일, 접수일자, 희망연봉, 지원직무, 열람여부, 지원상태
-
         // 끌어올거 지원내역, 채용공고, 이력서, 채용공고 직무 중분류, 직무 중분류, 직무 대분류
+        JobCareerExternalCompanyDto jobCareerExternalCompanyDto = jobCareerCompanyService.findExternalCompanyByRelationId(exRelationLoginInfo.getId());
+        List<Map<String,Object>> dataList = jobCareerCompanyService.findAllApplicationByCompanyId(jobCareerExternalCompanyDto.getId());
+        System.out.println(dataList);
 
+        // 현재 날짜 가져오기
+        LocalDate currentDate = LocalDate.now();
+        // model.addAttribute("currentDate", currentDate);
 
+        // 상태 업데이트: 지원 마감일과 현재 날짜를 비교하여 상태 변경
 
+        if (dataList.size() > 0) {
+            for (Map<String, Object> data : dataList) {
+                String applyResult = (String) data.get("apply_result");
+                Object applyDeadlineObj = data.get("apply_deadline");
+                String applyResultStatus = applyResult; // 기본값은 apply_result 상태 그대로
+
+                // System.out.println(applyResult);
+                // System.out.println(applyDeadlineObj);
+                // System.out.println(applyResultStatus);
+
+                // "서류합격" 상태는 그대로 출력
+                if ("서류합격".equals(applyResult)) {
+                    applyResultStatus = "서류합격";
+                } else {
+                    // apply_deadline이 null이 아니면 날짜로 파싱
+                    if (applyDeadlineObj != null) {
+                        // apply_deadline이 java.sql.Date 타입이라면
+                        if (applyDeadlineObj instanceof java.sql.Date) {
+                            java.sql.Date sqlDate = (java.sql.Date) applyDeadlineObj;
+                            LocalDate applyDeadline = sqlDate.toLocalDate(); // LocalDate로 변환
+
+                            // 지원완료 상태이고, 마감일이 현재 날짜 이후면 "불합격"
+                            if ("지원완료".equals(applyResult) && applyDeadline.isBefore(LocalDate.now())) {
+                                applyResultStatus = "불합격";
+                            } else if ("지원완료".equals(applyResult)) {
+                                // 지원완료 상태이고, 마감일이 지나지 않으면 "지원완료"
+                                applyResultStatus = "지원완료";
+                            }
+                        }
+                    } else {
+                        // apply_deadline이 없으면 불합격 처리
+                        applyResultStatus = "불합격";
+                    }
+                }
+
+                // 결과 상태를 데이터에 추가
+                data.put("apply_result_status", applyResultStatus);
+            }
+        }
+
+        model.addAttribute("dataList", dataList);
         return "job/career/company/companyApplicationListPage";
     }
 
+    @RequestMapping("companyApplictionDetailPage")
+    public String companyApplictionDetailPage(
+        @RequestParam("applicationId") int applicationId,
+        Model model,
+        @ModelAttribute("exRelationLoginInfo") ExRelationDto exRelationLoginInfo
+    ) {
+        System.out.println(applicationId);
+        // 지원서 정보 불러오기
+        JobCareerApplicationDto applicationDto = jobCareerCompanyService.findApplicationById(applicationId);
+        model.addAttribute("applicationDto", applicationDto);
+
+        // 공고 요약용 정보 불러오기
+        JobCareerRecruitmentPostingDto recruitmentDto = jobCareerCompanyService.findRecruitmentByApplicationId(applicationId);
+        model.addAttribute("recruitmentDto", recruitmentDto);
+
+        // 고용(근무)형태 불러오기
+        JobCareerEmploymentTypeDto employmentTypeDto = jobCareerCompanyService.findEmploymentTypeById(recruitmentDto.getEmploymentTypeId());
+        model.addAttribute("employmentTypeDto", employmentTypeDto);
+
+        // 지원자 이력서 불러올거
+        JobCareerResumeDto jobCareerResumeDto = jobCareerStudentService.findResumeById(applicationDto.getResumeId());
+        model.addAttribute("jobCareerResumeDto", jobCareerResumeDto);
+        System.out.println(jobCareerResumeDto);
+
+        // 지원자 정보 불러오기
+        StudentDto studentDto =  jobCareerStudentService.findStudentInfo(jobCareerResumeDto.getStudentId());
+        System.out.println(studentDto);
+        model.addAttribute("studentDto", studentDto);
+
+        // 인적사항, 학적 가져올거
+        // 지원자 이름, 생년월일, 성별, 연락처, 이메일, 주소, 주전공, (있으면) 부전공, 재학상태 (여기는 한 테이블), 입학일 -> 이거는 그냥 세션 가져오면 됨... 부전공 없으면 0
+        // 주전공, 부전공 이름 불러오면서 학생 정보도 또 불러옴...
+        Map<String,Object> majorData = jobCareerStudentService.findStudentMajorName(studentDto.getId());
+        Date entranceDate = (Date) majorData.get("entrance_year");
+        String entranceYear = entranceDate.toString().substring(0, 4) + "-03-01";
+        majorData.put("entrance_year", entranceYear);
+        model.addAttribute("majorData", majorData);
+
+        // 재학상태가 grad면 졸업, enrolled면 재학 -> 이것도 졸업은 날짜 끌고 오려면 졸업 테이블 가야하네
+        if(studentDto.getStatus().equals("grad")) {
+            Map<String,Object> gradDate = jobCareerStudentService.findStudentGraduatedDate(studentDto.getId());
+            model.addAttribute("gradDate", gradDate.get("date"));
+        } else {
+            model.addAttribute("gradDate", "");
+        }
+
+        // 성적평점
+        Map<String,Object> gradeAvg =  jobCareerStudentService.findStudentGradeAVG(studentDto.getId());
+        // System.out.println("gradeAvg " + gradeAvg);
+        // System.out.println("studentLoginInfo.getId() " + studentLoginInfo.getId());
+        model.addAttribute("gradeAvg", gradeAvg.get("avg_grade"));
+
+        System.out.println(model);
+
+        return "job/career/company/companyApplictionDetailPage";
+    }
 
 
 

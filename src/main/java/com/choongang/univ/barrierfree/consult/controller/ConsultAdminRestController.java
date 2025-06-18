@@ -52,4 +52,15 @@ public class ConsultAdminRestController {
     public Map<String, Object> getCounselorDetail(@RequestParam("counselorId") int id) {
         return consultService.getCounselor(id); 
     }
+
+    @RequestMapping("getReservationAllList")
+    public List<Map<String,Object>> getReservationAllList(){
+        return consultService.getAllReservations();
+    }
+
+    @RequestMapping("getReservationByCounselor")
+    public List<Map<String,Object>> getReservationByCounselor(@RequestParam("counselorId") int counselorId){
+        return consultService.getReservationsByCounselor(counselorId);
+    }
+
 }
