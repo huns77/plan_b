@@ -128,6 +128,162 @@
 
     </style>
 
+    <script>
+        function showStudentList(row) {
+            const recruitId = row.getAttribute('data-recruit-id');
+
+            fetch(`/api/internship/isp/admin/studentList?recruitId=${recruitId}`)
+            .then(response => response.json())
+            .then(json => {
+                const studentList = json.result;
+                const tbody = document.getElementById('studentListBody');
+
+                // default 안내 문구 숨기기
+                const defaultComment = document.querySelector('.defaultComment');
+                if (defaultComment) {
+                    defaultComment.classList.add('d-none');
+                }
+
+                // 기존 목록 제거
+                while (tbody.firstChild) {
+                    tbody.removeChild(tbody.firstChild);
+                }
+
+                studentList.forEach((entry, index) => {
+                    const student = entry.studentDto;
+                    const major = entry.major;
+
+                    const tr = document.createElement('tr');
+
+                    const tdNo = document.createElement('td');
+                    tdNo.textContent = index + 1;
+
+                    const tdName = document.createElement('td');
+                    tdName.textContent = student.name;
+
+                    const tdStudentNo = document.createElement('td');
+                    tdStudentNo.textContent = student.studentNo;
+
+                    const tdGrade = document.createElement('td');
+                    tdGrade.textContent = student.grade;
+
+                    const tdMajor = document.createElement('td');
+                    tdMajor.textContent = major;
+
+                    const tdPhone = document.createElement('td');
+                    tdPhone.textContent = student.phone;
+
+                    const tdEmail = document.createElement('td');
+                    tdEmail.textContent = student.email;
+
+                    const tdLink = document.createElement('td');
+                    const viewBtn = document.createElement('button');
+                    viewBtn.className = 'btn btn-primary btn-sm';
+                    viewBtn.textContent = '보기';
+                    viewBtn.addEventListener('click', () => {
+                        const applicationId = entry.applicationDto.id;
+                        openApplicationModal(applicationId);
+                    });
+                    tdLink.appendChild(viewBtn);
+
+                    tr.appendChild(tdNo);
+                    tr.appendChild(tdName);
+                    tr.appendChild(tdStudentNo);
+                    tr.appendChild(tdGrade);
+                    tr.appendChild(tdMajor);
+                    tr.appendChild(tdPhone);
+                    tr.appendChild(tdEmail);
+                    tr.appendChild(tdLink);
+
+                    tbody.appendChild(tr);
+                });
+            })
+            .catch(error => {
+                console.error("학생 목록 불러오기 오류:", error);
+            });
+        }
+
+        // 버튼에 정보 넘기기
+        document.addEventListener('DOMContentLoaded', () => {
+            const confirmBtn = document.getElementById('confirmApplicationButton');
+
+            confirmBtn.addEventListener('click', () => {
+                const applicationId = confirmBtn.getAttribute('data-application-id');
+                const recruitId = confirmBtn.getAttribute('data-recruit-id');
+
+                if (!applicationId || !recruitId) {
+                    alert("필수 정보 누락");
+                    return;
+                }
+
+                const payload = new URLSearchParams({
+                    studentApplicationId: applicationId
+                });
+
+                fetch('/api/internship/isp/admin/confirmApplication', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: payload.toString()
+                })
+                    .then(res => res.json())
+                    .then(json => {
+                        if (json.result === 'success') {
+                            alert('신청서 확인 완료');
+                            const canvas = bootstrap.Offcanvas.getInstance(document.getElementById('applicationCanvas'));
+                            canvas.hide();
+                        } else {
+                            alert('처리 실패');
+                        }
+                    })
+                    .catch(err => {
+                        console.error("오류:", err);
+                        alert('서버 오류');
+                    });
+            });
+        });
+
+        // 신청서 모달
+        function openApplicationModal(studentApplicationId) {
+            fetch(`/api/internship/isp/admin/confirmApplication?studentApplicationId=${studentApplicationId}`)
+                .then(response => response.json())
+                .then(json => {
+                    console.log("전체 응답:", json);
+                    console.log("json.result:", json.result);
+
+                    const dto = json.result;
+
+                    const body = document.getElementById('applicationModalBody');
+                    body.innerHTML = ''; // 초기화
+
+                    // 예: 기본 정보 표 형태로 구성
+                    const table = document.createElement('table');
+                    table.className = 'table table-bordered';
+                    table.innerHTML = `
+                <tr><th>제목</th><td>${dto.title}</td></tr>
+                <tr><th>자기소개</th><td>${dto.information}</td></tr>
+                <tr><th>지원동기</th><td>${dto.motivation}</td></tr>
+                <tr><th>성격</th><td>${dto.personality}</td></tr>
+            `;
+                    body.appendChild(table);
+
+                    // hidden attribute로 버튼에 ID 저장
+                    const confirmBtn = document.getElementById('applicationConfirmButton');
+                    confirmBtn.setAttribute('data-application-id', dto.id);
+
+                    // 모달 표시
+                    const modal = new bootstrap.Modal(document.getElementById('applicationModal'));
+                    modal.show();
+                })
+                .catch(error => {
+                    console.log(studentApplicationId);
+                    console.error("신청서 불러오기 실패:", error);
+                    alert("신청서 정보를 불러오지 못했습니다.");
+                });
+        }
+
+
+    </script>
+
 
 
 
@@ -278,7 +434,7 @@
                                             </tr>
                                             </thead>
                                             <tbody th:each="list : ${recruitList}">
-                                            <tr>
+                                            <tr onclick="showStudentList(this)" th:data-recruit-id="${list.id}">
                                                 <td th:text="${list.id}"></td>
                                                 <td th:text="${list.title}"></td>
                                                 <td th:text="${list.major}"></td>
@@ -316,6 +472,39 @@
                                         <hr>
                                     </div>
                                 </div>
+                                <div class="row">
+                                    <div class="col">
+                                        <span><i class="bi bi-dot"></i>상단의 </span>
+                                        <span class="fw-bold">등록된 현장실습</span>
+                                        <span>목록에서 클릭하여 확인할 수 있습니다.</span>
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col">
+                                        <table class="table table-hover text-center align-middle" style="font-size: smaller;">
+                                            <thead class="table-dark">
+                                            <tr>
+                                                <th scope="col">No</th>
+                                                <th scope="col">이름</th>
+                                                <th scope="col">학번</th>
+                                                <th scope="col">학년</th>
+                                                <th scope="col">전공</th>
+                                                <th scope="col">연락처</th>
+                                                <th scope="col">이메일</th>
+                                                <th scope="col">신청서 보기</th>
+                                            </tr>
+                                            </thead>
+                                            <tbody id="studentListBody">
+                                                <tr class="defultComment">
+                                                    <td colspan="8" class="text-center text-muted">
+                                                        <div>현장실습을 클릭 해주세요</div>
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
 
                             </div>
                         </div>
@@ -338,6 +527,41 @@
 
 
 </div>
+
+<!-- 신청서 오프캔버스 -->
+<div class="offcanvas offcanvas-end" tabindex="-1" id="applicationCanvas" aria-labelledby="applicationCanvasLabel">
+    <div class="offcanvas-header">
+        <h5 class="offcanvas-title" id="applicationCanvasLabel">학생 신청서</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+    <div class="offcanvas-body">
+        <p id="applicationContent">신청서 정보를 불러오는 중입니다...</p>
+        <div class="text-end mt-4">
+            <button type="button" class="btn btn-primary" id="confirmApplicationButton">확인</button>
+        </div>
+    </div>
+</div>
+
+<!-- 신청서 보기 모달 -->
+<div class="modal fade" id="applicationModal" tabindex="-1" aria-labelledby="applicationModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="applicationModalLabel">학생 신청서</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
+            </div>
+            <div class="modal-body" id="applicationModalBody">
+                <!-- 신청서 데이터가 여기에 들어옵니다 -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">닫기</button>
+                <button type="button" class="btn btn-primary" id="applicationConfirmButton">확인</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
 
 
 
