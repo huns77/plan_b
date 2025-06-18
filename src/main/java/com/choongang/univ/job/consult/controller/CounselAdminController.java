@@ -16,6 +16,7 @@ import com.choongang.univ.job.consult.dto.AdminConsultListDto;
 import com.choongang.univ.job.consult.dto.CounselJournalDto;
 import com.choongang.univ.job.consult.dto.CounselProcessDto;
 import com.choongang.univ.job.consult.dto.CounselRequestSaveDto;
+import com.choongang.univ.job.consult.dto.recommendLinkCategoryDto;
 import com.choongang.univ.job.consult.servcie.AdminConsultService;
 import com.choongang.univ.portal.dto.ExRelationDto;
 
@@ -105,6 +106,12 @@ public class CounselAdminController {
         model.addAttribute("journal", journal);
         System.out.println("컨트롤러 진입합니다..");
         System.out.println(journal);
+
+
+        //추천자료카테고리
+        List<recommendLinkCategoryDto> categories = adminConsultService.getAllRecommendLinkCategories();
+        model.addAttribute("categories", categories);
+        
         return "job/consult/admin/logDetail";
     }
 

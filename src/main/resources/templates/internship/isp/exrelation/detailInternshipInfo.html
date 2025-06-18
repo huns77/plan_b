@@ -146,14 +146,24 @@
             <div class="row" style="width: 1440px;">
                 <!-- 사이드바 -->
                 <div class="col-2 p-0 d-flex flex-column sideNavi" style="overflow-y: auto; position: sticky; top: 61.59px;">
-                    <div th:replace="~{internship/common/exRelationSideNavi(page='detailInternshipInfo')}"></div>
+                    <div th:replace="~{internship/common/exRelationSideNavi(page='internshipManagement')}"></div>
                 </div>
                 <div class="col content m-4">
                     <!-- 본문시작 여기서부터 써주세용(row부터 잡기) -->
                     <!-- 제목 -->
                     <div class="row">
                         <div class="col">
-                            <span style="font-size: xx-large;">실습현황 보기</span>
+                            <div class="row align-items-end">
+                                <div class="col">
+                                    <span style="font-size: xx-large;">실습현황 보기</span>
+                                </div>
+                                <div class="col text-end me-2" onclick="window.location.href=document.referrer" style="cursor: pointer;">
+                                    <i class="bi bi-pencil-square" style="font-size: x-large;"></i>
+                                </div>
+                                <div class="col-auto text-end me-3" onclick="window.location.href=document.referrer" style="cursor: pointer;">
+                                    <i class="bi bi-x-lg" style="font-size: x-large;"></i>
+                                </div>
+                            </div>
                             <hr>
                         </div>
                     </div>
@@ -385,26 +395,24 @@
                                             data-bs-toggle="modal" data-bs-target="#studentApplicationModal"
                                             data-student-id="[[${student.id}]]">확인</a></td>
                                     </tr>
-                                    <tr class="my-2" th: th:each="student : ${list.get('studentList')}">
-
-                                    </tr>
                                 </tbody>
-
-
-                                
                             </table>
                             <!-- 없다면? -->
-                            <div th:if="${}"></div>
+                            <!-- 학생이 없는 경우 -->
+                            <div class="text-center text-muted fw-bold py-3"
+                                th:if="${list.get('studentList') == null or #lists.isEmpty(list.get('studentList'))}">
+                                등록된 학생이 존재하지 않습니다.
+                            </div>
                         </div>
                     </div>
-                    <!-- <div>
-                        <div class="col mb-4">
-                            <span>신청한 학생이 존재하지 않습니다.</span>
+
+
+                    <!-- 뒤로버튼 -->
+                    <!-- <div class="row">
+                        <div class="col text-center">
+                            <button onclick="window.location.href=document.referrer" class="btn btn-secondary">뒤로 가기</button>
                         </div>
                     </div> -->
-
-
-
                 </div>
             </div>
         </main>
@@ -764,6 +772,22 @@
         btn.setAttribute("data-recruit-id", recruitId)
     })
     })
+
+
+
+    // 뒤로가기 버튼
+    document.addEventListener("DOMContentLoaded", function () {
+        const backBtn = document.getElementById("backButton");
+
+        backBtn.addEventListener("click", function () {
+            if (document.referrer && document.referrer !== window.location.href) {
+                window.location.href = document.referrer;
+            } else {
+                // 만약 이전 페이지 정보가 없을 경우, 기본 경로로 이동 (예: 실습 목록 페이지)
+                window.location.href = "/internship/isp/exrelation/myInternshipStatus";
+            }
+        });
+    });
 
     
 </script>
