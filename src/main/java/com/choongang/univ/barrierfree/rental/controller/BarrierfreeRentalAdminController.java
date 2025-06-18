@@ -150,12 +150,6 @@ public class BarrierfreeRentalAdminController {
         return "barrierfree/rental/admin/rentalHistory";
     }
 
-    // 실제 반납일 update
-    @PostMapping("/rental/updateReturnedAt/{id}")
-    public String updateReturnedAt(@PathVariable("id") int rentalId) {
-        barrierfreeRentalService.updateReturnedAtDate(rentalId);
-        return "redirect:/admin/barrierFree/rentalHistory";
-    }
 
 
 
