@@ -5,18 +5,23 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.choongang.univ.lifeedu.edu.dto.LeLectureDto;
+import com.choongang.univ.lifeedu.edu.dto.LeLectureEvaluationQuestionDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLectureSectionDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLectureTimeDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLecturerDto;
 import com.choongang.univ.lifeedu.edu.dto.LeStudentDto;
 import com.choongang.univ.lifeedu.edu.service.LeEduAdminServiceImpl;
+import com.choongang.univ.portal.dto.StudentDto;
 
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 
 
@@ -87,6 +92,67 @@ public class RestEduAdminController {
         ) {
         leEduAdminServiceImpl.registerLectureTime(lectureTimeDto);
         return;
+    }
+
+    @PostMapping("updateStudentProcess")
+    public ResponseEntity<Void> updateStudent(@RequestBody LeStudentDto dto) {
+        leEduAdminServiceImpl.updateStudent(dto);
+        return ResponseEntity.ok().build();
+    }
+
+    @PostMapping("deleteStudent")
+    public ResponseEntity<Void> deleteStudent(@RequestBody Map<String, Integer> body) {
+        leEduAdminServiceImpl.deleteStudent(body.get("id"));
+        return ResponseEntity.ok().build();
+    }
+
+    @GetMapping("getStudentById")
+    public ResponseEntity<LeStudentDto> getStudentById(@RequestParam int id) {
+        LeStudentDto student = leEduAdminServiceImpl.getStudentById(id);
+        return ResponseEntity.ok(student);
+    }
+
+    @PostMapping("updateLecturerProcess")
+    public ResponseEntity<Void> updateLecturer(@RequestBody LeLecturerDto dto) {
+        leEduAdminServiceImpl.updateLecturer(dto);
+        return ResponseEntity.ok().build();
+    }
+
+    @PostMapping("deleteLecturer")
+    public ResponseEntity<Void> deleteLecturer(@RequestBody Map<String, Integer> body) {
+        leEduAdminServiceImpl.deleteLecturer(body.get("id"));
+        return ResponseEntity.ok().build();
+    }
+
+    @GetMapping("getLecturerById")
+    public ResponseEntity<LeLecturerDto> getLecturerById(@RequestParam int id) {
+        LeLecturerDto lecturer = leEduAdminServiceImpl.getLecturerById(id);
+        return ResponseEntity.ok(lecturer);
+    }
+
+    @PostMapping("registerLectureEvaluationQuestion")
+    public void registerLectureEvaluationQuestion(@RequestBody LeLectureEvaluationQuestionDto leLectureEvaluationQuestionDto) {
+        leEduAdminServiceImpl.registerLectureEvaluationQuestion(leLectureEvaluationQuestionDto);
+    }
+
+    @PutMapping("updateLectureEvaluationQuestion")
+    public void updateLectureEvaluationQuestion(@RequestBody LeLectureEvaluationQuestionDto leLectureEvaluationQuestionDto) {
+        leEduAdminServiceImpl.updateLectureEvaluationQuestion(leLectureEvaluationQuestionDto);
+    }
+
+    @DeleteMapping("deleteLectureEvaluationQuestion")
+    public void deleteLectureEvaluationQuestion(@RequestParam int id) {
+        leEduAdminServiceImpl.deleteLectureEvaluationQuestion(id);
+    }
+
+    @GetMapping("getLectureEvaluationQuestionById")
+    public LeLectureEvaluationQuestionDto getLectureEvaluationQuestionById(@RequestParam int id) {
+        return leEduAdminServiceImpl.getLectureEvaluationQuestionById(id);
+    }
+
+    @GetMapping("getLectureEvaluationQuestionList")
+    public List<LeLectureEvaluationQuestionDto> getLectureEvaluationQuestionList(@RequestParam int lectureId) {
+        return leEduAdminServiceImpl.getLectureEvaluationQuestionList(lectureId);
     }
     
 }
