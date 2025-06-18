@@ -4,10 +4,9 @@ import lombok.Data;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.List;
 
 @Data
-public class HospResWithStdDto {
+public class HospResWithStudentDto {
     private int id;
     private int stdId;
     private int timeId;

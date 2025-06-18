@@ -1,13 +1,28 @@
 // DOMContentLoaded 시 initDatePicker 실행
 window.addEventListener('DOMContentLoaded', function () {
     initDatePicker();
-    // personalSequence();
 });
+
+const reservationByDate = function (date) {
+    fetch(`/api/hosp/exrelation/reservationList?date=${date}`)
+        .then(response => response.json())
+        .then(list => {
+            console.log(list);
+
+            const spanReservationCountDate = document.getElementById('spanReservationCountDate');
+            spanReservationCountDate.innerText = list.length + '건';
+        });
+
+
+};
 
 const personalSequence = function (date) {
     fetch(`/api/hosp/exrelation/personalSequence?date=${date}`)
         .then(response => response.json())
         .then(list => {
+
+            const ptStatusCount = document.getElementById('ptStatusCount');
+            ptStatusCount.innerText = '총 ' + list.length + '건';
 
             const colPersonalSequenceListBox = document.getElementById('colPersonalSequenceListBox');
             colPersonalSequenceListBox.innerHTML = '';
@@ -37,6 +52,9 @@ const personalSequence = function (date) {
                     const colPersonalComment = rowEachPersonalSequence.querySelector('.colPersonalComment');
                     colPersonalComment.innerText = personalSequence['comment'];
 
+                    const colPersonalDoc = rowEachPersonalSequence.querySelector('.colPersonalDoc');
+                    colPersonalDoc.innerText = personalSequence['hospDocDto']['name'];
+
                     const colPersonalStatus = rowEachPersonalSequence.querySelector('.colPersonalStatus');
                     if (personalSequence['enter'] === false) {
                         colPersonalStatus.innerText = '대기 중';
@@ -64,12 +82,16 @@ const personalSequence = function (date) {
 
                 }
 
-
                 const spanPaymentCompleteCount = document.getElementById('spanPaymentCompleteCount');
-                spanPaymentCompleteCount.innerText = paymentCompleteCount + '건';
-
                 const colPaymentCompleteAmount = document.getElementById('colPaymentCompleteAmount');
+
+                // if (paymentCompleteCount > 0) {
+                spanPaymentCompleteCount.innerText = paymentCompleteCount + '건';
                 colPaymentCompleteAmount.innerText = paymentCompleteAmount.toLocaleString('ko-KR') + '원';
+                // } else {
+                //     spanPaymentCompleteCount.innerText = paymentCompleteCount + '건';
+                //     colPaymentCompleteAmount.innerText = paymentCompleteAmount.toLocaleString('ko-KR') + '원';
+                // }
 
             } else {
                 colPersonalSequenceListBox.style.textAlign = 'center';
@@ -96,14 +118,16 @@ const initDatePicker = function () {
     // >`;
     const picker = document.getElementById('datePicker');
     const ptStatusDate = document.getElementById('ptStatusDate');
+    const spanReservationDate = document.getElementById('spanReservationDate');
 
     // 기본값 오늘 날짜 세팅
     const today = new Date();
     picker.value = toInputValue(today);
     ptStatusDate.innerText = '(' + toDisplayText(today) + ')';
+    spanReservationDate.innerText = '(' + toDisplayText(today) + ')';
 
     personalSequence(toInputValue(today));
-
+    reservationByDate(toInputValue(today));
 
     // 사용자가 날짜 선택 시 화면 갱신
     picker.addEventListener('change', function () {
@@ -114,6 +138,7 @@ const initDatePicker = function () {
         ptStatusDate.innerText = '(' + toDisplayText(selected) + ')';
 
         personalSequence(toInputValue(selected));
+        reservationByDate(toInputValue(selected));
 
         // ⚡ 필요 시 AJAX 재호출:
         // fetch(`/api/...?date=${this.value}`)
