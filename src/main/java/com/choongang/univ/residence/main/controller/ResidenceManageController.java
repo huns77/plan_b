@@ -1,13 +1,17 @@
 package com.choongang.univ.residence.main.controller;
 
 import com.choongang.univ.residence.main.dto.ResidenceApplicationScheduleDto;
+import com.choongang.univ.residence.main.dto.ResidenceArticleDto;
 import com.choongang.univ.residence.main.dto.ResidenceBuildingDto;
 import com.choongang.univ.residence.main.dto.ResidenceRoomTypeDto;
 import com.choongang.univ.residence.main.service.ResidenceManageServiceImpl;
+import com.choongang.univ.residence.main.service.ResidenceStudentServiceImpl;
+
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
@@ -18,8 +22,12 @@ import java.util.Map;
 @Controller
 @RequestMapping("admin/residence/manage")
 public class ResidenceManageController {
+
     @Autowired
     private ResidenceManageServiceImpl manageService;
+
+    @Autowired
+    private ResidenceStudentServiceImpl studentService;
 
     @RequestMapping("")
     public String mainPage() {
@@ -144,15 +152,17 @@ public class ResidenceManageController {
 
     @RequestMapping("/articles")
     public String articlesPage(Model model) {
-        Map<Integer, String> categoryMap = Map.of(
-            1, "기숙사비",
-            2, "입사포기",
-            3, "선발 기준",
-            4, "규정",
-            5, "생활수칙",
-            6, "시설 이용"
-        );
-        model.addAttribute("categoryMap", categoryMap);
+       
         return "residence/manage/articlePage";
     }
-}
+    @RequestMapping("/writeArticleProcess")
+    public String writeArticleProcess(Model model, @RequestParam("id") int id, @ModelAttribute ResidenceArticleDto residenceArticleDto) {
+        Map<Integer, String> categoryMap = studentService.categoryMap;
+
+        manageService.createArticle(residenceArticleDto);
+
+        model.addAttribute("categoryMap", categoryMap);
+        return "redirect:/admin/residence/manage/articles";
+    }
+ 
+}   
