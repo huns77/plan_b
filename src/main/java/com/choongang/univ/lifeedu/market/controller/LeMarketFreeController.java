@@ -24,7 +24,7 @@ public class LeMarketFreeController {
     @Autowired
     private LeMarketFreeArticleService articleService;
 
-    // 일반게시글
+    // 자유게시판
     // 게시판 카데고리별 보여주기
     @RequestMapping("mainPage")
     public String market(Model model) {
@@ -55,7 +55,6 @@ public class LeMarketFreeController {
 
         return "lifeedu/market/readFreePage";
     }
-
 
     @RequestMapping("writeArticlePage")
     public String writeArticlePage(){
