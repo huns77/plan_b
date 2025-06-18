@@ -25,6 +25,9 @@ public class HospExRelRestController {
         return hospExRelService.getWaitingAndTreatHospPtStudentList();
     }
 
+//    @GetMapping("/reservationList")
+//    public List<>
+
     @GetMapping("/waitingPTList")
     public List<HospPtWithStudentDto> showWaitingPTList() {
         return hospExRelService.getWaitingHospPtStudentList();
@@ -48,9 +51,7 @@ public class HospExRelRestController {
             DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
             date = today.format(formatter);
         }
-//        return hospExRelService.getPersonalSequence("2025-06-17");
         return hospExRelService.getPersonalSequence(date);
-//        return List.of();
     }
 
     @RequestMapping("/enteringPt")
