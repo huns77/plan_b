@@ -104,6 +104,7 @@ public class SeminarExRelationRestController {
             // 수정요청 true/false 처리
             if(seminarExRelationServiceImpl.getUpdateTemp(dto.getId())){
                 map.put("result", "duplicateRequest");
+                System.out.println(dto.getId());
                 return map;
             }
             // 5. DB 저장

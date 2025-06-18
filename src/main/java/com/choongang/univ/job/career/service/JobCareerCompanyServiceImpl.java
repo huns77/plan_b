@@ -95,6 +95,9 @@ public class JobCareerCompanyServiceImpl {
         return map;
     }
 
+    public int findApplicationCountByRecruitmentId(int recruitmentId) {
+        return jobCareerCompanyMapper.findApplicationCountByRecruitmentId(recruitmentId);
+    }
 
     public JobCareerRecruitmentWorkCategoryDto findRecruitmentWorkCategory(int recruitmentId) {
         return jobCareerCompanyMapper.findRecruitmentWorkCategory(recruitmentId);
@@ -146,4 +149,15 @@ public class JobCareerCompanyServiceImpl {
         return jobCareerCompanyMapper.findEmploymentTypeById(employmentTypeId);
     }
 
+    public void updateApplyResultById(int applicationId) {
+        jobCareerCompanyMapper.updateApplyResultById(applicationId);
+    }
+
+    public void updateApplyIsReadById(int applicationId){
+        jobCareerCompanyMapper.updateApplyIsReadById(applicationId);
+    }
+
+    public void updateApplyResulttNotPassById(int applicationId) {
+        jobCareerCompanyMapper.updateApplyResulttNotPassById(applicationId);
+    }
 }

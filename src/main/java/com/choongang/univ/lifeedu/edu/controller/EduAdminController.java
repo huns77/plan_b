@@ -29,4 +29,9 @@ public class EduAdminController {
         return "lifeedu/edu/admin/registerInstructor";
     }
 
+    @RequestMapping("registerLectureEvaluation")
+    public String registerLectureEvaluation() {
+        return "lifeedu/edu/admin/registerLectureEvaluation";
+    }
+
 }

@@ -131,4 +131,29 @@ public class IspAdminServiceImpl {
 
 
 
+    // /////////////////////////////////////////// 실습 현황 체크 /////////////////////////////////////
+    // 학생 리스트
+    public List<Map<String, Object>> getStudentList(int recruitId){
+        List<Map<String, Object>> list = new ArrayList<>();
+        List<StudentDto> studentList = ispAdminSqlMapper.getStudentListByRecruitId(recruitId);
+        for(StudentDto student : studentList){
+            Map<String, Object> map = new HashMap<>();
+            StudentDto studentDto = ispAdminSqlMapper.getStudentDtoByStudentId(student.getId());
+            String major = ispAdminSqlMapper.getDepartmentNameByStudentId(student.getId());
+            IspStudentApplicationDto ispStudentApplicationDto = ispAdminSqlMapper.getStudentApplicationDtoByStudentIdAndRecruitId(student.getId(), recruitId);
+            map.put("studentDto", studentDto);
+            map.put("major", major);
+            map.put("applicationDto", ispStudentApplicationDto);
+            list.add(map);
+        }
+        return list;
+    }
+
+    // 오프캔버스 신청서 띄우기 용
+    public IspStudentApplicationDto getStudentApplicationDto(int id){
+        return ispAdminSqlMapper.getStudentApplicationDtoById(id);
+    }
+
+
+
 }
