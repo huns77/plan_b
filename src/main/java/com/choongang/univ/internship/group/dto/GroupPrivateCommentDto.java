@@ -5,12 +5,12 @@ import java.time.LocalDate;
 import lombok.Data;
 
 @Data
-public class GroupPrivateComment {
+public class GroupPrivateCommentDto {
 
     private int id;
     private int groupId;
     private int studentId;
-    private int GroupPrivateBoardId;
+    private int groupPrivateBoardId;
     private String content;
     private LocalDate createdAt;
 }

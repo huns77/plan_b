@@ -111,6 +111,19 @@ insert into hosp_dx (pt_id, symptom, history, treat_ex, medication, temp, exam, 
 values (5, '배아파3', '과민성 대장 증후군3', '보건소','일반 지사제3', '37.43', '청진기 진찰3', '과민성 대장 증후군으로 인한 장염3', '장염3', '약 다먹고도 아프면 다시 내원3', '약 드세요3', '기타는 기타5');
 
 
+insert into hosp_receipt (dx_id, amount)
+values (1, 20000);
+insert into hosp_receipt (dx_id, amount)
+values (2, 20000);
+insert into hosp_receipt (dx_id, amount)
+values (3, 20000);
+insert into hosp_receipt (dx_id, amount)
+values (4, 20000);
+
+insert into hosp_payment (receipt_id, method)
+values (1, '카드');
+
+
 insert into hosp_rx (dx_id, comment, expiry)
 values (1, '1번 처방전', 3);
 

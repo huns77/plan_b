@@ -41,9 +41,11 @@ public class JobReserveStudentController {
         JobBuildingDto jobBuildingDto = jobReserveService.getBuildingDtoService(buildingId);
         int collegeId = jobBuildingDto.getCollegeId();
         String collegeName = jobReserveService.getCollegeNameService(collegeId);
+        List<String> imgList = jobReserveService.getImgLinkService(roomId);
         model.addAttribute("collegeName", collegeName);
         model.addAttribute("jobBuildingDto", jobBuildingDto);
         model.addAttribute("jobRoomDto", jobRoomDto);
+        model.addAttribute("imgList", imgList);
 
         return "job/reserve/student/reservePage";
     }
