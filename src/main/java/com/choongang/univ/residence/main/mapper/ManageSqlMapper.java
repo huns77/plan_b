@@ -23,7 +23,8 @@ public interface ManageSqlMapper {
             @Param("index") int index,
             @Param("limit") int limit
     );
-        
+
+
     public List<Map<String, Object>> findAllRoomByBuildingId(int buildingId);
 
     public List<ResidenceRoomTypeDto> findAllRoomType(String gender);
@@ -43,6 +44,8 @@ public interface ManageSqlMapper {
     public List<Map<String, Object>> findAllRoomRecruits();
 
     public int deleteRoomRecruitById(int id);
+    
+    public void createArticle(ResidenceArticleDto residenceArticleDto);
 
     public void createApplication(ResidenceApplicationDto application);
 

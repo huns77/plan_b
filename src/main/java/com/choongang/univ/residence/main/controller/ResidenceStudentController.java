@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import com.choongang.univ.residence.main.dto.ResidenceApplicationDto;
+import com.choongang.univ.residence.main.dto.ResidenceArticleDto;
 import com.choongang.univ.residence.main.dto.ResidenceBuildingDto;
 import com.choongang.univ.residence.main.dto.ResidenceRoomByBuildingDto;
 import com.choongang.univ.residence.main.dto.ResidenceRoomDto;
@@ -182,9 +183,18 @@ public class ResidenceStudentController {
 
 
     @RequestMapping("residenceStudentReadArticlePage")
-    public String residenceStudentReadFeePage() {
+    public String residenceStudentReadArticlePage(Model model, @RequestParam("id") int id, @ModelAttribute ResidenceArticleDto residenceArticleDto) {
+        String content = residenceArticleDto.getContent();
+        int categoryId = residenceArticleDto.getCategoryId();
+        
+        Map<Integer, String> categoryMap = residenceStudentService.categoryMap;
 
-        return "residence/student/residenceStudentReadFeePage";
+        String category = categoryMap.get(categoryId);
+
+        model.addAttribute("category", category);
+        model.addAttribute("content", content);
+
+        return "residence/student/residenceStudentReadArticlePage";
     }
 
     @RequestMapping("residenceStudentApplicationPage")
