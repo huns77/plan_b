@@ -23,5 +23,10 @@ public class BarrierfreeController {
         return "barrierFree/centerinform";
     }
 
+    @RequestMapping("barrierFreeLocation")
+    public String barrerFreeLocation(){
+        return "barrierFree/barrierFreeLocation";
+    }
+
 
 }

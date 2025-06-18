@@ -16,6 +16,7 @@ import com.choongang.univ.portal.dto.StudentDto;
 
 import jakarta.servlet.http.HttpSession;
 
+@RequestMapping("internship/group/recruit")
 @Controller
 public class RecruitCommentController {
 
@@ -23,12 +24,14 @@ public class RecruitCommentController {
     private RecruitCommentServiceImpl recruitCommentServiceImpl;
 
     
+    
     @RequestMapping("writeCommentProcess")
     public String writeCommentProcess(HttpSession session,@ModelAttribute CommentDto params) {
 
-        StudentDto sessionStudentInfo = (StudentDto)session.getAttribute("sessionStudentInfo");
+        StudentDto sessionStudentInfo = (StudentDto)session.getAttribute("studentLoginInfo");
         if(sessionStudentInfo == null) {
-            return "redirect:/portal/auth/login/studentLoginPage";
+            System.out.println("[DEBUG] 세션 정보 없음! 로그인 페이지로 리다이렉트");
+            return "redirect:/internship/group/recruit/recruitArticlePage";
         }
         params.setStudentId(sessionStudentInfo.getId());
         recruitCommentServiceImpl.writeComment(params);
@@ -38,7 +41,7 @@ public class RecruitCommentController {
     @RequestMapping("deleteCommentProcess")
     public String deleteCommentProcess(@RequestParam("id") int id,@RequestParam("groupId") int groupId, HttpSession session) {
 
-        StudentDto studentDto = (StudentDto)session.getAttribute("sessionStudentInfo");
+        StudentDto studentDto = (StudentDto)session.getAttribute("studentLoginInfo");
         CommentDto commentDto = recruitCommentServiceImpl.getComment(id);
         if(studentDto == null ||commentDto == null|| studentDto.getId() != commentDto.getStudentId()) {
              return "redirect:/internship/group/recruit/readRecruitArticlePage?id=" + groupId;
@@ -57,7 +60,7 @@ public class RecruitCommentController {
     ) {
         Map<String,Object> result = new HashMap<>();
 
-        StudentDto studentDto = (StudentDto) session.getAttribute("sessionStudentInfo");
+        StudentDto studentDto = (StudentDto) session.getAttribute("studentLoginInfo");
         CommentDto commentDto = recruitCommentServiceImpl.getComment(id);
 
         if(commentDto == null || studentDto == null || studentDto.getId() != commentDto.getStudentId()) {

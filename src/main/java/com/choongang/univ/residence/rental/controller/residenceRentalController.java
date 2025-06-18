@@ -21,30 +21,21 @@ public class residenceRentalController {
     @Autowired
     private RentalFileService fileService;
 
-    @RequestMapping("adminRentalMainPage")  // 관리자 메인 + 전체 물품 목록 나오는 페이지
+    @RequestMapping("adminAllItemPage")  // 전체 물품 목록 나오는 페이지
     public String adminRentalMainPage(){
-        return "residence/rental/adminRentalMainPage";
+        return "residence/rental/adminAllItemPage";
     }
-    @RequestMapping("categoryItemListPage")
+    @RequestMapping("adminCategoryItemPage")
     public String categoryItemListPage(){
-        return "residence/rental/categoryItemListPage";
+        return "residence/rental/adminCategoryItemPage";
     }
-    @RequestMapping("fixedItemListPage")
-    public String fixedItemListPage(){
-        return "residence/rental/fixedItemListPage";
-    }
-    @RequestMapping("lostItemListPage")
-    public String lostItemListPage(){
-        return "residence/rental/lostItemListPage";
-    }
-
     @RequestMapping("studentRentalMainPage")
     public String studentRentalMainPage(){
         return "residence/rental/studentRentalMainPage";
     }
-    @RequestMapping("residenceRegisterRentalItemPage")
+    @RequestMapping("adminRegisterItemPage")
     public String residenceRegisterRentalItemPage(){
-        return "residence/rental/residenceRegisterRentalItemPage";
+        return "residence/rental/adminRegisterItemPage";
     }
 
     @RequestMapping("saveItemProcess")
@@ -97,11 +88,10 @@ public class residenceRentalController {
 
         try {
             if (uploadFiles != null) {
-                for (Integer itemId : savedItemIds) {
-                    for (MultipartFile multipartFile : uploadFiles) {
-                        if (!multipartFile.isEmpty()) {
-                            fileService.saveImage(multipartFile, itemId);
-                        }
+                 Integer firstItemId = savedItemIds.get(0); // 첫 번째로 저장된 item ID에만 저장
+                for (MultipartFile multipartFile : uploadFiles) {
+                    if (!multipartFile.isEmpty()) {
+                        fileService.saveImage(multipartFile, firstItemId);
                     }
                 }
             }
@@ -109,7 +99,19 @@ public class residenceRentalController {
             e.printStackTrace();
         }
 
-        return "redirect:/residence/rental/adminRentalMainPage";
+        return "redirect:/residence/rental/adminAllItemPage";
     }
 
+    @RequestMapping("adminApproveRequestPage")
+    public String adminApproveRequestPage(){
+        return "residence/rental/adminApproveRequestPage";
+    }
+    @RequestMapping("adminRentalStatus")
+    public String adminRentalStatus(){
+        return "residence/rental/adminRentalStatus";
+    }
+    @RequestMapping("adminItemIssuesPage")
+    public String adminItemIssuesPage(){
+        return "residence/rental/adminItemIssuesPage";
+    }
 }

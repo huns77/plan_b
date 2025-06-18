@@ -11,16 +11,30 @@ create table hosp_info
     created_at datetime default now()
 );
 
+# drop table if exists hosp_pt;
+#
+# create table hosp_pt
+# (
+#     id         int primary key auto_increment,
+#     res_id     int      default 0,
+#     reg_id     int      default 0,
+#     is_enter   boolean,
+#     is_er      boolean,
+#     created_at datetime default now()
+# );
+
 drop table if exists hosp_pt;
 
 create table hosp_pt
 (
     id         int primary key auto_increment,
+#     res_id     int      default 0,
+#     reg_id     int      default 0,
     std_id     int,
-    doc_id     int,
+    comment    varchar(200),
     is_enter   boolean,
     is_er      boolean,
-    comment    varchar(200),
+    temp       double,
     created_at datetime default now()
 );
 
@@ -30,17 +44,18 @@ create table hosp_dx
 (
     id          int primary key auto_increment,
     pt_id       int,
-    symptom     varchar(200),
-    history     varchar(200),
-    medication  varchar(200),
-    temp        varchar(10),
-    exam        varchar(200),
-    judge       varchar(200),
-    dx          varchar(200),
-    follow_plan varchar(200),
-    guide       varchar(200),
-    comment     varchar(200),
-    created_at  datetime default now()
+    symptom     varchar(200) default null,
+    history     varchar(200) default null,
+    medication  varchar(200) default null,
+    temp        varchar(10)  default null,
+    exam        varchar(200) default null,
+    treat_ex    varchar(200) default null,
+    judge       varchar(200) default null,
+    dx          varchar(200) default null,
+    follow_plan varchar(200) default null,
+    guide       varchar(200) default null,
+    comment     varchar(200) default null,
+    created_at  datetime     default now()
 );
 
 drop table if exists hosp_dx_dis;
@@ -59,7 +74,7 @@ drop table if exists hosp_rx;
 create table hosp_rx
 (
     id         int primary key auto_increment,
-    treat_id   int,
+    dx_id      int,
     comment    varchar(100),
     expiry     int,
     created_at datetime default now()
@@ -71,9 +86,10 @@ create table hosp_rx_me
 (
     id         int primary key auto_increment,
     rx_id      int,
-    meds_id    int,
-    date_count int,
+    med_id     int,
+    duration   int,
     frequency  int,
+    count      int,
     caution    varchar(100),
     created_at datetime default now()
 );
@@ -159,6 +175,50 @@ create table hosp_reg
 (
     id         int primary key auto_increment,
     std_id     int,
+    doc_id     int,
     comment    varchar(200),
     created_at datetime default now()
 );
+
+drop table if exists hosp_disease;
+
+create table hosp_disease
+(
+    id         int primary key auto_increment,
+    dis3_id    int,
+    name       varchar(100),
+    created_at datetime default now()
+);
+
+drop table if exists hosp_medicine;
+
+create table hosp_medicine
+(
+    id         int primary key auto_increment,
+    med3_id    int,
+    name       varchar(100),
+    created_at datetime default now()
+);
+
+drop table if exists hosp_receipt;
+
+create table hosp_receipt
+(
+    id         int primary key auto_increment,
+    dx_id      int,
+    amount     double,
+    created_at datetime default now()
+);
+
+drop table if exists hosp_payment;
+
+create table hosp_payment
+(
+    id         int primary key auto_increment,
+    receipt_id int,
+    method     varchar(20),
+    created_at datetime default now()
+);
+
+
+

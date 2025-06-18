@@ -22,6 +22,10 @@
         SELECT * FROM bf_register_disability_student WHERE find_std_id = #{findStdId}
     </select>
 
+    <select id="findHelperByFindStdId" parameterType="int">
+        SELECT * FROM bf_register_helper_student WHERE find_std_id = #{findStdId} LIMIT 1
+    </select>
+
     <insert id="createAskHelper" useGeneratedKeys="true" keyProperty="id">
         INSERT INTO bf_register_ask_helper(
             ds_id,
@@ -55,6 +59,319 @@
         SELECT * FROM bf_register_helper_student WHERE find_std_id = #{findStdId}
         AND semester_id = #{semesterId}
     </select>
+
+    <delete id="deleteDsById">
+        DELETE FROM bf_register_disability_student WHERE id = #{id}
+    </delete>
+
+    <select id="forDsPageMap" resultType="map">
+    SELECT 
+        brds.id AS ds_id,
+        brds.file_link,
+        brds.find_std_id,
+        s.id AS student_id,
+        s.name,
+        s.student_no,
+        s.phone,
+        brds.par_phone
+    FROM bf_register_disability_student brds
+    INNER JOIN student s ON s.id = brds.find_std_id
+    ORDER BY brds.id DESC
+    </select>
+
+    <select id="forDsInfoModalMap" resultType="map" parameterType="int">
+        SELECT brds.id AS ds_id,
+            s.name,
+            s.student_no,
+            brdi.id AS info_id,
+            brdt.disability_name,
+            brdl.ds_level_name
+        FROM bf_register_disability_student brds
+        INNER JOIN bf_register_disability_info brdi ON brds.id = brdi.ds_id
+        INNER JOIN bf_register_disability_type brdt ON brdi.type_id = brdt.id
+        INNER JOIN bf_register_disability_level brdl ON brdi.level_id = brdl.id 
+        INNER JOIN student s ON s.id = brds.find_std_id
+        WHERE brds.id = #{dsId}
+    </select>
+
+    <select id="forMatchingModalMap" resultType="map" parameterType="int">
+        SELECT brhm.id AS matching_id, s1.name AS ds_name, s2.name AS hs_name, brmi.day_of_week, brmi.start_time, brmi.end_time
+        FROM bf_register_helper_matching brhm
+        INNER JOIN bf_register_matching_info brmi ON brmi.matching_id = brhm.id
+        INNER JOIN bf_register_ask_helper brah ON brah.id = brhm.ds_request_id
+        INNER JOIN bf_register_disability_student brds  ON brah.ds_id = brds.id
+        INNER JOIN bf_register_helper_student brhs ON brhs.id = brhm.helper_id
+        INNER JOIN student s1 ON s1.id = brds.find_std_id
+        INNER JOIN student s2 ON s2.id = brhs.find_std_id
+        WHERE matching_id = #{id}
+    </select>
+
+    <select id="forDsMatching" resultType="map">
+        SELECT brah.id,
+            brah.ds_id, 
+            s1.name, 
+            s1.student_no, 
+            brah.file_link, 
+            brah.semester_id, 
+            s2.`year`, 
+            s2.semester,
+            brah.current_status
+        FROM bf_register_ask_helper brah
+        INNER JOIN bf_register_disability_student brds ON brds.id = brah.ds_id
+        INNER JOIN student s1 ON s1.id = brds.find_std_id
+        INNER JOIN semester s2 ON s2.id = brah.semester_id
+        WHERE brah.current_status = 'X'
+        ORDER BY brah.id DESC
+    </select>
+
+    <select id="forHelperMatching" resultType="map">
+        SELECT brhs.id, 
+            s1.name, 
+            s1.student_no, 
+            brhs.file_link, 
+            brhs.semester_id, 
+            s2.`year`, 
+            s2.semester,
+            brhs.helper_status
+        FROM bf_register_helper_student brhs
+        INNER JOIN student s1 ON s1.id = brhs.find_std_id
+        INNER JOIN semester s2 ON s2.id = brhs.semester_id
+        WHERE brhs.helper_status = '활동 대기중'
+        ORDER BY brhs.id DESC
+    </select>
+
+    <insert id="createHelperMatching" useGeneratedKeys="true" keyProperty="id">
+    INSERT INTO bf_register_helper_matching(
+        ds_request_id,
+        helper_id,
+        semester_id
+    )
+    VALUES(#{dsRequestId}, #{helperId}, #{semesterId})
+    </insert>   
+
+    <insert id="createMatchingInfo">
+    INSERT INTO bf_register_matching_info(
+        matching_id,
+        day_of_week,
+        start_time,
+        end_time
+    )
+    VALUES(#{matchingId}, #{dayOfWeek}, #{startTime}, #{endTime})
+    </insert>
+
+    <select id="findHelperHistory" resultType="boolean" parameterType="int">
+    SELECT EXISTS (
+        SELECT 1
+        FROM bf_register_helper_student
+        WHERE find_std_id = #{findStdId}
+        AND helper_status = '활동 정지'
+    )
+    </select>
+
+    <update id="changeCurrentStatus" parameterType="int">
+        UPDATE bf_register_ask_helper
+        SET current_status = 'O'
+        WHERE id = #{id}
+    </update>
+
+    <update id="changeHelperStatus" parameterType="int">
+        UPDATE bf_register_helper_student
+        SET helper_status = '현재 활동중'
+        WHERE id = #{id}
+    </update>
+
+
+    <select id="findMatchingList" resultType="map">
+    SELECT brhm.id AS matching_id,
+           s1.name AS ds_name,
+           s2.name AS hs_name,
+           s1.student_no AS ds_num,
+           s2.student_no AS hs_num,
+           brds.id AS ds_id,
+           brhs.id AS hs_id
+    FROM bf_register_helper_matching brhm
+    INNER JOIN bf_register_ask_helper brah ON brhm.ds_request_id = brah.id
+    INNER JOIN bf_register_helper_student brhs ON brhm.helper_id = brhs.id
+    INNER JOIN bf_register_disability_student brds ON brds.id = brah.ds_id
+    INNER JOIN student s1 ON brds.find_std_id = s1.id
+    INNER JOIN student s2 ON brhs.find_std_id = s2.id
+    WHERE matching_status = '현재 활동 O'
+    ORDER BY matching_id DESC
+    </select>
+
+    <update id="changeMatchingCancel" parameterType="int">
+    UPDATE bf_register_helper_matching
+    SET matching_status = '현재 활동 X',
+        status_detail = '중도 취소'
+    WHERE id = #{id}
+    </update>
+
+    <insert id="createMatchingCancel" useGeneratedKeys="true" keyProperty="id">
+    INSERT INTO bf_register_matching_cancel(
+        matching_id,
+        content
+    )
+    VALUES(#{matchingId}, #{content})
+    </insert>
+
+    <select id="findMatchingCancelList" resultType="map">
+    SELECT 
+        brmc.id AS cancel_id,
+        brhm.id AS matching_id,
+        s1.name AS ds_name,
+        s2.name AS hs_name,
+        s3.year,
+        s3.semester,
+        brds.id AS ds_id,
+        brhs.id AS hs_id
+    FROM bf_register_matching_cancel brmc
+    INNER JOIN bf_register_helper_matching brhm ON brmc.matching_id = brhm.id
+    INNER JOIN bf_register_ask_helper brah ON brhm.ds_request_id = brah.id
+    INNER JOIN bf_register_helper_student brhs ON brhm.helper_id = brhs.id
+    INNER JOIN bf_register_disability_student brds ON brds.id = brah.ds_id
+    INNER JOIN student s1 ON brds.find_std_id = s1.id
+    INNER JOIN student s2 ON brhs.find_std_id = s2.id
+    INNER JOIN semester s3 ON brhm.semester_id = s3.id
+    ORDER BY cancel_id DESC
+    </select>
+
+    <select id="forCancelModalMap" resultType="map">
+    SELECT 
+        bfmc.id AS cancel_id, 
+        brhm.id AS matching_id, 
+        s1.name AS ds_name, 
+        s1.student_no AS ds_num,
+        s2.name AS hs_name, 
+        s2.student_no AS hs_num, 
+        content
+    FROM bf_register_matching_cancel bfmc
+    INNER JOIN bf_register_helper_matching brhm ON brhm.id = bfmc.matching_id
+    INNER JOIN bf_register_ask_helper brah ON brhm.ds_request_id = brah.id
+    INNER JOIN bf_register_disability_student brds ON brds.id = brah.ds_id
+    INNER JOIN bf_register_helper_student brhs ON brhs.id = brhm.helper_id
+    INNER JOIN student s1 ON s1.id = brds.find_std_id
+    INNER JOIN student s2 ON s2.id = brhs.find_std_id
+    WHERE brhm.id = #{matchingId}
+    </select>
+
+    <update id="changeHelperStop" parameterType="int">
+        UPDATE bf_register_helper_student
+        SET helper_status = '활동 정지'
+        WHERE id = #{id}
+    </update>
+
+    <select id="forDsDetailInfo" resultType="map">
+        SELECT 
+        brds.id AS ds_id,
+        brds.find_std_id,
+        s.id AS student_id,
+        s.name AS std_name,
+        s.student_no,
+        s.phone,
+        s.id_photo_loc,
+        d.name AS major_name,
+        brds.par_phone
+    FROM bf_register_disability_student brds
+    INNER JOIN student s ON s.id = brds.find_std_id
+    INNER JOIN department d ON s.major = d.id
+    WHERE brds.id = #{id}
+    </select>
+
+    <select id="findMatchingInfoById">
+        SELECT * FROM bf_register_helper_matching brhm
+        WHERE id = #{id}
+    </select>
+
+    <select id="forHsDetailInfo" resultType="map">
+    SELECT 
+        brhs.id AS hs_id,
+        brhs.find_std_id,
+        s.id AS student_id,
+        s.name AS std_name,
+        s.student_no,
+        s.phone,
+        s.id_photo_loc,
+        d.name AS major_name,
+        brhs.helper_status 
+    FROM bf_register_helper_student brhs
+    INNER JOIN student s ON s.id = brhs.find_std_id
+    INNER JOIN department d ON s.major = d.id
+    WHERE brhs.id = #{id}
+    </select>
+
+    <select id="nowHelperInfo" resultType="map">
+    SELECT brhs.id AS hs_id, s1.name, brhm.id AS matching_id, s2.`year`, s2.semester
+    FROM bf_register_helper_student brhs
+    INNER JOIN bf_register_helper_matching brhm ON brhs.id = brhm.helper_id
+    INNER JOIN bf_register_ask_helper brah ON brah.id = brhm.ds_request_id
+    INNER JOIN bf_register_disability_student brds ON brds.id = brah.ds_id
+    INNER JOIN student s1 ON s1.id = brds.find_std_id
+    INNER JOIN semester s2 ON brhm.semester_id = s2.id
+    WHERE matching_status = '현재 활동 O' AND brhs.id = #{id};
+    </select>
+
+    <select id="beforeHelperInfoList" resultType="map">
+    SELECT brhs.id AS hs_id, s1.name, brhm.id AS matching_id, s2.`year`, s2.semester, status_detail
+    FROM bf_register_helper_student brhs
+    INNER JOIN bf_register_helper_matching brhm ON brhs.id = brhm.helper_id
+    INNER JOIN bf_register_ask_helper brah ON brah.id = brhm.ds_request_id
+    INNER JOIN bf_register_disability_student brds ON brds.id = brah.ds_id
+    INNER JOIN student s1 ON s1.id = brds.find_std_id
+    INNER JOIN semester s2 ON brhm.semester_id = s2.id
+    WHERE matching_status = '현재 활동 X' AND brhs.id = #{id}
+    ORDER BY s2.id DESC;
+    </select>
+
+    <select id="nowDsInfo" resultType="map">
+    SELECT brds.id AS ds_id, s1.name, brhm.id AS matching_id, s2.`year`, s2.semester, status_detail
+    FROM bf_register_disability_student brds
+    INNER JOIN bf_register_ask_helper brah ON brds.id = brah.ds_id
+    INNER JOIN bf_register_helper_matching brhm ON brhm.ds_request_id = brah.id
+    INNER JOIN bf_register_helper_student brhs ON brhs.id = brhm.helper_id
+    INNER JOIN student s1 ON s1.id = brhs.find_std_id
+    INNER JOIN semester s2 ON brhm.semester_id = s2.id
+    WHERE matching_status = '현재 활동 O' AND brds.id = #{id};
+    </select>
+ 
+    <select id="beforeDsInfoList" resultType="map">
+    SELECT brds.id AS ds_id, s1.name, brhm.id AS matching_id, s2.`year`, s2.semester, status_detail
+    FROM bf_register_disability_student brds
+    INNER JOIN bf_register_ask_helper brah ON brds.id = brah.ds_id
+    INNER JOIN bf_register_helper_matching brhm ON brhm.ds_request_id = brah.id
+    INNER JOIN bf_register_helper_student brhs ON brhs.id = brhm.helper_id
+    INNER JOIN student s1 ON s1.id = brhs.find_std_id
+    INNER JOIN semester s2 ON brhm.semester_id = s2.id
+    WHERE matching_status = '현재 활동 X' AND brds.id = #{id}
+    ORDER BY s2.id DESC;
+    </select>
+
+    <select id="blackHelperList" resultType="map">
+    SELECT 
+    brhs.id,
+    s.name AS std_name,
+    s.student_no,
+    d.name AS major_name,
+    s.phone
+    FROM bf_register_helper_student brhs 
+    INNER JOIN student s ON brhs.find_std_id = s.id
+    INNER JOIN department d ON s.major = d.id
+    WHERE helper_status = '활동 정지'
+    </select>
+
+    <select id = "nowHelperList" resultType="map">
+    SELECT 
+    brhs.id,
+    s.name AS std_name,
+    s.student_no,
+    d.name AS major_name,
+    s.phone
+    FROM bf_register_helper_student brhs 
+    INNER JOIN student s ON brhs.find_std_id = s.id
+    INNER JOIN department d ON s.major = d.id
+    WHERE helper_status = '현재 활동중'
+    </select>
+    
+
 
 
 

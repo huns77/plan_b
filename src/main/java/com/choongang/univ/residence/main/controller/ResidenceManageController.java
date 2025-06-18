@@ -1,6 +1,5 @@
 package com.choongang.univ.residence.main.controller;
 
-import com.choongang.univ.residence.main.dto.ResidenceApplicationDto;
 import com.choongang.univ.residence.main.dto.ResidenceApplicationScheduleDto;
 import com.choongang.univ.residence.main.dto.ResidenceBuildingDto;
 import com.choongang.univ.residence.main.dto.ResidenceRoomTypeDto;
@@ -50,44 +49,100 @@ public class ResidenceManageController {
         return "residence/manage/schedulePage";
     }
 
-    @RequestMapping("/roomApplications")
-    public String roomApplicationsPage(Model model) {
+    @RequestMapping("/roomRecruits")
+    public String roomRecruitPage(Model model) {
+        List<ResidenceApplicationScheduleDto> schedules = manageService.getApplicationSchedules(1);
+        List<ResidenceRoomTypeDto> roomTypes = manageService.getRoomTypes("M");
+
+        model.addAttribute("schedules", schedules);
+        model.addAttribute("roomTypes", roomTypes);
+
+        return "residence/manage/roomRecruitPage";
+    }
+
+    @RequestMapping("/applications")
+    public String applicationsPage(Model model) {
+        List<Integer> years = manageService.getApplicationScheduleYears();
+        List<ResidenceApplicationScheduleDto> schedules = manageService.getApplicationSchedules(1);
+        List<ResidenceRoomTypeDto> roomTypes = manageService.getRoomTypes();
+
+        model.addAttribute("years", years);
+        model.addAttribute("schedules", schedules);
+        model.addAttribute("roomTypes", roomTypes);
+
+        return "residence/manage/applicationPage";
+    }
+
+    @RequestMapping("/admissions")
+    public String admissionsPage(Model model) {
+        List<Integer> years = manageService.getApplicationScheduleYears();
+        List<ResidenceApplicationScheduleDto> schedules = manageService.getApplicationSchedules(1);
+        List<ResidenceRoomTypeDto> roomTypes = manageService.getRoomTypes();
+
+        model.addAttribute("years", years);
+        model.addAttribute("schedules", schedules);
+        model.addAttribute("roomTypes", roomTypes);
+
+        return "residence/manage/admissionPage";
+    }
+
+    @RequestMapping("/roomAssignments")
+    public String roomAssignmentsPage(Model model) {
         List<ResidenceApplicationScheduleDto> schedules = manageService.getApplicationSchedules(1);
         List<ResidenceRoomTypeDto> roomTypes = manageService.getRoomTypes();
 
         model.addAttribute("schedules", schedules);
         model.addAttribute("roomTypes", roomTypes);
 
-        return "residence/manage/roomApplicationPage";
-    }
-
-    @RequestMapping("/applications")
-    public String applicationsPage() {
-        return "residence/manage/applicationPage";
-    }
-
-    @RequestMapping("/admissions")
-    public String admissionsPage() {
-        return "residence/manage/admissionPage";
-    }
-
-    @RequestMapping("/roomAssignments")
-    public String roomAssignmentsPage() {
-        return "residence/manage/assignRoomPage";
+        return "residence/manage/roomAssignmentPage";
     }
 
     @RequestMapping("/roomAssignmentsStatus")
-    public String roomAssignmentsStatusPage() {
-        return "residence/manage/assignRoomStatusPage";
+    public String roomAssignmentsStatusPage(Model model) {
+        List<Integer> years = manageService.getApplicationScheduleYears();
+        List<ResidenceApplicationScheduleDto> schedules = manageService.getApplicationSchedules(1);
+        List<ResidenceRoomTypeDto> roomTypes = manageService.getRoomTypes();
+
+        model.addAttribute("years", years);
+        model.addAttribute("schedules", schedules);
+        model.addAttribute("roomTypes", roomTypes);
+
+        return "residence/manage/roomAssignmentStatusPage";
     }
 
     @RequestMapping("/payments")
-    public String paymentsPage() {
+    public String paymentsPage(Model model) {
+        List<Integer> years = manageService.getApplicationScheduleYears();
+        List<ResidenceApplicationScheduleDto> schedules = manageService.getApplicationSchedules(1);
+        List<ResidenceRoomTypeDto> roomTypes = manageService.getRoomTypes();
+
+        model.addAttribute("years", years);
+        model.addAttribute("schedules", schedules);
+        model.addAttribute("roomTypes", roomTypes);
+
         return "residence/manage/paymentPage";
     }
 
-    @RequestMapping("/cancelApplication")
-    public String cancelApplicationPage() {
-        return "residence/manage/cancelApplicationPage";
+    @RequestMapping("/applicationCancel")
+    public String applicationCancelPage(Model model) {
+        List<Integer> years = manageService.getApplicationScheduleYears();
+        List<ResidenceApplicationScheduleDto> schedules = manageService.getApplicationSchedules(1);
+        List<ResidenceRoomTypeDto> roomTypes = manageService.getRoomTypes();
+
+        model.addAttribute("years", years);
+        model.addAttribute("schedules", schedules);
+        model.addAttribute("roomTypes", roomTypes);
+
+        return "residence/manage/applicationCancelPage";
+    }
+
+    @RequestMapping("/spaces")
+    public String spacePage() {
+        return "residence/manage/spacePage";
+    }
+
+    @RequestMapping("/articles")
+    public String articlesPage() {
+        return "residence/manage/articlePage";
     }
 }

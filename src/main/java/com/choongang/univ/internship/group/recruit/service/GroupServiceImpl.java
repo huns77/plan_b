@@ -14,7 +14,9 @@ import com.choongang.univ.internship.group.dto.GroupDto;
 import com.choongang.univ.internship.group.dto.GroupMemberDto;
 import com.choongang.univ.internship.group.recruit.mapper.GroupMemberSqlMapper;
 import com.choongang.univ.internship.group.recruit.mapper.GroupSqlMapper;
+import com.choongang.univ.internship.group.recruit.mapper.GroupStudentSqlMapper;
 import com.choongang.univ.internship.group.recruit.mapper.RecruitCommentSqlMapper;
+import com.choongang.univ.portal.dto.StudentDto;
 
 
 @Service
@@ -26,7 +28,15 @@ public class GroupServiceImpl {
     private RecruitCommentSqlMapper recruitCommentMapper;
     @Autowired
     private GroupMemberSqlMapper groupMemberSqlMapper;
+    @Autowired
+    private GroupStudentSqlMapper groupStudentSqlMapper;
     
+
+    //이름 가져오기
+    public String getStudentNameById(int studentId) {
+        return groupStudentSqlMapper.findNameById(studentId);
+    }
+
 
     // 모집글 작성
 
@@ -50,7 +60,6 @@ public class GroupServiceImpl {
     }
 
     
-    // 모집글 리스트 가져오기 (student 때문에 미완)
     public List<Map<String,Object>>getRecruitArticleList() {
         List<Map<String,Object>> recruitArticleList = new ArrayList<>();
         List<GroupDto> groupDtoList = groupSqlMapper.findAll();
@@ -59,25 +68,27 @@ public class GroupServiceImpl {
             Map<String,Object> map = new HashMap<>();
             
             int commentCount = groupSqlMapper.showCommentCountAtRecruitList(groupDto.getId());
+            StudentDto studentDto = groupSqlMapper.findStudentById(groupDto.getStudentId());
+            map.put("studentDto", studentDto);
             map.put("groupDto", groupDto);
-            map.put("commentCountValue", commentCount);
+            map.put("commentCount", commentCount);
             recruitArticleList.add(map);
         }
         return recruitArticleList;
     }    
 
-    // 모집글 정보 가져오는 베이스(student 때문에 미완)
     public Map<String,Object> getRecruitArticle(int id) {
         groupSqlMapper.increaseReadCount(id);
         Map<String,Object> map = new HashMap<>();
         GroupDto groupDto = groupSqlMapper.findArticleById(id);
-        
+        StudentDto studentDto = (StudentDto)groupSqlMapper.findStudentById(groupDto.getStudentId());
         List<CommentDto> commentDto = recruitCommentMapper.findCommentByIdList(id);
         map.put("groupDto", groupDto);
-
+        map.put("studentDto", studentDto);
         map.put("commentDto" , commentDto);
         return map;
     }
+
     //모집글 삭제
     public void deleteRecruitArticle(int id) {
         groupSqlMapper.deleteRecruitArticleById(id);

@@ -120,41 +120,169 @@
 
         [ 게시판 목록 ]
         <br>
-        소통 게시판
-        <br>
-        나눔 게시판
-        <br>
-        파티원 구함
+        <div th:if = "${boardCount > 0}">
 
-    </div>
+            <div th:each = "eachVar1 : ${residenceCommunityBoardDtoList}">
 
-    <div> <!-- 조건 1 : 생활관 커뮤니티 회원일 시 (회원만 접근 가능함, 비회원일 시 별도의 출력 화면 존재함) -->
-        <!-- 비회원일 시 별도의 템플릿으로 출력시킬 예정. 
-         (게시물 제목, 내용, 게시물의 댓글 표시를 '로그인이 필요합니다.' 로 출력할 예정. 즉 데이터베이스에서 작성된 게시글 정보를 불러오지 않음.)-->
+                <a th:href = "|/residence/community/boardPage?boardId=${eachVar1.id}|" th:text = "${eachVar1.name}">
+                </a>
+                <br>
 
-        [ (게시판 이름) ]
-        <br>
-        * (게시판 설명)
-        
-        <br><br>
+            </div>
 
-        <div>
+        </div>
+        <div th:if = "${boardCount == 0}">
 
-            (생활관 건물 이름) + (제목)
+            <span th:text = "|존재하는 게시판이 없습니다.|">
+            </span>
 
         </div>
 
+    </div>
+
+    <br><br>
+
+    <div th:if = "${session.studentLoginInfo != null && accessPermitted == 1}"> <!-- 조건 1 : 생활관 커뮤니티 회원일 시 (회원만 접근 가능함, 비회원일 시 별도의 출력 화면 존재함) -->
+        <!-- 비회원일 시 별도의 템플릿으로 출력시킬 예정. 
+         (게시물 제목, 내용, 게시물의 댓글 표시를 '로그인이 필요합니다.' 로 출력할 예정. 즉 데이터베이스에서 작성된 게시글 정보를 불러오지 않음.)-->
+
+        <span th:text = "|[ ${residenceCommunityBoardDto.name} ]|">
+        </span>
+        <br>
+        <span th:text = "|* ${residenceCommunityBoardDto.explanation} |">
+        </span>
+        
+
         <br><br>
 
-        <div> <!-- 수정 및 삭제는 작성자에게만 보임 -->
+        <div th:if = "${boardId} == 1"> <!-- 수정 및 삭제는 작성자에게만 보임 -->
 
-            (작성자 정보 (공개내역 설정에 따른 현재 생활관 거주 상태 공개)) + (생성 날짜)
+            (생활관 건물 이름) + (제목) : 
+            <span th:text = "|${residenceCommunityArticleOf1stBoardDto.title}|"></span>
+
             <br>
-            (내용)
+            
+            (작성자 정보 (공개내역 설정에 따른 현재 생활관 거주 상태 공개)) + (생성 날짜) : 
+            <span th:if = "${residenceCommunityArticleOf1stBoardDto.isProfileOfArticleWriterPublic} == |Y|"
+            th:text = "|${residenceCommunityArticleOf1stBoardDto.residenceCommunityUserId} 
+            + ${residenceCommunityArticleOf1stBoardDto.createdAt}|">
+            </span>
+
+            <span th:unless = "${residenceCommunityArticleOf1stBoardDto.isProfileOfArticleWriterPublic} == |Y|"
+            th:text = "|익명|">
+            </span>
+
+            <br><br>
+
+            (내용 : )
             <br>
+            <span th:text = "${residenceCommunityArticleOf1stBoardDto.content}">
+            </span>
+
+            <br><br>
+
             (좋아요 개수) + (조회수)
             <br> 
             (좋아요 버튼) , (보관함 저장 버튼) , (수정 버튼) , (삭제 버튼)
+
+            <br><br>
+
+            <span th:if = "${session.studentLoginInfo.id} == ${residenceCommunityArticleOf1stBoardDto.residenceCommunityUserId}">
+
+                <a th:href = "|/residence/community/editArticlePage?boardId=${boardId}&articleId=${articleId}|" th:text = "|수정|"></a>
+                <br>
+                <a th:href = "|/residence/community/deleteArticleProcess?boardId=${boardId}&articleId=${articleId}|" th:text = "|삭제|"></a>
+                // (3차 내용 적용 이후) alert 창으로 삭제 경고창을 띄우고, 여유 시 모달 창으로 경고창을 만듭니다.
+
+            </span>
+
+        </div>
+
+        <div th:if = "${boardId} == 2"> <!-- 수정 및 삭제는 작성자에게만 보임 -->
+
+            (생활관 건물 이름) + (제목) : 
+            <span th:text = "|${residenceCommunityArticleOf2ndBoardDto.title}|"></span>
+
+            <br>
+
+            (작성자 정보 (공개내역 설정에 따른 현재 생활관 거주 상태 공개)) + (생성 날짜) : 
+            <span th:if = "${residenceCommunityArticleOf2ndBoardDto.isProfileOfArticleWriterPublic} == |Y|"
+            th:text = "|${residenceCommunityArticleOf2ndBoardDto.residenceCommunityUserId}
+            + ${residenceCommunityArticleOf2ndBoardDto.createdAt}|">
+            </span>
+
+            <span th:unless = "${residenceCommunityArticleOf2ndBoardDto.isProfileOfArticleWriterPublic} == |Y|"
+            th:text = "|익명|">
+            </span>
+
+            <br><br>
+
+            (내용 : )
+            <br>
+            <span th:text = "${residenceCommunityArticleOf2ndBoardDto.content}">
+            </span>
+
+            <br><br>
+            
+            (좋아요 개수) + (조회수)
+            <br> 
+            (좋아요 버튼) , (보관함 저장 버튼) , (수정 버튼) , (삭제 버튼)
+
+            <br><br>
+
+            <span th:if = "${session.studentLoginInfo.id} == ${residenceCommunityArticleOf2ndBoardDto.residenceCommunityUserId}">
+
+                <a th:href = "|/residence/community/editArticlePage?boardId=${boardId}&articleId=${articleId}|" th:text = "|수정|"></a>
+                <br>
+                <a th:href = "|/residence/community/deleteArticleProcess?boardId=${boardId}&articleId=${articleId}|" th:text = "|삭제|"></a>
+                // (3차 내용 적용 이후) alert 창으로 삭제 경고창을 띄우고, 여유 시 모달 창으로 경고창을 만듭니다.
+
+            </span>
+
+        </div>
+
+        <div th:if = "${boardId} == 3"> <!-- 수정 및 삭제는 작성자에게만 보임 -->
+
+            (생활관 건물 이름) + (제목) : 
+            <span th:text = "|${residenceCommunityArticleOf3rdBoardDto.title}|">
+            </span>
+
+            <br>
+
+            (작성자 정보 (공개내역 설정에 따른 현재 생활관 거주 상태 공개)) + (생성 날짜) : 
+            <span th:if = "${residenceCommunityArticleOf3rdBoardDto.isProfileOfArticleWriterPublic} == |Y|"
+            th:text = "|${residenceCommunityArticleOf3rdBoardDto.residenceCommunityUserId} 
+            + ${residenceCommunityArticleOf3rdBoardDto.createdAt}|">
+            </span>
+
+            <span th:unless = "${residenceCommunityArticleOf3rdBoardDto.isProfileOfArticleWriterPublic} == |Y|"
+            th:text = "|익명|">
+            </span>
+
+            <br><br>
+
+            (내용 : )
+            <br>
+            <span th:text = "${residenceCommunityArticleOf3rdBoardDto.content}">
+            </span>
+            (내용)
+            
+            <br><br>
+
+            (좋아요 개수) + (조회수)
+            <br> 
+            (좋아요 버튼) , (보관함 저장 버튼) , (수정 버튼) , (삭제 버튼)
+
+            <br><br>
+
+            <span th:if = "${session.studentLoginInfo.id} == ${residenceCommunityArticleOf3rdBoardDto.residenceCommunityUserId}">
+
+                <a th:href = "|/residence/community/editArticlePage?boardId=${boardId}&articleId=${articleId}|" th:text = "|수정|"></a>
+                <br>
+                <a th:href = "|/residence/community/deleteArticleProcess?boardId=${boardId}&articleId=${articleId}|" th:text = "|삭제|"></a>
+                // (3차 내용 적용 이후) alert 창으로 삭제 경고창을 띄우고, 여유 시 모달 창으로 경고창을 만듭니다.
+
+            </span>
 
         </div>
 
@@ -162,6 +290,8 @@
 
         <div> <!-- 수정 및 삭제는 댓글 작성자에게만 보임, 댓글 수에 따라 반복문으로 보여 줌 -->
 
+            [기본 틀]
+            <br>
             (댓글 작성자 정보 (공개내역 설정에 따른 현재 상활관 거주 상태)) + (생성 날짜)
             <br>
             (댓글 내용)
@@ -172,15 +302,130 @@
 
         <br><br>
 
+        <div th:if = "${boardId} == 1">
+
+            <div th:each = "eachDto1 : ${residenceCommunityCommentOf1stBoardDtoList}"> <!-- 수정 및 삭제는 댓글 작성자에게만 보임, 댓글 수에 따라 반복문으로 보여 줌 -->
+
+                (댓글 작성자 정보 (공개내역 설정에 따른 현재 상활관 거주 상태) + 생성 날짜 : )
+                <br> <span th:text = "|${eachDto1.residenceCommunityUserId} + ${eachDto1.createdAt}|"></span>
+                <br>
+                (댓글 내용 : )
+                <br> 
+                
+                <span th:if = "${eachDto1.id} == ${eachDto1.commentOfCommentId}">
+
+                    <span th:text = "${eachDto1.content}"></span>
+                
+                </span>
+
+                <span th:unless = "${eachDto1.id} == ${eachDto1.commentOfCommentId}">
+
+                    <span th:text = "|⇒ ${eachDto1.content}|"></span>
+                
+                </span>
+                
+                <br> <!-- 대댓글 버튼은 대댓글이 아닌 댓글에만 표시됨 -->
+
+                <span th:if = "${eachDto1.id} == ${eachDto1.commentOfCommentId}">
+
+                    <a th:href = 
+                    "|/residence/community/commentOfCommentOnArticleTest?boardId=${boardId}&articleId=${articleId}&commentId=${eachDto1.id}|"
+                    th:text = "|대댓글 작성|">
+                    </a>
+
+                </span>
+                
+                <span th:if = "${session.studentLoginInfo.id} == ${eachDto1.residenceCommunityUserId}">
+
+                    <a th:href = "|/residence/community/editCommentTest?boardId=${boardId}&articleId=${articleId}&commentId=${eachDto1.id}|"
+                    th:text = "|댓글 수정하기|"></a>
+
+                    <a th:href = "|/residence/community/deleteCommentProcess?boardId=${boardId}&articleId=${articleId}&commentId=${eachDto1.id}|"
+                    th:text = "|댓글 삭제하기|"></a>
+
+                    <br> #1
+
+                </span>
+
+            </div>
+
+        </div>
+
+        <div th:if = "${boardId} == 2">
+
+            <div th:each = "eachDto1 : ${residenceCommunityCommentOf2ndBoardDtoList}"> <!-- 수정 및 삭제는 댓글 작성자에게만 보임, 댓글 수에 따라 반복문으로 보여 줌 -->
+
+                (댓글 작성자 정보 (공개내역 설정에 따른 현재 상활관 거주 상태)) + (생성 날짜)
+                <br>
+                (댓글 내용)
+                <br> <!-- 대댓글 버튼은 대댓글이 아닌 댓글에만 표시됨 -->
+                (대댓글 버튼) ,
+                <span th:if = "${session.studentLoginInfo.id} == ${eachDto1.residenceCommunityUserId}">
+
+                    (수정 버튼) , (삭제 버튼) #2
+
+                </span>
+
+            </div>
+
+        </div>
+
+        <div th:if = "${boardId} == 3">
+
+            <div th:each = "eachDto1 : ${residenceCommunityCommentOf3rdBoardDtoList}"> <!-- 수정 및 삭제는 댓글 작성자에게만 보임, 댓글 수에 따라 반복문으로 보여 줌 -->
+
+                (댓글 작성자 정보 (공개내역 설정에 따른 현재 상활관 거주 상태)) + (생성 날짜)
+                <br>
+                (댓글 내용)
+                <br> <!-- 대댓글 버튼은 대댓글이 아닌 댓글에만 표시됨 -->
+                (대댓글 버튼) ,
+                <span th:if = "${session.studentLoginInfo.id} == ${eachDto1.residenceCommunityUserId}">
+
+                    (수정 버튼) , (삭제 버튼) #3
+
+                </span>
+
+            </div>
+
+        </div>
+
+        <br><br>
+
         <div>
 
-            (댓글 입력 공간)
-            <br>
-            (허용/비허용) 댓글 작성 시점 기준 본인의 생활관 거주 정보 공개하기
-            <br>
-            (허용/비허용) 댓글 작성자 정보에서 본인의 프로필 공개하기 (익명 여부)
-            <br>
-            (댓글 등록 버튼)
+            <form th:action = "|/residence/community/writeCommentOnArticleProcess?boardId=${boardId}&articleId=${articleId}|" method = "post">
+
+                <div>
+
+                    (댓글 입력 공간)
+                    <textarea name = "content"></textarea>
+
+                    <br>
+
+                </div>
+
+                <div>
+
+                    댓글 작성 시점 기준 본인의 생활관 거주 정보 공개하기 :
+                    <input type = "radio" name = "isUserResidenceInfoPublic" value = "Y" th:text = "|허용|">
+                    <input type = "radio" name = "isUserResidenceInfoPublic" value = "N" th:text = "|비허용|" checked>
+                    <br>
+                    댓글 작성자 정보에서 본인의 프로필 공개하기 :
+                    <input type = "radio" name = "isProfileOfCommentWriterPublic" value = "Y" th:text = "|허용|">
+                    <input type = "radio" name = "isProfileOfCommentWriterPublic" value = "N" th:text = "|비허용|" checked>
+                    <br>
+
+                    <input type = "hidden" name = "residenceCommunityUserId" th:value = "${residenceCommunityUserId}">
+                    <input type = "hidden" name = "boardId" th:value = "${boardId}">
+                    <input type = "hidden" name = "articleId" th:value = "${articleId}">
+                    <input type = "hidden" name = "isCommentOfCommentId" th:value = "|N|">
+
+                    (댓글 등록 버튼)
+                    <input type = "submit" value = "등록">
+
+                </div>
+
+            </form>
 
         </div>
 
@@ -203,6 +448,12 @@
             (게시글 목록 버튼)
 
         </div>
+
+    </div>
+
+    <div th:unless = "${session.studentLoginInfo != null && accessPermitted == 1}">
+
+        접근 권한이 없습니다.
 
     </div>
 

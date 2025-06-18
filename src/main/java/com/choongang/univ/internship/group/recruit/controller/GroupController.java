@@ -1,5 +1,6 @@
 package com.choongang.univ.internship.group.recruit.controller;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
@@ -7,14 +8,17 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.util.HtmlUtils;
 
 import com.choongang.univ.internship.group.dto.GroupDto;
 import com.choongang.univ.internship.group.dto.PracticeCategoryDto;
+import com.choongang.univ.internship.group.recruit.service.GroupMemberServiceImpl;
 import com.choongang.univ.internship.group.recruit.service.GroupServiceImpl;
 import com.choongang.univ.internship.group.recruit.service.PracticeCategoryServiceImpl;
+import com.choongang.univ.internship.group.recruit.service.RecruitCommentServiceImpl;
 import com.choongang.univ.portal.dto.StudentDto;
 
 import jakarta.servlet.http.HttpSession;
@@ -26,7 +30,13 @@ public class GroupController {
     @Autowired
     private GroupServiceImpl groupService;
     @Autowired
+    private GroupMemberServiceImpl groupMemberServiceImpl;
+    @Autowired
     private PracticeCategoryServiceImpl practiceCategoryService;
+    @Autowired
+    private RecruitCommentServiceImpl recruitCommentServiceImpl;
+    
+    
 
     //단체실습 모집글 페이지
     @RequestMapping("recruitArticlePage")
@@ -49,7 +59,11 @@ public class GroupController {
     // 모집글 등록중...
     @RequestMapping("writeRecruitArticleProcess")
     public String writeRecruitArticleProcess(HttpSession session, @ModelAttribute GroupDto params) {
-        StudentDto sessionStudentDto = (StudentDto)session.getAttribute("sessionStudentInfo");
+        StudentDto sessionStudentDto = (StudentDto)session.getAttribute("studentLoginInfo");
+        if(sessionStudentDto == null) {
+            return "redirect:/portal/studentLoginPage";
+        }
+        params.setCreatedAt(LocalDateTime.now());
         params.setStudentId(sessionStudentDto.getId());
         groupService.writeRecruitArticle(params);
         
@@ -58,22 +72,79 @@ public class GroupController {
 
     //모집글 열람 페이지
     @RequestMapping("readRecruitArticlePage")
-    public String readRecruitArticlePage(Model model,@RequestParam("id") int id) {
+    public String readRecruitArticlePage(HttpSession session, Model model, @RequestParam("id") int id) {
  
         Map<String,Object> recruitArticleData = groupService.getRecruitArticle(id);
-    
+        
         GroupDto groupDto = (GroupDto)recruitArticleData.get("groupDto");
+
+        // HTML 줄바꿈 처리
         String content = groupDto.getContent();
+        int leaderStudentId = groupDto.getStudentId();
+        String leaderStudentName = groupService.getStudentNameById(leaderStudentId);
         content = HtmlUtils.htmlEscape(content);
         content = content.replaceAll("\n", "<br>");
         groupDto.setContent(content);
 
+        // 로그인 정보 가져오기
+        StudentDto loginUser = (StudentDto) session.getAttribute("studentLoginInfo");
+        recruitArticleData.put("leaderStudentName", leaderStudentName);
+        
+           // 기본 값들
+            boolean isWriter = false;
+            boolean isAlreadyMember = false;
+            boolean isFull = false;
+            boolean isOverLimit = false;   // 3개 이상 가입 불가
+            boolean isNotLoggedIn = false;
+                     
+            // 가입 조건
+        if (loginUser == null) {
+            isNotLoggedIn = true;
+        } else {
+            int loginStudentId = loginUser.getId();
+           
+            isWriter = (groupDto.getStudentId() == loginStudentId);
+           
+            isAlreadyMember = groupMemberServiceImpl.isGroupMember(groupDto.getId(), loginStudentId);
+            int currentMemberCount = groupMemberServiceImpl.countMemberInGroup(groupDto.getId());
+            
+            isFull = (currentMemberCount >= groupDto.getMaxMember());
+            int myGroupCount = groupMemberServiceImpl.countGroupByStudentId(loginStudentId);
+            
+            isOverLimit = (myGroupCount >= 3);
+        }
+
+        recruitArticleData.put("isWriter", isWriter);
+        recruitArticleData.put("isAlreadyMember", isAlreadyMember);
+        recruitArticleData.put("isFull", isFull);
+        recruitArticleData.put("isOverLimit", isOverLimit);
+        recruitArticleData.put("isNotLoggedIn", isNotLoggedIn);
+
+        boolean isCanLeave = false;
+
+        //탈퇴 조건
+        if (loginUser != null) {
+            int loginStudentId = loginUser.getId();
+            GroupDto group = groupDto; // 이미 가져온 그룹 정보
+
+            // 작성자는 탈퇴 불가
+            if (group.getStudentId() != loginStudentId) {
+                // 가입자인 경우에만 탈퇴 가능
+                boolean isMember = groupMemberServiceImpl.isGroupMember(group.getId(), loginStudentId);
+                isCanLeave = isMember;
+            }
+        }
+        recruitArticleData.put("isCanLeave", isCanLeave);
+
+        List<Map<String,Object>> commentList = recruitCommentServiceImpl.getCommentListWithStudent(groupDto.getId());
+        
         model.addAttribute("recruitArticleData", recruitArticleData);
+        model.addAttribute("commentList", commentList);
         return "internship/group/recruit/readRecruitArticlePage";
     }
 
     //모집글 삭제하자
-    @RequestMapping("deleteRecruitArticleProcess")
+    @PostMapping("deleteRecruitArticleProcess")
     public String deleteRecruitArticleProcess(@RequestParam("id") int id) {
         groupService.deleteRecruitArticle(id);
         
@@ -85,7 +156,13 @@ public class GroupController {
     public String updateRecruitArticlePage(Model model, @RequestParam("id") int id) {
         
         Map<String,Object> groupData = groupService.getRecruitArticle(id);
-        model.addAttribute("groupData", groupData);
+        GroupDto groupDto = (GroupDto) groupData.get("groupDto");
+        model.addAttribute("groupDto", groupDto);
+
+        List<PracticeCategoryDto> practiceCategoryList = practiceCategoryService.getAllCategory();
+        model.addAttribute("groupDto", groupDto);
+        model.addAttribute("practiceCategoryList", practiceCategoryList);
+        model.addAttribute("isEdit", true); // 수정 모드임을 뷰에 알림
 
         return "internship/group/recruit/updateRecruitArticlePage";
     }

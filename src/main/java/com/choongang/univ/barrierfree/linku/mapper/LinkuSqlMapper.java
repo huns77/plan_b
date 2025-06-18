@@ -1,11 +1,16 @@
 package com.choongang.univ.barrierfree.linku.mapper;
 
 import java.util.List;
+import java.util.Map;
 
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 
 import com.choongang.univ.barrierfree.linku.dto.LinkuArticleDto;
 import com.choongang.univ.barrierfree.linku.dto.LinkuCategoryDto;
+import com.choongang.univ.barrierfree.linku.dto.LinkuCommentDto;
+import com.choongang.univ.barrierfree.linku.dto.LinkuFileArticleDto;
+import com.choongang.univ.barrierfree.linku.dto.LinkuNoticeDto;
 import com.choongang.univ.barrierfree.linku.dto.LinkuStudentDto;
 
 @Mapper
@@ -25,11 +30,100 @@ public interface LinkuSqlMapper {
     // 카테고리 조회
     List<LinkuCategoryDto> selectAllCategory();
 
-    // 글조회
+    // 글조회(오름차순)
     public List<LinkuArticleDto> findAll();
+    // 글조회(내림차순)
+    public List<LinkuArticleDto> findAllAsc();
 
     // 학생아이디찾기
     public LinkuStudentDto findStudentById(int id);
+
+    // 특정 글찾기
+    public LinkuArticleDto findLinkuArticleDto(int id);
+
+    // 특정글 조회수 증가
+    public void increaseReadCount(int id);
+
+    // 특정글 삭제
+    public void deleteArticleById(int id);
+
+    //특정글 수정
+    public void updateArticleById(LinkuArticleDto linkuArticleDto);
+
+    // 좋아요 넣기
+    public void insertArticleLike(@Param("linkuStudentId") int linkuStudentId, @Param("articleId") int articleId);
+
+    // 좋아요 수 확인
+    public int selectArticleLikeCount(int articleId);
+
+    // 좋아요 중복 확인
+    public int isArticleLikedByStudent(@Param("linkuStudentId") int linkuStudentId, @Param("articleId") int articleId);
+
+    // 댓글 등록
+    public void insertComment(LinkuCommentDto linkuCommentDto);
+
+    // 댓글 목록
+    public List<LinkuCommentDto> findCommentByArticleId(int linkuArticleId);
+
+    // 닉네임으로 
+    public String selectNicknameByUserId(int dsStudentId);
+
+    //장애학생번호로 학생찾기
+    public LinkuStudentDto findStudentByDsStudentId(@Param("dsStudentId") int dsStudentId);
+
+    // 댓글 삭제
+    public void deleteCommentById(int id);
+
+    //댓글 수 가져오기
+    public int getCommentCountByArticleId(int articleId);
+
+    //좋아요 수 가져오기
+    public int getArticleLikeCountByArticleId(int articleId);
+
+    // 학생아이디로 게시글 찾기
+    public List<LinkuArticleDto> findArticlesByStudentId(int studentId);
+
+    // 학생아이디로 좋아요한 게시글 찾기
+    public List<LinkuArticleDto> findLikedArticlesByStudentId(int studentId);
+
+    // 좋아요 top3 조회
+    public List<LinkuArticleDto> findTop3PopularArticlesByLikes();
+
+    // 전체 게시글 수 구하기
+    public int getTotalArticleCount();
+
+    // 페이징 처리된 게시글 목록 가져오기
+    public List<LinkuArticleDto> findArticlesByPaging(@Param("offset") int offset, @Param("limit") int limit);
+
+    // top3글 찾기
+    List<LinkuArticleDto> findArticlesByPagingExcludingTop3();
+
+    // 공지사항 등록
+    public void insertLinkuNotice(LinkuNoticeDto noticeDto);
+
+    // 공지사항 목록
+    public List<LinkuNoticeDto> findAllLinkuNotices();
+
+    // 공지사항 조회
+    public LinkuNoticeDto findNoticeById(int id);
+
+    // 공지사항 조회수 증가
+    public void increaseNoticeReadCount(int id);
+    
+    //카테고리 가져오기
+    public List<LinkuArticleDto> findArticlesByCategoryPaging(@Param("categoryId") int categoryId, @Param("offset") int offset, @Param("limit") int limit, @Param("sort") String sort);
+
+    public List<LinkuArticleDto> findTop3PopularArticlesByCategory(int categoryId);
+
+    public int getTotalArticleCountByCategory(int categoryId);
+
+    public List<Map<String, Object>> selectAllCategoryRaw();
+
+    public void insertLinkuFileArticle(LinkuFileArticleDto fileArticleDto);
+
+    public List<LinkuFileArticleDto> getLinkuFileArticleByArticleId(int articleId);
+
+    
 
 
 

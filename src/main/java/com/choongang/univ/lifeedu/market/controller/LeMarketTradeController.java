@@ -11,8 +11,11 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import com.choongang.univ.lifeedu.edu.dto.LeStudentDto;
+import com.choongang.univ.lifeedu.market.dto.LeMarketArticleDto;
 import com.choongang.univ.lifeedu.market.dto.LeMarketTradeArticleDto;
 import com.choongang.univ.lifeedu.market.service.LeMarketTradeArticleService;
+import com.choongang.univ.portal.dto.ExRelationDto;
+import com.choongang.univ.portal.dto.StudentDto;
 
 import jakarta.servlet.http.HttpSession;
 
@@ -25,15 +28,24 @@ public class LeMarketTradeController {
 
     // 판매게시글
     @RequestMapping("")
-    public String tradeMainPage(Model model) {
-
+    public String tradeMainPage(HttpSession session, Model model) {
+       
         List<Map<String, Object>> articleList = articleService.getArticleList();
+
+        // 승원님
+        // ExRelationDto exRelationDto = (ExRelationDto)session.getAttribute("exRelationLoginInfo");
+        // LeStudentDto leStudentDto = articleService.getStudent(exRelationDto);
+    
+
+    
         for(Map<String, Object> xxx: articleList){
 
         }
         model.addAttribute("articleList", articleList);
+        // 승원님
+        // model.addAttribute("leStudentDto", leStudentDto);
 
-        return "lifeEdu/market/tradeMainPage";
+        return "lifeedu/market/tradeMainPage";
     }
 
         // 상세페이지
@@ -60,6 +72,28 @@ public class LeMarketTradeController {
 
         return "redirect:/lifeedu/market/TradeMainPage";
     }
+
+    // 판매/구매 게시글 수정,삭제
+    @RequestMapping("updateTradePage")
+    public String updateArticlePage(Model model, @RequestParam("id") int id){
+        Map<String, Object> articleData = articleService.getArticle(id);
+        model.addAttribute("articleData", articleData);
+
+        return "lifeedu/market/updateTradePage";
+    }
+
+    @RequestMapping("updateTradeProcess")
+    public String updateTradeProcess(@ModelAttribute LeMarketTradeArticleDto params){
+        articleService.updateArticle(params);
+        return "redirect:/lifeedu/market/readTradePage?id="+params.getId();
+    }
+
+    @RequestMapping("deleteArticleProcess")
+    public String deleteArticleProcess(@RequestParam("id") int id){
+        articleService.deleteArticle(id);
+        return "redirect:/exRelation/lifeEduStudent/market/trade";
+    }
+
 
 
         // 최신순

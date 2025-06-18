@@ -1,13 +1,17 @@
 package com.choongang.univ.residence.main.service;
 
 import com.choongang.univ.residence.main.dto.*;
+import com.choongang.univ.residence.main.dto.search.ResidenceApplicationCancelSearchDto;
 import com.choongang.univ.residence.main.mapper.ManageSqlMapper;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Map;
 
+@Slf4j
 @Service
 public class ResidenceManageServiceImpl {
     @Autowired
@@ -45,7 +49,11 @@ public class ResidenceManageServiceImpl {
     }
 
     public List<ResidenceRoomTypeDto> getRoomTypes() {
-        return manageSqlMapper.findAllRoomType();
+        return manageSqlMapper.findAllRoomType("");
+    }
+
+    public List<ResidenceRoomTypeDto> getRoomTypes(String gender) {
+        return manageSqlMapper.findAllRoomType(gender);
     }
 
     public List<Map<String, Object>> getRooms(int buildingId) {
@@ -71,19 +79,113 @@ public class ResidenceManageServiceImpl {
         return manageSqlMapper.findAllApplicationSchedule((page - 1) * PAGE_COUNT, PAGE_COUNT);
     }
 
+    public List<Integer> getApplicationScheduleYears() {
+        return manageSqlMapper.findAllApplicationScheduleDistinctYear();
+    }
+
     public int deleteApplicationSchedule(int id) {
         return manageSqlMapper.deleteApplicationScheduleById(id);
     }
 
-    public void addApplicationRoom(ResidenceApplicationRoomDto applicationRoom) {
-        manageSqlMapper.createApplicationRoom(applicationRoom);
+    public void addRoomRecruit(ResidenceRoomRecruitDto applicationRoom) {
+        manageSqlMapper.createRoomRecruit(applicationRoom);
     }
 
-    public List<Map<String, Object>> getApplicationRooms() {
-        return manageSqlMapper.findAllApplicationRooms();
+    public List<Map<String, Object>> getRoomRecruits() {
+        return manageSqlMapper.findAllRoomRecruits();
     }
 
-    public int deleteApplicationRoom(int id) {
-        return manageSqlMapper.deleteApplicationRoomById(id);
+    public int deleteRoomRecruit(int id) {
+        return manageSqlMapper.deleteRoomRecruitById(id);
+    }
+
+    public void addApplication(ResidenceApplicationDto application) {
+        manageSqlMapper.createApplication(application);
+    }
+
+    public List<Map<String, Object>> getApplications(int year, String term, int scheduleId, int roomTypeId, String applicationStatus, int page) {
+        return manageSqlMapper.findAllApplications(year, term, scheduleId, roomTypeId, applicationStatus, (page - 1) * PAGE_COUNT, PAGE_COUNT);
+    }
+
+    public Map<String, Object> getApplication(int id) {
+        return manageSqlMapper.findApplicationById(id);
+    }
+
+    public int editApplication(ResidenceApplicationDto application) {
+        return manageSqlMapper.updateApplication(application);
+    }
+
+    public int deleteApplication(int id) {
+        return manageSqlMapper.deleteApplicationById(id);
+    }
+
+    public List<Map<String, Object>> getAllRoomByApplicationRoomId(int applicationScheduleId, int roomTypeId) {
+        return manageSqlMapper.findAllRoomByApplicationScheduleIdAndRoomTypeId(applicationScheduleId, roomTypeId);
+    }
+
+    public List<Map<String, Object>> getAllRoomRecruitApplication(int applicationScheduleId, int roomTypeId) {
+        return manageSqlMapper.findAllRoomRecruitApplicationByApplicationScheduleIdAndRoomTypeId(applicationScheduleId, roomTypeId);
+    }
+
+    public void addRoomAssignment(List<Map<String, Object>> assignments) {
+        for (Map<String, Object> assignment : assignments) {
+            int roomId = (int) assignment.get("roomId");
+            List<Integer> applicationIds = (List<Integer>) assignment.get("applicationIds");
+
+            for (Integer applicationId : applicationIds) {
+                manageSqlMapper.createRoomAssignment(roomId, applicationId);
+                manageSqlMapper.createPaymentHistory(applicationId);
+            }
+        }
+    }
+
+    public List<Map<String, Object>> getRoomAssignments(int year, String term, int scheduleId, int roomTypeId, int page) {
+        return manageSqlMapper.findAllRoomAssignments(year, term, scheduleId, roomTypeId, (page - 1) * PAGE_COUNT, PAGE_COUNT);
+    }
+
+    public List<Map<String, Object>> getPayments(int year, String term, int scheduleId, int roomTypeId, int page) {
+        return manageSqlMapper.findAllPaymentHistories(year, term, scheduleId, roomTypeId, (page - 1) * PAGE_COUNT, PAGE_COUNT);
+    }
+
+    @Transactional
+    public void completePaymentAndRegisterStudent(List<ResidencePaymentHistoryDto> payments) {
+        for (ResidencePaymentHistoryDto payment : payments) {
+            processSinglePaymentAndRegistration(payment);
+        }
+    }
+
+    public void processSinglePaymentAndRegistration(ResidencePaymentHistoryDto payment) {
+        // 결제 내역 업데이트 (실제론 여기에 결제 작업이 들어가야함)
+        manageSqlMapper.updatePaymentHistory(payment);
+
+        // 학생 등록
+        manageSqlMapper.createResidenceStudent(payment.getId());
+    }
+
+    public List<Map<String, Object>> getApplicationCancels(ResidenceApplicationCancelSearchDto searchDto, int page) {
+        searchDto.setIndex((page - 1) * PAGE_COUNT);
+        searchDto.setLimit(PAGE_COUNT);
+        return manageSqlMapper.findAllApplicationCancels(searchDto);
+    }
+
+    @Transactional
+    public void doApplicationCancels(List<ResidenceApplicationCancelDto> cancels) {
+        for (ResidenceApplicationCancelDto cancel : cancels) {
+            processSingleApplicationCancel(cancel);
+        }
+    }
+
+    public void processSingleApplicationCancel(ResidenceApplicationCancelDto cancel) {
+        int applicationId = manageSqlMapper.findApplicationIdByApplicationCancelId(cancel.getId());
+
+        // 입사신청 취소시 그에 해당하는 데이터도 제거 되어야함 (납부내역, 방배정)
+        manageSqlMapper.deletePaymentHistoryByApplicationId(applicationId);
+        manageSqlMapper.deleteRoomAssignment(applicationId);
+
+        // TODO: 입사신청 내역 삭제를 어떻게 처리할지?
+        // 입사신청 내역은 실제로 삭제하지 않아야 문제가 안생김 (조인 불가능)
+        // manageSqlMapper.deleteApplicationById(applicationId);
+
+        manageSqlMapper.updateApplicationCancel(cancel);
     }
 }

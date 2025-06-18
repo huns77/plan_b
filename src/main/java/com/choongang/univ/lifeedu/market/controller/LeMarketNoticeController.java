@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import com.choongang.univ.lifeedu.edu.dto.LeStudentDto;
 import com.choongang.univ.lifeedu.market.dto.LeMarketArticleDto;
+import com.choongang.univ.lifeedu.market.dto.LeMarketCommentDto;
 import com.choongang.univ.lifeedu.market.service.LeMarketNoticeArticleService;
 
 import jakarta.servlet.http.HttpSession;
@@ -34,7 +35,7 @@ public class LeMarketNoticeController {
 
         model.addAttribute("articleList", articleList);
 
-        return "lifeEdu/market/noticeMainPage";
+        return "lifeedu/market/noticeMainPage";
     }
 
     @RequestMapping("")
@@ -43,7 +44,7 @@ public class LeMarketNoticeController {
 
         model.addAttribute("articleList", articleList);
 
-        return "lifeEdu/market/noticeMainPage";
+        return "lifeedu/market/noticeMainPage";
     }
 
         // 상세페이지
@@ -51,6 +52,9 @@ public class LeMarketNoticeController {
     public String readArticlePage(Model model, @RequestParam("id") int id){
         Map<String, Object> articleData = articleService.getArticle(id);
         model.addAttribute("articleData", articleData);
+
+        List<Map<String, Object>> commentList = articleService.getCommentList(id);
+        model.addAttribute("commentList", commentList);
 
         return "lifeedu/market/readNoticePage";
     }
@@ -75,26 +79,59 @@ public class LeMarketNoticeController {
         Map<String, Object> articleData = articleService.getArticle(id);
         model.addAttribute("articleData", articleData);
 
-        return "lifeedu/market/notice/updateNoticePage";
+        return "lifeedu/market/updateNoticePage";
     }
 
     @RequestMapping("updateNoticeProcess")
     public String updateNoticeProcess(@ModelAttribute LeMarketArticleDto params){
         articleService.updateArticle(params);
-        return "redirect:/lifeedu/market/notice/readNoticePage?id="+params.getId();
+        return "redirect:/lifeedu/market/readNoticePage?id="+params.getId();
     }
 
-    @RequestMapping("deleteNoticeProcess")
-    public String deleteNoticeProcess(@RequestParam("id") int id){
+    @RequestMapping("deleteArticleProcess")
+    public String deleteArticleProcess(@RequestParam("id") int id){
         articleService.deleteArticle(id);
-        return "redirect:/lifeedu/market/notice";
+        return "redirect:/exRelation/lifeEduStudent/market/notice";
     }
 
-    
 
 
     // 일반게시글 댓글
+    @RequestMapping("writeCommentProcess")
+    public String writeCommentProcess(HttpSession session, @ModelAttribute LeMarketCommentDto params){
+        LeStudentDto sessionStudentDto = (LeStudentDto)session.getAttribute("sessionUserInfo");
+        params.setStudentId(sessionStudentDto.getId());
 
-    // 사진첨부
+        articleService.writeComment(params);
+        
+        return "redirect:/lifeedu/market/readNoticePage?id="+params.getArticleId();
+    }
+    
+    @RequestMapping("deleteCommentProcess")
+    public String deleteComment(@RequestParam("id") int id){
+        LeMarketCommentDto leMarketCommentDto = articleService.findCommentById(id);
+        articleService.deleteCommentById(id);
+        return "redirect:/lifeedu/market/readNoticePage?id="+leMarketCommentDto.getArticleId();
+    }
+
+    @RequestMapping("updateCommentPage")
+    public String updateCommentPage(Model model, @RequestParam("id") int id){
+        
+        Map<String, Object> commentData = articleService.getComment(id);
+        model.addAttribute("commentData", commentData);
+
+        return "lifeedu/market/updateCommentPage";
+    }
+
+    @RequestMapping("updateCommentProcess")
+    public String updateCommentProcess(@ModelAttribute LeMarketCommentDto params){
+        articleService.updateCommentById(params);
+        LeMarketCommentDto commentDto = articleService.findCommentById(params.getId());
+        
+        return "redirect:/lifeedu/market/readNoticePage?id="+commentDto.getArticleId();
+    }
+
+
+        // 사진첨부
 
 }

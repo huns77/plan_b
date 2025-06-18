@@ -1,0 +1,86 @@
+package com.choongang.univ.job.idea.controller;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+
+import com.choongang.univ.job.idea.dto.AdminNoticeDto;
+import com.choongang.univ.job.idea.service.AdminNoticeServiceImpl;
+import com.choongang.univ.portal.dto.AdministrationDto;
+
+import jakarta.servlet.http.HttpSession;
+
+@RequestMapping("/admin/job")
+@Controller
+public class AdminNoticeController {
+
+    @Autowired
+    private AdminNoticeServiceImpl adminNoticeService;
+
+    // ✅ 관리자 메인 페이지 이동
+    @RequestMapping("/main")
+    public String adminMainPage() {
+        return "/admin/job/main";
+    }
+
+    // ✅ 공지사항 목록 조회
+    @RequestMapping("/notice/list")
+    public String noticeList(Model model) {
+        List<AdminNoticeDto> noticeList = adminNoticeService.selectNoticeList();
+        model.addAttribute("noticeList", noticeList);
+        return "/admin/job/noticeList";
+    }
+
+    // ✅ 공지사항 상세 조회
+    @RequestMapping("/notice/detail")
+    public String noticeDetail(@RequestParam("noticeId") int noticeId, Model model) {
+        AdminNoticeDto notice = adminNoticeService.selectNoticeById(noticeId);
+        model.addAttribute("notice", notice);
+        return "/admin/job/noticeDetail";
+    }
+
+    // ✅ 공지사항 작성 페이지 이동
+    @RequestMapping("/notice/write")
+    public String noticeWritePage() {
+        return "/admin/job/noticeWrite";
+    }
+
+    // ✅ 공지사항 등록 처리
+    @RequestMapping("/notice/insert")
+    public String insertNotice(HttpSession session, AdminNoticeDto adminNoticeDto) {
+        AdministrationDto administrationDto = (AdministrationDto) session.getAttribute("adminLoginInfo");
+        // 로그인 안되어있으면 로그인페이지로 이동
+        if(administrationDto == null) {
+            return "redirect:/portal/adminLoginPage?redirectUrl=/admin/job/notice/write";
+        }
+        adminNoticeService.insertNotice(adminNoticeDto);
+        return "redirect:/admin/job/notice/list";
+    }
+
+    // ✅ 공지사항 수정 페이지 이동
+    @RequestMapping("/notice/edit")
+    public String noticeEditPage(@RequestParam("noticeId") int noticeId, Model model) {
+        AdminNoticeDto notice = adminNoticeService.selectNoticeById(noticeId);
+        model.addAttribute("notice", notice);
+        return "/admin/job/noticeEdit";
+    }
+
+    // ✅ 공지사항 수정 처리
+    @RequestMapping("/notice/update")
+    public String updateNotice(AdminNoticeDto adminNoticeDto) {
+        adminNoticeService.updateNotice(adminNoticeDto);
+        return "redirect:/admin/job/notice/detail?noticeId=" + adminNoticeDto.getNoticeId();
+    }
+
+    // ✅ 공지사항 삭제 처리
+    @RequestMapping("/notice/delete")
+    public String deleteNotice(@RequestParam("noticeId") int noticeId) {
+        adminNoticeService.deleteNotice(noticeId);
+        return "redirect:/admin/job/notice/list";
+    }
+}

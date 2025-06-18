@@ -11,15 +11,23 @@ import org.springframework.web.bind.annotation.RestController;
 import com.choongang.univ.barrierfree.rental.service.BarrierfreeRentalServiceImpl;
 
 @RestController
-@RequestMapping("admin/barrierFree")
+@RequestMapping("/api/admin/barrierFree")
 public class BarrierfreeRentalAdminRestController {
 
     @Autowired
     private BarrierfreeRentalServiceImpl barrierfreeRentalService;
 
-    @RequestMapping("getEquipmentByDisabledId")
-    public List<Map<String, Object>> getEquipmentByDisabledId(@RequestParam("categoryId") int categoryId) {
-        return barrierfreeRentalService.getEquipmentByCategory(categoryId);
+    @RequestMapping("/getEquipmentByDisabledId")
+    public List<Map<String, Object>> getEquipmentByDisabledId(@RequestParam("disabledId") int disabledId) {
+        if (disabledId == 0) {
+            // 전체 목록 가져오기
+            return barrierfreeRentalService.getAllEquipments();
+        } else {
+            // 특정 장애유형만 가져오기
+            return barrierfreeRentalService.getEquipmentsByDisabledType(disabledId);
+        }    
     }
+
+
 
 }

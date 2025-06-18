@@ -140,7 +140,7 @@
 
     <br><br>
 
-    <div> <!-- 조건 1 : 생활관 커뮤니티 회원일 시 (회원만 접근 가능함, 비회원일 시 별도의 출력 화면 존재함) -->
+    <div th:if = "${session.studentLoginInfo != null && accessPermitted == 1}"> <!-- 조건 1 : 생활관 커뮤니티 회원일 시 (회원만 접근 가능함, 비회원일 시 별도의 출력 화면 존재함) -->
         <!-- 비회원일 시 별도의 템플릿으로 출력시킬 예정. (게시물 제목 표시를 '로그인이 필요합니다.' 로 출력할 예정. 즉 데이터베이스에서 작성된 게시글 정보를 불러오지 않음.)-->
 
         <span th:text = "|[ ${residenceCommunityBoardDto.name} ]|">
@@ -220,14 +220,84 @@
         <div>
 
             페이지 이동 바 (페이지 찾기 기능 존재 + 한 페이지에 몇 개의 게시글이 보이게 할지 설정 기능 존재)
+            <br>
             <span th:text = "|최소 ${startPageOnPageBar} 페이지, 최대 ${endPageOnPageBar} 페이지|"></span>
+            <br>
             <span th:text = "|한 페이지에 ${articleCountForPage} 개의 게시글 표시|"></span>
+            <br>
+            <span th:text = "|페이지 설정에 따라 총 ${lastPageAffectedByPageCountSetting} 개의 페이지 존재|"></span>
+
+            <br><br>
+
+            <span th:unless = "${startPageOnPageBar} le 1">
+
+                <a th:href = "@{|/residence/community/boardPage?boardId=${boardId}${searchQuery}|(articleCountForPage=${articleCountForPage}, currentPage=${startPageOnPageBar - 1})}|"
+                th:text = "|&lt;|" th:classappend = "${startPageOnPageBar le 1} ? 'disabled'"></a>
+
+            </span>
+
+            <span th:each = "eachInt1 : ${#numbers.sequence(startPageOnPageBar, endPageOnPageBar)}">
+
+                <a th:href = "@{|/residence/community/boardPage?boardId=${boardId}${searchQuery}|(articleCountForPage=${articleCountForPage}, currentPage=${eachInt1})}|"
+                th:text = "|${eachInt1}|"></a>
+
+            </span>
+
+            <span th:unless = "${endPageOnPageBar} ge ${lastPageAffectedByPageCountSetting}">
+
+                <a th:href = "@{|/residence/community/boardPage?boardId=${boardId}${searchQuery}|(articleCountForPage=${articleCountForPage}, currentPage=${endPageOnPageBar + 1})}|"
+                th:text = "|&gt;|" th:classappend = "${endPageOnPageBar ge lastPageAffectedByPageCountSetting} ? 'disabled'"></a>
+
+            </span>
+
+            <div>
+
+                <form th:action = "@{|/residence/community/boardPage?boardId=${boardId}${searchQuery}|(articleCountForPage=${articleCountForPage}, currentPage=1)}|"
+                 method = "post">
+
+                    <input type = "hidden" name = "boardId" th:value = "${boardId}">
+
+                    <select name = "articleCountForPage">
+
+                        <option th:selected = "${articleCountForPage} == 10" value = "10"> 10 개씩 표시 </option>
+                        <option th:selected = "${articleCountForPage} == 15" value = "15"> 15 개씩 표시 </option>
+                        <option th:selected = "${articleCountForPage} == 20" value = "20"> 20 개씩 표시 </option>
+                        <option th:selected = "${articleCountForPage} == 25" value = "25"> 25 개씩 표시 </option>
+                        <option th:selected = "${articleCountForPage} == 30" value = "30"> 30 개씩 표시 </option>
+
+                    </select>
+
+                    <input type = "submit" value = "반영하기">
+
+                </form>
+
+            </div>
 
         </div>
+
+        <br><br>
 
         <div>
 
             검색 옵션 바 ( (검색 대상) + (검색어 입력 공간) + (검색 버튼) )
+            <form th:action = "@{|/residence/community/boardPage?boardId=${boardId}${searchQuery}|(articleCountForPage=${articleCountForPage}, currentPage=1)}|"
+            method = "post">
+
+                <input type = "hidden" name = "boardId" th:value = "${boardId}">
+                
+                <select name = "searchOption">
+
+                    <option th:selected = "${#strings.equals(searchOption, 'title')}" value = "title"> 제목 </option>
+                    <option th:selected = "${#strings.equals(searchOption, 'content')}" value = "content"> 내용 </option>
+
+                </select>
+
+                <input type = "text" name = "searchWord" th:value = "${param.searchWord}">
+                <input type = "hidden" name = "articleCountForPage" th:value = "${articleCountForPage}">
+
+                <input type = "submit" value = "검색하기">
+
+            </form>
 
         </div>
 
@@ -236,6 +306,12 @@
             <a th:href = "|/residence/community/writeArticlePage?boardId=${boardId}|" th:text = "|글쓰기|"></a>
 
         </div>
+
+    </div>
+
+    <div th:unless = "${session.studentLoginInfo != null && accessPermitted == 1}">
+
+        접근 권한이 없습니다.
 
     </div>
 

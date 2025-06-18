@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.choongang.univ.internship.group.recruit.mapper.GroupMemberSqlMapper">
+    
+    <insert id="insertGroupMember">
+        INSERT INTO isp_group_member (group_id, student_id, is_leader)
+        VALUES (#{groupId}, #{studentId}, #{isLeader})
+    </insert>
+
+    <select id="countGroupByStudentId" resultType="int">
+        SELECT COUNT(*) FROM isp_group_member
+        WHERE student_id = #{studentId}
+    </select>
+
+    <select id ="isGroupMember" resultType = "boolean" >
+        SELECT COUNT(*) > 0 FROM isp_group_member
+        WHERE group_id =  #{groupId}
+        AND student_id = #{studentId}
+    </select>
+
+    <select id="countMemberInGroup" resultType="int">
+        SELECT COUNT(*) FROM isp_group_member
+        WHERE group_id = #{groupId}
+    </select>
+
+    <select id="checkGroupMember" resultType="boolean">
+        SELECT COUNT(*) > 0 FROM isp_group_member
+        WHERE group_id = #{groupId}
+          AND student_id = #{studentId}
+    </select>
+
+    <delete id="removeMember">
+        DELETE FROM isp_group_member
+        WHERE group_id = #{groupId}
+          AND student_id = #{studentId}
+    </delete>
+
+<select id="findGroupsByStudentId" resultType="com.choongang.univ.internship.group.dto.GroupDto">
+    SELECT g.id,
+           g.name,
+           g.created_at AS createdAt
+      FROM isp_group g
+      INNER JOIN isp_group_member gm ON g.id = gm.group_id
+     WHERE gm.student_id = #{studentId}
+     ORDER BY g.created_at DESC
+</select>
+
+</mapper>

@@ -1,5 +1,8 @@
 package com.choongang.univ.portal.auth.controller;
 
+import com.choongang.univ.barrierfree.register.dto.BfRegisterDisabilityStudentDto;
+import com.choongang.univ.lifeedu.edu.dto.LeLecturerDto;
+import com.choongang.univ.lifeedu.edu.dto.LeStudentDto;
 import com.choongang.univ.portal.auth.service.*;
 
 import com.choongang.univ.portal.dto.*;
@@ -44,6 +47,18 @@ public class MemberAuthRestController {
             return Map.of("result", false);
         } else {
             session.setAttribute("exRelationLoginInfo", exRelationDto);
+
+            if (exRelationDto.getCenter().equals("lifeEduStudent")) {
+                LeStudentDto leStudentDto = memberAuthService.leStudentInfoWithExRelLogin(exRelationDto);
+                if (leStudentDto != null) {
+                    session.setAttribute("leStudentLoginInfo", leStudentDto);
+                }
+            } else if (exRelationDto.getCenter().equals("lifeEduInstructor")) {
+                LeLecturerDto leLecturerDto = memberAuthService.leLecturerInfoWithExRelLogin(exRelationDto);
+                if (leLecturerDto != null) {
+                    session.setAttribute("leLecturerLoginInfo", leLecturerDto);
+                }
+            }
 
             return Map.of("result", exRelationDto);
         }
@@ -231,9 +246,20 @@ public class MemberAuthRestController {
     ) {
         StudentDto studentDto = memberAuthService.loginStdDto(studentDtoRequest);
 
+
         if (studentDto == null) {
             return Map.of("result", false);
         } else {
+
+            BfRegisterDisabilityStudentDto bfRegisterDisabilityStudentDto = memberAuthService.bfStdInfoWithStdLogin(studentDto);
+
+            if (bfRegisterDisabilityStudentDto != null) {
+                session.setAttribute("bfRegisterDisabilityStudentDto", bfRegisterDisabilityStudentDto);
+            } else {
+                session.setAttribute("bfRegisterDisabilityStudentDto", null);
+            }
+
+
             session.setAttribute("studentLoginInfo", studentDto);
             session.setAttribute("kakaoLogin", false);
 

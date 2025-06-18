@@ -1,15 +1,32 @@
 package com.choongang.univ.hospital.exrelation.mapper;
 
-import com.choongang.univ.hospital.dto.HospPTDto;
-import com.choongang.univ.hospital.dto.HospPTWithStudentDto;
+import com.choongang.univ.hospital.dto.HospPtDetailDto;
+import com.choongang.univ.hospital.dto.HospPtDto;
+import com.choongang.univ.hospital.dto.HospPtWithStudentDto;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Mapper
 public interface HospExRelSqlMapper {
 
-    List<HospPTDto> selectWaitingHospPTList();
+    List<HospPtDto> selectWaitingHospPTList();
 
-    List<HospPTWithStudentDto> selectWaitingHospPTStudentList();
+    List<HospPtWithStudentDto> selectWaitingHospPTStudentList();
+    List<HospPtWithStudentDto> selectWaitingAndTreatHospPTStudentList();
+
+//    HospStdDetailDto selectStdDetailDtoResChartList(
+//            @Param("stdId") int stdId);
+//
+//    HospStdDetailDto selectStdDetailDtoRegChartList(
+//            @Param("stdId") int stdId);
+
+    List<HospPtDetailDto> selectPersonalChart(@Param("stdId") int stdId);
+    List<HospPtDetailDto> selectPersonalSequence(@Param("date") LocalDate date);
+
+
+    void updatePtEntering(@Param("ptId") int ptId);
+    void updatePtWaiting(@Param("ptId") int ptId);
 }

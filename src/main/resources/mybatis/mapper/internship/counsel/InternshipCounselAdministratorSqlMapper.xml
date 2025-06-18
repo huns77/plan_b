@@ -19,7 +19,7 @@ where administrator_id = #{administratorId}
 
 <delete id="deleteCounselSchedule">
 delete from isp_counsel_schedule
-where administrator_id =#{administratorId}
+where administrator_id = #{administratorId} and start_day = #{startDate}
 </delete>
 
 <select id="availableAllTime">
@@ -42,7 +42,7 @@ WHERE id NOT IN (
     SELECT ict.id
     FROM isp_counsel_time ict
     INNER JOIN isp_counsel ic ON ict.id = ic.counsel_time_id
-    WHERE ic.process IN ('success')
+    WHERE ic.process = 'success' or ic.process = 'wait'
 );
 </select>
 
@@ -59,4 +59,108 @@ select *
 from isp_counsel_time
 where id = #{counselTimeId}
 </select>
+
+<select id = "findCancelReasonByCancelId">
+select *
+from isp_counsel_change_reason
+where counsel_id = #{counselId}
+</select>
+
+<select id ="findAdministratorScheduleByAdministratorIdAndStartDate">
+select *
+from isp_counsel_schedule
+where administrator_id = #{administratorId} and start_day = #{startDate}
+</select>
+
+<insert id="registerCounselPlace">
+    <selectKey keyProperty="id" resultType="int" order="AFTER"> <!--before은 insert 되기 전-->
+        SELECT LAST_INSERT_ID();  <!-- 여기가 저장후 아이디 가져오기-->
+    </selectKey>
+insert into isp_counsel_place(
+    administrator_id,
+    name,
+    image_link,
+    address
+) values (#{administratorId},#{name},#{imageLink},#{address})
+</insert>
+
+<insert id="registerplaceImage">
+insert into isp_counsel_place_image(
+    counsel_place_id,
+    image_link
+)values(#{counselPlaceId},#{imageLink})
+</insert>
+<select id="allplace">
+select *
+from isp_counsel_place
+</select>
+<delete id="deletePlaceimageByPlaceId">
+delete from isp_counsel_place_image where counsel_place_id = #{counselPlaceId}
+</delete>
+<update id="updateCounselPlace">
+UPDATE isp_counsel_place
+SET name = #{name},
+    image_link = #{imageLink},
+    address = #{address}
+WHERE id = #{id}
+</update>
+<update id="updateCounselPlace1">
+UPDATE isp_counsel_place
+SET name = #{name},
+    address = #{address}
+WHERE id = #{id}
+</update>
+<delete id="deletePlace">
+delete 
+from isp_counsel_place
+where id = #{id}
+</delete>
+<select id="findCounselPlaceList">
+SELECT *
+FROM isp_counsel_place
+WHERE id NOT IN (
+    SELECT icp.id
+    FROM isp_counsel_place icp
+    INNER JOIN isp_choice_counsel_place iccp ON iccp.counsel_place_id = icp.id
+    INNER JOIN isp_counsel ic ON ic.id = iccp.counsel_id
+    WHERE (ic.process = "success" or ic.process="wait" )and ic.counsel_time_id =#{counselTimeId}
+) 
+</select>
+<insert id="registerChoicePlace">
+insert into isp_choice_counsel_place(
+    counsel_id ,
+    counsel_place_id
+)values(#{counselId},#{counselPlaceId})
+</insert>
+<update id="updateCounselSuccess">
+    UPDATE isp_counsel SET process = 'success' where id = #{counselId}
+</update> 
+<select id="registerChoiceReason">
+insert into isp_counsel_change_reason(
+    counsel_id,
+    type,
+    content,
+    reason
+)values(#{counselId},#{type},#{content},#{reason})
+</select>
+<select id="findCounselPlaceByCounselId">
+select icp.*
+from isp_counsel_place icp
+inner join isp_choice_counsel_place iccp on icp.id=iccp.counsel_place_id
+where iccp.counsel_id =#{counselId}
+</select>
+<select id="findSeminar">
+ select isd.title title, isa.status status
+    from isp_seminar isd
+    inner join isp_seminar_application isa on isd.id = isa.seminar_id 
+    where student_id = #{studentId}
+</select>
+<select id="findIsp">
+ select ir.title title ,ira.state state
+ 	from isp_recruit ir
+ 	inner join isp_application ira on ira.recruit_id = ir.id
+ 	inner join isp_student_application isa on isa.id =ira.student_application_id
+ 	where student_id = #{studentId}
+</select>
+
 </mapper>

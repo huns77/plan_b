@@ -38,28 +38,111 @@
 
     <select id = "get1stBoardArticleListForPage" resultType = "com.choongang.univ.residence.community.dto.ResidenceCommunityArticleOf1stBoardDto">
 
-        SELECT * FROM residence_community_article_info_of_1st_board 
+        SELECT * FROM residence_community_article_info_of_1st_board rcai1
+
+        <if test = "searchOption != null and searchWord != null">
+
+            <choose>
+
+                <when test = "searchOption == 'title'">
+
+                    WHERE rcai1.title LIKE CONCAT('%', #{searchWord}, '%')
+
+                </when>
+
+                <when test = "searchOption == 'content'">
+
+                    WHERE rcai1.content LIKE CONCAT('%', #{searchWord}, '%')
+
+                </when>
+
+            </choose>
+
+        </if>
+
         ORDER BY id DESC LIMIT #{startingPointOfArticleId}, #{articleCountForPage}
 
     </select>
 
     <select id = "get2ndBoardArticleListForPage" resultType = "com.choongang.univ.residence.community.dto.ResidenceCommunityArticleOf2ndBoardDto">
 
-        SELECT * FROM residence_community_article_info_of_2nd_board 
+        SELECT * FROM residence_community_article_info_of_2nd_board rcai2
+
+        <if test = "searchOption != null and searchWord != null">
+
+            <choose>
+
+                <when test = "searchOption == 'title'">
+
+                    WHERE rcai2.title LIKE CONCAT('%', #{searchWord}, '%')
+
+                </when>
+
+                <when test = "searchOption == 'content'">
+
+                    WHERE rcai2.content LIKE CONCAT('%', #{searchWord}, '%')
+
+                </when>
+
+            </choose>
+
+        </if>
+
         ORDER BY id DESC LIMIT #{startingPointOfArticleId}, #{articleCountForPage}
 
     </select>
 
     <select id = "get3rdBoardArticleListForPage" resultType = "com.choongang.univ.residence.community.dto.ResidenceCommunityArticleOf3rdBoardDto">
 
-        SELECT * FROM residence_community_article_info_of_3rd_board 
+        SELECT * FROM residence_community_article_info_of_3rd_board rcai3
+
+        <if test = "searchOption != null and searchWord != null">
+
+            <choose>
+
+                <when test = "searchOption == 'title'">
+
+                    WHERE rcai3.title LIKE CONCAT('%', #{searchWord}, '%')
+
+                </when>
+
+                <when test = "searchOption == 'content'">
+
+                    WHERE rcai3.content LIKE CONCAT('%', #{searchWord}, '%')
+
+                </when>
+
+            </choose>
+
+        </if>
+
         ORDER BY id DESC LIMIT #{startingPointOfArticleId}, #{articleCountForPage}
 
     </select>
 
     <select id = "getArticleCountOf1stBoard" resultType = "int">
 
-        SELECT COUNT(*) FROM residence_community_article_info_of_1st_board 
+        SELECT COUNT(*) FROM residence_community_article_info_of_1st_board rcai1
+
+        <if test = "searchOption != null and searchWord != null">
+
+            <choose>
+
+                <when test = "searchOption == 'title'">
+
+                    WHERE rcai1.title LIKE CONCAT('%', #{searchWord}, '%')
+
+                </when>
+
+                <when test = "searchOption == 'content'">
+
+                    WHERE rcai1.content LIKE CONCAT('%', #{searchWord}, '%')
+
+                </when>
+
+            </choose>
+
+        </if>
 
     </select>
 
@@ -77,6 +160,14 @@
 
     <insert id = "writeArticleOn1stBoard">
 
+        <selectKey keyProperty = "id,createdAt" 
+        resultType = "com.choongang.univ.residence.community.dto.ResidenceCommunityArticleOf1stBoardDto" order = "AFTER">
+
+            SELECT id, created_at AS createdAt FROM residence_community_article_info_of_1st_board rcai1
+            WHERE rcai1.residence_community_user_id = #{residenceCommunityUserId} ORDER BY id DESC LIMIT 0, 1
+
+        </selectKey>
+
         INSERT INTO residence_community_article_info_of_1st_board
         (residence_community_user_id, title, content, is_title_public_on_main_page, is_user_residence_info_public, is_profile_of_article_writer_public)
         VALUES (#{residenceCommunityUserId}, #{title}, #{content}, 
@@ -85,6 +176,14 @@
     </insert>
 
     <insert id = "writeArticleOn2ndBoard">
+
+        <selectKey keyProperty = "id,createdAt" 
+        resultType = "com.choongang.univ.residence.community.dto.ResidenceCommunityArticleOf2ndBoardDto" order = "AFTER">
+
+            SELECT id, created_at AS createdAt FROM residence_community_article_info_of_2nd_board rcai2
+            WHERE rcai2.residence_community_user_id = #{residenceCommunityUserId} ORDER BY id DESC LIMIT 0, 1
+
+        </selectKey>
 
         INSERT INTO residence_community_article_info_of_2nd_board
         (residence_community_user_id, title, content, is_title_public_on_main_page, is_user_residence_info_public, 
@@ -96,12 +195,285 @@
 
     <insert id = "writeArticleOn3rdBoard">
 
+        <selectKey keyProperty = "id,createdAt" 
+        resultType = "com.choongang.univ.residence.community.dto.ResidenceCommunityArticleOf3rdBoardDto" order = "AFTER">
+
+            SELECT id, created_at AS createdAt FROM residence_community_article_info_of_3rd_board rcai3
+            WHERE rcai3.residence_community_user_id = #{residenceCommunityUserId} ORDER BY id DESC LIMIT 0, 1
+
+        </selectKey>
+
         INSERT INTO residence_community_article_info_of_3rd_board
         (residence_community_user_id, title, content, is_title_public_on_main_page, is_user_residence_info_public, 
-        is_profile_of_article_writer_public, is_member_recruiting_info_registered, is_member_recruiting_closed)
+        is_profile_of_article_writer_public, is_member_recruiting_info_registered, is_member_recruiting_ended)
         VALUES (#{residenceCommunityUserId}, #{title}, #{content}, #{isTitlePublicOnMainPage}, #{isUserResidenceInfoPublic}, 
         #{isProfileOfArticleWriterPublic}, #{isMemberRecruitingInfoRegistered}, #{isMemberRecruitingEnded})
 
     </insert>
+
+    <insert id = "writeLogAboutArticle">
+
+        INSERT INTO residence_community_all_article_log
+        (residence_community_board_id, residence_community_article_id, residence_community_user_id, created_at)
+        VALUES(#{residenceCommunityBoardId}, #{residenceCommunityArticleId}, #{residenceCommunityUserId}, #{createdAt})
+
+    </insert>
+
+    <select id = "getArticleFrom1stBoardByArticleId" resultType = "com.choongang.univ.residence.community.dto.ResidenceCommunityArticleOf1stBoardDto">
+
+        SELECT * FROM residence_community_article_info_of_1st_board WHERE id = #{articleId}
+
+    </select>
+
+    <select id = "getArticleFrom2ndBoardByArticleId" resultType = "com.choongang.univ.residence.community.dto.ResidenceCommunityArticleOf2ndBoardDto">
+
+        SELECT * FROM residence_community_article_info_of_2nd_board WHERE id = #{articleId}
+
+    </select>
+
+    <select id = "getArticleFrom3rdBoardByArticleId" resultType = "com.choongang.univ.residence.community.dto.ResidenceCommunityArticleOf3rdBoardDto">
+
+        SELECT * FROM residence_community_article_info_of_3rd_board WHERE id = #{articleId}
+
+    </select>
+
+    <update id = "editArticleOn1stBoardByArticleId">
+
+        UPDATE residence_community_article_info_of_1st_board rcai1 
+        SET edited_at = NOW(), title = #{title}, content = #{content}, is_title_public_on_main_page = #{isTitlePublicOnMainPage}, 
+        is_user_residence_info_public = #{isUserResidenceInfoPublic}, is_profile_of_article_writer_public = #{isProfileOfArticleWriterPublic}
+        WHERE id = #{id}
+
+    </update>
+
+    <update id = "editArticleOn2ndBoardByArticleId">
+
+        UPDATE residence_community_article_info_of_2nd_board rcai2 
+        SET edited_at = NOW(), title = #{title}, content = #{content}, is_title_public_on_main_page = #{isTitlePublicOnMainPage}, 
+        is_user_residence_info_public = #{isUserResidenceInfoPublic}, is_profile_of_article_writer_public = #{isProfileOfArticleWriterPublic}, 
+        are_items_registered = #{areItemsRegistered}, is_sharing_ended = #{isSharingEnded}
+        WHERE id = #{id}
+
+    </update>
+
+    <update id = "editArticleOn3rdBoardByArticleId">
+
+        UPDATE residence_community_article_info_of_3rd_board rcai3 
+        SET edited_at = NOW(), title = #{title}, content = #{content}, is_title_public_on_main_page = #{isTitlePublicOnMainPage}, 
+        is_user_residence_info_public = #{isUserResidenceInfoPublic}, is_profile_of_article_writer_public = #{isProfileOfArticleWriterPublic}, 
+        is_member_recruiting_info_registered = #{isMemberRecruitingInfoRegistered}, is_member_recruiting_ended = #{isMemberRecruitingEnded}
+        WHERE id = #{id};
+
+    </update>
+
+    <delete id = "deleteArticleOn1stBoardByArticleId">
+
+        DELETE FROM residence_community_article_info_of_1st_board WHERE id = #{articleId}
+
+    </delete>
+
+    <delete id = "deleteArticleOn2ndBoardByArticleId">
+
+        DELETE FROM residence_community_article_info_of_2nd_board WHERE id = #{articleId}
+
+    </delete>
+
+    <delete id = "deleteArticleOn3rdBoardByArticleId">
+
+        DELETE FROM residence_community_article_info_of_3rd_board WHERE id = #{articleId}
+
+    </delete>
+
+    <insert id = "writeCommentOnArticleOn1stBoard">
+
+        <selectKey keyProperty = "id,createdAt" 
+        resultType = "com.choongang.univ.residence.community.dto.ResidenceCommunityCommentOf1stBoardDto" order = "AFTER">
+
+            SELECT id, created_at AS createdAt FROM residence_community_comment_info_of_1st_board rcci1
+            WHERE rcci1.residence_community_user_id = #{residenceCommunityUserId} ORDER BY id DESC LIMIT 0, 1
+
+        </selectKey>
+
+        INSERT INTO residence_community_comment_info_of_1st_board
+        (residence_community_article_id, residence_community_user_id, content, is_user_residence_info_public, is_profile_of_comment_writer_public)
+        VALUES (#{residenceCommunityArticleId}, #{residenceCommunityUserId}, #{content}, 
+        #{isUserResidenceInfoPublic}, #{isProfileOfCommentWriterPublic})
+
+    </insert>
+
+    <insert id = "writeCommentOnArticleOn2ndBoard">
+
+        <selectKey keyProperty = "id,createdAt" 
+        resultType = "com.choongang.univ.residence.community.dto.ResidenceCommunityCommentOf2ndBoardDto" order = "AFTER">
+
+            SELECT id, created_at AS createdAt FROM residence_community_comment_info_of_2nd_board rcci2
+            WHERE rcci2.residence_community_user_id = #{residenceCommunityUserId} ORDER BY id DESC LIMIT 0, 1
+
+        </selectKey>
+
+        INSERT INTO residence_community_comment_info_of_2nd_board
+        (residence_community_article_id, residence_community_user_id, content, is_user_residence_info_public, is_profile_of_comment_writer_public)
+        VALUES (#{residenceCommunityArticleId}, #{residenceCommunityUserId}, #{content}, 
+        #{isUserResidenceInfoPublic}, #{isProfileOfCommentWriterPublic})
+
+    </insert>
+
+    <insert id = "writeCommentOnArticleOn3rdBoard">
+
+        <selectKey keyProperty = "id,createdAt" 
+        resultType = "com.choongang.univ.residence.community.dto.ResidenceCommunityCommentOf3rdBoardDto" order = "AFTER">
+
+            SELECT id, created_at AS createdAt FROM residence_community_comment_info_of_3rd_board rcci3
+            WHERE rcci3.residence_community_user_id = #{residenceCommunityUserId} ORDER BY id DESC LIMIT 0, 1
+
+        </selectKey>
+
+        INSERT INTO residence_community_comment_info_of_3rd_board
+        (residence_community_article_id, residence_community_user_id, content, is_user_residence_info_public, is_profile_of_comment_writer_public)
+        VALUES (#{residenceCommunityArticleId}, #{residenceCommunityUserId}, #{content}, 
+        #{isUserResidenceInfoPublic}, #{isProfileOfCommentWriterPublic})
+
+    </insert>
+
+    <insert id = "writeLogAboutCommentOnArticle">
+
+        INSERT INTO residence_community_all_comment_on_article_log
+        (residence_community_board_id, residence_community_article_id, residence_community_comment_id, residence_community_user_id, created_at)
+        VALUES(#{residenceCommunityBoardId}, #{residenceCommunityArticleId}, #{residenceCommunityCommentId}, 
+        #{residenceCommunityUserId}, #{createdAt})
+
+    </insert>
+
+    <update id = "updateCommentOfCommentIdOnArticleOn1stBoardWhenItIsMainComment">
+
+        UPDATE residence_community_comment_info_of_1st_board rcci1 SET comment_of_comment_id = #{id}
+        WHERE id = #{id}
+
+    </update>
+
+    <update id = "updateCommentOfCommentIdOnArticleOn1stBoardWhenItIsCommentOfComment">
+
+        UPDATE residence_community_comment_info_of_1st_board rcci1 SET comment_of_comment_id = #{commentId}
+        WHERE id = #{id}
+
+    </update>
+
+    <update id = "updateCommentOfCommentIdOnArticleOn2ndBoardWhenItIsMainComment">
+
+        UPDATE residence_community_comment_info_of_2nd_board rcci2 SET comment_of_comment_id = #{id}
+        WHERE id = #{id}
+
+    </update>
+
+    <update id = "updateCommentOfCommentIdOnArticleOn2ndBoardWhenItIsCommentOfComment">
+
+        UPDATE residence_community_comment_info_of_2nd_board rcci2 SET comment_of_comment_id = #{commentId}
+        WHERE id = #{id}
+
+    </update>
+
+    <update id = "updateCommentOfCommentIdOnArticleOn3rdBoardWhenItIsMainComment">
+
+        UPDATE residence_community_comment_info_of_3rd_board rcci3 SET comment_of_comment_id = #{id}
+        WHERE id = #{id}
+
+    </update>
+
+    <update id = "updateCommentOfCommentIdOnArticleOn3rdBoardWhenItIsCommentOfComment">
+
+        UPDATE residence_community_comment_info_of_3rd_board rcci3 SET comment_of_comment_id = #{commentId}
+        WHERE id = #{id}
+
+    </update>
+
+    <select id = "get1stBoardCommentListOnArticle" resultType = "com.choongang.univ.residence.community.dto.ResidenceCommunityCommentOf1stBoardDto">
+
+        SELECT * FROM residence_community_comment_info_of_1st_board rcci1 WHERE residence_community_article_id = #{articleId}
+        ORDER BY rcci1.comment_of_comment_id ASC, rcci1.id ASC
+
+    </select>
+
+    <select id = "get2ndBoardCommentListOnArticle" resultType = "com.choongang.univ.residence.community.dto.ResidenceCommunityCommentOf2ndBoardDto">
+
+        SELECT * FROM residence_community_comment_info_of_2nd_board rcci2 WHERE residence_community_article_id = #{articleId}
+        ORDER BY rcci2.comment_of_comment_id ASC, rcci2.id ASC
+
+    </select>
+
+    <select id = "get3rdBoardCommentListOnArticle" resultType = "com.choongang.univ.residence.community.dto.ResidenceCommunityCommentOf3rdBoardDto">
+
+        SELECT * FROM residence_community_comment_info_of_3rd_board rcci3 WHERE residence_community_article_id = #{articleId}
+        ORDER BY rcci3.comment_of_comment_id ASC, rcci3.id ASC
+
+    </select>
+
+    <select id = "getCommentDtoOn1stBoardByBoardIdAndArticleIdAndCommentId"
+    resultType = "com.choongang.univ.residence.community.dto.ResidenceCommunityCommentOf1stBoardDto">
+
+        SELECT * FROM residence_community_comment_info_of_1st_board 
+        WHERE id = #{commentId} AND residence_community_article_id = #{articleId}
+
+    </select>
+
+    <select id = "getCommentDtoOn2ndBoardByBoardIdAndArticleIdAndCommentId"
+    resultType = "com.choongang.univ.residence.community.dto.ResidenceCommunityCommentOf2ndBoardDto">
+
+        SELECT * FROM residence_community_comment_info_of_2nd_board 
+        WHERE id = #{commentId} AND residence_community_article_id = #{articleId}
+
+    </select>
+
+    <select id = "getCommentDtoOn3rdBoardByBoardIdAndArticleIdAndCommentId"
+    resultType = "com.choongang.univ.residence.community.dto.ResidenceCommunityCommentOf3rdBoardDto">
+
+        SELECT * FROM residence_community_comment_info_of_3rd_board 
+        WHERE id = #{commentId} AND residence_community_article_id = #{articleId}
+
+    </select>
+
+    <update id = "editCommentContentOnArticleByCommentIdOn1stBoard">
+
+        UPDATE residence_community_comment_info_of_1st_board rcci1
+        SET content = #{content}, edited_at = NOW(), 
+        is_user_residence_info_public = #{isUserResidenceInfoPublic}, is_profile_of_comment_writer_public = #{isProfileOfCommentWriterPublic}
+        WHERE id = #{id} AND residence_community_article_id = #{residenceCommunityArticleId}
+
+    </update>
+
+    <update id = "editCommentContentOnArticleByCommentIdOn2ndBoard">
+
+        UPDATE residence_community_comment_info_of_2nd_board rcci2
+        SET content = #{content}, edited_at = NOW(), 
+        is_user_residence_info_public = #{isUserResidenceInfoPublic}, is_profile_of_comment_writer_public = #{isProfileOfCommentWriterPublic}
+        WHERE id = #{id} AND residence_community_article_id = #{residenceCommunityArticleId}
+        
+    </update>
+
+    <update id = "editCommentContentOnArticleByCommentIdOn3rdBoard">
+
+        UPDATE residence_community_comment_info_of_3rd_board rcci3
+        SET content = #{content}, edited_at = NOW(), 
+        is_user_residence_info_public = #{isUserResidenceInfoPublic}, is_profile_of_comment_writer_public = #{isProfileOfCommentWriterPublic}
+        WHERE id = #{id} AND residence_community_article_id = #{residenceCommunityArticleId}
+        
+    </update>
+
+    <delete id = "deleteCommentOnArticleOn1stBoard">
+
+        DELETE FROM residence_community_comment_info_of_1st_board WHERE id = #{commentId}
+
+    </delete>
+
+    <delete id = "deleteCommentOnArticleOn2ndBoard">
+
+        DELETE FROM residence_community_comment_info_of_2nd_board WHERE id = #{commentId}
+
+    </delete>
+
+    <delete id = "deleteCommentOnArticleOn3rdBoard">
+
+        DELETE FROM residence_community_comment_info_of_3rd_board WHERE id = #{commentId}
+
+    </delete>
 
 </mapper>

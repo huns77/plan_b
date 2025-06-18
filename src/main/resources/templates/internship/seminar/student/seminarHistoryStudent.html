@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="kr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
+
+    <title>internshipStudentPage</title>
+
+    <style>
+        html, body {
+            height: 100%;
+        }
+
+        .container-fluid {
+            /* min-height: 100vh; */
+            display: flex;
+            flex-direction: column;
+        }
+
+        .row.flex-grow-1 {
+            flex-grow: 1;
+        }
+
+        #sidebar {
+            min-height: 100vh; /* 기본 높이 보장 */
+            height: 100%;
+            /* background-color: rgb(0, 36, 83);
+            color: white; */
+        }
+
+        /* 아코디언 버튼에 경계선 제거 */
+        .accordion-button {
+            border: none !important;
+            box-shadow: none !important;
+            /* background-color: rgb(17, 18, 90);
+            color: white; */
+        }
+
+        /* .accordion-button.collapsed::after,
+        .accordion-button:not(.collapsed)::after {
+            filter: brightness(0) invert(1);
+            흰색 아이콘
+        } */
+
+        .accordion-item,
+        .accordion-collapse,
+        .accordion-body,
+        .accordion {
+            border: none !important;
+            box-shadow: none !important;
+            outline: none !important;
+        }
+
+        /* 아코디언 선택 시 색상빼기 */
+        .accordion-button:not(.collapsed) {
+            background-color: #ffffff !important;
+            color: inherit; /* 글자색 유지 */
+        }
+
+        /* 해당 페이지 들어가면 글자 강조 */
+        .active-menu {
+            color: #0d6efd !important;
+            font-weight: bold;
+        }
+
+        /* a태그 */
+        a {
+            color: inherit;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        .top-button {
+            position: fixed;
+            bottom: 20px;       /* 아래 여백 */
+            right: calc((100vw - 1440px) / 2 + 20px);       /* 오른쪽 여백 */
+            width: 48px;
+            height: 48px;
+            background-color: #ffffff;
+            color: white;
+            text-align: center;
+            line-height: 48px;
+            border-radius: 50%;
+            font-size: 24px;
+            font-weight: bold;
+            text-decoration: none;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+            z-index: 1000;
+            /*transition: transform 0.2s ease-in-out;*/
+        }
+
+        .top-button:hover {
+            background-color: #ffffff;
+        }
+
+        .sideNavi{
+            width: 16em;
+            height: 100vh;
+        }
+
+        .content{
+            width: calc(1440px - 16em);
+            /* 가운데 정렬 */
+            margin: 0 auto;
+        }
+
+        .wrapper {
+            min-width: 1440px;
+            margin: 0 auto;
+        }
+
+        .row {
+            margin-right: 0;
+            margin-left: 0;
+        }
+
+        .col {
+            padding-right: 0;
+            padding-left: 0;
+        }
+
+
+
+    </style>
+
+    <script>
+        window.addEventListener('scroll', function () {
+            const button = document.querySelector('.top-button');
+
+            if (!button) return;
+
+            const scrollBottom = window.scrollY + window.innerHeight;
+            const documentHeight = document.documentElement.scrollHeight;
+            const footerHeight = 76.4; // ← 정확히 고정된 푸터 높이(px)
+
+            const distanceToBottom = documentHeight - scrollBottom;
+
+            if (distanceToBottom <= footerHeight) {
+                // 푸터가 보이면 → 버튼을 푸터 위로 올림
+                const extra = footerHeight - distanceToBottom;
+                button.style.bottom = `${20 + extra}px`;
+            } else {
+                // 푸터가 보이지 않으면 → 기본 위치 유지
+                button.style.bottom = '20px';
+            }
+        });
+    </script>
+
+</head>
+<body class="min-vh-100 d-flex flex-column" id="top">
+
+<div class="container-fluid flex-grow-1 p-0">
+    <!-- 상단바 -->
+    <div class="row gx-0">
+        <div class="col-12">
+            <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
+        </div>
+    </div>
+
+    <!-- 본문 영역 + 사이드바 -->
+    <main  class="flex-grow-1 wrapper">
+        <div class="row gx-0" style="min-height: 100%;">
+            <!-- 사이드바 -->
+            <div class="col-2 p-0 d-flex flex-column sideNavi" style="overflow-y: auto; position: sticky; top: 84.24px;">
+                <div th:replace="~{internship/common/studentSideNavi(page='seminarHistoryStudent')}"></div>
+            </div>
+
+            <!-- 본문 -->
+            <div class="col content">
+            <!-- 여기부터 row잡아서 본문 시작 -->
+             <div class="row">
+                <div class="col m-4">
+                    <div class="row">
+                        <div class="col mb-4">
+                            <span style="font-size: xx-large;">세미나 참여이력</span>
+                            <hr>
+                        </div>
+                    </div>
+                    <div class="row p-0">
+                        <div class="col-12">
+                            <table class="table text-center align-middle">
+                                <thead style="background-color: #0d6efd;">
+                                    <tr>
+                                        <th style="width: 18%;">일자</th>
+                                        <th style="width: 10%;">분야</th>
+                                        <th style="width: 17%;">프로그램명</th>
+                                        <th style="width: 14%;">상태</th>
+                                        <th style="width: 8%;">후기상태</th>
+                                        <th style="width: 10%;">후기관리</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="seminarList">
+                                    
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+             </div>
+                        
+
+            </div>
+        </div>
+        <!-- 하단 올라가기 버튼 -->
+        <div class="row">
+            <div class="col">
+                <a href="#top" class="top-button" style="color: inherit; text-decoration: none;">
+                    <i class="bi bi-chevron-up" style="color: #a3a3a3;"></i>
+                </a>
+            </div>
+        </div>
+        <!-- 푸터 -->
+        <div class="row gx-0">
+            <div class="col-12">
+                <div id="footer" th:replace="~{common/studentFooter::studentFooter}"></div>
+            </div>
+        </div>
+
+    </main>
+
+
+
+</div>
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
+        crossorigin="anonymous"></script>
+<script>
+        function studentCheck(){
+            fetch("/api/student/studentCheck")
+                .then(res => res.json())
+                .then(json => {
+                    if(json.result === "loginFail"){
+                        alert("로그인 후 이용해주세요.");
+                        location.href="/portal/studentLoginPage";
+                    }
+                })
+        }
+        function formatDateOnly(dateStr) {
+            const date = new Date(dateStr);
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            return `${year}년 ${month}월`;
+        }
+        function renderHistoryList(){
+            fetch("/api/student/getSeminarHistoryList")
+                .then(res => res.json())
+                .then(json => {
+                    console.log(json.seminarHistoryList);
+                    const seminarList = document.getElementById("seminarList");
+                    seminarList.innerHTML = ""; // 기존 초기화
+
+                    for(let i = 0; i < json.seminarHistoryList.length; i++){
+                        const seminar = json.seminarHistoryList[i];
+                        const tr = document.createElement("tr");
+                        const reviewStatusText = seminar.review_status === "작성완료" ? "작성 완료" : "미작성";
+                        const scoreText = seminar.score != null ? seminar.score + "점" : "-";
+                        const reviewButton = seminar.review_status === "작성완료"
+                            ? `<button class="btn btn-sm btn-success btn-review-view" 
+                            data-score="${seminar.score}" 
+                            data-seminar-content="${seminar.seminar_content}" 
+                            data-manager-content="${seminar.manager_content}">보기</button>`
+                            : `<button class="btn btn-sm btn-outline-primary btn-review-write" data-application-id="${seminar.application_id}">후기 작성</button>`;
+                        const startDate = formatDateOnly(seminar.start_date);
+                        tr.innerHTML = `
+                            <td>${startDate}</td>
+                            <td>${seminar.category_name}</td>
+                            <td>${seminar.title}</td>
+                            <td>${seminar.status}</td>
+                            <td>${reviewStatusText}</td>
+                            <td>${reviewButton}</td>
+                        `;
+                        seminarList.appendChild(tr);
+                    }
+                        document.addEventListener("click", function (e) {
+                         // 후기 작성 버튼
+                            if (e.target.classList.contains("btn-review-write")) {
+                                const applicationId = e.target.dataset.applicationId;
+                                document.getElementById("seminarApplicationId").value = applicationId;
+                                document.getElementById("reviewScore").value = "";
+                                document.getElementById("seminarContent").value = "";
+                                document.getElementById("managerContent").value = "";
+
+                                // 입력 가능하게
+                                document.getElementById("seminarContent").readOnly = false;
+                                document.getElementById("managerContent").readOnly = false;
+                                document.querySelector("#reviewForm button[type='submit']").style.display = "block";
+
+                                // 별점 초기화 + 다시 클릭 가능하게
+                                const stars = document.querySelectorAll("#starRating i");
+                                stars.forEach(s => {
+                                    s.classList.remove("active");
+                                    s.style.pointerEvents = "auto";
+                                });
+
+                                const modal = new bootstrap.Modal(document.getElementById("reviewModal"));
+                                modal.show();
+                            }
+
+                            if (e.target.classList.contains("btn-review-view")) {
+                                document.getElementById("seminarApplicationId").value = "";
+                                document.getElementById("reviewScore").value = e.target.dataset.score;
+                                document.getElementById("seminarContent").value = e.target.dataset.seminarContent;
+                                document.getElementById("managerContent").value = e.target.dataset.managerContent;
+
+                                // 입력 막기
+                                document.getElementById("seminarContent").readOnly = true;
+                                document.getElementById("managerContent").readOnly = true;
+                                document.querySelector("#reviewForm button[type='submit']").style.display = "none";
+
+                                // ⭐ 별점 UI
+                                const stars = document.querySelectorAll("#starRating i");
+                                stars.forEach(s => {
+                                    s.classList.remove("active");
+                                    if (parseInt(s.getAttribute("data-value")) <= parseInt(e.target.dataset.score)) {
+                                        s.classList.add("active");
+                                    }
+                                    s.style.pointerEvents = "none"; // 클릭 비활성화
+                                });
+
+                                const modal = new bootstrap.Modal(document.getElementById("reviewModal"));
+                                modal.show();
+                            }
+                        });
+                    });
+        }
+        document.getElementById("reviewForm").addEventListener("submit", function(e){
+            e.preventDefault();
+
+            const data = {
+                seminarApplicationId : parseInt(document.getElementById("seminarApplicationId").value),
+                score : parseInt(document.getElementById("reviewScore").value),
+                seminarContent : document.getElementById("seminarContent").value,
+                managerContent : document.getElementById("managerContent").value
+            };
+
+            fetch("/api/student/addReviewStudent", {
+                method : 'POST',
+                headers : {"Content-Type" : "application/json"},
+                credentials : "include", // 세션유지
+                body : JSON.stringify(data)
+            })
+            .then(res => res.json())
+            .then(json => {
+                if(json.result === "loginFail"){
+                    alert("로그인이 필요한 서비스입니다.");
+                    location.href="/portal/studentLoginPage";
+                }
+                if(json.result === "success"){
+                    alert("후기 작성 완료!");
+                    bootstrap.Modal.getInstance(document.getElementById("reviewModal")).hide();
+                    renderHistoryList(); //후기 작성 후 참여이력 다시 렌더링
+                }
+                else {
+                    alert("후기 작성 실패");
+                }
+            })
+        })
+            document.addEventListener("DOMContentLoaded", function () {
+            const stars = document.querySelectorAll("#starRating i");
+            const scoreInput = document.getElementById("reviewScore");
+
+            stars.forEach(star => {
+                star.addEventListener("click", function () {
+                const value = parseInt(this.getAttribute("data-value"));
+                scoreInput.value = value;
+
+                stars.forEach(s => {
+                    s.classList.remove("active");
+                    if (parseInt(s.getAttribute("data-value")) <= value) {
+                    s.classList.add("active");
+                    }
+                });
+                });
+            });
+            });
+            document.addEventListener("DOMContentLoaded", ()=> {
+                studentCheck();
+                renderHistoryList();
+            })
+    </script>
+</body>
+</html>
+
+

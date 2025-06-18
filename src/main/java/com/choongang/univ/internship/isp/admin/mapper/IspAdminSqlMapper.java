@@ -2,11 +2,15 @@ package com.choongang.univ.internship.isp.admin.mapper;
 
 import java.util.List;
 
+import com.choongang.univ.internship.isp.dto.IspApplicationDto;
+import com.choongang.univ.internship.isp.dto.IspStudentApplicationDto;
+import com.choongang.univ.portal.dto.StudentDto;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 import com.choongang.univ.internship.isp.dto.InternshipExRelationDto;
 import com.choongang.univ.internship.isp.dto.IspRecruitDto;
+import org.springframework.web.bind.annotation.RequestParam;
 
 @Mapper
 public interface IspAdminSqlMapper {
@@ -40,5 +44,52 @@ public interface IspAdminSqlMapper {
         @Param("professorId") int professorId,
         @Param("recruitId") int recruitId
     );
+
+    // 한번에!!!!!!!!!!
+    // 실습모집글 번호로 신청dto 리스트 가져오기 (리스트)
+    public List<IspApplicationDto> getApplicationListByRecruitId(@Param("recruitId") int recruitId);
+    // 신청번호로 학생정보 가져오기(Dto)
+    public StudentDto getStudentDtoByApplicationId(@Param("applicationId") int applicationId);
+    // 신청번호로 학생신청서 정보 가져오기(Dto)
+    public IspStudentApplicationDto getStudentApplicationDtoByApplicationId(@Param("applicationId") int applicationId);
+
+    // (관리자) 전체 실습모집글 보기
+    public List<IspRecruitDto> getRecruitList();
+
+    // 신청상태 '선발완료'으로
+    public void updateApplicationStateToComplete(@Param("id") int id);
+
+    // 신청상태 '선발완료' 시 실습생 추가
+    public void createInternshipStudentByRecruitIdAndStudentId(@Param("recruitId") long recruitId, @Param("studentId") int studentId);
+
+    // 신청상태 '신청중'으로
+    public void updateApplicationStateToWaiting(@Param("id") int id);
+
+    // 신청상태 '신청중' 시 실습생 삭제
+    public void deleteInternshipStudentByRecruitIdAndStudentId(@Param("recruitId") long recruitId, @Param("studentId") int studentId);
+
+    // 해당 모집글(recruitId)에 속한 모든 신청 ID 조회
+    List<Integer> getApplicationIdsByRecruitId(long recruitId);
+
+    // 해당 신청(applicationId)에 연결된 학생 ID 조회
+    public int getStudentIdByApplicationId(int applicationId);
+
+    // 모집글(recruitId) 기준 전체 applicationId 목록 조회
+    List<Integer> getApplicationIdsByRecruitId(@Param("recruitId") int recruitId);
+
+    // 신청글 반려 시 코멘트 기입
+    public void updateToRejectComment(@Param("comment") String comment, @Param("recruitId") int recruitId);
+
+    // applcationId로 applicationDto
+    public IspApplicationDto getApplicationDtoByApplicationId(@Param("applicationId") int applicationId);
+
+
+    // //////////////////////////////////////////////// 진행상태 변경 ////////////////////////////////////////////////////////////
+    // 실습예정으로
+    public void updateProgressUpcoming(@Param("recruitId") int recruitId);
+
+
+
+
 
 }

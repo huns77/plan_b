@@ -8,11 +8,12 @@ import java.time.LocalDateTime;
 public class ResidenceApplicationDto {
     private int id;
     private int studentId;
-    private int applicationRoomId;
+    private int roomRecruitId;
     private String address;
     private String requirement;
     private String applicationStatus;
     private String applicationPassed;
+    private String applicationCanceled;
     private double gpa;
     private int gpaScore;
     private double distance;

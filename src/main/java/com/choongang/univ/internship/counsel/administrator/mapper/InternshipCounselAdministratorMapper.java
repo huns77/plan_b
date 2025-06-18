@@ -1,9 +1,16 @@
 package com.choongang.univ.internship.counsel.administrator.mapper;
 
+import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 
+import com.choongang.univ.internship.counsel.dto.InternshipChoiceCounselPlaceDto;
+import com.choongang.univ.internship.counsel.dto.InternshipCounselChangeReasonDto;
+import com.choongang.univ.internship.counsel.dto.InternshipCounselPlaceDto;
+import com.choongang.univ.internship.counsel.dto.InternshipCounselPlaceImageDto;
 import com.choongang.univ.internship.counsel.dto.InternshipCounselScheduleDto;
 import com.choongang.univ.internship.counsel.dto.InternshipCounselTimeDto;
 
@@ -14,7 +21,7 @@ public void resisterCounselSchedule(InternshipCounselScheduleDto internshipCouns
 
 public List<InternshipCounselScheduleDto> findAdministratorScheduleByAdministratorId(int administratorId);
 
-public void deleteCounselSchedule(int administratorId);
+public void deleteCounselSchedule(@Param("administratorId") int administratorId,@Param("startDate") LocalDate startDate);
 
 public List<InternshipCounselScheduleDto> availableAllTime();
 
@@ -23,4 +30,27 @@ public void resisterCounselTime(InternshipCounselTimeDto internshipCounselTimeDt
 public List<InternshipCounselTimeDto> allCounselTime();
 
 public InternshipCounselTimeDto findCounselTimeByCounselTimeId(int counselTimeId);
+
+public InternshipCounselChangeReasonDto findCancelReasonByCancelId(int counselId);
+
+public List<InternshipCounselScheduleDto> findAdministratorScheduleByAdministratorIdAndStartDate(@Param("administratorId") int administratorId,@Param("startDate") LocalDate startDate);
+
+public int registerCounselPlace(InternshipCounselPlaceDto internshipCounselPlaceDto);
+
+public void registerplaceImage(InternshipCounselPlaceImageDto internshipCounselPlaceImageDto);
+
+public List<InternshipCounselPlaceDto> allplace();
+
+public void deletePlaceimageByPlaceId(int placeId);
+
+public void updateCounselPlace(InternshipCounselPlaceDto internshipCounselPlaceDto);
+public void updateCounselPlace1(InternshipCounselPlaceDto internshipCounselPlaceDto);
+public void deletePlace(int placeId);
+public List<InternshipCounselPlaceDto> findCounselPlaceList(int counselTimeId);
+public void registerChoicePlace(InternshipChoiceCounselPlaceDto internshipChoiceCounselPlaceDto);
+public void updateCounselSuccess(int counselId );
+public void registerChoiceReason(InternshipCounselChangeReasonDto internshipCounselChangeReasonDto);
+public InternshipCounselPlaceDto findCounselPlaceByCounselId(int counselId);
+public List<Map<String,Object>> findSeminar(int studentId);
+public List<Map<String,Object>> findIsp(int studentId);
 }

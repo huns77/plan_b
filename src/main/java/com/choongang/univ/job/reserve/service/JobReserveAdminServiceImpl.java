@@ -1,0 +1,94 @@
+package com.choongang.univ.job.reserve.service;
+
+import java.io.ByteArrayInputStream;
+import java.io.File;
+import java.io.IOException;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.stereotype.Service;
+
+import com.choongang.univ.job.reserve.dto.JobBuildingDto;
+import com.choongang.univ.job.reserve.dto.JobCollegeDto;
+import com.choongang.univ.job.reserve.dto.JobRoomDto;
+import com.choongang.univ.job.reserve.dto.JobRoomImageDto;
+import com.choongang.univ.job.reserve.mapper.JobResereveAdminSqlMapper;
+
+import net.coobird.thumbnailator.Thumbnails;
+
+@Service
+public class JobReserveAdminServiceImpl {
+
+    @Autowired
+    private JobResereveAdminSqlMapper jobResereveAdminSqlMapper;
+
+    @Autowired
+    @Qualifier("fileRootPath")
+    private String fileRootPath;    
+
+        public int registerRoomAndGetId(JobRoomDto dto) {
+            jobResereveAdminSqlMapper.insertRoom(dto); // insert + <selectKey>로 roomId 채움
+            return dto.getId();     // @SelectKey로 채워진 PK 반환
+        }
+
+        public void insertRoomImageService(int roomId,String fileName){
+            JobRoomImageDto jobRoomImageDto = new JobRoomImageDto();
+            jobRoomImageDto.setRoomId(roomId);
+            jobRoomImageDto.setImgLink(fileName);
+            jobResereveAdminSqlMapper.insertRoomImage(jobRoomImageDto);            
+        }
+
+        public void updateRoomImage(int roomId, String fileName) {
+            JobRoomDto room = new JobRoomDto();
+            room.setId(roomId);
+            room.setImgLink(fileName);
+            jobResereveAdminSqlMapper.updateRoomImage(room);
+        }
+
+        public String saveImage(byte[] buffer, String originalFilename, String type) throws IOException {
+            String baseDir = fileRootPath + "/room/" + type + "/";
+            File dir = new File(baseDir);
+            if (!dir.exists()) dir.mkdirs();
+
+            String fileName = System.currentTimeMillis() + "_" + UUID.randomUUID()
+                            + originalFilename.substring(originalFilename.lastIndexOf("."));
+
+            Thumbnails.of(new ByteArrayInputStream(buffer)).scale(1.0).toFile(baseDir + fileName);
+                // 👉 img_link에 상대경로로 저장하도록 변경
+            String relativePath = "room/" + type + "/" + fileName;
+            return relativePath;
+        }  
+
+        // 단과대 가져오기
+        public List<JobCollegeDto> getAllColleges(){
+            return jobResereveAdminSqlMapper.findAllColleges();
+        }
+
+        // 단과대 기반 건물정보찾기
+        public List<JobBuildingDto> getBuildingsByCollege(int collegeId){
+            return jobResereveAdminSqlMapper.selectBuildingsByCollegeId(collegeId);
+        }
+
+        // 단과대명
+        public String selectCollegeName(int buildingId){
+            return jobResereveAdminSqlMapper.selectCollegeNameByBuildingId(buildingId);
+        }
+
+        public List<JobRoomDto> getRoomsByBuildingService(int buildingId){
+            return jobResereveAdminSqlMapper.getRoomsByBuildingMapper(buildingId);
+        }
+
+        // selectList
+        public List<Map<String, Object>> getFilteredRooms(Map<String, Object> filterParams) {
+            return jobResereveAdminSqlMapper.selectRoomWithBuilding(filterParams);
+        }
+
+        public List<Map<String, Object>> getRooms(){
+            return jobResereveAdminSqlMapper.roomListAndBuildingName();
+        }
+
+}

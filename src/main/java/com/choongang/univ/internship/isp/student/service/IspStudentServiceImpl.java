@@ -5,13 +5,11 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import com.choongang.univ.internship.isp.dto.IspApplicationDto;
+import com.choongang.univ.internship.isp.dto.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.choongang.univ.internship.isp.admin.mapper.IspAdminSqlMapper;
-import com.choongang.univ.internship.isp.dto.InternshipExRelationDto;
-import com.choongang.univ.internship.isp.dto.IspRecruitDto;
 import com.choongang.univ.internship.isp.student.mapper.IspStudentSqlMapper;
 import com.choongang.univ.portal.dto.ProfessorDto;
 
@@ -44,10 +42,92 @@ public class IspStudentServiceImpl {
     }
 
     // 학생 신청서 리스트 가져오기
-    public List<IspApplicationDto> getMyApplicationList(int id){
-        List<IspApplicationDto> list = new ArrayList<>();
-        ispStudentSqlMapper.getMyApplicationListById(id);
+    public List<IspStudentApplicationDto> getMyApplicationList(int id){
+        List<IspStudentApplicationDto> list =  ispStudentSqlMapper.getMyApplicationListById(id);
         return list;
     }
+
+    // 만족도 평가 입력하기
+    public void createInternshipEvaluation(int studentId, int recruitId, int score){
+        IspInternshipStudentDto ispInternshipStudentDto = ispStudentSqlMapper.getInternshipStudentDtoByStudentIdAndRecruitId(studentId, recruitId);
+        ispStudentSqlMapper.createInternshipEvaluationByInternshipStudentIdAndScore(ispInternshipStudentDto.getId(), score);
+    }
+
+    // 만족도 평가 입력시 재전송 방지
+    public int getInternshipEvaluationCount(int studentId, int recruitId){
+        return ispStudentSqlMapper.getInternshipEvaluationByStudentIdAndRecruitId(studentId, recruitId);
+    }
+
+
+
+    // ////////////////////////////////////////// 학점 ///////////////////////////////////////
+
+    // 학점페이지에서 정보 다 담아오기
+    public List<Map<String, Object>> getMyGradeInfo(int studentId){
+        List<Map<String, Object>> list = new ArrayList<>();
+        List<IspRecruitDto> recruitList = ispStudentSqlMapper.getMyInternshipList(studentId);
+        for(IspRecruitDto recruit : recruitList){
+            Map<String, Object> map = new HashMap<>();
+
+            IspRecruitDto ispRecruitDto = ispStudentSqlMapper.getRecruitDtoByRecruitId(recruit.getId());
+            InternshipExRelationDto internshipExRelationDto = ispStudentSqlMapper.getExRelationDtoByRecruitId(recruit.getId());
+            ProfessorDto professorDto = ispStudentSqlMapper.getProfDtoByRecruitId(recruit.getId());
+            String department = ispStudentSqlMapper.getProfMajorByRecruitId(recruit.getId());
+            IspProfessorStudentScoreDto ispProfessorStudentScoreDto = ispStudentSqlMapper.getGradeByRecruitId(recruit.getId());
+
+            map.put("ispRecruitDto", ispRecruitDto);
+            map.put("internshipExRelationDto", internshipExRelationDto);
+            map.put("professorDto", professorDto);
+            map.put("department", department);
+            map.put("ispProfessorStudentScoreDto", ispProfessorStudentScoreDto);
+            
+            list.add(map);
+        }
+        return list;
+    }
+
+    // 년도필터를 위한 년도추출
+    public List<Integer> recruitEndYear (int studentId){
+        return ispStudentSqlMapper.getAllRecruitEndYear(studentId);
+    }
+
+    // 실습글마다 종료년도
+    // 학점페이지에서 정보 다 담아오기
+    public List<Map<String, Object>> getMyGradeInfoToFilter(int studentId, int year){
+        List<Map<String, Object>> list = new ArrayList<>();
+        List<IspRecruitDto> recruitList = ispStudentSqlMapper.getRecruitEndYearByYearAndStudentId(studentId, year);
+        for(IspRecruitDto recruit : recruitList){
+            Map<String, Object> map = new HashMap<>();
+
+            IspRecruitDto ispRecruitDto = ispStudentSqlMapper.getRecruitDtoByRecruitId(recruit.getId());
+            InternshipExRelationDto internshipExRelationDto = ispStudentSqlMapper.getExRelationDtoByRecruitId(recruit.getId());
+            ProfessorDto professorDto = ispStudentSqlMapper.getProfDtoByRecruitId(recruit.getId());
+            String department = ispStudentSqlMapper.getProfMajorByRecruitId(recruit.getId());
+            IspProfessorStudentScoreDto ispProfessorStudentScoreDto = ispStudentSqlMapper.getGradeByRecruitId(recruit.getId());
+
+            map.put("ispRecruitDto", ispRecruitDto);
+            map.put("internshipExRelationDto", internshipExRelationDto);
+            map.put("professorDto", professorDto);
+            map.put("department", department);
+            map.put("ispProfessorStudentScoreDto", ispProfessorStudentScoreDto);
+            
+            list.add(map);
+        }
+        return list;
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 }

@@ -61,6 +61,34 @@ public class InternshipCounselStudentRestController {
         return datalist;
 
     }
+
+    @RequestMapping("updateCounselProcess")
+    public Map<String,Object> updateCounselProcess(@RequestParam("counselCategory") String counselCategory, @RequestParam("counselTimeId") Integer counselTimeId , @RequestParam("content") String content, @RequestParam("counselId") Integer counselId) {
+       InternshipCounselDto internshipCounselDto = new InternshipCounselDto();
+        internshipCounselDto.setContent(content);
+        internshipCounselDto.setCounselCategory(counselCategory);
+        internshipCounselDto.setCounselTimeId(counselTimeId);
+        internshipCounselDto.setId(counselId);
+        internshipCounselStudentService.updateCounselService(internshipCounselDto);
+        Map<String,Object> map = new HashMap<>();
+        map.put("result", "sucess");
+        return map;
+    }
+    
+    @RequestMapping("cancelCounselProcess")
+    public Map<String,Object> cancelCounselProcess( @RequestParam("counselId") Integer counselId) {
+        internshipCounselStudentService.cancelCounselService(counselId);
+        Map<String,Object> map = new HashMap<>();
+        map.put("result", "sucess");
+        return map;
+    }
+
+  
+    
+
+    
+    
+    
     
     
 }

@@ -1,22 +1,43 @@
 package com.choongang.univ.internship.counsel.administrator.service;
 
+import java.io.ByteArrayInputStream;
+import java.io.File;
+import java.text.SimpleDateFormat;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.temporal.TemporalAdjusters;
+import java.util.Date;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.cglib.core.Local;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 import com.choongang.univ.internship.counsel.administrator.mapper.InternshipCounselAdministratorMapper;
+import com.choongang.univ.internship.counsel.dto.InternshipChoiceCounselPlaceDto;
+import com.choongang.univ.internship.counsel.dto.InternshipCounselChangeReasonDto;
+import com.choongang.univ.internship.counsel.dto.InternshipCounselPlaceDto;
+import com.choongang.univ.internship.counsel.dto.InternshipCounselPlaceImageDto;
 import com.choongang.univ.internship.counsel.dto.InternshipCounselScheduleDto;
 import com.choongang.univ.internship.counsel.dto.InternshipCounselTimeDto;
+import com.choongang.univ.internship.counsel.student.mapper.InternshipCounselStudentMapper;
+
+import net.coobird.thumbnailator.Thumbnails;
 
 @Service
 public class InternshipCounselAdministratorService {
     @Autowired
     private InternshipCounselAdministratorMapper administratorMapper;
+    @Autowired
+    private InternshipCounselStudentMapper internshipCounselStudentMapper;
+
+    @Autowired
+    @Qualifier("fileRootPath")
+    private String fileRootPath; // 준영님이 만들어준 파일 경로
     
     public void resisterCounselScheduleService(InternshipCounselScheduleDto internshipCounselScheduleDto){
     administratorMapper.resisterCounselSchedule(internshipCounselScheduleDto);
@@ -27,16 +48,23 @@ public class InternshipCounselAdministratorService {
    return CounselSchedulList;
   }
 
-  public void deleteCounselScheduleService(int administratorId){
-    administratorMapper.deleteCounselSchedule(administratorId);
+  public List<InternshipCounselScheduleDto> findAdministratorScheduleByAdministratorIdAndStartDateService(int administratorId , LocalDate startDate){
+    List<InternshipCounselScheduleDto> counselSchedulList = administratorMapper.findAdministratorScheduleByAdministratorIdAndStartDate(administratorId,startDate);
+    return counselSchedulList;
+  }
+  public void deleteCounselScheduleService(int administratorId , LocalDate startDate){
+    administratorMapper.deleteCounselSchedule(administratorId,startDate);
   }
 
+  // @Scheduled(cron = "0 * * * * *")
   @Scheduled(cron = "0 0 0 25 * *")
   public void resisterAllTimeService(){
     List<InternshipCounselScheduleDto> adminisrtatorList = administratorMapper.availableAllTime();
+    LocalDate now = LocalDate.now();
+    
     for(InternshipCounselScheduleDto e : adminisrtatorList){
-      InternshipCounselTimeDto internshipCounselTimeDto = new InternshipCounselTimeDto();
-      internshipCounselTimeDto.setCounselScheduleId(e.getId());
+      if(now.plusMonths(1).withDayOfMonth(1).isEqual(e.getStartDay())){
+    
       LocalDate start = e.getStartDay();
       LocalDate end = e.getEndDay();
       String day = e.getRecurrenceDay().toUpperCase(); // "Monday" → "MONDAY"
@@ -44,26 +72,121 @@ public class InternshipCounselAdministratorService {
 
         for (LocalDate date = start; !date.isAfter(end); date = date.plusDays(1)) {
           if (date.getDayOfWeek() == recurrenceDay) {
-            internshipCounselTimeDto.setCounselDate(date);
-            internshipCounselTimeDto.setCounselTime(e.getRecurrenceTime());
-            administratorMapper.resisterCounselTime(internshipCounselTimeDto);
+              InternshipCounselTimeDto internshipCounselTimeDto = new InternshipCounselTimeDto();
+              internshipCounselTimeDto.setCounselScheduleId(e.getId());
+              internshipCounselTimeDto.setCounselDate(date);
+              internshipCounselTimeDto.setCounselTime(e.getRecurrenceTime());
+              administratorMapper.resisterCounselTime(internshipCounselTimeDto);
           }
-
-        
         }
 
-    }
+    }}
   }
 
-  // 추가기능 만약에 저장을 안했을경우 전달 스케줄이 바뀌는 그런 서비스..?
-  // public void updateScheduleService(){
-  //  LocalDate now =     
-  // }
 
   public List<InternshipCounselTimeDto> availableAllTimeService(){
     List<InternshipCounselTimeDto> internshipCounselTimeList = administratorMapper.allCounselTime();
     return internshipCounselTimeList;
   }
 
+  public InternshipCounselPlaceImageDto saveImageProcessService(byte[] buffer, String originalFilename){ // 컴퓨터 저장
+    // // 저장 경로: fileRootPath/counselRoom
+      String saveDir = fileRootPath + "counselRoom/"; // 준영님이 설정해준 저장경로 + 내가 저장할 폴더이름
+      String uuid =UUID.randomUUID().toString(); //랜덤 이름 부여..
+      long currentTime =System.currentTimeMillis(); //최근 시간 저장..!
 
+      String filename= uuid + "_"+ currentTime; //파일이름 랜덤이름 + 오늘 저장할 시간 
+      String ext = originalFilename.substring(originalFilename.lastIndexOf(".")); //이미지 파일에서 만약 aaa.jpg일경우 jpg빼오기 (.뒤에 있는 거 )
+      filename += ext; // 파일 이름에 붙이기 
+
+      SimpleDateFormat simpleDateFormat = new SimpleDateFormat("yyy/MM/dd/"); //파일 저장 경로 만들기
+      String todayPath = simpleDateFormat.format(new Date()); // 오늘 날짜로 위에있는 ("yyy/MM/dd/") 형ㅌ로 저장장
+
+      File fileTodatPath = new File (saveDir + todayPath); // 저장경로 위의준영님 설정해준 저장경로 + 폴더이름 
+
+      if (!fileTodatPath.exists()){ fileTodatPath.mkdirs();} //파일에 저장경로 + 폴더이름 없으면 생성
+
+       ByteArrayInputStream inputStream = new ByteArrayInputStream(buffer); //이건 이미지 저장 설정 이해 못해도 됨. 
+         try {
+                Thumbnails.of(inputStream) //이미지 컨트롤러..
+                // .size(300,300)
+                .scale(1.0)
+                .toFile(saveDir + todayPath + filename);//아마 여기서 저장?
+                
+         } catch (Exception e) {
+            e.printStackTrace();
+         }
+         
+         InternshipCounselPlaceImageDto imageDto =new InternshipCounselPlaceImageDto(); //이미지 저장 후 이미지 링크 다시 컨트롤러에보내기 위한 설정
+         imageDto.setImageLink(todayPath+filename); // 이미지 이름
+         
+         return imageDto;
+
+  }
+
+  public void registerplaceService(InternshipCounselPlaceDto dto , List<InternshipCounselPlaceImageDto> imageList){
+    //이제 추가 여기는 업데이트땜에 넣은 설정..
+    if(dto.getId() > 0){
+        administratorMapper.deletePlaceimageByPlaceId(dto.getId());
+        administratorMapper.updateCounselPlace(dto);
+        for(InternshipCounselPlaceImageDto e : imageList){
+          e.setCounselPlaceId(dto.getId());
+          administratorMapper.registerplaceImage(e);
+      }
+    }else{
+      //여기만 보시오 장소를 저장한후 저장한 아이디를 가져와서서
+      int counselplaceId = administratorMapper.registerCounselPlace(dto);
+      for(InternshipCounselPlaceImageDto e : imageList){
+          e.setCounselPlaceId(counselplaceId); //가져와서 설정후 이미지들 db에 저장
+          administratorMapper.registerplaceImage(e);
+          
+      }
+     }
+  }
+
+  public List<InternshipCounselPlaceDto> allplaceService(){
+    List <InternshipCounselPlaceDto> allplaceList =  administratorMapper.allplace();
+    return allplaceList;
+  }
+
+  public void updatePlaceServiceExctionimage(InternshipCounselPlaceDto dto){
+      administratorMapper.updateCounselPlace1(dto);
+  }
+
+  public void deleteplaceService(int id){
+    administratorMapper.deletePlace(id);
+  }
+
+  public List<InternshipCounselPlaceDto> findCounselPlaceListService(int counselTimeId){
+    List<InternshipCounselPlaceDto> counselPlaceList = administratorMapper.findCounselPlaceList(counselTimeId);
+    return counselPlaceList;
+  }
+
+  public void registerChoicePlaceService(InternshipChoiceCounselPlaceDto internshipChoiceCounselPlaceDto){
+    administratorMapper.registerChoicePlace(internshipChoiceCounselPlaceDto);
+
+  }
+  public void updateCounselSuccessService(int counselId){
+    administratorMapper.updateCounselSuccess(counselId);
+  }
+
+  public void registerChoiceReasonService(InternshipCounselChangeReasonDto internshipCounselChangeReasonDto){
+    administratorMapper.registerChoiceReason(internshipCounselChangeReasonDto);
+    if(internshipCounselChangeReasonDto.getType().equals("취소")){
+      internshipCounselStudentMapper.cancelCounsel(internshipCounselChangeReasonDto.getCounselId());
+    }else{
+      
+    }
+  }
+
+  public List<Map<String,Object>> findSeminarService(int studentId){
+    List<Map<String,Object>> seminar = administratorMapper.findSeminar(studentId);
+    return seminar;
+  }
+
+  public List<Map<String,Object>> findIspService(int studentId){
+    List<Map<String,Object>> isp = administratorMapper.findIsp(studentId);
+    return isp;
+  }
+  
 }

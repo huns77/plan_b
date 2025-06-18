@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="kr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
+    
+    <title>관리자 페이지</title>
+    <script src="/residence/manage/js/temp.js"></script>
+    <script>
+        function fetchAndRender() {
+            getRooms().then((roomList) => {
+                renderRooms(roomList);
+            });
+
+            getApplications().then((list) => {
+                renderApplications(list);
+            });
+        }
+
+        function getRooms() {
+            const scheduleId = document.getElementById("selectSchedule").value;
+            const roomTypeId = document.getElementById("selectRoomType").value;
+
+            const params = new URLSearchParams({
+                applicationScheduleId: scheduleId,
+                roomTypeId: roomTypeId
+            }).toString();
+
+            return fetch(`/api/residence/manage/availableRooms?${params}`)
+                .then(result => result.json())
+                .then(json => json.result);
+        }
+
+        function renderRooms(roomList) {
+            const divBuildingList = document.getElementById("divBuildingList");
+            divBuildingList.innerHTML = "";
+
+            if (roomList.length === 0) {
+                alert("모집일정에 해당하는 방이 없습니다!");
+                return;
+            }
+
+            const roomsByBuilding = groupRoomsByBuilding(roomList);
+
+            Object.entries(roomsByBuilding).forEach(([buildingName, rooms]) => {
+                const buildingElement = createBuildingElement(buildingName, rooms);
+                divBuildingList.appendChild(buildingElement);
+            });
+        }
+
+        function groupRoomsByBuilding(roomList) {
+            return roomList.reduce((grouped, room) => {
+                const name = room.buildingName;
+                if (!grouped[name]) {
+                    grouped[name] = [];
+                }
+                grouped[name].push(room);
+                return grouped;
+            }, {});
+        }
+
+        function createBuildingElement(buildingName, rooms) {
+            const divBuilding = document.querySelector("#template .divBuilding").cloneNode(true);
+            const divBuildingRoomList = divBuilding.querySelector(".divBuildingRoomList");
+
+            divBuilding.querySelector(".spanBuildingName").innerText = buildingName;
+
+            rooms.forEach(room => {
+                const roomElement = createRoomElement(room);
+                divBuildingRoomList.appendChild(roomElement);
+            });
+
+            return divBuilding;
+        }
+
+        function createRoomElement(room) {
+            const divBuildingRoom = document.querySelector("#template .divBuildingRoom").cloneNode(true);
+            divBuildingRoom.querySelector(".spanBuildingRoomInfo").innerText = `${room.number}호 (${room.capacity}인실)`;
+            divBuildingRoom.dataset.roomId = room.id;
+
+            const divSlotList = divBuildingRoom.querySelector(".divBuildingRoomSlotList");
+            const genderClass = room.gender === "M" ? "primary" : "danger";
+            divSlotList.classList.add(`border-${genderClass}`, `text-${genderClass}`);
+
+            createSlots(divSlotList, room.capacity, room.assignments);
+
+            return divBuildingRoom;
+        }
+
+        function createSlots(container, count, assignments = []) {
+            for (let i = 0; i < count; i++) {
+                const slot = document.querySelector("#template .divBuildingRoomSlot").cloneNode(true);
+                const span = slot.querySelector(".spanBuildingRoomSlotInfo");
+
+                const assigned = assignments[i];
+
+                if (assigned) {
+                    span.innerText = assigned.studentName;
+                    span.dataset.assigned = "true";
+                } else {
+                    span.innerText = "(비어있음)";
+
+                    slot.addEventListener("dragover", e => e.preventDefault());
+                    slot.addEventListener("drop", e => {
+                        e.preventDefault();
+                        const application = JSON.parse(e.dataTransfer.getData("application/json"));
+                        const applicationId = application.id.toString();
+
+                        // 같은 지원자 이미 할당되어 있으면 기존 슬롯 초기화
+                        document.querySelectorAll(".divBuildingRoomSlot .spanBuildingRoomSlotInfo").forEach(s => {
+                            if (s.dataset.applicationId === applicationId) {
+                                s.innerText = "(비어있음)";
+                                delete s.dataset.applicationId;
+                            }
+                        });
+
+                        span.innerText = application.studentName;
+                        span.dataset.applicationId = applicationId;
+                    });
+                }
+
+                container.appendChild(slot);
+            }
+        }
+
+        function getApplications() {
+            const scheduleId = document.getElementById("selectSchedule").value;
+            const roomTypeId = document.getElementById("selectRoomType").value;
+
+            const params = new URLSearchParams({
+                applicationScheduleId: scheduleId,
+                roomTypeId: roomTypeId
+            }).toString();
+
+            return fetch(`/api/residence/manage/roomRecruitApplications?${params}`)
+                .then(result => result.json())
+                .then(json => json.result);
+        }
+
+        function renderApplications(list) {
+            const divApplicationList = document.getElementById("divApplicationList");
+            divApplicationList.innerHTML = "";
+
+            list.forEach(application => {
+                const divApplication = document.querySelector("#template .divApplication").cloneNode(true);
+                const genderClass = application.gender === "M" ? "primary" : "danger";
+
+                divApplication.classList.add(`border-${genderClass}`, `text-${genderClass}`);
+
+                const spanApplicationIcon = divApplication.querySelector(".spanApplicationIcon");
+                spanApplicationIcon.draggable = !application.isAssigned;
+                spanApplicationIcon.addEventListener("dragstart", (e) => {
+                    e.dataTransfer.setData("application/json", JSON.stringify(application));
+                });
+
+                divApplication.querySelector(".spanName").innerText = application.studentName;
+                divApplication.querySelector(".spanStudentNo").innerText = application.studentNo;
+                divApplication.querySelector(".spanIsAssigned").classList.add(application.isAssigned ? "text-success" : "text-secondary");
+
+                divApplicationList.appendChild(divApplication);
+            });
+        }
+
+        function assignRoom() {
+            const roomAssignments = [];
+
+            document.querySelectorAll(".divBuildingRoom").forEach(roomEl => {
+                const roomId = roomEl.dataset.roomId;
+                const assignedApplications = [];
+
+                roomEl.querySelectorAll(".spanBuildingRoomSlotInfo").forEach(span => {
+                    const applicationId = span.dataset.applicationId;
+                    if (applicationId) {
+                        assignedApplications.push(applicationId);
+                    }
+                });
+
+                if (assignedApplications.length > 0) {
+                    roomAssignments.push({
+                        roomId: parseInt(roomId),
+                        applicationIds: assignedApplications.map(id => parseInt(id))
+                    });
+                }
+            });
+
+            return fetch(`/api/residence/manage/roomAssignment`, {
+                method: "post",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify(roomAssignments)
+            }).then(result => result.json())
+                .then(json => json.result);
+        }
+
+        window.addEventListener("DOMContentLoaded", () => {
+            document.addEventListener("change", (event) => {
+                if (event.target.matches("#selectSchedule, #selectRoomType")) {
+                    fetchAndRender();
+                }
+            });
+
+            document.getElementById("selectSchedule")
+                .dispatchEvent(new Event("change", {bubbles: true}));
+
+            document.getElementById("buttonAssignRoom").addEventListener("click", () => {
+                assignRoom().then(() => {
+                    fetchAndRender();
+                });
+            });
+
+            document.getElementById("buttonCancel").addEventListener("click", () => {
+                document.querySelectorAll(".divBuildingRoomSlot .spanBuildingRoomSlotInfo").forEach(span => {
+                    if (!span.dataset.assigned) {
+                        span.innerText = "(비어있음)";
+                        delete span.dataset.applicationId;
+                    }
+                });
+            });
+        });
+    </script>
+</head>
+<body class="vh-100 d-flex flex-column">
+    <div th:replace="~{residence/manage/common/header::residenceAdminHeader}"></div>
+
+    <div class="container-fluid flex-grow-1 overflow-hidden">
+        <div class="row h-100 flex-nowrap">
+            <div th:replace="~{residence/manage/common/sidebar::residenceAdminSidebar}"></div>
+
+            <main class="col py-3 h-100 overflow-auto">
+                <div class="container-fluid" style="width: 1440px">
+
+                    <div class="row mb-3">
+                        <div class="col-auto">모집일정명:</div>
+                        <div class="col-auto">
+                            <select id="selectSchedule">
+                                <option th:each="schedule : ${schedules}" th:text="${schedule.name}"
+                                        th:value="${schedule.id}"></option>
+                            </select>
+                        </div>
+                        <div class="col-auto">인실:</div>
+                        <div class="col-auto">
+                            <select id="selectRoomType">
+                                <option th:each="roomType : ${roomTypes}" th:value="${roomType.id}"
+                                        th:text="|${roomType.capacity}인실 (${roomType.gender})|"></option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row h-100">
+                        <div class="col-9">
+                            <div id="divBuildingList" class="container-fluid overflow-auto"></div>
+                            <div class="row mt-3">
+                                <div class="col"></div>
+                                <div class="col-auto">
+                                    <button id="buttonCancel">취소</button>
+                                </div>
+                                <div class="col-auto">
+                                    <button id="buttonAssignRoom">확정</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- TODO: 별도 스크롤 생기게 변경 -->
+                        <div class="col-3">
+                            <div id="divApplicationList"
+                                 class="container-fluid d-flex flex-column gap-3 h-100 overflow-y-auto"></div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <div id="template" class="d-none">
+        <div class="divBuilding row">
+            <div class="col">
+                <div class="row mb-3">
+                    <div class="col">
+                        <span class="spanBuildingName fs-5">건물명</span>
+                    </div>
+                </div>
+                <div class="divBuildingRoomList row flex-nowrap">
+
+                </div>
+            </div>
+        </div>
+
+        <div class="divBuildingRoom col-3">
+            <div class="row">
+                <div class="col text-center">
+                    <span class="spanBuildingRoomInfo">201호 (2인실)</span>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col">
+                    <div class="divBuildingRoomSlotList border p-3 mb-3">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="divBuildingRoomSlot row">
+            <div class="col">
+                <span class="spanBuildingRoomSlotInfo"></span>
+            </div>
+        </div>
+
+        <div class="divApplication row align-items-center rounded border">
+            <div class="col-auto">
+                <span class="spanApplicationIcon bi bi-person-circle fs-3"></span>
+            </div>
+            <div class="col">
+                <div class="row">
+                    <div class="spanName col small">
+                        <span>홍길동</span>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="spanStudentNo col small">
+                        <span>20201234</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-auto">
+                <span class="spanIsAssigned bi bi-check-circle-fill fs-3"></span>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
+            crossorigin="anonymous"></script>
+</body>
+</html>

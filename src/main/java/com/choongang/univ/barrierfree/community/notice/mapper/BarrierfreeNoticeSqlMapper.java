@@ -7,15 +7,20 @@ import org.apache.ibatis.annotations.Param;
 
 import com.choongang.univ.barrierfree.community.notice.dto.BarrierfreeNoticeDto;
 import com.choongang.univ.barrierfree.community.notice.dto.NoticeAttachmentDto;
-import com.choongang.univ.portal.dto.AdministrationDto;
 
 @Mapper
 public interface BarrierfreeNoticeSqlMapper {
 
 	public void createNotice(BarrierfreeNoticeDto BarrierfreeNoticeDto);
 
-	// 관리자 찾기
-	public AdministrationDto findAdminById(int id);
+	// 조회수 증가
+	public void increasesReadCount(int id);
+
+	// 글 삭제
+	public void deleteNoticeById(int id);
+
+	// 글 수정
+	public void updateNoticeById(BarrierfreeNoticeDto noticeDto);
 
 	public BarrierfreeNoticeDto findNoticeById(int id);
 
@@ -29,14 +34,17 @@ public interface BarrierfreeNoticeSqlMapper {
 			@Param("searchOption") String searchOption,
 			@Param("searchWord") String searchWord);
 
+	public List<BarrierfreeNoticeDto> findTopNotices();
+
 	public int countNotice(
 			@Param("searchOption") String searchOption,
 			@Param("searchWord") String searchWord);
 
-	// 첨부파일 등록
-	void insertAttachment(NoticeAttachmentDto attachmentDto);
+	public void insertNotice(BarrierfreeNoticeDto dto);
+	public void updateNoticeContent(BarrierfreeNoticeDto dto); // 내용만 수정
 
-	// 첨부파일 조회
-	NoticeAttachmentDto selectAttachmentById(int fileId);
+	void insertNoticeAttachment(NoticeAttachmentDto attachmentDto);
+
+	List<NoticeAttachmentDto> selectAttachmentsByNoticeId(@Param("noticeId") int noticeId);
 
 }

@@ -3,41 +3,264 @@
 
 <head>
     <meta charset="UTF-8">
-
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
         integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
-
     <title>barrierFreeAdminPage</title>
+
+    <style>
+        .side-menu {
+            width: 100%;
+            padding-left: 10px;
+            padding-right: 10px;
+        }
+
+        .side-menu .fw-bold {
+            font-size: 15px;
+            margin-top: 1px;
+            margin-bottom: 4px;
+            text-indent: 6px;
+        }
+
+        .side-menu a {
+            font-size: 14px;
+            padding: 4px 8px;
+            display: block;
+            text-decoration: none;
+            color: #212529;
+            border-radius: 4px;
+        }
+
+        .side-menu a:hover {
+            background-color: #e9ecef;
+        }
+
+        .side-menu a.active {
+            background-color: #0d6efd;
+            color: white !important;
+            font-weight: bold;
+        }
+
+
+        .table {
+            border-collapse: separate;
+            border-spacing: 0;
+            border-radius: 12px;
+            overflow: hidden;
+            table-layout: fixed;
+            width: 100%;
+        }
+
+        .btn-myblue-solid {
+            display: inline-block;
+            text-decoration: none;
+            background-color: #1c2d5a;
+            color: white;
+            font-weight: 600;
+            padding: 10px 20px;
+            border: 2px solid #1c2d5a;
+            border-radius: 20px;
+            transition: none;
+        }
+
+
+
+        .review-btn {
+            color: #1c2d5a;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        .review-btn:hover {
+            background-color: #f1f5ff;
+            color: #001940;
+            text-decoration: underline;
+            border-radius: 4px;
+            padding: 2px 4px;
+        }
+
+    </style>
+
+    <!-- session 확인용: 인터셉터 설정전 임시 스니펫 -->
+    <!-- <script>
+    window.addEventListener("DOMContentLoaded", () => {
+    fetch("/api/portal/auth/adminSessionCheck")
+        .then(res => res.json())
+        .then(data => {
+            const {login} = data;
+
+            if (!login) {
+                location.href = "/portal/adminLoginPage";
+            }
+        });
+    });
+    </script> -->
 
 </head>
 
 <body>
-    <div class="container-fluid d-flex flex-column min-vh-100 p-0" style="width: 1440px;">
+    <div class="container-fluid p-0" style="width: 1440px; margin: 0 auto;">
         <!-- Topbar -->
-        <div class="row gx-0">
-            <div class="col-12">
-                <div th:replace="~{barrierfree/common/disAdminTobar::topNavi}"></div>
-            </div>
-        </div>
+        <div th:replace="~{barrierfree/common/new_admin_top::topNavi}"></div>
 
         <!-- Body -->
-        <div class="rowgx-0 flex-grow-1">
+        <div class="row gx-0">
             <!-- Sidebar -->
-            <div class="col-auto">
-                <div th:replace="~{barrierfree/common/adminSidebar::sideNavi}"></div>
+            <div class="col-2">
+                <div th:replace="~{barrierfree/common/new_admin_side::sideNavi}"></div>
             </div>
 
-            <div class="col">
-                카테고리별 기기목록
+            <!-- Main content -->
+            <div class="col-10 p-4">
+                <div class="row">
+                    <div class="col">
+                        <!-- 여기에 소제목 작성 -->
+                        <h3 class="mb-1 fw-bold">카테고리별 상세내역</h3>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col mt-3">
+                        
+                        <!-- 본문 작성 -->
+
+                        <div class="table-responsive shadow-sm bg-white rounded-3">
+                            <table class="table table-hover align-middle text-center mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <!-- 사진잠시 주석처리 -->
+                                        <!-- <th>사진</th> -->
+                                        <th>기기번호</th>
+                                        <th>장애유형</th>
+                                        <th>기기명</th>
+                                        <th>상태</th>
+                                        <th>반납예정일</th>
+                                        <th>후기</th>
+                                        <th>기기 상세보기</th>
+
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="item : ${equipmentList}">
+                                        <td th:text="${item['equipment_id']}">장애유형</td>
+                                        <!-- 사진잠시 주석처리 -->
+                                        <!-- <td>
+                                            <img th:src="@{'/barrierFree/image/' + ${item['category_id']} + '/' + ${item['photo']}}"
+                                                style="width: 120px; height: auto;" alt="기기 사진">
+                                        </td> -->
+                                        <td th:text="${item['disabled_name']}">장애유형</td>
+                                        <td th:text="${item['category_name']}">기기명</td>
+                                        <td th:text="${item['rental_status']}">상태</td>
+                                        <td th:text="${item['expected_return_date'] != null ? #dates.format(item['expected_return_date'], 'yyyy-MM-dd') : '-'}">반납예정일</td>
+                                        <td>
+                                        <a th:if="${item['review_count'] > 0}"
+                                        th:text="${item['review_count']} + '건'"
+                                        href="#"
+                                        th:attr="data-equipment-id=${item['equipment_id']}"
+                                        class="review-btn"
+                                        style="cursor: pointer; text-decoration: underline;">
+                                        </a>
+
+                                            <span th:if="${item['review_count'] == 0}">0건</span>
+                                        </td>
+
+                                        <td>
+                                            <a th:href="@{'/admin/barrierFree/detailForEquipment?equipmentId=' + ${item['equipment_id']}}"
+                                            class="btn btn-sm btn-outline-secondary">상세</a>
+                                        </td>
+
+
+                                    </tr>
+                                </tbody>
+
+                            </table>
+                        </div>
+
+
+
+
+
+
+
+                        <!-- 본문 끝 -->
+
+                        <!-- style, JS 잘 복붙하기!! -->
+
+                    </div>
+                </div>
+
+
+
             </div>
-
-
         </div>
     </div>
+
+            <!-- 후기 모달 -->
+        <div class="modal fade" id="reviewModal" tabindex="-1" aria-labelledby="reviewModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-scrollable modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="reviewModalLabel">후기 목록</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
+                    </div>
+                    <div class="modal-body">
+                        <ul id="reviewList" class="list-group">
+                            <!-- 후기들이 여기에 들어감 -->
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
         integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
         crossorigin="anonymous"></script>
+        <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const reviewButtons = document.querySelectorAll(".review-btn");
+
+            reviewButtons.forEach(btn => {
+                btn.addEventListener("click", function (e) {
+                    e.preventDefault();
+                    const equipmentId = this.getAttribute("data-equipment-id");
+
+                    fetch(`/api/barrierFree/reviewList?equipmentId=${equipmentId}`)
+
+                        .then(res => res.json())
+                        .then(data => {
+                            const list = document.getElementById("reviewList");
+                            list.innerHTML = "";
+
+                            if (data.length === 0) {
+                                list.innerHTML = "<li class='list-group-item'>후기가 없습니다.</li>";
+                            } else {
+                                data.forEach(review => {
+                                    const li = document.createElement("li");
+                                    li.className = "list-group-item";
+                                    const rawDate = new Date(review.created_at);
+                                    const formattedDate = rawDate.toISOString().slice(0, 10); // 2025-06-14
+
+
+                                    li.innerHTML = `<strong>★ ${review.rate}</strong> - ${review.content}<br>
+                                    <small>학생id: ${review.student_id} | ${formattedDate}</small>`;
+                                    list.appendChild(li);
+                                });
+                            }
+
+                            const reviewModal = new bootstrap.Modal(document.getElementById("reviewModal"));
+                            reviewModal.show();
+                        });
+                });
+            });
+
+
+        });
+    </script>
+
+
 </body>
 
 </html>

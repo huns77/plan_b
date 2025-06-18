@@ -13,10 +13,15 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import com.choongang.univ.portal.dto.StudentDto;
+import com.choongang.univ.residence.community.dto.ResidenceCommunityAllArticleLogDto;
+import com.choongang.univ.residence.community.dto.ResidenceCommunityAllCommentOnArticleLogDto;
 import com.choongang.univ.residence.community.dto.ResidenceCommunityArticleOf1stBoardDto;
 import com.choongang.univ.residence.community.dto.ResidenceCommunityArticleOf2ndBoardDto;
 import com.choongang.univ.residence.community.dto.ResidenceCommunityArticleOf3rdBoardDto;
 import com.choongang.univ.residence.community.dto.ResidenceCommunityBoardDto;
+import com.choongang.univ.residence.community.dto.ResidenceCommunityCommentOf1stBoardDto;
+import com.choongang.univ.residence.community.dto.ResidenceCommunityCommentOf2ndBoardDto;
+import com.choongang.univ.residence.community.dto.ResidenceCommunityCommentOf3rdBoardDto;
 import com.choongang.univ.residence.community.service.ResidenceCommunityService;
 
 import jakarta.servlet.http.HttpSession;
@@ -73,6 +78,13 @@ public class ResidenceCommunityController {
 
     //
 
+    @RequestMapping("editMyProfile")
+    public String editMyProfile() {
+
+        return "residence/community/residenceCommunityEditMyProfile";
+
+    }
+
     @RequestMapping("registerUserPage")
     public String registerUserPage() {
 
@@ -107,15 +119,15 @@ public class ResidenceCommunityController {
 
         if (boardId == 1) {
 
-            totalArticleCountForBoard = residenceCommunityService.getArticleCountOf1stBoard();
+            totalArticleCountForBoard = residenceCommunityService.getArticleCountOf1stBoard(searchOption, searchWord);
 
         } else if (boardId == 2) {
 
-            totalArticleCountForBoard = residenceCommunityService.getArticleCountOf2ndBoard();
+            totalArticleCountForBoard = residenceCommunityService.getArticleCountOf2ndBoard(searchOption, searchWord);
 
         } else if (boardId == 3) {
 
-            totalArticleCountForBoard = residenceCommunityService.getArticleCountOf3rdBoard();
+            totalArticleCountForBoard = residenceCommunityService.getArticleCountOf3rdBoard(searchOption, searchWord);
 
         }
 
@@ -155,33 +167,32 @@ public class ResidenceCommunityController {
 
         if (searchOption != null) {
 
-            searchQuery += "&searchOption=" + searchOption;
+            searchQuery = searchQuery + "&searchOption=" + searchOption;
 
         }
 
         if (searchWord != null) {
 
-            searchQuery += "&searchWord=" + URLEncoder.encode(searchWord, StandardCharsets.UTF_8);
+            searchQuery = searchQuery + "&searchWord=" + URLEncoder.encode(searchWord, StandardCharsets.UTF_8);
 
         } 
 
         if (boardId == 1) {
 
             List<ResidenceCommunityArticleOf1stBoardDto> residenceCommunityArticleOf1stBoardDtoList = 
-            residenceCommunityService.get1stBoardArticleListForPage(currentPage, articleCountForPage);
-            System.out.println(residenceCommunityService.get1stBoardArticleListForPage(currentPage, articleCountForPage));
+            residenceCommunityService.get1stBoardArticleListForPage(searchOption, searchWord, currentPage, articleCountForPage);
             model.addAttribute("residenceCommunityArticleOf1stBoardDtoList", residenceCommunityArticleOf1stBoardDtoList); // Dto + List
 
         } else if (boardId == 2) {
 
             List<ResidenceCommunityArticleOf2ndBoardDto> residenceCommunityArticleOf2ndBoardDtoList = 
-            residenceCommunityService.get2ndBoardArticleListForPage(currentPage, articleCountForPage);
+            residenceCommunityService.get2ndBoardArticleListForPage(searchOption, searchWord, currentPage, articleCountForPage);
             model.addAttribute("residenceCommunityArticleOf2ndBoardDtoList", residenceCommunityArticleOf2ndBoardDtoList); // Dto + List
 
         } else if (boardId == 3) {
 
             List<ResidenceCommunityArticleOf3rdBoardDto> residenceCommunityArticleOf3rdBoardDtoList = 
-            residenceCommunityService.get3rdBoardArticleListForPage(currentPage, articleCountForPage);
+            residenceCommunityService.get3rdBoardArticleListForPage(searchOption, searchWord, currentPage, articleCountForPage);
             model.addAttribute("residenceCommunityArticleOf3rdBoardDtoList", residenceCommunityArticleOf3rdBoardDtoList); // Dto + List
 
         }
@@ -199,6 +210,7 @@ public class ResidenceCommunityController {
         model.addAttribute("searchOption", searchOption);
         model.addAttribute("searchWord", searchWord);
 
+        model.addAttribute("currentPage", currentPage);
         model.addAttribute("articleCountForPage", articleCountForPage);
         model.addAttribute("boardId", boardId);
 
@@ -290,8 +302,77 @@ public class ResidenceCommunityController {
 
     @RequestMapping("articlePage")
     public String articlePage(
+        Model model, HttpSession session, 
         @RequestParam("boardId") int boardId, @RequestParam("articleId") int articleId
     ) {
+
+        int accessPermitted = 0;
+        int registerPermitted = 0;
+        int residenceCommunityUserId = 0;
+        int boardCount = 0;
+        ResidenceCommunityBoardDto residenceCommunityBoardDto = new ResidenceCommunityBoardDto();
+        List<ResidenceCommunityBoardDto> residenceCommunityBoardDtoList = new ArrayList<>();
+
+        if (session != null) {
+
+            if (session.getAttribute("studentLoginInfo") != null) {
+
+                StudentDto sessionStudentDto = (StudentDto)session.getAttribute("studentLoginInfo");
+                accessPermitted = residenceCommunityService.checkResidenceCommunityUser(sessionStudentDto.getId());
+                registerPermitted = residenceCommunityService.checkConditionAboutCommunityRegister(sessionStudentDto.getId());
+                residenceCommunityUserId = sessionStudentDto.getId();
+
+            }
+
+        }
+
+        boardCount = residenceCommunityService.countsOfBoard();
+
+        residenceCommunityBoardDto = residenceCommunityService.findBoardInfo(boardId);
+        residenceCommunityBoardDtoList = residenceCommunityService.findAllBoardInfos();
+
+        if (boardId == 1) {
+
+            ResidenceCommunityArticleOf1stBoardDto residenceCommunityArticleOf1stBoardDto = new ResidenceCommunityArticleOf1stBoardDto();
+            residenceCommunityArticleOf1stBoardDto = residenceCommunityService.getArticleFrom1stBoardByArticleId(articleId);
+            model.addAttribute("residenceCommunityArticleOf1stBoardDto", residenceCommunityArticleOf1stBoardDto); // Dto
+
+            List<ResidenceCommunityCommentOf1stBoardDto> residenceCommunityCommentOf1stBoardDtoList =
+            residenceCommunityService.get1stBoardCommentListOnArticle(articleId);
+            model.addAttribute("residenceCommunityCommentOf1stBoardDtoList", residenceCommunityCommentOf1stBoardDtoList); // Dto + List
+
+
+        } else if (boardId == 2) {
+
+            ResidenceCommunityArticleOf2ndBoardDto residenceCommunityArticleOf2ndBoardDto = new ResidenceCommunityArticleOf2ndBoardDto();
+            residenceCommunityArticleOf2ndBoardDto = residenceCommunityService.getArticleFrom2ndBoardByArticleId(articleId);
+            model.addAttribute("residenceCommunityArticleOf2ndBoardDto", residenceCommunityArticleOf2ndBoardDto); // Dto
+
+            List<ResidenceCommunityCommentOf2ndBoardDto> residenceCommunityCommentOf2ndBoardDtoList =
+            residenceCommunityService.get2ndBoardCommentListOnArticle(articleId);
+            model.addAttribute("residenceCommunityCommentOf2ndBoardDtoList", residenceCommunityCommentOf2ndBoardDtoList); // Dto + List
+
+        } else if (boardId == 3) {
+
+            ResidenceCommunityArticleOf3rdBoardDto residenceCommunityArticleOf3rdBoardDto = new ResidenceCommunityArticleOf3rdBoardDto();
+            residenceCommunityArticleOf3rdBoardDto = residenceCommunityService.getArticleFrom3rdBoardByArticleId(articleId);
+            model.addAttribute("residenceCommunityArticleOf3rdBoardDto", residenceCommunityArticleOf3rdBoardDto); // Dto
+
+            List<ResidenceCommunityCommentOf3rdBoardDto> ResidenceCommunityCommentOf3rdBoardDtoList =
+            residenceCommunityService.get3rdBoardCommentListOnArticle(articleId);
+            model.addAttribute("ResidenceCommunityCommentOf3rdBoardDtoList", ResidenceCommunityCommentOf3rdBoardDtoList); // Dto + List
+
+        }
+
+        model.addAttribute("accessPermitted", accessPermitted);
+        model.addAttribute("registerPermitted", registerPermitted);
+        model.addAttribute("residenceCommunityUserId", residenceCommunityUserId);
+        model.addAttribute("boardCount", boardCount);
+        model.addAttribute("residenceCommunityBoardDto", residenceCommunityBoardDto);
+        model.addAttribute("residenceCommunityBoardDtoList", residenceCommunityBoardDtoList);
+        
+        model.addAttribute("boardId", boardId);
+        model.addAttribute("articleId", articleId);
 
         return "residence/community/residenceCommunityArticlePage";
 
@@ -306,6 +387,66 @@ public class ResidenceCommunityController {
     // html 뷰
 
     //
+
+    @RequestMapping("editArticlePage")
+    public String editArticlePage(
+        Model model, HttpSession session, 
+        @RequestParam("boardId") int boardId, @RequestParam("articleId") int articleId
+    ) {
+
+        int accessPermitted = 0;
+        int registerPermitted = 0;
+        int residenceCommunityUserId = 0;
+        ResidenceCommunityBoardDto residenceCommunityBoardDto = new ResidenceCommunityBoardDto();
+
+        if (session != null) {
+
+            if (session.getAttribute("studentLoginInfo") != null) {
+
+                StudentDto sessionStudentDto = (StudentDto)session.getAttribute("studentLoginInfo");
+                accessPermitted = residenceCommunityService.checkResidenceCommunityUser(sessionStudentDto.getId());
+                registerPermitted = residenceCommunityService.checkConditionAboutCommunityRegister(sessionStudentDto.getId());
+
+            }
+
+        }
+
+        residenceCommunityBoardDto = residenceCommunityService.findBoardInfo(boardId); // Dto
+
+        if (boardId == 1) {
+
+            ResidenceCommunityArticleOf1stBoardDto residenceCommunityArticleOf1stBoardDto = new ResidenceCommunityArticleOf1stBoardDto();
+            residenceCommunityArticleOf1stBoardDto = residenceCommunityService.getArticleFrom1stBoardByArticleId(articleId);
+            model.addAttribute("residenceCommunityArticleOf1stBoardDto", residenceCommunityArticleOf1stBoardDto); // Dto
+
+        } else if (boardId == 2) {
+
+            ResidenceCommunityArticleOf2ndBoardDto residenceCommunityArticleOf2ndBoardDto = new ResidenceCommunityArticleOf2ndBoardDto();
+            residenceCommunityArticleOf2ndBoardDto = residenceCommunityService.getArticleFrom2ndBoardByArticleId(articleId);
+            model.addAttribute("residenceCommunityArticleOf2ndBoardDto", residenceCommunityArticleOf2ndBoardDto); // Dto
+
+        } else if (boardId == 3) {
+
+            ResidenceCommunityArticleOf3rdBoardDto residenceCommunityArticleOf3rdBoardDto = new ResidenceCommunityArticleOf3rdBoardDto();
+            residenceCommunityArticleOf3rdBoardDto = residenceCommunityService.getArticleFrom3rdBoardByArticleId(articleId);
+            model.addAttribute("residenceCommunityArticleOf3rdBoardDto", residenceCommunityArticleOf3rdBoardDto); // Dto
+
+        } 
+        
+        // 나중에 "residenceCommunityArticleOf3rdBoardDto" 이 부분을 "residenceCommunityArticleOfBoardDto" 로 일괄 통일시킬 수도 있음
+        // 통일 시 html 코드 낭비가 적을 거라고 판단했기 때문... 일단은 코드 확실성을 위해 이 부분은 향후 수정 (여유될 시)
+
+        model.addAttribute("accessPermitted", accessPermitted);
+        model.addAttribute("registerPermitted", registerPermitted);
+        model.addAttribute("residenceCommunityUserId", residenceCommunityUserId);
+        model.addAttribute("residenceCommunityBoardDto", residenceCommunityBoardDto);
+        
+        model.addAttribute("boardId", boardId);
+        model.addAttribute("articleId", articleId);
+
+        return "residence/community/residenceCommunityEditArticlePage";
+        
+    }
 
     @RequestMapping("userActivitiesPage")
     public String userActivitiesPage(
@@ -324,6 +465,13 @@ public class ResidenceCommunityController {
 
     //
 
+    @RequestMapping("editMyProfileProcess")
+    public String editMyProfileProcess() {
+
+        return "redirect:/residence/community/mainPage";
+
+    }
+
     @RequestMapping("writeArticleProcess")
     public String writeArticleProcess(
         @RequestParam("residenceCommunityUserId") int residenceCommunityUserId,
@@ -341,20 +489,73 @@ public class ResidenceCommunityController {
 
         if (boardId == 1) {
 
-            residenceCommunityService.writeArticleOn1stBoard(residenceCommunityUserId, title, content,
-            isTitlePublicOnMainPage, isUserResidenceInfoPublic, isProfileOfArticleWriterPublic);
+            ResidenceCommunityArticleOf1stBoardDto residenceCommunityArticleOf1stBoardDto = new ResidenceCommunityArticleOf1stBoardDto();
+
+            residenceCommunityArticleOf1stBoardDto.setResidenceCommunityUserId(residenceCommunityUserId);
+            residenceCommunityArticleOf1stBoardDto.setTitle(title);
+            residenceCommunityArticleOf1stBoardDto.setContent(content);
+            residenceCommunityArticleOf1stBoardDto.setIsTitlePublicOnMainPage(isTitlePublicOnMainPage);
+            residenceCommunityArticleOf1stBoardDto.setIsUserResidenceInfoPublic(isUserResidenceInfoPublic);
+            residenceCommunityArticleOf1stBoardDto.setIsProfileOfArticleWriterPublic(isProfileOfArticleWriterPublic);
+
+            residenceCommunityService.writeArticleOn1stBoard(residenceCommunityArticleOf1stBoardDto);
+
+            ResidenceCommunityAllArticleLogDto residenceCommunityAllArticleLogDto = new ResidenceCommunityAllArticleLogDto();
+
+            residenceCommunityAllArticleLogDto.setResidenceCommunityBoardId(boardId); // 코드의 통일성을 원한다면 selectKey 이후 get~~() 쓰면 됨....
+            residenceCommunityAllArticleLogDto.setResidenceCommunityArticleId(residenceCommunityArticleOf1stBoardDto.getId());
+            residenceCommunityAllArticleLogDto.setResidenceCommunityUserId(residenceCommunityArticleOf1stBoardDto.getResidenceCommunityUserId());
+            residenceCommunityAllArticleLogDto.setCreatedAt(residenceCommunityArticleOf1stBoardDto.getCreatedAt());
+
+            residenceCommunityService.writeLogAboutArticle(residenceCommunityAllArticleLogDto);
 
         } else if (boardId == 2) {
 
-            residenceCommunityService.writeArticleOn2ndBoard(residenceCommunityUserId, title, content,
-            isTitlePublicOnMainPage, isUserResidenceInfoPublic, isProfileOfArticleWriterPublic,
-            areItemsRegistered, isSharingEnded);
+            ResidenceCommunityArticleOf2ndBoardDto residenceCommunityArticleOf2ndBoardDto = new ResidenceCommunityArticleOf2ndBoardDto();
+
+            residenceCommunityArticleOf2ndBoardDto.setResidenceCommunityUserId(residenceCommunityUserId);
+            residenceCommunityArticleOf2ndBoardDto.setTitle(title);
+            residenceCommunityArticleOf2ndBoardDto.setContent(content);
+            residenceCommunityArticleOf2ndBoardDto.setIsTitlePublicOnMainPage(isTitlePublicOnMainPage);
+            residenceCommunityArticleOf2ndBoardDto.setIsUserResidenceInfoPublic(isUserResidenceInfoPublic);
+            residenceCommunityArticleOf2ndBoardDto.setIsProfileOfArticleWriterPublic(isProfileOfArticleWriterPublic);
+            residenceCommunityArticleOf2ndBoardDto.setAreItemsRegistered(areItemsRegistered);
+            residenceCommunityArticleOf2ndBoardDto.setIsSharingEnded(isSharingEnded);
+
+            residenceCommunityService.writeArticleOn2ndBoard(residenceCommunityArticleOf2ndBoardDto);
+
+            ResidenceCommunityAllArticleLogDto residenceCommunityAllArticleLogDto = new ResidenceCommunityAllArticleLogDto();
+
+            residenceCommunityAllArticleLogDto.setResidenceCommunityBoardId(boardId); // 코드의 통일성을 원한다면 selectKey 이후 get~~() 쓰면 됨....
+            residenceCommunityAllArticleLogDto.setResidenceCommunityArticleId(residenceCommunityArticleOf2ndBoardDto.getId());
+            residenceCommunityAllArticleLogDto.setResidenceCommunityUserId(residenceCommunityArticleOf2ndBoardDto.getResidenceCommunityUserId());
+            residenceCommunityAllArticleLogDto.setCreatedAt(residenceCommunityArticleOf2ndBoardDto.getCreatedAt());
+
+            residenceCommunityService.writeLogAboutArticle(residenceCommunityAllArticleLogDto);
 
         } else if (boardId == 3) {
 
-            residenceCommunityService.writeArticleOn3rdBoard(residenceCommunityUserId, title, content,
-            isTitlePublicOnMainPage, isUserResidenceInfoPublic, isProfileOfArticleWriterPublic,
-            isMemberRecruitingInfoRegistered, isMemberRecruitingEnded);
+            ResidenceCommunityArticleOf3rdBoardDto residenceCommunityArticleOf3rdBoardDto = new ResidenceCommunityArticleOf3rdBoardDto();
+
+            residenceCommunityArticleOf3rdBoardDto.setResidenceCommunityUserId(residenceCommunityUserId);
+            residenceCommunityArticleOf3rdBoardDto.setTitle(title);
+            residenceCommunityArticleOf3rdBoardDto.setContent(content);
+            residenceCommunityArticleOf3rdBoardDto.setIsTitlePublicOnMainPage(isTitlePublicOnMainPage);
+            residenceCommunityArticleOf3rdBoardDto.setIsUserResidenceInfoPublic(isUserResidenceInfoPublic);
+            residenceCommunityArticleOf3rdBoardDto.setIsProfileOfArticleWriterPublic(isProfileOfArticleWriterPublic);
+            residenceCommunityArticleOf3rdBoardDto.setIsMemberRecruitingInfoRegistered(isMemberRecruitingInfoRegistered);
+            residenceCommunityArticleOf3rdBoardDto.setIsMemberRecruitingEnded(isMemberRecruitingEnded);
+
+            residenceCommunityService.writeArticleOn3rdBoard(residenceCommunityArticleOf3rdBoardDto);
+
+            ResidenceCommunityAllArticleLogDto residenceCommunityAllArticleLogDto = new ResidenceCommunityAllArticleLogDto();
+
+            residenceCommunityAllArticleLogDto.setResidenceCommunityBoardId(boardId); // 코드의 통일성을 원한다면 selectKey 이후 get~~() 쓰면 됨....
+            residenceCommunityAllArticleLogDto.setResidenceCommunityArticleId(residenceCommunityArticleOf3rdBoardDto.getId());
+            residenceCommunityAllArticleLogDto.setResidenceCommunityUserId(residenceCommunityArticleOf3rdBoardDto.getResidenceCommunityUserId());
+            residenceCommunityAllArticleLogDto.setCreatedAt(residenceCommunityArticleOf3rdBoardDto.getCreatedAt());
+
+            residenceCommunityService.writeLogAboutArticle(residenceCommunityAllArticleLogDto);
 
         }
 
@@ -372,10 +573,72 @@ public class ResidenceCommunityController {
 
     // 글을 쓴 후, 해당 boardId 게시판으로 리다이렉트
 
-    @RequestMapping("updateArticleProcess")
-    public String updateArticleProcess(@RequestParam("boardId") int boardId) {
+    @RequestMapping("editArticleProcess")
+    public String editArticleProcess(
+        @RequestParam("boardId") int boardId, @RequestParam("articleId") int articleId,
+        @RequestParam("title") String title, 
+        @RequestParam("content") String content,
+        @RequestParam("isTitlePublicOnMainPage") String isTitlePublicOnMainPage, 
+        @RequestParam("isUserResidenceInfoPublic") String isUserResidenceInfoPublic, 
+        @RequestParam("isProfileOfArticleWriterPublic") String isProfileOfArticleWriterPublic,
+        @RequestParam(value = "areItemsRegistered", required = false) String areItemsRegistered, 
+        @RequestParam(value = "isSharingEnded", required = false) String isSharingEnded,
+        @RequestParam(value = "isMemberRecruitingInfoRegistered", required = false) String isMemberRecruitingInfoRegistered, 
+        @RequestParam(value = "isMemberRecruitingEnded", required = false) String isMemberRecruitingEnded
+    ) {
 
-        return "redirect:/residence/community/boardPage?boardId=" + boardId;
+        if (boardId == 1) {
+
+            ResidenceCommunityArticleOf1stBoardDto residenceCommunityArticleOf1stBoardDto = new ResidenceCommunityArticleOf1stBoardDto();
+
+            residenceCommunityArticleOf1stBoardDto.setId(articleId);
+            residenceCommunityArticleOf1stBoardDto.setTitle(title);
+            residenceCommunityArticleOf1stBoardDto.setContent(content);
+            residenceCommunityArticleOf1stBoardDto.setIsTitlePublicOnMainPage(isTitlePublicOnMainPage);
+            residenceCommunityArticleOf1stBoardDto.setIsUserResidenceInfoPublic(isUserResidenceInfoPublic);
+            residenceCommunityArticleOf1stBoardDto.setIsProfileOfArticleWriterPublic(isProfileOfArticleWriterPublic);
+
+            residenceCommunityService.editArticleOn1stBoardByArticleId(residenceCommunityArticleOf1stBoardDto);
+
+        } else if (boardId == 2) {
+
+            ResidenceCommunityArticleOf2ndBoardDto residenceCommunityArticleOf2ndBoardDto = new ResidenceCommunityArticleOf2ndBoardDto();
+
+            residenceCommunityArticleOf2ndBoardDto.setId(articleId);
+            residenceCommunityArticleOf2ndBoardDto.setTitle(title);
+            residenceCommunityArticleOf2ndBoardDto.setContent(content);
+            residenceCommunityArticleOf2ndBoardDto.setIsTitlePublicOnMainPage(isTitlePublicOnMainPage);
+            residenceCommunityArticleOf2ndBoardDto.setIsUserResidenceInfoPublic(isUserResidenceInfoPublic);
+            residenceCommunityArticleOf2ndBoardDto.setIsProfileOfArticleWriterPublic(isProfileOfArticleWriterPublic);
+            residenceCommunityArticleOf2ndBoardDto.setAreItemsRegistered(areItemsRegistered);
+            residenceCommunityArticleOf2ndBoardDto.setIsSharingEnded(isSharingEnded);
+
+            residenceCommunityService.editArticleOn2ndBoardByArticleId(residenceCommunityArticleOf2ndBoardDto);
+
+        } else if (boardId == 3) {
+
+            ResidenceCommunityArticleOf3rdBoardDto residenceCommunityArticleOf3rdBoardDto = new ResidenceCommunityArticleOf3rdBoardDto();
+            
+            residenceCommunityArticleOf3rdBoardDto.setId(articleId);
+            residenceCommunityArticleOf3rdBoardDto.setTitle(title);
+            residenceCommunityArticleOf3rdBoardDto.setContent(content);
+            residenceCommunityArticleOf3rdBoardDto.setIsTitlePublicOnMainPage(isTitlePublicOnMainPage);
+            residenceCommunityArticleOf3rdBoardDto.setIsUserResidenceInfoPublic(isUserResidenceInfoPublic);
+            residenceCommunityArticleOf3rdBoardDto.setIsProfileOfArticleWriterPublic(isProfileOfArticleWriterPublic);
+            residenceCommunityArticleOf3rdBoardDto.setIsMemberRecruitingInfoRegistered(isMemberRecruitingInfoRegistered);
+            residenceCommunityArticleOf3rdBoardDto.setIsMemberRecruitingEnded(isMemberRecruitingEnded);
+
+            residenceCommunityService.editArticleOn3rdBoardByArticleId(residenceCommunityArticleOf3rdBoardDto);
+
+        }
+
+        String redirString = "";
+        redirString = "redirect:/residence/community/articlePage?boardId=";
+        redirString = redirString + boardId;
+        redirString = redirString + "&articleId=";
+        redirString = redirString + articleId;
+
+        return redirString;
 
     }
 
@@ -386,7 +649,23 @@ public class ResidenceCommunityController {
     // 글을 수정한 후, 해당 boardId 게시판으로 리다이렉트
 
     @RequestMapping("deleteArticleProcess")
-    public String deleteArticleProcess(@RequestParam("boardId") int boardId) {
+    public String deleteArticleProcess(
+        @RequestParam("boardId") int boardId, @RequestParam("articleId") int articleId
+    ) {
+
+        if (boardId == 1) {
+
+            residenceCommunityService.deleteArticleOn1stBoardByArticleId(articleId);
+
+        } else if (boardId == 2) {
+
+            residenceCommunityService.deleteArticleOn2ndBoardByArticleId(articleId);
+
+        } else if (boardId == 3) {
+
+            residenceCommunityService.deleteArticleOn3rdBoardByArticleId(articleId);
+
+        }
 
         return "redirect:/residence/community/boardPage?boardId=" + boardId;
 
@@ -398,6 +677,144 @@ public class ResidenceCommunityController {
 
     // 글을 삭제한 후, 해당 boardId 게시판으로 리다이렉트
 
+
+
+    @RequestMapping("writeCommentOnArticleProcess") // 3차 내용 적용 시 사라짐 (restController 로 전부 이사할 예정)
+    public String writeCommentOnArticleProcess(
+        @RequestParam("residenceCommunityUserId") int residenceCommunityUserId,
+        @RequestParam("boardId") int boardId, @RequestParam("articleId") int articleId,
+        @RequestParam("content") String content,
+        @RequestParam("isUserResidenceInfoPublic") String isUserResidenceInfoPublic,
+        @RequestParam("isProfileOfCommentWriterPublic") String isProfileOfCommentWriterPublic,
+        @RequestParam("isCommentOfCommentId") String isCommentOfCommentId
+    ) {
+
+        if (boardId == 1) {
+
+            ResidenceCommunityCommentOf1stBoardDto residenceCommunityCommentOf1stBoardDto = new ResidenceCommunityCommentOf1stBoardDto();
+
+            residenceCommunityCommentOf1stBoardDto.setResidenceCommunityArticleId(articleId);
+            residenceCommunityCommentOf1stBoardDto.setResidenceCommunityUserId(residenceCommunityUserId);
+            residenceCommunityCommentOf1stBoardDto.setContent(content);
+            residenceCommunityCommentOf1stBoardDto.setIsUserResidenceInfoPublic(isUserResidenceInfoPublic);
+            residenceCommunityCommentOf1stBoardDto.setIsProfileOfCommentWriterPublic(isProfileOfCommentWriterPublic);
+
+            residenceCommunityService.writeCommentOnArticleOn1stBoard(residenceCommunityCommentOf1stBoardDto);
+
+            ResidenceCommunityAllCommentOnArticleLogDto residenceCommunityAllCommentOnArticleLogDto =
+            new ResidenceCommunityAllCommentOnArticleLogDto();
+
+            residenceCommunityAllCommentOnArticleLogDto.setResidenceCommunityBoardId(boardId);
+            residenceCommunityAllCommentOnArticleLogDto.setResidenceCommunityArticleId(residenceCommunityCommentOf1stBoardDto.getResidenceCommunityArticleId());
+            residenceCommunityAllCommentOnArticleLogDto.setResidenceCommunityCommentId(residenceCommunityCommentOf1stBoardDto.getId());
+            residenceCommunityAllCommentOnArticleLogDto.setResidenceCommunityUserId(residenceCommunityCommentOf1stBoardDto.getResidenceCommunityUserId());
+            residenceCommunityAllCommentOnArticleLogDto.setCreatedAt(residenceCommunityCommentOf1stBoardDto.getCreatedAt());
+
+            residenceCommunityService.writeLogAboutCommentOnArticle(residenceCommunityAllCommentOnArticleLogDto);
+
+            int id = 0; // 임시 매개변수용 (댓글 생성 시 나오는 id)
+            id = residenceCommunityCommentOf1stBoardDto.getId();
+            int commentId = 0; // 임시 매개변수용 (몇 번째 댓글의 대댓글인지 알기 위한 id)
+            commentId = 0; // 대댓글 미구현... 일단 댓글 쓰는 거 되는지부터 해 보고 대댓글 ui 노출 후 구현
+
+            if (!isCommentOfCommentId.equals("Y")) {
+
+                residenceCommunityService.updateCommentOfCommentIdOnArticleOn1stBoardWhenItIsMainComment(id);
+
+            } else {
+
+                residenceCommunityService.updateCommentOfCommentIdOnArticleOn1stBoardWhenItIsCommentOfComment(id, commentId);
+
+            }
+
+        } else if (boardId == 2) {
+
+            ResidenceCommunityCommentOf2ndBoardDto residenceCommunityCommentOf2ndBoardDto = new ResidenceCommunityCommentOf2ndBoardDto();
+
+            residenceCommunityCommentOf2ndBoardDto.setResidenceCommunityArticleId(articleId);
+            residenceCommunityCommentOf2ndBoardDto.setResidenceCommunityUserId(residenceCommunityUserId);
+            residenceCommunityCommentOf2ndBoardDto.setContent(content);
+            residenceCommunityCommentOf2ndBoardDto.setIsUserResidenceInfoPublic(isUserResidenceInfoPublic);
+            residenceCommunityCommentOf2ndBoardDto.setIsProfileOfCommentWriterPublic(isProfileOfCommentWriterPublic);
+
+            residenceCommunityService.writeCommentOnArticleOn2ndBoard(residenceCommunityCommentOf2ndBoardDto);
+
+            ResidenceCommunityAllCommentOnArticleLogDto residenceCommunityAllCommentOnArticleLogDto =
+            new ResidenceCommunityAllCommentOnArticleLogDto();
+
+            residenceCommunityAllCommentOnArticleLogDto.setResidenceCommunityBoardId(boardId);
+            residenceCommunityAllCommentOnArticleLogDto.setResidenceCommunityArticleId(residenceCommunityCommentOf2ndBoardDto.getResidenceCommunityArticleId());
+            residenceCommunityAllCommentOnArticleLogDto.setResidenceCommunityCommentId(residenceCommunityCommentOf2ndBoardDto.getId());
+            residenceCommunityAllCommentOnArticleLogDto.setResidenceCommunityUserId(residenceCommunityCommentOf2ndBoardDto.getResidenceCommunityUserId());
+            residenceCommunityAllCommentOnArticleLogDto.setCreatedAt(residenceCommunityCommentOf2ndBoardDto.getCreatedAt());
+
+            residenceCommunityService.writeLogAboutCommentOnArticle(residenceCommunityAllCommentOnArticleLogDto);
+
+            int id = 0; // 임시 매개변수용 (댓글 생성 시 나오는 id)
+            id = residenceCommunityCommentOf2ndBoardDto.getId();
+            int commentId = 0; // 임시 매개변수용 (몇 번째 댓글의 대댓글인지 알기 위한 id)
+            commentId = 0; // 대댓글 미구현... 일단 댓글 쓰는 거 되는지부터 해 보고 대댓글 ui 노출 후 구현
+
+            if (!isCommentOfCommentId.equals("Y")) {
+
+                residenceCommunityService.updateCommentOfCommentIdOnArticleOn2ndBoardWhenItIsMainComment(id);
+
+            } else {
+
+                residenceCommunityService.updateCommentOfCommentIdOnArticleOn2ndBoardWhenItIsCommentOfComment(id, commentId);
+
+            }
+
+        } else if (boardId == 3) {
+
+            ResidenceCommunityCommentOf3rdBoardDto residenceCommunityCommentOf3rdBoardDto = new ResidenceCommunityCommentOf3rdBoardDto();
+
+            residenceCommunityCommentOf3rdBoardDto.setResidenceCommunityArticleId(articleId);
+            residenceCommunityCommentOf3rdBoardDto.setResidenceCommunityUserId(residenceCommunityUserId);
+            residenceCommunityCommentOf3rdBoardDto.setContent(content);
+            residenceCommunityCommentOf3rdBoardDto.setIsUserResidenceInfoPublic(isUserResidenceInfoPublic);
+            residenceCommunityCommentOf3rdBoardDto.setIsProfileOfCommentWriterPublic(isProfileOfCommentWriterPublic);
+
+            residenceCommunityService.writeCommentOnArticleOn3rdBoard(residenceCommunityCommentOf3rdBoardDto);
+
+            ResidenceCommunityAllCommentOnArticleLogDto residenceCommunityAllCommentOnArticleLogDto =
+            new ResidenceCommunityAllCommentOnArticleLogDto();
+
+            residenceCommunityAllCommentOnArticleLogDto.setResidenceCommunityBoardId(boardId);
+            residenceCommunityAllCommentOnArticleLogDto.setResidenceCommunityArticleId(residenceCommunityCommentOf3rdBoardDto.getResidenceCommunityArticleId());
+            residenceCommunityAllCommentOnArticleLogDto.setResidenceCommunityCommentId(residenceCommunityCommentOf3rdBoardDto.getId());
+            residenceCommunityAllCommentOnArticleLogDto.setResidenceCommunityUserId(residenceCommunityCommentOf3rdBoardDto.getResidenceCommunityUserId());
+            residenceCommunityAllCommentOnArticleLogDto.setCreatedAt(residenceCommunityCommentOf3rdBoardDto.getCreatedAt());
+
+            residenceCommunityService.writeLogAboutCommentOnArticle(residenceCommunityAllCommentOnArticleLogDto);
+
+            int id = 0; // 임시 매개변수용 (댓글 생성 시 나오는 id)
+            id = residenceCommunityCommentOf3rdBoardDto.getId();
+            int commentId = 0; // 임시 매개변수용 (몇 번째 댓글의 대댓글인지 알기 위한 id)
+            commentId = 0; // 대댓글 미구현... 일단 댓글 쓰는 거 되는지부터 해 보고 대댓글 ui 노출 후 구현
+
+            if (!isCommentOfCommentId.equals("Y")) {
+
+                residenceCommunityService.updateCommentOfCommentIdOnArticleOn3rdBoardWhenItIsMainComment(id);
+
+            } else {
+
+                residenceCommunityService.updateCommentOfCommentIdOnArticleOn3rdBoardWhenItIsCommentOfComment(id, commentId);
+
+            }
+
+        }
+
+        String redirString = "";
+        redirString = "redirect:/residence/community/articlePage?boardId=";
+        redirString = redirString + boardId;
+        redirString = redirString + "&articleId=";
+        redirString = redirString + articleId;
+
+        return redirString;
+
+    }
+    
 
 
     @RequestMapping("userRegisteredTest")
@@ -435,5 +852,336 @@ public class ResidenceCommunityController {
         return "residence/community/userRegisteredTest";
 
     }
+
+
+
+    @RequestMapping("editCommentTest") // 3차 내용 적용 시 사라짐 (restController 로 전부 이사할 예정)
+    public String editCommentTest(
+        Model model, HttpSession session,
+        @RequestParam("boardId") int boardId, @RequestParam("articleId") int articleId, @RequestParam("commentId") int commentId
+    ) {
+
+        int accessPermitted = 0;
+        int registerPermitted = 0;
+
+        if (session != null) {
+
+            if (session.getAttribute("studentLoginInfo") != null) {
+
+                StudentDto sessionStudentDto = (StudentDto)session.getAttribute("studentLoginInfo");
+                accessPermitted = residenceCommunityService.checkResidenceCommunityUser(sessionStudentDto.getId());
+                registerPermitted = residenceCommunityService.checkConditionAboutCommunityRegister(sessionStudentDto.getId());
+
+            }
+
+        }
+
+        if (boardId == 1) {
+
+            ResidenceCommunityCommentOf1stBoardDto residenceCommunityCommentOf1stBoardDto = new ResidenceCommunityCommentOf1stBoardDto();
+            residenceCommunityCommentOf1stBoardDto = 
+            residenceCommunityService.getCommentDtoOn1stBoardByBoardIdAndArticleIdAndCommentId(articleId, commentId);
+
+            model.addAttribute("residenceCommunityCommentOf1stBoardDto", residenceCommunityCommentOf1stBoardDto);
+
+        } else if (boardId == 2) {
+
+            ResidenceCommunityCommentOf2ndBoardDto residenceCommunityCommentOf2ndBoardDto = new ResidenceCommunityCommentOf2ndBoardDto();
+            residenceCommunityCommentOf2ndBoardDto =
+            residenceCommunityService.getCommentDtoOn2ndBoardByBoardIdAndArticleIdAndCommentId(articleId, commentId);
+
+            model.addAttribute("residenceCommunityCommentOf2ndBoardDto", residenceCommunityCommentOf2ndBoardDto);
+
+        } else if (boardId == 3) {
+
+            ResidenceCommunityCommentOf3rdBoardDto residenceCommunityCommentOf3rdBoardDto = new ResidenceCommunityCommentOf3rdBoardDto();
+            residenceCommunityCommentOf3rdBoardDto =
+            residenceCommunityService.getCommentDtoOn3rdBoardByBoardIdAndArticleIdAndCommentId(articleId, commentId);
+
+            model.addAttribute("residenceCommunityCommentOf3rdBoardDto", residenceCommunityCommentOf3rdBoardDto);
+        
+        }
+
+        model.addAttribute("accessPermitted", accessPermitted);
+        model.addAttribute("registerPermitted", registerPermitted);
+
+        model.addAttribute("boardId", boardId);
+        model.addAttribute("articleId", articleId);
+        model.addAttribute("commentId", commentId);
+
+        return "residence/community/editCommentTest";
+
+    }
+
+
+
+    @RequestMapping("editCommentProcessTest")
+    public String editCommentProcess(
+        @RequestParam("boardId") int boardId, @RequestParam("articleId") int articleId, @RequestParam("commentId") int commentId,
+        @RequestParam("content") String content,
+        @RequestParam("isUserResidenceInfoPublic") String isUserResidenceInfoPublic,
+        @RequestParam("isProfileOfCommentWriterPublic") String isProfileOfCommentWriterPublic
+    ) {
+
+        if (boardId == 1) {
+
+            ResidenceCommunityCommentOf1stBoardDto residenceCommunityCommentOf1stBoardDto = new ResidenceCommunityCommentOf1stBoardDto();
+
+            residenceCommunityCommentOf1stBoardDto.setResidenceCommunityArticleId(articleId);
+            residenceCommunityCommentOf1stBoardDto.setId(commentId);
+            residenceCommunityCommentOf1stBoardDto.setContent(content);
+            residenceCommunityCommentOf1stBoardDto.setIsUserResidenceInfoPublic(isUserResidenceInfoPublic);
+            residenceCommunityCommentOf1stBoardDto.setIsProfileOfCommentWriterPublic(isProfileOfCommentWriterPublic);
+
+            residenceCommunityService.editCommentContentOnArticleByCommentIdOn1stBoard(residenceCommunityCommentOf1stBoardDto);
+
+        } else if (boardId == 2) {
+
+            ResidenceCommunityCommentOf2ndBoardDto residenceCommunityCommentOf2ndBoardDto = new ResidenceCommunityCommentOf2ndBoardDto();
+
+            residenceCommunityCommentOf2ndBoardDto.setResidenceCommunityArticleId(articleId);
+            residenceCommunityCommentOf2ndBoardDto.setId(commentId);
+            residenceCommunityCommentOf2ndBoardDto.setContent(content);
+            residenceCommunityCommentOf2ndBoardDto.setIsUserResidenceInfoPublic(isUserResidenceInfoPublic);
+            residenceCommunityCommentOf2ndBoardDto.setIsProfileOfCommentWriterPublic(isProfileOfCommentWriterPublic);
+
+            residenceCommunityService.editCommentContentOnArticleByCommentIdOn2ndBoard(residenceCommunityCommentOf2ndBoardDto);
+
+        } else if (boardId == 3) {
+
+            ResidenceCommunityCommentOf3rdBoardDto residenceCommunityCommentOf3rdBoardDto = new ResidenceCommunityCommentOf3rdBoardDto();
+
+            residenceCommunityCommentOf3rdBoardDto.setResidenceCommunityArticleId(articleId);
+            residenceCommunityCommentOf3rdBoardDto.setId(commentId);
+            residenceCommunityCommentOf3rdBoardDto.setContent(content);
+            residenceCommunityCommentOf3rdBoardDto.setIsUserResidenceInfoPublic(isUserResidenceInfoPublic);
+            residenceCommunityCommentOf3rdBoardDto.setIsProfileOfCommentWriterPublic(isProfileOfCommentWriterPublic);
+
+            residenceCommunityService.editCommentContentOnArticleByCommentIdOn3rdBoard(residenceCommunityCommentOf3rdBoardDto);
+
+        }
+
+        String redirString = "";
+        redirString = "redirect:/residence/community/articlePage?boardId=";
+        redirString = redirString + boardId;
+        redirString = redirString + "&articleId=";
+        redirString = redirString + articleId;
+        redirString = redirString + "&commentId=";
+        redirString = redirString + commentId;
+
+        return redirString;
+
+    }
+
+
+
+    @RequestMapping("deleteCommentProcess") // 3차 내용 적용 시 사라짐 (restController 로 전부 이사할 예정)
+    public String deleteCommentProcess(
+        @RequestParam("boardId") int boardId, @RequestParam("articleId") int articleId, @RequestParam("commentId") int commentId
+    ) {
+
+        if (boardId == 1) {
+
+            residenceCommunityService.deleteCommentOnArticleOn1stBoard(commentId);
+
+        } else if (boardId == 2) {
+
+            residenceCommunityService.deleteCommentOnArticleOn2ndBoard(commentId);
+
+        } else if (boardId == 3) {
+
+            residenceCommunityService.deleteCommentOnArticleOn3rdBoard(commentId);
+
+        }
+
+        String redirString = "";
+        redirString = "redirect:/residence/community/articlePage?boardId=";
+        redirString = redirString + boardId;
+        redirString = redirString + "&articleId=";
+        redirString = redirString + articleId;
+
+        return redirString;
+
+    }
+
+
+
+    @RequestMapping("commentOfCommentOnArticleTest") // 3차 내용 적용 시 사라짐 (restController 로 전부 이사할 예정)
+    public String commentOfCommentOnArticleTest(
+        Model model, HttpSession session,
+        @RequestParam("boardId") int boardId, @RequestParam("articleId") int articleId, @RequestParam("commentId") int commentId
+    ) {
+
+        int accessPermitted = 0;
+        int registerPermitted = 0;
+        int residenceCommunityUserId = 0;
+        ResidenceCommunityBoardDto residenceCommunityBoardDto = new ResidenceCommunityBoardDto();
+
+        if (session != null) {
+
+            if (session.getAttribute("studentLoginInfo") != null) {
+
+                StudentDto sessionStudentDto = (StudentDto)session.getAttribute("studentLoginInfo");
+                accessPermitted = residenceCommunityService.checkResidenceCommunityUser(sessionStudentDto.getId());
+                registerPermitted = residenceCommunityService.checkConditionAboutCommunityRegister(sessionStudentDto.getId());
+                residenceCommunityUserId = sessionStudentDto.getId();
+
+            }
+
+        }
+
+        // if 조건으로 대댓글이 가능한지 불가능한지 검토하기
+
+        model.addAttribute("accessPermitted", accessPermitted);
+        model.addAttribute("registerPermitted", registerPermitted);
+        model.addAttribute("residenceCommunityUserId", residenceCommunityUserId);
+
+        model.addAttribute("boardId", boardId);
+        model.addAttribute("articleId", articleId);
+        model.addAttribute("commentId", commentId);
+
+        return "residence/community/commentOfCommentOnArticleTest";
+
+    }
+
+    // 대댓글을 쓰는 창
+
+
+
+    @RequestMapping("commentOfCommentOnArticleProcessTest") // 3차 내용 적용 시 사라짐 (restController 로 전부 이사할 예정)
+    public String commentOfCommentOnArticleProcessTest(
+        @RequestParam("residenceCommunityUserId") int residenceCommunityUserId,
+        @RequestParam("boardId") int boardId, @RequestParam("articleId") int articleId, @RequestParam("commentId") int commentId,
+        @RequestParam("content") String content,
+        @RequestParam("isUserResidenceInfoPublic") String isUserResidenceInfoPublic,
+        @RequestParam("isProfileOfCommentWriterPublic") String isProfileOfCommentWriterPublic,
+        @RequestParam("isCommentOfCommentId") String isCommentOfCommentId
+    ) {
+
+        if (boardId == 1) {
+
+            ResidenceCommunityCommentOf1stBoardDto residenceCommunityCommentOf1stBoardDto = new ResidenceCommunityCommentOf1stBoardDto();
+
+            residenceCommunityCommentOf1stBoardDto.setResidenceCommunityArticleId(articleId);
+            residenceCommunityCommentOf1stBoardDto.setResidenceCommunityUserId(residenceCommunityUserId);
+            residenceCommunityCommentOf1stBoardDto.setContent(content);
+            residenceCommunityCommentOf1stBoardDto.setIsUserResidenceInfoPublic(isUserResidenceInfoPublic);
+            residenceCommunityCommentOf1stBoardDto.setIsProfileOfCommentWriterPublic(isProfileOfCommentWriterPublic);
+
+            residenceCommunityService.writeCommentOnArticleOn1stBoard(residenceCommunityCommentOf1stBoardDto);
+
+            ResidenceCommunityAllCommentOnArticleLogDto residenceCommunityAllCommentOnArticleLogDto =
+            new ResidenceCommunityAllCommentOnArticleLogDto();
+
+            residenceCommunityAllCommentOnArticleLogDto.setResidenceCommunityBoardId(boardId);
+            residenceCommunityAllCommentOnArticleLogDto.setResidenceCommunityArticleId(residenceCommunityCommentOf1stBoardDto.getResidenceCommunityArticleId());
+            residenceCommunityAllCommentOnArticleLogDto.setResidenceCommunityCommentId(residenceCommunityCommentOf1stBoardDto.getId());
+            residenceCommunityAllCommentOnArticleLogDto.setResidenceCommunityUserId(residenceCommunityCommentOf1stBoardDto.getResidenceCommunityUserId());
+            residenceCommunityAllCommentOnArticleLogDto.setCreatedAt(residenceCommunityCommentOf1stBoardDto.getCreatedAt());
+
+            residenceCommunityService.writeLogAboutCommentOnArticle(residenceCommunityAllCommentOnArticleLogDto);
+
+            int id = 0; // 임시 매개변수용 (댓글 생성 시 나오는 id)
+            id = residenceCommunityCommentOf1stBoardDto.getId();
+
+            System.out.println(id);
+            System.out.println(commentId);
+            System.out.println(isCommentOfCommentId);
+
+            if (!isCommentOfCommentId.equals("Y")) {
+
+                residenceCommunityService.updateCommentOfCommentIdOnArticleOn1stBoardWhenItIsMainComment(id);
+
+            } else {
+
+                residenceCommunityService.updateCommentOfCommentIdOnArticleOn1stBoardWhenItIsCommentOfComment(id, commentId);
+
+            }
+
+        } else if (boardId == 2) {
+
+            ResidenceCommunityCommentOf2ndBoardDto residenceCommunityCommentOf2ndBoardDto = new ResidenceCommunityCommentOf2ndBoardDto();
+
+            residenceCommunityCommentOf2ndBoardDto.setResidenceCommunityArticleId(articleId);
+            residenceCommunityCommentOf2ndBoardDto.setResidenceCommunityUserId(residenceCommunityUserId);
+            residenceCommunityCommentOf2ndBoardDto.setContent(content);
+            residenceCommunityCommentOf2ndBoardDto.setIsUserResidenceInfoPublic(isUserResidenceInfoPublic);
+            residenceCommunityCommentOf2ndBoardDto.setIsProfileOfCommentWriterPublic(isProfileOfCommentWriterPublic);
+
+            residenceCommunityService.writeCommentOnArticleOn2ndBoard(residenceCommunityCommentOf2ndBoardDto);
+
+            ResidenceCommunityAllCommentOnArticleLogDto residenceCommunityAllCommentOnArticleLogDto =
+            new ResidenceCommunityAllCommentOnArticleLogDto();
+
+            residenceCommunityAllCommentOnArticleLogDto.setResidenceCommunityBoardId(boardId);
+            residenceCommunityAllCommentOnArticleLogDto.setResidenceCommunityArticleId(residenceCommunityCommentOf2ndBoardDto.getResidenceCommunityArticleId());
+            residenceCommunityAllCommentOnArticleLogDto.setResidenceCommunityCommentId(residenceCommunityCommentOf2ndBoardDto.getId());
+            residenceCommunityAllCommentOnArticleLogDto.setResidenceCommunityUserId(residenceCommunityCommentOf2ndBoardDto.getResidenceCommunityUserId());
+            residenceCommunityAllCommentOnArticleLogDto.setCreatedAt(residenceCommunityCommentOf2ndBoardDto.getCreatedAt());
+
+            residenceCommunityService.writeLogAboutCommentOnArticle(residenceCommunityAllCommentOnArticleLogDto);
+
+            int id = 0; // 임시 매개변수용 (댓글 생성 시 나오는 id)
+            id = residenceCommunityCommentOf2ndBoardDto.getId();
+
+            if (!isCommentOfCommentId.equals("Y")) {
+
+                residenceCommunityService.updateCommentOfCommentIdOnArticleOn2ndBoardWhenItIsMainComment(id);
+
+            } else {
+
+                residenceCommunityService.updateCommentOfCommentIdOnArticleOn2ndBoardWhenItIsCommentOfComment(id, commentId);
+
+            }
+
+        } else if (boardId == 3) {
+
+            ResidenceCommunityCommentOf3rdBoardDto residenceCommunityCommentOf3rdBoardDto = new ResidenceCommunityCommentOf3rdBoardDto();
+
+            residenceCommunityCommentOf3rdBoardDto.setResidenceCommunityArticleId(articleId);
+            residenceCommunityCommentOf3rdBoardDto.setResidenceCommunityUserId(residenceCommunityUserId);
+            residenceCommunityCommentOf3rdBoardDto.setContent(content);
+            residenceCommunityCommentOf3rdBoardDto.setIsUserResidenceInfoPublic(isUserResidenceInfoPublic);
+            residenceCommunityCommentOf3rdBoardDto.setIsProfileOfCommentWriterPublic(isProfileOfCommentWriterPublic);
+
+            residenceCommunityService.writeCommentOnArticleOn3rdBoard(residenceCommunityCommentOf3rdBoardDto);
+
+            ResidenceCommunityAllCommentOnArticleLogDto residenceCommunityAllCommentOnArticleLogDto =
+            new ResidenceCommunityAllCommentOnArticleLogDto();
+
+            residenceCommunityAllCommentOnArticleLogDto.setResidenceCommunityBoardId(boardId);
+            residenceCommunityAllCommentOnArticleLogDto.setResidenceCommunityArticleId(residenceCommunityCommentOf3rdBoardDto.getResidenceCommunityArticleId());
+            residenceCommunityAllCommentOnArticleLogDto.setResidenceCommunityCommentId(residenceCommunityCommentOf3rdBoardDto.getId());
+            residenceCommunityAllCommentOnArticleLogDto.setResidenceCommunityUserId(residenceCommunityCommentOf3rdBoardDto.getResidenceCommunityUserId());
+            residenceCommunityAllCommentOnArticleLogDto.setCreatedAt(residenceCommunityCommentOf3rdBoardDto.getCreatedAt());
+
+            residenceCommunityService.writeLogAboutCommentOnArticle(residenceCommunityAllCommentOnArticleLogDto);
+
+            int id = 0; // 임시 매개변수용 (댓글 생성 시 나오는 id)
+            id = residenceCommunityCommentOf3rdBoardDto.getId();
+
+            if (!isCommentOfCommentId.equals("Y")) {
+
+                residenceCommunityService.updateCommentOfCommentIdOnArticleOn3rdBoardWhenItIsMainComment(id);
+
+            } else {
+
+                residenceCommunityService.updateCommentOfCommentIdOnArticleOn3rdBoardWhenItIsCommentOfComment(id, commentId);
+
+            }
+
+        }
+
+        String redirString = "";
+        redirString = "redirect:/residence/community/articlePage?boardId=";
+        redirString = redirString + boardId;
+        redirString = redirString + "&articleId=";
+        redirString = redirString + articleId;
+
+        return redirString;
+
+    }
+    
+    // 대댓글을 올리는 과정을 진행하는 창
 
 }

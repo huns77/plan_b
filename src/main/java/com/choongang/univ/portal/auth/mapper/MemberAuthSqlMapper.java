@@ -1,5 +1,8 @@
 package com.choongang.univ.portal.auth.mapper;
 
+import com.choongang.univ.barrierfree.register.dto.BfRegisterDisabilityStudentDto;
+import com.choongang.univ.lifeedu.edu.dto.LeLecturerDto;
+import com.choongang.univ.lifeedu.edu.dto.LeStudentDto;
 import com.choongang.univ.portal.dto.*;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -10,11 +13,17 @@ import java.util.List;
 public interface MemberAuthSqlMapper {
     ExRelationDto findExRelationDtoForLogin(ExRelationDto exRelationDto);
 
+    LeLecturerDto selectLeLecturerDtoByExRelDto(ExRelationDto exRelationDto);
+    LeStudentDto selectLeStudentDtoByExRelDto(ExRelationDto exRelationDto);
+
     AdministrationDto findDuplicatedAdminNo(AdministrationDto administrationDto);
     void insertAdmin(AdministrationDto administrationDto);
     AdministrationDto findAdminDtoForLogin(AdministrationDto administrationDto);
 
     StudentDto findStudentDtoForLogin(StudentDto studentDto);
+
+    BfRegisterDisabilityStudentDto selectBfStdDtoByStudentDto(StudentDto studentDto);
+
     StudentDto findDuplicatedStdNo(StudentDto studentDto);
     void insertStudent(StudentDto studentDto);
 

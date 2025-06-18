@@ -5,12 +5,15 @@ import java.util.List;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.autoconfigure.kafka.KafkaProperties.Admin;
 import org.springframework.stereotype.Service;
 
 import com.choongang.univ.job.consult.dto.CounselProcessDto;
 import com.choongang.univ.job.consult.dto.CounselRequestSaveDto;
 import com.choongang.univ.job.consult.dto.CounselTypeDto;
 import com.choongang.univ.job.consult.dto.JobCounselorDto;
+import com.choongang.univ.job.consult.dto.StudentFeedbackDto;
+import com.choongang.univ.job.consult.mapper.AdminConsultMapper;
 import com.choongang.univ.job.consult.mapper.JobConsultSqlMapper;
 
 
@@ -19,6 +22,9 @@ public class ConsultRequestService {
 
     @Autowired
     private JobConsultSqlMapper jobConsultSqlMapper;
+
+    @Autowired
+    private AdminConsultMapper adminConsultMapper;
 
     public void saveRequestConsult(CounselRequestSaveDto counselRequestSaveDto){
         jobConsultSqlMapper.interestConsultSqlMapper(counselRequestSaveDto);
@@ -31,7 +37,7 @@ public class ConsultRequestService {
         for (CounselRequestSaveDto request : requests){
             Map<String, Object> map = new HashMap<>();
 
-            CounselProcessDto process = jobConsultSqlMapper.findProcessByRequestId(request.getId());
+            CounselProcessDto process = adminConsultMapper.findLatestProcessByRequestId(request.getId());
             JobCounselorDto counselor = jobConsultSqlMapper.findCounselorById(request.getJobCounselorId());
             CounselTypeDto type = jobConsultSqlMapper.findTypeById(request.getCounselTypeId());
 
@@ -44,5 +50,13 @@ public class ConsultRequestService {
         }
         System.out.println("조회된 상담: " + resultList.size());
         return resultList;
+    }
+
+    public void insertStudentFeedback(StudentFeedbackDto studentFeedbackDto){
+        jobConsultSqlMapper.studentFeedbackSubmit(studentFeedbackDto);
+    }
+
+    public List<JobCounselorDto> gettAllCounselors(){
+        return jobConsultSqlMapper.selectAllCounselors();
     }
 }

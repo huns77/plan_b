@@ -71,7 +71,7 @@
 </head>
 
 <body>
-    <div class="container-fluid d-flex flex-column min-vh-100" style="padding:0; width: 1440px;">
+    <div class="container-fluid d-flex flex-column min-vh-100 p-0" style="width: 1440px; min-width: 1440px;">
         <!-- 글로벌네비 -->
         <div class="row gx-0">
             <div class="col-12">
@@ -79,73 +79,57 @@
                 <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
             </div>
         </div>
-
-        <!-- 상단 네이비 배너 영역 -->
-        <div class="bg-primary text-white text-center py-4">
-            <h4>당신을 위한 <strong>서울 추천 편의시설</strong></h4>
-            <button class="btn btn-light btn-sm mt-2 me-2">다른 지역 선택</button>
-            <button class="btn btn-outline-light btn-sm mt-2">현 위치로 설정</button>
+        <div class="row mt-3 gx-0 flex-grow-1" style="width: 1440px; margin: 0 auto;">
+        <!-- Sidebar -->
+        <div class="col-auto">
+            <div th:replace="~{residence/common/studentSidebar::studentSidebar}"></div>
         </div>
-
-        <!-- 설명 텍스트 -->
-        <div class="text-center text-muted my-2">
-            내 근처 시설을 추천받고 싶다면 브라우저의 위치권한을 허용해주세요
+        <div class="col">
+            <!-- 상단 네이비 배너 영역 -->
+        <div class="row">
+            <div class="col-12">
+                <div class="bg-primary text-white text-center py-4" style="height: 100px;">
+                    <h4>생활관 근처<strong>&nbsp;편의시설 안내</strong></h4>
+                </div>
+            </div>
         </div>
 
         <!-- 추천 시설 목록 -->
-        <div class="container my-4 bg-white rounded-4 p-4 shadow-sm" style="max-width: 980px;">
-            <div class="d-flex justify-content-between align-items-center mb-3">
-                <h5 class="mb-0">#노포 <span class="text-muted fs-6">(44)</span></h5>
-                <a href="#" class="btn btn-sm btn-light">자세히 보기</a>
-            </div>
-
-            <div class="carousel-wrapper">
-                <div class="carousel-arrow left" onclick="scrollCarousel(-1)">&#9664;</div>
-                <div class="carousel-arrow right" onclick="scrollCarousel(1)">&#9654;</div>
-
-                <div id="carouselInner" class="carousel-inner-custom">
-                    <div class="card facility-card">
-                        <img src="C:\Workspace\SpringWorkspace\demo1\src\main\resources\static\img\whatever1.png"
-                            class="card-img-top" alt="..." />
-                        <div class="card-body p-2 text-center">
-                            <p class="mb-0 small">대련집</p>
+        <div class="row">
+            <div class="col"></div>
+            <div class="col-10">
+                <div th:each="a : ${dataList}" class="container my-4 bg-white rounded-4 p-4 shadow-sm" >
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <!-- 왼쪽: # + 카테고리명 + (개수) -->
+                        <div class="d-flex align-items-center">
+                            <h5 class="me-2 mb-0">#</h5>
+                            <h5 class="mb-0" th:text="${a.CateName}">카테고리명</h5>
+                            <span class="text-muted fs-6 ms-2">(44)</span>
                         </div>
+
+                        <!-- 오른쪽: 자세히 보기 버튼 -->
+                        <a th:href="@{/residence/convenience/mapView(cateId=${a.CateId})}" class="btn btn-sm btn-light">자세히 보기</a>
+
                     </div>
 
-                    <div class="card facility-card">
-                        <img src="C:\Workspace\SpringWorkspace\demo1\src\main\resources\static\img\whatever1.png"
-                            class="card-img-top" alt="..." />
-                        <div class="card-body p-2 text-center">
-                            <p class="mb-0 small">애성회관 한우곰탕</p>
-                        </div>
-                    </div>
+                    <div class="carousel-wrapper">
+                        <div class="carousel-arrow left" onclick="scrollCarousel(-1)">&#9664;</div>
+                        <div class="carousel-arrow right" onclick="scrollCarousel(1)">&#9654;</div>
 
-                    <div class="card facility-card">
-                        <img src="C:\Workspace\SpringWorkspace\demo1\src\main\resources\static\img\whatever1.png"
-                            class="card-img-top" alt="..." />
-                        <div class="card-body p-2 text-center">
-                            <p class="mb-0 small">영춘옥</p>
-                        </div>
-                    </div>
-
-                    <div class="card facility-card">
-                        <img src="C:\Workspace\SpringWorkspace\demo1\src\main\resources\static\img\whatever1.png"
-                            class="card-img-top" alt="..." />
-                        <div class="card-body p-2 text-center">
-                            <p class="mb-0 small">청진옥</p>
-                        </div>
-                    </div>
-
-                    <div class="card facility-card">
-                        <img src="C:\Workspace\SpringWorkspace\demo1\src\main\resources\static\img\whatever1.png"
-                            class="card-img-top" alt="..." />
-                        <div class="card-body p-2 text-center">
-                            <p class="mb-0 small">대성옥</p>
+                        <div class="carousel-inner-custom" id="carouselInner">
+                            <div th:each="name, stat : ${a.NameList}" class="card facility-card">
+                                <img th:src="@{${a.ImageList[__${stat.index}__]}}" class="card-img-top" alt="..." />
+                                <div class="card-body p-2 text-center">
+                                    <p class="mb-0 small" th:text="${name}"></p>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
+            <div class="col"></div>
         </div>
+        </div>       
         <!-- 푸터 -->
         <div class="row gx-0">
         <div class="col-12">
@@ -160,7 +144,71 @@
             const cardWidth = 260; // 카드 폭 + 여백
             carousel.scrollBy({ left: direction * cardWidth * 4, behavior: 'smooth' });
         }
+
+        function showCategoryDetail(cateId) {
+            fetch(`/residence/convenience/getByCategory?cateId=${cateId}`)
+                .then(response => response.json())
+                .then(dataList => {
+                clearMarkers(); // 기존 마커 제거
+                renderList(dataList);
+                renderMarkers(dataList);
+                });
+            }
+
+            let markers = [];
+
+            function clearMarkers() {
+            markers.forEach(marker => marker.setMap(null));
+            markers = [];
+            }
+
+            function renderList(dataList) {
+            const container = document.getElementById('facilityList');
+            container.innerHTML = ''; 
+            dataList.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'card mb-3';
+                card.innerHTML = `
+                <img src="${item.image || '/img/default.png'}" class="card-img-top" />
+                <div class="card-body">
+                    <h5 class="card-title">${item.name}</h5>
+                    <p class="card-text">${item.address}</p>
+                </div>
+                `;
+                container.appendChild(card);
+            });
+            }
+
+            function renderMarkers(dataList) {
+            dataList.forEach((item, index) => {
+                const position = new kakao.maps.LatLng(item.latitude, item.longitude);
+                const marker = new kakao.maps.Marker({
+                map: map,
+                position: position
+                });
+                markers.push(marker);
+
+                kakao.maps.event.addListener(marker, 'click', function () {
+                map.panTo(position);
+                scrollToTopItem(item); // 맨 위로 띄우기
+                });
+            });
+            }
+
+            function scrollToTopItem(item) {
+            const container = document.getElementById('facilityList');
+            container.innerHTML = `
+                <div class="card mb-3 border border-primary border-2">
+                <img src="${item.image || '/img/default.png'}" class="card-img-top" />
+                <div class="card-body">
+                    <h5 class="card-title">${item.name}</h5>
+                    <p class="card-text">${item.address}</p>
+                </div>
+                </div>` + container.innerHTML;
+            }
+
     </script>
+    
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
         integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
         crossorigin="anonymous"></script>

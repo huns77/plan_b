@@ -3,10 +3,13 @@ package com.choongang.univ.job.reserve.mapper;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
-import java.util.Map;
+
 
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
+
+import com.choongang.univ.job.reserve.dto.JobBuildingDto;
+import com.choongang.univ.job.reserve.dto.JobRoomDto;
 
 @Mapper
 public interface JobReserveSqlMapper {
@@ -14,6 +17,19 @@ public interface JobReserveSqlMapper {
     // 예약 일정 기반으로 예약 시간 조회 
     public List<LocalTime> getReservedTimes(@Param("roomId") int roomId, @Param("date") LocalDate date);
 
+    // 예약 등록 확인용 테스트코드 - 제출시 삭제
     public void testRecord(@Param("date")LocalDate date,@Param("time") LocalTime time );
+
+    // 강의실 정보 가져오기
+    public JobRoomDto getRoomDto(int id);
+
+    // 강의실에 대한 건물Dto , room의 buildingId로 부터 찾기
+    public JobBuildingDto getBuildingDto(int id);
+
+    // 단과대명 byBuilding
+    public String getCollegeDto(int id);
+
+    // 강의실의 상세이미지
+    public List<String> getImgLink(int roomId);
 
 }

@@ -47,4 +47,96 @@
     WHERE ir.id = #{recruitId};
 </update>
 
+<!-- 한번에!!!!!!!! -->
+<!--    실습모집글 번호로 신청dto 리스트 가져오기-->
+<select id="getApplicationListByRecruitId">
+    SELECT ia.* FROM isp_application ia
+    INNER JOIN isp_student_application isa ON ia.student_application_id = isa.id
+    INNER JOIN student s ON s.id = isa.student_id
+    WHERE recruit_id = #{recruitId}
+</select>
+<!--신청번호로 학생정보 가져오기-->
+<select id="getStudentDtoByApplicationId">
+    SELECT s.* FROM isp_application ia
+    INNER JOIN isp_student_application isa ON ia.student_application_id = isa.id
+    INNER JOIN student s ON s.id = isa.student_id
+    WHERE ia.id = #{applicationId}
+</select>
+<!--신청번호로 학생신청서 정보 가져오기-->
+<select id="getStudentApplicationDtoByApplicationId">
+    SELECT isa.* FROM isp_application ia
+    INNER JOIN isp_student_application isa ON ia.student_application_id = isa.id
+    INNER JOIN student s ON s.id = isa.student_id
+    WHERE ia.id = #{applicationId}
+</select>
+<!-- 한번에끝!!!!!!!!!!!!!!! -->
+
+<!--  (관리자)전체 실습글 정보리스트  -->
+<select id="getRecruitList">
+    SELECT * FROM isp_recruit
+</select>
+
+<!-- 신청 아이디로 신청상태 선발완료 로 -->
+    <update id="updateApplicationStateToComplete">
+        UPDATE isp_application ia
+        SET ia.state = '선발완료'
+        WHERE ia.id = #{id}
+    </update>
+
+<!-- 선발완료 시 실습생에 추가 -->
+    <insert id="createInternshipStudentByRecruitIdAndStudentId">
+        INSERT INTO isp_internship_student(recruit_id, student_id)
+        VALUES (#{recruitId}, #{studentId});
+    </insert>
+
+
+<!-- 신청 아이디로 신청상태 신청중 으로 -->
+    <update id="updateApplicationStateToWaiting">
+        UPDATE isp_application ia
+        SET ia.state = '신청중'
+        WHERE ia.id = #{id}
+    </update>
+
+<!--  신청중으로 돌릴 때 실습생 삭제  -->
+    <delete id="deleteInternshipStudentByRecruitIdAndStudentId">
+        DELETE FROM isp_internship_student
+        WHERE recruit_id = #{recruitId} AND student_id = #{studentId}
+    </delete>
+
+<!--    -->
+    <select id="getApplicationIdsByRecruitId" resultType="int">
+        SELECT ia.id
+        FROM isp_application ia
+        WHERE ia.recruit_id = #{recruitId}
+    </select>
+
+<!-- 상태 반려로 변경 시 코멘트 업데이트 -->
+    <update id="updateToRejectComment">
+        UPDATE isp_recruit
+        SET comment = #{comment}, state = '반려'
+        WHERE id = #{recruitId}
+    </update>
+
+<!--  신청 아이디로 신청정보  -->
+    <select id="getApplicationDtoByApplicationId">
+        SELECT * FROM isp_application ia
+        WHERE ia.id=#{applicationId}
+    </select>
+
+
+
+
+
+<!-- 학생 선발여부 -->
+    <select id="getInternStudentListByRecruitId">
+        SELECT * FROM isp_recruit ir
+        INNER JOIN isp_internship_student iis ON ir.id = iis.recruit_id
+        WHERE ir.id = #{recruitId}
+    </select>
+
+
+
+
+
+
 </mapper>

@@ -41,11 +41,24 @@
     <select id="choseCounselor">
         select * from bf_counselor where id=#{id}
     </select>
+    <!-- 상담사 수정 -->
+    <update id="updateCounselor">
+        UPDATE bf_counselor
+        SET intro = #{intro},
+            place = #{place},
+            phone = #{phone}
+        WHERE id = #{id}
+    </update>
 
     <!-- 단일일정등록 -->
     <insert id="createSingle">
         INSERT INTO bf_schedule (counselor_id, date, start_time, end_time)
         VALUES (#{counselorId}, #{date}, #{startTime},#{endTime})
+    </insert>
+    <!-- 반복일정등록 -->
+    <insert id="createRepeat">
+        INSERT INTO bf_repeat (counselor_id, mon, tue, wed, thu, fri, start_date, end_date, start_time, end_time)
+        VALUES (#{counselorId}, #{mon}, #{tue}, #{wed}, #{thu}, #{fri}, #{startDate},#{endDate}, #{startTime},#{endTime});
     </insert>
 
     <!-- 상세 경력 보기 -->
@@ -54,6 +67,30 @@
     </select>
     <!-- 상세 학력보기 -->
     <select id="findCounselorEdu">
-        select * form bf_bf_experience where counselor_id=#{counselorId}
+        select * from bf_education where counselor_id=#{counselorId}
+    </select>
+
+    <select id="findAllSchedules">
+        select * from bf_schedule
+    </select>
+
+
+    <!-- 관리자쪽에서 상담사마다 예약건 보기 -->
+    <select id="findReservationByCounselor" resultType="map">
+        select br.*, bs.*, bc.*
+        from bf_reservation br
+        inner join bf_schedule bs 
+        on bs.id = br.schedule_id 
+        inner join bf_counselor bc 
+        on bc.id = bs.counselor_id
+        where bs.id=#{id}
+    </select>
+    <select id="findReservationAll" resultType="map">
+        select br.*, bs.*, bc.*
+        from bf_reservation br
+        inner join bf_schedule bs 
+        on bs.id = br.schedule_id 
+        inner join bf_counselor bc 
+        on bc.id = bs.counselor_id
     </select>
 </mapper>

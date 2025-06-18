@@ -16,6 +16,288 @@
         }
     </style>
 
+    <script>
+        // window.addEventListener("DOMContentLoaded", () => {
+        //     document.getElementById("evaluationSubmitButtonContainer").style.display = "none";
+        //     document.getElementById("evaluationContentContainer").style.display = "none";
+        // });
+
+        window.addEventListener("DOMContentLoaded", () => {
+            document.getElementById("evaluationSubmitButtonContainer").classList.add("d-none");
+            document.getElementById("evaluationContentContainer").classList.add("d-none");
+            document.getElementById("evaluationEvaluationContainer").classList.add("d-none");
+        });
+
+
+        const urlParam = new URL(window.location.href).searchParams;
+        const studentId = urlParam.get("studentId");
+        const enrollmentId = urlParam.get("enrollmentId");
+        let lectureId = null;
+
+        function getlectureData() {
+            fetch(`/api/exRelation/lifeEduStudent/getlectureDataByenrollmentId?enrollmentId=${enrollmentId}`)
+            .then(response => response.json())
+            .then(json => {
+                lectureId = json.id;
+            })
+            ;
+        }
+
+        
+
+        function showExamList() {
+            fetch(`/api/exRelation/lifeEduStudent/getLectureExam?enrollmentId=${enrollmentId}`)
+                .then(response => response.json())
+                .then(json => {
+                    const examList = document.getElementById("examList");
+                    examList.innerHTML = "";
+
+                    for(examData of json) {
+                        const examWrapper = document.querySelector("#templete1 .examWrapper").cloneNode(true);
+
+                        const examTitle = examWrapper.querySelector(".examTitle");
+                        examTitle.innerText = examData.title;
+
+                        const examStartDate = examWrapper.querySelector(".examStartDate");
+                        const startDateCreatedAt = new Date(examData.startTime);
+
+                        const startFormattedDate = `${String(startDateCreatedAt.getFullYear()).slice(2)}.${String(startDateCreatedAt.getMonth() + 1)
+                            .padStart(2, '0')}.${String(startDateCreatedAt.getDate()).padStart(2, '0')}`;
+                        examStartDate.innerText = startFormattedDate;
+
+                        const examEndDate = examWrapper.querySelector(".examEndDate");
+                        const endDateCreatedAt = new Date(examData.endTime);
+
+                        const endFormattedDate = `${String(endDateCreatedAt.getFullYear()).slice(2)}.${String(endDateCreatedAt.getMonth() + 1)
+                            .padStart(2, '0')}.${String(endDateCreatedAt.getDate()).padStart(2, '0')}`;
+                        examEndDate.innerText = endFormattedDate;
+
+                        // 강의 신청
+                        const examButton = examWrapper.querySelector(".examButton");
+                        examButton.setAttribute("onclick", `showDetailExamPage(${examData.id})`);
+                        
+                        examList.appendChild(examWrapper);
+                    }
+
+                });
+        }
+
+        function showDetailExamPage(id) {
+            location.href=`/exRelation/lifeEduStudent/education/classroom/examPage?examId=${id}&studentId=${studentId}`;
+        }
+
+        function showAssignmentList() {
+            fetch(`/api/exRelation/lifeEduStudent/getLectureAssignment?enrollmentId=${enrollmentId}`)
+                .then(response => response.json())
+                .then(json => {
+                    const assignmentList = document.getElementById("assignmentList");
+                    assignmentList.innerHTML = "";
+
+                    for(assignmentData of json) {
+                        const assignmentWrapper = document.querySelector("#templete2 .assignmentWrapper").cloneNode(true);
+
+                        const assignmentTitle = assignmentWrapper.querySelector(".assignmentTitle");
+                        assignmentTitle.innerText = assignmentData.title;
+
+                        const assignmentStartDate = assignmentWrapper.querySelector(".assignmentStartDate");
+                        const startDateCreatedAt = new Date(assignmentData.startTime);
+
+                        const startFormattedDate = `${String(startDateCreatedAt.getFullYear()).slice(2)}.${String(startDateCreatedAt.getMonth() + 1)
+                            .padStart(2, '0')}.${String(startDateCreatedAt.getDate()).padStart(2, '0')}`;
+                        assignmentStartDate.innerText = startFormattedDate;
+
+                        const assignmentEndDate = assignmentWrapper.querySelector(".assignmentEndDate");
+                        const endDateCreatedAt = new Date(assignmentData.endTime);
+
+                        const endFormattedDate = `${String(endDateCreatedAt.getFullYear()).slice(2)}.${String(endDateCreatedAt.getMonth() + 1)
+                            .padStart(2, '0')}.${String(endDateCreatedAt.getDate()).padStart(2, '0')}`;
+                        assignmentEndDate.innerText = endFormattedDate;
+
+                        // 강의 신청
+                        const assignmentButton = assignmentWrapper.querySelector(".assignmentButton");
+                        assignmentButton.setAttribute("onclick", `showDetailAssignmentPage(${assignmentData.id})`);
+                        
+                        assignmentList.appendChild(assignmentWrapper);
+                    }
+
+                });
+        }
+
+        function showDetailAssignmentPage(id) {
+            location.href=`/exRelation/lifeEduStudent/education/classroom/assignmentPage?assignmentId=${id}&studentId=${studentId}`;
+        }
+
+        function showEvaluationList() {
+            fetch(`/api/exRelation/lifeEduStudent/getLectureEvaluationQuestion?enrollmentId=${enrollmentId}`)
+                .then(response => response.json())
+                .then(json => {
+                    const evaluationList = document.getElementById("evaluationList");
+                    evaluationList.innerHTML = "";
+
+                    for(evaluationData of json) {
+                        const evaluationWrapper = document.querySelector("#templete3 .evaluationWrapper").cloneNode(true);
+
+                        const evaluationNumber = evaluationWrapper.querySelector(".evaluationNumber");
+                        evaluationNumber.innerText = evaluationData.number;
+
+
+                        const evaluationContent = evaluationWrapper.querySelector(".evaluationContent");
+                        evaluationContent.innerText = evaluationData.content;
+
+                        evaluationWrapper.querySelector(".lectureEvaluationQuestionId").value = evaluationData.id;
+
+                        const radios = evaluationWrapper.querySelectorAll('input[type="radio"]');
+                        radios.forEach(radio => {
+                            radio.name = `evaluation_${evaluationData.id}`;
+                        });
+                        
+                        evaluationList.appendChild(evaluationWrapper);
+                    }
+
+                });
+        }
+
+        function submitEvaluation() {
+            const evaluationWrappers = document.querySelectorAll("#evaluationList .evaluationWrapper");
+            const answerList = [];
+
+            for (const wrapper of evaluationWrappers) {
+                const questionId = wrapper.querySelector(".lectureEvaluationQuestionId").value;
+                const selectedRadio = wrapper.querySelector(`input[name="evaluation_${questionId}"]:checked`);
+
+                const scoreValue = selectedRadio ? Number(selectedRadio.value) : null;
+
+                answerList.push({
+                    lectureEvaluationQuestionId: Number(questionId),
+                    enrollmentId: Number(enrollmentId),
+                    score: scoreValue,
+                    content: null
+                });
+            }
+
+            const opinion = document.querySelector("#evaluationContentContainer textarea").value.trim();
+            const textQuestionId = document.getElementById("evaluationTextId").value;
+
+            if (opinion && textQuestionId) {
+                answerList.push({
+                    lectureEvaluationQuestionId: Number(textQuestionId),
+                    enrollmentId: Number(enrollmentId),
+                    score: null,
+                    content: opinion
+                });
+            }
+
+            fetch("/api/exRelation/lifeEduStudent/submitEvaluation", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(answerList)
+            })
+            .then((response) => {
+                if (!response.ok) throw new Error("서버 오류");
+                const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('submitEvaluationCompleted'));
+                modal.show();
+            })
+            .catch((error) => {
+                alert("제출 중 오류가 발생했습니다.");
+                console.error(error);
+            });
+        }
+
+        function returnClassroomPage() {
+            location.href=`/exRelation/lifeEduStudent/education/classroom?enrollmentId=${enrollmentId}&studentId=${studentId}`;
+        }
+
+        function getKoreanDayIndex(korDay) {
+    const map = { "일": 0, "월": 1, "화": 2, "수": 3, "목": 4, "금": 5, "토": 6 };
+    return map[korDay];
+}
+
+function formatDate(date) {
+    return `${date.getFullYear()}.${(date.getMonth() + 1).toString().padStart(2, "0")}.${date.getDate().toString().padStart(2, "0")}`;
+}
+
+function getAttendanceDate(startDateStr, sessionNo, dayOfWeekKor) {
+    const startDate = new Date(startDateStr); // 개강일
+    const startDay = startDate.getDay();
+    const targetDay = getKoreanDayIndex(dayOfWeekKor);
+
+    let firstClassDate = new Date(startDate);
+    firstClassDate.setDate(firstClassDate.getDate() + ((7 + targetDay - startDay) % 7));
+    firstClassDate.setDate(firstClassDate.getDate() + 7 * (sessionNo - 1));
+
+    return firstClassDate;
+}
+
+function showAttendanceList() {
+    fetch(`/api/exRelation/lifeEduStudent/getAttendance?enrollmentId=${enrollmentId}`)
+        .then(response => response.json())
+        .then(json => {
+            const container = document.getElementById("attendanceListBody");
+            container.innerHTML = "";
+
+            // console.log("👀 응답 구조 확인:", json);
+            json.forEach(item => {
+                const row = document.createElement("tr");
+                row.innerHTML = `
+                    <td>${item.sessionNo}차시</td>
+                    <td>${formatDate(new Date(item.date))}</td>
+                    <td>${item.dayOfWeek}</td>
+                    <td>${item.startTime} ~ ${item.endTime}</td>
+                    <td>${item.status}</td>
+                `;
+                container.appendChild(row);
+            });
+
+        })
+        .catch(error => {
+            console.error("출결 정보 불러오기 실패:", error);
+            alert("출결 정보를 불러오는 중 오류가 발생했습니다.");
+        });
+}
+
+
+
+        function clickAttendance() {
+            document.getElementById("attendanceListContainer").classList.remove("d-none");
+            document.getElementById("assignmentList").style.display = "none";
+            document.getElementById("examList").style.display = "none";
+            document.getElementById("evaluationList").style.display = "none";
+            showAttendanceList();
+        }
+
+        function clickEvaluation() {
+            document.getElementById("evaluationList").style.display = "block";
+            document.getElementById("examList").style.display = "none";
+            document.getElementById("assignmentList").style.display = "none";
+            document.getElementById("evaluationSubmitButtonContainer").classList.remove("d-none");
+            document.getElementById("evaluationContentContainer").classList.remove("d-none");
+            document.getElementById("evaluationEvaluationContainer").classList.remove("d-none");
+            
+            showEvaluationList();
+        }
+
+        function clickExam() {
+            document.getElementById("examList").style.display = "block";
+            document.getElementById("assignmentList").style.display = "none";
+            document.getElementById("evaluationList").style.display = "none";
+
+            showExamList();
+        }
+
+        function clickAssignment() {
+            document.getElementById("assignmentList").style.display = "block";
+            document.getElementById("examList").style.display = "none";
+            document.getElementById("evaluationList").style.display = "none";
+
+            showAssignmentList();
+        }
+
+        
+
+    </script>
+
 </head>
 <body>
 
@@ -26,43 +308,17 @@
 
     <!-- Body -->
     <div class="row"> 
-        <div class="col-2" style="border-right: 1px solid #bebebe;">
-            <div class="row">
-                <div class="col">
-                    <a href="/exRelation/lifeEduStudent/notice">공지사항</a>
-                </div>
-            </div>
-            <div class="row">
-                <div class="col">
-                    <a href="/exRelation/lifeEduStudent/market">장터</a>
-                </div>
-            </div>
-            <div class="row">
-                <div class="col">
-                    <a href="/exRelation/lifeEduStudent/funding">펀딩</a>
-                </div>
-            </div>
-            <div class="row">
-                <div class="col">
-                    <a href="/exRelation/lifeEduStudent/education">교육</a>
-                </div>
-            </div>
-            <div class="row">
-                <div class="col">
-                    <ul class="no-style-list">
-                        <li><a href="/exRelation/lifeEduStudent/education/management">내 학사 관리</a></li>
-                        <!-- <li><a href="/exRelation/lifeEduStudent/education/lectureRoom">내 강의실</a></li> -->
-                    </ul>
-                </div>
-            </div>
+        <div class="col-2 p-0 d-flex flex-column sideNavi">
+            <div th:replace="~{lifeedu/common/studentSidebar::studentSidebar}"></div>
         </div>
 
         <div class="col">
             <div class="row gx-0">
                 <div class="col-1"></div>
                 <div class="col">
-                    <div class="row mt-3 fw-bold fs-4">
-                        <div class="col" th:text="${classroomData.leLectureDto.title}"></div>
+                    <div class="row mt-3 fw-bold fs-3">
+                        <div class="col-auto pe-0" th:text="${classroomData.leLectureDto.title}"></div>
+                        <div class="col">- 홈</div>
                     </div>
 
                     <div class="row text-center mt-3">
@@ -70,29 +326,177 @@
                         <div class="col">
                             게시글
                         </div>
-                        <div class="col">
-                            QnA
-                        </div>
-                        <div class="col">
+                        <div class="col" onclick="clickAttendance()">
                             출결
                         </div>
-                        <div class="col">
+                        <div class="col" onclick="clickAssignment()">
                             과제
                         </div>
-                        <div class="col">
+                        <div class="col" onclick="clickExam()">
                             시험
                         </div>
                         <div class="col">
-                            성적
+                            평가
                         </div>
-                        <div class="col">
+                        <div class="col" onclick="clickEvaluation()">
                             설문
                         </div>
                     </div>
 
-                    <div class="row">
-                        
+                    <!-- 시험 -->
+                    <div class="row mt-2">
+                        <div class="col" id="examList">
+
+                        </div>
                     </div>
+
+                    <div id="templete1" class="d-none">
+                        <div class="row examWrapper">
+                            <div class="col">
+                                <div class="row examDataRow mt-2">
+                                    <div class="col">
+                                        <div class="row rounded-1 border py-2" style="border-color: #bebebe;">
+                                            <div class="col">
+                                                <div class="row">
+                                                    <div class="col examTitle"></div>
+                                                    <div class="col-auto examStartDate"></div>
+                                                    <div class="col-auto">~</div>
+                                                    <div class="col-auto examEndDate"></div>
+                                                </div>
+                                                <!-- <div class="row">
+                                                    <div class="col lecturerName"></div>
+                                                </div> -->
+                                            </div>
+                                            <div class="col-auto text-end d-flex align-items-center">
+                                                <span class="examButton">시험</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 과제 -->
+                    <div class="row mt-2">
+                        <div class="col" id="assignmentList">
+
+                        </div>
+                    </div>
+
+                    <div id="templete2" class="d-none">
+                        <div class="row assignmentWrapper">
+                            <div class="col">
+                                <div class="row assignmentDataRow mt-2">
+                                    <div class="col">
+                                        <div class="row rounded-1 border py-2" style="border-color: #bebebe;">
+                                            <div class="col">
+                                                <div class="row">
+                                                    <div class="col assignmentTitle"></div>
+                                                    <div class="col-auto assignmentStartDate"></div>
+                                                    <div class="col-auto">~</div>
+                                                    <div class="col-auto assignmentEndDate"></div>
+                                                </div>
+                                                <!-- <div class="row">
+                                                    <div class="col lecturerName"></div>
+                                                </div> -->
+                                            </div>
+                                            <div class="col-auto text-end d-flex align-items-center">
+                                                <span class="assignmentButton">과제</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 설문 -->
+                    <div class="row mt-2">
+                        <div class="col">
+                            <div class="row">
+                                <div class="col" id="evaluationList"></div>
+                            </div>
+                            <div class="row rounded-1 border py-2" style="border-color: #bebebe;" id="evaluationEvaluationContainer" th:if="${leLectureEvaluationQuestionDto != null}">
+                                <div class="col">
+                                    <div class="row" id="evaluationContentQuestionContainer">
+                                        <div class="col-auto" th:text="${leLectureEvaluationQuestionDto.number}"></div>
+                                        <div class="col" th:text="${leLectureEvaluationQuestionDto.content}"></div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col d-grid d-none" id="evaluationContentContainer">
+                                            <textarea rows="7"></textarea>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <input type="hidden" id="evaluationTextId" th:value="${leLectureEvaluationQuestionDto.id}">
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="row" id="evaluationSubmitButtonContainer">
+                                <div class="col text-end">
+                                    <button onclick="submitEvaluation()">제출</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="templete3" class="d-none">
+                        <div class="row evaluationWrapper">
+                            <div class="col">
+                                <div class="row evaluationDataRow mt-2">
+                                    <div class="col">
+                                        <div class="row rounded-1 border py-2" style="border-color: #bebebe;">
+                                            <div class="col">
+                                                <div class="row">
+                                                    <div class="col-auto pe-0 evaluationNumber"></div>
+                                                    <div class="col evaluationContent"></div>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col">
+                                                        <input type="radio" name="" value="1">매우 불만족
+                                                        <input type="radio" name="" value="2">조금 불만족
+                                                        <input type="radio" name="" value="3">보통
+                                                        <input type="radio" name="" value="4">조금 만족
+                                                        <input type="radio" name="" value="5">매우 만족
+                                                    </div>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col">
+                                                        <input type="hidden" class="lectureEvaluationQuestionId">
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 출결 -->
+                    <!-- 출결 목록 테이블 추가 -->
+                    <div class="row mt-2 d-none" id="attendanceListContainer">
+                        <div class="col">
+                            <table class="table table-bordered">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>차시</th>
+                                        <th>날짜</th>
+                                        <th>요일</th>
+                                        <th>시간</th>
+                                        <th>출결 상태</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="attendanceListBody">
+                                    <!-- JS로 채워짐 -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+
 
                 </div>
                 <div class="col-1"></div>
@@ -107,6 +511,24 @@
 
     <!-- Footer -->
     <div th:replace="~{common/studentFooter::studentFooter}"></div>
+</div>
+
+<!-- 시험 제출하는 모달 -->
+<div class="modal fade" id="submitEvaluationCompleted" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="staticBackdropLabel">시험 제출 완료</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        설문 제출이 완료되었습니다.
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" onclick="returnClassroomPage()">확인</button>
+      </div>
+    </div>
+  </div>
 </div>
 
 

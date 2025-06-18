@@ -138,21 +138,37 @@
         renderItemCard();
     })
 
-    function renderItemCard(){  // sortOption = "newList"
+    function handleAvailableFilter(checkbox) {
+        const onlyAvailable = checkbox.checked; // true면 대여 가능한 것만
+        renderItemCard(onlyAvailable);  // 파라미터로 넘김
+    }
+
+    function renderItemCard(onlyAvailable = false){  // sortOption = "newList"
         fetch(`/api/residence/student/rental/itemCategoryPage?itemId=${itemId}`)  // ?sort=${sortOption}
             .then(response => response.json())
             .then(json => {
                 const itemBox = document.getElementById("itemBox");
                 itemBox.innerHTML = "";
 
-                for(const itemData of json){
+                const filteredData = onlyAvailable 
+                ? json.filter(item => item.availableQ > 0) // 재고가 있는 것만 필터링
+                : json;
+
+
+                // ✅ 여기를 수정
+                for(const itemData of filteredData){
                     const itemBoxWrapper = document.querySelector("#itemBoxTemplete .itemBoxWrapper").cloneNode(true);
 
                     // 이미지 src 설정
                     const imgTag = itemBoxWrapper.querySelector("img.card-img-top");
-                    imgTag.src = itemData.imgLink; // 예: "/images/myitem.jpg"
+                    if (itemData.imgLink) {
+                        imgTag.src = itemData.imgLink;
+                    } else {
+                        imgTag.onerror = () => {
+                            imgTag.src = "https://th.bing.com/th/id/R.34689b2067159d3dcb98f89c7cc89a38?rik=T0wgZCy5WRZyUQ&riu=http%3a%2f%2fwww.boxok.co.kr%2fcompany%2fimages%2fsub%2fcert-00.png&ehk=qT3kztdABr9mRZTI0zJxwRFzrM8w8cxDlZigF5UrZCU%3d&risl=&pid=ImgRaw&r=0";
+                        };
+                    }
                     imgTag.alt = itemData.itemName || "상품 이미지";
-                    imgTag.src = itemData.imgLink ? itemData.imgLink : "https://th.bing.com/th/id/R.34689b2067159d3dcb98f89c7cc89a38?rik=T0wgZCy5WRZyUQ&riu=http%3a%2f%2fwww.boxok.co.kr%2fcompany%2fimages%2fsub%2fcert-00.png&ehk=qT3kztdABr9mRZTI0zJxwRFzrM8w8cxDlZigF5UrZCU%3d&risl=&pid=ImgRaw&r=0";
 
                     const itemName = itemBoxWrapper.querySelector(".itemName");
                     itemName.innerText = itemData.itemName;
@@ -161,7 +177,7 @@
                     const point = itemBoxWrapper.querySelector(".point");
                     point.innerText = itemData.point+"포인트";
                     const itemQ = itemBoxWrapper.querySelector(".itemQ");
-                    itemQ.innerText = itemData.itemQ+"개";
+                    itemQ.innerText = itemData.availableQ+"개";
 
                     
                     // 카드에 itemId 저장하고 클릭하면 이동하게 하기!
@@ -185,6 +201,14 @@
                     const likeBtn = itemBoxWrapper.querySelector(".like-btn");
                     likeBtn.setAttribute("data-itemid", itemId);
                 }
+            })
+    }
+
+    function renderCategoryItemCards(categoryId){
+        fetch(`/api/residence/student/rental/itemCategoryPage?itemId=${itemId}`)  // ?sort=${sortOption}
+            .then(response => response.json())
+            .then(json => {
+                
             })
     }
 
@@ -225,12 +249,21 @@
     <div class="row gx-0 flex-grow-1">
         <!-- Sidebar -->
         <div class="col-auto"> 
-            <div th:replace="~{residence/common/rentalStudentSidebar :: rentalStudentSidebar}"></div>
+            <div th:replace="~{residence/common/studentSidebar :: studentSidebar}"></div>
         </div>
 
         <!-- Main Content -->
         <!-- 여기에 본문 콘텐츠 -->
-        <div class="col ps-3">  <!-- 왼쪽에 패딩 추가 -->
+        <div class="col p-3 pt-0">  <!-- 왼쪽에 패딩 추가 -->
+            <div class="row mb-3 px-2 fw-bold" style="font-size: 1em; color: rgb(2, 2, 85);">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" value="" id="checkDefault" 
+                    onchange="handleAvailableFilter(this)">
+                    <label class="form-check-label" for="checkDefault">
+                    대여 가능한 물품만 보기
+                    </label>
+                </div>
+            </div>
             <div class="row justify-content-start g-4 row-cols-2 row-cols-md-3 row-cols-lg-4" id="itemBox">
                 <!-- 여기에 카드들이 들어감 -->
             </div>
@@ -246,6 +279,7 @@
 </div>
 
 <!--템플릿 --------------------------------------------------------------------------------------------------------->
+
 <div id="itemBoxTemplete" class="d-none">
   <div class="col itemBoxWrapper">
     <div class="card h-100 border-0 text-center d-flex flex-column shadow-sm card-hover-effect" data-id="">

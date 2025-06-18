@@ -27,6 +27,8 @@ public interface LeNoticeMapper {
     // 공지사항 수정
     public void updateLeNotice(LeNoticeDto leNoticeDto);
 
+    // 댓글 조회
+    public List<LeNoticeCommentDto> findNoticeCommentListByNoticeId(int noticeId);
     // 댓글 작성
     public void createNoticeComment(LeNoticeCommentDto leNoticeCommentDto);
     // 댓글 수정

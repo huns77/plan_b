@@ -1,20 +1,61 @@
 package com.choongang.univ.barrierfree.consult.controller;
 
+import java.time.LocalDate;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.choongang.univ.barrierfree.consult.dto.RealScheduleDto;
+import com.choongang.univ.barrierfree.consult.dto.ReviewDto;
 import com.choongang.univ.barrierfree.consult.service.consultServiceImpl;
+import com.choongang.univ.barrierfree.consult.service.consultStudentServiceImpl;
 
 @RestController
 @RequestMapping("api/disstudent")
 public class ConsultRestController {
-    @Autowired consultServiceImpl consultService;
-    @RequestMapping("getCounselorList")
-    public List<Map<String,Object>> getCounselorList(){
+
+    @Autowired
+    private consultServiceImpl consultService;
+
+    @Autowired
+    private consultStudentServiceImpl consultStudentService;
+
+    @GetMapping("getCounselorList")
+    public List<Map<String, Object>> getCounselorList() {
         return consultService.getAllCounselors();
+    }
+
+    @GetMapping("getSchedulesByCounselor")
+    public List<Map<String, Object>> getSchedulesByCounselor(@RequestParam("counselorId") int counselorId) {
+        return consultStudentService.getScheduleByCounselorId(counselorId);
+    }
+
+    @GetMapping("schedule")
+    public List<RealScheduleDto> getScheduleByCounselorIdAndDate(
+        @RequestParam("counselorId") int counselorId,
+        @RequestParam("date") String dateStr
+    ) {
+        LocalDate date = LocalDate.parse(dateStr); 
+        return consultStudentService.getScheduleByCounselorIdAndDate(counselorId, date);
+    }
+
+    @RequestMapping("registerReview")
+    public Map<String,Object> registerReview(@ModelAttribute ReviewDto params){
+        Map<String,Object> map = new HashMap<>();
+        try{
+            consultStudentService.registerReivew(params);
+            map.put("success", true);
+        }catch(Exception e){
+            map.put("success", false);
+            map.put("message", e.getMessage());
+        }
+        return map;
     }
 }

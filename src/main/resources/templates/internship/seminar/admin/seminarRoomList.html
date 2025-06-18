@@ -7,90 +7,121 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
           integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
 
-    <title>internshipAdminPage</title>
+    <title>internshipStudentPage</title>
 
     <style>
-
-        body {
-            margin: 0;
-            font-family: 'Pretendard', sans-serif;
+        html, body {
+            height: 100%;
         }
 
-        .nav-wrapper {
-            position: relative;
-        }
-
-        .top-nav {
-            background-color: #002453;
-            color: white;
-            padding: 1rem 1rem;
+        .container-fluid {
+            /* min-height: 100vh; */
             display: flex;
-            justify-content: space-between;
-            /* align-items: center; */
+            flex-direction: column;
         }
 
-        .left-group {
-            display: flex;
-            /* ✅ 하단 정렬 */
-            /* align-items: flex-end;  */
-            align-items: center;
-            font-size: large;
-            gap: 3rem;
+        .row.flex-grow-1 {
+            flex-grow: 1;
         }
 
-        .menu-item {
-            cursor: pointer;
-            font-weight: 500;
+        #sidebar {
+            min-height: 100vh; /* 기본 높이 보장 */
+            height: 100%;
+            /* background-color: rgb(0, 36, 83);
+            color: white; */
         }
 
-        .brand {
-            font-size: 2rem;
+        /* 아코디언 버튼에 경계선 제거 */
+        .accordion-button {
+            border: none !important;
+            box-shadow: none !important;
+            /* background-color: rgb(17, 18, 90);
+            color: white; */
+        }
+
+        /* .accordion-button.collapsed::after,
+        .accordion-button:not(.collapsed)::after {
+            filter: brightness(0) invert(1);
+            흰색 아이콘
+        } */
+
+        .accordion-item,
+        .accordion-collapse,
+        .accordion-body,
+        .accordion {
+            border: none !important;
+            box-shadow: none !important;
+            outline: none !important;
+        }
+
+        /* 아코디언 선택 시 색상빼기 */
+        .accordion-button:not(.collapsed) {
+            background-color: #ffffff !important;
+            color: inherit; /* 글자색 유지 */
+        }
+
+        /* 해당 페이지 들어가면 글자 강조 */
+        .active-menu {
+            color: #0d6efd !important;
             font-weight: bold;
-            margin-right: 3rem;
         }
 
-        .right-group {
-            display: flex;
-            align-items: end;
-            /* float: right; */
-            gap: 0.5rem;
-            font-size: 0.9rem;
+        /* a태그 */
+        a {
+            color: inherit;
         }
 
-        /* 펼쳐지는 메뉴 */
-        .bottom-menu {
-            /* 하단 글 가리지 않기 위함 */
-            position: absolute;
-            background-color: #002453;
+        html {
+            scroll-behavior: smooth;
+        }
+
+        .top-button {
+            position: fixed;
+            bottom: 20px;       /* 아래 여백 */
+            right: calc((100vw - 1440px) / 2 + 20px);       /* 오른쪽 여백 */
+            width: 48px;
+            height: 48px;
+            background-color: #ffffff;
             color: white;
-            width: 100%;
-            overflow: hidden;
-            max-height: 0;
-            transition: max-height 0.4s ease;
-        }
-
-        .bottom-menu-content {
-            display: flex;
-            padding-bottom: 1em;
-            gap: 2rem;
-            /* justify-content: center; */
-        }
-
-        .menu-column a {
-            color: #ccc;
+            text-align: center;
+            line-height: 48px;
+            border-radius: 50%;
+            font-size: 24px;
+            font-weight: bold;
             text-decoration: none;
-            display: block;
-            margin: 0.3rem 0;
-            font-size: 0.95rem;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+            z-index: 1000;
+            /*transition: transform 0.2s ease-in-out;*/
         }
 
-        .menu-column a:hover {
-            color: #ffd700;
+        .top-button:hover {
+            background-color: #ffffff;
         }
 
-        /* 핵심 hover 조건 유지 */
-        .nav-wrapper:hover .bottom-menu {
-            max-height: 300px;
+        .sideNavi{
+            width: 16em;
+            height: 100vh;
+        }
+
+        .content{
+            width: calc(1440px - 16em);
+            /* 가운데 정렬 */
+            margin: 0 auto;
+        }
+
+        .wrapper {
+            min-width: 1440px;
+            margin: 0 auto;
+        }
+
+        .row {
+            margin-right: 0;
+            margin-left: 0;
+        }
+
+        .col {
+            padding-right: 0;
+            padding-left: 0;
         }
         .card {
         position: static;  /* 또는 relative 필요 시만 */
@@ -105,71 +136,120 @@
             object-fit: cover; /* 잘리지 않게 비율 유지하면서 채우기 */
             width: 100%;
         }
+
+
     </style>
 
+    <script>
+        window.addEventListener('scroll', function () {
+            const button = document.querySelector('.top-button');
+
+            if (!button) return;
+
+            const scrollBottom = window.scrollY + window.innerHeight;
+            const documentHeight = document.documentElement.scrollHeight;
+            const footerHeight = 76.4; // ← 정확히 고정된 푸터 높이(px)
+
+            const distanceToBottom = documentHeight - scrollBottom;
+
+            if (distanceToBottom <= footerHeight) {
+                // 푸터가 보이면 → 버튼을 푸터 위로 올림
+                const extra = footerHeight - distanceToBottom;
+                button.style.bottom = `${20 + extra}px`;
+            } else {
+                // 푸터가 보이지 않으면 → 기본 위치 유지
+                button.style.bottom = '20px';
+            }
+        });
+    </script>
+
+
+
+
+
+
+
 </head>
-<body>
-    <div class="container-fluid">
-        <!-- 컨테이너 시작 -->
-        <!-- 상단 네비게이션 -->
-        <div class="row">
-            <div class="col p-0">
-                <div th:replace="~{internship/common/adminTopNavi::adminTopNavi}"></div>
-            </div>
+<body class="min-vh-100 d-flex flex-column" id="top">
+
+<div class="container-fluid flex-grow-1 p-0">
+    <!-- 상단바 -->
+    <div class="row gx-0">
+        <div class="col-12">
+            <div th:replace="~{internship/common/adminTopbar::adminTopbar}"></div>
         </div>
-
-        <div class="row">
-            <div class="col-2 p-0"></div>
-            <div class="col p-0">
-                <!-- 여백용 -->
-                <div class="row">
-                    <div class="col my-4"></div>
-                </div>
-                <!-- 본문시작 여기서부터 써주세용(row부터 잡기) -->
-                <div class="row">
-                    <div class="col mb-4">
-                        <span style="font-size: xx-large;">세미나실 목록</span>
-                        <span style="float: right;" class="my-2"><a href="/internship/seminar/admin/addSeminarRoom" style="font-weight: bold; border-radius: 0%;" class="btn addButtons text-end h-100 py-2">+ 세미나실 등록</a></span>
-                         <hr>
-                    </div>
-                </div>
-                <div class="row row-cols-1 row-cols-md-3 g-4 " id="roomsList">
-                    <div class="col">
-                        <div class="card h-100 shadow">
-                        <img class="card-img-top" alt="세미나실 이미지">
-                        <div class="card-body">
-                            <h5 class="card-title">대강의실</h5>
-                            <p class="card-text">
-                            수용 인원: <span >30</span>명<br>
-                            위치: <span >2층</span>
-                            </p>
-                        </div>
-                        <div class="card-footer text-end">
-                            <button class="btn btn-sm btn-outline-dark">상세 보기</button>
-                        </div>
-                        </div>
-                    </div>
-                </div>
-
-
-
-
-
-            </div>
-            <div class="col-2 p-0"></div>
-        </div>
-
-
-
-
-        <!-- 컨테이너 끝 -->
     </div>
 
-    <script src="/internship/manage/js/temp.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
+    <!-- 본문 영역 + 사이드바 -->
+    <main  class="flex-grow-1 wrapper">
+        <div class="row gx-0" style="min-height: 100%;">
+            <!-- 사이드바 -->
+            <div class="col-2 p-0 d-flex flex-column sideNavi" style="overflow-y: auto; position: sticky; top: 84.24px;">
+		        <div th:replace="~{internship/common/adminTopNaviTest(page='seminarRoomPage')}"></div>
+            </div>
+
+            <!-- 본문 -->
+            <div class="col content">
+                <div class="row">
+                    <div class="col mx-4">
+                        <div class="container my-5">
+                            <div class="row">
+                                <div class="col mx-3">
+                                    <h3 class="mb-4"><i class="bi bi-person-check"></i> 세미나실 목록</h3>
+                                </div>
+                                <div class="col">
+                                    <span style="float: right;" class="my-2 mx-4"><a href="/internship/seminar/admin/addSeminarRoom" style="font-weight: bold; border-radius: 0%;" class="btn addButtons text-end h-100 py-2">+ 세미나실 등록</a></span>
+                                </div>
+                            </div>
+
+                            <div class="row row-cols-1 row-cols-md-3 g-4 " id="roomsList">
+                                <div class="col">
+                                    <div class="card h-100 shadow">
+                                    <img class="card-img-top" alt="세미나실 이미지">
+                                    <div class="card-body">
+                                        <h5 class="card-title">대강의실</h5>
+                                        <p class="card-text">
+                                        수용 인원: <span >30</span>명<br>
+                                        위치: <span >2층</span>
+                                        </p>
+                                    </div>
+                                    <div class="card-footer text-end">
+                                        <button class="btn btn-sm btn-outline-dark">상세 보기</button>
+                                    </div>
+                                    </div>
+                                </div>
+                            </div>
+                    </div>
+                </div>
+            </div>
+                        <!-- 내용. row부터잡기 -->
+
+                        
+                    </div>
+                </div>
+
+
+            </div>
+        </div>
+        <!-- 하단 올라가기 버튼 -->
+        <div class="row">
+            <div class="col">
+                <a href="#top" class="top-button" style="color: inherit; text-decoration: none;">
+                    <i class="bi bi-chevron-up" style="color: #a3a3a3;"></i>
+                </a>
+            </div>
+        </div>
+    </main>
+
+
+
+</div>
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
         integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
-        crossorigin="anonymous">
-    </script>
+        crossorigin="anonymous"></script>
     <script>
         function renderSeminarRoom() {
             fetch("/api/admin/seminar/getSeminarRoomList")
@@ -184,7 +264,7 @@
 
 
                     div.innerHTML = `
-                        <div class="card h-100 shadow">
+                        <div class="card h-100 shadow mx-3">
                             <img src="${room.roomImg}" class="card-img-top img-fixed" alt="세미나실 이미지">
                             <div class="card-body">
                                 <h5 class="card-title">${room.roomName}</h5>
@@ -209,3 +289,5 @@
     </script>
 </body>
 </html>
+
+

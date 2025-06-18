@@ -5,10 +5,15 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.choongang.univ.residence.community.dto.ResidenceCommunityAllArticleLogDto;
+import com.choongang.univ.residence.community.dto.ResidenceCommunityAllCommentOnArticleLogDto;
 import com.choongang.univ.residence.community.dto.ResidenceCommunityArticleOf1stBoardDto;
 import com.choongang.univ.residence.community.dto.ResidenceCommunityArticleOf2ndBoardDto;
 import com.choongang.univ.residence.community.dto.ResidenceCommunityArticleOf3rdBoardDto;
 import com.choongang.univ.residence.community.dto.ResidenceCommunityBoardDto;
+import com.choongang.univ.residence.community.dto.ResidenceCommunityCommentOf1stBoardDto;
+import com.choongang.univ.residence.community.dto.ResidenceCommunityCommentOf2ndBoardDto;
+import com.choongang.univ.residence.community.dto.ResidenceCommunityCommentOf3rdBoardDto;
 import com.choongang.univ.residence.community.mapper.ResidenceCommunitySqlMapper;
 
 @Service
@@ -47,67 +52,256 @@ public class ResidenceCommunityService {
 
     }
 
-    public List<ResidenceCommunityArticleOf1stBoardDto> get1stBoardArticleListForPage(int currentPage, int articleCountForPage) {
+    public List<ResidenceCommunityArticleOf1stBoardDto> get1stBoardArticleListForPage
+    (String searchOption, String searchWord, int currentPage, int articleCountForPage) {
 
-        return residenceCommunitySqlMapper.get1stBoardArticleListForPage((currentPage - 1) * articleCountForPage, articleCountForPage);
-
-    }
-
-    public List<ResidenceCommunityArticleOf2ndBoardDto> get2ndBoardArticleListForPage(int currentPage, int articleCountForPage) {
-
-        return residenceCommunitySqlMapper.get2ndBoardArticleListForPage((currentPage - 1) * articleCountForPage, articleCountForPage);
+        return residenceCommunitySqlMapper.get1stBoardArticleListForPage
+        (searchOption, searchWord, (currentPage - 1) * articleCountForPage, articleCountForPage);
 
     }
 
-    public List<ResidenceCommunityArticleOf3rdBoardDto> get3rdBoardArticleListForPage(int currentPage, int articleCountForPage) {
+    public List<ResidenceCommunityArticleOf2ndBoardDto> get2ndBoardArticleListForPage
+    (String searchOption, String searchWord, int currentPage, int articleCountForPage) {
 
-        return residenceCommunitySqlMapper.get3rdBoardArticleListForPage((currentPage - 1) * articleCountForPage, articleCountForPage);
-
-    }
-
-    public int getArticleCountOf1stBoard() {
-
-        return residenceCommunitySqlMapper.getArticleCountOf1stBoard();
+        return residenceCommunitySqlMapper.get2ndBoardArticleListForPage
+        (searchOption, searchWord, (currentPage - 1) * articleCountForPage, articleCountForPage);
 
     }
 
-    public int getArticleCountOf2ndBoard() {
+    public List<ResidenceCommunityArticleOf3rdBoardDto> get3rdBoardArticleListForPage
+    (String searchOption, String searchWord, int currentPage, int articleCountForPage) {
 
-        return residenceCommunitySqlMapper.getArticleCountOf2ndBoard();
-
-    }
-
-    public int getArticleCountOf3rdBoard() {
-
-        return residenceCommunitySqlMapper.getArticleCountOf3rdBoard();
+        return residenceCommunitySqlMapper.get3rdBoardArticleListForPage
+        (searchOption, searchWord, (currentPage - 1) * articleCountForPage, articleCountForPage);
 
     }
 
-    public void writeArticleOn1stBoard(int residenceCommunityUserId, String title, String content, 
-    String isTitlePublicOnMainPage, String isUserResidenceInfoPublic, String isProfileOfArticleWriterPublic) {
+    public int getArticleCountOf1stBoard(String searchOption, String searchWord) {
 
-        residenceCommunitySqlMapper.writeArticleOn1stBoard(residenceCommunityUserId, title, content, 
-        isTitlePublicOnMainPage, isUserResidenceInfoPublic, isProfileOfArticleWriterPublic);
+        return residenceCommunitySqlMapper.getArticleCountOf1stBoard(searchOption, searchWord);
 
     }
 
-    public void writeArticleOn2ndBoard(int residenceCommunityUserId, String title, String content,
-    String isTitlePublicOnMainPage, String isUserResidenceInfoPublic, String isProfileOfArticleWriterPublic,
-    String areItemsRegistered, String isSharingEnded) {
+    public int getArticleCountOf2ndBoard(String searchOption, String searchWord) {
 
-        residenceCommunitySqlMapper.writeArticleOn2ndBoard(residenceCommunityUserId, title, content,
-        isTitlePublicOnMainPage, isUserResidenceInfoPublic, isProfileOfArticleWriterPublic,
-        areItemsRegistered, isSharingEnded);
+        return residenceCommunitySqlMapper.getArticleCountOf2ndBoard(searchOption, searchWord);
 
     }
 
-    public void writeArticleOn3rdBoard(int residenceCommunityUserId, String title, String content,
-    String isTitlePublicOnMainPage, String isUserResidenceInfoPublic, String isProfileOfArticleWriterPublic,
-    String isMemberRecruitingInfoRegistered, String isMemberRecruitingEnded) {
+    public int getArticleCountOf3rdBoard(String searchOption, String searchWord) {
 
-        residenceCommunitySqlMapper.writeArticleOn3rdBoard(residenceCommunityUserId, title, content,
-        isTitlePublicOnMainPage, isUserResidenceInfoPublic, isProfileOfArticleWriterPublic,
-        isMemberRecruitingInfoRegistered, isMemberRecruitingEnded);
+        return residenceCommunitySqlMapper.getArticleCountOf3rdBoard(searchOption, searchWord);
+
+    }
+
+    public void writeArticleOn1stBoard(ResidenceCommunityArticleOf1stBoardDto residenceCommunityArticleOf1stBoardDto) {
+
+        residenceCommunitySqlMapper.writeArticleOn1stBoard(residenceCommunityArticleOf1stBoardDto);
+
+    }
+
+    public void writeArticleOn2ndBoard(ResidenceCommunityArticleOf2ndBoardDto residenceCommunityArticleOf2ndBoardDto) {
+
+        residenceCommunitySqlMapper.writeArticleOn2ndBoard(residenceCommunityArticleOf2ndBoardDto);
+
+    }
+
+    public void writeArticleOn3rdBoard(ResidenceCommunityArticleOf3rdBoardDto residenceCommunityArticleOf3rdBoardDto) {
+
+        residenceCommunitySqlMapper.writeArticleOn3rdBoard(residenceCommunityArticleOf3rdBoardDto);
+
+    }
+
+    public void writeLogAboutArticle(ResidenceCommunityAllArticleLogDto residenceCommunityAllArticleLogDto) {
+
+        residenceCommunitySqlMapper.writeLogAboutArticle(residenceCommunityAllArticleLogDto);
+
+    }
+
+    public ResidenceCommunityArticleOf1stBoardDto getArticleFrom1stBoardByArticleId(int articleId) {
+
+        return residenceCommunitySqlMapper.getArticleFrom1stBoardByArticleId(articleId);
+
+    }
+
+    public ResidenceCommunityArticleOf2ndBoardDto getArticleFrom2ndBoardByArticleId(int articleId) {
+
+        return residenceCommunitySqlMapper.getArticleFrom2ndBoardByArticleId(articleId);
+
+    }
+
+    public ResidenceCommunityArticleOf3rdBoardDto getArticleFrom3rdBoardByArticleId(int articleId) {
+
+        return residenceCommunitySqlMapper.getArticleFrom3rdBoardByArticleId(articleId);
+
+    }
+
+    public void editArticleOn1stBoardByArticleId(ResidenceCommunityArticleOf1stBoardDto residenceCommunityArticleOf1stBoardDto) {
+
+        residenceCommunitySqlMapper.editArticleOn1stBoardByArticleId(residenceCommunityArticleOf1stBoardDto);
+
+    }
+
+    public void editArticleOn2ndBoardByArticleId(ResidenceCommunityArticleOf2ndBoardDto residenceCommunityArticleOf2ndBoardDto) {
+
+        residenceCommunitySqlMapper.editArticleOn2ndBoardByArticleId(residenceCommunityArticleOf2ndBoardDto);
+
+    }
+
+    public void editArticleOn3rdBoardByArticleId(ResidenceCommunityArticleOf3rdBoardDto residenceCommunityArticleOf3rdBoardDto) {
+
+        residenceCommunitySqlMapper.editArticleOn3rdBoardByArticleId(residenceCommunityArticleOf3rdBoardDto);
+
+    }
+
+    public void deleteArticleOn1stBoardByArticleId(int articleId) {
+
+        residenceCommunitySqlMapper.deleteArticleOn1stBoardByArticleId(articleId);
+
+    }
+
+    public void deleteArticleOn2ndBoardByArticleId(int articleId) {
+
+        residenceCommunitySqlMapper.deleteArticleOn2ndBoardByArticleId(articleId);
+
+    }
+
+    public void deleteArticleOn3rdBoardByArticleId(int articleId) {
+
+        residenceCommunitySqlMapper.deleteArticleOn3rdBoardByArticleId(articleId);
+
+    }
+
+    public void writeCommentOnArticleOn1stBoard(ResidenceCommunityCommentOf1stBoardDto residenceCommunityCommentOf1stBoardDto) {
+
+        residenceCommunitySqlMapper.writeCommentOnArticleOn1stBoard(residenceCommunityCommentOf1stBoardDto);
+
+    }
+
+    public void writeCommentOnArticleOn2ndBoard(ResidenceCommunityCommentOf2ndBoardDto residenceCommunityCommentOf2ndBoardDto) {
+
+        residenceCommunitySqlMapper.writeCommentOnArticleOn2ndBoard(residenceCommunityCommentOf2ndBoardDto);
+
+    }
+
+    public void writeCommentOnArticleOn3rdBoard(ResidenceCommunityCommentOf3rdBoardDto residenceCommunityCommentOf3rdBoardDto) {
+
+        residenceCommunitySqlMapper.writeCommentOnArticleOn3rdBoard(residenceCommunityCommentOf3rdBoardDto);
+
+    }
+
+    public void writeLogAboutCommentOnArticle(ResidenceCommunityAllCommentOnArticleLogDto residenceCommunityAllCommentOnArticleLogDto) {
+
+        residenceCommunitySqlMapper.writeLogAboutCommentOnArticle(residenceCommunityAllCommentOnArticleLogDto);
+
+    }
+
+    public void updateCommentOfCommentIdOnArticleOn1stBoardWhenItIsMainComment(int id) {
+
+        residenceCommunitySqlMapper.updateCommentOfCommentIdOnArticleOn1stBoardWhenItIsMainComment(id);
+
+    }
+
+    public void updateCommentOfCommentIdOnArticleOn1stBoardWhenItIsCommentOfComment(int id, int commentId) {
+
+        residenceCommunitySqlMapper.updateCommentOfCommentIdOnArticleOn1stBoardWhenItIsCommentOfComment(id, commentId);
+
+    }
+
+    public void updateCommentOfCommentIdOnArticleOn2ndBoardWhenItIsMainComment(int id) {
+
+        residenceCommunitySqlMapper.updateCommentOfCommentIdOnArticleOn2ndBoardWhenItIsMainComment(id);
+
+    }
+
+    public void updateCommentOfCommentIdOnArticleOn2ndBoardWhenItIsCommentOfComment(int id, int commentId) {
+
+        residenceCommunitySqlMapper.updateCommentOfCommentIdOnArticleOn2ndBoardWhenItIsCommentOfComment(id, commentId);
+
+    }
+
+    
+    public void updateCommentOfCommentIdOnArticleOn3rdBoardWhenItIsMainComment(int id) {
+
+        residenceCommunitySqlMapper.updateCommentOfCommentIdOnArticleOn3rdBoardWhenItIsMainComment(id);
+
+    }
+
+    public void updateCommentOfCommentIdOnArticleOn3rdBoardWhenItIsCommentOfComment(int id, int commentId) {
+
+        residenceCommunitySqlMapper.updateCommentOfCommentIdOnArticleOn3rdBoardWhenItIsCommentOfComment(id, commentId);
+
+    }
+
+    public List<ResidenceCommunityCommentOf1stBoardDto> get1stBoardCommentListOnArticle(int articleId) {
+
+        return residenceCommunitySqlMapper.get1stBoardCommentListOnArticle(articleId);
+
+    }
+
+    public List<ResidenceCommunityCommentOf2ndBoardDto> get2ndBoardCommentListOnArticle(int articleId) {
+
+        return residenceCommunitySqlMapper.get2ndBoardCommentListOnArticle(articleId);
+
+    }
+
+    public List<ResidenceCommunityCommentOf3rdBoardDto> get3rdBoardCommentListOnArticle(int articleId) {
+
+        return residenceCommunitySqlMapper.get3rdBoardCommentListOnArticle(articleId);
+
+    }
+
+    public ResidenceCommunityCommentOf1stBoardDto getCommentDtoOn1stBoardByBoardIdAndArticleIdAndCommentId(int articleId, int commentId) {
+
+        return residenceCommunitySqlMapper.getCommentDtoOn1stBoardByBoardIdAndArticleIdAndCommentId(articleId, commentId);
+
+    }
+
+    public ResidenceCommunityCommentOf2ndBoardDto getCommentDtoOn2ndBoardByBoardIdAndArticleIdAndCommentId(int articleId, int commentId) {
+
+        return residenceCommunitySqlMapper.getCommentDtoOn2ndBoardByBoardIdAndArticleIdAndCommentId(articleId, commentId);
+
+    }
+
+    public ResidenceCommunityCommentOf3rdBoardDto getCommentDtoOn3rdBoardByBoardIdAndArticleIdAndCommentId(int articleId, int commentId) {
+
+        return residenceCommunitySqlMapper.getCommentDtoOn3rdBoardByBoardIdAndArticleIdAndCommentId(articleId, commentId);
+
+    }
+
+    public void editCommentContentOnArticleByCommentIdOn1stBoard(ResidenceCommunityCommentOf1stBoardDto residenceCommunityCommentOf1stBoardDto) {
+
+        residenceCommunitySqlMapper.editCommentContentOnArticleByCommentIdOn1stBoard(residenceCommunityCommentOf1stBoardDto);
+
+    }
+
+    public void editCommentContentOnArticleByCommentIdOn2ndBoard(ResidenceCommunityCommentOf2ndBoardDto residenceCommunityCommentOf2ndBoardDto) {
+
+        residenceCommunitySqlMapper.editCommentContentOnArticleByCommentIdOn2ndBoard(residenceCommunityCommentOf2ndBoardDto);
+
+    }
+
+    public void editCommentContentOnArticleByCommentIdOn3rdBoard(ResidenceCommunityCommentOf3rdBoardDto residenceCommunityCommentOf3rdBoardDto) {
+
+        residenceCommunitySqlMapper.editCommentContentOnArticleByCommentIdOn3rdBoard(residenceCommunityCommentOf3rdBoardDto);
+
+    }
+
+    public void deleteCommentOnArticleOn1stBoard(int commentId) {
+
+        residenceCommunitySqlMapper.deleteCommentOnArticleOn1stBoard(commentId);
+
+    }
+
+    public void deleteCommentOnArticleOn2ndBoard(int commentId) {
+
+        residenceCommunitySqlMapper.deleteCommentOnArticleOn2ndBoard(commentId);
+
+    }
+
+    public void deleteCommentOnArticleOn3rdBoard(int commentId) {
+
+        residenceCommunitySqlMapper.deleteCommentOnArticleOn3rdBoard(commentId);
 
     }
 
