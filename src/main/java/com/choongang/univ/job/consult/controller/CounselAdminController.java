@@ -1,18 +1,23 @@
 package com.choongang.univ.job.consult.controller;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import com.choongang.univ.job.consult.dto.AdminConsultListDto;
+import com.choongang.univ.job.consult.dto.CounselJournalDto;
 import com.choongang.univ.job.consult.dto.CounselProcessDto;
 import com.choongang.univ.job.consult.dto.CounselRequestSaveDto;
+import com.choongang.univ.job.consult.dto.recommendLinkCategoryDto;
 import com.choongang.univ.job.consult.servcie.AdminConsultService;
 import com.choongang.univ.portal.dto.ExRelationDto;
 
@@ -73,11 +78,47 @@ public class CounselAdminController {
     }
 
     @RequestMapping("logDetail")
-    public String logDetail(@RequestParam("requestId") int requestId, Model model){
+    public String logDetail(@RequestParam("requestId") int requestId,Model model){
+
+        //기본정보조회
         List<Map<String, Object>> logDetailStudent = adminConsultService.getStudentLogsDetail(requestId);
+        if(!logDetailStudent.isEmpty()){
+            model.addAttribute("log", logDetailStudent.get(0));
+        }else{
+            Map<String, Object> emptyLog = new HashMap();
+                emptyLog.put("studentName", "");
+                emptyLog.put("studentNo", "");
+                emptyLog.put("counselDate", "");
+                emptyLog.put("counselTypeName", "");
+                emptyLog.put("counselorName", "");
+                model.addAttribute("log", emptyLog);
+        }
+
+        //피드백
         String feedback = adminConsultService.getStudentFeedback(requestId);
-        model.addAttribute("studentLogs", logDetailStudent);
         model.addAttribute("studentFeedback", feedback != null ? feedback : "학생 피드백 없음");
+
+        //상담일지
+        CounselJournalDto journal = adminConsultService.getJournalByRequestId(requestId);
+            if (journal == null) {
+                journal = new CounselJournalDto();  // 빈 객체 생성
+                journal.setRequestId(requestId);
+            }
+            model.addAttribute("journal", journal);
+            System.out.println("컨트롤러 진입합니다..");
+            System.out.println(journal);
+
+            //추천자료카테고리
+            List<recommendLinkCategoryDto> categories = adminConsultService.getAllRecommendLinkCategories();
+            model.addAttribute("categories", categories); // select 박스용
+
+            // 카테고리 ID -> 이름 매핑 맵 생성 (표시용)
+            // recommendLinkCategoryDto가 소문자로 시작해서 이 부분도 그렇게 썼습니다.
+            // RecommendLinkCategoryDto (대문자 R)로 바꾸셨다면 이 부분도 바꿔야 합니다.
+            Map<Integer, String> categoryMap = categories.stream()
+                .collect(Collectors.toMap(recommendLinkCategoryDto::getId, recommendLinkCategoryDto::getName));
+            model.addAttribute("categoryMap", categoryMap); // ★★★ 추가 ★★★
+        
         return "job/consult/admin/logDetail";
     }
 
@@ -88,4 +129,40 @@ public class CounselAdminController {
     //     System.out.println("피드백 값 확인: " + feedback);
     //     return "job/consult/admin/logDetail";
     // }
+
+    @RequestMapping("saveLog")
+    public String saveLog(@ModelAttribute CounselJournalDto journalDto){
+        adminConsultService.writeJournal(journalDto);
+        System.out.println(journalDto);
+        return "redirect:/job/consult/admin/logDetail?requestId=" + journalDto.getRequestId();
+    }
+
+    @RequestMapping("adminDashboard")
+    public String adminDashboard(Model model){
+        Map<String, Object> statistics = new HashMap();
+        
+        //총 상담, 승인, 대기
+        statistics.put("totalConsultCount", adminConsultService.getTotalConsultCount());
+        statistics.put("approvedConsultCount", adminConsultService.getApprovedConsultCount());
+        statistics.put("waitingConsultCount", adminConsultService.getWaitingConsultCount());
+
+        //차트
+        List<Map<String, Object>> counselTypeData = adminConsultService.getCounselTypeData();
+        statistics.put("counselTypeData", counselTypeData);
+
+        // ★★★ 이 부분 추가 ★★★
+        System.out.println("컨트롤러에서 counselTypeData 확인: " + counselTypeData);
+        if (counselTypeData != null) {
+            System.out.println("counselTypeData 크기: " + counselTypeData.size());
+            for (Map<String, Object> item : counselTypeData) {
+                System.out.println("  Map 아이템: " + item);
+            }
+        } else {
+            System.out.println("counselTypeData가 null 입니다.");
+        }
+        // ★★★ 여기까지 추가 ★★★
+
+        model.addAttribute("statistics", statistics);
+        return "job/consult/admin/adminDashboard";
+    }
 }

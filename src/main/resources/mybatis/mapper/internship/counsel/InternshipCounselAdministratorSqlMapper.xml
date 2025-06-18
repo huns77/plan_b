@@ -31,8 +31,9 @@ from isp_counsel_schedule
 insert into isp_counsel_time(
     counsel_schedule_id	,
 	counsel_date	,
-	counsel_time 
-)values(#{counselScheduleId},#{counselDate},#{counselTime})
+	counsel_time ,
+    administrator_id
+)values(#{counselScheduleId},#{counselDate},#{counselTime},#{administratorId})
 </insert>
 
 <select id="allCounselTime">
@@ -63,7 +64,7 @@ where id = #{counselTimeId}
 <select id = "findCancelReasonByCancelId">
 select *
 from isp_counsel_change_reason
-where counsel_id = #{counselId}
+where counsel_id = #{counselId} and type='취소'
 </select>
 
 <select id ="findAdministratorScheduleByAdministratorIdAndStartDate">
@@ -162,5 +163,21 @@ where iccp.counsel_id =#{counselId}
  	inner join isp_student_application isa on isa.id =ira.student_application_id
  	where student_id = #{studentId}
 </select>
+
+<select id="findcounselAdminList">
+ select *
+ from administration
+</select>
+<update id="updateChoiceCounselPlaceByCounselId">
+ update isp_choice_counsel_place set counsel_place_id =#{placeId}
+ where counsel_id = #{counselId}
+</update>
+<update id="updateIspCounselTimeByCounselId">
+ update isp_counsel_time set administrator_id =#{administratorId}
+ where id = (select ict.id
+ from isp_counsel_time ict
+ inner join isp_counsel ic on ict.id = ic.counsel_time_id
+ where ic.id = #{counselId})
+</update>
 
 </mapper>

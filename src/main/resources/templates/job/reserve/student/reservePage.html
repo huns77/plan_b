@@ -143,6 +143,58 @@
 }
   </style>
 <script>
+
+  function renderMap(latitude, longitude) {
+  const container = document.getElementById('map'); // 지도를 표시할 div
+  const options = {
+    center: new kakao.maps.LatLng(latitude, longitude),
+    level: 3
+  };
+
+  const map = new kakao.maps.Map(container, options);
+
+  // 마커 추가
+  const marker = new kakao.maps.Marker({
+    position: new kakao.maps.LatLng(latitude, longitude),
+    map: map
+  });
+}
+
+function kakao() {
+  console.log("📍 kakao() 함수 실행됨");
+
+  const address = document.getElementById("buildingAddress")?.value;
+  if (!address) {
+    console.error("❌ buildingAddress가 비어 있거나 없음");
+    return;
+  }
+
+  console.log("🔍 주소:", address);
+
+  fetch(`https://dapi.kakao.com/v2/local/search/address.json?query=${encodeURIComponent(address)}`, {
+    headers: {
+      Authorization: "KakaoAK 8cd0971a32103003f16cea9c8890de77"
+    }
+  })
+  .then(res => res.json())
+  .then(data => {
+    console.log("✅ fetch 응답 도착:", data);
+    if (data.documents && data.documents.length > 0) {
+      const first = data.documents[0];
+      const latitude = first.y;
+      const longitude = first.x;
+      console.log("📌 위도:", latitude, "경도:", longitude);
+      renderMap(latitude, longitude);
+    } else {
+      alert("주소를 찾을 수 없습니다.");
+    }
+  })
+  .catch(error => {
+    console.error("📛 fetch 에러:", error);
+  });
+}
+
+
 function showReservationModal() {
   if (!selectedDateStr) {
     alert("날짜를 선택해주세요.");
@@ -238,91 +290,93 @@ for (let i = 0; i < firstDay; i++) {
         prevButton.style.pointerEvents = "auto";
     }    
         }
-// 6/18 6:40 추가
-let isCalendarVisible = true;
-// 6/18 6:40 추가
-function toggleCalendarVisibility() {
-  const calendarEl = document.querySelector(".calendar");
-  const iconEl = document.getElementById("toggleCalendar");
-  const selectDateEl = document.getElementById("selectDate");
+      // 6/18 6:40 추가
+      let isCalendarVisible = true;
+      // 6/18 6:40 추가
+      function toggleCalendarVisibility() {
+        const calendarEl = document.querySelector(".calendar");
+        const iconEl = document.getElementById("toggleCalendar");
+        const selectDateEl = document.getElementById("selectDate");
 
-  if (isCalendarVisible) {
-    calendarEl.classList.add("d-none");
-    selectDateEl.classList.remove("d-none");
-    iconEl.classList.remove("bi-chevron-up");
-    iconEl.classList.add("bi-chevron-down");
-  } else {
-    calendarEl.classList.remove("d-none");
-    selectDateEl.classList.add("d-none");
-    iconEl.classList.remove("bi-chevron-down");
-    iconEl.classList.add("bi-chevron-up");
-  }
+        if (isCalendarVisible) {
+          calendarEl.classList.add("d-none");
+          selectDateEl.classList.remove("d-none");
+          iconEl.classList.remove("bi-chevron-up");
+          iconEl.classList.add("bi-chevron-down");
+        } else {
+          calendarEl.classList.remove("d-none");
+          selectDateEl.classList.add("d-none");
+          iconEl.classList.remove("bi-chevron-down");
+          iconEl.classList.add("bi-chevron-up");
+        }
 
-  isCalendarVisible = !isCalendarVisible;
-}
+        isCalendarVisible = !isCalendarVisible;
+      }
 
 
 
           // 이전달 다음달 날짜 클릭시 이동
-    function attachDateClickEvent(dateCell, monthYearEl, calendarDatesEl) {
-      dateCell.addEventListener("click", () => {
-        const prevSelected = document.querySelector(".day.selected");
-        if (prevSelected) {
-          prevSelected.classList.remove("selected");
-        }
+      function attachDateClickEvent(dateCell, monthYearEl, calendarDatesEl) {
+        dateCell.addEventListener("click", () => {
+          const prevSelected = document.querySelector(".day.selected");
+          if (prevSelected) {
+            prevSelected.classList.remove("selected");
+          }
 
-          dateCell.classList.add("selected");
-          // 선택한 날짜를 Date 객체로 변환
-          const selectedDate = new Date(currentYear, currentMonth, parseInt(dateCell.textContent));
+            dateCell.classList.add("selected");
+            // 선택한 날짜를 Date 객체로 변환
+            const selectedDate = new Date(currentYear, currentMonth, parseInt(dateCell.textContent));
 
-          // 오프셋 보정  , 안하면 UTC 기준 
-          selectedDate.setMinutes(selectedDate.getMinutes() - selectedDate.getTimezoneOffset());
+            // 오프셋 보정  , 안하면 UTC 기준 
+            selectedDate.setMinutes(selectedDate.getMinutes() - selectedDate.getTimezoneOffset());
 
-          //  최신추가
-          selectedDateStr = selectedDate.toISOString().split("T")[0];  // 전역 저장
+            //  최신추가
+            selectedDateStr = selectedDate.toISOString().split("T")[0];  // 전역 저장
 
-          //6/18:6:40
-// 선택 날짜 표시
-document.getElementById("selectDate").textContent = `선택한 날짜: ${selectedDateStr}`;
-document.getElementById("selectDate").classList.remove("d-none");
+            //6/18:6:40
+            // 선택 날짜 표시
+            document.getElementById("selectDate").textContent = `선택한 날짜: ${selectedDateStr}`;
+            document.getElementById("selectDate").classList.remove("d-none");
 
-// 달력 닫기
-// document.querySelector(".calendar").classList.add("d-none");
-// document.getElementById("toggleCalendar").textContent = "날짜 다시 선택";
-// isCalendarVisible = false;
-// 달력 닫기
-document.querySelector(".calendar").classList.add("d-none");
-const iconEl = document.getElementById("toggleCalendar");  // ✅ i 태그
-iconEl.classList.remove("bi-chevron-up");
-iconEl.classList.add("bi-chevron-down");
-isCalendarVisible = false;
-
-
+            // 달력 닫기
+            // document.querySelector(".calendar").classList.add("d-none");
+            // document.getElementById("toggleCalendar").textContent = "날짜 다시 선택";
+            // isCalendarVisible = false;
+            // 달력 닫기
+            document.querySelector(".calendar").classList.add("d-none");
+            const iconEl = document.getElementById("toggleCalendar");  // ✅ i 태그
+            iconEl.classList.remove("bi-chevron-up");
+            iconEl.classList.add("bi-chevron-down");
+            isCalendarVisible = false;
 
 
-          // fetch로 서버 전송
-          fetch("/api/job/reserve/student/clickedDate", {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-              date: selectedDate.toISOString().split("T")[0]
+
+
+            // fetch로 서버 전송
+            fetch("/api/job/reserve/student/clickedDate", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json"
+              },
+              body: JSON.stringify({
+                date: selectedDate.toISOString().split("T")[0],
+                roomId: roomId 
+              })
             })
-          })
-          .then(response => response.json())
-          .then(data => {
-            console.log("서버 응답:", data);
-            renderReservedTimes(data); // 받은 시간으로 화면 반영
+            .then(response => response.json())
+            .then(data => {
+              console.log("서버 응답:", data);
+              renderReservedTimes(data); // 받은 시간으로 화면 반영
 
+            })
+            .catch(error => {
+              console.error("에러 발생:", error);
+            });
           })
-          .catch(error => {
-            console.error("에러 발생:", error);
-          });
-        })
-    }
+      }
           
-
+      const urlParam = new URL(window.location.href).searchParams;
+      const roomId = urlParam.get("roomId");
                   // 시간 렌더링
         function renderReservedTimes(reservedTimes) {
           const allSlots = document.querySelectorAll(".time-slot");
@@ -382,16 +436,15 @@ isCalendarVisible = false;
 
       if (selectedTimes.length === 0) {
         alert("시간을 선택해주세요.");
-        return;
+        
       }
 
-      const roomId = 1;  // 필요 시 동적으로 가져올 수 있음
       const payload = {
         date: selectedDateStr,
-        times: selectedTimes
+        times: selectedTimes,
+        roomId : roomId
       };
           
-
 
       fetch("/api/job/reserve/student/submit", {
         method: "POST",
@@ -406,7 +459,7 @@ isCalendarVisible = false;
       .then(res => res.json())
       .then(data => {
         // alert("예약 완료!");
-        console.log("예약 응답:", data);
+        console.log("예약 응답:", data);            
       })
       .catch(error => {
         console.error("예약 실패:", error);
@@ -416,6 +469,7 @@ isCalendarVisible = false;
 
 
       window.addEventListener("DOMContentLoaded", () => {
+         kakao(); // 실제로 호출되도록!
         const monthYearEl = document.getElementById("monthYear");
         const calendarDatesEl = document.getElementById("calendarDates");
 
@@ -439,11 +493,24 @@ isCalendarVisible = false;
           renderCalendar(currentYear, currentMonth, monthYearEl, calendarDatesEl);
         });
 
-        // 예약 정보 전달
-        document.getElementById("submitReservation").addEventListener("click", submitReservation);
+        // 예약 정보 전달 - 원본 9:50
+        // document.getElementById("submitReservation").addEventListener("click", submitReservation);
+// 외부 버튼은 모달만 띄우고
+document.getElementById("submitReservation").addEventListener("click", showReservationModal);
 
-        // document.getElementById("toggleCalendar").addEventListener("click", toggleCalendarVisibility);
-          // ✅ remove → add로 안전하게 한 번만 등록
+// 모달 내부 버튼이 진짜 예약 처리
+document.getElementById("confirmReservation").addEventListener("click", () => {
+  // 1. DB에 요청은 날림
+  submitReservation();  // return 없이 그냥 호출
+
+  // 2. 모달1 닫고
+  const confirmModal = bootstrap.Modal.getInstance(document.getElementById("confirmModal"));
+  confirmModal.hide();
+
+  // 3. 모달2 바로 띄움 (성공 여부 상관없이)
+  const resultModal = new bootstrap.Modal(document.getElementById("resultModal"));
+  resultModal.show();
+});
 
 
   const toggleRow = document.getElementById("calendarToggleRow");
@@ -454,6 +521,14 @@ toggleRow.addEventListener("click", toggleCalendarVisibility);
   // toggleIcon.removeEventListener("click", toggleCalendarVisibility); // 혹시 이전에 걸려 있었다면 제거
   // toggleIcon.addEventListener("click", toggleCalendarVisibility);   // 새로 등록
   document.getElementById("submitReservation").addEventListener("click", showReservationModal);
+
+  // 예약 확인버튼 클릭시 
+  document.getElementById("goToReservationPage").addEventListener("click", () => {
+  window.location.href = "/job/reserve/student/myPage";
+});
+ 
+
+
       });
 
 
@@ -503,14 +578,14 @@ toggleRow.addEventListener("click", toggleCalendarVisibility);
                                 <h2>한국외대 도서관 1층 로비</h2>
                                 <p class="text-muted"><i class="bi bi-geo-alt-fill"></i>서울 동대문구</p>
 
-<div class="alert alert-light border d-flex align-items-start" style="background-color: #f9f9f9;">
-  <i class="bi bi-exclamation-circle-fill text-danger me-2" style="font-size: 1.2rem;"></i>
-  <div>
-    <strong class="text-danger">예약 유의사항 안내</strong><br>
-    무단 예약 또는 예약 후 미사용 시 향후 예약이 제한될 수 있습니다.<br>
-    강의실은 등록된 사용자 본인만 사용 가능하며, 타인에게 양도할 수 없습니다.
-  </div>
-</div>                                
+                                            <div class="alert alert-light border d-flex align-items-start" style="background-color: #f9f9f9;">
+                                              <i class="bi bi-exclamation-circle-fill text-danger me-2" style="font-size: 1.2rem;"></i>
+                                              <div>
+                                                <strong class="text-danger">예약 유의사항 안내</strong><br>
+                                                무단 예약 또는 예약 후 미사용 시 향후 예약이 제한될 수 있습니다.<br>
+                                                강의실은 등록된 사용자 본인만 사용 가능하며, 타인에게 양도할 수 없습니다.
+                                              </div>
+                                            </div>                                
 
                                 <!--  -->
                                         <!-- 공간 정보 -->
@@ -550,6 +625,17 @@ toggleRow.addEventListener("click", toggleCalendarVisibility);
                                             
 
                                         </ul>
+
+                        <div class="row mx-auto">
+                          <div class="col">
+                          <!-- 지도 -->
+                            <div class="section-title">위치</div>
+                            <div id="map" style=" width: 100%; height: 300px;"></div>
+
+                            <input type="hidden" id="buildingAddress" th:value="${jobBuildingDto.address}" />
+
+                          </div>                
+                        </div>                                        
 
 
                                 <!--  -->
@@ -621,14 +707,8 @@ toggleRow.addEventListener("click", toggleCalendarVisibility);
 
 
 
-                        <!-- 지도 -->
-                        <div class="section-title">위치</div>
-                        <div style="height:300px; background:#eee;">(지도 API)</div>
 
-
-
-                        </div>                
-
+                        </div>
 
 
             </div>
@@ -658,13 +738,32 @@ toggleRow.addEventListener("click", toggleCalendarVisibility);
   </div>
 </div>
 
+<!-- #2 모달 -->
+ <!-- 예약 완료 결과 모달 -->
+<div class="modal fade" id="resultModal" tabindex="-1" aria-labelledby="resultModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="resultModalLabel">예약 완료</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
+      </div>
+      <div class="modal-body">
+        예약이 정상적으로 완료되었습니다.<br>예약 내역을 확인하시겠습니까?
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" id="goToReservationPage">확인</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 
         <!-- Footer -->
         <div th:replace="~{common/studentFooter::studentFooter}"></div>
     </div>
 
 
-
+    <script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=f068db46b7449bfe324a6b08406c77b3"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
             integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
             crossorigin="anonymous"></script>

@@ -3,6 +3,7 @@ package com.choongang.univ.hospital.exrelation.service;
 import com.choongang.univ.hospital.dto.HospPtDetailDto;
 import com.choongang.univ.hospital.dto.HospPtDto;
 import com.choongang.univ.hospital.dto.HospPtWithStudentDto;
+import com.choongang.univ.hospital.dto.HospResWithStudentDto;
 import com.choongang.univ.hospital.exrelation.mapper.HospExRelSqlMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -42,6 +43,12 @@ public class HospExRelServiceImpl implements  HospExRelService{
     public List<HospPtDetailDto> getPersonalSequence(String dateString) {
         LocalDate date = LocalDate.parse(dateString);
         return hospExRelSqlMapper.selectPersonalSequence(date);
+    }
+
+    @Override
+    public List<HospResWithStudentDto> getReservationList(String dateString) {
+        LocalDate date = LocalDate.parse(dateString);
+        return hospExRelSqlMapper.selectReservationList(date);
     }
 
     @Override

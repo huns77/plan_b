@@ -50,8 +50,11 @@ public class JobReserveStudentController {
         return "job/reserve/student/reservePage";
     }
     
-
-
+    @RequestMapping("myPage")
+    public String myPage(){
+        return "job/reserve/student/myPage";
+    }
+    
 
     // 예약 등록 페이지  - test용도
     @RequestMapping("bookingPage")
@@ -59,7 +62,10 @@ public class JobReserveStudentController {
         return "job/reserve/student/bookingPage";
     }
 
-
+    @RequestMapping("reserveSurvey")
+    public String reserveSurvey(){
+        return "job/reserve/student/reserveSurvey"; 
+    }
 
 
 }
