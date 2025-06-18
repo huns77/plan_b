@@ -52,4 +52,11 @@ public interface ResidenceConvenienceSqlMapper {
     public List<ResidenceConvenienceDto> getConveniencesByCategory(int categoryId);
 
     public double getAverageRateByConvenienceId(int id);
+
+    public List<ResidenceConvenienceDto> getAllConveniences();
+
+    public void deleteConvenience(int id);
+
+    public void updateConvenience(ResidenceConvenienceDto dto);
+
 }

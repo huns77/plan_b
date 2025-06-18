@@ -28,6 +28,12 @@ public class BarrierfreeRentalAdminRestController {
         }    
     }
 
+    // 연체 여부 판단 및 누적 제재 횟수 응답
+    // @RequestMapping("/checkPenalty")
+    // public Map<String, Object> checkPenalty(@RequestParam("rentalId") int rentalId) {
+    //     return barrierfreeRentalService.checkPenaltyStatus(rentalId);
+    // }
+
 
 
 }

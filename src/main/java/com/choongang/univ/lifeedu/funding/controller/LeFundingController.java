@@ -14,10 +14,11 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.choongang.univ.lifeedu.edu.dto.LeStudentDto;
 import com.choongang.univ.lifeedu.funding.dto.LeFundingDto;
 import com.choongang.univ.lifeedu.funding.dto.LeFundingParticipantDto;
 import com.choongang.univ.lifeedu.funding.service.LeFundingCommentService;
-
+import com.choongang.univ.lifeedu.funding.service.LeFundingMyPageService;
 import com.choongang.univ.lifeedu.funding.service.LeFundingNewsService;
 import com.choongang.univ.lifeedu.funding.service.LeFundingParticipantService;
 import com.choongang.univ.lifeedu.funding.service.LeFundingQnaService;
@@ -40,6 +41,8 @@ public class LeFundingController {
     private LeFundingCommentService leFundingCommentService;
     @Autowired
     private LeFundingQnaService leFundingQnaService;
+    @Autowired
+    private LeFundingMyPageService leFundingMyPageService;
 
 
     @RequestMapping("/funding")
@@ -49,14 +52,23 @@ public class LeFundingController {
 
     // 0. 메인 페이지 - 최근, 인기, 오픈예정 모두 포함 (경로: /funding/fundingMain)
     @RequestMapping("/funding/fundingMain")
-    public String showFundingMain(Model model) {
-    List<Map<String, Object>> recentList = leFundingService.getRecentFundingList();
-    List<Map<String, Object>> popularList = leFundingService.getTop3PopularFunding();
-    List<Map<String, Object>> upcomingList = leFundingService.getUpcomingFundingList();
-
-    model.addAttribute("recentList", recentList);
-    model.addAttribute("popularList", popularList);
-    model.addAttribute("upcomingList", upcomingList);
+    public String showFundingMain(Model model, HttpSession session) {
+        ExRelationDto exRelationDto = (ExRelationDto) session.getAttribute("exRelationLoginInfo");
+        if (exRelationDto == null) {
+        return "portal/auth/login/exRelationLoginPage";  // 로그인 안 되어 있으면 로그인 페이지로 이동
+         }
+         
+        int relationId = exRelationDto.getId();
+        LeStudentDto studentInfo = leFundingMyPageService.getStudentByRelationId(relationId);
+        model.addAttribute("sessionLeStudentDto", studentInfo);  // ✔ sidebar에서 사용하는 변수로 등록
+        
+        List<Map<String, Object>> recentList = leFundingService.getRecentFundingList();
+        List<Map<String, Object>> popularList = leFundingService.getTop3PopularFunding();
+        List<Map<String, Object>> upcomingList = leFundingService.getUpcomingFundingList();
+        model.addAttribute("recentList", recentList);
+        model.addAttribute("popularList", popularList);
+        model.addAttribute("upcomingList", upcomingList);
+    
 
     return "lifeedu/funding/fundingMain";  // ← 이 html에서 세 리스트를 탭이나 구역별로 출력
 }
@@ -88,6 +100,8 @@ public class LeFundingController {
     // 펀딩 상세
     @RequestMapping("/funding/detail/{fundingId}")
     public String showFundingDetail(@PathVariable("fundingId") int fundingId, Model model, HttpSession session) {
+        ExRelationDto exRelationDto = (ExRelationDto) session.getAttribute("exRelationLoginInfo");
+
         LeFundingDto funding = leFundingService.getFundingDetailById(fundingId);
         int participantCount = leFundingService.getParticipantCountByFundingId(fundingId);
         String studentName = leFundingService.getStudentNameByFundingId(fundingId);
@@ -101,6 +115,11 @@ public class LeFundingController {
         List<Map<String, Object>> commentList = leFundingCommentService.getFundingComments(fundingId);
         // Q&A 리스트
         List<Map<String, Object>> qnaList = leFundingQnaService.getQnaListByFundingId(fundingId);
+
+        int relationId = exRelationDto.getId();
+        LeStudentDto studentInfo = leFundingMyPageService.getStudentByRelationId(relationId);
+        model.addAttribute("sessionLeStudentDto", studentInfo);  // ✔ sidebar에서 사용하는 변수로 등록
+
 
         // 펀딩 참여 여부 확인
         ExRelationDto loginInfo = (ExRelationDto) session.getAttribute("exRelationLoginInfo");
@@ -130,6 +149,8 @@ public class LeFundingController {
     if (keyword != null && !keyword.trim().isEmpty()) {
         fundingList = leFundingService.getFundingListByKeyword(keyword);
     }
+    
+
 
     model.addAttribute("fundingList", fundingList);
     return "lifeedu/funding/fundingSearch";
@@ -168,7 +189,7 @@ public class LeFundingController {
             return "portal/auth/login/exRelationLoginPage";
         }
 
-        leFundingDto.setStatus("SUBMITTED");
+        leFundingDto.setStatus("APPROVED");
         leFundingDto.setCreatedAt(LocalDateTime.now());
 
         leFundingService.writeFunding(leFundingDto, thumbnailFile, images);
