@@ -56,15 +56,33 @@
         }
 
         .table-content-wrapper .col {
-            max-width: 150px;  /* col 너비 제한 (원하는 크기로 조정) */
-            overflow: hidden;  /* 넘치는 내용 숨김 처리 */
+            /* col 너비 제한 (원하는 크기로 조정) */
+            min-width: 100px;
+            /* 넘치는 내용 숨김 처리 */
+            overflow: hidden;
         }
+
+
 
         .table-header-width .col {
-            max-width: 150px;
+            min-width: 100px;
         }
 
+
     </style>
+    <script>
+        function moveApplicationDetailPage(applicationId){
+            console.log(applicationId);
+            fetch(`/api/job/career/company/changeApplicationIsRead?applicationId=${applicationId}`)
+                .then(response => response.json())
+                .then(json => {
+                    console.log(json);
+                });
+
+            location.href = `/job/career/company/companyApplictionDetailPage?applicationId=${applicationId}`;
+        }
+    </script>
+
 </head>
 <body>
     <div class="container-fluid d-flex flex-column min-vh-100" style="width: 1440px; margin: 0 auto;">
@@ -75,9 +93,29 @@
                 <div th:replace="~{job/career/common/externalCompanySideBar::jobCompanySideBar}"></div>
             </div>
             <div class="col-10 p-4">
-                <div class="row mb-4">
+                <div class="row mb-2">
                     <div class="col">
                         <span class="fw-bold font-2">지원자 관리</span>
+                    </div>
+                </div>
+
+                <div class="row mb-4">
+                    <div class="col">
+                        <div class="row">
+                            <div class="col"></div>
+                            <div class="col"></div>
+                            <div class="col"></div>
+                            <div class="col"></div>
+                            <div class="col"></div>
+                            <div class="col">
+                                <!-- 카테고리 찾기 -->
+                                <select class="form-select rounded-0">
+                                    <option value="지원상태">지원상태</option>
+                                    <option value="N">미열람</option>
+                                    <option value="Y">열람</option>
+                                </select>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
@@ -87,13 +125,13 @@
                     <div class="col">
 
                         <div class="row gx-0 pb-3 border-bottom border-dark sticky-header table-header-width">
-                            <div class="col-1 text-center px-0">
+                            <div class="col-1 text-center px-0" style="max-width: 80px;">
                                 <span class="fw-bold">번호</span>
                             </div>
                             <div class="col text-center">
-                                <span class="fw-bold">지원자 성명</span>
+                                <span class="fw-bold">지원자성명</span>
                             </div>
-                            <div class="col text-center">
+                            <div class="col text-center" style="min-width: 200px;">
                                 <span class="fw-bold">공고 제목</span>
                             </div>
                             <div class="col text-center">
@@ -103,7 +141,7 @@
                                 <span class="fw-bold">지원일자</span>
                             </div>
                             <div class="col text-center">
-                                <span class="fw-bold">희망연봉</span>
+                                <span class="fw-bold">공고연봉</span>
                             </div>
                             <div class="col text-center">
                                 <span class="fw-bold">지원직무</span>
@@ -114,43 +152,56 @@
                             <div class="col text-center">
                                 <span class="fw-bold">지원상태</span>
                             </div>
-                            <div class="col text-center">
+                            <div class="col text-center" style="max-width: 50px;">
                                 <span class="fw-bold">조회</span>
                             </div>
                         </div>
 
 
-                        <div class="scrollable-row">
-                            <div class="row gx-0 py-2 align-items-center border-bottom table-content-wrapper">
-                                <div class="col-1 text-center px-0">
-                                    <span class="text-overflow">sddGdfsgsrdgtyseryerayhgyjhgkfujyhkuyhkiuyr</span>
+                        <div class="scrollable-row" th:if="${dataList}">
+                            <div class="row gx-0 py-2 align-items-center border-bottom table-content-wrapper" th:each="data : ${dataList}">
+                                <div class="col-1 text-center px-0" style="max-width: 80px;">
+                                    <span class="text-overflow" th:text="${data.id}"></span>
                                 </div>
                                 <div class="col text-center">
-                                    <span class="text-overflow">sddGdfsgsrdgtyseryerayhgyjhgkfujyhkuyhkiuyr</span>
+                                    <span class="text-overflow" th:text="${data.person_name}"></span>
+                                </div>
+                                <div class="col text-center" style="min-width: 200px;">
+                                    <span class="text-overflow" th:text="${data.recruitment_title}"></span>
                                 </div>
                                 <div class="col text-center">
-                                    <span class="text-overflow">sddGdfsgsrdgtyseryerayhgyjhgkfujyhkuyhkiuyr</span>
+                                    <span class="text-overflow" th:text="${data.birth}"></span>
                                 </div>
                                 <div class="col text-center">
-                                    <span class="text-overflow">sddGdfsgsrdgtyseryerayhgyjhgkfujyhkuyhkiuyr</span>
+                                    <span class="text-overflow" th:text="${data.created_at}"></span>
+                                </div>
+                                <!-- 희망연봉 -->
+                                <div class="col text-center">
+                                    <span class="text-overflow" th:text="${data.salary_info}"></span>
                                 </div>
                                 <div class="col text-center">
-                                    <span class="text-overflow">sddGdfsgsrdgtyseryerayhgyjhgkfujyhkuyhkiuyr</span>
+                                    <span class="text-overflow" th:text="${data.major_cate_name + ' > ' + data.middle_cate_name}"></span>
                                 </div>
                                 <div class="col text-center">
-                                    <span class="text-overflow">sddGdfsgsrdgtyseryerayhgyjhgkfujyhkuyhkiuyr</span>
+                                    <span class="text-overflow" th:if="${data.isRead == 'Y'}" th:text="열람"></span>
+                                    <span class="text-overflow text-danger" th:if="${data.isRead == 'N'}" th:text="미열람"></span>
                                 </div>
                                 <div class="col text-center">
-                                    <span class="text-overflow">sddGdfsgsrdgtyseryerayhgyjhgkfujyhkuyhkiuyr</span>
+                                    <span class="text-overflow" th:text="${data.apply_result_status}"></span> <!-- 지원상태 -->
                                 </div>
-                                <div class="col text-center">
-                                    <span class="text-overflow">sddGdfsgsrdgtyseryerayhgyjhgkfujyhkuyhkiuyr</span>
-                                </div>
-                                <div class="col text-center">
-                                    <span class="text-overflow">sddGdfsgsrdgtyseryerayhgyjhgkfujyhkuyhkiuyr</span>
+                                <div class="col text-center" style="max-width: 50px;">
+                                    <span class="btn btn-dark rounded-0 text-overflow" th:onclick="'moveApplicationDetailPage(' + ${data.id} + ')'">조회</span>
                                 </div>
                             </div>
                             <!-- 반복될 부분 추가 가능 -->
+                        </div>
+
+                        <div class="scrollable-row" th:unless="${dataList}">
+                            <div class="row gx-0 py-2 align-items-center border-bottom table-content-wrapper" th:each="data : ${dataList}">
+                                <div class="col-1 text-center px-0">
+                                    <span>회사에 지원한 지원자가 없습니다.</span>
+                                </div>
+                            </div>
                         </div>
 
                     </div>

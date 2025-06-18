@@ -49,4 +49,23 @@ public interface IspApplicationSqlMapper {
     // studentApplicationId로 어학 보여주기(리스트)
     public List<IspLanguageDto> getLanguageListByStudentApplicationId(@Param("studentApplicationId") int studentApplicationId);
 
+
+    // 중복신청 방지용
+    public int countApplicationsByStudentIdAndRecruitId(@Param("studentId") int studentId, @Param("recruitId") int recruitId);
+
+    // 신청서 삭제
+    public void deleteStudentApplicationByStudentApplicationId(@Param("studentApplicationId") int studentApplicationId);
+
+
+    // 자격증 삭제(수정 시 날리기)
+    public void deleteCertiByStudentApplicationId(@Param("studentApplicationId") int studentApplicationId);
+
+    // 어학 삭제(수정 시 날리기)
+    public void deleteLangByStudentApplicationId(@Param("studentApplicationId") int studentApplicationId);
+
+    // 신청서 수정(기본정보)
+    public void updateStudentApplicationByStudentApplicationId(IspStudentApplicationDto ispStudentApplicationDto);
+
+
+
 }

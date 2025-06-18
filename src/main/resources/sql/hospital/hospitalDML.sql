@@ -11,19 +11,9 @@ insert into hosp_res_time (doc_id, date, time)
 values (1, '2025-05-14', '11:00');
 
 insert into hosp_res_time (doc_id, date, time)
-values (2, '2025-05-14', '10:00');
-insert into hosp_res_time (doc_id, date, time)
-values (2, '2025-05-14', '11:00');
-
-insert into hosp_res_time (doc_id, date, time)
 values (1, '2025-06-14', '10:00');
 insert into hosp_res_time (doc_id, date, time)
 values (1, '2025-06-14', '11:00');
-
-insert into hosp_res_time (doc_id, date, time)
-values (2, '2025-06-14', '10:00');
-insert into hosp_res_time (doc_id, date, time)
-values (2, '2025-06-14', '11:00');
 
 insert into hosp_res_time (doc_id, date, time)
 values (1, '2025-06-17', '10:00');
@@ -31,34 +21,25 @@ insert into hosp_res_time (doc_id, date, time)
 values (1, '2025-06-17', '11:00');
 
 insert into hosp_res_time (doc_id, date, time)
-values (2, '2025-06-17', '10:00');
+values (1, '2025-06-18', '10:00');
 insert into hosp_res_time (doc_id, date, time)
-values (2, '2025-06-17', '11:00');
+values (1, '2025-06-18', '11:00');
 
-insert into hosp_res_time (doc_id, date, time)
-values (1, '2025-06-16', '10:00');
-insert into hosp_res_time (doc_id, date, time)
-values (1, '2025-06-16', '11:00');
-
-insert into hosp_res_time (doc_id, date, time)
-values (2, '2025-06-18', '10:00');
-insert into hosp_res_time (doc_id, date, time)
-values (2, '2025-06-18', '11:00');
 
 insert into hosp_res (std_id, time_id, comment)
 values (2, 1, '아파1');
 insert into hosp_res (std_id, time_id, comment)
 values (2, 5, '아파2');
 insert into hosp_res (std_id, time_id, comment)
-values (2, 11, '아파6');
+values (2, 8, '아파6');
 
 insert into hosp_res (std_id, time_id, comment)
 values (3, 3, '아파3');
 insert into hosp_res (std_id, time_id, comment)
-values (3, 10, '아파4');
+values (3, 7, '아파4');
 
 insert into hosp_reg (std_id, doc_id, comment)
-values (3, 2, '아파5');
+values (3, 1, '아파5');
 
 # insert into hosp_pt (res_id, is_enter, is_er)
 # values (1, true, false);
@@ -74,27 +55,27 @@ values (3, 2, '아파5');
 # values (1, true, false);
 
 
-insert into hosp_pt (std_id, is_enter, is_er, temp, comment)
-values (1, true, false, 36.5,'아파1');
-insert into hosp_pt (std_id, is_enter, is_er, temp, comment)
-values (2, true, false, 36.6,'아파2');
-insert into hosp_pt (std_id, is_enter, is_er, temp, comment)
-values (3, false, false,36.7, '아파3');
+insert into hosp_pt (std_id, doc_id, is_enter, is_er, temp, comment)
+values (1, 1,true, false, 36.5,'아파1');
+insert into hosp_pt (std_id, doc_id, is_enter, is_er, temp, comment)
+values (2, 1,true, false, 36.6,'아파2');
+insert into hosp_pt (std_id, doc_id, is_enter, is_er, temp, comment)
+values (3, 1,false, false,36.7, '아파3');
 
-insert into hosp_pt (std_id, is_enter, is_er, temp, comment)
-values (4, true, false, 36.8,'아파4');
+insert into hosp_pt (std_id, doc_id, is_enter, is_er, temp, comment)
+values (4, 1,true, false, 36.8,'아파4');
 
-insert into hosp_pt (std_id, is_enter, is_er, temp, comment)
-values (1, true, false, 36.9,'아파5');
+insert into hosp_pt (std_id, doc_id, is_enter, is_er, temp, comment)
+values (1, 1,true, false, 36.9,'아파5');
 
-insert into hosp_pt (std_id, is_enter, is_er, temp, comment)
-values (2, false, false,36.0, '아파6');
+insert into hosp_pt (std_id, doc_id, is_enter, is_er, temp, comment)
+values (2, 1,false, false,36.0, '아파6');
 
-insert into hosp_pt (std_id, is_enter, is_er, temp, comment)
-values (1, false, false,36.1, '아파7');
+insert into hosp_pt (std_id, doc_id, is_enter, is_er, temp, comment)
+values (1, 1,false, false,36.1, '아파7');
 
-insert into hosp_pt (std_id, is_enter, is_er, temp, comment)
-values (4, true, false, 36.2,'아파8');
+insert into hosp_pt (std_id, doc_id, is_enter, is_er, temp, comment)
+values (4, 1,true, false, 36.2,'아파8');
 
 
 
@@ -205,3 +186,7 @@ insert into hosp_medicine (med3_id, name)
 values (2, '약명6');
 insert into hosp_medicine (med3_id, name)
 values (1, '약명7');
+
+#
+# insert into hosp_doc (name, registration_no, gender, birth, comment, specialty, phone, room)
+# values ('화타', '010101-1111111', 'M', '2001-01-01', '안녕하세요 화타입니다', 'surgery', '010-1010-1010', '101호');

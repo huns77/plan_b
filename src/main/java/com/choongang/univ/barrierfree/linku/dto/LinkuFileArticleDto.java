@@ -8,7 +8,7 @@ import lombok.Data;
 public class LinkuFileArticleDto {
     
     private int id;
-    private int linkuArticleId;
+    private int articleId;
     private String linkuImages;
     private LocalDateTime createdAt;
 

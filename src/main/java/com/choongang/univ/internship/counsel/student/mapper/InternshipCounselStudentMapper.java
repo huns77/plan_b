@@ -19,4 +19,5 @@ public interface InternshipCounselStudentMapper {
  public List<InternshipCounselDto> findWaitCounselByAdministratorId(int administratorId);
  public List<InternshipCounselDto> findSuccessCounselByAdministratorId(int administratorId);
  public double findGpa(int studentId);
+ public List<StudentDto> findallStudent();
 }

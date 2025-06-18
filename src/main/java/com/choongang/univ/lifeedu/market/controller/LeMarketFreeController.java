@@ -24,7 +24,7 @@ public class LeMarketFreeController {
     @Autowired
     private LeMarketFreeArticleService articleService;
 
-    // 일반게시글
+    // 자유게시판
     // 게시판 카데고리별 보여주기
     @RequestMapping("mainPage")
     public String market(Model model) {
@@ -56,18 +56,17 @@ public class LeMarketFreeController {
         return "lifeedu/market/readFreePage";
     }
 
-
     @RequestMapping("writeArticlePage")
     public String writeArticlePage(){
         return "lifeedu/market/writeFreePage";
     }
 
     @RequestMapping("writeArticleProcess")
-    public String writeArticleProcess(HttpSession session, @ModelAttribute LeMarketArticleDto params){
-        LeStudentDto sessionStudentDto = (LeStudentDto)session.getAttribute("sessionUserInfo");
-        params.setStudentId(sessionStudentDto.getId());
+    public String writeArticleProcess(HttpSession session, Model model, @ModelAttribute LeMarketArticleDto params){
+        LeStudentDto sessionLeStudentDto = (LeStudentDto)session.getAttribute("leStudentLoginInfo");
+        model.addAttribute("sessionLeStudentDto", sessionLeStudentDto);
 
-        return "redirect:/lifeedu/market/free";
+        return "redirect:/exRelation/lifeEduStudent/market/free";
     }
 
     // 공지게시글 수정,삭제
@@ -82,7 +81,7 @@ public class LeMarketFreeController {
     @RequestMapping("updateFreeProcess")
     public String updateFreeProcess(@ModelAttribute LeMarketArticleDto params){
         articleService.updateArticle(params);
-        return "redirect:/lifeedu/market/readFreePage?id="+params.getId();
+        return "redirect:/exRelation/lifeEduStudent/market/readFreePage?id="+params.getId();
     }
 
     @RequestMapping("deleteArticleProcess")
@@ -95,20 +94,18 @@ public class LeMarketFreeController {
 
     // 일반게시글 댓글
     @RequestMapping("writeCommentProcess")
-    public String writeCommentProcess(HttpSession session, @ModelAttribute LeMarketCommentDto params){
-        LeStudentDto sessionStudentDto = (LeStudentDto)session.getAttribute("sessionUserInfo");
-        params.setStudentId(sessionStudentDto.getId());
-
-        articleService.writeComment(params);
+    public String writeCommentProcess(HttpSession session, Model model, @ModelAttribute LeMarketCommentDto params){
+        LeStudentDto sessionLeStudentDto = (LeStudentDto)session.getAttribute("LeStudentLoginInfo");
+        model.addAttribute("sessionLeStudentDto",sessionLeStudentDto);
         
-        return "redirect:/lifeedu/market/readFreePage?id="+params.getArticleId();
+        return "redirect:/exRelation/lifeEduStudent/market/readNoticePage?id="+params.getArticleId();
     }
     
     @RequestMapping("deleteCommentProcess")
     public String deleteComment(@RequestParam("id") int id){
         LeMarketCommentDto leMarketCommentDto = articleService.findCommentById(id);
         articleService.deleteCommentById(id);
-        return "redirect:/lifeedu/market/readFreePage?id="+leMarketCommentDto.getArticleId();
+        return "redirect:/exRelation/lifeEduStudent/market/readFreePage?id="+leMarketCommentDto.getArticleId();    
     }
 
     @RequestMapping("updateCommentPage")
@@ -125,7 +122,7 @@ public class LeMarketFreeController {
         articleService.updateCommentById(params);
         LeMarketCommentDto commentDto = articleService.findCommentById(params.getId());
         
-        return "redirect:/lifeedu/market/readFreePage?id="+commentDto.getArticleId();
+        return "redirect:/exRelation/lifeEduStudent/market/readFreePage?id="+commentDto.getArticleId();
     }
 
 
