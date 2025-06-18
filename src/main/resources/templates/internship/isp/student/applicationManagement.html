@@ -239,7 +239,9 @@
                                         <span th:text="${#temporals.format(list.createdAt, 'yyyy.MM.dd')}"></span>
                                     </div> -->
                                     <div class="col-auto ms-auto mt-auto">
-                                        <button class="btn btn-primary">수정하기</button>
+                                        <a th:href="|/internship/isp/student/updateApplication?id=${list.id}|" style="color: inherit; text-decoration: none;">
+                                            <button class="btn btn-primary">수정하기</button>
+                                        </a>
                                     </div>
                                     <div class="col-auto mt-auto">
                                         <button class="btn btn-primary" th:onclick="'deleteApplication(' + ${list.id} + ')'">삭제하기</button>
@@ -436,14 +438,19 @@ document.addEventListener('DOMContentLoaded', function () {
         okBtn.parentNode.replaceChild(newBtn, okBtn);
 
         newBtn.addEventListener('click', () => {
+
+            newBtn.blur(); // 포커스 제거
+
             // 모달 닫기
             const instance = bootstrap.Modal.getInstance(modalElement);
             instance.hide();
 
             fetch(`/api/internship/isp/student/deleteApplication?studentApplicationId=${targetApplicationId}`, {
                 method: 'DELETE'
-            }).then(data => {
-                if (data.result === 'success') {
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.result === "success") {
                     // 삭제 완료 모달 띄우기
                     const completeModal = new bootstrap.Modal(document.getElementById('completeModal'));
                     completeModal.show();

@@ -1,6 +1,8 @@
 package com.choongang.univ.job.career.controller;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
@@ -261,6 +263,8 @@ public class JobCareerCompanyController {
                 String applyResultStatus = applyResult; // 기본값은 apply_result 상태 그대로
 
                 // System.out.println(applyResult);
+                String isRead = (String) data.get("is_read");
+                System.out.println(data.get("is_read"));
                 // System.out.println(applyDeadlineObj);
                 // System.out.println(applyResultStatus);
 
@@ -291,9 +295,28 @@ public class JobCareerCompanyController {
 
                 // 결과 상태를 데이터에 추가
                 data.put("apply_result_status", applyResultStatus);
+                data.put("isRead", isRead);
+
+                 // salary_type과 salary 값 처리
+                String salaryType = (String) data.get("salary_type");
+                Integer salary = (Integer) data.get("salary");
+                String salaryInfo = "";
+
+                // 연봉/월급의 경우 salary와 "만원"을 붙여서 출력
+                if ("연봉".equals(salaryType) || "월급".equals(salaryType)) {
+                    if (salary != null) {
+                        salaryInfo = salary + "만원";
+                    }
+                } else {
+                    // 연봉이나 월급이 아닌 경우 salary_type만 출력
+                    salaryInfo = salaryType;
+                }
+
+                // salary_info 값을 데이터에 추가
+                data.put("salary_info", salaryInfo);
             }
         }
-
+        System.out.println(dataList);
         model.addAttribute("dataList", dataList);
         return "job/career/company/companyApplicationListPage";
     }
@@ -304,10 +327,18 @@ public class JobCareerCompanyController {
         Model model,
         @ModelAttribute("exRelationLoginInfo") ExRelationDto exRelationLoginInfo
     ) {
-        System.out.println(applicationId);
+        // System.out.println(applicationId);
         // 지원서 정보 불러오기
         JobCareerApplicationDto applicationDto = jobCareerCompanyService.findApplicationById(applicationId);
         model.addAttribute("applicationDto", applicationDto);
+
+        // createdAt 포맷팅 (yyyy-MM-dd HH:mm:ss)
+        LocalDateTime createdAt = applicationDto.getCreatedAt();
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+        String formattedApplicationCreatedAt = createdAt.format(formatter);
+
+        // 포맷팅된 createdAt을 model에 추가
+        model.addAttribute("formattedApplicationCreatedAt", formattedApplicationCreatedAt);
 
         // 공고 요약용 정보 불러오기
         JobCareerRecruitmentPostingDto recruitmentDto = jobCareerCompanyService.findRecruitmentByApplicationId(applicationId);
@@ -317,14 +348,18 @@ public class JobCareerCompanyController {
         JobCareerEmploymentTypeDto employmentTypeDto = jobCareerCompanyService.findEmploymentTypeById(recruitmentDto.getEmploymentTypeId());
         model.addAttribute("employmentTypeDto", employmentTypeDto);
 
+        // 급해서 아무거나 일단 당겨옴. 잡 카테고리랑 연봉 처리 있는ㄱ ㅓㄹ로  공고 요약용 정보 불러오기
+        Map<String,Object> recruitmentDto2 = jobCareerCompanyService.findRecruitmentPostingById(recruitmentDto.getId());
+        model.addAttribute("recruitmentDto2", recruitmentDto2);
+
         // 지원자 이력서 불러올거
         JobCareerResumeDto jobCareerResumeDto = jobCareerStudentService.findResumeById(applicationDto.getResumeId());
         model.addAttribute("jobCareerResumeDto", jobCareerResumeDto);
-        System.out.println(jobCareerResumeDto);
+        // System.out.println(jobCareerResumeDto);
 
         // 지원자 정보 불러오기
         StudentDto studentDto =  jobCareerStudentService.findStudentInfo(jobCareerResumeDto.getStudentId());
-        System.out.println(studentDto);
+        // System.out.println(studentDto);
         model.addAttribute("studentDto", studentDto);
 
         // 인적사항, 학적 가져올거
@@ -346,8 +381,6 @@ public class JobCareerCompanyController {
 
         // 성적평점
         Map<String,Object> gradeAvg =  jobCareerStudentService.findStudentGradeAVG(studentDto.getId());
-        // System.out.println("gradeAvg " + gradeAvg);
-        // System.out.println("studentLoginInfo.getId() " + studentLoginInfo.getId());
         model.addAttribute("gradeAvg", gradeAvg.get("avg_grade"));
 
         System.out.println(model);

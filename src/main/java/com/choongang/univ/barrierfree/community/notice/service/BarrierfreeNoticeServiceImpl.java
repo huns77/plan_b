@@ -1,29 +1,20 @@
 package com.choongang.univ.barrierfree.community.notice.service;
 
-import java.io.ByteArrayInputStream;
 import java.io.File;
+import java.io.FileOutputStream;
 import java.io.IOException;
-import java.lang.reflect.Member;
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
 import java.util.Date;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
-import org.springframework.web.multipart.MultipartFile;
 
 import com.choongang.univ.barrierfree.community.notice.dto.BarrierfreeNoticeDto;
 import com.choongang.univ.barrierfree.community.notice.dto.NoticeAttachmentDto;
 import com.choongang.univ.barrierfree.community.notice.mapper.BarrierfreeNoticeSqlMapper;
-
-import net.coobird.thumbnailator.Thumbnails;
 
 @Service
 public class BarrierfreeNoticeServiceImpl {
@@ -36,6 +27,9 @@ public class BarrierfreeNoticeServiceImpl {
 
     public void writeNotice(BarrierfreeNoticeDto noticeDto) {
         noticeSqlMapper.createNotice(noticeDto);
+
+        int generatedId = noticeDto.getId();
+        System.out.println("생성된 공지사항 ID: " + generatedId);
     }
 
     // 글 삭제
@@ -71,7 +65,7 @@ public class BarrierfreeNoticeServiceImpl {
 
         return noticeDtoList;
     }
-    
+
     public List<BarrierfreeNoticeDto> getTopNotices() {
         List<BarrierfreeNoticeDto> topNotices = noticeSqlMapper.findTopNotices();
         return topNotices;
@@ -84,51 +78,47 @@ public class BarrierfreeNoticeServiceImpl {
 
     /////////////////////// wqweqweqweqwe//////////////////qweqweqwe////////////////////////
 
-    public void registerNoticeWithAttachments(BarrierfreeNoticeDto noticeDto, List<MultipartFile> files)
-            throws IOException {
-        noticeSqlMapper.insertNotice(noticeDto); // 글 저장 → id 생성됨
+    // 파일 저장 폴더 생성 및 파일명 설정
+    public String makeFileLocation(byte[] buffer, String originalFilename) {
+        // 파일 저장 위치 경로 (카테고리 번호별로 폴더 생성)
+        String fileDirPathString = fileRootPath + "/notice/";
 
-        for (MultipartFile file : files) {
-            if (!file.isEmpty()) {
-                String savedFileName = saveFile(file.getBytes(), file.getOriginalFilename(), noticeDto.getId());
-                String relativePath = "notice/" + noticeDto.getId() + "/" + savedFileName;
-
-                // 첨부파일 DTO 생성 및 insert
-                NoticeAttachmentDto attachDto = new NoticeAttachmentDto();
-                attachDto.setNoticeId(noticeDto.getId());
-                attachDto.setFilePath(relativePath);
-                attachDto.setFileName(file.getOriginalFilename());
-
-                noticeSqlMapper.insertNoticeAttachment(attachDto);
-            }
+        File fileDirPath = new File(fileDirPathString);
+        if (!fileDirPath.exists()) {
+            fileDirPath.mkdirs(); // 폴더가 없으면 생성
         }
-    }
 
-    private String saveFile(byte[] buffer, String originalFilename, int noticeId) {
-        String dirPath = fileRootPath + "/notice/" + noticeId + "/";
-        File dir = new File(dirPath);
-        if (!dir.exists())
-            dir.mkdirs();
-
-        SimpleDateFormat sdf = new SimpleDateFormat("yyyy_MM_dd");
-        String date = sdf.format(new Date());
+        // 파일명 생성 (예: 2025_06_12_93d320ab-e2d7-47d8-8749-cc4a2802c8c8_1749698591131.png)
+        SimpleDateFormat simpleDateFormat = new SimpleDateFormat("yyyy_MM_dd");
+        String fileNameByDate = simpleDateFormat.format(new Date());
 
         String uuid = UUID.randomUUID().toString();
-        long time = System.currentTimeMillis();
-        String ext = originalFilename.substring(originalFilename.lastIndexOf("."));
-        String fileName = date + "_" + uuid + "_" + time + ext;
+        long currentTime = System.currentTimeMillis();
+        String fileNameByUUIDAndTime = uuid + "_" + currentTime;
 
-        try (ByteArrayInputStream in = new ByteArrayInputStream(buffer)) {
-            Thumbnails.of(in).scale(1.0).toFile(dirPath + fileName);
+        String fileName = fileNameByDate + "_" + fileNameByUUIDAndTime;
+        String ext = originalFilename.substring(originalFilename.lastIndexOf("."));
+        fileName += ext;
+
+        // 파일 저장
+        File outputFile = new File(fileDirPathString + fileName);
+        try (FileOutputStream fos = new FileOutputStream(outputFile)) {
+            fos.write(buffer); // 파일 데이터 쓰기
+            fos.flush();
         } catch (IOException e) {
             e.printStackTrace();
         }
 
-        return fileName;
+        System.out.println("📂 저장 위치: " + fileDirPathString + fileName);
+        return fileName; // 저장된 파일명 반환
     }
 
     public List<NoticeAttachmentDto> getAttachmentsByNoticeId(int noticeId) {
         return noticeSqlMapper.selectAttachmentsByNoticeId(noticeId);
+    }
+
+    public void saveAttachment(NoticeAttachmentDto attachmentDto) {
+        noticeSqlMapper.insertNoticeAttachment(attachmentDto); // 매퍼 호출
     }
 
 }

@@ -1,6 +1,7 @@
 package com.choongang.univ.internship.group.recruit.mapper;
 
 import java.util.List;
+import java.util.Map;
 
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -28,6 +29,9 @@ public interface GroupMemberSqlMapper {
 
     // 해당 멤버가 어떤 그룹들에 들어가 있음?
     public List<GroupDto> findGroupsByStudentId(int studentId);
+
+    //멤버 가져와
+    public List<Map<String, Object>> findMembersByGroupId(int groupId);
 
 
 }
