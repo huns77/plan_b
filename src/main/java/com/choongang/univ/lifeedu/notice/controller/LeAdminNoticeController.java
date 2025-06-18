@@ -109,22 +109,22 @@ public class LeAdminNoticeController {
     }
 
     // 댓글 작성.. - 학생, 관리자
-    @RequestMapping("writeNoticeCommentProcess")
-    public String writeNoticeComment(@ModelAttribute LeNoticeCommentDto params) {
+    // @RequestMapping("writeNoticeCommentProcess")
+    // public String writeNoticeComment(@ModelAttribute LeNoticeCommentDto params) {
         
-        leAdminNoticeService.writeNoticeComment(params);
+    //     leAdminNoticeService.writeNoticeComment(params);
         
-        return "lifeedu/notice/admin/adminReadNoticePage";
-    }
+    //     return "lifeedu/notice/admin/adminReadNoticePage";
+    // }
 
     // 댓글 삭제.. - 작성자(학생), 관리자
-    @RequestMapping("deleteNoticeComment")
-    public String deleteNoticeComment(@RequestParam("id")int id) {
+    // @RequestMapping("deleteNoticeComment")
+    // public String deleteNoticeComment(@RequestParam("id")int id) {
 
-        leAdminNoticeService.deleteNoticeComment(id);
+    //     leAdminNoticeService.deleteNoticeComment(id);
 
-        return "redirect:/admin/lifeEduStudent/adminReadNotice";
-    }
+    //     return "redirect:/admin/lifeEduStudent/adminReadNotice";
+    // }
 
     // // 모든 댓글 삭제 - 관리자
     // @RequestMapping("deleteNoticeCommentEvery")
@@ -136,12 +136,12 @@ public class LeAdminNoticeController {
     // }
     
     // 댓글 수정 - 작성자(학생), 관리자
-    @RequestMapping("updateNoticeComment")
-    public String updateNoticeComment(@ModelAttribute LeNoticeCommentDto params) {
+    // @RequestMapping("updateNoticeComment")
+    // public String updateNoticeComment(@ModelAttribute LeNoticeCommentDto params) {
         
-        leAdminNoticeService.updateNoticeComment(params);
+    //     leAdminNoticeService.updateNoticeComment(params);
 
-        return "redirect:/admin/lifeEduStudent/adminReadNotice?id=" + params.getId();
-    }
+    //     return "redirect:/admin/lifeEduStudent/adminReadNotice?id=" + params.getId();
+    // }
 
 }

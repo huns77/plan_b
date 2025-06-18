@@ -23,23 +23,23 @@ public class LeAdminNoticeService {
         leNoticeMapper.updateLeNotice(leNoticeDto);
     }
 
-    // 댓글 작성
-    public void writeNoticeComment(LeNoticeCommentDto leNoticeCommentDto) {
-        leNoticeMapper.createNoticeComment(leNoticeCommentDto);
-    }
+    // // 댓글 작성
+    // public void writeNoticeComment(LeNoticeCommentDto leNoticeCommentDto) {
+    //     leNoticeMapper.createNoticeComment(leNoticeCommentDto);
+    // }
 
-    // 댓글 전부 삭제
-    public void deleteNoticeCommentEvery(int id) {
-        leNoticeMapper.deleteLeNoticeCommentEveryId(id);
-    }
+    // // 댓글 전부 삭제
+    // public void deleteNoticeCommentEvery(int id) {
+    //     leNoticeMapper.deleteLeNoticeCommentEveryId(id);
+    // }
 
-    // 댓글 삭제
-    public void deleteNoticeComment(int id) {
-        leNoticeMapper.deleteLeNoticeById(id);
-    }
+    // // 댓글 삭제
+    // public void deleteNoticeComment(int id) {
+    //     leNoticeMapper.deleteLeNoticeById(id);
+    // }
 
-    // 댓글 수정
-    public void updateNoticeComment(LeNoticeCommentDto leNoticeCommentDto) {
-        leNoticeMapper.updateLeNoticeComment(leNoticeCommentDto);
-    }
+    // // 댓글 수정
+    // public void updateNoticeComment(LeNoticeCommentDto leNoticeCommentDto) {
+    //     leNoticeMapper.updateLeNoticeComment(leNoticeCommentDto);
+    // }
 }

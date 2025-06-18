@@ -1,6 +1,7 @@
 package com.choongang.univ.lifeedu.notice.mapper;
 
 import java.util.List;
+import java.util.Map;
 
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -28,7 +29,8 @@ public interface LeNoticeMapper {
     public void updateLeNotice(LeNoticeDto leNoticeDto);
 
     // 댓글 조회
-    public List<LeNoticeCommentDto> findNoticeCommentListByNoticeId(int noticeId);
+    public List<Map<String, Object>> findNoticeCommentListByNoticeId(@Param("noticeId") int noticeId);
+    // public List<Map<String, Object>> findNoticeCommentListWithStudentName(int noticeId);
     // 댓글 작성
     public void createNoticeComment(LeNoticeCommentDto leNoticeCommentDto);
     // 댓글 수정

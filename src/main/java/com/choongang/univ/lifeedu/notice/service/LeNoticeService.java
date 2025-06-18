@@ -63,30 +63,38 @@ public class LeNoticeService {
         Map<String, Object> map = new HashMap<>();
         LeNoticeDto leNoticeDto = leNoticeMapper.findLeNoticeById(id);
         // 학생 불러와야지
-        List<LeNoticeCommentDto> commentList = leNoticeMapper.findNoticeCommentListByNoticeId(id);
+        // List<Map<String, Object>> commentList = leNoticeMapper.findNoticeCommentListByNoticeId(id);
         // for(LeNoticeCommentDto comment : commentList) {
             
         // }
 
+
         map.put("leNoticeDto", leNoticeDto);
         // 학생 map.put();
-        map.put("commentList", commentList);
+        // map.put("commentList", commentList);
         return map;
     }
 
+    //잠깐 시험
+    public List<Map<String, Object>> commentList(int noticeId){
+        List<Map<String, Object>> commentList = leNoticeMapper.findNoticeCommentListByNoticeId(noticeId);
+        return commentList;
+    }
+
+
     // 댓글 작성
-    public void writeNoticeComment(LeNoticeCommentDto leNoticeCommentDto) {
-        leNoticeMapper.createNoticeComment(leNoticeCommentDto);
-    }
+    // public void writeNoticeComment(LeNoticeCommentDto leNoticeCommentDto) {
+    //     leNoticeMapper.createNoticeComment(leNoticeCommentDto);
+    // }
 
-    // 댓글 삭제
-    public void deleteNoticeComment(int id) {
-        leNoticeMapper.deleteLeNoticeById(id);
-    }
+    // // 댓글 삭제
+    // public void deleteNoticeComment(int id) {
+    //     leNoticeMapper.deleteLeNoticeById(id);
+    // }
 
-    // 댓글 수정
-    public void updateNoticeComment(LeNoticeCommentDto leNoticeCommentDto) {
-        leNoticeMapper.updateLeNoticeComment(leNoticeCommentDto);
-    }
+    // // 댓글 수정
+    // public void updateNoticeComment(LeNoticeCommentDto leNoticeCommentDto) {
+    //     leNoticeMapper.updateLeNoticeComment(leNoticeCommentDto);
+    // }
 
 }
