@@ -50,7 +50,7 @@ public class SeminarExRelationServiceImpl {
         seminarSqlMapper.insertSeminarUpdate(internshipSeminarUpdateDto);
     }
     public boolean getUpdateTemp(int seminarTempId){
-        int count = seminarSqlMapper.getUpdateTemp(seminarTempId);
-        return count == 0; //수정요청 0건일때 true
+        if (seminarTempId == 0) return false; // id가 유효하지 않으면 무시
+        return seminarSqlMapper.getUpdateTemp(seminarTempId) >= 1;
     }
 }
