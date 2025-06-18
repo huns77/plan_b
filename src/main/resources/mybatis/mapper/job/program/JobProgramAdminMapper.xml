@@ -201,10 +201,30 @@
 
 
     <!-- 2. [관리자]프로그램 수정 -->
-    <!-- 프로그램 단건 조회 -->
-    <select id="findProgramByProgramId" resultType="com.choongang.univ.job.program.dto.JobProgramDto">
+    <select id="findProgramById" resultType="com.choongang.univ.job.program.dto.JobProgramDto">
         SELECT * FROM job_program WHERE program_id = #{programId}
     </select>
+
+    <select id="findDepartmentIdsByProgramId" resultType="int">
+        SELECT department_id FROM job_program_target_department WHERE program_id = #{programId}
+    </select>
+
+    <select id="findGradeCodesByProgramId" resultType="int">
+        SELECT status_id FROM job_program_target_grade WHERE program_id = #{programId}
+    </select>
+
+    <select id="findLecturePlansByProgramId" resultType="com.choongang.univ.job.program.dto.JobProgramDailyLecturePlanDto">
+        SELECT * FROM job_program_daily_lecture_plan WHERE program_id = #{programId} ORDER BY lecture_round ASC
+    </select>
+
+
+    <!-- 모집 학과 dropdown 리스트 -->
+    <select id="findAllDepartments" resultType="com.choongang.univ.portal.dto.DepartmentDto">
+        SELECT id AS department_id, name AS department_name
+        FROM department
+    </select>
+
+
 
     <!-- 프로그램 수정 -->
     <update id="updateProgramInfo">
@@ -220,8 +240,7 @@
             run_location = #{runLocation},
             is_department_unlimited = #{isDepartmentUnlimited},
             is_grade_unlimited = #{isGradeUnlimited},
-            is_capacity_unlimited = #{isCapacityUnlimited},
-            recruit_limit_count = #{capacity},
+            recruit_limit_count = #{recruitLimitCount},
             contact_name = #{contactName},
             contact_email = #{contactEmail},
             contact_phone = #{contactPhone},
@@ -229,7 +248,15 @@
         WHERE program_id = #{programId}
     </update>
 
+    <!-- 기존 학년 삭제 -->
+    <delete id="deleteProgramGradesByProgramId">
+        DELETE FROM job_program_target_grade WHERE program_id = #{programId}
+    </delete>
 
+    <!-- 기존 회차 삭제 -->
+    <delete id="deleteLecturePlansByProgramId">
+        DELETE FROM job_program_daily_lecture_plan WHERE program_id = #{programId}
+    </delete>   
 
 
     <!-- 3.[관리자]출석 관리 목록 페이지 -->

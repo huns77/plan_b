@@ -14,6 +14,7 @@ import com.choongang.univ.job.program.dto.JobProgramDailyLecturePlanDto;
 import com.choongang.univ.job.program.dto.JobProgramDetailImageDto;
 import com.choongang.univ.job.program.dto.JobProgramDto;
 import com.choongang.univ.job.program.dto.JobProgramGradeLevelDto;
+import com.choongang.univ.portal.dto.DepartmentDto;
 
 @Mapper
 public interface JobProgramAdminMapper {
@@ -73,8 +74,18 @@ public interface JobProgramAdminMapper {
     
 
     // 2.[관리자]프로그램 수정
-    public JobProgramDto findProgramByProgramId(int programId);
+    // public JobProgramDto findProgramById(int programId);
+    public List<Integer> findDepartmentIdsByProgramId(int programId);
+    public List<Integer> findGradeCodesByProgramId(int programId);
+    public List<JobProgramDailyLecturePlanDto> findLecturePlansByProgramId(int programId);
+    public List<DepartmentDto> findAllDepartments();
     public void updateProgramInfo(JobProgramDto jobProgramDto);
+
+    // 기존 모집 학년 삭제
+    public void deleteProgramGradesByProgramId(@Param("programId") int programId);
+
+    // 기존 회차 정보 삭제
+    public void deleteLecturePlansByProgramId(@Param("programId") int programId);
 
 
 
