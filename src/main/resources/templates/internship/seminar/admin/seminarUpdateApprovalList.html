@@ -180,16 +180,46 @@
             <div class="col content">
                 <div class="row">
                     <div class="col mx-4">
-                        <!-- 제목 -->
-                        <div class="row">
-                            <div class="col mb-4">
-                                <span style="font-size: xx-large;">홈</span>
-                                <hr>
+                        <!-- 내용. row부터잡기 -->
+                        <div class="container my-5">
+                            <div class="row">
+                                <div class="col mx-3">
+                                    <h3 class="mb-4"><i class="bi bi-journal-check"></i> 등록 승인 목록</h3>
+                                </div>
+                                <div class="row">
+                                    <div class="col ps-lg-4">
+                                        <div class="row">
+                                            <div class="col">
+                                                <ul class="nav nav-tabs">
+                                                    <li class="nav-item"><button class="nav-link active navs" onclick="activateTab('approval')" id="tab-approval">수정 대기</button></li>
+                                                    <li class="nav-item"><button class="nav-link navs" onclick="activateTab('approved')" id="tab-approved">삭제 대기</button></li>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col">
+                                                <div class="rounded shadow-sm bg-white pb-1 pt-3">
+                                                    <table class="table align-middle table-hover text-center">
+                                                        <thead class="table-light">
+                                                            <tr>
+                                                            <th style="width: 10%;">요청기관명</th>
+                                                            <th style="width: 20%;">세미나 제목</th>
+                                                            <th style="width: 15%;">요청일</th>
+                                                            <th style="width: 10%">수정 사유</th>
+                                                            <th style="width: 5%;">상태</th>
+                                                            <th style="width: 10%;">처리</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody id="approvalTableBody">
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
-                        <!-- 내용. row부터잡기 -->
-
-                        
                     </div>
                 </div>
 
@@ -210,11 +240,251 @@
 
 </div>
 
+<div class="modal fade" id="updateLogModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-xl">
+    <div class="modal-content rounded-4 shadow">
+<div class="modal-header d-flex justify-content-center align-items-center position-relative">
+        <h5 class="modal-title fw-bold mb-1 pe-5">세미나 수정 내역</h5>
+  <div class="text-center w-50">
+      현재 : 수정 <span id="check">전</span> 내용
+</div>
+    <div class="small text-end">
+      <button class="btn btn-sm btn-outline-primary ms-2" onclick="toggleContent()">
+        수정 <span id="check">후</span> 내용보기
+      </button>
 
+  </div>
+
+  <!-- 닫기 버튼을 오른쪽 끝에 띄움 -->
+  <button type="button" class="btn-close position-absolute end-0 top-0 mt-3 me-3" data-bs-dismiss="modal" aria-label="Close"></button>
+</div>
+
+      <div class="modal-body">
+        <div class="mb-3">
+          <table class="table align-middle"id="modaltable">
+            <thead class="table-light">
+            </thead>
+            <tbody>
+              <tr style="width: 15%;">
+                <th style="width:10%">세미나명</th>
+                <td id="title"></td>
+              </tr>
+              <tr>
+                <th>설명</th>
+                <td id="description"></td>
+              </tr>
+              <tr>
+                <th>모집 기간</th>
+                <td id="recruit"></td>
+              </tr>
+              <tr>
+                <th>진행 일정</th>
+                <td id="schedule"></td>
+              </tr>
+              <!-- <tr>
+                <th>세미나실</th>
+                <td id="beforeRoom"></td>
+              </tr> -->
+              <tr>
+                <th>모집 인원</th>
+                <td id="capacity"></td>
+              </tr>
+              <tr>
+                <th style="width: 10%;">담당자 이름</th>
+                <td id="managerName"></td>
+              </tr>
+              <tr>
+                <th style="width: 15%;">담당자 이메일</th>
+                <td id="managerEmail"></td>
+              </tr>
+              <tr>
+                <th style="width: 10%;">담당자 연락처</th>
+                <td id="managerPhone"></td>
+              </tr>
+              <tr>
+                <th>포스터</th>
+                <td><img id="image" class="img-fluid" style="max-height: 100px;"></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="text-end">
+          <button type="button" class="btn btn-outline-primary me-2" onclick="okButton()">승인</button>
+          <button type="button" class="btn btn-outline-danger" onclick="failButton()">반려</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<button id="floatingToggleBtn" class="btn btn-outline-primary position-fixed d-none" style="bottom: 30px; right: 30px; z-index: 1056;" onclick="toggleContent()">
+  수정<span id="checkFloating">후</span> 내용보기
+</button>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
         integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
         crossorigin="anonymous"></script>
+        <script>
+        let seminarLogData = null;
+        let isAfter = false;
+            function toggleContent() {
+                if (isAfter) {
+                    showBeforeContent();
+                } else {
+                    showAfterContent();
+                }
+                isAfter = !isAfter;
+            }
+            function formatDateTimeKorean(dateTimeStr) {
+                if (!dateTimeStr) return "";
 
+                const date = new Date(dateTimeStr);
+
+                const year = date.getFullYear();
+                const month = String(date.getMonth() + 1).padStart(2, "0");
+                const day = String(date.getDate()).padStart(2, "0");
+
+                const weekdayNames = ["일", "월", "화", "수", "목", "금", "토"];
+                const dayOfWeek = weekdayNames[date.getDay()];
+
+                const hour = String(date.getHours()).padStart(2, "0");
+                const minute = String(date.getMinutes()).padStart(2, "0");
+
+                return `${year}년 ${month}월 ${day}일 (${dayOfWeek}) ${hour}:${minute}`;
+            }
+            function renderUpdateApproval(){
+                fetch("/api/admin/seminar/updateApprovalList")
+                    .then(res => res.json())
+                    .then(json => {
+                        console.log(json);
+                        const approval = document.getElementById("approvalTableBody");
+                        const tr = document.createElement("tr");
+
+                        for(data of json.getUpdateApprovalList){
+                            const date = formatDateTimeKorean(data.createdAt);
+                            tr.innerHTML = ` 
+                                <td>${data.relationName}</td>
+                                <td>${data.title}</td>
+                                <td>${date}</td>
+                                <td>${data.memo}</td>
+                                <td>${data.status}</td>
+                                <td><button class="btn btn-primary" onclick="updateLog(${data.id})">수정확인</button></td>
+                            ` 
+                        }
+                        approval.appendChild(tr);
+                    })
+            }
+
+            function okButton(){
+                const json = seminarLogData;
+                if(!json) reutrn;
+                
+            }
+            function updateLog(tempId) {
+                fetch(`/api/admin/seminar/getSeminarComparison?tempId=${tempId}`)
+                    .then(res => res.json())
+                    .then(json => {
+                        console.log(json);
+                        seminarLogData = json;
+                        showBeforeContent();
+                        isAfter = false;
+
+                        const modal = new bootstrap.Modal(document.getElementById("updateLogModal"));
+                        modal.show();
+
+                    })
+
+            }
+            function formatToKoreanTime(utcString) {
+                return new Date(utcString).toLocaleString("ko-KR", {
+                    timeZone: "Asia/Seoul",
+                    year: "numeric", month: "2-digit", day: "2-digit",
+                    hour: "2-digit", minute: "2-digit"
+                });
+            }
+            function showAfterContent() {
+                const json = seminarLogData;
+                if(!json) reutrn;
+                document.getElementById("check").innerText = "";
+                document.getElementById("title").innerText = "";
+                document.getElementById("description").innerHTML = "";
+                document.getElementById("recruit").innerText = "";
+                document.getElementById("schedule").innerText = "";
+                // document.getElementById("afterRoom").innerText = json.afterRoomName;
+                document.getElementById("capacity").innerText = "";
+                document.getElementById("managerName").innerText = "";
+                document.getElementById("managerEmail").innerText ="";
+                document.getElementById("managerPhone").innerText = "";
+                document.getElementById("image").src = "";
+
+
+                const afterRecruitStart = formatDateTimeKorean(`${json.afterRecruitStartDate}`);
+                const afterRecruitEnd = formatDateTimeKorean(`${json.afterRecruitEndDate}`);
+                const startTimeKST = formatToKoreanTime(json.afterStartDate);
+                const endTimeKST = formatToKoreanTime(json.afterEndDate);
+                document.getElementById("check").innerText = "전";
+                document.getElementById("title").innerText = json.afterTitle;
+                document.getElementById("description").innerHTML = json.afterDescription;
+                document.getElementById("recruit").innerText = `${afterRecruitStart} ~ ${afterRecruitEnd}`;
+                document.getElementById("schedule").innerText = `${startTimeKST} ~ ${endTimeKST}`;
+                // document.getElementById("afterRoom").innerText = json.afterRoomName;
+                document.getElementById("capacity").innerText = json.afterCapacity;
+                document.getElementById("managerName").innerText = json.afterManagerName;
+                document.getElementById("managerEmail").innerText = json.afterManagerEmail;
+                document.getElementById("managerPhone").innerText = json.afterManagerPhone;
+                document.getElementById("image").src = json.afterImage;
+
+            }
+
+            function showBeforeContent() {
+                const json = seminarLogData;
+                if(!json) reutrn;
+                document.getElementById("check").innerText = "";
+                document.getElementById("title").innerText = "";
+                document.getElementById("description").innerHTML = "";
+                document.getElementById("recruit").innerText = "";
+                document.getElementById("schedule").innerText = "";
+                // document.getElementById("afterRoom").innerText = json.afterRoomName;
+                document.getElementById("capacity").innerText = "";
+                document.getElementById("managerName").innerText = "";
+                document.getElementById("managerEmail").innerText ="";
+                document.getElementById("managerPhone").innerText = "";
+                document.getElementById("image").src = "";
+
+                const beforeRecruitStart = formatDateTimeKorean(`${json.beforeRecruitStartDate}`);
+                const beforeRecruitEnd = formatDateTimeKorean(`${json.beforeRecruitEndDate}`);
+                const startTimeKST = formatToKoreanTime(json.beforeStartDate);
+                const endTimeKST = formatToKoreanTime(json.beforeEndDate);
+                document.getElementById("check").innerText = "후";
+                document.getElementById("title").innerText = json.beforeTitle;
+                document.getElementById("description").innerHTML = json.beforeDescription;
+                document.getElementById("recruit").innerText = `${beforeRecruitStart} ~ ${beforeRecruitEnd}`;
+                document.getElementById("schedule").innerText = `${startTimeKST} ~ ${endTimeKST}`;
+                // document.getElementById("beforeRoom").innerText = json.beforeRoomName;
+                document.getElementById("capacity").innerText = json.beforeCapacity;
+                document.getElementById("managerName").innerText = json.beforeManagerName;
+                document.getElementById("managerEmail").innerText = json.beforeManagerEmail;
+                document.getElementById("managerPhone").innerText = json.beforeManagerPhone;
+                document.getElementById("image").src = json.beforeImage;
+            }
+
+        document.getElementById("updateLogModal").addEventListener("shown.bs.modal", function () {
+            const modalBody = document.querySelector("#updateLogModal .modal-body");
+            const floatingBtn = document.getElementById("floatingToggleBtn");
+
+            modalBody.addEventListener("scroll", () => {
+                const scrollBottom = modalBody.scrollHeight - modalBody.scrollTop - modalBody.clientHeight;
+                floatingBtn.classList.remove("d-none");
+                // if (scrollBottom > 50) {
+                //     floatingBtn.style.display = "block";
+                // } else {
+                //     floatingBtn.style.display = "none";
+                // }
+            });
+        });
+            document.addEventListener("DOMContentLoaded", ()=>{
+                renderUpdateApproval();
+            })
+        </script>
 </body>
 </html>

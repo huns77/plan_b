@@ -10,10 +10,12 @@ import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.choongang.univ.portal.dto.StudentDto;
 import com.choongang.univ.residence.main.dto.ResidenceRoomDto;
 import com.choongang.univ.residence.main.dto.ResidenceStudentDto;
+import com.choongang.univ.residence.rental.dto.residenceDamagedItemDTO;
 import com.choongang.univ.residence.rental.dto.residenceRentalItemCategoryDTO;
 import com.choongang.univ.residence.rental.dto.residenceRentalItemDTO;
 import com.choongang.univ.residence.rental.dto.residenceRentalItemDetailedCategoryDTO;
@@ -166,11 +168,6 @@ public class residenceRentalService {
         return newResult;
     }
 
-    public void cancleRental(int id){
-        residenceRentalMapper.cancleRentalByApplyId(id);
-        residenceRentalMapper.updateStatusToAvailableByapplyId(id);
-    }
-
     public void deleteItem(int id){
         residenceRentalMapper.deleteItemByItemId(id);
     }
@@ -183,6 +180,14 @@ public class residenceRentalService {
     }
     public void addReturnTable(int id){
         residenceRentalMapper.addReturnTable(id);
+    }
+
+    // 수리중
+    public void updateStatusToFixingByApplyId(int id){
+        residenceRentalMapper.updateStatusToFixingByApplyId(id);
+    }
+    public void createDamagedItem(residenceDamagedItemDTO residenceDamagedItemDTO){
+        residenceRentalMapper.createDamagedItem(residenceDamagedItemDTO);
     }
 
     public int getAllItemQuantityByItemName(String name){
@@ -231,12 +236,27 @@ public class residenceRentalService {
         residenceRentalMapper.cancleBookmark(studentId, itemId);
     }
 
-    // 대여 신청
-    public void applyRental(int studentId, int itemId){
-        int rentalAvailableItemId = residenceRentalMapper.findRentalAvailableItemIdByItemId(itemId);
+    // 분실 신고
+    public void reportLostItem(int applyId){
+        residenceRentalMapper.setRentalItemStatusToLost(applyId);
+        residenceRentalMapper.reportLostItemByApplyId(applyId);
+    }
 
-        residenceRentalMapper.createApply(studentId, rentalAvailableItemId);
+    // 대여 신청
+    @Transactional
+    public void applyRental(int studentId, int itemId){
+        
+        int rentalAvailableItemId = residenceRentalMapper.findRentalAvailableItemIdByItemIdForUpdate(itemId);
         residenceRentalMapper.updateStatusToApply(rentalAvailableItemId);  // 상태 '대여신청'으로 변경
+        residenceRentalMapper.createApply(studentId, rentalAvailableItemId);
+    }
+
+    // 
+
+    //신청 취소
+    public void cancleRental(int id){
+        residenceRentalMapper.updateStatusToAvailableByapplyId(id);
+        residenceRentalMapper.cancleRentalByApplyId(id);
     }
 
     // 학생 번호로 기숙사생 번호 찾기
@@ -308,4 +328,5 @@ public class residenceRentalService {
     public void updateStatusToApplyReturnByApplyId(int id){
         residenceRentalMapper.updateStatusToApplyReturnByApplyId(id);
     }
+
 }

@@ -183,16 +183,21 @@ public class ResidenceStudentController {
 
 
     @RequestMapping("residenceStudentReadArticlePage")
-    public String residenceStudentReadArticlePage(Model model, @RequestParam("id") int id, @ModelAttribute ResidenceArticleDto residenceArticleDto) {
-        String content = residenceArticleDto.getContent();
-        int categoryId = residenceArticleDto.getCategoryId();
+    public String residenceStudentReadArticlePage(Model model, @RequestParam("id") int id) {
         
-        Map<Integer, String> categoryMap = residenceStudentService.categoryMap;
+        ResidenceArticleDto residenceArticleDto = residenceManageServiceImpl.getArticleByCategoryId(id);
 
-        String category = categoryMap.get(categoryId);
+        if(residenceArticleDto != null){
+            String content = residenceArticleDto.getContent();
+            int categoryId = residenceArticleDto.getCategoryId();
 
-        model.addAttribute("category", category);
-        model.addAttribute("content", content);
+            Map<Integer, String> categoryMap = residenceStudentService.categoryMap;
+
+            String category = categoryMap.get(categoryId);
+
+            model.addAttribute("category", category);
+            model.addAttribute("content", content);
+        }
 
         return "residence/student/residenceStudentReadArticlePage";
     }

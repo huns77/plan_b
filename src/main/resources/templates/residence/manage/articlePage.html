@@ -32,9 +32,10 @@
                     <h3 class="mb-4">공지글 작성</h3>
 
                     <div class="mb-3">
-                        <form action="/writeArticleProcess" method="get">
+                        <!-- ✅ ADDED ID for JavaScript reference -->
+                        <form action="/admin/residence/manage/writeArticleProcess" method="get" id="articleForm">
                             <label for="categorySelect">카테고리 선택</label>
-                            <select class="form-select" id="categorySelect" name="id" style="width: 400px;">
+                            <select class="form-select" id="categorySelect" name="id" style="width: 400px;" required>
                                 <option value="" selected disabled>카테고리를 선택하세요</option>
                                 <option value="1">기숙사비</option>
                                 <option value="2">입사포기</option>
@@ -48,6 +49,8 @@
                     <div class="mb-3">
                         <label for="editor" class="form-label">내용 작성</label>
                         <div id="editor" class="ck-editor-container"></div>
+                        <!-- ✅ HIDDEN FIELD to carry content -->
+                        <input type="hidden" name="content" id="contentInput" />
                     </div>
 
                     <div class="text-end">
@@ -61,14 +64,21 @@
 
     <script src="https://cdn.ckeditor.com/ckeditor5/39.0.1/classic/ckeditor.js"></script>
     <script>
+        let editorInstance;
+
         ClassicEditor
             .create(document.querySelector('#editor'))
             .then(editor => {
-                window.editor = editor;
+                editorInstance = editor;
             })
             .catch(error => {
                 console.error(error);
             });
+
+        // ✅ Send editor content on submit
+        document.getElementById('articleForm').addEventListener('submit', function () {
+            document.getElementById('contentInput').value = editorInstance.getData();
+        });
     </script>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"></script>

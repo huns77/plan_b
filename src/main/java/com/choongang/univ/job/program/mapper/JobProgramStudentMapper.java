@@ -6,8 +6,15 @@ import java.util.Map;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
+import com.choongang.univ.job.program.dto.LoginStudentDto;
+
 @Mapper
 public interface JobProgramStudentMapper {
+
+    // 로그인
+    public LoginStudentDto findByStudentIdAndPassword(String studentNo, String password);
+
+
 
     // 1. [학생] 프로그램 목록 조회
     public List<Map<String,Object>> findAllRegisteredProgramList();

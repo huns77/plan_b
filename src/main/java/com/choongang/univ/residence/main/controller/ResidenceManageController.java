@@ -158,10 +158,11 @@ public class ResidenceManageController {
     @RequestMapping("/writeArticleProcess")
     public String writeArticleProcess(Model model, @RequestParam("id") int id, @ModelAttribute ResidenceArticleDto residenceArticleDto) {
         Map<Integer, String> categoryMap = studentService.categoryMap;
-        
+        residenceArticleDto.setCategoryId(id);
         manageService.createArticle(residenceArticleDto);
+
         model.addAttribute("categoryMap", categoryMap);
-        return "redirect:/residence/manage/articlePage";
+        return "redirect:/admin/residence/manage/articles";
     }
  
 }   
