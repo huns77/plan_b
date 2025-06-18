@@ -21,23 +21,36 @@
     <div class="container my-5">
         <div class="row mt-3">
             <div class="col-6 mx-auto text-center">
-                <h2 class="mb-4">입사 취소 신청s</h2>
-                <form action="/residence/student/residenceCancelStudentApplicationProcess" method="post">
-                    <div class="row">
-                        이름
-                        <input name="name" type="text" class="form-control rounded-4 mt-1 mb-3">
+                <h2 class="mb-4">입사 취소 신청</h2>
+                <div th:if="${#lists.size(apps) > 0}">
+                    <form action="/residence/student/residenceStudentApplicationCancelProcess" method="post">
+                        <div class="row">
+                            모집명
+                            <select name="applicationId" class="form-control rounded-4 mt-1 mb-3">
+                                <option th:each="app : ${apps}"
+                                        th:text="${app.applicationScheduleName}" th:value="${app.id}"></option>
+                            </select>
 
-                        상세 사유
-                        <textarea name="requirement" class="form-control rounded-4 mt-1 mb-3" rows="4"></textarea>
-                    </div>
-                    <input type="hidden" value="studentId">
+                            이름
+                            <input th:value="${student.name}" type="text" class="form-control rounded-4 mt-1 mb-3" disabled>
 
-                    <div class="row mb-3">
-                        <div class="col text-center">
-                            <button type="submit" class="btn btn-dark border rounded-4" style="width: 300px;">신청 제출</button>
+                            사유
+                            <textarea name="reason" class="form-control rounded-4 mt-1 mb-3" rows="4"></textarea>
                         </div>
-                    </div>
-                </form>
+
+                        <input type="hidden" th:value="${student.id}">
+
+                        <div class="row mb-3">
+                            <div class="col text-center">
+                                <button type="submit" class="btn btn-dark border rounded-4" style="width: 300px;">신청 제출</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div th:unless="${#lists.size(apps) > 0}">
+                    <span>취소가능한 입사신청이 없습니다.</span>
+                    <a href="/residence/student/residenceStudentMyPage">마이페이지로</a>
+                </div>
             </div>
         </div>
     </div>
