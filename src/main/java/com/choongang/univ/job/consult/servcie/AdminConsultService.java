@@ -93,6 +93,6 @@ public class AdminConsultService {
     }
 
     public List<recommendLinkCategoryDto> getAllRecommendLinkCategories(){
-        return null;
+        return adminConsultMapper.selectAllRecommendLinkCategories();
     }
 }
