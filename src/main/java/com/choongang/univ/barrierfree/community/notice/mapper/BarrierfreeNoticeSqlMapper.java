@@ -47,4 +47,7 @@ public interface BarrierfreeNoticeSqlMapper {
 
 	List<NoticeAttachmentDto> selectAttachmentsByNoticeId(@Param("noticeId") int noticeId);
 
+	public List<NoticeAttachmentDto> findNoticeAttachmentsByNoticeId(@Param("noticeId") int noticeId);
+
+
 }

@@ -42,6 +42,9 @@ public interface JobResereveAdminSqlMapper {
 
     // 타임리프로 가져올 기본 강의실 정보
     public List<Map<String,Object>> roomListAndBuildingName();
+
+    // 강의실 정보 가져오기
+    public JobRoomDto getRoomDto(int id);
 }
 
 

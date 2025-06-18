@@ -104,6 +104,11 @@ public class SeminarStudentRestController {
     public Map<String,Object> getSeminarHistoryList(HttpSession session){
         Map<String,Object> map = new HashMap<>();
         StudentDto studentDto = (StudentDto)session.getAttribute("studentLoginInfo");
+        if(studentDto == null){
+            map.put("result", "loginFail");
+            System.out.println(map);
+            return map;
+        }
         List<Map<String,Object>> seminarHistoryList = seminarListStudentService.seminarHistoryStudent(studentDto.getId());
         map.put("seminarHistoryList",seminarHistoryList);
         return map;
@@ -112,10 +117,6 @@ public class SeminarStudentRestController {
     @PostMapping("addReviewStudent")
     public Map<String,Object> addReivewStudent(HttpSession session, @RequestBody InternshipSeminarReviewDto dto){
         Map<String,Object> map = new HashMap<>();
-        StudentDto studentDto = (StudentDto)session.getAttribute("studentLoginInfo");
-        if(studentDto == null){
-            map.put("result", "loginFail");
-        }
         System.out.println(dto);
         map.put("result","success");
         dto.setStatus("작성완료");

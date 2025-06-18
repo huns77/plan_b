@@ -40,6 +40,7 @@ public interface JobCareerCompanyMapper {
     public List<Map<String,Object>> findAllExternalRecruitmentPostingByCompanyId(int companyId);
     // 특정 공고 상세 조회
     public Map<String,Object> findRecruitmentPostingById(int recruitmentId);
+    // 특정 공고에 지원한 사람 수 찾기
     public int findApplicationCountByRecruitmentId(int recruitmentId);
 
     public void deleteRecruitmentById(int recruitmentId);
@@ -56,6 +57,12 @@ public interface JobCareerCompanyMapper {
     public JobCareerApplicationDto findApplicationById(int applicationId);
     // 고용(근무)형태 불러오기
     public JobCareerEmploymentTypeDto findEmploymentTypeById(int employmentTypeId);
+    // 지원결과 서류합격으로 변경
+    public void updateApplyResultById(int applicationId);
+    // 지원서 열람으로 변경
+    public void updateApplyIsReadById(int applicationId);
+    // 지원결과 서류합격으로 변경
+    public void updateApplyResulttNotPassById(int applicationId);
 
 
 }

@@ -257,6 +257,23 @@ public Map<String, Object> registerChoicePlaceProcess(@RequestParam("counselId")
         map.put("result", "sucess");
         return map;
     }
+
+    @RequestMapping("registerResultProcess")
+    public Map<String,Object> registerResultProcess(@RequestParam("counselId") int counselId ,@RequestParam("result") String result) {
+        administratorService.registerResultAndUpdateProcessCompleteService(counselId,result);
+        Map<String,Object> map = new HashMap<>();
+        map.put("result", "sucess");
+        return map;
+    }
+
+    @RequestMapping("findCancelCompleteCounselByAdminByAdminId")
+    public List<Map<String,Object>> findCancelCompleteCounselByAdminByAdminId(HttpSession session) {
+         AdministrationDto administrationDto = (AdministrationDto)session.getAttribute("adminLoginInfo");
+         List<Map<String,Object>> dataList = administratorService.findCancelCompleteCounselByAdminByAdminIdService(administrationDto.getId());
+        return  dataList;
+    }
+    
+    
     
 
 }
