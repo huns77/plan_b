@@ -8,6 +8,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -57,9 +58,22 @@ public class BarrierfreeNoticeManagement {
         int pageSize = 10;
         int offset = (page - 1) * pageSize;
 
-        // 검색 적용된 데이터
-        List<BarrierfreeNoticeDto> noticeList = noticeService.getNoticeList(offset, pageSize, searchOption,
-                searchWord);
+        // 상단 고정 게시글 5개 가져오기
+        List<BarrierfreeNoticeDto> topNotices = noticeService.getTopNotices();
+
+        // 상단 고정 게시글 5개만 추출
+        List<BarrierfreeNoticeDto> topNoticesLimit5 = topNotices.stream()
+
+                .collect(Collectors.toList());
+
+        // 나머지 상단 고정 게시글 (5개를 제외한 나머지)
+        List<BarrierfreeNoticeDto> remainingTopNotices = topNotices.stream()
+                .skip(5)
+                .collect(Collectors.toList());
+
+        // 일반 게시글 가져오기
+        List<BarrierfreeNoticeDto> noticeList = noticeService.getNoticeList(offset, pageSize, searchOption, searchWord);
+
         int totalCount = noticeService.getNoticeTotalCount(searchOption, searchWord);
         int lastPage = (int) Math.ceil(totalCount / 10.0);
 
@@ -70,26 +84,18 @@ public class BarrierfreeNoticeManagement {
         if (endPage <= 0)
             endPage = 1;
 
-        // 검색 파라미터 URL 유지용
-        String searchQuery = "";
-        if (searchOption != null) {
-            searchQuery += "&searchOption=" + searchOption;
-        }
-        if (searchWord != null) {
-            searchQuery += "&searchWord=" + URLEncoder.encode(searchWord, StandardCharsets.UTF_8);
-        }
+        // 모델에 데이터 추가
+        model.addAttribute("topNoticeList", topNoticesLimit5); // 상단 고정 5개 게시글
+        model.addAttribute("remainingTopNotices", remainingTopNotices); // 나머지 상단 고정 게시글
+        model.addAttribute("noticeList", noticeList); // 일반 게시글
 
-        model.addAttribute("noticeList", noticeList);
         model.addAttribute("totalCount", totalCount);
-
         model.addAttribute("currentPage", page);
         model.addAttribute("startPage", startPage);
         model.addAttribute("endPage", endPage);
         model.addAttribute("lastPage", lastPage);
-
         model.addAttribute("searchOption", searchOption);
         model.addAttribute("searchWord", searchWord);
-        model.addAttribute("searchQuery", searchQuery);
 
         return "barrierfree/community/admin/noticeManagement";
     }
@@ -107,29 +113,30 @@ public class BarrierfreeNoticeManagement {
         return "barrierfree/community/admin/writeNotice";
     }
 
-@RequestMapping("writeNoticeProcess")
-public String writeNoticeProcess(
-        HttpSession session,
-        @ModelAttribute BarrierfreeNoticeDto params,
-        @RequestParam("uploadFiles") List<MultipartFile> uploadFiles,
-        @RequestParam(value = "isTopNotice", defaultValue = "0") int isTopNotice) { // defaultValue를 사용하여 체크되지 않았을 때 0으로 설정
+    @RequestMapping("writeNoticeProcess")
+    public String writeNoticeProcess(
+            HttpSession session,
+            @ModelAttribute BarrierfreeNoticeDto params,
+            @RequestParam("uploadFiles") List<MultipartFile> uploadFiles,
+            @RequestParam(value = "isTopNotice", defaultValue = "0") int isTopNotice) { // defaultValue를 사용하여 체크되지 않았을 때
+                                                                                        // 0으로 설정
 
-    // 관리자 정보 가져오기
-    AdministrationDto administrationDto = (AdministrationDto) session.getAttribute("adminLoginInfo");
-    params.setAdminId(administrationDto.getId());
-    
-    // isTopNotice 값 설정 (1 또는 0)
-    params.setIsTopNotice(isTopNotice);  
+        // 관리자 정보 가져오기
+        AdministrationDto administrationDto = (AdministrationDto) session.getAttribute("adminLoginInfo");
+        params.setAdminId(administrationDto.getId());
 
-    try {
-        // 파일 저장 및 다운로드 링크 생성 포함
-        noticeService.registerNoticeWithAttachments(params, uploadFiles);
-    } catch (Exception e) {
-        e.printStackTrace();
+        // isTopNotice 값 설정 (1 또는 0)
+        params.setIsTopNotice(isTopNotice);
+
+        try {
+            // 파일 저장 및 다운로드 링크 생성 포함
+            noticeService.registerNoticeWithAttachments(params, uploadFiles);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return "redirect:/admin/barrierFree/noticeManagement";
     }
-
-    return "redirect:/admin/barrierFree/noticeManagement";
-}
 
     @RequestMapping("readNotice")
     public String readNotice(Model model, @RequestParam("id") int id) {
@@ -166,14 +173,15 @@ public String writeNoticeProcess(
         return "barrierFree/community/admin/updateNotice";
     }
 
-@RequestMapping("updateNoticeProcess")
-public String updateNoticeProcess(@ModelAttribute BarrierfreeNoticeDto params) {
-    // 서버에서 `params.getIsTopNotice()` 값 확인
-    System.out.println("isTopNotice value: " + params.getIsTopNotice());
+    @RequestMapping("updateNoticeProcess")
+    public String updateNoticeProcess(@ModelAttribute BarrierfreeNoticeDto params) {
+        // 서버에서 `params.getIsTopNotice()` 값 확인
+        System.out.println("isTopNotice value: " + params.getIsTopNotice());
 
-    noticeService.updateNotice(params);
-    return "redirect:/admin/barrierFree/readNotice?id=" + params.getId();
-}
+        noticeService.updateNotice(params);
+        return "redirect:/admin/barrierFree/readNotice?id=" + params.getId();
+    }
+
     @GetMapping("downloadNoticeFile")
     public ResponseEntity<Resource> downloadNoticeFile(
             @RequestParam("filePath") String filePath,

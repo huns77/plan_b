@@ -1,7 +1,5 @@
 package com.choongang.univ.barrierfree.community.admin;
 
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
 
@@ -31,56 +29,68 @@ public class BarrierfreeFeedbackManagement {
     public String feedback(Model model,
             HttpSession session,
             @RequestParam(value = "page", required = false, defaultValue = "1") int page,
+            @RequestParam(value = "categoryFilter", required = false, defaultValue = "all") String categoryFilter,
+            @RequestParam(value = "answerFilter", required = false, defaultValue = "all") String answerFilter,
             @RequestParam(value = "searchOption", required = false) String searchOption,
             @RequestParam(value = "searchWord", required = false) String searchWord) {
 
+
+                
         // 관리자 로그인 정보 확인
         AdministrationDto administrationDto = (AdministrationDto) session.getAttribute("adminLoginInfo");
         if (administrationDto == null) {
-            // 관리자 로그인 정보가 없다면 로그인 페이지로 리다이렉트
             return "redirect:/portal/adminLoginPage"; // 관리자 로그인 페이지로 리다이렉트
         }
 
-        int pageSize = 10;
+        int pageSize = 15;
         int offset = (page - 1) * pageSize;
 
-        int totalCount = feedbackService.getFeedbackTotalCount(searchOption, searchWord);
+        // 필터링된 데이터 개수 및 마지막 페이지 계산
+        int totalCount = feedbackService.getFilteredFeedbackTotalCount(categoryFilter, answerFilter, searchOption, searchWord);
         int lastPage = (int) Math.ceil(totalCount / (double) pageSize);
 
+        // 페이지네이션: startPage, endPage 계산
         int startPage = ((page - 1) / 5) * 5 + 1;
         int endPage = startPage + 4;
-        if (endPage > lastPage)
-            endPage = lastPage;
+        if (endPage > lastPage) endPage = lastPage;
 
-        List<Map<String, Object>> feedbackList = feedbackService.getFeedbackListPage(offset, pageSize,
-                searchOption, searchWord);
+    // 데이터 출력 전 확인
+    System.out.println("categoryFilter: " + categoryFilter);
+    System.out.println("answerFilter: " + answerFilter);
+    System.out.println("searchOption: " + searchOption);
+    System.out.println("searchWord: " + searchWord);
 
-        String searchQuery = "";
-        if (searchOption != null)
-            searchQuery += "&searchOption=" + searchOption;
-        if (searchWord != null)
-            searchQuery += "&searchWord=" + URLEncoder.encode(searchWord, StandardCharsets.UTF_8);
+        // 필터링된 데이터 목록 가져오기
+        List<Map<String, Object>> feedbackList = feedbackService.getFilteredFeedbackList(categoryFilter, answerFilter, searchOption, searchWord, offset, pageSize);
 
+    // 리스트 출력
+    System.out.println("Feedback List Size: " + feedbackList.size());
+    if (feedbackList.isEmpty()) {
+        System.out.println("Feedback list is empty.");
+    } else {
+        System.out.println("Feedback list data: " + feedbackList);
+    }
+
+        // 모델에 데이터 추가
         model.addAttribute("feedbackList", feedbackList);
         model.addAttribute("totalCount", totalCount);
         model.addAttribute("currentPage", page);
         model.addAttribute("startPage", startPage);
         model.addAttribute("endPage", endPage);
         model.addAttribute("lastPage", lastPage);
+        model.addAttribute("categoryFilter", categoryFilter);
+        model.addAttribute("answerFilter", answerFilter);
         model.addAttribute("searchOption", searchOption);
         model.addAttribute("searchWord", searchWord);
-        model.addAttribute("searchQuery", searchQuery);
 
         return "barrierfree/community/admin/feedbackManagement";
     }
 
+    // 나머지 메서드들 (readFeedback, writeAnswer 등) 은 그대로 유지
     @RequestMapping("readFeedback")
-    public String readNotice(Model model,
-            @RequestParam("id") int id) {
-
+    public String readNotice(Model model, @RequestParam("id") int id) {
         BarrierfreeFeedbackDto feedbackData = feedbackService.getFeedback(id);
         BarrierfreeFeedbackAnswer answerData = feedbackService.getAnswerByFeedbackId(id);
-
         StudentDto student = feedbackService.getStudentById(feedbackData.getStudentId());
 
         model.addAttribute("feedbackData", feedbackData);
@@ -98,7 +108,6 @@ public class BarrierfreeFeedbackManagement {
         // 관리자 로그인 정보 확인
         AdministrationDto administrationDto = (AdministrationDto) session.getAttribute("adminLoginInfo");
         if (administrationDto == null) {
-            // 관리자 로그인 정보가 없다면 로그인 페이지로 리다이렉트
             return "redirect:/portal/adminLoginPage"; // 관리자 로그인 페이지로 리다이렉트
         }
 
@@ -119,11 +128,9 @@ public class BarrierfreeFeedbackManagement {
     }
 
     @RequestMapping("updateAnswer")
-    public String updateAnswer(
-            @ModelAttribute BarrierfreeFeedbackAnswer answerDto,
+    public String updateAnswer(@ModelAttribute BarrierfreeFeedbackAnswer answerDto,
             @RequestParam("feedbackId") int feedbackId) {
         feedbackService.updateAnswer(answerDto);
         return "redirect:/admin/barrierFree/readFeedback?id=" + feedbackId;
     }
-
 }

@@ -71,7 +71,7 @@ public class GroupServiceImpl {
             StudentDto studentDto = groupSqlMapper.findStudentById(groupDto.getStudentId());
             map.put("studentDto", studentDto);
             map.put("groupDto", groupDto);
-            map.put("commentCountValue", commentCount);
+            map.put("commentCount", commentCount);
             recruitArticleList.add(map);
         }
         return recruitArticleList;

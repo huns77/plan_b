@@ -17,6 +17,7 @@ import com.choongang.univ.internship.counsel.dto.InternshipCounselTimeDto;
 import com.choongang.univ.internship.counsel.student.mapper.InternshipCounselStudentMapper;
 import com.choongang.univ.portal.dto.AdministrationDto;
 import com.choongang.univ.portal.dto.StudentDto;
+import com.choongang.univ.portal.dto.StudentEnrollSemester;
 
 
 @Service
@@ -70,6 +71,26 @@ public class InternshipCounselStudentService {
             map.put("counsel", e);
             map.put("time",timeDto);
             map.put("student", studentDto);
+            datalist.add(map);
+
+        }
+        return datalist;
+    }
+
+    public List<Map<String,Object>> findSuccessCounselByAdministratorIdService(int administratorId){
+        List<Map<String,Object>> datalist = new ArrayList<>();
+        List<InternshipCounselDto> counselList =internshipCounselStudentMapper.findSuccessCounselByAdministratorId(administratorId);
+        for(InternshipCounselDto e : counselList){
+            Map<String,Object> map = new HashMap<>();
+            InternshipCounselTimeDto timeDto = internshipCounselAdministratorMapper.findCounselTimeByCounselTimeId(e.getCounselTimeId());
+            StudentDto studentDto = internshipCounselStudentMapper.findStudentDtoByStudentId(e.getStudentId());
+            double studentEnrollSemester = internshipCounselStudentMapper.findGpa(studentDto.getId());
+            InternshipCounselPlaceDto internshipChoiceCounselPlaceDto = internshipCounselAdministratorMapper.findCounselPlaceByCounselId(e.getId());
+            map.put("counsel", e);
+            map.put("time",timeDto);
+            map.put("student", studentDto);
+            map.put("gpa",studentEnrollSemester);
+            map.put("place",internshipChoiceCounselPlaceDto);
             datalist.add(map);
 
         }

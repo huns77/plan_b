@@ -18,10 +18,10 @@ import com.choongang.univ.job.program.dto.JobProgramDailyLecturePlanDto;
 import com.choongang.univ.job.program.dto.JobProgramDetailImageDto;
 import com.choongang.univ.job.program.dto.JobProgramDto;
 import com.choongang.univ.job.program.dto.JobProgramGradeLevelDto;
-import com.choongang.univ.job.program.mapper.JobProgramMapper;
+import com.choongang.univ.job.program.mapper.JobProgramAdminMapper;
 
 @Service
-public class JobProgramServiceImpl {
+public class JobProgramAdminServiceImpl {
 
     // 파일 업로드
     @Autowired
@@ -29,28 +29,28 @@ public class JobProgramServiceImpl {
     private String rootPath;
 
     @Autowired
-    private JobProgramMapper jobProgramMapper;
+    private JobProgramAdminMapper jobProgramAdminMapper;
 
     // 프로그램 분류 카테고리 조회 목록 가져오기
     public List<JobProgramCategoryDto> getAllCategories() {
-        return jobProgramMapper.findAllCategories();
+        return jobProgramAdminMapper.findAllCategories();
     }
 
     // 학년 상태 조회 목록 가져오기
     public List<JobProgramGradeLevelDto> getAllGradeLevels() {
-        return jobProgramMapper.findAllGradeLevels();
+        return jobProgramAdminMapper.findAllGradeLevels();
     }
 
     // 출석 상태 코드 조회 목록 가져오기
     public List<JobProgramAttendanceStatusCodeDto> getAllAttendanceStatusCodes() {
-        return jobProgramMapper.findAllAttendanceStatusCodes();
+        return jobProgramAdminMapper.findAllAttendanceStatusCodes();
     }
 
 
 
     // 1.[관리자]프로그램 등록
     public int registerProgram(JobProgramDto jobProgramDto) {
-        return jobProgramMapper.registerProgramInfo(jobProgramDto);
+        return jobProgramAdminMapper.registerProgramInfo(jobProgramDto);
     }
 
     // 1.[관리자]프로그램 학과 저장
@@ -59,7 +59,7 @@ public class JobProgramServiceImpl {
         List<Integer> departmentIds
     ) {
         for(int departmentId : departmentIds) {
-            jobProgramMapper.registerProgramDepartmentInfo(programId, departmentId);
+            jobProgramAdminMapper.registerProgramDepartmentInfo(programId, departmentId);
         }
     }
 
@@ -77,7 +77,7 @@ public class JobProgramServiceImpl {
                 detailImageDto.setProgramId(programId);
                 detailImageDto.setDetailImagePath(uploadRootPath);
 
-                jobProgramMapper.registerProgramInfoDetailImage(detailImageDto);
+                jobProgramAdminMapper.registerProgramInfoDetailImage(detailImageDto);
             }
         }
     }
@@ -85,7 +85,7 @@ public class JobProgramServiceImpl {
     // 1.[관리자]프로그램 등록 - 회차 정보
     public void registerLecturePlans(List<JobProgramDailyLecturePlanDto> lecturePlans) {
     for (JobProgramDailyLecturePlanDto dto : lecturePlans) {
-        jobProgramMapper.registerLecturePlan(dto);
+        jobProgramAdminMapper.registerLecturePlan(dto);
         }
     }
 
@@ -94,7 +94,7 @@ public class JobProgramServiceImpl {
 
     // 2.[관리자]프로그램 필터링된 목록 불러오기
     public List<Map<String, Object>> getFilteredProgramList(String searchKeyword, Integer categoryId, String applyStatus, String runStatus) {
-        List<Map<String, Object>> programDtoList = jobProgramMapper.findProgramListByFilters(searchKeyword, categoryId, applyStatus, runStatus);
+        List<Map<String, Object>> programDtoList = jobProgramAdminMapper.findProgramListByFilters(searchKeyword, categoryId, applyStatus, runStatus);
         List<Map<String, Object>> resultList = new ArrayList<>();
 
         for (Map<String, Object> dto : programDtoList) {
@@ -120,7 +120,7 @@ public class JobProgramServiceImpl {
     }
 
     public List<Map<String, Object>> getAllCategoryList() {
-        return jobProgramMapper.findAllCategoryList();
+        return jobProgramAdminMapper.findAllCategoryList();
     }
 
 
@@ -128,20 +128,20 @@ public class JobProgramServiceImpl {
     // 2.[관리자]프로그램 단건 삭제
     public void deleteProgramByProgramId(int programId) {
         // 1. 자식테이블: 타겟학과, 상세이미지 먼저 삭제
-        jobProgramMapper.deleteTargetDepartmentsByProgramId(programId);
-        jobProgramMapper.deleteDetailImagesByProgramId(programId);
+        jobProgramAdminMapper.deleteTargetDepartmentsByProgramId(programId);
+        jobProgramAdminMapper.deleteDetailImagesByProgramId(programId);
         // 2. 부모테이블: 프로그램 삭제
-        jobProgramMapper.deleteProgramByProgramId(programId);
+        jobProgramAdminMapper.deleteProgramByProgramId(programId);
     }
     
     // 2.[관리자]프로그램 선택 항목 삭제
     public void deleteProgramsByProgramIds(List<Integer> programIds) {
         for (int programId : programIds) {
             // 자식 테이블 먼저 삭제
-            jobProgramMapper.deleteTargetDepartmentsByProgramId(programId);
-            jobProgramMapper.deleteDetailImagesByProgramId(programId);
+            jobProgramAdminMapper.deleteTargetDepartmentsByProgramId(programId);
+            jobProgramAdminMapper.deleteDetailImagesByProgramId(programId);
             // 부모 테이블 삭제
-            jobProgramMapper.deleteProgramByProgramId(programId);
+            jobProgramAdminMapper.deleteProgramByProgramId(programId);
         }
     }
 
@@ -149,11 +149,11 @@ public class JobProgramServiceImpl {
 
     // 2.[관리자]프로그램 수정
     public JobProgramDto getProgramById(int programId) {
-        return jobProgramMapper.findProgramByProgramId(programId);
+        return jobProgramAdminMapper.findProgramByProgramId(programId);
     }
 
     public void updateProgram(JobProgramDto jobProgramDto) {
-        jobProgramMapper.updateProgramInfo(jobProgramDto);
+        jobProgramAdminMapper.updateProgramInfo(jobProgramDto);
     }
 
 
@@ -161,7 +161,7 @@ public class JobProgramServiceImpl {
 
     // 3.[관리자]출석 관리 목록 페이지
     public List<JobProgramDto> getAllPrograms() {
-        return jobProgramMapper.findAllPrograms();
+        return jobProgramAdminMapper.findAllPrograms();
     }
  
 
@@ -171,26 +171,26 @@ public class JobProgramServiceImpl {
     // 출석 조회용
     // 출석 상세 관리 페이지 상단의 프로그램 정보 출력에 사용
     public JobProgramDto getProgramByProgramId(int programId) {
-        return jobProgramMapper.findProgramByProgramId(programId);
+        return jobProgramAdminMapper.findProgramByProgramId(programId);
     }
 
     // 프로그램 ID 로 전체 회차 조회 (드롭다운에서 회차 선택 시 사용)
     public List<JobProgramDailyLecturePlanDto> getLectureListByProgramId(int programId) {
-        return jobProgramMapper.findLectureListByProgramId(programId);
+        return jobProgramAdminMapper.findLectureListByProgramId(programId);
     }
 
     // 특정 회차 ID 로 단일 회차 정보 조회 (회차 선택 시 각 회차정보 상세출력 시 사용)
     public JobProgramDailyLecturePlanDto getLectureById(int dailyLectureId) {
-        return jobProgramMapper.findLectureByDailyLectureId(dailyLectureId);
+        return jobProgramAdminMapper.findLectureByDailyLectureId(dailyLectureId);
     }
 
     // 프로그램 ID 와 회차 ID로 출석 상세 정보 조회
     public List<JobProgramAttendanceDetailDto> getAttendanceDetails(int programId, int dailyLectureId) {
         // 1. 출석 상세 리스트 조회
-        List<JobProgramAttendanceDetailDto> list = jobProgramMapper.findAttendanceDetails(programId, dailyLectureId);
+        List<JobProgramAttendanceDetailDto> list = jobProgramAdminMapper.findAttendanceDetails(programId, dailyLectureId);
 
         // 2. 전체 회차 수 조회 (출석률 계산에 활용)
-        int totalLectureCount = jobProgramMapper.getTotalLectureCount(programId);
+        int totalLectureCount = jobProgramAdminMapper.getTotalLectureCount(programId);
 
         for (JobProgramAttendanceDetailDto dto : list) {
             // 3. 출석 상태 코드가 'A'이면 결석으로 표시, 아니면 출석
@@ -201,7 +201,7 @@ public class JobProgramServiceImpl {
             }
 
             // 4. 출석률 계산용: 출석한 회차 수 조회
-            int attendedCount = jobProgramMapper.getAttendedLectureCount(dto.getStudentId(), programId);
+            int attendedCount = jobProgramAdminMapper.getAttendedLectureCount(dto.getStudentId(), programId);
                     int attendanceRate = 0;
                     if (totalLectureCount > 0) {
                         attendanceRate = (int)((attendedCount / (double)totalLectureCount) * 100);
@@ -223,12 +223,12 @@ public class JobProgramServiceImpl {
     // 출석 저장용
     public void saveAttendance(List<JobProgramAttendanceDto> attendanceList) {
         for (JobProgramAttendanceDto dto : attendanceList) {
-            JobProgramAttendanceDto existing = jobProgramMapper.findExistingAttendance(dto.getStudentId(), dto.getDailyLectureId());
+            JobProgramAttendanceDto existing = jobProgramAdminMapper.findExistingAttendance(dto.getStudentId(), dto.getDailyLectureId());
 
             if (existing == null) {
-                jobProgramMapper.insertAttendance(dto); // 신규 출석 데이터 삽입
+                jobProgramAdminMapper.insertAttendance(dto); // 신규 출석 데이터 삽입
             } else {
-                jobProgramMapper.updateAttendance(dto); // 기존 출석 데이터 수정
+                jobProgramAdminMapper.updateAttendance(dto); // 기존 출석 데이터 수정
             }
         }
     }
