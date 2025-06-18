@@ -73,11 +73,11 @@ public class ResidenceStudentController {
                     gender = gender.concat("F");
                 }
             }
-            if(gender.contains("M") & gender.contains("F")){
+            if (gender.contains("M") & gender.contains("F")) {
                 dto.setGenderDisplay("남/여");
-            } else if(gender.contains("M")) {
+            } else if (gender.contains("M")) {
                 dto.setGenderDisplay("남");
-            } else if(gender.contains("F")) {
+            } else if (gender.contains("F")) {
                 dto.setGenderDisplay("여");
             }
 
@@ -180,7 +180,7 @@ public class ResidenceStudentController {
 
         ResidenceArticleDto residenceArticleDto = residenceManageServiceImpl.getArticleByCategoryId(id);
 
-        if(residenceArticleDto != null){
+        if (residenceArticleDto != null) {
             String content = residenceArticleDto.getContent();
             int categoryId = residenceArticleDto.getCategoryId();
 
@@ -198,7 +198,7 @@ public class ResidenceStudentController {
     @RequestMapping("residenceStudentApplicationPage")
     public String residenceStudentApplicationPage(HttpSession session, Model model) {
         StudentDto student = (StudentDto) session.getAttribute("studentLoginInfo");
-        List<Map<String,Object>> recruits = residenceStudentService.getRoomRecruits(student.getId());
+        List<Map<String, Object>> recruits = residenceStudentService.getRoomRecruits(student.getId());
 
         model.addAttribute("student", student);
         model.addAttribute("recruits", recruits);
@@ -228,6 +228,16 @@ public class ResidenceStudentController {
         residenceStudentService.doApplicationCancel(applicationCancelDto);
 
         return "redirect:/residence/student/residenceStudentMyPage";
+    }
+
+    @RequestMapping("residenceStudentRoomAssignmentPage")
+    public String residenceStudentRoomAssignmentPage(HttpSession session, Model model) {
+        StudentDto student = (StudentDto) session.getAttribute("studentLoginInfo");
+        Map<String, Object> assignment = residenceStudentService.getRoomAssignment(student.getId());
+
+        model.addAttribute("assignment", assignment);
+
+        return "residence/student/residenceStudentRoomAssignmentPage";
     }
 
     @RequestMapping("residenceStudentPaymentProcess")
