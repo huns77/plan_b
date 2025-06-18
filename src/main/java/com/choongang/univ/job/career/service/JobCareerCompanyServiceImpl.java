@@ -95,6 +95,9 @@ public class JobCareerCompanyServiceImpl {
         return map;
     }
 
+    public int findApplicationCountByRecruitmentId(int recruitmentId) {
+        return jobCareerCompanyMapper.findApplicationCountByRecruitmentId(recruitmentId);
+    }
 
     public JobCareerRecruitmentWorkCategoryDto findRecruitmentWorkCategory(int recruitmentId) {
         return jobCareerCompanyMapper.findRecruitmentWorkCategory(recruitmentId);
