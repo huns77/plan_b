@@ -121,6 +121,10 @@ public class LeFundingController {
 
         // 펀딩 참여 여부 확인
         ExRelationDto loginInfo = (ExRelationDto) session.getAttribute("exRelationLoginInfo");
+        if (loginInfo != null) {
+            LeStudentDto studentInfo = leFundingMyPageService.getStudentByRelationId(loginInfo.getId());
+            model.addAttribute("sessionLeStudentDto", studentInfo);
+        }
         boolean alreadyParticipated = false;
         if (loginInfo != null) {
             alreadyParticipated = leFundingParticipantService.isStudentParticipated(fundingId, loginInfo.getId());
