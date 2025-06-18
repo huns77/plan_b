@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import com.choongang.univ.residence.main.dto.ResidenceApplicationDto;
 import com.choongang.univ.residence.main.dto.ResidenceBuildingDto;
+import com.choongang.univ.residence.main.dto.ResidenceRoomDto;
 import com.choongang.univ.residence.main.dto.ResidenceSpaceDto;
 import com.choongang.univ.residence.main.service.ResidenceStudentServiceImpl;
 import com.choongang.univ.residence.main.service.ResidenceManageServiceImpl;
@@ -41,7 +42,6 @@ public class ResidenceStudentController {
     public String residenceStudentReadBuildingPage(Model model) {
 
         List<ResidenceBuildingDto> buildingList = residenceStudentService.getBuildings();
-
         model.addAttribute("buildingList", buildingList);
 
 
