@@ -56,7 +56,9 @@ public interface consultSqlMapper {
     public void reservationRegisterById(ReservationDto reservationDto);
     //예약 리스트 학생
     public List<Map<String, Object>> reservationListById(int registerDisabilityStudentId);
-
+    //관리자
+    public List<Map<String, Object>> findReservationByCounselor(@Param("counselorId") int counselorId);
+    public List<Map<String, Object>> findReservationAll();
 
     //리뷰관련
     public void createReivew(ReviewDto reviewDto);

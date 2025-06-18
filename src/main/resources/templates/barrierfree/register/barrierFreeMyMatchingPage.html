@@ -39,7 +39,15 @@
             border: none;
             border-radius: 0;
         }
+        thead.custom-dark th {
+        background-color: black;
+        color: white;
+        }
     </style>
+    <script th:if="${studentLoginInfo != null and disabilityStudentDto == null}">
+        alert('장애학생 등록이 필요합니다.');
+        window.location.href = "/barrierFree/register/barrierFreeRegisterDsPage";
+    </script>
 </head>
 
 <body>
@@ -61,7 +69,142 @@
 
             <!-- Main content -->
             <div class="col mt-4 ms-4 me-4">
-                
+                <div class="row mt-1">
+                    <div class="col fw-bold fs-4">
+                        장애 학생 - 나의 매칭내역
+                    </div>
+                </div>
+                <div class="row mt-3" style="height: 240px; align-items: center; display: flex;">
+                    <div class="col-auto">
+                        <img th:src="@{'/uploadFiles/std/' + ${dsInfo.student_no} + '/' + ${dsInfo.id_photo_loc}}"
+                        alt="증사"
+                        style="width: 180px; height: 240px; object-fit: cover; border: 1px solid #ccc;" />
+                    </div>
+                    <div class="col-3" style="height: 240px; display: flex; align-items: center;">
+                        <table class="table table-bordered m-0" style="height: 100%;">
+                            <tbody>
+                                <tr>
+                                    <th scope="row" class="bg-light">이름</th>
+                                    <td th:text="${dsInfo.std_name}"></td>
+                                </tr>
+                                <tr>
+                                    <th scope="row" class="bg-light">학번</th>
+                                    <td th:text="${dsInfo.student_no}"></td>
+                                </tr>
+                                <tr>
+                                    <th scope="row" class="bg-light">학과</th>
+                                    <td th:text="${dsInfo.major_name}"></td>
+                                </tr>
+                                <tr>
+                                    <th scope="row" class="bg-light">전화번호</th>
+                                    <td th:text="${dsInfo.phone}"></td>
+                                </tr>
+                                <tr>
+                                    <th scope="row" class="bg-light">보호자 전화번호</th>
+                                    <td th:text="${dsInfo.par_phone}"></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                </div>
+                <div class="row mt-5">
+                    <div class="col">
+                        <span class="fw-bold fs-5">장애 정보</span>
+                        <div th:each="info : ${detailInfo}">
+                            <span th:text="${info.disability_name}">장애</span>
+                            <span th:text="${info.ds_level_name}"></span>
+                            <br/>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row mt-5">
+                    <div class="col">
+                        <span class="fw-bold fs-4">현재 매칭내역</span>
+                        <table class="table table-bordered mt-3">
+                            <colgroup>   <!-- 번호 -->
+                            <col style="width: 150px;">  <!-- 학기 -->
+                            <col style="width: 150px;"> 
+                            <col style="width: 150px;">  <!-- 요일 및 시간 --> 
+                            <col style="width: 150px;">
+                            </colgroup>
+                            <thead class="custom-dark">
+                            <tr>
+                                <th scope="col" class="text-center">학기</th>
+                                <th scope="col" class="text-center">도우미 학생</th>
+                                <th scope="col" class="text-center">요일 및 시간 확인</th>
+                                <th scope="col" class="text-center">도우미 활동 확인</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                                <tbody>
+                                <tr th:if="${nowInfo == null}">
+                                    <td class="text-center" colspan="4">현재 매칭중이지 않습니다</td>
+                                </tr>
+                                <tr th:if="${nowInfo != null}">
+                                    <td class="text-center" th:text="${nowInfo.year + ' - ' + nowInfo.semester}">XXXX - X</td>
+                                    <td class="text-center" th:text="${nowInfo.name}">이름없음</td>
+                                    <td class="text-center">
+                                    <button class="btn btn-info btn-sm rounded-0 matching-info-btn" th:data-id="${nowInfo.matching_id}">
+                                        요일 및 시간 확인
+                                    </button>
+                                    </td>
+                                    <td class="text-center">
+                                    <button type="button" class="btn btn-sm rounded-0" style="background-color: #ffc0cb; color: white; border: none;">
+                                    페이지 이동
+                                    </button>           
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="row mt-5">
+                    <div class="col">
+                        <span class="fw-bold fs-4">과거 매칭내역</span>
+                        <table class="table table-bordered">
+                            <colgroup>
+                                <col style="width: 50px;">
+                                <col style="width: 150px;">
+                                <col style="width: 150px;">
+                                <col style="width: 200px;">
+                                <col style="width: 150px;">
+                            </colgroup>
+                            <thead class="custom-dark">
+                                <tr>
+                                <th class="text-center"></th>
+                                <th class="text-center">학기</th>
+                                <th class="text-center">장애학생</th>
+                                <th class="text-center">요일 및 시간 확인</th>
+                                <th class="text-center">후기 쓰러가기</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:if="${#lists.isEmpty(beforeList)}">
+                                <td class="text-center" th:colspan="5">과거 매칭 내역이 없습니다</td>
+                                </tr>
+                                <tr th:each="bf, iterStat : ${beforeList}">
+                                <td class="text-center" th:text="${iterStat.index + 1}">1</td>
+                                <td class="text-center" th:text="${bf.year + ' - ' + bf.semester}">XXXX - X</td>
+                                <td class="text-center" th:text="${bf.name}">1</td>
+                                <td class="text-center">
+                                    <button class="btn btn-info btn-sm rounded-0 matching-info-btn" th:data-id="${bf.matching_id}">
+                                        요일 및 시간 확인
+                                    </button>
+                                </td>
+                                <td class="text-center">
+                                <span th:if="${bf.status_detail == '중도 취소'}">중도 취소로 인한 후기 없음</span>
+                                <span th:if="${bf.status_detail != '중도 취소'}">
+                                    <button type="button" class="btn btn-secondary btn-sm rounded-0">후기 쓰러가기</button>
+                                </span>
+                                </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -76,6 +219,94 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
         integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
         crossorigin="anonymous"></script>
+
+    <div class="modal fade" id="matchingInfoModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content p-3">
+                <div class="modal-header">
+                    <h5 class="modal-title">요일 및 시간 정보</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
+                </div>
+                <div class="modal-body">
+                    <p><strong>장애학생 - </strong> <span id="dsName"></span></p>
+                    <p><strong>도우미학생 - </strong> <span id="hsName"></span></p>
+                    <hr>
+                    <p><strong>활동 요일 - </strong> <span id="workDayCount"></span>일</p>
+                    <div id="timeList"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+    document.addEventListener("DOMContentLoaded", function () {
+    const modalElement = document.getElementById('matchingInfoModal');
+    if (modalElement) {
+        const modal = new bootstrap.Modal(modalElement);
+
+        document.querySelectorAll(".matching-info-btn").forEach(button => {
+            button.addEventListener("click", function () {
+                const matchingId = this.dataset.id;
+
+                fetch(`/api/barrierFree/register/matchingInfoModal?id=${matchingId}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.length > 0) {
+                            const info = data[0];
+                            document.getElementById("dsName").textContent = info.ds_name;
+                            document.getElementById("hsName").textContent = info.hs_name;
+
+                            const timeList = data.map(item => {
+                                return `<div><strong>${convertDay(item.day_of_week)}</strong> ${item.start_time} ~ ${item.end_time}</div>`;
+                            }).join("");
+
+                            document.getElementById("timeList").innerHTML = timeList;
+
+                            const uniqueDays = [...new Set(data.map(item => item.day_of_week))];
+                            document.getElementById("workDayCount").textContent = uniqueDays.length;
+                        }
+                        modal.show();
+                    });
+            });
+        });
+    }
+
+    const cancelElement = document.getElementById('cancelReasonModal');
+    if (cancelElement) {
+        const cancelModal = new bootstrap.Modal(cancelElement);
+
+        document.querySelectorAll(".cancel-btn").forEach(button => {
+            button.addEventListener("click", function () {
+                const id = this.dataset.id;
+                const dsName = this.dataset.dsName;
+                const dsNum = this.dataset.dsNum;
+                const hsName = this.dataset.hsName;
+                const hsNum = this.dataset.hsNum;
+
+                document.getElementById("cancelMatchingId").value = id;
+                document.getElementById("cancelReason").value = "";
+
+                document.getElementById("dsInfo").textContent = `${dsName} (${dsNum})`;
+                document.getElementById("hsInfo").textContent = `${hsName} (${hsNum})`;
+
+                cancelModal.show();
+            });
+        });
+    }
+
+    function convertDay(dayNum) {
+        const days = {
+            1: "월",
+            2: "화",
+            3: "수",
+            4: "목",
+            5: "금",
+            6: "토",
+            7: "일"
+        };
+        return days[dayNum] || dayNum;
+    }
+    });
+    </script>
 </body>
 
 </html>
