@@ -1,6 +1,7 @@
 package com.choongang.univ.internship.group.recruit.mapper;
 
 import java.util.List;
+import java.util.Map;
 
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -35,5 +36,8 @@ public interface GroupSqlMapper {
     //글 수정해
     public void updateRecruitArticleById(GroupDto groupDto);
 
-
+    //그룹 정보 가져오기
+    public Map<String,Object> findGroupInfoById(int groupId);
 }
+
+
