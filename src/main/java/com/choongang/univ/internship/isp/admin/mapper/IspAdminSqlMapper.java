@@ -106,5 +106,10 @@ public interface IspAdminSqlMapper {
 
 
 
+    // 실습글 번호로 dto
+    public IspRecruitDto getRecruitDtoById(@Param("recruitId") int recruitId);
+
+
+
 }
 

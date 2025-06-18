@@ -210,4 +210,10 @@ public class residenceRentalRestController {
         map.put("result", "success");
         return map;
     }
+
+    // 전체 물품 대여 현황 및 내역
+    @RequestMapping("renderRentalItemRecordTable")
+    public List<Map<String, Object>> renderRentalItemRecordTable(){
+        return residenceRentalService.findAllRentalRecordList();
+    }
 }

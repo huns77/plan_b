@@ -27,6 +27,7 @@ public class IspAdminServiceImpl {
     private InternshipSqlMapper internshipSqlMapper;
     @Autowired
     private IspStudentSqlMapper ispStudentSqlMapper;
+
     
 
     public List<InternshipExRelationDto> getExRelationInfoList(){
@@ -152,6 +153,23 @@ public class IspAdminServiceImpl {
     // 오프캔버스 신청서 띄우기 용
     public IspStudentApplicationDto getStudentApplicationDto(int id){
         return ispAdminSqlMapper.getStudentApplicationDtoById(id);
+    }
+
+
+    // 전체 실습리스트
+    public List<Map<String, Object>> allRecruit (){
+        List<Map<String, Object>> list = new ArrayList<>();
+        List<IspRecruitDto> recruitList = ispAdminSqlMapper.getRecruitList();
+        for(IspRecruitDto recruit : recruitList){
+            Map<String, Object> map = new HashMap<>();
+            IspRecruitDto ispRecruitDto = ispAdminSqlMapper.getRecruitDtoById(recruit.getId());
+            InternshipExRelationDto internshipExRelationDto = internshipSqlMapper.getExRelationInfoById(recruit.getExRelationId());
+            map.put("exRelationId", ispRecruitDto.getExRelationId()); // ✅ 추가
+            map.put("ispRecruitDto", ispRecruitDto);
+            map.put("internshipExRelationDto", internshipExRelationDto);
+            list.add(map);
+        }
+        return list;
     }
 
 

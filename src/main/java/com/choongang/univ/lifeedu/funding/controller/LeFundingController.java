@@ -45,7 +45,6 @@ public class LeFundingController {
     @Autowired
     private LeFundingMyPageService leFundingMyPageService;
 
-
     @RequestMapping("/funding")
     public String redirectToMain() {
         return "redirect:/exRelation/lifeEduStudent/funding/fundingMain";
@@ -56,23 +55,22 @@ public class LeFundingController {
     public String showFundingMain(Model model, HttpSession session) {
         ExRelationDto exRelationDto = (ExRelationDto) session.getAttribute("exRelationLoginInfo");
         if (exRelationDto == null) {
-        return "portal/auth/login/exRelationLoginPage";  // 로그인 안 되어 있으면 로그인 페이지로 이동
-         }
-         
+            return "portal/auth/login/exRelationLoginPage"; // 로그인 안 되어 있으면 로그인 페이지로 이동
+        }
+
         int relationId = exRelationDto.getId();
         LeStudentDto studentInfo = leFundingMyPageService.getStudentByRelationId(relationId);
-        model.addAttribute("sessionLeStudentDto", studentInfo);  // ✔ sidebar에서 사용하는 변수로 등록
-        
+        model.addAttribute("sessionLeStudentDto", studentInfo); // ✔ sidebar에서 사용하는 변수로 등록
+
         List<Map<String, Object>> recentList = leFundingService.getRecentFundingList();
         List<Map<String, Object>> popularList = leFundingService.getTop3PopularFunding();
         List<Map<String, Object>> upcomingList = leFundingService.getUpcomingFundingList();
         model.addAttribute("recentList", recentList);
         model.addAttribute("popularList", popularList);
         model.addAttribute("upcomingList", upcomingList);
-    
 
-    return "lifeedu/funding/fundingMain";  // ← 이 html에서 세 리스트를 탭이나 구역별로 출력
-}
+        return "lifeedu/funding/fundingMain"; // ← 이 html에서 세 리스트를 탭이나 구역별로 출력
+    }
 
     // 최근 펀딩
     @RequestMapping("/funding/recent")
@@ -116,8 +114,6 @@ public class LeFundingController {
         List<Map<String, Object>> commentList = leFundingCommentService.getFundingComments(fundingId);
         // Q&A 리스트
         List<Map<String, Object>> qnaList = leFundingQnaService.getQnaListByFundingId(fundingId);
-        
-
 
         // 펀딩 참여 여부 확인
         ExRelationDto loginInfo = (ExRelationDto) session.getAttribute("exRelationLoginInfo");
@@ -146,17 +142,16 @@ public class LeFundingController {
     // 키워드 검색
     @RequestMapping(value = "/funding/fundingSearch")
     public String searchFunding(@RequestParam(value = "keyword", required = false) String keyword, Model model) {
-    List<Map<String, Object>> fundingList = List.of();
+        List<Map<String, Object>> fundingList = List.of();
 
-    if (keyword != null && !keyword.trim().isEmpty()) {
-        fundingList = leFundingService.getFundingListByKeyword(keyword);
+        if (keyword != null && !keyword.trim().isEmpty()) {
+            fundingList = leFundingService.getFundingListByKeyword(keyword);
+        }
+
+        model.addAttribute("fundingList", fundingList);
+        return "lifeedu/funding/fundingSearch";
     }
-    
 
-
-    model.addAttribute("fundingList", fundingList);
-    return "lifeedu/funding/fundingSearch";
-}
 
     // 펀딩 제안 폼 보여주기
     @GetMapping("/funding/fundingProposalForm")
@@ -176,13 +171,13 @@ public class LeFundingController {
         return "lifeedu/funding/fundingProposalForm";
     }
 
-    // 펀딩 작성하기 
+    // 펀딩 작성하기
     @PostMapping("/funding/save")
     public String writeFundingProposal(
-        LeFundingDto leFundingDto,
-        @RequestParam(value = "thumbnailFile", required = false) MultipartFile thumbnailFile,
-        @RequestParam(value = "images",    required = false) List<MultipartFile> images,
-        HttpSession session){
+            LeFundingDto leFundingDto,
+            @RequestParam(value = "thumbnailFile", required = false) MultipartFile thumbnailFile,
+            @RequestParam(value = "images", required = false) List<MultipartFile> images,
+            HttpSession session) {
 
         ExRelationDto exRelationDto = (ExRelationDto) session.getAttribute("exRelationLoginInfo");
         if (exRelationDto != null) {
@@ -202,27 +197,26 @@ public class LeFundingController {
     // 펀딩 참여 처리
     @PostMapping("/funding/toggleParticipation")
     public String toggleFundingParticipation(@RequestParam("fundingId") int fundingId, HttpSession session) {
-    ExRelationDto loginInfo = (ExRelationDto) session.getAttribute("exRelationLoginInfo");
-    if (loginInfo == null) {
-        return "portal/auth/login/exRelationLoginPage";
+        ExRelationDto loginInfo = (ExRelationDto) session.getAttribute("exRelationLoginInfo");
+        if (loginInfo == null) {
+            return "portal/auth/login/exRelationLoginPage";
+        }
+
+        int studentId = loginInfo.getId();
+        boolean alreadyParticipated = leFundingParticipantService.isStudentParticipated(fundingId, studentId);
+
+        if (alreadyParticipated) {
+            // 참여 취소 처리
+            leFundingParticipantService.cancelParticipation(fundingId, studentId);
+        } else {
+            // 참여 처리
+            LeFundingParticipantDto dto = new LeFundingParticipantDto();
+            dto.setFundingId(fundingId);
+            dto.setStudentId(studentId);
+            leFundingParticipantService.participate(dto);
+        }
+
+        return "redirect:/exRelation/lifeEduStudent/funding/detail/" + fundingId;
     }
-
-    int studentId = loginInfo.getId();
-    boolean alreadyParticipated = leFundingParticipantService.isStudentParticipated(fundingId, studentId);
-
-    if (alreadyParticipated) {
-        // 참여 취소 처리
-        leFundingParticipantService.cancelParticipation(fundingId, studentId);
-    } else {
-        // 참여 처리
-        LeFundingParticipantDto dto = new LeFundingParticipantDto();
-        dto.setFundingId(fundingId);
-        dto.setStudentId(studentId);
-        leFundingParticipantService.participate(dto);
-    }
-
-    return "redirect:/exRelation/lifeEduStudent/funding/detail/" + fundingId;
-}
-
 
 }

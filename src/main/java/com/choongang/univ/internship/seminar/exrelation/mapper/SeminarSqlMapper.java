@@ -37,4 +37,6 @@ public interface SeminarSqlMapper {
 
     public int getUpdateTemp(int seminarTempId);
 
+    public InternshipSeminarDto selectById(int id);
+
 }

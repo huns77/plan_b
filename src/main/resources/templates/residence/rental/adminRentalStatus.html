@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="kr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
+
+    <title>adminRentalMainPage</title>
+</head>
+
+<body>
+<!-- 전체 레이아웃 -->
+<div class="container-fluid d-flex flex-column min-vh-100 p-0" style="width: 1440px;">
+    <!-- Navbar -->
+    <nav class="navbar navbar-dark bg-dark">
+        <div class="container-fluid">
+            <button class="btn btn-light bi bi-list" type="button" data-bs-toggle="collapse" data-bs-target="#sidebarMenu"></button>
+            <a class="navbar-brand" href="#">관리자 대시보드 / 물품 대여 서비스</a>
+        </div>
+    </nav>
+
+    <!-- 사이드바 + 본문 레이아웃을 row로 묶기 -->
+    <div class="row flex-grow-1 m-0">
+        <!-- 사이드바 -->
+        <div class="col-auto p-0 bg-light border-end" id="sidebarMenu" style="width: 250px;">
+            <div class="d-flex flex-column p-3 h-100">
+                <div class="mb-4">
+                    <ul class="nav flex-column">
+                        <li class="nav-item">
+                            <a href="/residence/rental/adminAllItemPage" style="color: black;" class="nav-link ps-3">물품 목록</a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="/residence/rental/adminRegisterItemPage" style="color: black;" class="nav-link ps-3">물품 등록</a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="/residence/rental/adminApproveRequestPage" style="color: black;" class="nav-link ps-3">승인 요청 관리</a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="/residence/rental/adminRentalStatus" style="color: black;" class="nav-link ps-3">대여 현황</a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="/residence/rental/adminItemIssuesPage" style="color: black;" class="nav-link ps-3">수리·분실 물품</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="col p-4 ms-auto" style="max-width: calc(100% - 250px);">
+            
+            <div class="table-responsive rounded shadow-sm bg-white p-3">
+                <!--검색-->
+                <div class="row">
+                    <div class="col mb-3 d-flex justify-content-start">
+                        <input type="text" id="searchInput" class="form-control px-3" placeholder="물품명을 입력하세요">
+                    </div>
+                    <div class="col-4">
+                        <!--년도 선택-->
+                        <select id="yearSelect" class="form-select">
+                            <option value="">전체 년도</option>
+                        </select>
+                    </div>
+                </div>
+                <table class="table table-bordered table-hover table-striped align-middle text-center mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th colspan="13" class="text-center fs-5">📋 물품 대여 현황 및 내역</th>
+                        </tr>
+                        <tr>
+                            <th rowspan="1" scope="col">No</th>
+                            <th colspan="2" scope="col">물품 정보</th>
+                            <th colspan="5" scope="col">대여 학생 정보</th>
+                            <th rowspan="1" scope="col">상태</th>
+                            <th rowspan="1" scope="col">기록</th>
+                        </tr>
+                        <tr>
+                            <th scope="col"></th>
+                            <th scope="col">물품 번호</th>
+                            <th scope="col">물품명</th>
+
+                            <th scope="col">이름</th>
+                            <th scope="col">학번</th>
+                            <th scope="col">건물명</th>
+                            <th scope="col">방호수</th>
+                            <th scope="col">전화번호</th>
+
+                            <th scope="col"></th>
+                            <th scope="col"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="rentalItemListBox">
+                        <!-- JavaScript에서 렌더링 -->
+                    </tbody>
+                    <template id="rentalItemTemplete">
+                        <tr class="rentalItemListWrapper bg-light">
+                            <td class="number fw-bold"></td>
+
+                            <!-- 물품 정보 -->
+                            <td class="itemId text-secondary"></td>
+                            <td class="itemName fw-semibold text-primary"></td>
+
+                            <!-- 학생 정보 -->
+                            <td class="studentName"></td>
+                            <td class="studentNumber text-muted"></td>
+                            <td class="buildingName"></td>
+                            <td class="roomNumber"></td>
+                            <td class="phone"></td>
+
+                            <td class="status"></td>
+                            <td class="record"></td>
+                        </tr>
+                    </template>
+                </table>
+                <!-- 표 아래에 추가 -->
+                <div class="mt-3 text-center" id="paginationContainer">
+                    <!-- JS에서 페이지 버튼 생성됨 -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
+        crossorigin="anonymous"></script>
+
+    <script>
+        let itemsPerPage = 15; // 페이지당 항목 수
+        let allRentalItems = []; // 대여 데이터 전체 배열
+        let currentPage = 1;     // 현재 페이지
+        let filteredRentalItems = [];  // 검색 결과용 배열
+        document.addEventListener("DOMContentLoaded", () => {
+            fetch(`/api/residence/rental/renderRentalItemRecordTable`) 
+                .then(response => response.json())
+                .then(json => { 
+                    allRentalItems = json;
+                    filteredRentalItems = json;  //검색
+                    renderRentalItemRecordTable(1);  // 첫 페이지 렌더링
+                    populateYearSelect();
+                });
+            document.getElementById("searchInput").addEventListener("input", (e) => {
+                filterRentalItemsByName(e.target.value);
+            });
+            document.getElementById("yearSelect").addEventListener("change", (e) => {
+                filterByYear(e.target.value);
+            });
+        });
+        // 검색
+        function filterRentalItemsByName(keyword) {
+            keyword = keyword.trim().toLowerCase();
+            if (keyword === "") {
+                filteredRentalItems = allRentalItems;
+            } else {
+                filteredRentalItems = allRentalItems.filter(item =>
+                    item.itemName.toLowerCase().includes(keyword)
+                );
+            }
+            currentPage = 1;
+            renderRentalItemRecordTable(currentPage);
+        }
+
+        function renderRentalItemRecordTable(page = 1){
+            const itemListBox = document.getElementById("rentalItemListBox");
+            itemListBox.innerHTML = "";
+
+            const startIndex = (page - 1) * itemsPerPage;
+            const endIndex = startIndex + itemsPerPage;
+            //const pageItems = allRentalItems.slice(startIndex, endIndex);
+            const pageItems = filteredRentalItems.slice(startIndex, endIndex);
+
+            if (pageItems.length === 0) {
+                itemListBox.innerHTML = `
+                    <tr>
+                        <td colspan="10" class="text-center">대여 내역이 없습니다.</td>
+                    </tr>
+                `;
+                return;
+            }
+
+            pageItems.forEach((item, index) => {
+                const template = document.getElementById("rentalItemTemplete");
+                const clone = template.content.firstElementChild.cloneNode(true);
+                clone.classList.remove("d-none");
+                clone.removeAttribute("id");
+
+                clone.querySelector(".number").textContent = startIndex + index + 1;
+                clone.querySelector(".itemId").textContent = item.itemId;
+                clone.querySelector(".itemName").textContent = item.itemName;
+                clone.querySelector(".studentName").textContent = item.studentName;
+                clone.querySelector(".studentNumber").textContent = item.studentNumber;
+                clone.querySelector(".buildingName").textContent = item.buildingName;
+                clone.querySelector(".roomNumber").textContent = item.roomNumber;
+                clone.querySelector(".phone").textContent = item.phone;
+
+                clone.querySelector(".status").textContent = item.status;
+                if(item.status === "대여 중"){
+                    clone.querySelector(".record").textContent = item.appliedAt+"~";
+                }else if(item.status === "분실"){
+                    clone.querySelector(".record").textContent = item.lostAt;
+                }else if(item.status === "수리 완료"){
+                    clone.querySelector(".record").textContent = item.repairAt;
+                }else if(item.status === "수리 중"){
+                    clone.querySelector(".record").textContent = item.repairAt+"~";
+                }else if(item.status === "반납 완료"){
+                    clone.querySelector(".record").textContent = item.appliedAt+" ~ "+item.returnAt;
+                }
+
+                itemListBox.appendChild(clone);
+            });
+
+            renderPagination();
+        }
+        function renderPagination() {
+            const paginationContainer = document.getElementById("paginationContainer");
+            paginationContainer.innerHTML = "";
+
+            //const totalPages = Math.ceil(allRentalItems.length / itemsPerPage);
+            const totalPages = Math.ceil(filteredRentalItems.length / itemsPerPage);
+            for (let i = 1; i <= totalPages; i++) {
+                const button = document.createElement("button");
+                button.className = "btn btn-sm btn-outline-primary mx-1";
+                button.textContent = i;
+                if (i === currentPage) {
+                    button.classList.add("active");
+                }
+                button.addEventListener("click", () => {
+                    currentPage = i;
+                    renderRentalItemRecordTable(i);
+                });
+                paginationContainer.appendChild(button);
+            }
+        }
+        // 🗓 모든 렌탈 항목에서 사용된 연도 목록을 뽑아 드롭다운에 넣음
+        function populateYearSelect() {
+            const yearSet = new Set();
+
+            allRentalItems.forEach(item => {
+                // appliedAt 또는 returnAt에서 연도 추출
+                const dateFields = [item.appliedAt, item.returnAt, item.lostAt, item.repairAt];
+                dateFields.forEach(date => {
+                    if (date) {
+                        const year = new Date(date).getFullYear();
+                        if (!isNaN(year)) {
+                            yearSet.add(year);
+                        }
+                    }
+                });
+            });
+
+            const yearSelect = document.getElementById("yearSelect");
+            // 기존 옵션 제거
+            yearSelect.innerHTML = `<option value="">전체 년도</option>`;
+            // 연도 목록을 정렬해서 옵션으로 추가
+            Array.from(yearSet).sort((a, b) => b - a).forEach(year => {
+                const option = document.createElement("option");
+                option.value = year;
+                option.textContent = `${year}년`;
+                yearSelect.appendChild(option);
+            });
+        }
+
+        // 선택된 연도로 필터링
+        function filterByYear(year) {
+            if (!year) {
+                filteredRentalItems = allRentalItems;
+            } else {
+                filteredRentalItems = allRentalItems.filter(item => {
+                    const dateFields = [item.appliedAt, item.returnAt, item.lostAt, item.repairAt];
+                    return dateFields.some(date => {
+                        if (!date) return false;
+                        return new Date(date).getFullYear() === parseInt(year);
+                    });
+                });
+            }
+            currentPage = 1;
+            renderRentalItemRecordTable(currentPage);
+        }
+    </script>
+</body>
+</html>

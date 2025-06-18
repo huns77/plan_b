@@ -5,24 +5,24 @@ import java.util.List;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PostMapping;
+
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.ResponseBody;
-import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.multipart.MultipartFile;
 
-import com.choongang.univ.barrierfree.register.dto.BfRegisterDisabilityStudentDto;
+import org.springframework.web.bind.annotation.RestController;
+
+
+
 import com.choongang.univ.barrierfree.register.dto.BfRegisterHelperMatchingDto;
+import com.choongang.univ.barrierfree.register.dto.BfRegisterHelperStatusDto;
+import com.choongang.univ.barrierfree.register.dto.BfRegisterMatchingAfterDto;
 import com.choongang.univ.barrierfree.register.dto.BfRegisterMatchingCancelDto;
 import com.choongang.univ.barrierfree.register.dto.BfRegisterMatchingInfoDto;
 import com.choongang.univ.barrierfree.register.service.BarrierfreeRegisterServiceImpl;
 import com.choongang.univ.portal.dto.SemesterDto;
 
-import jakarta.servlet.http.HttpSession;
+
 
 @RestController
 @RequestMapping("api/barrierFree/register")
@@ -48,6 +48,21 @@ public class BarrierfreeRegisterRestController {
         return barrierfreeRegisterService.forCancel(matchingId);
     }
 
+    @RequestMapping("presentInfoModal")
+    public Map<String, Object> presentInfoModal(@RequestParam("matchingId") int matchingId, @RequestParam("weekId") int weekId){
+        return barrierfreeRegisterService.forCheckInfo(matchingId, weekId);
+    }
+
+    @RequestMapping("afterInfoModal")
+    public Map<String, Object> afterInfoModal(@RequestParam("matchingId") int matchingId){
+        return barrierfreeRegisterService.forAfter(matchingId);
+    }
+
+    @RequestMapping("afterProcess")
+    public void afterProcess(@RequestBody BfRegisterMatchingAfterDto afterDto){
+        barrierfreeRegisterService.matchingAfter(afterDto);
+    }
+
 
     @RequestMapping("deleteDsProcess")
     public void deleteDsProcess(@RequestParam("id") int id){
@@ -64,6 +79,16 @@ public class BarrierfreeRegisterRestController {
 
         cancelDto.setMatchingId(id);
         barrierfreeRegisterService.matchingCancelRegister(cancelDto);
+    }
+
+    @RequestMapping("presentProcess")
+    public void presentProcess(@RequestBody BfRegisterHelperStatusDto dto){
+        barrierfreeRegisterService.presentRegister(dto.getMatchingId(), dto.getWeekId());
+
+        // 2) 만약 '이상 있음' 이면 상세 내용 포함 업데이트
+        if ("이상 있음".equals(dto.getPresent())) {
+            barrierfreeRegisterService.updateHelperPresent(dto);
+        }
     }
 
 

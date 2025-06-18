@@ -55,61 +55,63 @@
         const studentId = urlParam.get("id");
 
         function showLectureInProgressList() {
-    fetch(`/api/exRelation/lifeEduStudent/getLectureInProgressList?studentId=${studentId}`)
-        .then(response => response.json())
-        .then(json => {
-            const lectureInProgressList = document.getElementById("lectureInProgressList");
-            lectureInProgressList.innerHTML = "";
+            fetch(`/api/exRelation/lifeEduStudent/getLectureInProgressList?studentId=${studentId}`)
+                .then(response => response.json())
+                .then(json => {
+                    const lectureInProgressList = document.getElementById("lectureInProgressList");
+                    lectureInProgressList.innerHTML = "";
 
-            for (lectureInProgressData of json) {
-                const lectureInProgressWrapper = document.querySelector("#templete1 .lectureInProgressWrapper").cloneNode(true);
+                    for (lectureInProgressData of json) {
+                        const lectureInProgressWrapper = document.querySelector("#templete1 .lectureInProgressWrapper").cloneNode(true);
 
-                const lectureName = lectureInProgressWrapper.querySelector(".lectureName");
-                lectureName.innerText = lectureInProgressData.leLectureDto.title;
+                        const lectureName = lectureInProgressWrapper.querySelector(".lectureName");
+                        lectureName.innerText = lectureInProgressData.leLectureDto.title;
 
-                const lectureSectionId = lectureInProgressWrapper.querySelector(".lectureSectionId");
-                lectureSectionId.innerText = lectureInProgressData.leLectureSectionDto.id;
+                        const lectureSectionId = lectureInProgressWrapper.querySelector(".lectureSectionId");
+                        lectureSectionId.innerText = lectureInProgressData.leLectureSectionDto.id;
 
-                const lecturerName = lectureInProgressWrapper.querySelector(".lecturerName");
-                lecturerName.innerText = lectureInProgressData.leLecturerDto.name;
+                        const lecturerName = lectureInProgressWrapper.querySelector(".lecturerName");
+                        lecturerName.innerText = lectureInProgressData.leLecturerDto.name;
 
-                const lectureSectionClass = lectureInProgressWrapper.querySelector(".lectureSectionClass");
-                lectureSectionClass.innerText = lectureInProgressData.leLectureSectionDto.classification;
+                        const lectureSectionClass = lectureInProgressWrapper.querySelector(".lectureSectionClass");
+                        lectureSectionClass.innerText = lectureInProgressData.leLectureSectionDto.classification;
 
-                const lectureTime = lectureInProgressWrapper.querySelector(".lectureTimeList");
-                const lectureTimeList = lectureInProgressData.leLectureTimeList;
+                        const lectureTime = lectureInProgressWrapper.querySelector(".lectureTimeList");
+                        const lectureTimeList = lectureInProgressData.leLectureTimeList;
 
-                if (lectureTimeList && lectureTimeList.length > 0) {
-                    const timeStrList = lectureTimeList.map(time => {
-                        return `${time.dayOfWeek} ${time.startTime}~${time.endTime}`;
-                    });
-                    lectureTime.innerText = timeStrList.join(', ');
-                } else {
-                    lectureTime.innerText = '시간 미정';
-                }
+                        if (lectureTimeList && lectureTimeList.length > 0) {
+                            const timeStrList = lectureTimeList.map(time => {
+                                const start = time.startTime?.slice(0, 5) ?? "00:00";
+                                const end = time.endTime?.slice(0, 5) ?? "00:00";
+                                return `${time.dayOfWeek} ${start}~${end}`;
+                            });
+                            lectureTime.innerText = timeStrList.join(', ');
+                        } else {
+                            lectureTime.innerText = '시간 미정';
+                        }
 
-                const lecturerSectionStartDate = lectureInProgressWrapper.querySelector(".lecturerSectionStartDate");
-                const StartDateCreatedAt = new Date(lectureInProgressData.leLectureSectionDto.startDate);
+                        const lecturerSectionStartDate = lectureInProgressWrapper.querySelector(".lecturerSectionStartDate");
+                        const StartDateCreatedAt = new Date(lectureInProgressData.leLectureSectionDto.startDate);
 
-                const startFormattedDate = `${String(StartDateCreatedAt.getFullYear()).slice(2)}.${String(StartDateCreatedAt.getMonth() + 1)
-                    .padStart(2, '0')}.${String(StartDateCreatedAt.getDate()).padStart(2, '0')}`;
-                lecturerSectionStartDate.innerText = startFormattedDate;
+                        const startFormattedDate = `${String(StartDateCreatedAt.getFullYear()).slice(2)}.${String(StartDateCreatedAt.getMonth() + 1)
+                            .padStart(2, '0')}.${String(StartDateCreatedAt.getDate()).padStart(2, '0')}`;
+                        lecturerSectionStartDate.innerText = startFormattedDate;
 
-                const lecturerSectionEndDate = lectureInProgressWrapper.querySelector(".lecturerSectionEndDate");
-                const EndDateCreatedAt = new Date(lectureInProgressData.leLectureSectionDto.endDate);
+                        const lecturerSectionEndDate = lectureInProgressWrapper.querySelector(".lecturerSectionEndDate");
+                        const EndDateCreatedAt = new Date(lectureInProgressData.leLectureSectionDto.endDate);
 
-                const endFormattedDate = `${String(EndDateCreatedAt.getFullYear()).slice(2)}.${String(EndDateCreatedAt.getMonth() + 1)
-                    .padStart(2, '0')}.${String(EndDateCreatedAt.getDate()).padStart(2, '0')}`;
-                lecturerSectionEndDate.innerText = endFormattedDate;
+                        const endFormattedDate = `${String(EndDateCreatedAt.getFullYear()).slice(2)}.${String(EndDateCreatedAt.getMonth() + 1)
+                            .padStart(2, '0')}.${String(EndDateCreatedAt.getDate()).padStart(2, '0')}`;
+                        lecturerSectionEndDate.innerText = endFormattedDate;
 
-                // 과목 홈
-                const lectureHomeButton = lectureInProgressWrapper.querySelector(".lectureHomeButton");
-                lectureHomeButton.setAttribute("onclick", `lectureHomePage(${studentId}, ${lectureInProgressData.leEnrollmentDto.id})`);
+                        // 과목 홈
+                        const lectureHomeButton = lectureInProgressWrapper.querySelector(".lectureHomeButton");
+                        lectureHomeButton.setAttribute("onclick", `lectureHomePage(${studentId}, ${lectureInProgressData.leEnrollmentDto.id})`);
 
-                lectureInProgressList.appendChild(lectureInProgressWrapper);
-            }
-        });
-}
+                        lectureInProgressList.appendChild(lectureInProgressWrapper);
+                    }
+                });
+        }
 
 
         function showLectureWaitingList() {
@@ -142,7 +144,9 @@
 
                         if (lectureTimeList && lectureTimeList.length > 0) {
                             const timeStrList = lectureTimeList.map(time => {
-                                return `${time.dayOfWeek} ${time.startTime}~${time.endTime}`;
+                                const start = time.startTime?.slice(0, 5) ?? "00:00";
+                                const end = time.endTime?.slice(0, 5) ?? "00:00";
+                                return `${time.dayOfWeek} ${start}~${end}`;
                             });
                             lectureTime.innerText = timeStrList.join(', ');
                         } else {
@@ -266,7 +270,9 @@
 
                         if (lectureTimeList && lectureTimeList.length > 0) {
                             const timeStrList = lectureTimeList.map(time => {
-                                return `${time.dayOfWeek} ${time.startTime}~${time.endTime}`;
+                                const start = time.startTime?.slice(0, 5) ?? "00:00";
+                                const end = time.endTime?.slice(0, 5) ?? "00:00";
+                                return `${time.dayOfWeek} ${start}~${end}`;
                             });
                             lectureTime.innerText = timeStrList.join(', ');
                         } else {
