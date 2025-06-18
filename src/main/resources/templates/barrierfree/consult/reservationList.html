@@ -42,6 +42,31 @@
     </style>
 
     <script>
+        let reservationStatusOptions = [];
+
+        function loadReservationStatusOptions() {
+            return fetch("/api/counselor/getReservationStatusList")
+                .then(res => res.json())
+                .then(data => {
+                    console.log("받아온 상태 목록:", data);
+                    reservationStatusOptions = data; // 객체 배열 유지
+                });
+        }
+
+        function loadCounselorList() {
+            fetch("/api/counselor/getCounselorName")
+                .then(response => response.json())
+                .then(data => {
+                    const select = document.getElementById("counselorSelect");
+                    data.forEach(counselor => {
+                        const option = document.createElement("option");
+                        option.value = counselor.id;
+                        option.textContent = counselor.name;
+                        select.appendChild(option);
+                    });
+                });
+        }
+
         function renderReservationList(counselorId) {
             let url = "/api/counselor/getReservationAllList";
             if (counselorId && counselorId !== "") {
@@ -71,46 +96,72 @@
                             console.error("템플릿이 존재하지 않음");
                             return;
                         }
-
+                        
                         const reservationWrapper = reservationWrapperTemplate.cloneNode(true);
 
                         reservationWrapper.querySelector(".reservationNo").innerText = reData.student_no;
                         reservationWrapper.querySelector(".reservationName").innerText = reData.student_name;
                         reservationWrapper.querySelector(".reservationCounselor").innerText = reData.counselor_name;
-                        reservationWrapper.querySelector(".reservationType").innerText = reData.specialty || "";
-                        reservationWrapper.querySelector(".reservationDate").innerText = reData.date || "";
+                        reservationWrapper.querySelector(".reservationType").innerText = reData.counselor_type || "";
+                        reservationWrapper.querySelector(".reservationDate").innerText = reData.schedule_date || "";
                         reservationWrapper.querySelector(".reservationTime").innerText = reData.start_time;
                         reservationWrapper.querySelector(".reservationStatus").innerText = reData.reservation_status;
 
                         const select = reservationWrapper.querySelector(".reservationStatusSelect");
-                        select.value = reData.reservation_status;
+                        select.innerHTML = "";
 
+                        reservationStatusOptions.forEach(status => {
+                            const option = document.createElement("option");
+                            option.value = status.name;
+                            option.textContent = status.name;
+                            select.appendChild(option);
+                        });
+
+                        const matchedStatus = reservationStatusOptions.find(opt => opt.name === reData.reservation_status);
+                        if (matchedStatus) {
+                            select.value = matchedStatus.name;
+                        } else {
+                            console.warn("옵션과 일치하지 않음:", reData.reservation_status);
+                        }
+
+                        reservationWrapper.dataset.reservationId = reData.reservation_id;
+
+                        const updateBtn = reservationWrapper.querySelector(".reservationUpdate");
+                        updateBtn.addEventListener("click", () => {
+                            const newStatus = select.value;
+                            const reservationId = reservationWrapper.dataset.reservationId;
+
+                            fetch('/api/counselor/updateReservationStatus', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                                body: `reservationId=${reservationId}&reservationStatus=${encodeURIComponent(newStatus)}`
+                            })
+                                .then(res => res.json())
+                                .then(res => {
+                                    if (res.status === 'success') {
+                                        alert(res.message);
+                                        reservationWrapper.querySelector(".reservationStatus").innerText = newStatus;
+                                    } else {
+                                        alert(res.message);
+                                    }
+                                })
+                                .catch(() => alert('서버 통신 실패'));
+                        });
+                        console.log(reData);
                         reservationList.appendChild(reservationWrapper);
                     }
                 });
         }
 
-        function loadCounselorList() {
-            fetch("/api/counselor/getCounselorName")
-                .then(response => response.json())
-                .then(data => {
-                    const select = document.getElementById("counselorSelect");
-                    data.forEach(counselor => {
-                        const option = document.createElement("option");
-                        option.value = counselor.id;
-                        option.textContent = counselor.name;
-                        select.appendChild(option);
-                    });
-                });
-        }
-
         window.addEventListener("DOMContentLoaded", () => {
-            loadCounselorList();
-            const select = document.getElementById("counselorSelect");
-            select.addEventListener("change", (e) => {
-                renderReservationList(e.target.value);
+            loadReservationStatusOptions().then(() => {
+                loadCounselorList();
+                const select = document.getElementById("counselorSelect");
+                select.addEventListener("change", (e) => {
+                    renderReservationList(e.target.value);
+                });
+                renderReservationList();
             });
-            renderReservationList();
         });
     </script>
 </head>
@@ -178,10 +229,7 @@
                     <td class="d-flex align-items-center justify-content-center gap-2">
                         <span class="reservationStatus">예약완료</span>
                         <select class="form-select form-select-sm w-auto reservationStatusSelect">
-                            <option value="예약대기">예약대기</option>
-                            <option value="예약완료">예약완료</option>
-                            <option value="상담완료">상담완료</option>
-                            <option value="노쇼">노쇼</option>
+                            <!-- 여기는 비워둬야 JS가 채운다 -->
                         </select>
                     </td>
                     <td>

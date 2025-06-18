@@ -125,7 +125,7 @@ WHERE id NOT IN (
     INNER JOIN isp_choice_counsel_place iccp ON iccp.counsel_place_id = icp.id
     INNER JOIN isp_counsel ic ON ic.id = iccp.counsel_id
     WHERE (ic.process = "success" or ic.process="wait" )and ic.counsel_time_id =#{counselTimeId}
-) 
+)  
 </select>
 <insert id="registerChoicePlace">
 insert into isp_choice_counsel_place(
@@ -155,6 +155,7 @@ where iccp.counsel_id =#{counselId}
     from isp_seminar isd
     inner join isp_seminar_application isa on isd.id = isa.seminar_id 
     where student_id = #{studentId}
+    order by id desc
 </select>
 <select id="findIsp">
  select ir.title title ,ira.state state
@@ -162,6 +163,7 @@ where iccp.counsel_id =#{counselId}
  	inner join isp_application ira on ira.recruit_id = ir.id
  	inner join isp_student_application isa on isa.id =ira.student_application_id
  	where student_id = #{studentId}
+    order by id desc
 </select>
 
 <select id="findcounselAdminList">
@@ -184,15 +186,26 @@ insert into isp_counsel_result  (
     counsel_id,
     content
 )values(#{counselId},#{content})
+
 </insert>
 <update id="updateProcessComplete">
 update isp_counsel set process='complete'
 where id =#{counselId}
+
 </update>
 <select id="findCounselResultByCounselId">
 select *
 from isp_counsel_result
 where counsel_id =#{counselId}
+ order by id desc
+</select>
+<select id="reviewListByadministratorId">
+ select icr.*
+ from isp_counsel_review icr
+ inner join isp_counsel ic on ic.id=icr.counsel_id
+ inner join isp_counsel_time ict on ict.id = ic.counsel_time_id
+ where ict.administrator_id =#{administratorId}
+ order by id desc
 </select>
 
 

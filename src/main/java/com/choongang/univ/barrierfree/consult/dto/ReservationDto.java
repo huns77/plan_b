@@ -7,5 +7,5 @@ public class ReservationDto {
     private int id;
     private int registerDisabilityStudentId;
     private int scheduleId;
-    private int reservationStatus;
+    private int reservationStatusId;
 }

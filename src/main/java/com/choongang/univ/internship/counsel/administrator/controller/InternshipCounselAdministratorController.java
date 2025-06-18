@@ -144,6 +144,16 @@ public class InternshipCounselAdministratorController{
         return "internship/counsel/administrator/counselingListPage";
     }
     
+     @RequestMapping("counselHome")
+    public String counselHome() {
+        return "internship/counsel/administrator/counselHome";
+    }
+
+    @RequestMapping("reviewPage")
+    public String reviewPage() {
+        return "internship/counsel/administrator/reviewPage";
+    }
+    
     
     
     

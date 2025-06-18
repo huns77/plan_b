@@ -91,6 +91,91 @@
         WHERE id = #{id} 
     </select>
 
+    <!-- 멘토링 추가정보 저장 -->
+    <insert id="sendingRequestToMentoringArticle">
+        INSERT INTO isp_mentoring_matching (
+            mentoring_id,
+            mentoring_info_id,
+            matching_status
+        )
+        VALUES (#{mentoringId}, #{mentoringInfoId}, #{matchingStatus})
+    </insert>
 
+    <!-- 신청 특정하여 취소하기 -->
+    <delete id="cancelMatchingRequest">
+        DELETE FROM isp_mentoring_matching
+        WHERE mentoring_id = #{mentoringId} AND mentoring_info_id = #{mentoringInfoId}
+    </delete>
+
+    <select id="findMentoringMatchingByInfoId">
+        SELECT * FROM isp_mentoring_matching
+        WHERE mentoring_info_id = #{mentoringInfoId} 
+    </select>
+
+    <select id="findMatchingByMentoringIdAndInfoId">
+        SELECT * FROM isp_mentoring_matching
+        WHERE mentoring_id = #{mentoringId} AND mentoring_info_id = #{mentoringInfoId}
+    </select>
+
+    <!-- 내게 온 신청 확인 -->
+    <select id="getReceivedMentoringRequests">
+        SELECT
+            m.id AS mentoring_id,
+            m.title,
+            m.writer_type,
+            m.learning_goal,
+            mm.id AS matching_id,
+            mm.mentoring_info_id AS applicant_info_id,
+            s.id AS applicant_student_id,
+            s.name AS applicant_name,
+            mi.skills AS applicant_skills,
+            mi.prefer_day,
+            mm.matching_status,
+            mm.created_at AS matching_created_at
+        FROM isp_mentoring m
+        INNER JOIN isp_mentoring_matching mm ON m.id = mm.mentoring_id
+        INNER JOIN isp_mentoring_info mi ON mm.mentoring_info_id = mi.id
+        INNER JOIN student s ON mi.student_id = s.id
+        WHERE m.mentoring_info_id = #{mentoringInfoId}
+        ORDER BY mm.created_at DESC
+    </select>
+
+    <update id="updateMatchingStatusToY">
+        UPDATE isp_mentoring_matching
+        SET matching_status = 'Y'
+        WHERE id = #{matchingId}
+    </update>
+
+    <!-- 매칭 ID로 요청 정보 가져오기 -->
+    <select id="findMatchingById">
+        SELECT * FROM isp_mentoring_matching
+        WHERE id = #{id}
+    </select>
+
+    <!-- 특정 모집글의 다른 요청들 삭제 -->
+    <delete id="deleteOtherRequestsForMentoring">
+        DELETE FROM isp_mentoring_matching
+        WHERE mentoring_id = #{mentoringId}
+        AND id != #{exceptMatchingId}
+    </delete>
+
+    <!-- 진행 중인 멘토링 가져오기 -->
+    <select id="getOngoingMentoringList" resultType="map">
+        SELECT 
+            m.*, 
+            mi.skills AS applicant_skills, 
+            mi.prefer_day, 
+            mi.self_introduce, 
+            s.name AS applicant_name, 
+            s.phone, 
+            d.name AS major_name
+        FROM isp_mentoring_matching mm
+        INNER JOIN isp_mentoring m ON mm.mentoring_id = m.id
+        INNER JOIN isp_mentoring_info mi ON mm.mentoring_info_id = mi.id
+        INNER JOIN student s ON mi.student_id = s.id
+        INNER JOIN department d ON s.major = d.id
+        WHERE mm.matching_status = 'Y'
+        AND m.mentoring_info_id = #{mentoringInfoId}
+    </select>
 
 </mapper>

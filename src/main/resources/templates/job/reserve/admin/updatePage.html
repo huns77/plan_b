@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="kr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
+    <link rel="stylesheet" th:href="@{/job/public/css/job.css}" />
+
+    <title>취창업센터 관리자 메인 페이지</title>
+    <style>
+  .no-radius {
+    border-radius: 0 !important;    
+} 
+    body {
+  overflow-x: hidden;
+}      
+    </style>
+
+    <script>
+
+
+    // 빌딩 카테고리 가져오기
+
+    // function fetchBuildings(collegeId) {
+    //     if (!collegeId) {
+    //         document.getElementById("building_id").innerHTML = `<option value="">건물을 선택하세요</option>`;
+    //         return;
+    //     }
+
+    //     fetch(`/api/job/reserve/admin/getBuildings?collegeId=${collegeId}`)
+    //         .then(res => res.json())
+    //         .then(data => {
+    //             const buildingSelect = document.getElementById("building_id");
+    //             buildingSelect.innerHTML = `<option value="">건물을 선택하세요</option>`;
+    //             data.forEach(b => {
+    //                 const option = document.createElement("option");
+    //                 option.value = b.id;
+    //                 option.textContent = b.name;
+    //                 buildingSelect.appendChild(option);
+    //             });
+    //         });
+    // }
+function fetchBuildings(collegeId) {
+    if (!collegeId) {
+        document.getElementById("building_id").innerHTML = `<option value="">건물을 선택하세요</option>`;
+        return;
+    }
+
+    const selectedBuildingId = parseInt(document.getElementById("building_id_hidden")?.value || 0);
+
+    fetch(`/api/job/reserve/admin/getBuildings?collegeId=${collegeId}`)
+        .then(res => res.json())
+        .then(data => {
+            const buildingSelect = document.getElementById("building_id");
+            buildingSelect.innerHTML = `<option value="">건물을 선택하세요</option>`;
+            data.forEach(b => {
+                const option = document.createElement("option");
+                option.value = b.id;
+                option.textContent = b.name;
+                if (b.id === selectedBuildingId) {
+                    option.selected = true;
+                }
+                buildingSelect.appendChild(option);
+            });
+        });
+}
+
+
+
+        window.addEventListener("DOMContentLoaded", () => {
+            
+        //     const collegeSelect = document.getElementById("college_id");
+
+        //     // 단과대 선택 시 건물 정보 가져오기
+        //     collegeSelect.addEventListener("change", function () {
+        //         fetchBuildings(this.value);
+        //     });
+
+        //     document.getElementById("roomForm").addEventListener("submit", function(e) {
+        //     const collegeSelect = document.getElementById("college_id");
+        //     if (!collegeSelect.value) {
+        //         alert("단과대를 선택해주세요.");
+        //         collegeSelect.focus();  // 포커스 이동
+        //         e.preventDefault();     // 제출 막기
+        //     }
+
+        // });    
+
+            const collegeSelect = document.getElementById("college_id");
+    const collegeId = collegeSelect.value; // ← 이미 selected 상태니까 value는 설정돼 있음
+
+    // 초기 렌더링 시 building 목록 먼저 불러오기
+    if (collegeId) {
+        fetchBuildings(collegeId);
+    }
+
+    // 이후 사용자가 바꿀 때도 대응
+    collegeSelect.addEventListener("change", function () {
+        fetchBuildings(this.value);
+    });
+
+    // 유효성 체크
+    document.getElementById("roomForm").addEventListener("submit", function(e) {
+        if (!collegeSelect.value) {
+            alert("단과대를 선택해주세요.");
+            collegeSelect.focus();
+            e.preventDefault();
+        }
+    });
+
+        
+    });        
+       
+    </script>
+
+</head>
+<body>
+    <!-- 이거는 학생 액터쪽 기본 코드 -->
+    <div class="container-fluid d-flex flex-column min-vh-100" style="padding:0;">
+
+        <!-- Topbar -->
+        <div th:replace="~{job/admin/common/jobAdminTopNavi::jobAdminTopNavi}"></div>
+
+        <!-- Body -->
+        <div class="row mx-auto" style="width: 1440px;">
+            <!-- 사이드바는 col-2 잡혀있음 -->
+            <div th:replace="~{job/admin/common/jobAdminSideBar::jobAdminSideBar}"></div>                         
+            <div class="col">
+                        <!-- 여기가 센터 관리자 페이지들 내용 들어갈 곳 -->
+                        <!-- row 안에 col 구조 꼭 유지해주세요 -->
+                     
+                        <div class="row mx-auto mt-4">
+                            <div class="col fw-bold fs-4 border-bottom pb-2 mb-3"><i class="bi bi-square-fill" style="color: #2e3a56; font-size: 1.35rem;"></i>&nbsp;<span style="font-size: larger;">강의실 수정</span></div>
+                        </div>
+        
+
+    <form id="roomForm" method="post" action="/job/reserve/admin/updateProcess" enctype="multipart/form-data">
+        <input type="hidden" name="id" th:value="${JobRoomDto.id}" />
+        <div class="row mt-2 mx-auto bg-light border py-2">
+            <!-- 단과대 -->
+            <div class="col">
+                <label for="college_id" class="form-label">단과대&nbsp;<span class="text-danger">*</span></label>
+                <select id="college_id" name="college_id" class="form-select no-radius" onchange="fetchBuildings(this.value)">
+                    <option value="">단과대를 선택하세요</option>
+                    <th:block th:each="college : ${collegeList}">
+                    <option th:value="${college.id}" th:text="${college.name}" th:selected="${college.id == collegeId}"></option>
+                    </th:block>
+                </select>
+            </div>
+                            <!-- 건물 -->
+                <div class="col">
+                <label for="building_id" class="form-label">건물&nbsp;<span class="text-danger">*</span></label>
+                <select id="building_id" name="buildingId" class="form-select no-radius">
+                    <option value="">건물을 선택하세요</option>
+                </select>
+                <input type="hidden" id="building_id_hidden" th:value="${JobRoomDto.buildingId}" />
+                </div>  
+        </div>
+
+        <div class="row mx-auto  bg-light border py-2 mt-3">
+        <!-- 이름 -->
+            <div class="col">
+            <label for="name" class="form-label">강의실 이름&nbsp;<span class="text-danger">*</span></label>
+            <input type="text" id="name" name="name" class="form-control no-radius" th:value="${JobRoomDto.name}" placeholder="예: 302호" />
+            </div>  
+            <!-- 수용인원 -->
+            <div class="col">
+            <label for="capacity" class="form-label">수용 인원&nbsp;<span class="text-danger">*</span></label>
+            <input type="number" id="capacity" name="capacity" th:value="${JobRoomDto.capacity}" class="form-control no-radius" placeholder="예: 40" />
+            </div>    
+            <!-- 층수 -->
+            <div class="col">
+            <label for="room_floor" class="form-label">층수&nbsp;<span class="text-danger">*</span></label>
+            <input type="text" id="room_floor" name="roomFloor" th:value="${JobRoomDto.roomFloor}" class="form-control no-radius" placeholder="예: 3층" />
+            </div>                      
+        </div>
+
+        <div class="row mx-auto bg-light border py-2 mt-3">
+            <!-- 유형 -->
+            <div class="col-4 ">
+            <label for="type" class="form-label">강의실 유형</label>
+            <select id="type" name="status" class="form-select no-radius">
+                <option value="">유형을 선택하세요</option>
+                <option value="1" th:selected="${JobRoomDto.status == 1}">일반강의실</option>
+                <option value="2" th:selected="${JobRoomDto.status == 2}">세미나실</option>
+                <option value="3" th:selected="${JobRoomDto.status == 3}">실습실</option>
+            </select>
+            </div>
+
+            <!-- 임대료 -->
+            <div class="col-4">
+            <label for="facility_fee" class="form-label">임대료&nbsp;<span class="text-danger">*</span></label>
+            <input type="text" id="facility_fee" name="facilityFee" th:value="${JobRoomDto.facilityFee}" class="form-control no-radius" />
+            </div>
+
+            <!-- 면적 -->
+            <div class="col-4">
+            <label for="area" class="form-label">면적 (㎡)</label>
+            <input type="text" id="area" name="area" th:value="${JobRoomDto.area}" class="form-control no-radius" />
+            </div>                
+        </div>
+
+        <div class="row mx-auto bg-light border py-2 mt-3">
+            <!-- 가로/세로/층고 -->
+                <div class="col-4">
+                <label for="width" class="form-label">가로 (m)</label>
+                <input type="text" id="width" name="hori" th:value="${JobRoomDto.hori}" class="form-control no-radius" />
+                </div>
+                <div class="col-4">
+                <label for="vert" class="form-label">세로 (m)</label>
+                <input type="text" id="vert" name="vert" th:value="${JobRoomDto.vert}" class="form-control no-radius" />
+                </div>
+                <div class="col-4">
+                <label for="height" class="form-label">층고 (m)</label>
+                <input type="text" id="height" name="height" th:value="${JobRoomDto.height}" class="form-control no-radius" />
+                </div>
+        </div>
+
+        <div class="row mx-auto bg-light border py-2 mt-3">
+            <!-- 이미지 수정은 사실 안할거임 , 귀찮 -->
+            <div class="col-6">
+            <label for="img" class="form-label">강의실 사진 업로드&nbsp;<span class="text-danger">*</span></label>
+            <input type="file" id="img"  class="form-control no-radius" accept="image/*" />
+            </div>
+            <div class="col-6">
+            <label for="img-detail" class="form-label">상세 이미지 업로드</label>
+            <input type="file" id="img-detail" class="form-control no-radius" multiple accept="image/*" />
+            </div>
+        </div>
+
+        <div class="row mx-auto bg-light border py-2 mt-3">
+
+            
+            <div class="col-12">
+            <label for="description" class="form-label">설명</label>
+            <textarea id="description" name="description" th:text="${JobRoomDto.description}"  class="form-control no-radius" rows="3"></textarea>
+            </div>
+            </div>
+
+        <div class="row mx-auto bg-light border py-2 mt-3">
+            
+            <div class="col-12">
+            <label for="note" class="form-label">공지사항</label>
+            <textarea id="note" name="note" th:text="${JobRoomDto.note}" class="form-control no-radius" rows="2"></textarea>
+            </div>
+        </div>
+
+
+        <!-- 버튼 -->
+        <div class="col-12 text-end mt-3">
+          <button type="submit" class="btn btn-primary no-radius" style="background-color: #4a5a87;">수정하기</button>
+        </div>
+
+      </div>
+    </form>
+
+</div>
+
+                        <!-- 끝끝 -->
+                    </div>
+            </div>
+            
+
+        </div>
+
+
+        <!-- 각 센터 관리자는 푸터 없음 -->
+    </div>
+
+
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
+            crossorigin="anonymous"></script>
+</body>
+</html>

@@ -26,6 +26,7 @@ import com.choongang.univ.internship.counsel.dto.InternshipCounselDto;
 import com.choongang.univ.internship.counsel.dto.InternshipCounselPlaceDto;
 import com.choongang.univ.internship.counsel.dto.InternshipCounselPlaceImageDto;
 import com.choongang.univ.internship.counsel.dto.InternshipCounselResultDto;
+import com.choongang.univ.internship.counsel.dto.InternshipCounselReviewDto;
 import com.choongang.univ.internship.counsel.dto.InternshipCounselScheduleDto;
 import com.choongang.univ.internship.counsel.dto.InternshipCounselTimeDto;
 import com.choongang.univ.internship.counsel.student.mapper.InternshipCounselStudentMapper;
@@ -232,6 +233,10 @@ public class InternshipCounselAdministratorService {
 
        }
        return dataList;
+  }
+
+  public List<InternshipCounselReviewDto> reviewListService(int administratorId){
+    return administratorMapper.reviewListByadministratorId(administratorId);
   }
   
 }

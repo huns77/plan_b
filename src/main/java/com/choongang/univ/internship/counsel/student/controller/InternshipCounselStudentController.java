@@ -3,6 +3,8 @@ package com.choongang.univ.internship.counsel.student.controller;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RequestMethod;
+
 
 
 
@@ -20,9 +22,11 @@ public class InternshipCounselStudentController {
         return "internship/counsel/student/applicationStatusPage";
     }
 
-     @RequestMapping("counselHome")
-    public String counselHome() {
-        return "internship/counsel/student/counselHome";
+    
+    
+    @RequestMapping("consultationResultPage")
+    public String consultationResultPage() {
+        return "internship/counsel/student/consultationResultPage";
     }
     
 }
