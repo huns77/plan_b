@@ -60,11 +60,6 @@ public class ResidenceManageServiceImpl {
         return manageSqlMapper.findAllRoomByBuildingId(buildingId);
     }
 
-    public List<ResidenceRoomDto> getAllRoomsByBuildingId(int buildingId) {
-        return null;
-//        return manageSqlMapper.findAllRoomByBuildingId(buildingId);
-    }
-
     public void setRoomsType(int roomTypeId, List<Integer> roomIdList) {
         roomIdList.forEach(id -> {
             ResidenceRoomDto room = ResidenceRoomDto.builder()

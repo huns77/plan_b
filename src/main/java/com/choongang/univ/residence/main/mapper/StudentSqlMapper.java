@@ -13,11 +13,11 @@ public interface StudentSqlMapper {
 
     public List<ResidenceBuildingDto> findAllBuildings();
 
-    public List<Map<String, Object>> findAllRoomsByBuildingId(int buildingId);
-
     public List<ResidenceRoomTypeDto> findAllRooms();
 
     public List<ResidenceSpaceDto> findAllSpaces();
+
+    public List<ResidenceRoomDto> findAllRoomsByBuildingId(int buildingId);
 
     public void createApplication(ResidenceApplicationDto residenceApplicationDto);
 

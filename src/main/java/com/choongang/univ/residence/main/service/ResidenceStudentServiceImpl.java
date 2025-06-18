@@ -28,7 +28,7 @@ public class ResidenceStudentServiceImpl {
         return studentSqlMapper.findAllRooms();
     }
 
-    public List<Map<String, Object>> getRoomsByBuildingIt(int buildingId) {
+    public List<ResidenceRoomDto> getAllRoomsByBuildingId(int buildingId) {
         return studentSqlMapper.findAllRoomsByBuildingId(buildingId);
     }
 

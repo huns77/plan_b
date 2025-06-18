@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import com.choongang.univ.residence.main.dto.ResidenceApplicationDto;
 import com.choongang.univ.residence.main.dto.ResidenceBuildingDto;
+import com.choongang.univ.residence.main.dto.ResidenceRoomByBuildingDto;
 import com.choongang.univ.residence.main.dto.ResidenceRoomDto;
 import com.choongang.univ.residence.main.dto.ResidenceSpaceDto;
 import com.choongang.univ.residence.main.service.ResidenceStudentServiceImpl;
@@ -46,11 +47,11 @@ public class ResidenceStudentController {
         List<ResidenceBuildingDto> buildingList = residenceStudentService.getBuildings();
         for(ResidenceBuildingDto building : buildingList){
             int buildingId = building.getId();
-            List<ResidenceRoomDto> roomList = residenceManageServiceImpl.getAllRoomsByBuildingId(buildingId);
+            List<ResidenceRoomDto> roomList = residenceStudentService.getAllRoomsByBuildingId(buildingId);
             int totalStudentByBuilding = 0;
-            Map<String, Object> map= new HashMap<>();
-            List<Map<String, Object>> list = new ArrayList<>();
-            list.add(map); 
+
+            ResidenceRoomByBuildingDto residenceRoomByBuildingDto = new ResidenceRoomByBuildingDto();
+            residenceRoomByBuildingDto.setBuildingId(buildingId);
             for(ResidenceRoomDto room : roomList){
                 if(room.getRoomTypeId() == 2 | room.getRoomTypeId() == 5){
                     totalStudentByBuilding += 1;
@@ -61,7 +62,9 @@ public class ResidenceStudentController {
                 if(room.getRoomTypeId() == 4 | room.getRoomTypeId() == 7){
                     totalStudentByBuilding += 4;
                 }
-            }
+                
+            } 
+            residenceRoomByBuildingDto.setTotalStudentByBuilding(totalStudentByBuilding);
 
 
         }
