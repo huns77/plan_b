@@ -1,5 +1,6 @@
 package com.choongang.univ.residence.main.controller;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -42,6 +43,28 @@ public class ResidenceStudentController {
     public String residenceStudentReadBuildingPage(Model model) {
 
         List<ResidenceBuildingDto> buildingList = residenceStudentService.getBuildings();
+        for(ResidenceBuildingDto building : buildingList){
+            int buildingId = building.getId();
+            List<ResidenceRoomDto> roomList = residenceManageServiceImpl.getAllRoomByBuildingId(buildingId);
+            int totalStudentByBuilding = 0;
+
+            for(ResidenceRoomDto room : roomList){
+                if(room.getRoomTypeId() == 2 | room.getRoomTypeId() == 5){
+                    totalStudentByBuilding += 1;
+                }
+                if(room.getRoomTypeId() == 3 | room.getRoomTypeId() == 6){
+                    totalStudentByBuilding += 2;
+                }
+                if(room.getRoomTypeId() == 4 | room.getRoomTypeId() == 7){
+                    totalStudentByBuilding += 4;
+                }
+                model.addAttribute("totalStudentByBuilding", totalStudentByBuilding);
+                
+            }
+
+
+        }
+        
         model.addAttribute("buildingList", buildingList);
 
 
