@@ -7,7 +7,6 @@ import org.apache.ibatis.annotations.Param;
 
 import com.choongang.univ.lifeedu.edu.dto.LeExRelationDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLectureDto;
-import com.choongang.univ.lifeedu.edu.dto.LeLectureEvaluationAnswerDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLectureEvaluationQuestionDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLectureSectionDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLectureTimeDto;

@@ -11,7 +11,6 @@ import com.choongang.univ.lifeedu.edu.dto.LeLectureTimeDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLecturerDto;
 import com.choongang.univ.lifeedu.edu.dto.LeStudentDto;
 import com.choongang.univ.lifeedu.edu.service.LeEduAdminServiceImpl;
-import com.choongang.univ.portal.dto.StudentDto;
 
 import java.util.List;
 import java.util.Map;
