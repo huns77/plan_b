@@ -5,7 +5,13 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
           integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
+    <script src="https://code.jquery.com/jquery-1.12.4.min.js"></script>
+    <script src="/smarteditor2-2.8.2.3/js/HuskyEZCreator.js" charset="utf-8"></script>
+
+  
+
     <title>lifeEdu Layout Template</title>
+
     <style>
         .section-subtitle {
             font-size: 18px;
@@ -21,7 +27,9 @@
             font-family: Arial, Helvetica, sans-serif;
         }
     </style>
+
 </head>
+
 <body>
 <div class="container-fluid d-flex flex-column min-vh-100">
     <div class="row gx-0">
@@ -96,7 +104,7 @@
                         />
                     </a>
                     <!-- 마이페이지 이동 버튼 -->
-                    <a href="/mypage" class="btn p-0 border-0 bg-transparent">
+                    <a href="/exRelation/lifeEduStudent/myPageMain" class="btn p-0 border-0 bg-transparent">
                         <img
                             src="/lifeedu/funding/images/usericon.png"
                             alt="마이페이지"
@@ -113,114 +121,210 @@
                     </a>
                 </div>
             </div>
-            <!-- 검색창 -->
-            <form
-                class="row mt-4 mb-4 justify-content-center gx-0"
-                action="/exRelation/lifeEduStudent/funding/fundingSearch"
-                method="get"
-            >
-                <div class="col-6 d-flex">
-                    <input
-                        type="text"
-                        name="keyword"
-                        class="form-control me-2"
-                        placeholder="찾고 있는 펀딩명을 입력 해 주세요!"
-                    />
-                    <button
-                        type="submit"
-                        class="btn btn-outline-dark p-0 border-0 bg-transparent"
-                    >
-                        <img
-                            src="/lifeedu/funding/images/search.png"
-                            style="max-height: 100%; height: 36px"
-                        />
-                    </button>
-                </div>
-            </form>
             <!-- 본문 내용 작성 시작 -->
-            <form action="/exRelation/lifeEduStudent/funding/fundingProposalForm" method="post" enctype="multipart/form-data">
-              <div class="container">
-                <!-- 펀딩 제목 -->
-                <div class="row mb-4">
-                  <div class="col-12">
-                    <label for="title" class="form-label fw-bold">펀딩 제목</label>
-                    <input type="text" class="form-control" id="title" name="title" placeholder="펀딩 제목을 입력하세요" required>
-                  </div>
-                </div>
+            <form th:action="@{/exRelation/lifeEduStudent/funding/save}"
+              th:object="${leFundingDto}"
+              id="fundingForm"
+              method="post"
+              enctype="multipart/form-data"
+              class="container mt-4 px-4">
 
-                <!-- 썸네일 + 카테고리 & 작성자 -->
-                <div class="row mb-4">
-                  <div class="col-md-6">
-                    <label for="thumbnailUrl" class="form-label fw-bold">썸네일 이미지</label>
-                    <input type="file" class="form-control" id="thumbnailUrl" name="thumbnailUrl" accept="image/*">
-                    <img id="thumbnailPreview" src="/lifeedu/funding/images/default_thumbnail.png" alt="썸네일 미리보기" class="img-fluid mt-2" style="max-height: 300px;" />
-                  </div>
-                  <div class="col-md-6">
-                    <div class="row mb-3">
-                      <div class="col">
-                        <label for="category" class="form-label fw-bold">카테고리</label>
-                        <select class="form-select" id="category" name="category" required>
-                          <option value="CURRICULUM">교육</option>
-                          <option value="WELFARE">복지/편의시설</option>
-                          <option value="SUPPORT">장비/물품지원</option>
-                          <option value="ETC">기타</option>
-                        </select>
-                      </div>
-                      <div class="col">
-                        <label class="form-label fw-bold">제안자 명</label>
-                        <input type="text" class="form-control" th:value="${studentName}" th:readonly="true">
-                      </div>
-                    </div>
-                    <div class="row mb-3">
-                      <div class="col">
-                        <label for="openDate" class="form-label fw-bold">오픈 날짜</label>
-                        <input type="date" class="form-control" id="openDate" name="openDate" required>
-                      </div>
-                      <div class="col">
-                        <label for="closeDate" class="form-label fw-bold">마감 날짜</label>
-                        <input type="date" class="form-control" id="closeDate" name="closeDate" required>
-                      </div>
-                    </div>
-                    <div class="row">
-                      <div class="col">
-                        <label for="goalCount" class="form-label fw-bold">펀딩 목표 인원</label>
-                        <input type="number" class="form-control" id="goalCount" name="goalCount" placeholder="예: 50" required>
-                      </div>
-                    </div>
-                  </div>
-                </div>
+          <!-- studentId 와 status 는 서버에서 세션/코드로 세팅하므로 숨겨서 바인딩 -->
+         <input type="hidden" th:field="*{studentId}" />
+          <input type="hidden" th:field="*{status}" value="SUBMITTED" />
 
-                <!-- 리워드 -->
-                <div class="mb-3">
-                  <label for="reward" class="form-label fw-bold">리워드 내용</label>
-                  <input type="text" class="form-control" id="reward" name="reward" placeholder="리워드 예: 간식 제공, 장비 대여 등" required>
-                </div>
+          <!-- 1. 펀딩 제목 -->
+          <div class="row mb-4">
+            <div class="col-12">
+              <label for="title" class="form-label fw-bold">펀딩 제목</label>
+              <input th:field="*{title}"
+                    id="title"
+                    type="text"
+                    class="form-control"
+                    placeholder="펀딩 제목을 입력하세요"
+                    required />
+            </div>
+          </div>
 
-                <!-- 설명 -->
-                <div class="mb-4">
-                  <label for="content" class="form-label fw-bold">펀딩 설명</label>
-                  <textarea class="form-control" id="content" name="content" rows="5" placeholder="펀딩 취지와 사용 목적을 작성해주세요." required></textarea>
-                </div>
-                <!-- 설명 이미지 첨부 -->
-                <div class="mb-3">
-                  <label for="descImage" class="form-label">설명 이미지 첨부</label>
-                  <input type="file" class="form-control" id="descImage" name="descImage">
-                </div>
+          <!-- 2. 썸네일 업로드 (단일) -->
+          <div class="row mb-4">
+            <div class="col-md-6">
+              <label for="thumbnailUrl" class="form-label fw-bold">썸네일 이미지</label>
+              <input id="thumbnailFile"
+                    name="thumbnailFile"
+                    type="file"
+                    class="form-control"
+                    accept="image/*"
+                    required />
+              <img id="thumbnailPreview"
+                  src="/lifeedu/funding/images/default_thumbnail.png"
+                  alt="썸네일 미리보기"
+                  class="img-fluid mt-2"
+                  style="max-height:200px;" />
+            </div>
 
-                <div class="text-end">
-                  <button type="submit" class="btn btn-primary">펀딩 등록</button>
+            <!-- 3. 카테고리, 제안자, 오픈/마감 날짜, 목표 인원 -->
+            <div class="col-md-6">
+              <div class="row mb-3">
+                <div class="col">
+                  <label for="category" class="form-label fw-bold">카테고리</label>
+                  <select th:field="*{category}"
+                          id="category"
+                          class="form-select"
+                          required>
+                    <option value="" disabled>선택</option>
+                    <option value="CURRICULUM">교육</option>
+                    <option value="WELFARE">복지/편의시설</option>
+                    <option value="SUPPORT">장비/물품지원</option>
+                    <option value="ETC">기타</option>
+                  </select>
+                </div>
+                <div class="col">
+                  <label class="form-label fw-bold">제안자 명</label>
+                  <input type="text"
+                        class="form-control"
+                        th:value="${studentName}"
+                        readonly />
                 </div>
               </div>
-            </form>
+              <div class="row mb-3">
+                <div class="col">
+                  <label for="openDate" class="form-label fw-bold">오픈 날짜</label>
+                  <input th:field="*{openDate}"
+                        id="openDate"
+                        type="date"
+                        class="form-control"
+                        required />
+                </div>
+                <div class="col">
+                  <label for="closeDate" class="form-label fw-bold">마감 날짜</label>
+                  <input th:field="*{closeDate}"
+                        id="closeDate"
+                        type="date"
+                        class="form-control"
+                        required />
+                </div>
+              </div>
+              <div class="row">
+                <div class="col">
+                  <label for="goalCount" class="form-label fw-bold">펀딩 목표 인원</label>
+                  <input th:field="*{goalCount}"
+                        id="goalCount"
+                        type="number"
+                        min="1"
+                        class="form-control"
+                        placeholder="예: 50"
+                        required />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. 리워드 -->
+          <div class="mb-4">
+            <label for="reward" class="form-label fw-bold">리워드 내용</label>
+            <input th:field="*{reward}"
+                  id="reward"
+                  type="text"
+                  class="form-control"
+                  placeholder="예: 간식 제공, 장비 대여 등"
+                  required />
+          </div>
+
+          <!-- 5. 펀딩 설명 -->
+          <div class="mb-4">
+            <label for="content" class="form-label fw-bold">펀딩 설명</label>
+            <textarea th:field="*{content}"
+                      id="content"
+                      rows="5"
+                      class="form-control"
+                      placeholder="펀딩 취지와 사용 목적을 작성해주세요."
+                      required></textarea>
+          </div>
+
+          <!-- 6. 펀딩 이미지 업로드 (여러 장) -->
+          <div class="mb-4">
+            <label for="images" class="form-label fw-bold">펀딩 이미지 업로드 (여러 장)</label>
+            <input id="images"
+                  name="images"
+                  type="file"
+                  class="form-control"
+                  accept="image/*"
+                  multiple
+                  required />
+            <div id="descFilePreview"
+                class="d-flex flex-wrap gap-2 mt-2">
+              <!-- 선택된 이미지 썸네일이 여기 표시됩니다 -->
+            </div>
+          </div>
+
+          <!-- 제출 버튼 -->
+          <div class="text-end mb-4">
+            <button type="submit" class="btn btn-primary">펀딩 등록</button>
+          </div>
+        </form>
+
             <script>
-              document.getElementById('thumbnailUrl').addEventListener('change', function(event) {
-                const [file] = event.target.files;
-                if (file) {
-                  const preview = document.getElementById('thumbnailPreview');
-                  preview.src = URL.createObjectURL(file);
+              const form = document.getElementById("fundingForm");
+
+              document.getElementById("thumbnailFile")
+                  .addEventListener("change", e => {
+                    const file = e.target.files[0];
+                    if (!file) return;
+                    const img = document.getElementById("thumbnailPreview");
+                    img.src = URL.createObjectURL(file);
+                  });
+
+                // 여러 장 이미지 미리보기
+                document.getElementById("images")
+                  .addEventListener("change", e => {
+                    const container = document.getElementById("descFilePreview");
+                    container.innerHTML = "";
+                    Array.from(e.target.files).forEach(file => {
+                      const img = document.createElement("img");
+                      img.src = URL.createObjectURL(file);
+                      img.classList.add("img-thumbnail");
+                      img.style.maxHeight = "100px";
+                      container.appendChild(img);
+                    });
+                  });
+
+
+              form.addEventListener("submit", function(event) {
+                event.preventDefault();
+
+                // 기존 필수 필드 유효성 검사 생략 … title, category 등
+
+                // 1) 설명 이미지 유효성 검사
+                const descInput = document.getElementById("thumbnailFile");
+                if (!descInput.files.length) {
+                  alert("설명 이미지를 최소 1장 선택해주세요.");
+                  descInput.focus();
+                  return;
                 }
+
+                // 2) 추가 이미지 유효성 검사
+                const imgsInput = document.getElementById("images");
+                if (!imgsInput.files.length) {
+                  alert("추가 이미지를 최소 1장 이상 선택해주세요.");
+                  imgsInput.focus();
+                  return;
+                }
+
+                // 3) 날짜 검증
+                const openDate  = document.getElementById("openDate").value;
+                const closeDate = document.getElementById("closeDate").value;
+                if (new Date(closeDate) < new Date(openDate)) {
+                  alert("마감 날짜는 오픈 날짜보다 늦어야 합니다.");
+                  document.getElementById("closeDate").focus();
+                  return;
+                }
+
+                // 4) 모두 통과하면 폼 제출
+                form.submit();
               });
             </script>
+            
             <!-- 본문 내용 작성 끝 -->
         </div>
     </div>
@@ -233,14 +337,6 @@
     </div>
 </div>
 </body>
-<script>
-  document.querySelector("form").addEventListener("submit", function(event) {
-    const open = new Date(document.getElementById("openDate").value);
-    const close = new Date(document.getElementById("closeDate").value);
-    if (close < open) {
-      event.preventDefault();
-      alert("마감 날짜는 오픈 날짜보다 늦어야 합니다. 날짜를 다시 확인해주세요.");
-    }
-  });
-</script>
+
+
 </html>

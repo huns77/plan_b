@@ -8,14 +8,18 @@ import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.choongang.univ.lifeedu.edu.dto.LeStudentDto;
 import com.choongang.univ.lifeedu.funding.dto.LeFundingCommentDto;
 import com.choongang.univ.lifeedu.funding.mapper.LeFundingCommentMapper;
+import com.choongang.univ.lifeedu.funding.mapper.LeFundingMapper;
 
 @Service
 public class LeFundingCommentService {
 
     @Autowired
     private LeFundingCommentMapper leFundingCommentMapper;
+    @Autowired
+    private LeFundingMapper leFundingMapper;
 
 
     // 응원 댓글 등록
@@ -35,7 +39,11 @@ public class LeFundingCommentService {
             map.put("studentId", leFundingCommentDto.getStudentId());
             map.put("content", leFundingCommentDto.getContent());
             map.put("createdAt", leFundingCommentDto.getCreatedAt());
-            // 추후 JOIN으로 학생 이름을 불러오게 된다면 여기에 name도 추가 가능
+            
+             // LeFundingMapper 통해 studentName 가져오기
+            LeStudentDto student = leFundingMapper.findUserById(leFundingCommentDto.getStudentId());
+            map.put("studentName", student != null ? student.getName() : "알 수 없음");
+
             dataList.add(map);
         }
         return dataList;
