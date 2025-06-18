@@ -90,7 +90,7 @@ public class ResidenceStudentController {
     @RequestMapping("residenceStudentApplicationPage")
     public String residenceStudentApplicationPage(HttpSession session, Model model) {
         StudentDto student = (StudentDto) session.getAttribute("studentLoginInfo");
-        List<Map<String,Object>> recruits = residenceStudentService.getRoomRecruits();
+        List<Map<String,Object>> recruits = residenceStudentService.getRoomRecruits(student.getId());
 
         model.addAttribute("student", student);
         model.addAttribute("recruits", recruits);
