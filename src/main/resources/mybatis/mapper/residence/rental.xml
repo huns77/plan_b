@@ -268,7 +268,58 @@
         where rri.status = '반납 신청'
         order BY rra.created_at ASC
     </select>
+<!--수리 중 테이블-->
+    <select id="findRepairItemList" resultType="map">
+        select 
+        rra.created_at as applied_at, 
+        rri.id as item_id,
+        rri.name as item_name,
+        s.name as student_name,
+        s.student_no as student_number,
+        rb.name as building_name,
+        rr.number as room_number,
+        s.phone as student_phone,
+        rdi.damaged_memo as damaged_memo,
+        rdi.img_link as img_link,
+        rra.id as apply_id
+        from residence_rental_apply rra
+        inner join residence_student rs on rra.residence_student_id = rs.id
+        inner join residence_rental_item rri on rri.id = rra.item_id
+        inner join residence_room_assignment rra2 on rra2.id = rs.room_assignment_id
+        inner join residence_room rr on rr.id = rra2.room_id
+        inner join residence_building rb on rb.id = rr.building_id
+        inner join residence_application ra on ra.id = rra2.application_id
+        inner join student s on s.id = rs.student_id
+        inner join residence_damaged_item rdi on rdi.apply_id = rra.id
+        where rri.status = '수리 중'
+        order BY rra.created_at ASC
+    </select>
 
+<!--분실물 테이블-->
+    <select id="findLostItemList" resultType="map">
+        select 
+        rra.created_at as applied_at, 
+        rri.id as item_id,
+        rri.name as item_name,
+        s.name as student_name,
+        s.student_no as student_number,
+        rb.name as building_name,
+        rr.number as room_number,
+        s.phone as student_phone,
+        rra.id as apply_id,
+        rli.created_at as lost_at
+        from residence_rental_apply rra
+        inner join residence_student rs on rra.residence_student_id = rs.id
+        inner join residence_rental_item rri on rri.id = rra.item_id
+        inner join residence_room_assignment rra2 on rra2.id = rs.room_assignment_id
+        inner join residence_room rr on rr.id = rra2.room_id
+        inner join residence_building rb on rb.id = rr.building_id
+        inner join residence_application ra on ra.id = rra2.application_id
+        inner join student s on s.id = rs.student_id
+        inner join residence_rental_lost_item rli on rli.rental_id = rra.id
+        where rri.status = '분실'
+        order BY rra.created_at DESC
+    </select>
     <!--반납 완료 후 status 대여 가능으로 바꾸기-->
     <update id="updateStatusToAvailableByapplyId">
         update residence_rental_item rri
@@ -279,6 +330,44 @@
     <insert id="addReturnTable">
         insert into residence_return_rental_item(rental_apply_id) values(#{rentalApplyId})
     </insert>
+
+<!--대여 목록 전체 보기-->
+    <select id="findAllRentalTable">
+        SELECT *
+        FROM residence_rental_apply rra
+        LEFT JOIN residence_return_rental_item rrri ON rrri.rental_apply_id = rra.id
+        LEFT JOIN residence_rental_lost_item rrli ON rrli.rental_id = rra.id
+        LEFT JOIN residence_damaged_item rdi ON rdi.apply_id = rra.id;
+    </select>
+
+<!--대여 현황 전체 보기-->
+    <select id="findAllRentalRecordList" resultType="map">
+        SELECT
+        rra.created_at as rental_at, 
+        rri.id as item_id,
+        rri.name as item_name,
+        s.name as student_name,
+        s.student_no as student_number,
+        rb.name as building_name,
+        rr.number as room_number,
+        s.phone as student_phone,
+        rra.id as apply_id,
+        rrri.created_at as return_at,
+        rrli.created_at as lost_at,
+        rdi.created_at as repair_at,
+        rdi.repair_memo as repair_memo
+        FROM residence_rental_apply rra
+        inner join residence_student rs on rra.residence_student_id = rs.id 
+        inner join student s on s.id = rs.student_id 
+        inner join residence_rental_item rri on rri.id = rra.item_id 
+        inner join residence_room_assignment rra2 on rra2.id = rs.room_assignment_id
+        inner join residence_room rr on rr.id = rra2.room_id
+        inner join residence_building rb on rb.id = rr.building_id 
+        LEFT JOIN residence_return_rental_item rrri ON rrri.rental_apply_id = rra.id
+        LEFT JOIN residence_rental_lost_item rrli ON rrli.rental_id = rra.id
+        LEFT JOIN residence_damaged_item rdi ON rdi.apply_id = rra.id
+        order by rra.created_at DESC 
+    </select>
 
 <!--물품 삭제-->
     <delete id="deleteItemByItemId">
@@ -327,6 +416,11 @@
     <insert id="createDamagedItem">
         insert into residence_damaged_item(apply_id, damaged_memo,img_link) values(#{applyId},#{damagedMemo},#{imgLink})
     </insert>
+    <update id="updateDamagedInfo">
+        update residence_damaged_item
+        set repair_price = #{repairPrice} and repair_memo = #{repairMemo}
+        where apply_id = #{applyId}
+    </update>
     <update id="updateStatusToFixingByApplyId">
         update residence_rental_item rri
         inner join residence_rental_apply rra on rri.id = rra.item_id
