@@ -51,11 +51,14 @@
 
     <select id="findAllRoomRecruits">
         select rrr.*,
-               ras.name as applicationScheduleName,
-               concat(rrt.capacity, '인실 (', rrt.gender, ')') as roomTypeName
-        from residence_room_recruit rrr
-             inner join residence_application_schedule ras on rrr.application_schedule_id = ras.id
-             inner join residence_room_type rrt on rrr.room_type_id = rrt.id
+            ras.name as applicationScheduleName,
+            concat(rrt.capacity, '인실 (', rrt.gender, ')') as roomTypeName
+        from
+            residence_room_recruit rrr
+            inner join residence_application_schedule ras on rrr.application_schedule_id = ras.id
+            inner join residence_room_type rrt on rrr.room_type_id = rrt.id
+            left join residence_application ra on rrr.id = ra.room_recruit_id and ra.student_id = #{studentId}
+        where ra.id is null
     </select>
 
     <!-- 납부 내역이 없어야 취소 가능 -->
@@ -76,5 +79,9 @@
         insert into residence_application_cancel (application_id, reason)
         values (#{applicationId}, #{reason})
     </insert>
+
+    <select id="findAllRoomsByBuildingId">
+    select * from residence_room
+    where building_id = #{buildingId}
 
 </mapper>

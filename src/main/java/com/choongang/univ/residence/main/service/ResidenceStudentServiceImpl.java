@@ -28,7 +28,7 @@ public class ResidenceStudentServiceImpl {
         return studentSqlMapper.findAllRooms();
     }
 
-    public List<Map<String, Object>> getRoomsByBuildingIt(int buildingId) {
+    public List<ResidenceRoomDto> getAllRoomsByBuildingId(int buildingId) {
         return studentSqlMapper.findAllRoomsByBuildingId(buildingId);
     }
 
@@ -36,8 +36,8 @@ public class ResidenceStudentServiceImpl {
         studentSqlMapper.createApplication(residenceApplicationDto);
     }
 
-    public List<Map<String, Object>> getRoomRecruits() {
-        return studentSqlMapper.findAllRoomRecruits();
+    public List<Map<String, Object>> getRoomRecruits(int studentId) {
+        return studentSqlMapper.findAllRoomRecruits(studentId);
     }
 
     public List<Map<String,Object>> getCancelableApplications(int studentId) {

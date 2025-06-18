@@ -10,6 +10,7 @@ import com.choongang.univ.job.consult.dto.AdminConsultListDto;
 import com.choongang.univ.job.consult.dto.CounselJournalDto;
 import com.choongang.univ.job.consult.dto.CounselProcessDto;
 import com.choongang.univ.job.consult.dto.CounselRequestSaveDto;
+import com.choongang.univ.job.consult.dto.recommendLinkCategoryDto;
 
 @Mapper
 public interface AdminConsultMapper {
@@ -38,4 +39,7 @@ public interface AdminConsultMapper {
     public void updateJournal(CounselJournalDto dto);
 
     public CounselJournalDto findJournalByRequestId(int requestId); 
+
+    //링크
+    public List<recommendLinkCategoryDto> selectAllRecommendLinkCategories();
 }
