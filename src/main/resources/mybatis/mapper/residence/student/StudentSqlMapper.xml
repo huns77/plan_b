@@ -44,6 +44,22 @@
         )
     </insert>
 
+    <select id="findAllRoomsByBuildingIdStudent">
+    select * from residence_room
+    where building_id = #{buildingId}
+    </select>
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -58,11 +74,12 @@
             inner join residence_application_schedule ras on rrr.application_schedule_id = ras.id
             inner join residence_room_type rrt on rrr.room_type_id = rrt.id
             left join residence_application ra on rrr.id = ra.room_recruit_id and ra.student_id = #{studentId}
-        where ra.id is null
+            inner join student s on rrt.gender = s.gender
+        where ra.id is null and s.id = #{studentId}
     </select>
 
     <!-- 납부 내역이 없어야 취소 가능 -->
-    <select id="findAllCancelableApplications">
+    <select id="findAllCancelableApplicationsByStudentId">
         select
             ra.id,
             ras.name as applicationScheduleName,
@@ -79,5 +96,25 @@
         insert into residence_application_cancel (application_id, reason)
         values (#{applicationId}, #{reason})
     </insert>
+
+    <select id="findAllRoomAssignmentByStudentId">
+        select ra.id,
+               ras.name as applicationScheduleName,
+               rb.name as buildingName,
+               rr.number as roomNumber,
+               concat(rrt.capacity, '인실 (', rrt.gender, ')') as roomTypeName,
+               rph.paid
+        from student s
+             inner join residence_application ra on s.id = ra.student_id
+             inner join residence_room_recruit rrr on rrr.id = ra.room_recruit_id
+             inner join residence_application_schedule ras on rrr.application_schedule_id = ras.id
+             inner join residence_room_assignment rra on ra.id = rra.application_id
+             inner join residence_room rr on rr.id = rra.room_id
+             inner join residence_building rb on rb.id = rr.building_id
+             inner join residence_room_type rrt on rrt.id = rr.room_type_id
+             inner join residence_payment_history rph on ra.id = rph.application_id
+        where s.id = #{studentId} and now() between ras.application_result_start_date and ras.application_result_end_date
+        order by ra.id;
+    </select>
 
 </mapper>

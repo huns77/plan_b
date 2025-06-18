@@ -19,7 +19,6 @@ import jakarta.servlet.http.HttpSession;
 
 
 
-
 @Controller
 @RequestMapping("exRelation/lifeEduStudent/market/notice")
 public class LeMarketNoticeController {
@@ -66,9 +65,9 @@ public class LeMarketNoticeController {
     }
 
     @RequestMapping("writeArticleProcess")
-    public String writeArticleProcess(HttpSession session, @ModelAttribute LeMarketArticleDto params){
-        LeStudentDto sessionStudentDto = (LeStudentDto)session.getAttribute("sessionUserInfo");
-        params.setStudentId(sessionStudentDto.getId());
+    public String writeArticleProcess(HttpSession session, Model model, @ModelAttribute LeMarketArticleDto params){
+        LeStudentDto sessionLeStudentDto = (LeStudentDto)session.getAttribute("leStudentLoginInfo");
+        model.addAttribute("sessionLeStudentDto", sessionLeStudentDto);
 
         return "redirect:/lifeedu/market/notice";
     }
@@ -98,11 +97,9 @@ public class LeMarketNoticeController {
 
     // 일반게시글 댓글
     @RequestMapping("writeCommentProcess")
-    public String writeCommentProcess(HttpSession session, @ModelAttribute LeMarketCommentDto params){
-        LeStudentDto sessionStudentDto = (LeStudentDto)session.getAttribute("sessionUserInfo");
-        params.setStudentId(sessionStudentDto.getId());
-
-        articleService.writeComment(params);
+    public String writeCommentProcess(HttpSession session, Model model, @ModelAttribute LeMarketCommentDto params){
+        LeStudentDto sessionLeStudentDto = (LeStudentDto)session.getAttribute("LeStudentLoginInfo");
+        model.addAttribute("sessionLeStudentDto", sessionLeStudentDto);
         
         return "redirect:/lifeedu/market/readNoticePage?id="+params.getArticleId();
     }
