@@ -1,14 +1,13 @@
-package com.choongang.univ.lifeedu.notice.dto;
+package com.choongang.univ.residence.main.dto;
 
 import java.time.LocalDateTime;
 
 import lombok.Data;
 
 @Data
-public class LeNoticeCommentDto {
+public class ResidenceArticleDto {
     private int id;
-    private int noticeId;
-    private int studentId;
+    private int categoryId;
     private String content;
     private LocalDateTime createdAt;
 }

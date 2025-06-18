@@ -54,4 +54,13 @@ public class ResidenceStudentServiceImpl {
     public Map<String, Object> getRoomAssignment(int studentId) {
         return studentSqlMapper.findRecentRoomAssignmentByStudentId(studentId);
     }
+
+    public final Map<Integer, String> categoryMap = Map.of(
+            1, "기숙사비",
+            2, "입사포기",
+            3, "선발 기준",
+            4, "규정",
+            5, "생활수칙",
+            6, "시설 이용"
+    );
 }

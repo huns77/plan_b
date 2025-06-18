@@ -67,6 +67,13 @@ public class HospExRelRestController {
         return hospExRelService.getPersonalSequence(date);
     }
 
+    @PostMapping("/registerPatient")
+    public Map<String, Object> registerPatient() {
+
+        return Map.of();
+    }
+
+
     @RequestMapping("/enteringPt")
     public Map<String, Object> enteringPt(
             @RequestParam("ptId") int ptId

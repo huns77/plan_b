@@ -5,8 +5,8 @@ import lombok.Data;
 @Data
 public class residencePointLogDTO {
     private int id;
-    private int residence_student_id;
+    private int residenceStudentId;
     private int amount;
     private String reason;
-    private LocalDateTime created_at;
+    private LocalDateTime createdAt;
 }
