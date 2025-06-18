@@ -8,6 +8,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import com.choongang.univ.internship.isp.dto.InternshipExRelationDto;
 import com.choongang.univ.internship.isp.dto.IspRecruitDto;
@@ -42,6 +43,21 @@ public class InternshipController {
         return "/internship/isp/exrelation/internshipFeedback";
     }
 
+    // 글 수정 페이지 이동
+    @RequestMapping("updateInternship")
+    public String updateInternship(HttpSession session, Model model, @RequestParam("recruitId") int recruitId){
+        ExRelationDto exRelationDto = (ExRelationDto)session.getAttribute("exRelationLoginInfo");
+
+        if (exRelationDto == null) {
+            return "/portal/auth/login/exRelationLoginPage";  // 세션에 로그인 정보 없음
+        }
+
+        IspRecruitDto ispRecruitDto = internshipService.getRecruitInfo(recruitId);
+        model.addAttribute("ispRecruitDto", ispRecruitDto);
+
+        return "/internship/isp/exrelation/updateInternship";
+    }
+
 
 
 
@@ -66,6 +82,28 @@ public class InternshipController {
             internshipService.createRecruit(ispRecruitDto);
 
             return "redirect:/internship/isp/exrelation/internshipManagement?id=" + exRelationDto.getId();
+    }
+
+    // 글 수정 프로세스
+    @RequestMapping("internshipUpdateProcess")
+    public String internshipUpdateProcess(
+        HttpSession session,
+        Model model,
+        @ModelAttribute IspRecruitDto ispRecruitDto
+    ){
+        // 준형님 정보 빼오기
+        ExRelationDto exRelationDto = (ExRelationDto)session.getAttribute("exRelationLoginInfo");
+
+        // 우리쪽 정보 삽입된 Dto
+        InternshipExRelationDto internshipExRelationDto = exRelationService.getMyExRelationInfo(exRelationDto.getId());
+        model.addAttribute("exRelationInfo", internshipExRelationDto);
+        model.addAttribute("exRelationLoginInfo", exRelationDto);
+
+        internshipService.updateRecruit(ispRecruitDto);
+
+        return "redirect:/internship/isp/exrelation/internshipManagement?id=" + exRelationDto.getId();
+        
+        
     }
 
 
