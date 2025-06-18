@@ -43,6 +43,11 @@ public class BarrierfreeRegisterController {
     @RequestMapping("barrierFreeHelperCheckPage")
     public String barrierFreeHelperCheckPage(Model model, HttpSession session) {
         StudentDto studentLoginInfo = (StudentDto) session.getAttribute("studentLoginInfo");
+        if (studentLoginInfo == null) {
+            // 1. 로그인 정보가 없으면 바로 로그인 알림 페이지로 이동
+            return "barrierFree/register/barrierFreeRegisterloginAlert";
+        }
+        
         int findStdId = studentLoginInfo.getId();
 
         // 장애학생 정보 조회
