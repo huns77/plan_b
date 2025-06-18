@@ -78,7 +78,6 @@ public class GroupController {
         
         GroupDto groupDto = (GroupDto)recruitArticleData.get("groupDto");
 
-        // HTML 줄바꿈 처리
         String content = groupDto.getContent();
         int leaderStudentId = groupDto.getStudentId();
         String leaderStudentName = groupService.getStudentNameById(leaderStudentId);
@@ -90,7 +89,6 @@ public class GroupController {
         StudentDto loginUser = (StudentDto) session.getAttribute("studentLoginInfo");
         recruitArticleData.put("leaderStudentName", leaderStudentName);
         
-           // 기본 값들
             boolean isWriter = false;
             boolean isAlreadyMember = false;
             boolean isFull = false;

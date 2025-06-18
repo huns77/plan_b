@@ -1,6 +1,7 @@
 package com.choongang.univ.internship.group.internal.mapper;
 
 import java.util.List;
+import java.util.Map;
 
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -30,6 +31,8 @@ public interface InternalBoardSqlMapper {
     public void deleteGroupArticleById(int id);
 
     public void updateGroupArticleById (GroupPrivateBoardDto groupPrivateBoardDto);
+
+    public List<Map<String, Object>> findLatestPostsByGroupId(int groupId);
 
     
 
