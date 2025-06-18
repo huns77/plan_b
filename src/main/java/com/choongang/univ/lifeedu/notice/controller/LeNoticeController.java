@@ -27,7 +27,10 @@ public class LeNoticeController {
 
     // 공지사항 목록 보기 - 학생
     @RequestMapping("notice")   //공지사항mainPage
-    public String notice(Model model) {
+    public String notice(Model model, HttpSession session) {
+
+        LeStudentDto sessionLeStudentDto = (LeStudentDto)session.getAttribute("leStudentLoginInfo");
+        model.addAttribute("sessionLeStudentDto", sessionLeStudentDto);
 
         List<Map<String, Object>> dataList = leNoticeService.getLeNoticeList();
         model.addAttribute("dataList", dataList);
@@ -53,6 +56,9 @@ public class LeNoticeController {
     @RequestMapping("readNoticePage")
     public String readNoticePage(HttpSession session, Model model, @RequestParam("id") int id) {
 
+        LeStudentDto sessionLeStudentDto = (LeStudentDto)session.getAttribute("leStudentLoginInfo");
+        model.addAttribute("sessionLeStudentDto", sessionLeStudentDto);
+
         Map<String, Object> noticeData = leNoticeService.getLeNotice(id);
         // 대학교의 학생불러옴.. 나중에 수정할것
         // StudentDto studentDto = (StudentDto)session.getAttribute("studentLoginInfo");
@@ -63,9 +69,16 @@ public class LeNoticeController {
 
     // 댓글 작성.. - 학생
     @RequestMapping("writeNoticeCommentProcess")
-    public String writeNoticeComment(@ModelAttribute LeNoticeCommentDto params) {
+    public String writeNoticeComment(HttpSession session, Model model, @RequestParam("id") int id, @ModelAttribute LeNoticeCommentDto params) {
+
+        LeStudentDto sessionLeStudentDto = (LeStudentDto)session.getAttribute("leStudentLoginInfo");
+        model.addAttribute("sessionLeStudentDto", sessionLeStudentDto);
         
         leNoticeService.writeNoticeComment(params);
+        Map<String, Object> noticeData = leNoticeService.getLeNotice(id);
+        // 대학교의 학생불러옴.. 나중에 수정할것
+        // StudentDto studentDto = (StudentDto)session.getAttribute("studentLoginInfo");
+        model.addAttribute("noticeData", noticeData);
         
         return "lifeedu/notice/readNoticePage";
     }

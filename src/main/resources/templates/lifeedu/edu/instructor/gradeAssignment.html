@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="kr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+
+    <!-- Bootstrap CSS & Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet" />
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+
+    <title>lifeEduInstructorPage</title>
+
+</head>
+<body th:data-section-id="${section.id}" th:data-assignment-id="${assignment.id}" th:data-max-score="${assignment.score}">
+
+    <div class="container-fluid d-flex flex-column min-vh-100" style="width: 1440px; margin: 0 auto;">
+
+        <div class="row gx-0 flex-grow-1" style="min-height: 0; flex-grow: 1; display: flex; overflow: hidden;">
+            <!-- Leftbar (sidebar) -->
+            <div class="col-md-2 col-lg-2" style="height: 100%; border-right: 1px solid #bebebe;">
+                <div th:replace="~{lifeedu/edu/instructor/instructorLectureLeftbar::instructorLectureLeftbar}"></div>
+            </div>
+
+            <div class="col-md-10 col-lg-10">
+                <!-- main content -->
+                <h2>과제명: <span th:text="${assignment.title}">과제명</span></h2>
+                <p>만점: <span th:text="${assignment.score}">100</span> 점</p>
+
+                <table class="table table-bordered">
+                    <thead>
+                    <tr>
+                        <th>학생명</th>
+                        <th>제출 여부</th>
+                        <th>점수</th>
+                        <th>관리</th>
+                    </tr>
+                    </thead>
+                    <tbody id="studentListBody">
+                    <!-- JS로 채움 -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="modal fade" id="gradeModal" tabindex="-1" aria-labelledby="gradeModalLabel" aria-hidden="true">
+                <div class="modal-dialog modal-lg">
+                    <div class="modal-content">
+                        <form id="gradeForm">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="gradeModalLabel">제출 내역 및 채점</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
+                            </div>
+                            <div class="modal-body">
+                                <input type="hidden" id="submissionId" />
+                                <input type="hidden" id="studentId" />
+                                <input type="hidden" id="assignmentId" />
+
+                                <div>
+                                    <label>학생명: </label>
+                                    <span id="studentName"></span>
+                                </div>
+                                <div class="mt-3">
+                                    <label>제출 답변:</label>
+                                    <pre id="answerText" style="white-space: pre-wrap; background-color: #f9f9f9; padding: 10px; border: 1px solid #ccc; min-height: 100px;">제출 내용이 없습니다.</pre>
+                                </div>
+                                <div class="mt-3">
+                                    <label for="receivedScore">채점 점수 (0~<span id="maxScore">0</span>):</label>
+                                    <input type="number" class="form-control" id="receivedScore" min="0" />
+                                </div>
+                                <div class="mt-3">
+                                    <label>첨부 파일:</label>
+                                    <div id="fileAddressArea">첨부 파일이 없습니다.</div>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="submit" class="btn btn-primary">저장</button>
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">닫기</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <script>
+                const sectionId = document.body.dataset.sectionId;
+                const assignmentId = Number(document.body.dataset.assignmentId);
+                const maxScore = Number(document.body.dataset.maxScore);
+
+                document.getElementById('maxScore').innerText = maxScore;
+
+                // 모달 객체
+                const gradeModal = new bootstrap.Modal(document.getElementById('gradeModal'));
+
+                // 학생 + 제출 데이터 렌더링 함수
+                function renderStudentList(studentSubmissions) {
+                    const tbody = document.getElementById('studentListBody');
+                    tbody.innerHTML = '';
+
+                    studentSubmissions.forEach(entry => {
+                        const student = entry.student;
+                        const submission = entry.submission;
+                        const receivedScore = submission && submission.receivedScore != null ? submission.receivedScore : 0;
+
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `
+                            <td>${student.name}</td>
+                            <td>${submission ? '제출됨' : '미제출'}</td>
+                            <td>${receivedScore} / ${maxScore}</td>
+                            <td><button class="btn btn-outline-dark btn-sm" data-student-id="${student.id}" data-submission-id="${submission ? submission.id : ''}">채점</button></td>
+                        `;
+                        tr.querySelector('button').addEventListener('click', () => openGradeModal(student, submission));
+                        tbody.appendChild(tr);
+                    });
+                }
+
+                // 초기 데이터 가져오기
+                function loadStudentSubmissions() {
+                    axios.get(`/api/exRelation/lifeEduStudent/instructor/getStudentListBySectionId?sectionId=${sectionId}`)
+                        .then(res => {
+                            const students = res.data;
+                            const promises = students.map(student =>
+                                axios.get('/api/exRelation/lifeEduStudent/instructor/selectAssignmentSubmissionByStudentIdAndAssignmentId', {
+                                    params: {
+                                        studentId: student.id,
+                                        assignmentId: assignmentId
+                                    }
+                                })
+                                .then(subRes => {
+                                    const submission = subRes.data ? subRes.data : null;
+                                    return { student, submission };
+                                })
+                                .catch(() => ({ student, submission: null }))
+                            );
+                            return Promise.all(promises);
+                        })
+                        .then(data => {
+                            renderStudentList(data);
+                        })
+                        .catch(() => alert('학생 목록을 불러오는 중 오류가 발생했습니다.'));
+                }
+
+                // 모달 열기
+                function openGradeModal(student, submission) {
+                    document.getElementById('studentName').innerText = student.name;
+                    document.getElementById('studentId').value = student.id;
+                    document.getElementById('assignmentId').value = assignmentId;
+
+                    if (submission) {
+                        document.getElementById('submissionId').value = submission.id;
+                        document.getElementById('answerText').textContent = submission.answer || '제출 내용이 없습니다.';
+                        document.getElementById('receivedScore').value = submission.receivedScore || 0;
+                        if (submission.fileAddress) {
+                            document.getElementById('fileAddressArea').innerHTML = `<a href="${submission.fileAddress}" target="_blank">첨부 파일 보기</a>`;
+                        } else {
+                            document.getElementById('fileAddressArea').textContent = '첨부 파일이 없습니다.';
+                        }
+                    } else {
+                        document.getElementById('submissionId').value = '';
+                        document.getElementById('answerText').textContent = '제출 내용이 없습니다.';
+                        document.getElementById('receivedScore').value = 0;
+                        document.getElementById('fileAddressArea').textContent = '첨부 파일이 없습니다.';
+                    }
+
+                    document.getElementById('receivedScore').max = maxScore;
+                    gradeModal.show();
+                }
+
+                // 점수 저장 처리
+                document.getElementById('gradeForm').addEventListener('submit', function(e) {
+                    e.preventDefault();
+
+                    const submissionId = document.getElementById('submissionId').value;
+                    const studentId = Number(document.getElementById('studentId').value);
+                    const receivedScore = Number(document.getElementById('receivedScore').value);
+
+                    if (receivedScore < 0 || receivedScore > maxScore) {
+                        alert(`점수는 0에서 ${maxScore} 사이여야 합니다.`);
+                        return;
+                    }
+
+                    // 제출 내역이 없을 경우, 제출내역 생성 API가 없으므로 수정 불가 (필요시 API 추가)
+                    if (!submissionId) {
+                        alert('제출 내역이 없는 학생은 점수를 저장할 수 없습니다.');
+                        return;
+                    }
+
+                    // 점수 업데이트 API 호출 (PUT)
+                    axios.put('/api/exRelation/lifeEduStudent/instructor/updateReceivedScore', {
+                        id: Number(submissionId),
+                        studentId: studentId,
+                        assignmentId: assignmentId,
+                        receivedScore: receivedScore
+                    })
+                    .then(() => {
+                        alert('점수가 저장되었습니다.');
+                        gradeModal.hide();
+                        loadStudentSubmissions();  // 목록 리로드
+                    })
+                    .catch(() => alert('점수 저장 중 오류가 발생했습니다.'));
+                });
+
+                // 페이지 로드 시 실행
+                loadStudentSubmissions();
+
+            </script>
+            
+        </div>
+    </div>
+
+</body>
+</html>
