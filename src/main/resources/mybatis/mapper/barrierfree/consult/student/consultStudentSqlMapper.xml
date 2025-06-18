@@ -15,20 +15,24 @@
         VALUES (#{registerDisabilityStudentId}, #{scheduleId})  
     </insert>
 
-    <select id="reservationListById" parameterType="int" resultType="map">
+   <select id="reservationListById" parameterType="int" resultType="map">
         SELECT 
-        br.*, 
-        bs.date AS schedule_date, bs.start_time, bs.end_time,
-        bc.id AS counselor_id, bc.name AS counselor_name, bc.counselor_type_id,
-        bct.name AS counselor_type_name,
-        brs.name -- 상태 이름 컬럼
-    FROM bf_reservation br
-    INNER JOIN bf_schedule bs ON br.schedule_id = bs.id
-    INNER JOIN bf_counselor bc ON bs.counselor_id = bc.id
-    LEFT JOIN bf_counselor_type bct ON bc.counselor_type_id = bct.id
-    LEFT JOIN bf_reservation_status brs ON br.reservation_status = brs.id  -- 여기 추가
-    WHERE br.register_disability_student_id =#{registerDisabilityStudentId}
-    ORDER BY bs.date DESC, bs.start_time DESC
+            br.*, 
+            bs.date AS schedule_date, 
+            bs.start_time, 
+            bs.end_time,
+            bc.id AS counselor_id, 
+            bc.name AS counselor_name, 
+            bc.counselor_type_id,
+            bct.name AS counselor_type_name,
+            brs.name AS reservation_status_name
+        FROM bf_reservation br
+        INNER JOIN bf_schedule bs ON br.schedule_id = bs.id
+        INNER JOIN bf_counselor bc ON bs.counselor_id = bc.id
+        LEFT JOIN bf_counselor_type bct ON bc.counselor_type_id = bct.id
+        LEFT JOIN bf_reservation_status brs ON br.reservation_status_id = brs.id  <!-- 이 부분 수정 -->
+        WHERE br.register_disability_student_id = #{registerDisabilityStudentId}
+        ORDER BY bs.date DESC, bs.start_time DESC
     </select>
 
     <insert id="createReivew">
