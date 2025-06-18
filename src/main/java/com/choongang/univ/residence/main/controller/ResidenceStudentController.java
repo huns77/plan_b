@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Map;
 
 import com.choongang.univ.portal.dto.StudentDto;
+import com.choongang.univ.residence.main.dto.ResidenceApplicationCancelDto;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -104,14 +105,20 @@ public class ResidenceStudentController {
     }
 
     @RequestMapping("residenceStudentCancelApplicationPage")
-    public String residenceStudentApplicationCancelPage() {
+    public String residenceStudentApplicationCancelPage(HttpSession session, Model model) {
+        StudentDto student = (StudentDto) session.getAttribute("studentLoginInfo");
+        List<Map<String, Object>> apps = residenceStudentService.getCancelableApplications(student.getId());
+
+        model.addAttribute("student", student);
+        model.addAttribute("apps", apps);
+
         return "residence/student/residenceStudentCancelApplicationPage";
     }
 
     @RequestMapping("residenceStudentApplicationCancelProcess")
-    public String residenceStudentApplicationCancelProcess(@RequestParam("studentId") int studentId) {
+    public String residenceStudentApplicationCancelProcess(@ModelAttribute ResidenceApplicationCancelDto applicationCancelDto) {
+        residenceStudentService.doApplicationCancel(applicationCancelDto);
 
-        residenceManageServiceImpl.deleteApplication(studentId);
         return "redirect:/residence/student/residenceStudentMyPage";
     }
 
