@@ -1,5 +1,6 @@
 package com.choongang.univ.barrierfree.register.mapper;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
@@ -16,6 +17,7 @@ import com.choongang.univ.barrierfree.register.dto.BfRegisterHelperMatchingDto;
 import com.choongang.univ.barrierfree.register.dto.BfRegisterHelperStudentDto;
 import com.choongang.univ.barrierfree.register.dto.BfRegisterMatchingCancelDto;
 import com.choongang.univ.barrierfree.register.dto.BfRegisterMatchingInfoDto;
+import com.choongang.univ.barrierfree.register.dto.BfRegisterWeekScheduleDto;
 import com.choongang.univ.portal.dto.SemesterDto;
 import com.choongang.univ.portal.dto.StudentDto;
 
@@ -87,7 +89,16 @@ public interface BarrierfreeRegisterSqlMapper {
     public List<Map<String, Object>> nowHelperList();
 
     public List<Map<String, Object>> forMatchingModalMap(@Param("id") int id);
+    
+    public Map<String, Object> forCancelModalMap(@Param("matchingId") int matchingId);
 
+    public BfRegisterHelperMatchingDto findMatchingInfoById(@Param("id") int id);
+    
+    public void insertWeekSchedule(BfRegisterWeekScheduleDto dto);
+
+    public LocalDate selectSemesterStartDateById(@Param("id") int id);
+
+    public int countWeekSchedulesBySemesterId(@Param("semesterId") int semesterId);
 
 
     //     <select id="findHelperByFindStdId" parameterType="int">

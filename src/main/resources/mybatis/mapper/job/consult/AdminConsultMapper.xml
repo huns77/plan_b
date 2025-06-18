@@ -116,4 +116,35 @@
         FROM student_feedback
         WHERE counsel_request_id = #{requestId}
     </select>
+
+    <insert id="insertJournal">
+        INSERT INTO counsel_journal(
+            counsel_request_id,
+            counsel_summary,
+            counsel_memo
+        )VALUES(
+            #{requestId},         
+            #{counselSummary},
+            #{counselMemo}
+        );
+    </insert>
+
+    <update id="updateJournal">
+        UPDATE counsel_journal
+        SET
+            counsel_summary = #{counselSummary},
+            counsel_memo = #{counselMemo}
+        WHERE id = #{id} </update>
+
+    <select id="findJournalByRequestId" resultType="com.choongang.univ.job.consult.dto.CounselJournalDto">
+        SELECT
+            id,        
+            counsel_request_id AS requestId,
+            counsel_summary,
+            counsel_memo,
+            created_at
+        FROM counsel_journal
+        WHERE counsel_request_id = #{requestId}
+        LIMIT 1
+    </select>  
 </mapper>

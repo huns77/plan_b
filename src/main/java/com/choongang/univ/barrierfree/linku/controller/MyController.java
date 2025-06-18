@@ -27,35 +27,37 @@ public class MyController {
         // 학생정보Dto세션
         StudentDto studentDto = (StudentDto)session.getAttribute("studentLoginInfo");
         // 로그인테이블에 링크유dto세션 넣으면 시작할것.
-        // LinkuStudentDto linkuStudentInfo = (LinkuStudentDto)session.getAttribute("linkuStudentInfo");
+        LinkuStudentDto linkuStudentInfo = (LinkuStudentDto)session.getAttribute("linkuStudentInfo");
 
         if (studentDto != null) {
             model.addAttribute("studentDto", studentDto);
+            // 세션에 없으면 DB에서 찾아서 새로 넣어주기
+            if (linkuStudentInfo == null) {
+                linkuStudentInfo = linkuService.getByDsStudentId(studentDto.getId());
+                session.setAttribute("linkuStudentInfo", linkuStudentInfo);
+                model.addAttribute("linkuStudentInfo", linkuStudentInfo);
+            }
         }
-        System.out.println("세션: " + studentDto);        
 
+
+        // ✅ 무조건 model에 넣어야 Thymeleaf에서 사용 가능!
+        model.addAttribute("linkuStudentInfo", linkuStudentInfo);
+
+        System.out.println("학생세션: " + studentDto);        
+        System.out.println("링크유세션: " + linkuStudentInfo);
         // 로그인테이블에 링크유dto세션 넣으면 시작할것.
-        // model.addAttribute("linkuStudentInfo", linkuStudentInfo);
+        
 
         return "barrierFree/linku/myPage";
     }
 
     @RequestMapping("myFavorites")
-    public String myFavorites(HttpSession session, Model model) {
-
-        // 세션에서 로그인한 학생 정보 꺼내기
-        LinkuStudentDto linkuStudentInfo = (LinkuStudentDto) session.getAttribute("linkuStudentInfo");
-        if (linkuStudentInfo == null) {
-            return "redirect:/barrierFree/linku/linkuMainBoardPage";
-        }
-
-        int studentId = linkuStudentInfo.getId();
-        List<Map<String, Object>> dataList = linkuService.getLikedArticlesByStudentId(studentId);
-
-        model.addAttribute("dataList", dataList);
-
-        return "barrierFree/linku/myFavorites";
-    }
+public String myFavorites(HttpSession session, Model model) {
+    List<Map<String, Object>> dataList = linkuService.getMyFavoritesArticles(session);
+    model.addAttribute("dataList", dataList);
+    System.out.println("dataList: " + dataList);
+    return "barrierFree/linku/myFavorites";
+}
 
     @RequestMapping("myArticles")
 public String myArticles(HttpSession session, Model model, @RequestParam(value = "sort", required = false) String sort) {
