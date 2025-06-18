@@ -27,32 +27,54 @@
     </select>
 
     <insert id="createApplication">
-    INSERT INTO residence_application (
-        student_id,
-        room_recruit_id,
-        address,
-        requirement,
-        application_status,
-        application_passed,
-        gpa,
-        gpa_score,
-        distance,
-        distance_score,
-        created_at
-    ) VALUES (
-        #{studentId},
-        #{roomRecruitId},
-        #{address},
-        #{requirement},
-        #{applicationStatus},
-        #{applicationPassed},
-        #{gpa},
-        #{gpaScore},
-        #{distance},
-        #{distanceScore},
-        NOW()
-    )
-</insert>
+        insert into residence_application (
+            student_id,
+            room_recruit_id,
+            address,
+            requirement,
+            gpa,
+            distance
+        ) values (
+            #{studentId},
+            #{roomRecruitId},
+            #{address},
+            #{requirement},
+            #{gpa},
+            #{distance}
+        )
+    </insert>
 
+
+
+
+
+
+    <select id="findAllRoomRecruits">
+        select rrr.*,
+               ras.name as applicationScheduleName,
+               concat(rrt.capacity, '인실 (', rrt.gender, ')') as roomTypeName
+        from residence_room_recruit rrr
+             inner join residence_application_schedule ras on rrr.application_schedule_id = ras.id
+             inner join residence_room_type rrt on rrr.room_type_id = rrt.id
+    </select>
+
+    <!-- 납부 내역이 없어야 취소 가능 -->
+    <select id="findAllCancelableApplications">
+        select
+            ra.id,
+            ras.name as applicationScheduleName,
+            concat(rrt.capacity, '인실 (', rrt.gender, ')') as roomTypeName
+        from residence_application ra
+             inner join residence_room_recruit rrr on rrr.id = ra.room_recruit_id
+             inner join residence_application_schedule ras on rrr.application_schedule_id = ras.id
+             inner join residence_room_type rrt on rrr.room_type_id = rrt.id
+             inner join residence_payment_history rph on ra.id = rph.application_id
+        where student_id = #{studentId} and rph.paid = 'N';
+    </select>
+
+    <insert id="createApplicationCancel">
+        insert into residence_application_cancel (application_id, reason)
+        values (#{applicationId}, #{reason})
+    </insert>
 
 </mapper>
