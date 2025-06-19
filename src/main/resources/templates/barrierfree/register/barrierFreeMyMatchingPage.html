@@ -112,7 +112,7 @@
                     <div class="col">
                         <span class="fw-bold fs-5">장애 정보</span>
                         <div th:each="info : ${detailInfo}">
-                            <span th:text="${info.disability_name}">장애</span>
+                            <span th:text="${info.disability_name} + '장애 '">장애</span>
                             <span th:text="${info.ds_level_name}"></span>
                             <br/>
                         </div>
@@ -166,7 +166,7 @@
                 <div class="row mt-5">
                     <div class="col">
                         <span class="fw-bold fs-4">과거 매칭내역</span>
-                        <table class="table table-bordered">
+                        <table class="table table-bordered mt-3">
                             <colgroup>
                                 <col style="width: 50px;">
                                 <col style="width: 150px;">
@@ -197,10 +197,21 @@
                                     </button>
                                 </td>
                                 <td class="text-center">
-                                <span th:if="${bf.status_detail == '중도 취소'}">중도 취소로 인한 후기 없음</span>
-                                <span th:if="${bf.status_detail != '중도 취소'}">
-                                    <button type="button" class="btn btn-secondary btn-sm rounded-0">후기 쓰러가기</button>
-                                </span>
+                                    <!-- 중도 취소인 경우 -->
+                                    <span th:if="${bf.status_detail == '중도 취소'}">
+                                        중도 취소로 인한 후기 없음
+                                    </span>
+
+                                    <!-- 중도 취소가 아닌 경우 -->
+                                    <th:block th:if="${bf.status_detail != '중도 취소'}">
+                                        <span th:if="${bf.reviewExist}">
+                                            작성완료
+                                        </span>
+                                        <button th:if="${!bf.reviewExist}" class="btn btn-secondary btn-sm rounded-0 matching-after-btn"
+                                                th:data-id="${bf.matching_id}" th:data-name="${bf.name}">
+                                            후기 쓰러가기
+                                        </button>
+                                    </th:block>
                                 </td>
                                 </tr>
                             </tbody>
@@ -239,7 +250,44 @@
             </div>
         </div>
     </div>
+
+    <!-- 후기 작성 모달 -->
+<div class="modal fade" id="matchingAfterModal" tabindex="-1" aria-labelledby="matchingAfterModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">후기 작성</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
+      </div>
+      <div class="modal-body">
+        <p><strong>도우미 학생명 :</strong> <span id="helperName"></span></p>
+        <label for="reviewContent" class="form-label fw-bold">후기 입력</label>
+        <textarea id="reviewContent" name="content" class="form-control" rows="5"></textarea>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" id="saveReviewBtn">저장</button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">취소</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 저장 완료 모달 -->
+<div class="modal fade" id="statusSaveModal" tabindex="-1" aria-labelledby="statusSaveModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-body text-center">
+        <p>후기가 저장되었습니다!</p>
+        <button type="button" class="btn btn-primary" id="statusSaveConfirmBtn" data-bs-dismiss="modal">확인</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
     <script>
+        
     document.addEventListener("DOMContentLoaded", function () {
     const modalElement = document.getElementById('matchingInfoModal');
     if (modalElement) {
@@ -308,6 +356,76 @@
         return days[dayNum] || dayNum;
     }
     });
+
+
+    document.querySelectorAll('.matching-after-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        const matchingId = btn.getAttribute('data-id');
+        const helperName = btn.getAttribute('data-name');
+
+        // 모달 내 도우미 학생명 세팅
+        document.getElementById('helperName').textContent = helperName;
+
+        // matchingId를 전역변수에 저장 (전송 시 사용)
+        window.currentMatchingId = matchingId;
+
+        // 후기 입력란 초기화
+        document.getElementById('reviewContent').value = '';
+
+        // 모달 열기
+        const modalEl = document.getElementById('matchingAfterModal');
+        const modal = new bootstrap.Modal(modalEl);
+        modal.show();
+    });
+    });
+
+    document.getElementById('saveReviewBtn').addEventListener('click', () => {
+  const review = document.getElementById('reviewContent').value.trim();
+  if (!review) {
+    alert('후기를 입력하세요!');
+    return;
+  }
+
+    const data = {
+        matchingId: parseInt(window.currentMatchingId),
+        content: review
+    };
+
+    fetch('/api/barrierFree/register/afterProcess', {
+        method: 'POST',
+        headers: {
+        'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+    })
+    .then(response => {
+        if (!response.ok) throw new Error('서버 오류');
+        return response.text();
+    })
+    .then(() => {
+        // 후기 작성 모달 닫기
+        const afterModalEl = document.getElementById('matchingAfterModal');
+        const afterModal = bootstrap.Modal.getInstance(afterModalEl);
+        afterModal.hide();
+
+        // 저장 완료 모달 열기
+        const statusSaveModalEl = document.getElementById('statusSaveModal');
+        const statusSaveModal = new bootstrap.Modal(statusSaveModalEl);
+        statusSaveModal.show();
+        setTimeout(() => {
+            location.reload();
+        }, 1000);
+
+        // 입력폼 비우기
+        document.getElementById('reviewContent').value = '';
+    })
+    .catch(error => {
+        alert('저장 실패: ' + error.message);
+    });
+    });
+
+
+
     </script>
 </body>
 

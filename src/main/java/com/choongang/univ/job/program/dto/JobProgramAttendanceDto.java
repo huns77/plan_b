@@ -6,6 +6,7 @@ import lombok.Data;
 
 @Data
 public class JobProgramAttendanceDto {
+    private int programId; // 회차 없이 프로그램 기준으로 하느라 당분간 추가
     private int attendanceId;
     private int studentId;
     private int dailyLectureId;

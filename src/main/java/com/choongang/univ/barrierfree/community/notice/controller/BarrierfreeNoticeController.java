@@ -1,6 +1,9 @@
 package com.choongang.univ.barrierfree.community.notice.controller;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -9,10 +12,12 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-
 import com.choongang.univ.barrierfree.community.notice.dto.BarrierfreeNoticeDto;
 import com.choongang.univ.barrierfree.community.notice.dto.NoticeAttachmentDto;
 import com.choongang.univ.barrierfree.community.notice.service.BarrierfreeNoticeServiceImpl;
+import com.choongang.univ.portal.dto.AdministrationDto;
+
+import jakarta.servlet.http.HttpSession;
 
 @Controller
 @RequestMapping("barrierFree")
@@ -27,6 +32,7 @@ public class BarrierfreeNoticeController {
 
     @RequestMapping("notice")
     public String notice(Model model,
+            HttpSession session,
             @RequestParam(value = "searchOption", required = false) String searchOption,
             @RequestParam(value = "searchWord", required = false) String searchWord,
             @RequestParam(value = "page", required = false, defaultValue = "1") int page) {
@@ -34,21 +40,35 @@ public class BarrierfreeNoticeController {
         int pageSize = 10;
         int offset = (page - 1) * pageSize;
 
-        // 상단 고정 게시글 5개 가져오기
-        List<BarrierfreeNoticeDto> topNotices = noticeService.getTopNotices();
+        // 상단 고정 게시글 가져오기
+        List<Map<String, Object>> topNotices = noticeService.getTopNotices();
 
-        // 상단 고정 게시글 5개만 추출
-        List<BarrierfreeNoticeDto> topNoticesLimit5 = topNotices.stream()
+        // 상단 고정 게시글에 첨부파일 정보 추가
+        List<Map<String, Object>> topNoticesWithAttachments = new ArrayList<>();
+        for (Map<String, Object> notice : topNotices) {
+            BarrierfreeNoticeDto noticeDto = (BarrierfreeNoticeDto) notice.get("notice");
 
-                .collect(Collectors.toList());
+            List<NoticeAttachmentDto> attachments = noticeService.getNoticeAttachments(noticeDto.getId());
 
-        // 나머지 상단 고정 게시글 (5개를 제외한 나머지)
-        List<BarrierfreeNoticeDto> remainingTopNotices = topNotices.stream()
-                .skip(5)
-                .collect(Collectors.toList());
+            Map<String, Object> noticeAttachments = new HashMap<>();
+            noticeAttachments.put("notice", noticeDto);
+            noticeAttachments.put("attachments", attachments);
+
+            topNoticesWithAttachments.add(noticeAttachments);
+        }
 
         // 일반 게시글 가져오기
         List<BarrierfreeNoticeDto> noticeList = noticeService.getNoticeList(offset, pageSize, searchOption, searchWord);
+
+        // 첨부파일 정보 추가
+        List<Map<String, Object>> attachmentsList = new ArrayList<>();
+        for (BarrierfreeNoticeDto notice : noticeList) {
+            List<NoticeAttachmentDto> attachments = noticeService.getNoticeAttachments(notice.getId());
+            Map<String, Object> noticeAttachments = new HashMap<>();
+            noticeAttachments.put("notice", notice);
+            noticeAttachments.put("attachments", attachments);
+            attachmentsList.add(noticeAttachments);
+        }
 
         int totalCount = noticeService.getNoticeTotalCount(searchOption, searchWord);
         int lastPage = (int) Math.ceil(totalCount / 10.0);
@@ -61,10 +81,9 @@ public class BarrierfreeNoticeController {
             endPage = 1;
 
         // 모델에 데이터 추가
-        model.addAttribute("topNoticeList", topNoticesLimit5); // 상단 고정 5개 게시글
-        model.addAttribute("remainingTopNotices", remainingTopNotices); // 나머지 상단 고정 게시글
-        model.addAttribute("noticeList", noticeList); // 일반 게시글
-
+        model.addAttribute("topNoticeList", topNoticesWithAttachments); // 상단 고정 게시글 첨부파일 포함
+        model.addAttribute("noticeList", noticeList);
+        model.addAttribute("attachmentsList", attachmentsList); // 일반 게시글 첨부파일 목록
         model.addAttribute("totalCount", totalCount);
         model.addAttribute("currentPage", page);
         model.addAttribute("startPage", startPage);
@@ -88,7 +107,7 @@ public class BarrierfreeNoticeController {
         model.addAttribute("noticeData", noticeData);
         model.addAttribute("prevNotice", prevNotice);
         model.addAttribute("nextNotice", nextNotice);
-
+ 
         model.addAttribute("attachmentList", attachmentList);
 
         return "barrierfree/community/notice/readNotice";

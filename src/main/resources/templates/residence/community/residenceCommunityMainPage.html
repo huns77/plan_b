@@ -41,16 +41,61 @@
         <div th:if = "${session.studentLoginInfo != null && accessPermitted == 1}"> <!-- 조건 1-1 : 회원일 시 -->
 
             [ 회원 정보 표시 ]
+
+            <br><br>
+
+            내 프로필 사진 :
             <br>
-            프로필 사진
+            profileImage????????
+
+            <br><br>
+
+            내 닉네임 :
             <br>
-            아이디 표시
+            <span th:text = "|${residenceCommunityUserDto.nickname}|"></span>
+
+            <br><br>
+
+            내 아이디 :
             <br>
-            자기소개말 표시
+            <span th:text = "|${session.studentLoginInfo.studentNo}|"></span>
+
+            <br><br>
+
+            내 소개말 :
             <br>
-            현재 생활관 거주 정보 표시
+            <span th:text = "|${residenceCommunityUserDto.profileIntroduction}|"></span>
+
+            <br><br>
+
+            <!-- ### 전체 여유 시 구현 가능한 항목... ###
+
+            내 현재 생활관 거주 정보 :
+
             <br>
-            (내 정보 관리) , (내 활동 관리) , (보관함 관리) , (로그아웃) 
+            <span th:text = "|정보 끌어오기 후 구현됩니다....|"></span>
+
+            <br><br>
+
+            -->
+
+            (내 정보 관리) 
+            <a th:href = "|/residence/community/editMyProfile?residenceCommunityUserId=${residenceCommunityUserDto.residenceStudentId}|" 
+            th:text = "|내 정보 관리하기|"></a>
+            
+            <br>
+            
+            <!-- ### 부수적 기능 ###
+
+            (내 활동 관리) 
+            
+            <br>
+
+            (보관함 관리)
+
+            <br>
+            
+            -->
 
         </div>
 
@@ -58,7 +103,7 @@
 
         <div th:if = "${session.studentLoginInfo == null}"> <!-- 조건 1-2 : 비로그인 시 -->
 
-            기숙사 커뮤니티 회원이 아닙니다.
+            생활관 커뮤니티 회원이 아닙니다.
             <br>
             로그인을 해 주세요.
 
@@ -68,17 +113,13 @@
 
         <div th:if = "${session.studentLoginInfo != null && accessPermitted == 0 && registerPermitted > 0}"> <!-- 조건 1-3 : 회원 가입 가능한 회원일 시 -->
 
-            기숙사 커뮤니티 회원이 아닙니다.
+            생활관 커뮤니티 회원이 아닙니다.
             <br>
-            버튼을 눌러 커뮤니티 회원 가입 조건을 확인할 수 있고,
-            <br>
-            조건 만족 시 가입하실 수 있어요!
+            회원 가입 조건 만족 시 가입하실 수 있어요!
 
             <br><br>
 
-            (버튼을 통한 조건 확인 후)
-            <br>
-            기숙사 커뮤니티 회원 가입이 가능합니다.
+            생활관 커뮤니티 회원 가입이 가능합니다.
             <br>
             지금 가입해 보시겠어요?
             <br>
@@ -87,8 +128,10 @@
             #1 : 생활관에 현재 거주 중인 우리 학교 포탈의 회원
             <br>
             #2 : 생활관에 현재 거주 중이 아닐 시, 생활관 거주 이력이 있는 우리 학교 포탈의 회원)
-            <br>
-            회원 가입하기
+
+            <br><br>
+
+            <a th:href = |/residence/community/registerResidenceCommunityUserPage| th:text = "|회원 가입하기|"></a>
 
         </div>
 
@@ -96,19 +139,15 @@
 
         <div th:if = "${session.studentLoginInfo != null && accessPermitted == 0 && registerPermitted == 0}"> <!-- 조건 1-4 : 회원 가입 불가능한 회원일 시 -->
 
-            기숙사 커뮤니티 회원이 아닙니다.
+            생활관 커뮤니티 회원이 아닙니다.
             <br>
-            버튼을 눌러 커뮤니티 회원 가입 조건을 확인할 수 있고,
-            <br>
-            조건 만족 시 가입하실 수 있어요!
+            회원 가입 조건 만족 시 가입하실 수 있어요!
 
             <br><br>
 
-            (버튼을 통한 조건 확인 후)
+            생활관 커뮤니티 회원 가입 조건을 충족하지 않습니다.
             <br>
-            기숙사 커뮤니티 회원 가입 조건을 충족하지 않습니다.
-            <br>
-            기숙사 커뮤니티 회원 가입이 불가능합니다.
+            생활관 커뮤니티 회원 가입이 불가능합니다.
             <br>
             (생활관 커뮤니티 가입 가능 조건 : 
             <br>
@@ -146,37 +185,83 @@
 
     </div>
 
-    <br><br>
+    <br><br><br>
 
-    <div> <!-- 비회원일 경우, 공개 허용된 게시물의 제목만 보여 줌 -->
+    <div th:each = "eachInt1 : ${#numbers.sequence(1, boardCount)}">
 
-        [소통 게시판]
-        <br>
-        제목
-        <br>
-        제목
-        <br>
-        제목
-        <br>
-        (게시물이 존재하지 않을 시 비워 놓음)
-        <br>
-        (게시물이 존재하지 않을 시 비워 놓음)
+        <div th:each = "eachDto1 : ${residenceCommunityBoardDtoList}">
 
-    </div>
+            <div th:if = "${eachInt1 == eachDto1.id && eachInt1 == 1}"> <!-- 비회원일 경우, 공개 허용된 게시물의 제목만 보여 줌 -->
 
-    <br><br>
+                <span th:text = "|[ ${eachDto1.name} ]|"></span>
 
-    <div> <!-- 비회원일 경우, 공개 허용된 게시물의 이미지만 보여 줌 -->
+                <br>
 
-        [나눔 게시판]
-        <br>
-        게시물의 나눔 이미지
-        <br>
-        게시물의 나눔 이미지
-        <br>
-        게시물의 나눔 이미지
-        <br>
-        (게시물이 존재하지 않을 시 비워 놓음)
+                <span th:if = "${residenceCommunityArticleOf1stBoardDtoListForMainPage != null}">
+
+                    <span th:each = "eachDto2 : ${residenceCommunityArticleOf1stBoardDtoListForMainPage}">
+
+                        <span th:if = "${eachDto2.isTitlePublicOnMainPage} == |Y|">
+
+                            <a th:href = "@{|/residence/community/articlePage?|(boardId=${eachDto1.id}, articleId=${eachDto2.id})}"
+                            th:text = "${eachDto2.title}"></a>
+
+                            <br>
+
+                        </span>
+
+                        <span th:unless = "${eachDto2.isTitlePublicOnMainPage} == |Y|">
+
+                            생활관 커뮤니티 회원에게만 공개된 게시글입니다.
+
+                            <br>
+
+                        </span>
+
+                    </span>
+
+                </span>
+
+                <span th:unless = "${residenceCommunityArticleOf1stBoardDtoListForMainPage != null}">
+
+                    존재하는 게시글이 없습니다.
+
+                </span>
+
+                <br><br>
+
+            </div>
+
+            <div th:if = "${eachInt1 == eachDto1.id && eachInt1 == 2}"> <!-- 비회원일 경우, 공개 허용된 게시물의 이미지만 보여 줌 -->
+
+                <span th:text = "|[ ${eachDto1.name} ]|"></span>
+
+                <br>
+
+                <span th:if = "${residenceCommunityArticleOf2ndBoardDtoListForMainPage != null}">
+
+                    <span th:each = "eachDto2 : ${residenceCommunityArticleOf2ndBoardDtoListForMainPage}">
+
+                        <a th:href = "@{|/residence/community/articlePage?|(boardId=${eachDto1.id}, articleId=${eachDto2.id})}"
+                        th:text = "${eachDto2.title}"></a>
+
+                        <br>
+
+                    </span>
+
+                </span>
+
+                <span th:unless = "${residenceCommunityArticleOf2ndBoardDtoListForMainPage != null}">
+
+                    존재하는 게시글이 없습니다.
+
+                </span>
+
+                <br><br>
+
+            </div>
+
+        </div>
 
     </div>
 
@@ -185,12 +270,19 @@
     <div> <!-- 페이지에 보여줄 게시글이 있을 경우 (게시글 수에 따라 반복문으로 보여 줌) , 게시글이 없을 시 '해당하는 게시물이 없습니다.' 출력 -->
 
         [실시간 인기 글]
+
+        <!-- 
         <br>
         제목
         <br>
         내용
         <br>
         (게시판 이름) + (좋아요 개수) + (댓글 개수)
+        -->
+
+        <br>
+
+        존재하는 게시글이 없습니다.
 
     </div>
 
@@ -198,11 +290,17 @@
 
     <div> <!-- 페이지에 보여줄 게시글이 있을 경우 (게시글 수에 따라 반복문으로 보여 줌) , 게시글이 없을 시 '해당하는 게시물이 없습니다.' 출력 -->
 
-        HOT 글
+        [HOT 글]
+        <!--
         <br>
         제목
         <br>
         (게시판 이름) + (좋아요 개수) + (댓글 개수)
+        -->
+
+        <br>
+
+        존재하는 게시글이 없습니다.
 
     </div>
 

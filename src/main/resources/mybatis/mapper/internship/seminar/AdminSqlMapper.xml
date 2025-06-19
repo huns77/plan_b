@@ -93,7 +93,8 @@
         select t.id, s.title, e.ex_relation_name as relationName, u.memo, u.status, u.created_at as createdAt from isp_seminar_update u
         join isp_seminar_temp t on u.seminar_temp_id = t.id
         join isp_seminar s on s.id = t.seminar_id
-        join isp_ex_relation e on e.ex_relation_id = s.agency_id;
+        join isp_ex_relation e on e.ex_relation_id = s.agency_id
+        where u.status = '대기';
     </select>
     <select id="selectSeminarComparison" resultType="map">
     SELECT 
@@ -131,7 +132,7 @@
     </select>
     <update id="updateSeminarFromTemp">
         update isp_seminar set 
-            SET category_id = #{categoryId},
+            category_id = #{categoryId},
             seminar_room_id = #{seminarRoomId},
             title = #{title},
             description = #{description},
@@ -143,11 +144,18 @@
             capacity = #{capacity},
             manager_name = #{managerName},
             manager_phone = #{managerPhone},
-            manager_email = #{managerEmail},
-            updated_at = now()
-            where id = #{seminarId};
+            manager_email = #{managerEmail}
+            where id = #{seminarId}
     </update>
     <select id="selectTempSeminarById"> 
-        select * from isp_seminar_temp where id = ${seminarId};
+        select * from isp_seminar_temp where id = #{tempId};
     </select>
+    <update id="updateTempStatus">
+        update isp_seminar_update set status = '승인완료', updated_at = now() where id = #{tempId};
+    </update>
+    <update id="updateStatusChange">
+        update isp_seminar_update
+        set status = '반려', reject_reason = #{rejectReason}, updated_at = now()
+        where id = #{tempId};
+    </update>
 </mapper>

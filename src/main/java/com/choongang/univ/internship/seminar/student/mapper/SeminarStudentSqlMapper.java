@@ -39,4 +39,6 @@ public interface SeminarStudentSqlMapper {
     public List<Map<String,Object>> seminarHistoryStudent(int studentId);
 
     public void addReivewStudent(InternshipSeminarReviewDto internshipSeminarReviewDto);
+
+
 }

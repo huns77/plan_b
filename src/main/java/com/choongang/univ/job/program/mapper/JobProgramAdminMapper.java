@@ -123,7 +123,7 @@ public interface JobProgramAdminMapper {
 
     // 출석 저장용
     // 단건 출석 저장
-    public void insertAttendance(JobProgramAttendanceDto dto);
+    // public void insertAttendance(JobProgramAttendanceDto dto);
 
     // 기존 출석 있는지 조회 (update 여부 판단용)
     public JobProgramAttendanceDto findExistingAttendance(
@@ -132,6 +132,15 @@ public interface JobProgramAdminMapper {
 
     // 기존 출석 수정
     public void updateAttendance(JobProgramAttendanceDto dto);
+
+
+
+
+
+
+    // // 출석
+    // public void deleteAttendanceByProgramId(int programId);
+    // public void insertAttendance(JobProgramAttendanceDto dto);
 
 
 }

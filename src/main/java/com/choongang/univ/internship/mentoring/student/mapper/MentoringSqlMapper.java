@@ -1,11 +1,14 @@
 package com.choongang.univ.internship.mentoring.student.mapper;
 
 import java.util.List;
+import java.util.Map;
 
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 
 import com.choongang.univ.internship.mentoring.dto.InternshipMentoringDto;
 import com.choongang.univ.internship.mentoring.dto.InternshipMentoringInfoDto;
+import com.choongang.univ.internship.mentoring.dto.InternshipMentoringMatchingDto;
 import com.choongang.univ.portal.dto.DepartmentDto;
 import com.choongang.univ.portal.dto.StudentDto;
 
@@ -45,4 +48,30 @@ public interface MentoringSqlMapper {
 
     // 학생 ID로 해당 학생 전공정보 뽑아내기 
     public DepartmentDto getDepartmentByMajorId(int id);
+
+    // 특정글에 신청하는 프로세스 
+    public void sendingRequestToMentoringArticle(InternshipMentoringMatchingDto internshipMentoringMatchingDto);
+
+    // 해당 매칭요청 취소(삭제)
+    public void cancelMatchingRequest(InternshipMentoringMatchingDto internshipMentoringMatchingDto);
+
+    // 멘토링 정보로 매칭DTO들 가져오기 
+    public List<InternshipMentoringMatchingDto> findMentoringMatchingByInfoId(int mentoringInfoId);
+
+    // 신청된 게 있는지 조회 
+    public InternshipMentoringMatchingDto findMatchingByMentoringIdAndInfoId(
+    @Param("mentoringId") int mentoringId,
+    @Param("mentoringInfoId") int mentoringInfoId);
+
+    public List<Map<String, Object>> getReceivedMentoringRequests(int mentoringInfoId);
+
+    public void updateMatchingStatusToY(int matchingId);
+
+    public InternshipMentoringMatchingDto findMatchingById(@Param("id") int id);
+
+    public void deleteOtherRequestsForMentoring(@Param("mentoringId") int mentoringId, @Param("exceptMatchingId") int exceptMatchingId);
+
+    public List<Map<String, Object>> getOngoingMentoringList(int mentoringInfoId);
+
+    
 }
