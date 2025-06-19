@@ -9,6 +9,8 @@ public class JobProgramApplyDto {
     private int applyId;
     private int programId;
     private int studentId;
+    private String phone;
+    private String email;
     private String applyStatus;
     private String isCompleted;
     private String agreedToPrivacy;
