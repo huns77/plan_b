@@ -252,6 +252,8 @@ public class JobProgramAdminController {
 
         
     // 4. [관리자] 출석 상세 관리
+    // !!!!!신청자 목록 불러오기 (이름은 출석상세페이지인데, 현재는 사실상 신청자 목록 불러오기만 기능함)
+
     // 츨석 조회용
     // 출석 상세 페이지 진입 및 회차 선택 시 데이터 조회
     @RequestMapping("showAttendanceDetailPage")
@@ -261,32 +263,41 @@ public class JobProgramAdminController {
             Model model) {
 
         // 1. 프로그램 기본 정보 (상단에 프로그램 개요 출력용)
-        JobProgramDto program = jobProgramAdminService.getProgramById(programId);
+        JobProgramDto program = jobProgramAdminService.getProgramById(programId); // 프로그램 기본 정보
+
+        // 2. 신청자 목록 불러오기
+        List<Map<String, Object>> applicantList = jobProgramAdminService.getApplicantsByProgramId(programId);
+
+
         model.addAttribute("program", program);
         model.addAttribute("programId", programId);
+        model.addAttribute("applicantList", applicantList);
 
-        // 2. 회차 목록 조회 (드롭다운용)
-        List<JobProgramDailyLecturePlanDto> lectureList = jobProgramAdminService.getLectureListByProgramId(programId);
-        model.addAttribute("lectureList", lectureList);
+        // // 2. 회차 목록 조회 (드롭다운용)
+        // List<JobProgramDailyLecturePlanDto> lectureList = jobProgramAdminService.getLectureListByProgramId(programId);
+        // model.addAttribute("lectureList", lectureList);
 
         // 3. 출석 상태 코드 목록 조회 (드롭다운에서 상태명 출력용)
-        model.addAttribute("statusCodeList", jobProgramAdminService.getAllAttendanceStatusCodes());
+        // model.addAttribute("statusCodeList", jobProgramAdminService.getAllAttendanceStatusCodes());
 
-        // 4. 회차 선택된 경우 → 해당 회차 상세 + 출석 데이터 조회
-        if (dailyLectureId != null) {
-            model.addAttribute("dailyLectureId", dailyLectureId);
+    //     // 4. 회차 선택된 경우 → 해당 회차 상세 + 출석 데이터 조회
+    //     if (dailyLectureId != null) {
+    //         model.addAttribute("dailyLectureId", dailyLectureId);
 
-            // 4-1. 선택된 회차의 강의 정보
-            JobProgramDailyLecturePlanDto selectedLecture = jobProgramAdminService.getLectureById(dailyLectureId);
-            model.addAttribute("selectedLecture", selectedLecture);
+    //         // 4-1. 선택된 회차의 강의 정보
+    //         JobProgramDailyLecturePlanDto selectedLecture = jobProgramAdminService.getLectureById(dailyLectureId);
+    //         model.addAttribute("selectedLecture", selectedLecture);
 
-            // 4-2. 선택된 회차의 출석 상세 정보
-            List<JobProgramAttendanceDetailDto> attendanceList = jobProgramAdminService.getAttendanceDetails(programId, dailyLectureId);
-            model.addAttribute("attendanceList", attendanceList);
-        }
+    //         // 4-2. 선택된 회차의 출석 상세 정보
+    //         List<JobProgramAttendanceDetailDto> attendanceList = jobProgramAdminService.getAttendanceDetails(programId, dailyLectureId);
+    //         model.addAttribute("attendanceList", attendanceList);
+    //     }
 
         return "job/program/admin/showAttendanceDetailPage";
     }
+
+
+
 
     // // 출석 저장용
     // @RequestMapping("saveAttendance")
@@ -294,6 +305,9 @@ public class JobProgramAdminController {
     //     jobProgramAdminService.saveAttendance(jobProgramAttendanceFormDto);
     //     return "redirect:/job/program/admin/showAttendanceDetailPage?programId=" + jobProgramAttendanceFormDto.getProgramId();
     // }
+
+
+
 
 
 
