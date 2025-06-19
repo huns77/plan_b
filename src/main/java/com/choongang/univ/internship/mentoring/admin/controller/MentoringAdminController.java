@@ -16,27 +16,26 @@ import com.choongang.univ.portal.dto.AdministrationDto;
 import jakarta.servlet.http.HttpSession;
 
 @Controller
+@RequestMapping("internship/mentoring/admin")
 public class MentoringAdminController {
     @Autowired
     private MentoringService mentoringService;
 
-    // 멘티구해요 글 목록 (관리자용)
-    @RequestMapping("adminArticleListPage")
-    public String adminArticleListPage(HttpSession session, Model model) {
+    // 게시글 관리 페이지 
+    @RequestMapping("manageArticle")
+    public String manageArticle(HttpSession session) {
 
         AdministrationDto adminSession = (AdministrationDto) session.getAttribute("adminLoginInfo");
         if (adminSession == null) {
             return "redirect:/portal/auth/login/adminLoginPage";
         }
-        List<Map<String, Object>> dataList = mentoringService.getMenteeArticleList(null);
-        model.addAttribute("dataList", dataList);
-        return "internship/mentoring/admin/adminArticleListPage";
+        
+        return "internship/mentoring/admin/manageArticle";
     }
-
 
     // 멘토구해요 글 목록 (관리자용)
     @RequestMapping("findMentorListPage")
-    public String findMentorListForAdmin(HttpSession session, Model model) {
+    public String findMentorListPage(HttpSession session, Model model) {
 
         AdministrationDto adminSession = (AdministrationDto) session.getAttribute("adminLoginInfo");
         if (adminSession == null) {
@@ -51,7 +50,7 @@ public class MentoringAdminController {
 
     // 멘티구해요 글 목록 (관리자용)
     @RequestMapping("findMenteeListPage")
-    public String findMenteeListForAdmin(HttpSession session, Model model) {
+    public String findMenteeListPage(HttpSession session, Model model) {
 
         AdministrationDto adminSession = (AdministrationDto) session.getAttribute("adminLoginInfo");
         if (adminSession == null) {
@@ -61,7 +60,7 @@ public class MentoringAdminController {
         List<Map<String,Object>> dataList = mentoringService.getMenteeArticleList(session);
         model.addAttribute("dataList", dataList);
 
-        return "internship/mentoring/admin/findMentorListPage";
+        return "internship/mentoring/admin/findMenteeListPage";
     }
 
 }

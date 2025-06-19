@@ -5,6 +5,8 @@ import java.util.List;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -76,6 +78,19 @@ public class JobReserveAdminRestController {
         result.put("total", total); // ← 페이지 수 계산용
 
         return result;
+    }
+
+    /* 예약취소 관련 로직 */ 
+
+    @PostMapping("cancelPlease")
+    public Map<String,Object> cancelPlease(@RequestBody Map<String, Object> data){
+        // 예약id 받아오고
+
+        // 받아온 id 기반 service의 cancelReservationService 로 작동시키기
+        Map<String,Object> map = new HashMap<>();
+        map.put("result", "success");
+
+        return map;
     }
 }    
 
