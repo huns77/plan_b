@@ -24,9 +24,11 @@ public class RestIspAdminController {
     @RequestMapping("changeState")
     public Map<String, Object> changeState(
         @RequestParam("state") String state,
+        @RequestParam("progress") String progress,
         @RequestParam("recruitId") int recruitId
     ){
         ispAdminService.changeRecruitState(state, recruitId);
+        ispAdminService.changeRecruitProgress(progress, recruitId);
         Map<String, Object> map = new HashMap<>();
         map.put("result", map);
         return map;
@@ -80,6 +82,7 @@ public class RestIspAdminController {
         Map<String, Object> map = new HashMap<>();
 
         List<Map<String, Object>> list = ispAdminService.applyStudentInfo(recruitId);
+        System.out.println(map);
         map.put("result", list);
         return map;
     }

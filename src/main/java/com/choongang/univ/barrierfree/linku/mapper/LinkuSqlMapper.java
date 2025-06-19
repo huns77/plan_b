@@ -32,6 +32,7 @@ public interface LinkuSqlMapper {
 
     // 글조회(오름차순)
     public List<LinkuArticleDto> findAll();
+
     // 글조회(내림차순)
     public List<LinkuArticleDto> findAllAsc();
 
