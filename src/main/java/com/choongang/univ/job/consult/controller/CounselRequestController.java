@@ -77,7 +77,7 @@ public class CounselRequestController {
             model.addAttribute("error", "상담사를 선택해 주세요.");
             List<JobCounselorDto> counselorLIst = consultRequestService.gettAllCounselors();
             model.addAttribute("counselorList", counselorLIst);
-            return "job/consult/consultReqeustForm";
+            return "job/consult/consultRequestForm";
         }
 
         //필수값 채워졌나요?
@@ -145,4 +145,15 @@ public class CounselRequestController {
         return "job/consult/submitFeedbackForm";
     }
 
+
+    //여기에서부터 해야 함
+    @RequestMapping("studentCounselorList")
+    public String studentCounselorList(){
+        return "job/consult/studentCounselorList";
+    }
+
+    @RequestMapping("selfTest")
+    public String selfTest(){
+        return "job/consult/selfTest";
+    }
 }

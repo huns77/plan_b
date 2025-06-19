@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
+            integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/spoqa-han-sans@2.1.2/css/SpoqaHanSansNeo.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/job/public/css/job.css}" />
+
+    <title>취창업센터</title>
+
+    <style>
+        /* 스크롤 안생기게 임시방편 - 남들거 기준 보고 다시 생각해볼게요 */
+    body {
+  overflow-x: hidden;
+}      
+    </style>
+    <script>
+    window.addEventListener("DOMContentLoaded", () => {
+      fetchReservationViewList();
+      initUI();
+    });      
+
+    function initModal() {
+  cancelModalInstance = bootstrap.Modal.getOrCreateInstance("#cancelModal");
+}
+
+    function fetchReservationViewList() {
+      fetch("/api/job/reserve/admin/getReserverInfo")
+        .then(res => res.json())
+        .then(data =>{ renderReservationList(data)
+        console.log(data)}
+      )
+        .catch(err => {
+          console.error("예약 목록 가져오기 실패:", err);
+          document.getElementById("dataListContainer").innerHTML = `
+            <div class="row text-center py-3 text-danger">
+              <div class="col">예약 정보를 불러오는 데 실패했습니다.</div>
+            </div>`;
+        });
+    }
+
+    function renderReservationList(list) {
+      const container = document.getElementById("dataListContainer");
+      container.innerHTML = "";
+
+      if (!list || list.length === 0) {
+        container.innerHTML = `<div class="row text-center py-3"><div class="col">예약 정보가 없습니다.</div></div>`;
+        return;
+      }
+
+      list.forEach((reserve, idx) => {
+        const template = document.getElementById("templateReserveRow");
+        const clone = template.cloneNode(true);
+        clone.id = `reserve-${reserve.id}`;
+        clone.classList.remove("d-none");
+        clone.setAttribute("data-reserve-id", reserve.id);
+
+        clone.querySelector(".idxBox").textContent = idx + 1;
+        clone.querySelector(".nameBox").textContent = reserve.studentName ?? "-";
+        clone.querySelector(".roomBox").textContent = reserve.roomName ?? "-";
+        clone.querySelector(".dateBox").innerHTML = `${reserve.reserveDate ?? "-"}<br>${reserve.reserveTime ?? ""}`;
+        clone.querySelector(".statusBox").textContent = reserve.isCancel === "Y" ? "취소됨" : "대기";
+        clone.querySelector(".cancelDateBox").textContent = reserve.cancelDate ?? "-";
+
+        const actionBox = clone.querySelector(".actionBox");
+        if (reserve.isCancel === "N") {
+          const cancelBtn = document.createElement("button");
+          cancelBtn.className = "btn btn-sm btn-danger cancel-btn";
+          cancelBtn.textContent = "취소";
+          cancelBtn.dataset.reserveId = reserve.id;
+          bindCancelButton(cancelBtn, reserve.id);
+          actionBox.appendChild(cancelBtn);
+        } else {
+          actionBox.innerHTML = `<span class="text-secondary">-</span>`;
+        }
+
+        container.appendChild(clone);
+      });
+    }
+
+    function bindCancelButton(button, reserveId) {
+      button.addEventListener("click", () => {
+        selectedReserveId = reserveId;
+        showCancelModal();
+      });
+    }
+
+  function initUI() {
+    initModal(); // ← 이게 정확한 이름
+    fetchReservationViewList();
+  }
+
+    function bindModalEvents() {
+      document.getElementById("confirmCancelBtn").addEventListener("click", () => {
+        if (!selectedReserveId) return;
+
+        fetch("//api/job/reserve/admin/cancelPlease", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id: selectedReserveId })
+        })
+          .then(res => res.text())
+          .then(result => {
+            if (result === "success") {
+              alert("취소 완료");
+              document.querySelector(`[data-reserve-id="${selectedReserveId}"]`)?.remove();
+              hideCancelModal();
+            } else {
+              alert("취소 실패");
+            }
+          });
+      });
+    }
+
+      function showCancelModal() {
+        cancelModalInstance.show();
+      }
+
+      function hideCancelModal() {
+        cancelModalInstance.hide();
+      }
+          
+    </script>
+</head>
+<body>
+    <!-- 이거는 학생 액터쪽 기본 코드 -->
+    <div class="container-fluid d-flex flex-column min-vh-100" style="padding:0;">
+
+        <!-- Topbar -->
+        <div th:replace="~{job/admin/common/jobAdminTopNavi::jobAdminTopNavi}"></div>
+
+        <!-- Body -->
+        <div class="row mx-auto" style="width: 1440px;">
+            <!-- 사이드바는 col-2 잡혀있음 -->
+            <div th:replace="~{job/admin/common/jobAdminSideBar::jobAdminSideBar}"></div>                         
+            <div class="col">
+                <!-- 내부에 코드 작성 -->
+                <!-- row 잡았는데 이상하면 mx-auto쓰세요 -->
+                        <div class="row mx-auto mt-4">
+                            <div class="col fw-bold fs-4 border-bottom pb-2 mb-3"><i class="bi bi-square-fill" style="color: #2e3a56; font-size: 1.35rem;"></i>&nbsp;<span style="font-size: larger;">예약 조회</span></div>
+                        </div>
+                        <div class="row mx-auto">
+
+                            <!-- 🔍 검색창 -->
+                            <div class="col-3">
+                            <input type="text" class="form-control" id="keyword" placeholder="이름 또는 학번">
+                            </div>
+
+                            <!-- 🏢 강의실 드롭다운 -->
+                            <!-- <div class="col-2">
+                            <select class="form-select" id="roomId">
+                                <option value="">전체 강의실</option>
+                                <option value="1">제1공학관</option>
+                                <option value="2">제2공학관</option>
+                            </select>
+                            </div> -->
+<!-- <div class="col-2">
+  <label for="roomId" class="form-label mb-1">강의실</label>
+  <div id="roomSelectFake"
+       class="form-select no-radius"
+       style="cursor: pointer; background-color: #fff;"
+       onclick="openRoomFilterModal()">
+    <span id="selectedRoomName">전체 강의실</span>
+  </div>
+  <input type="hidden" id="roomId"> 
+</div> -->
+<div class="col-2 d-flex align-items-center">
+  <div id="roomSelectFake"
+       class="form-select no-radius w-100"
+       style="cursor: pointer; background-color: #fff;"
+       onclick="openRoomFilterModal()">
+    <span id="selectedRoomName">전체 강의실</span>
+  </div>
+  <input type="hidden" id="roomId"> <!-- 실제 검색용 -->
+</div>
+                            <!-- 📅 날짜 필터 -->
+                            <div class="col-2">
+                            <input type="date" class="form-control" id="startDate">
+                            </div>
+                            <div class="col-2">
+                            <input type="date" class="form-control" id="endDate">
+                            </div>
+
+                            <!-- 🚫 취소 여부 -->
+                            <div class="col-2">
+                            <select class="form-select" id="isCancel">
+                                <option value="">전체</option>
+                                <option value="N">정상 예약</option>
+                                <option value="Y">취소됨</option>
+                            </select>
+                            </div>
+
+                            <!-- 🔎 조회 버튼 -->
+                            <div class="col-1">
+                            <button class="btn btn-primary w-100" id="searchBtn">조회</button>
+                            </div>
+
+                        </div>
+
+                        <!-- 흠 -->
+<div class="row mx-auto mt-4">
+  <div class="col fw-bold fs-4 border-bottom pb-2 mb-3">
+    <i class="bi bi-square-fill" style="color: #2e3a56;"></i>&nbsp;
+    <span style="font-size: larger;">[예약/검색] 정보 관리</span>
+  </div>
+</div>
+
+<!-- 🔎 필터 영역 -->
+<div class="row g-2 mb-4 align-items-end filter mx-auto">
+  <div class="col-3">
+    <label for="filter1" class="form-label mb-1">검색조건 1</label>
+    <select class="form-select no-radius" id="filter1">
+      <option value="">전체</option>
+    </select>
+  </div>
+  <div class="col-3">
+    <label for="filter2" class="form-label mb-1">검색조건 2</label>
+    <select class="form-select no-radius" id="filter2">
+      <option value="">전체</option>
+    </select>
+  </div>
+  <div class="col-3">
+    <label for="keywordInput" class="form-label mb-1">키워드</label>
+    <input type="text" class="form-control no-radius" id="keywordInput" placeholder="검색어 입력">
+  </div>
+  <div class="col-3">
+    <label class="form-label mb-1 invisible">검색</label>
+    <span class="search-box search" onclick="filterData()">
+      <i class="bi bi-search me-1"></i>검색
+    </span>
+  </div>
+</div>
+
+<!-- 🔽 리스트 헤더 -->
+<div class="row mx-auto fw-bold text-center border-bottom bg-light py-2">
+  <div class="col-1 border-end">번호</div>
+  <div class="col-1 border-end">이름</div>
+  <div class="col-2 border-end">강의실명</div>
+  <div class="col-2 border-end">신청일</div>
+  <div class="col-2 border-end">상태</div>
+  <div class="col-2 border-end">취소일</div>
+  <div class="col-2 border-end">관리</div>
+</div>
+
+<!-- 🔽 목록 컨테이너 -->
+<div id="dataListContainer">
+  <div class="row text-center py-3"><div class="col">정보를 불러오는 중입니다...</div></div>
+</div>
+
+<!-- ◀ 페이징 영역 -->
+<div id="paginationContainer" class="mt-4 text-center"></div>
+
+<!-- ✅ 모달 영역 -->
+<div class="modal fade" id="actionModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">작업 선택</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body text-center">
+        <p class="fw-bold mb-4">해당 항목에 대한 작업을 선택하세요</p>
+        <div class="d-grid gap-2">
+          <a id="modalViewBtn" class="btn btn-outline-primary">🔍 보기</a>
+          <button class="btn btn-outline-danger" id="modalDeleteBtn">🗑 삭제</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>                         
+
+
+                <!--하단-->
+
+            </div>
+        </div>
+        <!-- 각 센터 관리자는 푸터 없음 -->
+    </div>
+
+
+<!-- 모달 (부트스트랩) -->
+<div class="modal fade" id="cancelModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-body">
+        정말 예약을 취소하시겠습니까?
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">닫기</button>
+        <button type="button" class="btn btn-danger" id="confirmCancelBtn">취소 확정</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- 강의실 필터 모달 -->
+<div class="modal fade" id="roomFilterModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content p-3">
+      <div class="modal-header">
+        <h5 class="modal-title">강의실 선택</h5>
+        <button class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <label class="form-label">단과대</label>
+        <select id="modalCollege" class="form-select mb-2"></select>
+
+        <label class="form-label">건물</label>
+        <select id="modalBuilding" class="form-select mb-2"></select>
+
+        <label class="form-label">강의실</label>
+        <select id="modalRoom" class="form-select mb-2"></select>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-bs-dismiss="modal">닫기</button>
+        <button class="btn btn-primary" onclick="applyRoomFilter()">선택 완료</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 예약 행 템플릿 -->
+<div id="templateReserveRow" class="d-none">
+  <div class="row text-center py-2 align-items-center border-bottom reserveRow mx-auto" data-reserve-id="">
+    <div class="col-1 idxBox"></div>
+    <div class="col-1  nameBox"></div>
+    <div class="col-2 roomBox"></div>
+    <div class="col-2  dateBox"></div>
+    <div class="col-2 statusBox"></div>
+    <div class="col-2  cancelDateBox"></div>
+    <div class="col-2  actionBox"></div>
+  </div>
+</div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
+            crossorigin="anonymous"></script>
+</body>
+</html>

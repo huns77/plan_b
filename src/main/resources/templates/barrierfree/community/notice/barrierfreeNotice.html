@@ -6,7 +6,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
         integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
-    <title>barrierFreeStudentPage</title>
+    <title>장애학생지원센터 소개</title>
     <style>
         /* 전체 메뉴 공통 스타일 초기화 */
         .side-menu a {
@@ -42,7 +42,7 @@
 
 <body>
 
-    <div class="container-fluid d-flex flex-column min-vh-100 p-0">
+    <div class="container-fluid min-vh-100 d-flex flex-column" style="width: 1440px; margin: 0 auto;">
         <!-- Topbar -->
         <div class="row gx-0">
             <div class="col-12">
@@ -51,7 +51,7 @@
         </div>
 
         <!-- Body -->
-        <div class="row mt-3 gx-0 flex-grow-1" style="width: 1440px; margin: 0 auto;">
+        <div class="row mt-3 gx-0 flex-grow-1">
             <!-- Sidebar -->
             <div class="col-auto">
                 <div th:replace="~{barrierfree/common/disSidebar::sideNavi}"></div>
@@ -99,75 +99,103 @@
                     </thead>
                     <tbody class="table-group-divider">
                         <!-- 상단 고정 게시글 5개 -->
-                        <tr th:each="topNotice : ${topNoticeList}">
+                        <tr th:each="noticeAttachments : ${topNoticeList}">
                             <th scope="row">공지</th>
                             <td>
-                                <a th:href="|/barrierFree/readNotice?id=${topNotice.id}|"
-                                    th:text="${topNotice.title}"></a>
+                                <a th:href="|/barrierFree/readNotice?id=${noticeAttachments['notice'].id}|"
+                                    th:text="${noticeAttachments['notice'].title}"></a>
                             </td>
                             <td>장애학생관리센터</td>
-                            <td th:text="${#temporals.format(topNotice.createdAt, 'yyyy-MM-dd')}"></td>
-                            <td></td>
-                            <td th:text="${topNotice.readCount}"></td>
+                            <td th:text="${#temporals.format(noticeAttachments['notice'].createdAt, 'yyyy-MM-dd')}">
+                            </td>
+                            <td>
+                                <!-- 첨부파일이 있을 경우에만 아이콘 표시 -->
+                                <span
+                                    th:if="${noticeAttachments['attachments'] != null and #lists.size(noticeAttachments['attachments']) > 0}">
+                                    <i class="bi bi-floppy" tabindex="0" role="button" data-bs-toggle="popover"
+                                        data-bs-placement="bottom" th:data-bs-content="'첨부파일이 있습니다.'">
+                                        <!-- 메시지만 표시 -->
+                                    </i>
+                                </span>
+                            </td>
+                            <td th:text="${noticeAttachments['notice'].readCount}"></td>
                         </tr>
 
-                        <!-- 나머지 게시글 (상단 고정 게시글 5개를 제외한 나머지) -->
-                        <tr th:each="notice : ${noticeList}">
-                            <th scope="row" th:text="${notice.id}"></th>
+
+                        <tr th:each="noticeAttachments : ${attachmentsList}">
+                            <th scope="row" th:text="${noticeAttachments['notice'].id}"></th>
                             <td>
-                                <a th:href="|/barrierFree/readNotice?id=${notice.id}|"
-                                    th:text="${notice.title}"></a>
+                                <a th:href="|/barrierFree/readNotice?id=${noticeAttachments['notice'].id}|"
+                                    th:text="${noticeAttachments['notice'].title}"></a>
                             </td>
                             <td>장애학생관리센터</td>
-                            <td th:text="${#temporals.format(notice.createdAt, 'yyyy-MM-dd')}"></td>
-                            <td></td>
-                            <td th:text="${notice.readCount}"></td>
+                            <td th:text="${#temporals.format(noticeAttachments['notice'].createdAt, 'yyyy-MM-dd')}">
+                            </td>
+                            <td>
+                                <!-- 첨부파일이 있을 경우에만 아이콘 + 팝오버 표시 -->
+                                <span
+                                    th:if="${noticeAttachments['attachments'] != null and #lists.size(noticeAttachments['attachments']) > 0}">
+                                    <i class="bi bi-floppy" tabindex="0" role="button" data-bs-toggle="popover"
+                                        data-bs-placement="bottom" th:data-bs-content="'첨부파일이 있습니다.'">
+                                        <!-- 첨부파일 아이콘 -->
+                                    </i>
+                                </span>
+                            </td>
+                            <td th:text="${noticeAttachments['notice'].readCount}"></td>
                         </tr>
                     </tbody>
                 </table>
-
-
                 <div class="d-flex justify-content-center my-3">
                     <nav aria-label="페이지 네비게이션">
                         <ul class="pagination my-0">
                             <!-- 이전 버튼 -->
                             <li class="page-item" th:classappend="${currentPage <= 1} ? 'disabled'">
                                 <a class="page-link" th:if="${currentPage > 1}"
-                                    th:href="|/barrierFree/notice?page=${currentPage - 1}|">&lt;</a>
+                                    th:href="|/barrierFree/notice?page=${currentPage - 1}&searchOption=${searchOption}&searchWord=${searchWord}|">&lt;</a>
                                 <span class="page-link" th:if="${currentPage <= 1}">&lt;</span>
                             </li>
 
                             <!-- 페이지 번호 -->
                             <li th:each="i : ${#numbers.sequence(startPage, endPage)}" class="page-item"
                                 th:classappend="${currentPage == i} ? 'active'">
-                                <a class="page-link" th:text="${i}" th:href="|/barrierFree/notice?page=${i}|"></a>
+                                <a class="page-link" th:text="${i}"
+                                    th:href="|/barrierFree/notice?page=${i}&searchOption=${searchOption}&searchWord=${searchWord}|"></a>
                             </li>
 
                             <!-- 다음 버튼 -->
                             <li class="page-item" th:classappend="${currentPage >= lastPage} ? 'disabled'">
                                 <a class="page-link" th:if="${currentPage < lastPage}"
-                                    th:href="|/barrierFree/notice?page=${currentPage + 1}|">&gt;</a>
+                                    th:href="|/barrierFree/notice?page=${currentPage + 1}&searchOption=${searchOption}&searchWord=${searchWord}|">&gt;</a>
                                 <span class="page-link" th:if="${currentPage >= lastPage}">&gt;</span>
                             </li>
                         </ul>
                     </nav>
                 </div>
+            </div>
 
-
+            <!-- Footer -->
+            <div class="row gx-0">
+                <div class="col-12">
+                    <div th:replace="~{common/studentFooter::studentFooter}"></div>
+                </div>
             </div>
         </div>
 
-        <!-- Footer -->
-        <div class="row gx-0">
-            <div class="col-12">
-                <div th:replace="~{common/studentFooter::studentFooter}"></div>
-            </div>
-        </div>
-    </div>
-
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
-        integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
-        crossorigin="anonymous"></script>
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
+            crossorigin="anonymous"></script>
+        <script>
+            document.addEventListener("DOMContentLoaded", function () {
+                const triggerList = document.querySelectorAll('[data-bs-toggle="popover"]');
+                triggerList.forEach(function (el) {
+                    new bootstrap.Popover(el, {
+                        trigger: 'click',
+                        container: 'body',
+                        html: true
+                    });
+                });
+            });
+        </script>
 </body>
 
 </html>

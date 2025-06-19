@@ -100,6 +100,7 @@
         .sideNavi{
             width: 16em;
             height: 100vh;
+            z-index: 0 !important;
         }
 
         .content{
@@ -181,17 +182,14 @@
 
 <div class="container-fluid flex-grow-1 p-0">
     <!-- 상단바 -->
-    <div class="row gx-0">
-        <div class="col-12">
-            <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
-        </div>
-    </div>
+    <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
+
 
     <!-- 본문 영역 + 사이드바 -->
     <main  class="flex-grow-1 wrapper">
         <div class="row gx-0" style="min-height: 100%;">
             <!-- 사이드바 -->
-            <div class="col-2 p-0 d-flex flex-column sideNavi" style="overflow-y: auto; position: sticky; top: 84.24px;">
+            <div class="col-2 p-0 d-flex flex-column sideNavi" style="overflow-y: auto;">
                 <div th:replace="~{internship/common/studentSideNavi(page='gradeCheck')}"></div>
             </div>
 
@@ -216,9 +214,7 @@
                             </div>
                             <div class="col-auto pe-0" style="display: inline; font-size: small">
                                 <p class="m-0"><i class="bi bi-dot"></i>실습종료된 목록들을 확인할 수 있습니다.</p>
-                                <p class="m-0">
-                                    <i class="bi bi-dot"></i>
-                                    <span class="p-0">성적을 조회하기 위해서는</span>
+                                <p class="m-0"><i class="bi bi-dot"></i>성적을 조회하기 위해서는
                                     <a href="/internship/isp/student/myInternshipStatus" style="color: #0d6efd">
                                         <span class="p-0">만족도 평가</span>
                                     </a>
@@ -268,6 +264,12 @@
                                             <td th:text="${grade.professorDto.name}"></td>
                                             <td th:text="${grade.ispProfessorStudentScoreDto == null ? '-' : grade.ispProfessorStudentScoreDto.grade}"></td>
                                             <td>-</td>
+                                        </tr>
+                                        <tr th:if="${gradeInfo.size() == 0}">
+                                            <td colspan="7" class="text-center text-muted">
+                                                <div>현재 종료된 현장실습이 없습니다.</div>
+                                                <a href="/internship/isp/student/internshipApplication" style="font-size: small; color: #0d6efd">실습 신청하러 가기<i class="bi bi-arrow-up-right"></i></a>
+                                            </td>
                                         </tr>
                                     </tbody>
                                 </table>

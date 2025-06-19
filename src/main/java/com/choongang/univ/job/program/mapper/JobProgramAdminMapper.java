@@ -14,6 +14,7 @@ import com.choongang.univ.job.program.dto.JobProgramDailyLecturePlanDto;
 import com.choongang.univ.job.program.dto.JobProgramDetailImageDto;
 import com.choongang.univ.job.program.dto.JobProgramDto;
 import com.choongang.univ.job.program.dto.JobProgramGradeLevelDto;
+import com.choongang.univ.portal.dto.DepartmentDto;
 
 @Mapper
 public interface JobProgramAdminMapper {
@@ -33,11 +34,15 @@ public interface JobProgramAdminMapper {
     // 1.[관리자]프로그램 등록
     public int registerProgramInfo(JobProgramDto jobProgramDto);
 
-    // 1.[관리자]프로그램 등록 - 선택 학과 등록
+    // 1.[관리자]프로그램 등록 - 모집 학과 등록
     public void registerProgramDepartmentInfo(
         @Param("programId") int programId,
         @Param("departmentId") int departmentId);
 
+    // 1. 프로그램 등록 - 모집 학년 등록
+    public void registerProgramGradeInfo(@Param("programId") int programId, @Param("gradeLevelId") int gradeLevelId);
+
+        
     // 1.[관리자]프로그램 등록 - 상세이미지 등록
     public void registerProgramInfoDetailImage(JobProgramDetailImageDto jobProgramDetailImageDto);
 
@@ -69,8 +74,18 @@ public interface JobProgramAdminMapper {
     
 
     // 2.[관리자]프로그램 수정
-    public JobProgramDto findProgramByProgramId(int programId);
+    // public JobProgramDto findProgramById(int programId);
+    public List<Integer> findDepartmentIdsByProgramId(int programId);
+    public List<Integer> findGradeCodesByProgramId(int programId);
+    public List<JobProgramDailyLecturePlanDto> findLecturePlansByProgramId(int programId);
+    public List<DepartmentDto> findAllDepartments();
     public void updateProgramInfo(JobProgramDto jobProgramDto);
+
+    // 기존 모집 학년 삭제
+    public void deleteProgramGradesByProgramId(@Param("programId") int programId);
+
+    // 기존 회차 정보 삭제
+    public void deleteLecturePlansByProgramId(@Param("programId") int programId);
 
 
 
@@ -108,7 +123,7 @@ public interface JobProgramAdminMapper {
 
     // 출석 저장용
     // 단건 출석 저장
-    public void insertAttendance(JobProgramAttendanceDto dto);
+    // public void insertAttendance(JobProgramAttendanceDto dto);
 
     // 기존 출석 있는지 조회 (update 여부 판단용)
     public JobProgramAttendanceDto findExistingAttendance(
@@ -118,5 +133,21 @@ public interface JobProgramAdminMapper {
     // 기존 출석 수정
     public void updateAttendance(JobProgramAttendanceDto dto);
 
+
+
+
+
+
+    // 출석
+    // public void deleteAttendanceByProgramId(int programId);
+    // public void insertAttendance(JobProgramAttendanceDto dto);
+
+
+
+
+
+
+    // 신청자 목록 불러오기
+    public List<Map<String, Object>> findApplicantsByProgramId(@Param("programId") int programId);
 
 }

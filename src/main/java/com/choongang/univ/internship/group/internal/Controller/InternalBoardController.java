@@ -31,6 +31,7 @@ public class InternalBoardController {
 
     @Autowired
     private InternalCommentServiceImpl internalCommentServiceImpl;
+    
 
     // 그룹 게시판 접근 체크
     @RequestMapping("checkGroupBoard")
@@ -53,24 +54,26 @@ public class InternalBoardController {
         List<GroupPrivateBoardDto> postList = internalBoardServiceImpl.getPostsByGroupId(groupId);
         model.addAttribute("postList", postList);
         
-        return "internship/group/internal/groupArticlePage";
+        return "internship/group/internal/groupMainPage";
 }
-
-
-
     // 그룹 게시판
     @RequestMapping("groupArticlePage")
-    public String groupArticle(Model model) {
-        List<Map<String,Object>> groupArticleList = internalBoardServiceImpl.getGroupArticleList();
+    public String groupArticle(@RequestParam("groupId") int groupId,Model model) {
+        List<Map<String,Object>> groupArticleList = internalBoardServiceImpl.getGroupArticleList(groupId);
         int totalArticleCount = groupArticleList.size();
         model.addAttribute("groupArticleList", groupArticleList);
         model.addAttribute("totalArticleCount", totalArticleCount);
+        model.addAttribute("groupId", groupId);
         return "internship/group/internal/groupArticlePage";
     }
     
     // 그룹 게시글 쓰기
     @RequestMapping("writeGroupArticlePage")
-    public String writeGroupArticlePage() {
+    public String writeGroupArticlePage(@RequestParam("groupId") int groupId, Model model) {
+        GroupPrivateBoardDto groupPrivateBoardDto = new GroupPrivateBoardDto();
+        groupPrivateBoardDto.setGroupId(groupId);
+
+        model.addAttribute("groupPrivateBoardDto", groupPrivateBoardDto);
         return "internship/group/internal/writeGroupArticlePage";
     }
 
@@ -84,7 +87,7 @@ public class InternalBoardController {
         params.setStudentId(sessionStudentDto.getId());
         internalBoardServiceImpl.writeGroupArticle(params);
 
-        return "redirect:/internship/group/internal/groupArticlePage";
+        return "redirect:/internship/group/internal/groupArticlePage?groupId=" + params.getGroupId();
     }
 
     //그룸 게시글 열람
@@ -105,20 +108,19 @@ public class InternalBoardController {
         
         model.addAttribute("groupArticleData", groupArticleData);
         model.addAttribute("commentList", commentList);
+        model.addAttribute("groupPrivateBoardDto", groupPrivateBoardDto);
 
         return "internship/group/internal/readGroupArticlePage";
     }
 
-    // 그룹 게시글 삭제
     @RequestMapping("deleteGroupArticlePage")
-    public String deleteGroupArticlePage(@RequestParam("id") int id) {
+    public String deleteGroupArticlePage(@RequestParam("id") int id, @RequestParam("groupId") int groupId) {
         internalBoardServiceImpl.deleteBoardArticle(id);
-
-        return "redirect:/internship/group/internal/groupArticlePage";
+        return "redirect:/internship/group/internal/groupArticlePage?groupId=" + groupId;
     }
 
-    @RequestMapping("updateGroupArticle")
-    public String updateGroupArticle(Model model, @RequestParam("id") int id) {
+    @RequestMapping("updateGroupArticlePage")
+    public String updateGroupArticlePage(Model model, @RequestParam("id") int id, @RequestParam("groupId") int groupId) {
         
         Map<String,Object> groupData = internalBoardServiceImpl.getGroupArticle(id);
         GroupPrivateBoardDto groupPrivateBoardDto = (GroupPrivateBoardDto)groupData.get("groupPrivateBoardDto");
@@ -130,7 +132,7 @@ public class InternalBoardController {
     @RequestMapping("updateGroupArticleProcess")
     public String updateGroupArticleProcess(@ModelAttribute GroupPrivateBoardDto params) {
         internalBoardServiceImpl.updateGroupArticle(params);
-        return "redirect:/internship/group/internal/updateGroupArticlePage?id=" + params.getId();
+        return "redirect:/internship/group/internal/groupArticlePage?groupId=" + params.getGroupId();
     }
 
 }

@@ -1,19 +1,30 @@
 package com.choongang.univ.job.program.controller;
 
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import com.choongang.univ.job.program.dto.JobProgramApplyDto;
+import com.choongang.univ.job.program.dto.LoginStudentDto;
 import com.choongang.univ.job.program.service.JobProgramStudentServiceImpl;
+import com.choongang.univ.portal.dto.StudentDto;
+
+import jakarta.servlet.http.HttpSession;
 
 @Controller
 @RequestMapping("job/program/student")
-public class JobProgramStudentController {
+public class JobProgramStudentController { 
 
     @Autowired
     private JobProgramStudentServiceImpl jobProgramStudentService;
@@ -35,10 +46,83 @@ public class JobProgramStudentController {
             programList = jobProgramStudentService.getProgramListByApplyStatues(applyStatusList);
         }
 
-        // model에 결과 저장
         model.addAttribute("programList", programList);
-        model.addAttribute("applyStatusList", applyStatusList); // 접수 상태 필터 유지용
-        model.addAttribute("selectedCategory", category); // 버튼 색상 채움 유지용
+        model.addAttribute("applyStatusList", applyStatusList);
+        model.addAttribute("selectedCategory", category);
         return "job/program/student/showStudentProgramListPage";
+    }
+
+    // 2. [학생] 프로그램 상세 페이지 조회
+    @RequestMapping("showStudentProgramDetailPage")
+    public String showStudentProgramDetailPage(@RequestParam("programId") int programId, HttpSession session, Model model) {
+
+        
+        Map<String, Object> program = jobProgramStudentService.getProgramDetailByProgramId(programId); // 프로그램 정보
+        List<String> detailImages = jobProgramStudentService.getProgramDetailImagesByProgramId(programId); // 상세 이미지
+
+        if (program == null) {
+            model.addAttribute("errorMessage", "해당 프로그램 정보를 찾을 수 없습니다.");
+            return "job/program/student/showStudentProgramListPage"; // 또는 오류 페이지
+        }
+
+        // 학과 및 학년명 세팅
+        // String departmentNames = program.get("departmentNames") != null ? program.get("departmentNames").toString() : "";
+        // String gradeLevelNames = program.get("gradeLevels") != null ? program.get("gradeLevels").toString() : "";
+
+        // 시간 포맷 (오전/오후 h:mm)
+        DateTimeFormatter timeFormatter = DateTimeFormatter.ofPattern("a h:mm", Locale.KOREA);
+
+        try {
+            if (program.get("beginsAt") != null) {
+                LocalTime beginsAt = LocalTime.parse(program.get("beginsAt").toString());
+                program.put("formattedBeginsAt", beginsAt.format(timeFormatter));
+            }
+            if (program.get("endsAt") != null) {
+                LocalTime endsAt = LocalTime.parse(program.get("endsAt").toString());
+                program.put("formattedEndsAt", endsAt.format(timeFormatter));
+            }
+        } catch (Exception e) {
+            System.out.println("시간 포맷 오류: " + e.getMessage());
+        }
+
+        // 뷰에 넘겨줄 것들
+        model.addAttribute("program", program); // 프로그램 정보
+        model.addAttribute("detailImages", detailImages); // 상세 이미지
+        // model.addAttribute("departmentNames", departmentNames);
+        // model.addAttribute("gradeLevelNames", gradeLevelNames);
+
+        // 로그인 여부 체크
+        StudentDto loginUser = (StudentDto)session.getAttribute("studentLoginInfo");
+            model.addAttribute("loginUser", loginUser); // 로그인 안해도 페이지는 보임 단, 신청은 못함
+
+            System.out.println("로그인 사용자 확인: " + loginUser);
+
+        return "job/program/student/showStudentProgramDetailPage";
+    }
+
+
+
+
+    // 3. [학생] 프로그램 신청
+    @PostMapping("applyToProgramProcess")
+    public String applyToProgramProcess(
+        @ModelAttribute JobProgramApplyDto jobProgramApplyDto,
+        RedirectAttributes redirectAttributes
+
+    ) {
+
+        // agreedToPrivacy 처리
+        if (!"Y".equals(jobProgramApplyDto.getAgreedToPrivacy())) {
+            jobProgramApplyDto.setAgreedToPrivacy("N");
+        }        
+
+        String result = jobProgramStudentService.applyToProgram(jobProgramApplyDto);
+        
+        if("full".equals(result)) {
+            redirectAttributes.addFlashAttribute("errorMessage", "정원이 초과되어 신청할 수 없습니다.");
+            return "redirect:/job/program/student/showStudentProgramDetailPage?programId=" + jobProgramApplyDto.getProgramId();
+        }
+
+        return "redirect:/job/program/student/showStudentProgramDetailPage?programId=" + jobProgramApplyDto.getProgramId();
     }
 }

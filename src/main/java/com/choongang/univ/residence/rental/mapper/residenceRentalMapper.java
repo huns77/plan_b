@@ -1,14 +1,12 @@
 package com.choongang.univ.residence.rental.mapper;
-
 import java.util.List;
 import java.util.Map;
-
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
-
 import com.choongang.univ.portal.dto.StudentDto;
 import com.choongang.univ.residence.main.dto.ResidenceRoomDto;
 import com.choongang.univ.residence.main.dto.ResidenceStudentDto;
+import com.choongang.univ.residence.rental.dto.residenceDamagedItemDTO;
 import com.choongang.univ.residence.rental.dto.residenceRentalItemCategoryDTO;
 import com.choongang.univ.residence.rental.dto.residenceRentalItemDTO;
 import com.choongang.univ.residence.rental.dto.residenceRentalItemDetailedCategoryDTO;
@@ -39,6 +37,13 @@ public interface residenceRentalMapper {
     // 사진 저장
     public void saveRentalImage(residenceRentalItemImageDTO dto);
 
+    // 분실물 목록
+    public List<Map<String, Object>> findLostItemList();
+
+    // 대여중 몇개?
+    public int countInUseRentalItemByStudentId(int id);
+    public int countAllRentalItemByStudentId(int id);
+
     // 물품 목록 전체 불러오기
     public List<residenceRentalItemDTO> showAllItemList();
     public int showAllItemQuantityByItemName(String name);
@@ -47,6 +52,15 @@ public interface residenceRentalMapper {
     public List<residenceRentalItemDTO> showCategoryItemList(int itemId);
     // 큰 카테고리에 작은 카테고리 불러오기
     public List<String> findCategoryListByBigCateId(int id);
+
+    // 수리중 리스트
+    public List<Map<String, Object>> findRepairItemList();
+
+    // 수리 완료
+    public void updateDamagedInfo(residenceDamagedItemDTO damagedItemDTO);
+
+    // 전체 대여 목록 불러오기
+    public List<Map<String, Object>> findAllRentalRecordList();
 
 
     // 물품 디테일 페이지
@@ -82,10 +96,20 @@ public interface residenceRentalMapper {
     // 신청 취소
     public void cancleRentalByApplyId(int id);
 
+    // 분실 신고
+    public void setRentalItemStatusToLost(int id);
+    public void reportLostItemByApplyId(int rentalId);
+
+
     // 대여중
     public void updateStatusToRentalByItemId(int id);
-    public void updateStatusToAvailableByapplyId(int id);
-    public void addReturnTable(int id);
+    public void updateStatusToAvailableByapplyId(@Param("id") int id);
+    // 반납
+    public void addReturnTable(@Param("rentalApplyId")int rentalApplyId);
+
+    // 수리중 넘기기
+    public void updateStatusToFixingByApplyId(int id);
+    public void createDamagedItem(residenceDamagedItemDTO residenceDamagedItemDTO);
 
     public List<residenceRentalItemDTO> findlItemDtoListByItemName(String name);
 
@@ -120,5 +144,7 @@ public interface residenceRentalMapper {
     public residenceRentalItemDTO findItemDtoByItemId(int id);
 
     // 대여 가능 물픔 번호
-    public int findRentalAvailableItemIdByItemId(int id);
+    public int findRentalAvailableItemIdByItemIdForUpdate(int id);
+
+
 }

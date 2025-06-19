@@ -10,6 +10,10 @@
         integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
     <title>barrierFreeStudentPage</title>
 
+    <script th:inline="javascript">
+        let alreadyRegistered = /*[[${defense}]]*/ false;
+    </script>
+
 
     <script>
     document.addEventListener('DOMContentLoaded', function () {
@@ -41,6 +45,12 @@
 
     form.addEventListener('submit', function (e) {
         e.preventDefault(); // 기본 제출 막기
+
+        if (alreadyRegistered) {
+            alert('이미 등록된 상태입니다.');
+            window.location.href = "/barrierFree";
+            return; // 이후 코드 실행 막기
+        }
 
         // 보호자 전화번호 확인
         if (!guardianPhoneInput.value.trim()) {
@@ -111,8 +121,9 @@
         })
         .then(res => {
             if (res.ok) {
-                // alert('등록이 완료되었습니다.');
-                window.location.href = "/barrierFree/register/barrierFreeCompletePage";
+                setTimeout(() => {
+                    window.location.href = "/barrierFree/register/barrierFreeCompletePage";
+                }, 500);
             } else {
                 alert('오류가 발생했습니다.');
             }
@@ -123,13 +134,9 @@
         });
     });
 });
-    </script>
-    <div th:if="${disabilityStudentDto != null}">
-        <script>
-            alert('이미 등록된 상태입니다.');
-            window.location.href = "/barrierFree"; // 원하는 메인 페이지 경로로 변경
-        </script>
-    </div>
+</script>
+
+
 
 
     <style>

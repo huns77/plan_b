@@ -29,6 +29,8 @@
             apply_end_date,
             run_start_date,
             run_end_date,
+            begins_at,
+            ends_at,
             run_location,
             is_department_unlimited,
             is_grade_unlimited,
@@ -47,6 +49,8 @@
             #{applyEndDate},
             #{runStartDate},
             #{runEndDate},
+            #{beginsAt},
+            #{endsAt},
             #{runLocation},
             #{isDepartmentUnlimited},
             #{isGradeUnlimited},
@@ -61,10 +65,21 @@
         )
     </insert>
 
-    <!-- 1. [관리자]프로그램 등록 - 선택 학과 저장 insert -->
+    <!-- 1. [관리자]프로그램 등록 - 모집 학과 저장 insert -->
     <insert id="registerProgramDepartmentInfo">
         INSERT INTO job_program_target_department (program_id, department_id)
         VALUES (#{programId}, #{departmentId})
+    </insert>
+
+    <!-- 1. [관리자]프로그램 등록 - 모집 학년 저장 insert -->
+    <insert id="registerProgramGradeInfo">
+        INSERT INTO job_program_target_grade (
+            program_id,
+            status_id
+        ) VALUES (
+            #{programId},
+            #{gradeLevelId}
+        )
     </insert>
 
     <!-- 1. [관리자]프로그램 등록 - 상세 이미지 insert -->
@@ -186,10 +201,30 @@
 
 
     <!-- 2. [관리자]프로그램 수정 -->
-    <!-- 프로그램 단건 조회 -->
-    <select id="findProgramByProgramId" resultType="com.choongang.univ.job.program.dto.JobProgramDto">
+    <select id="findProgramById" resultType="com.choongang.univ.job.program.dto.JobProgramDto">
         SELECT * FROM job_program WHERE program_id = #{programId}
     </select>
+
+    <select id="findDepartmentIdsByProgramId" resultType="int">
+        SELECT department_id FROM job_program_target_department WHERE program_id = #{programId}
+    </select>
+
+    <select id="findGradeCodesByProgramId" resultType="int">
+        SELECT status_id FROM job_program_target_grade WHERE program_id = #{programId}
+    </select>
+
+    <select id="findLecturePlansByProgramId" resultType="com.choongang.univ.job.program.dto.JobProgramDailyLecturePlanDto">
+        SELECT * FROM job_program_daily_lecture_plan WHERE program_id = #{programId} ORDER BY lecture_round ASC
+    </select>
+
+
+    <!-- 모집 학과 dropdown 리스트 -->
+    <select id="findAllDepartments" resultType="com.choongang.univ.portal.dto.DepartmentDto">
+        SELECT id AS department_id, name AS department_name
+        FROM department
+    </select>
+
+
 
     <!-- 프로그램 수정 -->
     <update id="updateProgramInfo">
@@ -205,8 +240,7 @@
             run_location = #{runLocation},
             is_department_unlimited = #{isDepartmentUnlimited},
             is_grade_unlimited = #{isGradeUnlimited},
-            is_capacity_unlimited = #{isCapacityUnlimited},
-            recruit_limit_count = #{capacity},
+            recruit_limit_count = #{recruitLimitCount},
             contact_name = #{contactName},
             contact_email = #{contactEmail},
             contact_phone = #{contactPhone},
@@ -214,7 +248,15 @@
         WHERE program_id = #{programId}
     </update>
 
+    <!-- 기존 학년 삭제 -->
+    <delete id="deleteProgramGradesByProgramId">
+        DELETE FROM job_program_target_grade WHERE program_id = #{programId}
+    </delete>
 
+    <!-- 기존 회차 삭제 -->
+    <delete id="deleteLecturePlansByProgramId">
+        DELETE FROM job_program_daily_lecture_plan WHERE program_id = #{programId}
+    </delete>   
 
 
     <!-- 3.[관리자]출석 관리 목록 페이지 -->
@@ -334,6 +376,55 @@
         WHERE student_id = #{studentId}
           AND daily_lecture_id = #{dailyLectureId}
     </update>
+
+
+
+
+    <!-- 출석
+    < 기존 출석 삭제 -->
+    <!-- <delete id="deleteAttendanceByProgramId">
+        DELETE FROM job_program_attendance
+        WHERE program_id = #{programId}
+    </delete> -->
+
+    <!-- 새 출석 삽입 -->
+    <!-- <insert id="insertAttendance" parameterType="com.choongang.univ.job.program.dto.JobProgramAttendanceDto">
+        INSERT INTO job_program_attendance (
+            student_id,
+            program_id,
+            status_code,
+            attendance_note,
+            created_at
+        )
+        VALUES (
+            #{studentId},
+            #{programId},
+            #{statusCode},
+            #{attendanceNote},
+            NOW()
+        )
+    </insert> -->
+
+
+
+
+    <!-- 신청자 목록 불러오기 -->
+    <select id="findApplicantsByProgramId" resultType="map">
+        SELECT
+            s.student_no AS studentNo,
+            s.name AS studentName,
+            d.name AS departmentName,
+            s.grade AS grade,
+            s.phone AS phone,
+            s.email AS email,
+            jpa.apply_status AS applyStatus,
+            jpa.created_at AS appliedAt
+        FROM job_program_apply jpa
+        JOIN student s ON jpa.student_id = s.id
+        JOIN department d ON s.major = d.id
+        WHERE jpa.program_id = #{programId}
+        ORDER BY jpa.created_at DESC
+    </select>
 
 
 

@@ -10,10 +10,12 @@ import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.choongang.univ.portal.dto.StudentDto;
 import com.choongang.univ.residence.main.dto.ResidenceRoomDto;
 import com.choongang.univ.residence.main.dto.ResidenceStudentDto;
+import com.choongang.univ.residence.rental.dto.residenceDamagedItemDTO;
 import com.choongang.univ.residence.rental.dto.residenceRentalItemCategoryDTO;
 import com.choongang.univ.residence.rental.dto.residenceRentalItemDTO;
 import com.choongang.univ.residence.rental.dto.residenceRentalItemDetailedCategoryDTO;
@@ -165,14 +167,166 @@ public class residenceRentalService {
         }
         return newResult;
     }
+    // 수리중 리스트
+    public List<Map<String, Object>> findRepairItemList(){
+        List<Map<String, Object>> result = residenceRentalMapper.findRepairItemList();
+        List<Map<String, Object>> newResult = new ArrayList<>();
+        for (Map<String, Object> row : result) {
 
-    public void cancleRental(int id){
-        residenceRentalMapper.cancleRentalByApplyId(id);
-        residenceRentalMapper.updateStatusToAvailableByapplyId(id);
+            // LocalDateTime 문자열로 변환해서 넘기기 
+            // LocalDateTime appliedAt = (LocalDateTime)row.get("applied_at");
+            // DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+            // String appliedAtStr = appliedAt != null ? appliedAt.format(formatter) : "날짜 없음";
+            Timestamp appliedAtTs = (Timestamp) row.get("applied_at");
+            String appliedAtStr = appliedAtTs != null
+                    ? appliedAtTs.toLocalDateTime().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"))
+                    : "날짜 없음";
+
+            int itemId = (int)row.get("item_id");
+            String itemName = (String)row.get("item_name");
+            String studentName = row.get("student_name") != null ? (String) row.get("student_name") : "이름 없음";
+            String studentNumber = row.get("student_number") != null ? (String) row.get("student_number") : "학번 없음";
+            String buildingName = row.get("building_name") != null ? (String) row.get("building_name") : "건물명 없음";
+            Integer roomNumber = row.get("room_number") != null ? (Integer) row.get("room_number") : 0;
+            String phone = row.get("student_phone") != null ? (String) row.get("student_phone") : "전화번호 없음";
+            String damageContent = row.get("damaged_memo") != null ? (String) row.get("damaged_memo") : "수리 내용 없음";
+            String imgLink = row.get("img_link") != null ? (String) row.get("img_link") : "이미지 없음";
+            int applyId = (int)row.get("apply_id");
+
+            Map<String, Object> map = new HashMap<>();
+            map.put("appliedAt", appliedAtStr);
+            map.put("itemId", itemId);
+            map.put("itemName", itemName);
+            map.put("studentName", studentName);
+            map.put("studentNumber", studentNumber);
+            map.put("buildingName", buildingName);
+            map.put("roomNumber", roomNumber);
+            map.put("damageContent", damageContent);
+            map.put("imgLink", imgLink);
+            map.put("phone", phone);
+            map.put("applyId", applyId);
+
+            newResult.add(map);
+        }
+        return newResult;
+    }
+    // 분실물 리스트
+    public List<Map<String, Object>> findLostItemList(){
+        List<Map<String, Object>> result = residenceRentalMapper.findLostItemList();
+        List<Map<String, Object>> newResult = new ArrayList<>();
+        for (Map<String, Object> row : result) {
+
+            Timestamp appliedAtTs = (Timestamp) row.get("applied_at");
+            String appliedAtStr = appliedAtTs != null
+                    ? appliedAtTs.toLocalDateTime().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"))
+                    : "날짜 없음";
+            Timestamp lostAtTs = (Timestamp) row.get("lost_at");
+            String lostAt = lostAtTs != null
+                    ? lostAtTs.toLocalDateTime().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"))
+                    : "날짜 없음";
+
+
+            int itemId = (int)row.get("item_id");
+            String itemName = (String)row.get("item_name");
+            String studentName = row.get("student_name") != null ? (String) row.get("student_name") : "이름 없음";
+            String studentNumber = row.get("student_number") != null ? (String) row.get("student_number") : "학번 없음";
+            String buildingName = row.get("building_name") != null ? (String) row.get("building_name") : "건물명 없음";
+            Integer roomNumber = row.get("room_number") != null ? (Integer) row.get("room_number") : 0;
+            String phone = row.get("student_phone") != null ? (String) row.get("student_phone") : "전화번호 없음";
+            int applyId = (int)row.get("apply_id");
+
+            Map<String, Object> map = new HashMap<>();
+            map.put("appliedAt", appliedAtStr);
+            map.put("itemId", itemId);
+            map.put("itemName", itemName);
+            map.put("studentName", studentName);
+            map.put("studentNumber", studentNumber);
+            map.put("buildingName", buildingName);
+            map.put("roomNumber", roomNumber);
+            map.put("phone", phone);
+            map.put("applyId", applyId);
+            map.put("lostAt", lostAt);
+
+            newResult.add(map);
+        }
+        return newResult;
+    }
+    // 전체 대여 현황 @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@여기부터!!!
+    public List<Map<String, Object>> findAllRentalRecordList(){
+        List<Map<String, Object>> result = residenceRentalMapper.findAllRentalRecordList();
+        List<Map<String, Object>> newResult = new ArrayList<>();
+        for (Map<String, Object> row : result) {
+            Map<String, Object> map = new HashMap<>();
+            // 대여 시간
+            Timestamp appliedAtTs = (Timestamp) row.get("rental_at");
+            String appliedAtStr = appliedAtTs != null
+                    ? appliedAtTs.toLocalDateTime().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"))
+                    : "날짜 없음";
+            // 분실 시간
+            Timestamp lostAtTs = (Timestamp) row.get("lost_at");
+            String lostAt = lostAtTs != null
+                    ? lostAtTs.toLocalDateTime().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"))
+                    : "날짜 없음";
+            // 수리 시간
+            Timestamp repairAtTs = (Timestamp) row.get("repair_at");
+            String repairAt = repairAtTs != null
+                    ? repairAtTs.toLocalDateTime().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"))
+                    : "날짜 없음";
+            // 수리 시간
+            Timestamp returnAtTs = (Timestamp) row.get("return_at");
+            String returnAt = returnAtTs != null
+                    ? returnAtTs.toLocalDateTime().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"))
+                    : "날짜 없음";
+            String repairMemo = row.get("repair_memo") != null ? (String) row.get("repair_memo") : "수리 내역 없음";
+            if(lostAtTs != null){
+                map.put("status", "분실");
+                map.put("lostAt", lostAt);
+            }else if(repairAtTs != null){
+                if(repairMemo!= null){
+                    map.put("status", "수리 완료");
+                    map.put("repairAt", repairAt);
+                }else{
+                    map.put("status", "수리 중");
+                    map.put("repairAt", repairAt);
+                }
+            }else if(returnAtTs != null){
+                map.put("status", "반납 완료");
+                map.put("returnAt", returnAt);
+            }else{
+                map.put("status", "대여 중");
+            }
+
+            int itemId = (int)row.get("item_id");
+            String itemName = (String)row.get("item_name");
+            String studentName = row.get("student_name") != null ? (String) row.get("student_name") : "이름 없음";
+            String studentNumber = row.get("student_number") != null ? (String) row.get("student_number") : "학번 없음";
+            String buildingName = row.get("building_name") != null ? (String) row.get("building_name") : "건물명 없음";
+            Integer roomNumber = row.get("room_number") != null ? (Integer) row.get("room_number") : 0;
+            String phone = row.get("student_phone") != null ? (String) row.get("student_phone") : "전화번호 없음";
+            int applyId = (int)row.get("apply_id");
+
+            
+            map.put("appliedAt", appliedAtStr);
+            map.put("itemId", itemId);
+            map.put("itemName", itemName);
+            map.put("studentName", studentName);
+            map.put("studentNumber", studentNumber);
+            map.put("buildingName", buildingName);
+            map.put("roomNumber", roomNumber);
+            map.put("phone", phone);
+            map.put("applyId", applyId);
+
+            newResult.add(map);
+        }
+        return newResult;
     }
 
     public void deleteItem(int id){
         residenceRentalMapper.deleteItemByItemId(id);
+    }
+
+    public void updateDamagedInfo(residenceDamagedItemDTO damagedItemDTO){
+        residenceRentalMapper.updateDamagedInfo(damagedItemDTO);
     }
 
     public void updateStatusToRentalByItemId(int id){
@@ -183,6 +337,14 @@ public class residenceRentalService {
     }
     public void addReturnTable(int id){
         residenceRentalMapper.addReturnTable(id);
+    }
+
+    // 수리중
+    public void updateStatusToFixingByApplyId(int id){
+        residenceRentalMapper.updateStatusToFixingByApplyId(id);
+    }
+    public void createDamagedItem(residenceDamagedItemDTO residenceDamagedItemDTO){
+        residenceRentalMapper.createDamagedItem(residenceDamagedItemDTO);
     }
 
     public int getAllItemQuantityByItemName(String name){
@@ -231,12 +393,27 @@ public class residenceRentalService {
         residenceRentalMapper.cancleBookmark(studentId, itemId);
     }
 
-    // 대여 신청
-    public void applyRental(int studentId, int itemId){
-        int rentalAvailableItemId = residenceRentalMapper.findRentalAvailableItemIdByItemId(itemId);
+    // 분실 신고
+    public void reportLostItem(int applyId){
+        residenceRentalMapper.setRentalItemStatusToLost(applyId);
+        residenceRentalMapper.reportLostItemByApplyId(applyId);
+    }
 
-        residenceRentalMapper.createApply(studentId, rentalAvailableItemId);
+    // 대여 신청
+    @Transactional
+    public void applyRental(int studentId, int itemId){
+        
+        int rentalAvailableItemId = residenceRentalMapper.findRentalAvailableItemIdByItemIdForUpdate(itemId);
         residenceRentalMapper.updateStatusToApply(rentalAvailableItemId);  // 상태 '대여신청'으로 변경
+        residenceRentalMapper.createApply(studentId, rentalAvailableItemId);
+    }
+
+    // 
+
+    //신청 취소
+    public void cancleRental(int id){
+        residenceRentalMapper.updateStatusToAvailableByapplyId(id);
+        residenceRentalMapper.cancleRentalByApplyId(id);
     }
 
     // 학생 번호로 기숙사생 번호 찾기
@@ -248,6 +425,14 @@ public class residenceRentalService {
     public StudentDto getStudentInfoByStudentId(int id){
         return residenceRentalMapper.findStudentInfoByStudentId(id);
     }
+    // 대여중
+    public int countInUseRentalItemByStudentId(int id){
+        return residenceRentalMapper.countInUseRentalItemByStudentId(id);
+    }
+    public int countAllRentalItemByStudentId(int id){
+        return residenceRentalMapper.countAllRentalItemByStudentId(id);
+    }
+
 
     // 학생 번호로 기숙사방 번호 가져오기
     public ResidenceRoomDto getRoomDtoByStudentId(int id){
@@ -308,4 +493,5 @@ public class residenceRentalService {
     public void updateStatusToApplyReturnByApplyId(int id){
         residenceRentalMapper.updateStatusToApplyReturnByApplyId(id);
     }
+
 }

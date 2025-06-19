@@ -17,6 +17,11 @@
             font-family: 'Spoqa Han Sans Neo', 'sans-serif';
         } */
 
+
+        body {
+            overflow-x: hidden;
+        }
+
         .bg-my-gray {
             background-color: #cecece;
         }
@@ -83,24 +88,20 @@
 </head>
 <body>
     <!-- 이거는 학생 액터쪽 기본 코드 -->
-    <div class="container-fluid d-flex flex-column min-vh-100" style="width: 1440px; margin: 0 auto;">
+    <div class="container-fluid d-flex flex-column min-vh-100" style="padding:0;">
 
         <!-- Topbar -->
         <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
 
         <!-- Body -->
-        <div class="row">
-            <!-- <div class="col-2 sideBar"> -->
-                <div th:replace="~{job/common/jobStudentSideBar::jobStudentSideBar}"></div>
-            <!-- </div> -->
-            <div class="col-auto">
+        <div class="row mx-auto" style="width: 1440px;">
+            <div th:replace="~{job/common/jobStudentSideBar::jobStudentSideBar}"></div>
+        <!-- </div> -->
 
-            </div>
-
-            <div class="col content mb-4">
+            <div class="col">
 
                 <!-- 이력서 관리 페이지 -->
-                <div class="row mb-3">
+                <div class="row mx-auto mb-4">
                     <div class="col">
                         <span class="font-2 fw-bold">이력서 관리</span>
                     </div>
@@ -110,7 +111,7 @@
                 </div>
 
                 <!-- 이력서 목록 -->
-                <div class="row">
+                <div class="row mx-auto">
                     <div class="col">
 
 
@@ -118,7 +119,7 @@
                         <div class="row mb-3">
                             <!-- <div class="col-2"></div> -->
                             <div class="col">
-                                <div class="row border fade-in" th:if="${jobCareerResumeDtoList.size() == 0}">
+                                <div class="row border fade-in" th:if="${jobCareerResumeDtoList.size() == 0}" style="border-top: 2px solid black !important;">
                                     <div class="col p-5">
                                         <div class="row mb-2 align-items-center">
                                             <div class="col text-center">
@@ -154,7 +155,7 @@
 
 
                                 <!-- 이력서 쓴 게 있을 때 -->
-                                <div class="row mb-3" th:unless="${jobCareerResumeDtoList.size() == 0}">
+                                <div class="row mx-auto mb-3" th:unless="${jobCareerResumeDtoList.size() == 0}"  style="border-top: 2px solid black !important;">
                                     <div class="col">
 
                                         <div class="row">
@@ -185,24 +186,34 @@
                                                         <span th:text="${jobCareerResumeDto.title}"></span>
                                                     </div>
                                                     <div class="col border-end py-2 text-center d-flex flex-column justify-content-center">
-                                                        <span class="" th:text="${jobCareerResumeDto.createdAt}"></span>
+                                                        <!-- 포맷팅된 등록일 표시 -->
+                                                        <span th:text="${formattedDateList[iterStat.index].formattedCreatedAt}"></span>
                                                     </div>
                                                     <div class="col border-end py-2 text-center d-flex flex-column justify-content-center">
-                                                        <span th:text="${jobCareerResumeDto.updatedAt != null ? jobCareerResumeDto.updatedAt : jobCareerResumeDto.createdAt}"></span>
+                                                        <!-- 포맷팅된 수정일 표시, 없으면 등록일로 대체 -->
+                                                        <span th:text="${formattedDateList[iterStat.index].formattedUpdatedAt != null ? formattedDateList[iterStat.index].formattedUpdatedAt : formattedDateList[iterStat.index].formattedCreatedAt}"></span>
                                                     </div>
                                                     <div class="col-2 py-2 align-content-center d-flex flex-column justify-content-center">
                                                         <div class="row">
-                                                            <div class="col pe-0 text-end">
+                                                            <div class="col pe-0 text-end" th:if="${applyCountList[iterStat.index].applyCount == 0}">
                                                                 <!-- <span th:text="${applyCountList[iterStat.index].applyCount}"></span> -->
-                                                                <a th:if="${applyCountList[iterStat.index].applyCount == 0}"
+                                                                <a th:href="|/job/career/student/resumeUpdatePage?resumeId=${jobCareerResumeDto.id}|"
+                                                                   class="btn btnborder rounded-0 font-0-8 fw-bold gray-btn-border">수정</a>
+                                                                <!-- 아래 코드 혹시 몰라서 일단 냅둠 -->
+                                                                <!-- <a th:if="${applyCountList[iterStat.index].applyCount == 0}"
                                                                    th:href="|/job/career/student/resumeUpdatePage?resumeId=${jobCareerResumeDto.id}|"
+                                                                   class="btn btnborder rounded-0 font-0-8 fw-bold gray-btn-border">수정</a> -->
+                                                            </div>
+                                                            <div class="col text-center" th:unless="${applyCountList[iterStat.index].applyCount == 0}">
+                                                                <a th:href="|/job/career/student/resumeUpdatePage?resumeId=${jobCareerResumeDto.id}|"
                                                                    class="btn btnborder rounded-0 font-0-8 fw-bold gray-btn-border">수정</a>
                                                             </div>
-                                                            <div class="col ps-2">
+                                                            <div class="col ps-2" th:if="${applyCountList[iterStat.index].applyCount == 0}">
                                                                 <a th:if="${applyCountList[iterStat.index].applyCount == 0}"
                                                                     href="#"
                                                                     class="btn btnborder text-danger rounded-0 font-0-8 fw-bold gray-btn-border">삭제</a>
                                                             </div>
+
                                                         </div>
                                                     </div>
                                                 </div>
@@ -211,7 +222,7 @@
 
                                         <div class="row">
                                             <div class="col p-3" style="background-color: #f8f9fa;">
-                                                <span class="font-0-8 table-font-color">입사지원을 한 후 해당하는 이력서의 수정, 삭제가 불가능하오니 신중하게 작성 부탁드립니다.</span>
+                                                <span class="font-0-8 table-font-color">입사지원을 한 후 해당하는 이력서의 삭제가 불가능하오니 신중하게 작성 부탁드립니다.</span>
                                             </div>
                                         </div>
 
@@ -219,7 +230,7 @@
                                 </div>
 
 
-                                <div class="row mt-4">
+                                <div class="row mt-4 mx-auto">
                                     <div class="col  rounded tip-box">
 
                                         <!-- 이력서 작성 팁 -->
@@ -249,7 +260,7 @@
                                         </div>
 
                                         <!-- 면접관 시선을 끄는 팁 -->
-                                        <div class="row">
+                                        <div class="row mx-auto">
                                             <div class="col">
                                                 <div class="row mt-3">
                                                     <div class="col " style="background-color: #fafafa;">

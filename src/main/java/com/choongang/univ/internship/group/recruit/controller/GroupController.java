@@ -35,8 +35,7 @@ public class GroupController {
     private PracticeCategoryServiceImpl practiceCategoryService;
     @Autowired
     private RecruitCommentServiceImpl recruitCommentServiceImpl;
-    
-    
+ 
 
     //단체실습 모집글 페이지
     @RequestMapping("recruitArticlePage")
@@ -73,12 +72,10 @@ public class GroupController {
     //모집글 열람 페이지
     @RequestMapping("readRecruitArticlePage")
     public String readRecruitArticlePage(HttpSession session, Model model, @RequestParam("id") int id) {
- 
+
         Map<String,Object> recruitArticleData = groupService.getRecruitArticle(id);
-        
         GroupDto groupDto = (GroupDto)recruitArticleData.get("groupDto");
 
-        // HTML 줄바꿈 처리
         String content = groupDto.getContent();
         int leaderStudentId = groupDto.getStudentId();
         String leaderStudentName = groupService.getStudentNameById(leaderStudentId);
@@ -88,14 +85,16 @@ public class GroupController {
 
         // 로그인 정보 가져오기
         StudentDto loginUser = (StudentDto) session.getAttribute("studentLoginInfo");
+        Object adminLogin = session.getAttribute("adminLoginInfo");
+        
         recruitArticleData.put("leaderStudentName", leaderStudentName);
         
-           // 기본 값들
             boolean isWriter = false;
             boolean isAlreadyMember = false;
             boolean isFull = false;
             boolean isOverLimit = false;   // 3개 이상 가입 불가
             boolean isNotLoggedIn = false;
+            boolean isAdmin = false; // 관리자일 경우
                      
             // 가입 조건
         if (loginUser == null) {
@@ -114,11 +113,17 @@ public class GroupController {
             isOverLimit = (myGroupCount >= 3);
         }
 
+        // 관리자 여부
+        if (adminLogin != null) {
+            isAdmin = true;
+        }                
+
         recruitArticleData.put("isWriter", isWriter);
         recruitArticleData.put("isAlreadyMember", isAlreadyMember);
         recruitArticleData.put("isFull", isFull);
         recruitArticleData.put("isOverLimit", isOverLimit);
         recruitArticleData.put("isNotLoggedIn", isNotLoggedIn);
+        recruitArticleData.put("isAdmin", isAdmin);
 
         boolean isCanLeave = false;
 
@@ -145,9 +150,18 @@ public class GroupController {
 
     //모집글 삭제하자
     @PostMapping("deleteRecruitArticleProcess")
-    public String deleteRecruitArticleProcess(@RequestParam("id") int id) {
+    public String deleteRecruitArticleProcess(HttpSession session,@RequestParam("id") int id) {
+        StudentDto studentLogin = (StudentDto) session.getAttribute("studentLoginInfo");
+        Object adminLogin = session.getAttribute("adminLoginInfo"); 
+
+        boolean isWriter = false;
+        if (studentLogin != null) {
+            isWriter = groupService.isWriter(studentLogin.getId(), id);  // 작성자인지 확인하는 서비스 메서드 필요
+        }
+
+        if (isWriter || adminLogin != null) {
         groupService.deleteRecruitArticle(id);
-        
+        }    
         return "redirect:/internship/group/recruit/recruitArticlePage";
     }
 

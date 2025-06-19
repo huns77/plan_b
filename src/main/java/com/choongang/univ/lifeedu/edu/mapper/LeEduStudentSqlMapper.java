@@ -11,6 +11,7 @@ import com.choongang.univ.lifeedu.edu.dto.LeAssignmentSubmissionDto;
 import com.choongang.univ.lifeedu.edu.dto.LeAttendenceDto;
 import com.choongang.univ.lifeedu.edu.dto.LeEnrollmentDto;
 import com.choongang.univ.lifeedu.edu.dto.LeExamDto;
+import com.choongang.univ.lifeedu.edu.dto.LeLectureArticleDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLectureDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLectureEvaluationAnswerDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLectureEvaluationQuestionDto;
@@ -54,6 +55,23 @@ public interface LeEduStudentSqlMapper {
 
     // 과제 id로 과제 정보 찾기
     public LeAssignmentDto findAssignmentById(int id);
+
+    // 질문 id로 질문 정보 찾기
+    public LeQuestionDto findQuestionById(int id);
+
+    // 과제 id로 과제 답변 정보 찾기
+    public LeAssignmentSubmissionDto findAssignmentSubmissionByAssignmentIdAndStudentId(
+        @Param("studentId") int studentId, 
+        @Param("assignmentId") int assignmentId
+    );
+
+    // 시험 id로 질문 정보 찾기
+    public List<LeQuestionDto> findQuestionByExamId(int examId);
+
+    public LeAnswerSubmissionDto findExamSubmissionByQuestionIdAndStudentId(
+        @Param("studentId") int studentId, 
+        @Param("questionId") int questionId
+    );
 
     //////////////
 
@@ -143,4 +161,36 @@ public interface LeEduStudentSqlMapper {
 
     // 강의에 대한 출결 리스트 가져오기
     public List<LeAttendenceDto> findAttendenceByEnrollmentId(int enrollmentId);
+
+    // 강의에 대한 과제 성적 리스트 출력
+    public List<LeAssignmentDto> findAssignmentScoreList(
+        @Param("studentId") int studentId,
+        @Param("lectureSectionId") int lectureSectionId);
+
+    // 수강 id로 분반 정보 가져오기
+    public LeLectureSectionDto findLectureSectionDataByEnrollmentId(int enrollmentId);
+
+    // 강의에서 시험 성적 리스트 출력
+    public List<LeExamDto> findExamScoreList(@Param("lectureSectionId") int lectureSectionId);
+
+    // 분반 id로 게시글 리스트 가져오기
+    public List<LeLectureArticleDto> findLectureArticleByEnrollmentId(int enrollmentId);
+
+    // 강의 신청했는지 확인
+    public LeEnrollmentDto findLectureApplied(
+        @Param("studentId") int studentId,
+        @Param("lectureSectionId") int lectureSectionId
+    );
+
+    // 강의 설문했는지 확인
+    public List<LeLectureEvaluationAnswerDto> findLectureEvaluationCheck(
+        @Param("studentId") int studentId,
+        @Param("enrollmentId") int enrollmentId
+    );
+
+    // 강의 출결 점수들 확인
+    public List<LeAttendenceDto> findLectureAttnedenceCheck(
+        @Param("studentId") int studentId,
+        @Param("enrollmentId") int enrollmentId
+    );
 }

@@ -8,8 +8,12 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
         integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+
     <script>
+        const pageSize = 12; // 페이지당 일정 수
+        let currentPage = 1;
+        let allSchedules = [];
+
         function renderScheduleList(counselorId) {
             let url = "/api/counselor/getScheduleAllList";
             if (counselorId) {
@@ -19,55 +23,142 @@
             fetch(url)
                 .then(response => response.json())
                 .then(json => {
-                    const scheduleList = document.getElementById("scheduleList");
-                    scheduleList.innerHTML = "";
-
-                    // ✅ 일정이 없을 경우 처리
-                    if (json.length === 0) {
-                        const td = document.createElement("td");
-                        const tr = document.createElement("tr");
-                        td.colSpan = 6;
-                        td.classList.add("text-center", "text-muted");
-                        td.innerHTML = "일정이 없습니다.<br>일정을 추가해주세요.";
-                        tr.appendChild(td);
-                        scheduleList.appendChild(tr);
-                        return;
-                    }
-
-
-                    for (const scData of json) {
-                        const scheduleWrapper = document.querySelector("#templete .scheduleWrapper").cloneNode(true);
-
-                        const scheduleDate = scheduleWrapper.querySelector(".scheduleDate");
-                        scheduleDate.innerText = scData.realScheduleDto.date;
-
-                        const scheduleTime = scheduleWrapper.querySelector(".scheduleTime");
-                        scheduleTime.innerText = scData.realScheduleDto.startTime;
-
-                        const scheduleName = scheduleWrapper.querySelector(".scheduleName");
-                        scheduleName.innerText = scData.counselorDto.name;
-
-                        const scheduleType = scheduleWrapper.querySelector(".scheduleType");
-                        scheduleType.innerText = scData.counselorTypeDto.name;
-
-                        // 삭제 버튼
-                        const scheduleDelete = scheduleWrapper.querySelector(".scheduleDelete");
-                        scheduleDelete.addEventListener("click", () => {
-                            alert(`${scData.counselorTypeDto.name} 삭제`);
-                        });
-
-                        // 수정 버튼
-                        const scheduleUpdate = scheduleWrapper.querySelector(".scheduleUpdate");
-                        scheduleUpdate.addEventListener("click", () => {
-                            alert(`${scData.counselorTypeDto.name} 수정`);
-                        });
-
-                        scheduleList.appendChild(scheduleWrapper);
-                    }
+                    allSchedules = json;
+                    currentPage = 1;
+                    renderPage();
                 });
         }
 
-        //상담사 이름 셀렉티드
+        function renderPage() {
+            const scheduleList = document.getElementById("scheduleList");
+            const pagination = document.getElementById("pagination");
+            scheduleList.innerHTML = "";
+            pagination.innerHTML = "";
+
+            if (allSchedules.length === 0) {
+                const td = document.createElement("td");
+                const tr = document.createElement("tr");
+                td.colSpan = 6;
+                td.classList.add("text-center", "text-muted");
+                td.innerHTML = "일정이 없습니다.<br>일정을 추가해주세요.";
+                tr.appendChild(td);
+                scheduleList.appendChild(tr);
+                return;
+            }
+
+            const totalPages = Math.ceil(allSchedules.length / pageSize);
+            const start = (currentPage - 1) * pageSize;
+            const end = start + pageSize;
+            const schedulesToRender = allSchedules.slice(start, end);
+
+            for (const scData of schedulesToRender) {
+                const scheduleWrapper = document.querySelector("#templete .scheduleWrapper").cloneNode(true);
+                scheduleWrapper.querySelector(".scheduleDate").innerText = scData.realScheduleDto.date;
+                scheduleWrapper.querySelector(".scheduleTime").innerText = scData.realScheduleDto.startTime;
+                scheduleWrapper.querySelector(".scheduleName").innerText = scData.counselorDto.name;
+                scheduleWrapper.querySelector(".scheduleType").innerText = scData.counselorTypeDto.name;
+
+                scheduleWrapper.querySelector(".scheduleDelete").addEventListener("click", () => {
+                    alert(`${scData.counselorTypeDto.name} 삭제`);
+                });
+
+                scheduleWrapper.querySelector(".scheduleUpdate").addEventListener("click", () => {
+                    alert(`${scData.counselorTypeDto.name} 수정`);
+                });
+
+                scheduleList.appendChild(scheduleWrapper);
+            }
+
+            // < (이전) 버튼
+            const prevBtn = document.createElement("button");
+            prevBtn.innerText = "<";
+            prevBtn.className = "btn btn-sm btn-outline-secondary mx-1";
+            prevBtn.disabled = currentPage === 1;
+            prevBtn.addEventListener("click", () => {
+                if (currentPage > 1) {
+                    currentPage--;
+                    renderPage();
+                }
+            });
+            pagination.appendChild(prevBtn);
+
+            // 숫자 페이지 버튼 - 범위를 정해서 보여주고 ... 처리
+            const maxPagesToShow = 4;  // 최대 보여줄 숫자 페이지 버튼 개수 (중앙 기준으로 좌우 합)
+            let startPage = Math.max(1, currentPage - 2);
+            let endPage = Math.min(totalPages, currentPage + 2);
+
+            // 시작이나 끝이 너무 치우쳤을 때 조정
+            if (currentPage <= 3) {
+                endPage = Math.min(totalPages, maxPagesToShow);
+            }
+            if (currentPage > totalPages - 3) {
+                startPage = Math.max(1, totalPages - maxPagesToShow + 1);
+            }
+
+            // 항상 첫 페이지 버튼
+            if (startPage > 1) {
+                const firstPageBtn = document.createElement("button");
+                firstPageBtn.innerText = "1";
+                firstPageBtn.className = "btn btn-sm mx-1 " + (currentPage === 1 ? "btn-primary active" : "btn-outline-primary");
+                firstPageBtn.addEventListener("click", () => {
+                    currentPage = 1;
+                    renderPage();
+                });
+                pagination.appendChild(firstPageBtn);
+
+                if (startPage > 2) {
+                    const dots = document.createElement("span");
+                    dots.innerText = "...";
+                    dots.className = "mx-1";
+                    pagination.appendChild(dots);
+                }
+            }
+
+            // 중앙 페이지 버튼들
+            for (let i = startPage; i <= endPage; i++) {
+                const btn = document.createElement("button");
+                btn.innerText = i;
+                btn.className = "btn btn-sm mx-1 " + (i === currentPage ? "btn-primary active" : "btn-outline-primary");
+                btn.addEventListener("click", () => {
+                    currentPage = i;
+                    renderPage();
+                });
+                pagination.appendChild(btn);
+            }
+
+            // 항상 마지막 페이지 버튼
+            if (endPage < totalPages) {
+                if (endPage < totalPages - 1) {
+                    const dots = document.createElement("span");
+                    dots.innerText = "...";
+                    dots.className = "mx-1";
+                    pagination.appendChild(dots);
+                }
+
+                const lastPageBtn = document.createElement("button");
+                lastPageBtn.innerText = totalPages;
+                lastPageBtn.className = "btn btn-sm mx-1 " + (currentPage === totalPages ? "btn-primary active" : "btn-outline-primary");
+                lastPageBtn.addEventListener("click", () => {
+                    currentPage = totalPages;
+                    renderPage();
+                });
+                pagination.appendChild(lastPageBtn);
+            }
+
+            // > (다음) 버튼
+            const nextBtn = document.createElement("button");
+            nextBtn.innerText = ">";
+            nextBtn.className = "btn btn-sm btn-outline-secondary mx-1";
+            nextBtn.disabled = currentPage === totalPages;
+            nextBtn.addEventListener("click", () => {
+                if (currentPage < totalPages) {
+                    currentPage++;
+                    renderPage();
+                }
+            });
+            pagination.appendChild(nextBtn);
+        }
+
         function loadCounselorList() {
             fetch("/api/counselor/getCounselorName")
                 .then(response => response.json())
@@ -75,13 +166,12 @@
                     const select = document.getElementById("counselorSelect");
                     data.forEach(counselor => {
                         const option = document.createElement("option");
-                        option.value = counselor.id;    // value에 상담사 ID
-                        option.textContent = counselor.name;  // 보이는 텍스트는 이름
+                        option.value = counselor.id;
+                        option.textContent = counselor.name;
                         select.appendChild(option);
                     });
                 });
         }
-
 
         window.addEventListener("DOMContentLoaded", () => {
             loadCounselorList();
@@ -91,14 +181,13 @@
                 renderScheduleList(e.target.value);
             });
 
-            // 초기에는 전체 일정 보여주기
-            renderScheduleList();
+            renderScheduleList(); // 최초 전체 일정
         });
     </script>
+
     <style>
         body {
             font-size: 0.9rem;
-            /* background-color: #f8f9fa; */
         }
 
         .card-custom {
@@ -124,7 +213,7 @@
             font-weight: 500;
         }
 
-        .side-menu {
+         .side-menu {
             width: 100%;
             padding-left: 10px;
             padding-right: 10px;
@@ -160,35 +249,27 @@
 
 <body>
     <div class="container-fluid p-0" style="width: 1440px; margin: 0 auto;">
-        <!-- Topbar -->
         <div th:replace="~{barrierfree/common/new_admin_top::topNavi}"></div>
 
-        <!-- Body -->
         <div class="row gx-0">
-            <!-- Sidebar -->
             <div class="col-2">
                 <div th:replace="~{barrierfree/common/new_admin_side::sideNavi}"></div>
             </div>
 
-            <!-- Main content -->
             <div class="col-10 p-4">
                 <div class="row">
                     <div class="col">
-                        <!-- 여기에 소제목 작성 -->
                         <h3 class="mb-1 fw-bold">일정 목록</h3>
                     </div>
                 </div>
 
                 <div class="row">
                     <div class="col">
-
-                        <!-- 본문 작성 -->
                         <div class="d-flex justify-content-between align-items-center mb-3">
                             <div>
                                 <label for="counselorSelect" class="me-2 fw-bold">상담사:</label>
                                 <select id="counselorSelect" class="form-select d-inline-block" style="width: 200px;">
                                     <option value="">전체 상담사</option>
-                                    <!-- JS로 채울 예정 -->
                                 </select>
                             </div>
                             <div>
@@ -196,6 +277,7 @@
                                 <button id="btnRepeat" class="btn btn-outline-secondary">반복일정</button>
                             </div>
                         </div>
+
                         <table class="table table-hover align-middle text-center">
                             <thead class="table-light">
                                 <tr>
@@ -203,31 +285,32 @@
                                     <th scope="col">시간</th>
                                     <th scope="col">상담사</th>
                                     <th scope="col">전문분야</th>
-                                    <!-- <th scope="col">반복여부</th> -->
                                     <th scope="col">변경</th>
                                     <th scope="col">수정</th>
                                 </tr>
                             </thead>
                             <tbody id="scheduleList">
-                                <!-- 자바스크립 동적 삽입 -->
                             </tbody>
                         </table>
+
+                        <!-- ✅ 페이지 버튼 -->
+                        <nav id="pagination" class="mt-3 d-flex justify-content-center"></nav>
                     </div>
                 </div>
             </div>
         </div>
     </div>
-    <!-- 상담사 템플릿 -->
+
+    <!-- 일정 템플릿 -->
     <div id="templete" class="d-none">
-        <form action="#" method="post">
+        <form>
             <table>
                 <tbody>
                     <tr class="scheduleWrapper">
                         <td class="scheduleDate"></td>
                         <td class="scheduleTime"></td>
                         <td class="scheduleName"></td>
-                        <td class="scheduleType"></td> <!-- 이 줄 추가 -->
-                        <!-- <td class="scheduleRepeat"></td> 반복 여부 표시용 -->
+                        <td class="scheduleType"></td>
                         <td>
                             <button type="button" class="btn btn-outline-success btn-sm scheduleDelete">삭제</button>
                         </td>
@@ -240,24 +323,9 @@
         </form>
     </div>
 
-    <!-- 반복일정 템플릿 -->
-    <div id="templateRepeat" class="d-none">
-        <tr class="repeatScheduleWrapper">
-            <td class="scheduleName"></td>
-            <td class="scheduleType"></td>
-            <td class="repeatDays"></td> <!-- 반복요일 -->
-            <td class="repeatPeriod"></td> <!-- 반복기간 -->
-            <td>
-                <button type="button" class="btn btn-outline-success btn-sm scheduleDelete">삭제</button>
-            </td>
-            <td>
-                <button type="button" class="btn btn-outline-secondary btn-sm scheduleUpdate">수정</button>
-            </td>
-        </tr>
-    </div>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
-        integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq" crossorigin="anonymous">
-        </script>
+        integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
+        crossorigin="anonymous"></script>
 </body>
 
 </html>

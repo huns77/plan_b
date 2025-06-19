@@ -1,17 +1,18 @@
 package com.choongang.univ.residence.rental.controller;
-
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
+import com.choongang.univ.residence.rental.dto.residenceDamagedItemDTO;
 import com.choongang.univ.residence.rental.dto.residenceRentalItemCategoryDTO;
 import com.choongang.univ.residence.rental.dto.residenceRentalItemDTO;
 import com.choongang.univ.residence.rental.dto.residenceRentalItemDetailedCategoryDTO;
+import com.choongang.univ.residence.rental.service.RentalFileService;
 import com.choongang.univ.residence.rental.service.residenceRentalService;
 
 @RestController
@@ -19,6 +20,8 @@ import com.choongang.univ.residence.rental.service.residenceRentalService;
 public class residenceRentalRestController {
     @Autowired
     private residenceRentalService residenceRentalService;
+    @Autowired
+    private RentalFileService rentalFileService;
 
     @RequestMapping("bigCategoryList")
     public List<residenceRentalItemCategoryDTO> bigCategoryList(){
@@ -101,16 +104,57 @@ public class residenceRentalRestController {
     }
     // 반납 승인
     @RequestMapping("approveReturn")
-    public Map<String, Object> approveReturn(@RequestParam("applyId")int applyId){
-        // 대여 가능으로 status 바꾸고
+    public Map<String, Object> approveReturn(
+            @RequestParam("applyId") int applyId,
+            @RequestParam(value = "status", required = false) String status,
+            @RequestParam(value = "damageDetail", required = false) String damageDetail) {
+        
+        // 일단 로그 찍어보기
+        System.out.println("status: " + status);
+        System.out.println("damageDetail: " + damageDetail);
+
+        // 대여 가능으로 상태 변경
         residenceRentalService.updateStatusToAvailableByapplyId(applyId);
-        // 반납 테이블 추가(기록)
+        // 반납 테이블 기록
         residenceRentalService.addReturnTable(applyId);
 
         Map<String, Object> map = new HashMap<>();
         map.put("result", "success");
         return map;
     }
+
+    @RequestMapping("approveDamaged")
+    public Map<String, Object> approveDamaged(
+        @RequestParam("applyId") int applyId,
+        @RequestParam(value = "status", required = false) String status,
+        @RequestParam(value = "damageDetail", required = false) String damageDetail,
+        @RequestParam(value = "damageImage", required = false) MultipartFile damageImage
+    ){
+        Map<String, Object> map = new HashMap<>();
+        try {
+            // 상태 변경
+            residenceRentalService.updateStatusToFixingByApplyId(applyId);
+
+            // 파손 DTO 생성
+            residenceDamagedItemDTO damagedItemDTO = new residenceDamagedItemDTO();
+            damagedItemDTO.setDamagedMemo(damageDetail);
+
+            // 이미지 저장 (서비스 호출)
+            if (damageImage != null && !damageImage.isEmpty()) {
+                String savedImagePath = rentalFileService.saveDamageImage(damageImage, applyId);
+                damagedItemDTO.setImgLink(savedImagePath);
+            }
+            damagedItemDTO.setApplyId(applyId);
+            residenceRentalService.createDamagedItem(damagedItemDTO);
+
+            map.put("result", "success");
+        } catch (Exception e) {
+            e.printStackTrace();
+            map.put("result", "fail");
+        }
+        return map;
+    }
+    
 
     // 반납 승인 테이블
     @RequestMapping("renderReturnRequestTable")
@@ -125,5 +169,41 @@ public class residenceRentalRestController {
         Map<String, Object> map = new HashMap<>();
         map.put("result", "success");
         return map;
+    }
+
+    // 분실물 테이블
+    @RequestMapping("renderLostItemTable")
+    public List<Map<String, Object>> renderLostItemTable(){
+        return residenceRentalService.findLostItemList();
+    }
+
+    // 수리 중 테이블
+    @RequestMapping("renderRepairItemTable")
+    public List<Map<String, Object>> renderRepairItemTable(){
+        List<Map<String, Object>> repairItemList = residenceRentalService.findRepairItemList();
+        return repairItemList;
+    }
+
+    // 수리 완료
+    @RequestMapping("approveRepair")
+    public Map<String, Object> approveRepair(
+        @RequestParam("applyId") int applyId, @RequestParam("repairCost") Integer repairCost, @RequestParam("repairDetail") String repairDetail
+    ){
+        residenceRentalService.updateStatusToAvailableByapplyId(applyId);
+        residenceDamagedItemDTO damagedItemDTO = new residenceDamagedItemDTO();
+        damagedItemDTO.setApplyId(applyId);
+        damagedItemDTO.setRepairPrice(repairCost);
+        damagedItemDTO.setRepairMemo(repairDetail);
+        residenceRentalService.updateDamagedInfo(damagedItemDTO);
+
+        Map<String, Object> map = new HashMap<>();
+        map.put("result", "success");
+        return map;
+    }
+
+    // 전체 물품 대여 현황 및 내역
+    @RequestMapping("renderRentalItemRecordTable")
+    public List<Map<String, Object>> renderRentalItemRecordTable(){
+        return residenceRentalService.findAllRentalRecordList();
     }
 }

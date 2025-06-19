@@ -3,16 +3,113 @@ window.addEventListener('DOMContentLoaded', function () {
     initDatePicker();
 });
 
-const reservationByDate = function (date) {
-    fetch(`/api/hosp/exrelation/reservationList?date=${date}`)
+const registerByDate = function (date) {
+    fetch(`/api/hosp/exrelation/registerList?date=${date}`)
         .then(response => response.json())
         .then(list => {
             console.log(list);
 
+            const colRegisterListBox = document.getElementById("colRegisterListBox");
+            colRegisterListBox.innerHTML = '';
+
+            const spanTotalRegisterCount = document.getElementById('spanTotalRegisterCount');
+            spanTotalRegisterCount.innerText = list.length;
+
+            const spanRegisterCountDate = document.getElementById('spanRegisterCountDate');
+            spanRegisterCountDate.innerText = list.length + '건';
+
+            if (list.length > 0) {
+                const listCount = list.length;
+                let count = 1;
+
+                for (let register of list) {
+                    const rowEachRegister = document.querySelector("#template .rowEachRegister").cloneNode(true);
+
+                    const registerName = rowEachRegister.querySelector('.registerName');
+                    registerName.innerText = register['name'];
+
+                    const registerStdNo = rowEachRegister.querySelector('.registerStdNo');
+                    registerStdNo.innerText = '(' + register['studentNo'] + ')';
+
+                    const colRegisterTime = rowEachRegister.querySelector('.colRegisterTime');
+                    colRegisterTime.innerText = register['createdAt'].substring(11, 16);
+
+                    const colRegisterDoc = rowEachRegister.querySelector('.colRegisterDoc');
+                    colRegisterDoc.innerText = register['hospDocDto']['name'];
+
+                    const colRegisterComment = rowEachRegister.querySelector('.colRegisterComment');
+                    colRegisterComment.innerText = register['comment'];
+
+                    colRegisterListBox.appendChild(rowEachRegister);
+
+                    if (count < listCount) {
+                        // console.log(count + '-' + listCount);
+                        const rowBorder = document.querySelector('#template .rowBorder').cloneNode(true);
+                        colRegisterListBox.appendChild(rowBorder);
+                        count++;
+                    }
+                }
+
+            } else {
+                colRegisterListBox.style.textAlign = 'center';
+                colRegisterListBox.innerText = "해당일의 접수자가 없습니다";
+            }
+
+        });
+};
+
+const reservationByDate = function (date) {
+    fetch(`/api/hosp/exrelation/reservationList?date=${date}`)
+        .then(response => response.json())
+        .then(list => {
+            // console.log(list);
+
             const spanReservationCountDate = document.getElementById('spanReservationCountDate');
             spanReservationCountDate.innerText = list.length + '건';
-        });
 
+            const spanTotalReservationCount = document.getElementById('spanTotalReservationCount');
+            spanTotalReservationCount.innerText = list.length;
+
+            const colReservationDateListBox = document.getElementById('colReservationDateListBox');
+            colReservationDateListBox.innerHTML = '';
+
+            if (list.length > 0) {
+                const listCount = list.length;
+                let count = 1;
+
+                for (let reservation of list) {
+
+                    const rowEachReservation = document.querySelector('#template .rowEachReservation').cloneNode(true);
+
+                    const spanReservationName = rowEachReservation.querySelector('.spanReservationName');
+                    spanReservationName.innerText = reservation['name'];
+
+                    const spanReservationStdNo = rowEachReservation.querySelector('.spanReservationStdNo');
+                    spanReservationStdNo.innerText = '(' + reservation['studentNo'] + ')';
+
+                    const colReservationTime = rowEachReservation.querySelector('.colReservationTime');
+                    colReservationTime.innerText = reservation['hospResTimeDetailDto']['time'].substring(0, 5);
+
+                    const colReservationDoc = rowEachReservation.querySelector('.colReservationDoc');
+                    colReservationDoc.innerText = reservation['hospResTimeDetailDto']['hospDocDto']['name'];
+
+                    const colReservationComment = rowEachReservation.querySelector('.colReservationComment');
+                    colReservationComment.innerText = reservation['comment'];
+
+                    colReservationDateListBox.appendChild(rowEachReservation);
+
+                    if (count < listCount) {
+                        // console.log(count + '-' + listCount);
+                        const rowBorder = document.querySelector('#template .rowBorder').cloneNode(true);
+                        colReservationDateListBox.appendChild(rowBorder);
+                        count++;
+                    }
+                }
+            } else {
+                colReservationDateListBox.style.textAlign = 'center';
+                colReservationDateListBox.innerText = "해당일의 예약자가 없습니다";
+            }
+        });
 
 };
 
@@ -55,26 +152,32 @@ const personalSequence = function (date) {
                     const colPersonalDoc = rowEachPersonalSequence.querySelector('.colPersonalDoc');
                     colPersonalDoc.innerText = personalSequence['hospDocDto']['name'];
 
-                    const colPersonalStatus = rowEachPersonalSequence.querySelector('.colPersonalStatus');
+                    const spanPersonalStatus = rowEachPersonalSequence.querySelector('.spanPersonalStatus');
+                    const spanPersonalStatusTime = rowEachPersonalSequence.querySelector('.spanPersonalStatusTime');
                     if (personalSequence['enter'] === false) {
-                        colPersonalStatus.innerText = '대기 중';
+                        spanPersonalStatus.innerText = '대기 중 ';
+                        spanPersonalStatusTime.innerText = '(' + personalSequence['createdAt'].substring(11, 16) + ')';
                     } else if (personalSequence['hospDxDetailDto']['id'] === 0) {
-                        colPersonalStatus.innerText = '진료 중';
-                    } else if (personalSequence['hospDxDetailDto']['hospReceiptDetailDto']['hospPaymentDto']['id'] === 0) {
-                        colPersonalStatus.innerText = '수납 대기 중';
+                        spanPersonalStatus.innerText = '진료 중 ';
+                        // spanPersonalStatusTime.innerText = '(' + personalSequence['createdAt'] + ')';
+                    } else if (personalSequence['hospDxDetailDto']['hospReceiptDetailDto']['hospPaymentDto']['id']=== 0) {
+                        spanPersonalStatus.innerText = '수납 대기 ';
+                        spanPersonalStatusTime.innerText = '(' + personalSequence['hospDxDetailDto']['hospReceiptDetailDto']['createdAt'].substring(11, 16) + ')';
                     } else {
-                        colPersonalStatus.innerText = '수납 완료';
+                        spanPersonalStatus.innerText = '수납 완료 ';
                         paymentCompleteCount++;
-                        paymentCompleteAmount += personalSequence['hospDxDetailDto']['hospReceiptDetailDto']['amount'];
 
-                        console.log(paymentCompleteCount);
-                        console.log(paymentCompleteAmount);
+                        paymentCompleteAmount += personalSequence['hospDxDetailDto']['hospReceiptDetailDto']['amount'];
+                        spanPersonalStatusTime.innerText = '(' + personalSequence['hospDxDetailDto']['hospReceiptDetailDto']['hospPaymentDto']['createdAt'].substring(11, 16) + ')';
+
+                        // console.log(paymentCompleteCount);
+                        // console.log(paymentCompleteAmount);
                     }
 
                     colPersonalSequenceListBox.appendChild(rowEachPersonalSequence);
 
                     if (count < listCount) {
-                        console.log(count + '-' + listCount);
+                        // console.log(count + '-' + listCount);
                         const rowBorder = document.querySelector('#template .rowBorder').cloneNode(true);
                         colPersonalSequenceListBox.appendChild(rowBorder);
                         count++;
@@ -119,15 +222,19 @@ const initDatePicker = function () {
     const picker = document.getElementById('datePicker');
     const ptStatusDate = document.getElementById('ptStatusDate');
     const spanReservationDate = document.getElementById('spanReservationDate');
+    const spanRegisterDate = document.getElementById('spanRegisterDate');
+
 
     // 기본값 오늘 날짜 세팅
     const today = new Date();
     picker.value = toInputValue(today);
     ptStatusDate.innerText = '(' + toDisplayText(today) + ')';
     spanReservationDate.innerText = '(' + toDisplayText(today) + ')';
+    spanRegisterDate.innerText = '(' + toDisplayText(today) + ')';
 
     personalSequence(toInputValue(today));
     reservationByDate(toInputValue(today));
+    registerByDate(toInputValue(today));
 
     // 사용자가 날짜 선택 시 화면 갱신
     picker.addEventListener('change', function () {
@@ -136,9 +243,12 @@ const initDatePicker = function () {
         const selected = new Date(yy, mm - 1, dd);
         // displayCol.innerText = toDisplayText(selected);
         ptStatusDate.innerText = '(' + toDisplayText(selected) + ')';
+        spanReservationDate.innerText = '(' + toDisplayText(selected) + ')';
+        spanRegisterDate.innerText = '(' + toDisplayText(selected) + ')';
 
         personalSequence(toInputValue(selected));
         reservationByDate(toInputValue(selected));
+        registerByDate(toInputValue(selected));
 
         // ⚡ 필요 시 AJAX 재호출:
         // fetch(`/api/...?date=${this.value}`)

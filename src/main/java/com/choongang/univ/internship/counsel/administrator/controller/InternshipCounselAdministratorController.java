@@ -7,10 +7,12 @@ import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import com.choongang.univ.internship.counsel.administrator.service.InternshipCounselAdministratorService;
+import com.choongang.univ.internship.counsel.dto.InternshipCounselReportDto;
 import com.choongang.univ.internship.counsel.dto.InternshipCounselScheduleDto;
 import com.choongang.univ.portal.dto.AdministrationDto;
 
@@ -138,6 +140,41 @@ public class InternshipCounselAdministratorController{
     public String registerCounselPage() {
         return "internship/counsel/administrator/registerCounselPage";
     }
+
+    @RequestMapping("counselingListPage")
+    public String counselingListPage() {
+        return "internship/counsel/administrator/counselingListPage";
+    }
+    
+     @RequestMapping("counselHome")
+    public String counselHome() {
+        return "internship/counsel/administrator/counselHome";
+    }
+
+    @RequestMapping("reviewPage")
+    public String reviewPage() {
+        return "internship/counsel/administrator/reviewPage";
+    }
+    
+    @RequestMapping("registerReportPage")
+    public String registerReportPage() {
+        return "internship/counsel/administrator/registerReportPage";
+    }
+
+    @RequestMapping("registerReportProcess")
+    public String registerReportProcess(@ModelAttribute InternshipCounselReportDto internshipCounselReportDto, HttpSession session) {
+        AdministrationDto administrationDto = (AdministrationDto)session.getAttribute("adminLoginInfo");
+        internshipCounselReportDto.setAdministratorId(administrationDto.getId());
+        administratorService.registerReportService(internshipCounselReportDto);
+        return "redirect:/internship/counsel/admin/counselHome";
+    }
+
+    @RequestMapping("readReportPage")
+    public String readReportPage() {
+        return "internship/counsel/administrator/readReportPage";
+    }
+    
+    
     
     
     

@@ -35,6 +35,7 @@
         .accordion-button {
             border: none !important;
             box-shadow: none !important;
+            z-index: 0 !important;
             /* background-color: rgb(17, 18, 90);
             color: white; */
         }
@@ -100,6 +101,7 @@
         .sideNavi{
             width: 16em;
             height: 100vh;
+            z-index: 0 !important; 
         }
 
         .content{
@@ -123,6 +125,18 @@
             padding-left: 0;
         }
 
+        #studentTopbar {
+            position: sticky; /* 또는 fixed */
+            top: 0;
+            z-index: 1040; /* Bootstrap 기준: modal보다 낮고 dropdown보다 높게 */
+            background-color: white; /* 필수! 없으면 배경 투명해서 겹쳐 보임 */
+            }
+
+        hr{
+            opacity: 1 !important;  /* ✅ 완전 불투명하게 */
+            color: #d4d4d4;
+        }
+
     </style>
 
 
@@ -132,17 +146,16 @@
 
 <div class="container-fluid flex-grow-1 p-0">
     <!-- 상단바 -->
-    <div class="row gx-0">
-        <div class="col-12">
-            <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
-        </div>
-    </div>
+
+
+    <div th:replace="~{common/studentTopbar::studentTopbar}" id="studentTopbar"></div>
+
 
     <!-- 본문 영역 + 사이드바 -->
     <main class="flex-grow-1 wrapper">
-        <div class="row gx-0" style="min-height: 100%;">
+        <div class="row" style="min-height: 100%;">
             <!-- 사이드바 -->
-            <div class="col-2 p-0 d-flex flex-column sideNavi" style="overflow-y: auto; position: sticky; top: 84.24px;">
+            <div class="col-2 p-0 d-flex flex-column sideNavi">
                 <div th:replace="~{internship/common/studentSideNavi(page='applicationManagement')}"></div>
             </div>
 
@@ -150,7 +163,7 @@
             <div class="col content">
                 <!-- 본문 위쪽 여백 -->
                 <div class="row">
-                    <div class="col mx-4">
+                    <div class="col mx-4" style="overflow-y: auto;">
 
                         <!-- 본문 내용 -->
                         <!-- 제목 -->
@@ -214,7 +227,7 @@
 
                                         <div class="row mt-2">
                                             <div class="col-auto">
-                                                <div class="alert alert-primary d-inline-block py-2 px-3 m-0" style="border-radius: 10px; font-size: 0.95rem; background-color: white;">
+                                                <div class=" d-inline-block py-2 px-3 m-0" style="border-radius: 10px; font-size: 0.95rem; background-color: white;">
                                                     <i class="bi bi-send-fill me-1"></i>
                                                     해당 신청서로 
                                                     <strong th:text="${applyCount[list.id]}"></strong>건 신청했어요.
@@ -239,13 +252,15 @@
                                         <span th:text="${#temporals.format(list.createdAt, 'yyyy.MM.dd')}"></span>
                                     </div> -->
                                     <div class="col-auto ms-auto mt-auto">
-                                        <button class="btn btn-primary">수정하기</button>
+                                        <a th:href="|/internship/isp/student/updateApplication?id=${list.id}|" style="color: inherit; text-decoration: none;">
+                                            <button class="btn btn-primary">수정하기</button>
+                                        </a>
                                     </div>
                                     <div class="col-auto mt-auto">
                                         <button class="btn btn-primary" th:onclick="'deleteApplication(' + ${list.id} + ')'">삭제하기</button>
                                     </div>
                                 </div>
-                                <hr>
+                                <hr style="position: relative; z-index: 999; top: 0;">
                             </div>
                         </div>
                     </div>

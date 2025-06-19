@@ -38,7 +38,8 @@ public class IspStudentController {
     public String internshipApplication(HttpSession session, Model model){
         StudentDto studentDto = (StudentDto)session.getAttribute("studentLoginInfo");
         if(studentDto == null){
-            return "/portal/auth/login/studentLoginPage";
+            // return "/portal/auth/login/studentLoginPage";
+            return "redirect:/portal/studentLoginPage?redirectUrl=/internship/isp/student/internshipApplication";
         }
 
         List<IspStudentApplicationDto> applicationList = ispApplicationService.myApplicationList(studentDto.getId());
@@ -68,7 +69,7 @@ public class IspStudentController {
         @RequestParam("id") int id){
         StudentDto studentDto = (StudentDto)session.getAttribute("studentLoginInfo");
         if(studentDto == null){
-            return "/portal/auth/login/studentLoginPage";
+            return "redirect:/portal/studentLoginPage?redirectUrl=/internship/isp/student/internshipApplication";
         }
 
         List<Map<String, Object>> info = ispStudentService.getAgreeRecruitAllData();
@@ -80,7 +81,7 @@ public class IspStudentController {
         InternshipExRelationDto internshipExRelationDto = internshipService.getExRelationInfo(ispRecruitDto.getExRelationId());
         model.addAttribute("internshipExRelationDto", internshipExRelationDto);
         
-        return "/internship/isp/student/detailInternshipInfo";
+        return "/internship/isp/student/internshipApplication";
     }
 
     // 신청서 관리 페이지
@@ -88,7 +89,7 @@ public class IspStudentController {
     public String applicationManagement(HttpSession session, Model model){
         StudentDto studentDto = (StudentDto)session.getAttribute("studentLoginInfo");
         if (studentDto == null) {
-            return "/portal/auth/login/studentLoginPage";  // 세션에 로그인 정보 없음
+            return "redirect:/portal/studentLoginPage?redirectUrl=/internship/isp/student/applicationManagement";  // 세션에 로그인 정보 없음
         }
         
         List<IspStudentApplicationDto> applicationList = ispApplicationService.myApplicationList(studentDto.getId());
@@ -114,7 +115,7 @@ public class IspStudentController {
     public String registerApplication(HttpSession session, Model model){
         StudentDto studentDto = (StudentDto)session.getAttribute("studentLoginInfo");
         if (studentDto == null) {
-            return "/portal/auth/login/studentLoginPage";  // 세션에 로그인 정보 없음
+            return "redirect:/portal/studentLoginPage?redirectUrl=/internship/isp/student/registerApplication";  // 세션에 로그인 정보 없음
         }
         
         model.addAttribute("studentDto", studentDto);
@@ -134,7 +135,7 @@ public class IspStudentController {
     public String gradeCheck(HttpSession session, Model model){
         StudentDto studentDto = (StudentDto)session.getAttribute("studentLoginInfo");
         if (studentDto == null) {
-            return "/portal/auth/login/studentLoginPage";  // 세션에 로그인 정보 없음
+            return "redirect:/portal/studentLoginPage?redirectUrl=/internship/isp/student/gradeCheck";  // 세션에 로그인 정보 없음
         }
 
         List<Map<String, Object>> gradeInfo = ispStudentService.getMyGradeInfo(studentDto.getId());

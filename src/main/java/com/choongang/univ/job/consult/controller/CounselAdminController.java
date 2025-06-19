@@ -165,4 +165,18 @@ public class CounselAdminController {
         model.addAttribute("statistics", statistics);
         return "job/consult/admin/adminDashboard";
     }
+    
+    @RequestMapping("adminConsultMain")
+    public String adminConsultMain(Model model){
+        int waitCount = adminConsultService.getNewWaitingConsult();
+        int emptyJournals = adminConsultService.getEmptyJournals();
+        model.addAttribute("waitCount", waitCount);
+        model.addAttribute("emptyJournals", emptyJournals);
+        return "job/consult/admin/adminConsultMain";
+    }
+    
+    @RequestMapping("counselorList")
+    public String counselorList(){
+        return "job/consult/admin/counselorList";
+    }
 }

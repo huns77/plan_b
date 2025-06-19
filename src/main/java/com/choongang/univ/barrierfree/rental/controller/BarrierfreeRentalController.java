@@ -44,7 +44,9 @@ public class BarrierfreeRentalController {
 
 
         if (studentDto == null) {
-            return "redirect:/portal/studentLoginPage";
+            // return "redirect:/portal/studentLoginPage";
+            return "redirect:/portal/studentLoginPage?redirectUrl=/barrierFree/everyListForRental";
+
         }
 
         return "barrierFree/rental/everyListForRental";
@@ -78,9 +80,10 @@ public class BarrierfreeRentalController {
 
         if (studentDto == null) {
             return "redirect:/portal/studentLoginPage";
+            
         }
 
-        Map<String, Object> equipment = barrierfreeRentalService.getDetailByEquipmentId(equipmentId).get(0);
+        Map<String, Object> equipment = barrierfreeRentalService.getDetailByEquipmentId(equipmentId);
         List<Map<String, Object>> reviewList = barrierfreeRentalService.getReviewListByEquipmentId(equipmentId);
 
         model.addAttribute("equipment", equipment);
@@ -103,7 +106,6 @@ public class BarrierfreeRentalController {
         int studentId = studentDto.getId();
 
         barrierfreeRentalService.insertRentalRecord(equipmentId, studentId);
-        System.out.println("rentalRequestProcess에서 학생Id는: " + studentId);
 
         // 나중에 모달 띄우고 싶으면 리다이렉트 후 param으로 띄우기
         return "redirect:/barrierFree/myRental";

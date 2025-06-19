@@ -12,7 +12,7 @@
       integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7"
       crossorigin="anonymous"
     />
-    <title>lifeEdu Layout Template</title>
+    <title>Funding Search</title>
     <style>
       .section-subtitle {
         font-size: 18px;
@@ -40,52 +40,10 @@
 
       <div class="row gx-0" style="width: 1440px; margin: 0 auto">
         <!-- Sidebar -->
-        <div class="col-2" style="border-right: 1px solid #bebebe">
-          <div class="row">
-            <div class="col">
-              <a href="/exRelation/lifeEduStudent/notice">공지사항</a>
-            </div>
-          </div>
-          <div class="row">
-            <div class="col">
-              <a href="/exRelation/lifeEduStudent/market">장터</a><br />
-              <a
-                href="/exRelation/lifeEduStudent/market/notice"
-                style="padding-left: 20px"
-                >공지사항</a
-              ><br />
-              <a
-                href="/exRelation/lifeEduStudent/market/trade"
-                style="padding-left: 20px"
-                >판매/구매</a
-              ><br />
-              <a
-                href="/exRelation/lifeEduStudent/market/free"
-                style="padding-left: 20px"
-                >자유게시판</a
-              ><br />
-              <a
-                href="/exRelation/lifeEduStudent/market/support"
-                style="padding-left: 20px"
-                >문의/신고</a
-              ><br />
-              <a
-                href="/exRelation/lifeEduStudent/market/mypage"
-                style="padding-left: 20px"
-                >마이페이지</a
-              ><br />
-            </div>
-          </div>
-          <div class="row">
-            <div class="col">
-              <a href="/exRelation/lifeEduStudent/funding">펀딩</a>
-            </div>
-          </div>
-          <div class="row">
-            <div class="col">
-              <a href="/exRelation/lifeEduStudent/education">교육</a>
-            </div>
-          </div>
+         <div class="col-2 p-0 d-flex flex-column sideNavi">
+          <div
+            th:replace="~{lifeedu/common/studentSidebar::studentSidebar}"
+          ></div>
         </div>
 
         <div class="col">
@@ -153,6 +111,7 @@
               <input
                 type="text"
                 name="keyword"
+                th:value="${param != null ? param.keyword : ''}"
                 class="form-control me-2"
                 placeholder="찾고 있는 펀딩명을 입력 해 주세요!"
               />
@@ -165,42 +124,44 @@
                   style="max-height: 100%; height: 36px"
                 />
               </button>
+              </div>
+              <div class ="row mt-1 mb-1"></div>
               <!-- 카테고리 드롭다운 -->
               <div class="col-auto">
                 <select class="form-select" name="category">
-                  <option value="">카테고리 : 전체</option>
-                  <option value="교육">교육</option>
-                  <option value="복지/편의시설">복지/편의시설</option>
-                  <option value="장비/물품지원">장비/물품지원</option>
-                  <option value="기타">기타</option>
+                  <option value="" th:selected="${param != null and (param.category == null or param.category == '')}">카테고리 : 전체</option>
+                  <option value="교육" th:selected="${param != null and param.category == '교육'}">교육</option>
+                  <option value="복지/편의시설" th:selected="${param != null and param.category == '복지/편의시설'}">복지/편의시설</option>
+                  <option value="장비/물품지원" th:selected="${param != null and param.category == '장비/물품지원'}">장비/물품지원</option>
+                  <option value="기타" th:selected="${param != null and param.category == '기타'}">기타</option>
                 </select>
               </div>
 
               <!-- 펀딩 상태 드롭다운 -->
               <div class="col-auto">
                 <select class="form-select" name="status">
-                  <option value="">펀딩 상태 : 전체</option>
-                  <option value="오픈예정">오픈예정</option>
-                  <option value="진행중">진행중</option>
-                  <option value="종료">종료</option>
+                  <option value="" th:selected="${param != null and (param.status == null or param.status == '')}">펀딩 상태 : 전체</option>
+                  <option value="오픈예정" th:selected="${param != null and param.status == '오픈예정'}">오픈예정</option>
+                  <option value="진행중" th:selected="${param != null and param.status == '진행중'}">진행중</option>
+                  <option value="종료" th:selected="${param != null and param.status == '종료'}">종료</option>
                 </select>
               </div>
 
               <!-- 정렬 상태 드롭다운 -->
               <div class="col-auto">
                 <select class="form-select" name="sort">
-                  <option value="latest">정렬 상태 : 최신순</option>
-                  <option value="popular">인기순</option>
-                  <option value="oldest">과거순</option>
+                  <option value="latest" th:selected="${param != null and param.sort == 'latest'}">정렬 상태 : 최신순</option>
+                  <option value="popular" th:selected="${param != null and param.sort == 'popular'}">인기순</option>
+                  <option value="oldest" th:selected="${param != null and param.sort == 'oldest'}">과거순</option>
                 </select>
               </div>
-            </div>
+            
           </form>
           <!-- 본문 내용 작성 시작 -->
 
           <div class="row gx-4">
             <div class="col ps-4">
-              <p class="section-subtitle">검색 결과 총 12건</p>
+              <p class="section-subtitle" th:text="'검색 결과 총 ' + (${fundingList} != null ? ${#lists.size(fundingList)} : 0) + '건'">검색 결과 총 0건</p>
             </div>
           </div>
           <!-- 검색 결과 없음 메시지 및 펀딩 만들기 유도 -->
@@ -229,28 +190,28 @@
           </div>
           <!-- 검색 결과 카드 실제 데이터로 동적 배치 -->
           <div class="row gx-4 px-4">
-            <div class="col-md-4 mb-4" th:each="map : ${fundingList}">
+            <div class="col-md-4 mb-4" th:each="funding : ${fundingList}">
               <a
-                th:href="@{'/lifeedu/funding/detail/' + ${map.funding.id}}"
+                th:href="@{'/lifeedu/funding/detail/' + ${funding['id']}}"
                 class="text-decoration-none text-dark"
               >
                 <div class="card h-100 border-0">
                   <img
-                    th:src="${map.funding.thumbnailUrl}"
+                    th:src="${funding['thumbnailUrl']}"
                     class="card-img-top rounded"
                     alt="펀딩 썸네일"
                   />
                   <div class="card-body">
-                    <p class="fw-bold fs-6 mb-1" th:text="${map.funding.title}">
+                    <p class="fw-bold fs-6 mb-1" th:text="${funding['title']}">
                       펀딩 제목
                     </p>
                     <div class="d-flex justify-content-between mb-2">
                       <span
                         class="text-muted mb-2"
-                        th:text="${map.funding.category}"
+                        th:text="${funding['categoryLabel']}"
                         >카테고리</span
                       >
-                      <span class="text-muted mb-2" th:text="${map.studentName}"
+                      <span class="text-muted mb-2" th:text="${funding['studentName']}"
                         >제안자</span
                       >
                     </div>
@@ -259,12 +220,12 @@
                     >
                       <span
                         class="text-success fw-bold"
-                        th:text="${map.funding.goalCount == 0 ? '0%' : (map.participantCount * 100 / map.funding.goalCount) + '%'}"
+                        th:text="${funding['goalCount'] == 0 ? '0%' : (funding['participantCount'] * 100 / funding['goalCount']) + '%'}"
                         >0%</span
                       >
                       <span
                         class="fw-semibold"
-                        th:text="'지지 ' + ${map.participantCount} + '/' + ${map.funding.goalCount} + '명'"
+                        th:text="'지지 ' + ${funding['participantCount']} + '/' + ${funding['goalCount']} + '명'"
                         >지지 55/70명</span
                       >
                     </div>

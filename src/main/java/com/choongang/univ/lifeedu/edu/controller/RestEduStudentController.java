@@ -14,10 +14,13 @@ import org.springframework.web.bind.annotation.RestController;
 import com.choongang.univ.lifeedu.edu.dto.LeAnswerSubmissionDto;
 import com.choongang.univ.lifeedu.edu.dto.LeAssignmentDto;
 import com.choongang.univ.lifeedu.edu.dto.LeAssignmentSubmissionDto;
+import com.choongang.univ.lifeedu.edu.dto.LeAttendenceDto;
 import com.choongang.univ.lifeedu.edu.dto.LeEnrollmentDto;
 import com.choongang.univ.lifeedu.edu.dto.LeExamDto;
+import com.choongang.univ.lifeedu.edu.dto.LeLectureArticleDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLectureEvaluationAnswerDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLectureEvaluationQuestionDto;
+import com.choongang.univ.lifeedu.edu.dto.LeLectureSectionDto;
 import com.choongang.univ.lifeedu.edu.dto.LeQuestionDto;
 import com.choongang.univ.lifeedu.edu.dto.LeRefundDto;
 import com.choongang.univ.lifeedu.edu.service.LeEduStudentServiceImpl;
@@ -103,7 +106,7 @@ public class RestEduStudentController {
         @RequestParam("studentId") int studentId,
         @RequestParam("lectureSectionId") int lectureSectionId
     ) {
-        Map<String, Object> getEnrollmentLectureData = leEduStudentService.getEnrollmentLectureData(lectureSectionId);
+        Map<String, Object> getEnrollmentLectureData = leEduStudentService.getEnrollmentLectureData(lectureSectionId, studentId);
 
         return getEnrollmentLectureData;
     }
@@ -219,4 +222,43 @@ public class RestEduStudentController {
     public List<Map<String, Object>> getAttendance(@RequestParam("enrollmentId") int enrollmentId) {
         return leEduStudentService.getAttendenceList(enrollmentId);
     }
+
+    // 성적 중 과제 성적 리스트
+    @RequestMapping("getScoreAssignment")
+    public List<Map<String, Object>> getScoreAssignment(
+        @RequestParam("studentId") int studentId,
+        @RequestParam("lectureSectionId") int lectureSectionId
+    ) {
+        return leEduStudentService.getScoreAssignmentList(studentId, lectureSectionId);
+    }
+
+    // 수강 id로 분반 정보 가져오기
+    @RequestMapping("getLectureSectionData")
+    public LeLectureSectionDto getLectureSectionData(@RequestParam("enrollmentId") int enrollmentId) {
+        return leEduStudentService.getLectureDataByErollmentId(enrollmentId);
+    }
+    
+    // 성적 중 시험 성적 리스트
+    @RequestMapping("getScoreExam")
+    public List<Map<String, Object>> getScoreExam(
+        @RequestParam("studentId") int studentId,
+        @RequestParam("lectureSectionId") int lectureSectionId
+    ) {
+        return leEduStudentService.getScoreExamList(studentId, lectureSectionId);
+    }
+
+    // 분반별 게시글 목록 불러오기
+    @RequestMapping("getLectureArticle")
+    public List<LeLectureArticleDto> getLectureArticle(@RequestParam("enrollmentId") int enrollmentId) {
+        return leEduStudentService.getLectureArticleList(enrollmentId);
+    }
+
+    // 분반별 출결 목록들 가져오기
+    // public List<LeAttendenceDto> getLectureAttendence(
+    //     @RequestParam("studentId") int studentId,
+    //     @RequestParam("enrollmentId") int enrollmentId
+    // ) {
+    //     // return leEduStudentService.getLectureAttendenceList(studentId, enrollmentId);
+    // }
+
 }

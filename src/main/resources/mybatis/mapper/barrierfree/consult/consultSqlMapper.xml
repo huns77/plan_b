@@ -38,7 +38,7 @@
         select id, name,phone from bf_counselor
    </select>
     <!-- 특정상담사 선택 -->
-    <select id="choseCounselor">
+    <select id="choseCounselor" resultType="com.choongang.univ.barrierfree.consult.dto.CounselorDto">
         select * from bf_counselor where id=#{id}
     </select>
     <!-- 상담사 수정 -->
@@ -75,9 +75,9 @@
     </select>
 
 
-    <!-- 관리자쪽에서 상담사마다 예약건 보기 -->
     <select id="findReservationByCounselor" resultType="map">
-      SELECT 
+        SELECT 
+            br.id AS reservation_id, 
             s.name AS student_name,
             s.student_no,
             bc.name AS counselor_name,
@@ -90,14 +90,16 @@
         INNER JOIN bf_schedule bs ON br.schedule_id = bs.id
         INNER JOIN bf_counselor bc ON bs.counselor_id = bc.id
         LEFT JOIN bf_counselor_type bct ON bc.counselor_type_id = bct.id
-        LEFT JOIN bf_reservation_status brs ON br.reservation_status = brs.id
+        LEFT JOIN bf_reservation_status brs ON br.reservation_status_id = brs.id
         INNER JOIN bf_register_disability_student rd ON br.register_disability_student_id = rd.id
         INNER JOIN student s ON rd.find_std_id = s.id
         WHERE bc.id = #{counselorId}
         ORDER BY bs.date DESC, bs.start_time DESC
     </select>
+
     <select id="findReservationAll" resultType="map">
-    SELECT 
+        SELECT 
+            br.id AS reservation_id, 
             s.name AS student_name,
             s.student_no,
             bc.name AS counselor_name,
@@ -110,9 +112,72 @@
         INNER JOIN bf_schedule bs ON br.schedule_id = bs.id
         INNER JOIN bf_counselor bc ON bs.counselor_id = bc.id
         LEFT JOIN bf_counselor_type bct ON bc.counselor_type_id = bct.id
-        LEFT JOIN bf_reservation_status brs ON br.reservation_status = brs.id
+        LEFT JOIN bf_reservation_status brs ON br.reservation_status_id = brs.id
         INNER JOIN bf_register_disability_student rd ON br.register_disability_student_id = rd.id
         INNER JOIN student s ON rd.find_std_id = s.id
         ORDER BY bs.date DESC, bs.start_time DESC
     </select>
+
+    <!-- 상담 현황리스트 -->
+    <select id="getReservationStatusList" resultType="map">
+        SELECT id, name FROM bf_reservation_status ORDER BY id
+    </select>
+    <update id="updateReservationStatus">
+        UPDATE bf_reservation
+        SET reservation_status_id = (
+            SELECT id FROM bf_reservation_status WHERE name = #{reservationStatus}
+        )
+        WHERE id = #{reservationId}
+    </update>
+
+
+  <!-- 전체 리뷰 리스트 -->
+    <select id="findAllReviews" resultType="map">
+        SELECT 
+            cr.id AS review_id,
+            cr.content,
+            cr.counselor_rating,
+            cr.created_at,
+            c.name AS counselor_name,
+            s.date AS counseling_date,
+            s.start_time,
+            s.end_time,
+            st.name AS student_name,
+            st.student_no
+        FROM bf_counselor_review cr
+        JOIN bf_reservation r ON cr.reservation_id = r.id
+        JOIN bf_schedule s ON r.schedule_id = s.id
+        JOIN bf_counselor c ON s.counselor_id = c.id
+        JOIN bf_register_disability_student rds ON r.register_disability_student_id = rds.id
+        JOIN student st ON rds.find_std_id = st.id
+        ORDER BY cr.created_at DESC
+    </select>
+
+    <!-- 상담사별 리뷰 리스트 -->
+    <select id="findReviewsByCounselor" resultType="map">
+        SELECT 
+            cr.id AS review_id,
+            cr.content,
+            cr.counselor_rating,
+            cr.created_at,
+            c.name AS counselor_name,
+            s.date AS counseling_date,
+            s.start_time,
+            s.end_time,
+            st.name AS student_name,
+            st.student_no
+        FROM bf_counselor_review cr
+        JOIN bf_reservation r ON cr.reservation_id = r.id
+        JOIN bf_schedule s ON r.schedule_id = s.id
+        JOIN bf_counselor c ON s.counselor_id = c.id
+        JOIN bf_register_disability_student rds ON r.register_disability_student_id = rds.id
+        JOIN student st ON rds.find_std_id = st.id
+        WHERE c.id = #{counselorId}
+        ORDER BY cr.created_at DESC
+    </select>
+
+    <delete id="deleteReview" parameterType="int">
+        DELETE FROM bf_counselor_review
+        WHERE id = #{id}
+    </delete>
 </mapper>
