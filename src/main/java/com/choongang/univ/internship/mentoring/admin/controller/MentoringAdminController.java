@@ -42,7 +42,7 @@ public class MentoringAdminController {
             return "redirect:/portal/adminLoginPage";
         }
 
-        List<Map<String,Object>> dataList = mentoringService.getMentorArticleList(session);
+        List<Map<String,Object>> dataList = mentoringService.getMentorArticleListForAdmin();
         model.addAttribute("dataList", dataList);
 
         return "internship/mentoring/admin/findMentorListPageForAdmin";
@@ -57,7 +57,7 @@ public class MentoringAdminController {
             return "redirect:/portal/adminLoginPage";
         }
 
-        List<Map<String,Object>> dataList = mentoringService.getMenteeArticleList(session);
+        List<Map<String,Object>> dataList = mentoringService.getMenteeArticleListForAdmin();
         model.addAttribute("dataList", dataList);
 
         return "internship/mentoring/admin/findMenteeListPageForAdmin";

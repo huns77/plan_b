@@ -38,7 +38,8 @@ public class IspStudentController {
     public String internshipApplication(HttpSession session, Model model){
         StudentDto studentDto = (StudentDto)session.getAttribute("studentLoginInfo");
         if(studentDto == null){
-            return "/portal/auth/login/studentLoginPage";
+            // return "/portal/auth/login/studentLoginPage";
+            return "redirect:/portal/studentLoginPage?redirectUrl=/internship/isp/student/internshipApplication";
         }
 
         List<IspStudentApplicationDto> applicationList = ispApplicationService.myApplicationList(studentDto.getId());

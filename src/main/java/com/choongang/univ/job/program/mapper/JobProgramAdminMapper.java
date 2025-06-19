@@ -138,7 +138,7 @@ public interface JobProgramAdminMapper {
 
 
 
-    // // 출석
+    // 출석
     // public void deleteAttendanceByProgramId(int programId);
     // public void insertAttendance(JobProgramAttendanceDto dto);
 

@@ -211,8 +211,12 @@ public class ResidenceManageRestController {
             @ModelAttribute ResidenceApplicationCancelSearchDto request,
             @RequestParam(value = "page", required = false, defaultValue = "1") int page) {
         List<Map<String, Object>> cancels = manageService.getApplicationCancels(request, page);
+        int totalPages = manageService.countApplicationCancels(request);
 
-        return Map.of("result", cancels);
+        return Map.of("result", Map.of(
+                "items", cancels,
+                "totalPages", Math.ceil(totalPages / 10.0)
+        ));
     }
 
     // 사용자 입장에선 post가 맞지만 관리자 입장에선 put?
