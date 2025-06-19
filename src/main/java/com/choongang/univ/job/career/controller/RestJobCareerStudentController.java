@@ -129,10 +129,10 @@ public class RestJobCareerStudentController {
     ) {
         Map<String, Object> map = new HashMap<>();
         // 전달받은 지원 ID 확인
-        for (Integer id : applyIdList) {
-            System.out.println("받은 지원 ID: " + id);
+        for (Integer applicationId : applyIdList) {
+            // System.out.println("받은 지원 ID: " + applicationId);
             // 여기에 실제 처리 로직 넣기 (예: 읽음 처리 등)
-            // jobCareerStudentService.markAsRead(id); 등
+            jobCareerStudentService.updateApplication(applicationId);
         }
         map.put("result", "success");
         return map;

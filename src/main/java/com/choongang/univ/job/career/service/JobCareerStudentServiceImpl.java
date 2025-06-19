@@ -274,6 +274,9 @@ public class JobCareerStudentServiceImpl {
     public List<Map<String,Object>> findApplyPassDataByStudentId(int studentId) {
         return jobCareerStudentMapper.findApplyPassDataByStudentId(studentId);
     }
+    public void updateApplication(int applicationId) {
+        jobCareerStudentMapper.updateApplication(applicationId);
+    }
 
 
 

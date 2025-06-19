@@ -51,6 +51,9 @@ public interface JobCareerStudentMapper {
 
     // 학생이 지원해서 서류합격 됐는데 아직 확인 처리 안한 공고 목록 다 끌고 오기
     public List<Map<String,Object>> findApplyPassDataByStudentId(int applicationId);
+    // 학생 지원 서합 확인 업데이트
+    public void updateApplication(int applicationId);
+
 
 
 
