@@ -6,6 +6,7 @@ import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -15,6 +16,8 @@ import com.choongang.univ.job.career.service.JobCareerCompanyServiceImpl;
 import com.choongang.univ.job.career.service.JobCareerStudentServiceImpl;
 import com.choongang.univ.portal.dto.StudentDto;
 
+import jakarta.servlet.http.HttpSession;
+
 @RestController
 @RequestMapping("api/job/student")
 public class RestJobCareerStudentController {
@@ -22,6 +25,23 @@ public class RestJobCareerStudentController {
     private JobCareerStudentServiceImpl jobCareerStudentService;
     @Autowired
     private JobCareerCompanyServiceImpl jobCareerCompanyService;
+
+    // 학생 정보 받아오기
+    @RequestMapping("findStudentInfo")
+    public Map<String, Object> findStudentInfo (
+        HttpSession session
+    ) {
+        Map<String, Object> map = new HashMap<>();
+        // 세션에서 로그인된 사용자 정보 가져오기
+        StudentDto studentDto = (StudentDto) session.getAttribute("studentLoginInfo");
+        if(studentDto != null){
+            map.put("result", studentDto);
+        } else {
+            map.put("result", "fail");
+        }
+        return map;
+    }
+
 
     // 학생의 모든 이력서 가져오기(이미 지원해서 읽혀졌는지 여부 생각 안하고!!!)
     @RequestMapping("findResumeByStudentId")
@@ -80,6 +100,40 @@ public class RestJobCareerStudentController {
     ) {
         Map<String, Object> map = new HashMap<>();
         jobCareerStudentService.plusReadCount(recruitmentId);
+        map.put("result", "success");
+        return map;
+    }
+
+    @RequestMapping("cancleApply")
+    public Map<String, Object> cancleApply(
+        @RequestParam("applicationId") int applicationId
+    ) {
+        Map<String, Object> map = new HashMap<>();
+        jobCareerStudentService.cancleApply(applicationId);
+        map.put("result", "success");
+        return map;
+    }
+
+    @RequestMapping("findApplyPassDataByStudentId")
+    public List<Map<String,Object>> findApplyPassDataByStudentId(
+        @RequestParam("studentId") int studentId
+    ) {
+        List<Map<String,Object>> dataList = jobCareerStudentService.findApplyPassDataByStudentId(studentId);
+        return dataList;
+    }
+
+
+    @RequestMapping("processApplyPassIdList")
+    public Map<String,Object> processApplyPassIdList(
+        @RequestBody List<Integer> applyIdList
+    ) {
+        Map<String, Object> map = new HashMap<>();
+        // 전달받은 지원 ID 확인
+        for (Integer id : applyIdList) {
+            System.out.println("받은 지원 ID: " + id);
+            // 여기에 실제 처리 로직 넣기 (예: 읽음 처리 등)
+            // jobCareerStudentService.markAsRead(id); 등
+        }
         map.put("result", "success");
         return map;
     }
