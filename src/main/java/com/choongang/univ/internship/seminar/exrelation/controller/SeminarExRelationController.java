@@ -43,5 +43,15 @@ public class SeminarExRelationController {
             return "redirect:/portal/exRelationLoginPage";
         }
     }
+    @RequestMapping("seminarReviewList")
+    public String seminarReviewList(HttpSession session){
+        ExRelationDto exRelationDto = (ExRelationDto) session.getAttribute("exRelationLoginInfo");
+        if(exRelationDto != null){
+            return "internship/seminar/exrelation/seminarReviewList";
+        }
+        else {
+            return "redirect:/portal/exRelationLoginPage";
+        }
+    }
     
 }

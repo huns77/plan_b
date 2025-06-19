@@ -188,13 +188,11 @@
 
         function showRefundInfo(id) {
             bootstrap.Modal.getOrCreateInstance(document.getElementById('billModal'));
-            bootstrap.Modal.getOrCreateInstance(document.getElementById('scoreModal'));
-
             fetch(`/api/exRelation/lifeEduStudent/showRefundInfo?paymentId=${id}`)
                 .then(response => response.json())
                 .then(json => {
                     const leLectureDto = json.leLectureDto;
-                    console.log(json);
+                    // console.log(json);
 
                     const paymentId = document.getElementById("paymentId");
                     paymentId.value = id;
@@ -220,8 +218,6 @@
 
         function showBillDetail(id) {
             bootstrap.Modal.getOrCreateInstance(document.getElementById('refundModal'));
-            bootstrap.Modal.getOrCreateInstance(document.getElementById('scoreModal'));
-
             fetch(`/api/exRelation/lifeEduStudent/showBillDetail?paymentId=${id}`)
                 .then(response => response.json())
                 .then(json => {
@@ -298,15 +294,15 @@
                             .padStart(2, '0')}.${String(EndDateCreatedAt.getDate()).padStart(2, '0')}`;
                         lecturerSectionEndDate.innerText = endFormattedDate;
 
-                        const lecturePassedStatus = lectureCompletedWrapper.querySelector(".lecturePassedStatus");
-                        const passed = lectureCompletedData.leEnrollmentDto.passed;
+                        // const lecturePassedStatus = lectureCompletedWrapper.querySelector(".lecturePassedStatus");
+                        // const passed = lectureCompletedData.leEnrollmentDto.passed;
 
-                        lecturePassedStatus.innerText = passed === true ? "P" : "F";
+                        // lecturePassedStatus.innerText = passed === true ? "P" : "F";
+                        // lecturePassedStatus.setAttribute("onclick", `showScorePage(${studentId}, ${lectureInProgressData.leLectureSectionDto.id})`);
 
-                        lecturePassedStatus.setAttribute("onclick", `showScorePage(${studentId}, ${lectureCompletedData.leLectureSectionDto.id})`);
-
-
-                        console.log(lectureCompletedData.leEnrollmentDto);
+                        // 과목 홈
+                        const lectureHomeButton = lectureCompletedWrapper.querySelector(".lectureHomeButton");
+                        lectureHomeButton.setAttribute("onclick", `lectureHomePage(${studentId}, ${lectureCompletedData.leEnrollmentDto.id})`);
                         
                         lectureCompletedList.appendChild(lectureCompletedWrapper);
                     }
@@ -317,63 +313,12 @@
         function showScorePage(studentId, lectureSectionId) {
             bootstrap.Modal.getOrCreateInstance(document.getElementById('refundModal'));
             bootstrap.Modal.getOrCreateInstance(document.getElementById('billModal'));
-            // 2. 과제 + 시험 점수 불러오기
-            showScoreAssignmentList(studentId, lectureSectionId);
-            showScoreExamList(studentId, lectureSectionId);
-
-            // 모달 띄우기
-            const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('scoreModal'));
-            modal.show();
-        }
-
-
-        // 과목의 성적 중 과제 부분
-        function showScoreAssignmentList(studentId, lectureSectionId) {
-            fetch(`/api/exRelation/lifeEduStudent/getScoreAssignment?studentId=${studentId}&lectureSectionId=${lectureSectionId}`)
+             fetch(`/api/exRelation/lifeEduStudent/getScoreExam?studentId=${studentId}&lectureSectionId=${lectureSectionId}`)
                 .then(response => response.json())
                 .then(json => {
-                    const scoreAssignmentList = document.getElementById("scoreAssignmentList");
-                    scoreAssignmentList.innerHTML = "";
-
-                    for(scoreAssignmentData of json) {
-                        const scoreAssignmentWrapper = document.querySelector("#templete41 .scoreAssignmentWrapper").cloneNode(true);
-
-                        const scoreAssignmentTitle = scoreAssignmentWrapper.querySelector(".scoreAssignmentTitle");
-                        scoreAssignmentTitle.innerText = scoreAssignmentData.leAssignmentDto.title;
-
-                        const scoreAssignmentMyScore = scoreAssignmentWrapper.querySelector(".scoreAssignmentMyScore");
-                        scoreAssignmentMyScore.innerText = scoreAssignmentData.leAssignmentSubmissionDto.receivedScore;
-
-                        const scoreAssignmentTotalScore = scoreAssignmentWrapper.querySelector(".scoreAssignmentTotalScore");
-                        scoreAssignmentTotalScore.innerText = scoreAssignmentData.leAssignmentDto.score;
-
-                        scoreAssignmentList.appendChild(scoreAssignmentWrapper);
-                    }
-                });
-        }
-
-        // 과목의 성적 중 시험 부분
-        function showScoreExamList(studentId, lectureSectionId) {
-            fetch(`/api/exRelation/lifeEduStudent/getScoreExam?studentId=${studentId}&lectureSectionId=${lectureSectionId}`)
-                .then(response => response.json())
-                .then(json => {
-                    const scoreExamList = document.getElementById("scoreExamList");
-                    scoreExamList.innerHTML = "";
-
-                    for(scoreExamData of json) {
-                        const scoreExamWrapper = document.querySelector("#templete42 .scoreExamWrapper").cloneNode(true);
-
-                        const scoreExamTitle = scoreExamWrapper.querySelector(".scoreExamTitle");
-                        scoreExamTitle.innerText = scoreExamData.leExamDto.title;
-
-                        const scoreExamMyScore = scoreExamWrapper.querySelector(".scoreExamMyScore");
-                        scoreExamMyScore.innerText = scoreExamData.receivedScore;
-
-                        const scoreExamTotalScore = scoreExamWrapper.querySelector(".scoreExamTotalScore");
-                        scoreExamTotalScore.innerText = scoreExamData.totalScore;
-
-                        scoreExamList.appendChild(scoreExamWrapper);
-                    }
+                    // 모달 띄우기
+                    const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('exampleModal'));
+                    modal.show();
                 });
         }
 
@@ -654,8 +599,8 @@
                                                             <div class="col-auto lecturerName"></div>강사
                                                         </div>
                                                     </div>
-                                                    <div class="col lectureEvaluationStatus"></div>
-                                                    <div class="col-auto text-end d-flex align-items-center lecturePassedStatus">
+                                                    <div class="col-auto text-end d-flex align-items-center">
+                                                        <span class="lectureHomeButton">과목 홈</span>
                                                     </div>
                                                 </div>
                                             </div>
@@ -753,94 +698,20 @@
   </div>
 </div>
 
-<!-- 성적 상세 모달 -->
-<div class="modal fade" id="scoreModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="scoreModalLabel" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered modal-lg">
+<!-- Modal -->
+<div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
-        <h1 class="modal-title fs-5" id="scoreModalLabel">성적 상세</h1>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
+        <h1 class="modal-title fs-5" id="exampleModalLabel">Modal title</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
-
       <div class="modal-body">
-        <!-- 과제 성적 영역 -->
-        <div class="mb-4">
-          <h6>📌 과제 성적</h6>
-          <!-- 성적 중 과제 -->
-            <div class="row mt-2">
-                <div class="col">
-                    <div class="row">
-                        <div class="col" id="scoreAssignmentName">과제</div>
-                    </div>
-                    <div class="row">
-                        <div class="col" id="scoreAssignmentList"></div>
-                    </div>
-                </div>
-            </div>
-
-            <div id="templete41" class="d-none">
-                <div class="row scoreAssignmentWrapper">
-                    <div class="col">
-                        <div class="row scoreAssignmentDataRow mt-2">
-                            <div class="col">
-                                <div class="row rounded-1 border py-2" style="border-color: #bebebe;">
-                                    <div class="col">
-                                        <div class="row">
-                                            <div class="col scoreAssignmentTitle"></div>
-                                            <div class="col-auto scoreAssignmentMyScore"></div>
-                                            <div class="col-auto">/</div>
-                                            <div class="col-auto scoreAssignmentTotalScore"></div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- 시험 성적 영역 -->
-        <div>
-          <h6>📌 시험 성적</h6>
-          <!-- 성적 중 시험 -->
-            <div class="row mt-2">
-                <div class="col">
-                    <div class="row">
-                        <div class="col" id="scoreExamName">시험</div>
-                    </div>
-                    <div class="row">
-                        <div class="col" id="scoreExamList"></div>
-                    </div>
-                </div>
-                
-            </div>
-
-            <div id="templete42" class="d-none">
-                <div class="row scoreExamWrapper">
-                    <div class="col">
-                        <div class="row scoreExamDataRow mt-2">
-                            <div class="col">
-                                <div class="row rounded-1 border py-2" style="border-color: #bebebe;">
-                                    <div class="col">
-                                        <div class="row">
-                                            <div class="col scoreExamTitle"></div>
-                                            <div class="col-auto scoreExamMyScore"></div>
-                                            <div class="col-auto">/</div>
-                                            <div class="col-auto scoreExamTotalScore"></div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+        ...
       </div>
-
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">닫기</button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="button" class="btn btn-primary">Save changes</button>
       </div>
     </div>
   </div>
