@@ -362,7 +362,7 @@ public class MemberAuthRestController {
             // 일반 로그인: 바로 세션 무효화
             session.invalidate();
 
-            String redirectLink = "http://localhost:8080/portal/mainPage";
+            String redirectLink = "http://localhost:8080/";
 
             return ResponseEntity.status(HttpStatus.FOUND)
                     .location(URI.create(redirectLink))
