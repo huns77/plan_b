@@ -42,10 +42,12 @@ public class InternshipServiceImpl {
             ProfessorDto professorDto = internshipSqlMapper.getProfessorDtoByRecruitId(recruit.getId());
             String department = internshipSqlMapper.getProfessorDepartmentByRecruitId(recruit.getId());
             List<StudentDto> studentList = internshipSqlMapper.getInternshipStudentListByRecruitId(recruit.getId());
+            int applyCount = internshipSqlMapper.getRecruitPeopleByRecruitId(recruit.getId());
             map.put("studentList", studentList);
             map.put("ispRecruitDto", ispRecruitDto);
             map.put("professorDto", professorDto);
             map.put("department", department);
+            map.put("applyCount", applyCount);
             list.add(map);
         }
         return list;
