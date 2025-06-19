@@ -33,16 +33,61 @@
         <div th:if = "${session.studentLoginInfo != null && accessPermitted == 1}"> <!-- 조건 1-1 : 회원일 시 -->
 
             [ 회원 정보 표시 ]
+
+            <br><br>
+
+            내 프로필 사진 :
             <br>
-            프로필 사진
+            profileImage????????
+
+            <br><br>
+
+            내 닉네임 :
             <br>
-            아이디 표시
+            <span th:text = "|${residenceCommunityUserDto.nickname}|"></span>
+
+            <br><br>
+
+            내 아이디 :
             <br>
-            자기소개말 표시
+            <span th:text = "|${session.studentLoginInfo.studentNo}|"></span>
+
+            <br><br>
+
+            내 소개말 :
             <br>
-            현재 생활관 거주 정보 표시
+            <span th:text = "|${residenceCommunityUserDto.profileIntroduction}|"></span>
+
+            <br><br>
+
+            <!-- ### 전체 여유 시 구현 가능한 항목... ###
+
+            내 현재 생활관 거주 정보 :
+
             <br>
-            (내 정보 관리) , (내 활동 관리) , (보관함 관리) , (로그아웃) 
+            <span th:text = "|정보 끌어오기 후 구현됩니다....|"></span>
+
+            <br><br>
+
+            -->
+
+            (내 정보 관리) 
+            <a th:href = "|/residence/community/editMyProfile?residenceCommunityUserId=${residenceCommunityUserDto.residenceStudentId}|" 
+            th:text = "|내 정보 관리하기|"></a>
+            
+            <br>
+            
+            <!-- ### 부수적 기능 ###
+
+            (내 활동 관리) 
+            
+            <br>
+
+            (보관함 관리)
+
+            <br>
+            
+            -->
 
         </div>
 
@@ -50,7 +95,7 @@
 
         <div th:if = "${session.studentLoginInfo == null}"> <!-- 조건 1-2 : 비로그인 시 -->
 
-            기숙사 커뮤니티 회원이 아닙니다.
+            생활관 커뮤니티 회원이 아닙니다.
             <br>
             로그인을 해 주세요.
 
@@ -60,17 +105,13 @@
 
         <div th:if = "${session.studentLoginInfo != null && accessPermitted == 0 && registerPermitted > 0}"> <!-- 조건 1-3 : 회원 가입 가능한 회원일 시 -->
 
-            기숙사 커뮤니티 회원이 아닙니다.
+            생활관 커뮤니티 회원이 아닙니다.
             <br>
-            버튼을 눌러 커뮤니티 회원 가입 조건을 확인할 수 있고,
-            <br>
-            조건 만족 시 가입하실 수 있어요!
+            회원 가입 조건 만족 시 가입하실 수 있어요!
 
             <br><br>
 
-            (버튼을 통한 조건 확인 후)
-            <br>
-            기숙사 커뮤니티 회원 가입이 가능합니다.
+            생활관 커뮤니티 회원 가입이 가능합니다.
             <br>
             지금 가입해 보시겠어요?
             <br>
@@ -79,8 +120,10 @@
             #1 : 생활관에 현재 거주 중인 우리 학교 포탈의 회원
             <br>
             #2 : 생활관에 현재 거주 중이 아닐 시, 생활관 거주 이력이 있는 우리 학교 포탈의 회원)
-            <br>
-            회원 가입하기
+
+            <br><br>
+
+            <a th:href = |/residence/community/registerResidenceCommunityUserPage| th:text = "|회원 가입하기|"></a>
 
         </div>
 
@@ -88,19 +131,15 @@
 
         <div th:if = "${session.studentLoginInfo != null && accessPermitted == 0 && registerPermitted == 0}"> <!-- 조건 1-4 : 회원 가입 불가능한 회원일 시 -->
 
-            기숙사 커뮤니티 회원이 아닙니다.
+            생활관 커뮤니티 회원이 아닙니다.
             <br>
-            버튼을 눌러 커뮤니티 회원 가입 조건을 확인할 수 있고,
-            <br>
-            조건 만족 시 가입하실 수 있어요!
+            회원 가입 조건 만족 시 가입하실 수 있어요!
 
             <br><br>
 
-            (버튼을 통한 조건 확인 후)
+            생활관 커뮤니티 회원 가입 조건을 충족하지 않습니다.
             <br>
-            기숙사 커뮤니티 회원 가입 조건을 충족하지 않습니다.
-            <br>
-            기숙사 커뮤니티 회원 가입이 불가능합니다.
+            생활관 커뮤니티 회원 가입이 불가능합니다.
             <br>
             (생활관 커뮤니티 가입 가능 조건 : 
             <br>
@@ -161,16 +200,48 @@
 
             <div th:if = "${boardId} == 1">
 
-                <div th:each = "eachDto1 : ${residenceCommunityArticleOf1stBoardDtoList}"> <!-- 게시글 관련 정보 -->
+                <div th:each = "eachMap1 : ${ResidenceCommunityArticleIdAndUserNicknameOn1stBoardDtoList}"> <!-- 게시글 관련 정보 -->
 
-                    <a th:href = "|/residence/community/articlePage?boardId=${boardId}&articleId=${eachDto1.id}|"
-                    th:text = "|${eachDto1.title} + ${eachDto1.content} + ${eachDto1.viewedCount} + ${eachDto1.createdAt} 
-                    + ${eachDto1.residenceCommunityUserId}|">
-                    </a>
+                    <span th:text = "${eachMap1.residenceCommunityArticleOf1stBoardDto.id}"></span>
+
                     <br>
-                    (생활관 건물 이름) + (제목) + (댓글 수 (데이터베이스로 구해야 됨. 게시글 페이지 구현 후 구현 예정))
+
+                    <span th:text = "|제목 : |"></span>
+                    <a th:href = "@{|/residence/community/articlePage?boardId=${boardId}&articleId=${eachMap1.residenceCommunityArticleOf1stBoardDto.id}${searchQuery}|(articleCountForPage=${articleCountForPage}, currentPage=${currentPage})}"
+                    th:text = "${eachMap1.residenceCommunityArticleOf1stBoardDto.title}"></a>
+
                     <br>
-                    (좋아요 개수 (데이터베이스로 구해야 됨. 게시글 페이지 구현 후 구현 예정)) + (조회수) + (생성일) + (작성자)
+
+                    <span th:if = "${eachMap1.residenceCommunityArticleOf1stBoardDto.isProfileOfArticleWriterPublic} == |Y|">
+
+                        <span th:text = "|게시글 작성자 : ${eachMap1.residenceCommunityUserDto.nickname}|"></span>
+
+                    </span>
+
+                    <span th:unless = "${eachMap1.residenceCommunityArticleOf1stBoardDto.isProfileOfArticleWriterPublic} == |Y|">
+
+                        <span th:text = "|게시글 작성자 : 익명|"></span>
+
+                    </span>
+
+                    <br>
+
+                    <span th:text = "|게시글 작성일 : ${eachMap1.residenceCommunityArticleOf1stBoardDto.createdAt}|"></span>
+
+                    <span th:if = "${eachMap1.residenceCommunityArticleOf1stBoardDto.editedAt != null}">
+
+                        <br>
+
+                        <span th:text = "|게시글 수정일 : ${eachMap1.residenceCommunityArticleOf1stBoardDto.editedAt} |"></span>
+
+                    </span>
+
+                    <!--
+                    
+                    조회수는 3차 내용 적용 후 본격적으로 가능함. 여유 시 좋아요 기능 및 표시 가능
+
+                    -->
+
                     <br><br>
 
                 </div>
@@ -179,37 +250,101 @@
 
             <div th:if = "${boardId} == 2">
 
-                <span th:each = "eachDto1 : ${residenceCommunityArticleOf2ndBoardDtoList}"> <!-- 게시글 관련 정보 -->
+                <div th:each = "eachMap1 : ${ResidenceCommunityArticleIdAndUserNicknameOn2ndBoardDtoList}"> <!-- 게시글 관련 정보 -->
 
-                    <a th:href = "|/residence/community/articlePage?boardId=${boardId}&articleId=${eachDto1.id}|"
-                    th:text = "|${eachDto1.title} + ${eachDto1.content} + ${eachDto1.viewedCount} + ${eachDto1.createdAt} 
-                    + ${eachDto1.residenceCommunityUserId}|">
-                    </a>
+                    <span th:text = "${eachMap1.residenceCommunityArticleOf2ndBoardDto.id}"></span>
+
                     <br>
-                    (생활관 건물 이름) + (제목) + (댓글 수 (데이터베이스로 구해야 됨. 게시글 페이지 구현 후 구현 예정))
+
+                    <span th:text = "|제목 : |"></span>
+                    <a th:href = "@{|/residence/community/articlePage?boardId=${boardId}&articleId=${eachMap1.residenceCommunityArticleOf2ndBoardDto.id}${searchQuery}|(articleCountForPage=${articleCountForPage}, currentPage=${currentPage})}"
+                    th:text = "${eachMap1.residenceCommunityArticleOf2ndBoardDto.title}"></a>
+
                     <br>
-                    (좋아요 개수 (데이터베이스로 구해야 됨. 게시글 페이지 구현 후 구현 예정)) + (조회수) + (생성일) + (작성자)
+
+                    <span th:if = "${eachMap1.residenceCommunityArticleOf2ndBoardDto.isProfileOfArticleWriterPublic} == |Y|">
+
+                        <span th:text = "|게시글 작성자 : ${eachMap1.residenceCommunityUserDto.nickname}|"></span>
+
+                    </span>
+
+                    <span th:unless = "${eachMap1.residenceCommunityArticleOf2ndBoardDto.isProfileOfArticleWriterPublic} == |Y|">
+
+                        <span th:text = "|게시글 작성자 : 익명|"></span>
+
+                    </span>
+
+                    <br>
+
+                    <span th:text = "|게시글 작성일 : ${eachMap1.residenceCommunityArticleOf2ndBoardDto.createdAt}|"></span>
+
+                    <span th:if = "${eachMap1.residenceCommunityArticleOf2ndBoardDto.editedAt != null}">
+
+                        <br>
+
+                        <span th:text = "|게시글 수정일 : ${eachMap1.residenceCommunityArticleOf2ndBoardDto.editedAt} |"></span>
+
+                    </span>
+
+                    <!--
+                    
+                    조회수는 3차 내용 적용 후 본격적으로 가능함. 여유 시 좋아요 기능 및 표시 가능
+
+                    -->
+
                     <br><br>
 
-                </span>
+                </div>
 
             </div>
 
             <div th:if = "${boardId} == 3">
 
-                <span th:each = "eachDto1 : ${residenceCommunityArticleOf3rdBoardDtoList}"> <!-- 게시글 관련 정보 -->
+                <div th:each = "eachMap1 : ${ResidenceCommunityArticleIdAndUserNicknameOn3rdBoardDtoList}"> <!-- 게시글 관련 정보 -->
 
-                    <a th:href = "|/residence/community/articlePage?boardId=${boardId}&articleId=${eachDto1.id}|"
-                    th:text = "|${eachDto1.title} + ${eachDto1.content} + ${eachDto1.viewedCount} + ${eachDto1.createdAt} 
-                    + ${eachDto1.residenceCommunityUserId}|">
-                    </a>
+                    <span th:text = "${eachMap1.residenceCommunityArticleOf3rdBoardDto.id}"></span>
+
                     <br>
-                    (생활관 건물 이름) + (제목) + (댓글 수 (데이터베이스로 구해야 됨. 게시글 페이지 구현 후 구현 예정))
+
+                    <span th:text = "|제목 : |"></span>
+                    <a th:href = "@{|/residence/community/articlePage?boardId=${boardId}&articleId=${eachMap1.residenceCommunityArticleOf3rdBoardDto.id}${searchQuery}|(articleCountForPage=${articleCountForPage}, currentPage=${currentPage})}"
+                    th:text = "${eachMap1.residenceCommunityArticleOf3rdBoardDto.title}"></a>
+
                     <br>
-                    (좋아요 개수 (데이터베이스로 구해야 됨. 게시글 페이지 구현 후 구현 예정)) + (조회수) + (생성일) + (작성자)
+
+                    <span th:if = "${eachMap1.residenceCommunityArticleOf3rdBoardDto.isProfileOfArticleWriterPublic} == |Y|">
+
+                        <span th:text = "|게시글 작성자 : ${eachMap1.residenceCommunityUserDto.nickname}|"></span>
+
+                    </span>
+
+                    <span th:unless = "${eachMap1.residenceCommunityArticleOf3rdBoardDto.isProfileOfArticleWriterPublic} == |Y|">
+
+                        <span th:text = "|게시글 작성자 : 익명|"></span>
+
+                    </span>
+
+                    <br>
+
+                    <span th:text = "|게시글 작성일 : ${eachMap1.residenceCommunityArticleOf3rdBoardDto.createdAt}|"></span>
+
+                    <span th:if = "${eachMap1.residenceCommunityArticleOf3rdBoardDto.editedAt != null}">
+
+                        <br>
+
+                        <span th:text = "|게시글 수정일 : ${eachMap1.residenceCommunityArticleOf3rdBoardDto.editedAt} |"></span>
+
+                    </span>
+
+                    <!--
+                    
+                    조회수는 3차 내용 적용 후 본격적으로 가능함. 여유 시 좋아요 기능 및 표시 가능
+
+                    -->
+
                     <br><br>
 
-                </span>
+                </div>
 
             </div>
 
@@ -252,10 +387,21 @@
 
             <div>
 
-                <form th:action = "@{|/residence/community/boardPage?boardId=${boardId}${searchQuery}|(articleCountForPage=${articleCountForPage}, currentPage=1)}|"
-                 method = "post">
+                <form th:action = "|/residence/community/boardPage|" method = "get">
 
                     <input type = "hidden" name = "boardId" th:value = "${boardId}">
+                    
+                    <span th:if = "${searchOption != null}">
+
+                        <input type = "hidden" name = "searchOption" th:value = "${searchOption}">
+
+                    </span>
+
+                    <span th:if = "${searchWord != null}">
+
+                        <input type = "hidden" name = "searchWord" th:value = "${searchWord}">
+
+                    </span>
 
                     <select name = "articleCountForPage">
 
@@ -266,6 +412,8 @@
                         <option th:selected = "${articleCountForPage} == 30" value = "30"> 30 개씩 표시 </option>
 
                     </select>
+
+                    <input type = "hidden" name = "currentPage" th:value = "1">
 
                     <input type = "submit" value = "반영하기">
 
@@ -279,9 +427,10 @@
 
         <div>
 
-            검색 옵션 바 ( (검색 대상) + (검색어 입력 공간) + (검색 버튼) )
-            <form th:action = "@{|/residence/community/boardPage?boardId=${boardId}${searchQuery}|(articleCountForPage=${articleCountForPage}, currentPage=1)}|"
-            method = "post">
+            검색으로 게시글 찾기
+
+            <form th:action = "|/residence/community/boardPage|"
+            method = "get">
 
                 <input type = "hidden" name = "boardId" th:value = "${boardId}">
                 
@@ -294,6 +443,7 @@
 
                 <input type = "text" name = "searchWord" th:value = "${param.searchWord}">
                 <input type = "hidden" name = "articleCountForPage" th:value = "${articleCountForPage}">
+                <input type = "hidden" name = "currentPage" th:value = "1">
 
                 <input type = "submit" value = "검색하기">
 
@@ -320,12 +470,19 @@
     <div> <!-- 페이지에 보여줄 게시글이 있을 경우 (게시글 수에 따라 반복문으로 보여 줌) , 게시글이 없을 시 '해당하는 게시물이 없습니다.' 출력 -->
 
         [실시간 인기 글]
+
+        <!-- 
         <br>
         제목
         <br>
         내용
         <br>
         (게시판 이름) + (좋아요 개수) + (댓글 개수)
+        -->
+
+        <br>
+
+        존재하는 게시글이 없습니다.
 
     </div>
 
@@ -333,11 +490,17 @@
 
     <div> <!-- 페이지에 보여줄 게시글이 있을 경우 (게시글 수에 따라 반복문으로 보여 줌) , 게시글이 없을 시 '해당하는 게시물이 없습니다.' 출력 -->
 
-        HOT 글
+        [HOT 글]
+        <!--
         <br>
         제목
         <br>
         (게시판 이름) + (좋아요 개수) + (댓글 개수)
+        -->
+
+        <br>
+
+        존재하는 게시글이 없습니다.
 
     </div>
 

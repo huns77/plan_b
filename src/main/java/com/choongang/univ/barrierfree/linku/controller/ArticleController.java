@@ -34,8 +34,10 @@ public class ArticleController {
 
     @RequestMapping("linkuMainBoardPage")
     public String linkuMainBoardPage(Model model, 
-    @RequestParam(value = "sort", required = false) String sort,
-    @RequestParam(value = "page", required = false, defaultValue = "1") int page) {
+        @RequestParam(value = "sort", required = false) String sort,
+        @RequestParam(value = "page", required = false, defaultValue = "1") int page, 
+        @RequestParam(value="searchOption", required=false) String searchOption,
+        @RequestParam(value="searchWord", required=false) String searchWord) {
 
         int pageSize = 10; // 한 페이지에 보여줄 일반 게시글 수
         int totalCount = linkuService.getTotalArticleCount();
@@ -197,33 +199,39 @@ public class ArticleController {
     }
 
     @RequestMapping("categoryPage")
-public String categoryPage(
+    public String categoryPage(
         @RequestParam("categoryId") int categoryId,
         @RequestParam(value = "sort", required = false) String sort,
         @RequestParam(value = "page", required = false, defaultValue = "1") int page,
         Model model) {
 
-    int pageSize = 10;
+        int pageSize = 10;
 
-    // 1) 카테고리별 총 게시글 수
-    int totalCount = linkuService.getTotalArticleCountByCategory(categoryId);
-    int totalPage = (int) Math.ceil((double) totalCount / pageSize);
+        // 1) 카테고리별 총 게시글 수
+        int totalCount = linkuService.getTotalArticleCountByCategory(categoryId);
+        int totalPage = (int) Math.ceil((double) totalCount / pageSize);
 
-    // 2) 카테고리별 게시글 목록 (페이징+정렬)
-    List<Map<String, Object>> articles = linkuService.getArticlesByCategoryPaging(categoryId, page, pageSize, sort);
+        // 2) 카테고리별 게시글 목록 (페이징+정렬)
+        List<Map<String, Object>> articles = linkuService.getArticlesByCategoryPaging(categoryId, page, pageSize, sort);
 
-    // 3) 카테고리별 인기글 Top3
-    List<Map<String, Object>> popularList = linkuService.getTop3PopularArticlesByCategory(categoryId);
+        // 3) 카테고리별 인기글 Top3
+        List<Map<String, Object>> popularList = linkuService.getTop3PopularArticlesByCategory(categoryId);
 
-    model.addAttribute("dataList", articles);         // 일반 게시글
-    model.addAttribute("popularList", popularList);   // 인기글
-    model.addAttribute("currentPage", page);
-    model.addAttribute("totalPage", totalPage);
-    model.addAttribute("categoryId", categoryId);     // 정렬 링크에 categoryId 유지
-    model.addAttribute("sort", sort);
+        model.addAttribute("dataList", articles);         // 일반 게시글
+        model.addAttribute("popularList", popularList);   // 인기글
+        model.addAttribute("currentPage", page);
+        model.addAttribute("totalPage", totalPage);
+        model.addAttribute("categoryId", categoryId);     // 정렬 링크에 categoryId 유지
+        model.addAttribute("sort", sort);
 
-    return "barrierFree/linku/categoryPage";
-}
+        return "barrierFree/linku/categoryPage";
+    }
+
+    @RequestMapping("linkuIntroPage")
+    public String linkuIntroPage() {
+
+        return "barrierFree/linku/linkuIntroPage";
+    }
 
     
 
