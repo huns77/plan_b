@@ -27,40 +27,40 @@ public class MentoringAdminController {
 
         AdministrationDto adminSession = (AdministrationDto) session.getAttribute("adminLoginInfo");
         if (adminSession == null) {
-            return "redirect:/portal/auth/login/adminLoginPage";
+            return "redirect:/portal/adminLoginPage";
         }
         
         return "internship/mentoring/admin/manageArticle";
     }
 
     // 멘토구해요 글 목록 (관리자용)
-    @RequestMapping("findMentorListPage")
-    public String findMentorListPage(HttpSession session, Model model) {
+    @RequestMapping("findMentorListPageForAdmin")
+    public String findMentorListPageForAdmin(HttpSession session, Model model) {
 
         AdministrationDto adminSession = (AdministrationDto) session.getAttribute("adminLoginInfo");
         if (adminSession == null) {
-            return "redirect:/portal/auth/login/adminLoginPage";
+            return "redirect:/portal/adminLoginPage";
         }
 
         List<Map<String,Object>> dataList = mentoringService.getMentorArticleList(session);
         model.addAttribute("dataList", dataList);
 
-        return "internship/mentoring/admin/findMentorListPage";
+        return "internship/mentoring/admin/findMentorListPageForAdmin";
     }
 
     // 멘티구해요 글 목록 (관리자용)
-    @RequestMapping("findMenteeListPage")
-    public String findMenteeListPage(HttpSession session, Model model) {
+    @RequestMapping("findMenteeListPageForAdmin")
+    public String findMenteeListPageForAdmin(HttpSession session, Model model) {
 
         AdministrationDto adminSession = (AdministrationDto) session.getAttribute("adminLoginInfo");
         if (adminSession == null) {
-            return "redirect:/portal/auth/login/adminLoginPage";
+            return "redirect:/portal/adminLoginPage";
         }
 
         List<Map<String,Object>> dataList = mentoringService.getMenteeArticleList(session);
         model.addAttribute("dataList", dataList);
 
-        return "internship/mentoring/admin/findMenteeListPage";
+        return "internship/mentoring/admin/findMenteeListPageForAdmin";
     }
 
 }
