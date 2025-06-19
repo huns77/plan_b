@@ -172,15 +172,14 @@
         SELECT
             jca.*,
             jcrp.title AS recruitment_title,
-            jcrp.title AS recruitment_title,
             jcrp.created_at AS recruitment_created_at,
             jcrp.is_end,
             jcrp.apply_deadline,
             jcec.name AS company_name,
             jcr.name AS person_name,
             jcr.birth,
-            jcmwc.name AS middle_cate_name,
-            jcmajorwc.name AS major_cate_name
+            jcmwc.name AS middle_category_name,
+            jcmajorwc.name AS major_category_name
         FROM job_career_application jca
         INNER JOIN job_career_recruitment_posting jcrp ON jca.recruitment_id = jcrp.id
         INNER JOIN job_career_resume jcr ON jca.resume_id = jcr.id
@@ -199,6 +198,30 @@
         WHERE id = #{recruitmentId}
     </insert>
 
+    <delete id="cancleApply">
+        DELETE FROM job_career_application WHERE id = #{applicationId};
+    </delete>
 
+    <select id="findApplyPassDataByStudentId" resultType="map">
+        SELECT
+            jca.id,
+            jcrp.title,
+            jcec.manager_phone,
+            jcec.manager_email
+        FROM job_career_resume jcr
+        INNER JOIN job_career_application jca ON jcr.id = jca.resume_id
+        INNER JOIN job_career_recruitment_posting jcrp ON jca.recruitment_id = jcrp.id
+        INNER JOIN job_career_external_company jcec ON jcrp.external_company_id = jcec.id
+        WHERE jca.apply_result = '서류합격' AND
+            jca.is_notification_read IS NULL AND
+            jcr.student_id = #{studentId}
+    </select>
+
+    <update id="updateApplication">
+        UPDATE job_career_application
+        SET
+            is_notification_read = 'Y'
+        WHERE id = #{applicationId}
+    </update>
 
 </mapper>
