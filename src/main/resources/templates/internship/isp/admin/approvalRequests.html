@@ -135,17 +135,21 @@
         // 실습모집글 상태 변경
         function handleStatusChange(select, recruitId) {
             const newStatus = select.value;
+            let newProgress;
 
             if (newStatus === '승인') {
+                newProgress = "실습예정"
                 const modalElement = document.getElementById('approveModal__' + recruitId);
                 if (modalElement) {
                     const modal = new bootstrap.Modal(modalElement);
                     modal.show();
                 }
+                
                 return;
             }
 
             if (newStatus === '반려') {
+                newProgress = "승인대기"
                 // 모달 내 값 설정
                 document.getElementById('rejectRecruitId').value = recruitId;
                 document.getElementById('rejectComment').value = ''; // 초기화
@@ -155,6 +159,7 @@
                     const modal = new bootstrap.Modal(modalElement);
                     modal.show();
                 }
+                
                 return;
             }
 
@@ -162,7 +167,7 @@
             fetch('/api/internship/isp/admin/changeState', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                body: `state=${encodeURIComponent(newStatus)}&recruitId=${recruitId}`
+                body: `state=${encodeURIComponent(newStatus)}&recruitId=${recruitId}&progress=${encodeURIComponent(newProgress)}`
             }).then(response => {
                 if (response.ok) {
                     const completeModal = new bootstrap.Modal(document.getElementById('completeModal'));
