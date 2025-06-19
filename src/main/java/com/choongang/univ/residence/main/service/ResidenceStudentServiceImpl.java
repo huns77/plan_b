@@ -63,4 +63,12 @@ public class ResidenceStudentServiceImpl {
             5, "생활수칙",
             6, "시설 이용"
     );
+
+
+
+
+
+    public Map<String, Object> getLatestRoomInfo(int studentId) {
+        return studentSqlMapper.findLatestRoomInfoByStudentId(studentId);
+    }
 }

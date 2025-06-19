@@ -26,5 +26,7 @@ public class ExRelationServiceImpl {
         exRelationSqlMapper.updateMyExRelationInfoByExRelationId(internshipExRelationDto);
     }
 
+    
+
 
 }
