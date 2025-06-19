@@ -40,6 +40,10 @@ public interface residenceRentalMapper {
     // 분실물 목록
     public List<Map<String, Object>> findLostItemList();
 
+    // 대여중 몇개?
+    public int countInUseRentalItemByStudentId(int id);
+    public int countAllRentalItemByStudentId(int id);
+
     // 물품 목록 전체 불러오기
     public List<residenceRentalItemDTO> showAllItemList();
     public int showAllItemQuantityByItemName(String name);
