@@ -6,6 +6,7 @@ import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.choongang.univ.job.program.dto.JobProgramApplyDto;
 import com.choongang.univ.job.program.dto.LoginStudentDto;
 import com.choongang.univ.job.program.mapper.JobProgramStudentMapper;
 
@@ -112,5 +113,33 @@ public class JobProgramStudentServiceImpl {
         return jobProgramStudentMapper.findTargetGradeLevelNamesByProgramId(programId);
     }
 
+
+
+
+
+
+    // 3. [학생] 프로그램 신청
+    public String applyToProgram(JobProgramApplyDto jobProgramApplyDto) {
+        int programId = jobProgramApplyDto.getProgramId();
+
+        int currentApplicantCount = jobProgramStudentMapper.findCurrentApplicantCount(programId);
+        int recruitLimitCount = jobProgramStudentMapper.findRecruitLimitCount(programId);
+
+        if(currentApplicantCount >= recruitLimitCount) {
+            return "full"; // 정원 초과
+        }
+
+        // 신청 상태 등 기본값 설정
+        if(!"Y".equals(jobProgramApplyDto.getAgreedToPrivacy())) {
+            jobProgramApplyDto.setAgreedToPrivacy("N");
+        }
+
+        jobProgramApplyDto.setApplyStatus("신청");
+        jobProgramApplyDto.setIsCompleted("N"); // 수료 여부인데 일단은 넣어두자
+
+        jobProgramStudentMapper.insertProgramApply(jobProgramApplyDto);
+        
+        return "ok";
+    }
 
 }

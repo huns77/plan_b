@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -12,8 +13,12 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.choongang.univ.job.reserve.dto.JobBuildingDto;
+import com.choongang.univ.job.reserve.dto.JobLectureReserveDto;
+import com.choongang.univ.job.reserve.dto.JobReservationViewDto;
 import com.choongang.univ.job.reserve.dto.JobRoomDto;
 import com.choongang.univ.job.reserve.service.JobReserveAdminServiceImpl;
+import com.choongang.univ.job.reserve.service.JobReserveStdServiceImpl;
+
 
 @RestController
 @RequestMapping("api/job/reserve/admin")
@@ -21,6 +26,9 @@ public class JobReserveAdminRestController {
 
     @Autowired
     private JobReserveAdminServiceImpl jobReserveAdminService;
+
+    @Autowired
+    private JobReserveStdServiceImpl jobReserveStdService;
 
     // 단과대 선택 기반으로 학교 건물리스트 가져오기
     @RequestMapping("getBuildings")
@@ -91,6 +99,15 @@ public class JobReserveAdminRestController {
         map.put("result", "success");
 
         return map;
+    }
+
+
+
+    // 예약자의 정보가져오기 
+    @GetMapping("getReserverInfo") 
+    public List<JobReservationViewDto> getReserverInfo(){                
+        List<JobReservationViewDto> viewList = jobReserveStdService.getViewInfo();                
+        return viewList;
     }
 }    
 

@@ -70,7 +70,7 @@ public class ConsultController {
         }
         model.addAttribute("counselorData", counselorData);
         model.addAttribute("reviewList", reviewList);
-
+        System.out.println("counselorTypeDto = " + counselorData.get("counselorType"));
         return "barrierFree/consult/student/counselorDetailPage";
     }
 
@@ -93,7 +93,7 @@ public class ConsultController {
                 .getAttribute("bfRegisterDisabilityStudentDto");
 
         if (studentDto == null) {
-            return "redirect:/portal/studentLoginPage";
+            return "redirect:/portal/studentLoginPage?redirectUrl=/barrierFree/reservationProcess";
         }
 
         // 학생 ID를 수동으로 세팅
@@ -109,9 +109,9 @@ public class ConsultController {
     public String reservationStatusPage(HttpSession session, Model model) {
         BfRegisterDisabilityStudentDto studentDto = (BfRegisterDisabilityStudentDto) session
                 .getAttribute("bfRegisterDisabilityStudentDto");
-
+        
         if (studentDto == null) {
-            return "redirect:/portal/studentLoginPage";
+            return "redirect:/portal/studentLoginPage?redirectUrl=/barrierFree/reservationStatusPage";
         }
 
         // 여기 수정

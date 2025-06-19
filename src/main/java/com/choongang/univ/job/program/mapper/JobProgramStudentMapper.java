@@ -6,6 +6,7 @@ import java.util.Map;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
+import com.choongang.univ.job.program.dto.JobProgramApplyDto;
 import com.choongang.univ.job.program.dto.LoginStudentDto;
 
 @Mapper
@@ -36,5 +37,17 @@ public interface JobProgramStudentMapper {
 
     // 모집 학년
     List<String> findTargetGradeLevelNamesByProgramId(int programId);
+
+
+
+    // 3. [학생] 프로그램 신청
+    // 프로그램 신청
+    public void insertProgramApply(JobProgramApplyDto jobProgramApplyDto);
+
+    // 현재 신청 인원 조회
+    public int findCurrentApplicantCount(@Param("programId") int programId);
+
+    // 프로그램 정원 조회
+    public int findRecruitLimitCount(@Param("programId") int programId);
 
 }

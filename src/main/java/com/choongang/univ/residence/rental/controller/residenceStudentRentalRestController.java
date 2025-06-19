@@ -169,15 +169,19 @@ public class residenceStudentRentalRestController {
             ResidenceStudentDto residenceStudentDto = residenceRentalService.getResidenceStudentDtoByStId(studentDto.getId());
             if(residenceStudentDto != null){ //기숙사 학생인 경우
                 StudentDto studentInfo = residenceRentalService.getStudentInfoByStudentId(studentDto.getId());
+                int inUseItemCount = residenceRentalService.countInUseRentalItemByStudentId(studentDto.getId());
+                int allMyItemCount = residenceRentalService.countAllRentalItemByStudentId(studentDto.getId());
                 map.put("result", "success");
                 map.put("studentInfo", studentInfo);
-                ResidenceRoomDto roomDto = residenceRentalService.getRoomDtoByStudentId(studentDto.getId());
-                map.put("roomDto", roomDto);
-                if(roomDto != null){
-                    map.put("roomDto", roomDto);
-                }else{
-                    map.put("roomDro", "roomDtoIsNull");
-                }
+                map.put("inUseItemCount", inUseItemCount);
+                map.put("allMyItemCount", allMyItemCount);
+                // ResidenceRoomDto roomDto = residenceRentalService.getRoomDtoByStudentId(studentDto.getId());
+                // map.put("roomDto", roomDto);
+                // if(roomDto != null){
+                //     map.put("roomDto", roomDto);
+                // }else{
+                //     map.put("roomDro", "roomDtoIsNull");
+                // }
             }else{
                 map.put("result", "notResiStudent");
             }
@@ -223,7 +227,6 @@ public class residenceStudentRentalRestController {
                     String imageLink = residenceRentalService.getImageByItemId(itemDTO.getId());
                     map.put("imgLink", imageLink);
                     int availableQuantity = residenceRentalService.getAvailableCountByItemName(itemDTO.getName());
-                    System.out.println("@@@@@@@@@@@@@@@##############"+availableQuantity);
                     map.put("availableQ", availableQuantity);
                     list.add(map);
                 }

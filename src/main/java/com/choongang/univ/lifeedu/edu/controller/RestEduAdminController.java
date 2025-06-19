@@ -153,5 +153,50 @@ public class RestEduAdminController {
     public List<LeLectureEvaluationQuestionDto> getLectureEvaluationQuestionList(@RequestParam int lectureId) {
         return leEduAdminServiceImpl.getLectureEvaluationQuestionList(lectureId);
     }
+
+    @GetMapping("getLectureById")
+    public LeLectureDto getLectureById(@RequestParam int id) {
+        return leEduAdminServiceImpl.getLectureById(id);
+    }
+
+    @PutMapping("updateLecture")
+    public void updateLecture(@RequestBody LeLectureDto leLectureDto) {
+        leEduAdminServiceImpl.updateLecture(leLectureDto);
+    }
+
+    @DeleteMapping("deleteLecture")
+    public void deleteLecture(@RequestParam int id) {
+        leEduAdminServiceImpl.deleteLecture(id);
+    }
+
+    @GetMapping("getLectureSectionById")
+    public LeLectureSectionDto getLectureSectionById(@RequestParam int id) {
+        return leEduAdminServiceImpl.getLectureSectionById(id);
+    }
+
+    @PutMapping("updateLectureSection")
+    public void updateLectureSection(@RequestBody LeLectureSectionDto leLectureSectionDto) {
+        leEduAdminServiceImpl.updateLectureSection(leLectureSectionDto);
+    }
+
+    @DeleteMapping("deleteLectureSection")
+    public void deleteLectureSection(@RequestParam int id) {
+        leEduAdminServiceImpl.deleteLectureSection(id);
+    }
+
+    @GetMapping("getLectureTimeById")
+    public LeLectureTimeDto getLectureTimeById(@RequestParam int id) {
+        return leEduAdminServiceImpl.getLectureTimeById(id);
+    }
+
+    @PutMapping("updateLectureTime")
+    public void updateLectureTime(@RequestBody LeLectureTimeDto leLectureTimeDto) {
+        leEduAdminServiceImpl.updateLectureTime(leLectureTimeDto);
+    }
+
+    @DeleteMapping("deleteLectureTime")
+    public void deleteLectureTime(@RequestParam int id) {
+        leEduAdminServiceImpl.deleteLectureTime(id);
+    }
     
 }
