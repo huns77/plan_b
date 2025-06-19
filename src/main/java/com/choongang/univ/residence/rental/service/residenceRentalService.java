@@ -461,6 +461,7 @@ public class residenceRentalService {
             String itemName = (String) rentalItem.get("item_name");
             int limitHours = (int)rentalItem.get("limit_hours");
             int point = (int) rentalItem.get("point");
+            int itemId = (int) rentalItem.get("item_id");
             int applyId = (int) rentalItem.get("apply_id");
             String status = (String) rentalItem.get("status");
             
@@ -472,6 +473,7 @@ public class residenceRentalService {
             map.put("itemName", itemName);
             map.put("applyId", applyId);
             map.put("limitHours", limitHours);
+            map.put("itemId", itemId);
             map.put("point", point);
             map.put("status", status);
             map.put("appliedAt", appliedAt);

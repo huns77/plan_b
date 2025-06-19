@@ -39,6 +39,15 @@ public class JobProgramStudentServiceImpl {
         return list;
     }
 
+    // 1. [학생] 카테고리 필터 기반 조회
+    public List<Map<String, Object>> getProgramListByCategory(String category) {
+        List<Map<String, Object>> list = jobProgramStudentMapper.findProgramListByCategory(category);
+        convertDateTimeFields(list); // 카테고리 필터링 구현인데 왜 날짜, 시간 나오냐는 의문에 대한 답: 프로그램 조회 시 상세정보 출력 때문에
+        return list;
+    }
+
+
+
     // 날짜 및 시간 필드 변환 처리 (내가 dto말고 map을 선택했기에...흑흑)
     private void convertDateTimeFields(List<Map<String, Object>> list) {
         for (Map<String, Object> program : list) {
