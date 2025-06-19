@@ -38,7 +38,21 @@
                     <h2 class="mb-4" th:text="${idea.title}">아이디어 제목</h2>
                 
                     <div class="mb-4 text-center">
-                        <img th:src="@{${idea.mainImageUrl}}" alt="대표 이미지" class="img-fluid rounded" style="max-width: 500px;">
+                        <img th:if="${idea.mainImageUrl != null}" th:src="@{${idea.mainImageUrl}}" alt="대표 이미지" class="img-fluid rounded" style="max-width: 500px;">
+                        <img th:if="${idea.mainImageUrl == null}" src="/images/no-image.png" alt="기본 이미지" class="img-fluid rounded" style="max-width: 500px;">
+                    </div>
+                    <!-- ❤️ 좋아요 버튼 및 개수 -->
+                    <div class="text-center mb-4">
+                        <form th:action="@{/job/idea/likeIdea}" method="post" style="display:inline;">
+                            <input type="hidden" name="ideaId" th:value="${idea.ideaId}" />
+                            <button type="submit"
+                                    th:class="${liked} ? 'btn btn-danger' : 'btn btn-outline-danger'"
+                                    class="btn btn-outline-danger">
+                                <i class="bi bi-heart-fill"></i>
+                                <span th:text="${liked} ? '좋아요 취소' : '좋아요'"></span>
+                            </button>
+                        </form>
+                        <p class="mt-2 mb-0">❤️ <span th:text="${likeCount}">0</span>명이 좋아요를 눌렀어요</p>
                     </div>
                       <div class="card p-4">
                         <p><strong>작성자 이름:</strong> <span th:text="${idea.studentName}"></span></p>

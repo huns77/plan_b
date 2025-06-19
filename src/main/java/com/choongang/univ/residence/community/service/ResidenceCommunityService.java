@@ -23,6 +23,9 @@ import com.choongang.univ.residence.community.dto.ResidenceCommunityCommentOf3rd
 import com.choongang.univ.residence.community.dto.ResidenceCommunityUserDto;
 import com.choongang.univ.residence.community.mapper.ResidenceCommunitySqlMapper;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Service
 public class ResidenceCommunityService {
 
@@ -118,6 +121,66 @@ public class ResidenceCommunityService {
     public List<ResidenceCommunityArticleOf2ndBoardDto> get2ndBoardArticleListForMainPage() {
 
         return residenceCommunitySqlMapper.get2ndBoardArticleListForMainPage();
+
+    }
+
+    public List<ResidenceCommunityArticleOf1stBoardDto> get1stTopicCardArticleListForMainPage() {
+
+        return residenceCommunitySqlMapper.get1stTopicCardArticleListForMainPage();
+
+    }
+
+    public List<Map<String, Object>> get1stTopicCardArticleListAndInfoForMainPage() {
+
+        List<Map<String, Object>> infoListOn1stCard = new ArrayList<>();
+
+        List<ResidenceCommunityArticleOf1stBoardDto> residenceCommunityArticleOf1stBoardDtoList 
+        = residenceCommunitySqlMapper.get1stTopicCardArticleListForMainPage();
+
+        for (ResidenceCommunityArticleOf1stBoardDto residenceCommunityArticleOf1stBoardDto : residenceCommunityArticleOf1stBoardDtoList) {
+
+            Map<String, Object> map = new HashMap<>();
+            ResidenceCommunityBoardDto findBoardInfoById = residenceCommunitySqlMapper.findBoardInfo(1);
+            int commentCount = residenceCommunitySqlMapper.totalCommentCountForArticleOn1stBoard(residenceCommunityArticleOf1stBoardDto.getId());
+            map.put("findBoardInfoById", findBoardInfoById);
+            map.put("commentCount", commentCount);
+            map.put("residenceCommunityArticleOf1stBoardDto", residenceCommunityArticleOf1stBoardDto);
+            infoListOn1stCard.add(map);
+
+        }
+
+        log.info(infoListOn1stCard.toString());
+
+        return infoListOn1stCard;
+
+    }
+
+    public List<ResidenceCommunityArticleOf1stBoardDto> get2ndTopicCardArticleListForMainPage() {
+
+        return residenceCommunitySqlMapper.get2ndTopicCardArticleListForMainPage();
+
+    }
+
+    public List<Map<String, Object>> get2ndTopicCardArticleListAndInfoForMainPage() {
+
+        List<Map<String, Object>> infoListOn2ndCard = new ArrayList<>();
+
+        List<ResidenceCommunityArticleOf1stBoardDto> residenceCommunityArticleOf1stBoardDtoList 
+        = residenceCommunitySqlMapper.get2ndTopicCardArticleListForMainPage();
+
+        for (ResidenceCommunityArticleOf1stBoardDto residenceCommunityArticleOf1stBoardDto : residenceCommunityArticleOf1stBoardDtoList) {
+
+            Map<String, Object> map = new HashMap<>();
+            ResidenceCommunityBoardDto findBoardInfoById = residenceCommunitySqlMapper.findBoardInfo(1);
+            int commentCount = residenceCommunitySqlMapper.totalCommentCountForArticleOn1stBoard(residenceCommunityArticleOf1stBoardDto.getId());
+            map.put("findBoardInfoById", findBoardInfoById);
+            map.put("commentCount", commentCount);
+            map.put("residenceCommunityArticleOf1stBoardDto", residenceCommunityArticleOf1stBoardDto);
+            infoListOn2ndCard.add(map);
+
+        }
+
+        return infoListOn2ndCard;
 
     }
 

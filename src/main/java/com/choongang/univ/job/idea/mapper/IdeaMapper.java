@@ -5,6 +5,7 @@ import java.util.List;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
+import com.choongang.univ.job.idea.dto.AdminNoticeDto;
 import com.choongang.univ.job.idea.dto.CategoryItemDto;
 import com.choongang.univ.job.idea.dto.IdeaCommentDto;
 import com.choongang.univ.job.idea.dto.IdeaDto;
@@ -24,6 +25,11 @@ public interface IdeaMapper {
 
     
     
+
+
+
+
+
     // 댓글작성
     public int insertIdeaComment(IdeaCommentDto ideaCommentDto);
     // 댓글목록조회 - 아이디어 ID로 모든 댓글 가져오기
@@ -38,7 +44,22 @@ public interface IdeaMapper {
     // 댓글 삭제 - 본인 경우 가능
     public void deleteIdeaComment(int commentId);
 
+    public List<IdeaDto> selectPopularIdeaTop3();
+    public List<IdeaDto> selectUpcomingIdeas();
+    public List<IdeaDto> selectActiveIdeas();
+    public List<AdminNoticeDto> selectRecentNoticeList();
 
+
+    // 좋아요 등록
+    public void insertIdeaLike(@Param("ideaId") int ideaId, @Param("studentId") int studentId);
     
+    // 좋아요 취소
+    public void deleteIdeaLike(@Param("ideaId") int ideaId, @Param("studentId") int studentId);
+    
+    // 좋아요 수 조회
+    public int countIdeaLike(@Param("ideaId") int ideaId);
+    
+    // 좋아요 눌렀는지 확인 (중복 방지용)
+    public int checkUserLiked(@Param("ideaId") int ideaId, @Param("studentId") int studentId);
 
 }

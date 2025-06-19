@@ -59,22 +59,45 @@
 
                 <script>
 
-                    function loadLectures() {
-                        $.get('/api/exRelation/lifeEduStudent/instructor/getAllLectureList', { lecturerId }, function(lectures) {
-                            const tbody = $('#lectureTable tbody');
-                            tbody.empty();
+                    async function loadLectures() {
+                        const tbody = $('#lectureTable tbody');
+                        tbody.empty();
+                        const today = new Date();
 
-                            if (lectures.length === 0) {
+                        try {
+                            const lectures = await $.get('/api/exRelation/lifeEduStudent/instructor/getAllLectureList', { lecturerId });
+                            const validLectures = [];
+
+                            const checks = lectures.map(async (lec) => {
+                                const sections = await $.get('/api/exRelation/lifeEduStudent/admin/getAllLectureSectionListByLectureId', { lectureId: lec.id });
+
+                                // 1. 분반이 없는 강의는 제외
+                                if (sections.length === 0) return;
+
+                                // 2. 모든 분반의 endDate가 지난 경우 제외
+                                const hasFutureSection = sections.some(sec => {
+                                    if (!sec.endDate) return false;
+                                    return new Date(sec.endDate) >= today;
+                                });
+
+                                if (hasFutureSection) {
+                                    validLectures.push(lec);
+                                }
+                            });
+
+                            await Promise.all(checks);
+
+                            if (validLectures.length === 0) {
                                 tbody.append(`
                                     <tr>
-                                        <td colspan="2" class="text-center">강의가 없습니다.</td>
+                                        <td colspan="2" class="text-center">표시할 강의가 없습니다.</td>
                                     </tr>
                                 `);
-                                $('#sectionContainer').hide();  // 강의 없으면 분반 목록도 숨기기
+                                $('#sectionContainer').hide();
                                 return;
                             }
 
-                            lectures.forEach(lec => {
+                            validLectures.forEach(lec => {
                                 tbody.append(`
                                     <tr class="lecture-row" data-id="${lec.id}">
                                         <td>${lec.title}</td>
@@ -82,7 +105,14 @@
                                     </tr>
                                 `);
                             });
-                        });
+                        } catch (err) {
+                            console.error('강의 목록 로딩 오류:', err);
+                            tbody.append(`
+                                <tr>
+                                    <td colspan="2" class="text-center text-danger">강의 목록을 불러오는 중 오류가 발생했습니다.</td>
+                                </tr>
+                            `);
+                        }
                     }
 
                     function loadSections(lectureId) {
