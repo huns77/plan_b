@@ -193,4 +193,8 @@ public interface LeEduStudentSqlMapper {
         @Param("studentId") int studentId,
         @Param("enrollmentId") int enrollmentId
     );
+
+    // 강의 신청한 사람 수 확인
+    public int findLectureAppliedCount(int lectureSectionId);
+
 }
