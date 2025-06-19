@@ -66,27 +66,26 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <tr th:each="i : ${#numbers.sequence(0, section.totalSession - 1)}"
+                        <tr th:each="i, stat : ${sortedIndexList}"
                             th:with="
                                 weekNum=${i / timeList.size()},
                                 timeIndex=${i % timeList.size()},
                                 currentTime=${timeList[timeIndex]},
                                 lectureDateBase=${section.startDate.plusDays(weekNum * 7)},
                                 engDay =
-                                ${currentTime.dayOfWeek == '월'} ? 'MONDAY' :
-                                (${currentTime.dayOfWeek == '화'} ? 'TUESDAY' :
-                                (${currentTime.dayOfWeek == '수'} ? 'WEDNESDAY' :
-                                (${currentTime.dayOfWeek == '목'} ? 'THURSDAY' :
-                                (${currentTime.dayOfWeek == '금'} ? 'FRIDAY' :
-                                (${currentTime.dayOfWeek == '토'} ? 'SATURDAY' :
-                                (${currentTime.dayOfWeek == '일'} ? 'SUNDAY' : 'MONDAY')))))),
+                                    ${currentTime.dayOfWeek == '월'} ? 'MONDAY' :
+                                    (${currentTime.dayOfWeek == '화'} ? 'TUESDAY' :
+                                    (${currentTime.dayOfWeek == '수'} ? 'WEDNESDAY' :
+                                    (${currentTime.dayOfWeek == '목'} ? 'THURSDAY' :
+                                    (${currentTime.dayOfWeek == '금'} ? 'FRIDAY' :
+                                    (${currentTime.dayOfWeek == '토'} ? 'SATURDAY' :
+                                    'SUNDAY'))))),
                                 currentDayValue=${T(java.time.DayOfWeek).valueOf(engDay).getValue()},
                                 baseDayValue=${lectureDateBase.getDayOfWeek().getValue()},
                                 offset=${currentDayValue - baseDayValue},
                                 finalDate=${lectureDateBase.plusDays(offset)}
-                            "
-                        >
-                            <td th:text="${i + 1} + '차시'"></td>
+                            ">
+                            <td th:text="${stat.index + 1} + '차시'"></td>
                             <td th:text="${#temporals.format(finalDate, 'yyyy-MM-dd')}"></td>
                             <td th:text="${currentTime.dayOfWeek}"></td>
                             <td th:text="${currentTime.startTime + ' ~ ' + currentTime.endTime}"></td>
@@ -94,7 +93,7 @@
                             <td>
                                 <button type="button"
                                         class="btn btn-sm btn-outline-dark open-attendance-btn"
-                                        th:data-time-id="${i + 1}">
+                                        th:data-time-id="${stat.index + 1}">
                                     출석 관리
                                 </button>
                             </td>

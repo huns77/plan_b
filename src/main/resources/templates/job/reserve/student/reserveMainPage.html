@@ -223,20 +223,36 @@
     </style>
     <script>
   // 세션 정보 찾기
-  function checkAndGo(event, roomId) {
-    fetch('/api/job/reserve/student/sessionCheck')
-      .then(res => res.json())
-      .then(data => {
-        if (data.login) {
-          // 🔸 로그인 상태 → roomId만 넘기면 됨
-          window.location.href = `/job/reserve/student/reservePage?roomId=${roomId}`;
-        } else {
-          alert("로그인 후 이용 가능합니다.");
-          window.location.href = "/portal/studentLoginPage";
-        } 
-      });
-  }
+//   function checkAndGo(event, roomId) {
+//     fetch('/api/job/reserve/student/sessionCheck')
+//       .then(res => res.json())
+//       .then(data => {
+//         if (data.login) {
+//           // 🔸 로그인 상태 → roomId만 넘기면 됨
+//           window.location.href = `/job/reserve/student/reservePage?roomId=${roomId}`;
+//         } else {
+//           alert("로그인 후 이용 가능합니다.");
+//           window.location.href = "/portal/studentLoginPage";
+//         } 
+//       });
+//   }
 
+function checkAndGo(event, roomId) {
+  fetch('/api/job/reserve/student/sessionCheck')
+    .then(res => res.json())
+    .then(data => {
+      if (data.login) {
+        // 🔸 로그인 상태 → 예약 페이지 이동
+        window.location.href = `/job/reserve/student/reservePage?roomId=${roomId}`;
+      } else {
+        alert("로그인 후 이용 가능합니다.");
+
+        // 🔸 현재 사용자가 가고자 했던 URL 설정
+        const redirectUrl = encodeURIComponent(`/job/reserve/student/reservePage?roomId=${roomId}`);
+        window.location.href = `/portal/studentLoginPage?redirectUrl=${redirectUrl}`;
+      }
+    });
+}
 
 // ✅ 1. 전역 상태 정의 (기존 유지)
 let selectedDateStr = null;
@@ -623,7 +639,7 @@ window.addEventListener("DOMContentLoaded", () => {
     <!-- 이거는 학생 액터쪽 기본 코드 -->
     <div class="container-fluid d-flex flex-column min-vh-100" style=" padding:0;">
         <!-- 학생 액터쪽 상단 네비게이션 -->
-        <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
+        <div  th:replace="~{common/studentTopbar::studentTopbar}"></div>
 
         <!-- 학생 액터쪽 본문 -->
               <div class="row mx-auto" style="width: 1440px; ">

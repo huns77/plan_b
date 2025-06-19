@@ -7,7 +7,7 @@ import lombok.Data;
 @Data
 public class InternshipCounselReportDto {
     private int id;
-	private int reportCategoryId;
+	private String type;
 	private int administratorId;
 	private String title;
 	private String content;

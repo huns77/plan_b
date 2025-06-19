@@ -425,6 +425,14 @@ public class residenceRentalService {
     public StudentDto getStudentInfoByStudentId(int id){
         return residenceRentalMapper.findStudentInfoByStudentId(id);
     }
+    // 대여중
+    public int countInUseRentalItemByStudentId(int id){
+        return residenceRentalMapper.countInUseRentalItemByStudentId(id);
+    }
+    public int countAllRentalItemByStudentId(int id){
+        return residenceRentalMapper.countAllRentalItemByStudentId(id);
+    }
+
 
     // 학생 번호로 기숙사방 번호 가져오기
     public ResidenceRoomDto getRoomDtoByStudentId(int id){
