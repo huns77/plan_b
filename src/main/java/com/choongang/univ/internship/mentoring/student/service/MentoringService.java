@@ -5,7 +5,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import org.apache.ibatis.annotations.Param;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -56,8 +55,10 @@ public class MentoringService {
             StudentDto thisStudent = mentoringSqlMapper.findStudentDtoById(info.getStudentId());
             if (thisStudent == null) continue;  
 
-
             Map<String, Object> map = new HashMap<>();  
+            DepartmentDto departmentDto = mentoringSqlMapper.getDepartmentByMajorId(thisStudent.getMajor());
+            if (departmentDto == null) continue;  
+            map.put("departmentDto", departmentDto);
             
             InternshipMentoringMatchingDto match = mentoringSqlMapper.findMatchingByMentoringIdAndInfoId(article.getId(), loginUser.getId());
 
@@ -96,6 +97,10 @@ public class MentoringService {
 
 
             Map<String, Object> map = new HashMap<>();  
+            
+            DepartmentDto departmentDto = mentoringSqlMapper.getDepartmentByMajorId(thisStudent.getMajor());
+            if (departmentDto == null) continue;  
+            map.put("departmentDto", departmentDto);
             
             InternshipMentoringMatchingDto match = mentoringSqlMapper.findMatchingByMentoringIdAndInfoId(article.getId(), loginUser.getId());
 
@@ -210,11 +215,15 @@ public class MentoringService {
             StudentDto thisStudent = mentoringSqlMapper.findStudentDtoById(info.getStudentId());
             if (thisStudent == null) continue;  
 
+            DepartmentDto departmentDto = mentoringSqlMapper.getDepartmentByMajorId(thisStudent.getMajor());
+            if (departmentDto == null) continue;  
+
             Map<String, Object> map = new HashMap<>();  
 
             map.put("article", article);
             map.put("info", info);
             map.put("thisStudent", thisStudent);
+            map.put("departmentDto", departmentDto);
 
             dataList.add(map);
         }
@@ -240,11 +249,15 @@ public class MentoringService {
             StudentDto thisStudent = mentoringSqlMapper.findStudentDtoById(info.getStudentId());
             if (thisStudent == null) continue;  
 
+            DepartmentDto departmentDto = mentoringSqlMapper.getDepartmentByMajorId(thisStudent.getMajor());
+            if (departmentDto == null) continue;  
+
             Map<String, Object> map = new HashMap<>();  
-            
+
             map.put("article", article);
             map.put("info", info);
             map.put("thisStudent", thisStudent);
+            map.put("departmentDto", departmentDto);
 
             dataList.add(map);
         }
