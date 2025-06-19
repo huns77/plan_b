@@ -8,6 +8,9 @@ import org.apache.ibatis.annotations.Param;
 
 import com.choongang.univ.residence.community.dto.ResidenceCommunityAllArticleLogDto;
 import com.choongang.univ.residence.community.dto.ResidenceCommunityAllCommentOnArticleLogDto;
+import com.choongang.univ.residence.community.dto.ResidenceCommunityArticleIdAndUserNicknameOn1stBoardDto;
+import com.choongang.univ.residence.community.dto.ResidenceCommunityArticleIdAndUserNicknameOn2ndBoardDto;
+import com.choongang.univ.residence.community.dto.ResidenceCommunityArticleIdAndUserNicknameOn3rdBoardDto;
 import com.choongang.univ.residence.community.dto.ResidenceCommunityArticleOf1stBoardDto;
 import com.choongang.univ.residence.community.dto.ResidenceCommunityArticleOf2ndBoardDto;
 import com.choongang.univ.residence.community.dto.ResidenceCommunityArticleOf3rdBoardDto;
@@ -15,19 +18,47 @@ import com.choongang.univ.residence.community.dto.ResidenceCommunityBoardDto;
 import com.choongang.univ.residence.community.dto.ResidenceCommunityCommentOf1stBoardDto;
 import com.choongang.univ.residence.community.dto.ResidenceCommunityCommentOf2ndBoardDto;
 import com.choongang.univ.residence.community.dto.ResidenceCommunityCommentOf3rdBoardDto;
+import com.choongang.univ.residence.community.dto.ResidenceCommunityUserDto;
 
 @Mapper
 public interface ResidenceCommunitySqlMapper {
 
+    public int checkRegisterConditionForUnivId(int userId);
+    
+    public int checkUserIdForResidenceCommunity(int userId);
+    // 중복 입력 방지를 위한 카운트 체크
+
+    public void residenceCommunityUserInfoSettings
+    (@Param("userId") int userId, @Param("registerCondition") int registerCondition);
+    // registerCondition 은 VALUES 에 들어가는 세 번째 매개변수?? 인데, 기본값으로 1로 설정할 예정
+    // (회원 가입 설정 테스트를 위함)
+    // 중복 입력 방지 코드를 이중으로 걸어 놓았음
+
+    public void registerResidenceCommunityUserAndInsertUserInformation(ResidenceCommunityUserDto residenceCommunityUserDto);
+
+    public void activateResidenceCommunityMemberCondition(int userId);
+
     public int checkResidenceCommunityUser(int userId);
 
-    public int checkConditionForCommunityRegister(int userId);
+    public int checkConditionAboutCommunityRegister(int userId);
+
+    public ResidenceCommunityUserDto findUserInformationByUserId(int userId);
+
+    public void editUserInformationByUserId(ResidenceCommunityUserDto residenceCommunityUserDto);
 
     public int countsOfBoard();
 
     public ResidenceCommunityBoardDto findBoardInfo(int boardId);
 
     public List<ResidenceCommunityBoardDto> findAllBoardInfos();
+
+    public List<ResidenceCommunityArticleOf1stBoardDto> get1stBoardArticleListForMainPage();
+
+    public List<ResidenceCommunityArticleOf2ndBoardDto> get2ndBoardArticleListForMainPage();
+
+    public ResidenceCommunityArticleOf1stBoardDto get1stTopicCardArticle(int articleId); // 알고리즘 보완 후 구현 예정...
+
+    public ResidenceCommunityArticleOf1stBoardDto get2ndTopicCardArticle(int articleId); // 알고리즘 보완 후 구현 예정...
 
     public List<ResidenceCommunityArticleOf1stBoardDto> get1stBoardArticleListForPage
     (@Param("searchOption") String searchOption, @Param("searchWord") String searchWord,
@@ -61,6 +92,18 @@ public interface ResidenceCommunitySqlMapper {
     public ResidenceCommunityArticleOf2ndBoardDto getArticleFrom2ndBoardByArticleId(int articleId);
 
     public ResidenceCommunityArticleOf3rdBoardDto getArticleFrom3rdBoardByArticleId(int articleId);
+
+    public ResidenceCommunityArticleOf1stBoardDto getPreviousArticleOn1stBoardByArticleId(int articleId);
+
+    public ResidenceCommunityArticleOf1stBoardDto getNextArticleOn1stBoardByArticleId(int articleId);
+
+    public ResidenceCommunityArticleOf2ndBoardDto getPreviousArticleOn2ndBoardByArticleId(int articleId);
+
+    public ResidenceCommunityArticleOf2ndBoardDto getNextArticleOn2ndBoardByArticleId(int articleId);
+
+    public ResidenceCommunityArticleOf3rdBoardDto getPreviousArticleOn3rdBoardByArticleId(int articleId);
+
+    public ResidenceCommunityArticleOf3rdBoardDto getNextArticleOn3rdBoardByArticleId(int articleId);
 
     public void editArticleOn1stBoardByArticleId(ResidenceCommunityArticleOf1stBoardDto residenceCommunityArticleOf1stBoardDto);
 
@@ -123,6 +166,10 @@ public interface ResidenceCommunitySqlMapper {
     public void deleteCommentOnArticleOn2ndBoard(int commentId);
 
     public void deleteCommentOnArticleOn3rdBoard(int commentId);
+
+    public void deleteMyResidenceCommunityUserInformation(int residenceStudentId);
+
+    public void deactivateResidenceCommunityMemberCondition(int userId);
 
 }
 

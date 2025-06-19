@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 
 import com.choongang.univ.job.reserve.dto.JobBuildingDto;
 import com.choongang.univ.job.reserve.dto.JobCollegeDto;
+import com.choongang.univ.job.reserve.dto.JobLectureReserveDto;
 import com.choongang.univ.job.reserve.dto.JobRoomDto;
 import com.choongang.univ.job.reserve.dto.JobRoomImageDto;
 import com.choongang.univ.job.reserve.mapper.JobResereveAdminSqlMapper;
@@ -28,7 +29,7 @@ public class JobReserveAdminServiceImpl {
     @Autowired
     @Qualifier("fileRootPath")
     private String fileRootPath;    
-
+        /* 강의실 관련  */
         public int registerRoomAndGetId(JobRoomDto dto) {
             jobResereveAdminSqlMapper.insertRoom(dto); // insert + <selectKey>로 roomId 채움
             return dto.getId();     // @SelectKey로 채워진 PK 반환
@@ -94,5 +95,27 @@ public class JobReserveAdminServiceImpl {
         public JobRoomDto roomDtoService(int id){
             return jobResereveAdminSqlMapper.getRoomDto(id);
         }
+
+        public int getCollegeIdService(int id){
+            return jobResereveAdminSqlMapper.getCollegeId(id);
+        }
+
+        // 수정 정보등록
+        public void updateRoomDtoService(JobRoomDto jobRoomDto){
+            jobResereveAdminSqlMapper.updateRoomDto(jobRoomDto);
+        }
+
+        /*  예약 관련  */
+        
+        // 예약자 전체 가져오기
+        public List<JobLectureReserveDto> selectAllReservationService(){
+            return jobResereveAdminSqlMapper.selectAllReservation();
+        }
+
+        // 예약 취소
+        public void cancelReservationService(int id){
+            jobResereveAdminSqlMapper.cancelReservation(id);
+        }
+
 
 }

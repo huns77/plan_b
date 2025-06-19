@@ -36,6 +36,11 @@ public class ResidenceStudentController {
 
         model.addAttribute("student", student);
 
+        if (student != null) {
+            Map<String, Object> roomInfo = residenceStudentService.getLatestRoomInfo(student.getId());
+            model.addAttribute("roomInfo", roomInfo);
+        }
+
         return "residence/student/residenceStudentMyPage";
     }
 

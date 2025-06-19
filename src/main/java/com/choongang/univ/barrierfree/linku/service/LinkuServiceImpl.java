@@ -436,7 +436,7 @@ public class LinkuServiceImpl {
         return new ArrayList<>(); // 로그인 안된 경우
     }
 
-     // ✅ 핵심: dsStudentId 를 사용해야 함
+     //  핵심: dsStudentId 를 사용해야 함
      int dsStudentId = linkuStudentInfo.getDsStudentId();
 
 
