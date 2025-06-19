@@ -270,8 +270,12 @@ public class BarrierfreeRegisterServiceImpl {
     }
 
     // 학기 끝나고 매칭 상태 변경을 위함
-    public void updateMatchingBySemesterId(int id){
-        barrierfreeRegisterSqlMapper.changeMatchingBySemesterId(id);
+    public void updateMatchingBySemesterId(int semesterId){
+        barrierfreeRegisterSqlMapper.changeMatchingBySemesterId(semesterId);
+    }
+
+    public void updateHelperStatusBySemesterId(int semesterId){
+        barrierfreeRegisterSqlMapper.changeHelperStatusBySemesterId(semesterId);
     }
 
 

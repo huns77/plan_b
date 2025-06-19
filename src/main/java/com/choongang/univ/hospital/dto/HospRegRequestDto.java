@@ -4,9 +4,10 @@ import lombok.Data;
 
 @Data
 public class HospRegRequestDto {
-    private int stdId;
+    private String studentNo;
     private int docId;
     private String comment;
     private String name;
-    private int isEr;
+    private double temp;
+    private boolean isEr;
 }

@@ -11,6 +11,7 @@ import com.choongang.univ.internship.counsel.dto.InternshipChoiceCounselPlaceDto
 import com.choongang.univ.internship.counsel.dto.InternshipCounselChangeReasonDto;
 import com.choongang.univ.internship.counsel.dto.InternshipCounselPlaceDto;
 import com.choongang.univ.internship.counsel.dto.InternshipCounselPlaceImageDto;
+import com.choongang.univ.internship.counsel.dto.InternshipCounselReportDto;
 import com.choongang.univ.internship.counsel.dto.InternshipCounselResultDto;
 import com.choongang.univ.internship.counsel.dto.InternshipCounselReviewDto;
 import com.choongang.univ.internship.counsel.dto.InternshipCounselScheduleDto;
@@ -64,4 +65,6 @@ public void registerResult(@Param("counselId") int counselId , @Param("content")
 public void updateProcessComplete(int counselId);
 public InternshipCounselResultDto findCounselResultByCounselId(int counselId);
 public List<InternshipCounselReviewDto> reviewListByadministratorId(int administratorId);
+public void registerReport(InternshipCounselReportDto internshipCounselReportDto);
+public List<InternshipCounselReportDto> allReport();
 }

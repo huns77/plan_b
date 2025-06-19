@@ -7,6 +7,10 @@
     <title>관리자 페이지</title>
     <script src="/residence/manage/js/temp.js"></script>
     <script>
+        const urlParm = new URL(window.location.href).searchParams;
+        let currentPage = parseInt(urlParm.get("page") ?? "1");
+        let totalPages = 1;
+
         function getSearchParams() {
             const year = document.getElementById("selectYear").value;
             const term = document.getElementById("selectTerm").value;
@@ -19,15 +23,16 @@
             const birth = document.getElementById("inputBirth").value;
 
             return new URLSearchParams({
-                year,
-                term,
-                scheduleId,
-                roomTypeId,
-                status,
-                studentName,
-                gender,
-                phone,
-                birth
+                year: year,
+                term: term,
+                scheduleId: scheduleId,
+                roomTypeId: roomTypeId,
+                status: status,
+                studentName: studentName,
+                gender: gender,
+                phone: phone,
+                birth: birth,
+                page: currentPage
             });
         }
 
@@ -44,9 +49,11 @@
                 }
                 return response.json();
             }).then(json => {
-                renderCancelApplications(json.result);
+                totalPages = Math.max(1, json.result.totalPages);
+                renderCancelApplications(json.result.items);
+                renderPagination();
             }).catch(error => {
-                alert(error);
+                console.log(error);
             });
         }
 
@@ -83,6 +90,85 @@
             });
 
             updateCheckAllCheckboxState();
+        }
+
+        function renderPagination() {
+            const paginationContainer = document.getElementById("paginationContainer");
+            const paginationTemplateLi = document.querySelector("#paginationTemplate .page-item");
+            const paginationTemplateSpan = document.querySelector("#paginationTemplate .page-link-icon");
+            paginationContainer.innerHTML = "";
+
+            // Previous 버튼
+            const prevLi = paginationTemplateLi.cloneNode(true);
+            const prevLink = prevLi.querySelector(".page-link");
+
+            const prevSpan = paginationTemplateSpan.cloneNode(true);
+            prevSpan.textContent = "<";
+            prevLink.appendChild(prevSpan);
+
+            if (currentPage === 1) {
+                prevLi.classList.add("disabled");
+            } else {
+                prevLi.classList.remove("disabled");
+                prevLink.addEventListener("click", (e) => {
+                    e.preventDefault();
+                    currentPage--;
+                    fetchAndRenderCancelApplications();
+                });
+            }
+            paginationContainer.appendChild(prevLi);
+
+            // 페이지 번호 계산 (현재 페이지를 중심으로 최대 5개 표시)
+            const maxPagesToShow = 5; // 표시할 최대 페이지 수
+            let startPage = Math.max(1, currentPage - Math.floor(maxPagesToShow / 2));
+            let endPage = Math.min(totalPages, startPage + maxPagesToShow - 1);
+
+            // 끝 페이지가 totalPages에 못 미치고 시작 페이지를 당길 여유가 있을 때
+            if (endPage - startPage + 1 < maxPagesToShow && totalPages > maxPagesToShow) {
+                startPage = Math.max(1, totalPages - maxPagesToShow + 1);
+                endPage = totalPages;
+            }
+
+            // 페이지 번호 링크 생성
+            for (let i = startPage; i <= endPage; i++) {
+                const li = paginationTemplateLi.cloneNode(true);
+                const link = li.querySelector(".page-link");
+                link.textContent = i;
+
+                if (i === currentPage) {
+                    li.classList.add("active");
+                    link.setAttribute("aria-current", "page");
+                } else {
+                    li.classList.remove("active");
+                }
+
+                link.addEventListener("click", (e) => {
+                    e.preventDefault();
+                    currentPage = i;
+                    fetchAndRenderCancelApplications();
+                });
+                paginationContainer.appendChild(li);
+            }
+
+            // Next 버튼
+            const nextLi = paginationTemplateLi.cloneNode(true);
+            const nextLink = nextLi.querySelector(".page-link");
+
+            const nextSpan = paginationTemplateSpan.cloneNode(true);
+            nextSpan.textContent = ">";
+            nextLink.appendChild(nextSpan);
+
+            if (currentPage === totalPages) {
+                nextLi.classList.add("disabled");
+            } else {
+                nextLi.classList.remove("disabled");
+                nextLink.addEventListener("click", (e) => {
+                    e.preventDefault();
+                    currentPage++;
+                    fetchAndRenderCancelApplications();
+                });
+            }
+            paginationContainer.appendChild(nextLi);
         }
 
         function updateCheckAllCheckboxState() {
@@ -124,13 +210,14 @@
         function setupEventListeners() {
             document.addEventListener("change", (e) => {
                 if (e.target.matches("#selectYear, #selectTerm, #selectSchedule, #selectRoomType, #selectStatus, #selectGender")) {
+                    currentPage = 1;
                     fetchAndRenderCancelApplications();
                 }
             });
 
-            // TODO: debounce 필요함
             document.addEventListener("input", (e) => {
                 if (e.target.matches("#inputStudentName, #inputPhone, #inputBirth")) {
+                    currentPage = 1;
                     fetchAndRenderCancelApplications();
                 }
             });
@@ -143,6 +230,11 @@
                         status: "승인"
                     };
                 });
+
+                if (cancels.length === 0) {
+                    alert("처리할 항목을 선택해주세요.");
+                    return;
+                }
 
                 processApplicationCancels(cancels);
             });
@@ -273,6 +365,12 @@
                             <tbody></tbody>
                         </table>
                     </div>
+
+                    <nav aria-label="Page navigation" class="d-flex justify-content-center mt-3">
+                        <ul class="pagination" id="paginationContainer">
+                        </ul>
+                    </nav>
+
                 </div>
             </main>
         </div>
@@ -295,6 +393,13 @@
                 <td class="tdCreatedAt"></td>
             </tr>
         </table>
+    </div>
+
+    <div id="paginationTemplate" class="d-none">
+        <ul>
+            <li class="page-item"><a class="page-link" href="#"></a></li>
+        </ul>
+        <span class="page-link-icon" aria-hidden="true"></span>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"></script>
