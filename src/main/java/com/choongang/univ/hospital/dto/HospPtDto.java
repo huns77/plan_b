@@ -11,6 +11,7 @@ public class HospPtDto {
 //    private int regId;
     private boolean isEnter;
     private boolean isEr;
+    private boolean isCancel;
     private int docId;
     private int stdId;
     private double temp;
