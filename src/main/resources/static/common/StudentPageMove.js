@@ -24,7 +24,6 @@ const studentLoginBtnAction = function () {
         const currentPath = window.location.pathname;
         const redirectUrl = encodeURIComponent(currentPath + window.location.search);
 
-        console.log(`${loginPage}?redirectUrl=${redirectUrl}`);
 
         // 평생교육원 페이지라면 exRelationLoginPage, 아니면 studentLoginPage
         let loginPage = '/portal/studentLoginPage';

@@ -9,6 +9,7 @@ public class HospPtDetailDto {
     private int id;
     private boolean isEnter;
     private boolean isEr;
+    private boolean isCancel;
     private LocalDateTime createdAt;
     private int stdId;
     private int docId;
