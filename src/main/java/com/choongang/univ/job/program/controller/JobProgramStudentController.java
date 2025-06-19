@@ -12,8 +12,10 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import com.choongang.univ.job.program.dto.JobProgramApplyDto;
 import com.choongang.univ.job.program.dto.LoginStudentDto;
 import com.choongang.univ.job.program.service.JobProgramStudentServiceImpl;
+import com.choongang.univ.portal.dto.StudentDto;
 
 import jakarta.servlet.http.HttpSession;
 
@@ -116,16 +118,43 @@ public class JobProgramStudentController {
         model.addAttribute("gradeLevelNames", gradeLevelNames);
 
         Object loginUser = session.getAttribute("loginUser");
-        System.out.println("로그인 유저: " + loginUser); // ⭐ 실제 null인지 확인
+        System.out.println("로그인 유저: " + loginUser); // 실제 null인지 확인
 
         // 세션 사용자 객체를 직접 model에 담아주기
-        model.addAttribute("loginUser", session.getAttribute("loginUser"));
+        StudentDto loginUserDto = (StudentDto)session.getAttribute("loginUser");
+        if(loginUser != null) {
+            model.addAttribute("loginUser", session.getAttribute("loginUser"));
+        }
 
         System.out.println("프로그램 상세정보: " + program);
-
-        System.out.println("✅ 요청된 programId: " + programId);
-        System.out.println("✅ 조회된 program: " + program);
+        System.out.println("요청된 programId: " + programId);
+        System.out.println("조회된 program: " + program);
 
         return "job/program/student/showStudentProgramDetailPage";
     }
+
+
+
+
+    // 3. [학생] 프로그램 신청
+    // @RequestMapping("applyToProgramProcess")
+    // public String applyToProgramProcess(
+    //     @RequestParam("programId") int programId,
+    //     @RequestParam("studentId") int studentId,
+    //     @RequestParam("phone") String phone,
+    //     @RequestParam("email") String email,
+    //     @RequestParam(value = "agreedToPrivacy", required = false) String agreedToPrivacy
+    // ) {
+
+    //     JobProgramApplyDto jobProgramApplyDto = new JobProgramApplyDto();
+    //     jobProgramApplyDto.setProgramId(programId);
+    //     jobProgramApplyDto.setStudentId(studentId);
+    //     jobProgramApplyDto.setPhone(phone);
+    //     jobProgramApplyDto.setEmail(email);
+    //     jobProgramApplyDto.setAgreedToPrivacy("on".equals(agreedToPrivacy) ? "Y" : "N");
+
+    //     jobProgramStudentService.applyToProgram(jobProgramApplyDto);
+
+    //     return "redirect:/job/program/student/showStudentProgramDetailPage";
+    // }
 }

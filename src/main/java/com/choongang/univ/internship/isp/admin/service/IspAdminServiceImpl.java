@@ -96,7 +96,10 @@ public class IspAdminServiceImpl {
             IspApplicationDto ispApplicationDto = ispAdminSqlMapper.getApplicationDtoByApplicationId(application.getId());
             map.put("ispApplicationDto", ispApplicationDto);
 
-            DepartmentDto major = internshipSqlMapper.getStudentDepartmentByStudentId(studentDto.getId(), recruitId);
+            String major = internshipSqlMapper.getStudentDepartmentByStudentId(studentDto.getId(), recruitId);
+
+            
+
             map.put("major", major);
 
             list.add(map);
