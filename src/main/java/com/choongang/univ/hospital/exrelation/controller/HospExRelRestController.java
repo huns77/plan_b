@@ -1,8 +1,6 @@
 package com.choongang.univ.hospital.exrelation.controller;
 
-import com.choongang.univ.hospital.dto.HospPtDetailDto;
-import com.choongang.univ.hospital.dto.HospPtWithStudentDto;
-import com.choongang.univ.hospital.dto.HospResWithStudentDto;
+import com.choongang.univ.hospital.dto.*;
 import com.choongang.univ.hospital.exrelation.service.HospExRelService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -30,7 +28,7 @@ public class HospExRelRestController {
     public List<HospResWithStudentDto> showReservationList(
             @RequestParam(name = "date", defaultValue = "0", required = false) String date
     ) {
-        System.out.println("date = " + date);
+//        System.out.println("date = " + date);
 
         if (date.equals("0")) {
             LocalDate today = LocalDate.now();
@@ -40,6 +38,19 @@ public class HospExRelRestController {
 
         return hospExRelService.getReservationList(date);
     }
+
+    @GetMapping("/registerList")
+    public List<HospRegWithStudentDto> showRegisterList(
+            @RequestParam(name = "date", defaultValue = "0", required = false) String date
+    ) {
+        if (date.equals("0")) {
+            LocalDate today = LocalDate.now();
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+            date = today.format(formatter);
+        }
+        return hospExRelService.getRegisterList(date);
+    }
+
 
     @GetMapping("/waitingPTList")
     public List<HospPtWithStudentDto> showWaitingPTList() {
@@ -68,9 +79,16 @@ public class HospExRelRestController {
     }
 
     @PostMapping("/registerPatient")
-    public Map<String, Object> registerPatient() {
-
-        return Map.of();
+    public Map<String, Object> registerPatient(
+            @RequestBody HospRegRequestDto hospRegRequestDto
+    ) {
+        try {
+            hospExRelService.registerPatient(hospRegRequestDto);
+        } catch (NullPointerException error) {
+            log.warn(String.valueOf(error));
+            return Map.of("result", false);
+        }
+        return Map.of("result", true);
     }
 
 

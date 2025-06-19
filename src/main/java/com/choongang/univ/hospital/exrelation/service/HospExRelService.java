@@ -1,9 +1,6 @@
 package com.choongang.univ.hospital.exrelation.service;
 
-import com.choongang.univ.hospital.dto.HospPtDetailDto;
-import com.choongang.univ.hospital.dto.HospPtDto;
-import com.choongang.univ.hospital.dto.HospPtWithStudentDto;
-import com.choongang.univ.hospital.dto.HospResWithStudentDto;
+import com.choongang.univ.hospital.dto.*;
 
 import java.util.List;
 
@@ -18,6 +15,9 @@ public interface HospExRelService {
     List<HospPtDetailDto> getPersonalSequence(String dateString);
 
     List<HospResWithStudentDto> getReservationList(String dateString);
+    List<HospRegWithStudentDto> getRegisterList(String dateString);
+
+    void registerPatient(HospRegRequestDto hospRegRequestDto);
 
     void enteringPt(int ptId);
     void waitingPt(int ptId);

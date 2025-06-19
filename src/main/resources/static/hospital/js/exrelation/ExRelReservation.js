@@ -3,11 +3,66 @@ window.addEventListener('DOMContentLoaded', function () {
     initDatePicker();
 });
 
+const registerByDate = function (date) {
+    fetch(`/api/hosp/exrelation/registerList?date=${date}`)
+        .then(response => response.json())
+        .then(list => {
+            console.log(list);
+
+            const colRegisterListBox = document.getElementById("colRegisterListBox");
+            colRegisterListBox.innerHTML = '';
+
+            const spanTotalRegisterCount = document.getElementById('spanTotalRegisterCount');
+            spanTotalRegisterCount.innerText = list.length;
+
+            const spanRegisterCountDate = document.getElementById('spanRegisterCountDate');
+            spanRegisterCountDate.innerText = list.length + '건';
+
+            if (list.length > 0) {
+                const listCount = list.length;
+                let count = 1;
+
+                for (let register of list) {
+                    const rowEachRegister = document.querySelector("#template .rowEachRegister").cloneNode(true);
+
+                    const registerName = rowEachRegister.querySelector('.registerName');
+                    registerName.innerText = register['name'];
+
+                    const registerStdNo = rowEachRegister.querySelector('.registerStdNo');
+                    registerStdNo.innerText = '(' + register['studentNo'] + ')';
+
+                    const colRegisterTime = rowEachRegister.querySelector('.colRegisterTime');
+                    colRegisterTime.innerText = register['createdAt'].substring(11, 16);
+
+                    const colRegisterDoc = rowEachRegister.querySelector('.colRegisterDoc');
+                    colRegisterDoc.innerText = register['hospDocDto']['name'];
+
+                    const colRegisterComment = rowEachRegister.querySelector('.colRegisterComment');
+                    colRegisterComment.innerText = register['comment'];
+
+                    colRegisterListBox.appendChild(rowEachRegister);
+
+                    if (count < listCount) {
+                        // console.log(count + '-' + listCount);
+                        const rowBorder = document.querySelector('#template .rowBorder').cloneNode(true);
+                        colRegisterListBox.appendChild(rowBorder);
+                        count++;
+                    }
+                }
+
+            } else {
+                colRegisterListBox.style.textAlign = 'center';
+                colRegisterListBox.innerText = "해당일의 접수자가 없습니다";
+            }
+
+        });
+};
+
 const reservationByDate = function (date) {
     fetch(`/api/hosp/exrelation/reservationList?date=${date}`)
         .then(response => response.json())
         .then(list => {
-            console.log(list);
+            // console.log(list);
 
             const spanReservationCountDate = document.getElementById('spanReservationCountDate');
             spanReservationCountDate.innerText = list.length + '건';
@@ -167,15 +222,19 @@ const initDatePicker = function () {
     const picker = document.getElementById('datePicker');
     const ptStatusDate = document.getElementById('ptStatusDate');
     const spanReservationDate = document.getElementById('spanReservationDate');
+    const spanRegisterDate = document.getElementById('spanRegisterDate');
+
 
     // 기본값 오늘 날짜 세팅
     const today = new Date();
     picker.value = toInputValue(today);
     ptStatusDate.innerText = '(' + toDisplayText(today) + ')';
     spanReservationDate.innerText = '(' + toDisplayText(today) + ')';
+    spanRegisterDate.innerText = '(' + toDisplayText(today) + ')';
 
     personalSequence(toInputValue(today));
     reservationByDate(toInputValue(today));
+    registerByDate(toInputValue(today));
 
     // 사용자가 날짜 선택 시 화면 갱신
     picker.addEventListener('change', function () {
@@ -184,9 +243,12 @@ const initDatePicker = function () {
         const selected = new Date(yy, mm - 1, dd);
         // displayCol.innerText = toDisplayText(selected);
         ptStatusDate.innerText = '(' + toDisplayText(selected) + ')';
+        spanReservationDate.innerText = '(' + toDisplayText(selected) + ')';
+        spanRegisterDate.innerText = '(' + toDisplayText(selected) + ')';
 
         personalSequence(toInputValue(selected));
         reservationByDate(toInputValue(selected));
+        registerByDate(toInputValue(selected));
 
         // ⚡ 필요 시 AJAX 재호출:
         // fetch(`/api/...?date=${this.value}`)
