@@ -44,7 +44,9 @@ public class BarrierfreeRentalController {
 
 
         if (studentDto == null) {
-            return "redirect:/portal/studentLoginPage";
+            // return "redirect:/portal/studentLoginPage";
+            return "redirect:/portal/studentLoginPage?redirectUrl=/barrierFree/everyListForRental";
+
         }
 
         return "barrierFree/rental/everyListForRental";
@@ -78,6 +80,7 @@ public class BarrierfreeRentalController {
 
         if (studentDto == null) {
             return "redirect:/portal/studentLoginPage";
+            
         }
 
         Map<String, Object> equipment = barrierfreeRentalService.getDetailByEquipmentId(equipmentId);
