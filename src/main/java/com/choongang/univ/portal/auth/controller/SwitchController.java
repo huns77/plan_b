@@ -92,7 +92,7 @@ public class SwitchController {
 
     @RequestMapping("prof/job")
     public String jobProfPage() {
-        return "/job/jobProfPage";
+        return  "/job/jobProfPage";
     }
     @RequestMapping("prof/barrierFree")
     public String barrierFreeProfPage() {
