@@ -243,8 +243,15 @@ public class JobCareerCompanyController {
     @RequestMapping("companyApplicationListPage")
     public String companyApplicationListPage(
         Model model,
-        @ModelAttribute("exRelationLoginInfo") ExRelationDto exRelationLoginInfo
+        @ModelAttribute("exRelationLoginInfo") ExRelationDto exRelationLoginInfo,
+        HttpSession session
     ) {
+
+        ExRelationDto exRelationDto = (ExRelationDto) session.getAttribute("exRelationLoginInfo");
+        if (exRelationDto == null) {
+            return "redirect:/job/career/company/companyLoginPage"; // 로그인 페이지로 리디렉션
+        }
+
         // 테이블 = 지원 번호, 지원자 성명, 공고 제목, 생년월일, 접수일자, 희망연봉, 지원직무, 열람여부, 지원상태
         // 끌어올거 지원내역, 채용공고, 이력서, 채용공고 직무 중분류, 직무 중분류, 직무 대분류
         JobCareerExternalCompanyDto jobCareerExternalCompanyDto = jobCareerCompanyService.findExternalCompanyByRelationId(exRelationLoginInfo.getId());

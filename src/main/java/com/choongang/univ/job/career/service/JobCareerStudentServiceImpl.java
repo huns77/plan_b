@@ -1,7 +1,10 @@
 package com.choongang.univ.job.career.service;
 
+import java.sql.Date;
 import java.sql.Timestamp;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -48,7 +51,57 @@ public class JobCareerStudentServiceImpl {
 
     // 학생이 지원한 모든 내역 가져오기
     public List<Map<String,Object>> findApplicationByStudentId(int studentId) {
+        // List<Map<String, Object>> applicationList = jobCareerStudentMapper.findApplicationByStudentId(studentId);
+
+        // // 현재 날짜
+        // LocalDate currentDate = LocalDate.now();
+
+        // for (Map<String, Object> application : applicationList) {
+        //     // major_cate_name > middle_cate_name
+        //     String majorCateName = (String) application.get("major_cate_name");
+        //     application.put("middle_cate_name", majorCateName);
+
+        //     // is_read 값 변경 (Y -> 열람, N -> 미열람)
+        //     String isRead = (String) application.get("is_read");
+        //     if ("Y".equals(isRead)) {
+        //         application.put("is_read", "열람");
+        //     } else if ("N".equals(isRead)) {
+        //         application.put("is_read", "미열람");
+        //     }
+
+        //     // 공고 진행상태 (apply_deadline 비교)
+        //     String applyDeadline = (String) application.get("apply_deadline");
+        //     LocalDate deadline = LocalDate.parse(applyDeadline); // apply_deadline을 LocalDate로 변환
+        //     if (currentDate.isAfter(deadline)) {
+        //         application.put("recruitment_status", "마감");
+        //     } else {
+        //         String isEnd = (String) application.get("is_end");
+        //         if ("Y".equals(isEnd)) {
+        //             application.put("recruitment_status", "마감");
+        //         } else {
+        //             application.put("recruitment_status", "진행중");
+        //         }
+        //     }
+
+        //     // 서류합격여부 (is_resume_pass)
+        //     String applyResult = (String) application.get("apply_result");
+        //     if ("서류합격".equals(applyResult)) {
+        //         application.put("is_resume_pass", "서류합격");
+        //     } else if ("불합격".equals(applyResult)) {
+        //         application.put("is_resume_pass", "불합격");
+        //     } else if ("지원완료".equals(applyResult)) {
+        //         if (currentDate.isBefore(deadline)) {
+        //             application.put("is_resume_pass", "지원완료");
+        //         } else {
+        //             application.put("is_resume_pass", "불합격");
+        //         }
+        //     }
+        // }
+
+        // return applicationList;
+
         List<Map<String, Object>> applicationList = jobCareerStudentMapper.findApplicationByStudentId(studentId);
+        System.out.println(applicationList);
 
         // 현재 날짜
         LocalDate currentDate = LocalDate.now();
@@ -67,16 +120,38 @@ public class JobCareerStudentServiceImpl {
             }
 
             // 공고 진행상태 (apply_deadline 비교)
-            String applyDeadline = (String) application.get("apply_deadline");
-            LocalDate deadline = LocalDate.parse(applyDeadline); // apply_deadline을 LocalDate로 변환
-            if (currentDate.isAfter(deadline)) {
-                application.put("recruitment_status", "마감");
-            } else {
-                String isEnd = (String) application.get("is_end");
-                if ("Y".equals(isEnd)) {
+            Object applyDeadline = application.get("apply_deadline");
+            LocalDate deadline = null;
+
+            // apply_deadline이 String일 경우 처리
+            if (applyDeadline instanceof String) {
+                String applyDeadlineStr = (String) applyDeadline;
+                try {
+                    deadline = LocalDate.parse(applyDeadlineStr);  // apply_deadline을 LocalDate로 변환
+                } catch (Exception e) {
+                    System.err.println("Invalid date format for apply_deadline: " + applyDeadlineStr);
+                }
+            } else if (applyDeadline instanceof Date) {
+                // apply_deadline이 java.sql.Date일 경우 처리
+                Date sqlDate = (Date) applyDeadline;
+                deadline = sqlDate.toLocalDate();  // sqlDate를 LocalDate로 변환
+            } else if (applyDeadline instanceof Timestamp) {
+                // apply_deadline이 Timestamp일 경우 처리
+                Timestamp timestamp = (Timestamp) applyDeadline;
+                deadline = timestamp.toLocalDateTime().toLocalDate();  // Timestamp를 LocalDate로 변환
+            }
+
+            // deadline이 null이 아니면 공고 진행 상태 업데이트
+            if (deadline != null) {
+                if (currentDate.isAfter(deadline)) {
                     application.put("recruitment_status", "마감");
                 } else {
-                    application.put("recruitment_status", "진행중");
+                    String isEnd = (String) application.get("is_end");
+                    if ("Y".equals(isEnd)) {
+                        application.put("recruitment_status", "마감");
+                    } else {
+                        application.put("recruitment_status", "진행중");
+                    }
                 }
             }
 
@@ -86,14 +161,22 @@ public class JobCareerStudentServiceImpl {
                 application.put("is_resume_pass", "서류합격");
             } else if ("불합격".equals(applyResult)) {
                 application.put("is_resume_pass", "불합격");
-            } else if ("지원완료".equals(applyResult)) {
+            } else if ("지원완료".equals(applyResult) && deadline != null) {
                 if (currentDate.isBefore(deadline)) {
                     application.put("is_resume_pass", "지원완료");
                 } else {
                     application.put("is_resume_pass", "불합격");
                 }
             }
+
+            if (application.get("created_at") instanceof Timestamp) {
+                Timestamp timestamp = (Timestamp) application.get("created_at");
+                LocalDateTime createdAt = timestamp.toLocalDateTime();
+                String formattedCreatedAt = createdAt.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
+                application.put("created_at", formattedCreatedAt); // 날짜를 포맷팅된 문자열로 변경
+            }
         }
+        System.out.println(applicationList);
 
         return applicationList;
     }
@@ -181,6 +264,20 @@ public class JobCareerStudentServiceImpl {
     public void plusReadCount(int recruitmentId) {
         jobCareerStudentMapper.plusReadCount(recruitmentId);
     }
+
+    // 지원 삭제
+    public void cancleApply(int applicationId) {
+        jobCareerStudentMapper.cancleApply(applicationId);
+    }
+
+    // 학생이 지원해서 서류합격 됐는데 아직 확인 처리 안한 공고 목록 다 끌고 오기
+    public List<Map<String,Object>> findApplyPassDataByStudentId(int studentId) {
+        return jobCareerStudentMapper.findApplyPassDataByStudentId(studentId);
+    }
+    public void updateApplication(int applicationId) {
+        jobCareerStudentMapper.updateApplication(applicationId);
+    }
+
 
 
 
