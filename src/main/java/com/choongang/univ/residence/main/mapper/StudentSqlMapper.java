@@ -34,4 +34,7 @@ public interface StudentSqlMapper {
     public void createApplicationCancel(ResidenceApplicationCancelDto applicationCancel);
 
     public Map<String, Object> findRecentRoomAssignmentByStudentId(int studentId);
+
+    // 위의 메서드랑 목적이 사실상 비슷함 (임시)
+    public Map<String, Object> findLatestRoomInfoByStudentId(int studentId);
 }

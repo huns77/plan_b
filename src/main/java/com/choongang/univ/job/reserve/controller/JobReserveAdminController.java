@@ -26,7 +26,20 @@ public class JobReserveAdminController {
     @Autowired
     private JobReserveAdminServiceImpl jobReserveAdminService;
 
-    // 
+    @RequestMapping("reserveList")
+    public String reserveList(HttpSession session,Model model){
+        AdministrationDto administrationDto = (AdministrationDto) session.getAttribute("adminLoginInfo");
+        if(administrationDto != null){
+        List<JobCollegeDto>collegeList = jobReserveAdminService.getAllColleges();
+        model.addAttribute("collegeList", collegeList);
+            
+        return "job/reserve/admin/reserveList";
+        }
+        return "redirect:/portal/adminLoginPage";
+    }
+
+    
+
     @RequestMapping("roomList")
     public String roomList(Model model,HttpSession session){
         AdministrationDto administrationDto = (AdministrationDto) session.getAttribute("adminLoginInfo");
@@ -87,14 +100,27 @@ public class JobReserveAdminController {
     }
 
     @RequestMapping("updatePage")
-    public String updatePage(Model model,@RequestParam("id") int id ){ // roomId
+    public String updatePage(Model model,@RequestParam("roomId") int id ,HttpSession session){ // roomId
+
         // 강의실 Dto 가져오기
+        AdministrationDto administrationDto = (AdministrationDto) session.getAttribute("adminLoginInfo");
+        if(administrationDto != null){
+        List<JobCollegeDto>collegeList = jobReserveAdminService.getAllColleges();    
+        JobRoomDto jobRoomDto = jobReserveAdminService.roomDtoService(id);
+        int selectedCollegeId = jobReserveAdminService.getCollegeIdService(jobRoomDto.getBuildingId());
+        model.addAttribute("collegeList", collegeList);        
         model.addAttribute("JobRoomDto", jobReserveAdminService.roomDtoService(id)) ;
-        return "job/reserve/admin/updatePage";
+        model.addAttribute("collegeId", selectedCollegeId);
+        return "job/reserve/admin/updatePage";        
+        }
+        return "redirect:/portal/adminLoginPage";        
     }
 
     @RequestMapping("updateProcess")
     public String updateProcess(@ModelAttribute JobRoomDto jobRoomDto){
+        System.out.println(jobRoomDto.getBuildingId());
+        jobReserveAdminService.updateRoomDtoService(jobRoomDto);
+
         return "redirect:/job/reserve/admin/roomList";
     }
     
@@ -102,5 +128,15 @@ public class JobReserveAdminController {
     // 삭제시 예약은 취소처리되고 , 
     // 삭제로 인한 취소와 본인 취소를 구분지어 마이페이지 들어갈시에 분기 구분해서 정리
 
+    @RequestMapping("statistics")
+    public String statistics(HttpSession session, Model model){
+        AdministrationDto administrationDto = (AdministrationDto) session.getAttribute("adminLoginInfo");
+        if(administrationDto != null){
+            // 모델에 통계 기본적으로 뭐 가져올지 고려
+            // 
 
+        return "job/reserve/admin/statistics";              
+        }
+        return "redirect:/portal/adminLoginPage";        
+    }
 }
