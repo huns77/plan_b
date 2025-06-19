@@ -192,11 +192,10 @@ public class MentoringService {
         return mentoringSqlMapper.getOngoingMentoringList(mentoringInfoId);
     }
 
-    // 관리자_멘토 구하는 글목록 가져오기 
-    public List<Map<String,Object>> getMentorArticleListForAdmin(HttpSession session){
+    // 관리자_멘토 구하는 글목록 가져오기
+    public List<Map<String,Object>> getMentorArticleListForAdmin() {
 
         List<InternshipMentoringDto> articleList = mentoringSqlMapper.findMentorArticleList();
-
         List<Map<String,Object>> dataList = new ArrayList<>();
 
         for(InternshipMentoringDto article : articleList){
@@ -223,11 +222,10 @@ public class MentoringService {
         return dataList;
     }
 
-    // 관리자_멘티 구하는 글목록 가져오기 
-    public List<Map<String,Object>> getMenteeArticleListForAdmin(HttpSession session){
+    // 관리자_멘티 구하는 글목록 가져오기
+    public List<Map<String,Object>> getMenteeArticleListForAdmin() {
 
-        List<InternshipMentoringDto> articleList = mentoringSqlMapper.findMentorArticleList();
-
+        List<InternshipMentoringDto> articleList = mentoringSqlMapper.findMenteeArticleList();
         List<Map<String,Object>> dataList = new ArrayList<>();
 
         for(InternshipMentoringDto article : articleList){
@@ -243,14 +241,13 @@ public class MentoringService {
             if (thisStudent == null) continue;  
 
             Map<String, Object> map = new HashMap<>();  
-
+            
             map.put("article", article);
             map.put("info", info);
             map.put("thisStudent", thisStudent);
 
             dataList.add(map);
         }
-
         return dataList;
     }
 
