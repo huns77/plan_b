@@ -47,6 +47,8 @@ public class ResidenceCommunityController {
         List<ResidenceCommunityBoardDto> residenceCommunityBoardDtoList = new ArrayList<>();
         List<ResidenceCommunityArticleOf1stBoardDto> residenceCommunityArticleOf1stBoardDtoListForMainPage = new ArrayList<>();
         List<ResidenceCommunityArticleOf2ndBoardDto> residenceCommunityArticleOf2ndBoardDtoListForMainPage = new ArrayList<>();
+        List<Map<String, Object>> residenceCommunity1stTopicCardArticleMapListAndInfoForMainPage = new ArrayList<>();
+        List<Map<String, Object>> residenceCommunity2ndTopicCardArticleMapListAndInfoForMainPage = new ArrayList<>();
 
         if (session != null) {
 
@@ -90,6 +92,8 @@ public class ResidenceCommunityController {
 
         residenceCommunityArticleOf1stBoardDtoListForMainPage = residenceCommunityService.get1stBoardArticleListForMainPage();
         residenceCommunityArticleOf2ndBoardDtoListForMainPage = residenceCommunityService.get2ndBoardArticleListForMainPage();
+        residenceCommunity1stTopicCardArticleMapListAndInfoForMainPage = residenceCommunityService.get1stTopicCardArticleListAndInfoForMainPage();
+        residenceCommunity2ndTopicCardArticleMapListAndInfoForMainPage = residenceCommunityService.get2ndTopicCardArticleListAndInfoForMainPage();
 
         model.addAttribute("accessPermitted", accessPermitted);
         model.addAttribute("registerPermitted", registerPermitted);
@@ -97,6 +101,8 @@ public class ResidenceCommunityController {
         model.addAttribute("residenceCommunityBoardDtoList", residenceCommunityBoardDtoList);
         model.addAttribute("residenceCommunityArticleOf1stBoardDtoListForMainPage", residenceCommunityArticleOf1stBoardDtoListForMainPage);
         model.addAttribute("residenceCommunityArticleOf2ndBoardDtoListForMainPage", residenceCommunityArticleOf2ndBoardDtoListForMainPage);
+        model.addAttribute("residenceCommunity1stTopicCardArticleMapListAndInfoForMainPage", residenceCommunity1stTopicCardArticleMapListAndInfoForMainPage);
+        model.addAttribute("residenceCommunity2ndTopicCardArticleMapListAndInfoForMainPage", residenceCommunity2ndTopicCardArticleMapListAndInfoForMainPage);
 
         return "residence/community/residenceCommunityMainPage";
 
@@ -232,6 +238,8 @@ public class ResidenceCommunityController {
         int boardCount = 0;
         ResidenceCommunityBoardDto residenceCommunityBoardDto = new ResidenceCommunityBoardDto();
         List<ResidenceCommunityBoardDto> residenceCommunityBoardDtoList = new ArrayList<>();
+        List<Map<String, Object>> residenceCommunity1stTopicCardArticleMapListAndInfoForMainPage = new ArrayList<>();
+        List<Map<String, Object>> residenceCommunity2ndTopicCardArticleMapListAndInfoForMainPage = new ArrayList<>();
         int totalArticleCountForBoard = 0;
 
         if (boardId == 1) {
@@ -356,6 +364,9 @@ public class ResidenceCommunityController {
 
         }
 
+        residenceCommunity1stTopicCardArticleMapListAndInfoForMainPage = residenceCommunityService.get1stTopicCardArticleListAndInfoForMainPage();
+        residenceCommunity2ndTopicCardArticleMapListAndInfoForMainPage = residenceCommunityService.get2ndTopicCardArticleListAndInfoForMainPage();
+
         model.addAttribute("accessPermitted", accessPermitted);
         model.addAttribute("registerPermitted", registerPermitted);
         model.addAttribute("boardCount", boardCount);
@@ -368,10 +379,11 @@ public class ResidenceCommunityController {
         model.addAttribute("searchQuery", searchQuery);
         model.addAttribute("searchOption", searchOption);
         model.addAttribute("searchWord", searchWord);
-
         model.addAttribute("currentPage", currentPage);
         model.addAttribute("articleCountForPage", articleCountForPage);
         model.addAttribute("boardId", boardId);
+        model.addAttribute("residenceCommunity1stTopicCardArticleMapListAndInfoForMainPage", residenceCommunity1stTopicCardArticleMapListAndInfoForMainPage);
+        model.addAttribute("residenceCommunity2ndTopicCardArticleMapListAndInfoForMainPage", residenceCommunity2ndTopicCardArticleMapListAndInfoForMainPage);
 
         return "residence/community/residenceCommunityBoardPage";
 
@@ -499,6 +511,8 @@ public class ResidenceCommunityController {
         int boardCount = 0;
         ResidenceCommunityBoardDto residenceCommunityBoardDto = new ResidenceCommunityBoardDto();
         List<ResidenceCommunityBoardDto> residenceCommunityBoardDtoList = new ArrayList<>();
+        List<Map<String, Object>> residenceCommunity1stTopicCardArticleMapListAndInfoForMainPage = new ArrayList<>();
+        List<Map<String, Object>> residenceCommunity2ndTopicCardArticleMapListAndInfoForMainPage = new ArrayList<>();
         String searchQuery = "";
 
         if (session != null) {
@@ -620,6 +634,9 @@ public class ResidenceCommunityController {
 
         }
 
+        residenceCommunity1stTopicCardArticleMapListAndInfoForMainPage = residenceCommunityService.get1stTopicCardArticleListAndInfoForMainPage();
+        residenceCommunity2ndTopicCardArticleMapListAndInfoForMainPage = residenceCommunityService.get2ndTopicCardArticleListAndInfoForMainPage();
+
         model.addAttribute("accessPermitted", accessPermitted);
         model.addAttribute("registerPermitted", registerPermitted);
         model.addAttribute("residenceCommunityUserId", residenceCommunityUserId);
@@ -629,11 +646,12 @@ public class ResidenceCommunityController {
         model.addAttribute("searchQuery", searchQuery);
         model.addAttribute("searchOption", searchOption);
         model.addAttribute("searchWord", searchWord);
-        
         model.addAttribute("currentPage", currentPage);
         model.addAttribute("articleCountForPage", articleCountForPage);
         model.addAttribute("boardId", boardId);
         model.addAttribute("articleId", articleId);
+        model.addAttribute("residenceCommunity1stTopicCardArticleMapListAndInfoForMainPage", residenceCommunity1stTopicCardArticleMapListAndInfoForMainPage);
+        model.addAttribute("residenceCommunity2ndTopicCardArticleMapListAndInfoForMainPage", residenceCommunity2ndTopicCardArticleMapListAndInfoForMainPage);
 
         return "residence/community/residenceCommunityArticlePage";
 
