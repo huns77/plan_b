@@ -37,16 +37,35 @@ const registerPt = function () {
     const patientStdNo = document.getElementById('patientStdNo');
     const patientComment = document.getElementById('patientComment');
     const patientIsEr = document.getElementById('patientIsEr');
+    const patientTemp = document.getElementById('patientTemp');
 
     const patient = {};
     patient['name'] = patientName.value;
-    patient['stdId'] = patientStdNo.value;
+    patient['studentNo'] = patientStdNo.value;
     patient['comment'] = patientComment.value;
     patient['docId'] = 1;
     patient['isEr'] = patientIsEr.value;
+    patient['temp'] = patientTemp.value;
 
     console.log(patient);
-};
+    fetch(`/api/hosp/exrelation/registerPatient`, {
+        method: `post`,
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(patient)
+    }).then(response => response.json())
+        .then(json => {
+            console.log(json);
+            if (json['result']) {
+                hideModal();
+                location.reload();
+            } else {
+                alert("학번과 이름을 정확히 입력해주세요");
+            }
+        });
+
+}
 
 const registerBtnAction = function () {
     const registerBtn = document.getElementById('registerBtn');
@@ -61,6 +80,12 @@ const popupModal = function () {
     const modalEl = document.getElementById('modalRegisterPt');
     const modalRegisterPt = bootstrap.Modal.getOrCreateInstance(modalEl, {});
     modalRegisterPt.show();
+}
+
+const hideModal = function () {
+    const modalEl = document.getElementById('modalRegisterPt');
+    const modalRegisterPt = bootstrap.Modal.getOrCreateInstance(modalEl, {});
+    modalRegisterPt.hide();
 }
 
 
