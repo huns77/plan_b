@@ -133,6 +133,10 @@ public class BarrierfreeRegisterController {
         if (studentLoginInfo != null) {
             BfRegisterDisabilityStudentDto disabilityStudentDto  = barrierfreeRegisterService.getDisabilityStudentByFindStdId(studentLoginInfo.getId());
             model.addAttribute("disabilityStudentDto", disabilityStudentDto);
+
+                if (disabilityStudentDto != null) {
+                    model.addAttribute("defense", true);
+                }
         } else {
             return "redirect:/portal/studentLoginPage?redirectUrl=/barrierFree/register/barrierFreeRegisterDsPage";
         }
