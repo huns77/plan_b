@@ -188,7 +188,71 @@ public class MentoringService {
         mentoringSqlMapper.deleteOtherRequestsForMentoring(mentoringId, matchingId);
     }
 
-    public List<Map<String, Object>> getOngoingMentoringList(int mentoringInfoId) {
-    return mentoringSqlMapper.getOngoingMentoringList(mentoringInfoId);
-}
+        public List<Map<String, Object>> getOngoingMentoringList(int mentoringInfoId) {
+        return mentoringSqlMapper.getOngoingMentoringList(mentoringInfoId);
+    }
+
+    // 관리자_멘토 구하는 글목록 가져오기 
+    public List<Map<String,Object>> getMentorArticleListForAdmin(HttpSession session){
+
+        List<InternshipMentoringDto> articleList = mentoringSqlMapper.findMentorArticleList();
+
+        List<Map<String,Object>> dataList = new ArrayList<>();
+
+        for(InternshipMentoringDto article : articleList){
+
+            if ("mentor".equals(article.getWriterType())) {
+                continue;
+            }
+
+            InternshipMentoringInfoDto info = mentoringSqlMapper.findMentoringInfoById(article.getMentoringInfoId());
+            if (info == null) continue;
+
+            StudentDto thisStudent = mentoringSqlMapper.findStudentDtoById(info.getStudentId());
+            if (thisStudent == null) continue;  
+
+            Map<String, Object> map = new HashMap<>();  
+
+            map.put("article", article);
+            map.put("info", info);
+            map.put("thisStudent", thisStudent);
+
+            dataList.add(map);
+        }
+
+        return dataList;
+    }
+
+    // 관리자_멘티 구하는 글목록 가져오기 
+    public List<Map<String,Object>> getMenteeArticleListForAdmin(HttpSession session){
+
+        List<InternshipMentoringDto> articleList = mentoringSqlMapper.findMentorArticleList();
+
+        List<Map<String,Object>> dataList = new ArrayList<>();
+
+        for(InternshipMentoringDto article : articleList){
+
+            if ("mentee".equals(article.getWriterType())) {
+                continue;
+            }
+
+            InternshipMentoringInfoDto info = mentoringSqlMapper.findMentoringInfoById(article.getMentoringInfoId());
+            if (info == null) continue;
+
+            StudentDto thisStudent = mentoringSqlMapper.findStudentDtoById(info.getStudentId());
+            if (thisStudent == null) continue;  
+
+            Map<String, Object> map = new HashMap<>();  
+
+            map.put("article", article);
+            map.put("info", info);
+            map.put("thisStudent", thisStudent);
+
+            dataList.add(map);
+        }
+
+        return dataList;
+    }
+
+
 }
