@@ -330,7 +330,7 @@ public class MemberAuthRestController {
             session.setAttribute("kakaoLogin", true);
 
             // ✅ 최종 페이지로 리다이렉트
-            URI redirectUri = URI.create("/portal/mainPage");
+            URI redirectUri = URI.create("/");
             return ResponseEntity.status(HttpStatus.FOUND)
                     .location(redirectUri)
                     .build();

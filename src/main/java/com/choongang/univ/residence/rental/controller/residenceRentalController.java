@@ -63,7 +63,8 @@ public class residenceRentalController {
             rentalItemDetailedCategoryDTO.setName(middleCategory);
 
             rentalService.saveMiddleCategory(rentalItemDetailedCategoryDTO);
-            rentalItemDTO.setDetailedCategoryId(rentalItemDetailedCategoryDTO.getCategoryId());
+
+            rentalItemDTO.setDetailedCategoryId(rentalItemDetailedCategoryDTO.getId()); // useGeneratedKeys="true" keyProperty="id" 해서 바로 사용 가능!
         }else{
             rentalItemDTO.setDetailedCategoryId(middleCategoryId);
         }

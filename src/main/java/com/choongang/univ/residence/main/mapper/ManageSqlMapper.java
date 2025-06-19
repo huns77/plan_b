@@ -107,6 +107,8 @@ public interface ManageSqlMapper {
 
     public void createResidenceStudent(int paymentHistoryId);
 
+    public int countAllApplicationCancels(ResidenceApplicationCancelSearchDto searchDto);
+
     public List<Map<String, Object>> findAllApplicationCancels(
             ResidenceApplicationCancelSearchDto searchDto);
 

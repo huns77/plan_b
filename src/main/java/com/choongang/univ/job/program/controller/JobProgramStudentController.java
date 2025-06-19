@@ -121,6 +121,7 @@ public class JobProgramStudentController {
         System.out.println("로그인 유저: " + loginUser); // 실제 null인지 확인
 
         // 세션 사용자 객체를 직접 model에 담아주기
+        // 여기 고치자
         StudentDto loginUserDto = (StudentDto)session.getAttribute("loginUser");
         if(loginUser != null) {
             model.addAttribute("loginUser", session.getAttribute("loginUser"));
