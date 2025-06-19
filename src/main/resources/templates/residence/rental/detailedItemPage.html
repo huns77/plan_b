@@ -105,19 +105,26 @@
                 fetch(`/api/residence/student/rental/imageInfo?itemId=${itemId}`)
                     .then(res => res.json())
                     .then(imgList => {
+                        console.log("imgList:", imgList);  // ← 이거 추가
                         const imgContainer = document.getElementById("imageGalleryContainer");
                         imgContainer.innerHTML = ""; // 초기화
 
-                        imgList.forEach(imgUrl => {
-                            const imgElem = document.createElement("img");
-                            imgElem.src = `/upload/${imgUrl}`;  // << 여기도 /upload/ 붙이기
-                            imgElem.style.width = "800px";
-                            imgElem.style.height = "800px";
-                            imgElem.style.objectFit = "cover";
-                            imgElem.style.margin = "10px";
-                            imgElem.style.border = "1px solid #ddd";
-                            imgContainer.appendChild(imgElem);
-                        });
+                        if (Array.isArray(imgList)) {
+        imgList.forEach(imgUrl => {
+            const imgElem = document.createElement("img");
+            imgElem.src = imgUrl.startsWith("/upload/")
+                ? imgUrl
+                : `/uploadFiles/${imgUrl}`;
+            imgElem.style.width = "800px";
+            imgElem.style.height = "800px";
+            imgElem.style.objectFit = "cover";
+            imgElem.style.margin = "10px";
+            imgElem.style.border = "1px solid #ddd";
+            imgContainer.appendChild(imgElem);
+        });
+    } else {
+        console.warn("imgList is not an array:", imgList);
+    }
                     });
             })
     }
