@@ -15,6 +15,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import com.choongang.univ.barrierfree.linku.dto.LinkuFileArticleDto;
 import com.choongang.univ.barrierfree.linku.service.LinkuServiceImpl;
@@ -58,9 +59,21 @@ public class PictureController {
 
 
     @RequestMapping("/barrierFree/linku/picturePage")
-    public String picturePage(Model model) {
-        List<LinkuFileArticleDto> pictureList = linkuService.getAllLinkuPictures();
+    public String picturePage(Model model, 
+        @RequestParam(value = "page", required = false, defaultValue = "1") int page) {
+
+            int pageSize = 10;
+            int offset = (page - 1) * pageSize;
+
+        List<LinkuFileArticleDto> pictureList = linkuService.getLinkuPicturesByPaging(offset, pageSize);
+        int totalPictures = linkuService.getTotalLinkuPicturesCount();
+        int totalPages = (int) Math.ceil((double) totalPictures / pageSize); 
+        
+        if (totalPages == 0) totalPages = 1;
+
         model.addAttribute("pictureList", pictureList);
+        model.addAttribute("currentPage", page);
+        model.addAttribute("totalPage", totalPages);
         return "barrierFree/linku/picturePage";
     }
 

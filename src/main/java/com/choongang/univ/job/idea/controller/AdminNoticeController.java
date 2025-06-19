@@ -15,7 +15,7 @@ import com.choongang.univ.portal.dto.AdministrationDto;
 
 import jakarta.servlet.http.HttpSession;
 
-@RequestMapping("/admin/job")
+@RequestMapping("admin/job")
 @Controller
 public class AdminNoticeController {
 
@@ -29,11 +29,11 @@ public class AdminNoticeController {
     }
 
     // ✅ 공지사항 목록 조회
-    @RequestMapping("/notice/list")
+    @RequestMapping("noticeList")
     public String noticeList(Model model) {
         List<AdminNoticeDto> noticeList = adminNoticeService.selectNoticeList();
         model.addAttribute("noticeList", noticeList);
-        return "/admin/job/noticeList";
+        return "job/idea/adminPage/noticeList"; // template 경로 ()
     }
 
     // ✅ 공지사항 상세 조회
@@ -41,13 +41,13 @@ public class AdminNoticeController {
     public String noticeDetail(@RequestParam("noticeId") int noticeId, Model model) {
         AdminNoticeDto notice = adminNoticeService.selectNoticeById(noticeId);
         model.addAttribute("notice", notice);
-        return "/admin/job/noticeDetail";
+        return "job/idea/adminPage/noticeDetail";
     }
 
     // ✅ 공지사항 작성 페이지 이동
     @RequestMapping("/notice/write")
     public String noticeWritePage() {
-        return "/admin/job/noticeWrite";
+        return "job/idea/adminPage/noticeWrite";
     }
 
     // ✅ 공지사항 등록 처리
@@ -59,7 +59,7 @@ public class AdminNoticeController {
             return "redirect:/portal/adminLoginPage?redirectUrl=/admin/job/notice/write";
         }
         adminNoticeService.insertNotice(adminNoticeDto);
-        return "redirect:/admin/job/notice/list";
+        return "redirect:/admin/job/noticeList";
     }
 
     // ✅ 공지사항 수정 페이지 이동
@@ -67,7 +67,7 @@ public class AdminNoticeController {
     public String noticeEditPage(@RequestParam("noticeId") int noticeId, Model model) {
         AdminNoticeDto notice = adminNoticeService.selectNoticeById(noticeId);
         model.addAttribute("notice", notice);
-        return "/admin/job/noticeEdit";
+        return "job/idea/adminPage/noticeEdit";
     }
 
     // ✅ 공지사항 수정 처리
@@ -81,6 +81,6 @@ public class AdminNoticeController {
     @RequestMapping("/notice/delete")
     public String deleteNotice(@RequestParam("noticeId") int noticeId) {
         adminNoticeService.deleteNotice(noticeId);
-        return "redirect:/admin/job/notice/list";
-    }
+        return "redirect:/admin/job/noticeList";
 }
+}   

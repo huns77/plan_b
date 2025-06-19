@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import com.choongang.univ.barrierfree.consult.dto.CounselorDto;
 import com.choongang.univ.barrierfree.consult.dto.ReservationDto;
 import com.choongang.univ.barrierfree.consult.service.consultServiceImpl;
 import com.choongang.univ.barrierfree.consult.service.consultStudentServiceImpl;
@@ -35,11 +36,41 @@ public class ConsultController {
         return "barrierFree/consult/student/counselorListpage";
     }
 
+    // @RequestMapping("counselorDetailPage")
+    // public String counselorDetailPage(Model model,
+    // @RequestParam("id") int id
+    // // @RequestParam("counselorId") int counselorId
+    // ) {
+    // Map<String, Object> counselorData = consultStudentService.getCounselor(id);
+    // // List<Map<String, Object>> reviews =
+    // consultService.getReviewsByCounselor(counselorId);
+
+    // model.addAttribute("counselorData", counselorData);
+    // // model.addAttribute("reviews", reviews);
+
+    // return "barrierFree/consult/student/counselorDetailPage";
+    // }
     @RequestMapping("counselorDetailPage")
     public String counselorDetailPage(Model model, @RequestParam("id") int id) {
+        // 상담사 정보 가져오기
         Map<String, Object> counselorData = consultStudentService.getCounselor(id);
 
+        // 상담사 ID
+        CounselorDto counselorDto = (CounselorDto) counselorData.get("counselorDto");
+        int counselorId = counselorDto.getId();
+
+        // Map 형태로 리뷰 리스트 받기 (MyBatis 쿼리 결과 그대로)
+        List<Map<String, Object>> reviewList = consultService.getReviewsByCounselor(counselorId);
+        for (Map<String, Object> review : reviewList) {
+            System.out.println("student_name: " + review.get("student_name"));
+            System.out.println("counselor_rating: " + review.get("counselor_rating"));
+            System.out.println("content: " + review.get("content"));
+            System.out.println("counseling_date: " + review.get("counseling_date") + " | type: "
+                    + review.get("counseling_date").getClass());
+        }
         model.addAttribute("counselorData", counselorData);
+        model.addAttribute("reviewList", reviewList);
+
         return "barrierFree/consult/student/counselorDetailPage";
     }
 
@@ -78,7 +109,7 @@ public class ConsultController {
     public String reservationStatusPage(HttpSession session, Model model) {
         BfRegisterDisabilityStudentDto studentDto = (BfRegisterDisabilityStudentDto) session
                 .getAttribute("bfRegisterDisabilityStudentDto");
-
+        
         if (studentDto == null) {
             return "redirect:/portal/studentLoginPage";
         }
@@ -89,7 +120,7 @@ public class ConsultController {
 
         model.addAttribute("reservationList", reservationList); // 키 이름도 맞게 바꾸기
         System.out.println(reservationList);
-
+        System.out.println("불러온 예약 개수: " + reservationList.size());
         return "barrierFree/consult/student/reservationStatusPage";
     }
 

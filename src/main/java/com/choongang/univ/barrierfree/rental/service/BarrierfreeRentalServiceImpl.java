@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+import org.apache.ibatis.annotations.Param;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
@@ -65,7 +66,7 @@ public class BarrierfreeRentalServiceImpl {
                 e.printStackTrace();
             }
 
-            return fileName;
+            return "equipment/" + categoryId + "/" + fileName;
         
     }
 
@@ -123,8 +124,13 @@ public class BarrierfreeRentalServiceImpl {
         barrierfreeRentalSqlMapper.insertEquiupment(params);
     }
 
+    // 사진 업데이트
+    public void updateEquipmentPhoto(int equipmentId, String photo){
+        barrierfreeRentalSqlMapper.updatePhoto(equipmentId, photo);
+    }
+
     // 기기 번호별로 상세 내역 보기
-    public List<Map<String, Object>> getDetailByEquipmentId(int equipmentId) {
+    public Map<String, Object> getDetailByEquipmentId(int equipmentId) {
         return barrierfreeRentalSqlMapper.findDetailByEquipmentId(equipmentId);
     }
 

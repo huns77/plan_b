@@ -12,7 +12,7 @@
 </head>
 <body>
 
-<div class="container-fluid d-flex flex-column min-vh-100" style="padding:0;">
+<div class="container-fluid d-flex flex-column min-vh-100" style="padding:0; width : 1440px;">
     <div class="row gx-0">
         <div class="col-12">
             <!-- topbar 사용 -->
@@ -23,39 +23,78 @@
     <div th:if = "${session.studentLoginInfo != null && accessPermitted == 1}">
 
         생활관 커뮤니티의 본인 정보를 수정할 수 있는 페이지입니다. 
+        <br>
         (임시 페이지이며, 여유 시 별도의 창 띄우기 혹은 모달 창으로 보여줍니다.)
-
-        <br><br><br>
-
-        [[ 내 정보 관리 ]]
-
-        <br><br>
-
-        * 프로필 정보 수정하기
-
-        <br><br>
-
-        (프로필 사진 : )
-
-        <br><br>
-
-        닉네임 : (닉네임)
-
         <br>
-
-        소개말 :
-
-        <br>
-
-        (저장 버튼)
+        * 본인의 회원 정보만 수정할 수 있습니다.
 
         <br><br>
 
-        [[ 커뮤니티 가입 상태 설정 ]]
+        <div th:if = "${session.studentLoginInfo.id} == ${residenceCommunityUserDto.residenceStudentId}">
 
-        <br><br>
+            <br><br><br>
 
-        기숙사 커뮤니티 회원 탈퇴하기 (3차 내용 적용 시 모달 창 등 재확인 절차 구현 예정)
+            &#91;&#91; 내 정보 관리 &#93;&#93;
+
+            <br><br>
+
+            * 프로필 정보 수정하기
+
+            <br><br>
+
+            <form th:action = "|/residence/community/editMyProfileProcess|" method = "post">
+
+                (프로필 사진 : )
+
+                <br>
+                profileImage????????
+                <br><br>
+
+                <input type = "hidden" name = "residenceStudentId" th:value = "${residenceCommunityUserDto.residenceStudentId}">
+
+                닉네임 : 
+                
+                <br>
+                <input name = "nickname" type = "text" th:value = ${residenceCommunityUserDto.nickname}>
+                <br>
+
+                소개말 :
+
+                <br>
+                <textarea name = "profileIntroduction" th:text = "${residenceCommunityUserDto.profileIntroduction}"></textarea>
+                <br>
+
+                <input type = "submit" value = "내 정보 수정">
+
+            </form>
+
+            <form th:action = "|/residence/community/mainPage|">
+
+                <input type = "submit" value = "취소">
+
+            </form>
+
+            <br><br>
+
+            &#91;&#91; 커뮤니티 가입 상태 설정 &#93;&#93;
+
+            <br><br>
+
+            생활관 커뮤니티 회원 탈퇴하기 (3차 내용 적용 시 모달 창 등 재확인 절차 구현 예정)
+
+            <br>
+
+            <form th:action = "|/residence/community/withdrawMyResidenceCommunityUserStatusProcess|" method = "post">
+
+                <input type = "hidden" name = "residenceStudentId" th:value = "${residenceCommunityUserDto.residenceStudentId}">
+
+                <input type = "submit" value = "생활관 커뮤니티 회원 탈퇴">
+
+            </form>
+
+            <br>
+
+        </div>
 
     </div>
 

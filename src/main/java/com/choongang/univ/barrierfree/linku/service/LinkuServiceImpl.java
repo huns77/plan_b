@@ -436,7 +436,7 @@ public class LinkuServiceImpl {
         return new ArrayList<>(); // 로그인 안된 경우
     }
 
-     // ✅ 핵심: dsStudentId 를 사용해야 함
+     //  핵심: dsStudentId 를 사용해야 함
      int dsStudentId = linkuStudentInfo.getDsStudentId();
 
 
@@ -464,8 +464,14 @@ public class LinkuServiceImpl {
     public List<LinkuFileArticleDto> getAllLinkuPictures() {
         return linkuSqlMapper.selectAllLinkuPictures();
     }
-    
 
+    public int getTotalLinkuPicturesCount() {
+        return linkuSqlMapper.getTotalLinkuPicturesCount();
+    }
+
+    public List<LinkuFileArticleDto> getLinkuPicturesByPaging(int offset, int pageSize) {
+        return linkuSqlMapper.selectLinkuPicturesByPaging(offset, pageSize);
+    }
 
 }
 

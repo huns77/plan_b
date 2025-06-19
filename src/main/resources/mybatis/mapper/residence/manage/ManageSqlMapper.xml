@@ -9,7 +9,9 @@
         insert into residence_building (administrator_id, name, address, ground_floors, basement_floors)
         values (#{administratorId}, #{name}, #{address}, #{groundFloors}, #{basementFloors})
     </insert>
-
+<select id="findArticleByCategoryId">
+        select * from residence_article where category_id = #{categoryId}
+    </select>
     <insert id="createBuildingImage">
         insert into residence_building_image (building_id, image_loc)
         values (#{buildingId}, #{imageLoc})
@@ -83,6 +85,11 @@
     <insert id="createRoomRecruit">
         insert into residence_room_recruit (room_type_id, application_schedule_id, capacity, gender, fee)
         values (#{roomTypeId}, #{applicationScheduleId}, #{capacity}, #{gender}, #{fee});
+    </insert>
+
+    <insert id="createArticle">
+    INSERT INTO residence_article (category_id, content, created_at)
+    VALUES (#{categoryId}, #{content}, #{createdAt});
     </insert>
 
     <select id="findAllRoomRecruits">
@@ -235,6 +242,8 @@
              inner join residence_room_type rrt on rrr.room_type_id = rrt.id
              inner join residence_room rr on rr.room_type_id = rrt.id
              left join residence_room_assignment rra on rra.room_id = rr.id
+                           and rra.application_id in (select ra.id from residence_application ra
+                                                      where ra.room_recruit_id = rrr.id)
              left join residence_application ra on rra.application_id = ra.id
              left join student s on ra.student_id = s.id
         where rrr.application_schedule_id = #{applicationScheduleId}

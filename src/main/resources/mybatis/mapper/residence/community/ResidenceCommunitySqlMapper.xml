@@ -3,6 +3,42 @@
 
 <mapper namespace="com.choongang.univ.residence.community.mapper.ResidenceCommunitySqlMapper">
 
+    <select id = "checkRegisterConditionForUnivId" resultType = "int">
+
+        SELECT COUNT(*) FROM residence_student WHERE student_id = #{userId}
+
+    </select>
+
+    <select id = "checkUserIdForResidenceCommunity" resultType = "int">
+
+        SELECT COUNT(*) FROM residence_community_user_temporary_table
+        WHERE user_id = #{userId}
+
+    </select>
+
+    <insert id = "residenceCommunityUserInfoSettings">
+
+        INSERT INTO residence_community_user_temporary_table(user_id, member_condition, register_condition)
+        SELECT #{userId}, 0, #{registerCondition} FROM DUAL 
+        WHERE NOT EXISTS (SELECT * FROM residence_community_user_temporary_table WHERE user_id = #{userId})
+
+    </insert>
+
+    <insert id = "registerResidenceCommunityUserAndInsertUserInformation">
+
+        INSERT INTO residence_community_user_info(residence_student_id, nickname, profile_image, profile_introduction)
+        SELECT #{residenceStudentId}, #{nickname}, NULL, #{profileIntroduction} FROM DUAL
+        WHERE NOT EXISTS (SELECT * FROM residence_community_user_info WHERE residence_student_id = #{residenceStudentId})
+
+    </insert>
+
+    <update id = "activateResidenceCommunityMemberCondition">
+
+        UPDATE residence_community_user_temporary_table rcutt 
+        SET member_condition = 1 WHERE user_id = #{userId};
+
+    </update>
+
     <select id = "checkResidenceCommunityUser" resultType = "int">
 
         SELECT COUNT(*) FROM residence_community_user_temporary_table rcutt
@@ -10,12 +46,27 @@
 
     </select>
 
-    <select id = "checkConditionForCommunityRegister" resultType = "int">
+    <select id = "checkConditionAboutCommunityRegister" resultType = "int">
 
         SELECT COUNT(*) FROM residence_community_user_temporary_table rcutt
         WHERE user_id = #{userId} AND register_condition = 1
 
     </select>
+
+    <select id = "findUserInformationByUserId" resultType = "com.choongang.univ.residence.community.dto.ResidenceCommunityUserDto">
+
+        SELECT * FROM residence_community_user_info rcui
+        WHERE residence_student_id = #{userId}
+
+    </select>
+
+    <update id = "editUserInformationByUserId">
+
+        UPDATE residence_community_user_info rcui
+        SET profile_image = NULL, nickname = #{nickname}, profile_introduction = #{profileIntroduction}
+        WHERE residence_student_id = #{residenceStudentId}
+
+    </update>
 
     <select id = "countsOfBoard" resultType = "int">
 
@@ -33,6 +84,20 @@
     <select id = "findAllBoardInfos" resultType = "com.choongang.univ.residence.community.dto.ResidenceCommunityBoardDto">
 
         SELECT * FROM residence_community_board_info
+
+    </select>
+
+    <select id = "get1stBoardArticleListForMainPage" resultType = "com.choongang.univ.residence.community.dto.ResidenceCommunityArticleOf1stBoardDto">
+
+        SELECT * FROM residence_community_article_info_of_1st_board rcai1
+        ORDER BY id DESC LIMIT 0, 5
+
+    </select>
+
+    <select id = "get2ndBoardArticleListForMainPage" resultType = "com.choongang.univ.residence.community.dto.ResidenceCommunityArticleOf2ndBoardDto">
+
+        SELECT * FROM residence_community_article_info_of_2nd_board rcai2
+        ORDER BY id DESC LIMIT 0, 4
 
     </select>
 
@@ -92,6 +157,27 @@
 
     </select>
 
+    <select id = "get1stTopicCardArticle" resultType = "com.choongang.univ.residence.community.dto.ResidenceCommunityArticleOf1stBoardDto">
+
+        SELECT rcai1.* FROM residence_community_article_info_of_1st_board rcai1 
+        INNER JOIN residence_community_comment_info_of_1st_board rcci1 ON rcai1.id = rcci1.residence_community_article_id
+        WHERE (SELECT COUNT(*) FROM residence_community_article_info_of_1st_board rcai1 
+        INNER JOIN residence_community_comment_info_of_1st_board rcci1 ON rcai1.id = rcci1.residence_community_article_id
+        WHERE rcci1.residence_community_article_id = 29 AND NOW() &lt; DATE_ADD(rcci1.created_at, INTERVAL 2 DAY)) &gt;= 25 AND rcai1.id = 29
+
+    </select>
+
+    <select id = "get2ndTopicCardArticle" resultType = "com.choongang.univ.residence.community.dto.ResidenceCommunityArticleOf1stBoardDto">
+
+        SELECT rcai1.* FROM residence_community_article_info_of_1st_board rcai1 
+        INNER JOIN residence_community_comment_info_of_1st_board rcci1 ON rcai1.id = rcci1.residence_community_article_id
+        WHERE (SELECT COUNT(*) FROM residence_community_article_info_of_1st_board rcai1 
+        INNER JOIN residence_community_comment_info_of_1st_board rcci1 ON rcai1.id = rcci1.residence_community_article_id
+        WHERE rcci1.residence_community_article_id = #{articleId} AND NOW() &lt; 
+        DATE_ADD(rcci1.created_at, INTERVAL 3 HOUR)) &gt;= 10 AND rcai1.id = #{articleId}
+
+    </select>
+
     <select id = "get3rdBoardArticleListForPage" resultType = "com.choongang.univ.residence.community.dto.ResidenceCommunityArticleOf3rdBoardDto">
 
         SELECT * FROM residence_community_article_info_of_3rd_board rcai3
@@ -148,13 +234,53 @@
 
     <select id = "getArticleCountOf2ndBoard" resultType = "int">
 
-        SELECT COUNT(*) FROM residence_community_article_info_of_2nd_board 
+        SELECT COUNT(*) FROM residence_community_article_info_of_2nd_board rcai2
+
+        <if test = "searchOption != null and searchWord != null">
+
+            <choose>
+
+                <when test = "searchOption == 'title'">
+
+                    WHERE rcai2.title LIKE CONCAT('%', #{searchWord}, '%')
+
+                </when>
+
+                <when test = "searchOption == 'content'">
+
+                    WHERE rcai2.content LIKE CONCAT('%', #{searchWord}, '%')
+
+                </when>
+
+            </choose>
+
+        </if>
 
     </select>
 
     <select id = "getArticleCountOf3rdBoard" resultType = "int">
 
-        SELECT COUNT(*) FROM residence_community_article_info_of_3rd_board 
+        SELECT COUNT(*) FROM residence_community_article_info_of_3rd_board rcai3
+
+        <if test = "searchOption != null and searchWord != null">
+
+            <choose>
+
+                <when test = "searchOption == 'title'">
+
+                    WHERE rcai3.title LIKE CONCAT('%', #{searchWord}, '%')
+
+                </when>
+
+                <when test = "searchOption == 'content'">
+
+                    WHERE rcai3.content LIKE CONCAT('%', #{searchWord}, '%')
+
+                </when>
+
+            </choose>
+
+        </if>
 
     </select>
 
@@ -234,6 +360,48 @@
     <select id = "getArticleFrom3rdBoardByArticleId" resultType = "com.choongang.univ.residence.community.dto.ResidenceCommunityArticleOf3rdBoardDto">
 
         SELECT * FROM residence_community_article_info_of_3rd_board WHERE id = #{articleId}
+
+    </select>
+
+    <select id = "getPreviousArticleOn1stBoardByArticleId" resultType = "com.choongang.univ.residence.community.dto.ResidenceCommunityArticleOf1stBoardDto">
+
+        SELECT * FROM residence_community_article_info_of_1st_board rcai1
+        WHERE id &lt; #{articleId} ORDER BY id DESC LIMIT 0, 1
+
+    </select>
+
+    <select id = "getNextArticleOn1stBoardByArticleId" resultType = "com.choongang.univ.residence.community.dto.ResidenceCommunityArticleOf1stBoardDto">
+
+        SELECT * FROM residence_community_article_info_of_1st_board rcai1
+        WHERE id &gt; #{articleId} ORDER BY id ASC LIMIT 0, 1
+
+    </select>
+
+    <select id = "getPreviousArticleOn2ndBoardByArticleId" resultType = "com.choongang.univ.residence.community.dto.ResidenceCommunityArticleOf2ndBoardDto">
+
+        SELECT * FROM residence_community_article_info_of_2nd_board rcai2
+        WHERE id &lt; #{articleId} ORDER BY id DESC LIMIT 0, 1
+
+    </select>
+
+    <select id = "getNextArticleOn2ndBoardByArticleId" resultType = "com.choongang.univ.residence.community.dto.ResidenceCommunityArticleOf2ndBoardDto">
+
+        SELECT * FROM residence_community_article_info_of_2nd_board rcai2
+        WHERE id &gt; #{articleId} ORDER BY id ASC LIMIT 0, 1
+
+    </select>
+
+    <select id = "getPreviousArticleOn3rdBoardByArticleId" resultType = "com.choongang.univ.residence.community.dto.ResidenceCommunityArticleOf3rdBoardDto">
+
+        SELECT * FROM residence_community_article_info_of_3rd_board rcai3
+        WHERE id &lt; #{articleId} ORDER BY id DESC LIMIT 0, 1
+
+    </select>
+
+    <select id = "getNextArticleOn3rdBoardByArticleId" resultType = "com.choongang.univ.residence.community.dto.ResidenceCommunityArticleOf3rdBoardDto">
+
+        SELECT * FROM residence_community_article_info_of_3rd_board rcai3
+        WHERE id &gt; #{articleId} ORDER BY id ASC LIMIT 0, 1
 
     </select>
 
@@ -475,5 +643,18 @@
         DELETE FROM residence_community_comment_info_of_3rd_board WHERE id = #{commentId}
 
     </delete>
+
+    <delete id = "deleteMyResidenceCommunityUserInformation">
+
+        DELETE FROM residence_community_user_info WHERE residence_student_id = #{residenceStudentId}
+
+    </delete>
+
+    <update id = "deactivateResidenceCommunityMemberCondition">
+
+        UPDATE residence_community_user_temporary_table rcutt 
+        SET member_condition = 0 WHERE user_id = #{userId}
+
+    </update>
 
 </mapper>

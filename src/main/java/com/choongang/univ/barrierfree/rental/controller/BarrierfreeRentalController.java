@@ -4,7 +4,6 @@ import java.util.List;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.autoconfigure.jms.JmsProperties.Listener.Session;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -81,7 +80,7 @@ public class BarrierfreeRentalController {
             return "redirect:/portal/studentLoginPage";
         }
 
-        Map<String, Object> equipment = barrierfreeRentalService.getDetailByEquipmentId(equipmentId).get(0);
+        Map<String, Object> equipment = barrierfreeRentalService.getDetailByEquipmentId(equipmentId);
         List<Map<String, Object>> reviewList = barrierfreeRentalService.getReviewListByEquipmentId(equipmentId);
 
         model.addAttribute("equipment", equipment);
@@ -104,7 +103,6 @@ public class BarrierfreeRentalController {
         int studentId = studentDto.getId();
 
         barrierfreeRentalService.insertRentalRecord(equipmentId, studentId);
-        System.out.println("rentalRequestProcess에서 학생Id는: " + studentId);
 
         // 나중에 모달 띄우고 싶으면 리다이렉트 후 param으로 띄우기
         return "redirect:/barrierFree/myRental";

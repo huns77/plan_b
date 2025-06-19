@@ -32,6 +32,7 @@ public interface LinkuSqlMapper {
 
     // 글조회(오름차순)
     public List<LinkuArticleDto> findAll();
+
     // 글조회(내림차순)
     public List<LinkuArticleDto> findAllAsc();
 
@@ -124,6 +125,12 @@ public interface LinkuSqlMapper {
     public List<LinkuFileArticleDto> selectAllLinkuPictures();
 
     public List<LinkuFileArticleDto> getLinkuFileArticleByArticleId(int articleId);
+
+    public List<LinkuFileArticleDto> selectLinkuPicturesByPaging(@Param("offset") int offset, @Param("pageSize") int pageSize);
+
+    public int getTotalLinkuPicturesCount();
+
+
 
     
 

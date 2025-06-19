@@ -31,7 +31,7 @@ public interface BarrierfreeRentalSqlMapper {
 
     public void insertEquiupment(BfRentalEquipmentDto params);
 
-    public List<Map<String, Object>> findDetailByEquipmentId(int equipmentId);
+    public Map<String, Object> findDetailByEquipmentId(int equipmentId);
 
     public List<Map<String, Object>> selectReviewByEquipmentId(int equipmentId);
 
@@ -57,5 +57,5 @@ public interface BarrierfreeRentalSqlMapper {
 
     public void insertPenaltyRecord(BfRentalPenaltyRecordDto bfRentalPenaltyRecordDto);
 
-    
+    public void updatePhoto(@Param("equipmentId") Integer equipmentId, @Param("photo") String photo);
 }

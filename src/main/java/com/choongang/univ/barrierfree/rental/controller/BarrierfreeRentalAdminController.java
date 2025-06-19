@@ -3,13 +3,16 @@ package com.choongang.univ.barrierfree.rental.controller;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
+import java.io.File;
+import java.io.ByteArrayInputStream;
+import java.util.UUID;
+
+import net.coobird.thumbnailator.Thumbnails;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
@@ -24,6 +27,8 @@ public class BarrierfreeRentalAdminController {
 
     @Autowired
     BarrierfreeRentalServiceImpl barrierfreeRentalService;
+
+    private String fileRootPath = "/Users/jinny/uploadFiles"; // 실제 저장 경로로 수정
     // 보조기기 현황
     @RequestMapping("showPresentPossession")
     public String showPresentPossession() {
@@ -42,29 +47,34 @@ public class BarrierfreeRentalAdminController {
     @RequestMapping("registerEquipmentProcess")
     public String completeFormProcess(
             @ModelAttribute BfRentalEquipmentDto params,
-            @RequestParam("uploadFiles") List<MultipartFile> uploadFiles
+            @RequestParam("uploadFile") MultipartFile uploadFile
     ) {
-        Integer categoryId = params.getCategoryId();
-
         try {
-            if (uploadFiles != null && !uploadFiles.isEmpty()) {
-                for (MultipartFile multipartFile : uploadFiles) {
-                    if (multipartFile.isEmpty()) continue;
-
-                    // 1. 파일 저장
-                    barrierfreeRentalService.makePhotoLocation(multipartFile.getBytes(), multipartFile.getOriginalFilename(), categoryId);
-
-                    // 2. DTO에 사진 이름(or 경로) 넣기
-                    params.setPhoto(multipartFile.getOriginalFilename()); // 또는 경로
-
-                    System.out.println("파일 업로드 완료: " + multipartFile.getOriginalFilename());
-                    break; // 하나만 저장한다면 break, 여러 개 저장할 거면 리스트로 받아야 함.
-                    // 여러장 올릴거면 DTO도 List<String> photoList로 바꾸고, 사진 경로를 다른 테이블에 저장하는 방식으로 확장.
-                }
-            }
-
-            // 3. 이제 insert
+            // 1. 먼저 장비 등록
             barrierfreeRentalService.registerEquipment(params);
+            Integer newEquipmentId = params.getEquipmentId();
+
+            // 2. 사진 파일이 존재하면 저장
+            if (uploadFile != null && !uploadFile.isEmpty()) {
+                // 2-1. 저장 경로는 equipmentId 기준 폴더로 저장
+                String originalFilename = uploadFile.getOriginalFilename();
+                String fileExt = originalFilename.substring(originalFilename.lastIndexOf("."));
+                String fileName = System.currentTimeMillis() + "_" + UUID.randomUUID() + fileExt;
+
+                String baseDir = fileRootPath + "/equipment/" + newEquipmentId + "/";
+                File dir = new File(baseDir);
+                if (!dir.exists()) dir.mkdirs();
+
+                Thumbnails.of(new ByteArrayInputStream(uploadFile.getBytes()))
+                          .scale(1.0)
+                          .toFile(baseDir + fileName);
+
+                // 3. 상대 경로 저장
+                String relativePath = "equipment/" + newEquipmentId + "/" + fileName;
+                barrierfreeRentalService.updateEquipmentPhoto(newEquipmentId, relativePath);
+
+                System.out.println("파일 업로드 완료: " + relativePath);
+            }
 
         } catch (Exception e) {
             e.printStackTrace();
@@ -88,11 +98,17 @@ public class BarrierfreeRentalAdminController {
     // 기기 상세 페이지
     @RequestMapping("/detailForEquipment")
     public String showDetail(@RequestParam("equipmentId") int equipmentId, Model model) {
-
         System.out.println(equipmentId);
-        Map<String, Object> equipment = barrierfreeRentalService.getDetailByEquipmentId(equipmentId).get(0);
-        List<Map<String, Object>> reviewList = barrierfreeRentalService.getReviewListByEquipmentId(equipmentId);
 
+        Map<String, Object> equipment = barrierfreeRentalService.getDetailByEquipmentId(equipmentId);
+
+        if (equipment.isEmpty()) {
+            // 장비 정보가 없을 때 graceful 하게 처리하기!
+            model.addAttribute("errorMsg", "해당 장비 정보를 찾을 수 없습니다.");
+            return "barrierfree/rental/admin/errorPage"; // 또는 적당한 경로
+        }
+
+        List<Map<String, Object>> reviewList = barrierfreeRentalService.getReviewListByEquipmentId(equipmentId);
 
         model.addAttribute("equipment", equipment);
         model.addAttribute("reviewList", reviewList);

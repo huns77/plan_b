@@ -44,6 +44,18 @@ public interface JobCareerStudentMapper {
     public Map<String,Object> findRecruitmentDetailInfoById(int recruitmentId);
     // 조회수 증가
     public void plusReadCount(int recruitmentId);
+    // 학생이 지원한 내역 다 끌어오기
+    public List<Map<String,Object>> findApplicationByStudentId(int studentId);
+    // 지원 취소
+    public void cancleApply(int applicationId);
+
+    // 학생이 지원해서 서류합격 됐는데 아직 확인 처리 안한 공고 목록 다 끌고 오기
+    public List<Map<String,Object>> findApplyPassDataByStudentId(int applicationId);
+    // 학생 지원 서합 확인 업데이트
+    public void updateApplication(int applicationId);
+
+
+
 
 
 }

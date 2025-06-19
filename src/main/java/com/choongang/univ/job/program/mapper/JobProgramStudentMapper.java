@@ -6,13 +6,41 @@ import java.util.Map;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
+import com.choongang.univ.job.program.dto.JobProgramApplyDto;
+import com.choongang.univ.job.program.dto.LoginStudentDto;
+
 @Mapper
 public interface JobProgramStudentMapper {
 
+    // 로그인
+    public LoginStudentDto findByStudentIdAndPassword(String studentNo, String password);
+
+
+
     // 1. [학생] 프로그램 목록 조회
-    List<Map<String,Object>> findAllRegisteredProgramList();
+    public List<Map<String,Object>> findAllRegisteredProgramList();
 
     // 1. [학생] 프로그램 목록 조회 (접수 상태 필터)
-    List<Map<String, Object>> findProgramListByApplyStatuses(@Param("statusList") List<String> statusList);
+    public List<Map<String, Object>> findProgramListByApplyStatuses(@Param("statusList") List<String> statusList);
+
+
+
+    // 2. [학생] 프로그램 상세 조회
+    // 프로그램 상세 정보 단건
+    public Map<String, Object> findProgramDetailByProgramId(@Param("programId") int programId);
+
+    // 상세 이미지 리스트
+    public List<String> findDetailImagesByProgramId(int programId);
+
+    // 모집 학과
+    List<String> findTargetDepartmentNamesByProgramId(int programId);
+
+    // 모집 학년
+    List<String> findTargetGradeLevelNamesByProgramId(int programId);
+
+
+
+    // 3. [학생] 프로그램 신청
+    // public void insertProgramApply(JobProgramApplyDto jobProgramApplyDto);
 
 }
