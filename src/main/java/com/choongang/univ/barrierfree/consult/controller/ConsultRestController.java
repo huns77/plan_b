@@ -58,8 +58,5 @@ public class ConsultRestController {
         }
         return map;
     }
-    // @RequestMapping("getReviewsByCounselor")
-    // public List<Map<String, Object>> getReviewsByCounselor(@RequestParam("counselorId") int counselorId) {
-    //     return consultService.getReviewsByCounselor(counselorId);
-    // }
+    
 }

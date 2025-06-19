@@ -109,7 +109,7 @@ public class ConsultController {
     public String reservationStatusPage(HttpSession session, Model model) {
         BfRegisterDisabilityStudentDto studentDto = (BfRegisterDisabilityStudentDto) session
                 .getAttribute("bfRegisterDisabilityStudentDto");
-
+        
         if (studentDto == null) {
             return "redirect:/portal/studentLoginPage";
         }

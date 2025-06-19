@@ -39,6 +39,12 @@ public interface IspAdminSqlMapper {
         @Param("recruitId") int recruitId
     );
 
+    // 실습모집글 진행상태변경
+    public void changeRecruitProgress(
+        @Param("progress") String progress,
+        @Param("recruitId") int recruitId
+    );
+
     // 실습모집글 승인 변경 시 지도교수 선택
     public void selectProfLeader(
         @Param("professorId") int professorId,
