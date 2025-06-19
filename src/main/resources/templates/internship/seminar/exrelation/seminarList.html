@@ -137,8 +137,10 @@
         .addButtons:hover {
             background-color: rgb(235, 88, 88);
             color:white;
+        } 
+        .btn-primary:hover {
+        background-color: #003570;
         }
-
     </style>
 
 </head>
@@ -159,18 +161,28 @@
                 <div class="col-2 p-0 d-flex flex-column sideNavi" style="overflow-y: auto; position: sticky; top: 61.59px;">
                     <div th:replace="~{internship/common/exRelationSideNavi(page='seminarList')}"></div>
                 </div>
-                <div class="col content m-4">
+                <div class="col content m-4 mt-5">
                     <!-- 본문시작 여기서부터 써주세용(row부터 잡기) -->
-                    <div class="row">
-                        <div class="col mb-4">
-                            <span style="font-size: xx-large;">세미나 목록</span>
-                            <span style="float: right;" class="my-2"><a href="/internship/seminar/exrelation/seminarRegister" style="font-weight: bold; border-radius: 0%;" class="btn addButtons text-end h-100 py-2">+ 세미나 등록</a></span>
-                            <hr>
+                    <!-- 제목 영역 -->
+                    <div class="row align-items-center mb-3">
+                        <div class="col mb-2">
+                            <h2 class="fw-bold mb-2"><i class="bi bi-journal-plus me-2"></i>세미나 목록 및 등록</h2>
+                            <p class="text-muted mt-1 mb-4 fs-6">
+                                기관이 등록한 세미나의 일정과 신청 현황을 한눈에 확인하고 관리할 수 있습니다.
+                            </p>
+                        </div>
+                        <div class="col-auto p-0">
+                            <a href="/internship/seminar/exrelation/seminarRegister"
+                            class="btn fw-bold"
+                            style="border-radius: 4px; background-color: #002453; color: white;">
+                                <i class="bi bi-plus-circle me-1"></i>  세미나 등록
+                            </a>
                         </div>
                     </div>
-                    <!-- 검색 & 필터 -->
-                    <div class="row mb-3 p-0">
-                        <div class="col-md-3">
+
+                    <!-- 검색/필터 바 -->
+                    <div class="row gy-2 gx-2 align-items-center mb-4">
+                        <div class="col-3">
                             <input type="text" class="form-control" id="searchTitle" placeholder="세미나명 검색">
                         </div>
                         <div class="col-md-2">
@@ -195,28 +207,26 @@
                         <div class="col-md-2">
                             <input type="date" class="form-control" id="endDate">
                         </div>
-                        <div class="col-md-1">
-                            <button class="btn w-100 " style="background-color: #002453; color:white; border-radius: 0%;" onclick="filterSeminarList()">검색</button>
+                        <div class="col">
+                            <button class="btn w-100 text-white" style="background-color: #002453;" onclick="filterSeminarList()">검색</button>
                         </div>
                     </div>
-            
-                    <!-- 📋 세미나 목록 테이블 -->
-                    <div class="row p-0">
+
+                    <!-- 테이블 -->
+                    <div class="row mt-5">
                         <div class="col-12">
-                            <table class="table text-center align-middle">
-                                <thead class="table-light">
+                            <table class="table text-center align-middle table-hover">
+                                <thead class="table-light table-bordered">
                                     <tr>
-                                        <th style="width: 14%;">세미나명</th>
-                                        <th style="width: 10%;">장소</th>
-                                        <th style="width: 13%;">시작일</th>
-                                        <th style="width: 7%;">모집/신청</th>
-                                        <th style="width: 5%;">상태</th>
-                                        <th style="width: 15%;">상태처리일</th>
-                                        <th style="width: 10%;">등록일</th>
-                                        <th style="width: 12%;">관리</th>
+                                        <th style="width: 24%;">세미나명</th>
+                                        <th style="width: 18%;">시작일</th>
+                                        <th style="width: 16%;">장소</th>
+                                        <th style="width: 10%;">신청현황</th>
+                                        <th style="width: 13%;">상태</th>
+                                        <th style="width: 22%;">관리</th>
                                     </tr>
                                 </thead>
-                                <tbody id="seminarListBody">
+                                <tbody id="seminarListBody" style="font-size: 15px;">
                                 </tbody>
                             </table>
                         </div>
@@ -237,21 +247,25 @@
             </div>
             <div class="modal-body">
                 <div class="row g-4">
-                <!-- 왼쪽: 포스터 이미지 -->
-                <div class="col-md-4 text-center">
-                    <img id="modalImage" src="/internship/manage/images/defaultImg.png"
-                        class="img-fluid rounded shadow-sm border" alt="세미나 포스터"
-                        style="max-height: 300px; object-fit: cover;">
-                </div>
+                    <!-- 왼쪽: 포스터 이미지 -->
+                    <div class="col-md-4 text-center">
+                        <img id="modalImage" src="/internship/manage/images/defaultImg.png"
+                            class="img-fluid rounded shadow-sm border" alt="세미나 포스터"
+                            style="max-height: 300px; object-fit: cover;">
+                    </div>
 
-                <!-- 오른쪽: 세부 정보 -->
-                <div class="col-md-8">
-                    <p><strong>제목:</strong> <span id="modalTitle"></span></p>
-                    <p><strong>설명:</strong> <span id="modalDescription"></span></p>
-                    <p><strong>모집 기간:</strong> <span id="modalRecruitPeriod"></span></p>
-                    <p><strong>진행 일정:</strong> <span id="modalSchedule"></span></p>
-                    <p><strong>담당자:</strong> <span id="modalManager"></span></p>
+                    <!-- 오른쪽: 세부 정보 -->
+                    <div class="col-md-8">
+                        <p><h5 class="text-primary">제목</h5> <span id="modalTitle" class="fw-bold"></span></p>
+                        <p><h5 class="text-primary">모집 기간</h5> <span id="modalRecruitPeriod" class="fw-bold"></span></p>
+                        <p><h5 class="text-primary">진행 일정</h5> <span id="modalSchedule" class="fw-bold"></span></p>
+                        <p><h5 class="text-primary">담당자</h5> <span id="modalManager" class="fw-bold"></span></p>
+                    </div>
                 </div>
+                <hr class="my-3">
+                <div class="row text-start">
+                    <h5 class="mb-4 text-primary">상세설명</h5>
+                    <span id="modalDescription" class="ms-4"></span>
                 </div>
             </div>
         </div>
@@ -265,6 +279,20 @@
         integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
         crossorigin="anonymous"></script>
     <script>
+        function formatSeminarDateTime(startDateStr, endDateStr) {
+            if (!startDateStr || !endDateStr) return "";
+
+            const start = new Date(startDateStr);
+            const weekdays = ["일", "월", "화", "수", "목", "금", "토"];
+            const weekday = weekdays[start.getDay()];
+
+            const month = String(start.getMonth() + 1).padStart(2, '0');
+            const day = String(start.getDate()).padStart(2, '0');
+            const startTime = startDateStr.split("T")[1]?.slice(0,5);
+            const endTime = endDateStr.split("T")[1]?.slice(0,5);
+
+            return `${month}/${day}(${weekday}) ${startTime} ~ ${endTime}`;
+        }
         function loadSeminarList() {
             fetch("/api/seminarExRelation/seminarList")
             .then(res => res.json())
@@ -276,48 +304,40 @@
                     const tr = document.createElement("tr");
                     console.log(seminar.applicationCount);
                     // 세미나 일정 문자열 포맷
-                    const date = seminar.startDate?.split("T")[0] ?? "";
-                    const startTime = seminar.startDate?.split("T")[1]?.slice(0,5) ?? "";
-                    const endTime = seminar.endDate?.split("T")[1]?.slice(0,5) ?? "";
-                    let statusClass = "bg-secondary"; // 기본
+                    const formattedDateTime = formatSeminarDateTime(seminar.startDate, seminar.endDate);
+                    let statusClass = "text-secondary"; // 기본
                     switch (seminar.status) {
                         case "승인대기":
-                            statusClass = "bg-secondary";
+                            statusClass = "text-warning";
                             break;
                         case "접수중":
-                            statusClass = "bg-success";
+                            statusClass = "text-success";
                             break;
                         case "승인거절":
-                            statusClass = "bg-danger";
+                            statusClass = "text-danger";
                             break;
                         case "삭제":
-                            statusClass = "bg-secondary";
+                            statusClass = "text-secondary";
                             break;
                         case "세미나 진행중":
-                            statusClass = "bg-info text-dark";
+                            statusClass = "text-info text-dark";
                             break;
                         case "종료된 세미나":
-                            statusClass = "bg-dark";
+                            statusClass = "text-secondary";
                             break;
                     }
                     tr.innerHTML = `
-                        <td style="cursor: pointer;" onclick="openSeminarDetailModal(${seminar.id})"><span class="text-primary">${seminar.title}</span></td>
-                        <td>${seminar.roomName ?? '미정'}</td>
-                        <td>${date}<br><span>${startTime} ~ ${endTime}</span></td>
-                        <td>${seminar.applicationCount ?? 0} / ${seminar.capacity}</td>
-                        <td><span class="badge ${statusClass} badge-status">${seminar.status}</span></td>
-                        <td>
-                        <span>
-                            ${seminar.updatedAt ? seminar.updatedAt.split("T")[0] : "-"}
-                        </span><br>
-                        <span>
-                            ${seminar.updatedAt ? seminar.updatedAt.split("T")[1]?.slice(0,5) : ""}
-                        </span>
+                        <td style="cursor: pointer;max-width: 200px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"
+                                onclick="openSeminarDetailModal(${seminar.id})">
+                                <span class="text-primary">${seminar.title}</span>
                         </td>
-                        <td>${seminar.createdAt?.split("T")[0]}</td>
-                        <td>
-                            <button class="btn btn-sm btn-outline-warning" onclick="updateSeminarInfo(${seminar.id})">수정</button>
-                            <button class="btn btn-sm btn-outline-danger">삭제요청</button>
+                        <td>${formattedDateTime}</td>                        
+                        <td>${seminar.roomName ?? '미정'}</td>
+                        <td>${seminar.applicationCount ?? 0} / ${seminar.capacity}</td>
+                        <td class="fw-bolder" ><span style="min-width:100px; height: 25px;  text-align: center; line-height: 15px;" class="${statusClass}">${seminar.status}</span></td>
+                        <td >
+                            <button class="btn btn-sm btn-outline-warning"style="min-width:75px" onclick="updateSeminarInfo(${seminar.id})">수정</button>
+                            <button class="btn btn-sm btn-outline-danger"style="min-width:75px" >삭제요청</button>
                         </td>
                     `;
                     tbody.appendChild(tr);
