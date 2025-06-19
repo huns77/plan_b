@@ -35,6 +35,17 @@
 </head>
 
 <body>
+    <!-- 모달 영역 끝난 후 body 직전에 넣기 -->
+    <div class="modal fade" id="successModal" tabindex="-1" aria-labelledby="successModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-sm modal-dialog-centered">
+            <div class="modal-content text-center p-3">
+                <div class="modal-body">
+                    <p class="mb-0">후기가 성공적으로 등록되었습니다!</p>
+                    <button type="button" class="btn btn-primary mt-3" data-bs-dismiss="modal">확인</button>
+                </div>
+            </div>
+        </div>
+    </div>
     <div class="container-fluid min-vh-100 d-flex flex-column" style="width: 1440px; margin: 0 auto;">
         <!-- Topbar -->
         <div class="row gx-0">
@@ -67,12 +78,13 @@
                     </thead>
                     <tbody>
                         <!-- 반복문 돌리기th:if="${item.status != '상담 완료'}" -->
-                        <tr th:each="item : ${reservationList}" th:if="${item.name != '상담완료' and item.name != '취소'}">
+                        <tr th:each="item : ${reservationList}"
+                            th:if="${item.reservation_status_name != '상담완료' and item.reservation_status_name != '취소'}">
                             <td th:text="${item.counselor_name}">상담사 이름</td>
                             <td th:text="${item.counselor_type_name}">상담 분야</td>
                             <td th:text="${item.schedule_date}">2025-06-20</td>
                             <td th:text="${item.start_time + ' ~ ' + item.end_time}">10:00 ~ 11:00</td>
-                            <td th:text="${item.name}">예약 상태</td>
+                            <td th:text="${item.reservation_status_name}">예약 상태</td>
                         </tr>
                         <!-- <tr th:if="${#lists.select(reservationList, i -> i.status != '상담 완료').isEmpty()}">
                             <td colspan="5" class="text-muted">예정된 상담이 없습니다.</td>
@@ -95,20 +107,20 @@
                     <tbody>
                         <!-- 넣기 -->
                         <tr th:each="item : ${reservationList}"
-                            th:if="${item.name == '상담완료' || item.name == '취소' || item.name=='노쇼'}">
+                            th:if="${item.reservation_status_name == '상담완료' || item.reservation_status_name == '취소' || item.reservation_status_name=='노쇼'}">
                             <td th:text="${item.counselor_name}">상담사 이름</td>
                             <td th:text="${item.counselor_type_name}">상담 분야</td>
                             <td th:text="${item.schedule_date}">2025-06-20</td>
                             <td th:text="${item.start_time + ' ~ ' + item.end_time}">10:00 ~ 11:00</td>
-                            <td th:text="${item.name}">예약 상태</td>
+                            <td th:text="${item.reservation_status_name}">예약 상태</td>
                             <!-- <td th:text="${item.id}"></td> -->
                             <td>
                                 <button type="button" class="btn btn-sm btn-primary reviewModalBtn"
-                                    th:data-id="${item.id}" th:if="${item.name == '상담완료'}">
+                                    th:data-id="${item.id}" th:if="${item.reservation_status_name == '상담완료'}">
                                     <!-- id는 예약 아이디나 고유값 -->
                                     후기 작성
                                 </button>
-                                <span th:if="${item.name != '상담완료'}">-</span>
+                                <span th:if="${item.reservation_status_name != '상담완료'}">-</span>
                             </td>
                         </tr>
                     </tbody>
@@ -136,7 +148,6 @@
                                     <option value="2">⭐️⭐️ (2점)</option>
                                     <option value="1">⭐️ (1점)</option>
                                 </select>
-                                </select>
                             </div>
 
                             <div class="mb-3">
@@ -151,6 +162,8 @@
                             <button type="button" class="btn btn-secondary" onclick="submitConsultingReview()">후기
                                 제출</button>
                         </div>
+
+
 
                     </div>
                 </div>
@@ -219,13 +232,19 @@
                 },
                 body: bodyData
             })
-                .then(data => {
-                    alert("후기가 성공적으로 등록되었습니다.");
+                .then(response => {
+                    if (!response.ok) throw new Error("네트워크 오류");
 
-                    // 모달 닫기
+                    // 후기 등록 성공 시
+                    // 1) 기존 모달 닫기
                     bootstrap.Modal.getInstance(modal).hide();
 
-                    // 해당 버튼 찾아서 바꾸기 (reservationId로 버튼 찾기)
+                    // 2) 성공 메시지 모달 띄우기
+                    const successModalEl = document.getElementById("successModal");
+                    const successModal = new bootstrap.Modal(successModalEl);
+                    successModal.show();
+
+                    // 3) 버튼 상태 변경
                     const buttons = document.querySelectorAll(".reviewModalBtn");
                     buttons.forEach(button => {
                         if (button.getAttribute("data-id") === reservationId) {
@@ -235,9 +254,11 @@
                             button.classList.add("btn-secondary");
                         }
                     });
-
-                    // location.reload(); // 새로고침은 제거
                 })
+                .catch(error => {
+                    alert("후기 등록 중 오류가 발생했습니다.");
+                    console.error(error);
+                });
         }
     </script>
 </body>

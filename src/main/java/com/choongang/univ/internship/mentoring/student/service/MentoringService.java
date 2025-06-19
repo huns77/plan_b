@@ -5,14 +5,18 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.apache.ibatis.annotations.Param;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.choongang.univ.internship.mentoring.dto.InternshipMentoringDto;
 import com.choongang.univ.internship.mentoring.dto.InternshipMentoringInfoDto;
+import com.choongang.univ.internship.mentoring.dto.InternshipMentoringMatchingDto;
 import com.choongang.univ.internship.mentoring.student.mapper.MentoringSqlMapper;
 import com.choongang.univ.portal.dto.DepartmentDto;
 import com.choongang.univ.portal.dto.StudentDto;
+
+import jakarta.servlet.http.HttpSession;
 
 @Service
 public class MentoringService {
@@ -31,11 +35,14 @@ public class MentoringService {
     }
 
     // 멘토 구하는 글목록 가져오기 
-    public List<Map<String,Object>> getMentorArticleList(){
+    public List<Map<String,Object>> getMentorArticleList(HttpSession session){
 
         List<InternshipMentoringDto> articleList = mentoringSqlMapper.findMentorArticleList();
 
         List<Map<String,Object>> dataList = new ArrayList<>();
+
+        StudentDto sessionStudentDto = (StudentDto) session.getAttribute("studentLoginInfo");
+        InternshipMentoringInfoDto loginUser = mentoringSqlMapper.getMentoringInfoByStudentId(sessionStudentDto.getId());
 
         for(InternshipMentoringDto article : articleList){
 
@@ -47,17 +54,17 @@ public class MentoringService {
             if (info == null) continue;
 
             StudentDto thisStudent = mentoringSqlMapper.findStudentDtoById(info.getStudentId());
-            if (thisStudent == null) continue;
+            if (thisStudent == null) continue;  
 
 
             Map<String, Object> map = new HashMap<>();  
             
-            // InternshipMentoringInfoDto info = mentoringSqlMapper.findMentoringInfoById(article.getMentoringInfoId());
-            // StudentDto thisStudent = mentoringSqlMapper.findStudentDtoById(info.getStudentId());
-            
+            InternshipMentoringMatchingDto match = mentoringSqlMapper.findMatchingByMentoringIdAndInfoId(article.getId(), loginUser.getId());
+
             map.put("article", article);
             map.put("info", info);
             map.put("thisStudent", thisStudent);
+            map.put("match", match);
 
             dataList.add(map);
         }
@@ -66,11 +73,14 @@ public class MentoringService {
     }
 
     // 멘티 구하는 글목록 가져오기 
-    public List<Map<String,Object>> getMenteeArticleList(){
+    public List<Map<String,Object>> getMenteeArticleList(HttpSession session){
 
         List<InternshipMentoringDto> articleList = mentoringSqlMapper.findMenteeArticleList();
 
         List<Map<String,Object>> dataList = new ArrayList<>();
+
+        StudentDto sessionStudentDto = (StudentDto) session.getAttribute("studentLoginInfo");
+        InternshipMentoringInfoDto loginUser = mentoringSqlMapper.getMentoringInfoByStudentId(sessionStudentDto.getId());
 
         for(InternshipMentoringDto article : articleList){
 
@@ -82,17 +92,17 @@ public class MentoringService {
             if (info == null) continue;
 
             StudentDto thisStudent = mentoringSqlMapper.findStudentDtoById(info.getStudentId());
-            if (thisStudent == null) continue;
+            if (thisStudent == null) continue;  
 
 
             Map<String, Object> map = new HashMap<>();  
             
-            // InternshipMentoringInfoDto info = mentoringSqlMapper.findMentoringInfoById(article.getMentoringInfoId());
-            // StudentDto thisStudent = mentoringSqlMapper.findStudentDtoById(info.getStudentId());
-            
+            InternshipMentoringMatchingDto match = mentoringSqlMapper.findMatchingByMentoringIdAndInfoId(article.getId(), loginUser.getId());
+
             map.put("article", article);
             map.put("info", info);
             map.put("thisStudent", thisStudent);
+            map.put("match", match);
 
             dataList.add(map);
         }
@@ -108,33 +118,6 @@ public class MentoringService {
 
         return internshipMentoringInfoDto;
     }
-
-    // 내 멘토링 현황 페이지에서 사용할 정보 가져오기 
-    // public List<Map<String,Object>> getMyInfoByStudentId(int id){
-
-    //     List<InternshipMentoringDto> myArticleList = mentoringSqlMapper.getMyArticleNow(id);
-
-    //     List<Map<String,Object>> dataList = new ArrayList<>();
-
-    //     for(InternshipMentoringDto article : articleList){
-
-    //         InternshipMentoringInfoDto info = mentoringSqlMapper.findMentoringInfoById(article.getMentoringInfoId());
-    //         if (info == null) continue;
-
-    //         StudentDto thisStudent = mentoringSqlMapper.findStudentDtoById(info.getStudentId());
-    //         if (thisStudent == null) continue;
-
-    //         Map<String, Object> map = new HashMap<>();  
-            
-    //         map.put("article", article);
-    //         map.put("info", info);
-    //         map.put("thisStudent", thisStudent);
-
-    //         dataList.add(map);
-    //     }
-
-    //     return dataList;
-    // }
 
     // 멘토링 추가정보 ID로 내가 쓴 '멘티구해요' 글목록 가져오기 
     public List<InternshipMentoringDto> getMyFindMenteeArticleListByMentoringId(int id){
@@ -154,15 +137,13 @@ public class MentoringService {
 
     // 내 멘토링 정보 수정할 때 사용 
     public void updateMyMentoringInfo(InternshipMentoringInfoDto params){
-
         mentoringSqlMapper.updateMyInfo(params);
 
     }
 
+    // 학생 ID로 멘토링 추가정보 가져오기 
     public InternshipMentoringInfoDto getMentoringInfoByStudentId(int id){
-
         InternshipMentoringInfoDto aaa = mentoringSqlMapper.getMentoringInfoByStudentId(id);
-
         return aaa;
     }
 
@@ -172,4 +153,42 @@ public class MentoringService {
        return aaa;
     }
 
+    // 멘토링 매칭 테이블 만들기(매칭상태는 기본 'N')
+    public void sendingRequestToMentoringArticle(InternshipMentoringMatchingDto internshipMentoringMatchingDto){
+        mentoringSqlMapper.sendingRequestToMentoringArticle(internshipMentoringMatchingDto);
+    }   
+
+    // 보낸 신청 취소하기 
+    public void cancelMatchingRequest(InternshipMentoringMatchingDto internshipMentoringMatchingDto){
+        mentoringSqlMapper.cancelMatchingRequest(internshipMentoringMatchingDto);
+    }
+
+    public List<InternshipMentoringMatchingDto> findMentoringMatchingByInfoId(int id){
+
+        List<InternshipMentoringMatchingDto> aaa = mentoringSqlMapper.findMentoringMatchingByInfoId(id);
+
+        return aaa;
+    }
+
+    public List<Map<String, Object>> getReceivedMentoringRequests(int mentoringInfoId){
+
+        List<Map<String, Object>> aaa = mentoringSqlMapper.getReceivedMentoringRequests(mentoringInfoId);
+
+        return aaa;
+    }
+
+    public void matchConfirm(int matchingId) {
+        InternshipMentoringMatchingDto matchDto = mentoringSqlMapper.findMatchingById(matchingId);
+        int mentoringId = matchDto.getMentoringId();
+
+        // 승인 처리
+        mentoringSqlMapper.updateMatchingStatusToY(matchingId);
+
+        // 나머지 삭제
+        mentoringSqlMapper.deleteOtherRequestsForMentoring(mentoringId, matchingId);
+    }
+
+    public List<Map<String, Object>> getOngoingMentoringList(int mentoringInfoId) {
+    return mentoringSqlMapper.getOngoingMentoringList(mentoringInfoId);
+}
 }

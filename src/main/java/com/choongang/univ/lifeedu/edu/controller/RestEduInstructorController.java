@@ -1,6 +1,7 @@
 package com.choongang.univ.lifeedu.edu.controller;
 
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -16,7 +17,11 @@ import com.choongang.univ.lifeedu.edu.dto.LeAssignmentSubmissionDto;
 import com.choongang.univ.lifeedu.edu.dto.LeAttendenceDto;
 import com.choongang.univ.lifeedu.edu.dto.LeEnrollmentDto;
 import com.choongang.univ.lifeedu.edu.dto.LeExamDto;
+import com.choongang.univ.lifeedu.edu.dto.LeGradeTableMetaDto;
+import com.choongang.univ.lifeedu.edu.dto.LeLectureArticleDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLectureDto;
+import com.choongang.univ.lifeedu.edu.dto.LeLectureEvaluationAnswerDto;
+import com.choongang.univ.lifeedu.edu.dto.LeLectureEvaluationQuestionDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLectureSectionDto;
 import com.choongang.univ.lifeedu.edu.dto.LeQuestionDto;
 import com.choongang.univ.lifeedu.edu.dto.LeStudentDto;
@@ -166,5 +171,63 @@ public class RestEduInstructorController {
     @PutMapping("updateReceivedScore")
     public void updateReceivedScore(@RequestBody LeAssignmentSubmissionDto leAssignmentSubmissionDto) {
         leEduInstructorServiceImpl.updateReceivedScore(leAssignmentSubmissionDto);
+    }
+
+    @GetMapping("getScoreByStudentIdAndExamId")
+    public Integer getScoreByStudentIdAndExamId(int studentId, int examId) {
+        return leEduInstructorServiceImpl.getScoreByStudentIdAndExamId(studentId, examId);
+    }
+
+    @GetMapping("getTotalScoreByExamId")
+    public Integer getTotalScoreByExamId(int examId) {
+        return leEduInstructorServiceImpl.getTotalScoreByExamId(examId);
+    }
+
+    @GetMapping("getGradeListByLectureSection")
+    public LeGradeTableMetaDto getGradeListByLectureSection(@RequestParam int lectureSectionId) {
+        return leEduInstructorServiceImpl.getGradeListByLectureSection(lectureSectionId);
+    }
+
+    @PutMapping("updateIsPassed")
+    public void updateIsPassed(int enrollmentId, boolean isPassed) {
+        leEduInstructorServiceImpl.updateIsPassed(enrollmentId, isPassed);
+    }
+
+    @GetMapping("getLectureEvaluationByLectureId")
+    public List<LeLectureEvaluationQuestionDto> getLectureEvaluationByLectureId(int lectureId) {
+        return leEduInstructorServiceImpl.getLectureEvaluationByLectureId(lectureId);
+    }
+
+    @GetMapping("getLectureEvaluationAnswerByQuestionId")
+    public List<LeLectureEvaluationAnswerDto> getLectureEvaluationAnswerByQuestionId(int lectureEvaluationQuestionId) {
+        return leEduInstructorServiceImpl.getLectureEvaluationAnswerByQuestionId(lectureEvaluationQuestionId);
+    }
+
+    @PostMapping("registerArticle")
+    public ResponseEntity<Void> registerArticle(@RequestBody LeLectureArticleDto dto) {
+        leEduInstructorServiceImpl.registerArticle(dto);
+        return ResponseEntity.ok().build();
+    }
+
+    @PostMapping("updateArticle")
+    public ResponseEntity<Void> updateArticle(@RequestBody LeLectureArticleDto dto) {
+        leEduInstructorServiceImpl.updateArticle(dto);
+        return ResponseEntity.ok().build();
+    }
+
+    @PostMapping("deleteArticle")
+    public ResponseEntity<Void> deleteArticle(@RequestBody Map<String, Integer> body) {
+        leEduInstructorServiceImpl.deleteArticle(body.get("id"));
+        return ResponseEntity.ok().build();
+    }
+
+    @GetMapping("getArticleById")
+    public ResponseEntity<LeLectureArticleDto> getArticleById(@RequestParam int id) {
+        return ResponseEntity.ok(leEduInstructorServiceImpl.getArticleById(id));
+    }
+
+    @GetMapping("getAllArticleList")
+    public ResponseEntity<List<LeLectureArticleDto>> getAllArticleList(@RequestParam int lectureSectionId) {
+        return ResponseEntity.ok(leEduInstructorServiceImpl.getAllArticleList(lectureSectionId));
     }
 }

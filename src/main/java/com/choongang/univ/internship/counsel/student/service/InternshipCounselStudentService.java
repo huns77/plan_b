@@ -13,6 +13,8 @@ import com.choongang.univ.internship.counsel.dto.InternshipChoiceCounselPlaceDto
 import com.choongang.univ.internship.counsel.dto.InternshipCounselChangeReasonDto;
 import com.choongang.univ.internship.counsel.dto.InternshipCounselDto;
 import com.choongang.univ.internship.counsel.dto.InternshipCounselPlaceDto;
+import com.choongang.univ.internship.counsel.dto.InternshipCounselResultDto;
+import com.choongang.univ.internship.counsel.dto.InternshipCounselReviewDto;
 import com.choongang.univ.internship.counsel.dto.InternshipCounselTimeDto;
 import com.choongang.univ.internship.counsel.student.mapper.InternshipCounselStudentMapper;
 import com.choongang.univ.portal.dto.AdministrationDto;
@@ -42,6 +44,10 @@ public class InternshipCounselStudentService {
         InternshipCounselChangeReasonDto internshipCounselChangeReasonDto = internshipCounselAdministratorMapper.findCancelReasonByCancelId(e.getId());
         InternshipCounselTimeDto internshipCounselTimeDto = internshipCounselAdministratorMapper.findCounselTimeByCounselTimeId(e.getCounselTimeId());
         InternshipCounselPlaceDto internshipChoiceCounselPlaceDto = internshipCounselAdministratorMapper.findCounselPlaceByCounselId(e.getId());
+        InternshipCounselResultDto internshipCounselResultDto =internshipCounselAdministratorMapper.findCounselResultByCounselId(e.getId());
+        InternshipCounselReviewDto internshipCounselReviewDto = internshipCounselStudentMapper.findCounselReviewByCounselId(e.getId());
+        map.put("review", internshipCounselReviewDto);
+        map.put("result",internshipCounselResultDto);
         map.put("cancel", internshipCounselChangeReasonDto);
         map.put("time",internshipCounselTimeDto);
         map.put("counsel", e);
@@ -99,6 +105,10 @@ public class InternshipCounselStudentService {
 
     public List<StudentDto> findallStudentService(){
         return internshipCounselStudentMapper.findallStudent();
+    }
+
+    public void registerReviewService(InternshipCounselReviewDto internshipCounselReviewDto){
+        internshipCounselStudentMapper.registerReview(internshipCounselReviewDto);
     }
 
 }

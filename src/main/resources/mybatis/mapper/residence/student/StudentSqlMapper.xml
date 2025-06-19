@@ -97,13 +97,15 @@
         values (#{applicationId}, #{reason})
     </insert>
 
-    <select id="findAllRoomAssignmentByStudentId">
-        select ra.id,
+    <!-- 가장 최근의 방 배정 내역 -->
+    <select id="findRecentRoomAssignmentByStudentId">
+        select ra.id as applicationId,
+               rph.id as paymentId,
+               rph.paid,
                ras.name as applicationScheduleName,
                rb.name as buildingName,
                rr.number as roomNumber,
-               concat(rrt.capacity, '인실 (', rrt.gender, ')') as roomTypeName,
-               rph.paid
+               concat(rrt.capacity, '인실 (', rrt.gender, ')') as roomTypeName
         from student s
              inner join residence_application ra on s.id = ra.student_id
              inner join residence_room_recruit rrr on rrr.id = ra.room_recruit_id
@@ -114,7 +116,24 @@
              inner join residence_room_type rrt on rrt.id = rr.room_type_id
              inner join residence_payment_history rph on ra.id = rph.application_id
         where s.id = #{studentId} and now() between ras.application_result_start_date and ras.application_result_end_date
-        order by ra.id;
+        order by ra.id
+        limit 1
+    </select>
+
+    <!-- 마지막으로 배정 받은방 (위의 쿼리와 사실상 목적은 비슷하나 임시) -->
+    <select id="findLatestRoomInfoByStudentId">
+        select
+            rb.name as buildingName,
+            rr.number as roomNumber,
+            concat(rrt.capacity, '인실 (', rrt.gender, ')') as roomTypeName
+        from residence_student rs
+             inner join residence_room_assignment rra on rra.id = rs.room_assignment_id
+             inner join residence_room rr on rr.id = rra.room_id
+             inner join residence_building rb on rb.id = rr.building_id
+             inner join residence_room_type rrt on rrt.id = rr.room_type_id
+        where rs.student_id = #{studentId}
+        order by rra.id desc
+        limit 1
     </select>
 
 </mapper>

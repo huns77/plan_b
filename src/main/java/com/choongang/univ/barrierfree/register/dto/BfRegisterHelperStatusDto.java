@@ -1,6 +1,5 @@
 package com.choongang.univ.barrierfree.register.dto;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 import lombok.Data;

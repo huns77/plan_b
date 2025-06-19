@@ -7,6 +7,7 @@ import org.apache.ibatis.annotations.Param;
 
 import com.choongang.univ.lifeedu.edu.dto.LeExRelationDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLectureDto;
+import com.choongang.univ.lifeedu.edu.dto.LeLectureEvaluationQuestionDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLectureSectionDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLectureTimeDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLecturerDto;
@@ -29,4 +30,23 @@ public interface LeEduAdminSqlMapper {
 
     public List<LeLectureTimeDto> getLectureTimeListBySectionId(int sectionId);
     public void registerLectureTime(LeLectureTimeDto leLectureTimeDto);
+
+    public void updateStudent(LeStudentDto leStudentDto);
+    public void deleteStudent(int id);
+    public LeStudentDto getStudentById(int id);
+
+    public void updateLecturer(LeLecturerDto leLecturerDto);
+    public void deleteLecturer(int id);
+    public LeLecturerDto getLecturerById(int id);
+
+    public void deleteExRelation(int exRelationId);
+
+    public void registerLectureEvaluationQuestion(LeLectureEvaluationQuestionDto leLectureEvaluationQuestionDto);
+    public void updateLectureEvaluationQuestion(LeLectureEvaluationQuestionDto leLectureEvaluationQuestionDto);
+    public void deleteLectureEvaluationQuestion(int id);
+    public LeLectureEvaluationQuestionDto getLectureEvaluationQuestionById(int id);
+    public List<LeLectureEvaluationQuestionDto> getLectureEvaluationQuestionList(int lectureId);
+
+    public void deleteLectureEvaluationAnswer(int id);
+    
 }

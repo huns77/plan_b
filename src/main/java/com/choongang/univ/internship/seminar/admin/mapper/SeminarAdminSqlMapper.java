@@ -9,6 +9,7 @@ import org.apache.ibatis.annotations.Param;
 import com.choongang.univ.internship.seminar.dto.InternshipSeminarDto;
 import com.choongang.univ.internship.seminar.dto.InternshipSeminarRoomDto;
 import com.choongang.univ.internship.seminar.dto.InternshipSeminarRoomImgDto;
+import com.choongang.univ.internship.seminar.dto.InternshipSeminarTempDto;
 
 @Mapper
 public interface SeminarAdminSqlMapper {
@@ -49,6 +50,20 @@ public interface SeminarAdminSqlMapper {
     public List<InternshipSeminarDto> findSeminarLists();
 
     public List<InternshipSeminarDto> searchoffSetSeminar(String keyWord);
+
+    //수정 요청 목록
+    public List<Map<String,Object>> updateApprovalList();
+
+    public Map<String,Object> selectSeminarComparison(int tempId);
+
+    public void updateSeminarFromTemp(InternshipSeminarTempDto InternshipSeminarTempDto);
+
+    public InternshipSeminarTempDto selectTempSeminarById(int tempId);
+
+    public void updateTempStatus(@Param("tempId")int tempId);
+    
+
+    public void updateStatusChange(@Param("tempId")int tempId,@Param("rejectReason")String rejectReason);
 }
 
 
