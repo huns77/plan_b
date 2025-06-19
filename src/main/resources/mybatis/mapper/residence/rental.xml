@@ -88,14 +88,14 @@
         SELECT * FROM residence_rental_item rri
         WHERE rri.id = #{id}
     </select>
-    <select id="findMiddleCategoryByItemId"> <!--대분류-->
+    <select id="findMiddleCategoryByItemId"> <!--중분류-->
         SELECT rridc.name FROM residence_rental_item rri
         INNER JOIN residence_rental_item_detailed_category rridc ON rridc.id = rri.detailed_category_id
         inner join residence_rental_item_category rric ON rric.id = rridc.category_id
         WHERE rri.id = #{id}
     </select>
-    <select id="findBigCategoryItemId"> <!--중분류 불러오기-->
-        SELECT rridc.name FROM residence_rental_item rri
+    <select id="findBigCategoryItemId"> <!--대분류 불러오기-->
+        SELECT rric.name FROM residence_rental_item rri
         INNER JOIN residence_rental_item_detailed_category rridc ON rridc.id = rri.detailed_category_id
         inner join residence_rental_item_category rric ON rric.id = rridc.category_id
         WHERE rri.id = #{id}
@@ -105,6 +105,23 @@
         SELECT img_link FROM residence_rental_item_image rrii WHERE rrii.item_id = #{itemId}
     </select>
 <!--디테일 물품 보여주기(끝)-->
+
+<!--대여중 몇개인지-->
+    <select id="countInUseRentalItemByStudentId">
+        select count(*) from residence_rental_item rri 
+        inner join residence_rental_apply rra on rra.item_id = rri.id
+        inner join residence_student rs  on rs.id = rra.residence_student_id
+        inner join student s on s.id = rs.student_id
+        where s.id = #{id} and rri.status ='대여 중'
+    </select>
+<!--승인 대기중 몇개인지-->
+    <select id="countAllRentalItemByStudentId">
+        select count(*) from residence_rental_item rri 
+        inner join residence_rental_apply rra on rra.item_id = rri.id
+        inner join residence_student rs  on rs.id = rra.residence_student_id
+        inner join student s on s.id = rs.student_id
+        where s.id = #{id}
+    </select>
 
 <!--즐겨찾기-->
     <!--즐찾 여부-->

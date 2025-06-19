@@ -187,4 +187,10 @@ public interface LeEduStudentSqlMapper {
         @Param("studentId") int studentId,
         @Param("enrollmentId") int enrollmentId
     );
+
+    // 강의 출결 점수들 확인
+    public List<LeAttendenceDto> findLectureAttnedenceCheck(
+        @Param("studentId") int studentId,
+        @Param("enrollmentId") int enrollmentId
+    );
 }
