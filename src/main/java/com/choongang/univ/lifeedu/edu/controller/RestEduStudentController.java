@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.choongang.univ.lifeedu.edu.dto.LeAnswerSubmissionDto;
 import com.choongang.univ.lifeedu.edu.dto.LeAssignmentDto;
 import com.choongang.univ.lifeedu.edu.dto.LeAssignmentSubmissionDto;
+import com.choongang.univ.lifeedu.edu.dto.LeAttendenceDto;
 import com.choongang.univ.lifeedu.edu.dto.LeEnrollmentDto;
 import com.choongang.univ.lifeedu.edu.dto.LeExamDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLectureArticleDto;
@@ -246,10 +247,18 @@ public class RestEduStudentController {
         return leEduStudentService.getScoreExamList(studentId, lectureSectionId);
     }
 
-    // 강의별 게시글 목록 불러오기
+    // 분반별 게시글 목록 불러오기
     @RequestMapping("getLectureArticle")
     public List<LeLectureArticleDto> getLectureArticle(@RequestParam("lectureSectionId") int lectureSectionId) {
         return leEduStudentService.getLectureArticleList(lectureSectionId);
     }
+
+    // 분반별 출결 목록들 가져오기
+    // public List<LeAttendenceDto> getLectureAttendence(
+    //     @RequestParam("studentId") int studentId,
+    //     @RequestParam("enrollmentId") int enrollmentId
+    // ) {
+    //     // return leEduStudentService.getLectureAttendenceList(studentId, enrollmentId);
+    // }
 
 }
