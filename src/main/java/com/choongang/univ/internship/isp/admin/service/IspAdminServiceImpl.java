@@ -71,6 +71,11 @@ public class IspAdminServiceImpl {
         ispAdminSqlMapper.changeRecruitState(state, recruitId);
     }
 
+    // 실습모집글 진행상태변경
+    public void changeRecruitProgress(String progress, int recruitId){
+        ispAdminSqlMapper.changeRecruitProgress(progress, recruitId);
+    }
+
     // 모집글 승인 선택 시 지도교수 선택
     public void selectProfLeader(int professorId, int recruitId){
         ispAdminSqlMapper.selectProfLeader(professorId, recruitId);
@@ -91,7 +96,10 @@ public class IspAdminServiceImpl {
             IspApplicationDto ispApplicationDto = ispAdminSqlMapper.getApplicationDtoByApplicationId(application.getId());
             map.put("ispApplicationDto", ispApplicationDto);
 
-            DepartmentDto major = internshipSqlMapper.getStudentDepartmentByStudentId(studentDto.getId(), recruitId);
+            String major = internshipSqlMapper.getStudentDepartmentByStudentId(studentDto.getId(), recruitId);
+
+            
+
             map.put("major", major);
 
             list.add(map);

@@ -546,7 +546,7 @@
 
 
                         <!-- 서류 합격 버튼 -->
-                        <div class="row d-flex justify-content-center" th:if="${applicationDto.applyResult == '지원완료'}">
+                        <div class="row d-flex justify-content-center" th:if="${applicationDto.applyResult == '지원완료'} and ${#dates.isAfter(recruitmentDto.applyDeadline, #dates.createNow()) == false}">
                             <div class="col-auto text-end pe-0">
                                 <!-- <button class="btn applicationWaitBtn rounded-0 border px-4 py-2 text-danger fw-bold" th:onclick="'openNotPassApplyModal(' + ${applicationDto.id} + ')'">불합격</button> -->
                                 <button class="btn btn-outline-danger applicationWaitBtn rounded-0 border px-4 py-2 fw-bold" th:onclick="'openNotPassApplyModal(' + ${applicationDto.id} + ')'">불합격</button>
@@ -559,9 +559,23 @@
                             </div>
                         </div>
 
-                        <div class="row" th:unless="${applicationDto.applyResult == '지원완료'}">
+                        <div class="row" th:if="${applicationDto.applyResult == '서류합격'}">
                             <div class="col text-center border p-4">
                                 <span class="font-1-2 text-success"><i class="bi bi-check2 pe-2"></i>이미 서류합격이 완료된 이력서입니다.</span>
+                            </div>
+                        </div>
+                        <div class="row" th:if="${applicationDto.applyResult == '불합격'}">
+                            <div class="col text-center border p-4">
+                                <span class="font-1-2 text-danger"><i class="bi bi-x-lg pe-2"></i>이미 불합격 처리된 이력서입니다.</span>
+                            </div>
+                        </div>
+                        <!-- 지원 마감 이후 안내 문구 -->
+                        <div class="row text-center border p-4"
+                            th:if="${applicationDto.applyResult == '지원완료'} and ${#dates.isAfter(#dates.createNow(), recruitmentDto.applyDeadline)}">
+                            <div class="col">
+                                <span class="font-1-2 text-secondary">
+                                    <i class="bi bi-clock-history pe-2"></i>공고 마감일이 지나 자동으로 불합격 처리된 이력서입니다.
+                                </span>
                             </div>
                         </div>
 
