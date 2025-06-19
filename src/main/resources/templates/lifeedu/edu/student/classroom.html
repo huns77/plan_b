@@ -22,6 +22,9 @@
             document.getElementById("evaluationContentContainer").classList.add("d-none");
             document.getElementById("evaluationEvaluationContainer").classList.add("d-none");
             document.getElementById("attendanceListContainer").classList.add("d-none");
+            document.getElementById("scoreAssignmentName").classList.add("d-none");
+            document.getElementById("scoreExamName").classList.add("d-none");
+            
             getlectureData();
         });
 
@@ -247,13 +250,24 @@
                         const startTime = formatTime(item.startTime);
                         const endTime = formatTime(item.endTime);
 
+                        // 상태값 한글로 변환
+                        let statusLabel = item.status;
+                        if (item.status === "PRESENT") {
+                            statusLabel = "출석";
+                        } else if (item.status === "LATE") {
+                            statusLabel = "지각";
+                        } else if (item.status === "ABSENT") {
+                            statusLabel = "결석";
+                        } else if (item.status === "LEAVE") {
+                            statusLabel = "조퇴";
+                        }
+
                         const row = document.createElement("tr");
                         row.innerHTML = `
                             <td>${item.sessionNo}차시</td>
                             <td>${formatDate(new Date(item.date))}</td>
                             <td>${item.dayOfWeek}</td>
-                            <td>${startTime} ~ ${endTime}</td>
-                            <td>${item.status}</td>
+                            <td>${statusLabel}</td>
                         `;
                         container.appendChild(row);
                     });
@@ -263,6 +277,7 @@
                     alert("출결 정보를 불러오는 중 오류가 발생했습니다.");
                 });
         }
+
 
         // 시:분 형식으로 포맷 (ex: "13:00:00" → "13:00")
         function formatTime(timeStr) {
@@ -379,6 +394,8 @@
             document.getElementById("evaluationEvaluationContainer").classList.add("d-none");
             document.getElementById("evaluationSubmitButtonContainer").classList.add("d-none");
             document.getElementById("articleListContainer").classList.add("d-none");
+            document.getElementById("scoreAssignmentName").classList.add("d-none");
+            document.getElementById("scoreExamName").classList.add("d-none");
 
             showAttendanceList();
         }
@@ -395,6 +412,8 @@
             document.getElementById("evaluationEvaluationContainer").classList.remove("d-none");
             document.getElementById("attendanceListContainer").classList.add("d-none");
             document.getElementById("articleListContainer").classList.add("d-none");
+            document.getElementById("scoreAssignmentName").classList.add("d-none");
+            document.getElementById("scoreExamName").classList.add("d-none");
             
             showEvaluationList();
         }
@@ -410,6 +429,8 @@
             document.getElementById("evaluationSubmitButtonContainer").classList.add("d-none");
             document.getElementById("attendanceListContainer").classList.add("d-none");
             document.getElementById("articleListContainer").classList.add("d-none");
+            document.getElementById("scoreAssignmentName").classList.add("d-none");
+            document.getElementById("scoreExamName").classList.add("d-none");
 
             showExamList();
         }
@@ -425,6 +446,8 @@
             document.getElementById("evaluationSubmitButtonContainer").classList.add("d-none");
             document.getElementById("attendanceListContainer").classList.add("d-none");
             document.getElementById("articleListContainer").classList.add("d-none");
+            document.getElementById("scoreAssignmentName").classList.add("d-none");
+            document.getElementById("scoreExamName").classList.add("d-none");
 
             showAssignmentList();
         }
@@ -440,6 +463,8 @@
             document.getElementById("evaluationSubmitButtonContainer").classList.add("d-none");
             document.getElementById("attendanceListContainer").classList.add("d-none");
             document.getElementById("articleListContainer").classList.add("d-none");
+            document.getElementById("scoreAssignmentName").classList.remove("d-none");
+            document.getElementById("scoreExamName").classList.remove("d-none");
 
             showScoreAssignmentList();
             showScoreExamList();
@@ -456,6 +481,8 @@
             document.getElementById("evaluationEvaluationContainer").classList.add("d-none");
             document.getElementById("evaluationSubmitButtonContainer").classList.add("d-none");
             document.getElementById("attendanceListContainer").classList.add("d-none");
+            document.getElementById("scoreAssignmentName").classList.add("d-none");
+            document.getElementById("scoreExamName").classList.add("d-none");
 
             showArticleList();
         }
@@ -645,7 +672,7 @@
                                         <th>차시</th>
                                         <th>날짜</th>
                                         <th>요일</th>
-                                        <th>시간</th>
+                                        <!-- <th>시간</th> -->
                                         <th>출결 상태</th>
                                     </tr>
                                 </thead>
@@ -657,9 +684,14 @@
                     </div>
 
                     <!-- 성적 중 과제 -->
-                    <div class="row mt-2">
-                        <div class="col" id="scoreAssignmentList">
-
+                    <!-- <div class="row mt-2">
+                        <div class="col">
+                            <div class="row">
+                                <div class="col" id="scoreAssignmentName">과제</div>
+                            </div>
+                            <div class="row">
+                                <div class="col" id="scoreAssignmentList"></div>
+                            </div>
                         </div>
                     </div>
 
@@ -672,31 +704,29 @@
                                             <div class="col">
                                                 <div class="row">
                                                     <div class="col scoreAssignmentTitle"></div>
-                                                    <div class="col scoreAssignmentMyScore"></div>
-                                                    <div class="col scoreAssignmentTotalScore"></div>
-                                                    <!-- <div class="col-auto examStartDate"></div>
-                                                    <div class="col-auto">~</div>
-                                                    <div class="col-auto examEndDate"></div> -->
+                                                    <div class="col-auto scoreAssignmentMyScore"></div>
+                                                    <div class="col-auto">/</div>
+                                                    <div class="col-auto scoreAssignmentTotalScore"></div>
                                                 </div>
-                                                <!-- <div class="row">
-                                                    <div class="col lecturerName"></div>
-                                                </div> -->
                                             </div>
-                                            <!-- <div class="col-auto text-end d-flex align-items-center">
-                                                <span class="examButton">시험</span>
-                                            </div> -->
                                         </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
-                    </div>
+                    </div> -->
 
                     <!-- 성적 중 시험 -->
                     <div class="row mt-2">
-                        <div class="col" id="scoreExamList">
-
+                        <div class="col">
+                            <div class="row">
+                                <div class="col" id="scoreExamName">시험</div>
+                            </div>
+                            <div class="row">
+                                <div class="col" id="scoreExamList"></div>
+                            </div>
                         </div>
+                        
                     </div>
 
                     <div id="templete42" class="d-none">
@@ -708,8 +738,43 @@
                                             <div class="col">
                                                 <div class="row">
                                                     <div class="col scoreExamTitle"></div>
-                                                    <div class="col scoreExamMyScore"></div>
-                                                    <div class="col scoreExamTotalScore"></div>
+                                                    <div class="col-auto scoreExamMyScore"></div>
+                                                    <div class="col-auto">/</div>
+                                                    <div class="col-auto scoreExamTotalScore"></div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 성적 중 출결 -->
+                    <div class="row mt-2">
+                        <div class="col">
+                            <div class="row">
+                                <div class="col" id="scoreAttendenceName">시험</div>
+                            </div>
+                            <div class="row">
+                                <div class="col" id="scoreAttendenceList"></div>
+                            </div>
+                        </div>
+                        
+                    </div>
+
+                    <div id="templete43" class="d-none">
+                        <div class="row scoreAttendenceWrapper">
+                            <div class="col">
+                                <div class="row scoreAttendenceDataRow mt-2">
+                                    <div class="col">
+                                        <div class="row rounded-1 border py-2" style="border-color: #bebebe;">
+                                            <div class="col">
+                                                <div class="row">
+                                                    <div class="col scoreAttendenceTitle"></div>
+                                                    <div class="col-auto scoreExamMyScore"></div>
+                                                    <div class="col-auto">/</div>
+                                                    <div class="col-auto scoreExamTotalScore"></div>
                                                 </div>
                                             </div>
                                         </div>
