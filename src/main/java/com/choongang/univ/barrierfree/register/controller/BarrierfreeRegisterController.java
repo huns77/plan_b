@@ -321,12 +321,14 @@ public class BarrierfreeRegisterController {
         Integer semesterId = barrierfreeRegisterService.getCurrentSemesterId(today);
         if (semesterId == null) {
             System.out.println("현재 진행중인 학기가 없습니다");
+            return "barrierFree/register/barrierFreeAdminMatchingDetailPage"; 
         }
 
         LocalDate semesterEndDate = barrierfreeRegisterService.getSemesterEndDateById(semesterId);
 
         if (today.isAfter(semesterEndDate)) {
             barrierfreeRegisterService.updateMatchingBySemesterId(semesterId);
+            barrierfreeRegisterService.updateHelperStatusBySemesterId(semesterId);
             System.out.println("학기 종료에 따라 매칭 상태가 업데이트 되었습니다.");
         } else {
             System.out.println("아직 학기가 종료되지 않았습니다.");
@@ -511,14 +513,6 @@ public class BarrierfreeRegisterController {
 
 //     return "barrierFree/register/barrierFreeAdminRegisterWeekSchedulePage"; // 이 HTML 만들어두면 됨
 // }
-
-
-
-
-    
-
-
-
 
 
 

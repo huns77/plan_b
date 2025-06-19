@@ -194,7 +194,7 @@
         <div class="row gx-0" style="min-height: 100%;">
             <!-- 사이드바 -->
             <div class="col-2 p-0 d-flex flex-column sideNavi" style="overflow-y: auto; position: sticky; top: 84.24px;">
-                <div th:replace="~{internship/common/studentSideNavi(page='readRecruitArticlePage')}"></div>
+                <div th:replace="~{internship/common/studentSideNavi(page='recruitArticlePage')}"></div>
             </div>
 
             <!-- 본문 -->
@@ -256,10 +256,13 @@
                                         <button type="submit" class="btn px-4" style="background:#002453; color:white; border:none;">수정</button>
                                     </form>
                                 </div>
-                                <div class="col-auto">
-                                    <form method="post" th:action="@{/internship/group/recruit/deleteRecruitArticleProcess}" onsubmit="return confirm('정말 삭제하시겠습니까? 해당 그룸의 모든 정보와 게시글이 삭제됩니다!');">
-                                        <input type="hidden" name="id" th:value="${recruitArticleData.groupDto.id}" />                                        
-                                        <button type="submit" class="btn px-4" style="background:#002453; color:white; border:none;">삭제</button>
+                                <div class="col-auto" 
+                                    th:if="${recruitArticleData.isWriter or recruitArticleData.isAdmin}">
+                                    <form method="post" th:action="@{/internship/group/recruit/deleteRecruitArticleProcess}"
+                                        onsubmit="return confirm('정말 삭제하시겠습니까? 해당 그룹의 모든 정보와 게시글이 삭제됩니다!');">
+                                        <input type="hidden" name="id" th:value="${recruitArticleData.groupDto.id}" />
+                                        <button type="submit" class="btn px-4" 
+                                                style="background:#002453; color:white; border:none;">삭제</button>
                                     </form>
                                 </div>
                                 <div class="col-auto">
@@ -294,11 +297,15 @@
                             <div class="row mb-4">
                                 <div class="col">
                                     <ol class="small">
-                                        <li>{안내}</li>
+                                        <li>{가입 안내}</li>
                                         <li>해당 그룹에 속하지 않거나</li>
                                         <li>현재 세션의 접속한 클라이언트가 가입한 그룹이 3개 미만</li>
-                                        <li>해당 글 작성자가 아니거나</li>
+                                        <li>해당 모집글의 작성자가 아니거나</li>
                                         <li>모집 인원이 전부 차지 않았을 경우 <span class="text-danger">그룹 참여하기 버튼이 활성화됩니다.</span></li>
+                                        <br>
+                                        <li>{탈퇴 안내}</li>
+                                        <li>해당 모집글의 작성자가 아니거나</li>
+                                        <li>해당 모집글의 그룹에 가입한 인원만 탈퇴가 가능합니다</li>
                                     </ol>
                                 </div>
                             </div>

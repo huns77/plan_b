@@ -5,7 +5,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import org.apache.ibatis.annotations.Param;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -56,8 +55,10 @@ public class MentoringService {
             StudentDto thisStudent = mentoringSqlMapper.findStudentDtoById(info.getStudentId());
             if (thisStudent == null) continue;  
 
-
             Map<String, Object> map = new HashMap<>();  
+            DepartmentDto departmentDto = mentoringSqlMapper.getDepartmentByMajorId(thisStudent.getMajor());
+            if (departmentDto == null) continue;  
+            map.put("departmentDto", departmentDto);
             
             InternshipMentoringMatchingDto match = mentoringSqlMapper.findMatchingByMentoringIdAndInfoId(article.getId(), loginUser.getId());
 
@@ -96,6 +97,10 @@ public class MentoringService {
 
 
             Map<String, Object> map = new HashMap<>();  
+            
+            DepartmentDto departmentDto = mentoringSqlMapper.getDepartmentByMajorId(thisStudent.getMajor());
+            if (departmentDto == null) continue;  
+            map.put("departmentDto", departmentDto);
             
             InternshipMentoringMatchingDto match = mentoringSqlMapper.findMatchingByMentoringIdAndInfoId(article.getId(), loginUser.getId());
 
@@ -188,7 +193,76 @@ public class MentoringService {
         mentoringSqlMapper.deleteOtherRequestsForMentoring(mentoringId, matchingId);
     }
 
-    public List<Map<String, Object>> getOngoingMentoringList(int mentoringInfoId) {
-    return mentoringSqlMapper.getOngoingMentoringList(mentoringInfoId);
-}
+        public List<Map<String, Object>> getOngoingMentoringList(int mentoringInfoId) {
+        return mentoringSqlMapper.getOngoingMentoringList(mentoringInfoId);
+    }
+
+    // 관리자_멘토 구하는 글목록 가져오기
+    public List<Map<String,Object>> getMentorArticleListForAdmin() {
+
+        List<InternshipMentoringDto> articleList = mentoringSqlMapper.findMentorArticleList();
+        List<Map<String,Object>> dataList = new ArrayList<>();
+
+        for(InternshipMentoringDto article : articleList){
+
+            if ("mentor".equals(article.getWriterType())) {
+                continue;
+            }
+
+            InternshipMentoringInfoDto info = mentoringSqlMapper.findMentoringInfoById(article.getMentoringInfoId());
+            if (info == null) continue;
+
+            StudentDto thisStudent = mentoringSqlMapper.findStudentDtoById(info.getStudentId());
+            if (thisStudent == null) continue;  
+
+            DepartmentDto departmentDto = mentoringSqlMapper.getDepartmentByMajorId(thisStudent.getMajor());
+            if (departmentDto == null) continue;  
+
+            Map<String, Object> map = new HashMap<>();  
+
+            map.put("article", article);
+            map.put("info", info);
+            map.put("thisStudent", thisStudent);
+            map.put("departmentDto", departmentDto);
+
+            dataList.add(map);
+        }
+
+        return dataList;
+    }
+
+    // 관리자_멘티 구하는 글목록 가져오기
+    public List<Map<String,Object>> getMenteeArticleListForAdmin() {
+
+        List<InternshipMentoringDto> articleList = mentoringSqlMapper.findMenteeArticleList();
+        List<Map<String,Object>> dataList = new ArrayList<>();
+
+        for(InternshipMentoringDto article : articleList){
+
+            if ("mentee".equals(article.getWriterType())) {
+                continue;
+            }
+
+            InternshipMentoringInfoDto info = mentoringSqlMapper.findMentoringInfoById(article.getMentoringInfoId());
+            if (info == null) continue;
+
+            StudentDto thisStudent = mentoringSqlMapper.findStudentDtoById(info.getStudentId());
+            if (thisStudent == null) continue;  
+
+            DepartmentDto departmentDto = mentoringSqlMapper.getDepartmentByMajorId(thisStudent.getMajor());
+            if (departmentDto == null) continue;  
+
+            Map<String, Object> map = new HashMap<>();  
+
+            map.put("article", article);
+            map.put("info", info);
+            map.put("thisStudent", thisStudent);
+            map.put("departmentDto", departmentDto);
+
+            dataList.add(map);
+        }
+        return dataList;
+    }
+
+
 }
