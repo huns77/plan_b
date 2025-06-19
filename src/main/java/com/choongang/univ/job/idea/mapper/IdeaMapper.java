@@ -9,6 +9,7 @@ import com.choongang.univ.job.idea.dto.AdminNoticeDto;
 import com.choongang.univ.job.idea.dto.CategoryItemDto;
 import com.choongang.univ.job.idea.dto.IdeaCommentDto;
 import com.choongang.univ.job.idea.dto.IdeaDto;
+import com.choongang.univ.job.idea.dto.LikeDto;
 
 @Mapper
 public interface IdeaMapper {
@@ -51,15 +52,12 @@ public interface IdeaMapper {
 
 
     // 좋아요 등록
-    public void insertIdeaLike(@Param("ideaId") int ideaId, @Param("studentId") int studentId);
-    
+    public void insertIdeaLike(LikeDto likeDto);
     // 좋아요 취소
-    public void deleteIdeaLike(@Param("ideaId") int ideaId, @Param("studentId") int studentId);
-    
+    public void deleteIdeaLike(LikeDto likeDto);
     // 좋아요 수 조회
-    public int countIdeaLike(@Param("ideaId") int ideaId);
-    
+    public int countIdeaLike(int ideaId);
     // 좋아요 눌렀는지 확인 (중복 방지용)
-    public int checkUserLiked(@Param("ideaId") int ideaId, @Param("studentId") int studentId);
+    public boolean isLikedIdea(LikeDto likeDto);
 
 }

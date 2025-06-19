@@ -18,6 +18,7 @@ import com.choongang.univ.job.idea.dto.AdminNoticeDto;
 import com.choongang.univ.job.idea.dto.CategoryItemDto;
 import com.choongang.univ.job.idea.dto.IdeaCommentDto;
 import com.choongang.univ.job.idea.dto.IdeaDto;
+import com.choongang.univ.job.idea.dto.LikeDto;
 import com.choongang.univ.job.idea.service.CategoryServiceImpl;
 import com.choongang.univ.job.idea.service.IdeaServiceImpl;
 import com.choongang.univ.portal.dto.StudentDto;
@@ -104,31 +105,40 @@ public class IdeaItemController {
     // 4. 아이디어 상세페이지 보기
     @RequestMapping("ideaDetailPage")
     public String ideaDetailPage(HttpSession session, Model model,@RequestParam("ideaId") int ideaId) {
-        // 1) 아이디어 조회 + 조회수 증가
-        IdeaDto idea = ideaService.selectIdeaById(ideaId);
+    // 1) 아이디어 상세 정보 조회 + 조회수 증가
+    IdeaDto idea = ideaService.selectIdeaById(ideaId);
 
-        // 2) 댓글 목록 조회
-        List<IdeaCommentDto> commentList = ideaService.selectCommentListByIdeaId(ideaId);
+    // 2) 댓글 목록 조회
+    List<IdeaCommentDto> commentList = ideaService.selectCommentListByIdeaId(ideaId);
 
-        //3) 세션에서 로그인 사용자 가져오기
-        StudentDto studentDto = (StudentDto) session.getAttribute("studentLoginInfo");
-        // int studentId = studentDto.getId(); // ❤️ 좋아요 위해 ID 필요
+    // 3) 세션에서 로그인한 학생 정보 가져오기
+    StudentDto studentDto = (StudentDto) session.getAttribute("studentLoginInfo");
 
-        // ✅ 좋아요 관련 정보 추가
-        // int likeCount = ideaService.countIdeaLike(ideaId);             // 총 좋아요 수
-        // boolean liked = ideaService.hasUserLiked(ideaId, studentId);   // 내가 눌렀는지
+    // 4) 좋아요 수 조회 (총 몇 명이 눌렀는지)
+    int likeCount = ideaService.getIdeaLikeCount(ideaId);
+    model.addAttribute("likeCount", likeCount); // ❤️ 좋아요 수 전달
 
-        // 4) View에 데이터 전달
-        model.addAttribute("idea", idea);
-        model.addAttribute("commentList", commentList);
-        model.addAttribute("sessionUser", studentDto);
+    // 5) 로그인한 사용자가 이 아이디어에 좋아요 눌렀는지 확인
+    boolean liked = false;
+    if (studentDto != null) {
+        LikeDto likeDto = new LikeDto();
+        likeDto.setIdeaId(ideaId);
 
-        // ✅ 좋아요 관련 데이터 전달
-        // model.addAttribute("likeCount", likeCount);
-        // model.addAttribute("liked", liked);
+        // ❗오류 수정: studentId를 likeCount로 잘못 넣었음
+        likeDto.setStudentId(studentDto.getId()); // ✅ 로그인 사용자 ID 넣기
 
-        return "job/idea/ideaDetailPage";
+        liked = ideaService.isIdeaLikedByUser(likeDto);
     }
+    model.addAttribute("liked", liked); // ❤️ 눌렀는지 여부 전달
+
+    // 6) 뷰에 필요한 데이터 모두 전달
+    model.addAttribute("idea", idea);                // 아이디어 정보
+    model.addAttribute("commentList", commentList);  // 댓글 목록
+    model.addAttribute("sessionUser", studentDto);   // 현재 로그인 사용자
+
+    return "job/idea/ideaDetailPage";
+}
+    
 
 
 
@@ -165,8 +175,19 @@ public class IdeaItemController {
         }
         ideaService.deleteIdeaComment(ideaCommentDto, studentDto.getId());
         return "redirect:/job/idea/ideaDetailPage?ideaId=" + ideaCommentDto.getIdeaId();
-
     }
+
+    @RequestMapping("likeIdea") // ✅ 좋아요 버튼 누르면 이 메서드 실행됨
+    public String likeIdea(HttpSession session,@ModelAttribute LikeDto likeDto) {
+        // ✅ 로그인한 학생 정보 세션에서 가져오기
+        StudentDto studentDto = (StudentDto) session.getAttribute("sessionLoginInfo");
+        // ✅ DTO에 현재 로그인한 학생의 ID 넣어줌 (누가 눌렀는지 기록)
+        likeDto.setStudentId(studentDto.getId());
+        // ✅ 좋아요 토글 처리 (이미 눌렀으면 삭제, 안 눌렀으면 추가)
+        ideaService.toggleIdeaLike(likeDto);
+        // ✅ 다시 상세페이지로 돌아가기 (좋아요 수 갱신 확인용)
+        return "redirect:/job/idea/ideaDetailPage?ideaId=" + likeDto.getIdeaId();
+}
 }
 
 
