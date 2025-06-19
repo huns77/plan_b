@@ -22,7 +22,9 @@ import com.choongang.univ.job.program.dto.JobProgramDailyLecturePlanDto;
 import com.choongang.univ.job.program.dto.JobProgramDto;
 import com.choongang.univ.job.program.service.JobProgramAdminServiceImpl;
 import com.choongang.univ.portal.auth.service.MemberRegisterService;
+import com.choongang.univ.portal.dto.AdministrationDto;
 import com.choongang.univ.portal.dto.DepartmentDto;
+import com.choongang.univ.portal.dto.StudentDto;
 
 @Controller
 @RequestMapping("job/program/admin")
@@ -37,7 +39,13 @@ public class JobProgramAdminController {
 
     // 1. [관리자]프로그램 등록 페이지
     @RequestMapping("registerProgramPage")
-    public String registerProgramPage(Model model) {
+    public String registerProgramPage(
+        // @ModelAttribute("studentLoginInfo") AdministrationDto AdminLoginInfo,
+        Model model) {
+
+        // if(AdminLoginInfo == null) {  
+        //     return "redirect:/portal/adminLoginPage?redirectUrl=/job/program/admin/registerProgramPage";
+        // }
 
         // 1. 학과 목록 조회
         List<DepartmentDto> departmentList = memberRegisterService.getDepartmentList();
