@@ -15,7 +15,7 @@
         }
 
         .container-fluid {
-            min-height: 100vh;
+            /*min-height: 100vh;*/
             display: flex;
             flex-direction: column;
         }
@@ -23,24 +23,7 @@
         .row.flex-grow-1 {
             flex-grow: 1;
         }
-        .top-button {
-            position: fixed;
-            bottom: 20px;       /* 아래 여백 */
-            right: calc((100vw - 1440px) / 2 + 20px);       /* 오른쪽 여백 */
-            width: 48px;
-            height: 48px;
-            background-color: #ffffff;
-            color: white;
-            text-align: center;
-            line-height: 48px;
-            border-radius: 50%;
-            font-size: 24px;
-            font-weight: bold;
-            text-decoration: none;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
-            z-index: 1000;
-            /*transition: transform 0.2s ease-in-out;*/
-        }
+
         #sidebar {
             min-height: 100vh; /* 기본 높이 보장 */
             height: 100%;
@@ -52,6 +35,7 @@
         .accordion-button {
             border: none !important;
             box-shadow: none !important;
+            z-index: 0 !important;
             /* background-color: rgb(17, 18, 90);
             color: white; */
         }
@@ -91,6 +75,66 @@
             scroll-behavior: smooth;
         }
 
+        .top-button {
+            position: fixed;
+            bottom: 20px;       /* 아래 여백 */
+            right: calc((100vw - 1440px) / 2 + 20px);        /* 오른쪽 여백 */
+            width: 48px;
+            height: 48px;
+            background-color: #ffffff;
+            color: white;
+            text-align: center;
+            line-height: 48px;
+            border-radius: 50%;
+            font-size: 24px;
+            font-weight: bold;
+            text-decoration: none;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+            z-index: 1000;
+        }
+
+        .top-button:hover {
+            background-color: #ffffff;
+        }
+
+        /* 길이조절 */
+        .sideNavi{
+            width: 16em;
+            height: calc(100vh - 60px);
+            position: sticky;
+            z-index: 0 !important; 
+            top: 10vh;
+        }
+
+        .content{
+            width: calc(1440px - 16em);
+            /* 가운데 정렬 */
+            margin: 0 auto;
+        }
+
+        .wrapper {
+            min-width: 1440px;
+            margin: 0 auto;
+        }
+
+        .row {
+            margin-right: 0;
+            margin-left: 0;
+        }
+
+        .col {
+            padding-right: 0;
+            padding-left: 0;
+        }
+
+        #studentTopbar {
+            position: relative;
+            }
+
+        hr{
+            opacity: 1 !important;
+            color: #d4d4d4;
+        }
         .applicationBox{
             position: fixed;
             top:30%;
@@ -157,8 +201,34 @@
             min-width: 1440px;
             margin: 0 auto;
         }
-        
     </style>
+
+    <script>
+        window.addEventListener('scroll', function () {
+            const button = document.querySelector('.top-button');
+
+            if (!button) return;
+
+            const scrollBottom = window.scrollY + window.innerHeight;
+            const documentHeight = document.documentElement.scrollHeight;
+            const footerHeight = 76.4; // ← 정확히 고정된 푸터 높이(px)
+
+            const distanceToBottom = documentHeight - scrollBottom;
+
+            if (distanceToBottom <= footerHeight) {
+                // 푸터가 보이면 → 버튼을 푸터 위로 올림
+                const extra = footerHeight - distanceToBottom;
+                button.style.bottom = `${20 + extra}px`;
+            } else {
+                // 푸터가 보이지 않으면 → 기본 위치 유지
+                button.style.bottom = '20px';
+            }
+        });
+    </script>
+
+
+
+
 
 
 
@@ -167,15 +237,12 @@
 
 <div class="container-fluid flex-grow-1 p-0">
     <!-- 상단바 -->
-    <div class="row gx-0">
-        <div class="col-12">
-            <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
-        </div>
-    </div>
+    <div th:replace="~{common/studentTopbar::studentTopbar}" id="studentTopbar"></div>
+
 
     <!-- 본문 영역 + 사이드바 -->
-    <main class="flex-grow-1 wrapper">
-        <div class="row gx-0 "style="min-height: 100%;">
+    <main  class="flex-grow-1 wrapper">
+        <div class="row" style="min-height: 100%;">
             <!-- 사이드바 -->
             <div class="col-2 p-0 d-flex flex-column sideNavi">
                 <div th:replace="~{internship/common/studentSideNavi2(page='seminarListStudent')}"></div>
@@ -183,118 +250,127 @@
 
             <!-- 본문 -->
             <div class="col content">
-                <!-- 본문 위쪽 여백 -->
                 <div class="row">
-                    <div class="col-10 m-4">
+                    <div class="col mx-4">
+                        <!-- 제목 -->
                         <div class="row">
                             <div class="col mb-4">
                                 <span onclick="window.location.href=document.referrer" style="cursor: pointer;"><i class="bi bi-chevron-left" style="font-size: 30px;"></i></span><span style="font-size: xx-large;">세미나 신청</span>
                                 <hr>
                             </div>
                         </div>
-                        <!-- 카테고리 -->
+                        <!-- 내용. row부터잡기 -->
                         <div class="row">
-                            <div class="col-auto mb-1" style="font-size: 0.8em;">
-                                <span style="color: #666;">카테고리 </span><span class="fw-bold"><i class="bi bi-chevron-right"></i></span>
-                                <span id="category" style="color: #666;" class="fw-bold"></span>
-                            </div>
-                        </div>
-                        <!-- 제목 -->
-                        <div class="row">
-                            <div class="col">
-                                <span id="title" class="fs-1 fw-bold"></span>
-                            </div>
-                        </div>
+                            <div class="col-10 m-4">
 
-                        <!-- 시작날짜 -->
-                        <div class="row">
-                            <div class="col">
-                                <span id="startDates"></span>
-                            </div>
-                        </div>
-                        <!-- 장소 -->
-                        <div class="row">
-                            <div class="col">
-                                <span id="address"></span>
-                            </div>
-                        </div>
-                        <!-- 모집인원-->
-                        <div class="row">
-                            <div class="col">
-                                <span id="capacity"></span>
-                            </div>
-                        </div>
-                        <!-- 신청기간 -->
-                        <div class="row">
-                            <div class="col">
-                                <span id="recruitDate"></span>
-                            </div>
-                        </div>
-                        <!-- 강사명 -->
-                        <div class="row">
-                            <div class="col">
-                                <span id="manageName"></span>
-                            </div>
-                        </div>
-                        <!-- 상세 설명-->
-                         <div class="row">
-                            <div class="col">
+                                <!-- 카테고리 -->
                                 <div class="row">
-                                    <div class="col my-4">
-                                        <h3>세미나 상세 글</h3>
+                                    <div class="col-auto mb-1" style="font-size: 0.8em;">
+                                        <span style="color: #666;">카테고리 </span><span class="fw-bold"><i class="bi bi-chevron-right"></i></span>
+                                        <span id="category" style="color: #666;" class="fw-bold"></span>
                                     </div>
                                 </div>
+                                <!-- 제목 -->
                                 <div class="row">
                                     <div class="col">
-                                        <span id="description"></span>
+                                        <span id="title" class="fs-1 fw-bold"></span>
                                     </div>
                                 </div>
+
+                                <!-- 시작날짜 -->
                                 <div class="row">
                                     <div class="col">
-                                        <h3>세미나 포스터 </h3>
-                                    </div>
-                                <div class="row">
-                                    <div class="col my-3"id="imgs">
+                                        <span id="startDates"></span>
                                     </div>
                                 </div>
+                                <!-- 장소 -->
+                                <div class="row">
+                                    <div class="col">
+                                        <span id="address"></span>
+                                    </div>
+                                </div>
+                                <!-- 모집인원-->
+                                <div class="row">
+                                    <div class="col">
+                                        <span id="capacity"></span>
+                                    </div>
+                                </div>
+                                <!-- 신청기간 -->
+                                <div class="row">
+                                    <div class="col">
+                                        <span id="recruitDate"></span>
+                                    </div>
+                                </div>
+                                <!-- 강사명 -->
+                                <div class="row">
+                                    <div class="col">
+                                        <span id="manageName"></span>
+                                    </div>
+                                </div>
+                                <!-- 상세 설명-->
+                                <div class="row">
+                                    <div class="col">
+                                        <div class="row">
+                                            <div class="col my-4">
+                                                <h3>세미나 상세 글</h3>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col">
+                                                <span id="description"></span>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col">
+                                                <h3>세미나 포스터 </h3>
+                                            </div>
+                                        <div class="row">
+                                            <div class="col my-3"id="imgs">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+
                             </div>
-                         </div>
-
-
+                        </div>
+                        <div id="applicationBox" class="applicationBox p-4">
+                            <div class="row">
+                                <div class="col">
+                                    <h5> 세미나 정보 </h5>
+                                </div>
+                            </div>
+                            <hr>
+                            <div class="row info-row">
+                                <div class="col-auto text-start">남은 기한 :</div>
+                                <div class="col text-end" id="remainDays"></div>
+                            </div>
+                            <div class="row info-row">
+                                <div class="col-auto text-start">카테고리 :</div>
+                                <div class="col text-end" id="type"></div>
+                            </div>
+                            <div class="row info-row mb-3">
+                                <div class="col-auto text-start">현재 신청 :</div>
+                                <div class="col text-end">
+                                    <span id="currentCount"></span> / <span id="maxCount"></span>명
+                                </div>
+                            </div>
+                            <hr>
+                            <div class="row">
+                                <div class="col text-center">
+                                    <button id="applyButton" class="btn btn-secondary w-100"  disabled>로딩중..</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                        
                     </div>
                 </div>
-                <div id="applicationBox" class="applicationBox p-4">
-                    <div class="row">
-                        <div class="col">
-                            <h5> 세미나 정보 </h5>
-                        </div>
-                    </div>
-                    <hr>
-                    <div class="row info-row">
-                        <div class="col-auto text-start">남은 기한 :</div>
-                        <div class="col text-end" id="remainDays"></div>
-                    </div>
-                    <div class="row info-row">
-                        <div class="col-auto text-start">카테고리 :</div>
-                        <div class="col text-end" id="type"></div>
-                    </div>
-                    <div class="row info-row mb-3">
-                        <div class="col-auto text-start">현재 신청 :</div>
-                        <div class="col text-end">
-                            <span id="currentCount"></span> / <span id="maxCount"></span>명
-                        </div>
-                    </div>
-                    <hr>
-                    <div class="row">
-                        <div class="col text-center">
-                            <button id="applyButton" class="btn btn-secondary w-100"  disabled>로딩중..</button>
-                        </div>
-                    </div>
-                </div>
+
+
             </div>
         </div>
-    </main>
-
+        <!-- 하단 올라가기 버튼 -->
         <div class="row">
             <div class="col">
                 <a href="#top" class="top-button" style="color: inherit; text-decoration: none;">
@@ -302,19 +378,25 @@
                 </a>
             </div>
         </div>
-    <!-- 푸터 -->
-    <div class="row gx-0 mt-auto">
-        <div class="col-12">
-            <div id="footer" th:replace="~{common/studentFooter::studentFooter}"></div>
+        <!-- 푸터 -->
+        <div class="row gx-0">
+            <div class="col-12" style="z-index: 990;">
+                <div id="footer" th:replace="~{common/studentFooter::studentFooter}"></div>
+            </div>
         </div>
-    </div>
+
+    </main>
+
+
+
 </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
-            integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
-            crossorigin="anonymous">
-    </script>
-    <script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
+        crossorigin="anonymous"></script>
+<script>
         let seminarId = null;
         let studentId = null;
 
@@ -537,3 +619,4 @@
 </div>
 </body>
 </html>
+
