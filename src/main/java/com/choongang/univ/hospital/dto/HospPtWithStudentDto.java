@@ -14,6 +14,7 @@ public class HospPtWithStudentDto {
     private int docId;
     private boolean isEnter;
     private boolean isEr;
+    private boolean isCancel;
     private String comment;
     private double temp;
     private LocalDateTime createdAt;
