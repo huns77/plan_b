@@ -580,8 +580,8 @@ public class LeEduStudentServiceImpl {
     }
 
     // 분반별로 게시글 찾기
-    public List<LeLectureArticleDto> getLectureArticleList(int lectureSectionId) {
-        return leEduStudentSqlMapper.findLectureArticleByLectureSectionId(lectureSectionId);
+    public List<LeLectureArticleDto> getLectureArticleList(int enrollmentId) {
+        return leEduStudentSqlMapper.findLectureArticleByEnrollmentId(enrollmentId);
     }
 
     // 분반별 출결들 찾기
