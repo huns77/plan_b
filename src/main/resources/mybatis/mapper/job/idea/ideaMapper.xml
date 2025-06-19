@@ -8,11 +8,12 @@
     - 사용자가 아이디어를 작성하면, 해당 내용을 idea_item 테이블에 삽입
     - 기본 승인 상태는 테스트를 위해 '승인'으로 설정 (나중에 '대기'로 변경 가능)
 -->
-<insert id ="insertIdea">
+<insert id="insertIdea" parameterType="com.choongang.univ.job.idea.dto.IdeaDto">
     INSERT INTO idea_item (
         student_id,             <!-- 아이디어 작성자 (학생의 PK ID) -->
         title,                  <!-- 아이디어 제목 -->
-        category_code,          <!-- 선택한 카테고리 코드 (예: GREEN, DESIGN 등) -->
+        category_code,          <!-- 선택한 카테
+        고리 코드 (예: GREEN, DESIGN 등) -->
         idea_purpose,           <!-- 창업 동기 -->
         problem_statement,      <!-- 해결하고자 하는 문제 정의 -->
         solution,               <!-- 제안하는 해결 방안 -->
@@ -40,7 +41,7 @@
         #{startDate},           <!-- 시작일 -->
         #{endDate},             <!-- 마감일 -->
         #{mainImageUrl},        <!-- 대표 이미지 URL -->
-        '대기',                 <!-- 기본 승인 상태는 테스트 위해 '승인'으로 고정 -->
+        '승인',                 <!-- 기본 승인 상태는 테스트 위해 '승인'으로 고정 -->
         NULL                    <!-- 반려사유는 아직 없음 -->
     )
 </insert>
@@ -97,28 +98,54 @@
     WHERE idea_id = #{ideaId}  <!-- 아이디어 ID로 조회 -->
 </select>
 
-<update id="incrementViewCount">
-    UPDATE idea_item
-    SET view_count = view_count + 1  <!-- 조회수 증가 -->
-    WHERE idea_id = #{ideaId}         <!-- 아이디어 ID로 조회 -->
-</update>
-
-<!-- 댓글 조회 -->
-<select id="selectCommentListByIdeaId" resultType="com.choongang.univ.job.idea.dto.IdeaCommentDto">
-    SELECT 
-        ic.comment_id AS commentId,
-        ic.idea_id AS ideaId,
-        ic.student_id AS studentId,
-        ic.content AS content,
-        ic.created_at AS createdAt,
-        s.name AS studentName
-    FROM idea_comment ic
-    INNER JOIN student s ON ic.student_id = s.id
-    WHERE idea_id = #{ideaId}
-    ORDER BY ic.created_at ASC
+<!-- 📌 모집 중인 아이디어 (오늘 날짜가 시작일 이상 AND 마감일 이하) -->
+<select id="selectActiveIdeas" resultType="com.choongang.univ.job.idea.dto.IdeaDto">
+    SELECT *
+    FROM idea_item
+    WHERE admin_approval_status = '승인'
+      AND start_date &lt;= CURRENT_DATE()
+      AND end_date &gt;= CURRENT_DATE()
+    ORDER BY start_date ASC
 </select>
 
-<!-- 댓글 작성 -->
+<!-- ⏳ 오픈 예정 아이디어 (오늘보다 시작일이 미래) -->
+<select id="selectUpcomingIdeas" resultType="com.choongang.univ.job.idea.dto.IdeaDto">
+    SELECT *
+    FROM idea_item
+    WHERE admin_approval_status = '승인'
+      AND start_date &gt; CURRENT_DATE()
+    ORDER BY start_date ASC
+</select>
+
+<update id="incrementViewCount">
+    UPDATE idea_item
+    SET view_count = view_count + 1
+    WHERE idea_id = #{ideaId}
+</update>
+
+<select id="selectCommentListByIdeaId" resultType="com.choongang.univ.job.idea.dto.IdeaCommentDto">
+    SELECT
+        c.comment_id,
+        c.idea_id,
+        c.student_id,
+        c.content,
+        c.created_at,
+        s.name AS studentName,
+        s.nickname AS studentNickname
+    FROM idea_comment c
+    LEFT JOIN student s ON c.student_id = s.id
+    WHERE c.idea_id = #{ideaId}
+    ORDER BY c.created_at ASC
+</select>
+
+
+<select id="selectIdeaCommentById" resultType="com.choongang.univ.job.idea.dto.IdeaCommentDto">
+    SELECT * 
+    FROM idea_comment
+    WHERE comment_id = #{commentId}
+</select>
+
+
 <insert id="insertIdeaComment">
     INSERT INTO idea_comment (
         idea_id,
@@ -132,30 +159,19 @@
         NOW()
     )
 </insert>
-<!-- 작성자가 댓글 내용을 수정할 때 사용 -->
-<update id="updateIdeaComment">
-    UPDATE idea_comment <!-- 수정할 댓글 내용 -->
-    SET content = #{content} <!-- 수정 시각 자동 업데이트 -->
-    WHERE comment_id = #{commentId} <!-- 수정할 댓글의 ID -->
-</update>
 
-<!-- 댓글 작성자 또는 관리자가 댓글을 삭제할 때 사용 -->
+<update id="updateIdeaComment">
+    UPDATE idea_comment
+    SET content = #{content}, updated_at = NOW()
+    WHERE comment_id = #{commentId} 
+</update>
 <delete id="deleteIdeaComment">
     DELETE FROM idea_comment
-    WHERE comment_id = #{commentId} <!-- 삭제할 댓글의 ID -->
+    WHERE comment_id = #{commentId} 
 </delete>
 
-<!-- 수정 또는 삭제 시 권한 확인을 위해 댓글 작성자 정보를 불러옴 -->
-<select id="selectIdeaCommentById" resultType="com.choongang.univ.job.idea.dto.IdeaCommentDto">
-    SELECT
-        comment_id AS commentId,        <!-- 댓글 ID -->
-        idea_id AS ideaId,              <!-- 어떤 아이디어에 달렸는지 -->
-        student_id AS studentId,        <!-- 댓글 작성자 (학생 ID) -->
-        content,                        <!-- 댓글 내용 -->
-        created_at AS createdAt         <!-- 작성 시간 -->
-    FROM idea_comment
-    WHERE comment_id = #{commentId}     <!-- 조회할 댓글 ID -->
-</select>
+
+
 
 
 
