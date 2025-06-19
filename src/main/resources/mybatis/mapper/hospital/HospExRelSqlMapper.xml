@@ -40,6 +40,7 @@
         <result property="docId"     column="hpt_doc_id"/>
         <result property="isEnter"   column="hpt_is_enter"/>
         <result property="isEr"      column="hpt_is_er"/>
+        <result property="isCancel"  column="hpt_is_cancel"/>
         <result property="comment"   column="hpt_comment"/>
         <result property="temp"      column="hpt_temp"/>
         <result property="createdAt" column="hpt_created_at"/>
@@ -71,43 +72,43 @@
     <!-- 4) select 문 -->
     <select id="selectWaitingAndTreatHospPTStudentList"
             resultMap="selectWaitingAndTreatHospPTStudentListResultMap">
-        SELECT
-            hpt.id            AS hpt_id,
-            hpt.std_id        AS hpt_std_id,
-            hpt.doc_id        AS hpt_doc_id,
-            hpt.is_enter      AS hpt_is_enter,
-            hpt.is_er         AS hpt_is_er,
-            hpt.comment       AS hpt_comment,
-            hpt.temp          AS hpt_temp,
-            hpt.created_at    AS hpt_created_at,
+        SELECT hpt.id              AS hpt_id,
+               hpt.std_id          AS hpt_std_id,
+               hpt.doc_id          AS hpt_doc_id,
+               hpt.is_enter        AS hpt_is_enter,
+               hpt.is_er           AS hpt_is_er,
+               hpt.is_cancel       AS hpt_is_cancel,
+               hpt.comment         AS hpt_comment,
+               hpt.temp            AS hpt_temp,
+               hpt.created_at      AS hpt_created_at,
 
-            std.student_no        AS std_student_no,
-            std.name              AS std_name,
-            std.registration_id   AS std_registration_id,
-            std.birth             AS std_birth,
-            std.gender            AS std_gender,
-            std.email             AS std_email,
-            std.phone             AS std_phone,
-            std.address           AS std_address,
-            std.id_photo_loc      AS std_id_photo_loc,
-            std.status            AS std_status,
-            std.grade             AS std_grade,
+               std.student_no      AS std_student_no,
+               std.name            AS std_name,
+               std.registration_id AS std_registration_id,
+               std.birth           AS std_birth,
+               std.gender          AS std_gender,
+               std.email           AS std_email,
+               std.phone           AS std_phone,
+               std.address         AS std_address,
+               std.id_photo_loc    AS std_id_photo_loc,
+               std.status          AS std_status,
+               std.grade           AS std_grade,
 
-            doc.id                 AS doc_id,
-            doc.name               AS doc_name,
-            doc.registration_no    AS doc_registration_no,
-            doc.gender             AS doc_gender,
-            doc.birth              AS doc_birth,
-            doc.comment            AS doc_comment,
-            doc.specialty          AS doc_specialty,
-            doc.phone              AS doc_phone,
-            doc.room               AS doc_room,
-            doc.created_at         AS doc_created_at
+               doc.id              AS doc_id,
+               doc.name            AS doc_name,
+               doc.registration_no AS doc_registration_no,
+               doc.gender          AS doc_gender,
+               doc.birth           AS doc_birth,
+               doc.comment         AS doc_comment,
+               doc.specialty       AS doc_specialty,
+               doc.phone           AS doc_phone,
+               doc.room            AS doc_room,
+               doc.created_at      AS doc_created_at
 
         FROM hosp_pt hpt
                  INNER JOIN student std ON hpt.std_id = std.id
-                 LEFT  JOIN hosp_dx   dx  ON dx.pt_id      = hpt.id
-                 LEFT  JOIN hosp_doc  doc ON doc.id        = hpt.doc_id
+                 LEFT JOIN hosp_dx dx ON dx.pt_id = hpt.id
+                 LEFT JOIN hosp_doc doc ON doc.id = hpt.doc_id
         WHERE hpt.is_enter = false
            OR hpt.id NOT IN (SELECT dx.pt_id FROM hosp_dx dx)
         ORDER BY hpt.id ASC
@@ -124,6 +125,7 @@
         <result property="docId"     column="hpt_doc_id"/>
         <result property="isEnter"   column="hpt_is_enter"/>
         <result property="isEr"      column="hpt_is_er"/>
+        <result property="isCancel"  column="hpt_is_cancel"/>
         <result property="comment"   column="hpt_comment"/>
         <result property="temp"      column="hpt_temp"/>
         <result property="createdAt" column="hpt_created_at"/>
@@ -155,236 +157,29 @@
     <!-- 수정된 select -->
     <select id="selectWaitingHospPTStudentList"
             resultMap="selectWaitingHospPTStudentListResultMap">
-        SELECT
-            hpt.id            AS hpt_id,
-            hpt.std_id        AS hpt_std_id,
-            hpt.doc_id        AS hpt_doc_id,
-            hpt.is_enter      AS hpt_is_enter,
-            hpt.is_er         AS hpt_is_er,
-            hpt.comment       AS hpt_comment,
-            hpt.temp          AS hpt_temp,
-            hpt.created_at    AS hpt_created_at,
+        SELECT hpt.id              AS hpt_id,
+               hpt.std_id          AS hpt_std_id,
+               hpt.doc_id          AS hpt_doc_id,
+               hpt.is_enter        AS hpt_is_enter,
+               hpt.is_er           AS hpt_is_er,
+               hpt.is_cancel       AS hpt_is_cancel,
+               hpt.comment         AS hpt_comment,
+               hpt.temp            AS hpt_temp,
+               hpt.created_at      AS hpt_created_at,
 
-            std.student_no      AS std_student_no,
-            std.name            AS std_name,
-            std.registration_id AS std_registration_id,
-            std.birth           AS std_birth,
-            std.gender          AS std_gender,
-            std.email           AS std_email,
-            std.phone           AS std_phone,
-            std.address         AS std_address,
-            std.id_photo_loc    AS std_id_photo_loc,
-            std.status          AS std_status,
-            std.grade           AS std_grade,
+               std.student_no      AS std_student_no,
+               std.name            AS std_name,
+               std.registration_id AS std_registration_id,
+               std.birth           AS std_birth,
+               std.gender          AS std_gender,
+               std.email           AS std_email,
+               std.phone           AS std_phone,
+               std.address         AS std_address,
+               std.id_photo_loc    AS std_id_photo_loc,
+               std.status          AS std_status,
+               std.grade           AS std_grade,
 
-            -- Doc 정보
-            doc.id              AS doc_id,
-            doc.name            AS doc_name,
-            doc.registration_no AS doc_registration_no,
-            doc.gender          AS doc_gender,
-            doc.birth           AS doc_birth,
-            doc.comment         AS doc_comment,
-            doc.specialty       AS doc_specialty,
-            doc.phone           AS doc_phone,
-            doc.room            AS doc_room,
-            doc.created_at      AS doc_created_at
-
-        FROM hosp_pt hpt
-                 INNER JOIN student std ON hpt.std_id = std.id
-                 LEFT  JOIN hosp_dx   dx  ON dx.pt_id   = hpt.id
-                 LEFT  JOIN hosp_doc  doc ON doc.id     = hpt.doc_id
-        WHERE hpt.is_enter = false
-        ORDER BY hpt.id ASC
-    </select>
-
-
-
-
-    <!-- 1. Doc 매핑 -->
-    <resultMap id="HospDocResultMap"
-               type="com.choongang.univ.hospital.dto.HospDocDto">
-        <id     property="id"             column="doc_id"/>
-        <result property="name"           column="doc_name"/>
-        <result property="registrationNo" column="doc_registration_no"/>
-        <result property="gender"         column="doc_gender"/>
-        <result property="birth"          column="doc_birth"/>
-        <result property="comment"        column="doc_comment"/>
-        <result property="specialty"      column="doc_specialty"/>
-        <result property="phone"          column="doc_phone"/>
-        <result property="room"           column="doc_room"/>
-        <result property="createdAt"      column="doc_created_at"/>
-    </resultMap>
-
-    <!-- 2. Medicine 매핑 -->
-    <resultMap id="HospMedicineResultMap"
-               type="com.choongang.univ.hospital.dto.HospMedicineDto">
-        <id     property="id"        column="med_id"/>
-        <result property="med3Id"    column="med3_id"/>
-        <result property="name"      column="medicine_name"/>
-        <result property="createdAt" column="medicine_created_at"/>
-    </resultMap>
-
-    <!-- 3. RxMe 매핑 -->
-    <resultMap id="HospRxMeDetailResultMap"
-               type="com.choongang.univ.hospital.dto.HospRxMeDetailDto">
-        <id     property="id"        column="rxme_id"/>
-        <result property="rxId"      column="rx_id"/>
-        <result property="medId"     column="med_id"/>
-        <result property="count"     column="rxme_count"/>
-        <result property="duration"  column="rxme_duration"/>
-        <result property="frequency" column="rxme_frequency"/>
-        <result property="caution"   column="rxme_caution"/>
-        <result property="createdAt" column="rxme_created_at"/>
-
-        <association property="hospMedicineDto"
-                     resultMap="HospMedicineResultMap"
-                     column="med_id"/>
-    </resultMap>
-
-    <!-- 4. Rx 매핑 -->
-    <resultMap id="HospRxDetailResultMap"
-               type="com.choongang.univ.hospital.dto.HospRxDetailDto">
-        <id     property="id"        column="rx_id"/>
-        <result property="dxId"      column="dx_id"/>
-        <result property="comment"   column="rx_comment"/>
-        <result property="expiry"    column="rx_expiry"/>
-        <result property="createdAt" column="rx_created_at"/>
-
-        <collection property="hospRxMeDetailDtoList"
-                    ofType="com.choongang.univ.hospital.dto.HospRxMeDetailDto"
-                    column="rx_id"
-                    javaType="ArrayList"
-                    resultMap="HospRxMeDetailResultMap"/>
-    </resultMap>
-
-    <!-- 5. Disease 매핑 -->
-    <resultMap id="HospDiseaseResultMap"
-               type="com.choongang.univ.hospital.dto.HospDiseaseDto">
-        <id     property="id"        column="dis_id"/>
-        <result property="dis3Id"    column="dis3_id"/>
-        <result property="name"      column="disease_name"/>
-        <result property="createdAt" column="disease_created_at"/>
-    </resultMap>
-
-    <!-- 6. DxDis 매핑 -->
-    <resultMap id="HospDxDisDetailResultMap"
-               type="com.choongang.univ.hospital.dto.HospDxDisDetailDto">
-        <id     property="id"        column="dxdis_id"/>
-        <result property="dxId"      column="dx_id"/>
-        <result property="disId"     column="dis_id"/>
-        <result property="createdAt" column="dxdis_created_at"/>
-
-        <association property="hospDiseaseDto"
-                     resultMap="HospDiseaseResultMap"
-                     column="dis_id"/>
-    </resultMap>
-
-    <!-- 7. Dx 매핑 -->
-    <resultMap id="HospDxDetailResultMap"
-               type="com.choongang.univ.hospital.dto.HospDxDetailDto">
-        <id     property="id"          column="dx_id"/>
-        <result property="ptId"        column="pt_id"/>
-        <result property="symptom"     column="dx_symptom"/>
-        <result property="history"     column="dx_history"/>
-        <result property="medication"  column="dx_medication"/>
-        <result property="temp"        column="dx_temp"/>
-        <result property="exam"        column="dx_exam"/>
-        <result property="judge"       column="dx_judge"/>
-        <result property="dx"          column="dx_dx"/>
-        <result property="followPlan"  column="dx_follow_plan"/>
-        <result property="guide"       column="dx_guide"/>
-        <result property="comment"     column="dx_comment"/>
-        <result property="createdAt"   column="dx_created_at"/>
-
-        <association property="hospRxDetailDto"
-                     resultMap="HospRxDetailResultMap"
-                     column="dx_id"/>
-
-        <collection property="hospDxDisDetailDtoList"
-                    ofType="com.choongang.univ.hospital.dto.HospDxDisDetailDto"
-                    column="dx_id"
-                    javaType="ArrayList"
-                    resultMap="HospDxDisDetailResultMap"/>
-    </resultMap>
-
-    <!-- 8. PT 매핑 (Doc association 추가) -->
-    <resultMap id="HospPtDetailResultMap"
-               type="com.choongang.univ.hospital.dto.HospPtDetailDto">
-        <id     property="id"        column="pt_id"/>
-        <result property="isEnter"   column="is_enter"/>
-        <result property="isEr"      column="is_er"/>
-        <result property="createdAt" column="pt_created_at"/>
-        <result property="stdId"     column="std_id"/>
-        <result property="docId"     column="doc_id"/>
-        <result property="comment"   column="pt_comment"/>
-        <result property="temp"      column="pt_temp"/>
-
-        <association property="hospDxDetailDto"
-                     resultMap="HospDxDetailResultMap"
-                     column="pt_id"/>
-
-        <association property="hospDocDto"
-                     resultMap="HospDocResultMap"
-                     column="doc_id"/>
-    </resultMap>
-
-    <!-- 9. selectPersonalChart -->
-    <select id="selectPersonalChart"
-            parameterType="int"
-            resultMap="HospPtDetailResultMap">
-        SELECT pt.id               AS pt_id,
-               pt.is_enter         AS is_enter,
-               pt.is_er            AS is_er,
-               pt.created_at       AS pt_created_at,
-               pt.std_id           AS std_id,
-               pt.doc_id           AS doc_id,
-               pt.comment          AS pt_comment,
-               pt.temp             AS pt_temp,
-
-               dx.id               AS dx_id,
-               dx.pt_id            AS pt_id,
-               dx.symptom          AS dx_symptom,
-               dx.history          AS dx_history,
-               dx.medication       AS dx_medication,
-               dx.temp             AS dx_temp,
-               dx.exam             AS dx_exam,
-               dx.judge            AS dx_judge,
-               dx.dx               AS dx_dx,
-               dx.follow_plan      AS dx_follow_plan,
-               dx.guide            AS dx_guide,
-               dx.comment          AS dx_comment,
-               dx.created_at       AS dx_created_at,
-
-               ddis.id             AS dxdis_id,
-               ddis.dx_id          AS dx_id,
-               ddis.dis_id         AS dis_id,
-               ddis.created_at     AS dxdis_created_at,
-
-               hd.id               AS dis_id,
-               hd.dis3_id          AS dis3_id,
-               hd.name             AS disease_name,
-               hd.created_at       AS disease_created_at,
-
-               rx.id               AS rx_id,
-               rx.dx_id            AS dx_id,
-               rx.comment          AS rx_comment,
-               rx.expiry           AS rx_expiry,
-               rx.created_at       AS rx_created_at,
-
-               rxme.id             AS rxme_id,
-               rxme.rx_id          AS rx_id,
-               rxme.med_id         AS med_id,
-               rxme.duration       AS rxme_duration,
-               rxme.count          AS rxme_count,
-               rxme.frequency      AS rxme_frequency,
-               rxme.caution        AS rxme_caution,
-               rxme.created_at     AS rxme_created_at,
-
-               hm.id               AS med_id,
-               hm.med3_id          AS med3_id,
-               hm.name             AS medicine_name,
-               hm.created_at       AS medicine_created_at,
-
+               -- Doc 정보
                doc.id              AS doc_id,
                doc.name            AS doc_name,
                doc.registration_no AS doc_registration_no,
@@ -396,17 +191,226 @@
                doc.room            AS doc_room,
                doc.created_at      AS doc_created_at
 
-        FROM hosp_pt pt
-                 LEFT JOIN hosp_dx dx ON dx.pt_id = pt.id
-                 LEFT JOIN hosp_dx_dis ddis ON ddis.dx_id = dx.id
-                 LEFT JOIN hosp_disease hd ON hd.id = ddis.dis_id
-                 LEFT JOIN hosp_rx rx ON rx.dx_id = dx.id
-                 LEFT JOIN hosp_rx_me rxme ON rxme.rx_id = rx.id
-                 LEFT JOIN hosp_medicine hm ON hm.id = rxme.med_id
-                 LEFT JOIN hosp_doc doc ON doc.id = pt.doc_id
-        WHERE pt.std_id = #{stdId}
-        ORDER BY pt.id DESC
+        FROM hosp_pt hpt
+                 INNER JOIN student std ON hpt.std_id = std.id
+                 LEFT JOIN hosp_dx dx ON dx.pt_id = hpt.id
+                 LEFT JOIN hosp_doc doc ON doc.id = hpt.doc_id
+        WHERE hpt.is_enter = false
+        ORDER BY hpt.id ASC
     </select>
+
+
+
+
+<!--    &lt;!&ndash; 1. Doc 매핑 &ndash;&gt;-->
+<!--    <resultMap id="HospDocResultMap"-->
+<!--               type="com.choongang.univ.hospital.dto.HospDocDto">-->
+<!--        <id     property="id"             column="doc_id"/>-->
+<!--        <result property="name"           column="doc_name"/>-->
+<!--        <result property="registrationNo" column="doc_registration_no"/>-->
+<!--        <result property="gender"         column="doc_gender"/>-->
+<!--        <result property="birth"          column="doc_birth"/>-->
+<!--        <result property="comment"        column="doc_comment"/>-->
+<!--        <result property="specialty"      column="doc_specialty"/>-->
+<!--        <result property="phone"          column="doc_phone"/>-->
+<!--        <result property="room"           column="doc_room"/>-->
+<!--        <result property="createdAt"      column="doc_created_at"/>-->
+<!--    </resultMap>-->
+
+<!--    &lt;!&ndash; 2. Medicine 매핑 &ndash;&gt;-->
+<!--    <resultMap id="HospMedicineResultMap"-->
+<!--               type="com.choongang.univ.hospital.dto.HospMedicineDto">-->
+<!--        <id     property="id"        column="med_id"/>-->
+<!--        <result property="med3Id"    column="med3_id"/>-->
+<!--        <result property="name"      column="medicine_name"/>-->
+<!--        <result property="createdAt" column="medicine_created_at"/>-->
+<!--    </resultMap>-->
+
+<!--    &lt;!&ndash; 3. RxMe 매핑 &ndash;&gt;-->
+<!--    <resultMap id="HospRxMeDetailResultMap"-->
+<!--               type="com.choongang.univ.hospital.dto.HospRxMeDetailDto">-->
+<!--        <id     property="id"        column="rxme_id"/>-->
+<!--        <result property="rxId"      column="rx_id"/>-->
+<!--        <result property="medId"     column="med_id"/>-->
+<!--        <result property="count"     column="rxme_count"/>-->
+<!--        <result property="duration"  column="rxme_duration"/>-->
+<!--        <result property="frequency" column="rxme_frequency"/>-->
+<!--        <result property="caution"   column="rxme_caution"/>-->
+<!--        <result property="createdAt" column="rxme_created_at"/>-->
+
+<!--        <association property="hospMedicineDto"-->
+<!--                     resultMap="HospMedicineResultMap"-->
+<!--                     column="med_id"/>-->
+<!--    </resultMap>-->
+
+<!--    &lt;!&ndash; 4. Rx 매핑 &ndash;&gt;-->
+<!--    <resultMap id="HospRxDetailResultMap"-->
+<!--               type="com.choongang.univ.hospital.dto.HospRxDetailDto">-->
+<!--        <id     property="id"        column="rx_id"/>-->
+<!--        <result property="dxId"      column="dx_id"/>-->
+<!--        <result property="comment"   column="rx_comment"/>-->
+<!--        <result property="expiry"    column="rx_expiry"/>-->
+<!--        <result property="createdAt" column="rx_created_at"/>-->
+
+<!--        <collection property="hospRxMeDetailDtoList"-->
+<!--                    ofType="com.choongang.univ.hospital.dto.HospRxMeDetailDto"-->
+<!--                    column="rx_id"-->
+<!--                    javaType="ArrayList"-->
+<!--                    resultMap="HospRxMeDetailResultMap"/>-->
+<!--    </resultMap>-->
+
+<!--    &lt;!&ndash; 5. Disease 매핑 &ndash;&gt;-->
+<!--    <resultMap id="HospDiseaseResultMap"-->
+<!--               type="com.choongang.univ.hospital.dto.HospDiseaseDto">-->
+<!--        <id     property="id"        column="dis_id"/>-->
+<!--        <result property="dis3Id"    column="dis3_id"/>-->
+<!--        <result property="name"      column="disease_name"/>-->
+<!--        <result property="createdAt" column="disease_created_at"/>-->
+<!--    </resultMap>-->
+
+<!--    &lt;!&ndash; 6. DxDis 매핑 &ndash;&gt;-->
+<!--    <resultMap id="HospDxDisDetailResultMap"-->
+<!--               type="com.choongang.univ.hospital.dto.HospDxDisDetailDto">-->
+<!--        <id     property="id"        column="dxdis_id"/>-->
+<!--        <result property="dxId"      column="dx_id"/>-->
+<!--        <result property="disId"     column="dis_id"/>-->
+<!--        <result property="createdAt" column="dxdis_created_at"/>-->
+
+<!--        <association property="hospDiseaseDto"-->
+<!--                     resultMap="HospDiseaseResultMap"-->
+<!--                     column="dis_id"/>-->
+<!--    </resultMap>-->
+
+<!--    &lt;!&ndash; 7. Dx 매핑 &ndash;&gt;-->
+<!--    <resultMap id="HospDxDetailResultMap"-->
+<!--               type="com.choongang.univ.hospital.dto.HospDxDetailDto">-->
+<!--        <id     property="id"          column="dx_id"/>-->
+<!--        <result property="ptId"        column="pt_id"/>-->
+<!--        <result property="symptom"     column="dx_symptom"/>-->
+<!--        <result property="history"     column="dx_history"/>-->
+<!--        <result property="medication"  column="dx_medication"/>-->
+<!--        <result property="temp"        column="dx_temp"/>-->
+<!--        <result property="exam"        column="dx_exam"/>-->
+<!--        <result property="judge"       column="dx_judge"/>-->
+<!--        <result property="dx"          column="dx_dx"/>-->
+<!--        <result property="followPlan"  column="dx_follow_plan"/>-->
+<!--        <result property="guide"       column="dx_guide"/>-->
+<!--        <result property="comment"     column="dx_comment"/>-->
+<!--        <result property="createdAt"   column="dx_created_at"/>-->
+
+<!--        <association property="hospRxDetailDto"-->
+<!--                     resultMap="HospRxDetailResultMap"-->
+<!--                     column="dx_id"/>-->
+
+<!--        <collection property="hospDxDisDetailDtoList"-->
+<!--                    ofType="com.choongang.univ.hospital.dto.HospDxDisDetailDto"-->
+<!--                    column="dx_id"-->
+<!--                    javaType="ArrayList"-->
+<!--                    resultMap="HospDxDisDetailResultMap"/>-->
+<!--    </resultMap>-->
+
+<!--    &lt;!&ndash; 8. PT 매핑 (Doc association 추가) &ndash;&gt;-->
+<!--    <resultMap id="HospPtDetailResultMap"-->
+<!--               type="com.choongang.univ.hospital.dto.HospPtDetailDto">-->
+<!--        <id     property="id"        column="pt_id"/>-->
+<!--        <result property="isEnter"   column="is_enter"/>-->
+<!--        <result property="isEr"      column="is_er"/>-->
+<!--        <result property="isCancel"  column="is_cancel"/>-->
+<!--        <result property="createdAt" column="pt_created_at"/>-->
+<!--        <result property="stdId"     column="std_id"/>-->
+<!--        <result property="docId"     column="doc_id"/>-->
+<!--        <result property="comment"   column="pt_comment"/>-->
+<!--        <result property="temp"      column="pt_temp"/>-->
+
+<!--        <association property="hospDxDetailDto"-->
+<!--                     resultMap="HospDxDetailResultMap"-->
+<!--                     column="pt_id"/>-->
+
+<!--        <association property="hospDocDto"-->
+<!--                     resultMap="HospDocResultMap"-->
+<!--                     column="doc_id"/>-->
+<!--    </resultMap>-->
+
+<!--    &lt;!&ndash; 9. selectPersonalChart &ndash;&gt;-->
+<!--    <select id="selectPersonalChart"-->
+<!--            parameterType="int"-->
+<!--            resultMap="HospPtDetailResultMap">-->
+<!--        SELECT pt.id               AS pt_id,-->
+<!--               pt.is_enter         AS is_enter,-->
+<!--               pt.is_er            AS is_er,-->
+<!--               pt.is_cancel        AS is_cancel,-->
+<!--               pt.created_at       AS pt_created_at,-->
+<!--               pt.std_id           AS std_id,-->
+<!--               pt.doc_id           AS doc_id,-->
+<!--               pt.comment          AS pt_comment,-->
+<!--               pt.temp             AS pt_temp,-->
+
+<!--               dx.id               AS dx_id,-->
+<!--               dx.pt_id            AS pt_id,-->
+<!--               dx.symptom          AS dx_symptom,-->
+<!--               dx.history          AS dx_history,-->
+<!--               dx.medication       AS dx_medication,-->
+<!--               dx.temp             AS dx_temp,-->
+<!--               dx.exam             AS dx_exam,-->
+<!--               dx.judge            AS dx_judge,-->
+<!--               dx.dx               AS dx_dx,-->
+<!--               dx.follow_plan      AS dx_follow_plan,-->
+<!--               dx.guide            AS dx_guide,-->
+<!--               dx.comment          AS dx_comment,-->
+<!--               dx.created_at       AS dx_created_at,-->
+
+<!--               ddis.id             AS dxdis_id,-->
+<!--               ddis.dx_id          AS dx_id,-->
+<!--               ddis.dis_id         AS dis_id,-->
+<!--               ddis.created_at     AS dxdis_created_at,-->
+
+<!--               hd.id               AS dis_id,-->
+<!--               hd.dis3_id          AS dis3_id,-->
+<!--               hd.name             AS disease_name,-->
+<!--               hd.created_at       AS disease_created_at,-->
+
+<!--               rx.id               AS rx_id,-->
+<!--               rx.dx_id            AS dx_id,-->
+<!--               rx.comment          AS rx_comment,-->
+<!--               rx.expiry           AS rx_expiry,-->
+<!--               rx.created_at       AS rx_created_at,-->
+
+<!--               rxme.id             AS rxme_id,-->
+<!--               rxme.rx_id          AS rx_id,-->
+<!--               rxme.med_id         AS med_id,-->
+<!--               rxme.duration       AS rxme_duration,-->
+<!--               rxme.count          AS rxme_count,-->
+<!--               rxme.frequency      AS rxme_frequency,-->
+<!--               rxme.caution        AS rxme_caution,-->
+<!--               rxme.created_at     AS rxme_created_at,-->
+
+<!--               hm.id               AS med_id,-->
+<!--               hm.med3_id          AS med3_id,-->
+<!--               hm.name             AS medicine_name,-->
+<!--               hm.created_at       AS medicine_created_at,-->
+
+<!--               doc.id              AS doc_id,-->
+<!--               doc.name            AS doc_name,-->
+<!--               doc.registration_no AS doc_registration_no,-->
+<!--               doc.gender          AS doc_gender,-->
+<!--               doc.birth           AS doc_birth,-->
+<!--               doc.comment         AS doc_comment,-->
+<!--               doc.specialty       AS doc_specialty,-->
+<!--               doc.phone           AS doc_phone,-->
+<!--               doc.room            AS doc_room,-->
+<!--               doc.created_at      AS doc_created_at-->
+
+<!--        FROM hosp_pt pt-->
+<!--                 LEFT JOIN hosp_dx dx ON dx.pt_id = pt.id-->
+<!--                 LEFT JOIN hosp_dx_dis ddis ON ddis.dx_id = dx.id-->
+<!--                 LEFT JOIN hosp_disease hd ON hd.id = ddis.dis_id-->
+<!--                 LEFT JOIN hosp_rx rx ON rx.dx_id = dx.id-->
+<!--                 LEFT JOIN hosp_rx_me rxme ON rxme.rx_id = rx.id-->
+<!--                 LEFT JOIN hosp_medicine hm ON hm.id = rxme.med_id-->
+<!--                 LEFT JOIN hosp_doc doc ON doc.id = pt.doc_id-->
+<!--        WHERE pt.std_id = #{stdId}-->
+<!--        ORDER BY pt.id DESC-->
+<!--    </select>-->
 
     <update id="updatePtEntering">
         update hosp_pt
@@ -439,38 +443,121 @@
         <result property="dxId"      column="dx_id"/>
         <result property="amount"    column="amount"/>
         <result property="createdAt" column="receipt_created_at"/>
-
-        <!-- Receipt → Payment (1:1) -->
         <association property="hospPaymentDto"
                      resultMap="selectPersonalSequencePaymentResultMap"
                      column="receipt_id"/>
     </resultMap>
 
-    <!-- 3. Dx 매핑 (이 부분이 누락되어 발생한 에러를 해결) -->
+    <!-- 3. Dx Image 매핑 -->
+    <resultMap id="selectPersonalSequenceDxImgResultMap"
+               type="com.choongang.univ.hospital.dto.HospDxImgDto">
+        <id     property="id"        column="dximg_id"/>
+        <result property="dxId"      column="dx_id"/>
+        <result property="path"      column="img_path"/>
+        <result property="name"      column="img_name"/>
+        <result property="createdAt" column="img_created_at"/>
+    </resultMap>
+
+    <!-- 4. DxDis 매핑 -->
+    <resultMap id="selectPersonalSequenceDxDisResultMap"
+               type="com.choongang.univ.hospital.dto.HospDxDisDetailDto">
+        <id     property="id"        column="dxdis_id"/>
+        <result property="dxId"      column="dx_id"/>
+        <result property="disId"     column="dis_id"/>
+        <result property="createdAt" column="dxdis_created_at"/>
+        <association property="hospDiseaseDto"
+                     resultMap="selectPersonalSequenceDiseaseResultMap"
+                     column="dis_id"/>
+    </resultMap>
+
+    <!-- 5. Disease 매핑 -->
+    <resultMap id="selectPersonalSequenceDiseaseResultMap"
+               type="com.choongang.univ.hospital.dto.HospDiseaseDto">
+        <id     property="id"        column="dis_id"/>
+        <result property="dis3Id"    column="dis3_id"/>
+        <result property="name"      column="disease_name"/>
+        <result property="createdAt" column="disease_created_at"/>
+    </resultMap>
+
+    <!-- 6. RxMe 매핑 -->
+    <resultMap id="selectPersonalSequenceRxMeResultMap"
+               type="com.choongang.univ.hospital.dto.HospRxMeDetailDto">
+        <id     property="id"        column="rxme_id"/>
+        <result property="rxId"      column="rx_id"/>
+        <result property="medId"     column="med_id"/>
+        <result property="count"     column="rxme_count"/>
+        <result property="duration"  column="rxme_duration"/>
+        <result property="frequency" column="rxme_frequency"/>
+        <result property="caution"   column="rxme_caution"/>
+        <result property="createdAt" column="rxme_created_at"/>
+        <association property="hospMedicineDto"
+                     resultMap="selectPersonalSequenceMedicineResultMap"
+                     column="med_id"/>
+    </resultMap>
+
+    <!-- 7. Rx 매핑 -->
+    <resultMap id="selectPersonalSequenceRxResultMap"
+               type="com.choongang.univ.hospital.dto.HospRxDetailDto">
+        <id     property="id"        column="rx_id"/>
+        <result property="dxId"      column="dx_id"/>
+        <result property="isPrint"   column="rx_is_print"/>
+        <result property="comment"   column="rx_comment"/>
+        <result property="expiry"    column="rx_expiry"/>
+        <result property="createdAt" column="rx_created_at"/>
+        <collection property="hospRxMeDetailDtoList"
+                    ofType="com.choongang.univ.hospital.dto.HospRxMeDetailDto"
+                    column="rx_id"
+                    javaType="ArrayList"
+                    resultMap="selectPersonalSequenceRxMeResultMap"/>
+    </resultMap>
+
+    <!-- 8. Medicine 매핑 -->
+    <resultMap id="selectPersonalSequenceMedicineResultMap"
+               type="com.choongang.univ.hospital.dto.HospMedicineDto">
+        <id     property="id"        column="med_id"/>
+        <result property="med3Id"    column="med3_id"/>
+        <result property="name"      column="medicine_name"/>
+        <result property="createdAt" column="medicine_created_at"/>
+    </resultMap>
+
+    <!-- 9. DxDetail 매핑 (이미지, 질병, 처방, 영수증 추가) -->
     <resultMap id="selectPersonalSequenceDxResultMap"
                type="com.choongang.univ.hospital.dto.HospDxDetailDto">
-        <id     property="id"          column="dx_id"/>
-        <result property="ptId"        column="pt_id"/>
-        <result property="symptom"     column="dx_symptom"/>
-        <result property="history"     column="dx_history"/>
-        <result property="medication"  column="dx_medication"/>
-        <result property="temp"        column="dx_temp"/>
-        <result property="exam"        column="dx_exam"/>
-        <result property="judge"       column="dx_judge"/>
-        <result property="dx"          column="dx_dx"/>
-        <result property="followPlan"  column="dx_follow_plan"/>
-        <result property="guide"       column="dx_guide"/>
-        <result property="comment"     column="dx_comment"/>
-        <result property="createdAt"   column="dx_created_at"/>
+        <id     property="id"        column="dx_id"/>
+        <result property="ptId"      column="pt_id"/>
+        <result property="symptom"   column="dx_symptom"/>
+        <result property="history"   column="dx_history"/>
+        <result property="medication" column="dx_medication"/>
+        <result property="temp"      column="dx_temp"/>
+        <result property="exam"      column="dx_exam"/>
+        <result property="judge"     column="dx_judge"/>
+        <result property="dx"        column="dx_dx"/>
+        <result property="followPlan" column="dx_follow_plan"/>
+        <result property="guide"     column="dx_guide"/>
+        <result property="comment"   column="dx_comment"/>
+        <result property="createdAt" column="dx_created_at"/>
 
-        <!-- Dx → Receipt (1:1) -->
+        <association property="hospRxDetailDto"
+                     resultMap="selectPersonalSequenceRxResultMap"
+                     column="dx_id"/>
         <association property="hospReceiptDetailDto"
                      resultMap="selectPersonalSequenceReceiptResultMap"
                      column="dx_id"/>
+
+        <collection property="hospDxDisDetailDtoList"
+                    ofType="com.choongang.univ.hospital.dto.HospDxDisDetailDto"
+                    column="dx_id"
+                    javaType="ArrayList"
+                    resultMap="selectPersonalSequenceDxDisResultMap"/>
+        <collection property="hospDxImgDtoList"
+                    ofType="com.choongang.univ.hospital.dto.HospDxImgDto"
+                    column="dx_id"
+                    javaType="ArrayList"
+                    resultMap="selectPersonalSequenceDxImgResultMap"/>
     </resultMap>
 
-    <!-- 4. Doc 매핑 -->
-    <resultMap id="HospPersonalSequenceDocResultMap"
+    <!-- 10. Doc 매핑 (최종) -->
+    <resultMap id="selectPersonalSequenceDocResultMap"
                type="com.choongang.univ.hospital.dto.HospDocDto">
         <id     property="id"             column="doc_id"/>
         <result property="name"           column="doc_name"/>
@@ -484,59 +571,42 @@
         <result property="createdAt"      column="doc_created_at"/>
     </resultMap>
 
-    <!-- 5. PT+Student+Dx+Doc 매핑 -->
+    <!-- 11. PT+Student+Dx+Doc 최종 매핑 -->
     <resultMap id="selectPersonalSequencePtWithStudentResultMap"
                type="com.choongang.univ.hospital.dto.HospPtWithStudentDto">
-
-        <!-- PT 필드 -->
         <id     property="id"        column="pt_id"/>
-        <result property="stdId"     column="std_id"/>
-        <result property="docId"     column="doc_id"/>
         <result property="isEnter"   column="is_enter"/>
         <result property="isEr"      column="is_er"/>
+        <result property="isCancel"  column="is_cancel"/>
+        <result property="createdAt" column="pt_created_at"/>
+        <result property="stdId"     column="std_id"/>
+        <result property="docId"     column="doc_id"/>
         <result property="comment"   column="pt_comment"/>
         <result property="temp"      column="pt_temp"/>
-        <result property="createdAt" column="pt_created_at"/>
 
-        <!-- Student 필드 -->
-        <result property="studentNo"      column="student_no"/>
-        <result property="name"           column="student_name"/>
-        <result property="registrationId" column="registration_id"/>
-        <result property="birth"          column="birth"/>
-        <result property="gender"         column="gender"/>
-        <result property="email"          column="email"/>
-        <result property="phone"          column="phone"/>
-        <result property="address"        column="address"/>
-        <result property="idPhotoLoc"     column="id_photo_loc"/>
-        <result property="status"         column="status"/>
-        <result property="grade"          column="grade"/>
-
-        <!-- PT → Dx -->
         <association property="hospDxDetailDto"
                      resultMap="selectPersonalSequenceDxResultMap"
                      column="pt_id"/>
-
-        <!-- PT → Doc -->
         <association property="hospDocDto"
-                     resultMap="HospPersonalSequenceDocResultMap"
+                     resultMap="selectPersonalSequenceDocResultMap"
                      column="doc_id"/>
     </resultMap>
 
-    <!-- 6. selectPersonalSequence 쿼리 -->
-    <select id="selectPersonalSequence"
-            parameterType="java.time.LocalDate"
+    <!-- 12. selectPersonalChart 쿼리 -->
+    <select id="selectPersonalChart"
+            parameterType="int"
             resultMap="selectPersonalSequencePtWithStudentResultMap">
         SELECT
             pt.id           AS pt_id,
-            pt.std_id       AS std_id,
-            pt.doc_id       AS doc_id,
             pt.is_enter     AS is_enter,
             pt.is_er        AS is_er,
+            pt.is_cancel    AS is_cancel,
+            pt.created_at   AS pt_created_at,
+            pt.std_id       AS std_id,
+            pt.doc_id       AS doc_id,
             pt.comment      AS pt_comment,
             pt.temp         AS pt_temp,
-            pt.created_at   AS pt_created_at,
 
-            -- Dx
             dx.id           AS dx_id,
             dx.pt_id        AS pt_id,
             dx.symptom      AS dx_symptom,
@@ -551,52 +621,242 @@
             dx.comment      AS dx_comment,
             dx.created_at   AS dx_created_at,
 
-            -- Receipt
-            rec.id          AS receipt_id,
-            rec.dx_id       AS dx_id,
-            rec.amount      AS amount,
-            rec.created_at  AS receipt_created_at,
+            ddis.id         AS dxdis_id,
+            ddis.dx_id      AS dx_id,
+            ddis.dis_id     AS dis_id,
+            ddis.created_at AS dxdis_created_at,
 
-            -- Payment
-            pay.id          AS payment_id,
-            pay.receipt_id  AS receipt_id,
-            pay.method      AS method,
-            pay.created_at  AS payment_created_at,
+            hd.id           AS dis_id,
+            hd.dis3_id      AS dis3_id,
+            hd.name         AS disease_name,
+            hd.created_at   AS disease_created_at,
 
-            -- Student
-            std.student_no      AS student_no,
-            std.name            AS student_name,
-            std.registration_id AS registration_id,
-            std.birth           AS birth,
-            std.gender          AS gender,
-            std.email           AS email,
-            std.phone           AS phone,
-            std.address         AS address,
-            std.id_photo_loc    AS id_photo_loc,
-            std.status          AS status,
-            std.grade           AS grade,
+            rx.id           AS rx_id,
+            rx.dx_id        AS dx_id,
+            rx.is_print     AS rx_is_print,
+            rx.comment      AS rx_comment,
+            rx.expiry       AS rx_expiry,
+            rx.created_at   AS rx_created_at,
 
-            -- Doc
-            doc.id               AS doc_id,
-            doc.name             AS doc_name,
-            doc.registration_no  AS doc_registration_no,
-            doc.gender           AS doc_gender,
-            doc.birth            AS doc_birth,
-            doc.comment          AS doc_comment,
-            doc.specialty        AS doc_specialty,
-            doc.phone            AS doc_phone,
-            doc.room             AS doc_room,
-            doc.created_at       AS doc_created_at
+            rxme.id         AS rxme_id,
+            rxme.rx_id      AS rx_id,
+            rxme.med_id     AS med_id,
+            rxme.duration       AS rxme_duration,
+            rxme.count          AS rxme_count,
+            rxme.frequency      AS rxme_frequency,
+            rxme.caution    AS rxme_caution,
+            rxme.created_at AS rxme_created_at,
 
-        FROM student std
-                 INNER JOIN hosp_pt pt   ON pt.std_id = std.id
-                 LEFT  JOIN hosp_dx dx   ON dx.pt_id  = pt.id
-                 LEFT  JOIN hosp_receipt rec ON rec.dx_id = dx.id
-                 LEFT  JOIN hosp_payment pay ON pay.receipt_id = rec.id
-                 LEFT  JOIN hosp_doc   doc ON doc.id   = pt.doc_id
-        WHERE DATE(pt.created_at) = #{date, jdbcType=DATE}
-        ORDER BY pt.id desc;
+            hm.id           AS med_id,
+            hm.med3_id      AS med3_id,
+            hm.name         AS medicine_name,
+            hm.created_at   AS medicine_created_at,
+
+            img.id          AS dximg_id,
+            img.dx_id       AS dx_id,
+            img.path        AS img_path,
+            img.name        AS img_name,
+            img.created_at  AS img_created_at,
+
+            doc.id          AS doc_id,
+            doc.name        AS doc_name,
+            doc.registration_no AS doc_registration_no,
+            doc.gender      AS doc_gender,
+            doc.birth       AS doc_birth,
+            doc.comment     AS doc_comment,
+            doc.specialty   AS doc_specialty,
+            doc.phone       AS doc_phone,
+            doc.room        AS doc_room,
+            doc.created_at  AS doc_created_at
+
+        FROM hosp_pt pt
+                 LEFT JOIN hosp_dx       dx  ON dx.pt_id       = pt.id
+                 LEFT JOIN hosp_dx_dis   ddis ON ddis.dx_id     = dx.id
+                 LEFT JOIN hosp_disease  hd  ON hd.id          = ddis.dis_id
+                 LEFT JOIN hosp_rx       rx  ON rx.dx_id       = dx.id
+                 LEFT JOIN hosp_rx_me    rxme ON rxme.rx_id     = rx.id
+                 LEFT JOIN hosp_medicine hm  ON hm.id          = rxme.med_id
+                 LEFT JOIN hosp_dx_img   img ON img.dx_id      = dx.id
+                 LEFT JOIN hosp_doc      doc ON doc.id         = pt.doc_id
+        WHERE pt.std_id = #{stdId}
+        ORDER BY pt.id DESC
     </select>
+
+
+<!--    &lt;!&ndash; 1. Payment 매핑 &ndash;&gt;-->
+<!--    <resultMap id="selectPersonalSequencePaymentResultMap"-->
+<!--               type="com.choongang.univ.hospital.dto.HospPaymentDto">-->
+<!--        <id     property="id"         column="payment_id"/>-->
+<!--        <result property="receiptId"  column="receipt_id"/>-->
+<!--        <result property="method"     column="method"/>-->
+<!--        <result property="createdAt"  column="payment_created_at"/>-->
+<!--    </resultMap>-->
+
+<!--    &lt;!&ndash; 2. Receipt 매핑 &ndash;&gt;-->
+<!--    <resultMap id="selectPersonalSequenceReceiptResultMap"-->
+<!--               type="com.choongang.univ.hospital.dto.HospReceiptDetailDto">-->
+<!--        <id     property="id"        column="receipt_id"/>-->
+<!--        <result property="dxId"      column="dx_id"/>-->
+<!--        <result property="amount"    column="amount"/>-->
+<!--        <result property="createdAt" column="receipt_created_at"/>-->
+
+<!--        &lt;!&ndash; Receipt → Payment (1:1) &ndash;&gt;-->
+<!--        <association property="hospPaymentDto"-->
+<!--                     resultMap="selectPersonalSequencePaymentResultMap"-->
+<!--                     column="receipt_id"/>-->
+<!--    </resultMap>-->
+
+<!--    &lt;!&ndash; 3. Dx 매핑 (이 부분이 누락되어 발생한 에러를 해결) &ndash;&gt;-->
+<!--    <resultMap id="selectPersonalSequenceDxResultMap"-->
+<!--               type="com.choongang.univ.hospital.dto.HospDxDetailDto">-->
+<!--        <id     property="id"          column="dx_id"/>-->
+<!--        <result property="ptId"        column="pt_id"/>-->
+<!--        <result property="symptom"     column="dx_symptom"/>-->
+<!--        <result property="history"     column="dx_history"/>-->
+<!--        <result property="medication"  column="dx_medication"/>-->
+<!--        <result property="temp"        column="dx_temp"/>-->
+<!--        <result property="exam"        column="dx_exam"/>-->
+<!--        <result property="judge"       column="dx_judge"/>-->
+<!--        <result property="dx"          column="dx_dx"/>-->
+<!--        <result property="followPlan"  column="dx_follow_plan"/>-->
+<!--        <result property="guide"       column="dx_guide"/>-->
+<!--        <result property="comment"     column="dx_comment"/>-->
+<!--        <result property="createdAt"   column="dx_created_at"/>-->
+
+<!--        &lt;!&ndash; Dx → Receipt (1:1) &ndash;&gt;-->
+<!--        <association property="hospReceiptDetailDto"-->
+<!--                     resultMap="selectPersonalSequenceReceiptResultMap"-->
+<!--                     column="dx_id"/>-->
+<!--    </resultMap>-->
+
+<!--    &lt;!&ndash; 4. Doc 매핑 &ndash;&gt;-->
+<!--    <resultMap id="HospPersonalSequenceDocResultMap"-->
+<!--               type="com.choongang.univ.hospital.dto.HospDocDto">-->
+<!--        <id     property="id"             column="doc_id"/>-->
+<!--        <result property="name"           column="doc_name"/>-->
+<!--        <result property="registrationNo" column="doc_registration_no"/>-->
+<!--        <result property="gender"         column="doc_gender"/>-->
+<!--        <result property="birth"          column="doc_birth"/>-->
+<!--        <result property="comment"        column="doc_comment"/>-->
+<!--        <result property="specialty"      column="doc_specialty"/>-->
+<!--        <result property="phone"          column="doc_phone"/>-->
+<!--        <result property="room"           column="doc_room"/>-->
+<!--        <result property="createdAt"      column="doc_created_at"/>-->
+<!--    </resultMap>-->
+
+<!--    &lt;!&ndash; 5. PT+Student+Dx+Doc 매핑 &ndash;&gt;-->
+<!--    <resultMap id="selectPersonalSequencePtWithStudentResultMap"-->
+<!--               type="com.choongang.univ.hospital.dto.HospPtWithStudentDto">-->
+
+<!--        &lt;!&ndash; PT 필드 &ndash;&gt;-->
+<!--        <id     property="id"        column="pt_id"/>-->
+<!--        <result property="stdId"     column="std_id"/>-->
+<!--        <result property="docId"     column="doc_id"/>-->
+<!--        <result property="isEnter"   column="is_enter"/>-->
+<!--        <result property="isEr"      column="is_er"/>-->
+<!--        <result property="comment"   column="pt_comment"/>-->
+<!--        <result property="temp"      column="pt_temp"/>-->
+<!--        <result property="createdAt" column="pt_created_at"/>-->
+
+<!--        &lt;!&ndash; Student 필드 &ndash;&gt;-->
+<!--        <result property="studentNo"      column="student_no"/>-->
+<!--        <result property="name"           column="student_name"/>-->
+<!--        <result property="registrationId" column="registration_id"/>-->
+<!--        <result property="birth"          column="birth"/>-->
+<!--        <result property="gender"         column="gender"/>-->
+<!--        <result property="email"          column="email"/>-->
+<!--        <result property="phone"          column="phone"/>-->
+<!--        <result property="address"        column="address"/>-->
+<!--        <result property="idPhotoLoc"     column="id_photo_loc"/>-->
+<!--        <result property="status"         column="status"/>-->
+<!--        <result property="grade"          column="grade"/>-->
+
+<!--        &lt;!&ndash; PT → Dx &ndash;&gt;-->
+<!--        <association property="hospDxDetailDto"-->
+<!--                     resultMap="selectPersonalSequenceDxResultMap"-->
+<!--                     column="pt_id"/>-->
+
+<!--        &lt;!&ndash; PT → Doc &ndash;&gt;-->
+<!--        <association property="hospDocDto"-->
+<!--                     resultMap="HospPersonalSequenceDocResultMap"-->
+<!--                     column="doc_id"/>-->
+<!--    </resultMap>-->
+
+<!--    &lt;!&ndash; 6. selectPersonalSequence 쿼리 &ndash;&gt;-->
+<!--    <select id="selectPersonalSequence"-->
+<!--            parameterType="java.time.LocalDate"-->
+<!--            resultMap="selectPersonalSequencePtWithStudentResultMap">-->
+<!--        SELECT-->
+<!--            pt.id           AS pt_id,-->
+<!--            pt.std_id       AS std_id,-->
+<!--            pt.doc_id       AS doc_id,-->
+<!--            pt.is_enter     AS is_enter,-->
+<!--            pt.is_er        AS is_er,-->
+<!--            pt.comment      AS pt_comment,-->
+<!--            pt.temp         AS pt_temp,-->
+<!--            pt.created_at   AS pt_created_at,-->
+
+<!--            &#45;&#45; Dx-->
+<!--            dx.id           AS dx_id,-->
+<!--            dx.pt_id        AS pt_id,-->
+<!--            dx.symptom      AS dx_symptom,-->
+<!--            dx.history      AS dx_history,-->
+<!--            dx.medication   AS dx_medication,-->
+<!--            dx.temp         AS dx_temp,-->
+<!--            dx.exam         AS dx_exam,-->
+<!--            dx.judge        AS dx_judge,-->
+<!--            dx.dx           AS dx_dx,-->
+<!--            dx.follow_plan  AS dx_follow_plan,-->
+<!--            dx.guide        AS dx_guide,-->
+<!--            dx.comment      AS dx_comment,-->
+<!--            dx.created_at   AS dx_created_at,-->
+
+<!--            &#45;&#45; Receipt-->
+<!--            rec.id          AS receipt_id,-->
+<!--            rec.dx_id       AS dx_id,-->
+<!--            rec.amount      AS amount,-->
+<!--            rec.created_at  AS receipt_created_at,-->
+
+<!--            &#45;&#45; Payment-->
+<!--            pay.id          AS payment_id,-->
+<!--            pay.receipt_id  AS receipt_id,-->
+<!--            pay.method      AS method,-->
+<!--            pay.created_at  AS payment_created_at,-->
+
+<!--            &#45;&#45; Student-->
+<!--            std.student_no      AS student_no,-->
+<!--            std.name            AS student_name,-->
+<!--            std.registration_id AS registration_id,-->
+<!--            std.birth           AS birth,-->
+<!--            std.gender          AS gender,-->
+<!--            std.email           AS email,-->
+<!--            std.phone           AS phone,-->
+<!--            std.address         AS address,-->
+<!--            std.id_photo_loc    AS id_photo_loc,-->
+<!--            std.status          AS status,-->
+<!--            std.grade           AS grade,-->
+
+<!--            &#45;&#45; Doc-->
+<!--            doc.id               AS doc_id,-->
+<!--            doc.name             AS doc_name,-->
+<!--            doc.registration_no  AS doc_registration_no,-->
+<!--            doc.gender           AS doc_gender,-->
+<!--            doc.birth            AS doc_birth,-->
+<!--            doc.comment          AS doc_comment,-->
+<!--            doc.specialty        AS doc_specialty,-->
+<!--            doc.phone            AS doc_phone,-->
+<!--            doc.room             AS doc_room,-->
+<!--            doc.created_at       AS doc_created_at-->
+
+<!--        FROM student std-->
+<!--                 INNER JOIN hosp_pt pt   ON pt.std_id = std.id-->
+<!--                 LEFT  JOIN hosp_dx dx   ON dx.pt_id  = pt.id-->
+<!--                 LEFT  JOIN hosp_receipt rec ON rec.dx_id = dx.id-->
+<!--                 LEFT  JOIN hosp_payment pay ON pay.receipt_id = rec.id-->
+<!--                 LEFT  JOIN hosp_doc   doc ON doc.id   = pt.doc_id-->
+<!--        WHERE DATE(pt.created_at) = #{date, jdbcType=DATE}-->
+<!--        ORDER BY pt.id desc;-->
+<!--    </select>-->
 
 
 
