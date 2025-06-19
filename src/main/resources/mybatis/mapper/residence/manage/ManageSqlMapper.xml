@@ -9,8 +9,10 @@
         insert into residence_building (administrator_id, name, address, ground_floors, basement_floors)
         values (#{administratorId}, #{name}, #{address}, #{groundFloors}, #{basementFloors})
     </insert>
-<select id="findArticleByCategoryId">
-        select * from residence_article where category_id = #{categoryId}
+    <select id="findArticleByCategoryId">
+        select *
+        from residence_article
+        where category_id = #{categoryId}
     </select>
     <insert id="createBuildingImage">
         insert into residence_building_image (building_id, image_loc)
@@ -88,8 +90,8 @@
     </insert>
 
     <insert id="createArticle">
-    INSERT INTO residence_article (category_id, content, created_at)
-    VALUES (#{categoryId}, #{content}, #{createdAt});
+        INSERT INTO residence_article (category_id, content, created_at)
+        VALUES (#{categoryId}, #{content}, #{createdAt});
     </insert>
 
     <select id="findAllRoomRecruits">
@@ -242,8 +244,9 @@
              inner join residence_room_type rrt on rrr.room_type_id = rrt.id
              inner join residence_room rr on rr.room_type_id = rrt.id
              left join residence_room_assignment rra on rra.room_id = rr.id
-                           and rra.application_id in (select ra.id from residence_application ra
-                                                      where ra.room_recruit_id = rrr.id)
+            and rra.application_id in (select ra.id
+                                       from residence_application ra
+                                       where ra.room_recruit_id = rrr.id)
              left join residence_application ra on rra.application_id = ra.id
              left join student s on ra.student_id = s.id
         where rrr.application_schedule_id = #{applicationScheduleId}
@@ -376,6 +379,48 @@
         on duplicate key update room_assignment_id = values(room_assignment_id)
     </insert>
 
+    <select id="countAllApplicationCancels">
+        select count(*)
+        from residence_application_cancel rac
+        inner join residence_application ra on rac.application_id = ra.id
+        inner join student s on ra.student_id = s.id
+        inner join residence_room_recruit rrr on ra.room_recruit_id = rrr.id
+        inner join residence_application_schedule ras on rrr.application_schedule_id = ras.id
+        inner join residence_room_type rrt on rrr.room_type_id = rrt.id
+        <where>
+            <if test="status != null and status != ''">
+                and rac.status = #{status}
+            </if>
+            <if test="year != null">
+                and ras.year = #{year}
+            </if>
+            <if test="term != null and term != ''">
+                and ras.term = #{term}
+            </if>
+            <if test="roomTypeId != null">
+                and rrt.id = #{roomTypeId}
+            </if>
+            <if test="scheduleId != null">
+                and ras.id = #{scheduleId}
+            </if>
+            <if test="studentName != null and studentName != ''">
+                and s.name like concat('%', #{studentName}, '%')
+            </if>
+            <if test="gender != null and gender != ''">
+                and s.gender = #{gender}
+            </if>
+            <if test="phone != null and phone != ''">
+                and s.phone like concat('%', #{phone}, '%')
+            </if>
+            <if test="birth != null and birth != ''">
+                and date_format(s.birth, '%Y%m%d') like concat('%', #{birth}, '%')
+            </if>
+            <if test="createdAt != null">
+                and rac.created_at = #{createdAt}
+            </if>
+        </where>
+    </select>
+
     <select id="findAllApplicationCancels">
         select rac.id,
         s.name as studentName,
@@ -407,8 +452,8 @@
             <if test="roomTypeId != null">
                 and rrt.id = #{roomTypeId}
             </if>
-            <if test="scheduleName != null and scheduleName != ''">
-                and ras.name like concat('%', #{scheduleName}, '%')
+            <if test="scheduleId != null">
+                and ras.id = #{scheduleId}
             </if>
             <if test="studentName != null and studentName != ''">
                 and s.name like concat('%', #{studentName}, '%')

@@ -18,7 +18,7 @@ public class ResidenceManageServiceImpl {
     private ManageSqlMapper manageSqlMapper;
 
     // TODO: 페이징
-    private final int PAGE_COUNT = Integer.MAX_VALUE;
+    private final int PAGE_COUNT = 10;
 
     public void addBuilding(ResidenceBuildingDto building) {
         manageSqlMapper.createBuilding(building);
@@ -111,10 +111,11 @@ public class ResidenceManageServiceImpl {
         return manageSqlMapper.findApplicationById(id);
     }
 
-    public ResidenceArticleDto getArticleByCategoryId(int categoryId){
+    public ResidenceArticleDto getArticleByCategoryId(int categoryId) {
         return manageSqlMapper.findArticleByCategoryId(categoryId);
     }
-    public void createArticle(ResidenceArticleDto residenceArticleDto){
+
+    public void createArticle(ResidenceArticleDto residenceArticleDto) {
         manageSqlMapper.createArticle(residenceArticleDto);
     }
 
@@ -167,6 +168,11 @@ public class ResidenceManageServiceImpl {
 
         // 학생 등록
         manageSqlMapper.createResidenceStudent(payment.getId());
+    }
+
+    public int countApplicationCancels(ResidenceApplicationCancelSearchDto searchDto) {
+        log.info(searchDto.toString());
+        return manageSqlMapper.countAllApplicationCancels(searchDto);
     }
 
     public List<Map<String, Object>> getApplicationCancels(ResidenceApplicationCancelSearchDto searchDto, int page) {
