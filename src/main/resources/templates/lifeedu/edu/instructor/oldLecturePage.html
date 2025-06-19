@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="kr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+
+    <!-- Bootstrap CSS & Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <title>lifeEduInstructorPage</title>
+
+</head>
+<body>
+
+    <div class="container-fluid d-flex flex-column min-vh-100" style="width: 1440px; margin: 0 auto;">
+
+        <div class="row gx-0 flex-grow-1" style="min-height: 0; flex-grow: 1; display: flex; overflow: hidden;">
+            <!-- Leftbar (sidebar) -->
+            <div class="col-md-2 col-lg-2" style="height: 100%; border-right: 1px solid #bebebe;">
+                <div th:replace="~{lifeedu/edu/instructor/instructorLeftbar::instructorLeftbar}"></div>
+            </div>
+
+            <div class="col-md-10 col-lg-10">
+                <!-- main content -->
+                <h2 class="mb-4">지난 강의 목록</h2>
+
+                <!-- 강의 테이블 -->
+                <table class="table table-bordered" id="lectureTable">
+                    <thead class="table-light">
+                        <tr>
+                            <th>강의명</th>
+                            <th>등록일</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+
+                <!-- 분반 테이블 -->
+                <div id="sectionContainer" style="display: none;">
+                    <h4 class="mt-5 mb-3">선택된 강의의 분반 목록</h4>
+                    <table class="table table-striped" id="sectionTable">
+                        <thead class="table-light">
+                            <tr>
+                                <th>분류</th>
+                                <th>개강일</th>
+                                <th>종강일</th>
+                                <th>정원</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+
+                <script th:inline="javascript">
+                    const lecturerId = parseInt('[[${lecturerId}]]');
+                </script>
+
+                <script>
+                    async function loadPastLectures() {
+                        const tbody = $('#lectureTable tbody');
+                        tbody.empty();
+                        const today = new Date();
+
+                        try {
+                            const lectures = await $.get('/api/exRelation/lifeEduStudent/instructor/getAllLectureList', { lecturerId });
+                            const pastLectures = [];
+
+                            const checks = lectures.map(async (lec) => {
+                                const sections = await $.get('/api/exRelation/lifeEduStudent/admin/getAllLectureSectionListByLectureId', { lectureId: lec.id });
+
+                                // 분반이 없는 강의는 제외
+                                if (sections.length === 0) return;
+
+                                // 하나라도 endDate가 지난 분반이 있으면 포함
+                                const hasPastSection = sections.some(sec => {
+                                    if (!sec.endDate) return false;
+                                    return new Date(sec.endDate) < today;
+                                });
+
+                                if (hasPastSection) {
+                                    pastLectures.push(lec);
+                                }
+                            });
+
+                            await Promise.all(checks);
+
+                            if (pastLectures.length === 0) {
+                                tbody.append(`
+                                    <tr>
+                                        <td colspan="2" class="text-center">지난 강의가 없습니다.</td>
+                                    </tr>
+                                `);
+                                $('#sectionContainer').hide();
+                                return;
+                            }
+
+                            pastLectures.forEach(lec => {
+                                tbody.append(`
+                                    <tr class="lecture-row" data-id="${lec.id}">
+                                        <td>${lec.title}</td>
+                                        <td>${lec.createdAt || '-'}</td>
+                                    </tr>
+                                `);
+                            });
+                        } catch (err) {
+                            console.error('지난 강의 로딩 오류:', err);
+                            tbody.append(`
+                                <tr>
+                                    <td colspan="2" class="text-center text-danger">강의 목록을 불러오는 중 오류가 발생했습니다.</td>
+                                </tr>
+                            `);
+                        }
+                    }
+
+                    function loadSections(lectureId) {
+                        $.get('/api/exRelation/lifeEduStudent/admin/getAllLectureSectionListByLectureId', { lectureId }, function(sections) {
+                            const tbody = $('#sectionTable tbody');
+                            tbody.empty();
+
+                            if (sections.length === 0) {
+                                tbody.append(`
+                                    <tr>
+                                        <td colspan="4" class="text-center">분반이 없습니다.</td>
+                                    </tr>
+                                `);
+                                $('#sectionContainer').show();
+                                return;
+                            }
+
+                            sections.forEach(sec => {
+                                tbody.append(`
+                                    <tr class="section-row" data-id="${sec.id}">
+                                        <td>${sec.classification}</td>
+                                        <td>${sec.startDate}</td>
+                                        <td>${sec.endDate}</td>
+                                        <td>${sec.maxEnrollment}</td>
+                                    </tr>
+                                `);
+                            });
+
+                            $('#sectionContainer').show();
+                        });
+                    }
+
+                    $(document).ready(function() {
+                        loadPastLectures();
+
+                        $('#lectureTable').on('click', '.lecture-row', function() {
+                            const lectureId = $(this).data('id');
+                            loadSections(lectureId);
+                        });
+
+                        $('#sectionTable').on('click', '.section-row', function() {
+                            const sectionId = $(this).data('id');
+                            window.location.href = `/exRelation/lifeEduStudent/instructor/sectionDetail?sectionId=${sectionId}`;
+                        });
+                    });
+                </script>
+            </div>
+            
+        </div>
+    </div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
+    crossorigin="anonymous"></script>
+</body>
+</html>

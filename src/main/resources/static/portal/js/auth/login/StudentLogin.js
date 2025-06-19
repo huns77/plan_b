@@ -43,7 +43,7 @@ const studentLoginAction = function () {
                 } else {
                     // redirectUrl이 있으면 해당 주소로, 없으면 기본값
                     const params = new URLSearchParams(window.location.search);
-                    location.href = params.get('redirectUrl') || '/portal/mainPage';
+                    location.href = params.get('redirectUrl') || '/';
                 }
             });
     }
