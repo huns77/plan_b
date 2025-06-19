@@ -6,6 +6,7 @@ import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.choongang.univ.job.program.dto.JobProgramApplyDto;
 import com.choongang.univ.job.program.dto.LoginStudentDto;
 import com.choongang.univ.job.program.mapper.JobProgramStudentMapper;
 
@@ -112,5 +113,14 @@ public class JobProgramStudentServiceImpl {
         return jobProgramStudentMapper.findTargetGradeLevelNamesByProgramId(programId);
     }
 
+
+
+
+
+
+    // 3. [학생] 프로그램 신청
+    // public void applyToProgram(JobProgramApplyDto jobProgramApplyDto) {
+    //     jobProgramStudentMapper.insertProgramApply(jobProgramApplyDto);
+    // }
 
 }

@@ -56,7 +56,7 @@ public interface InternshipSqlMapper {
     public StudentDto getStudentDtoByStudentId(@Param("studentId") int studentId);
 
     // 학생 전공 확인(department(dto))
-    public DepartmentDto getStudentDepartmentByStudentId(@Param("studentId") int studentId, @Param("recruitId") int recruitId);
+    public String getStudentDepartmentByStudentId(@Param("studentId") int studentId, @Param("recruitId") int recruitId);
 
     // 학생점수입력
     public void inputInternshipStudentScoreByInternshipStudentIdAndScore(@Param("internshipStudentId") int internshipStudentId, @Param("score") int score);

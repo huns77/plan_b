@@ -93,6 +93,13 @@ public class GroupServiceImpl {
     public void deleteRecruitArticle(int id) {
         groupSqlMapper.deleteRecruitArticleById(id);
     }
+
+    //모집글 삭제 로직
+    public boolean isWriter(int studentId, int groupId) {
+        GroupDto groupDto = groupSqlMapper.findArticleById(groupId);
+        return groupDto != null && groupDto.getStudentId() == studentId;
+    }
+
     //모집글 수정
     public void updateRecruitArticle(GroupDto groupDto) {
         groupSqlMapper.updateRecruitArticleById(groupDto);

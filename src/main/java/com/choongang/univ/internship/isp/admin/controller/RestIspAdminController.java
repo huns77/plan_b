@@ -82,6 +82,7 @@ public class RestIspAdminController {
         Map<String, Object> map = new HashMap<>();
 
         List<Map<String, Object>> list = ispAdminService.applyStudentInfo(recruitId);
+        System.out.println(map);
         map.put("result", list);
         return map;
     }

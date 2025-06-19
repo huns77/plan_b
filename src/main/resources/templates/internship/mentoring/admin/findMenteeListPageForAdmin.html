@@ -195,9 +195,9 @@
 
         <main class="flex-grow-1 wrapper">
             <div class="row gx-0 h-100">
-                <div class="col-2 p-0 d-flex flex-column sideNavi">
-                    <div th:replace="~{internship/common/studentSideNavi(page='applicationManagement')}"></div>
-                </div>
+                <div class="col-2 p-0 d-flex flex-column sideNavi" style="overflow-y: auto; position: sticky; top: 84.24px;">
+		        <div th:replace="~{internship/common/adminTopNaviTest(page='findMenteeListPageForAdmin')}"></div>
+            </div>
 
                 <div class="col-9 p-0 content">
                     <div class="row">
@@ -209,10 +209,7 @@
 
                             <!-- 내용 (row부터) 참고로 사이드바 주석 풀어줘야하고 page는 현재 페이지 넣어주기  -->
                             <div class="title-bar">
-                                <h2><strong>멘티를 찾습니다</strong></h2>
-                                <form action="/internship/mentoring/student/writeFindMenteeArticle" method="post">
-                                    <button type="submit" class="btn btn-primary btnHover">글쓰기</button>
-                                </form>
+                                <h2><strong>멘티구인글 목록</strong></h2>
                             </div>
 
                             <div class="table-header">
@@ -237,11 +234,11 @@
                                                 th:attr="data-bs-target='#collapse-' + ${data.article.id}, aria-controls='collapse-' + ${data.article.id}">
                                             <div class="row">
                                                 <div class="col-1" th:text="${data.article.id}"></div>
-                                                <div class="col-2" th:text="${data.thisStudent.name}"></div>
-                                                <div class="col-2" th:text="${data.thisStudent.major}"></div>
-                                                <div class="col-3" th:text="${data.article.title}"></div>
+                                                <div class="col-1" th:text="${data.thisStudent.name}"></div>
+                                                <div class="col-2" th:text="${data.departmentDto.name}"></div>
+                                                <div class="col-4 ellipsis" th:text="${data.article.title}"></div>
                                                 <div class="col-2" th:text="${data.article.learningGoal}"></div>
-                                                <div class="col-2" th:text="${data.article.openingDate}"></div>
+                                                <div class="col-1" th:text="${data.article.openingDate}"></div>
                                             </div>
                                         </button>
                                     </h2>
@@ -262,21 +259,11 @@
                                                     <p><strong>보유 스킬:</strong> <span th:text="${data.info.skills}"></span></p>
                                                     <p><strong>희망기간:</strong> <span th:text="${data.info.preferDay}"></span></p>
                                                 </div>
-                                                <!-- 신청하지 않은 경우 (match가 null) -->
-                                                <div class="col-md-3 d-flex align-items-center justify-content-center"
-                                                    th:if="${data.match == null}">
-                                                    <form action="/internship/mentoring/student/applyMentoringProcessInFindMentee" method="post">
-                                                        <input type="hidden" name="mentoringId" th:value="${data.article.id}" />
-                                                        <button class="btn btn-primary btnHover btn-apply">신청하기</button>
-                                                    </form>
-                                                </div>
-
-                                                <!-- 이미 신청한 경우 (match가 not null) -->
-                                                <div class="col-md-3 d-flex align-items-center justify-content-center"
-                                                    th:if="${data.match != null}">
+                                                
+                                                <div class="col-md-3 d-flex align-items-center justify-content-center">
                                                     <form action="/internship/mentoring/student/cancelMatchingRequestInFindMentee" method="post">
                                                         <input type="hidden" name="mentoringId" th:value="${data.article.id}" />
-                                                        <button class="btn btn-danger btnHover btn-apply">신청취소</button>
+                                                        <button class="btn btn-danger btnHover btn-apply">삭제하기</button>
                                                     </form>
                                                 </div>
                                                                                            
