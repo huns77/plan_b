@@ -40,13 +40,16 @@ public class ArticleController {
         @RequestParam(value="searchWord", required=false) String searchWord) {
 
         int pageSize = 10; // 한 페이지에 보여줄 일반 게시글 수
-        int totalCount = linkuService.getTotalArticleCount();
-        int totalPage = (int) Math.ceil((double) totalCount / pageSize);
+        int totalCount = linkuService.getTotalArticleCount(searchOption, searchWord);       
 
-        List<Map<String, Object>> dataList = linkuService.getArticleListByPaging(page, pageSize);
+        int totalPage = (int) Math.ceil((double) totalCount / pageSize);
+        
+        
+
+        List<Map<String, Object>> dataList = linkuService.getArticleListByPaging(page, pageSize, searchOption, searchWord);
 
         // 페이징
-        List<Map<String, Object>> dataListP = linkuService.getArticleListBySort(sort);
+        // List<Map<String, Object>> dataListP = linkuService.getArticleListBySort(sort, searchOption, searchWord);
 
         // prepare popularList with student nickname
         List<LinkuArticleDto> top3Articles = linkuService.getTop3PopularArticlesByLikes();
@@ -55,8 +58,9 @@ public class ArticleController {
             Map<String, Object> map = new HashMap<>();
             map.put("linkuArticleDto", article);
 
-            LinkuStudentDto student = linkuService.getByDsStudentId(article.getLinkuStudentId());
-            map.put("linkuStudentDto", student);
+            LinkuStudentDto linkuStudentDto = linkuService.getByDsStudentId(article.getLinkuStudentId());
+            map.put("linkuStudentDto", linkuStudentDto);
+            System.out.println("linkuStudentDto: " + linkuStudentDto);
 
             int commentCount = linkuService.getLinkuCommentListByArticleId(article.getId()).size();
             int articleCount = linkuService.getArticleLikeCount(article.getId());
@@ -68,7 +72,7 @@ public class ArticleController {
         }
 
         model.addAttribute("dataList", dataList);
-        model.addAttribute("dataListP", dataListP);
+        // model.addAttribute("dataListP", dataListP);
         model.addAttribute("popularList", popularList);
 
         model.addAttribute("currentPage", page);

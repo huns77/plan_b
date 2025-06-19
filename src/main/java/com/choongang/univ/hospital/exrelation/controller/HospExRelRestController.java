@@ -4,6 +4,7 @@ import com.choongang.univ.hospital.dto.*;
 import com.choongang.univ.hospital.exrelation.service.HospExRelService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
@@ -23,6 +24,13 @@ public class HospExRelRestController {
     public List<HospPtWithStudentDto> showWaitingAndTreatPTList() {
         return hospExRelService.getWaitingAndTreatHospPtStudentList();
     }
+
+//    @PostMapping("/treatFinProcess")
+//    public Map<String , Object> treatFinProcess(
+//            @RequestBody  ) {
+//
+//        return Map.of();
+//    }
 
     @GetMapping("/reservationList")
     public List<HospResWithStudentDto> showReservationList(

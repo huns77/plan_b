@@ -174,7 +174,7 @@ public interface LeEduStudentSqlMapper {
     public List<LeExamDto> findExamScoreList(@Param("lectureSectionId") int lectureSectionId);
 
     // 분반 id로 게시글 리스트 가져오기
-    public List<LeLectureArticleDto> findLectureArticleByLectureSectionId(int lectureSectionId);
+    public List<LeLectureArticleDto> findLectureArticleByEnrollmentId(int enrollmentId);
 
     // 강의 신청했는지 확인
     public LeEnrollmentDto findLectureApplied(
