@@ -174,7 +174,7 @@ public class AdminController {
 
         linkuService.deleteArticle(id);
 
-        return "redirect:/admin/barrierFree/linkuStudentManagement";
+        return "barrierFree/linku/admin/linkuReadArticleManagement";
     }
 
 }
