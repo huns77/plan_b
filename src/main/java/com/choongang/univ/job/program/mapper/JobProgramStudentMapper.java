@@ -41,6 +41,13 @@ public interface JobProgramStudentMapper {
 
 
     // 3. [학생] 프로그램 신청
-    // public void insertProgramApply(JobProgramApplyDto jobProgramApplyDto);
+    // 프로그램 신청
+    public void insertProgramApply(JobProgramApplyDto jobProgramApplyDto);
+
+    // 현재 신청 인원 조회
+    public int findCurrentApplicantCount(@Param("programId") int programId);
+
+    // 프로그램 정원 조회
+    public int findRecruitLimitCount(@Param("programId") int programId);
 
 }
