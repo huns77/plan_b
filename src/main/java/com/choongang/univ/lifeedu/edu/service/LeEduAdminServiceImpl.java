@@ -143,4 +143,40 @@ public class LeEduAdminServiceImpl {
     public List<LeLectureEvaluationQuestionDto> getLectureEvaluationQuestionList(int lectureId) {
         return leEduAdminSqlMapper.getLectureEvaluationQuestionList(lectureId);
     }
+
+    public LeLectureDto getLectureById(int id) {
+        return leEduAdminSqlMapper.getLectureById(id);
+    }
+
+    public void updateLecture(LeLectureDto leLectureDto) {
+        leEduAdminSqlMapper.updateLecture(leLectureDto);
+    }
+
+    public void deleteLecture(int id) {
+        leEduAdminSqlMapper.deleteLecture(id);
+    }
+
+    public LeLectureSectionDto getLectureSectionById(int id) {
+        return leEduAdminSqlMapper.getLectureSectionById(id);
+    }
+
+    public void updateLectureSection(LeLectureSectionDto leLectureSectionDto) {
+        leEduAdminSqlMapper.updateLectureSection(leLectureSectionDto);
+    }
+
+    public void deleteLectureSection(int id) {
+        leEduAdminSqlMapper.deleteLectureSection(id);
+    }
+
+    public LeLectureTimeDto getLectureTimeById(int id) {
+        return leEduAdminSqlMapper.getLectureTimeById(id);
+    }
+
+    public void updateLectureTime(LeLectureTimeDto leLectureTimeDto) {
+        leEduAdminSqlMapper.updateLectureTime(leLectureTimeDto);
+    }
+
+    public void deleteLectureTime(int id) {
+        leEduAdminSqlMapper.deleteLectureTime(id);
+    }
 }

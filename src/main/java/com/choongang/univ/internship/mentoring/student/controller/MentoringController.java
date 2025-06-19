@@ -373,6 +373,7 @@ public class MentoringController {
         return "redirect:/internship/mentoring/student/findMentorListPage";
     }
 
+    // 내가 받은 요청보기 
     @RequestMapping("myReceivedRequests")
     public String myReceivedRequests(HttpSession session, Model model) {
         StudentDto loginStudent = (StudentDto) session.getAttribute("studentLoginInfo");
@@ -388,7 +389,7 @@ public class MentoringController {
         return "internship/mentoring/myReceivedRequests";
     }
 
-    
+    // 매칭하기 
     @RequestMapping("matchConfirmProcess")
     public String matchConfirmProcess(@RequestParam("matchingId") int matchingId) {
         mentoringService.matchConfirm(matchingId);

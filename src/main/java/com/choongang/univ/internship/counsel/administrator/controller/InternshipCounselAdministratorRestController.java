@@ -20,6 +20,7 @@ import com.choongang.univ.internship.counsel.dto.InternshipCounselChangeReasonDt
 import com.choongang.univ.internship.counsel.dto.InternshipCounselDto;
 import com.choongang.univ.internship.counsel.dto.InternshipCounselPlaceDto;
 import com.choongang.univ.internship.counsel.dto.InternshipCounselPlaceImageDto;
+import com.choongang.univ.internship.counsel.dto.InternshipCounselReportDto;
 import com.choongang.univ.internship.counsel.dto.InternshipCounselReviewDto;
 import com.choongang.univ.internship.counsel.dto.InternshipCounselScheduleDto;
 import com.choongang.univ.internship.counsel.student.service.InternshipCounselStudentService;
@@ -282,6 +283,11 @@ public Map<String, Object> registerChoicePlaceProcess(@RequestParam("counselId")
     }
     
     
+    @RequestMapping("allReportProcess")
+    public  List<InternshipCounselReportDto> allReportProcess() {
+       List<InternshipCounselReportDto> dataList = administratorService.allReportService();
+        return dataList;
+    }
     
     
 
