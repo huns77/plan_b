@@ -9,6 +9,38 @@
         where s.status IN ('접수중', '접수마감', '세미나 진행중','종료된 세미나')
         order by start_date asc;
     </select> 
+    <!-- 카테고리 필터 적용 세미나 목록 -->
+    <select id="selectSeminarListWithFilter" resultType="map">
+        SELECT s.*, c.category_name AS categoryName
+        FROM isp_seminar s
+        JOIN isp_seminar_category c ON c.id = s.category_id
+        <trim prefix="WHERE" prefixOverrides="AND |OR ">
+            s.status IN ('접수중','접수마감', '세미나 진행중','종료된 세미나')
+            <if test="category != null">
+                AND c.category_name = #{category}
+            </if>
+            <if test="keyword != null">
+                AND s.title LIKE CONCAT('%', #{keyword}, '%')
+            </if>
+        </trim>
+        ORDER BY s.start_date ASC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+    <!-- 페이징 계산용 -->
+    <select id="countSeminarListWithFilter" resultType="int">
+        SELECT COUNT(*)
+        FROM isp_seminar s
+        JOIN isp_seminar_category c ON s.category_id = c.id
+        <trim prefix="WHERE" prefixOverrides="AND |OR ">
+            s.status IN ('접수중','접수마감', '세미나 진행중','종료된 세미나')
+            <if test="category != null">
+                AND c.category_name = #{category}
+            </if>
+            <if test="keyword != null">
+                AND s.title LIKE CONCAT('%', #{keyword}, '%')
+            </if>
+        </trim>
+    </select>
     <!-- 상태 업데이트 -->
     <update id="updateSeminarStatus">
         UPDATE isp_seminar
@@ -24,7 +56,7 @@
         select s.*, c.category_name as categoryName, r.room_name as roomName from isp_seminar s
             join isp_seminar_category c on c.id = s.category_id
             join isp_seminar_room r on r.id = s.seminar_room_id
-            where s.id = #{id};
+            where s.id = #{id}
     </select>
     <select id="getApplicationCountBySeminarId">
     SELECT COUNT(*) 
@@ -57,6 +89,26 @@
         join isp_seminar_category c on c.id = s.category_id
         join isp_seminar_room r on r.id = s.seminar_room_id
         where a.student_id = #{studentId} and a.status='신청완료' order by s.start_date desc;
+    </select>
+    <select id="findSeminarHistory" parameterType="int" resultType="map">
+        select  
+        s.id AS seminarId,
+        s.title,
+        s.description,
+        s.start_date,
+        s.end_date,
+        s.capacity,
+        s.manager_name,
+        s.image,
+        c.category_name AS categoryName,
+        r.room_name AS roomName,
+        a.status AS applicationStatus,
+        a.created_at AS applicationDate
+        from isp_seminar_application a
+        join isp_seminar s on a.seminar_id = s.id 
+        join isp_seminar_category c on c.id = s.category_id
+        join isp_seminar_room r on r.id = s.seminar_room_id
+        where a.student_id = #{studentId} and (a.status='신청완료', a.status='출석확인중', a.status='참여완료') order by s.start_date desc;
     </select>
     <select id="findCountSeminarCheck" resultType="Integer">
     select count(*) from isp_seminar_application where student_id = #{studentId} and seminar_id = #{seminarId};

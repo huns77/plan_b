@@ -21,7 +21,7 @@ public interface InternshipCounselStudentMapper {
  public void cancelCounsel(int counselId);
  public List<InternshipCounselDto> findWaitCounselByAdministratorId(int administratorId);
  public List<InternshipCounselDto> findSuccessCounselByAdministratorId(int administratorId);
- public double findGpa(int studentId);
+ public Double findGpa(int studentId);
  public List<StudentDto> findallStudent();
  public List<InternshipCounselDto>findCounselByAdminId(int administratorId);
  public void registerReview(InternshipCounselReviewDto internshipCounselReviewDto);

@@ -11,4 +11,5 @@ public class ResidenceRoomAssignmentDto {
     private int applicationId;
     private LocalDateTime checkIn;
     private LocalDateTime checkOut;
+    private LocalDateTime createdAt;
 }

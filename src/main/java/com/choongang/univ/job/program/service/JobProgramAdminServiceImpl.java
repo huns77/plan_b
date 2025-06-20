@@ -1,12 +1,15 @@
 package com.choongang.univ.job.program.service;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
+import java.io.File;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -25,10 +28,10 @@ import com.choongang.univ.portal.dto.DepartmentDto;
 @Service
 public class JobProgramAdminServiceImpl {
 
-    // 파일 업로드
+    // 이미지 업로드
     @Autowired
     @Qualifier("fileRootPath")
-    private String rootPath;
+    private String fileRootPath;
 
     @Autowired
     private JobProgramAdminMapper jobProgramAdminMapper;
@@ -73,23 +76,72 @@ public class JobProgramAdminServiceImpl {
     }
 
     // 1.[관리자]프로그램 등록 - 상세이미지 등록
-    public void registerProgramDetailImage(
-        int programId,
-        List<MultipartFile> files) {
+    public void registerDetailImage(JobProgramDetailImageDto jobProgramDetailImageDto) {
+        jobProgramAdminMapper.registerDetailImage(jobProgramDetailImageDto);
+    }
 
-        for(MultipartFile file : files) {
-            if(!file.isEmpty()) {
-                String uploadRootPath = "C:/uploadFiles/job/program/admin/";
+    // 1.[관리자]프로그램 등록 - 상세이미지 리스트 조회
+    public List<JobProgramDetailImageDto> getDetailImageListByProgramId(int programId) {
+        return jobProgramAdminMapper.findDetailImageListByProgramId(programId);
+    }
 
-                // 경로 DTO 에 저장
-                JobProgramDetailImageDto detailImageDto = new JobProgramDetailImageDto();
-                detailImageDto.setProgramId(programId);
-                detailImageDto.setDetailImagePath(uploadRootPath);
-
-                jobProgramAdminMapper.registerProgramInfoDetailImage(detailImageDto);
+    // 1.[관리자]프로그램 등록 - 이미지
+    public void registerProgramWithImages(JobProgramDto jobProgramDto, List<MultipartFile> files) throws IOException {
+        // 1. 대표 이미지 저장 (첫 번째 파일)
+        if (files != null && !files.isEmpty()) {
+            MultipartFile thumbnailFile = files.get(0);
+            if (!thumbnailFile.isEmpty()) {
+                String thumbnailPath = saveFile(thumbnailFile);
+                jobProgramDto.setThumbnailPath(thumbnailPath);
             }
         }
+
+        // 2. 프로그램 등록 (thumbnailPath 포함됨)
+        jobProgramAdminMapper.registerProgramInfo(jobProgramDto);
+        System.out.println("프로그램 등록됨. ID = " + jobProgramDto.getProgramId());
+        int programId = jobProgramDto.getProgramId();
+
+        // 3. 상세 이미지들 저장 (두 번째 파일부터)
+        for (int i = 1; i < files.size(); i++) {
+            MultipartFile file = files.get(i);
+            if (file.isEmpty()) continue;
+
+            String detailImagePath = saveFile(file);
+
+            JobProgramDetailImageDto imageDto = new JobProgramDetailImageDto();
+
+            imageDto.setProgramId(programId);
+            imageDto.setDetailImagePath(detailImagePath);
+            jobProgramAdminMapper.registerDetailImage(imageDto);
+        }
+
     }
+
+    // 파일 저장 메서드 (내부용)
+    public String saveFile(MultipartFile file) throws IOException {
+        String originalName = file.getOriginalFilename();
+        String newFileName = UUID.randomUUID() + "_" + originalName;
+
+        String saveDir = fileRootPath + "program/"; // 파일 저장 경로: fileRootPath/program
+        File dir = new File(saveDir);
+        if (!dir.exists()) dir.mkdirs();
+
+        String fullPath = saveDir + newFileName;
+        file.transferTo(new File(fullPath));
+
+        return "/uploadFiles/program/" + newFileName;
+    }
+
+    // 상세 이미지 단건 삭제
+    public void deleteDetailImageByDetailImageId(List<Integer> deletedDetailImageIds) {
+        if (deletedDetailImageIds != null && !deletedDetailImageIds.isEmpty()) {
+            jobProgramAdminMapper.deleteDetailImageByDetailImageIdInfo(deletedDetailImageIds);
+        }
+    }
+
+
+
+
 
     // 1.[관리자]프로그램 등록 - 회차 정보
     public void registerLecturePlans(List<JobProgramDailyLecturePlanDto> lecturePlans) {

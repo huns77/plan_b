@@ -7,32 +7,98 @@
         values (#{roomId}, #{applicationId})
     </insert>
 
-    <select id="findAllRoomAssignments">
-        select rra.id,
-        ras.year,
-        ras.term,
-        ras.name as scheduleName,
-        s.name as studentName,
-        concat(rrt.capacity, '인실 (', rrt.gender, ')') as roomTypeName,
-        ra.created_at as createdAt
+    <select id="countAllRoomAssignments">
+        select count(*)
         from residence_room_assignment rra
         inner join residence_application ra on rra.application_id = ra.id
+        inner join student s on ra.student_id = s.id
         inner join residence_room_recruit rrr on ra.room_recruit_id = rrr.id
         inner join residence_application_schedule ras on rrr.application_schedule_id = ras.id
-        inner join student s on s.id = ra.student_id
-        inner join residence_room_type rrt on rrt.id = rrr.room_type_id
+        inner join residence_room_type rrt on rrr.room_type_id = rrt.id
+        inner join residence_room rr on rra.room_id = rr.id
+        inner join residence_building rb on rr.building_id = rb.id
         <where>
-            <if test="year != 0">
-                and ras.year = #{year}
+            <if test="studentName != null and studentName != ''">
+                and s.name like concat('%', #{studentName}, '%')
             </if>
-            <if test="term != null and term != ''">
-                and ras.term = #{term}
+            <if test="studentGender != null and studentGender != ''">
+                and s.gender = #{studentGender}
             </if>
-            <if test="scheduleId != 0">
+            <if test="studentBirth != null">
+                and date_format(s.birth, '%Y%m%d') like concat('%', #{studentBirth}, '%')
+            </if>
+            <if test="studentPhone != null and studentPhone != ''">
+                and s.phone like concat('%', #{studentPhone}, '%')
+            </if>
+            <if test="scheduleYear != null">
+                and ras.year = #{scheduleYear}
+            </if>
+            <if test="scheduleTerm != null and scheduleTerm != ''">
+                and ras.term = #{scheduleTerm}
+            </if>
+            <if test="scheduleId != null">
                 and ras.id = #{scheduleId}
             </if>
-            <if test="roomTypeId != 0">
-                and rrr.room_type_id = #{roomTypeId}
+            <if test="buildingId != null">
+                and rb.id = ${buildingId}
+            </if>
+            <if test="roomTypeId != null">
+                and rrt.id = #{roomTypeId}
+            </if>
+        </where>
+    </select>
+
+    <select id="findAllRoomAssignments">
+        select
+        rra.id,
+        s.name as studentName,
+        s.gender as studentGender,
+        s.birth as studentBirth,
+        s.phone as studentPhone,
+        ras.year as scheduleYear,
+        ras.term as scheduleTerm,
+        ras.name as scheduleName,
+        rb.name as buildingName,
+        rr.number as roomNumber,
+        concat(rrt.capacity, '인실 (', rrt.gender, ')') as roomTypeName,
+        rra.check_in as checkIn,
+        rra.check_out as checkOut,
+        rra.created_at as createdAt
+        from residence_room_assignment rra
+        inner join residence_application ra on rra.application_id = ra.id
+        inner join student s on ra.student_id = s.id
+        inner join residence_room_recruit rrr on ra.room_recruit_id = rrr.id
+        inner join residence_application_schedule ras on rrr.application_schedule_id = ras.id
+        inner join residence_room_type rrt on rrr.room_type_id = rrt.id
+        inner join residence_room rr on rra.room_id = rr.id
+        inner join residence_building rb on rr.building_id = rb.id
+        <where>
+            <if test="studentName != null and studentName != ''">
+                and s.name like concat('%', #{studentName}, '%')
+            </if>
+            <if test="studentGender != null and studentGender != ''">
+                and s.gender = #{studentGender}
+            </if>
+            <if test="studentBirth != null">
+                and date_format(s.birth, '%Y%m%d') like concat('%', #{studentBirth}, '%')
+            </if>
+            <if test="studentPhone != null and studentPhone != ''">
+                and s.phone like concat('%', #{studentPhone}, '%')
+            </if>
+            <if test="scheduleYear != null">
+                and ras.year = #{scheduleYear}
+            </if>
+            <if test="scheduleTerm != null and scheduleTerm != ''">
+                and ras.term = #{scheduleTerm}
+            </if>
+            <if test="scheduleId != null">
+                and ras.id = #{scheduleId}
+            </if>
+            <if test="buildingId != null">
+                and rb.id = ${buildingId}
+            </if>
+            <if test="roomTypeId != null">
+                and rrt.id = #{roomTypeId}
             </if>
         </where>
         order by ra.id

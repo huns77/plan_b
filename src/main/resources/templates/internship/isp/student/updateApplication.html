@@ -109,7 +109,10 @@
     </style>
 
 <script>
-    let languageIndex = 1;
+    // 초기 index는 서버에서 렌더링한 항목 수 기준으로 설정 (렌더링된 row 수)
+    let languageIndex = document.querySelectorAll('#language-container .row').length;
+    let certIndex = document.querySelectorAll('#cert-container .row').length;
+
     function addLanguageRow() {
         const container = document.getElementById('language-container');
         const row = document.createElement('div');
@@ -118,7 +121,7 @@
             <div class="col-auto">
                 <label class="form-label">언어</label>
                 <select class="form-select" name="ispLanguageDtos[${languageIndex}].languageName" style="border-radius: 0;">
-                    <option selected disabled>언어</option>
+                    <option selected disabled value="">언어</option>
                     <option value="한국어">한국어</option>
                     <option value="영어">영어</option>
                     <option value="중국어">중국어</option>
@@ -132,7 +135,7 @@
             </div>
             <div class="col-auto">
                 <label class="form-label">취득일</label>
-                <input type="date" class="form-control" name="ispLanguageDtos[${languageIndex}].passDate" style="border-radius: 0;">
+                <input type="date" class="form-control" name="ispLanguageDtos[${languageIndex}].langPassDate" style="border-radius: 0;">
             </div>
             <div class="col">
                 <label class="form-label">점수</label>
@@ -146,7 +149,6 @@
         languageIndex++;
     }
 
-    let certIndex = 1;
     function addCertRow() {
         const container = document.getElementById('cert-container');
         const row = document.createElement('div');
@@ -158,7 +160,7 @@
             </div>
             <div class="col-auto">
                 <label class="form-label">합격일</label>
-                <input type="date" class="form-control" name="ispCertificationDtos[${certIndex}].passDate" style="border-radius: 0;">
+                <input type="date" class="form-control" name="ispCertificationDtos[${certIndex}].certiPassDate" style="border-radius: 0;">
             </div>
             <div class="col">
                 <label class="form-label">발행처/기관</label>
@@ -172,16 +174,51 @@
         certIndex++;
     }
 
+    // ❗ row 삭제 시 서버 전송 방지를 위해 name 제거 & 숨김 처리
     function removeRow(button) {
         const row = button.closest('.row');
-        if (row) row.remove();
+        if (row) {
+            row.querySelectorAll('input, select').forEach(el => {
+                el.removeAttribute('name');  // 서버 전송 제거
+            });
+            row.style.display = 'none'; // UI에서도 제거
+        }
     }
 
-    function formComplete(){
-        alert("신청서 저장이 완료되었습니다.")
+    // ✅ 수정 폼 입력값 검증
+    function validateForm() {
+        const langRows = document.querySelectorAll('#language-container .row');
+        for (let row of langRows) {
+            if (row.style.display === 'none') continue;
+            const inputs = row.querySelectorAll('input, select');
+            const hasAny = [...inputs].some(el => el.value.trim() !== "");
+            const hasAll = [...inputs].every(el => el.value.trim() !== "");
+            if (hasAny && !hasAll) {
+                alert("어학 항목은 모두 입력하거나 - 버튼을 클릭해 지워주세요.");
+                return false;
+            }
+        }
+
+        const certRows = document.querySelectorAll('#cert-container .row');
+        for (let row of certRows) {
+            if (row.style.display === 'none') continue;
+            const inputs = row.querySelectorAll('input');
+            const hasAny = [...inputs].some(el => el.value.trim() !== "");
+            const hasAll = [...inputs].every(el => el.value.trim() !== "");
+            if (hasAny && !hasAll) {
+                alert("자격증 항목은 모두 입력하거나 - 버튼을 클릭해 지워주세요.");
+                return false;
+            }
+        }
+
+        alert("신청서 저장이 완료되었습니다.");
+        return true;
     }
 
+    // 저장 버튼은 validateForm()과 함께 사용됨
+    // <form onsubmit="return validateForm()">
 </script>
+
 
 
     
@@ -230,7 +267,7 @@
                                     </div>
                                 </div> -->
                                 <!-- 신청서 내용(form 시작) -->
-                                <form action="/internship/isp/student/updateStudentApplicationProcess" method="post">
+                                <form action="/internship/isp/student/updateStudentApplicationProcess" method="post" onsubmit="return validateForm()">
                                     <div class="row">
                                         <div class="col" th:each="info : ${studentApplicationData}">
                                             <div class="row">
@@ -382,7 +419,7 @@
                                                 <div class="row mb-3" th:each="lang, idx : ${info.languageList}">
                                                     <div class="col-auto">
                                                         <label class="form-label">언어</label>
-                                                        <select class="form-select" th:name="|ispLanguageDtos[${idx.index}].languageName|">
+                                                        <select class="form-select" th:name="|ispLanguageDtos[${idx.index}].languageName|" style="border-radius: 0;" required>
                                                             <option value="한국어" th:selected="${lang.languageName == '한국어'}">한국어</option>
                                                             <option value="영어" th:selected="${lang.languageName == '영어'}">영어</option>
                                                             <option value="중국어" th:selected="${lang.languageName == '중국어'}">중국어</option>
@@ -392,15 +429,19 @@
                                                     </div>
                                                     <div class="col-3">
                                                         <label class="form-label">시험명</label>
-                                                        <input type="text" class="form-control" th:name="|ispLanguageDtos[${idx.index}].examName|" th:value="${lang.examName}">
+                                                        <input type="text" class="form-control" th:name="|ispLanguageDtos[${idx.index}].examName|" th:value="${lang.examName}" style="border-radius: 0;" required>
                                                     </div>
                                                     <div class="col-auto">
                                                         <label class="form-label">취득일</label>
-                                                        <input type="date" class="form-control" th:name="|ispLanguageDtos[${idx.index}].langPassDate|" th:value="${lang.langPassDate}">
+                                                        <input type="date" class="form-control" th:name="|ispLanguageDtos[${idx.index}].langPassDate|" th:value="${lang.langPassDate}" style="border-radius: 0;" required>
                                                     </div>
                                                     <div class="col">
                                                         <label class="form-label">점수</label>
-                                                        <input type="text" class="form-control" th:name="|ispLanguageDtos[${idx.index}].score|" th:value="${lang.score}">
+                                                        <input type="text" class="form-control" th:name="|ispLanguageDtos[${idx.index}].score|" th:value="${lang.score}" style="border-radius: 0;" required>
+                                                    </div>
+                                                    <div class="col-auto d-flex align-items-end">
+                                                        <i class="bi bi-dash-square text-danger" role="button"
+                                                        onclick="removeRow(this)" style="font-size: 1.5rem;"></i>
                                                     </div>
                                                 </div>
                                             </div>
@@ -415,15 +456,15 @@
                                                 <div class="row mb-3" th:each="cert, idx : ${info.certificationList}">
                                                     <div class="col-4">
                                                         <label class="form-label">자격증명</label>
-                                                        <input type="text" class="form-control" th:name="|ispCertificationDtos[${idx.index}].certificateName|" th:value="${cert.certificateName}">
+                                                        <input type="text" class="form-control" th:name="|ispCertificationDtos[${idx.index}].certificateName|" th:value="${cert.certificateName}" style="border-radius: 0;" required>
                                                     </div>
                                                     <div class="col-auto">
                                                         <label class="form-label">합격일</label>
-                                                        <input type="date" class="form-control" th:name="|ispCertificationDtos[${idx.index}].certiPassDate|" th:value="${cert.certiPassDate}">
+                                                        <input type="date" class="form-control" th:name="|ispCertificationDtos[${idx.index}].certiPassDate|" th:value="${cert.certiPassDate}" style="border-radius: 0;" required>
                                                     </div>
                                                     <div class="col">
                                                         <label class="form-label">발행처/기관</label>
-                                                        <input type="text" class="form-control" th:name="|ispCertificationDtos[${idx.index}].organizationName|" th:value="${cert.organizationName}">
+                                                        <input type="text" class="form-control" th:name="|ispCertificationDtos[${idx.index}].organizationName|" th:value="${cert.organizationName}" style="border-radius: 0;" required>
                                                     </div>
                                                 </div>
                                             </div>

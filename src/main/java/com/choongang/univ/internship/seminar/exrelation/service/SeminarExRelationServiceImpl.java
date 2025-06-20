@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
+import com.choongang.univ.internship.isp.dto.InternshipExRelationDto;
 import com.choongang.univ.internship.seminar.dto.InternshipCategoryDto;
 import com.choongang.univ.internship.seminar.dto.InternshipSeminarDto;
 import com.choongang.univ.internship.seminar.dto.InternshipSeminarTempDto;
@@ -57,4 +58,7 @@ public class SeminarExRelationServiceImpl {
     public InternshipSeminarDto selectById(int id){
         return seminarSqlMapper.selectById(id);
     }
+    public InternshipExRelationDto selectByAgencyId(int agencyId){
+        return seminarSqlMapper.selectByAgencyId(agencyId);
+    } 
 }

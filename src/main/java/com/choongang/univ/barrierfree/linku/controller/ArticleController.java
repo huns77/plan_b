@@ -54,30 +54,13 @@ public class ArticleController {
         
         
 
-        List<Map<String, Object>> dataList = linkuService.getArticleListByPaging(page, pageSize, searchOption, searchWord);
+        List<Map<String, Object>> dataList = linkuService.getArticleListByPaging(page, pageSize, sort, searchOption, searchWord);
 
         // 페이징
         // List<Map<String, Object>> dataListP = linkuService.getArticleListBySort(sort, searchOption, searchWord);
 
-        // prepare popularList with student nickname
-        List<LinkuArticleDto> top3Articles = linkuService.getTop3PopularArticlesByLikes();
-        List<Map<String, Object>> popularList = new ArrayList<>();
-        for (LinkuArticleDto article : top3Articles) {
-            Map<String, Object> map = new HashMap<>();
-            map.put("linkuArticleDto", article);
-
-            LinkuStudentDto linkuStudentDto = linkuService.getByDsStudentId(article.getLinkuStudentId());
-            map.put("linkuStudentDto", linkuStudentDto);
-            System.out.println("linkuStudentDto: " + linkuStudentDto);
-
-            int commentCount = linkuService.getLinkuCommentListByArticleId(article.getId()).size();
-            int articleCount = linkuService.getArticleLikeCount(article.getId());
-
-            map.put("commentCount", commentCount);
-            map.put("articleCount", articleCount);   
-
-            popularList.add(map);
-        }
+        // prepare popularList with category name and student nickname
+        List<Map<String, Object>> popularList = linkuService.getTop3PopularArticlesByLikes();
 
         model.addAttribute("dataList", dataList);
         // model.addAttribute("dataListP", dataListP);
