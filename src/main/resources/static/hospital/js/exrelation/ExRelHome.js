@@ -31,7 +31,7 @@ const reservationToday = function () {
 }
 
 const personalSequenceToday = function () {
-    fetch(`/api/hosp/exrelation/personalSequence?date=2025-06-18`)
+    fetch(`/api/hosp/exrelation/personalSequence`)
         .then(response => response.json())
         .then(list => {
 

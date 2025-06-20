@@ -2,6 +2,7 @@ package com.choongang.univ.barrierfree.community.admin;
 
 import org.springframework.stereotype.Controller;
 
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
@@ -222,29 +223,65 @@ public class BarrierfreeNoticeManagement {
         return "redirect:/admin/barrierFree/readNotice?id=" + params.getId();
     }
 
+    // @RequestMapping("downloadNoticeFile")
+    // public ResponseEntity<Resource> downloadNoticeFile(@RequestParam("filePath")
+    // String filePath) {
+    // try {
+    // // 전체 경로를 만들기 위해 fileRootPath를 포함
+    // String absolutePath = fileRootPath + "/notice/" + filePath; // 이 부분을 절대 경로로
+    // 수정
+
+    // // 파일 경로 설정
+    // Path path = Paths.get(absolutePath); // 전체 절대 경로 사용
+
+    // System.out.println("Download file path: " + absolutePath); // 경로 확인용 로그
+
+    // // Resource 객체로 파일 읽기
+    // Resource resource = new FileSystemResource(path);
+
+    // if (resource.exists()) {
+    // // 파일을 다운로드할 때는 Content-Disposition 헤더를 설정해 줍니다.
+    // return ResponseEntity.ok()
+    // .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=" +
+    // resource.getFilename())
+    // .body(resource);
+    // } else {
+    // System.out.println("File not found at: " + absolutePath); // 파일 미존재 로그
+    // return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+    // }
+    // } catch (Exception e) {
+    // e.printStackTrace();
+    // return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+    // }
+    // }
     @RequestMapping("downloadNoticeFile")
     public ResponseEntity<Resource> downloadNoticeFile(@RequestParam("filePath") String filePath) {
         try {
-            // 전체 경로를 만들기 위해 fileRootPath를 포함
-            String absolutePath = fileRootPath + "/notice/" + filePath; // 이 부분을 절대 경로로 수정
+            // filePath 값에 대한 보안 검토 (상위 디렉토리 접근 방지)
+            if (filePath.contains("..")) {
+                return ResponseEntity.status(HttpStatus.FORBIDDEN).build(); // 잘못된 접근은 403
+            }
 
-            // 파일 경로 설정
-            Path path = Paths.get(absolutePath); // 전체 절대 경로 사용
+            // fileRootPath 값이 정확한지 확인하고, 경로 합침
+            String absolutePath = fileRootPath + "/notice/" + filePath;
+            Path path = Paths.get(absolutePath);
 
             System.out.println("Download file path: " + absolutePath); // 경로 확인용 로그
+
+            // 파일 존재 여부 확인
+            if (!Files.exists(path)) {
+                System.out.println("File not found: " + absolutePath); // 파일 미존재 로그
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+            }
 
             // Resource 객체로 파일 읽기
             Resource resource = new FileSystemResource(path);
 
-            if (resource.exists()) {
-                // 파일을 다운로드할 때는 Content-Disposition 헤더를 설정해 줍니다.
-                return ResponseEntity.ok()
-                        .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=" + resource.getFilename())
-                        .body(resource);
-            } else {
-                System.out.println("File not found at: " + absolutePath); // 파일 미존재 로그
-                return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
-            }
+            // 파일 다운로드를 위한 ResponseEntity 반환
+            return ResponseEntity.ok()
+                    .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=" + resource.getFilename())
+                    .header(HttpHeaders.CACHE_CONTROL, "no-cache, no-store, must-revalidate") // 캐시 비활성화
+                    .body(resource);
         } catch (Exception e) {
             e.printStackTrace();
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();

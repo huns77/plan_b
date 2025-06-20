@@ -23,6 +23,10 @@ public interface JobProgramStudentMapper {
     // 1. [학생] 프로그램 목록 조회 (접수 상태 필터)
     public List<Map<String, Object>> findProgramListByApplyStatuses(@Param("statusList") List<String> statusList);
 
+    // 1. [학생] 프로그램 목록 조회 (카테고리 필터)
+    public List<Map<String, Object>> findProgramListByCategory(@Param("category") String category);
+
+
 
 
     // 2. [학생] 프로그램 상세 조회
@@ -41,6 +45,16 @@ public interface JobProgramStudentMapper {
 
 
     // 3. [학생] 프로그램 신청
-    // public void insertProgramApply(JobProgramApplyDto jobProgramApplyDto);
+    // 프로그램 신청
+    public void insertProgramApply(JobProgramApplyDto jobProgramApplyDto);
+
+    // 현재 신청 인원 조회
+    public int findCurrentApplicantCount(@Param("programId") int programId);
+
+    // 프로그램 정원 조회
+    public int findRecruitLimitCount(@Param("programId") int programId);
+
+   
+
 
 }

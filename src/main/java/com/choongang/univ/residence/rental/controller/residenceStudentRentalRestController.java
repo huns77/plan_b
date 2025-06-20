@@ -212,6 +212,7 @@ public class residenceStudentRentalRestController {
         }
         return list;
     }
+    
     @RequestMapping("renderAllBookMarkItemList")
     public List<Map<String, Object>> renderAllBookMarkItemList(HttpSession session){
         List<Map<String, Object>> list = new ArrayList<>();

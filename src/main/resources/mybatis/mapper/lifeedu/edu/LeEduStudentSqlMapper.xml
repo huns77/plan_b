@@ -422,10 +422,14 @@
         where las.question_id = #{questionId} and student_id = #{studentId};
     </select>
 
-    <!-- 분반 id로 게시글 찾기 -->
-    <select id="findLectureArticleByLectureSectionId">
+    <!-- 수강 id로 게시글 찾기 -->
+    <select id="findLectureArticleByEnrollmentId">
         select * from le_lecture_article lla
-        where lla.lecture_section_id = #{lectureSectionId}
+        inner join le_lecture_section lls
+        on lls.id = lla.lecture_section_id 
+        inner join le_enrollment le
+        on le.lecture_section_id = lls.id
+        where le.id = #{enrollmentId}
     </select>
 
     <!-- 강의 신청했는지 확인하는 쿼리 -->
@@ -448,6 +452,12 @@
         inner join le_enrollment le
         on le.id = la.enrollment_id
         where le.id = #{enrollmentId} and le.student_id = #{studentId}
+    </select>
+
+    <!-- 강의 신청한 사람 수 확인하는 쿼리 -->
+    <select id="findLectureAppliedCount">
+        select count(*) from le_enrollment le 
+        where le.lecture_section_id = #{lectureSectionId}
     </select>
 
 </mapper>

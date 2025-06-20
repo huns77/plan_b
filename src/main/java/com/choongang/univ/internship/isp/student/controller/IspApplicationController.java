@@ -31,7 +31,7 @@ public class IspApplicationController {
     public String myInternshipStatus(HttpSession session, Model model){
         StudentDto studentDto = (StudentDto) session.getAttribute("studentLoginInfo");
         if (studentDto == null) {
-            return "/portal/auth/login/studentLoginPage";  // 세션에 로그인 정보 없음
+            return "redirect:/portal/studentLoginPage?redirectUrl=/internship/isp/student/myInternshipStatus";  // 세션에 로그인 정보 없음
         }
 
         // 내 신청
@@ -53,7 +53,7 @@ public class IspApplicationController {
         
         StudentDto studentDto = (StudentDto)session.getAttribute("studentLoginInfo");
         if (studentDto == null) {
-            return "/portal/auth/login/studentLoginPage";  // 세션에 로그인 정보 없음
+            return "redirect:/portal/studentLoginPage?redirectUrl=/internship/isp/student/internshipApplication";  // 세션에 로그인 정보 없음
         }
         
         model.addAttribute("studentDto", studentDto);
@@ -79,7 +79,7 @@ public class IspApplicationController {
         
         StudentDto studentDto = (StudentDto)session.getAttribute("studentLoginInfo");
         if (studentDto == null) {
-            return "/portal/auth/login/studentLoginPage";  // 세션에 로그인 정보 없음
+            return "redirect:/portal/studentLoginPage?redirectUrl=/internship/isp/student/internshipApplication";  // 세션에 로그인 정보 없음
         }
         
         model.addAttribute("studentDto", studentDto);
@@ -115,7 +115,7 @@ public class IspApplicationController {
 
         StudentDto studentDto = (StudentDto)session.getAttribute("studentLoginInfo");
         if (studentDto == null) {
-            return "/portal/auth/login/studentLoginPage";  // 세션에 로그인 정보 없음
+            return "redirect:/portal/studentLoginPage?redirectUrl=/internship/isp/student/registerApplication";  // 세션에 로그인 정보 없음
         }
         
         model.addAttribute("studentDto", studentDto);
@@ -137,7 +137,7 @@ public class IspApplicationController {
 
         StudentDto studentDto = (StudentDto) session.getAttribute("studentLoginInfo");
         if (studentDto == null) {
-            return "/portal/auth/login/studentLoginPage";
+            return "redirect:/portal/studentLoginPage?redirectUrl=/internship/isp/student/internshipApplication";
         }
 
         int studentApplicationId = formWrapper.getIspStudentApplicationDto().getId();

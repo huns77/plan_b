@@ -39,6 +39,15 @@ public class JobProgramStudentServiceImpl {
         return list;
     }
 
+    // 1. [학생] 카테고리 필터 기반 조회
+    public List<Map<String, Object>> getProgramListByCategory(String category) {
+        List<Map<String, Object>> list = jobProgramStudentMapper.findProgramListByCategory(category);
+        convertDateTimeFields(list); // 카테고리 필터링 구현인데 왜 날짜, 시간 나오냐는 의문에 대한 답: 프로그램 조회 시 상세정보 출력 때문에
+        return list;
+    }
+
+
+
     // 날짜 및 시간 필드 변환 처리 (내가 dto말고 map을 선택했기에...흑흑)
     private void convertDateTimeFields(List<Map<String, Object>> list) {
         for (Map<String, Object> program : list) {
@@ -119,8 +128,27 @@ public class JobProgramStudentServiceImpl {
 
 
     // 3. [학생] 프로그램 신청
-    // public void applyToProgram(JobProgramApplyDto jobProgramApplyDto) {
-    //     jobProgramStudentMapper.insertProgramApply(jobProgramApplyDto);
-    // }
+    public String applyToProgram(JobProgramApplyDto jobProgramApplyDto) {
+        int programId = jobProgramApplyDto.getProgramId();
+
+        int currentApplicantCount = jobProgramStudentMapper.findCurrentApplicantCount(programId);
+        int recruitLimitCount = jobProgramStudentMapper.findRecruitLimitCount(programId);
+
+        if(currentApplicantCount >= recruitLimitCount) {
+            return "full"; // 정원 초과
+        }
+
+        // 신청 상태 등 기본값 설정
+        if(!"Y".equals(jobProgramApplyDto.getAgreedToPrivacy())) {
+            jobProgramApplyDto.setAgreedToPrivacy("N");
+        }
+
+        jobProgramApplyDto.setApplyStatus("신청");
+        jobProgramApplyDto.setIsCompleted("N"); // 수료 여부인데 일단은 넣어두자
+
+        jobProgramStudentMapper.insertProgramApply(jobProgramApplyDto);
+        
+        return "ok";
+    }
 
 }
