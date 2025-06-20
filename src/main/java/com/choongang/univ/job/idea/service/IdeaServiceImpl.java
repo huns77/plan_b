@@ -112,6 +112,15 @@ public class IdeaServiceImpl {
         return ideaMapper.selectActiveIdeas();
     }
 
+    public List<IdeaDto> selectUpcomingIdeas() {
+        return ideaMapper.selectUpcomingIdeas();
+    }
+    public List<IdeaDto> selectPopularIdeas() {
+        return ideaMapper.selectPopularIdeas();
+    }
+
+    
+
 
 
 

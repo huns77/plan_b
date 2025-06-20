@@ -1,6 +1,7 @@
 package com.choongang.univ.lifeedu.edu.service;
 
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -178,5 +179,25 @@ public class LeEduAdminServiceImpl {
 
     public void deleteLectureTime(int id) {
         leEduAdminSqlMapper.deleteLectureTime(id);
+    }
+
+    public List<Map<String, Object>> getUnpaidPayment() {
+        return leEduAdminSqlMapper.getUnpaidPayment();
+    }
+
+    public List<Map<String, Object>> getUnpaidDetailsByStudentId(int studentId) {
+        return leEduAdminSqlMapper.getUnpaidDetailsByStudentId(studentId);
+    }
+
+    public void updatePayment(int paymentId) {
+        leEduAdminSqlMapper.updatePayment(paymentId);
+    }
+
+    public List<Map<String, Object>> getRefundList() {
+        return leEduAdminSqlMapper.getRefundList();
+    }
+
+    public void updateRefund(int refundId) {
+        leEduAdminSqlMapper.updateRefund(refundId);
     }
 }

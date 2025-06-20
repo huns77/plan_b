@@ -7,81 +7,190 @@
     <title>관리자 페이지</title>
     <script src="/residence/manage/js/temp.js"></script>
     <script>
-        function getApplications() {
-            const year = document.getElementById("selectYear").value;
-            const term = document.getElementById("selectTerm").value;
+        const urlParm = new URL(window.location.href).searchParams;
+        let currentPage = parseInt(urlParm.get("page") ?? "1");
+        let totalPages = 1;
+
+        function getSearchParams() {
+            const scheduleYear = document.getElementById("selectYear").value;
+            const scheduleTerm = document.getElementById("selectTerm").value;
             const scheduleId = document.getElementById("selectSchedule").value;
             const roomTypeId = document.getElementById("selectRoomType").value;
 
-            const params = new URLSearchParams({
-                year: year,
-                term: term,
+            return new URLSearchParams({
+                scheduleYear: scheduleYear,
+                scheduleTerm: scheduleTerm,
                 scheduleId: scheduleId,
-                roomTypeId: roomTypeId
-            }).toString();
-
-            return fetch(`/api/residence/manage/applications?${params}`, {
-                method: "get"
-            }).then(res => res.json())
-                .then(json => json.result);
+                roomTypeId: roomTypeId,
+                page: currentPage
+            });
         }
 
-        function renderApplications(list) {
+        function fetchAndRenderApplications() {
+            const params = getSearchParams();
+
+            fetch(`/api/residence/manage/applications?${params}`, {
+                method: "get"
+            }).then(response => {
+                if (!response.ok) {
+                    return response.json().then(error => {
+                        throw new Error(error);
+                    });
+                }
+                return response.json();
+            }).then(json => {
+                totalPages = Math.max(1, json.result.totalPages);
+                renderApplications(json.result.items);
+                renderPagination();
+            }).catch(error => {
+                console.log(error);
+            });
+        }
+
+        function renderApplications(applicationList) {
             const tbody = document.querySelector("#tableApplications tbody");
+            const templateRow = document.querySelector("#template .trApplication");
             tbody.innerHTML = "";
 
-            list.forEach(item => {
-                const tr = document.querySelector("#template .trApplication").cloneNode(true);
+            if (applicationList.length === 0) {
+                const tr = document.querySelector("#template .trNoData").cloneNode(true);
+                const colspan = document.querySelector("#tableApplications thead tr").children.length;
 
-                // TODO: 합격한 서류에 대해 수정이 불가능하게 해야 함
-                tr.querySelector(".inputCheckbox").value = item.id;
-                tr.querySelector(".tdId").innerText = item.id;
-                tr.querySelector(".tdYear").innerText = item.year;
-                tr.querySelector(".tdTerm").innerText = item.term;
-                tr.querySelector(".tdName").innerText = item.name;
-                tr.querySelector(".tdRoomTypeName").innerText = item.roomTypeName;
-
-                tr.querySelector(".tdApplicationStatus").innerText = item.applicationStatus;
-                switch (item.applicationStatus) {
-                    case "서류확인":
-                        tr.querySelector(".tdApplicationStatus").classList.add("text-primary");
-                        break;
-                    case "서류부적합":
-                        tr.querySelector(".tdApplicationStatus").classList.add("text-danger");
-                        break;
-                    case "서류미확인":
-                        tr.querySelector(".tdApplicationStatus").classList.add("text-secondary");
-                        break;
-                }
-
-                tr.querySelector(".tdApplicationPassed").innerText = item.applicationPassed;
-                switch (item.applicationPassed) {
-                    case "합격":
-                        tr.querySelector(".tdApplicationPassed").classList.add("text-primary");
-                        break;
-                    case "불합격":
-                        tr.querySelector(".tdApplicationPassed").classList.add("text-danger");
-                        break;
-                    case "신청":
-                        tr.querySelector(".tdApplicationPassed").classList.add("text-secondary");
-                        break;
-                }
-
-                tr.querySelector(".tdCreatedAt").innerText = formatDate(item.createdAt);
-
-                tr.querySelector(".aShowApplication").addEventListener("click", () => {
-                    showModal(item.id);
-                });
+                tr.querySelector(".tdText").setAttribute("colspan", colspan);
+                tr.querySelector(".tdText").textContent = "데이터가 없습니다.";
 
                 tbody.appendChild(tr);
-            });
+            } else {
+                applicationList.forEach(item => {
+                    const tr = templateRow.cloneNode(true);
 
+                    // 합격한 서류는 수정 불가능하게 처리
+                    const checkbox = tr.querySelector(".inputCheckbox");
+                    if (item.applicationPassed === "합격") {
+                        checkbox.disabled = true;
+                    } else {
+                        checkbox.value = item.id;
+                    }
+
+                    tr.querySelector(".tdId").innerText = item.id;
+                    tr.querySelector(".tdYear").innerText = item.scheduleYear;
+                    tr.querySelector(".tdTerm").innerText = item.scheduleTerm;
+                    tr.querySelector(".tdName").innerText = item.scheduleName;
+                    tr.querySelector(".tdRoomTypeName").innerText = item.roomTypeName;
+
+                    tr.querySelector(".tdApplicationStatus").innerText = item.applicationStatus;
+                    switch (item.applicationStatus) {
+                        case "서류확인":
+                            tr.querySelector(".tdApplicationStatus").classList.add("text-primary");
+                            break;
+                        case "서류부적합":
+                            tr.querySelector(".tdApplicationStatus").classList.add("text-danger");
+                            break;
+                        case "서류미확인":
+                            tr.querySelector(".tdApplicationStatus").classList.add("text-secondary");
+                            break;
+                    }
+
+                    tr.querySelector(".tdApplicationPassed").innerText = item.applicationPassed;
+                    switch (item.applicationPassed) {
+                        case "합격":
+                            tr.querySelector(".tdApplicationPassed").classList.add("text-primary");
+                            break;
+                        case "불합격":
+                            tr.querySelector(".tdApplicationPassed").classList.add("text-danger");
+                            break;
+                        case "신청":
+                            tr.querySelector(".tdApplicationPassed").classList.add("text-secondary");
+                            break;
+                    }
+
+                    tr.querySelector(".tdCreatedAt").innerText = item.createdAt ? formatDate(item.createdAt) : "-";
+
+                    tr.querySelector(".aShowApplication").addEventListener("click", () => {
+                        showModal(item.id);
+                    });
+
+                    tbody.appendChild(tr);
+                });
+            }
             updateCheckAllCheckboxState();
+        }
+
+        function renderPagination() {
+            const paginationContainer = document.getElementById("paginationContainer");
+            const paginationTemplateLi = document.querySelector("#paginationTemplate .page-item");
+            const paginationTemplateSpan = document.querySelector("#paginationTemplate .page-link-icon");
+            paginationContainer.innerHTML = "";
+
+            const prevLi = paginationTemplateLi.cloneNode(true);
+            const prevLink = prevLi.querySelector(".page-link");
+            const prevSpan = paginationTemplateSpan.cloneNode(true);
+            prevSpan.textContent = "<";
+            prevLink.appendChild(prevSpan);
+
+            if (currentPage === 1) {
+                prevLi.classList.add("disabled");
+            } else {
+                prevLi.classList.remove("disabled");
+                prevLink.addEventListener("click", (e) => {
+                    e.preventDefault();
+                    currentPage--;
+                    fetchAndRenderApplications();
+                });
+            }
+            paginationContainer.appendChild(prevLi);
+
+            const maxPagesToShow = 5;
+            let startPage = Math.max(1, currentPage - Math.floor(maxPagesToShow / 2));
+            let endPage = Math.min(totalPages, startPage + maxPagesToShow - 1);
+
+            if (endPage - startPage + 1 < maxPagesToShow && totalPages > maxPagesToShow) {
+                startPage = Math.max(1, totalPages - maxPagesToShow + 1);
+                endPage = totalPages;
+            }
+
+            for (let i = startPage; i <= endPage; i++) {
+                const li = paginationTemplateLi.cloneNode(true);
+                const link = li.querySelector(".page-link");
+                link.textContent = i;
+
+                if (i === currentPage) {
+                    li.classList.add("active");
+                    link.setAttribute("aria-current", "page");
+                } else {
+                    li.classList.remove("active");
+                }
+
+                link.addEventListener("click", (e) => {
+                    e.preventDefault();
+                    currentPage = i;
+                    fetchAndRenderApplications();
+                });
+                paginationContainer.appendChild(li);
+            }
+
+            const nextLi = paginationTemplateLi.cloneNode(true);
+            const nextLink = nextLi.querySelector(".page-link");
+            const nextSpan = paginationTemplateSpan.cloneNode(true);
+            nextSpan.textContent = ">";
+            nextLink.appendChild(nextSpan);
+
+            if (currentPage === totalPages) {
+                nextLi.classList.add("disabled");
+            } else {
+                nextLi.classList.remove("disabled");
+                nextLink.addEventListener("click", (e) => {
+                    e.preventDefault();
+                    currentPage++;
+                    fetchAndRenderApplications();
+                });
+            }
+            paginationContainer.appendChild(nextLi);
         }
 
         function updateCheckAllCheckboxState() {
             const checkAll = document.getElementById("inputCheckboxCheckAll");
-            const checkboxes = document.querySelectorAll("#tableApplications .inputCheckbox");
+            const checkboxes = document.querySelectorAll("#tableApplications .inputCheckbox:not(:disabled)");
 
             if (checkboxes.length === 0) {
                 checkAll.checked = false;
@@ -124,10 +233,14 @@
             });
         }
 
-        // TODO: 비동기에서 동기로 변경해야함 (네트워크 이슈)
         async function editApplication(status) {
-            const applications = document.querySelectorAll("#tableApplications .inputCheckbox:checked");
+            const applications = document.querySelectorAll("#tableApplications .inputCheckbox:checked:not(:disabled)");
             const ids = [...applications].map(checkbox => checkbox.value);
+
+            if (ids.length === 0) {
+                alert("처리할 항목을 선택해주세요.");
+                return;
+            }
 
             const param = {
                 applicationStatus: status
@@ -143,21 +256,16 @@
 
             await Promise.all(editPromises);
 
-            getApplications().then((list) => {
-                renderApplications(list);
-            });
+            fetchAndRenderApplications();
         }
 
         window.addEventListener("DOMContentLoaded", () => {
-            getApplications().then((list) => {
-                renderApplications(list);
-            });
+            fetchAndRenderApplications();
 
             document.addEventListener("change", (event) => {
                 if (event.target.matches("#selectYear, #selectTerm, #selectSchedule, #selectRoomType")) {
-                    getApplications().then((list) => {
-                        renderApplications(list);
-                    });
+                    currentPage = 1;
+                    fetchAndRenderApplications();
                 }
             });
 
@@ -173,7 +281,7 @@
 
             const inputCheckboxCheckAll = document.getElementById("inputCheckboxCheckAll");
             inputCheckboxCheckAll.addEventListener("change", (e) => {
-                const checkboxes = document.querySelectorAll("#tableApplications .inputCheckbox");
+                const checkboxes = document.querySelectorAll("#tableApplications .inputCheckbox:not(:disabled)");
                 checkboxes.forEach(cb => cb.checked = e.target.checked);
                 updateCheckAllCheckboxState();
             });
@@ -265,6 +373,11 @@
                             <tbody></tbody>
                         </table>
                     </div>
+
+                    <nav aria-label="Page navigation" class="d-flex justify-content-center mt-3">
+                        <ul class="pagination" id="paginationContainer">
+                        </ul>
+                    </nav>
                 </div>
             </main>
         </div>
@@ -285,6 +398,9 @@
                     <a class="aShowApplication" href="#">🔍</a>
                 </td>
                 <td class="tdCreatedAt"></td>
+            </tr>
+            <tr class="trNoData">
+                <td class="tdText text-center"></td>
             </tr>
         </table>
     </div>
@@ -407,6 +523,13 @@
                 </div>
             </div>
         </div>
+    </div>
+
+    <div id="paginationTemplate" class="d-none">
+        <ul>
+            <li class="page-item"><a class="page-link" href="#"></a></li>
+        </ul>
+        <span class="page-link-icon" aria-hidden="true"></span>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"></script>

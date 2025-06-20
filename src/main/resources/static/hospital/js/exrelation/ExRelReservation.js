@@ -250,10 +250,6 @@ const initDatePicker = function () {
         reservationByDate(toInputValue(selected));
         registerByDate(toInputValue(selected));
 
-        // ⚡ 필요 시 AJAX 재호출:
-        // fetch(`/api/...?date=${this.value}`)
-        //   .then(res => res.json())
-        //   .then(data => { /* 화면 리렌더링 */ });
     });
 };
 
