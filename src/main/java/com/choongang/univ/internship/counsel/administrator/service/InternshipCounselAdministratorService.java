@@ -95,6 +95,7 @@ public class InternshipCounselAdministratorService {
 
   public List<InternshipCounselTimeDto> availableAllTimeService(){
     List<InternshipCounselTimeDto> internshipCounselTimeList = administratorMapper.allCounselTime();
+    
     return internshipCounselTimeList;
   }
 
