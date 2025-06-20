@@ -60,7 +60,3 @@ select hpt.id              as hpt_id,
 from hosp_pt hpt
          inner join student std on hpt.std_id = std.id
 where hpt.is_enter = false or (hpt.id  not in (select dx.pt_id from hosp_dx dx));
-
-
-
-
