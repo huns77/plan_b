@@ -149,87 +149,85 @@
             renderItemCard();
         })
         function renderItemCard(){  
-          fetch(`/api/residence/student/rental/renderAllBookMarkItemList`) 
-              .then(response => response.json())
-              .then(json => {
-                  const itemBox = document.getElementById("itemBox");
-                  itemBox.innerHTML = "";
+            fetch(`/api/residence/student/rental/renderAllBookMarkItemList`) 
+                .then(response => response.json())
+                .then(json => {
+                    const itemBox = document.getElementById("itemBox");
+                    itemBox.innerHTML = "";
 
-                  for(const itemData of json){
-                      const itemBoxWrapper = document.querySelector("#itemBoxTemplete .itemBoxWrapper").cloneNode(true);
+                    for(const itemData of json){
+                        const itemBoxWrapper = document.querySelector("#itemBoxTemplete .itemBoxWrapper").cloneNode(true);
 
-                      // 이미지 src 설정
-                      const imgTag = itemBoxWrapper.querySelector("img.card-img-top");
-                      imgTag.src = itemData.imgLink; // 예: "/images/myitem.jpg"
-                      imgTag.alt = itemData.itemName || "상품 이미지";
-                      imgTag.src = itemData.imgLink ? itemData.imgLink : "https://th.bing.com/th/id/R.34689b2067159d3dcb98f89c7cc89a38?rik=T0wgZCy5WRZyUQ&riu=http%3a%2f%2fwww.boxok.co.kr%2fcompany%2fimages%2fsub%2fcert-00.png&ehk=qT3kztdABr9mRZTI0zJxwRFzrM8w8cxDlZigF5UrZCU%3d&risl=&pid=ImgRaw&r=0";
+                        // 이미지 src 설정
+                        const imgTag = itemBoxWrapper.querySelector("img.card-img-top");
+                        imgTag.src = itemData.imgLink ? itemData.imgLink : "https://dummyimage.com/300x300/cccccc/000000&text=No+Image";
+                        imgTag.alt = itemData.itemDTO.name || "상품 이미지";
+                        const itemName = itemBoxWrapper.querySelector(".itemName");
+                        itemName.innerText = itemData.itemDTO.name;
+                        // const limitHours = itemBoxWrapper.querySelector(".limitHours");
+                        // limitHours.innerText = itemData.itemDTO.usageLimitHours+"시간";
+                        // const point = itemBoxWrapper.querySelector(".point");
+                        // point.innerText = itemData.itemDTO.requiredPoint+"포인트";
+                        // const itemQ = itemBoxWrapper.querySelector(".itemQ");
+                        // itemQ.innerText = itemData.availableQ+"개";
 
-                      const itemName = itemBoxWrapper.querySelector(".itemName");
-                      itemName.innerText = itemData.itemDTO.name;
-                      // const limitHours = itemBoxWrapper.querySelector(".limitHours");
-                      // limitHours.innerText = itemData.itemDTO.usageLimitHours+"시간";
-                      // const point = itemBoxWrapper.querySelector(".point");
-                      // point.innerText = itemData.itemDTO.requiredPoint+"포인트";
-                      // const itemQ = itemBoxWrapper.querySelector(".itemQ");
-                      // itemQ.innerText = itemData.availableQ+"개";
+                        const rentalNowButton = itemBoxWrapper.querySelector(".rentalNowButton");
+                        const btn = document.createElement("button");
+                        btn.style.width = "100%";             // 좌우 꽉 채움
+                        btn.style.border = "none";            // 테두리 없음
+                        btn.style.padding = "12px";           // 적당한 여백
+                        btn.style.fontSize = "1rem";          // 글자 크기
+                        btn.style.cursor = "pointer";         // 커서 포인터
+                        btn.style.borderRadius = "0";         // 각진 버튼
+                        btn.style.transition = "0.2s";        // 마우스 오버 효과
 
-                      const rentalNowButton = itemBoxWrapper.querySelector(".rentalNowButton");
-                      const btn = document.createElement("button");
-                      btn.style.width = "100%";             // 좌우 꽉 채움
-                      btn.style.border = "none";            // 테두리 없음
-                      btn.style.padding = "12px";           // 적당한 여백
-                      btn.style.fontSize = "1rem";          // 글자 크기
-                      btn.style.cursor = "pointer";         // 커서 포인터
-                      btn.style.borderRadius = "0";         // 각진 버튼
-                      btn.style.transition = "0.2s";        // 마우스 오버 효과
+                        if(itemData.availableQ>0){
+                            btn.style.backgroundColor = "#000";   // 검정색 배경
+                            btn.style.color = "#fff";             // 흰색 글씨
+                            btn.innerText = "바로 대여";
+                            btn.onclick = (event) => {
+                                event.stopPropagation(); // 상세페이지 이동 방지
+                                // 대여 모달 띄우기
+                                rental(itemData.itemDTO.id);
+                            };
+                        }else{
+                            btn.classList.add("btn-secondary"); 
+                            btn.innerText = "대여 불가";
+                            btn.style.backgroundColor = "#adb5bd"; // 밝은 회색
+                            btn.style.color = "#fff";             // 흰색 글씨
+                            btn.onclick = (event) => {
+                                event.stopPropagation(); 
+                                alert("모든 물품이 대여 중입니다.");
+                                return;
+                            };
+                        }
+                        // ✅ 버튼을 실제로 추가
+                        rentalNowButton.innerHTML = ""; // 기존 내용 제거 (선택)
+                        rentalNowButton.appendChild(btn);
+                        
+                        // 카드에 itemId 저장하고 클릭하면 이동하게 하기!
+                        const card = itemBoxWrapper.querySelector(".card");
+                        const itemId = itemData.itemDTO.id;
+                        card.setAttribute("data-id", itemId); // data-id로 저장
+                        card.addEventListener("click", () => {
+                            window.location.href = `/residence/student/rental/detailedItemPage?itemId=${itemId}`; // 클릭하면 이동
+                        });
 
-                      if(itemData.availableQ>0){
-                          btn.style.backgroundColor = "#000";   // 검정색 배경
-                          btn.style.color = "#fff";             // 흰색 글씨
-                          btn.innerText = "바로 대여";
-                          btn.onclick = (event) => {
-                              event.stopPropagation(); // 상세페이지 이동 방지
-                              // 대여 모달 띄우기
-                              rental(itemData.itemDTO.id);
-                          };
-                      }else{
-                          btn.classList.add("btn-secondary"); 
-                          btn.innerText = "대여 불가";
-                          btn.style.backgroundColor = "#adb5bd"; // 밝은 회색
-                          btn.style.color = "#fff";             // 흰색 글씨
-                          btn.onclick = (event) => {
-                              event.stopPropagation(); 
-                              alert("모든 물품이 대여 중입니다.");
-                              return;
-                          };
-                      }
-                      // ✅ 버튼을 실제로 추가
-                      rentalNowButton.innerHTML = ""; // 기존 내용 제거 (선택)
-                      rentalNowButton.appendChild(btn);
-                      
-                      // 카드에 itemId 저장하고 클릭하면 이동하게 하기!
-                      const card = itemBoxWrapper.querySelector(".card");
-                      const itemId = itemData.itemDTO.id;
-                      card.setAttribute("data-id", itemId); // data-id로 저장
-                      card.addEventListener("click", () => {
-                          window.location.href = `/residence/student/rental/detailedItemPage?itemId=${itemId}`; // 클릭하면 이동
-                      });
+                        itemBox.appendChild(itemBoxWrapper);
+                        
 
-                      itemBox.appendChild(itemBoxWrapper);
-                      
+                        // 즐겨찾기
+                        if(itemData.studentLikeItem){
+                            const bookmarkToggle = itemBoxWrapper.querySelector("#bookmarkToggle");
+                            bookmarkToggle.classList.remove("bi-bookmark");
+                            bookmarkToggle.classList.add("bi-bookmark-fill");
+                        }
 
-                      // 즐겨찾기
-                      if(itemData.studentLikeItem){
-                          const bookmarkToggle = itemBoxWrapper.querySelector("#bookmarkToggle");
-                          bookmarkToggle.classList.remove("bi-bookmark");
-                          bookmarkToggle.classList.add("bi-bookmark-fill");
-                      }
-
-                      // 토글로 itemId 보내주기
-                      const likeBtn = itemBoxWrapper.querySelector(".like-btn");
-                      likeBtn.setAttribute("data-itemid", itemId);
-                  }
-              })
+                        // 토글로 itemId 보내주기
+                        const likeBtn = itemBoxWrapper.querySelector(".like-btn");
+                        likeBtn.setAttribute("data-itemid", itemId);
+                    }
+                })
       }
 
       //대여 신청 모달
@@ -253,56 +251,70 @@
         }
         //실제 모달
         function rental(itemId){
-                fetch(`/api/residence/student/rental/detailedItem?itemId=${itemId}`)
-                    .then(response => response.json())
-                    .then(json => {
-                        if(json.result === false){  // 로그인 안 한 사용자
-                            window.location.href = "http://localhost:8080/portal/studentLoginPage";
-                        }
+            fetch(`/api/residence/student/rental/detailedItem?itemId=${itemId}`)
+                .then(response => response.json())
+                .then(json => {
+                    if(json.result === false){  // 로그인 안 한 사용자
+                        window.location.href = "http://localhost:8080/portal/studentLoginPage";
+                    }
 
-                        const rentalModal = document.getElementById("rentalModal");
-                        const itemName = rentalModal.querySelector(".itemName");
-                        const bigCategory = rentalModal.querySelector(".bigCategory");
-                        const middleCategory = rentalModal.querySelector(".middleCategory");
-                        itemName.innerText = json.itemName;
-                        bigCategory.innerText = json.bigCategoryName;
-                        middleCategory.innerText = json.middleCategoryName;
-                        rentalModal.querySelector(".usageLimitHours").innerText = json.usageLimitHours + "시간";
-                        rentalModal.querySelector(".requiredPoint").innerText = json.requiredPoint + "포인트";
+                    const rentalModal = document.getElementById("rentalModal");
+                    const itemName = rentalModal.querySelector(".itemName");
+                    const bigCategory = rentalModal.querySelector(".bigCategory");
+                    const middleCategory = rentalModal.querySelector(".middleCategory");
+                    itemName.innerText = json.itemName;
+                    bigCategory.innerText = json.bigCategoryName;
+                    middleCategory.innerText = json.middleCategoryName;
+                    rentalModal.querySelector(".usageLimitHours").innerText = json.usageLimitHours + "시간";
+                    rentalModal.querySelector(".requiredPoint").innerText = json.requiredPoint + "포인트";
 
-                        // 데드라인
-                        const deadLine = rentalModal.querySelector(".deadLine");
-                        const now = new Date();
-                        const deadline = new Date(now.getTime() + json.usageLimitHours * 60 * 60 * 1000);
+                    // 데드라인
+                    const deadLine = rentalModal.querySelector(".deadLine");
+                    const now = new Date();
+                    const deadline = new Date(now.getTime() + json.usageLimitHours * 60 * 60 * 1000);
 
-                        const month = deadline.getMonth() + 1;
-                        const date = deadline.getDate();
-                        const hours = deadline.getHours().toString().padStart(2, '0');
-                        const minutes = deadline.getMinutes().toString().padStart(2, '0');
+                    const month = deadline.getMonth() + 1;
+                    const date = deadline.getDate();
+                    const hours = deadline.getHours().toString().padStart(2, '0');
+                    const minutes = deadline.getMinutes().toString().padStart(2, '0');
 
-                        deadLine.innerText = `${month}월 ${date}일 ${hours}시 ${minutes}분`;
+                    deadLine.innerText = `${month}월 ${date}일 ${hours}시 ${minutes}분`;
 
-                        // ✅ 모달 열기
-                        const modalInstance = new bootstrap.Modal(rentalModal);
-                        modalInstance.show();
-                        rentalModal.setAttribute("data-itemid", itemId);
-                        
-                    })
-                // 이미지 별도 fetch (JSON 배열일 경우를 대비)
-                fetch(`/api/residence/student/rental/imageInfo?itemId=${itemId}`)
-                    .then(response => response.json())
-                    .then(imgList => {
-                        const modalImgTag = document.getElementById("modalMainImage");
-                        const firstImg = Array.isArray(imgList) && imgList.length > 0 ? imgList[0] : null;
-                        modalImgTag.src = firstImg ? firstImg : "https://dummyimage.com/300x300/cccccc/000000&text=No+Image";
-                        modalImgTag.alt = firstImg ? "상품 이미지" : "이미지가 없습니다.";
-                    });
-            }
-      function rentalApplyFromModal() {
-          const rentalModal = document.getElementById("rentalModal");
-          const itemId = rentalModal.getAttribute("data-itemid");
-          rentalApply(itemId);
-      }
+                    // ✅ 모달 열기
+                    if (!window.rentalModalInstance) {
+                        window.rentalModalInstance = new bootstrap.Modal(rentalModal);
+                    }
+                    window.rentalModalInstance.show();
+                    rentalModal.setAttribute("data-itemid", itemId);
+                    
+                })
+            // 이미지 별도 fetch (JSON 배열일 경우를 대비)
+            fetch(`/api/residence/student/rental/imageInfo?itemId=${itemId}`)
+                .then(response => response.json())
+                .then(imgList => {
+                    const modalImgTag = document.getElementById("modalMainImage");
+                    const firstImg = Array.isArray(imgList) && imgList.length > 0 ? imgList[0] : null;
+                    modalImgTag.src = firstImg ? firstImg : "https://dummyimage.com/300x300/cccccc/000000&text=No+Image";
+                    modalImgTag.alt = firstImg ? "상품 이미지" : "이미지가 없습니다.";
+                });
+        }
+
+        let isApplying = false;
+
+        function rentalApplyFromModal() {
+            const rentalModal = document.getElementById("rentalModal");
+            const itemId = rentalModal.getAttribute("data-itemid");
+            const applyBtn = rentalModal.querySelector(".btn.btn-dark");
+
+            if (isApplying) return;
+            isApplying = true;
+            applyBtn.disabled = true;
+
+            rentalApply(itemId).finally(() => {
+                isApplying = false;
+                applyBtn.disabled = false;
+            });
+        }
       
       function toggleLike(buttonElement){
           event.stopPropagation(); // 부모로 이벤트 전파 방지 // 하트 부분은 페이지 이동 방지
@@ -324,7 +336,7 @@
               }
           })
       }
-        </script>
+    </script>
 </head>
 <body>
 <div class="container-fluid d-flex flex-column min-vh-100 p-0" style="width: 1440px;">

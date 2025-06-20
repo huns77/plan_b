@@ -293,6 +293,13 @@ public class JobProgramAdminServiceImpl {
 
 
 
+    
+    // 신청자 목록 불러오기
+    public List<Map<String, Object>> getApplicantsByProgramId(int programId) {
+        return jobProgramAdminMapper.findApplicantsByProgramId(programId);
+    }
+
+
 
 
 

@@ -30,6 +30,7 @@ public class IdeaDto {
 
     private String mainImageUrl;      // 대표 이미지 URL
     private int viewCount;            // 조회수
+    private int likeCount; // 좋아요
 
     private LocalDateTime createdAt;  // 등록일시
     private LocalDateTime updatedAt;  // 수정일시

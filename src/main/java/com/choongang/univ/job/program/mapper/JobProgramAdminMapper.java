@@ -138,9 +138,17 @@ public interface JobProgramAdminMapper {
 
 
 
-    // // 출석
+    // 출석
     // public void deleteAttendanceByProgramId(int programId);
     // public void insertAttendance(JobProgramAttendanceDto dto);
 
 
+
+
+
+
+    // 신청자 목록 불러오기
+    public List<Map<String, Object>> findApplicantsByProgramId(@Param("programId") int programId);
+
+    
 }

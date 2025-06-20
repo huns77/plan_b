@@ -40,7 +40,8 @@ public class JobCareerStudentController {
         Model model
     ) {
         if(studentLoginInfo == null) {
-            return "redirect:/portal/studentLoginPage";
+            // return "redirect:/portal/studentLoginPage";
+            return "redirect:/portal/studentLoginPage?redirectUrl=/job/career/student/resumeRegiserPage";
         }
         // 로그인에서 학생 정보 받아와서 학생의 학적 정보 다 가져오기..
         System.out.println("resumeRegiserPage studentLoginInfo " + studentLoginInfo);

@@ -1,5 +1,5 @@
 window.addEventListener("DOMContentLoaded", () => {
-    studentUnivBtnAction();
+    // studentUnivBtnAction();
 
     studentLoginBtnAction();
     centerBtnAction();
@@ -23,6 +23,7 @@ const studentLoginBtnAction = function () {
         // 현재 페이지 전체 경로
         const currentPath = window.location.pathname;
         const redirectUrl = encodeURIComponent(currentPath + window.location.search);
+
 
         // 평생교육원 페이지라면 exRelationLoginPage, 아니면 studentLoginPage
         let loginPage = '/portal/studentLoginPage';
@@ -77,6 +78,7 @@ const studentLogoutAction = function () {
     studentLogoutBtn.onclick = () => {
         // 1) 현재 페이지 전체 경로(쿼리 포함)를 저장
         const returnUrl = window.location.pathname + window.location.search;
+        console.log(returnUrl);
 
         // 2) 평생교육원인지 확인
         const currentPath = window.location.pathname;
@@ -98,13 +100,13 @@ const studentLogoutAction = function () {
             });
     };
 };
-
-const studentUnivBtnAction = function () {
-    const univBtn = document.getElementById('univBtn');
-    univBtn.onclick = () => {
-        location.href = '/';
-        studentSessionCheck();
-    };
-
-};
+//
+// const studentUnivBtnAction = function () {
+//     const univBtn = document.getElementById('univBtn');
+//     univBtn.onclick = () => {
+//         location.href = '/';
+//         studentSessionCheck();
+//     };
+//
+// };
 

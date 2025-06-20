@@ -425,6 +425,14 @@ public class residenceRentalService {
     public StudentDto getStudentInfoByStudentId(int id){
         return residenceRentalMapper.findStudentInfoByStudentId(id);
     }
+    // 대여중
+    public int countInUseRentalItemByStudentId(int id){
+        return residenceRentalMapper.countInUseRentalItemByStudentId(id);
+    }
+    public int countAllRentalItemByStudentId(int id){
+        return residenceRentalMapper.countAllRentalItemByStudentId(id);
+    }
+
 
     // 학생 번호로 기숙사방 번호 가져오기
     public ResidenceRoomDto getRoomDtoByStudentId(int id){
@@ -453,6 +461,7 @@ public class residenceRentalService {
             String itemName = (String) rentalItem.get("item_name");
             int limitHours = (int)rentalItem.get("limit_hours");
             int point = (int) rentalItem.get("point");
+            int itemId = (int) rentalItem.get("item_id");
             int applyId = (int) rentalItem.get("apply_id");
             String status = (String) rentalItem.get("status");
             
@@ -464,6 +473,7 @@ public class residenceRentalService {
             map.put("itemName", itemName);
             map.put("applyId", applyId);
             map.put("limitHours", limitHours);
+            map.put("itemId", itemId);
             map.put("point", point);
             map.put("status", status);
             map.put("appliedAt", appliedAt);

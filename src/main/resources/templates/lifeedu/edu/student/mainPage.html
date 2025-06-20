@@ -3,9 +3,11 @@
 <head>
     <meta charset="UTF-8">
 
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
-          integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet" />
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
 
     <title>lifeEduStudentExRelationPage</title>
 
@@ -192,7 +194,7 @@
                 .then(response => response.json())
                 .then(json => {
                     const leLectureDto = json.leLectureDto;
-                    console.log(json);
+                    // console.log(json);
 
                     const paymentId = document.getElementById("paymentId");
                     paymentId.value = id;
@@ -293,11 +295,34 @@
                         const endFormattedDate = `${String(EndDateCreatedAt.getFullYear()).slice(2)}.${String(EndDateCreatedAt.getMonth() + 1)
                             .padStart(2, '0')}.${String(EndDateCreatedAt.getDate()).padStart(2, '0')}`;
                         lecturerSectionEndDate.innerText = endFormattedDate;
+
+                        const lecturePassedStatus = lectureCompletedWrapper.querySelector(".lecturePassedStatus");
+                        const passed = lectureCompletedData.leEnrollmentDto.passed;
+
+                        lecturePassedStatus.innerText = passed === true ? "P" : "F";
+                        lecturePassedStatus.setAttribute("onclick", `showScorePage(${studentId}, ${lectureInProgressData.leLectureSectionDto.id})`);
+
+                        // 과목 홈
+                        // const lectureHomeButton = lectureCompletedWrapper.querySelector(".lectureHomeButton");
+                        // lectureHomeButton.setAttribute("onclick", `lectureHomePage(${studentId}, ${lectureCompletedData.leEnrollmentDto.id})`);
                         
                         lectureCompletedList.appendChild(lectureCompletedWrapper);
                     }
                 })
             ;
+        }
+
+        function showScorePage(studentId, lectureSectionId) {
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('refundModal'));
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('billModal'));
+             fetch(`/api/exRelation/lifeEduStudent/getScoreExam?studentId=${studentId}&lectureSectionId=${lectureSectionId}`)
+                .then(response => response.json())
+                .then(json => {
+                    document.querySelector("#exampleModal .modal-body").innerText = JSON.stringify(json); // 임시 출력
+                    // 모달 띄우기
+                    const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('exampleModal'));
+                    modal.show();
+                });
         }
 
         function lectureHomePage(studentId, enrollmentId) {
@@ -356,6 +381,8 @@
 
 
 <body>
+
+
 
 <div class="container-fluid d-flex flex-column min-vh-100" style="width: 1440px; margin: 0 auto;">
 
@@ -577,10 +604,10 @@
                                                             <div class="col-auto lecturerName"></div>강사
                                                         </div>
                                                     </div>
-                                                    <div class="col lectureEvaluationStatus"></div>
-                                                    <!-- <div class="col-auto text-end d-flex align-items-center">
-                                                        <span>과목 홈</span>
-                                                    </div> -->
+                                                    <div class="col lecturePassedStatus"></div>
+                                                    <div class="col-auto text-end d-flex align-items-center">
+                                                        <span class="lectureHomeButton">과목 홈</span>
+                                                    </div>
                                                 </div>
                                             </div>
                                         </div>
@@ -607,7 +634,7 @@
 
 
 
-<!-- 수강 대기에 대한 환불 -->
+    <!-- 수강 대기에 대한 환불 -->
 <div class="modal fade" id="refundModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
@@ -638,49 +665,72 @@
 
 <!-- 납부 대기에 대한 고지서 출력 -->
 <div class="modal fade" id="billModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h1 class="modal-title fs-5" id="exampleModalLabel">
-            <span id="lectureName"></span>
-        </h1>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <div class="modal-body">
-        <div class="row">
-            <div class="col">
-                <table style="width: 100%; border-collapse: collapse; text-align: center;" class="table table-bordered text-center align-middle mb-2">
-                    <tr>
-                        <th>은행명</th>
-                        <th>계좌번호</th>
-                        <th>금액</th>
-                    </tr>
-                    <tr>
-                        <td id="bankName"></td>
-                        <td id="bankAccount"></td>
-                        <td id="lectureMoney"></td>
-                    </tr>
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h1 class="modal-title fs-5" id="exampleModalLabel">
+                    <span id="lectureName"></span>
+                </h1>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col">
+                        <table style="width: 100%; border-collapse: collapse; text-align: center;" class="table table-bordered text-center align-middle mb-2">
+                            <tr>
+                                <th>은행명</th>
+                                <th>계좌번호</th>
+                                <th>금액</th>
+                            </tr>
+                            <tr>
+                                <td id="bankName"></td>
+                                <td id="bankAccount"></td>
+                                <td id="lectureMoney"></td>
+                            </tr>
 
-                </table>
+                        </table>
+                    </div>
+                </div>
+                <div class="row mt-2">
+                    <div class="col">
+                        <span class="text-muted small fst-italic">※ 위 금액은 강의 등록금 고지서 기준입니다.</span>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <!-- <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">취소</button> -->
+                    <button type="button" class="btn btn-primary" data-bs-dismiss="modal">확인</button>
+                </div>
             </div>
         </div>
-        <div class="row mt-2">
-            <div class="col">
-                <span class="text-muted small fst-italic">※ 위 금액은 강의 등록금 고지서 기준입니다.</span>
-            </div>
-        </div>
-      <div class="modal-footer">
-        <!-- <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">취소</button> -->
-        <button type="button" class="btn btn-primary" data-bs-dismiss="modal">확인</button>
-      </div>
     </div>
-  </div>
+</div>
+
+    
+<!-- Modal -->
+<!-- 성적 조회용 모달 -->
+<div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+<div class="modal-dialog modal-lg"> <!-- 필요 시 modal-lg -->
+    <div class="modal-content">
+    <div class="modal-header">
+        <h1 class="modal-title fs-5" id="exampleModalLabel">성적 확인</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
+    </div>
+    <div class="modal-body">
+        <div id="scoreContent">로딩 중...</div> <!-- 성적 표시할 영역 -->
+    </div>
+    <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">닫기</button>
+    </div>
+    </div>
+</div>
 </div>
 
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
+
+
+<!-- <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
         integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
-        crossorigin="anonymous"></script>
+        crossorigin="anonymous"></script> -->
 </body>
 </html>
 

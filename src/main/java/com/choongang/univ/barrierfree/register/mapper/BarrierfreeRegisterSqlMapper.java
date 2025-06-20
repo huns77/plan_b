@@ -125,7 +125,9 @@ public interface BarrierfreeRegisterSqlMapper {
 
     public Integer findCurrentSemesterId(LocalDate today);
 
-    public void changeMatchingBySemesterId(@Param("id") int id);
+    public void changeMatchingBySemesterId(@Param("semesterId") int semesterId);
+
+    public void changeHelperStatusBySemesterId(@Param("semesterId") int semesterId);
 
 
 }

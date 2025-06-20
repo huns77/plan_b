@@ -146,14 +146,26 @@ public class LeEduStudentServiceImpl {
 
             boolean enrollmentLectureStatus;
 
-
             if(leEduStudentSqlMapper.findCheckLectureApplied(studentId, leLectureSectionDto.getId()) > 0) {
                 enrollmentLectureStatus = true;
             }
             else {
                 enrollmentLectureStatus = false;
             }
+
             map.put("enrollmentLectureStatus", enrollmentLectureStatus);
+
+            boolean lecturePeopleCount;
+
+            int appliedPeople = leEduStudentSqlMapper.findLectureAppliedCount(leLectureSectionDto.getId());
+
+            if(appliedPeople == leLectureSectionDto.getMaxEnrollment()) {
+                lecturePeopleCount = true;
+            }
+            else {
+                lecturePeopleCount = false;
+            }
+            map.put("lecturePeopleCount", lecturePeopleCount);
 
             map.put("leLectureSectionDto", leLectureSectionDto);
             map.put("leLectureDto", leLectureDto);
@@ -579,8 +591,16 @@ public class LeEduStudentServiceImpl {
         return dataList;
     }
 
-    public List<LeLectureArticleDto> getLectureArticleList(int lectureSectionId) {
-        return leEduStudentSqlMapper.findLectureArticleByLectureSectionId(lectureSectionId);
+    // 분반별로 게시글 찾기
+    public List<LeLectureArticleDto> getLectureArticleList(int enrollmentId) {
+        return leEduStudentSqlMapper.findLectureArticleByEnrollmentId(enrollmentId);
+    }
+
+    // 분반별 출결들 찾기
+    public void getLectureAttendenceList(int studentId, int enrollmentId) {
+        List<LeAttendenceDto> leAttendenceList = leEduStudentSqlMapper.findLectureAttnedenceCheck(studentId, enrollmentId);
+
+
     }
 
 }

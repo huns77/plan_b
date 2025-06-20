@@ -3,8 +3,21 @@ window.addEventListener("DOMContentLoaded", () => {
     setInterval(renderWaitingList, 3000);
     renderToday();
     reservationToday();
+    registerToday();
     personalSequenceToday();
 });
+
+
+const registerToday = function () {
+    fetch(`/api/hosp/exrelation/registerList`)
+        .then(response => response.json())
+        .then(list => {
+            console.log(list);
+
+            const spanTotalRegisterCount = document.getElementById('spanTotalRegisterCount');
+            spanTotalRegisterCount.innerText = list.length;
+        });
+}
 
 const reservationToday = function () {
     fetch(`/api/hosp/exrelation/reservationList`)
@@ -22,78 +35,121 @@ const personalSequenceToday = function () {
         .then(response => response.json())
         .then(list => {
 
-            const ptStatusCount = document.getElementById('ptStatusCount');
-            ptStatusCount.innerText = '총 ' + list.length + '건';
-
-            const colPersonalSequenceListBox = document.getElementById('colPersonalSequenceListBox');
-            colPersonalSequenceListBox.innerHTML = '';
+            // const ptStatusCount = document.getElementById('ptStatusCount');
+            // ptStatusCount.innerText = '총 ' + list.length + '건';
 
 
-            if (list.length > 0) {
-                const listCount = list.length;
-                let count = 1;
+            // 1) 수납 대기인 항목만 필터링
+            const waitingList = list.filter(item =>
+                item['hospDxDetailDto'] &&
+                item['hospDxDetailDto']['id'] !== 0 &&
+                item['hospDxDetailDto']['hospReceiptDetailDto'] &&
+                item['hospDxDetailDto']['hospReceiptDetailDto']['hospPaymentDto'] &&
+                item['hospDxDetailDto']['hospReceiptDetailDto']['hospPaymentDto']['id'] === 0
+            );
 
-                let paymentCompleteCount = 0;
-                let paymentCompleteAmount = 0;
+            // 2) 결과 확인
+            // console.log('수납 대기 항목들:', waitingList);
+
+            // 3) UI에 뿌려주고 싶다면, 기존 코드에서 list 대신 waitingList 사용
+            const colRxWaitListBox = document.getElementById('colRxWaitListBox');
+            colRxWaitListBox.innerHTML = '';
+
+            const colReceiptWaitingListBox = document.getElementById('colReceiptWaitingListBox');
+            colReceiptWaitingListBox.innerHTML = '';
+
+            const colRxWaitCount = document.getElementById('colRxWaitCount');
+            colRxWaitCount.innerText = waitingList.length + '명';
+
+            const colReceiptWaitCount = document.getElementById('colReceiptWaitCount');
+            colReceiptWaitCount.innerText = waitingList.length + '명';
+
+            if (waitingList.length > 0) {
+                waitingList.forEach((waitingForRxAndPay, index) => {
+
+                    // console.log(waitingForRxAndPay);
+
+                    const listCount = waitingForRxAndPay.length;
+                    let count = 1;
+
+                    const rowEachRxWaiting = document.querySelector('#template .rowEachRxWaiting').cloneNode(true);
 
 
-                for (let personalSequence of list) {
+                    const rxWaitingName = rowEachRxWaiting.querySelector('.rxWaitingName');
+                    rxWaitingName.innerText = waitingForRxAndPay['name'];
 
-                    const rowEachPersonalSequence = document.querySelector('#template .rowEachPersonalSequence').cloneNode(true);
+                    const rxWaitingStdNo = rowEachRxWaiting.querySelector('.rxWaitingStdNo');
+                    rxWaitingStdNo.innerText = '(' + waitingForRxAndPay['studentNo'] + ')';
 
-                    const colPersonalName = rowEachPersonalSequence.querySelector('.colPersonalName');
-                    colPersonalName.innerText = personalSequence['name'];
+                    const rxWaitingDoc = rowEachRxWaiting.querySelector('.rxWaitingDoc');
+                    rxWaitingDoc.innerText = waitingForRxAndPay['hospDocDto']['name'];
 
-                    const colPersonalStdNo = rowEachPersonalSequence.querySelector('.colPersonalStdNo');
-                    colPersonalStdNo.innerText = personalSequence['studentNo'];
+                    colRxWaitListBox.appendChild(rowEachRxWaiting);
 
-                    const colPersonalBirth = rowEachPersonalSequence.querySelector('.colPersonalBirth');
-                    colPersonalBirth.innerText = personalSequence['birth'];
-
-                    const colPersonalComment = rowEachPersonalSequence.querySelector('.colPersonalComment');
-                    colPersonalComment.innerText = personalSequence['comment'];
-
-                    const colPersonalDoc = rowEachPersonalSequence.querySelector('.colPersonalDoc');
-                    colPersonalDoc.innerText = personalSequence['hospDocDto']['name'];
-
-                    const spanPersonalStatus = rowEachPersonalSequence.querySelector('.spanPersonalStatus');
-                    const spanPersonalStatusTime = rowEachPersonalSequence.querySelector('.spanPersonalStatusTime');
-                    if (personalSequence['enter'] === false) {
-                        spanPersonalStatus.innerText = '대기 중 ';
-                        spanPersonalStatusTime.innerText = '(' + personalSequence['createdAt'].substring(11, 16) + ')';
-                    } else if (personalSequence['hospDxDetailDto']['id'] === 0) {
-                        spanPersonalStatus.innerText = '진료 중 ';
-                    } else if (personalSequence['hospDxDetailDto']['hospReceiptDetailDto']['hospPaymentDto']['id']=== 0) {
-                        spanPersonalStatus.innerText = '수납 대기 ';
-                        spanPersonalStatusTime.innerText = '(' + personalSequence['hospDxDetailDto']['hospReceiptDetailDto']['createdAt'].substring(11, 16) + ')';
-                    } else {
-                        spanPersonalStatus.innerText = '수납 완료 ';
-                        paymentCompleteCount++;
-
-                        paymentCompleteAmount += personalSequence['hospDxDetailDto']['hospReceiptDetailDto']['amount'];
-                        spanPersonalStatusTime.innerText = '(' + personalSequence['hospDxDetailDto']['hospReceiptDetailDto']['hospPaymentDto']['createdAt'].substring(11, 16) + ')';
+                    if (index < waitingList.length - 1) {
+                        const rowBorderBottomLine = document
+                            .querySelector('#template .rowBorderBottomLine')
+                            .cloneNode(true);
+                        colRxWaitListBox.appendChild(rowBorderBottomLine);
                     }
 
-                    colPersonalSequenceListBox.appendChild(rowEachPersonalSequence);
+                    const rowEachReceiptWaiting = document.querySelector('#template .rowEachReceiptWaiting').cloneNode(true);
 
-                    if (count < listCount) {
-                        const rowBorder = document.querySelector('#template .rowBorder').cloneNode(true);
-                        colPersonalSequenceListBox.appendChild(rowBorder);
-                        count++;
+                    const receiptWaitingName = rowEachReceiptWaiting.querySelector('.receiptWaitingName');
+                    receiptWaitingName.innerText = waitingForRxAndPay['name'];
+
+                    const receiptWaitingStdNo = rowEachReceiptWaiting.querySelector('.receiptWaitingStdNo');
+                    receiptWaitingStdNo.innerText = '(' + waitingForRxAndPay['studentNo'] + ')';
+
+                    const receiptWaitingAmount = rowEachReceiptWaiting.querySelector('.receiptWaitingAmount');
+                    receiptWaitingAmount.innerText = waitingForRxAndPay['hospDxDetailDto']['hospReceiptDetailDto']['amount'].toLocaleString('ko-KR') + '원';
+
+                    colReceiptWaitingListBox.appendChild(rowEachReceiptWaiting);
+
+                    if (index < waitingList.length - 1) {
+                        const rowBorderBottomLine = document
+                            .querySelector('#template .rowBorderBottomLine')
+                            .cloneNode(true);
+                        colReceiptWaitingListBox.appendChild(rowBorderBottomLine);
                     }
 
-                }
-
-                const spanPaymentCompleteCount = document.getElementById('spanPaymentCompleteCount');
-                const colPaymentCompleteAmount = document.getElementById('colPaymentCompleteAmount');
-
-                spanPaymentCompleteCount.innerText = paymentCompleteCount + '건';
-                colPaymentCompleteAmount.innerText = paymentCompleteAmount.toLocaleString('ko-KR') + '원';
-
+                });
             } else {
-                colPersonalSequenceListBox.style.textAlign = 'center';
-                colPersonalSequenceListBox.innerText = "해당일의 환자가 없습니다";
+                colRxWaitListBox.style.textAlign = 'center';
+                colRxWaitListBox.innerText = "처방전 발급 대기 중인 환자가 없습니다";
+
+                colReceiptWaitingListBox.style.textAlign = 'center';
+                colReceiptWaitingListBox.innerText = "납부 대기 중인 환자가 없습니다";
             }
+
+
+            // 1) 수납 대기인 항목만 필터링
+            const payedList = list.filter(item =>
+                item['hospDxDetailDto'] &&
+                item['hospDxDetailDto']['id'] !== 0 &&
+                item['hospDxDetailDto']['hospReceiptDetailDto'] &&
+                item['hospDxDetailDto']['hospReceiptDetailDto']['hospPaymentDto'] &&
+                item['hospDxDetailDto']['hospReceiptDetailDto']['hospPaymentDto']['id'] !== 0
+            );
+
+            // console.log(payedList);
+
+            const spanPayedCount = document.getElementById('spanPayedCount');
+            spanPayedCount.innerText = '(' + payedList.length + '건)';
+
+            if (payedList.length > 0) {
+                let sum = 0;
+                payedList.forEach((payment, index) => {
+                    sum += payment['hospDxDetailDto']['hospReceiptDetailDto']['amount'];
+                })
+
+                // console.log(sum);
+
+                const totalPaymentPrice = document.getElementById('totalPaymentPrice');
+                totalPaymentPrice.innerText = sum.toLocaleString('ko-KR') + '원';
+            }
+
+
         });
 }
 
@@ -130,6 +186,9 @@ const renderWaitingList = function () {
             colWaitingListBox.innerHTML = '';
 
             if (list.length > 0) {
+                const listCount = list.length;
+                let count = 1;
+
                 const waitingCount = document.getElementById('colWaitingCount');
                 waitingCount.innerText = list.length + '명';
 
@@ -147,9 +206,16 @@ const renderWaitingList = function () {
                     }
 
                     const waitingStdDoc = rowEachWaiting.querySelector('.waitingStdDoc');
-                    waitingStdDoc.innerText = '화타';
+                    waitingStdDoc.innerText = patient['hospDocDto']['name'];
 
                     colWaitingListBox.appendChild(rowEachWaiting);
+
+                    if (count < listCount) {
+                        // console.log(count + '-' + listCount);
+                        const rowBorderBottomLine = document.querySelector('#template .rowBorderBottomLine').cloneNode(true);
+                        colWaitingListBox.appendChild(rowBorderBottomLine);
+                        count++;
+                    }
                 }
 
             } else {
