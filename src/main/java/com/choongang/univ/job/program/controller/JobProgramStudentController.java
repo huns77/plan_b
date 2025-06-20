@@ -38,12 +38,25 @@ public class JobProgramStudentController {
 
         List<Map<String, Object>> programList;
 
+        // 접수 상태 필터링 관련
         if (applyStatusList == null || applyStatusList.isEmpty()) {
             // 접수 상태 필터 없을 경우: 전체 접수 중인 프로그램 목록
             programList = jobProgramStudentService.getAllRegisteredProgramList();
         } else {
             // 접수 상태 필터 있는 경우
             programList = jobProgramStudentService.getProgramListByApplyStatues(applyStatusList);
+        }
+
+        // 카테고리 필터링 관련
+        if ((applyStatusList == null || applyStatusList.isEmpty()) && category != null && !category.isEmpty()) {
+            // 카테고리 필터만 있을 경우
+            programList = jobProgramStudentService.getProgramListByCategory(category);
+        } else if (applyStatusList != null && !applyStatusList.isEmpty()) {
+            // 접수 상태 필터 있을 경우
+            programList = jobProgramStudentService.getProgramListByApplyStatues(applyStatusList);
+        } else {
+            // 기본 전체
+            programList = jobProgramStudentService.getAllRegisteredProgramList();
         }
 
         model.addAttribute("programList", programList);

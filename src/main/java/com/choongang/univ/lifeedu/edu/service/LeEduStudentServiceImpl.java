@@ -146,14 +146,26 @@ public class LeEduStudentServiceImpl {
 
             boolean enrollmentLectureStatus;
 
-
             if(leEduStudentSqlMapper.findCheckLectureApplied(studentId, leLectureSectionDto.getId()) > 0) {
                 enrollmentLectureStatus = true;
             }
             else {
                 enrollmentLectureStatus = false;
             }
+
             map.put("enrollmentLectureStatus", enrollmentLectureStatus);
+
+            boolean lecturePeopleCount;
+
+            int appliedPeople = leEduStudentSqlMapper.findLectureAppliedCount(leLectureSectionDto.getId());
+
+            if(appliedPeople == leLectureSectionDto.getMaxEnrollment()) {
+                lecturePeopleCount = true;
+            }
+            else {
+                lecturePeopleCount = false;
+            }
+            map.put("lecturePeopleCount", lecturePeopleCount);
 
             map.put("leLectureSectionDto", leLectureSectionDto);
             map.put("leLectureDto", leLectureDto);

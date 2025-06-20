@@ -150,4 +150,5 @@ public interface JobProgramAdminMapper {
     // 신청자 목록 불러오기
     public List<Map<String, Object>> findApplicantsByProgramId(@Param("programId") int programId);
 
+    
 }
