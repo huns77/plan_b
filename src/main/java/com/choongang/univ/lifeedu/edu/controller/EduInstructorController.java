@@ -11,6 +11,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
@@ -46,6 +47,14 @@ public class EduInstructorController {
         model.addAttribute("studentCount", leEduInstructorServiceImpl.getStudentCountBySectionId(sectionId));
     }
 
+    @ModelAttribute
+    public void addAdminInfoToModel(Model model, HttpSession session) {
+        LeLecturerDto lecturer = (LeLecturerDto)session.getAttribute("leLecturerLoginInfo");
+        if (lecturer != null) {
+            model.addAttribute("lecturerName", lecturer.getName());
+        }
+    }
+
     @RequestMapping("myLecturePage")
     public String myLecturePage(HttpSession session, Model model) {
         ExRelationDto exRelationDto = (ExRelationDto)session.getAttribute("exRelationLoginInfo");
@@ -67,13 +76,13 @@ public class EduInstructorController {
 
     private DayOfWeek convertToDayOfWeek(String dayKor) {
         return switch (dayKor) {
-            case "월" -> DayOfWeek.MONDAY;
-            case "화" -> DayOfWeek.TUESDAY;
-            case "수" -> DayOfWeek.WEDNESDAY;
-            case "목" -> DayOfWeek.THURSDAY;
-            case "금" -> DayOfWeek.FRIDAY;
-            case "토" -> DayOfWeek.SATURDAY;
-            case "일" -> DayOfWeek.SUNDAY;
+            case "MON" -> DayOfWeek.MONDAY;
+            case "TUE" -> DayOfWeek.TUESDAY;
+            case "WED" -> DayOfWeek.WEDNESDAY;
+            case "THU" -> DayOfWeek.THURSDAY;
+            case "FRI" -> DayOfWeek.FRIDAY;
+            case "SAT" -> DayOfWeek.SATURDAY;
+            case "SUN" -> DayOfWeek.SUNDAY;
             default -> DayOfWeek.MONDAY;
         };
     }
