@@ -12,8 +12,7 @@
     INSERT INTO idea_item (
         student_id,             <!-- 아이디어 작성자 (학생의 PK ID) -->
         title,                  <!-- 아이디어 제목 -->
-        category_code,          <!-- 선택한 카테
-        고리 코드 (예: GREEN, DESIGN 등) -->
+        category_code,          <!-- 선택한 카테고리 코드 (예: GREEN, DESIGN 등) -->
         idea_purpose,           <!-- 창업 동기 -->
         problem_statement,      <!-- 해결하고자 하는 문제 정의 -->
         solution,               <!-- 제안하는 해결 방안 -->
@@ -100,12 +99,26 @@
 
 <!-- 📌 모집 중인 아이디어 (오늘 날짜가 시작일 이상 AND 마감일 이하) -->
 <select id="selectActiveIdeas" resultType="com.choongang.univ.job.idea.dto.IdeaDto">
-    SELECT *
+    SELECT *,
+    DATEDIFF(end_date, CURRENT_DATE()) AS dDay  <!-- ✅ 마감일까지 남은 일수 계산 -->
     FROM idea_item
     WHERE admin_approval_status = '승인'
       AND start_date &lt;= CURRENT_DATE()
       AND end_date &gt;= CURRENT_DATE()
     ORDER BY start_date ASC
+</select>
+
+<!-- 조회수로 인기프로젝트  -->
+<select id="selectPopularIdeas" resultType="com.choongang.univ.job.idea.dto.IdeaDto">
+    SELECT 
+        *, 
+        DATEDIFF(end_date, CURRENT_DATE()) AS dDay
+        FROM idea_item
+        WHERE admin_approval_status = '승인'
+        AND start_date &lt;= CURRENT_DATE()
+        AND end_date &gt;= CURRENT_DATE()
+        ORDER BY view_count DESC
+        LIMIT 2
 </select>
 
 <!-- ⏳ 오픈 예정 아이디어 (오늘보다 시작일이 미래) -->
@@ -115,6 +128,7 @@
     WHERE admin_approval_status = '승인'
       AND start_date &gt; CURRENT_DATE()
     ORDER BY start_date ASC
+    LIMIT 2
 </select>
 
 <update id="incrementViewCount">
