@@ -77,7 +77,7 @@ public class ResidenceApplicationRestController {
         log.info(request.toString());
 
         List<ResidenceApplicationSearchDto> applications = applicationService.getApplications(request, page);
-        int totalPages = applicationService.countApplications();
+        int totalPages = applicationService.countApplications(request);
 
         return Map.of("result", Map.of(
                 "items", applications,
