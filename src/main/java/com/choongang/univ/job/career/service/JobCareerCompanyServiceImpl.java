@@ -160,4 +160,20 @@ public class JobCareerCompanyServiceImpl {
     public void updateApplyResulttNotPassById(int applicationId) {
         jobCareerCompanyMapper.updateApplyResulttNotPassById(applicationId);
     }
+
+    // 회사 주소 받아오기(페이지 자체 만들기 전에 지도 먼저 만들어서 따로 만드는 거)
+    public String findCompanyAddress(int companyId) {
+        String originalAddress = jobCareerCompanyMapper.findCompanyAddress(companyId);
+        if (originalAddress == null || originalAddress.trim().isEmpty()) {
+            return "";
+        }
+
+        if (originalAddress.contains(",")) {
+            return originalAddress.split(",")[0].trim();
+        }
+
+        return originalAddress.trim();
+    }
+
+
 }

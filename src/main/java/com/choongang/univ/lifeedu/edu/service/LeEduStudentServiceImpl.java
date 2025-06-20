@@ -2,10 +2,15 @@ package com.choongang.univ.lifeedu.edu.service;
 
 import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.TextStyle;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -458,68 +463,68 @@ public class LeEduStudentServiceImpl {
     }
 
     // 요일 문자열 "월", "화" 등을 정수로 변환 (1~7)
-    private int getDayIndexKor(String kor) {
-        switch (kor) {
-            case "월": return 1;
-            case "화": return 2;
-            case "수": return 3;
-            case "목": return 4;
-            case "금": return 5;
-            case "토": return 6;
-            case "일": return 7;
-            default: throw new IllegalArgumentException("잘못된 요일: " + kor);
-        }
-    }
+    // private int getDayIndexKor(String kor) {
+    //     switch (kor) {
+    //         case "월": return 1;
+    //         case "화": return 2;
+    //         case "수": return 3;
+    //         case "목": return 4;
+    //         case "금": return 5;
+    //         case "토": return 6;
+    //         case "일": return 7;
+    //         default: throw new IllegalArgumentException("잘못된 요일: " + kor);
+    //     }
+    // }
 
     // java.time.DayOfWeek → 1~7 정수로
-    private int getDayIndex(DayOfWeek dayOfWeek) {
-        return dayOfWeek.getValue(); // 월:1, ..., 일:7
-    }
+    // private int getDayIndex(DayOfWeek dayOfWeek) {
+    //     return dayOfWeek.getValue(); // 월:1, ..., 일:7
+    // }
 
     // 강의에 대한 출결 리스트
-    public List<Map<String, Object>> getAttendenceList(int enrollmentId) {
-        List<Map<String, Object>> result = new ArrayList<>();
+    // public List<Map<String, Object>> getAttendenceList(int enrollmentId) {
+    //     List<Map<String, Object>> result = new ArrayList<>();
 
-        List<LeAttendenceDto> attendList = leEduStudentSqlMapper.findAttendenceByEnrollmentId(enrollmentId);
-        LeEnrollmentDto enrollment = leEduStudentSqlMapper.findEnrollmentById(enrollmentId);
-        LeLectureSectionDto section = leEduStudentSqlMapper.findLectureSectionById(enrollment.getLectureSectionId());
-        List<LeLectureTimeDto> timeList = leEduStudentSqlMapper.findLectureTimeByLectureSectionId(section.getId());
+    //     List<LeAttendenceDto> attendList = leEduStudentSqlMapper.findAttendenceByEnrollmentId(enrollmentId);
+    //     LeEnrollmentDto enrollment = leEduStudentSqlMapper.findEnrollmentById(enrollmentId);
+    //     LeLectureSectionDto section = leEduStudentSqlMapper.findLectureSectionById(enrollment.getLectureSectionId());
+    //     List<LeLectureTimeDto> timeList = leEduStudentSqlMapper.findLectureTimeByLectureSectionId(section.getId());
 
-        if (timeList.isEmpty()) return result;
+    //     if (timeList.isEmpty()) return result;
 
-        LocalDate startDate = section.getStartDate();
+    //     LocalDate startDate = section.getStartDate();
 
-        for (LeAttendenceDto att : attendList) {
-            int sessionNo = att.getSessionNo();
+    //     for (LeAttendenceDto att : attendList) {
+    //         int sessionNo = att.getSessionNo();
 
-            // 시간표는 주차별 반복되므로 (차시 - 1) % n 개로 매칭
-            LeLectureTimeDto time = timeList.get((sessionNo - 1) % timeList.size());
+    //         // 시간표는 주차별 반복되므로 (차시 - 1) % n 개로 매칭
+    //         LeLectureTimeDto time = timeList.get((sessionNo - 1) % timeList.size());
 
-            // 요일 문자열 그대로 사용 (월, 화, ...)
-            String dayKor = time.getDayOfWeek();
+    //         // 요일 문자열 그대로 사용 (월, 화, ...)
+    //         String dayKor = time.getDayOfWeek();
 
-            // 요일을 기준으로 해당 주차의 수업 날짜 계산
-            int baseWeek = (sessionNo - 1) / timeList.size();
-            int startDay = getDayIndex(startDate.getDayOfWeek());  // ex. MON → 1
-            int lectureDay = getDayIndexKor(dayKor);                // ex. "월" → 1
+    //         // 요일을 기준으로 해당 주차의 수업 날짜 계산
+    //         int baseWeek = (sessionNo - 1) / timeList.size();
+    //         int startDay = getDayIndex(startDate.getDayOfWeek());  // ex. MON → 1
+    //         int lectureDay = getDayIndexKor(dayKor);                // ex. "월" → 1
 
-            int daysOffset = (lectureDay - startDay + 7) % 7;
-            LocalDate firstLectureDate = startDate.plusDays(daysOffset);
-            LocalDate sessionDate = firstLectureDate.plusWeeks(baseWeek);
+    //         int daysOffset = (lectureDay - startDay + 7) % 7;
+    //         LocalDate firstLectureDate = startDate.plusDays(daysOffset);
+    //         LocalDate sessionDate = firstLectureDate.plusWeeks(baseWeek);
 
-            Map<String, Object> map = new HashMap<>();
-            map.put("sessionNo", sessionNo);
-            map.put("date", sessionDate.toString());
-            map.put("dayOfWeek", dayKor);  // 그대로 월, 화, 수
-            map.put("startTime", time.getStartTime());
-            map.put("endTime", time.getEndTime());
-            map.put("status", att.getStatus());
+    //         Map<String, Object> map = new HashMap<>();
+    //         map.put("sessionNo", sessionNo);
+    //         map.put("date", sessionDate.toString());
+    //         map.put("dayOfWeek", dayKor);  // 그대로 월, 화, 수
+    //         map.put("startTime", time.getStartTime());
+    //         map.put("endTime", time.getEndTime());
+    //         map.put("status", att.getStatus());
 
-            result.add(map);
-        }
+    //         result.add(map);
+    //     }
 
-        return result;
-    }
+    //     return result;
+    // }
 
     // 강의에 대한 과제 점수 리스트
     public List<Map<String, Object>> getScoreAssignmentList(int studentId, int lectureSectionId) {
@@ -597,10 +602,107 @@ public class LeEduStudentServiceImpl {
     }
 
     // 분반별 출결들 찾기
-    public void getLectureAttendenceList(int studentId, int enrollmentId) {
-        List<LeAttendenceDto> leAttendenceList = leEduStudentSqlMapper.findLectureAttnedenceCheck(studentId, enrollmentId);
+    // public List<LeAttendenceDto> getLectureAttendenceList(int studentId, int enrollmentId) {
+    //     List<LeAttendenceDto> leAttendenceList = leEduStudentSqlMapper.findLectureAttnedenceCheck(studentId, enrollmentId);
 
+    //     return leAttendenceList;
+    // }
+    private DayOfWeek convertToDayOfWeek(String day) {
+        switch (day.toUpperCase()) {
+            case "MON": return DayOfWeek.MONDAY;
+            case "TUE": return DayOfWeek.TUESDAY;
+            case "WED": return DayOfWeek.WEDNESDAY;
+            case "THU": return DayOfWeek.THURSDAY;
+            case "FRI": return DayOfWeek.FRIDAY;
+            case "SAT": return DayOfWeek.SATURDAY;
+            case "SUN": return DayOfWeek.SUNDAY;
+            default: throw new IllegalArgumentException("지원하지 않는 요일 코드: " + day);
+        }
+    }
+
+
+    // 분반별 출결 찾아서 차시/요일 맞추기
+    public List<Map<String, Object>> getLectureAttendenceData(int enrollmentId) {
+        List<LeLectureTimeDto> leLectureTimeList = leEduStudentSqlMapper.findLectureTimeByEnrollmentId(enrollmentId);
+        LeLectureSectionDto leLectureSectionDto = leEduStudentSqlMapper.findLectureSectionDataByEnrollmentId(enrollmentId);
+        List<LeAttendenceDto> leAttendenceList = leEduStudentSqlMapper.findAttendenceByEnrollmentId(enrollmentId);
+        int leAttendenceCount = leEduStudentSqlMapper.findLectureAttendenceCount(enrollmentId);
+
+        List<Map<String, Object>> dataList = new ArrayList<>();
+
+        // 시작 날짜와 총 차시 
+        LocalDate startDate = leLectureSectionDto.getStartDate();
+
+        // 출력할 요일 리스트
+        List<DayOfWeek> targetDays = new ArrayList<>();
+
+        for (LeLectureTimeDto leLectureTimeDto : leLectureTimeList) {
+            try {
+                DayOfWeek dayOfWeek = convertToDayOfWeek(leLectureTimeDto.getDayOfWeek());
+                targetDays.add(dayOfWeek);
+            } catch (IllegalArgumentException e) {
+                System.out.println("잘못된 요일 코드: " + leLectureTimeDto.getDayOfWeek());
+            }
+        }
+
+        // 날짜 포맷터 (예: "yyyy-MM-dd (E)" -> "2025-06-03 (화)")
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd", Locale.KOREAN);
+
+        int sequence = 1;
+        LocalDate currentDate = startDate;
+
+        while (sequence <= leAttendenceCount) {
+            if (targetDays.contains(currentDate.getDayOfWeek())) {
+                int currentSession = sequence;
+                Map<String, Object> map = new HashMap<>();
+                map.put("session", currentSession);
+                map.put("date", currentDate.format(formatter));
+                map.put("day", currentDate.getDayOfWeek().getDisplayName(TextStyle.SHORT, Locale.KOREAN));
+
+                Optional<LeAttendenceDto> matched = leAttendenceList.stream()
+                    .filter(dto -> dto.getSessionNo() == currentSession)
+                    .findFirst();
+
+                map.put("status", matched.map(LeAttendenceDto::getStatus).orElse("미입력"));
+
+                dataList.add(map);
+                sequence++;
+            }
+            currentDate = currentDate.plusDays(1);
+        }
+
+
+        Collections.reverse(dataList);
+        return dataList;
 
     }
 
+
+
+    // 분반별 설문 답변 제출 했는지
+    public boolean getLectureEvaluationAnswerCheck(int studentId, int enrollmentId) {
+        int leLectureEvaluationAnswerCount = leEduStudentSqlMapper.findLectureEvaluationAnswerCheck(studentId, enrollmentId);
+
+        if(leLectureEvaluationAnswerCount > 0) {
+            return true;
+        }
+        else {
+            return false;
+        }
+    }
+
+    // 분반별 설문 있는지 확인
+    public boolean getLectureEvaluationQuestionCheck(int enrollmentId) {
+        int leLectureEvaluationQuestionCount = leEduStudentSqlMapper.findLectureEvaluationQuestionCheck(enrollmentId);
+
+        if(leLectureEvaluationQuestionCount > 0) {
+            return true;
+        }
+        else {
+            return false;
+        }
+    }
+    
+
 }
+
