@@ -2,14 +2,27 @@ package com.choongang.univ.lifeedu.edu.controller;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 
 import com.choongang.univ.lifeedu.edu.dto.LeLecturerDto;
 import com.choongang.univ.lifeedu.edu.dto.LeStudentDto;
+import com.choongang.univ.portal.dto.AdministrationDto;
+
+import jakarta.servlet.http.HttpSession;
 
 @Controller
-@RequestMapping("exRelation/lifeEduStudent/admin")
+@RequestMapping("lifeEdu/admin")
 public class EduAdminController {
+
+    @ModelAttribute
+    public void addAdminInfoToModel(Model model, HttpSession session) {
+        AdministrationDto admin = (AdministrationDto) session.getAttribute("adminLoginInfo");
+        if (admin != null) {
+            model.addAttribute("adminName", admin.getName());
+            model.addAttribute("adminProfile", admin.getIdPhotoLoc());
+        }
+    }
 
     @RequestMapping("registerLecture")
     public String registerLecture(Model model) {
