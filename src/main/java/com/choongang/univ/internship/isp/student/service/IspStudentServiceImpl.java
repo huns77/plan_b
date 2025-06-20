@@ -60,9 +60,9 @@ public class IspStudentServiceImpl {
 
     // ///////////////////////////////////////// 검색을 위해 ////////////////////////////////////////////////////////////
     // 승인된 리스트랑 정보 이것저것
-    public List<Map<String, Object>> getAllRecruitListForSearch(String searchiOption, String searchWord){
+    public List<Map<String, Object>> getAllRecruitListForSearch(String searchiOption, String searchWord, int page){
         List<Map<String, Object>> list = new ArrayList<>();
-        List<IspRecruitDto> recruitList = ispStudentSqlMapper.getAllRecruitListForSearch(searchiOption, searchWord);
+        List<IspRecruitDto> recruitList = ispStudentSqlMapper.getAllRecruitListForSearch(searchiOption, searchWord, page);
         for(IspRecruitDto recruit : recruitList){
             Map<String, Object> map = new HashMap<>();
             IspRecruitDto ispRecruitDto = ispStudentSqlMapper.getRecruitInfoById(recruit.getId());
@@ -75,6 +75,11 @@ public class IspStudentServiceImpl {
             list.add(map);
         }
         return list;
+    }
+
+    // 페이징을 위해
+    public int getArticleTotalCount(String searchOption, String searchWord){
+        return ispStudentSqlMapper.countArticle(searchOption, searchWord);
     }
     
 
