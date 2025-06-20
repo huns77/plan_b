@@ -2,9 +2,12 @@
 <html lang="kr" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet">
     <title>관리자 페이지</title>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/residence/manage/css/common.css">
+
     <script src="/residence/manage/js/temp.js"></script>
     <script>
         const urlParm = new URL(window.location.href).searchParams;
@@ -295,91 +298,104 @@
         });
     </script>
 </head>
-<body class="vh-100 d-flex flex-column">
-    <div th:replace="~{residence/manage/common/header::residenceAdminHeader}"></div>
+<body>
 
-    <div class="container-fluid flex-grow-1 overflow-hidden">
-        <div class="row h-100 flex-nowrap">
+    <div class="container-fluid d-flex flex-column min-vh-100" style="width: 1440px">
+
+        <!-- 헤더 -->
+        <div th:replace="~{residence/manage/common/header::residenceAdminHeader}"></div>
+
+        <div class="row">
+            <!-- 사이드 메뉴 -->
             <div th:replace="~{residence/manage/common/sidebar::residenceAdminSidebar}"></div>
 
-            <main class="col py-3 h-100 overflow-auto">
-                <div class="container-fluid" style="width: 1440px">
-                    <div class="row mb-3">
-                        <div class="col-auto">운영년도:</div>
-                        <div class="col-auto">
-                            <select id="selectYear">
-                                <option value="">전체</option>
-                                <option th:each="year : ${years}"
-                                        th:text="${year}"></option>
-                            </select>
-                        </div>
-                        <div class="col-auto">운영구간:</div>
-                        <div class="col-auto">
-                            <select id="selectTerm">
-                                <option value="">전체</option>
-                                <option>1학기</option>
-                                <option>2학기</option>
-                                <option>계절학기(여름)</option>
-                                <option>계절학기(겨울)</option>
-                            </select>
-                        </div>
-                        <div class="col-auto">모집일정명:</div>
-                        <div class="col-auto">
-                            <select id="selectSchedule">
-                                <option value="">전체</option>
-                                <option th:each="schedule : ${schedules}" th:text="${schedule.name}"
-                                        th:value="${schedule.id}"></option>
-                            </select>
-                        </div>
-                        <div class="col-auto">인실:</div>
-                        <div class="col-auto">
-                            <select id="selectRoomType">
-                                <option value="">전체</option>
-                                <option th:each="roomType : ${roomTypes}" th:value="${roomType.id}"
-                                        th:text="|${roomType.capacity}인실 (${roomType.gender})|"></option>
-                            </select>
-                        </div>
-                    </div>
+            <!-- 본문 -->
+            <div class="col custom-container">
 
-                    <div class="row mb-3 justify-content-end">
-                        <div class="col-auto">
-                            <button id="buttonApplicationConfirmed" class="btn btn-outline-primary">서류확인</button>
-                        </div>
-                        <div class="col-auto">
-                            <button id="buttonApplicationIneligible" class="btn btn-outline-danger">서류부적합</button>
-                        </div>
-                        <div class="col-auto">
-                            <button id="buttonApplicationUnconfirmed" class="btn btn-outline-secondary">서류미확인</button>
-                        </div>
-                    </div>
+                <div class="row">
+                    <div class="col">
 
-                    <div class="table-responsive">
-                        <table id="tableApplications"
-                               class="table table-bordered table-hover text-center align-middle">
-                            <thead class="table-light">
-                            <tr>
-                                <th><input type="checkbox" id="inputCheckboxCheckAll"></th>
-                                <th>입사신청번호</th>
-                                <th>운영년도</th>
-                                <th>운영구간</th>
-                                <th>모집일정명</th>
-                                <th>희망인실</th>
-                                <th>서류확인</th>
-                                <th>지원상태</th>
-                                <th>접수서류</th>
-                                <th>신청일</th>
-                            </tr>
-                            </thead>
-                            <tbody></tbody>
-                        </table>
-                    </div>
+                        <div class="row mt-3">
+                            <div class="col-auto">운영년도:</div>
+                            <div class="col-auto">
+                                <select id="selectYear">
+                                    <option value="">전체</option>
+                                    <option th:each="year : ${years}"
+                                            th:text="${year}"></option>
+                                </select>
+                            </div>
+                            <div class="col-auto">운영구간:</div>
+                            <div class="col-auto">
+                                <select id="selectTerm">
+                                    <option value="">전체</option>
+                                    <option>1학기</option>
+                                    <option>2학기</option>
+                                    <option>계절학기(여름)</option>
+                                    <option>계절학기(겨울)</option>
+                                </select>
+                            </div>
+                            <div class="col-auto">모집일정명:</div>
+                            <div class="col-auto">
+                                <select id="selectSchedule">
+                                    <option value="">전체</option>
+                                    <option th:each="schedule : ${schedules}" th:text="${schedule.name}"
+                                            th:value="${schedule.id}"></option>
+                                </select>
+                            </div>
+                            <div class="col-auto">인실:</div>
+                            <div class="col-auto">
+                                <select id="selectRoomType">
+                                    <option value="">전체</option>
+                                    <option th:each="roomType : ${roomTypes}" th:value="${roomType.id}"
+                                            th:text="|${roomType.capacity}인실 (${roomType.gender})|"></option>
+                                </select>
+                            </div>
+                        </div>
 
-                    <nav aria-label="Page navigation" class="d-flex justify-content-center mt-3">
-                        <ul class="pagination" id="paginationContainer">
-                        </ul>
-                    </nav>
+                        <div class="row mt-3 justify-content-end">
+                            <div class="col-auto">
+                                <button id="buttonApplicationConfirmed" class="btn btn-outline-primary">서류확인</button>
+                            </div>
+                            <div class="col-auto">
+                                <button id="buttonApplicationIneligible" class="btn btn-outline-danger">서류부적합</button>
+                            </div>
+                            <div class="col-auto">
+                                <button id="buttonApplicationUnconfirmed" class="btn btn-outline-secondary">서류미확인
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="table-responsive mt-3">
+                            <table id="tableApplications"
+                                   class="table table-bordered table-hover text-center align-middle">
+                                <thead class="table-light">
+                                <tr>
+                                    <th><input type="checkbox" id="inputCheckboxCheckAll"></th>
+                                    <th>입사신청번호</th>
+                                    <th>운영년도</th>
+                                    <th>운영구간</th>
+                                    <th>모집일정명</th>
+                                    <th>희망인실</th>
+                                    <th>서류확인</th>
+                                    <th>지원상태</th>
+                                    <th>접수서류</th>
+                                    <th>신청일</th>
+                                </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+
+                        <nav aria-label="Page navigation" class="d-flex justify-content-center mt-3">
+                            <ul class="pagination" id="paginationContainer">
+                            </ul>
+                        </nav>
+
+                    </div>
                 </div>
-            </main>
+
+            </div>
+
         </div>
     </div>
 
