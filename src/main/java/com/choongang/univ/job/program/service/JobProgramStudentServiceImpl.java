@@ -2,6 +2,7 @@ package com.choongang.univ.job.program.service;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -9,7 +10,9 @@ import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.choongang.univ.job.program.dto.JobProgramApplicationDto;
 import com.choongang.univ.job.program.dto.JobProgramApplyDto;
+import com.choongang.univ.job.program.dto.JobProgramReviewDto;
 import com.choongang.univ.job.program.dto.LoginStudentDto;
 import com.choongang.univ.job.program.mapper.JobProgramStudentMapper;
 
@@ -166,41 +169,37 @@ public class JobProgramStudentServiceImpl {
 
     // 4. [학생] 프로그램 신청 내역
     // 학생 프로그램 신청 내역 조회
-    public List<Map<String, Object>> getAppliedProgramListByStudentId(int studentId) {
-        return jobProgramStudentMapper.findAppliedProgramListByStudentId(studentId);
-    }
+    public List<Map<String, Object>> getEnrichedAppliedProgramListByStudentId(int studentId) {
 
-    public List<Map<String, Object>> getProcessedAppliedProgramListByStudentId(int studentId) {
-        List<Map<String, Object>> programList = jobProgramStudentMapper.findAppliedProgramListByStudentId(studentId);
+        List<JobProgramApplicationDto> rawList = jobProgramStudentMapper.findAppliedProgramListByStudentId(studentId);
+        List<Map<String, Object>> result = new ArrayList<>();
 
         LocalDate today = LocalDate.now();
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy.MM.dd");
 
-        for (Map<String, Object> program : programList) {
-            System.out.println("====== 프로그램 정보 디버깅 ======");
-            System.out.println("원본 runStartDate: " + program.get("runStartDate"));
-            System.out.println("원본 runEndDate: " + program.get("runEndDate"));
+        for (JobProgramApplicationDto jobProgramApplicationDto : rawList) {
+            Map<String, Object> map = new HashMap<>();
+            map.put("programId", jobProgramApplicationDto.getProgramId());
+            map.put("programTitle", jobProgramApplicationDto.getProgramTitle());
+            map.put("runStartDate", jobProgramApplicationDto.getRunStartDate());
+            map.put("runEndDate", jobProgramApplicationDto.getRunEndDate());
 
-            LocalDate startDate = LocalDate.parse(program.get("runStartDate").toString());
-            LocalDate endDate = LocalDate.parse(program.get("runEndDate").toString());
+            boolean isRunning = !today.isBefore(jobProgramApplicationDto.getRunStartDate()) && !today.isAfter(jobProgramApplicationDto.getRunEndDate());
+            boolean isEnded = today.isAfter(jobProgramApplicationDto.getRunEndDate());
+            boolean isCompleted = "Y".equals(jobProgramApplicationDto.getIsCompleted());
+            boolean hasWrittenReview = "Y".equals(jobProgramApplicationDto.getIsReviewed());
 
-            boolean isRunning = !today.isBefore(startDate) && !today.isAfter(endDate);
-            boolean isEnded = today.isAfter(endDate);
-            boolean isCompleted = "Y".equals(program.get("isCompleted"));
-            boolean hasWrittenReview = "Y".equals(program.get("isReviewed"));
+            map.put("isRunning", isRunning);
+            map.put("isEnded", isEnded);
+            map.put("isCompleted", isCompleted);
+            map.put("hasWrittenReview", hasWrittenReview);
 
-            // 날짜 포맷 문자열도 함께 넣어줌
-            String runDateFormatted = startDate.format(formatter) + " ~ " + endDate.format(formatter);
-
-            program.put("isRunning", isRunning);
-            program.put("isEnded", isEnded);
-            program.put("isCompleted", isCompleted);
-            program.put("hasWrittenReview", hasWrittenReview);
-            program.put("runDateFormatted", runDateFormatted);  // ✅ 추가됨
+            result.add(map);
         }
 
-        return programList;
+        return result;
     }
+
+
 
     // 학생 프로그램 신청 상태별 count 계산 로직
     public Map<String, Integer> getApplicationStatusCounts(List<Map<String, Object>> programList) {
@@ -231,5 +230,12 @@ public class JobProgramStudentServiceImpl {
         return counts;
     } 
 
+
+    // 리뷰 작성
+    public void saveReview(JobProgramReviewDto jobProgramReviewDto) {
+        jobProgramStudentMapper.registerReview(jobProgramReviewDto);
+    }
+
+    
 
 }
