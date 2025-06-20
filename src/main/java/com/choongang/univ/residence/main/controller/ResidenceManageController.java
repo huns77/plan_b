@@ -106,10 +106,12 @@ public class ResidenceManageController {
     public String roomAssignmentsStatusPage(Model model) {
         List<Integer> years = applicationService.getApplicationScheduleYears();
         List<ResidenceApplicationScheduleDto> schedules = applicationService.getApplicationSchedules(1);
+        List<ResidenceBuildingDto> buildings = facilityService.getBuildings(1);
         List<ResidenceRoomTypeDto> roomTypes = facilityService.getRoomTypes();
 
         model.addAttribute("years", years);
         model.addAttribute("schedules", schedules);
+        model.addAttribute("buildings", buildings);
         model.addAttribute("roomTypes", roomTypes);
 
         return "residence/manage/roomAssignmentStatusPage";

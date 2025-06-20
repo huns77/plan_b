@@ -77,7 +77,7 @@ public class JobCareerStudentController {
         HttpSession session,
         @ModelAttribute JobCareerResumeDto jobCareerResumeDto,
         @RequestParam("basicAddress") String basicAddress,
-        @RequestParam("detailAddress") String detailAddress
+        @RequestParam(value = "detailAddress", required = false) String detailAddress
     ) {
         StudentDto studentDto = (StudentDto) session.getAttribute("studentLoginInfo");
 
@@ -85,17 +85,17 @@ public class JobCareerStudentController {
             return "redirect:/portal/studentLoginPage?redirectUrl=/job/career/student/resumeRegiserPage";
         }
 
-        System.out.println(basicAddress);
-        System.out.println(detailAddress);
+        // System.out.println(basicAddress);
+        // System.out.println("detailAddress " + detailAddress);
 
         String fullAddress = jobCareerStudentService.mergeAddress(basicAddress, detailAddress);
-        System.out.println("fullAddress " + fullAddress);
+        // System.out.println("fullAddress " + fullAddress);
 
         jobCareerResumeDto.setStudentId(studentDto.getId());
         jobCareerResumeDto.setAddress(fullAddress);
         System.out.println(jobCareerResumeDto);
         // 이력서 관리로
-        // jobCareerStudentService.registerResume(jobCareerResumeDto);
+        jobCareerStudentService.registerResume(jobCareerResumeDto);
         return "redirect:/job/career/student/resumeListPage";
     }
 
@@ -160,9 +160,9 @@ public class JobCareerStudentController {
 
         model.addAttribute("applyCountList", applyCountList);
 
-        System.out.println(jobCareerResumeDtoList);
-        System.out.println(applyCountList);
-        System.out.println(model);
+        // System.out.println(jobCareerResumeDtoList);
+        // System.out.println(applyCountList);
+        // System.out.println(model);
 
         // System.out.println(jobCareerResumeDtoList);
         return "/job/career/student/resumeListPage";
@@ -227,6 +227,18 @@ public class JobCareerStudentController {
         return "redirect:/job/career/student/resumeListPage";
     }
 
+
+    @RequestMapping("resumeDeleteProcess")
+    public String resumeDeleteProcess(
+        Model model,
+        @RequestParam("resumeId") int resumeId
+    ) {
+        // System.out.println(resumeId);
+        jobCareerStudentService.deleteResume(resumeId);
+        return "redirect:/job/career/student/resumeListPage";
+    }
+
+
     @RequestMapping("recruitmentListPage")
     public String recruitmentListPage(
         Model model
@@ -244,6 +256,8 @@ public class JobCareerStudentController {
         @RequestParam("companyId") int companyId
     ) {
         // 걍 회사 모든 정보 나오게 하면 됨..
+
+        // ??? 여기 걍 복붙해서 그런가 정보가 이상함...
         List<Map<String,Object>> recruitmentList = jobCareerStudentService.findAllRecruitment();
         // System.out.println(recruitmentList);
         model.addAttribute("recruitmentList", recruitmentList);

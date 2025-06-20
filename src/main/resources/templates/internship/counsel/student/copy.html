@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="kr" xmlns:th="http://www.thymeleaf.org">
 <head>
@@ -33,12 +32,12 @@
         }
 
         /* 아코디언 버튼에 경계선 제거 */
-        .accordion-button {
+        /* .accordion-button {
             border: none !important;
-            box-shadow: none !important;
+            box-shadow: none !important; */
             /* background-color: rgb(17, 18, 90);
             color: white; */
-        }
+        /* } */
 
         /* .accordion-button.collapsed::after,
         .accordion-button:not(.collapsed)::after {
@@ -46,26 +45,26 @@
             흰색 아이콘
         } */
 
-        .accordion-item,
+        /* .accordion-item,
         .accordion-collapse,
         .accordion-body,
         .accordion {
             border: none !important;
             box-shadow: none !important;
             outline: none !important;
-        }
+        } */
 
         /* 아코디언 선택 시 색상빼기 */
-        .accordion-button:not(.collapsed) {
+        /* .accordion-button:not(.collapsed) {
             background-color: #ffffff !important;
             color: inherit; /* 글자색 유지 */
-        }
+        /* } */ 
 
         /* 해당 페이지 들어가면 글자 강조 */
-        .active-menu {
+        /* .active-menu {
             color: #0d6efd !important;
             font-weight: bold;
-        }
+        } */
 
         /* a태그 */
         a {
@@ -140,6 +139,8 @@
         background-size: 1em;
         padding-right: 2rem;         /* 오른쪽 공간 확보 */
         }
+
+    
 
         
 
@@ -232,6 +233,7 @@ select.form-control:focus {
         }
         
         let selectedDateCell = null; // 현재 선택된 셀 저장
+        let selectedDateStr = null; 
 
         function renderCalendar(year, month) {
             const firstDate = new Date(year, month, 1); // 해당 월의 1일
@@ -247,6 +249,7 @@ select.form-control:focus {
             document.getElementById("calendarMonth").innerText = month + 1;
             document.getElementById("calendarMonth").value = month;
             document.getElementById("calendarYear").value = year;
+            document.getElementById("calendarYear").innerText = year;
 
             const today = new Date();
             today.setHours(0, 0, 0, 0);
@@ -267,12 +270,15 @@ select.form-control:focus {
                     // cell.style.color = "";
 
                     if (!started && i < firstDay) {
-                        continue; // 아직 1일이 안 됨 → 빈칸
-                        
+                        cell.style.pointerEvents = "none";
+                        cell.style.backgroundColor = "transparent";
+                        continue; // 빈칸
                     }
 
                     if (dayCount > totalDays) {
-                        continue; // 달의 마지막 이후 → 빈칸
+                        cell.style.pointerEvents = "none";
+                        cell.style.backgroundColor = "transparent";
+                        continue; // 빈칸
                     }
 
                     const dateStr = `${year}-${String(month + 1).padStart(2, "0")}-${String(dayCount).padStart(2, "0")}`;
@@ -282,35 +288,45 @@ select.form-control:focus {
                     cell.innerText = dayCount;
                     cell.dataset.date = dateStr;
 
+                  
+
+                    if (dateStr === selectedDateStr) {
+                        cell.style.backgroundColor = "rgb(0, 36, 83)";
+                        cell.style.color = "white";
+                        selectedDateCell = cell;
+                    }
+
                     const isAvailable = availableList.some((x) => x.counselDate === dateStr);
 
                     if (currentDate < today) {
                         cell.style.opacity=0.3;
-                        cell.addEventListener("click", () => {
-                            if (selectedDateCell) {
+                        cell.style.pointerEvents = "none";
+                        // cell.addEventListener("click", () => {
+                        //     if (selectedDateCell) {
                                 
-                                selectedDateCell.style.backgroundColor = "#fff";
-                                selectedDateCell.style.color = "black";
-                            }
+                        //         selectedDateCell.style.backgroundColor = "#fff";
+                        //         selectedDateCell.style.color = "black";
+                        //     }
 
-                            document.getElementById("timeList").innerHTML = "";
-                            // document.getElementById("timeList").style.opacity = 0.3;
-                            document.getElementById("counselDate").innerText = "";
+                        //     document.getElementById("timeList").innerHTML = "";
+                        //     // document.getElementById("timeList").style.opacity = 0.3;
+                        //     document.getElementById("counselDate").innerText = "아래에서 선택해 주세요.";
 
-                            if (document.getElementById("counselTime")) {
-                                document.getElementById("counselTime").innerText = "";
-                            }
+                        //     if (document.getElementById("counselTime")) {
+                        //         document.getElementById("counselTime").innerText = "";
+                        //     }
 
-                            if (document.getElementById("counselTimeId")) {
-                                document.getElementById("counselTimeId").value = "";
-                            }
-                            renderDisabledTimeList();
-                        });
+                        //     if (document.getElementById("counselTimeId")) {
+                        //         document.getElementById("counselTimeId").value = "";
+                        //     }
+                        //     renderDisabledTimeList();
+                        // });
 
                     } else if (isAvailable) {
                         
                         cell.style.fontWeight = "bold";
                         cell.style.cursor = "pointer";
+                        // cell.innerText="신청가능";
                         cell.addEventListener("click", () => {
                         if (selectedDateCell) {
                             selectedDateCell.style.backgroundColor = "#fff";
@@ -320,37 +336,42 @@ select.form-control:focus {
                         cell.style.backgroundColor = "rgb(0, 36, 83)";
                         cell.style.color = "white";
                         selectedDateCell = cell;
-
+                        selectedDateStr = dateStr;
+                        
                         clickCalendar(dateStr); // 너가 정의한 함수
+                        
                         });
 
                     } else {
                         cell.style.opacity=0.3;
+                        cell.style.pointerEvents = "none";
                         // 불가능한 미래 날짜
-                        cell.addEventListener("click", () => {
-                            if (selectedDateCell) {
-                                selectedDateCell.style.backgroundColor = "#fff";
-                                selectedDateCell.style.color = "black";
-                                selectedDateCell = null;
-                            }
+                        // cell.addEventListener("click", () => {
+                            // if (selectedDateCell) {
+                            //     selectedDateCell.style.backgroundColor = "#fff";
+                            //     selectedDateCell.style.color = "black";
+                            //     selectedDateCell = null;
+                            // }
 
-                            document.getElementById("timeList").innerHTML = "";
+
+                            // document.getElementById("timeList").innerHTML = "";
                            
-                            document.getElementById("counselDate").innerText = "";
+                            // document.getElementById("counselDate").innerText = "아래에서 선택해 주세요.";
 
-                            if (document.getElementById("counselTime")) {
-                                document.getElementById("counselTime").innerText = "";
-                            }
-                            if (document.getElementById("counselTimeId")) {
-                                document.getElementById("counselTimeId").value = "";
-                            }
-                            renderDisabledTimeList();
-                        });
+                            // if (document.getElementById("counselTime")) {
+                            //     document.getElementById("counselTime").innerText = "";
+                            // }
+                            // if (document.getElementById("counselTimeId")) {
+                            //     document.getElementById("counselTimeId").value = "";
+                            // }
+                            // renderDisabledTimeList();
+                        // });
                     }
 
                     dayCount++;
                     started = true;
                 }
+             
 
                     calendarList.appendChild(weekClone);
             }
@@ -413,6 +434,7 @@ select.form-control:focus {
                 time.innerText = timeStr;
                 time.style.opacity = 0.3;
                 time.style.pointerEvents = "none";
+                
 
                 timeList.appendChild(timeWrapper);
             }
@@ -501,7 +523,7 @@ select.form-control:focus {
         <div class="row gx-0" style="min-height: 100%;">
             <!-- 사이드바 -->
             <div class="col-2 p-0 d-flex flex-column sideNavi" style="overflow-y: auto; position: sticky; top: 84.24px;">
-                <div th:replace="~{internship/common/studentSideNavi(page='consultationRequestPage')}"></div>
+                <div th:replace="~{internship/common/studentSideNavi2(page='consultationRequestPage')}"></div>
             </div>
 
             <!-- 본문 -->
@@ -513,7 +535,7 @@ select.form-control:focus {
                             <div class="col mb-4">
                                 <div class="row pt-3">
                                     <div class="container-fluid ">
-                                        <div class="position-relative " style="background: url('/internship/manage/images/isp_counsel.png') no-repeat center center / cover; height: 200px;">
+                                        <div class="position-relative " style="background: url('/internship/manage/images/isp_counsel.png') no-repeat center center / cover; height: 150px;">
                                             <div class="row w-100 h-100 m-0" >
                                                 <!-- 왼쪽: 큰 제목 -->
                                                 <div class="col-md-5 d-flex flex-column justify-content-center text-white ps-5">
@@ -521,7 +543,7 @@ select.form-control:focus {
                                                 </div>
                                                 <!-- 오른쪽: 설명 텍스트 -->
                                                 <div class="p-0 col-md-7 d-flex align-items-end justify-content-end text-white pe-5 pb-4">
-                                                    <p style="font-size: 0.90rem; text-align: right;">
+                                                    <p style="font-size: 0.90rem; text-align: right; ">
                                                         현장실습·세미나·멘토링·단체실습 등 진로에 맞는 맞춤형 실습 경로를 함께 설계해드립니다.<br>
                                                         혼자 준비하느냐, 누구와 함께 하느냐가 시간과 노력을 단축 시킬 수 있습니다.
                                                     </p>
@@ -541,10 +563,10 @@ select.form-control:focus {
                 
                                         <div class="row d-flex align-items-center fw-bold" >
                                             <div class="col">
-                                                <div class="row pt-3 ps-1">
+                                                <div class="row pt-3 p3 ps-1">
                                                     <!-- <div class="col-auto" style="width:1.2em;"></div> -->
                                                     <div class="col-auto  pt-1 fs-5 pb-4  ">
-                                                        상담 주제 : 
+                                                        예약 구분 : 
                                                     </div>
                         
                                                     <div class="col-2">
@@ -556,16 +578,18 @@ select.form-control:focus {
                                                         </select>
                                                     </div>
 
-                                                    
-                                                        <div class="col text-end fs-5 m-0 " style="color:  rgb(17, 18, 90);">
-                                                            최종 예약 시간 :
+                                                        <div class="col" >
+                                                            <div class="row " style="font-size: 1.1em;">
+                                                                <div class="col text-end pe-2 pt-4 m-0 " style="color:  rgb(0, 0, 0);">
+                                                                    상담 예정 시간 :
+                                                                </div>
+                                                                <div id="counselDate" name="counselDate" class=" pt-4  p-0 m-0 col-auto text-end pe-1 fw-bold" style="color:  rgb(0, 0, 0);"> 아래에서 선택해 주세요.</div>
+                                                                <div id="counselTime" name="counselTime" class=" pt-4  col-auto p-0 m-0 fw-bold" style="color:  rgb(17, 18, 90);"> </div>  
+                                                                <input type="hidden" id="counselTimeId" name="counselTimeId">
+                                                            </div>
                                                         </div>
-                                                        <div id="counselDate" name="counselDate" class="fs-5 p-0 m-0 col-auto text-end pe-2 fw-bold" style="color:  rgb(17, 18, 90);"> </div>
-                                                        <div id="counselTime" name="counselTime" class="fs-5 col-auto p-0 m-0 fw-bold" style="color:  rgb(17, 18, 90);"> </div>  
-                                                        <input type="hidden" id="counselTimeId" name="counselTimeId">
                                                         
-                                                    
-                                                </div>
+                                                    </div>
                                             
                                                
                 
@@ -584,16 +608,17 @@ select.form-control:focus {
                                                                         <i onclick="previousMonth()" class="  bi bi-caret-left-fill"></i>
                                                                     </div>
                                                                     <div class=" fw-bold  fs-4 py-2 col-10 text-center" >
+                                                                        <span id="calendarYear"> </span>년
                                                                         <span id="calendarMonth"></span>월 
                                                                         
                                                                     </div>
-                                                                        <input type="hidden" id="calendarYear">
+                                                                        
                                                                     <div class="col-1 pt-3 p-0">
                                                                         <i onclick="nextMonth()" class="bi bi-caret-right-fill"></i>
                                                                     </div>
                                                                 </div>
 
-                                                                <div class="row  pt-2 pb-2 text-center fw-bold py-1 fs-5  "  style="background-color: rgb(45, 46, 80); color: white; border-radius: 0.5em;" >
+                                                                <div class="row  pt-2 pb-2 text-center fw-bold py-1 fs-5  "  style="background-color: rgb(45, 46, 80); color: white; border-radius: 0.2em;" >
                                                                     <div class="col" style="color:rgb(255, 253, 253)">
                                                                         일
                                                                     </div>
@@ -629,16 +654,21 @@ select.form-control:focus {
                                                             </div> -->
             
                                                         </div >
-                                                    </div>
+                                                    </div >
                                                     <!-- 달력끝-->
                                                      <!-- <div class="col-auto px-2"></div> -->
-                                                     <div class="col-3 pt-5 " style=" border-radius: 0.5em; background-color: #e0e0e0; "  >
+                                                     <div class="col-3 pt-5 p-0"  >
                                                     <!-- <div class="col-3 pt-5 " style="border: 1px solid black; border-radius: 0.5em;"  > -->
                                                         
-                                                        <div class="row pt-0 pt-2 ps-3 ">
-                                                            <div class="col pt-5 "  id="timeList" >
+                                                        <div class="row   p-0"  style=" border-radius: 0.2em; background-color: #e4e2e2;">
+                                                            <div class="col pt-5 p-0">
+                                                                <div class="row pt-4">
+                                                                    <div class="col  "  id="timeList" style="height: 30em;">
             
+                                                                    </div>
+                                                                </div>
                                                             </div>
+                                                            
                                                         </div>
                                                     </div>
                                                 </div>
@@ -656,7 +686,7 @@ select.form-control:focus {
                                         </div>
                                         
                                         <div class="row pb-1 pt-0 ">
-                                            <div class="col-9"></div>
+                                            <div class="col-9" style="width: 53.9em;"></div>
                                             <div class="col d-grid text-end">
                                                 <div onclick="registerCounsel()" class="btn btn-primary py-3" style="border: none; background-color: rgb(17, 18, 90); ">신청하기</div>
                                             </div>
@@ -686,22 +716,22 @@ select.form-control:focus {
 
             </div>
             <div id="week-template" class="d-none">
-                <div class="row text-center week-row " style="height: 4.0em;">
-                    <div class="col  day-cell  " style="color: red;"></div>
-                    <div class="col  day-cell " ></div>
-                    <div class="col  day-cell " ></div>
-                    <div class="col  day-cell " ></div>
-                    <div class="col  day-cell " ></div>
-                    <div class="col  day-cell " ></div>
+                <div class="row text-center week-row " >
+                    <div class="col  day-cell " style="color: red; height: 4em;"></div>
+                    <div class="col  day-cell " style="height: 4em;" ></div>
+                    <div class="col  day-cell " style="height: 4em;" ></div>
+                    <div class="col  day-cell " style="height: 4em;" ></div>
+                    <div class="col  day-cell " style="height: 4em;" ></div>
+                    <div class="col  day-cell " style="height: 4em;"></div>
                     <div class="col  day-cell " style="color: blue;"></div>
                 </div>
             </div>
 
             <div id = "template" class="d-none">
-                <div class="row timeWrapper pe-3 fs-5 ">
+                <div class="row timeWrapper px-4  fs-5  " style="border-radius: 0.2em;">
                     <div class="col w-100 ">
                         <div class="row">
-                            <div class="col time d-flex justify-content-center align-items-center"  style="height: 2.0em;">
+                            <div class="col time d-flex justify-content-center align-items-center py-4"  style="height: 2.0em;">
 
                             </div>
                         </div>
@@ -739,3 +769,4 @@ select.form-control:focus {
 
 </body>
 </html>
+

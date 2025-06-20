@@ -7,6 +7,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import com.choongang.univ.job.career.dto.JobCareerCompanyTypeDto;
 import com.choongang.univ.job.career.dto.JobCareerExternalCompanyDto;
@@ -23,7 +24,8 @@ public class JobCareerAdminController {
 
 
     @RequestMapping("externalcompany/registerCompanyPage")
-    public String registerCompanyPage(Model model) {
+    public String registerCompanyPage(Model model
+    ) {
         List<JobCareerIndustrySectorDto> industrySectorDtoList = jobCareerAdminService.getAllIndustrySectorDto();
         List<JobCareerCompanyTypeDto> CompanyTypeList = jobCareerAdminService.findAllJobCareerCompanyTypeDto();
         model.addAttribute("industrySectorDtoList", industrySectorDtoList);
@@ -38,11 +40,13 @@ public class JobCareerAdminController {
         // @RequestParam("accountName") String accountName,
         // @RequestParam("password") String password,
         @ModelAttribute ExRelationDto exRelationDto,
-        @ModelAttribute("adminLoginInfo") AdministrationDto admin
+        @ModelAttribute("adminLoginInfo") AdministrationDto admin,
+        @RequestParam("basicAddress") String basicAddress,
+        @RequestParam(value = "detailAddress", required = false) String detailAddress
     ) {
-        params.setAdministratorId(admin.getId());
-        System.out.println(params);
-        jobCareerAdminService.registerCompany(params, exRelationDto);
+        // params.setAdministratorId(admin.getId());
+        // System.out.println(params);
+        // jobCareerAdminService.registerCompany(params, exRelationDto);
         return "redirect:/job/admin/externalcompany/externalCompanyList";
     }
 

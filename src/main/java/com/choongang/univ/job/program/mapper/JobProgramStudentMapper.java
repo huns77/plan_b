@@ -54,7 +54,15 @@ public interface JobProgramStudentMapper {
     // 프로그램 정원 조회
     public int findRecruitLimitCount(@Param("programId") int programId);
 
-   
+   // 프로그램 신청 여부 확인 (count > 0 이면 신청한 것)
+    int countStudentApplication(@Param("programId") int programId,
+                             @Param("studentId") int studentId);
 
+
+
+
+    // 4. [학생] 프로그램 신청 내역
+    // 학생 프로그램 신청 내역 조회
+    public List<Map<String, Object>> findAppliedProgramListByStudentId(@Param("studentId") int studentId);
 
 }

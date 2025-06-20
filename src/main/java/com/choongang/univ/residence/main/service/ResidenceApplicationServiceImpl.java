@@ -3,6 +3,7 @@ package com.choongang.univ.residence.main.service;
 import com.choongang.univ.residence.main.dto.ResidenceApplicationDto;
 import com.choongang.univ.residence.main.dto.ResidenceApplicationScheduleDto;
 import com.choongang.univ.residence.main.dto.ResidenceRoomRecruitDto;
+import com.choongang.univ.residence.main.dto.search.ResidenceApplicationSearchDto;
 import com.choongang.univ.residence.main.mapper.ResidenceApplicationMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -45,12 +46,14 @@ public class ResidenceApplicationServiceImpl {
         return applicationMapper.deleteRoomRecruitById(id);
     }
 
-    public void addApplication(ResidenceApplicationDto application) {
-        applicationMapper.createApplication(application);
+    public int countApplications(ResidenceApplicationSearchDto searchDto) {
+        return applicationMapper.countApplications(searchDto);
     }
 
-    public List<Map<String, Object>> getApplications(int year, String term, int scheduleId, int roomTypeId, String applicationStatus, int page) {
-        return applicationMapper.findAllApplications(year, term, scheduleId, roomTypeId, applicationStatus, (page - 1) * PAGE_COUNT, PAGE_COUNT);
+    public List<ResidenceApplicationSearchDto> getApplications(ResidenceApplicationSearchDto searchDto, int page) {
+        searchDto.setIndex((page - 1) * PAGE_COUNT);
+        searchDto.setLimit(PAGE_COUNT);
+        return applicationMapper.findAllApplications(searchDto);
     }
 
     public Map<String, Object> getApplication(int id) {
@@ -59,10 +62,6 @@ public class ResidenceApplicationServiceImpl {
 
     public int editApplication(ResidenceApplicationDto application) {
         return applicationMapper.updateApplication(application);
-    }
-
-    public int deleteApplication(int id) {
-        return applicationMapper.deleteApplicationById(id);
     }
 
     public List<Map<String, Object>> getAllRoomByApplicationRoomId(int applicationScheduleId, int roomTypeId) {

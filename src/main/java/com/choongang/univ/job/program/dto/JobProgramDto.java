@@ -45,7 +45,4 @@ public class JobProgramDto {
     private List<JobProgramDailyLecturePlanDto> lecturePlans;
 
     private Integer dailyLectureId;
-
-    private List<MultipartFile> detailImageFiles; // 상세 이미지 파일 업로드용(파일 잠시 담아두는 용도)
-    private List<JobProgramDetailImageDto> detailImageList; // 상세 이미지 실제 DB 저장용
 }
