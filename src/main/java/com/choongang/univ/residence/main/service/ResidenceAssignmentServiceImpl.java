@@ -1,5 +1,6 @@
 package com.choongang.univ.residence.main.service;
 
+import com.choongang.univ.residence.main.dto.search.ResidenceRoomAssignmentSearchDto;
 import com.choongang.univ.residence.main.mapper.ResidenceAssignmentMapper;
 import com.choongang.univ.residence.main.mapper.ResidencePaymentMapper;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,7 +31,13 @@ public class ResidenceAssignmentServiceImpl {
         }
     }
 
-    public List<Map<String, Object>> getRoomAssignments(int year, String term, int scheduleId, int roomTypeId, int page) {
-        return assignmentMapper.findAllRoomAssignments(year, term, scheduleId, roomTypeId, (page - 1) * PAGE_COUNT, PAGE_COUNT);
+    public int countRoomAssignments() {
+        return assignmentMapper.countAllRoomAssignments();
+    }
+
+    public List<ResidenceRoomAssignmentSearchDto> getRoomAssignments(ResidenceRoomAssignmentSearchDto searchDto, int page) {
+        searchDto.setIndex((page - 1) * PAGE_COUNT);
+        searchDto.setLimit(PAGE_COUNT);
+        return assignmentMapper.findAllRoomAssignments(searchDto);
     }
 }

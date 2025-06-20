@@ -13,7 +13,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.choongang.univ.job.reserve.dto.JobBuildingDto;
-import com.choongang.univ.job.reserve.dto.JobLectureReserveDto;
 import com.choongang.univ.job.reserve.dto.JobReservationViewDto;
 import com.choongang.univ.job.reserve.dto.JobRoomDto;
 import com.choongang.univ.job.reserve.service.JobReserveAdminServiceImpl;
@@ -45,7 +44,7 @@ public class JobReserveAdminRestController {
 
     @RequestMapping("selectList")
     public List<Map<String,Object>>  selectList(
-        @RequestParam( value="collegeId", required = false) String collegeId,
+        @RequestParam(value="collegeId", required = false) String collegeId,
         @RequestParam(value ="buildingId",  required = false) String buildingId,
         @RequestParam(value = "roomId", required = false) String roomId,
         @RequestParam(value = "status", required = false) String status

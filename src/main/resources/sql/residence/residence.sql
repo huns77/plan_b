@@ -8,7 +8,7 @@ CREATE TABLE residence_student
     student_id         INT,
     room_assignment_id INT,
     created_at         DATETIME DEFAULT NOW(),
-    
+
     UNIQUE (student_id) # 삽입시 키 충돌이면 room_assignment_id만 업데이트
 );
 
@@ -185,8 +185,9 @@ CREATE TABLE residence_room_assignment
     id             INT PRIMARY KEY AUTO_INCREMENT,
     room_id        INT,
     application_id INT,
-    check_in       DATETIME DEFAULT NOW(),
+    check_in       DATETIME,
     check_out      DATETIME,
+    created_at     DATETIME DEFAULT NOW(),
 
     UNIQUE (application_id) # 하나의 신청에 대해 한 번만 배정
 );

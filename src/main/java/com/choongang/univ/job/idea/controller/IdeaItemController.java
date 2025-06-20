@@ -40,8 +40,14 @@ public class IdeaItemController {
     @RequestMapping("ideaMainPage")
     public String ideaMainPage(Model model) {
         //진행중 아이디어 출력하기
-        List<IdeaDto> activIdeaDtos = ideaService.selectActiveIdeas();
-        model.addAttribute("activeIdeaList", activIdeaDtos);
+        List<IdeaDto> activeIdeaDtos = ideaService.selectActiveIdeas();
+        model.addAttribute("activeIdeaList", activeIdeaDtos);
+        // 인기 출력하기
+        List<IdeaDto> popularIdeaList = ideaService.selectPopularIdeas();
+        model.addAttribute("popularIdeaList", popularIdeaList);
+        // 예정 출력하기
+        List<IdeaDto> upcommingIdeas = ideaService.selectUpcomingIdeas();
+        model.addAttribute("upcommingIdeas", upcommingIdeas);
 
 
 
@@ -57,7 +63,7 @@ public class IdeaItemController {
         if (studentDto == null) {
             return "redirect:/"; // 로그인 페이지
         }
-        // 3. 카테고리 목록 조회해서 model에 담기
+        // 3. 카테고리 목록 조회해~서 model에 담기
         List<CategoryItemDto> categoryItemDtoList = categoryService.categoryItemDtosList();
         model.addAttribute("categoryItemDtoList", categoryItemDtoList);
         // 4. 아이디어 등록 페이지로 이동
@@ -86,7 +92,7 @@ public class IdeaItemController {
             try {
                 file.transferTo(new File(savePath));
                 // DB에 저장할 경로는 웹 브라우저용 경로
-                ideaDto.setMainImageUrl("/uploads/student/" + fileName);
+                ideaDto.setMainImageUrl("/uploadFiles/student/" + fileName);
             } catch (Exception e) {
                 e.printStackTrace();
                 model.addAttribute("errorMessage", "파일 업로드 중 오류가 발생했습니다.");
@@ -153,7 +159,7 @@ public class IdeaItemController {
     public String ideaComment(HttpSession session,@ModelAttribute IdeaCommentDto ideaCommentDto) {
         StudentDto studentDto = (StudentDto)session.getAttribute("studentLoginInfo");
         if(studentDto == null) {
-            return "redirect:/portal/studentLoginPage?redirectUrl=/job/idea/ideaDetailPage?ideaId=" + ideaCommentDto.getIdeaId(); // 로그인페이지로 설정하기 아직 안함
+            return "redirect:/portal/studentLoginPage?redirectUrl=/job/idea/ideaInsertPage?ideaId=" + ideaCommentDto.getIdeaId(); // 로그인페이지로 설정하기 아직 안함
         }
         ideaCommentDto.setStudentId(studentDto.getId()); // 커멘트dto에 학생정보 담음
         ideaService.insertIdeaComment(ideaCommentDto);
