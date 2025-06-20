@@ -46,8 +46,8 @@ public class ResidenceApplicationServiceImpl {
         return applicationMapper.deleteRoomRecruitById(id);
     }
 
-    public int countApplications() {
-        return applicationMapper.countApplications();
+    public int countApplications(ResidenceApplicationSearchDto searchDto) {
+        return applicationMapper.countApplications(searchDto);
     }
 
     public List<ResidenceApplicationSearchDto> getApplications(ResidenceApplicationSearchDto searchDto, int page) {
