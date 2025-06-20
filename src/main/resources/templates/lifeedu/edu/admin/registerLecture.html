@@ -8,6 +8,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet" />
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <link rel="stylesheet" th:href="@{/lifeedu/edu/css/adminCss.css}" />
 
     <title>lifeEduAdminPage</title>
 
@@ -34,17 +35,20 @@
 
     <div class="container-fluid d-flex flex-column min-vh-100" style="width: 1440px; margin: 0 auto;">
 
+        <div class="admin-topbar" th:replace="~{lifeedu/edu/admin/adminTopbar::adminTopbar}"></div>
+            
+
         <div class="row gx-0 flex-grow-1" style="min-height: 0; flex-grow: 1; display: flex; overflow: hidden;">
             <!-- Leftbar (sidebar) -->
-            <div class="col-md-2 col-lg-2" style="height: 100%; border-right: 1px solid #bebebe;">
-                <div th:replace="~{lifeedu/edu/admin/adminLeftbar::adminLeftbar}"></div>
+            <div class="col-md-2 col-lg-2 d-flex flex-column p-0">
+                <div class="admin-leftbar w-100 h-100" th:replace="~{lifeedu/edu/admin/adminLeftbar::adminLeftbar}"></div>
             </div>
 
             <div class="col-md-10 col-lg-10">
 
                 <!-- 검색 및 등록 버튼 -->
                 <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h4>강의 목록</h4>
+                    <h3>강의 목록</h3>
                     <div class="d-flex align-items-center mb-3">
                         <input type="text" id="lectureSearchInput" class="form-control" style="width: 200px; height: 38px;" placeholder="강의명/강사명 검색" />
                         <button class="btn btn-outline-dark ms-2" id="btnOpenLectureRegister" style="height: 38px;">
@@ -329,10 +333,21 @@
                                 return;
                             }
 
+                            const dayMap = {
+                                'MON': '월',
+                                'TUE': '화',
+                                'WED': '수',
+                                'THU': '목',
+                                'FRI': '금',
+                                'SAT': '토',
+                                'SUN': '일'
+                            };
+
                             data.forEach(time => {
+                                const koreanDay = dayMap[time.dayOfWeek] || time.dayOfWeek;
                                 const row = $(`
                                     <tr>
-                                        <td>${time.dayOfWeek}</td>
+                                        <td>${koreanDay}</td>
                                         <td>${time.startTime}</td>
                                         <td>${time.endTime}</td>
                                         <td>${time.classroomId}</td>
@@ -438,13 +453,13 @@
                             <label class="form-label">요일</label>
                             <select name="sections[${sectionIndex}].times[${timeIndex}].dayOfWeek" class="form-select" required>
                                 <option value="">선택</option>
-                                <option value="월">월</option>
-                                <option value="화">화</option>
-                                <option value="수">수</option>
-                                <option value="목">목</option>
-                                <option value="금">금</option>
-                                <option value="토">토</option>
-                                <option value="일">일</option>
+                                <option value="MON">월</option>
+                                <option value="TUE">화</option>
+                                <option value="WED">수</option>
+                                <option value="THU">목</option>
+                                <option value="FRI">금</option>
+                                <option value="SAT">토</option>
+                                <option value="SUN">일</option>
                             </select>
                         </div>
                         <div class="col-md-3">

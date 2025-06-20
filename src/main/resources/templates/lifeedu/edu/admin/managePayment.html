@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="kr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
+    <link rel="stylesheet" th:href="@{/lifeedu/edu/css/adminCss.css}" />
+
+    <title>lifeEduAdminPage</title>
+
+</head>
+<body>
+
+    <div class="container-fluid d-flex flex-column min-vh-100" style="width: 1440px; margin: 0 auto;">
+
+        <div class="admin-topbar" th:replace="~{lifeedu/edu/admin/adminTopbar::adminTopbar}"></div>
+
+        <div class="row gx-0 flex-grow-1" style="min-height: 0; flex-grow: 1; display: flex; overflow: hidden;">
+            <!-- Leftbar (sidebar) -->
+            <div class="col-md-2 col-lg-2" style="height: 100%;">
+                <div th:replace="~{lifeedu/edu/admin/adminLeftbar::adminLeftbar}"></div>
+            </div>
+
+            <div class="col-md-10 col-lg-10">
+                <!-- main content -->
+                <h3>학생별 미납 내역</h3>
+                <div id="unpaidAccordion" class="accordion mt-3"></div>
+            </div>
+            
+        </div>
+    </div>
+
+    <script>
+        $(document).ready(function() {
+        loadUnpaidSummary();
+
+        // 1. 요약 정보 불러오기
+        function loadUnpaidSummary() {
+            $.get('/api/exRelation/lifeEduStudent/admin/getUnpaidPayment', function(response) {
+            const students = response.data || response.list || response;
+            const accordion = $('#unpaidAccordion');
+            accordion.empty();
+
+            if (!students.length) {
+                accordion.append('<div class="text-center text-muted">미납된 항목이 없습니다.</div>');
+                return;
+            }
+
+            students.forEach(student => {
+                const studentId = student.student_id || student.id;
+                const headerId = `heading-${studentId}`;
+                const collapseId = `collapse-${studentId}`;
+
+                accordion.append(`
+                <div class="accordion-item border border-dark">
+                    <h2 class="accordion-header" id="${headerId}">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                            data-bs-target="#${collapseId}" aria-expanded="false" aria-controls="${collapseId}">
+                        ${student.student_name} - 총 미납액: ${student.total_unpaid.toLocaleString()}원
+                    </button>
+                    </h2>
+                    <div id="${collapseId}" class="accordion-collapse collapse" aria-labelledby="${headerId}">
+                    <div class="accordion-body p-0">
+                        <ul class="list-group list-group-flush" id="detailList-${studentId}">
+                        <li class="list-group-item text-muted text-center">불러오는 중...</li>
+                        </ul>
+                    </div>
+                    </div>
+                </div>
+                `);
+            });
+
+            // 아코디언 열릴 때 상세 정보 로드
+            accordion.on('show.bs.collapse', function(e) {
+                const targetId = $(e.target).attr('id'); // collapse-1
+                const studentId = targetId.split('-')[1];
+                const listEl = $(`#detailList-${studentId}`);
+
+                $.get('/api/exRelation/lifeEduStudent/admin/getUnpaidDetailsByStudentId', { studentId }, function(res) {
+                const details = res.data || res.list || res;
+
+                if (!details.length) {
+                    listEl.html('<li class="list-group-item text-muted text-center">미납 항목이 없습니다.</li>');
+                    return;
+                }
+
+                listEl.empty();
+                details.forEach(item => {
+                    const createdAt = item.created_at ? item.created_at.replace('T', ' ').substring(0, 19) : '-';
+
+                    listEl.append(`
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                        <strong>${item.lecture_title}</strong> (${item.section_name})<br>
+                        금액: ${item.tuition_fee.toLocaleString()}원<br>
+                        등록일: ${createdAt}
+                        </div>
+                        <button class="btn btn-success btn-sm pay-button" data-id="${item.payment_id}">승인</button>
+                    </li>
+                    `);
+                });
+                });
+            });
+            });
+        }
+
+        // 2. 승인 버튼 처리
+        $(document).on('click', '.pay-button', function () {
+            const paymentId = $(this).data('id');
+            if (confirm('해당 결제를 승인 처리하시겠습니까?')) {
+            $.ajax({
+                url: '/api/exRelation/lifeEduStudent/admin/updatePayment',
+                method: 'PUT',
+                data: { paymentId },
+                success: function () {
+                alert('승인 처리되었습니다.');
+                loadUnpaidSummary(); // 목록 새로고침
+                },
+                error: function () {
+                alert('처리 중 오류가 발생했습니다.');
+                }
+            });
+            }
+        });
+        });
+    </script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
+        crossorigin="anonymous"></script>
+</body>
+</html>

@@ -13,7 +13,7 @@ public interface HospExRelSqlMapper {
 
     List<HospPtDto> selectWaitingHospPTList();
 
-    List<HospPtWithStudentDto> selectWaitingHospPTStudentList();
+//    List<HospPtWithStudentDto> selectWaitingHospPTStudentList();
     List<HospPtWithStudentDto> selectWaitingAndTreatHospPTStudentList();
 
 //    HospStdDetailDto selectStdDetailDtoResChartList(
@@ -34,4 +34,5 @@ public interface HospExRelSqlMapper {
 
     void updatePtEntering(@Param("ptId") int ptId);
     void updatePtWaiting(@Param("ptId") int ptId);
+    void updateRxPrint(HospRxDto hospRxDto);
 }

@@ -40,11 +40,15 @@ public class ConsultRequestService {
             CounselProcessDto process = adminConsultMapper.findLatestProcessByRequestId(request.getId());
             JobCounselorDto counselor = jobConsultSqlMapper.findCounselorById(request.getJobCounselorId());
             CounselTypeDto type = jobConsultSqlMapper.findTypeById(request.getCounselTypeId());
+            
+            Integer feedbackCount = jobConsultSqlMapper.countFeedbackByRequestId(request.getId());
+            boolean hasFeedback = (feedbackCount > 0);
 
             map.put("request", request);
             map.put("process", process);
             map.put("counselor", counselor);
             map.put("type", type);
+            map.put("hasFeedback", hasFeedback);
             System.out.println("map: " + map);
             resultList.add(map);
         }
@@ -59,4 +63,6 @@ public class ConsultRequestService {
     public List<JobCounselorDto> gettAllCounselors(){
         return jobConsultSqlMapper.selectAllCounselors();
     }
+
+    
 }

@@ -89,19 +89,27 @@
                 </form>
             </div>
 
-            <!-- 프로그램 카드 리스트 -->
+            <!-- 프로그램 카드 리스트
             <div class="row g-4 mt-4" th:if="${programList != null}">
                 <div class="col-12 col-sm-6 col-md-3" th:each="program : ${programList}">
                     <a th:href="@{'/job/program/student/showStudentProgramDetailPage?programId=' + ${program['programId']}}" style="text-decoration: none;">
-                        <div class="card h-100 border-0 bg-transparent">
-                            <!-- 포스터 이미지 -->
-                            <img th:src="@{'/job/upload/' + ${program['thumbnailPath']}}"
+                        <div class="card h-100 border-0 bg-transparent"> -->
+                            <!-- 포스터 정보 -->
+                            <!-- <img th:if="${program['thumbnailPath'] != null}" 
+                                th:src="@{${program['thumbnailPath']}}"
                                 class="card-img-top rounded-4 shadow-sm"
                                 style="height: 270px; object-fit: cover;"
-                                alt="포스터 이미지">
+                                alt="포스터 이미지"> -->
+
+                            <!-- 썸네일이 없을 경우 기본 이미지 -->
+                            <!-- <img th:if="${program['thumbnailPath'] == null}"
+                                src="/images/default-thumbnail.jpg"
+                                class="card-img-top rounded-4 shadow-sm"
+                                style="height: 270px; object-fit: cover;"
+                                alt="기본 이미지"> -->
 
                             <!-- 텍스트 정보 -->
-                            <div class="card-body px-0">
+                            <!-- <div class="card-body px-0">
                                 <p class="text-muted mt-3 mb-1 small"
                                 th:text="|${#temporals.format(program['runStartDate'], 'yyyy.MM.dd')} ~ ${#temporals.format(program['runEndDate'], 'yyyy.MM.dd')}|">
                                     2025.05.28 ~ 2025.06.30
@@ -119,7 +127,43 @@
                         </div>
                     </a>
                 </div>
+            </div> -->
+
+            <!-- 카드 1줄 4개, 포스터 비율 유지 -->
+            <div class="row g-4 mt-4" th:if="${programList != null}">
+            <div class="col-12 col-md-6 col-lg-3" th:each="program : ${programList}">
+                <a th:href="@{'/job/program/student/showStudentProgramDetailPage?programId=' + ${program['programId']}}"
+                style="text-decoration: none;">
+                <div class="card h-100 border-0 bg-transparent">
+                    
+                    <!-- ✅ 썸네일 이미지 -->
+                    <div class="rounded-4 shadow-sm overflow-hidden" style="height: auto;">
+                        <img th:src="@{${program['thumbnailPath']}}"
+                            class="w-100"
+                            style="object-fit: cover;">
+                    </div>
+
+                    <!-- 텍스트 정보 -->
+                    <div class="card-body px-0">
+                    <p class="text-muted mt-3 mb-1 small"
+                        th:text="|${#temporals.format(program['runStartDate'], 'yyyy.MM.dd')} ~ ${#temporals.format(program['runEndDate'], 'yyyy.MM.dd')}|">
+                        2025.05.28 ~ 2025.06.30
+                    </p>
+                    <p class="fw-semibold mb-1 text-dark text-truncate"
+                        th:text="${program['programTitle']}">
+                        프로그램 제목입니다
+                    </p>
+                    <p class="text-secondary small text-truncate"
+                        th:if="${program['programSummary'] != null}"
+                        th:text="${program['programSummary']}">
+                        프로그램 요약 설명
+                    </p>
+                    </div>
+                </div>
+                </a>
             </div>
+            </div>
+
 
 
 
@@ -147,6 +191,17 @@
     <!-- Footer -->
     <div th:replace="~{common/studentFooter::studentFooter}"></div>
 </div>
+    <script>
+    // Login 버튼 누르면 로그인 페이지로 이동
+    document.addEventListener('DOMContentLoaded', function () {
+        const loginBtn = document.getElementById('studentLoginBtn');
+        if (loginBtn) {
+        loginBtn.addEventListener('click', function () {
+            window.location.href = '/portal/studentLoginPage?redirectUrl=/job/program/student/showStudentProgramListPage';
+        });
+        }
+    });
+    </script>
 
     <!-- 접수 상태 필터 버튼 스크립트 -->
     <script>
@@ -158,6 +213,8 @@
     <script>
     function selectCategory(category) {
         document.getElementById('selectedCategoryInput').value = category;
+        document.getElementById('categoryForm').submit();
+
     }
     </script>
 
@@ -165,6 +222,7 @@
             integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
             crossorigin="anonymous">
     </script>
+
 
 
 </body>

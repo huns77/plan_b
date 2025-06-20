@@ -42,9 +42,15 @@ public interface JobProgramAdminMapper {
     // 1. 프로그램 등록 - 모집 학년 등록
     public void registerProgramGradeInfo(@Param("programId") int programId, @Param("gradeLevelId") int gradeLevelId);
 
-        
-    // 1.[관리자]프로그램 등록 - 상세이미지 등록
-    public void registerProgramInfoDetailImage(JobProgramDetailImageDto jobProgramDetailImageDto);
+    // 1.[관리자]프로그램 등록 - 이미지 1장 등록
+    public void registerDetailImage(JobProgramDetailImageDto jobProgramDetailImageDto);
+
+    // 1.[관리자]프로그램 등록 - 해당 프로그램 이미지 리스트 조회
+    public List<JobProgramDetailImageDto> findDetailImageListByProgramId(int programId);
+
+    // 1.[관리자]프로그램 등록 - 상세 이미지 단건 삭제
+    public void deleteDetailImageByDetailImageIdInfo(List<Integer> detailImageId);
+
 
     // 1.[관리자]프로그램 등록 - 회차 등록
     public void registerLecturePlan(JobProgramDailyLecturePlanDto dto);
@@ -142,5 +148,12 @@ public interface JobProgramAdminMapper {
     // public void deleteAttendanceByProgramId(int programId);
     // public void insertAttendance(JobProgramAttendanceDto dto);
 
+
+
+
+
+
+    // 신청자 목록 불러오기
+    public List<Map<String, Object>> findApplicantsByProgramId(@Param("programId") int programId);
 
 }

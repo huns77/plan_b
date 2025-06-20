@@ -30,9 +30,12 @@ public class IdeaDto {
 
     private String mainImageUrl;      // 대표 이미지 URL
     private int viewCount;            // 조회수
+    private int likeCount; // 좋아요
 
     private LocalDateTime createdAt;  // 등록일시
     private LocalDateTime updatedAt;  // 수정일시
+
+    private Integer dDay;
 
     private String studentName;     // 학생 이름 (조인해서 가져올 값)
     private String studentMajor;    // 전공 이름 (조인해서 가져올 값)

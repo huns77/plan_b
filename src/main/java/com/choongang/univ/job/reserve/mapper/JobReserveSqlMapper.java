@@ -36,4 +36,5 @@ public interface JobReserveSqlMapper {
     // 강의실 예약 등록
     public void lectureReserve(JobLectureReserveDto jobLectureReserveDto);
 
+
 }

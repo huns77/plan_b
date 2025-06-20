@@ -439,19 +439,51 @@
     </select>
 
     <!-- 강의 설문 했는지 확인하는 쿼리 -->
-    <select id="findLectureEvaluationCheck">
-        select * from le_lecture_evaluation_answer llea 
+    <select id="findLectureEvaluationAnswerCheck">
+        select count(*) from le_lecture_evaluation_answer llea 
+        inner join le_enrollment le
+        on le.id = llea.enrollment_id 
+        inner join le_lecture_section lls 
+        on lls.id = le.lecture_section_id
+        where le.student_id = #{studentId} and llea.enrollment_id = #{enrollmentId}
+        <!-- and llea.created_at &gt;= lls.start_date and llea.created_at &lt; lls.end_date -->
+    </select>
+
+    <!-- 강의에 설문이 있는지 확인하는 쿼리 -->
+    <select id="findLectureEvaluationQuestionCheck">
+        select count(*) from le_lecture_evaluation_question lleq 
+        inner join le_lecture_section lls
+        on lls.lecture_id = lleq.lecture_id
         inner join le_enrollment le 
-        on le.id = llea.enrollment_id
-        where llea.enrollment_id = #{enrollmentId} and le.student_id = #{studentId}
+        on le.lecture_section_id = lls.id
+        where le.id = #{enrollmentId}
     </select>
 
     <!-- 강의 출결 점수 확인하는 쿼리 -->
     <select id="findLectureAttnedenceCheck">
         select * from le_attendence la
-        inner join le_enrollment le
-        on le.id = la.enrollment_id
-        where le.id = #{enrollmentId} and le.student_id = #{studentId}
+        where la.enrollment_id = #{enrollmentId}
     </select>
+
+    <!-- 강의 어디까지 들었는지? -->
+    <select id="findLectureAttendenceCount">
+        select count(*) from le_attendence la
+        where la.enrollment_id = #{enrollmentId} 
+    </select>
+
+    <!-- 강의 시간 찾는 쿼리(수강 id로) -->
+    <select id="findLectureTimeByEnrollmentId">
+        select * from le_lecture_time llt 
+        inner join le_enrollment le 
+        on le.lecture_section_id = llt.lecture_section_id  
+        where le.id = #{enrollmentId}
+    </select>
+
+    <!-- 강의 신청한 사람 수 확인하는 쿼리 -->
+    <select id="findLectureAppliedCount">
+        select count(*) from le_enrollment le 
+        where le.lecture_section_id = #{lectureSectionId}
+    </select>
+
 
 </mapper>

@@ -6,6 +6,7 @@ import java.util.Map;
 
 import org.apache.ibatis.annotations.Mapper;
 
+import com.choongang.univ.internship.isp.dto.InternshipExRelationDto;
 import com.choongang.univ.internship.seminar.dto.InternshipCategoryDto;
 import com.choongang.univ.internship.seminar.dto.InternshipSeminarDto;
 import com.choongang.univ.internship.seminar.dto.InternshipSeminarTempDto;
@@ -38,5 +39,7 @@ public interface SeminarSqlMapper {
     public int getUpdateTemp(int seminarTempId);
 
     public InternshipSeminarDto selectById(int id);
+
+    public InternshipExRelationDto selectByAgencyId(int agencyId);
 
 }

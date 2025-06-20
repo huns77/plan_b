@@ -2,71 +2,176 @@
 <html lang="kr" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet">
     <title>관리자 페이지</title>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/residence/manage/css/common.css">
+
     <script src="/residence/manage/js/temp.js"></script>
     <script>
-        function getApplications() {
-            const year = document.getElementById("selectYear").value;
-            const term = document.getElementById("selectTerm").value;
+        const urlParm = new URL(window.location.href).searchParams;
+        let currentPage = parseInt(urlParm.get("page") ?? "1");
+        let totalPages = 1;
+
+        function getSearchParams() {
+            const scheduleYear = document.getElementById("selectYear").value;
+            const scheduleTerm = document.getElementById("selectTerm").value;
             const scheduleId = document.getElementById("selectSchedule").value;
             const roomTypeId = document.getElementById("selectRoomType").value;
 
-            const params = new URLSearchParams({
-                year: year,
-                term: term,
+            return new URLSearchParams({
+                scheduleYear: scheduleYear,
+                scheduleTerm: scheduleTerm,
                 scheduleId: scheduleId,
                 roomTypeId: roomTypeId,
-                applicationStatus: "서류확인"
-            }).toString();
-
-            return fetch(`/api/residence/manage/applications?${params}`, {
-                method: "get"
-            }).then(res => res.json())
-                .then(json => json.result);
+                applicationStatus: "서류확인",
+                page: currentPage
+            });
         }
 
-        function renderApplications(list) {
+        function fetchAndRenderApplications() {
+            const params = getSearchParams();
+
+            fetch(`/api/residence/manage/applications?${params}`, {
+                method: "get"
+            }).then(response => {
+                if (!response.ok) {
+                    return response.json().then(error => {
+                        throw new Error(error);
+                    });
+                }
+                return response.json();
+            }).then(json => {
+                totalPages = Math.max(1, json.result.totalPages);
+                renderApplications(json.result.items);
+                renderPagination();
+            }).catch(error => {
+                console.log(error);
+            });
+        }
+
+        function renderApplications(applicationList) {
             const tbody = document.querySelector("#tableApplications tbody");
+            const templateRow = document.querySelector("#template .trApplication");
             tbody.innerHTML = "";
 
-            list.forEach(item => {
-                const tr = document.querySelector("#template .trApplication").cloneNode(true);
+            if (applicationList.length === 0) {
+                const tr = document.querySelector("#template .trNoData").cloneNode(true);
+                const colspan = document.querySelector("#tableApplications thead tr").children.length;
 
-                tr.querySelector(".inputCheckbox").value = item.id;
-                tr.querySelector(".tdId").innerText = item.id;
-                tr.querySelector(".tdYear").innerText = item.year;
-                tr.querySelector(".tdTerm").innerText = item.term;
-                tr.querySelector(".tdName").innerText = item.name;
-                tr.querySelector(".tdRoomTypeName").innerText = item.roomTypeName;
-
-                tr.querySelector(".tdGpaScore").innerText = item.gpaScore;
-                tr.querySelector(".tdDistanceScore").innerText = item.distanceScore;
-
-                tr.querySelector(".tdApplicationPassed").innerText = item.applicationPassed;
-                switch (item.applicationPassed) {
-                    case "합격":
-                        tr.querySelector(".tdApplicationPassed").classList.add("text-primary");
-                        break;
-                    case "불합격":
-                        tr.querySelector(".tdApplicationPassed").classList.add("text-danger");
-                        break;
-                    case "신청":
-                        tr.querySelector(".tdApplicationPassed").classList.add("text-secondary");
-                        break;
-                }
-
-                tr.querySelector(".tdCreatedAt").innerText = formatDate(item.createdAt);
-
-                tr.querySelector(".aShowApplication").addEventListener("click", () => {
-                    showModal(item.id);
-                });
+                tr.querySelector(".tdText").setAttribute("colspan", colspan);
+                tr.querySelector(".tdText").textContent = "데이터가 없습니다.";
 
                 tbody.appendChild(tr);
-            });
+            } else {
+                applicationList.forEach(item => {
+                    const tr = templateRow.cloneNode(true);
 
+                    tr.querySelector(".inputCheckbox").value = item.id;
+                    tr.querySelector(".tdId").innerText = item.id;
+                    tr.querySelector(".tdYear").innerText = item.scheduleYear;
+                    tr.querySelector(".tdTerm").innerText = item.scheduleTerm;
+                    tr.querySelector(".tdName").innerText = item.scheduleName;
+                    tr.querySelector(".tdRoomTypeName").innerText = item.roomTypeName;
+                    tr.querySelector(".tdGpaScore").innerText = item.gpaScore;
+                    tr.querySelector(".tdDistanceScore").innerText = item.distanceScore;
+                    tr.querySelector(".tdApplicationPassed").innerText = item.applicationPassed;
+
+                    switch (item.applicationPassed) {
+                        case "합격":
+                            tr.querySelector(".tdApplicationPassed").classList.add("text-primary");
+                            break;
+                        case "불합격":
+                            tr.querySelector(".tdApplicationPassed").classList.add("text-danger");
+                            break;
+                        case "신청":
+                            tr.querySelector(".tdApplicationPassed").classList.add("text-secondary");
+                            break;
+                    }
+
+                    tr.querySelector(".tdCreatedAt").innerText = formatDate(item.createdAt);
+
+                    tr.querySelector(".aShowApplication").addEventListener("click", () => {
+                        showModal(item.id);
+                    });
+
+                    tbody.appendChild(tr);
+                });
+            }
             updateCheckAllCheckboxState();
+        }
+
+        function renderPagination() {
+            const paginationContainer = document.getElementById("paginationContainer");
+            const paginationTemplateLi = document.querySelector("#paginationTemplate .page-item");
+            const paginationTemplateSpan = document.querySelector("#paginationTemplate .page-link-icon");
+            paginationContainer.innerHTML = "";
+
+            const prevLi = paginationTemplateLi.cloneNode(true);
+            const prevLink = prevLi.querySelector(".page-link");
+            const prevSpan = paginationTemplateSpan.cloneNode(true);
+            prevSpan.textContent = "<";
+            prevLink.appendChild(prevSpan);
+
+            if (currentPage === 1) {
+                prevLi.classList.add("disabled");
+            } else {
+                prevLi.classList.remove("disabled");
+                prevLink.addEventListener("click", (e) => {
+                    e.preventDefault();
+                    currentPage--;
+                    fetchAndRenderApplications();
+                });
+            }
+            paginationContainer.appendChild(prevLi);
+
+            const maxPagesToShow = 5;
+            let startPage = Math.max(1, currentPage - Math.floor(maxPagesToShow / 2));
+            let endPage = Math.min(totalPages, startPage + maxPagesToShow - 1);
+
+            if (endPage - startPage + 1 < maxPagesToShow && totalPages > maxPagesToShow) {
+                startPage = Math.max(1, totalPages - maxPagesToShow + 1);
+                endPage = totalPages;
+            }
+
+            for (let i = startPage; i <= endPage; i++) {
+                const li = paginationTemplateLi.cloneNode(true);
+                const link = li.querySelector(".page-link");
+                link.textContent = i;
+
+                if (i === currentPage) {
+                    li.classList.add("active");
+                    link.setAttribute("aria-current", "page");
+                } else {
+                    li.classList.remove("active");
+                }
+
+                link.addEventListener("click", (e) => {
+                    e.preventDefault();
+                    currentPage = i;
+                    fetchAndRenderApplications();
+                });
+                paginationContainer.appendChild(li);
+            }
+
+            const nextLi = paginationTemplateLi.cloneNode(true);
+            const nextLink = nextLi.querySelector(".page-link");
+            const nextSpan = paginationTemplateSpan.cloneNode(true);
+            nextSpan.textContent = ">";
+            nextLink.appendChild(nextSpan);
+
+            if (currentPage === totalPages) {
+                nextLi.classList.add("disabled");
+            } else {
+                nextLi.classList.remove("disabled");
+                nextLink.addEventListener("click", (e) => {
+                    e.preventDefault();
+                    currentPage++;
+                    fetchAndRenderApplications();
+                });
+            }
+            paginationContainer.appendChild(nextLi);
         }
 
         function updateCheckAllCheckboxState() {
@@ -114,10 +219,14 @@
             });
         }
 
-        // TODO: 비동기에서 동기로 변경해야함 (네트워크 이슈)
         async function editApplication(status) {
             const applications = document.querySelectorAll("#tableApplications .inputCheckbox:checked");
             const ids = [...applications].map(checkbox => checkbox.value);
+
+            if (ids.length === 0) {
+                alert("처리할 항목을 선택해주세요.");
+                return;
+            }
 
             const param = {
                 applicationPassed: status
@@ -133,21 +242,16 @@
 
             await Promise.all(editPromises);
 
-            getApplications().then((list) => {
-                renderApplications(list);
-            });
+            fetchAndRenderApplications();
         }
 
         window.addEventListener("DOMContentLoaded", () => {
-            getApplications().then((list) => {
-                renderApplications(list);
-            });
+            fetchAndRenderApplications();
 
             document.addEventListener("change", (event) => {
                 if (event.target.matches("#selectYear, #selectTerm, #selectSchedule, #selectRoomType")) {
-                    getApplications().then((list) => {
-                        renderApplications(list);
-                    });
+                    currentPage = 1;
+                    fetchAndRenderApplications();
                 }
             });
 
@@ -177,109 +281,104 @@
         });
     </script>
 </head>
-<body class="vh-100 d-flex flex-column">
-    <div th:replace="~{residence/manage/common/header::residenceAdminHeader}"></div>
+<body>
 
-    <div class="container-fluid flex-grow-1 overflow-hidden">
-        <div class="row h-100 flex-nowrap">
+    <div class="container-fluid d-flex flex-column min-vh-100" style="width: 1440px">
+
+        <!-- 헤더 -->
+        <div th:replace="~{residence/manage/common/header::residenceAdminHeader}"></div>
+
+        <div class="row">
+            <!-- 사이드 메뉴 -->
             <div th:replace="~{residence/manage/common/sidebar::residenceAdminSidebar}"></div>
 
-            <main class="col py-3 h-100 overflow-auto">
-                <div class="container-fluid" style="width: 1440px">
-                    <div class="row mb-3">
-                        <div class="col-auto">운영년도:</div>
-                        <div class="col-auto">
-                            <select id="selectYear">
-                                <option value="">전체</option>
-                                <option th:each="year : ${years}"
-                                        th:text="${year}"></option>
-                            </select>
-                        </div>
-                        <div class="col-auto">운영구간:</div>
-                        <div class="col-auto">
-                            <select id="selectTerm">
-                                <option value="">전체</option>
-                                <option>1학기</option>
-                                <option>2학기</option>
-                                <option>계절학기(여름)</option>
-                                <option>계절학기(겨울)</option>
-                            </select>
-                        </div>
-                        <div class="col-auto">모집일정명:</div>
-                        <div class="col-auto">
-                            <select id="selectSchedule">
-                                <option value="">전체</option>
-                                <option th:each="schedule : ${schedules}" th:text="${schedule.name}"
-                                        th:value="${schedule.id}"></option>
-                            </select>
-                        </div>
-                        <div class="col-auto">인실:</div>
-                        <div class="col-auto">
-                            <select id="selectRoomType">
-                                <option value="">전체</option>
-                                <option th:each="roomType : ${roomTypes}" th:value="${roomType.id}"
-                                        th:text="|${roomType.capacity}인실 (${roomType.gender})|"></option>
-                            </select>
-                        </div>
-                        <!--                        <div class="col"></div>-->
-                        <!--                        <div class="col-auto">-->
-                        <!--                            <table id="tableRoomAssigns"-->
-                        <!--                                   class="table table-bordered text-center align-middle">-->
-                        <!--                                <thead class="table-light">-->
-                        <!--                                <tr>-->
-                        <!--                                    <th>모집정원</th>-->
-                        <!--                                    <th>선발인원</th>-->
-                        <!--                                    <th>배정인원</th>-->
-                        <!--                                    <th>공석</th>-->
-                        <!--                                </tr>-->
-                        <!--                                </thead>-->
-                        <!--                                <tbody>-->
-                        <!--                                <tr>-->
-                        <!--                                    <td id="tdCapacity">0</td>-->
-                        <!--                                    <td id="tdPassedCount">0</td>-->
-                        <!--                                    <td id="tdAssignedCount">0</td>-->
-                        <!--                                    <td id="tdRemainCount">0</td>-->
-                        <!--                                </tr>-->
-                        <!--                                </tbody>-->
-                        <!--                            </table>-->
-                        <!--                        </div>-->
-                    </div>
+            <!-- 본문 -->
+            <div class="col custom-container">
 
-                    <div class="row mb-3 justify-content-end">
-                        <div class="col-auto">
-                            <button id="buttonApplicationConfirmed" class="btn btn-outline-primary">합격</button>
-                        </div>
-                        <div class="col-auto">
-                            <button id="buttonApplicationIneligible" class="btn btn-outline-danger">불합격</button>
-                        </div>
-                        <div class="col-auto">
-                            <button id="buttonApplicationUnconfirmed" class="btn btn-outline-secondary">초기화</button>
-                        </div>
-                    </div>
+                <div class="row">
+                    <div class="col">
 
-                    <div class="table-responsive">
-                        <table id="tableApplications"
-                               class="table table-bordered table-hover text-center align-middle">
-                            <thead class="table-light">
-                            <tr>
-                                <th><input type="checkbox" id="inputCheckboxCheckAll"></th>
-                                <th>입사신청번호</th>
-                                <th>운영년도</th>
-                                <th>운영구간</th>
-                                <th>모집일정명</th>
-                                <th>희망인실</th>
-                                <th>성적배점</th>
-                                <th>거리배점</th>
-                                <th>지원상태</th>
-                                <th>접수서류</th>
-                                <th>신청일</th>
-                            </tr>
-                            </thead>
-                            <tbody></tbody>
-                        </table>
+                        <div class="row mt-3">
+                            <div class="col-auto">운영년도:</div>
+                            <div class="col-auto">
+                                <select id="selectYear">
+                                    <option value="">전체</option>
+                                    <option th:each="year : ${years}"
+                                            th:text="${year}"></option>
+                                </select>
+                            </div>
+                            <div class="col-auto">운영구간:</div>
+                            <div class="col-auto">
+                                <select id="selectTerm">
+                                    <option value="">전체</option>
+                                    <option>1학기</option>
+                                    <option>2학기</option>
+                                    <option>계절학기(여름)</option>
+                                    <option>계절학기(겨울)</option>
+                                </select>
+                            </div>
+                            <div class="col-auto">모집일정명:</div>
+                            <div class="col-auto">
+                                <select id="selectSchedule">
+                                    <option value="">전체</option>
+                                    <option th:each="schedule : ${schedules}" th:text="${schedule.name}"
+                                            th:value="${schedule.id}"></option>
+                                </select>
+                            </div>
+                            <div class="col-auto">인실:</div>
+                            <div class="col-auto">
+                                <select id="selectRoomType">
+                                    <option value="">전체</option>
+                                    <option th:each="roomType : ${roomTypes}" th:value="${roomType.id}"
+                                            th:text="|${roomType.capacity}인실 (${roomType.gender})|"></option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="row mt-3 justify-content-end">
+                            <div class="col-auto">
+                                <button id="buttonApplicationConfirmed" class="btn btn-outline-primary">합격</button>
+                            </div>
+                            <div class="col-auto">
+                                <button id="buttonApplicationIneligible" class="btn btn-outline-danger">불합격</button>
+                            </div>
+                            <div class="col-auto">
+                                <button id="buttonApplicationUnconfirmed" class="btn btn-outline-secondary">초기화</button>
+                            </div>
+                        </div>
+
+                        <div class="table-responsive mt-3">
+                            <table id="tableApplications"
+                                   class="table table-bordered text-center align-middle">
+                                <thead class="table-light">
+                                <tr>
+                                    <th><input type="checkbox" id="inputCheckboxCheckAll"></th>
+                                    <th>입사신청번호</th>
+                                    <th>운영년도</th>
+                                    <th>운영구간</th>
+                                    <th>모집일정명</th>
+                                    <th>희망인실</th>
+                                    <th>성적배점</th>
+                                    <th>거리배점</th>
+                                    <th>지원상태</th>
+                                    <th>접수서류</th>
+                                    <th>신청일</th>
+                                </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+
+                        <nav aria-label="Page navigation" class="d-flex justify-content-center mt-3">
+                            <ul class="pagination" id="paginationContainer">
+                            </ul>
+                        </nav>
+
                     </div>
                 </div>
-            </main>
+
+            </div>
+
         </div>
     </div>
 
@@ -299,6 +398,9 @@
                     <a class="aShowApplication" href="#">🔍</a>
                 </td>
                 <td class="tdCreatedAt"></td>
+            </tr>
+            <tr class="trNoData">
+                <td class="tdText text-center"></td>
             </tr>
         </table>
     </div>
@@ -421,6 +523,13 @@
                 </div>
             </div>
         </div>
+    </div>
+
+    <div id="paginationTemplate" class="d-none">
+        <ul>
+            <li class="page-item"><a class="page-link" href="#"></a></li>
+        </ul>
+        <span class="page-link-icon" aria-hidden="true"></span>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"></script>
