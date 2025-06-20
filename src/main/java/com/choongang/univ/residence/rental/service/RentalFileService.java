@@ -53,7 +53,7 @@ public class RentalFileService {
             // DB 저장
             residenceRentalItemImageDTO imageDTO = new residenceRentalItemImageDTO();
             imageDTO.setItemId(itemId);
-            imageDTO.setImgLink(todayPath + filename); // 웹에서 접근 가능한 상대 경로로 저장
+            imageDTO.setImgLink("/upload/" + todayPath + filename); // ✅ 웹 경로로 저장
             rentalMapper.saveRentalImage(imageDTO);
 
         } catch (Exception e) {

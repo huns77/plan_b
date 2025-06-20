@@ -24,6 +24,7 @@ import com.choongang.univ.job.idea.dto.AdminNoticeDto;
 import com.choongang.univ.job.idea.dto.CategoryItemDto;
 import com.choongang.univ.job.idea.dto.IdeaCommentDto;
 import com.choongang.univ.job.idea.dto.IdeaDto;
+import com.choongang.univ.job.idea.dto.LikeDto;
 import com.choongang.univ.job.idea.mapper.IdeaCategoryMapper;
 import com.choongang.univ.job.idea.mapper.IdeaMapper;
 import com.choongang.univ.portal.dto.StudentDto;
@@ -88,6 +89,53 @@ public class IdeaServiceImpl {
                 throw new RuntimeException("댓글 삭제 권한이 없습니다.");
             }
     }
+    // 좋아요
+    public void toggleIdeaLike(LikeDto likeDto) {
+        boolean alreadyLiked = ideaMapper.isLikedIdea(likeDto);
+        if(alreadyLiked) {
+            ideaMapper.deleteIdeaLike(likeDto); // 눌렀으면 삭제
+        }else {
+            ideaMapper.insertIdeaLike(likeDto); // 안눌렀으면 추가
+        }
+    }
+    // ✅ 현재 아이디어의 좋아요 수 조회
+    public int getIdeaLikeCount(int ideaId) {
+        return ideaMapper.countIdeaLike(ideaId);
+    }
+    // ✅ 로그인한 사용자가 이 아이디어에 좋아요를 눌렀는지 여부
+    public boolean isIdeaLikedByUser(LikeDto likeDto) {
+        return ideaMapper.isLikedIdea(likeDto);
+    }
+
+    //진행중 아이디어 뽑아오기
+    public List<IdeaDto> selectActiveIdeas() {
+        return ideaMapper.selectActiveIdeas();
+    }
+
+    public List<IdeaDto> selectUpcomingIdeas() {
+        return ideaMapper.selectUpcomingIdeas();
+    }
+    public List<IdeaDto> selectPopularIdeas() {
+        return ideaMapper.selectPopularIdeas();
+    }
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     // // 이미지 저장 메서드
     // public String saveIdeaImage(byte[] buffer, String originalFilename, String studentId) {
     //     // 폴더 구분용으로 "student" 라는 카테고리 사용

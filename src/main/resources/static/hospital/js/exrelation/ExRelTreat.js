@@ -451,7 +451,7 @@ const showReservationListBtnAction = function () {
 };
 
 const renderReservationList = function () {
-    fetch(`/api/hosp/exrelation/reservationList?date=2025-06-18`)
+    fetch(`/api/hosp/exrelation/reservationList`)
         .then(response => response.json())
         .then(list => {
 
@@ -551,7 +551,7 @@ const showVisitedListBtnAction = function () {
 };
 
 const renderVisitedList = function () {
-    fetch(`/api/hosp/exrelation/personalSequence?date=2025-06-18`)
+    fetch(`/api/hosp/exrelation/personalSequence`)
         .then(response => response.json())
         .then(list => {
 

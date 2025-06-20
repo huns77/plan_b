@@ -102,6 +102,9 @@
         .sideNavi{
             width: 16em;
             height: 100vh;
+            position: sticky;
+            top: 0;
+            height: 100vh;
         }
 
         .content{
@@ -177,9 +180,19 @@
             transform: translateY(-5px);
             box-shadow: 0 8px 24px rgba(0,0,0,0.1);
             transition: all 0.2s ease-in-out;
+        
         }
-
-
+        .seminar-title {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        min-height: 2.5em; /* 2줄 기준 높이 유지 */
+        }
+        /* #studentTopbar {
+            position: relative;
+        } */
     </style>
 
     <script>
@@ -216,18 +229,15 @@
 
 <div class="container-fluid flex-grow-1 p-0">
     <!-- 상단바 -->
-    <div class="row gx-0">
-        <div class="col-12">
-            <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
-        </div>
-    </div>
+    <div th:replace="~{common/studentTopbar::studentTopbar}" id="studentTopbar"></div>
+
 
     <!-- 본문 영역 + 사이드바 -->
     <main  class="flex-grow-1 wrapper">
-        <div class="row gx-0" style="min-height: 100%;">
+        <div class="row gx-0" style="min-height: 100%; overflow: visible;">
             <!-- 사이드바 -->
-            <div class="col-2 p-0 d-flex flex-column sideNavi" style="overflow-y: auto; position: sticky; top: 84.24px;">
-                <div th:replace="~{internship/common/studentSideNavi(page='seminarListStudent')}"></div>
+            <div class="col-2 p-0 d-flex flex-column sideNavi" style="position: sticky;">
+                <div th:replace="~{internship/common/studentSideNavi2(page='seminarListStudent')}"></div>
             </div>
 
             <!-- 본문 -->
@@ -235,7 +245,7 @@
             <!-- 여기부터 row잡아서 본문 시작 -->
                 <div class="row">
                     <div class="col m-4">
-                        <div class="row img-fluid">
+                        <div class="row img-fluid mb-1">
                             <div class="col-12 position-relative text-center" 
                                 style="background: url('/internship/manage/images/desk-3139127_1280.png') no-repeat center center / cover; height: 400px;">
                                 
@@ -253,28 +263,43 @@
                                     max-width: 100%;
                                 ">
                                 <h2 class="fw-bold mb-2">지금, 나의 미래를 설계하는 시간</h2>
-                                <p class="mb-0">실습기관이 주최하는 다양한 세미나에 참여해 보세요</p>
-                                <a href="#seminarList" class="btn btn-light mt-3" id="scrollToListBtn">목록 보기</a>
+                                <p class="my-3">실습기관이 주최하는 다양한 세미나에 참여해 보세요</p>
                                 </div>
 
                             </div>
                         </div>
-                            <div class="row">
-                                <div class="col d-flex align-items-center my-4">
-                                    <!-- 파란색 세로 선 대신 가로줄 -->
-                                    <span style="display: inline-block; width: 4px; height: 80%; background-color: #0d6efd; margin-right: 10px;"></span>
-                                    
-                                    <!-- 제목 -->
-                                    <span class="fs-4 fw-bold">세미나 목록</span>
+                        <div class="row align-items-end">
+                        <!-- 왼쪽 제목 -->
+                            <div class="col d-flex align-items-center ps-3 mt-5">
+                                <span style="display: inline-block; width: 4px; height: 32px; background-color: #0d6efd; margin-right: 10px;"></span>
+                                <span class="fs-2 fw-bold ">세미나 목록</span>
+                            </div>
+
+                            <!-- 검색창 -->
+                            <div class="col-auto">
+                                <select id="categorySelect" class="form-select" style="width: 150px;">
+
+                                </select>
+                            </div>
+                            <div class="col-auto col-md-5 col-lg-4" style="margin-right:0.1rem;">
+                                <div class="input-group">
+                                    <input type="text" class="form-control" id="searchInput"
+                                        placeholder="세미나 제목을 입력하세요" aria-label="Search">
+                                    <button class="btn btn-outline-secondary"onclick="applyFilter()" type="submit">
+                                    <i class="bi bi-search"></i>
+                                    </button>
                                 </div>
-                        </div>
-                        
-                            <div class="row row-cols-1 row-cols-md-3 g-4" id="seminarCardList">
-                                
+                            </div>
                         </div>
                     </div>
-
-
+                        
+                        <div class="row row-cols-1 row-cols-md-3 g-4 m-0" id="seminarCardList">
+                        </div>
+                        <nav id="paginationArea"class="mt-4" >
+                        <!-- <ul class="pagination d-flex justify-content-center"> -->
+                        </ul>
+                        </nav>
+                   </div>
                 </div>
                     
                     
@@ -295,7 +320,7 @@
         </div>
         <!-- 푸터 -->
         <div class="row gx-0">
-            <div class="col-12">
+            <div class="col-12" style="z-index: 1000;">
                 <div id="footer" th:replace="~{common/studentFooter::studentFooter}"></div>
             </div>
         </div>
@@ -312,79 +337,174 @@
         integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
         crossorigin="anonymous"></script>
     <script>
-        
-        function formatDateTime(dateStr) {
+        let currentPage = 1;
+        let currentCategory = "";
+        let currentKeyword = "";
+        function formatDateTime(dateStr, endStr) {
             const date = new Date(dateStr);
-            const month = date.getMonth() + 1;
-            const day = date.getDate();
-            const hour = String(date.getHours()).padStart(2);
-            const min = String(date.getMinutes()).padStart(2, '0');
-            return `${month}/${day} ${hour}시 ${min}분`;
+            const end = new Date(endStr);
+
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+
+            const weekdayNames = ['일', '월', '화', '수', '목', '금', '토'];
+            const weekday = weekdayNames[date.getDay()];
+
+            const startHour = String(date.getHours()).padStart(2, '0');
+            const startMin = String(date.getMinutes()).padStart(2, '0');
+
+            const endHour = String(end.getHours()).padStart(2, '0');
+            const endMin = String(end.getMinutes()).padStart(2, '0');
+
+            return `${year}. ${month}. ${day} (${weekday}) ${startHour}:${startMin} ~ ${endHour}:${endMin}`;
         }
-        function renderSeminarList() {
-            fetch("/api/student/getSeminarList")
+        function formatDateTimes(dateStr, endStr) {
+            const start = new Date(dateStr);
+            const end = new Date(endStr);
+
+            const startFormatted = `${start.getFullYear()}년 ${start.getMonth() + 1}월 ${start.getDate()}일`;
+            const endFormatted = `${end.getFullYear()}년 ${end.getMonth() + 1}월 ${end.getDate()}일`;
+            return `${startFormatted} ~ ${endFormatted}`;
+        }
+        // 필터 적용
+        function applyFilter(page = 1) {
+            if (isNaN(page) || page < 1) {
+                page = 1; // 기본값으로 복구
+            }
+            currentPage = page;
+            currentCategory = document.getElementById("categorySelect").value;
+            currentKeyword = document.getElementById("searchInput").value;
+            loadSeminarList(page);
+        }
+        function loadSeminarList(page = 1) {
+            const params = new URLSearchParams();
+            params.append("page", page);
+            if (currentCategory && currentCategory !== "") {
+            params.append("category", currentCategory);
+            }
+            if (currentKeyword && currentKeyword !== "") {
+            params.append("keyword", currentKeyword);
+            }
+            fetch(`/api/student/getSeminarList?${params}`)
                 .then(res => res.json())
                 .then(json => {
                     console.log(json);
-                    const list = document.getElementById("seminarCardList");
-                    list.innerHTML = "";
-
-                    json.forEach(seminar => {
-                        console.log(seminar.start_date);
-                        const col = document.createElement("div");
-                        col.className = "col";
-                        let statusClass = "bg-secondary";
-                        let statusText = "상태 확인";
-
-                        switch (seminar.status) {
-                        case "접수중":
-                            statusClass = "bg-primary";
-                            statusText = "접수중";
-                            break;
-                        case "종료":
-                        case "종료된 세미나":
-                            statusClass = "bg-dark-subtle";
-                            statusText = "종료됨";
-                            break;
-                        case "세미나 진행중":
-                            statusClass = "bg-info text-dark";
-                            statusText = "세미나 진행중"
-                        }
-                        const imageSrc = seminar.image && seminar.image.trim() !== ""
-                        ? seminar.image
-                        : "/images/default-seminar.png"; // 기본 이미지 경로
-                        col.innerHTML = `
-                            <div class="card shadow-sm rounded-4 mx-3 overflow-hidden my-4">
-                                <a href="/internship/seminar/student/seminarDetailStudent?id=${seminar.id}">
-                                    <div class="position-relative">
-                                        <img src="${imageSrc}" 
-                                            onerror="this.onerror=null; this.src='/internship/manage/images/defaultImg.png';"
-                                            class="w-100" 
-                                            style="height: 140px; object-fit: cover; border-bottom: 1px solid #eee;">
-                                    </div>
-                                    <div class="card-body">
-                                    <h4 class="card-title mb-1 fw-bold">${seminar.title}</h4>
-                                    <div class="text-muted small mb-1">${formatDateTime(seminar.start_date)}</div>
-                                    <p class="text-muted small mb-1">
-                                        <strong>접수기간:</strong><br>
-                                        <span>${formatDateTime(seminar.recruit_start_date)}</span>
-                                        <span>~ ${formatDateTime(seminar.recruit_end_date)}</span>
-                                    </p>
-                                    <p class="badge bg-light text-dark fw-normal rounded-pill px-3 mb-2">카테고리 &gt; ${seminar.categoryName}</p>
-                                    </div>
-                                    <div class="card-footer bg-white border-1 d-flex justify-content-between align-items-center">
-                                    <span class="badge ${statusClass} rounded-pill px-3">${seminar.status}</span>
-                                    </div>
-                                </a>
-                            </div>
-                            `;
-                        list.appendChild(col);
-                    });
+                    renderSeminarList(json.seminars);
+                    renderPagination(json.currentPage, json.totalPages);
+                    renderCategoryOptions(json.categoryList);
                 });
             }
+
+        document.getElementById("searchInput").addEventListener("keydown", function(event) {
+        if (event.key === "Enter") {
+            event.preventDefault(); // 폼 제출 막기 (필요할 경우)
+            applyFilter(); // 기존 검색 함수 호출
+        }
+        });
+        function renderSeminarList(list) {
+            const container = document.getElementById("seminarCardList");
+            container.innerHTML = "";
+
+            list.forEach(seminar => {
+                let statusClass = "bg-secondary";
+                let statusText = "종료됨";
+
+                switch (seminar.status) {
+                case "접수중":
+                    statusClass = "bg-primary";
+                    statusText = "접수중";
+                    break;
+                case "세미나 진행중":
+                    statusClass = "bg-success";
+                    statusText = "세미나 진행중";
+                    break;
+                }
+
+                const imageSrc = seminar.image?.trim() !== "" ? seminar.image : "/images/default-seminar.png";
+                const datas = formatDateTimes(seminar.recruit_start_date, seminar.recruit_end_date);
+                const startDatas = formatDateTime(seminar.start_date, seminar.end_date);
+
+                const card = document.createElement("div");
+                card.className = "col";
+                card.innerHTML = `
+                <div class="card shadow rounded-2 border-0 mx-4 overflow-hidden my-4"
+                    style="cursor: pointer; min-height:450px;"
+                    onclick="location.href='/internship/seminar/student/seminarDetailStudent?id=${seminar.id}'">
+                    <div class="position-relative img-fluid rounded">
+                    <img src="${imageSrc}"
+                        onerror="this.onerror=null; this.src='/internship/manage/images/defaultImg.png';"
+                        class="w-100 img-fluid"
+                        style="height:160px; width:70%; object-fit: cover; object-position: center; border-bottom: 1px solid #eee;">
+                    </div>
+                    <span class="badge bg-light text-dark px-3 mb-2">
+                    카테고리 <i class="bi bi-chevron-right" style="font-size:12px;"></i>
+                    <span style="color:#A0522D;">${seminar.categoryName}</span>
+                    </span>
+                    <div class="card-body d-flex flex-column">
+                    <h5 class="fw-bold mb-1 fs-4">${seminar.title}</h5>
+                    <div class="text-muted small mb-1">
+                        <strong>시작시간</strong><br>
+                        <i class="bi bi-clock"></i> <span class="text-dark fw-semibold">${startDatas}</span>
+                    </div>
+                    <div class="text-muted small mb-2">
+                        <strong>접수기간</strong><br>
+                        <span style="color:#0d6efd;">${datas}</span>
+                    </div>
+                    <div class="mt-auto text-end">
+                        <span style="float:left"><i class="bi bi-person"></i> ${seminar.manager_name}</span>
+                        <span class="badge ${statusClass} px-3 rounded-3">${statusText}</span>
+                    </div>
+                    </div>
+                </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+        // 페이징 렌더
+        function renderPagination(current, total) {
+            const container = document.getElementById("paginationArea");
+            container.innerHTML = "";
+            const ul = document.createElement("ul");
+            ul.className = "pagination d-flex justify-content-center";
+
+            const add = (page, label, disabled, active) => {
+                const li = document.createElement("li");
+                li.className = `page-item ${disabled ? "disabled" : ""} ${active ? "active" : ""}`;
+                li.innerHTML = `<a class="page-link" href="#">${label}</a>`;
+                if (!disabled && !active) {
+                li.addEventListener("click", (e) => {
+                    e.preventDefault();
+                    applyFilter(page);
+                });
+                }
+                ul.appendChild(li);
+            };
+
+            add(current - 1, "«", current === 1, false);
+            for (let i = 1; i <= total; i++) {
+                add(i, i, false, i === current);
+            }
+            add(current + 1, "»", current === total, false);
+            container.appendChild(ul);
+            }
+
+        // 카테고리 드롭다운 렌더
+        function renderCategoryOptions(categoryList) {
+            const select = document.getElementById("categorySelect");
+            if (select.options.length > 1) return; // 이미 렌더링된 경우 중복 방지
+            select.innerHTML = `<option value="">전체 카테고리</option>`;
+            categoryList.forEach(c => {
+                const opt = document.createElement("option");
+                opt.value = c.categoryName;
+                opt.textContent = c.categoryName;
+                select.appendChild(opt);
+            });
+        }
+
         document.addEventListener("DOMContentLoaded", () => {
             console.log("로드실행");
-            renderSeminarList();
+            loadSeminarList(1);
         })
         window.addEventListener("load", () => {
              setTimeout(() => {

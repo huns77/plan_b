@@ -18,4 +18,5 @@ public class AdminConsultListDto {
     private LocalDateTime counselTime;
     private String typeName;
     private String counselState;
+    private LocalDate createdAt;
 }
