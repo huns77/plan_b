@@ -11,6 +11,7 @@ import org.springframework.web.multipart.MultipartFile;
 import com.choongang.univ.barrierfree.linku.dto.LinkuArticleDto;
 import com.choongang.univ.barrierfree.linku.dto.LinkuFileArticleDto;
 import com.choongang.univ.barrierfree.linku.service.LinkuServiceImpl;
+import com.choongang.univ.barrierfree.register.dto.BfRegisterDisabilityStudentDto;
 import com.choongang.univ.portal.dto.StudentDto;
 
 import jakarta.servlet.http.HttpSession;
@@ -23,7 +24,15 @@ public class WriteArticleController {
     private LinkuServiceImpl linkuService;
 
     @RequestMapping("linkuWriteArticlePage")
-    public String linkuWriteArticlePage(Model model) {
+    public String linkuWriteArticlePage(HttpSession session, Model model) {
+
+        BfRegisterDisabilityStudentDto studentDto = (BfRegisterDisabilityStudentDto) session
+            .getAttribute("bfRegisterDisabilityStudentDto");
+
+            if (studentDto == null) {
+                System.out.println("bfRegisterDisabilityStudentDto: " + studentDto);
+                return "redirect:/barrierFree";
+            }
         
         model.addAttribute("categoryList", linkuService.getAllCategories());
 
