@@ -1,0 +1,219 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.choongang.univ.residence.main.mapper.ResidenceApplicationMapper">
+    <insert id="createApplicationSchedule">
+        insert into residence_application_schedule(administrator_id, year, term, name,
+                                                   stay_start_date, stay_end_date,
+                                                   application_start_date, application_end_date,
+                                                   cancel_stay_start_date, cancel_stay_end_date,
+                                                   application_result_start_date, application_result_end_date,
+                                                   assignment_result_start_date, assignment_result_end_date)
+        values (#{administratorId}, #{year}, #{term}, #{name},
+                #{stayStartDate}, #{stayEndDate},
+                #{applicationStartDate}, #{applicationEndDate},
+                #{cancelStayStartDate}, #{cancelStayEndDate},
+                #{applicationResultStartDate}, #{applicationResultEndDate},
+                #{assignmentResultStartDate}, #{assignmentResultEndDate})
+    </insert>
+
+    <select id="findAllApplicationSchedule">
+        select *
+        from residence_application_schedule
+        limit #{index}, #{limit}
+    </select>
+
+    <select id="findAllApplicationScheduleDistinctYear">
+        select distinct year
+        from residence_application_schedule
+    </select>
+
+    <delete id="deleteApplicationScheduleById">
+        delete
+        from residence_application_schedule
+        where id = #{id}
+    </delete>
+
+    <insert id="createRoomRecruit">
+        insert into residence_room_recruit (room_type_id, application_schedule_id, capacity, gender, fee)
+        values (#{roomTypeId}, #{applicationScheduleId}, #{capacity}, #{gender}, #{fee});
+    </insert>
+
+    <select id="findAllRoomRecruits">
+        select rrr.*,
+               ras.name as applicationScheduleName,
+               concat(rrt.capacity, '인실 (', rrt.gender, ')') as roomTypeName
+        from residence_room_recruit rrr
+             inner join residence_application_schedule ras on rrr.application_schedule_id = ras.id
+             inner join residence_room_type rrt on rrr.room_type_id = rrt.id
+        order by rrr.id
+    </select>
+
+    <delete id="deleteRoomRecruitById">
+        delete
+        from residence_room_recruit
+        where id = #{id}
+    </delete>
+
+    <select id="findAllApplications">
+        select
+        ra.id,
+        ras.year,
+        ras.term,
+        ras.name,
+        concat(rrt.capacity, '인실 (', rrt.gender, ')') as roomTypeName,
+        ra.application_status as applicationStatus,
+        ra.application_passed as applicationPassed,
+        ra.gpa,
+        ra.gpa_score as gpaScore,
+        ra.distance,
+        ra.distance_score as distanceScore,
+        ra.created_at as createdAt
+        from residence_application ra
+        inner join residence_room_recruit rrr on ra.room_recruit_id = rrr.id
+        inner join residence_room_type rrt on rrr.room_type_id = rrt.id
+        inner join residence_application_schedule ras on rrr.application_schedule_id = ras.id
+        <where>
+            <if test="year != 0">
+                and ras.year = #{year}
+            </if>
+            <if test="term != null and term != ''">
+                and ras.term = #{term}
+            </if>
+            <if test="scheduleId != 0">
+                and ras.id = #{scheduleId}
+            </if>
+            <if test="roomTypeId != 0">
+                and rrr.room_type_id = #{roomTypeId}
+            </if>
+            <if test="applicationStatus != null and applicationStatus != ''">
+                and ra.application_status = #{applicationStatus}
+            </if>
+        </where>
+        order by ra.id
+        limit #{index}, #{limit}
+    </select>
+
+    <select id="findApplicationById">
+        select s.name,
+               s.student_no as studentNo,
+               (select name from department where id = s.major) as majorName,
+               (select name from department where id = s.sub_major) as subMajorName,
+               s.grade,
+               s.birth,
+               s.gender,
+               s.email,
+               s.phone,
+               ra.address,
+               ra.requirement
+        from residence_application ra
+             inner join student s on ra.student_id = s.id
+        where ra.id = #{id};
+    </select>
+
+    <select id="findApplicationIdByApplicationCancelId">
+        select application_id
+        from residence_application_cancel
+        where id = #{applicationCancelId}
+    </select>
+
+    <update id="updateApplication">
+        update residence_application
+        <set>
+            <if test="roomRecruitId != 0">
+                room_recruit_id = #{roomRecruitId},
+            </if>
+            <if test="address != null">
+                address = #{address},
+            </if>
+            <if test="requirement != null">
+                requirement = #{requirement},
+            </if>
+            <if test="applicationStatus != null and applicationStatus != ''">
+                application_status = #{applicationStatus},
+            </if>
+            <if test="applicationPassed != null and applicationPassed != ''">
+                application_passed = #{applicationPassed},
+            </if>
+            <if test="gpa != 0">
+                gpa = #{gpa},
+            </if>
+            <if test="gpaScore != 0">
+                gpa_score = #{gpaScore},
+            </if>
+            <if test="distance != 0">
+                distance = #{distance},
+            </if>
+            <if test="distanceScore != 0">
+                distance_score = #{distanceScore},
+            </if>
+        </set>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteApplicationById">
+        delete
+        from residence_application
+        where id = #{id}
+    </delete>
+    
+    <!-- 한 방 쿼 리 -->
+    <resultMap id="roomAssignmentMap" type="map">
+        <id property="roomAssignmentId" column="roomAssignmentId"/>
+        <result property="studentName" column="studentName"/>
+        <result property="studentNo" column="studentNo"/>
+        <result property="studentGender" column="studentGender"/>
+    </resultMap>
+
+    <resultMap id="roomMapWithAssignments" type="map">
+        <id property="id" column="id"/>
+        <result property="buildingName" column="buildingName"/>
+        <result property="number" column="number"/>
+        <result property="capacity" column="capacity"/>
+        <result property="gender" column="gender"/>
+
+        <collection property="assignments" resultMap="roomAssignmentMap" ofType="map"
+                    javaType="java.util.ArrayList">
+        </collection>
+    </resultMap>
+
+    <select id="findAllRoomByApplicationScheduleIdAndRoomTypeId" resultMap="roomMapWithAssignments">
+        select rr.id,
+               (select name from residence_building where id = rr.building_id) as buildingName,
+               rr.number,
+               rrt.capacity,
+               rrt.gender,
+               rra.id as roomAssignmentId,
+               s.name as studentName,
+               s.student_no as studentNo,
+               s.gender as studentGender
+        from residence_room_recruit rrr
+             inner join residence_room_type rrt on rrr.room_type_id = rrt.id
+             inner join residence_room rr on rr.room_type_id = rrt.id
+             left join residence_room_assignment rra on rra.room_id = rr.id
+            and rra.application_id in (select ra.id
+                                       from residence_application ra
+                                       where ra.room_recruit_id = rrr.id)
+             left join residence_application ra on rra.application_id = ra.id
+             left join student s on ra.student_id = s.id
+        where rrr.application_schedule_id = #{applicationScheduleId}
+          and rrr.room_type_id = #{roomTypeId}
+        order by rr.building_id, rr.number
+    </select>
+
+    <!-- 방 모집에 해당하는 입사신청 -->
+    <select id="findAllRoomRecruitApplicationByApplicationScheduleIdAndRoomTypeId">
+        select ra.id,
+               s.name as studentName,
+               s.student_no as studentNo,
+               s.gender,
+               (select count(*) from residence_room_assignment where application_id = ra.id) > 0 as isAssigned
+        from student s
+             inner join residence_application ra on s.id = ra.student_id
+             inner join residence_room_recruit rrr on rrr.id = ra.room_recruit_id
+        where ra.application_passed = '합격'
+          and rrr.application_schedule_id = #{applicationScheduleId}
+          and rrr.room_type_id = #{roomTypeId}
+    </select>
+
+</mapper>

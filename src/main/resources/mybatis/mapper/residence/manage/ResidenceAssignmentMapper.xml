@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.choongang.univ.residence.main.mapper.ResidenceAssignmentMapper">
+    <insert id="createRoomAssignment">
+        insert into residence_room_assignment(room_id, application_id)
+        values (#{roomId}, #{applicationId})
+    </insert>
+
+    <select id="countAllRoomAssignments">
+        select count(*)
+        from residence_room_assignment rra
+        inner join residence_application ra on rra.application_id = ra.id
+        inner join student s on ra.student_id = s.id
+        inner join residence_room_recruit rrr on ra.room_recruit_id = rrr.id
+        inner join residence_application_schedule ras on rrr.application_schedule_id = ras.id
+        inner join residence_room_type rrt on rrr.room_type_id = rrt.id
+        inner join residence_room rr on rra.room_id = rr.id
+        inner join residence_building rb on rr.building_id = rb.id
+        <where>
+            <if test="studentName != null and studentName != ''">
+                and s.name like concat('%', #{studentName}, '%')
+            </if>
+            <if test="studentGender != null and studentGender != ''">
+                and s.gender = #{studentGender}
+            </if>
+            <if test="studentBirth != null">
+                and date_format(s.birth, '%Y%m%d') like concat('%', #{studentBirth}, '%')
+            </if>
+            <if test="studentPhone != null and studentPhone != ''">
+                and s.phone like concat('%', #{studentPhone}, '%')
+            </if>
+            <if test="scheduleYear != null">
+                and ras.year = #{scheduleYear}
+            </if>
+            <if test="scheduleTerm != null and scheduleTerm != ''">
+                and ras.term = #{scheduleTerm}
+            </if>
+            <if test="scheduleId != null">
+                and ras.id = #{scheduleId}
+            </if>
+            <if test="buildingId != null">
+                and rb.id = ${buildingId}
+            </if>
+            <if test="roomTypeId != null">
+                and rrt.id = #{roomTypeId}
+            </if>
+        </where>
+    </select>
+
+    <select id="findAllRoomAssignments">
+        select
+        rra.id,
+        s.name as studentName,
+        s.gender as studentGender,
+        s.birth as studentBirth,
+        s.phone as studentPhone,
+        ras.year as scheduleYear,
+        ras.term as scheduleTerm,
+        ras.name as scheduleName,
+        rb.name as buildingName,
+        rr.number as roomNumber,
+        concat(rrt.capacity, '인실 (', rrt.gender, ')') as roomTypeName,
+        rra.check_in as checkIn,
+        rra.check_out as checkOut,
+        rra.created_at as createdAt
+        from residence_room_assignment rra
+        inner join residence_application ra on rra.application_id = ra.id
+        inner join student s on ra.student_id = s.id
+        inner join residence_room_recruit rrr on ra.room_recruit_id = rrr.id
+        inner join residence_application_schedule ras on rrr.application_schedule_id = ras.id
+        inner join residence_room_type rrt on rrr.room_type_id = rrt.id
+        inner join residence_room rr on rra.room_id = rr.id
+        inner join residence_building rb on rr.building_id = rb.id
+        <where>
+            <if test="studentName != null and studentName != ''">
+                and s.name like concat('%', #{studentName}, '%')
+            </if>
+            <if test="studentGender != null and studentGender != ''">
+                and s.gender = #{studentGender}
+            </if>
+            <if test="studentBirth != null">
+                and date_format(s.birth, '%Y%m%d') like concat('%', #{studentBirth}, '%')
+            </if>
+            <if test="studentPhone != null and studentPhone != ''">
+                and s.phone like concat('%', #{studentPhone}, '%')
+            </if>
+            <if test="scheduleYear != null">
+                and ras.year = #{scheduleYear}
+            </if>
+            <if test="scheduleTerm != null and scheduleTerm != ''">
+                and ras.term = #{scheduleTerm}
+            </if>
+            <if test="scheduleId != null">
+                and ras.id = #{scheduleId}
+            </if>
+            <if test="buildingId != null">
+                and rb.id = ${buildingId}
+            </if>
+            <if test="roomTypeId != null">
+                and rrt.id = #{roomTypeId}
+            </if>
+        </where>
+        order by ra.id
+        limit #{index}, #{limit}
+    </select>
+
+    <!-- 입사취소나 기숙사비 미납시 방배정 취소 + 납부 내역도 제거 -->
+    <delete id="deleteRoomAssignment">
+        delete
+        from residence_room_assignment
+        where application_id = #{applicationId}
+    </delete>
+
+    <!-- 납부 시점에 기숙사생 삽입 -->
+    <!-- 중복된 학생 id가 있을 시 최신 방 배정 정보로 업데이트 -->
+    <insert id="createResidenceStudent">
+        insert into residence_student(student_id, room_assignment_id)
+        select ra.student_id, rra.id
+        from residence_payment_history rph
+             inner join residence_application ra on rph.application_id = ra.id
+             inner join residence_room_assignment rra on rra.application_id = ra.id
+        where rph.id = #{paymentHistoryId}
+        on duplicate key update room_assignment_id = values(room_assignment_id)
+    </insert>
+</mapper>
