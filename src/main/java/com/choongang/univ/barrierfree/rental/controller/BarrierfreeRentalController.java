@@ -163,4 +163,15 @@ public class BarrierfreeRentalController {
         return "redirect:/barrierFree/myRental";
     }
 
+    @RequestMapping("/testUI")
+    public String showTestUI() {
+        return "barrierFree/rental/testUI";
+    }
+
+        @RequestMapping("/testUI2")
+    public String showTestUI2() {
+        return "barrierFree/rental/testUI2";
+    }
+
+
 }
