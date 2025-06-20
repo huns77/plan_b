@@ -3,149 +3,163 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
-            integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link href="https://cdn.jsdelivr.net/npm/spoqa-han-sans@2.1.2/css/SpoqaHanSansNeo.css" rel="stylesheet">
     <link rel="stylesheet" th:href="@{/job/public/css/job.css}" />
-
-    <title>취창업센터</title>
-
+    <title>    <title>\u취창업센터</title>
     <style>
-        /* 다른 센터랑 위화감 들어서 폰트 부분은 일단 주석 처리 */
-        /* body {
-            font-family: 'Spoqa Han Sans Neo', 'sans-serif';
-        } */
-
-
-
+        body {
+            background-color: #fdfcfa;
+            font-family: 'Spoqa Han Sans Neo', sans-serif;
+        }
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+        .card-title {
+            font-weight: bold;
+        }
+        .idea-card {
+            border-radius: 16px;
+            border: 1px solid #ddd;
+            overflow: hidden;
+            background: white;
+        }
+        .idea-img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            border-bottom: 1px solid #eee;
+        }
+        .category-box, .notice-box {
+            border: 1px solid #ddd;
+            border-radius: 12px;
+            padding: 1rem;
+            background-color: white;
+        }
+        .emoji-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
     </style>
 </head>
 <body>
-    <!-- 이거는 학생 액터쪽 기본 코드 -->
     <div class="container-fluid d-flex flex-column min-vh-100" style="padding:0;">
-
         <!-- Topbar -->
         <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
 
-        <!-- Body -->
+        <!-- Main Body -->
         <div class="row mx-auto" style="width: 1440px;">
-
-            <!-- 사이드바 , col-2 -->
+            <!-- Sidebar -->
             <div th:replace="~{job/common/jobStudentSideBar::jobStudentSideBar}"></div>
+
+            <!-- Content Area -->
             <div class="col">
-              <div class="container py-5">
-                <!-- 1. 상단 타이틀 + 등록 버튼 -->
-                <nav class="navbar navbar-expand-lg navbar-light bg-light mb-4">
-                  <div class="container-fluid">
-                    <a class="navbar-brand" href="#">캠퍼스랩</a>
-                    <div class="collapse navbar-collapse">
-                      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-                        <li class="nav-item">
-                          <a class="nav-link" href="/job/idea/ideaListPage">아이디어 목록</a>
-                        </li>
-                        <li class="nav-item">
-                          <a class="nav-link" href="/job/idea/itemInsertPage">아이디어 등록</a>
-                        </li>
-                      </ul>
+                <div class="row py-4">
+                    <div class="col-8"></div>
+                    <!-- 상단 버튼 -->
+                    <div class="col py-4">
+                      <div class="row d-flex justify-content-end mb-3">
+                        <div class="col text-end">
+                            <a href="/job/idea/ideaInsertPage" class="btn btn-primary me-2">✍️ 아이디어 등록</a>
+                        </div>
+                        <div class="col">
+                            <a href="/job/idea/ideaListPage" class="btn btn-outline-secondary">📋 전체 아이디어 보기</a>
+                        </div>
+                      </div>
                     </div>
-                  </div>
-                </nav>
-              
-                <!-- 2. 주요 메뉴 (카드 스타일로 2열 구성) -->
-                <div class="row g-4">
-                  <div class="col-md-6">
-                    <a href="/idea/popular" class="text-decoration-none text-dark">
-                      <div class="card shadow-sm h-100">
-                        <div class="card-body">
-                          <h5 class="card-title">🔥 인기 아이디어 보기</h5>
-                          <p class="card-text">좋아요 순으로 BEST 3를 확인해보세요!</p>
-                        </div>
+                    <!-- 모집 중인 아이디어 -->
+                    <div class="row mb-5">
+                      <div class="col-10 emoji-title">🔥 모집 중인 아이디어</div>
+                      <div class="col-2 d-flex justify-content-end mt-3">
+                        <a href="/job/idea/ideaListPage" class="btn btn-outline-primary btn-sm">더보기</a>
                       </div>
-                    </a>
-                  </div>
-                  <div class="col-md-6">
-                    <a href="/idea/openSoon" class="text-decoration-none text-dark">
-                      <div class="card shadow-sm h-100">
-                        <div class="card-body">
-                          <h5 class="card-title">⏳ 오픈 예정 아이디어</h5>
-                          <p class="card-text">곧 시작할 아이디어를 미리 살펴보세요.</p>
+                        <div class="row row-cols-1 row-cols-md-4 g-3 mt-2">
+                            <div class="col" th:each="idea, iterStat : ${activeIdeaList}" th:if="${iterStat.index < 4}">
+                                <div class="idea-card">
+                                    <img th:src="${idea.mainImageUrl} ?: '/img/default.png'" class="idea-img" alt="대표 이미지">
+                                            <h6 th:text="${idea.title}">아이디어 제목</h6>
+                                                <small class="text-muted" th:text="${idea.ideaPurpose}">간단 설명</small>
+                                                <div class="text-end text-primary mt-2"
+                                                th:if="${idea.dDay != null}"
+                                                th:text="'D-' + ${idea.dDay}">D-7</div>
+                                        </div>
+                            </div>
                         </div>
-                      </div>
-                    </a>
-                  </div>
-                  <div class="col-md-6">
-                    <a href="/idea/myIdeas" class="text-decoration-none text-dark">
-                      <div class="card shadow-sm h-100">
-                        <div class="card-body">
-                          <h5 class="card-title">📝 내가 등록한 아이디어</h5>
-                          <p class="card-text">내가 직접 등록한 아이디어 목록입니다.</p>
-                        </div>
-                      </div>
-                    </a>
-                  </div>
-                  <div class="col-md-6">
-                    <a href="/idea/participated" class="text-decoration-none text-dark">
-                      <div class="card shadow-sm h-100">
-                        <div class="card-body">
-                          <h5 class="card-title">🎯 내가 참여한 아이디어</h5>
-                          <p class="card-text">내가 후원하거나 참여한 활동들입니다.</p>
-                        </div>
-                      </div>
-                    </a>
-                  </div>
-                  <div class="col-md-6">
-                    <a href="/idea/liked" class="text-decoration-none text-dark">
-                      <div class="card shadow-sm h-100">
-                        <div class="card-body">
-                          <h5 class="card-title">💖 좋아요 누른 아이디어</h5>
-                          <p class="card-text">관심 있는 아이디어들을 모아보세요.</p>
-                        </div>
-                      </div>
-                    </a>
-                  </div>
-                  <div class="col-md-6">
-                    <a href="/idea/notice" class="text-decoration-none text-dark">
-                      <div class="card shadow-sm h-100">
-                        <div class="card-body">
-                          <h5 class="card-title">📢 공지사항</h5>
-                          <p class="card-text">중요한 안내 및 이벤트를 확인하세요.</p>
-                        </div>
-                      </div>
-                    </a>
-                  </div>
+                    </div>
                 </div>
-              
-                <!-- 3. 검색창 (간단한 placeholder용) -->
-                <div class="row mt-5">
-                  <div class="col">
-                    <form action="/idea/search" method="get">
-                      <div class="input-group">
-                        <input type="text" class="form-control" placeholder="아이디어 제목 또는 키워드 검색" name="keyword">
-                        <button class="btn btn-outline-secondary" type="submit">검색</button>
-                      </div>
-                    </form>
-                  </div>
+                    <!-- 인기 & 오픈 예정 -->
+                    <div class="row mb-5">
+                        <div class="col-md-6">
+                            <div class="emoji-title">🏆 인기 아이디어</div>
+                            <div class="row row-cols-1 row-cols-md-2 g-3 mt-2">
+                                <div class="col" th:each="idea : ${popularIdeaList}">
+                                    <div class="idea-card">
+                                        <img th:src="@{${idea.mainImageUrl}}" class="idea-img" alt="이미지">
+                                        <div class="p-3">
+                                            <h6 th:text="${idea.title}">인기 제목</h6>
+                                            <small><i class="bi bi-heart-fill text-danger"></i> <span th:text="${idea.likeCount}">27</span></small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="emoji-title">⏳ 오픈 예정 아이디어</div>
+                            <div class="row row-cols-1 row-cols-md-2 g-3 mt-2">
+                                <div class="col" th:each="idea : ${upcomingIdeaList}">
+                                    <div class="idea-card">
+                                        <img th:src="@{${idea.mainImageUrl}}" class="idea-img" alt="예정 이미지">
+                                        <div class="p-3">
+                                            <h6 th:text="${idea.title}">예정 제목</h6>
+                                            <small>Start date: <span th:text="${idea.startDate}">2025-07-01</span></small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 카테고리 & 공지사항 -->
+                    <div class="row g-4 mb-5">
+                        <div class="col-md-6">
+                            <div class="emoji-title">🔍 카테고리별 탐색</div>
+                            <div class="category-box mt-2">
+                                <ul class="mb-0" th:each="category : ${categoryItemDto}">
+                                    <li th:text="${category.categoryName}">카테고리</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="emoji-title">📢 최근 공지사항</div>
+                            <div class="notice-box mt-2">
+                                <ul class="mb-0 list-unstyled" th:each="notice : ${noticeList}">
+                                    <li class="d-flex justify-content-between">
+                                        <span th:text="${notice.title}">공지제목</span>
+                                        <small th:text="${#temporals.format(notice.createdAt, 'yyyy-MM-dd')}">날짜</small>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                </div> 
+                <div class="row">
+                    <div class="col">
+                        안녕ㅇㄹㅎㅁㅇㄹㅎ
+                    </div>
                 </div>
-              </div>
-          <!--하단 div-->
-          </div>
-      </div>
-            </div>
-
-
-        </div>
-
+            </div> <!-- /.col -->
+        </div> <!-- /.row -->
 
         <!-- Footer -->
         <div th:replace="~{common/studentFooter::studentFooter}"></div>
     </div>
 
-
-
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
-            integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
-            crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
-

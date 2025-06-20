@@ -19,10 +19,18 @@ public class NoticeController {
     private LinkuServiceImpl linkuService;
 
     @RequestMapping("noticePage")
-    public String noticePage(Model model) {
+    public String noticePage(@RequestParam(name = "sort", defaultValue = "recent") 
+    String sort, Model model) {
 
-    List<LinkuNoticeDto> noticeList = linkuService.getAllLinkuNotices();
-    model.addAttribute("notice", noticeList);
+        List<LinkuNoticeDto> noticeList;
+        if ("oldest".equals(sort)) {
+            noticeList = linkuService.findAllLinkuNoticesAsc();
+        } else {
+            noticeList = linkuService.getAllLinkuNotices();
+        }
+
+        model.addAttribute("notice", noticeList);
+        model.addAttribute("sort", sort);
 
         return "barrierFree/linku/noticePage";
     }

@@ -35,6 +35,7 @@ create table hosp_pt
     comment    varchar(200),
     is_enter   boolean,
     is_er      boolean,
+    is_cancel  boolean default false,
     temp       double,
     created_at datetime default now()
 );
@@ -78,6 +79,7 @@ create table hosp_rx
     dx_id      int,
     comment    varchar(100),
     expiry     int,
+    is_print   boolean default false,
     created_at datetime default now()
 );
 
@@ -220,6 +222,20 @@ create table hosp_payment
     method     varchar(20),
     created_at datetime default now()
 );
+
+drop table if exists hosp_dx_img;
+
+create table hosp_dx_img
+(
+    id         int primary key auto_increment,
+    dx_id      int,
+    path       varchar(100),
+    name       varchar(100),
+    created_at datetime default now()
+);
+
+
+
 
 
 

@@ -10,5 +10,6 @@ public class HospRxDto {
     private int dxId;
     private String comment;
     private int expiry;
+    private boolean isPrint;
     private LocalDateTime createdAt;
 }

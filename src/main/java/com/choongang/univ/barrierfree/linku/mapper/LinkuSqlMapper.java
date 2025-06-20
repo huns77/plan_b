@@ -31,7 +31,9 @@ public interface LinkuSqlMapper {
     List<LinkuCategoryDto> selectAllCategory();
 
     // 글조회(오름차순)
-    public List<LinkuArticleDto> findAll();
+    public List<LinkuArticleDto> findAll(
+        @Param("searchOption") String searchOption,
+        @Param("searchWord") String searchWord);
 
     // 글조회(내림차순)
     public List<LinkuArticleDto> findAllAsc();
@@ -91,10 +93,10 @@ public interface LinkuSqlMapper {
     public List<LinkuArticleDto> findTop3PopularArticlesByLikes();
 
     // 전체 게시글 수 구하기
-    public int getTotalArticleCount();
+    public int getTotalArticleCount(@Param("searchOption") String searchOption,@Param("searchWord") String searchWord);
 
     // 페이징 처리된 게시글 목록 가져오기
-    public List<LinkuArticleDto> findArticlesByPaging(@Param("offset") int offset, @Param("limit") int limit);
+    public List<LinkuArticleDto> findArticlesByPaging(@Param("offset") int offset, @Param("pageSize") int pageSize, @Param("searchOption") String searchOption, @Param("searchWord") String searchWord) ;
 
     // top3글 찾기
     List<LinkuArticleDto> findArticlesByPagingExcludingTop3();
@@ -107,6 +109,9 @@ public interface LinkuSqlMapper {
 
     // 공지사항 조회
     public LinkuNoticeDto findNoticeById(int id);
+
+    // 공지사항 목록 오름차순(가장 오래된 순)
+    public List<LinkuNoticeDto> findAllLinkuNoticesAsc();
 
     // 공지사항 조회수 증가
     public void increaseNoticeReadCount(int id);
@@ -130,10 +135,8 @@ public interface LinkuSqlMapper {
 
     public int getTotalLinkuPicturesCount();
 
-
-
-    
-
+    // 카테고리 id로 카테고리 정보 조회
+    public LinkuCategoryDto findCategoryById(int id);
 
 
 }

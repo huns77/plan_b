@@ -35,8 +35,28 @@
     </select>
 
     <select id="findAll" resultType="com.choongang.univ.barrierfree.linku.dto.LinkuArticleDto">
-        SELECT * FROM bf_linku_article
-        ORDER BY id DESC;
+        SELECT * 
+        FROM bf_linku_article fa
+        <where>
+            <if test="searchOption != null and searchWord != null">
+            <choose>
+                <when test="searchOption == 'title'">
+                AND fa.title LIKE concat('%', #{searchWord}, '%')
+                </when>
+                <when test="searchOption == 'content'">
+                AND fa.content LIKE concat('%', #{searchWord}, '%')
+                </when>
+                <when test="searchOption == 'nickname'">
+                AND EXISTS (
+                    SELECT 1 FROM bf_student_linku_nickname snn
+                    WHERE snn.ds_student_id = fa.linku_student_id
+                    AND snn.nickname LIKE concat('%', #{searchWord}, '%')
+                )
+                </when>
+            </choose>
+            </if>
+        </where>
+        ORDER BY fa.id DESC;
     </select>
 
     <select id="findAllAsc" resultType="com.choongang.univ.barrierfree.linku.dto.LinkuArticleDto">
@@ -163,14 +183,53 @@
 
     <!-- 전체 게시글 수 구하기 -->
     <select id="getTotalArticleCount" resultType="int">
-        SELECT COUNT(*) FROM bf_linku_article
+        SELECT COUNT(*)
+        FROM bf_linku_article
+        <where>
+            <if test="searchOption != null and searchWord != null">
+                <choose>
+                    <when test="searchOption == 'title'">
+                        AND title LIKE concat('%', #{searchWord}, '%')
+                    </when>
+                    <when test="searchOption == 'content'">
+                        AND content LIKE concat('%', #{searchWord}, '%')
+                    </when>
+                    <when test="searchOption == 'nickname'">
+                        AND EXISTS (
+                            SELECT 1 FROM bf_student_linku_nickname sn
+                            WHERE sn.ds_student_id = bf_linku_article.linku_student_id
+                            AND sn.nickname LIKE concat('%', #{searchWord}, '%')
+                        )
+                    </when>
+                </choose>
+            </if>
+        </where>
     </select>
 
     <!-- 페이징 처리된 게시글 목록 가져오기 -->
     <select id="findArticlesByPaging" parameterType="map" resultType="com.choongang.univ.barrierfree.linku.dto.LinkuArticleDto">
         SELECT * FROM bf_linku_article
+        <where>
+            <if test="searchOption != null and searchWord != null">
+                <choose>
+                    <when test="searchOption == 'title'">
+                        AND title LIKE concat('%', #{searchWord}, '%')
+                    </when>
+                    <when test="searchOption == 'content'">
+                        AND content LIKE concat('%', #{searchWord}, '%')
+                    </when>
+                    <when test="searchOption == 'nickname'">
+                        AND EXISTS (
+                            SELECT 1 FROM bf_student_linku_nickname sn
+                            WHERE sn.ds_student_id = bf_linku_article.linku_student_id
+                            AND sn.nickname LIKE concat('%', #{searchWord}, '%')
+                        )
+                    </when>
+                </choose>
+            </if>
+        </where>
         ORDER BY id DESC
-        LIMIT #{offset}, #{limit}
+        LIMIT #{offset}, #{pageSize}
     </select>
 
     <!--top3글 찾기-->
@@ -201,11 +260,19 @@
         SELECT * FROM bf_linku_notice WHERE id = #{id}
     </select>
 
+    <!-- 공지사항 조회수 증가 -->
     <update id="increaseNoticeReadCount">
         UPDATE bf_linku_notice
         SET read_count = read_count + 1 
         WHERE id = #{id}
     </update>
+
+    <!-- 공지사항 목록 오름차순 (oldest first) -->
+    <select id="findAllLinkuNoticesAsc" resultType="com.choongang.univ.barrierfree.linku.dto.LinkuNoticeDto">
+        SELECT * FROM bf_linku_notice 
+        ORDER BY created_at ASC
+    </select>
+
 
     <!-- 1) 카테고리별 페이징 + 정렬 -->
     <select id="findArticlesByCategoryPaging" resultType="com.choongang.univ.barrierfree.linku.dto.LinkuArticleDto">
@@ -276,39 +343,20 @@
 
     
     <select id="selectLinkuPicturesByPaging" resultType="com.choongang.univ.barrierfree.linku.dto.LinkuFileArticleDto">
-        SELECT * FROM bf_linku_file_article
+        SELECT *
+        FROM bf_linku_file_article
         ORDER BY id DESC
-        LIMIT #{pageSize} OFFSET #{offset}
+        LIMIT #{offset}, #{pageSize}
     </select>
 
     <select id="getTotalLinkuPicturesCount" resultType="int">
         SELECT COUNT(*) FROM bf_linku_file_article
     </select>
 
-    <!-- Title Search -->
-    <select id="searchArticlesByTitle" parameterType="string" resultType="com.choongang.univ.barrierfree.linku.dto.LinkuArticleDto">
-        SELECT *
-        FROM bf_linku_article
-        WHERE title LIKE CONCAT('%', #{title}, '%')
-        ORDER BY id DESC
-    </select>
-
-    <!-- Content Search -->
-    <select id="searchArticlesByContent" parameterType="string" resultType="com.choongang.univ.barrierfree.linku.dto.LinkuArticleDto">
-        SELECT *
-        FROM bf_linku_article
-        WHERE content LIKE CONCAT('%', #{content}, '%')
-        ORDER BY id DESC
-    </select>
-
-    <!-- Nickname Search -->
-    <select id="searchArticlesByNickname" parameterType="string" resultType="com.choongang.univ.barrierfree.linku.dto.LinkuArticleDto">
-        SELECT fa.*
-        FROM bf_linku_article fa
-        INNER JOIN bf_student_linku_nickname snn
-          ON snn.ds_student_id = fa.linku_student_id
-        WHERE snn.nickname LIKE CONCAT('%', #{nickname}, '%')
-        ORDER BY fa.id DESC
+    <!-- 카테고리 id로 카테고리 정보 조회 -->
+    <select id="findCategoryById" resultType="com.choongang.univ.barrierfree.linku.dto.LinkuCategoryDto">
+      SELECT * FROM bf_linku_category 
+      WHERE id = #{id}
     </select>
 
 
