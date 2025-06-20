@@ -56,4 +56,19 @@ public class RestJobCareerCompanyController {
         map.put("result", "success");
         return map;
     }
+
+    @RequestMapping("findCompanyAddress")
+    public Map<String, Object> findCompanyAddress (
+        @RequestParam("companyId") int companyId
+    ) {
+        Map<String, Object> map = new HashMap<>();
+        String companyOriginalAddress = jobCareerCompanyService.findCompanyAddress(companyId);
+        System.out.println("companyOriginalAddress 컨트 : " + companyOriginalAddress);
+
+        map.put("result", companyOriginalAddress);
+        return map;
+    }
+
+
+
 }

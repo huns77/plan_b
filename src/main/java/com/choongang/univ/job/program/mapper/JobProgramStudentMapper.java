@@ -6,7 +6,9 @@ import java.util.Map;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
+import com.choongang.univ.job.program.dto.JobProgramApplicationDto;
 import com.choongang.univ.job.program.dto.JobProgramApplyDto;
+import com.choongang.univ.job.program.dto.JobProgramReviewDto;
 import com.choongang.univ.job.program.dto.LoginStudentDto;
 
 @Mapper
@@ -54,7 +56,18 @@ public interface JobProgramStudentMapper {
     // 프로그램 정원 조회
     public int findRecruitLimitCount(@Param("programId") int programId);
 
-   
+   // 프로그램 신청 여부 확인 (count > 0 이면 신청한 것)
+    int countStudentApplication(@Param("programId") int programId,
+                             @Param("studentId") int studentId);
 
 
+
+
+    // 4. [학생] 프로그램 신청 내역
+    // 학생 프로그램 신청 내역 조회
+    public List<JobProgramApplicationDto> findAppliedProgramListByStudentId(int studentId);
+
+
+    // 리뷰 저장
+    public void registerReview(JobProgramReviewDto jobProgramReviewDto);
 }
