@@ -7,6 +7,42 @@ window.addEventListener("DOMContentLoaded", () => {
     showVisitedListBtnAction();
 });
 
+const renderModalPersonalChart = function (patient) {
+    fetch(`/api/hosp/exrelation/personalChart?stdId=${patient['stdId']}`)
+        .then(response => response.json())
+        .then(list => {
+
+            const modalTitleChartName = document.getElementById('modalTitleChartName');
+            modalTitleChartName.innerText = patient['name'];
+
+            const modalChartGender = document.getElementById('modalChartGender');
+            modalChartGender.innerText = patient['gender'] === 'F' ? '여성' : '남성';
+
+            const modalChartStdNo = document.getElementById('modalChartStdNo');
+            modalChartStdNo.innerText = patient['studentNo'];
+
+            const modalChartTemp = document.getElementById('modalChartTemp');
+            modalChartTemp.innerText = patient['temp'];
+
+            const modalChartComment = document.getElementById('modalChartComment');
+            modalChartComment.innerText = patient['comment'];
+
+            const modalChartIsEr = document.getElementById('modalChartIsEr');
+            modalChartIsEr.innerText = patient['er'] === true ? '응급' : '';
+
+            const colModalVisitHistoryListBox = document.getElementById('colModalVisitHistoryListBox');
+            colModalVisitHistoryListBox.innerHTML = '';
+            renderVisitHistory(list, colModalVisitHistoryListBox);
+
+            popupModalPersonalChart();
+        });
+};
+
+const popupModalPersonalChart = function () {
+    const modalEl = document.getElementById('modalPersonalChart');
+    const modalPersonalChart = bootstrap.Modal.getOrCreateInstance(modalEl, {});
+    modalPersonalChart.show();
+};
 
 const renderWaitingList = function () {
     fetch(`/api/hosp/exrelation/waitingAndTreatPTList`)
@@ -33,6 +69,9 @@ const renderWaitingList = function () {
 
                     const name = rowEachWaiting.querySelector('.colName');
                     name.innerText = patient['name'];
+                    name.onclick = () => {
+                        renderModalPersonalChart(patient);
+                    };
 
                     const gender = rowEachWaiting.querySelector('.colGender');
                     gender.innerText = patient['gender'] === 'M' ? '남' : '여';
@@ -140,6 +179,176 @@ const treatBtnAction = function (ptId, stdId) {
     // renderChart(stdId);
 };
 
+function renderVisitHistory(list, DOM) {
+    if (list.length > 0) {
+        const listCount = list.length;
+        let count = 1;
+
+        for (let history of list) {
+            if (count === 1) {
+                const rowChartVisitHistoryToday = document.querySelector("#template .rowChartVisitHistoryToday").cloneNode(true);
+
+                const spanChartVisitHistoryTodayDate = rowChartVisitHistoryToday.querySelector('.spanChartVisitHistoryTodayDate');
+                let today = new Date();
+
+                let year = today.getFullYear(); // 년도
+
+                let month = today.getMonth() + 1;  // 월
+                month = month < 10 ? '0' + month : month;
+
+                let date = today.getDate();  // 날짜
+                date = date < 10 ? '0' + date : date;
+
+                let day = today.getDay();  // 요일
+                const daysOfWeek = ['일', '월', '화', '수', '목', '금', '토'];
+                let dayName = daysOfWeek[day];
+
+                spanChartVisitHistoryTodayDate.innerText = year + '-' + month + '-' + date;
+
+                const spanChartVisitHistoryTodayDay = rowChartVisitHistoryToday.querySelector('.spanChartVisitHistoryTodayDay');
+                spanChartVisitHistoryTodayDay.innerText = "(" + dayName + " - 오늘)";
+
+                const spanChartVisitHistoryTodayDoc = rowChartVisitHistoryToday.querySelector('.spanChartVisitHistoryTodayDoc');
+                spanChartVisitHistoryTodayDoc.innerText = history['hospDocDto']['name'];
+
+                DOM.appendChild(rowChartVisitHistoryToday);
+
+                // const rowBorderBottomLine = document.querySelector('#template .rowBorderBottomLine').cloneNode(true);
+                // DOM.appendChild(rowBorderBottomLine);
+            } else {
+                const rowEachChartVisitHistory = document.querySelector('#template .rowEachChartVisitHistory').cloneNode(true);
+
+                const dateString = history['hospDxDetailDto']['createdAt'].substring(0, 10);
+
+                const spanChartVisitHistoryDate = rowEachChartVisitHistory.querySelector('.spanChartVisitHistoryDate');
+                spanChartVisitHistoryDate.innerText = dateString;
+
+                const spanChartVisitHistoryDay = rowEachChartVisitHistory.querySelector('.spanChartVisitHistoryDay');
+                spanChartVisitHistoryDay.innerText = formatRelativeDate(dateString);
+
+                const colChartHistoryChevron = rowEachChartVisitHistory.querySelector('.colChartHistoryChevron');
+                const chartHistoryChevron = rowEachChartVisitHistory.querySelector('.chartHistoryChevron');
+                const rowChartVisitHistoryDetail = rowEachChartVisitHistory.querySelector('.rowChartVisitHistoryDetail');
+                colChartHistoryChevron.onclick = () => {
+                    if (rowChartVisitHistoryDetail.className.includes('d-none')) {
+                        rowChartVisitHistoryDetail.classList.remove('d-none');
+
+                        chartHistoryChevron.classList.remove('bi-chevron-down');
+                        chartHistoryChevron.classList.add('bi-chevron-up');
+                    } else {
+                        rowChartVisitHistoryDetail.classList.add('d-none');
+
+                        chartHistoryChevron.classList.remove('bi-chevron-up');
+                        chartHistoryChevron.classList.add('bi-chevron-down');
+                    }
+                };
+
+                const spanChartVisitHistoryDoc = rowEachChartVisitHistory.querySelector('.spanChartVisitHistoryDoc');
+                spanChartVisitHistoryDoc.innerText = history['hospDocDto']['name'];
+
+                const colChartVisitHistoryDx = rowEachChartVisitHistory.querySelector('.colChartVisitHistoryDx');
+                colChartVisitHistoryDx.innerText = history['hospDxDetailDto']['dx'];
+
+
+                const colDxDetailBox = rowEachChartVisitHistory.querySelector('.colDxDetailBox');
+                colDxDetailBox.innerHTML = '';
+
+                // console.log(history['symptom']);
+
+                if (history['hospDxDetailDto']['symptom']) {
+                    appendDxDetail("증상 :", history['hospDxDetailDto']['symptom'], colDxDetailBox);
+                }
+                if (history['hospDxDetailDto']['history']) {
+                    appendDxDetail("병력/가족력 :", history['hospDxDetailDto']['history'], colDxDetailBox);
+                }
+                if (history['hospDxDetailDto']['treat_ex']) {
+                    appendDxDetail("치료경험 :", history['hospDxDetailDto']['treat_ex'], colDxDetailBox);
+                }
+                if (history['hospDxDetailDto']['medication']) {
+                    appendDxDetail("복용약 :", history['hospDxDetailDto']['medication'], colDxDetailBox);
+                }
+                if (history['hospDxDetailDto']['exam']) {
+                    appendDxDetail("진찰 :", history['hospDxDetailDto']['exam'], colDxDetailBox);
+                }
+                if (history['hospDxDetailDto']['judge']) {
+                    appendDxDetail("판단 :", history['hospDxDetailDto']['judge'], colDxDetailBox);
+                }
+                // if (history['hospDxDetailDto']['dx']) {
+                //     appendDxDetail("진단명 :", history['hospDxDetailDto']['dx'], colDxDetailBox);
+                // }
+                if (history['hospDxDetailDto']['follow_plan']) {
+                    appendDxDetail("관찰 계획 :", history['hospDxDetailDto']['follow_plan'], colDxDetailBox);
+                }
+                if (history['hospDxDetailDto']['guide']) {
+                    appendDxDetail("진료 방침 :", history['hospDxDetailDto']['guide'], colDxDetailBox);
+                }
+                if (history['hospDxDetailDto']['comment']) {
+                    appendDxDetail("기타 :", history['hospDxDetailDto']['comment'], colDxDetailBox);
+                }
+
+
+                const colRxMeDetailBox = rowEachChartVisitHistory.querySelector('.colRxMeDetailBox');
+                if (history['hospDxDetailDto']['hospRxDetailDto']['hospRxMeDetailDtoList'].length > 0) {
+                    for (let medList of history['hospDxDetailDto']['hospRxDetailDto']['hospRxMeDetailDtoList']) {
+                        const rowEachRxMe = document.querySelector('#template .rowEachRxMe').cloneNode(true);
+
+                        const colCertainRxMeName = rowEachRxMe.querySelector('.colCertainRxMeName');
+                        colCertainRxMeName.innerText = medList['hospMedicineDto']['name'];
+
+                        const colRxMeCount = rowEachRxMe.querySelector('.colRxMeCount');
+                        colRxMeCount.innerText = medList['count'];
+
+                        const colRxMeFreq = rowEachRxMe.querySelector('.colRxMeFreq');
+                        colRxMeFreq.innerText = medList['frequency'];
+
+                        const colRxMeDuration = rowEachRxMe.querySelector('.colRxMeDuration');
+                        colRxMeDuration.innerText = medList['duration'];
+
+                        colRxMeDetailBox.appendChild(rowEachRxMe);
+                    }
+                } else {
+                    const rowEachRxMe = document.querySelector('#template .rowEachRxMe').cloneNode(true);
+
+                    const colCertainRxMeName = rowEachRxMe.querySelector('.colCertainRxMeName');
+                    colCertainRxMeName.innerText = '처방한 약이 없습니다';
+                    colRxMeDetailBox.appendChild(rowEachRxMe);
+                }
+
+
+                const colDxDisDetailBox = rowEachChartVisitHistory.querySelector('.colDxDisDetailBox');
+                if (history['hospDxDetailDto']['hospDxDisDetailDtoList'].length > 0) {
+                    for (let disList of history['hospDxDetailDto']['hospDxDisDetailDtoList']) {
+                        const rowEachDxDis = document.querySelector('#template .rowEachDxDis').cloneNode(true);
+
+                        const colCertainDxDisName = rowEachDxDis.querySelector('.colCertainDxDisName');
+                        colCertainDxDisName.innerText = disList['hospDiseaseDto']['name'];
+
+                        colDxDisDetailBox.appendChild(rowEachDxDis);
+                    }
+                } else {
+                    const rowEachDxDis = document.querySelector('#template .rowEachDxDis').cloneNode(true);
+
+                    const colCertainDxDisName = rowEachDxDis.querySelector('.colCertainDxDisName');
+                    colCertainDxDisName.innerText = '진단 병명이 없습니다';
+                    colDxDisDetailBox.appendChild(rowEachDxDis);
+                }
+
+
+                DOM.appendChild(rowEachChartVisitHistory);
+            }
+
+
+            if (count < listCount) {
+                // console.log(count + '-' + listCount);
+                const rowBorderBottomLine = document.querySelector('#template .rowBorderBottomLine').cloneNode(true);
+                DOM.appendChild(rowBorderBottomLine);
+                count++;
+            }
+
+        }
+    }
+}
+
 const renderChart = function (patient) {
     // console.log(patient);
 
@@ -169,183 +378,11 @@ const renderChart = function (patient) {
             const colChartVisitHistoryListBox = document.getElementById('colChartVisitHistoryListBox');
             colChartVisitHistoryListBox.innerHTML = '';
 
-            if (list.length > 0) {
-                const listCount = list.length;
-                let count = 1;
-
-                for (let history of list) {
-                    if (count === 1) {
-                        const rowChartVisitHistoryToday = document.querySelector("#template .rowChartVisitHistoryToday").cloneNode(true);
-
-                        const spanChartVisitHistoryTodayDate = rowChartVisitHistoryToday.querySelector('.spanChartVisitHistoryTodayDate');
-                        let today = new Date();
-
-                        let year = today.getFullYear(); // 년도
-
-                        let month = today.getMonth() + 1;  // 월
-                        month = month < 10 ? '0' + month : month;
-
-                        let date = today.getDate();  // 날짜
-                        date = date < 10 ? '0' + date : date;
-
-                        let day = today.getDay();  // 요일
-                        const daysOfWeek = ['일', '월', '화', '수', '목', '금', '토'];
-                        let dayName = daysOfWeek[day];
-
-                        spanChartVisitHistoryTodayDate.innerText = year + '-' + month + '-' + date;
-
-                        const spanChartVisitHistoryTodayDay = rowChartVisitHistoryToday.querySelector('.spanChartVisitHistoryTodayDay');
-                        spanChartVisitHistoryTodayDay.innerText = "(" + dayName + " - 오늘)";
-
-                        const spanChartVisitHistoryTodayDoc = rowChartVisitHistoryToday.querySelector('.spanChartVisitHistoryTodayDoc');
-                        spanChartVisitHistoryTodayDoc.innerText = history['hospDocDto']['name'];
-
-                        colChartVisitHistoryListBox.appendChild(rowChartVisitHistoryToday);
-
-                        // const rowBorderBottomLine = document.querySelector('#template .rowBorderBottomLine').cloneNode(true);
-                        // colChartVisitHistoryListBox.appendChild(rowBorderBottomLine);
-                    } else {
-                        const rowEachChartVisitHistory = document.querySelector('#template .rowEachChartVisitHistory').cloneNode(true);
-
-                        const dateString = history['hospDxDetailDto']['createdAt'].substring(0, 10);
-
-                        const spanChartVisitHistoryDate = rowEachChartVisitHistory.querySelector('.spanChartVisitHistoryDate');
-                        spanChartVisitHistoryDate.innerText = dateString;
-
-                        const spanChartVisitHistoryDay = rowEachChartVisitHistory.querySelector('.spanChartVisitHistoryDay');
-                        spanChartVisitHistoryDay.innerText = formatRelativeDate(dateString);
-
-                        const colChartHistoryChevron = rowEachChartVisitHistory.querySelector('.colChartHistoryChevron');
-                        const chartHistoryChevron = rowEachChartVisitHistory.querySelector('.chartHistoryChevron');
-                        const rowChartVisitHistoryDetail = rowEachChartVisitHistory.querySelector('.rowChartVisitHistoryDetail');
-                        colChartHistoryChevron.onclick = () => {
-                            if (rowChartVisitHistoryDetail.className.includes('d-none')) {
-                                rowChartVisitHistoryDetail.classList.remove('d-none');
-
-                                chartHistoryChevron.classList.remove('bi-chevron-down');
-                                chartHistoryChevron.classList.add('bi-chevron-up');
-                            } else {
-                                rowChartVisitHistoryDetail.classList.add('d-none');
-
-                                chartHistoryChevron.classList.remove('bi-chevron-up');
-                                chartHistoryChevron.classList.add('bi-chevron-down');
-                            }
-                        };
-
-                        const spanChartVisitHistoryDoc = rowEachChartVisitHistory.querySelector('.spanChartVisitHistoryDoc');
-                        spanChartVisitHistoryDoc.innerText = history['hospDocDto']['name'];
-
-                        const colChartVisitHistoryDx = rowEachChartVisitHistory.querySelector('.colChartVisitHistoryDx');
-                        colChartVisitHistoryDx.innerText = history['hospDxDetailDto']['dx'];
-
-
-                        const colDxDetailBox = rowEachChartVisitHistory.querySelector('.colDxDetailBox');
-                        colDxDetailBox.innerHTML = '';
-
-                        // console.log(history['symptom']);
-
-                        if (history['hospDxDetailDto']['symptom']) {
-                            appendDxDetail("증상 :", history['hospDxDetailDto']['symptom'], colDxDetailBox);
-                        }
-                        if (history['hospDxDetailDto']['history']) {
-                            appendDxDetail("병력/가족력 :", history['hospDxDetailDto']['history'], colDxDetailBox);
-                        }
-                        if (history['hospDxDetailDto']['treat_ex']) {
-                            appendDxDetail("치료경험 :", history['hospDxDetailDto']['treat_ex'], colDxDetailBox);
-                        }
-                        if (history['hospDxDetailDto']['medication']) {
-                            appendDxDetail("복용약 :", history['hospDxDetailDto']['medication'], colDxDetailBox);
-                        }
-                        if (history['hospDxDetailDto']['exam']) {
-                            appendDxDetail("진찰 :", history['hospDxDetailDto']['exam'], colDxDetailBox);
-                        }
-                        if (history['hospDxDetailDto']['judge']) {
-                            appendDxDetail("판단 :", history['hospDxDetailDto']['judge'], colDxDetailBox);
-                        }
-                        // if (history['hospDxDetailDto']['dx']) {
-                        //     appendDxDetail("진단명 :", history['hospDxDetailDto']['dx'], colDxDetailBox);
-                        // }
-                        if (history['hospDxDetailDto']['follow_plan']) {
-                            appendDxDetail("관찰 계획 :", history['hospDxDetailDto']['follow_plan'], colDxDetailBox);
-                        }
-                        if (history['hospDxDetailDto']['guide']) {
-                            appendDxDetail("진료 방침 :", history['hospDxDetailDto']['guide'], colDxDetailBox);
-                        }
-                        if (history['hospDxDetailDto']['comment']) {
-                            appendDxDetail("기타 :", history['hospDxDetailDto']['comment'], colDxDetailBox);
-                        }
-
-
-                        const colRxMeDetailBox = rowEachChartVisitHistory.querySelector('.colRxMeDetailBox');
-                        if (history['hospDxDetailDto']['hospRxDetailDto']['hospRxMeDetailDtoList'].length > 0) {
-                            for (let medList of history['hospDxDetailDto']['hospRxDetailDto']['hospRxMeDetailDtoList']) {
-                                const rowEachRxMe = document.querySelector('#template .rowEachRxMe').cloneNode(true);
-
-                                const colCertainRxMeName = rowEachRxMe.querySelector('.colCertainRxMeName');
-                                colCertainRxMeName.innerText = medList['hospMedicineDto']['name'];
-
-                                const colRxMeCount = rowEachRxMe.querySelector('.colRxMeCount');
-                                colRxMeCount.innerText = medList['count'];
-
-                                const colRxMeFreq = rowEachRxMe.querySelector('.colRxMeFreq');
-                                colRxMeFreq.innerText = medList['frequency'];
-
-                                const colRxMeDuration = rowEachRxMe.querySelector('.colRxMeDuration');
-                                colRxMeDuration.innerText = medList['duration'];
-
-                                colRxMeDetailBox.appendChild(rowEachRxMe);
-                            }
-                        } else {
-                            const rowEachRxMe = document.querySelector('#template .rowEachRxMe').cloneNode(true);
-
-                            const colCertainRxMeName = rowEachRxMe.querySelector('.colCertainRxMeName');
-                            colCertainRxMeName.innerText = '처방한 약이 없습니다';
-                            colRxMeDetailBox.appendChild(rowEachRxMe);
-                        }
-
-
-                        const colDxDisDetailBox = rowEachChartVisitHistory.querySelector('.colDxDisDetailBox');
-                        if (history['hospDxDetailDto']['hospDxDisDetailDtoList'].length > 0) {
-                            for (let disList of history['hospDxDetailDto']['hospDxDisDetailDtoList']) {
-                                const rowEachDxDis = document.querySelector('#template .rowEachDxDis').cloneNode(true);
-
-                                const colCertainDxDisName = rowEachDxDis.querySelector('.colCertainDxDisName');
-                                colCertainDxDisName.innerText = disList['hospDiseaseDto']['name'];
-
-                                colDxDisDetailBox.appendChild(rowEachDxDis);
-                            }
-                        } else {
-                            const rowEachDxDis = document.querySelector('#template .rowEachDxDis').cloneNode(true);
-
-                            const colCertainDxDisName = rowEachDxDis.querySelector('.colCertainDxDisName');
-                            colCertainDxDisName.innerText = '진단 병명이 없습니다';
-                            colDxDisDetailBox.appendChild(rowEachDxDis);
-                        }
-
-
-
-
-
-                        colChartVisitHistoryListBox.appendChild(rowEachChartVisitHistory);
-                    }
-
-
-                    if (count < listCount) {
-                        // console.log(count + '-' + listCount);
-                        const rowBorderBottomLine = document.querySelector('#template .rowBorderBottomLine').cloneNode(true);
-                        colChartVisitHistoryListBox.appendChild(rowBorderBottomLine);
-                        count++;
-                    }
-
-                }
-            }
-
-
+            renderVisitHistory(list, colChartVisitHistoryListBox);
 
 
         });
 };
-
 
 
 // 진단 상세 항목을 추가하는 함수
@@ -460,6 +497,9 @@ const renderReservationList = function () {
             const colWaitingListBox = document.getElementById('colWaitingListBox');
             colWaitingListBox.innerHTML = '';
 
+            const colWaitingCount = document.getElementById('colWaitingCount');
+            colWaitingCount.innerText = list.length;
+
             if (list.length > 0) {
                 const listCount = list.length;
                 let count = 1;
@@ -537,6 +577,8 @@ const renderReservationList = function () {
 
             } else {
                 const rowEmptyWaiting = document.querySelector('#template .rowEmptyWaiting').cloneNode(true);
+                const colEmptyWaitingComment = rowEmptyWaiting.querySelector('.colEmptyWaitingComment');
+                colEmptyWaitingComment.innerText = "예약자 환자가 없습니다";
                 colWaitingListBox.appendChild(rowEmptyWaiting);
             }
 
@@ -564,10 +606,11 @@ const renderVisitedList = function () {
 
             // console.log(visitedList);
 
-
-
             const colWaitingListBox = document.getElementById('colWaitingListBox');
             colWaitingListBox.innerHTML = '';
+
+            const colWaitingCount = document.getElementById('colWaitingCount');
+            colWaitingCount.innerText = list.length;
 
             if (visitedList.length > 0) {
                 const listCount = visitedList.length;
@@ -646,6 +689,9 @@ const renderVisitedList = function () {
 
             } else {
                 const rowEmptyWaiting = document.querySelector('#template .rowEmptyWaiting').cloneNode(true);
+                const colEmptyWaitingComment = rowEmptyWaiting.querySelector('.colEmptyWaitingComment');
+                colEmptyWaitingComment.innerText = "방문한 환자가 없습니다";
+
                 colWaitingListBox.appendChild(rowEmptyWaiting);
             }
 
