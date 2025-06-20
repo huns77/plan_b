@@ -47,6 +47,7 @@ public interface IdeaMapper {
 
     public List<IdeaDto> selectPopularIdeaTop3();
     public List<IdeaDto> selectUpcomingIdeas();
+    // 화면에 진행준 아이디어 출력하기
     public List<IdeaDto> selectActiveIdeas();
     public List<AdminNoticeDto> selectRecentNoticeList();
 
@@ -59,5 +60,7 @@ public interface IdeaMapper {
     public int countIdeaLike(int ideaId);
     // 좋아요 눌렀는지 확인 (중복 방지용)
     public boolean isLikedIdea(LikeDto likeDto);
+
+    
 
 }
