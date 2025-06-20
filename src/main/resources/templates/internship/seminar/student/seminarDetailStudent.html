@@ -13,7 +13,6 @@
         html, body {
             height: 100%;
         }
-
         .container-fluid {
             /*min-height: 100vh;*/
             display: flex;
@@ -392,7 +391,6 @@
         crossorigin="anonymous"></script>
 <script>
         let seminarId = null;
-        let studentId = null;
 
         function applyButtons() {
 
@@ -454,7 +452,6 @@
             if (document.referrer && document.referrer !== window.location.href) {
                 window.location.href = document.referrer;
             } else {
-                // 만약 이전 페이지 정보가 없을 경우, 기본 경로로 이동 (예: 실습 목록 페이지)
                 window.location.href = "/internship/isp/exrelation/seminarListStudent";
             }
         });
@@ -470,13 +467,8 @@
                         return;
                     }
                     console.log(json);
-                    studentId = json.studentId;
                     const role = json.userRole;
-                    console.log(studentId);
-                    if(role === 'student')
-                    console.log(json.seminar);
                     const modeltitle = document.getElementById("modeltitle").textContent = `"${json.seminar.title}"`;
-                    console.log(modeltitle);
                     const title = document.getElementById("title").innerText = json.seminar.title;
                     console.log(title);
                     const category = document.getElementById("category").innerText = json.seminar.categoryName;
@@ -511,7 +503,6 @@
                     const diff = new Date(json.seminar.recruitEndDate) - today;  // 밀리초
                     const daysLeft = Math.ceil(diff / (1000 * 60 * 60 * 24));
                     const hasStarted = today >= seminarStartDate && today <= seminarEndDate;
-                    console.log(daysLeft);
                     const daysText = daysLeft > 0 ? `${daysLeft}일` : '마감됨';
                     if(hasStarted){
                             const applyButton = document.getElementById("applyButton");
@@ -535,7 +526,6 @@
                         applyButton.innerText = "신청하기";
                         applyButton.disabled = false;
                     }
-                    console.log(json.currentCount);
                     if(json.currentCount >= 1){
                         const applyButton = document.getElementById("applyButton");
                         applyButton.disabled = true;  // 클릭 안됨
@@ -556,56 +546,50 @@
                     document.getElementById("maxCount").innerText = json.seminar.capacity;
                     document.getElementById("currentCount").innerText = json.count;
                     
-                })
-                }
-                
-                function okButton(){
-                    
-                }
-                document.addEventListener("DOMContentLoaded", () => {
-                    renderDetailSeminar();
-
                     const applyButton = document.getElementById("applyButton");
                     const myModalEl = document.getElementById("myModal");
 
-                    const bsModal = new bootstrap.Modal(myModalEl);
+                    if (applyButton && myModalEl) {
+                        const bsModal = new bootstrap.Modal(myModalEl, {
+                            scroll: true
+                        });
 
-                    applyButton.addEventListener("click", () => {
-                        bsModal.show();
-                    });
+                        applyButton.addEventListener("click", () => {
+                            bsModal.show();
+                        });
 
-                    myModalEl.addEventListener("shown.bs.modal", () => {
-                        const myInput = document.getElementById("myInput");
-                        if (myInput) {
-                            myInput.focus();  // ← 괄호 필수
+                        const confirmBtn = document.getElementById("confirmApplyBtn");
+                        if(confirmBtn) {
+                            confirmBtn.addEventListener("click", () => {
+                                const urlParams = new URLSearchParams(window.location.search);
+                                const id = urlParams.get("id");
+
+                                fetch("/api/student/addSeminarStudent", {
+                                    method : 'POST',
+                                    headers : {"Content-Type" : "application/json"},
+                                    body : JSON.stringify({ seminarId : id })
+                                })
+                                .then(res => res.json())
+                                .then(json => {
+                                    if(json.result === "loginFail"){
+                                        alert("학생만 신청할 수 있습니다. 로그인해주세요.");
+                                        location.reload();
+                                    } else {
+                                        alert("신청 되었습니다.");
+                                        location.href="/internship/seminar/student/seminarApplicationStudent";
+                                    }
+                                });
+                            });
                         }
-                    });
+                    }
+                })
+                }
+                
+                document.addEventListener("DOMContentLoaded", async () => {
+                    renderDetailSeminar();
 
-                    const confirmBtn = document.getElementById("confirmApplyBtn");
-                    confirmBtn.addEventListener("click", () => {
-                    const urlParams = new URLSearchParams(window.location.search);
-                    const id = urlParams.get("id");
-                        fetch("/api/student/addSeminarStudent", {
-                            method : 'POST',
-                            headers : {"Content-Type" : "application/json"},
-                            body : JSON.stringify({studentId,seminarId : id})
-                        })
-                            .then(res => res.json())
-                            .then(json => {
-                                if(json.result === "loginFail"){
-                                    alert("학생만 신청할 수 있습니다. 로그인해주세요.");
-                                    location.reload();
-                                }
-                                else {
-                                    console.log(json);
-                                    alert("신청 되었습니다.");
-                                    location.href="/internship/seminar/student/seminarApplicationStudent";
-                                }
-                            })
-
-
-                    });
                 });
+
     </script>
             
 <div class="modal fade" id="myModal" tabindex="-1" aria-labelledby="myModalLabel" aria-hidden="true">
@@ -617,7 +601,7 @@
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
       </div>
 
-      <div class="modal-body">
+      <div class="modal-body modal-open-scrollbar-hidden-fix">
         <p class="fs-5"><span id="modeltitle"></span>세미나에 신청하시겠습니까?</p>
         <p style="font-size: 12px; color: red;">	<i class="bi bi-exclamation-triangle-fill"></i>신청 후 마감일 이전까지만 취소할 수 있습니다.</p>
       </div>

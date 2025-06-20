@@ -56,7 +56,7 @@ public class SeminarStudentRestController {
         Map<String,Object> map = new HashMap<>();
         map.put("seminars", seminarList);
         map.put("categoryList",categoryList);
-        map.put("currentpage",page);
+        map.put("currentPage",page);
         map.put("totalPages",(int)Math.ceil((double)totalCount / pageSize));
 
         return map;
@@ -102,8 +102,10 @@ public class SeminarStudentRestController {
             map.put("result","loginFail");
             return map;
         }
+        int studnetId = studentDto.getId();
         map.put("student", studentDto);
         dto.setStatus("신청완료");
+        dto.setStudentId(studnetId);
         System.out.println("id" + dto.getSeminarId() + "," + "status" + dto.getStatus());
         seminarListStudentService.addSeminarStudent(dto);
         return map;
