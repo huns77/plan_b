@@ -321,38 +321,93 @@
         values (#{applicationId})
     </insert>
 
-    <!-- 납부내역 조회 -->
-    <select id="findAllPaymentHistories">
-        select rph.id,
-        rph.paid,
-        ras.year,
-        ras.term,
-        ras.name as scheduleName,
-        s.name as studentName,
-        concat(rrt.capacity, '인실 (', rrt.gender, ')') as roomTypeName,
-        ra.created_at as applicationDate,
-        rph.paid_at as paidAt
+    <select id="countAllPaymentHistories">
+        select count(*)
         from residence_payment_history rph
         inner join residence_application ra on rph.application_id = ra.id
+        inner join student s on ra.student_id = s.id
         inner join residence_room_recruit rrr on ra.room_recruit_id = rrr.id
         inner join residence_application_schedule ras on rrr.application_schedule_id = ras.id
-        inner join student s on s.id = ra.student_id
-        inner join residence_room_type rrt on rrt.id = rrr.room_type_id
+        inner join residence_room_type rrt on rrr.room_type_id = rrt.id
         <where>
-            <if test="year != 0">
+            <if test="paid != null and paid != ''">
+                and rph.paid = #{paid}
+            </if>
+            <if test="year != null">
                 and ras.year = #{year}
             </if>
             <if test="term != null and term != ''">
                 and ras.term = #{term}
             </if>
-            <if test="scheduleId != 0">
+            <if test="roomTypeId != null">
+                and rrt.id = #{roomTypeId}
+            </if>
+            <if test="scheduleId != null">
                 and ras.id = #{scheduleId}
             </if>
-            <if test="roomTypeId != 0">
-                and rrr.room_type_id = #{roomTypeId}
+            <if test="studentName != null and studentName != ''">
+                and s.name like concat('%', #{studentName}, '%')
+            </if>
+            <if test="gender != null and gender != ''">
+                and s.gender = #{gender}
+            </if>
+            <if test="phone != null and phone != ''">
+                and s.phone like concat('%', #{phone}, '%')
+            </if>
+            <if test="birth != null and birth != ''">
+                and date_format(s.birth, '%Y%m%d') like concat('%', #{birth}, '%')
             </if>
         </where>
-        order by rph.id
+    </select>
+
+    <!-- 납부내역 조회 -->
+    <select id="findAllPaymentHistories">
+        select rph.id,
+        s.name as studentName,
+        s.gender,
+        s.birth,
+        s.phone,
+        concat(rrt.capacity, '인실 (', rrt.gender, ')') as roomTypeName,
+        rph.paid,
+        ras.year,
+        ras.term,
+        ras.name scheduleName,
+        rph.paid_at as paidAt
+        from residence_payment_history rph
+        inner join residence_application ra on rph.application_id = ra.id
+        inner join student s on ra.student_id = s.id
+        inner join residence_room_recruit rrr on ra.room_recruit_id = rrr.id
+        inner join residence_application_schedule ras on rrr.application_schedule_id = ras.id
+        inner join residence_room_type rrt on rrr.room_type_id = rrt.id
+        <where>
+            <if test="paid != null and paid != ''">
+                and rph.paid = #{paid}
+            </if>
+            <if test="year != null">
+                and ras.year = #{year}
+            </if>
+            <if test="term != null and term != ''">
+                and ras.term = #{term}
+            </if>
+            <if test="roomTypeId != null">
+                and rrt.id = #{roomTypeId}
+            </if>
+            <if test="scheduleId != null">
+                and ras.id = #{scheduleId}
+            </if>
+            <if test="studentName != null and studentName != ''">
+                and s.name like concat('%', #{studentName}, '%')
+            </if>
+            <if test="gender != null and gender != ''">
+                and s.gender = #{gender}
+            </if>
+            <if test="phone != null and phone != ''">
+                and s.phone like concat('%', #{phone}, '%')
+            </if>
+            <if test="birth != null and birth != ''">
+                and date_format(s.birth, '%Y%m%d') like concat('%', #{birth}, '%')
+            </if>
+        </where>
         limit #{index}, #{limit}
     </select>
 
@@ -469,9 +524,6 @@
             </if>
             <if test="birth != null and birth != ''">
                 and date_format(s.birth, '%Y%m%d') like concat('%', #{birth}, '%')
-            </if>
-            <if test="createdAt != null">
-                and rac.created_at = #{createdAt}
             </if>
         </where>
         limit #{index}, #{limit}

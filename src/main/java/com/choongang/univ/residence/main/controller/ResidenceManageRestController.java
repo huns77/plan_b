@@ -3,6 +3,7 @@ package com.choongang.univ.residence.main.controller;
 import com.choongang.univ.portal.dto.AdministrationDto;
 import com.choongang.univ.residence.main.dto.*;
 import com.choongang.univ.residence.main.dto.search.ResidenceApplicationCancelSearchDto;
+import com.choongang.univ.residence.main.dto.search.ResidencePaymentHistorySearchDto;
 import com.choongang.univ.residence.main.service.ResidenceManageServiceImpl;
 import jakarta.servlet.http.HttpSession;
 import lombok.extern.slf4j.Slf4j;
@@ -188,15 +189,16 @@ public class ResidenceManageRestController {
 
     @GetMapping("payments")
     public Map<String, Object> getPayments(
-            @RequestParam(value = "year", required = false, defaultValue = "0") int year,
-            @RequestParam(value = "term", required = false) String term,
-            @RequestParam(value = "scheduleId", required = false, defaultValue = "0") int scheduleId,
-            @RequestParam(value = "roomTypeId", required = false, defaultValue = "0") int roomTypeId,
+            @ModelAttribute ResidencePaymentHistorySearchDto request,
             @RequestParam(value = "page", required = false, defaultValue = "1") int page) {
 
-        List<Map<String, Object>> payments = manageService.getPayments(year, term, scheduleId, roomTypeId, page);
+        List<Map<String, Object>> payments = manageService.getPayments(request, page);
+        int totalPages = manageService.countPayments(request);
 
-        return Map.of("result", payments);
+        return Map.of("result", Map.of(
+                "items", payments,
+                "totalPages", Math.ceil(totalPages / 10.0)
+        ));
     }
 
     @PutMapping("payments")

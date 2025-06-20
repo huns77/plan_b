@@ -2,6 +2,7 @@ package com.choongang.univ.residence.main.mapper;
 
 import com.choongang.univ.residence.main.dto.*;
 import com.choongang.univ.residence.main.dto.search.ResidenceApplicationCancelSearchDto;
+import com.choongang.univ.residence.main.dto.search.ResidencePaymentHistorySearchDto;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
@@ -15,7 +16,7 @@ public interface ManageSqlMapper {
 
     public ResidenceArticleDto findArticleByCategoryId(int categoryId);
 
-    
+
     public void createBuildingImage();
 
     public void createRoom(ResidenceRoomDto room);
@@ -47,7 +48,7 @@ public interface ManageSqlMapper {
     public List<Map<String, Object>> findAllRoomRecruits();
 
     public int deleteRoomRecruitById(int id);
-    
+
     public void createArticle(ResidenceArticleDto residenceArticleDto);
 
     public void createApplication(ResidenceApplicationDto application);
@@ -93,13 +94,9 @@ public interface ManageSqlMapper {
 
     public void createPaymentHistory(int applicationId);
 
-    public List<Map<String, Object>> findAllPaymentHistories(
-            @Param("year") int year,
-            @Param("term") String term,
-            @Param("scheduleId") int scheduleId,
-            @Param("roomTypeId") int roomTypeId,
-            @Param("index") int index,
-            @Param("limit") int limit);
+    public int countAllPaymentHistories(ResidencePaymentHistorySearchDto searchDto);
+
+    public List<Map<String, Object>> findAllPaymentHistories(ResidencePaymentHistorySearchDto searchDto);
 
     public int updatePaymentHistory(ResidencePaymentHistoryDto paymentHistory);
 

@@ -2,6 +2,7 @@ package com.choongang.univ.residence.main.service;
 
 import com.choongang.univ.residence.main.dto.*;
 import com.choongang.univ.residence.main.dto.search.ResidenceApplicationCancelSearchDto;
+import com.choongang.univ.residence.main.dto.search.ResidencePaymentHistorySearchDto;
 import com.choongang.univ.residence.main.mapper.ManageSqlMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -151,8 +152,14 @@ public class ResidenceManageServiceImpl {
         return manageSqlMapper.findAllRoomAssignments(year, term, scheduleId, roomTypeId, (page - 1) * PAGE_COUNT, PAGE_COUNT);
     }
 
-    public List<Map<String, Object>> getPayments(int year, String term, int scheduleId, int roomTypeId, int page) {
-        return manageSqlMapper.findAllPaymentHistories(year, term, scheduleId, roomTypeId, (page - 1) * PAGE_COUNT, PAGE_COUNT);
+    public int countPayments(ResidencePaymentHistorySearchDto searchDto) {
+        return manageSqlMapper.countAllPaymentHistories(searchDto);
+    }
+
+    public List<Map<String, Object>> getPayments(ResidencePaymentHistorySearchDto searchDto, int page) {
+        searchDto.setIndex((page - 1) * PAGE_COUNT);
+        searchDto.setLimit(PAGE_COUNT);
+        return manageSqlMapper.findAllPaymentHistories(searchDto);
     }
 
     @Transactional
