@@ -33,11 +33,19 @@ public class ArticleController {
     private MemberAuthService memberAuthService;
 
     @RequestMapping("linkuMainBoardPage")
-    public String linkuMainBoardPage(Model model, 
+    public String linkuMainBoardPage(HttpSession session, Model model, 
         @RequestParam(value = "sort", required = false) String sort,
         @RequestParam(value = "page", required = false, defaultValue = "1") int page, 
         @RequestParam(value="searchOption", required=false) String searchOption,
         @RequestParam(value="searchWord", required=false) String searchWord) {
+
+            BfRegisterDisabilityStudentDto studentDto = (BfRegisterDisabilityStudentDto) session
+            .getAttribute("bfRegisterDisabilityStudentDto");
+
+            if (studentDto == null) {
+                System.out.println("bfRegisterDisabilityStudentDto: " + studentDto);
+                return "redirect:/barrierFree";
+            }
 
         int pageSize = 10; // 한 페이지에 보여줄 일반 게시글 수
         int totalCount = linkuService.getTotalArticleCount(searchOption, searchWord);       

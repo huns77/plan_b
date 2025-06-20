@@ -62,32 +62,43 @@
             const templateRow = document.querySelector("#template .trApplicationCancel");
             tbody.innerHTML = "";
 
-            cancelApplicationList.forEach(item => {
-                const tr = templateRow.cloneNode(true);
+            if (cancelApplicationList.length === 0) {
+                const tr = document.querySelector("#template .trNoData").cloneNode(true);
+                const colspan = templateRow.children.length;
 
-                tr.querySelector(".inputCheckbox").value = item.id;
-                tr.querySelector(".tdId").textContent = item.id;
-                tr.querySelector(".tdStatus").textContent = item.status;
-                switch (item.status) {
-                    case "승인":
-                        tr.querySelector(".tdStatus").classList.add("text-primary");
-                        break;
-                    case "대기":
-                        tr.querySelector(".tdStatus").classList.add("text-secondary");
-                        break;
-                }
-                tr.querySelector(".tdYear").textContent = item.year;
-                tr.querySelector(".tdTerm").textContent = item.term;
-                tr.querySelector(".tdScheduleName").textContent = item.scheduleName;
-                tr.querySelector(".tdStudentName").textContent = item.studentName;
-                tr.querySelector(".tdGender").textContent = item.gender;
-                tr.querySelector(".tdRoomTypeName").textContent = item.roomTypeName;
-                tr.querySelector(".tdPhone").textContent = item.phone;
-                tr.querySelector(".tdBirth").textContent = item.birth;
-                tr.querySelector(".tdCreatedAt").textContent = formatDate(item.createdAt);
+                tr.querySelector(".tdText").setAttribute("colspan", colspan);
+                tr.querySelector(".tdText").textContent = "데이터가 없습니다.";
 
                 tbody.appendChild(tr);
-            });
+            } else {
+                cancelApplicationList.forEach(item => {
+                    const tr = templateRow.cloneNode(true);
+
+                    tr.querySelector(".inputCheckbox").value = item.id;
+                    tr.querySelector(".tdId").textContent = item.id;
+                    tr.querySelector(".tdStatus").textContent = item.status;
+                    switch (item.status) {
+                        case "승인":
+                            tr.querySelector(".tdStatus").classList.add("text-primary");
+                            break;
+                        case "대기":
+                            tr.querySelector(".tdStatus").classList.add("text-secondary");
+                            break;
+                    }
+                    tr.querySelector(".tdYear").textContent = item.year;
+                    tr.querySelector(".tdTerm").textContent = item.term;
+                    tr.querySelector(".tdScheduleName").textContent = item.scheduleName;
+                    tr.querySelector(".tdStudentName").textContent = item.studentName;
+                    tr.querySelector(".tdGender").textContent = item.gender;
+                    tr.querySelector(".tdRoomTypeName").textContent = item.roomTypeName;
+                    tr.querySelector(".tdPhone").textContent = item.phone;
+                    tr.querySelector(".tdBirth").textContent = item.birth;
+                    tr.querySelector(".tdCreatedAt").textContent = formatDate(item.createdAt);
+
+                    tbody.appendChild(tr);
+                });
+
+            }
 
             updateCheckAllCheckboxState();
         }
@@ -391,6 +402,9 @@
                 <td class="tdPhone"></td>
                 <td class="tdBirth"></td>
                 <td class="tdCreatedAt"></td>
+            </tr>
+            <tr class="trNoData">
+                <td class="tdText text-center"></td>
             </tr>
         </table>
     </div>
