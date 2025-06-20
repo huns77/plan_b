@@ -283,7 +283,7 @@
                         </div>
                         <div class="row align-items-end">
                         <!-- 왼쪽 제목 -->
-                            <div class="col d-flex align-items-center ps-3 mt-5">
+                            <div class="col d-flex align-items-center ps-4 mt-5">
                                 <span style="display: inline-block; width: 4px; height: 32px; background-color: #0d6efd; margin-right: 10px;"></span>
                                 <span class="fs-2 fw-bold ">세미나 목록</span>
                             </div>
@@ -294,7 +294,7 @@
 
                                 </select>
                             </div>
-                            <div class="col-auto col-md-5 col-lg-4" style="margin-right:0.1rem;">
+                            <div class="col col-md-5 col-lg-4 pe-4">
                                 <div class="input-group">
                                     <input type="text" class="form-control" id="searchInput"
                                         placeholder="세미나 제목을 입력하세요" aria-label="Search">
@@ -304,14 +304,23 @@
                                 </div>
                             </div>
                         </div>
-                    </div>
                         
-                        <div class="row row-cols-1 row-cols-md-3 g-4 m-0" id="seminarCardList">
+                        <div class="d-flex flex-wrap gap-2 mt-5 mb-3 ps-4" id="statusFilter">
+                            <button class="btn btn-outline-dark active" data-status="전체">전체</button>
+                            <button class="btn btn-outline-success" data-status="접수중">접수중</button>
+                            <button class="btn btn-outline-primary" data-status="진행중">진행중</button>
+                            <button class="btn btn-outline-warning" data-status="접수마감">접수마감</button>
+                            <button class="btn btn-outline-secondary" data-status="종료됨">종료됨</button>
                         </div>
-                        <nav id="paginationArea"class="mt-4" >
-                        </nav>
-                   </div>
+                        <!-- 세미나 카드 리스트-->
+                        <div class="row row-cols-1 row-cols-md-3 g-4 m-0" id="seminarCardList"></div>
+
+
+                        <!-- 페이징 -->
+                        <nav id="paginationArea"class="mt-5" ></nav>
+                    </div>
                 </div>
+            </div>
                     
                     
                            
@@ -348,9 +357,29 @@
         integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
         crossorigin="anonymous"></script>
     <script>
+        let allSeminars = [];
         let currentPage = 1;
         let currentCategory = "";
         let currentKeyword = "";
+        let currentStatus = "";
+        function getSeminarStatus(seminar) {
+            const now = new Date();
+            now.setHours(0,0,0,0);
+
+            const recruitStart = new Date(seminar.recruit_start_date);
+            const recruitEnd = new Date(seminar.recruit_end_date);
+            const startDate = new Date(seminar.start_date);
+            const endDate = new Date(seminar.end_date);
+            endDate.setHours(0,0,0,0);
+            console.log(endDate);
+
+            if (now >= recruitStart && now <= recruitEnd) return "접수중";
+            if (now > recruitEnd && now < startDate) return "접수마감";
+            if (now >= startDate && now <= endDate) return "진행중";
+            if (now > endDate) return "종료됨";
+            return "미정";
+        }
+
         function formatDateTime(dateStr, endStr) {
             const date = new Date(dateStr);
             const end = new Date(endStr);
@@ -370,6 +399,7 @@
 
             return `${year}. ${month}. ${day} (${weekday}) ${startHour}:${startMin} ~ ${endHour}:${endMin}`;
         }
+
         function formatDateTimes(dateStr, endStr) {
             const start = new Date(dateStr);
             const end = new Date(endStr);
@@ -378,6 +408,7 @@
             const endFormatted = `${end.getFullYear()}년 ${end.getMonth() + 1}월 ${end.getDate()}일`;
             return `${startFormatted} ~ ${endFormatted}`;
         }
+
         // 필터 적용
         function applyFilter(page = 1) {
             if (isNaN(page) || page < 1) {
@@ -386,8 +417,12 @@
             currentPage = page;
             currentCategory = document.getElementById("categorySelect").value;
             currentKeyword = document.getElementById("searchInput").value;
+
+            const activeBtn = document.querySelector('#statusFilter .btn.active');
+            currentStatus = activeBtn ? activeBtn.dataset.status : "";
             loadSeminarList(page);
         }
+
         function loadSeminarList(page = 1) {
             const params = new URLSearchParams();
             params.append("page", page);
@@ -396,6 +431,9 @@
             }
             if (currentKeyword && currentKeyword !== "") {
             params.append("keyword", currentKeyword);
+            }
+            if (currentStatus && currentStatus !== "전체") {
+                params.append("status", currentStatus);
             }
             fetch(`/api/student/getSeminarList?${params}`)
                 .then(res => res.json())
@@ -416,22 +454,32 @@
         function renderSeminarList(list) {
             const container = document.getElementById("seminarCardList");
             container.innerHTML = "";
-
+            if(list.length === 0){
+                container.innerHTML = `<p class="text-muted text-center w-100">조건에 맞는 세미나가 없습니다.</p>`
+                return;
+            }
+            
             list.forEach(seminar => {
+                console.log(seminar)
+                const status = seminar.status;
+                if(currentStatus && currentStatus !== status && currentStatus !== "전체") return;
                 let statusClass = "bg-secondary";
                 let statusText = "종료됨";
 
-                switch (seminar.status) {
+                switch (status) {
                 case "접수중":
                     statusClass = "bg-success";
                     statusText = "접수중";
                     break;
-                case "세미나 진행중":
+                case "진행중":
                     statusClass = "bg-primary";
-                    statusText = "세미나 진행중";
+                    statusText = "진행중";
                     break;
+                case "접수마감":
+                    statusClass = "bg-warning";
+                    statusText = "접수마감";
                 }
-
+                console.log("🔍 필터중인 상태:", currentStatus, "| 세미나 상태:", status);
                 const imageSrc = seminar.image?.trim() !== "" ? seminar.image : "/images/default-seminar.png";
                 const datas = formatDateTimes(seminar.recruit_start_date, seminar.recruit_end_date);
                 const startDatas = formatDateTime(seminar.start_date, seminar.end_date);
@@ -439,7 +487,7 @@
                 const card = document.createElement("div");
                 card.className = "col";
                 card.innerHTML = `
-                <div class="card shadow rounded-2 border-0 mx-4 overflow-hidden my-4"
+                <div class="card shadow rounded-2 border-0 mx-4 overflow-hidden mb-3"
                     style="cursor: pointer; min-height:450px;"
                     onclick="location.href='/internship/seminar/student/seminarDetailStudent?id=${seminar.id}'">
                     <div class="position-relative img-fluid rounded">
@@ -516,6 +564,14 @@
         document.addEventListener("DOMContentLoaded", () => {
             console.log("로드실행");
             loadSeminarList(1);
+            document.querySelectorAll("#statusFilter button").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    document.querySelectorAll("#statusFilter button").forEach(b => b.classList.remove("active"));
+                    btn.classList.add("active");
+                    applyFilter(1);  // 새 필터로 목록 다시 로드
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                });
+            });
         })
         window.addEventListener("load", () => {
              setTimeout(() => {
