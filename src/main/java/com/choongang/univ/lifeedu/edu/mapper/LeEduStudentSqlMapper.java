@@ -68,6 +68,7 @@ public interface LeEduStudentSqlMapper {
     // 시험 id로 질문 정보 찾기
     public List<LeQuestionDto> findQuestionByExamId(int examId);
 
+    // 학생 id와 질문 id로 정보 확인
     public LeAnswerSubmissionDto findExamSubmissionByQuestionIdAndStudentId(
         @Param("studentId") int studentId, 
         @Param("questionId") int questionId
@@ -183,18 +184,24 @@ public interface LeEduStudentSqlMapper {
     );
 
     // 강의 설문했는지 확인
-    public List<LeLectureEvaluationAnswerDto> findLectureEvaluationCheck(
+    public int findLectureEvaluationAnswerCheck(
         @Param("studentId") int studentId,
         @Param("enrollmentId") int enrollmentId
     );
 
+    // 강의 설문 질문있는지 확인
+    public int findLectureEvaluationQuestionCheck(int enrollmentId);
+
     // 강의 출결 점수들 확인
-    public List<LeAttendenceDto> findLectureAttnedenceCheck(
-        @Param("studentId") int studentId,
-        @Param("enrollmentId") int enrollmentId
-    );
+    public List<LeAttendenceDto> findLectureAttnedenceCheck(int enrollmentId);
+
+    // 강의 출결 언제까지 했는지
+    public int findLectureAttendenceCount(int enrollmentId);
 
     // 강의 신청한 사람 수 확인
     public int findLectureAppliedCount(int lectureSectionId);
+
+    // 강의 시간 찾는 쿼리 - 수강 id로
+    public List<LeLectureTimeDto> findLectureTimeByEnrollmentId(int enrollmentId);
 
 }
