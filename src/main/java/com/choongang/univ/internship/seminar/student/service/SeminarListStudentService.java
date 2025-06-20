@@ -9,10 +9,13 @@ import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
+
+import com.choongang.univ.internship.isp.dto.InternshipExRelationDto;
 import com.choongang.univ.internship.seminar.dto.InternshipSeminarApplicationDto;
 import com.choongang.univ.internship.seminar.dto.InternshipSeminarDto;
 import com.choongang.univ.internship.seminar.dto.InternshipSeminarReviewDto;
 import com.choongang.univ.internship.seminar.student.mapper.SeminarStudentSqlMapper;
+import com.choongang.univ.portal.dto.ExRelationDto;
 
 @Service
 public class SeminarListStudentService {
@@ -81,5 +84,11 @@ public class SeminarListStudentService {
     }
     public void addReivewStudent(InternshipSeminarReviewDto internshipSeminarReviewDto){
         seminarStudentSqlMapper.addReivewStudent(internshipSeminarReviewDto);
+    }
+    public List<Map<String,Object>> selectSeminarListWithFilter(int offset, int limit, String category, String keyword){
+        return seminarStudentSqlMapper.selectSeminarListWithFilter(offset, limit, category, keyword);
+    }
+    public int countSeminarListWithFilter(String category, String keyword){
+        return seminarStudentSqlMapper.countSeminarListWithFilter(category, keyword);
     }
 }

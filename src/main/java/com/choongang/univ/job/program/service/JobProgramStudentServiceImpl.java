@@ -151,4 +151,10 @@ public class JobProgramStudentServiceImpl {
         return "ok";
     }
 
+    // 프로그램 신청 여부 체크
+    public boolean isStudentApplied(int programId, int studentId) {
+        int count = jobProgramStudentMapper.countStudentApplication(programId, studentId);
+        return count > 0;
+    }
+
 }

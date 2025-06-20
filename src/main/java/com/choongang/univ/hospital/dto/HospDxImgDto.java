@@ -7,7 +7,7 @@ import java.time.LocalDateTime;
 @Data
 public class HospDxImgDto {
     private int id;
-    private int dx_id;
+    private int dxId;
     private String path;
     private String name;
     private LocalDateTime createdAt;

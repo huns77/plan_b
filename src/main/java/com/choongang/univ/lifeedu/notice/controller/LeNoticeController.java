@@ -17,13 +17,13 @@ import com.choongang.univ.portal.dto.AdministrationDto;
 import jakarta.servlet.http.HttpSession;
 
 @Controller
-@RequestMapping("admin/lifeEduStudent")
+@RequestMapping("lifeEdu/admin")
 public class LeNoticeController {
 
     @Autowired
     private LeNoticeService leNoticeService;
 
-    @RequestMapping("adminNotice")
+    @RequestMapping("NoticeMainPage")
     public String mainPage(Model model) {
 
         List<Map<String, Object>> dataList = leNoticeService.getNoticeList();
@@ -37,7 +37,7 @@ public class LeNoticeController {
     @RequestMapping("writeNoticePage")
     public String writeNoticePage() {
         
-        return "exRelation/lifeEduStudent/admin/writeNoticePage";
+        return "lifeedu/notice/admin/writeNoticePage";
     }
 
 //     @RequestMapping("writeNoticeProcess")
