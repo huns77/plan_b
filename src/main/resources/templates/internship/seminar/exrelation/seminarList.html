@@ -172,11 +172,11 @@
                             </p>
                         </div>
                         <div class="col-auto p-0">
-                            <a href="/internship/seminar/exrelation/seminarRegister"
+                            <button onclick="addSeminar()"
                             class="btn fw-bold"
                             style="border-radius: 4px; background-color: #002453; color: white;">
                                 <i class="bi bi-plus-circle me-1"></i>  세미나 등록
-                            </a>
+                            </button>
                         </div>
                     </div>
 
@@ -248,18 +248,19 @@
             <div class="modal-body">
                 <div class="row g-4">
                     <!-- 왼쪽: 포스터 이미지 -->
-                    <div class="col-md-4 text-center">
+                    <div class="col-md-4 d-flex justify-content-center align-items-center px-5" style="height: 300px;">
                         <img id="modalImage" src="/internship/manage/images/defaultImg.png"
-                            class="img-fluid rounded shadow-sm border" alt="세미나 포스터"
+                            class="img-fluid rounded shadow-sm border"
+                            alt="세미나 포스터"
                             style="max-height: 300px; object-fit: cover;">
                     </div>
 
                     <!-- 오른쪽: 세부 정보 -->
-                    <div class="col-md-8">
-                        <p><h5 class="text-primary">제목</h5> <span id="modalTitle" class="fw-bold"></span></p>
-                        <p><h5 class="text-primary">모집 기간</h5> <span id="modalRecruitPeriod" class="fw-bold"></span></p>
-                        <p><h5 class="text-primary">진행 일정</h5> <span id="modalSchedule" class="fw-bold"></span></p>
-                        <p><h5 class="text-primary">담당자</h5> <span id="modalManager" class="fw-bold"></span></p>
+                    <div class="col-md-8 ">
+                        <p><h5 class="text-primary">세미나명</h5><i class="bi bi-easel me-2"></i> <span id="modalTitle" class="fw-bold"></span></p>
+                        <p><h5 class="text-primary">신청 기간</h5><i class="bi bi-calendar-check me-2"></i> <span id="modalRecruitPeriod" class="fw-bold"></span></p>
+                        <p><h5 class="text-primary">진행 일정</h5> <i class="bi bi-clock me-2"></i><span id="modalSchedule" class="fw-bold"></span></p>
+                        <p><h5 class="text-primary">담당자</h5><i class="bi bi-person-lines-fill me-2"></i> <span id="modalManager" class="fw-bold"></span></p>
                     </div>
                 </div>
                 <hr class="my-3">
@@ -293,6 +294,7 @@
 
             return `${month}/${day} (${weekday}) ${startTime} ~ ${endTime}`;
         }
+        
         function loadSeminarList() {
             fetch("/api/seminarExRelation/seminarList")
             .then(res => res.json())
@@ -302,7 +304,7 @@
 
                 data.forEach(seminar => {
                     const tr = document.createElement("tr");
-                    console.log(seminar.applicationCount);
+                    console.log(seminar);
                     // 세미나 일정 문자열 포맷
                     const formattedDateTime = formatSeminarDateTime(seminar.startDate, seminar.endDate);
                     let statusClass = "text-secondary"; // 기본
@@ -344,6 +346,20 @@
                 });
             });
         }
+        function addSeminar(){
+            fetch("/api/seminarExRelation/goToSeminarRegisterPage")
+                .then(res => res.json())
+                .then(json => {
+                    console.log(json);
+                    if(json.result === 'notAgency'){
+                        alert("기관정보 입력이 필요합니다! 기관정보 입력페이지로이동합니다.");
+                        location.href="/internship/isp/exrelation/registerInfoPage";
+                    }
+                    if(json.result === 'success'){
+                        location.href="/internship/seminar/exrelation/seminarRegister";
+                    }
+                })
+        }
         function updateSeminarInfo(id){
             sessionStorage.setItem("seminarId", id);
             location.href="/internship/seminar/exrelation/seminarUpdate";
@@ -364,7 +380,7 @@
                     document.getElementById("modalRecruitPeriod").textContent =
                     `${formatDate(seminar.recruitStartDate)} ~ ${formatDate(seminar.recruitEndDate)}`;
                     document.getElementById("modalSchedule").textContent =
-                    `${formatDate(seminar.startDate)} ~ ${formatDate(seminar.endDate)}`;
+                    `${formatDates(seminar.startDate,seminar.endDate)}`;
                     document.getElementById("modalManager").textContent =
                     `${seminar.managerName || "-"} / ${seminar.managerEmail || "-"}`;
                     document.getElementById("modalImage").src = seminar.image || "/internship/manage/images/defaultImg.png";
@@ -375,6 +391,22 @@
         function formatDate(str) {
             const date = new Date(str);
             return `${date.getFullYear()}-${(date.getMonth() + 1).toString().padStart(2, "0")}-${date.getDate().toString().padStart(2, "0")}`;
+        }
+        function formatDates(startDateStr, endDateStr) {
+            if (!startDateStr || !endDateStr) return "";
+
+            const start = new Date(startDateStr);
+            const weekdays = ["일", "월", "화", "수", "목", "금", "토"];
+            const weekday = weekdays[start.getDay()];
+
+            const year = start.getFullYear();
+            const month = String(start.getMonth() + 1).padStart(2, '0');
+            const day = String(start.getDate()).padStart(2, '0');
+
+            const startTime = startDateStr.split("T")[1]?.slice(0, 5);
+            const endTime = endDateStr.split("T")[1]?.slice(0, 5);
+
+            return `${year}년 ${month}/${day} (${weekday}) ${startTime} ~ ${endTime}`;
         }
         document.addEventListener("DOMContentLoaded", () => {
             loadSeminarList();

@@ -5,10 +5,10 @@ import com.choongang.univ.hospital.dto.*;
 import java.util.List;
 
 public interface HospExRelService {
-    List<HospPtDto> getWaitingPTList();
+//    List<HospPtDto> getWaitingPTList();
     List<HospPtWithStudentDto> getWaitingAndTreatHospPtStudentList();
 
-    List<HospPtWithStudentDto> getWaitingHospPtStudentList();
+//    List<HospPtWithStudentDto> getWaitingHospPtStudentList();
 
     List<HospPtDetailDto> getPersonalChart(int stdId);
 
@@ -21,4 +21,5 @@ public interface HospExRelService {
 
     void enteringPt(int ptId);
     void waitingPt(int ptId);
+    void printRx(HospRxDto hospRxDto);
 }

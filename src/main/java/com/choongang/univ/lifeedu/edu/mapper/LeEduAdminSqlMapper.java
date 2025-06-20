@@ -1,6 +1,7 @@
 package com.choongang.univ.lifeedu.edu.mapper;
 
 import java.util.List;
+import java.util.Map;
 
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -61,4 +62,11 @@ public interface LeEduAdminSqlMapper {
     public void updateLectureTime(LeLectureTimeDto leLectureTimeDto);
     public void deleteLectureTime(int id);
     
+    public List<Map<String, Object>> getUnpaidPayment();
+    public List<Map<String, Object>> getUnpaidDetailsByStudentId(int studentId);
+    public void updatePayment(int paymentId);
+
+    public List<Map<String, Object>> getRefundList();
+    public void updateRefund(int refundId);
+
 }

@@ -35,6 +35,23 @@ public interface IspStudentSqlMapper {
     public int getInternshipEvaluationByStudentIdAndRecruitId(@Param("studentId") int studentId, @Param("recruitId") int recruitId);
 
 
+    // //////////////////////////////////// 검색을 위해 ... /////////////////////////////////////////////
+
+    // 승인된 목록
+    public List<IspRecruitDto> getAllRecruitListForSearch(
+        @Param("searchOption") String searchOption, 
+        @Param("searchWord") String searchWord,
+        @Param("index") int index);
+
+
+    //  페이징
+    public int countArticle(
+        @Param("searchOption") String searchOption,
+        @Param("searchWord") String searchWord
+    );
+
+
+
 
     // ///////////////////////////////////// 학점 ///////////////////////////////////////////////
 

@@ -12,10 +12,14 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+
+import com.choongang.univ.internship.seminar.dto.InternshipCategoryDto;
 import com.choongang.univ.internship.seminar.dto.InternshipSeminarApplicationDto;
 import com.choongang.univ.internship.seminar.dto.InternshipSeminarDto;
 import com.choongang.univ.internship.seminar.dto.InternshipSeminarReviewDto;
+import com.choongang.univ.internship.seminar.exrelation.service.SeminarExRelationServiceImpl;
 import com.choongang.univ.internship.seminar.student.service.SeminarListStudentService;
+import com.choongang.univ.job.idea.dto.CategoryItemDto;
 import com.choongang.univ.portal.dto.StudentDto;
 
 import jakarta.servlet.http.HttpSession;
@@ -27,10 +31,35 @@ public class SeminarStudentRestController {
     @Autowired
     private SeminarListStudentService seminarListStudentService;
 
+    @Autowired
+    private SeminarExRelationServiceImpl seminarExRelationServiceImpl;
+
     @GetMapping("getSeminarList")
-    public List<Map<String, Object>> getSeminarList() {
-    List<Map<String, Object>> list = seminarListStudentService.getSeminarListWithCategory();
-        return list;
+    public Map<String,Object> getSeminarList(
+        @RequestParam(value = "page",defaultValue = "1")int page,
+        @RequestParam(value = "category",required = false)String category,
+        @RequestParam(value = "keyword",required = false)String keyword
+    ) {
+        if ("".equals(category)) category = null;
+        if ("".equals(keyword)) keyword = null;
+
+        int pageSize = 6;
+        int offset = (page - 1) * pageSize;
+        System.out.println("category = " + category);
+        System.out.println("keyword = " + keyword);
+        //세미나 리스트
+        List<Map<String, Object>> seminarList = seminarListStudentService.selectSeminarListWithFilter(offset, pageSize, category, keyword);
+        int totalCount = seminarListStudentService.countSeminarListWithFilter(category, keyword);
+        // 카테고리 리스트 
+        List<InternshipCategoryDto> categoryList = seminarExRelationServiceImpl.findCategory();
+
+        Map<String,Object> map = new HashMap<>();
+        map.put("seminars", seminarList);
+        map.put("categoryList",categoryList);
+        map.put("currentPage",page);
+        map.put("totalPages",(int)Math.ceil((double)totalCount / pageSize));
+
+        return map;
     }
 
     @GetMapping("getDetailSeminar")
@@ -73,8 +102,10 @@ public class SeminarStudentRestController {
             map.put("result","loginFail");
             return map;
         }
+        int studnetId = studentDto.getId();
         map.put("student", studentDto);
         dto.setStatus("신청완료");
+        dto.setStudentId(studnetId);
         System.out.println("id" + dto.getSeminarId() + "," + "status" + dto.getStatus());
         seminarListStudentService.addSeminarStudent(dto);
         return map;
