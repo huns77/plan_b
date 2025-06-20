@@ -1,33 +1,29 @@
 package com.choongang.univ.residence.main.controller;
 
 import com.choongang.univ.residence.main.dto.ResidenceApplicationScheduleDto;
-import com.choongang.univ.residence.main.dto.ResidenceArticleDto;
 import com.choongang.univ.residence.main.dto.ResidenceBuildingDto;
 import com.choongang.univ.residence.main.dto.ResidenceRoomTypeDto;
-import com.choongang.univ.residence.main.service.ResidenceManageServiceImpl;
-import com.choongang.univ.residence.main.service.ResidenceStudentServiceImpl;
+import com.choongang.univ.residence.main.service.ResidenceApplicationServiceImpl;
+import com.choongang.univ.residence.main.service.ResidenceFacilityServiceImpl;
 
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.List;
-import java.util.Map;
 
 @Slf4j
 @Controller
 @RequestMapping("admin/residence/manage")
 public class ResidenceManageController {
+    @Autowired
+    private ResidenceFacilityServiceImpl facilityService;
 
     @Autowired
-    private ResidenceManageServiceImpl manageService;
-
-    @Autowired
-    private ResidenceStudentServiceImpl studentService;
+    private ResidenceApplicationServiceImpl applicationService;
 
     @RequestMapping("")
     public String mainPage() {
@@ -44,8 +40,8 @@ public class ResidenceManageController {
             Model model,
             @RequestParam(value = "page", required = false, defaultValue = "1") int page) {
 
-        List<ResidenceBuildingDto> buildings = manageService.getBuildings(page);
-        List<ResidenceRoomTypeDto> roomTypes = manageService.getRoomTypes();
+        List<ResidenceBuildingDto> buildings = facilityService.getBuildings(page);
+        List<ResidenceRoomTypeDto> roomTypes = facilityService.getRoomTypes();
 
         model.addAttribute("buildings", buildings);
         model.addAttribute("roomTypes", roomTypes);
@@ -60,8 +56,8 @@ public class ResidenceManageController {
 
     @RequestMapping("/roomRecruits")
     public String roomRecruitPage(Model model) {
-        List<ResidenceApplicationScheduleDto> schedules = manageService.getApplicationSchedules(1);
-        List<ResidenceRoomTypeDto> roomTypes = manageService.getRoomTypes("M");
+        List<ResidenceApplicationScheduleDto> schedules = applicationService.getApplicationSchedules(1);
+        List<ResidenceRoomTypeDto> roomTypes = facilityService.getRoomTypes("M");
 
         model.addAttribute("schedules", schedules);
         model.addAttribute("roomTypes", roomTypes);
@@ -71,9 +67,9 @@ public class ResidenceManageController {
 
     @RequestMapping("/applications")
     public String applicationsPage(Model model) {
-        List<Integer> years = manageService.getApplicationScheduleYears();
-        List<ResidenceApplicationScheduleDto> schedules = manageService.getApplicationSchedules(1);
-        List<ResidenceRoomTypeDto> roomTypes = manageService.getRoomTypes();
+        List<Integer> years = applicationService.getApplicationScheduleYears();
+        List<ResidenceApplicationScheduleDto> schedules = applicationService.getApplicationSchedules(1);
+        List<ResidenceRoomTypeDto> roomTypes = facilityService.getRoomTypes();
 
         model.addAttribute("years", years);
         model.addAttribute("schedules", schedules);
@@ -84,9 +80,9 @@ public class ResidenceManageController {
 
     @RequestMapping("/admissions")
     public String admissionsPage(Model model) {
-        List<Integer> years = manageService.getApplicationScheduleYears();
-        List<ResidenceApplicationScheduleDto> schedules = manageService.getApplicationSchedules(1);
-        List<ResidenceRoomTypeDto> roomTypes = manageService.getRoomTypes();
+        List<Integer> years = applicationService.getApplicationScheduleYears();
+        List<ResidenceApplicationScheduleDto> schedules = applicationService.getApplicationSchedules(1);
+        List<ResidenceRoomTypeDto> roomTypes = facilityService.getRoomTypes();
 
         model.addAttribute("years", years);
         model.addAttribute("schedules", schedules);
@@ -97,8 +93,8 @@ public class ResidenceManageController {
 
     @RequestMapping("/roomAssignments")
     public String roomAssignmentsPage(Model model) {
-        List<ResidenceApplicationScheduleDto> schedules = manageService.getApplicationSchedules(1);
-        List<ResidenceRoomTypeDto> roomTypes = manageService.getRoomTypes();
+        List<ResidenceApplicationScheduleDto> schedules = applicationService.getApplicationSchedules(1);
+        List<ResidenceRoomTypeDto> roomTypes = facilityService.getRoomTypes();
 
         model.addAttribute("schedules", schedules);
         model.addAttribute("roomTypes", roomTypes);
@@ -108,9 +104,9 @@ public class ResidenceManageController {
 
     @RequestMapping("/roomAssignmentsStatus")
     public String roomAssignmentsStatusPage(Model model) {
-        List<Integer> years = manageService.getApplicationScheduleYears();
-        List<ResidenceApplicationScheduleDto> schedules = manageService.getApplicationSchedules(1);
-        List<ResidenceRoomTypeDto> roomTypes = manageService.getRoomTypes();
+        List<Integer> years = applicationService.getApplicationScheduleYears();
+        List<ResidenceApplicationScheduleDto> schedules = applicationService.getApplicationSchedules(1);
+        List<ResidenceRoomTypeDto> roomTypes = facilityService.getRoomTypes();
 
         model.addAttribute("years", years);
         model.addAttribute("schedules", schedules);
@@ -121,9 +117,9 @@ public class ResidenceManageController {
 
     @RequestMapping("/payments")
     public String paymentsPage(Model model) {
-        List<Integer> years = manageService.getApplicationScheduleYears();
-        List<ResidenceApplicationScheduleDto> schedules = manageService.getApplicationSchedules(1);
-        List<ResidenceRoomTypeDto> roomTypes = manageService.getRoomTypes();
+        List<Integer> years = applicationService.getApplicationScheduleYears();
+        List<ResidenceApplicationScheduleDto> schedules = applicationService.getApplicationSchedules(1);
+        List<ResidenceRoomTypeDto> roomTypes = facilityService.getRoomTypes();
 
         model.addAttribute("years", years);
         model.addAttribute("schedules", schedules);
@@ -134,9 +130,9 @@ public class ResidenceManageController {
 
     @RequestMapping("/applicationCancel")
     public String applicationCancelPage(Model model) {
-        List<Integer> years = manageService.getApplicationScheduleYears();
-        List<ResidenceApplicationScheduleDto> schedules = manageService.getApplicationSchedules(1);
-        List<ResidenceRoomTypeDto> roomTypes = manageService.getRoomTypes();
+        List<Integer> years = applicationService.getApplicationScheduleYears();
+        List<ResidenceApplicationScheduleDto> schedules = applicationService.getApplicationSchedules(1);
+        List<ResidenceRoomTypeDto> roomTypes = facilityService.getRoomTypes();
 
         model.addAttribute("years", years);
         model.addAttribute("schedules", schedules);
@@ -149,20 +145,4 @@ public class ResidenceManageController {
     public String spacePage() {
         return "residence/manage/spacePage";
     }
-
-    @RequestMapping("/articles")
-    public String articlesPage(Model model) {
-       
-        return "residence/manage/articlePage";
-    }
-    @RequestMapping("/writeArticleProcess")
-    public String writeArticleProcess(Model model, @RequestParam("id") int id, @ModelAttribute ResidenceArticleDto residenceArticleDto) {
-        Map<Integer, String> categoryMap = studentService.categoryMap;
-        residenceArticleDto.setCategoryId(id);
-        manageService.createArticle(residenceArticleDto);
-
-        model.addAttribute("categoryMap", categoryMap);
-        return "redirect:/admin/residence/manage/articles";
-    }
- 
 }   
