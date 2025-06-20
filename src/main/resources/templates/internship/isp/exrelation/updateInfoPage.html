@@ -142,30 +142,20 @@
                 // 01012345678 → 010-1234-5678
                 return phoneNumber.replace(/(\d{3})(\d{4})(\d{4})/, "$1-$2-$3");
             } else if (phoneNumber.length === 10) {
-                // 0111234567 → 011-123-4567
-                return phoneNumber.replace(/(\d{3})(\d{3,4})(\d{4})/, "$1-$2-$3");
+                if (phoneNumber.startsWith("02")) {
+                    // 서울번호 0212345678 → 02-1234-5678
+                    return phoneNumber.replace(/(\d{2})(\d{4})(\d{4})/, "$1-$2-$3");
+                } else {
+                    // 0311234567, 0701234567 등 → 031-123-4567 또는 070-1234-5678
+                    return phoneNumber.replace(/(\d{3})(\d{3,4})(\d{4})/, "$1-$2-$3");
+                }
+            } else if (phoneNumber.length === 8) {
+                // 대표번호 15881111 → 1588-1111
+                return phoneNumber.replace(/(\d{4})(\d{4})/, "$1-$2");
             } else {
-                return phoneNumber; // 길이가 안 맞으면 그대로 반환
+                return phoneNumber; // 그대로 반환
             }
         }
-
-        window.addEventListener("DOMContentLoaded", () => {
-            //하이픈
-            const input = document.getElementById("phoneInput");
-
-            input.addEventListener("input", function () {
-                let value = input.value.replace(/\D/g, "").slice(0, 11); // 숫자만, 11자리 제한
-                if (value.length >= 11) {
-                    input.value = value.replace(/(\d{3})(\d{4})(\d{4})/, "$1-$2-$3");
-                } else if (value.length >= 7) {
-                    input.value = value.replace(/(\d{3})(\d{3,4})/, "$1-$2");
-                } else if (value.length >= 4) {
-                    input.value = value.replace(/(\d{3})(\d{1,3})/, "$1-$2");
-                } else {
-                    input.value = value;
-                }
-            });
-        });
 
     </script>
 

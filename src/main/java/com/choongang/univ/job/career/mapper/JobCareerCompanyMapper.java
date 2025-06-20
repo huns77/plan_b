@@ -63,6 +63,8 @@ public interface JobCareerCompanyMapper {
     public void updateApplyIsReadById(int applicationId);
     // 지원결과 서류합격으로 변경
     public void updateApplyResulttNotPassById(int applicationId);
+    // 회사 주소 받아오기(페이지 자체 만들기 전에 지도 먼저 만들어서 따로 만드는 거)
+    public String findCompanyAddress(int companyId);
 
 
 }

@@ -168,7 +168,8 @@
             text-decoration: underline;
         }
 
-        .form-control:focus {
+        .form-control:focus,
+        .form-select:focus {
             box-shadow: none;
             text-shadow: none;
         }
@@ -369,13 +370,19 @@
 
                         <!-- 상단제목 -->
                         <form th:action="@{/internship/isp/student/internshipApplication}" method="get" class="row my-4">
-                            <div class="col-auto ms-2 align-items-end d-flex">
+                            <div class="col-auto align-items-end d-flex" style="padding-left: 0.6rem;">
                                 <span style="font-weight: bold; font-size: 1.25em;"><i class="bi bi-card-text"></i> 등록된 현장실습 모집 리스트</span>
                             </div>
                             <!-- 검색 -->
-                            <div class="col d-flex ms-5" style="border: #0d6efd 2px solid; border-radius: 15rem;">
+                            <div class="col d-flex ms-5 me-2" style="border: #0d6efd 2px solid; border-radius: 15rem;">
                                 <i class="bi bi-search ms-2" style="font-size: x-large; color: #0d6efd;"></i>
-                                <input name="searchWord" type="text" style="border: none" placeholder="검색할 내용을 입력하세요" class="w-100 me-3 form-control">
+                                <select name="searchOption" class="form-select" style="border: 0; width: 8rem;">
+                                    <option value="title" th:selected="${#strings.equals(param.searchOption, 'title')}">실습명</option>
+                                    <option value="description" th:selected="${#strings.equals(param.searchOption, 'description')}">내용</option>
+                                    <option value="exRelationName" th:selected="${#strings.equals(param.searchOption, 'exRelationName')}">기업명</option>
+                                </select>
+                                <input name="searchWord" type="text" style="border: none" placeholder="검색할 내용을 입력하세요" 
+                                class="w-100 me-3 form-control" th:value="${param.searchWord}">
                             </div>
 
                         </form>
@@ -397,13 +404,26 @@
                                     </thead>
                                     <tbody>
                                         <tr th:each="info, iterStat : ${information}">
-                                            <td th:text="${information.size() - iterStat.index}"></td>
-                                            <td th:text="${info[ispRecruitDto].title}"></td>
-                                            <td th:text="${info[ispRecruitDto].startDate}"></td>
-                                            <td th:text="${info[exRelationDto].exRelationName}"></td>
+                                            <!-- <td th:text="${information.size() - iterStat.index}"></td> -->
+                                            <td th:text="${info[ispRecruitDto].id}"></td>
+                                            <td>
+                                                <a th:href="|/internship/isp/student/detailInternshipInfo?id=${info[ispRecruitDto].id}|" style="text-decoration: none;">
+                                                    <span th:text="${info[ispRecruitDto].title}"></span>
+                                                </a>
+                                            </td>
+                                            <td>
+                                                <a th:href="|/internship/isp/student/detailInternshipInfo?id=${info[ispRecruitDto].id}|" style="text-decoration: none;">
+                                                    <span th:text="${info[ispRecruitDto].startDate}"></span>
+                                                </a>
+                                            </td>
+                                            <td>
+                                                <a th:href="|/internship/isp/student/detailInternshipInfo?id=${info[ispRecruitDto].id}|" style="text-decoration: none;">
+                                                    <span th:text="${info[exRelationDto].exRelationName}"></span>
+                                                </a>
+                                            </td>
                                             <td>
                                                 <a th:href="|/internship/isp/student/detailInternshipInfo?id=${info[ispRecruitDto].id}|">
-                                                    <button class="btn btn-primary btn-sm" style="border-radius: 0;">상세보기</button>
+                                                    <button class="btn btn-outline-primary btn-sm" style="border-radius: 0; border: 0;">상세보기</button>
                                                 </a>
                                             </td>
                                             <td>
@@ -418,22 +438,19 @@
                             <div class="col mt-5">
                                 <nav aria-label="페이지 네비게이션">
                                     <ul class="pagination justify-content-center my-4">
-                                        <li class="page-item disabled">
-                                            <a class="page-link" href="#" tabindex="-1" aria-disabled="true">
+                                        <li class="page-item">
+                                            <a class="page-link" th:href="|/internship/isp/student/internshipApplication?page=${startPage-1}|" tabindex="-1"
+                                            th:classappend="${startPage le 1} ? 'disabled'">
                                                 <i class="bi bi-chevron-double-left"></i>
                                             </a>
                                         </li>
-                                        <li class="page-item active" aria-current="page">
-                                            <a class="page-link" href="#">1</a>
+                                        <li class="page-item" aria-current="page" th:each="i : ${#numbers.sequence(startPage, endPage)}">
+                                            <a class="page-link" th:href="|/internship/isp/student/internshipApplication?page=${i}${searchQuery}|" th:text="${i}"
+                                            th:classappend="${currentPage == i} ? 'page-link active'"></a>
                                         </li>
                                         <li class="page-item">
-                                            <a class="page-link" href="#">2</a>
-                                        </li>
-                                        <li class="page-item">
-                                            <a class="page-link" href="#">3</a>
-                                        </li>
-                                        <li class="page-item">
-                                            <a class="page-link" href="#">
+                                            <a class="page-link" th:href="|/internship/isp/student/internshipApplication?page=${endPage+1}|"
+                                            th:classappend="${endPage ge lastPage} ? 'disabled'">
                                                 <i class="bi bi-chevron-double-right"></i>
                                             </a>
                                         </li>
