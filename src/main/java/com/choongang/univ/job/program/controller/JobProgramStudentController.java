@@ -65,11 +65,16 @@ public class JobProgramStudentController {
         return "job/program/student/showStudentProgramListPage";
     }
 
+
+
+
+
+
     // 2. [학생] 프로그램 상세 페이지 조회
     @RequestMapping("showStudentProgramDetailPage")
     public String showStudentProgramDetailPage(@RequestParam("programId") int programId, HttpSession session, Model model) {
 
-        
+        // 1. 프로그램 정보 조회
         Map<String, Object> program = jobProgramStudentService.getProgramDetailByProgramId(programId); // 프로그램 정보
         List<String> detailImages = jobProgramStudentService.getProgramDetailImagesByProgramId(programId); // 상세 이미지
 
@@ -82,7 +87,8 @@ public class JobProgramStudentController {
         // String departmentNames = program.get("departmentNames") != null ? program.get("departmentNames").toString() : "";
         // String gradeLevelNames = program.get("gradeLevels") != null ? program.get("gradeLevels").toString() : "";
 
-        // 시간 포맷 (오전/오후 h:mm)
+
+        // 2. 시간 포맷 처리 (오전/오후 h:mm)
         DateTimeFormatter timeFormatter = DateTimeFormatter.ofPattern("a h:mm", Locale.KOREA);
 
         try {
@@ -98,20 +104,32 @@ public class JobProgramStudentController {
             System.out.println("시간 포맷 오류: " + e.getMessage());
         }
 
+        
+        // 로그인 여부 체크
+        StudentDto loginUser = (StudentDto)session.getAttribute("studentLoginInfo");
+        model.addAttribute("loginUser", loginUser); // 로그인 안해도 페이지는 보임 단, 신청은 못함
+        
+        System.out.println("로그인 사용자 확인: " + loginUser);
+        
+        // 4. 프로그램 신청 여부 확인
+        boolean isAppliedToProgram = false;
+        if (loginUser != null) {
+            isAppliedToProgram = jobProgramStudentService.isStudentApplied(programId, loginUser.getId());
+            System.out.println("신청 여부: " + isAppliedToProgram);
+        }
+        
         // 뷰에 넘겨줄 것들
         model.addAttribute("program", program); // 프로그램 정보
         model.addAttribute("detailImages", detailImages); // 상세 이미지
         // model.addAttribute("departmentNames", departmentNames);
         // model.addAttribute("gradeLevelNames", gradeLevelNames);
+        model.addAttribute("isAppliedToProgram", isAppliedToProgram); // 프로그램 신청여부
 
-        // 로그인 여부 체크
-        StudentDto loginUser = (StudentDto)session.getAttribute("studentLoginInfo");
-            model.addAttribute("loginUser", loginUser); // 로그인 안해도 페이지는 보임 단, 신청은 못함
-
-            System.out.println("로그인 사용자 확인: " + loginUser);
 
         return "job/program/student/showStudentProgramDetailPage";
     }
+
+
 
 
 
@@ -138,4 +156,6 @@ public class JobProgramStudentController {
 
         return "redirect:/job/program/student/showStudentProgramDetailPage?programId=" + jobProgramApplyDto.getProgramId();
     }
+
+
 }
