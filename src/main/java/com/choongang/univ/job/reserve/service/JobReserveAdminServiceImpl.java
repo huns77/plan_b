@@ -107,14 +107,13 @@ public class JobReserveAdminServiceImpl {
         }
 
         @Transactional
-        public void deleteRoomWithCascade(int roomId) {
+        public int deleteRoomWithCascade(int roomId) {
             int updated = jobResereveAdminSqlMapper.softDeleteRoom(roomId);
             if (updated == 0) {
                 throw new RuntimeException("❌ 강의실이 존재하지 않거나 이미 삭제됨");
             }
-
-            int canceled = jobResereveAdminSqlMapper.cancelReservationsByRoomId(roomId);
-            System.out.println("✅ 취소된 예약 수: " + canceled);
+        
+            return jobResereveAdminSqlMapper.cancelReservationsByRoomId(roomId);
         }        
 
         /*  예약 관련  */

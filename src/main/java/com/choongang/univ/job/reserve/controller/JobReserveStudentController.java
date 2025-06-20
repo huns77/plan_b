@@ -14,6 +14,9 @@ import com.choongang.univ.job.reserve.dto.JobRoomDto;
 import com.choongang.univ.job.reserve.service.JobReserveAdminServiceImpl;
 import com.choongang.univ.job.reserve.service.JobReserveServiceImpl;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Controller
 @RequestMapping("job/reserve/student")
 public class JobReserveStudentController {
@@ -33,10 +36,19 @@ public class JobReserveStudentController {
         return "job/reserve/student/reserveMainPage";
     }
 
-    // 예약등록 페이지
+    // 예약등록 페이지    
     @RequestMapping("reservePage")
     public String reservePage(@RequestParam("roomId") int roomId,Model model){
         JobRoomDto jobRoomDto = jobReserveService.getRoomDtoService(roomId);
+        if (jobRoomDto == null) {
+            // 1. 로그 남기기
+            log.warn("❌ 존재하지 않는 roomId 요청: {}", roomId);
+            
+            // 2. 사용자에게 오류 페이지 or 안내 페이지로 리다이렉트
+            return "redirect:/job/reserve/err/noRoomPage"; // 혹은 에러페이지로
+        }
+
+
         int buildingId = jobRoomDto.getBuildingId();
         JobBuildingDto jobBuildingDto = jobReserveService.getBuildingDtoService(buildingId);
         int collegeId = jobBuildingDto.getCollegeId();
@@ -46,6 +58,8 @@ public class JobReserveStudentController {
         model.addAttribute("jobBuildingDto", jobBuildingDto);
         model.addAttribute("jobRoomDto", jobRoomDto);
         model.addAttribute("imgList", imgList);
+
+
 
         return "job/reserve/student/reservePage";
     }
