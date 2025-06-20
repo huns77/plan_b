@@ -10,6 +10,7 @@ import java.util.UUID;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.choongang.univ.job.reserve.dto.JobBuildingDto;
 import com.choongang.univ.job.reserve.dto.JobCollegeDto;
@@ -104,6 +105,17 @@ public class JobReserveAdminServiceImpl {
         public void updateRoomDtoService(JobRoomDto jobRoomDto){
             jobResereveAdminSqlMapper.updateRoomDto(jobRoomDto);
         }
+
+        @Transactional
+        public void deleteRoomWithCascade(int roomId) {
+            int updated = jobResereveAdminSqlMapper.softDeleteRoom(roomId);
+            if (updated == 0) {
+                throw new RuntimeException("❌ 강의실이 존재하지 않거나 이미 삭제됨");
+            }
+
+            int canceled = jobResereveAdminSqlMapper.cancelReservationsByRoomId(roomId);
+            System.out.println("✅ 취소된 예약 수: " + canceled);
+        }        
 
         /*  예약 관련  */
         

@@ -110,6 +110,9 @@ public interface LinkuSqlMapper {
     // 공지사항 조회
     public LinkuNoticeDto findNoticeById(int id);
 
+    // 공지사항 목록 오름차순(가장 오래된 순)
+    public List<LinkuNoticeDto> findAllLinkuNoticesAsc();
+
     // 공지사항 조회수 증가
     public void increaseNoticeReadCount(int id);
     
@@ -131,5 +134,9 @@ public interface LinkuSqlMapper {
     public List<LinkuFileArticleDto> selectLinkuPicturesByPaging(@Param("offset") int offset, @Param("pageSize") int pageSize);
 
     public int getTotalLinkuPicturesCount();
+
+    // 카테고리 id로 카테고리 정보 조회
+    public LinkuCategoryDto findCategoryById(int id);
+
 
 }
