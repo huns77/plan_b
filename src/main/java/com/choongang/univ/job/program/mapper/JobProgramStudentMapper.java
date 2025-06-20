@@ -59,4 +59,10 @@ public interface JobProgramStudentMapper {
                              @Param("studentId") int studentId);
 
 
+
+
+    // 4. [학생] 프로그램 신청 내역
+    // 학생 프로그램 신청 내역 조회
+    public List<Map<String, Object>> findAppliedProgramListByStudentId(@Param("studentId") int studentId);
+
 }

@@ -35,19 +35,24 @@ public class IspStudentController {
     // //////////////////////////////// 페이지 /////////////////////////////////////
 
     @RequestMapping("internshipApplication")
-    public String internshipApplication(HttpSession session, Model model){
+    public String internshipApplication(HttpSession session, Model model,
+        @RequestParam(value = "searchOption", required = false) String searchOption,
+        @RequestParam(value = "searchWord", required = false) String searchWord){
         StudentDto studentDto = (StudentDto)session.getAttribute("studentLoginInfo");
         if(studentDto == null){
             // return "/portal/auth/login/studentLoginPage";
             return "redirect:/portal/studentLoginPage?redirectUrl=/internship/isp/student/internshipApplication";
         }
 
+        // 학생신청서(모달용)
         List<IspStudentApplicationDto> applicationList = ispApplicationService.myApplicationList(studentDto.getId());
         model.addAttribute("applicationList", applicationList);
 
-        List<Map<String, Object>> info = ispStudentService.getAgreeRecruitAllData();
+        // 승인된 실습목록
+        List<Map<String, Object>> info = ispStudentService.getAllRecruitListForSearch(searchOption, searchWord);
         model.addAttribute("information", info);
 
+        // 학생신청서(신청 갯수. 모달용)
         int applicationCount = ispApplicationService.myApplicationCount(studentDto.getId());
         model.addAttribute("applicationCount", applicationCount);
         
