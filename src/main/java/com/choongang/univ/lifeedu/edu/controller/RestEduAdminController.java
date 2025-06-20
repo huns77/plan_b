@@ -198,5 +198,29 @@ public class RestEduAdminController {
     public void deleteLectureTime(@RequestParam int id) {
         leEduAdminServiceImpl.deleteLectureTime(id);
     }
-    
+
+    @GetMapping("getUnpaidPayment")
+    public List<Map<String, Object>> getUnpaidPayment() {
+        return leEduAdminServiceImpl.getUnpaidPayment();
+    }
+
+    @GetMapping("getUnpaidDetailsByStudentId")
+    public List<Map<String, Object>> getUnpaidDetailsByStudentId(int studentId) {
+        return leEduAdminServiceImpl.getUnpaidDetailsByStudentId(studentId);
+    }
+
+    @PutMapping("updatePayment")
+    public void updatePayment(@RequestParam int paymentId) {
+        leEduAdminServiceImpl.updatePayment(paymentId);
+    }
+
+    @GetMapping("getRefundList")
+    public List<Map<String, Object>> getRefundList() {
+        return leEduAdminServiceImpl.getRefundList();
+    }
+
+    @PutMapping("updateRefund")
+    public void updateRefund(int refundId) {
+        leEduAdminServiceImpl.updateRefund(refundId);
+    }
 }

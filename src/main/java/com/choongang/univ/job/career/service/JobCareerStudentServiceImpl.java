@@ -274,8 +274,17 @@ public class JobCareerStudentServiceImpl {
     public List<Map<String,Object>> findApplyPassDataByStudentId(int studentId) {
         return jobCareerStudentMapper.findApplyPassDataByStudentId(studentId);
     }
+
     public void updateApplication(int applicationId) {
         jobCareerStudentMapper.updateApplication(applicationId);
+    }
+
+    // 주소 결합 메서드
+    public String mergeAddress(String basic, String detail) {
+        if (detail == null || detail.trim().isEmpty()) {
+            return basic;
+        }
+        return basic + ", " + detail;
     }
 
 

@@ -7,7 +7,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link href="https://cdn.jsdelivr.net/npm/spoqa-han-sans@2.1.2/css/SpoqaHanSansNeo.css" rel="stylesheet">
     <link rel="stylesheet" th:href="@{/job/public/css/job.css}" />
-    <title>    <title>\u취창업센터</title>
+    <title>취창업센터</title>
     <style>
         body {
             background-color: #fdfcfa;
@@ -57,35 +57,54 @@
 
             <!-- Content Area -->
             <div class="col">
-                <div class="container py-4">
+                <div class="row py-4">
+                    <div class="col-8"></div>
                     <!-- 상단 버튼 -->
-                    <div class="container py-4">
-                      <div class="d-flex justify-content-end mb-3">
-                        <a href="/job/idea/ideaInsertPage" class="btn btn-primary me-2">✍️ 아이디어 등록</a>
-                        <a href="/job/idea/ideaListPage" class="btn btn-outline-secondary">📋 전체 아이디어 보기</a>
-                      </div>
-
-                    <!-- 모집 중인 아이디어 -->
-                    <div class="mb-5">
-                      <div class="emoji-title">🔥 모집 중인 아이디어</div>
-                      <div class="row row-cols-1 row-cols-md-4 g-3 mt-2">
-                        <div class="col" th:each="idea, iterStat : ${activeIdeaList}" th:if="${iterStat.index < 4}">
-                          <div class="idea-card">
-                            <img th:src="${idea.mainImageUrl != null} ? @{${idea.mainImageUrl}} : @{/img/default.png}" class="idea-img" alt="대표 이미지">
-                            <div class="p-3">
-                              <h6 th:text="${idea.title}">아이디어 제목</h6>
-                              <small class="text-muted" th:text="${idea.ideaPurpose}">간단 설명</small>
-                              <div class="text-end text-primary mt-2" th:text="'D-' + ${idea.dDay}">D-7</div>
-                            </div>
-                          </div>
+                    <div class="col py-4">
+                      <div class="row d-flex justify-content-end mb-3">
+                        <div class="col text-end">
+                            <a href="/job/idea/ideaInsertPage" class="btn btn-primary me-2">✍️ 아이디어 등록</a>
+                        </div>
+                        <div class="col">
+                            <a href="/job/idea/ideaListPage" class="btn btn-outline-secondary">📋 전체 아이디어 보기</a>
                         </div>
                       </div>
-                    
-                      <!-- 더보기 버튼 -->
-                      <div class="d-flex justify-content-end mt-3">
-                        <a href="/job/idea/ideaListPage" class="btn btn-outline-primary btn-sm">더보기</a>
-                      </div>
                     </div>
+                    <!-- 모집 중인 아이디어 -->
+                    <div class="row mb-5">
+                      <div class="col-10 emoji-title">🔥 모집 중인 아이디어</div>
+                        <div class="col-2 d-flex justify-content-end mt-3">
+                        <a href="/job/idea/ideaListPage" class="btn btn-outline-primary btn-sm">더보기</a>
+                            </div>
+                                <div class="row row-cols-1 row-cols-md-4 g-3 mt-2">
+                                    <div class="col" th:each="idea, iterStat : ${activeIdeaList}" th:if="${iterStat.index < 4}">
+                                        <div class="idea-card">
+                                            <div class="text-center">
+                                                <!-- 이미지가 있는 경우 -->
+                                                <img th:if="${idea.mainImageUrl != null}" th:src="@{${idea.mainImageUrl}}" class="idea-img" alt="대표 이미지">
+                                                <!-- 이미지가 없는 경우 -->
+                                                <img th:unless="${idea.mainImageUrl != null}" src="/images/no-image.png" class="idea-img" alt="기본 이미지">
+                                            </div>
+                                                    <h6 th:text="${idea.title}">아이디어 제목</h6>
+                                                        <small class="text-muted" th:text="${idea.ideaPurpose}">간단 설명</small>
+                                                        <small><i class="bi bi-heart-fill text-danger"></i> <span th:text="${idea.likeCount}">27</span></small>
+                                                        <div class="text-end mt-2 text-danger" 
+                                                            th:if="${idea.dDay == 0}" 
+                                                            th:text="'오늘 마감'">오늘 마감</div>
+
+                                                        <div class="text-end mt-2 text-muted" 
+                                                            th:if="${idea.dDay < 0}" 
+                                                            th:text="'D+' + ${-idea.dDay}">D+2</div>
+
+                                                        <div class="text-end text-primary mt-2" 
+                                                            th:if="${idea.dDay > 0}" 
+                                                            th:text="'D-' + ${idea.dDay}">D-7</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    
                     <!-- 인기 & 오픈 예정 -->
                     <div class="row mb-5">
                         <div class="col-md-6">
@@ -106,12 +125,13 @@
                         <div class="col-md-6">
                             <div class="emoji-title">⏳ 오픈 예정 아이디어</div>
                             <div class="row row-cols-1 row-cols-md-2 g-3 mt-2">
-                                <div class="col" th:each="idea : ${upcomingIdeaList}">
+                                <div class="col" th:each="idea : ${upcommingIdeas}">
                                     <div class="idea-card">
                                         <img th:src="@{${idea.mainImageUrl}}" class="idea-img" alt="예정 이미지">
                                         <div class="p-3">
                                             <h6 th:text="${idea.title}">예정 제목</h6>
-                                            <small>Start date: <span th:text="${idea.startDate}">2025-07-01</span></small>
+                                            <small><i class="bi bi-heart-fill text-danger"></i> <span th:text="${idea.likeCount}">27</span></small>
+                                            <small>오픈 예정일: <span th:text="${idea.startDate}">2025-07-01</span></small>
                                         </div>
                                     </div>
                                 </div>
@@ -143,7 +163,12 @@
                         </div>
                     </div>
 
-                </div> <!-- /.container -->
+                </div> 
+                <div class="row">
+                    <div class="col">
+                        안녕ㅇㄹㅎㅁㅇㄹㅎ
+                    </div>
+                </div>
             </div> <!-- /.col -->
         </div> <!-- /.row -->
 

@@ -54,7 +54,7 @@
                             </div>
                         </div>
 
-                        <form action="/job/program/admin/registerProgramProcess" enctype="multipart/form-data" method="post">
+                        <form action="/job/program/admin/registerProgramWithImagesProcess" enctype="multipart/form-data" method="post">
                             <div class="row mt-6">
                                 <div class="col-12 fw-bold" style="font-size: 1.5rem; margin-top: 3rem;">
                                     <span>프로그램 정보</span>
@@ -87,7 +87,7 @@
                                         </div>
                                         <div class="form-check">
                                             <input class="form-check-input" type="radio" name="categoryId" id="category6" value="6">
-                                            <label class="form-check-label" for="category6">기타</label>
+                                            <label class="form-check-label" for="category6">창업</label>
                                         </div>
                                     </div>
                                 </div>
@@ -259,22 +259,56 @@
                                 </div>
                             </div>
 
-                            <div class="row mt-6">
-                                <div class="col-12 fw-bold" style="font-size: 1.5rem; margin-top: 3rem;">
-                                    <span>이미지 업로드</span>
+                            <!-- 🔶 이미지 미리보기 및 업로드 섹션 -->
+                            <div class="row mt-5">
+                            <div class="col-12 fw-bold mb-3" style="font-size: 1.5rem;">
+                                <span>이미지 미리보기 및 업로드</span>
+                            </div>
+                            </div>
+
+                            <!-- ✅ 대표 이미지 -->
+                            <div class="mb-4">
+                            <label class="form-label fw-bold">대표 이미지</label>
+                            <div id="thumbnailList" class="d-flex gap-3 flex-wrap border p-3 rounded align-items-center" style="min-height: 150px;">
+                                <div id="noThumbnailMsg" class="text-center w-100">
+                                <div class="text-muted mb-2">등록된 이미지가 없습니다.</div>
+                                <button type="button" class="btn btn-outline-primary" onclick="document.getElementById('thumbnailUploader').click();">
+                                    파일 추가하기
+                                </button>
                                 </div>
                             </div>
 
-                            <div class="row mb-4">
-                                <div class="col-md-6">
-                                    <label class="form-label fw-bold">대표 이미지</label>
-                                    <input type="file" class="form-control" name="thumbnail">
-                                </div>
-                                <div class="col-md-6">
-                                    <label class="form-label fw-bold">상세 이미지</label>
-                                    <input type="file" class="form-control" name="detailImageFiles" multiple>
+                            <!-- ✅ 항상 보이는 버튼 -->
+                            <button type="button" class="btn btn-outline-primary btn-sm mt-2" onclick="document.getElementById('thumbnailUploader').click();">
+                                파일 추가하기
+                            </button>
+
+                            <input type="file" id="thumbnailUploader" name="thumbnail" class="d-none form-control mt-2" accept="image/*">
+                            </div>
+
+                            <!-- ✅ 상세 이미지 -->
+                            <div class="mb-4">
+                            <label class="form-label fw-bold">상세 이미지</label>
+                            <div id="detailImageList" class="d-flex gap-3 flex-wrap border p-3 rounded align-items-center justify-content-start" style="min-height: 150px;">
+                                <div id="noDetailImageMsg" class="text-center w-100">
+                                <div class="text-muted mb-2">등록된 이미지가 없습니다.</div>
+                                <button type="button" class="btn btn-outline-primary" onclick="document.getElementById('detailImageUploader').click();">
+                                    파일 추가하기
+                                </button>
                                 </div>
                             </div>
+                            
+                            <!-- ✅ 항상 보이는 버튼 -->
+                            <button type="button" class="btn btn-outline-primary btn-sm mt-2" onclick="document.getElementById('thumbnailUploader').click();">
+                                파일 추가하기
+                            </button>
+
+                            <input type="file" id="detailImageUploader" name="detailImageFiles" class="d-none form-control mt-2" accept="image/*" multiple>
+                            </div>
+
+                            <!-- 삭제된 이미지 ID를 담는 div (등록폼에는 필요 없지만 구조 통일을 위해 남겨둠) -->
+                            <div id="deletedDetailImageContainer"></div>
+
 
 
                             <div class="row mt-6">
@@ -331,6 +365,94 @@
                 </div>
         </div>
     </div>
+
+    <!-- 삭제할 이미지 ID를 JS로 수집해서 form에 추가 -->
+    <script>
+        document.getElementById('thumbnailUploader').addEventListener('change', function (e) {
+            const file = e.target.files[0];
+            const list = document.getElementById('thumbnailList');
+            const msg = document.getElementById('noThumbnailMsg');
+            if (msg) msg.remove();
+            list.innerHTML = '';
+
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function () {
+                const imgBox = document.createElement('div');
+                imgBox.className = 'position-relative';
+                imgBox.style.width = '140px';
+
+                const img = document.createElement('img');
+                img.src = reader.result;
+                img.className = 'img-fluid rounded border';
+                img.style = 'width: 100%; height: 140px; object-fit: cover;';
+
+                const closeBtn = document.createElement('button');
+                closeBtn.type = 'button';
+                closeBtn.className = 'btn-close';
+                closeBtn.style = 'position: absolute; top: 5px; right: 5px; background-color: rgba(0,0,0,0.6); filter: invert(1);';
+                closeBtn.onclick = () => {
+                    imgBox.remove();
+                    list.innerHTML = `
+                    <div id="noThumbnailMsg" class="text-center w-100">
+                        <div class="text-muted mb-2">등록된 이미지가 없습니다.</div>
+                        <button type="button" class="btn btn-outline-primary" onclick="document.getElementById('thumbnailUploader').click();">파일 추가하기</button>
+                    </div>`;
+                };
+
+                    imgBox.appendChild(img);
+                    imgBox.appendChild(closeBtn);
+                    list.appendChild(imgBox);
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+            document.getElementById('detailImageUploader').addEventListener('change', function (e) {
+                const files = e.target.files;
+                const list = document.getElementById('detailImageList');
+                const msg = document.getElementById('noDetailImageMsg');
+                if (msg) msg.remove();
+
+                Array.from(files).forEach(file => {
+                    const reader = new FileReader();
+                    reader.onload = function () {
+                    const imgBox = document.createElement('div');
+                    imgBox.className = 'position-relative';
+                    imgBox.style.width = '140px';
+
+                    const img = document.createElement('img');
+                    img.src = reader.result;
+                    img.className = 'img-fluid rounded border';
+                    img.style = 'width: 100%; height: 140px; object-fit: cover;';
+
+                    const closeBtn = document.createElement('button');
+                    closeBtn.type = 'button';
+                    closeBtn.className = 'btn-close';
+                    closeBtn.style = 'position: absolute; top: 5px; right: 5px; background-color: rgba(0,0,0,0.6); filter: invert(1);';
+                    closeBtn.onclick = () => {
+                        imgBox.remove();
+                        if (list.querySelectorAll('.position-relative').length === 0) {
+                        list.innerHTML = `
+                            <div id="noDetailImageMsg" class="text-center w-100">
+                            <div class="text-muted mb-2">등록된 이미지가 없습니다.</div>
+                            <button type="button" class="btn btn-outline-primary" onclick="document.getElementById('detailImageUploader').click();">파일 추가하기</button>
+                            </div>`;
+                        }
+                    };
+
+                    imgBox.appendChild(img);
+                    imgBox.appendChild(closeBtn);
+                    list.appendChild(imgBox);
+            };
+                reader.readAsDataURL(file);
+            });
+        });
+    </script>
+
+
+
+
 
     <script>
         document.addEventListener('DOMContentLoaded', function() {

@@ -60,10 +60,10 @@ public class HospExRelRestController {
     }
 
 
-    @GetMapping("/waitingPTList")
-    public List<HospPtWithStudentDto> showWaitingPTList() {
-        return hospExRelService.getWaitingHospPtStudentList();
-    }
+//    @GetMapping("/waitingPTList")
+//    public List<HospPtWithStudentDto> showWaitingPTList() {
+//        return hospExRelService.getWaitingHospPtStudentList();
+//    }
 
     @RequestMapping("/personalChart")
     public List<HospPtDetailDto> showPersonalChart(
@@ -115,4 +115,16 @@ public class HospExRelRestController {
         hospExRelService.waitingPt(ptId);
         return Map.of();
     }
+
+    @PatchMapping("/printRx")
+    public Map<String, Object> printRx(
+            @RequestBody HospRxDto hospRxDto
+    ) {
+//        log.info(String.valueOf(hospRxDto));
+        hospExRelService.printRx(hospRxDto);
+
+        return Map.of();
+    }
+
+
 }

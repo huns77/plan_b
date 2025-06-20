@@ -1,0 +1,21 @@
+package com.choongang.univ.residence.main.mapper;
+
+import com.choongang.univ.residence.main.dto.ResidencePaymentHistoryDto;
+import com.choongang.univ.residence.main.dto.search.ResidencePaymentHistorySearchDto;
+import org.apache.ibatis.annotations.Mapper;
+
+import java.util.List;
+import java.util.Map;
+
+@Mapper
+public interface ResidencePaymentMapper {
+    public void createPaymentHistory(int applicationId);
+
+    public int countAllPaymentHistories(ResidencePaymentHistorySearchDto searchDto);
+
+    public List<Map<String, Object>> findAllPaymentHistories(ResidencePaymentHistorySearchDto searchDto);
+
+    public int updatePaymentHistory(ResidencePaymentHistoryDto paymentHistory);
+
+    public int deletePaymentHistoryByApplicationId(int applicationId);
+}
