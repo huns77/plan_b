@@ -1,5 +1,9 @@
 package com.choongang.univ.internship.counsel.student.controller;
 
+import java.sql.Date;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -100,6 +104,24 @@ public class InternshipCounselStudentRestController {
         Map<String,Object> map = new HashMap<>();
         map.put("result", "sucess");
         return map;
+    }
+
+    @RequestMapping("availablefirstTimeProcess")
+    public InternshipCounselTimeDto availablefirstTimeProcess() {
+        List<InternshipCounselTimeDto> internshipCounselTimeList = internshipCounselAdministratorService.availableAllTimeService();
+        List<InternshipCounselTimeDto> list = new ArrayList<>();
+        LocalDate now = LocalDate.now();
+        
+         for(InternshipCounselTimeDto e : internshipCounselTimeList){
+            if(now.isBefore(e.getCounselDate())){
+                System.out.println("전체 리스트: " + e.getCounselDate() + " " + e.getCounselTime());
+                list.add(e);
+                // System.out.println("d" +list.get(0));
+            }
+         }
+        InternshipCounselTimeDto availableFristTime = list.get(0);
+        return availableFristTime; 
+        
     }
     
 }

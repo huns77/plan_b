@@ -22,7 +22,6 @@
             overflow-x: hidden;
         }
 
-
         .font-1-5 {
             font-size: 1.5rem;
         }
@@ -33,6 +32,10 @@
 
         .font-2 {
             font-size: 2rem;
+        }
+
+        .table-font-color {
+            color : #585b5c;
         }
 
         .bg-my-gray {
@@ -61,6 +64,10 @@
             box-shadow: none; /* ← 이것까진 괜찮음 */
         }
 
+        .page-category-gray {
+            color: #959595;
+        }
+
         .radio-wrapper input[type="radio"] {
             accent-color: #0d6efd; /* 부트스트랩 기본 파랑 */
             width: 16px;
@@ -86,6 +93,17 @@
             background-color: #fff !important;
             opacity: 1;
         }
+
+        input[type="radio"][name="gender"] {
+            accent-color: #adb5bd;
+            cursor: default;
+        }
+
+        /* input[type="radio"][name="gender"] + span {
+            color: #6c757d;
+        } */
+
+
 
 
     </style>
@@ -125,11 +143,18 @@
         document.addEventListener("DOMContentLoaded", function () {
             const birthInput = document.querySelector(".birthDateInput");
 
-            if (birthInput && birthInput.showPicker) {
-                birthInput.addEventListener("click", function (e) {
-                    e.preventDefault(); // 기본 클릭 동작 방지 (선택사항)
-                    this.showPicker();  // 달력 강제 오픈
-                });
+            // 비활성화 처리
+            const nameInput = document.querySelector(".nameInput");
+            const birthDateInput = document.querySelector(".birthDateInput");
+
+            if (nameInput) {
+                nameInput.setAttribute("readonly", true);
+                nameInput.style.pointerEvents = "none";
+            }
+
+            if (birthDateInput) {
+                birthDateInput.setAttribute("readonly", true);
+                birthDateInput.style.pointerEvents = "none";
             }
 
             document.getElementById("sample6_address").readOnly = true;
@@ -154,8 +179,28 @@
 
             <div class="col">
 
+                <!-- 페이지 어딘지 표시 -->
+                <!-- <div class="row mx-auto mb-1">
+                    <div class="col">
+                        <span class="font-0-8 page-category-gray">구직관리 > 이력서 관리 > 이력서 등록</span>
+                    </div>
+                </div> -->
+
+                <div class="row mx-auto mb-2">
+                    <div class="col">
+                        <span class="font-0-8 page-category-gray d-flex align-items-center gap-2">
+                            <span>구직관리</span>
+                            <span>&gt;</span>
+                            <span>이력서 관리</span>
+                            <span>&gt;</span>
+                            <i class="bi bi-pencil-square"></i><span>이력서 등록</span>
+                        </span>
+                    </div>
+                </div>
+
+
                 <!-- 이력서 등록 페이지 -->
-                <div class="row mx-auto mb-4">
+                <div class="row mx-auto mb-3">
                     <div class="col">
                         <span class="font-2 fw-bold">이력서 등록</span>
                     </div>
@@ -168,26 +213,31 @@
                         <div class="row">
                             <div class="col px-3">
 
-                                <!-- <div class="row border-bottom"> -->
-                                <div class="row">
+                                <div class="row border-bottom">
+                                <!-- <div class="row"> -->
                                     <div class="col">
 
-                                        <div class="row py-4 mb-3">
-                                            <div class="col-2">
+                                        <div class="row py-3 mb-3">
+                                            <div class="col">
                                             <!-- 제목 부분 가로축 중앙정렬 하려면 이거 주석 풀고 죄다 복붙하면 됨 -->
                                             <!-- <div class="col-2 d-flex align-items-center"> -->
-                                                <div class="row">
+                                                <div class="row mb-3">
                                                     <div class="col-auto pe-0 d-flex align-items-center">
                                                         <span class="red-font fw-bold me-2">*</span>
                                                     </div>
                                                     <div class="col px-0 d-flex align-items-center">
-                                                        <span class="fw-bold">제목</span>
+                                                        <span class="fw-bold table-font-color">제목</span>
+                                                    </div>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col">
+                                                        <input type="text" class="form-control rounded-0" name="title" placeholder="이력서의 제목을 입력해주세요">
+
                                                     </div>
                                                 </div>
                                             </div>
-                                            <div class="col d-grid">
-                                                <input type="text" class="form-control rounded-0" name="title" placeholder="이력서의 제목을 입력해주세요">
-                                            </div>
+                                            <!-- <div class="col d-grid">
+                                            </div> -->
                                         </div>
 
                                     </div>
@@ -198,125 +248,108 @@
 
                         <div class="row">
                             <div class="col px-3">
-                                <div class="row border-bottom">
+                                <div class="row">
                                     <div class="col">
-                                        <div class="row py-4">
-                                            <div class="col-2">
-                                                <div class="row">
+                                        <div class="row pt-3 pb-1 mt-3">
+
+                                            <div class="col-1">
+                                                <div class="row d-flex align-items-center justify-content-center">
                                                     <div class="col-auto pe-0 d-flex align-items-center">
                                                         <span class="red-font fw-bold me-2">*</span>
                                                     </div>
                                                     <div class="col px-0">
-                                                        <span class="fw-bold">이름</span>
+                                                        <span class="fw-bold table-font-color">이름</span>
                                                     </div>
                                                 </div>
                                             </div>
                                             <div class="col d-grid">
-                                                <input type="text" class="form-control rounded-0" name="name" placeholder="지원자의 이름을 입력해주세요" th:value="${majorData.name}">
+                                                <input type="text" class="form-control rounded-0 nameInput" name="name" placeholder="지원자의 이름을 입력해주세요" th:value="${majorData.name}">
                                             </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
 
-                        <div class="row">
-                            <div class="col px-3">
-                                <div class="row border-bottom">
-                                    <div class="col">
-                                        <div class="row py-4">
-                                            <div class="col-2">
+                                            <div class="col-1">
                                                 <div class="row d-flex justify-content-center align-items-center">
                                                     <div class="col-auto pe-0 d-flex align-items-center">
                                                         <span class="red-font fw-bold me-2 invisible">*</span>
                                                     </div>
                                                     <div class="col px-0">
-                                                        <span class="fw-bold">생년월일</span>
+                                                        <span class="fw-bold table-font-color ">생년월일</span>
                                                     </div>
                                                 </div>
                                             </div>
                                             <div class="col d-grid">
                                                 <input type="date" class="form-control rounded-0 birthDateInput" name="birth" placeholder="생일을 입력해주세요" th:value="${majorData.birth}">
                                             </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
 
-                        <div class="row">
-                            <div class="col px-3">
-                                <div class="row border-bottom">
-                                    <div class="col">
-                                        <div class="row py-4">
-                                            <div class="col-2">
+                                            <div class="col-1">
                                                 <div class="row d-flex justify-content-center align-items-center">
                                                     <div class="col-auto pe-0 d-flex align-items-center">
                                                         <span class="red-font fw-bold me-2 invisible">*</span>
                                                     </div>
                                                     <div class="col px-0">
-                                                        <span class="fw-bold">성별</span>
+                                                        <span class="fw-bold table-font-color">성별</span>
                                                     </div>
                                                 </div>
                                             </div>
                                             <div class="col d-flex align-items-center gap-4">
                                                 <label class="radio-wrapper d-flex align-items-center gap-1 me-1">
-                                                    <input type="radio" name="gender" value="M" th:checked="${majorData.gender == 'M'}" disabled>
+                                                    <input type="radio" name="gender" value="M" th:checked="${majorData.gender == 'M'}"
+                                                        onclick="return false;"
+                                                        onkeydown="return false;"
+                                                        onmousedown="return false;"
+                                                        tabindex="-1">
                                                     <span class="ms-2">남</span>
                                                 </label>
                                                 <label class="radio-wrapper d-flex align-items-center gap-1">
-                                                    <input type="radio" name="gender" value="F" th:checked="${majorData.gender == 'F'}" disabled>
+                                                    <input type="radio" name="gender" value="F" th:checked="${majorData.gender == 'F'}"
+                                                        onclick="return false;"
+                                                        onkeydown="return false;"
+                                                        onmousedown="return false;"
+                                                        tabindex="-1">
                                                     <span class="ms-2">여</span>
                                                 </label>
                                             </div>
+
                                         </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
 
+
                         <div class="row">
                             <div class="col px-3">
-                                <div class="row border-bottom">
+                                <div class="row">
                                     <div class="col">
-                                        <div class="row py-4">
-                                            <div class="col-2">
+                                        <div class="row py-1">
+
+                                            <div class="col-1">
                                                 <div class="row d-flex justify-content-center align-items-center">
                                                     <div class="col-auto pe-0 d-flex align-items-center">
                                                         <span class="red-font fw-bold me-2">*</span>
                                                     </div>
                                                     <div class="col px-0">
-                                                        <span class="fw-bold">연락처</span>
+                                                        <span class="fw-bold table-font-color">연락처</span>
                                                     </div>
                                                 </div>
                                             </div>
                                             <div class="col d-grid">
                                                 <input type="text" name="phone" class="form-control rounded-0" placeholder="연락처를 입력해주세요" th:value="${majorData.phone}">
                                             </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
 
-                        <div class="row">
-                            <div class="col px-3">
-                                <div class="row border-bottom">
-                                    <div class="col">
-                                        <div class="row py-4">
-                                            <div class="col-2">
+                                            <div class="col-1">
                                                 <div class="row">
                                                     <div class="col-auto pe-0 d-flex align-items-center">
                                                         <span class="red-font fw-bold me-2">*</span>
                                                     </div>
                                                     <div class="col px-0">
-                                                        <span class="fw-bold">이메일</span>
+                                                        <span class="fw-bold table-font-color">이메일</span>
                                                     </div>
                                                 </div>
                                             </div>
-                                            <div class="col d-grid">
+                                            <div class="col-7 d-grid">
                                                 <input type="text" name="email" class="form-control rounded-0" placeholder="이메일을 입력해주세요" th:value="${majorData.email + '@gmail.com'}">
                                             </div>
+
                                         </div>
                                     </div>
                                 </div>
@@ -324,17 +357,17 @@
                         </div>
 
                         <div class="row">
-                            <div class="col px-3">
-                                <div class="row border-bottom">
+                            <div class="col px-3 border-bottom">
+                                <div class="row">
                                     <div class="col">
-                                        <div class="row py-4">
-                                            <div class="col-2">
+                                        <div class="row py-3 pt-2 mb-3">
+                                            <div class="col-1">
                                                 <div class="row">
                                                     <div class="col-auto pe-0 d-flex align-items-center">
                                                         <span class="red-font fw-bold me-2">*</span>
                                                     </div>
                                                     <div class="col px-0">
-                                                        <span class="fw-bold">주소</span>
+                                                        <span class="fw-bold table-font-color">주소</span>
                                                     </div>
                                                 </div>
                                             </div>
@@ -365,14 +398,27 @@
                             <div class="col px-3">
                                 <div class="row">
                                     <div class="col">
-                                        <div class="row pt-4 pb-2">
+
+                                        <div class="row pt-3 mt-3">
+                                            <div class="col px-4">
+
+                                                <div class="row">
+                                                    <div class="col border bg-light p-3">
+                                                        <span class="font-0-9 table-font-color">※ 아래 학적 정보 항목은 학사 시스템의 공식 데이터를 기반으로 자동 입력되며, 사용자가 직접 수정할 수 없습니다.</span>
+                                                    </div>
+                                                </div>
+
+                                            </div>
+                                        </div>
+
+                                        <div class="row pt-3 pb-2 mt-3">
                                             <div class="col-2 d-flex align-items-center">
                                                 <div class="row">
                                                     <div class="col-auto pe-0 d-flex align-items-center">
                                                         <span class="red-font fw-bold me-2">*</span>
                                                     </div>
                                                     <div class="col px-0">
-                                                        <span class="fw-bold">주전공</span>
+                                                        <span class="fw-bold table-font-color">주전공</span>
                                                     </div>
                                                 </div>
                                             </div>
@@ -386,7 +432,7 @@
                                                         <span class="red-font fw-bold me-2 invisible">*</span>
                                                     </div>
                                                     <div class="col ps-0" th:if="${majorData.sub_major != 0}">
-                                                        <span class="fw-bold">부전공</span>
+                                                        <span class="fw-bold table-font-color">부전공</span>
                                                     </div>
                                                 </div>
                                             </div>
@@ -405,14 +451,14 @@
                             <div class="col px-3">
                                 <div class="row">
                                     <div class="col">
-                                        <div class="row ">
+                                        <div class="row">
                                             <div class="col-2 d-flex align-items-center">
                                                 <div class="row">
                                                     <div class="col-auto pe-0 d-flex align-items-center">
                                                         <span class="red-font fw-bold me-2">*</span>
                                                     </div>
                                                     <div class="col px-0">
-                                                        <span class="fw-bold">재학상태</span>
+                                                        <span class="fw-bold table-font-color">재학상태</span>
                                                     </div>
                                                 </div>
                                             </div>
@@ -429,7 +475,7 @@
                                                         <span class="red-font fw-bold me-2">*</span>
                                                     </div>
                                                     <div class="col ps-0" th:if="${majorData.sub_major != 0}">
-                                                        <span class="fw-bold">성적평점</span>
+                                                        <span class="fw-bold table-font-color">성적평점</span>
                                                     </div>
                                                 </div>
                                             </div>
@@ -445,17 +491,17 @@
 
 
                         <div class="row">
-                            <div class="col px-3">
-                                <div class="row border-bottom">
+                            <div class="col px-3 border-bottom">
+                                <div class="row">
                                     <div class="col">
-                                        <div class="row pt-2 pb-4">
+                                        <div class="row pt-2 pb-4 mb-3">
                                             <div class="col-2 d-flex align-items-center">
                                                 <div class="row">
                                                     <div class="col-auto pe-0 d-flex align-items-center">
                                                         <span class="red-font fw-bold me-2 invisible">*</span>
                                                     </div>
                                                     <div class="col px-0">
-                                                        <span class="fw-bold">입학일</span>
+                                                        <span class="fw-bold table-font-color">입학일</span>
                                                     </div>
                                                 </div>
                                             </div>
@@ -469,7 +515,7 @@
                                                         <span class="red-font fw-bold me-2 invisible">*</span>
                                                     </div>
                                                     <div class="col ps-0">
-                                                        <span class="fw-bold">졸업일</span>
+                                                        <span class="fw-bold table-font-color">졸업일</span>
                                                     </div>
                                                 </div>
                                             </div>
@@ -486,9 +532,9 @@
 
                         <div class="row">
                             <div class="col px-3">
-                                <div class="row border-bottom">
+                                <div class="row">
                                     <div class="col">
-                                        <div class="row py-4">
+                                        <div class="row py-3 pb-2 mt-3">
                                             <div class="col-2">
                                                 <div class="row">
                                                     <div class="col-auto pe-0 d-flex align-items-center">
@@ -510,9 +556,9 @@
 
                         <div class="row">
                             <div class="col px-3">
-                                <div class="row border-bottom">
+                                <div class="row">
                                     <div class="col">
-                                        <div class="row py-4">
+                                        <div class="row py-2">
                                             <div class="col-2">
                                                 <div class="row">
                                                     <div class="col-auto pe-0 d-flex align-items-center">
@@ -534,9 +580,9 @@
 
                         <div class="row">
                             <div class="col px-3">
-                                <div class="row border-bottom">
+                                <div class="row">
                                     <div class="col">
-                                        <div class="row py-4">
+                                        <div class="row py-2">
                                             <div class="col-2">
                                                 <div class="row">
                                                     <div class="col-auto pe-0 d-flex align-items-center">
@@ -558,9 +604,9 @@
 
                         <div class="row">
                             <div class="col px-3">
-                                <div class="row border-bottom">
+                                <div class="row">
                                     <div class="col">
-                                        <div class="row py-4">
+                                        <div class="row py-2">
                                             <div class="col-2">
                                                 <div class="row">
                                                     <div class="col-auto pe-0 d-flex align-items-center">
@@ -582,9 +628,9 @@
 
                         <div class="row">
                             <div class="col px-3">
-                                <div class="row border-bottom">
+                                <div class="row">
                                     <div class="col">
-                                        <div class="row py-4">
+                                        <div class="row py-2">
                                             <div class="col-2">
                                                 <div class="row">
                                                     <div class="col-auto pe-0 d-flex align-items-center">
@@ -606,9 +652,9 @@
 
                         <div class="row">
                             <div class="col px-3">
-                                <div class="row border-bottom">
+                                <div class="row">
                                     <div class="col">
-                                        <div class="row py-4">
+                                        <div class="row py-2">
                                             <div class="col-2">
                                                 <div class="row">
                                                     <div class="col-auto pe-0 d-flex align-items-center">
@@ -630,9 +676,9 @@
 
                         <div class="row">
                             <div class="col px-3">
-                                <div class="row border-bottom">
+                                <div class="row">
                                     <div class="col">
-                                        <div class="row py-4">
+                                        <div class="row py-2">
                                             <div class="col-2">
                                                 <div class="row">
                                                     <div class="col-auto pe-0 d-flex align-items-center">
@@ -654,9 +700,9 @@
 
                         <div class="row">
                             <div class="col px-3">
-                                <div class="row border-bottom">
+                                <div class="row">
                                     <div class="col">
-                                        <div class="row py-4">
+                                        <div class="row py-2">
                                             <div class="col-2">
                                                 <div class="row">
                                                     <div class="col-auto pe-0 d-flex align-items-center">
@@ -680,7 +726,7 @@
                             <div class="col px-3">
                                 <div class="row">
                                     <div class="col">
-                                        <div class="row py-4">
+                                        <div class="row py-2">
                                             <div class="col-2">
                                                 <div class="row">
                                                     <div class="col-auto pe-0 d-flex align-items-center">
@@ -702,9 +748,9 @@
 
 
 
-                        <div class="row mb-5">
-                            <div class="col text-end">
-                                <button class="btn btn-primary rounded-0">등록</button>
+                        <div class="row my-5 mt-3">
+                            <div class="col text-center">
+                                <button class="btn btn-primary rounded-0 px-4 py-2">등록</button>
                             </div>
                         </div>
 
