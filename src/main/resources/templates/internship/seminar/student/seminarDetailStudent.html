@@ -504,12 +504,22 @@
                     imgs.appendChild(img);
                     const start = new Date(json.seminar.recruitStartDate);
                     const end = new Date(json.seminar.recruitEndDate);
+                    const seminarStartDate = new Date(json.seminar.start_date);
+                    const seminarEndDate = new Date(json.seminar.end_date);
                     // 오늘 날짜 기준으로 남은 일수 계산
                     const today = new Date();
                     const diff = new Date(json.seminar.recruitEndDate) - today;  // 밀리초
                     const daysLeft = Math.ceil(diff / (1000 * 60 * 60 * 24));
+                    const hasStarted = today >= seminarStartDate && today <= seminarEndDate;
                     console.log(daysLeft);
                     const daysText = daysLeft > 0 ? `${daysLeft}일` : '마감됨';
+                    if(hasStarted){
+                            const applyButton = document.getElementById("applyButton");
+                            applyButton.disabled = true;
+                            applyButton.classList.remove("btn-primary");
+                            applyButton.classList.add("btn-secondary");
+                            applyButton.innerText = "세미나 진행중";
+                    }
                     if(daysLeft <= 0){
                         const applyButton = document.getElementById("applyButton");
                         applyButton.disabled = true;  // 클릭 안됨

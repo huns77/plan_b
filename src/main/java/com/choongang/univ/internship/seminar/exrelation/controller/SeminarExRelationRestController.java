@@ -22,6 +22,7 @@ import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.choongang.univ.internship.isp.dto.InternshipExRelationDto;
 import com.choongang.univ.internship.seminar.admin.service.SeminarRoomImageServiceImpl;
 import com.choongang.univ.internship.seminar.dto.InternshipCategoryDto;
 import com.choongang.univ.internship.seminar.dto.InternshipSeminarDto;
@@ -242,6 +243,19 @@ public class SeminarExRelationRestController {
             return map;
         }
         map.put("detailSeminar", internshipSeminarDto);
+        return map;
+    }
+    @GetMapping("goToSeminarRegisterPage")
+    public Map<String,Object> goToSeminarRegisterPage(HttpSession session) {
+        ExRelationDto agency = (ExRelationDto) session.getAttribute("exRelationLoginInfo");
+        int agencyId = agency.getId();
+        Map<String,Object> map = new HashMap<>();
+        InternshipExRelationDto internshipExRelationDto = seminarExRelationServiceImpl.selectByAgencyId(agencyId);
+        if (internshipExRelationDto == null) {
+            map.put("result","notAgency");
+            return map;
+        }
+        map.put("result","success");
         return map;
     }
 }
