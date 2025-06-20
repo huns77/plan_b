@@ -81,7 +81,7 @@ public class IspStudentController {
         InternshipExRelationDto internshipExRelationDto = internshipService.getExRelationInfo(ispRecruitDto.getExRelationId());
         model.addAttribute("internshipExRelationDto", internshipExRelationDto);
         
-        return "/internship/isp/student/internshipApplication";
+        return "/internship/isp/student/detailInternshipInfo";
     }
 
     // 신청서 관리 페이지

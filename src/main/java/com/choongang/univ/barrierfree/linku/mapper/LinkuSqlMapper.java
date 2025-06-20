@@ -5,7 +5,6 @@ import java.util.Map;
 
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
-import org.springframework.web.bind.annotation.RequestParam;
 
 import com.choongang.univ.barrierfree.linku.dto.LinkuArticleDto;
 import com.choongang.univ.barrierfree.linku.dto.LinkuCategoryDto;
