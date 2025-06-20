@@ -1,5 +1,6 @@
 package com.choongang.univ.job.program.controller;
 
+import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -155,6 +156,35 @@ public class JobProgramStudentController {
         }
 
         return "redirect:/job/program/student/showStudentProgramDetailPage?programId=" + jobProgramApplyDto.getProgramId();
+    }
+
+
+
+    
+
+
+
+    // 4. [학생] 프로그램 신청 내역
+    // 학생 프로그램 신청 내역 조회
+    @RequestMapping("showStudentMyApplicationList")
+    public String showStudentMyApplicationList(HttpSession session, Model model) {
+
+        StudentDto loginUser = (StudentDto) session.getAttribute("studentLoginInfo");
+
+        if (loginUser == null) {
+            return "redirect:/portal/studentLoginPage?redirectUrl=/job/program/student/showStudentMyApplicationList";
+        }
+
+        List<Map<String, Object>> programList = jobProgramStudentService.getAppliedProgramListByStudentId(loginUser.getId());
+
+        Map<String, Integer> counts = jobProgramStudentService.getApplicationStatusCounts(programList);
+        
+        model.addAttribute("programList", programList); // 테이블 출력용
+        model.addAttribute("applyCount", counts.get("applyCount"));   // 진행 예정 카드용
+        model.addAttribute("runningCount", counts.get("runningCount")); // 진행 중 카드용
+        model.addAttribute("completeCount", counts.get("completeCount")); // 수료 완료 카드용
+
+        return "job/program/student/showStudentMyApplicationList";
     }
 
 
