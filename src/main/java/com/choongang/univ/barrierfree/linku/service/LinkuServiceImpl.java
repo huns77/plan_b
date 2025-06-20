@@ -14,6 +14,7 @@ import java.util.Date;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
+import org.springframework.ui.Model;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.choongang.univ.barrierfree.linku.dto.LinkuArticleDto;
@@ -288,11 +289,14 @@ public class LinkuServiceImpl {
         LinkuStudentDto linkuStudentDto = linkuSqlMapper.findStudentById(linkuArticleDto.getLinkuStudentId());
         int commentCount = linkuSqlMapper.getCommentCountByArticleId(linkuArticleDto.getId());
         int articleCount = linkuSqlMapper.getArticleLikeCountByArticleId(linkuArticleDto.getId());
+        LinkuCategoryDto linkuCategoryDto = linkuSqlMapper.findCategoryById(linkuArticleDto.getCategoryId());
+        
 
         map.put("linkuStudentDto", linkuStudentDto);
         map.put("linkuArticleDto", linkuArticleDto);
         map.put("commentCount", commentCount);
         map.put("articleCount", articleCount);
+        map.put("linkuCategoryDto", linkuCategoryDto);
 
         dataList.add(map);
     }
@@ -313,6 +317,10 @@ public class LinkuServiceImpl {
 
         public void NoticeReadCount (int id) {
             linkuSqlMapper.increaseNoticeReadCount(id);
+        }
+
+        public List<LinkuNoticeDto> findAllLinkuNoticesAsc() {
+            return linkuSqlMapper.findAllLinkuNoticesAsc();
         }
 
         public List<Map<String, Object>> getArticlesByCategoryPaging(int categoryId, int page, int pageSize, String sort) {
