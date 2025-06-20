@@ -107,6 +107,20 @@ public class IdeaServiceImpl {
         return ideaMapper.isLikedIdea(likeDto);
     }
 
+    //진행중 아이디어 뽑아오기
+    public List<IdeaDto> selectActiveIdeas() {
+        return ideaMapper.selectActiveIdeas();
+    }
+
+    public List<IdeaDto> selectUpcomingIdeas() {
+        return ideaMapper.selectUpcomingIdeas();
+    }
+    public List<IdeaDto> selectPopularIdeas() {
+        return ideaMapper.selectPopularIdeas();
+    }
+
+    
+
 
 
 

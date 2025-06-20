@@ -37,8 +37,23 @@
             font-size: 2rem;
         }
 
+        .select.form-select {
+            border-radius: 0; /* 네모로 만듦 */
+        }
+
+        .addressSearchBtn:hover {
+            background-color: #e9ecef !important;
+        }
+
+        #sample6_address,
+        #sample6_detailAddress {
+            background-color: #fff !important;
+            opacity: 1;
+        }
+
 
     </style>
+    <script src="//t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
     <script>
         function renderIndustryMiddleSectorOptions() {
             console.log("asedr");
@@ -79,6 +94,44 @@
 
         }
 
+        function sample6_execDaumPostcode() {
+            new daum.Postcode({
+                oncomplete: function(data) {
+                    // 팝업에서 검색결과 항목을 클릭했을때 실행할 코드를 작성하는 부분.
+
+                    // 각 주소의 노출 규칙에 따라 주소를 조합한다.
+                    // 내려오는 변수가 값이 없는 경우엔 공백('')값을 가지므로, 이를 참고하여 분기 한다.
+                    var addr = ''; // 주소 변수
+                    var extraAddr = ''; // 참고항목 변수
+
+                    //사용자가 선택한 주소 타입에 따라 해당 주소 값을 가져온다.
+                    if (data.userSelectedType === 'R') { // 사용자가 도로명 주소를 선택했을 경우
+                        addr = data.roadAddress;
+                    } else { // 사용자가 지번 주소를 선택했을 경우(J)
+                        addr = data.jibunAddress;
+                    }
+
+                    // 우편번호와 주소 정보를 해당 필드에 넣는다.
+                    // document.getElementById('sample6_postcode').value = data.zonecode;
+                    document.getElementById("sample6_address").value = addr;
+                    // 상세주소 입력 가능하게 변경
+                    document.getElementById("sample6_detailAddress").disabled = false;
+                    // 커서를 상세주소 필드로 이동한다.
+                    document.getElementById("sample6_detailAddress").focus();
+                }
+            }).open();
+        }
+
+
+        // 페이지 로드시 입력 비활성화
+        window.addEventListener("DOMContentLoaded", function () {
+            document.getElementById("sample6_address").readOnly = true;
+            document.getElementById("sample6_detailAddress").disabled = true;
+
+
+        });
+
+
     </script>
 </head>
 <body>
@@ -108,7 +161,7 @@
                                     <span class="fw-bold">기업명</span>
                                 </div>
                                 <div class="col">
-                                    <input type="text" class="form-control" name="name" placeholder="기업명을 입력해주세요" />
+                                    <input type="text" class="form-control rounded-0" name="name" placeholder="기업명을 입력해주세요" />
                                 </div>
                             </div>
 
@@ -117,7 +170,7 @@
                                     <span class="fw-bold">사업자등록번호</span>
                                 </div>
                                 <div class="col">
-                                    <input type="text" class="form-control" name="registrationNumber" placeholder="사업자등록번호를 입력해주세요. 작성예시 000-00000-0000" />
+                                    <input type="text" class="form-control rounded-0" name="registrationNumber" placeholder="사업자등록번호를 입력해주세요. 작성예시 000-00000-0000" />
                                 </div>
                             </div>
 
@@ -126,7 +179,7 @@
                                     <span class="fw-bold">1차 산업군</span>
                                 </div>
                                 <div class="col">
-                                    <select class="form-control industrySectorId" onchange="renderIndustryMiddleSectorOptions()">
+                                    <select class="form-select rounded-0 industrySectorId" onchange="renderIndustryMiddleSectorOptions()">
                                         <option value="">1차 산업군을 선택해주세요</option>
                                         <th:block th:each="industrySector : ${industrySectorDtoList}">
                                             <option th:value="${industrySector.id}" th:text="${industrySector.sectorName}"></option>
@@ -140,17 +193,27 @@
                                     <span class="fw-bold">2차 산업군</span>
                                 </div>
                                 <div class="col">
-                                    <select class="form-control industryMiddleSectorSelect" name="industryMiddleSectorId">
+                                    <select class="form-select rounded-0 industryMiddleSectorSelect rounded-0" name="industryMiddleSectorId" aria-readonly="">
                                     </select>
                                 </div>
                             </div>
 
-                            <div class="row mb-3">
+                            <div class="row">
                                 <div class="col-2">
                                     <span class="fw-bold">본사 주소</span>
                                 </div>
+                                <div class="col-auto pe-0">
+                                    <input class="btn border rounded-0 border-end-0 addressSearchBtn" type="button" onclick="sample6_execDaumPostcode()" value="주소 검색" style="background-color: #f8f9fa;" >
+                                </div>
+                                <div class="col ps-0">
+                                    <input class="form-control rounded-0" type="text" id="sample6_address" name="basicAddress" placeholder="주소 검색을 통해 주소를 입력해주세요">
+                                </div>
+                            </div>
+
+                            <div class="row mb-3">
+                                <div class="col-2"></div>
                                 <div class="col">
-                                    <input type="text" class="form-control" name="address" placeholder="본사 주소를 입력해주세요" />
+                                    <input class="form-control rounded-0 border-top-0" type="text" name="detailAddress" id="sample6_detailAddress" placeholder="상세 주소를 입력해주세요">
                                 </div>
                             </div>
 
@@ -159,7 +222,7 @@
                                     <span class="fw-bold">설립연도</span>
                                 </div>
                                 <div class="col">
-                                    <input type="number" class="form-control" name="foundedYear" placeholder="설립연도를 입력해주세요" />
+                                    <input type="number" class="form-control rounded-0" name="foundedYear" placeholder="설립연도를 입력해주세요" />
                                 </div>
                             </div>
 
@@ -168,7 +231,7 @@
                                     <span class="fw-bold">기업 소개</span>
                                 </div>
                                 <div class="col">
-                                    <textarea class="form-control" name="content" placeholder="기업소개를 입력해주세요"></textarea>
+                                    <textarea class="form-control rounded-0" name="content" placeholder="기업소개를 입력해주세요"></textarea>
                                 </div>
                             </div>
 
@@ -177,7 +240,7 @@
                                     <span class="fw-bold">기업 로고</span>
                                 </div>
                                 <div class="col">
-                                    <input type="text" class="form-control" name="link" placeholder="기업 로고 이미지를 업로드해주세요. 업로드는 추후에" />
+                                    <input type="file" class="form-control rounded-0" name="uploadFiles" placeholder="기업 로고 이미지를 업로드해주세요."  accept="image/*"/>
                                 </div>
                             </div>
 
@@ -186,7 +249,7 @@
                                     <span class="fw-bold">기업 형태</span>
                                 </div>
                                 <div class="col">
-                                    <select class="form-control" name="companyTypeId">
+                                    <select class="form-select rounded-0" name="companyTypeId">
                                         <!-- <option class="" th:each="companyType : ${CompanyTypeList}" th:text="${companyType.typeName}" th:value="${companyType.id}"></option> -->
                                         <th:block th:each="companyType : ${CompanyTypeList}">
                                             <option th:value="${companyType.id}" th:text="${companyType.typeName}"></option>
@@ -200,7 +263,7 @@
                                     <span class="fw-bold">홈페이지 링크</span>
                                 </div>
                                 <div class="col">
-                                    <input type="text" class="form-control" name="hompageLink" placeholder="홈페이지 URL을 입력해주세요" />
+                                    <input type="text" class="form-control rounded-0" name="hompageLink" placeholder="홈페이지 URL을 입력해주세요" />
                                 </div>
                             </div>
 
@@ -209,7 +272,7 @@
                                     <span class="fw-bold">담당자명</span>
                                 </div>
                                 <div class="col">
-                                    <input type="text" class="form-control" name="managerName" placeholder="담당자명을 입력해주세요" />
+                                    <input type="text" class="form-control rounded-0" name="managerName" placeholder="담당자명을 입력해주세요" />
                                 </div>
                             </div>
 
@@ -218,7 +281,7 @@
                                     <span class="fw-bold">담당자 연락처</span>
                                 </div>
                                 <div class="col">
-                                    <input type="text" class="form-control" name="managerPhone" placeholder="담당자 연락처를 입력해주세요" />
+                                    <input type="text" class="form-control rounded-0" name="managerPhone" placeholder="담당자 연락처를 입력해주세요" />
                                 </div>
                             </div>
 
@@ -227,7 +290,7 @@
                                     <span class="fw-bold">담당자 이메일</span>
                                 </div>
                                 <div class="col">
-                                    <input type="text" class="form-control" name="managerEmail" placeholder="담당자 이메일을 입력해주세요" />
+                                    <input type="text" class="form-control rounded-0" name="managerEmail" placeholder="담당자 이메일을 입력해주세요" />
                                 </div>
                             </div>
 
@@ -236,7 +299,7 @@
                                     <span class="fw-bold">아이디</span>
                                 </div>
                                 <div class="col">
-                                    <input type="text" class="form-control" name="accountName" placeholder="기업 담당자가 사용할 아이디를 입력해주세요" />
+                                    <input type="text" class="form-control rounded-0" name="accountName" placeholder="기업 담당자가 사용할 아이디를 입력해주세요" />
                                 </div>
                             </div>
 
@@ -245,20 +308,20 @@
                                     <span class="fw-bold">비밀번호</span>
                                 </div>
                                 <div class="col">
-                                    <input type="password" class="form-control" name="password" placeholder="기업 담당자가 비밀번호를 입력해주세요" />
+                                    <input type="password" class="form-control rounded-0" name="password" placeholder="기업 담당자가 비밀번호를 입력해주세요" />
                                 </div>
                             </div>
 
                             <!-- 기업 삭제 여부 -->
-                            <input type="hidden" class="form-control" name="isDeleted" value="N" />
+                            <input type="hidden" class="form-control rounded-0" name="isDeleted" value="N" />
                             <!-- 소속센터 job값이 들어가야 함 -->
-                            <input type="hidden" class="form-control" name="center" value="job" />
+                            <input type="hidden" class="form-control rounded-0" name="center" value="job" />
 
                             <div class="row mb-3">
                                 <div class="col">
                                 </div>
                                 <div class="col">
-                                    <button class="btn btn-primary">등록</button>
+                                    <button class="btn btn-primary rounded-0">등록</button>
                                 </div>
                             </div>
 

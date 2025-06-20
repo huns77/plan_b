@@ -26,51 +26,14 @@ public class JobReserveStudentRestController {
     @Autowired
     private JobReserveServiceImpl jobReserveService;
 
-    // @RequestMapping("clickedDate")
-    // public List<String> getReservedTimesByDate(@RequestBody Map<String, String> payload //,@RequestParam("roomId") int roomId 방정보 받을때 다시 풀기
-    // ) {
-    //     String dateString = payload.get("date");
-    //     LocalDate date = LocalDate.parse(dateString); 
-
-    //     int a = 1; // 임시 방번호 나중에 수정 하기 !!!
-    //     List<String> reserveLists =   jobReserveService.searchDate(a, date);
-
-    //     return reserveLists; 
-    // }
     @PostMapping("clickedDate")
     public List<String> getReservedTimesByDate(@RequestBody Map<String, String> payload) {
         String dateString = payload.get("date");
-        int roomId = Integer.parseInt(payload.get("roomId"));  // 🔸 여기에 roomId 담겨 있음
-System.out.println(dateString+","+roomId);
+        int roomId = Integer.parseInt(payload.get("roomId"));  // 🔸 여기에 roomId 담겨 있음        
         LocalDate date = LocalDate.parse(dateString); 
         return jobReserveService.searchDate(roomId, date);
     }
 
-    // @PostMapping("/submit")
-    // public ResponseEntity<?> reserve(@RequestBody Map<String, Object> request,HttpSession session) {
-    //     String dateStr = (String) request.get("date");
-    //     int roomId = Integer.parseInt(request.get("roomId").toString());
-    //     StudentDto dto = (StudentDto) session.getAttribute("studentLoginInfo");
-    //     int studentId = dto.getId();
-    //     List<String> times = (List<String>) request.get("times");
-
-    //     // 사용자 정보는 세션 or 인증 객체에서
-    //     // int studentId = getLoggedInStudentId();
-
-    //     List<Map<String, Object>> reservationList = new ArrayList<>();
-    //     for (String time : times) {
-    //         Map<String, Object> row = new HashMap<>();
-    //         row.put("date", dateStr);
-    //         row.put("time", time);
-    //         row.put("studentId", studentId);
-    //         row.put("roomId", roomId);
-    //         reservationList.add(row);
-    //     }
-
-    //     jobReserveService.insertBatch(reservationList);
-
-    //     return ResponseEntity.ok(Map.of("result", "ok"));
-    // }
 
     @PostMapping("/submit")
     public ResponseEntity<?> reserve(@RequestBody Map<String, Object> request, HttpSession session) {
@@ -95,7 +58,6 @@ System.out.println(dateString+","+roomId);
 
         return ResponseEntity.ok(Map.of("result", "ok"));
     }
-
 
     @RequestMapping("sessionCheck")
     public Map<String, Object> sessionCheck(HttpSession session) {

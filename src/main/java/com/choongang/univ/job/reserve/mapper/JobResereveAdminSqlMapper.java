@@ -54,6 +54,13 @@ public interface JobResereveAdminSqlMapper {
     // 강의실정보 수정
     public void updateRoomDto(JobRoomDto jobRoomDto);
 
+    // room 삭제(상태변경)
+    public int softDeleteRoom(int roomId);
+
+    // 해당 강의실 예약 자동취소
+    public int cancelReservationsByRoomId(int roomId);
+
+
     /* 예약 관련 */ 
     
     // 예약자 전체조회
@@ -61,6 +68,8 @@ public interface JobResereveAdminSqlMapper {
 
     // 예약 취소 - 예약번호로
     public void cancelReservation(int id);
+
+
 
 }
 

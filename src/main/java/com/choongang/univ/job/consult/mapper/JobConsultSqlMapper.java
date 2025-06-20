@@ -24,4 +24,7 @@ public interface JobConsultSqlMapper {
     public void studentFeedbackSubmit(StudentFeedbackDto studentFeedbackDto);
     //상담사
     public List<JobCounselorDto> selectAllCounselors();
+
+    //피드백중복
+    public int countFeedbackByRequestId(int requestId);
 }

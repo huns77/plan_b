@@ -1,0 +1,21 @@
+package com.choongang.univ.residence.main.dto.search;
+
+import lombok.Data;
+
+import java.time.LocalDateTime;
+
+@Data
+public class ResidencePaymentHistorySearchDto {
+    String paid;
+    Integer year;
+    String term;
+    Integer scheduleId;
+    Integer roomTypeId;
+    String studentName;
+    String gender;
+    String phone;
+    String birth;
+    LocalDateTime paidAt;
+    Integer index;
+    Integer limit;
+}

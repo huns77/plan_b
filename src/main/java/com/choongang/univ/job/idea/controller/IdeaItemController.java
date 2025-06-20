@@ -38,7 +38,19 @@ public class IdeaItemController {
     private CategoryServiceImpl categoryService;
     
     @RequestMapping("ideaMainPage")
-    public String ideaMainPage() {
+    public String ideaMainPage(Model model) {
+        //진행중 아이디어 출력하기
+        List<IdeaDto> activeIdeaDtos = ideaService.selectActiveIdeas();
+        model.addAttribute("activeIdeaList", activeIdeaDtos);
+        // 인기 출력하기
+        List<IdeaDto> popularIdeaList = ideaService.selectPopularIdeas();
+        model.addAttribute("popularIdeaList", popularIdeaList);
+        // 예정 출력하기
+        List<IdeaDto> upcommingIdeas = ideaService.selectUpcomingIdeas();
+        model.addAttribute("upcommingIdeas", upcommingIdeas);
+
+
+
         return "job/idea/ideaMainPage";
     }
 
@@ -51,7 +63,7 @@ public class IdeaItemController {
         if (studentDto == null) {
             return "redirect:/"; // 로그인 페이지
         }
-        // 3. 카테고리 목록 조회해서 model에 담기
+        // 3. 카테고리 목록 조회해~서 model에 담기
         List<CategoryItemDto> categoryItemDtoList = categoryService.categoryItemDtosList();
         model.addAttribute("categoryItemDtoList", categoryItemDtoList);
         // 4. 아이디어 등록 페이지로 이동
@@ -80,7 +92,7 @@ public class IdeaItemController {
             try {
                 file.transferTo(new File(savePath));
                 // DB에 저장할 경로는 웹 브라우저용 경로
-                ideaDto.setMainImageUrl("/uploads/student/" + fileName);
+                ideaDto.setMainImageUrl("/uploadFiles/student/" + fileName);
             } catch (Exception e) {
                 e.printStackTrace();
                 model.addAttribute("errorMessage", "파일 업로드 중 오류가 발생했습니다.");
@@ -113,7 +125,8 @@ public class IdeaItemController {
 
     // 3) 세션에서 로그인한 학생 정보 가져오기
     StudentDto studentDto = (StudentDto) session.getAttribute("studentLoginInfo");
-
+    System.out.println(studentDto);
+    System.out.println(ideaId);
     // 4) 좋아요 수 조회 (총 몇 명이 눌렀는지)
     int likeCount = ideaService.getIdeaLikeCount(ideaId);
     model.addAttribute("likeCount", likeCount); // ❤️ 좋아요 수 전달
@@ -146,7 +159,7 @@ public class IdeaItemController {
     public String ideaComment(HttpSession session,@ModelAttribute IdeaCommentDto ideaCommentDto) {
         StudentDto studentDto = (StudentDto)session.getAttribute("studentLoginInfo");
         if(studentDto == null) {
-            return "redirect:/portal/studentLoginPage?redirectUrl=/job/idea/ideaDetailPage?ideaId=" + ideaCommentDto.getIdeaId(); // 로그인페이지로 설정하기 아직 안함
+            return "redirect:/portal/studentLoginPage?redirectUrl=/job/idea/ideaInsertPage?ideaId=" + ideaCommentDto.getIdeaId(); // 로그인페이지로 설정하기 아직 안함
         }
         ideaCommentDto.setStudentId(studentDto.getId()); // 커멘트dto에 학생정보 담음
         ideaService.insertIdeaComment(ideaCommentDto);
@@ -180,7 +193,11 @@ public class IdeaItemController {
     @RequestMapping("likeIdea") // ✅ 좋아요 버튼 누르면 이 메서드 실행됨
     public String likeIdea(HttpSession session,@ModelAttribute LikeDto likeDto) {
         // ✅ 로그인한 학생 정보 세션에서 가져오기
-        StudentDto studentDto = (StudentDto) session.getAttribute("sessionLoginInfo");
+        StudentDto studentDto = (StudentDto) session.getAttribute("studentLoginInfo");
+        // ✅ 로그인 안 되어 있으면 로그인 페이지로 리다이렉트
+        if (studentDto == null) {
+        return "redirect:/portal/studentLoginPage?redirectUrl=/job/idea/ideaDetailPage?ideaId=" + likeDto.getIdeaId();
+    }
         // ✅ DTO에 현재 로그인한 학생의 ID 넣어줌 (누가 눌렀는지 기록)
         likeDto.setStudentId(studentDto.getId());
         // ✅ 좋아요 토글 처리 (이미 눌렀으면 삭제, 안 눌렀으면 추가)
