@@ -178,6 +178,7 @@ public class JobProgramStudentServiceImpl {
 
         for (JobProgramApplicationDto jobProgramApplicationDto : rawList) {
             Map<String, Object> map = new HashMap<>();
+            map.put("applyId", jobProgramApplicationDto.getApplyId());
             map.put("programId", jobProgramApplicationDto.getProgramId());
             map.put("programTitle", jobProgramApplicationDto.getProgramTitle());
             map.put("runStartDate", jobProgramApplicationDto.getRunStartDate());
@@ -236,6 +237,6 @@ public class JobProgramStudentServiceImpl {
         jobProgramStudentMapper.registerReview(jobProgramReviewDto);
     }
 
-    
+
 
 }

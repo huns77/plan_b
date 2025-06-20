@@ -66,6 +66,7 @@ public class JobProgramStudentController {
         model.addAttribute("programList", programList);
         model.addAttribute("applyStatusList", applyStatusList);
         model.addAttribute("selectedCategory", category);
+        
         return "job/program/student/showStudentProgramListPage";
     }
 
@@ -173,11 +174,13 @@ public class JobProgramStudentController {
     public String showStudentMyApplicationList(
         HttpSession session, Model model) {
         
-        Integer studentId = (Integer) session.getAttribute("studentId");
+        StudentDto loginUser = (StudentDto) session.getAttribute("studentLoginInfo");
         
-        if(studentId == null) {
+        if(loginUser == null) {
             return "redirect:/portal/studentLoginPage";
         }
+
+        int studentId = loginUser.getId();
 
         List<Map<String, Object>> appliedProgramList = jobProgramStudentService.getEnrichedAppliedProgramListByStudentId(studentId);
 

@@ -6,6 +6,7 @@ import lombok.Data;
 
 @Data
 public class JobProgramApplicationDto {
+    private int applyId;
     private int programId;
     private String programTitle;
     private LocalDate runStartDate;
