@@ -90,6 +90,26 @@
         join isp_seminar_room r on r.id = s.seminar_room_id
         where a.student_id = #{studentId} and a.status='신청완료' order by s.start_date desc;
     </select>
+    <select id="findSeminarHistory" parameterType="int" resultType="map">
+        select  
+        s.id AS seminarId,
+        s.title,
+        s.description,
+        s.start_date,
+        s.end_date,
+        s.capacity,
+        s.manager_name,
+        s.image,
+        c.category_name AS categoryName,
+        r.room_name AS roomName,
+        a.status AS applicationStatus,
+        a.created_at AS applicationDate
+        from isp_seminar_application a
+        join isp_seminar s on a.seminar_id = s.id 
+        join isp_seminar_category c on c.id = s.category_id
+        join isp_seminar_room r on r.id = s.seminar_room_id
+        where a.student_id = #{studentId} and (a.status='신청완료', a.status='출석확인중', a.status='참여완료') order by s.start_date desc;
+    </select>
     <select id="findCountSeminarCheck" resultType="Integer">
     select count(*) from isp_seminar_application where student_id = #{studentId} and seminar_id = #{seminarId};
     </select> 

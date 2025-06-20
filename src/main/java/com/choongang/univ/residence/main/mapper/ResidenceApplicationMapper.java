@@ -3,6 +3,7 @@ package com.choongang.univ.residence.main.mapper;
 import com.choongang.univ.residence.main.dto.ResidenceApplicationDto;
 import com.choongang.univ.residence.main.dto.ResidenceApplicationScheduleDto;
 import com.choongang.univ.residence.main.dto.ResidenceRoomRecruitDto;
+import com.choongang.univ.residence.main.dto.search.ResidenceApplicationSearchDto;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
@@ -28,24 +29,15 @@ public interface ResidenceApplicationMapper {
 
     public int deleteRoomRecruitById(int id);
 
-    public void createApplication(ResidenceApplicationDto application);
+    public int countApplications();
 
-    public List<Map<String, Object>> findAllApplications(
-            @Param("year") int year,
-            @Param("term") String term,
-            @Param("scheduleId") int scheduleId,
-            @Param("roomTypeId") int roomTypeId,
-            @Param("applicationStatus") String applicationStatus,
-            @Param("index") int index,
-            @Param("limit") int limit);
+    public List<ResidenceApplicationSearchDto> findAllApplications(ResidenceApplicationSearchDto searchDto);
 
     public Map<String, Object> findApplicationById(int id);
 
     public int findApplicationIdByApplicationCancelId(int applicationCancelId);
 
     public int updateApplication(ResidenceApplicationDto application);
-
-    public int deleteApplicationById(int id);
 
     public List<Map<String, Object>> findAllRoomByApplicationScheduleIdAndRoomTypeId(
             @Param("applicationScheduleId") int applicationScheduleId,

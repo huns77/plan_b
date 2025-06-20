@@ -4,14 +4,17 @@ import com.choongang.univ.portal.dto.AdministrationDto;
 import com.choongang.univ.residence.main.dto.ResidenceApplicationDto;
 import com.choongang.univ.residence.main.dto.ResidenceApplicationScheduleDto;
 import com.choongang.univ.residence.main.dto.ResidenceRoomRecruitDto;
+import com.choongang.univ.residence.main.dto.search.ResidenceApplicationSearchDto;
 import com.choongang.univ.residence.main.service.ResidenceApplicationServiceImpl;
 import jakarta.servlet.http.HttpSession;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
 
+@Slf4j
 @RestController
 @RequestMapping("api/residence/manage")
 public class ResidenceApplicationRestController {
@@ -68,16 +71,18 @@ public class ResidenceApplicationRestController {
 
     @GetMapping("applications")
     public Map<String, Object> getApplications(
-            @RequestParam(value = "year", required = false, defaultValue = "0") int year,
-            @RequestParam(value = "term", required = false) String term,
-            @RequestParam(value = "scheduleId", required = false, defaultValue = "0") int scheduleId,
-            @RequestParam(value = "roomTypeId", required = false, defaultValue = "0") int roomTypeId,
-            @RequestParam(value = "applicationStatus", required = false) String applicationStatus,
+            @ModelAttribute ResidenceApplicationSearchDto request,
             @RequestParam(value = "page", required = false, defaultValue = "1") int page) {
-        List<Map<String, Object>> applications = applicationService.getApplications(
-                year, term, scheduleId, roomTypeId, applicationStatus, page);
 
-        return Map.of("result", applications);
+        log.info(request.toString());
+
+        List<ResidenceApplicationSearchDto> applications = applicationService.getApplications(request, page);
+        int totalPages = applicationService.countApplications();
+
+        return Map.of("result", Map.of(
+                "items", applications,
+                "totalPages", Math.ceil(totalPages / (double) ResidenceApplicationServiceImpl.PAGE_COUNT)
+        ));
     }
 
     @GetMapping("application/{id}")
