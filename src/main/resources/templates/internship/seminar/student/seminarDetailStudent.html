@@ -498,27 +498,35 @@
                     const end = new Date(json.seminar.recruitEndDate);
                     const seminarStartDate = new Date(json.seminar.start_date);
                     const seminarEndDate = new Date(json.seminar.end_date);
+
                     // 오늘 날짜 기준으로 남은 일수 계산
                     const today = new Date();
                     const diff = new Date(json.seminar.recruitEndDate) - today;  // 밀리초
                     const daysLeft = Math.ceil(diff / (1000 * 60 * 60 * 24));
                     const hasStarted = today >= seminarStartDate && today <= seminarEndDate;
                     const daysText = daysLeft > 0 ? `${daysLeft}일` : '마감됨';
-                    if(hasStarted){
-                            const applyButton = document.getElementById("applyButton");
-                            applyButton.disabled = true;
-                            applyButton.classList.remove("btn-primary");
-                            applyButton.classList.add("btn-secondary");
-                            applyButton.innerText = "세미나 진행중";
+
+                    if (hasStarted) {
+                        const applyButton = document.getElementById("applyButton");
+                        applyButton.disabled = true;
+                        applyButton.classList.remove("btn-primary");
+                        applyButton.classList.add("btn-secondary");
+                        applyButton.innerText = "세미나 진행중";
                     }
-                    if(daysLeft <= 0){
+
+                    if (daysLeft <= 0) {
                         const applyButton = document.getElementById("applyButton");
                         applyButton.disabled = true;  // 클릭 안됨
                         applyButton.classList.remove("btn-primary");
                         applyButton.classList.add("btn-secondary");
-                        applyButton.innerText = "마감됨";
-                    }
-                    else{
+
+                        // ✅ 접수 마감 vs 종료된 세미나 구분
+                        if (today < seminarStartDate) {
+                            applyButton.innerText = "접수마감";
+                        } else {
+                            applyButton.innerText = "종료된 세미나";
+                        }
+                    } else {
                         const applyButton = document.getElementById("applyButton");
                         document.getElementById("remainDays").innerText = `${daysLeft}일`;
                         applyButton.classList.remove("btn-secondary");
@@ -526,19 +534,13 @@
                         applyButton.innerText = "신청하기";
                         applyButton.disabled = false;
                     }
-                    if(json.currentCount >= 1){
+
+                    if (json.currentCount >= 1) {
                         const applyButton = document.getElementById("applyButton");
                         applyButton.disabled = true;  // 클릭 안됨
                         applyButton.classList.remove("btn-primary");
                         applyButton.classList.add("btn-secondary");
                         applyButton.innerText = "신청완료";
-                    }
-                    if(daysLeft <= 0){
-                        const applyButton = document.getElementById("applyButton");
-                        applyButton.disabled = true;  // 클릭 안됨
-                        applyButton.classList.remove("btn-primary");
-                        applyButton.classList.add("btn-secondary");
-                        applyButton.innerText = "종료된 세미나";
                     }
                     const remainDays = document.getElementById("remainDays");
                     document.getElementById("remainDays").innerText = daysText;

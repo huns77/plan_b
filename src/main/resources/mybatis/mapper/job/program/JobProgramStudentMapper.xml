@@ -182,34 +182,43 @@
 
     <!-- 4. [학생] 프로그램 신청 내역 -->
     <!-- 학생 프로그램 신청 내역 조회 -->
-    <select id="findAppliedProgramListByStudentId" resultType="map">
+    <select id="findAppliedProgramListByStudentId" resultType="com.choongang.univ.job.program.dto.JobProgramApplicationDto">
         SELECT 
+            jpa.apply_id AS applyId,
             jp.program_id AS programId,
             jp.program_title AS programTitle,
             jp.run_start_date AS runStartDate,
             jp.run_end_date AS runEndDate,
-
-            CASE 
-                WHEN NOW() &gt; jp.run_start_date THEN '진행예정'
-                WHEN NOW() BETWEEN jp.run_start_date AND jp.run_end_date THEN '진행중'
-                ELSE '종료'
-            END AS runStatus,
-
             COALESCE(jpa.is_completed, 'N') AS isCompleted,
 
             CASE
                 WHEN EXISTS (
-                    SELECT 1 FROM job_program_review jpr
-                    WHERE jpr.apply_id = jpa.apply_id
+                    SELECT 1
+                    FROM job_program_review jpr
+                    WHERE jpr.student_id = #{studentId}
+                    AND jpr.apply_id = jpa.apply_id
                 ) THEN 'Y'
                 ELSE 'N'
             END AS isReviewed
 
         FROM job_program_apply jpa
-        JOIN job_program jp ON jpa.program_id = jp.program_id
+        JOIN job_program jp ON jp.program_id = jpa.program_id
         WHERE jpa.student_id = #{studentId}
         ORDER BY jp.run_start_date DESC
     </select>
+
+
+    <!-- 리뷰 등록 -->
+    <insert id="registerReview">
+        INSERT INTO job_program_review (program_id, apply_id, student_id, rating, review_content, is_visible, created_at)
+        VALUES (#{programId}, #{applyId}, #{studentId}, #{rating}, #{reviewContent}, #{isVisible}, NOW())
+    </insert>
+
+
+
+
+
+
 
 
 

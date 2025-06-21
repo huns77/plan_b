@@ -53,6 +53,8 @@ public interface JobCareerStudentMapper {
     public List<Map<String,Object>> findApplyPassDataByStudentId(int applicationId);
     // 학생 지원 서합 확인 업데이트
     public void updateApplication(int applicationId);
+    // 이력서 지우기
+    public void deleteResume(int resumeId);
 
 
 
