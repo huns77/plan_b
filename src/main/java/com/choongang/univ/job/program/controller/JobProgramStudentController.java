@@ -10,13 +10,16 @@ import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.SessionAttribute;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.choongang.univ.job.program.dto.JobProgramApplyDto;
+import com.choongang.univ.job.program.dto.JobProgramReviewDto;
 import com.choongang.univ.job.program.dto.LoginStudentDto;
 import com.choongang.univ.job.program.service.JobProgramStudentServiceImpl;
 import com.choongang.univ.portal.dto.StudentDto;
@@ -63,6 +66,7 @@ public class JobProgramStudentController {
         model.addAttribute("programList", programList);
         model.addAttribute("applyStatusList", applyStatusList);
         model.addAttribute("selectedCategory", category);
+        
         return "job/program/student/showStudentProgramListPage";
     }
 
@@ -160,32 +164,54 @@ public class JobProgramStudentController {
 
 
 
-    
+
 
 
 
     // 4. [학생] 프로그램 신청 내역
     // 학생 프로그램 신청 내역 조회
     @RequestMapping("showStudentMyApplicationList")
-    public String showStudentMyApplicationList(HttpSession session, Model model) {
-
+    public String showStudentMyApplicationList(
+        HttpSession session, Model model) {
+        
         StudentDto loginUser = (StudentDto) session.getAttribute("studentLoginInfo");
-
-        if (loginUser == null) {
-            return "redirect:/portal/studentLoginPage?redirectUrl=/job/program/student/showStudentMyApplicationList";
+        
+        if(loginUser == null) {
+            return "redirect:/portal/studentLoginPage";
         }
 
-        List<Map<String, Object>> programList = jobProgramStudentService.getAppliedProgramListByStudentId(loginUser.getId());
+        int studentId = loginUser.getId();
 
-        Map<String, Integer> counts = jobProgramStudentService.getApplicationStatusCounts(programList);
-        
-        model.addAttribute("programList", programList); // 테이블 출력용
-        model.addAttribute("applyCount", counts.get("applyCount"));   // 진행 예정 카드용
-        model.addAttribute("runningCount", counts.get("runningCount")); // 진행 중 카드용
-        model.addAttribute("completeCount", counts.get("completeCount")); // 수료 완료 카드용
+        List<Map<String, Object>> appliedProgramList = jobProgramStudentService.getEnrichedAppliedProgramListByStudentId(studentId);
+
+        int applyCount = 0;
+        int runningCount = 0;
+        int completeCount = 0;
+
+        for (Map<String, Object> program : appliedProgramList) {
+            if ((boolean) program.get("isRunning")) runningCount++;
+            else if (!(boolean) program.get("isEnded")) applyCount++;
+            if ((boolean) program.get("isCompleted")) completeCount++;
+        }
+
+        model.addAttribute("appliedProgramList", appliedProgramList);
+        model.addAttribute("applyCount", applyCount);
+        model.addAttribute("runningCount", runningCount);
+        model.addAttribute("completeCount", completeCount);
 
         return "job/program/student/showStudentMyApplicationList";
     }
 
+
+    @PostMapping("saveReview")
+    public String saveReview(@ModelAttribute JobProgramReviewDto jobProgramReviewDto, HttpSession session) {
+        int studentId = (int) session.getAttribute("studentId");
+        jobProgramReviewDto.setStudentId(studentId);
+        jobProgramReviewDto.setIsVisible("Y");
+
+        jobProgramStudentService.saveReview(jobProgramReviewDto);
+
+        return "redirect:/job/program/student/showStudentMyApplicationList";
+    }
 
 }

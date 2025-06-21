@@ -47,9 +47,9 @@ public class SeminarListStudentService {
             if (now.isBefore(start)) {
                 status = now.isBefore(recruitEnd) ? "접수중" : "접수마감";
             } else if (now.isBefore(end)) {
-                status = "세미나 진행중";
+                status = "진행중";
             } else {
-                status = "종료된 세미나";
+                status = "종료됨";
             }
 
             row.put("status", status);
@@ -85,10 +85,14 @@ public class SeminarListStudentService {
     public void addReivewStudent(InternshipSeminarReviewDto internshipSeminarReviewDto){
         seminarStudentSqlMapper.addReivewStudent(internshipSeminarReviewDto);
     }
-    public List<Map<String,Object>> selectSeminarListWithFilter(int offset, int limit, String category, String keyword){
-        return seminarStudentSqlMapper.selectSeminarListWithFilter(offset, limit, category, keyword);
+    public List<Map<String,Object>> selectSeminarListWithFilter(int offset, int limit, String category, String keyword, String status){
+        return seminarStudentSqlMapper.selectSeminarListWithFilter(offset, limit, category, keyword, status);
     }
-    public int countSeminarListWithFilter(String category, String keyword){
-        return seminarStudentSqlMapper.countSeminarListWithFilter(category, keyword);
+    public int countSeminarListWithFilter(String category, String keyword, String status){
+        return seminarStudentSqlMapper.countSeminarListWithFilter(category, keyword, status);
+    }
+
+    public List<Map<String,Object>> findSeminarHistory(int id){
+        return seminarStudentSqlMapper.findSeminarHistory(id);
     }
 }

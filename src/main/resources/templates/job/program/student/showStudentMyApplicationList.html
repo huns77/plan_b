@@ -1,54 +1,64 @@
-<!-- 4. 마이페이지 -->
+<!DOCTYPE html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <link rel="stylesheet" th:href="@{/job/public/css/job.css}" />
-    <title>프로그램 신청 내역</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" th:href="@{/job/public/css/job.css}" />
+  <title>프로그램 신청 내역</title>
 </head>
 <body>
-<div class="container-fluid d-flex flex-column min-vh-100" style="padding:0;">
+    <div class="container-fluid d-flex flex-column min-vh-100" style="padding:0;">
     <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
     <div class="row mx-auto" style="width: 1440px;">
         <div th:replace="~{job/common/jobStudentSideBar::jobStudentSideBar}"></div>
 
-        <div class="col py-5 px-4">
-            <h4>프로그램 신청 내역</h4>
+    <div class="col mt-4 ps-4">
+        <div class="row mb-4 text-end">
+            <div class="col text-secondary fw-semibold" style="font-size: 0.9em;">
+            취업 지원 프로그램 &gt; 프로그램 신청 내역
+            </div>
+        </div>
+
+        <div class="row mb-3">
+        <div class="col">
+            <h4 class="fw-bold">프로그램 신청 내역</h4>
+            <p class="text-muted" style="font-size: 0.9em;">내가 신청한 프로그램을 확인할 수 있습니다.</p>
+        </div>
         </div>
 
         <!-- 진행 상황 대시보드 -->
         <div class="row text-center mb-4">
             <div class="col-md-4">
-                <div class="card shadow-sm border-0">
+            <div class="card shadow-sm border-0">
                 <div class="card-body">
-                    <h5 class="card-title fw-bold">진행 예정</h5>
-                    <p class="display-6 text-primary" th:text="${applyCount}">0</p>
-                </div>
+                <h5 class="card-title fw-bold">진행 예정</h5>
+                <p class="display-6 text-primary" th:text="${applyCount}">0</p>
                 </div>
             </div>
-            <div class="col-md-4">
-                <div class="card shadow-sm border-0">
-                <div class="card-body">
-                    <h5 class="card-title fw-bold">진행 중</h5>
-                    <p class="display-6 text-primary" th:text="${runningCount}">0</p>
-                </div>
-                </div>
             </div>
             <div class="col-md-4">
-                <div class="card shadow-sm border-0">
+            <div class="card shadow-sm border-0">
                 <div class="card-body">
-                    <h5 class="card-title fw-bold">수료 완료</h5>
-                    <p class="display-6 text-success" th:text="${completeCount}">0</p>
+                <h5 class="card-title fw-bold">진행 중</h5>
+                <p class="display-6 text-primary" th:text="${runningCount}">0</p>
                 </div>
+            </div>
+            </div>
+            <div class="col-md-4">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                <h5 class="card-title fw-bold">수료 완료</h5>
+                <p class="display-6 text-success" th:text="${completeCount}">0</p>
                 </div>
+            </div>
             </div>
         </div>
 
         <!-- 신청내역 목록 테이블 -->
         <table class="table table-hover align-middle">
-        <thead class="table-light text-center">
+            <thead class="table-light text-center">
             <tr>
             <th scope="col">번호</th>
             <th scope="col">프로그램 제목</th>
@@ -57,18 +67,22 @@
             <th scope="col">수료 여부</th>
             <th scope="col">후기 작성</th>
             </tr>
-        </thead>
-        <!-- <tbody>
-            <tr th:each="program, stat : ${programList}" class="text-center">
+            </thead>
+            <tbody>
+            <tr th:each="program, stat : ${appliedProgramList}" class="text-center">
             <td th:text="${stat.index + 1}">1</td>
             <td class="text-start">
-                <a th:href="@{/job/program/student/showStudentProgramDetailPage(programId=${program.programId})}"
-                th:text="${program.programTitle}" class="fw-bold link-primary text-decoration-none">창의설계캠프</a>
+                <a th:href="@{'/job/program/student/showStudentProgramDetailPage'(programId=${program.programId})}"
+                th:text="${program.programTitle}"
+                class="fw-bold link-primary text-decoration-none">창의설계캠프</a>
             </td>
-            <td th:text="${program.runDateFormatted}">2025.06.01 ~ 2025.06.10</td>
+            <td th:text="${#temporals.format(program.runStartDate, 'yyyy.MM.dd')} + ' ~ ' + ${#temporals.format(program.runEndDate, 'yyyy.MM.dd')}">
+                2025.06.01 ~ 2025.06.10
+            </td>
             <td>
                 <span th:if="${program.isRunning}" class="badge bg-info">진행 중</span>
                 <span th:if="${program.isEnded}" class="badge bg-secondary">종료</span>
+                <span th:if="${!program.isRunning and !program.isEnded}" class="badge bg-light text-muted">예정</span>
             </td>
             <td>
                 <span th:if="${program.isCompleted}" class="badge bg-success">수료</span>
@@ -76,21 +90,79 @@
             </td>
             <td>
                 <span th:if="${program.hasWrittenReview}" class="text-success">작성 완료</span>
-                <a th:if="${program.isCompleted and !(program.hasWrittenReview)}"
-                th:href="@{/job/program/student/writeReviewPage(programId=${program.programId})}"
-                class="btn btn-sm btn-outline-primary">작성하기</a>
-                <span th:unless="${program.isCompleted}" class="text-muted">수료 후 작성 가능</span>
+                <button th:if="${program.isCompleted and !program.hasWrittenReview}"
+                        type="button"
+                        class="btn btn-sm btn-outline-primary"
+                        data-bs-toggle="modal"
+                        th:attr="data-bs-target='#reviewModal' + ${program.programId}">
+                작성하기
+                </button>
+                <span th:if="${!program.isCompleted}" class="text-muted">수료 후 작성 가능</span>
             </td>
             </tr>
-        </tbody> -->
+            </tbody>
         </table>
 
+            <!-- 후기 작성 모달은 반복문 밖에서, 반복하며 생성 -->
+            <div th:each="program : ${appliedProgramList}">
+                <div class="modal fade" th:id="'reviewModal' + ${program.programId}" tabindex="-1">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content">
+                            <form th:action="@{/job/program/student/saveReview}" method="post">
 
+                                <div class="modal-header">
+                                    <h5 class="modal-title">후기 작성</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                </div>
+
+                                <div class="modal-body">
+                                    <input type="hidden" name="programId" th:value="${program.programId}" />
+                                    <input type="hidden" name="applyId" th:value="${program.applyId}" />
+                                    <div class="mb-3">
+                                    <label class="form-label">만족도</label>
+                                    <select class="form-select" name="rating" required>
+                                        <option value="" disabled selected>선택</option>
+                                        <option value="5">★★★★★</option>
+                                        <option value="4">★★★★</option>
+                                        <option value="3">★★★</option>
+                                        <option value="2">★★</option>
+                                        <option value="1">★</option>
+                                    </select>
+                                    </div>
+                                    <div class="mb-3">
+                                    <label class="form-label">내용</label>
+                                    <textarea class="form-control" name="reviewContent" rows="4" maxlength="1000" required></textarea>
+                                    </div>
+                                </div>
+
+                                <div class="modal-footer">
+                                    <button type="submit" class="btn btn-primary">저장</button>
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">닫기</button>
+                                </div>
+
+                            </form>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
     </div>
-</div>
+    </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"></script>
 
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const forms = document.querySelectorAll('form');
+    forms.forEach(form => {
+      form.addEventListener('submit', function (e) {
+        console.log('form submitted:', form);
+      });
+    });
+  });
+</script>
 
 </body>
 </html>

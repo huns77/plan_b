@@ -156,7 +156,27 @@
             text-decoration: underline;
         }
 
-
+        hr {
+        border-top: 1px solid #ccc;  /* 연회색 */
+        margin-top: 2rem;
+        margin-bottom: 1rem;
+        }
+.fc-prevYear-button,
+.fc-nextYear-button {
+  background-color: #f3f9ff;
+  color: #0d6efd;
+  font-weight: bold;
+  border: 1px solid #d0e5ff;
+}.fc-header-toolbar {
+  display: inline-block !important;
+  justify-content: center !important;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 1rem;
+}
+.fc-toolbar-chunk {
+    margin-top: 13px;
+}
     </style>
 
     <script>
@@ -211,14 +231,18 @@
                 <div class="row">
                     <div class="col m-4">
                         <div class="row">
-                            <div class="col mb-4">
-                                <span style="font-size: xx-large;">세미나 신청현황</span>
+                            <div class="col d-flex mb-2">
+                                <span style=" width: 4px; height: 60%; background-color: #0d6efd; margin-right: 10px; margin-top: 8px;"></span>
+                                 <span style="font-size: xx-large;">세미나 신청현황</span>
                                 <hr>
+                                
                             </div>
+                                <p class="text-muted mt-3" >
+                                    신청한 세미나 일정을 한눈에 확인하세요. 달력에서 날짜를 클릭하면 상세 정보가 표시됩니다.
+                                </p>
                         </div>
                         <div class="row">
                             <div class="col">
-                                캘린더에서 확인하세요.
                             </div>
                         </div>
                         <div class="row">
@@ -227,12 +251,15 @@
                             </div>
                         </div>
                         <div class="row">
-                            <div class="col d-flex align-items-center">
+                            <div class="col d-flex align-items-end">
                                 <!-- 파란색 세로 선 대신 가로줄 -->
-                                <span style="display: inline-block; width: 4px; height: 80%; background-color: #0d6efd; margin-right: 10px;"></span>
+                                <span style=" width: 4px; height: 40%; background-color: #0d6efd; margin-right: 10px; margin-bottom: 2px;"></span>
                                 <!-- 제목 -->
-                                <span class="fs-3 fw-bold">현재 신청한 세미나</span>
+                                <span class="fs-3 fw-bold mt-5">현재 신청한 세미나</span>
                             </div>
+                                <p class="text-muted mt-3">
+                                    아래는 신청하신 세미나 목록입니다. 일정과 장소를 다시 한 번 확인해 주세요.<br>
+                                </p>
                             <div class="row row-cols-1 row-cols-md-2 g-3 my-4" id="seminarCardContainer"></div>
                         </div>
                     </div>
@@ -368,57 +395,82 @@
             async function fetchAllEvents() {
                 const res = await fetch("/api/student/getSeminarStudentList", {credentials: "include"});
                 const json = await res.json();
-                const seminarList = Array.isArray(json.seminarList) ? json.seminarList : [json.seminarList];
-                console.log(seminarList);
-                const seminarEvents = seminarList.map(seminar => {
-                const start = seminar.start_date.replace(' ', 'T');
-                const end = seminar.end_date.replace(' ', 'T');
-                return {
-                    title: seminar.title,
-                    start: start,
-                    end: end,
-                    description: seminar.manager_name,
-                    imageUrl : seminar.image,
-                    seminarId : seminar.seminarId,
-                    color: '#D6E5FA', 
-                    textColor: '#333',
-                    allDay: false     
-                    
-                };
-                });
+                const seminarHistory = Array.isArray(json.seminarHistory)
+                    ? json.seminarHistory.filter(item => item) 
+                    : (json.seminarHistory ? [json.seminarHistory] : []);
 
+                const seminarList = Array.isArray(json.seminarList) 
+                    ? json.seminarList.filter(item => item) 
+                    : (json.seminarList ? [json.seminarList] : []);
+
+
+                console.log("seminarList:", seminarList);
+                console.log("seminarHistory:", seminarHistory);
+                 const seminarEvents = seminarHistory
+                .filter(seminar => seminar.start_date && seminar.end_date)
+                .map(seminar => {
+                    const start = seminar.start_date.replace(' ', 'T');
+                    const end = seminar.end_date.replace(' ', 'T');
+                    return {
+                        title: seminar.title,
+                        start: start,
+                        end: end,
+                        description: seminar.manager_name,
+                        imageUrl: seminar.image,
+                        seminarId: seminar.seminarId,
+                        color: '#D6E5FA',
+                        textColor: '#333',
+                        allDay: false
+                    };
+                });
+                renderCalendar(seminarEvents);
                     const holidayEvents = [];
                     const yearsToLoad = [2025, 2026];
                     for (const year of yearsToLoad) {
                         const holidays = await loadHolidays(year);
                         holidayEvents.push(...holidays);
                     }
-
+                renderSeminarCards(seminarList)
                 const allCombinedEvents =  removeDuplicateEvents([...seminarEvents, ...holidayEvents]);
                 renderCalendar(allCombinedEvents);
-                renderSeminarCards(seminarList);
             }
-            // 캘린더
-            function renderCalendar(events) {
-
-
-                const calendarEl = document.getElementById('calendar');
-                calendar = new FullCalendar.Calendar(calendarEl, {
-                initialView: 'dayGridMonth',
-                moreLinkClick: 'popover',
-                locale: "ko",
-                height: 700,
-                eventDisplay: "block",
-                displayEventTime: true,
-                dayMaxEvents: true,
-                dayMaxEventRows: true,
-                events: events,
+                // 캘린더
+                function renderCalendar(events) {
+                    const calendarEl = document.getElementById('calendar');
+                    calendar = new FullCalendar.Calendar(calendarEl, {
+                    initialView: 'dayGridMonth',
+                    moreLinkClick: 'popover',
+                    locale: "ko",
+                    height: 700,
+                    eventDisplay: "block",
+                    displayEventTime: true,
+                    dayMaxEvents: true,
+                    dayMaxEventRows: true,
+                    events: events,
                     headerToolbar: {
-                        left: 'customTitle today prev,next',
-                        center: '',
+                        left: 'title',
+                        center: 'prevYear today nextYear prev,next',
                         right: ''
                     },
-                eventContent: function(arg) {
+                    customButtons: {
+                        prevYear: {
+                            text: '이전 연도',
+                            click: function () {
+                                const current = calendar.getDate();
+                                const newDate = new Date(current.setFullYear(current.getFullYear() - 1));
+                                calendar.gotoDate(newDate);
+                            }
+                        },
+                        nextYear: {
+                            text: '다음 연도',
+                            click: function () {
+                                const current = calendar.getDate();
+                                const newDate = new Date(current.setFullYear(current.getFullYear() + 1));
+                                calendar.gotoDate(newDate);
+                            }
+                        }
+                    },
+                    eventContent: function(arg) {
                       const event = arg.event;
 
                     // 공휴일 / 기념일: allDay true인 경우 → 제목만 출력
@@ -581,11 +633,6 @@
                 });
 
                 calendar.render();
-                                console.table(calendar.getEvents().map(e => ({
-                title: e.title,
-                start: e.start,
-                end: e.end
-                })));
             }
             function calculateDDay(dateStr, badgeId) {
                 const now = new Date();
@@ -626,7 +673,7 @@
                     const card = document.createElement("div");
                     card.className = "col";
                     card.innerHTML = `
-                        <div class="card shadow border-0 rounded-3 h-100">
+                        <div class="card shadow border-0 rounded-2 mx-4 h-100">
                             <div class="card-body">
                                 <div class="d-flex justify-content-between align-items-center my-2">
                                     <h6 class="card-title mb-0 fw-bold"><i class="bi bi-book-half"></i>  ${seminar.title}</h6>
@@ -655,7 +702,6 @@
             document.addEventListener("DOMContentLoaded", async () => {
                 loginCheck();
                 await fetchAllEvents();
-
             });
             window.addEventListener('scroll', function () {
                         const button = document.querySelector('.top-button');
