@@ -92,7 +92,7 @@ public class ExRelationController {
         }
 
         InternshipExRelationDto internshipExRelationDto = exRelationService.getMyExRelationInfo(exRelationDto.getId());
-        model.addAttribute("exRelationInfo", internshipExRelationDto);
+        model.addAttribute("internshipExRelationDto", internshipExRelationDto);
         model.addAttribute("exRelationLoginInfo", exRelationDto);
 
         return "internship/isp/exrelation/myInfoPage";

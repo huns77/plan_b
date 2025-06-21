@@ -23,8 +23,12 @@ public class ResidenceFacilityRestController {
     public Map<String, Object> getBuildings(
             @RequestParam(value = "page", required = false, defaultValue = "1") int page) {
         List<ResidenceBuildingDto> buildings = facilityService.getBuildings(page);
+        int totalPages = facilityService.countBuildings();
 
-        return Map.of("result", buildings);
+        return Map.of("result", Map.of(
+                "items", buildings,
+                "totalPages", Math.ceil(totalPages / (double) ResidenceFacilityServiceImpl.PAGE_COUNT)
+        ));
     }
 
     @PostMapping("building")

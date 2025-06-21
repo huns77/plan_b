@@ -105,6 +105,18 @@ public class JobReserveAdminRestController {
         return map;
     }
 
+    @PostMapping("cancelApprove")
+    public Map<String,Object> cancelApprove(@RequestBody Map<String, Object> data){
+        int reservationId = Integer.parseInt(String.valueOf(data.get("id")));
+        // 예약id 받아오고
+        jobReserveAdminService.cancelReservationGrantService(reservationId);
+        // 받아온 id 기반 service의 cancelReservationService 로 작동시키기
+        Map<String,Object> map = new HashMap<>();
+        map.put("result", "success");
+
+        return map;
+    }
+
 
 
     // 예약자의 전체리스트 가져오기 

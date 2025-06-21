@@ -6,6 +6,7 @@ import com.choongang.univ.residence.main.dto.ResidenceRoomTypeDto;
 import com.choongang.univ.residence.main.service.ResidenceApplicationServiceImpl;
 import com.choongang.univ.residence.main.service.ResidenceFacilityServiceImpl;
 
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -26,18 +27,27 @@ public class ResidenceManageController {
     private ResidenceApplicationServiceImpl applicationService;
 
     @RequestMapping("")
-    public String mainPage() {
+    public String mainPage(Model model, HttpServletRequest request) {
+        model.addAttribute("currentUri", request.getRequestURI());
         return "residence/manage/mainPage";
     }
 
+    @RequestMapping("/buildingRegister")
+    public String buildingRegisterPage(Model model, HttpServletRequest request) {
+        model.addAttribute("currentUri", request.getRequestURI());
+        return "residence/manage/buildingRegisterPage";
+    }
+
     @RequestMapping("/buildings")
-    public String buildingsPage() {
+    public String buildingsPage(Model model, HttpServletRequest request) {
+        model.addAttribute("currentUri", request.getRequestURI());
         return "residence/manage/buildingPage";
     }
 
     @RequestMapping("/rooms")
     public String roomsPage(
             Model model,
+            HttpServletRequest request,
             @RequestParam(value = "page", required = false, defaultValue = "1") int page) {
 
         List<ResidenceBuildingDto> buildings = facilityService.getBuildings(page);
@@ -45,28 +55,31 @@ public class ResidenceManageController {
 
         model.addAttribute("buildings", buildings);
         model.addAttribute("roomTypes", roomTypes);
+        model.addAttribute("currentUri", request.getRequestURI());
 
         return "residence/manage/roomPage";
     }
 
     @RequestMapping("/schedules")
-    public String schedulesPage() {
+    public String schedulesPage(Model model, HttpServletRequest request) {
+        model.addAttribute("currentUri", request.getRequestURI());
         return "residence/manage/schedulePage";
     }
 
     @RequestMapping("/roomRecruits")
-    public String roomRecruitPage(Model model) {
+    public String roomRecruitPage(Model model, HttpServletRequest request) {
         List<ResidenceApplicationScheduleDto> schedules = applicationService.getApplicationSchedules(1);
         List<ResidenceRoomTypeDto> roomTypes = facilityService.getRoomTypes("M");
 
         model.addAttribute("schedules", schedules);
         model.addAttribute("roomTypes", roomTypes);
+        model.addAttribute("currentUri", request.getRequestURI());
 
         return "residence/manage/roomRecruitPage";
     }
 
     @RequestMapping("/applications")
-    public String applicationsPage(Model model) {
+    public String applicationsPage(Model model, HttpServletRequest request) {
         List<Integer> years = applicationService.getApplicationScheduleYears();
         List<ResidenceApplicationScheduleDto> schedules = applicationService.getApplicationSchedules(1);
         List<ResidenceRoomTypeDto> roomTypes = facilityService.getRoomTypes();
@@ -74,12 +87,13 @@ public class ResidenceManageController {
         model.addAttribute("years", years);
         model.addAttribute("schedules", schedules);
         model.addAttribute("roomTypes", roomTypes);
+        model.addAttribute("currentUri", request.getRequestURI());
 
         return "residence/manage/applicationPage";
     }
 
     @RequestMapping("/admissions")
-    public String admissionsPage(Model model) {
+    public String admissionsPage(Model model, HttpServletRequest request) {
         List<Integer> years = applicationService.getApplicationScheduleYears();
         List<ResidenceApplicationScheduleDto> schedules = applicationService.getApplicationSchedules(1);
         List<ResidenceRoomTypeDto> roomTypes = facilityService.getRoomTypes();
@@ -87,23 +101,25 @@ public class ResidenceManageController {
         model.addAttribute("years", years);
         model.addAttribute("schedules", schedules);
         model.addAttribute("roomTypes", roomTypes);
+        model.addAttribute("currentUri", request.getRequestURI());
 
         return "residence/manage/admissionPage";
     }
 
     @RequestMapping("/roomAssignments")
-    public String roomAssignmentsPage(Model model) {
+    public String roomAssignmentsPage(Model model, HttpServletRequest request) {
         List<ResidenceApplicationScheduleDto> schedules = applicationService.getApplicationSchedules(1);
         List<ResidenceRoomTypeDto> roomTypes = facilityService.getRoomTypes();
 
         model.addAttribute("schedules", schedules);
         model.addAttribute("roomTypes", roomTypes);
+        model.addAttribute("currentUri", request.getRequestURI());
 
         return "residence/manage/roomAssignmentPage";
     }
 
     @RequestMapping("/roomAssignmentsStatus")
-    public String roomAssignmentsStatusPage(Model model) {
+    public String roomAssignmentsStatusPage(Model model, HttpServletRequest request) {
         List<Integer> years = applicationService.getApplicationScheduleYears();
         List<ResidenceApplicationScheduleDto> schedules = applicationService.getApplicationSchedules(1);
         List<ResidenceBuildingDto> buildings = facilityService.getBuildings(1);
@@ -113,12 +129,13 @@ public class ResidenceManageController {
         model.addAttribute("schedules", schedules);
         model.addAttribute("buildings", buildings);
         model.addAttribute("roomTypes", roomTypes);
+        model.addAttribute("currentUri", request.getRequestURI());
 
         return "residence/manage/roomAssignmentStatusPage";
     }
 
     @RequestMapping("/payments")
-    public String paymentsPage(Model model) {
+    public String paymentsPage(Model model, HttpServletRequest request) {
         List<Integer> years = applicationService.getApplicationScheduleYears();
         List<ResidenceApplicationScheduleDto> schedules = applicationService.getApplicationSchedules(1);
         List<ResidenceRoomTypeDto> roomTypes = facilityService.getRoomTypes();
@@ -126,12 +143,13 @@ public class ResidenceManageController {
         model.addAttribute("years", years);
         model.addAttribute("schedules", schedules);
         model.addAttribute("roomTypes", roomTypes);
+        model.addAttribute("currentUri", request.getRequestURI());
 
         return "residence/manage/paymentPage";
     }
 
     @RequestMapping("/applicationCancel")
-    public String applicationCancelPage(Model model) {
+    public String applicationCancelPage(Model model, HttpServletRequest request) {
         List<Integer> years = applicationService.getApplicationScheduleYears();
         List<ResidenceApplicationScheduleDto> schedules = applicationService.getApplicationSchedules(1);
         List<ResidenceRoomTypeDto> roomTypes = facilityService.getRoomTypes();
@@ -139,12 +157,14 @@ public class ResidenceManageController {
         model.addAttribute("years", years);
         model.addAttribute("schedules", schedules);
         model.addAttribute("roomTypes", roomTypes);
+        model.addAttribute("currentUri", request.getRequestURI());
 
         return "residence/manage/applicationCancelPage";
     }
 
     @RequestMapping("/spaces")
-    public String spacePage() {
+    public String spacePage(Model model, HttpServletRequest request) {
+        model.addAttribute("currentUri", request.getRequestURI());
         return "residence/manage/spacePage";
     }
 }   
