@@ -102,6 +102,20 @@ public class IspAdminController {
         return  "internship/isp/admin/internshipApplicantManagement";
     }
 
+    // 실습정보 자세히 보기
+    @RequestMapping("detailInternshipInfo")
+    public String detailInternshipInfo(
+        HttpSession session,
+        Model model,
+        @RequestParam("recruitId") int recruitId
+        ){
+
+        List<Map<String, Object>> recruitList = internshipService.getRecruitDtoAndStudentList(recruitId);
+        model.addAttribute("recruitList", recruitList);
+
+        return "internship/isp/admin/detailInternshipInfo";
+    }
+
 
 
     // //////////////////////////////// 프로세스 /////////////////////////////////////
