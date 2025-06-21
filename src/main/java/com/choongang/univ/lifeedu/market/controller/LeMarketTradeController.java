@@ -3,6 +3,7 @@ package com.choongang.univ.lifeedu.market.controller;
 import java.util.List;
 import java.util.Map;
 
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -19,6 +20,7 @@ import com.choongang.univ.portal.dto.StudentDto;
 
 import jakarta.servlet.http.HttpSession;
 
+@Slf4j
 @Controller
 @RequestMapping("exRelation/lifeEduStudent/market/trade")
 public class LeMarketTradeController {
@@ -31,19 +33,23 @@ public class LeMarketTradeController {
     public String tradeMainPage(HttpSession session, Model model) {
        
         List<Map<String, Object>> articleList = articleService.getArticleList();
-
+        
         // 승원님
-        // ExRelationDto exRelationDto = (ExRelationDto)session.getAttribute("exRelationLoginInfo");
-        // LeStudentDto leStudentDto = articleService.getStudent(exRelationDto);
+        ExRelationDto exRelationDto = (ExRelationDto)session.getAttribute("exRelationLoginInfo");
     
+//        System.out.println("exRelationDto: " + exRelationDto);
 
-    
-        for(Map<String, Object> xxx: articleList){
+        LeStudentDto leStudentDto = (LeStudentDto) session.getAttribute("leStudentLoginInfo");
 
-        }
+//        System.out.println("leStudentDto: " + leStudentDto);
+        log.info("leStudentDto: {}", leStudentDto);
+
+        // for(Map<String, Object> xxx: articleList){
+
+        // }
         model.addAttribute("articleList", articleList);
-        // 승원님
-        // model.addAttribute("leStudentDto", leStudentDto);
+
+        model.addAttribute("leStudentDto", leStudentDto);
 
         return "lifeedu/market/tradeMainPage";
     }
