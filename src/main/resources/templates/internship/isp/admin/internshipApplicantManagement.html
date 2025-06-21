@@ -31,35 +31,6 @@
             color: white; */
         }
 
-        /* 아코디언 버튼에 경계선 제거 */
-        .accordion-button {
-            border: none !important;
-            box-shadow: none !important;
-            /* background-color: rgb(17, 18, 90);
-            color: white; */
-        }
-
-        /* .accordion-button.collapsed::after,
-        .accordion-button:not(.collapsed)::after {
-            filter: brightness(0) invert(1);
-            흰색 아이콘
-        } */
-
-        .accordion-item,
-        .accordion-collapse,
-        .accordion-body,
-        .accordion {
-            border: none !important;
-            box-shadow: none !important;
-            outline: none !important;
-        }
-
-        /* 아코디언 선택 시 색상빼기 */
-        .accordion-button:not(.collapsed) {
-            background-color: #ffffff !important;
-            color: inherit; /* 글자색 유지 */
-        }
-
         /* 해당 페이지 들어가면 글자 강조 */
         .active-menu {
             color: #0d6efd !important;
@@ -124,62 +95,34 @@
             padding-left: 0;
         }
 
+        /* tobbar밑줄 */
+        #borderBottom{
+            width: 100vw !important; 
+            left: 0 !important;
+        }
 
 
     </style>
 
-    <script>
-        window.addEventListener('scroll', function () {
-            const button = document.querySelector('.top-button');
-
-            if (!button) return;
-
-            const scrollBottom = window.scrollY + window.innerHeight;
-            const documentHeight = document.documentElement.scrollHeight;
-            const footerHeight = 76.4; // ← 정확히 고정된 푸터 높이(px)
-
-            const distanceToBottom = documentHeight - scrollBottom;
-
-            if (distanceToBottom <= footerHeight) {
-                // 푸터가 보이면 → 버튼을 푸터 위로 올림
-                const extra = footerHeight - distanceToBottom;
-                button.style.bottom = `${20 + extra}px`;
-            } else {
-                // 푸터가 보이지 않으면 → 기본 위치 유지
-                button.style.bottom = '20px';
-            }
-        });
-    </script>
-
-
-
-
-
-
-
 </head>
 <body class="min-vh-100 d-flex flex-column" id="top">
+<main class="flex-grow-1 wrapper">
+    <div class="container-fluid flex-grow-1 p-0">
+        <!-- 상단 네비게이션 -->
 
-<div class="container-fluid flex-grow-1 p-0">
-    <!-- 상단바 -->
-    <div class="row gx-0">
-        <div class="col-12">
-            <div th:replace="~{internship/common/adminTopbar::adminTopbar}"></div>
-        </div>
-    </div>
-
-    <!-- 본문 영역 + 사이드바 -->
-    <main  class="flex-grow-1 wrapper">
-        <div class="row gx-0" style="min-height: 100%;">
+        <div th:replace="~{internship/common/adminTopbar::adminTopbar}"></div>
+        <div id="borderBottom" style="position: fixed; top: 10vh; width: 100vw; border-bottom: 1px solid #e0e0e0; z-index: 999;"></div>
+            
+        <div class="row" style="width: 1440px;">
             <!-- 사이드바 -->
-            <div class="col-2 p-0 d-flex flex-column sideNavi" style="overflow-y: auto; position: sticky; top: 84.24px;">
-		        <div th:replace="~{internship/common/adminTopNaviTest(page='internshipApplicantManagement')}"></div>
+            <div class="col-2  p-0 d-flex flex-column sideNavi" style="position: sticky; top: 10vh;">
+		        <div th:replace="~{internship/common/adminSideNavi(page='internshipApplicantManagement')}"></div>
             </div>
 
             <!-- 본문 -->
             <div class="col content">
                 <div class="row">
-                    <div class="col mx-4">
+                    <div class="col m-4">
                         <!-- 제목 -->
                         <div class="row">
                             <div class="col mb-4 d-flex align-items-center">
@@ -194,46 +137,43 @@
                                 <table class="table table-hover text-center align-middle">
                                     <thead class="table-dark">
                                     <tr>
-                                        <th scope="col">No</th>
+                                        <th scope="col" width="5%">No</th>
                                         <th scope="col">실습명</th>
                                         <th scope="col">기관명</th>
 <!--                                        <th scope="col">담당자명</th>-->
                                         <th scope="col">실습기간</th>
-                                        <th scope="col" width="10%">주소</th>
+                                        <th scope="col">주소</th>
                                         <th scope="col">상태</th>
                                         <th scope="col">진행상태</th>
 <!--                                        <th scope="col">확인</th>-->
                                     </tr>
                                     </thead>
                                     <tbody th:each="list : ${recruitlist}">
-                                    <tr>
-                                        <td th:text="${list.ispRecruitDto.id}">1</td>
-                                        <td th:text="${list.ispRecruitDto.title}"></td>
-                                        <td th:text="${list.internshipExRelationDto.exRelationName}"></td>
-<!--                                        <td th:text="${list.ispRecruitDto.managerName}"></td>-->
-                                        <td>
-                                            <span th:text="${list.ispRecruitDto.startDate}"></span>
-                                            <span> ~ </span>
-                                            <span th:text="${list.ispRecruitDto.endDate}"></span>
-                                        </td>
-                                        <td th:text="${list.internshipExRelationDto.address}"></td>
-                                        <td th:text="${list.ispRecruitDto.state}"></td>
-                                        <td th:text="${list.ispRecruitDto.progress}"></td>
-<!--                                        <td>-->
-<!--                                            <a th:href="|/internship/isp/admin/detailExRelationAct?exRelationId=${list.exRelationId}|" class="btn btn-sm btn-outline-secondary" style="text-decoration: none; border-radius: 0;">-->
-<!--                                                상세보기-->
-<!--                                            </a>-->
-<!--                                        </td>-->
-                                    </tr>
+                                        <tr style="cursor: pointer;" th:onclick="|location.href='/internship/isp/admin/detailInternshipInfo?recruitId=${list.ispRecruitDto.id}'|">
+                                            <td th:text="${list.ispRecruitDto.id}">1</td>
+                                            <td th:text="${list.ispRecruitDto.title}"></td>
+                                            <td th:text="${list.internshipExRelationDto.exRelationName}"></td>
+    <!--                                        <td th:text="${list.ispRecruitDto.managerName}"></td>-->
+                                            <td>
+                                                <span th:text="${list.ispRecruitDto.startDate}"></span>
+                                                <span> ~ </span>
+                                                <span th:text="${list.ispRecruitDto.endDate}"></span>
+                                            </td>
+                                            <td th:text="${list.internshipExRelationDto.address}"></td>
+                                            <td th:text="${list.ispRecruitDto.state}"></td>
+                                            <td th:text="${list.ispRecruitDto.progress}"></td>
+    <!--                                        <td>-->
+    <!--                                            <a th:href="|/internship/isp/admin/detailExRelationAct?exRelationId=${list.exRelationId}|" class="btn btn-sm btn-outline-secondary" style="text-decoration: none; border-radius: 0;">-->
+    <!--                                                상세보기-->
+    <!--                                            </a>-->
+    <!--                                        </td>-->
+                                        </tr>
                                     </tbody>
                                 </table>
                             </div>
                         </div>
-                        
                     </div>
                 </div>
-
-
             </div>
         </div>
         <!-- 하단 올라가기 버튼 -->
@@ -244,11 +184,11 @@
                 </a>
             </div>
         </div>
-    </main>
+    </div>
+</main>
 
 
 
-</div>
 
 
 
