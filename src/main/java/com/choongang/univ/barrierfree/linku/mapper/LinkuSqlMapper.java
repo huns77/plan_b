@@ -138,5 +138,7 @@ public interface LinkuSqlMapper {
     // 카테고리 id로 카테고리 정보 조회
     public LinkuCategoryDto findCategoryById(int id);
 
+    public List<Map<String, Object>> getFileArticleWithMetaByPaging (@Param("offset") int offset, @Param("pageSize") int pageSize, @Param("sort") String sort);
 
+    List<Map<String, Object>> getFileArticleWithMetaByPaging(Map<String, Object> paramMap);
 }

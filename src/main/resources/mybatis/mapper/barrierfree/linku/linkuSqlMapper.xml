@@ -359,5 +359,33 @@
       WHERE id = #{id}
     </select>
 
+    <!-- 사진과 메타정보(제목, 닉네임, 좋아요수) 포함 -->
+    <select id="getFileArticleWithMetaByPaging" parameterType="map" resultType="map">
+        SELECT 
+            f.id AS fileId,
+            f.linku_images AS linkuImages,
+            f.created_at AS createdAt,
+            a.title AS title,
+            s.nickname AS nickname,
+            IFNULL(l.like_count, 0) AS likeCount
+        FROM bf_linku_file_article f
+        JOIN bf_linku_article a ON f.article_id = a.id
+        JOIN bf_student_linku_nickname s ON a.linku_student_id = s.ds_student_id
+        LEFT JOIN (
+            SELECT article_id, COUNT(*) AS like_count
+            FROM bf_linku_like
+            GROUP BY article_id
+        ) l ON a.id = l.article_id
+        <choose>
+            <when test="sort == 'oldest'">
+                ORDER BY f.id ASC
+            </when>
+            <otherwise>
+                ORDER BY f.id DESC
+            </otherwise>
+        </choose>
+        LIMIT #{offset}, #{pageSize}
+    </select>
+
 
 </mapper>

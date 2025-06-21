@@ -298,34 +298,34 @@ public class LinkuServiceImpl {
 
         // 페이징 처리된 게시글 목록 반환
        public List<Map<String, Object>> getArticleListByPaging(int page, int pageSize, String sort, String searchOption, String searchWord) {
-    int offset = (page - 1) * pageSize;
-    List<LinkuArticleDto> articles = linkuSqlMapper.findArticlesByPaging(offset, pageSize, searchOption, searchWord);
+            int offset = (page - 1) * pageSize;
+            List<LinkuArticleDto> articles = linkuSqlMapper.findArticlesByPaging(offset, pageSize, searchOption, searchWord);
 
-    if ("oldest".equals(sort)) {
-        articles = linkuSqlMapper.findAllAsc();
-    } else {
-        articles = linkuSqlMapper.findArticlesByPaging(offset, pageSize, searchOption, searchWord);
-    }
+                if ("oldest".equals(sort)) {
+                    articles = linkuSqlMapper.findAllAsc();
+                } else {
+                    articles = linkuSqlMapper.findArticlesByPaging(offset, pageSize, searchOption, searchWord);
+                }
 
-    List<Map<String, Object>> dataList = new ArrayList<>();
-    for (LinkuArticleDto linkuArticleDto : articles) {
-        Map<String, Object> map = new HashMap<>();
-        LinkuStudentDto linkuStudentDto = linkuSqlMapper.findStudentById(linkuArticleDto.getLinkuStudentId());
-        int commentCount = linkuSqlMapper.getCommentCountByArticleId(linkuArticleDto.getId());
-        int articleCount = linkuSqlMapper.getArticleLikeCountByArticleId(linkuArticleDto.getId());
-        LinkuCategoryDto linkuCategoryDto = linkuSqlMapper.findCategoryById(linkuArticleDto.getCategoryId());
-        
+            List<Map<String, Object>> dataList = new ArrayList<>();
+                for (LinkuArticleDto linkuArticleDto : articles) {
+                    Map<String, Object> map = new HashMap<>();
+                    LinkuStudentDto linkuStudentDto = linkuSqlMapper.findStudentById(linkuArticleDto.getLinkuStudentId());
+                    int commentCount = linkuSqlMapper.getCommentCountByArticleId(linkuArticleDto.getId());
+                    int articleCount = linkuSqlMapper.getArticleLikeCountByArticleId(linkuArticleDto.getId());
+                    LinkuCategoryDto linkuCategoryDto = linkuSqlMapper.findCategoryById(linkuArticleDto.getCategoryId());
+            
 
-        map.put("linkuStudentDto", linkuStudentDto);
-        map.put("linkuArticleDto", linkuArticleDto);
-        map.put("commentCount", commentCount);
-        map.put("articleCount", articleCount);
-        map.put("linkuCategoryDto", linkuCategoryDto);
+                map.put("linkuStudentDto", linkuStudentDto);
+                map.put("linkuArticleDto", linkuArticleDto);
+                map.put("commentCount", commentCount);
+                map.put("articleCount", articleCount);
+                map.put("linkuCategoryDto", linkuCategoryDto);
 
-        dataList.add(map);
-    }
-    return dataList;
-}
+                dataList.add(map);
+            }
+            return dataList;
+        }
 
         public void registerLinkuNotice(LinkuNoticeDto noticeDto) {
             linkuSqlMapper.insertLinkuNotice(noticeDto);
@@ -508,8 +508,18 @@ public class LinkuServiceImpl {
         return linkuSqlMapper.getTotalLinkuPicturesCount();
     }
 
-    public List<LinkuFileArticleDto> getLinkuPicturesByPaging(int offset, int pageSize) {
+    public List<LinkuFileArticleDto> getLinkuPicturesByPaging(int page, int pageSize, String sort, String searchOption, String searchWord) {
+        int offset = (page - 1) * pageSize;
         return linkuSqlMapper.selectLinkuPicturesByPaging(offset, pageSize);
+    }
+
+    public List<Map<String, Object>> getLinkuPictureListWithMeta(int page, int pageSize, String sort) {
+        int offset = (page - 1) * pageSize;
+        Map<String, Object> paramMap = new HashMap<>();
+        paramMap.put("offset", offset);
+        paramMap.put("pageSize", pageSize);
+        paramMap.put("sort", sort);
+        return linkuSqlMapper.getFileArticleWithMetaByPaging(paramMap);
     }
 
     
