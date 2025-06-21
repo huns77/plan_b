@@ -15,6 +15,8 @@ public interface ResidenceFacilityMapper {
 
     public void createBuildingImage();
 
+    public int countBuildings();
+
     public List<ResidenceBuildingDto> findAllBuilding(
             @Param("index") int index,
             @Param("limit") int limit

@@ -99,36 +99,6 @@
     </style>
 
 <script>
-function showReservationModal() {
-  if (!selectedDateStr) {
-    alert("날짜를 선택해주세요.");
-    return;
-  }
-
-  const selectedTimes = [...document.querySelectorAll(".time-slot.selected")]
-    .map(slot => slot.dataset.time);
-
-  if (selectedTimes.length === 0) {
-    alert("시간을 선택해주세요.");
-    return;
-  }
-
-  // 모달에 날짜/시간 정보 삽입
-  document.getElementById("modalDate").textContent = selectedDateStr;
-
-  const modalTimesList = document.getElementById("modalTimes");
-  modalTimesList.innerHTML = "";  // 초기화
-  selectedTimes.forEach(time => {
-    const li = document.createElement("li");
-    li.textContent = time;
-    modalTimesList.appendChild(li);
-  });
-
-  // 부트스트랩 모달 띄우기
-  const modal = new bootstrap.Modal(document.getElementById("confirmModal"));
-  modal.show();
-}
-// #2
 
 
 
@@ -153,12 +123,12 @@ function showReservationModal() {
       const prevLastDate = new Date(year, month, 0).getDate();
 
         // 🔹 요일 보정: 첫 날짜 전까지 빈 셀 추가
-for (let i = 0; i < firstDay; i++) {
-  const emptyCell = document.createElement("div");
-  emptyCell.classList.add("day");
-  emptyCell.style.visibility = "hidden";  // 보이지 않지만 자리 차지
-  calendarDatesEl.appendChild(emptyCell);
-}
+      for (let i = 0; i < firstDay; i++) {
+        const emptyCell = document.createElement("div");
+        emptyCell.classList.add("day");
+        emptyCell.style.visibility = "hidden";  // 보이지 않지만 자리 차지
+        calendarDatesEl.appendChild(emptyCell);
+      }
 
 
           // 현재 달 날짜
@@ -194,30 +164,6 @@ for (let i = 0; i < firstDay; i++) {
         prevButton.style.pointerEvents = "auto";
     }    
         }
-      // 6/18 6:40 추가
-      let isCalendarVisible = true;
-      // 6/18 6:40 추가
-      function toggleCalendarVisibility() {
-        const calendarEl = document.querySelector(".calendar");
-        const iconEl = document.getElementById("toggleCalendar");
-        const selectDateEl = document.getElementById("selectDate");
-
-        if (isCalendarVisible) {
-          calendarEl.classList.add("d-none");
-          selectDateEl.classList.remove("d-none");
-          iconEl.classList.remove("bi-chevron-up");
-          iconEl.classList.add("bi-chevron-down");
-        } else {
-          calendarEl.classList.remove("d-none");
-          selectDateEl.classList.add("d-none");
-          iconEl.classList.remove("bi-chevron-down");
-          iconEl.classList.add("bi-chevron-up");
-        }
-
-        isCalendarVisible = !isCalendarVisible;
-      }
-
-
 
           // 이전달 다음달 날짜 클릭시 이동
       function attachDateClickEvent(dateCell, monthYearEl, calendarDatesEl) {
@@ -242,19 +188,12 @@ for (let i = 0; i < firstDay; i++) {
             document.getElementById("selectDate").textContent = `선택한 날짜: ${selectedDateStr}`;
             document.getElementById("selectDate").classList.remove("d-none");
 
-            // 달력 닫기
-            // document.querySelector(".calendar").classList.add("d-none");
-            // document.getElementById("toggleCalendar").textContent = "날짜 다시 선택";
-            // isCalendarVisible = false;
-            // 달력 닫기
+
             document.querySelector(".calendar").classList.add("d-none");
             const iconEl = document.getElementById("toggleCalendar");  // ✅ i 태그
             iconEl.classList.remove("bi-chevron-up");
             iconEl.classList.add("bi-chevron-down");
             isCalendarVisible = false;
-
-
-
 
             // fetch로 서버 전송
             fetch("/api/job/reserve/student/clickedDate", {
@@ -278,185 +217,138 @@ for (let i = 0; i < firstDay; i++) {
             });
           })
       }
-          
-      const urlParam = new URL(window.location.href).searchParams;
-      const roomId = urlParam.get("roomId");
-                  // 시간 렌더링
-        function renderReservedTimes(reservedTimes) {
-          const allSlots = document.querySelectorAll(".time-slot");
-
-          allSlots.forEach(slot => {
-            const time = slot.dataset.time;
-            slot.classList.remove("reserved", "selected", "available");
-            
-            // 모든 슬롯을 기본 상태로 되돌리고
-            slot.classList.add("available");
-
-            // 클릭 이벤트 초기화 (중복 방지용)
-            slot.replaceWith(slot.cloneNode(true));  // 이벤트 제거용
-
-            const newSlot = document.querySelector(`.time-slot[data-time="${time}"]`);
-
-            if (reservedTimes.includes(time)) {
-              // 예약된 시간인 경우 reserved로 표시하고 클릭 이벤트 연결
-              newSlot.classList.remove("available");
-              newSlot.classList.add("reserved");
-              
-              newSlot.addEventListener("click", () => {
-                alert(`해당 시간 (${time})은 이미 예약되어 있습니다.`);
-              });
-            } else {
-
-                newSlot.addEventListener("click", () => {
-                  if (newSlot.classList.contains("reserved")) {
-                    alert(`해당 시간 (${time})은 이미 예약되어 있습니다.`);
-                    return;
-                  }
-
-                  const selectedCount = document.querySelectorAll(".time-slot.selected").length;
-
-                  // 새로 선택하려고 할 때, 이미 3개 선택되어 있으면 막기
-                  if (!newSlot.classList.contains("selected") && selectedCount >= 3) {
-                    alert("최대 3개까지만 선택할 수 있습니다.");
-                    return;
-                  }
-
-                  newSlot.classList.toggle("selected");
-                  console.log("선택한 시간:", time);
-                });              
-            }
-          });
-        }     
-        
-      //  예약 정보 전달
-    function submitReservation() {
-      if (!selectedDateStr) {
-        alert("날짜를 선택해주세요.");
-        return;
-      }
-
-      const selectedTimes = [...document.querySelectorAll(".time-slot.selected")]
-        .map(slot => slot.dataset.time);
-
-      if (selectedTimes.length === 0) {
-        alert("시간을 선택해주세요.");
-        
-      }
-
-      const payload = {
-        date: selectedDateStr,
-        times: selectedTimes,
-        roomId : roomId
-      };
-          
-
-      fetch("/api/job/reserve/student/submit", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        // body: JSON.stringify({
-        //   date: selectedDateStr,
-        //   times: selectedTimes,
-        //   roomId: roomId
-        // })
-        body: JSON.stringify(payload)
-      })
-      .then(res => res.json())
-      .then(data => {
-        // alert("예약 완료!");
-        console.log("예약 응답:", data);            
-      })
-      .catch(error => {
-        console.error("예약 실패:", error);
-        alert("예약 중 오류가 발생했습니다.");
-      });
-    }              
-
-
+                
       window.addEventListener("DOMContentLoaded", () => {
-        const monthYearEl = document.getElementById("monthYear");
-        const calendarDatesEl = document.getElementById("calendarDates");
+                fetchAndRenderMyReservation();
+                const monthYearEl = document.getElementById("monthYear");
+                const calendarDatesEl = document.getElementById("calendarDates");
 
-        renderCalendar(currentYear, currentMonth, monthYearEl, calendarDatesEl);
+                renderCalendar(currentYear, currentMonth, monthYearEl, calendarDatesEl);
 
-        document.getElementById("prevMonth").addEventListener("click", () => {
-          currentMonth--;
-          if (currentMonth < 0) {
-            currentMonth = 11;
-            currentYear--;
-          }
-          renderCalendar(currentYear, currentMonth, monthYearEl, calendarDatesEl);
+                document.getElementById("prevMonth").addEventListener("click", () => {
+                  currentMonth--;
+                  if (currentMonth < 0) {
+                    currentMonth = 11;
+                    currentYear--;
+                  }
+                  renderCalendar(currentYear, currentMonth, monthYearEl, calendarDatesEl);
+                });
+
+                document.getElementById("nextMonth").addEventListener("click", () => {
+                  currentMonth++;
+                  if (currentMonth > 11) {
+                    currentMonth = 0;
+                    currentYear++;
+                  }
+                  renderCalendar(currentYear, currentMonth, monthYearEl, calendarDatesEl);
+                });
+
         });
 
-        document.getElementById("nextMonth").addEventListener("click", () => {
-          currentMonth++;
-          if (currentMonth > 11) {
-            currentMonth = 0;
-            currentYear++;
+          const btn = document.getElementById("surveyBtn");
+          if (btn) {
+            btn.addEventListener("click", function () {
+              const width = 400;
+              const height = 300;
+              const left = (window.innerWidth - width) / 2;
+              const top = (window.innerHeight - height) / 2;
+
+              const features = [
+                `width=${width}`,
+                `height=${height}`,
+                `left=${left}`,
+                `top=${top}`,
+                `resizable=no`,      // 크기 조절 막기
+                `scrollbars=no`,     // 스크롤 막기 (내용 넘치면 생김)
+                `toolbar=no`,        // 상단 툴바 제거
+                `location=no`,       // 주소창 숨김 (실제로는 완전 숨겨지진 않음)
+                `status=no`,         // 하단 상태바 제거
+                `menubar=no`         // 메뉴바 제거
+              ].join(',');
+
+              window.open("/job/reserve/student/reserveSurvey", "surveyWindow", features);
+            });
           }
-          renderCalendar(currentYear, currentMonth, monthYearEl, calendarDatesEl);
-        });
-
-        // 예약 정보 전달 - 원본 9:50
-        // document.getElementById("submitReservation").addEventListener("click", submitReservation);
-// 외부 버튼은 모달만 띄우고
-document.getElementById("submitReservation").addEventListener("click", showReservationModal);
-
-// 모달 내부 버튼이 진짜 예약 처리
-document.getElementById("confirmReservation").addEventListener("click", () => {
-  // 1. DB에 요청은 날림
-  submitReservation();  // return 없이 그냥 호출
-
-  // 2. 모달1 닫고
-  const confirmModal = bootstrap.Modal.getInstance(document.getElementById("confirmModal"));
-  confirmModal.hide();
-
-  // 3. 모달2 바로 띄움 (성공 여부 상관없이)
-  const resultModal = new bootstrap.Modal(document.getElementById("resultModal"));
-  resultModal.show();
-});
 
 
-  const toggleRow = document.getElementById("calendarToggleRow");
-toggleRow.addEventListener("click", toggleCalendarVisibility);
+          // 🔹 예약 취소 요청 함수만 따로 분리
+          function cancelReservationById(reservationId) {
+            if (!confirm("정말로 이 예약을 취소하시겠습니까?")) return;
 
-  // const toggleIcon = document.getElementById("toggleCalendar");
-  
-  // toggleIcon.removeEventListener("click", toggleCalendarVisibility); // 혹시 이전에 걸려 있었다면 제거
-  // toggleIcon.addEventListener("click", toggleCalendarVisibility);   // 새로 등록
-  document.getElementById("submitReservation").addEventListener("click", showReservationModal);
+            fetch("/api/job/reserve/admin/cancelPlease", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ id: reservationId })
+            })
+              .then(res => res.json())
+              .then(result => {
+                if (result.result === "success") {
+                  alert("예약취소가 신청되었습니다 .");
+                  fetchAndRenderMyReservation(); // 다시 조회
+                } else {
+                  alert("예약 취소에 실패했습니다.");
+                }
+              })
+              .catch(err => {
+                console.error("예약 취소 요청 실패:", err);
+                alert("오류가 발생했습니다.");
+              });
+          }
 
-  // 예약 확인버튼 클릭시 
-  document.getElementById("goToReservationPage").addEventListener("click", () => {
-  window.location.href = "/job/reserve/student/myPage";
-});
+          // 🔹 예약 정보 리스트 렌더링
+          function fetchAndRenderMyReservation() {
+            fetch("/api/job/reserve/student/myReservation")
+              .then(res => res.json())
+              .then(data => {
+                const container = document.getElementById("reservationListContainer");
+                container.innerHTML = ""; // 초기화
 
-  const btn = document.getElementById("surveyBtn");
-  if (btn) {
-    btn.addEventListener("click", function () {
-      const width = 400;
-      const height = 300;
-      const left = (window.innerWidth - width) / 2;
-      const top = (window.innerHeight - height) / 2;
+                if (!data || data.length === 0) {
+                  const emptyDiv = document.createElement("div");
+                  emptyDiv.textContent = "예약된 정보가 없습니다.";
+                  container.appendChild(emptyDiv);
+                  return;
+                }
 
-      const features = [
-        `width=${width}`,
-        `height=${height}`,
-        `left=${left}`,
-        `top=${top}`,
-        `resizable=no`,      // 크기 조절 막기
-        `scrollbars=no`,     // 스크롤 막기 (내용 넘치면 생김)
-        `toolbar=no`,        // 상단 툴바 제거
-        `location=no`,       // 주소창 숨김 (실제로는 완전 숨겨지진 않음)
-        `status=no`,         // 하단 상태바 제거
-        `menubar=no`         // 메뉴바 제거
-      ].join(',');
+                data.forEach(reservation => {
+                  const div = document.createElement("div");
+                  div.classList.add("border", "p-3", "mb-3", "bg-light", "rounded");
 
-      window.open("/job/reserve/student/reserveSurvey", "surveyWindow", features);
-    });
-  }
-      });
+                  div.innerHTML = `
+                    <div class="row mb-2">
+                      <div class="col-3 fw-bold text-end">예약일</div>
+                      <div class="col-9">${reservation.reserveDate}</div>
+                    </div>
+                    <div class="row mb-2">
+                      <div class="col-3 fw-bold text-end">예약 시간</div>
+                      <div class="col-9">${reservation.reserveTime}</div>
+                    </div>
+                    <div class="row mb-2">
+                      <div class="col-3 fw-bold text-end">강의실</div>
+                      <div class="col-9">${reservation.roomName}</div>
+                    </div>
+                    <div class="row">
+                      <div class="col text-end">
+                        <button class="btn btn-sm btn-danger cancel-btn" data-id="${reservation.id}">예약 취소</button>
+                      </div>
+                    </div>
+                  `;
 
+                  container.appendChild(div);
+                });
 
+                // 이벤트 위임 방식으로 버튼에 이벤트 연결
+                container.querySelectorAll(".cancel-btn").forEach(btn => {
+                  btn.addEventListener("click", (e) => {
+                    const reservationId = parseInt(e.target.dataset.id);
+                    cancelReservationById(reservationId);
+                  });
+                });
+              })
+              .catch(err => {
+                console.error("예약 정보 조회 실패:", err);
+              });
+          }
 </script>  
 </head>
 <body>
@@ -486,6 +378,33 @@ toggleRow.addEventListener("click", toggleCalendarVisibility);
                                 흠
                             </div>
                         </div>
+                        <!-- 예약 정보 표시 영역 (row-col 구조) -->
+                        <div id="reservationInfoBox" class="container bg-light border rounded py-3 d-none mt-3">
+                          <div class="row mb-2">
+                            <div class="col fw-bold fs-5">📌 나의 예약 정보</div>
+                          </div>
+
+                          <div class="row mb-2">
+                            <div class="col-2 fw-semibold text-end">예약일</div>
+                            <div class="col-10" id="reservedDate">-</div>
+                          </div>
+
+                          <div class="row mb-2">
+                            <div class="col-2 fw-semibold text-end">시간</div>
+                            <div class="col-10" id="reservedTime">-</div>
+                          </div>
+
+                          <div class="row mb-2">
+                            <div class="col-2 fw-semibold text-end">강의실</div>
+                            <div class="col-10" id="reservedRoom">-</div>
+                          </div>
+
+                          <div class="row mt-3">
+                            <div class="col text-end">
+                              <button id="cancelReservationBtn" class="btn btn-danger">예약 취소</button>
+                            </div>
+                          </div>
+                        </div>                        
                         <div class="row mt-3">
                             <div class="col fw-bold border-bottom pb-2 mb-3"><i class="bi bi-square-fill" style="color: #2e3a56; font-size: 1.35rem;"></i>&nbsp;<span style="font-size: larger;">강의실 이용내역</span></div>
                         </div>                                                  
@@ -493,6 +412,12 @@ toggleRow.addEventListener("click", toggleCalendarVisibility);
                             <div class="col">
                                 <button id="surveyBtn" class="btn btn-outline-dark" style="position: sticky; top: 2rem; z-index: 999;">만족도조사</button>
                             </div>
+                        </div>
+                        <div class="row">
+                          <div class="col">
+                            <!-- 예약 리스트가 들어갈 영역 (이거 반드시 있어야 함) -->
+<div id="reservationListContainer" class="mt-3"></div>
+                          </div>
                         </div>
                         <div class="row">
                             <div class="col">

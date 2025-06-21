@@ -95,8 +95,21 @@ public class JobReserveAdminRestController {
 
     @PostMapping("cancelPlease")
     public Map<String,Object> cancelPlease(@RequestBody Map<String, Object> data){
+        int reservationId = Integer.parseInt(String.valueOf(data.get("id")));
         // 예약id 받아오고
+        jobReserveAdminService.cancelReservationService(reservationId);
+        // 받아온 id 기반 service의 cancelReservationService 로 작동시키기
+        Map<String,Object> map = new HashMap<>();
+        map.put("result", "success");
 
+        return map;
+    }
+
+    @PostMapping("cancelApprove")
+    public Map<String,Object> cancelApprove(@RequestBody Map<String, Object> data){
+        int reservationId = Integer.parseInt(String.valueOf(data.get("id")));
+        // 예약id 받아오고
+        jobReserveAdminService.cancelReservationGrantService(reservationId);
         // 받아온 id 기반 service의 cancelReservationService 로 작동시키기
         Map<String,Object> map = new HashMap<>();
         map.put("result", "success");
@@ -106,12 +119,16 @@ public class JobReserveAdminRestController {
 
 
 
-    // 예약자의 정보가져오기 
+    // 예약자의 전체리스트 가져오기 
     @GetMapping("getReserverInfo") 
     public List<JobReservationViewDto> getReserverInfo(){                
         List<JobReservationViewDto> viewList = jobReserveStdService.getViewInfo();                
         return viewList;
     }
+
+ 
+
+
 
     @DeleteMapping("delete/{roomId}")
     @ResponseBody

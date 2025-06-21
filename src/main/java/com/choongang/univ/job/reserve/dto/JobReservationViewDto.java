@@ -4,6 +4,8 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 
+import org.springframework.web.multipart.MultipartFile;
+
 import lombok.Data;
 
 @Data
@@ -22,6 +24,17 @@ public class JobReservationViewDto {
     private LocalDate reserveDate;
     private LocalTime reserveTime;
     private String isCancel;
+    private int humanCount;
+    private LocalDateTime cancelRequestDate;
     private LocalDateTime cancelDate;    
-
+    private int major;
+    private String studentNo; // 학번
+    private LocalDate birth;
+    private String email;
+    private String phone;
+    private String idPhotoLoc;
+    private MultipartFile idPhotoFile;  
+    private int entranceYear;
+    private String status;
+    private int grade;      
 }
