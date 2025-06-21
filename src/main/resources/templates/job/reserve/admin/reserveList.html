@@ -16,122 +16,288 @@
     body {
   overflow-x: hidden;
 }      
+  .no-radius {
+    border-radius: 0 !important;    
+} 
+    .nav-tabs .nav-link {
+    color: #6c757d; /* Bootstrap의 회색 */
+    font-weight: normal;
+    }
+
+    /* 활성 탭: 파란색 + bold */
+    .nav-tabs .nav-link.active {
+    color: #2e3a56; /* Bootstrap primary */
+    font-weight: bold;
+    background-color: #ffffff; /* 선택된 탭 배경색, 필요 시 */
+    border-color: #dee2e6 #dee2e6 #fff; /* 탭 테두리 조정 */
+    }
     </style>
     <script>
+// function initTabSwitching(tabContainerSelector, paneSelector) {
+//   const tabButtons = document.querySelectorAll(`${tabContainerSelector} .nav-link`);
+//   const tabContents = document.querySelectorAll(paneSelector);
 
+//   tabButtons.forEach(btn => {
+//     btn.addEventListener("click", () => {
+//       tabButtons.forEach(b => b.classList.remove("active"));
+//       tabContents.forEach(c => c.classList.add("d-none"));
 
-    window.addEventListener("DOMContentLoaded", () => {
-      fetchReservationViewList();
-      initUI();
-    });      
+//       btn.classList.add("active");
+//       const targetId = btn.dataset.target;
+//       document.getElementById(targetId)?.classList.remove("d-none");
+//     });
+//   });
 
-    function initModal() {
+  
+//   const defaultActive = document.querySelector(`${tabContainerSelector} .nav-link.active`);
+//   defaultActive?.click();
+// }
+
+//     window.addEventListener("DOMContentLoaded", () => {
+//       initTabSwitching("#customTabs", ".tab-pane");
+//       fetchReservationViewList();
+//       initUI();
+//     });      
+
+//     function initModal() {
+//   cancelModalInstance = bootstrap.Modal.getOrCreateInstance("#cancelModal");
+// }
+
+//     function fetchReservationViewList() {
+//       fetch("/api/job/reserve/admin/getReserverInfo")
+//         .then(res => res.json())
+//         .then(data =>{ renderReservationList(data)
+//         console.log(data)}
+//       )
+//         .catch(err => {
+//           console.error("예약 목록 가져오기 실패:", err);
+//           document.getElementById("dataListContainer").innerHTML = `
+//             <div class="row text-center py-3 text-danger">
+//               <div class="col">예약 정보를 불러오는 데 실패했습니다.</div>
+//             </div>`;
+//         });
+//     }
+
+//     function renderReservationList(list) {
+//       const container = document.getElementById("dataListContainer");
+//       container.innerHTML = "";
+
+//       if (!list || list.length === 0) {
+//         container.innerHTML = `<div class="row text-center py-3"><div class="col">예약 정보가 없습니다.</div></div>`;
+//         return;
+//       }
+
+//       list.forEach((reserve, idx) => {
+//         const template = document.getElementById("templateReserveRow");
+//         const clone = template.cloneNode(true);
+//         clone.id = `reserve-${reserve.id}`;
+//         clone.classList.remove("d-none");
+//         clone.setAttribute("data-reserve-id", reserve.id);
+
+//         clone.querySelector(".idxBox").textContent = idx + 1;
+//         clone.querySelector(".nameBox").textContent = reserve.studentName ?? "-";
+//         clone.querySelector(".roomBox").textContent = reserve.roomName ?? "-";
+//         clone.querySelector(".dateBox").innerHTML = `${reserve.reserveDate ?? "-"}<br>${reserve.reserveTime ?? ""}`;
+//         const statusBox = clone.querySelector(".statusBox");
+//         if (reserve.isCancel === "Y") {
+//           statusBox.textContent = "취소완료";
+//           statusBox.classList.add("fw-bold", "text-danger");
+//         } else {
+//           statusBox.textContent = "대기";
+//           statusBox.classList.remove("fw-bold", "text-danger");
+//         }
+//         clone.querySelector(".cancelDateBox").textContent = reserve.cancelDate ?? "-";
+
+//         const actionBox = clone.querySelector(".actionBox");
+//         if (reserve.isCancel === "N") {
+//           const cancelBtn = document.createElement("button");
+//           cancelBtn.className = "btn btn-sm btn-danger cancel-btn";
+//           cancelBtn.textContent = "취소";
+//           cancelBtn.dataset.reserveId = reserve.id;
+//           bindCancelButton(cancelBtn, reserve.id);
+//           actionBox.appendChild(cancelBtn);
+//         } else {
+//           actionBox.innerHTML = `<span class="text-secondary">-</span>`;
+//         }
+
+//         container.appendChild(clone);
+//       });
+//     }
+
+//     function bindCancelButton(button, reserveId) {
+//       button.addEventListener("click", () => {
+//         selectedReserveId = reserveId;
+//         showCancelModal();
+//       });
+//     }
+
+//   function initUI() {
+//     initModal(); 
+//     fetchReservationViewList();
+//   }
+
+//     function bindModalEvents() {
+//       document.getElementById("confirmCancelBtn").addEventListener("click", () => {
+//         if (!selectedReserveId) return;
+
+//         fetch("//api/job/reserve/admin/cancelPlease", {
+//           method: "POST",
+//           headers: { "Content-Type": "application/json" },
+//           body: JSON.stringify({ id: selectedReserveId })
+//         })
+//           .then(res => res.text())
+//           .then(result => {
+//             if (result === "success") {
+//               alert("취소 완료");
+//               document.querySelector(`[data-reserve-id="${selectedReserveId}"]`)?.remove();
+//               hideCancelModal();
+//             } else {
+//               alert("취소 실패");
+//             }
+//           });
+//       });
+//     }
+
+//       function showCancelModal() {
+//         cancelModalInstance.show();
+//       }
+
+//       function hideCancelModal() {
+//         cancelModalInstance.hide();
+//       }
+function initTabSwitching(tabContainerSelector, paneSelector, onTabChange) {
+  const tabButtons = document.querySelectorAll(`${tabContainerSelector} .nav-link`);
+  const tabContents = document.querySelectorAll(paneSelector);
+
+  tabButtons.forEach(btn => {
+    btn.addEventListener("click", () => {
+      tabButtons.forEach(b => b.classList.remove("active"));
+      tabContents.forEach(c => c.classList.add("d-none"));
+
+      btn.classList.add("active");
+      const targetId = btn.dataset.target;
+      const targetPane = document.getElementById(targetId);
+      targetPane?.classList.remove("d-none");
+
+      if (typeof onTabChange === "function") {
+        onTabChange(targetId);
+      }
+    });
+  });
+
+  // 초기 탭 수동 호출
+  const defaultActive = document.querySelector(`${tabContainerSelector} .nav-link.active`);
+  defaultActive?.click();
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+  initTabSwitching("#customTabs", ".tab-pane", (tabId) => {
+    if (tabId === "status1") fetchReservationViewList();
+    if (tabId === "status2") fetchRestrictionList();
+    if (tabId === "status3") fetchUserHistory();
+  });
+  initModal();
+});
+
+function initModal() {
   cancelModalInstance = bootstrap.Modal.getOrCreateInstance("#cancelModal");
 }
 
-    function fetchReservationViewList() {
-      fetch("/api/job/reserve/admin/getReserverInfo")
-        .then(res => res.json())
-        .then(data =>{ renderReservationList(data)
-        console.log(data)}
-      )
-        .catch(err => {
-          console.error("예약 목록 가져오기 실패:", err);
-          document.getElementById("dataListContainer").innerHTML = `
-            <div class="row text-center py-3 text-danger">
-              <div class="col">예약 정보를 불러오는 데 실패했습니다.</div>
-            </div>`;
-        });
-    }
+function fetchReservationViewList() {
+  fetch("/api/job/reserve/admin/getReserverInfo")
+    .then(res => res.json())
+    .then(data => renderReservationList(data))
+    .catch(err => {
+      console.error("예약 목록 가져오기 실패:", err);
+      document.getElementById("dataListContainer").innerHTML = `
+        <div class="row text-center py-3 text-danger">
+          <div class="col">예약 정보를 불러오는 데 실패했습니다.</div>
+        </div>`;
+    });
+}
 
-    function renderReservationList(list) {
-      const container = document.getElementById("dataListContainer");
-      container.innerHTML = "";
+function fetchRestrictionList() {
+  // 예시용. 실제 API 엔드포인트에 맞게 변경
+  fetch("/api/job/reserve/admin/getRestrictions")
+    .then(res => res.json())
+    .then(data => {
+      // TODO: renderRestrictionList(data);
+      console.log("이용제한 데이터", data);
+    });
+}
 
-      if (!list || list.length === 0) {
-        container.innerHTML = `<div class="row text-center py-3"><div class="col">예약 정보가 없습니다.</div></div>`;
-        return;
-      }
+function fetchUserHistory() {
+  // 예시용. 실제 API 엔드포인트에 맞게 변경
+  fetch("/api/job/reserve/admin/getUserHistory")
+    .then(res => res.json())
+    .then(data => {
+      // TODO: renderUserHistory(data);
+      console.log("이용자 조회 데이터", data);
+    });
+}
 
-      list.forEach((reserve, idx) => {
-        const template = document.getElementById("templateReserveRow");
-        const clone = template.cloneNode(true);
-        clone.id = `reserve-${reserve.id}`;
-        clone.classList.remove("d-none");
-        clone.setAttribute("data-reserve-id", reserve.id);
+function renderReservationList(list) {
+  const container = document.getElementById("dataListContainer");
+  container.innerHTML = "";
 
-        clone.querySelector(".idxBox").textContent = idx + 1;
-        clone.querySelector(".nameBox").textContent = reserve.studentName ?? "-";
-        clone.querySelector(".roomBox").textContent = reserve.roomName ?? "-";
-        clone.querySelector(".dateBox").innerHTML = `${reserve.reserveDate ?? "-"}<br>${reserve.reserveTime ?? ""}`;
-        const statusBox = clone.querySelector(".statusBox");
-        if (reserve.isCancel === "Y") {
-          statusBox.textContent = "취소완료";
-          statusBox.classList.add("fw-bold", "text-danger"); // 굵게 + 빨간색
-        } else {
-          statusBox.textContent = "대기";
-          statusBox.classList.remove("fw-bold", "text-danger");
-        }
-        clone.querySelector(".cancelDateBox").textContent = reserve.cancelDate ?? "-";
-
-        const actionBox = clone.querySelector(".actionBox");
-        if (reserve.isCancel === "N") {
-          const cancelBtn = document.createElement("button");
-          cancelBtn.className = "btn btn-sm btn-danger cancel-btn";
-          cancelBtn.textContent = "취소";
-          cancelBtn.dataset.reserveId = reserve.id;
-          bindCancelButton(cancelBtn, reserve.id);
-          actionBox.appendChild(cancelBtn);
-        } else {
-          actionBox.innerHTML = `<span class="text-secondary">-</span>`;
-        }
-
-        container.appendChild(clone);
-      });
-    }
-
-    function bindCancelButton(button, reserveId) {
-      button.addEventListener("click", () => {
-        selectedReserveId = reserveId;
-        showCancelModal();
-      });
-    }
-
-  function initUI() {
-    initModal(); // ← 이게 정확한 이름
-    fetchReservationViewList();
+  if (!list || list.length === 0) {
+    container.innerHTML = `<div class="row text-center py-3"><div class="col">예약 정보가 없습니다.</div></div>`;
+    return;
   }
 
-    function bindModalEvents() {
-      document.getElementById("confirmCancelBtn").addEventListener("click", () => {
-        if (!selectedReserveId) return;
+  list.forEach((reserve, idx) => {
+    const template = document.getElementById("templateReserveRow");
+    const clone = template.cloneNode(true);
+    clone.id = `reserve-${reserve.id}`;
+    clone.classList.remove("d-none");
+    clone.setAttribute("data-reserve-id", reserve.id);
 
-        fetch("//api/job/reserve/admin/cancelPlease", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ id: selectedReserveId })
-        })
-          .then(res => res.text())
-          .then(result => {
-            if (result === "success") {
-              alert("취소 완료");
-              document.querySelector(`[data-reserve-id="${selectedReserveId}"]`)?.remove();
-              hideCancelModal();
-            } else {
-              alert("취소 실패");
-            }
-          });
-      });
+    clone.querySelector(".idxBox").textContent = idx + 1;
+    clone.querySelector(".nameBox").textContent = reserve.studentName ?? "-";
+    clone.querySelector(".roomBox").textContent = reserve.roomName ?? "-";
+    clone.querySelector(".dateBox").innerHTML = `${reserve.reserveDate ?? "-"}<br>${reserve.reserveTime ?? ""}`;
+    const statusBox = clone.querySelector(".statusBox");
+
+    if (reserve.isCancel === "Y") {
+      statusBox.textContent = "취소완료";
+      statusBox.classList.add("fw-bold", "text-danger");
+    } else {
+      statusBox.textContent = "대기";
+      statusBox.classList.remove("fw-bold", "text-danger");
     }
 
-      function showCancelModal() {
-        cancelModalInstance.show();
-      }
+    clone.querySelector(".cancelDateBox").textContent = reserve.cancelDate ?? "-";
 
-      function hideCancelModal() {
-        cancelModalInstance.hide();
-      }
-          
+    const actionBox = clone.querySelector(".actionBox");
+    if (reserve.isCancel === "N") {
+      const cancelBtn = document.createElement("button");
+      cancelBtn.className = "btn btn-sm btn-danger cancel-btn";
+      cancelBtn.textContent = "취소";
+      cancelBtn.dataset.reserveId = reserve.id;
+      bindCancelButton(cancelBtn, reserve.id);
+      actionBox.appendChild(cancelBtn);
+    } else {
+      actionBox.innerHTML = `<span class="text-secondary">-</span>`;
+    }
+
+    container.appendChild(clone);
+  });
+}
+
+function bindCancelButton(button, reserveId) {
+  button.addEventListener("click", () => {
+    selectedReserveId = reserveId;
+    showCancelModal();
+  });
+}
+
+function showCancelModal() {
+  cancelModalInstance.show();
+}
+
+function hideCancelModal() {
+  cancelModalInstance.hide();
+}          
     </script>
 </head>
 <body>
@@ -149,100 +315,66 @@
                 <!-- 내부에 코드 작성 -->
                 <!-- row 잡았는데 이상하면 mx-auto쓰세요 -->
                         <div class="row mx-auto mt-4">
-                            <div class="col fw-bold fs-4 border-bottom pb-2 mb-3"><i class="bi bi-square-fill" style="color: #2e3a56; font-size: 1.35rem;"></i>&nbsp;<span style="font-size: larger;">예약 조회</span></div>
-                        </div>
-                        <div class="row mx-auto">
-
-                            <!-- 🔍 검색창 -->
-                            <div class="col-3">
-                            <input type="text" class="form-control" id="keyword" placeholder="이름 또는 학번">
-                            </div>
-
-                            <!-- 🏢 강의실 드롭다운 -->
-                            <!-- <div class="col-2">
-                            <select class="form-select" id="roomId">
-                                <option value="">전체 강의실</option>
-                                <option value="1">제1공학관</option>
-                                <option value="2">제2공학관</option>
-                            </select>
-                            </div> -->
-<!-- <div class="col-2">
-  <label for="roomId" class="form-label mb-1">강의실</label>
-  <div id="roomSelectFake"
-       class="form-select no-radius"
-       style="cursor: pointer; background-color: #fff;"
-       onclick="openRoomFilterModal()">
-    <span id="selectedRoomName">전체 강의실</span>
-  </div>
-  <input type="hidden" id="roomId"> 
-</div> -->
-<div class="col-2 d-flex align-items-center">
-  <div id="roomSelectFake"
-       class="form-select no-radius w-100"
-       style="cursor: pointer; background-color: #fff;"
-       onclick="openRoomFilterModal()">
-    <span id="selectedRoomName">전체 강의실</span>
-  </div>
-  <input type="hidden" id="roomId"> <!-- 실제 검색용 -->
-</div>
-                            <!-- 📅 날짜 필터 -->
-                            <div class="col-2">
-                            <input type="date" class="form-control" id="startDate">
-                            </div>
-                            <div class="col-2">
-                            <input type="date" class="form-control" id="endDate">
-                            </div>
-
-                            <!-- 🚫 취소 여부 -->
-                            <div class="col-2">
-                            <select class="form-select" id="isCancel">
-                                <option value="">전체</option>
-                                <option value="N">정상 예약</option>
-                                <option value="Y">취소됨</option>
-                            </select>
-                            </div>
-
-                            <!-- 🔎 조회 버튼 -->
-                            <div class="col-1">
-                            <button class="btn btn-primary w-100" id="searchBtn">조회</button>
-                            </div>
-
+                            <div class="col fw-bold fs-4 border-bottom pb-2 mb-3"><i class="bi bi-square-fill" style="color: #2e3a56; font-size: 1.35rem;"></i>&nbsp;<span style="font-size: larger;">예약 관리</span></div>
                         </div>
 
-                        <!-- 흠 -->
-<div class="row mx-auto mt-4">
-  <div class="col fw-bold fs-4 border-bottom pb-2 mb-3">
-    <i class="bi bi-square-fill" style="color: #2e3a56;"></i>&nbsp;
-    <span style="font-size: larger;">[예약/검색] 정보 관리</span>
-  </div>
-</div>
 
-<!-- 🔎 필터 영역 -->
-<div class="row g-2 mb-4 align-items-end filter mx-auto">
-  <div class="col-3">
-    <label for="filter1" class="form-label mb-1">검색조건 1</label>
-    <select class="form-select no-radius" id="filter1">
-      <option value="">전체</option>
-    </select>
-  </div>
-  <div class="col-3">
-    <label for="filter2" class="form-label mb-1">검색조건 2</label>
-    <select class="form-select no-radius" id="filter2">
-      <option value="">전체</option>
-    </select>
-  </div>
-  <div class="col-3">
-    <label for="keywordInput" class="form-label mb-1">키워드</label>
-    <input type="text" class="form-control no-radius" id="keywordInput" placeholder="검색어 입력">
-  </div>
-  <div class="col-3">
-    <label class="form-label mb-1 invisible">검색</label>
-    <span class="search-box search" onclick="filterData()">
-      <i class="bi bi-search me-1"></i>검색
-    </span>
-  </div>
-</div>
 
+            <!-- 아코디언 네비 -->
+            <ul class="nav nav-tabs mb-2" id="customTabs">
+              <li class="nav-item">
+                <button class="nav-link active no-radius" data-target="status1">예약 조회</button>
+              </li>
+              <li class="nav-item">
+                <button class="nav-link no-radius" data-target="status2">이용제한설정</button>
+              </li>
+              <li class="nav-item">
+                <button class="nav-link no-radius" data-target="status3">이용자 조회</button>
+              </li>
+            </ul>
+
+
+<!--  -->
+                    <div id="status1" class="tab-pane"> 
+                                              <div class="row mx-auto">
+
+                                                <!-- 🔍 검색창 -->
+                                                <div class="col-3">
+                                                <input type="text" class="form-control" id="keyword" placeholder="이름 또는 학번">
+                                                </div>
+                                                <div class="col-2 d-flex align-items-center">
+                                                  <div id="roomSelectFake"
+                                                      class="form-select no-radius w-100"
+                                                      style="cursor: pointer; background-color: #fff;"
+                                                      onclick="openRoomFilterModal()">
+                                                    <span id="selectedRoomName">전체 강의실</span>
+                                                  </div>
+                                                  <input type="hidden" id="roomId"> <!-- 실제 검색용 -->
+                                                </div>
+                                                <!-- 📅 날짜 필터 -->
+                                                <div class="col-2">
+                                                <input type="date" class="form-control" id="startDate">
+                                                </div>
+                                                <div class="col-2">
+                                                <input type="date" class="form-control" id="endDate">
+                                                </div>
+
+                                                <!-- 🚫 취소 여부 -->
+                                                <div class="col-2">
+                                                <select class="form-select" id="isCancel">
+                                                    <option value="">전체</option>
+                                                    <option value="N">정상 예약</option>
+                                                    <option value="Y">취소됨</option>
+                                                </select>
+                                                </div>
+
+                                                <!-- 🔎 조회 버튼 -->
+                                                <div class="col-1">
+                                                <button class="btn btn-primary w-100" id="searchBtn">조회</button>
+                                                </div>
+
+                                            </div>
+                                            <!-- 흠 -->
 <!-- 🔽 리스트 헤더 -->
 <div class="row mx-auto fw-bold text-center border-bottom bg-light py-2">
   <div class="col-1 border-end">번호</div>
@@ -260,7 +392,29 @@
 </div>
 
 <!-- ◀ 페이징 영역 -->
-<div id="paginationContainer" class="mt-4 text-center"></div>
+<div id="paginationContainer" class="mt-4 text-center"></div>                                             
+                    </div>
+<div id="status2" class="tab-pane d-none">
+<!-- 🔽 리스트 헤더 -->
+<div class="row mx-auto fw-bold text-center border-bottom bg-light py-2">
+  <div class="col-1 border-end">번호</div>
+  <div class="col-1 border-end">이름</div>
+  <div class="col-2 border-end">강의실명</div>
+  <div class="col-2 border-end">신청일</div>
+  <div class="col-2 border-end">상태</div>
+  <div class="col-2 border-end">취소일</div>
+  <div class="col-2 border-end">관리</div>
+</div>
+
+<!-- 🔽 목록 컨테이너 -->
+<div id="dataListContainer">
+  <div class="row text-center py-3"><div class="col">정보를 불러오는 중입니다...</div></div>
+</div>
+
+<!-- ◀ 페이징 영역 -->
+<div id="paginationContainer" class="mt-4 text-center"></div>  
+</div>
+<div id="status3" class="tab-pane d-none"> ... </div>
 
 <!-- ✅ 모달 영역 -->
 <div class="modal fade" id="actionModal" tabindex="-1">
