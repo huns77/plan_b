@@ -62,10 +62,36 @@
         font-weight: bold;
     }
 
-    thead.custom-dark th {
-        background-color: black;
-        color: white;
-    }
+    /* gpt가 도와준 페이징 */
+.pagination .page-link {
+  color: #20284B;
+  background-color: #f8f9fa;
+  border: 1px solid #20284B;
+  border-radius: 0.375rem; /* 부드러운 둥근 모서리 */
+  margin: 0 0.2rem;
+  padding: 0.4rem 0.75rem; /* 세로 패딩 조금 줄임 */
+  transition: background-color 0.3s, color 0.3s;
+  font-weight: 500;
+}
+
+.pagination .page-link:hover {
+  background-color: #20284B;
+  color: white;
+  text-decoration: none;
+}
+
+.pagination .page-item.active .page-link {
+  background-color: #20284B;
+  border-color: #20284B;
+  color: white;
+  font-weight: 700;
+}
+
+.pagination .page-item.disabled .page-link {
+  color: #6c757d;
+  background-color: #e9ecef;
+  pointer-events: none;
+}
 
 </style>
 
@@ -85,71 +111,56 @@
             <!-- Main content -->
             <div class="col-10 p-4">
                 <div class="row">
-                    <div class="col">
-                        <!-- 여기에 소제목 작성 -->
-                        <h3 class="mb-1 fw-bold">전체 장애학생</h3>
-                    </div>
+                <div class="col">
+                <h3 class="mb-1 fw-bold d-flex align-items-center">
+                    <i class="bi bi-person-lines-fill me-2 fs-4" style="color: #20284B;"></i>
+                    전체 장애학생 명단
+                </h3>
                 </div>
-                <div class="container-fluid mt-3 " style="min-width: 960px;">
-                    <div class="row">
-                        <div class="col-12">
-                            <table class="table table-bordered">
-                                <colgroup>
-                                <col style="width: 50px;">   <!-- 번호 -->
-                                <col style="width: 150px;">  <!-- 이름 -->
-                                <col style="width: 150px;">  <!-- 학번 -->
-                                <col style="width: 150px;">  <!-- 전화번호 -->
-                                <col style="width: 120px;">  <!-- 장애 정보보기 -->
-                                <col style="width: 120px;">  <!-- 서류 확인 -->
-                                <col style="width: 120px" > <!-- 학생 삭제 -->
-                                </colgroup>
-                                <thead class="custom-dark">
-                                <tr>
-                                    <th scope="col" class="text-center">번호</th>
-                                    <th scope="col" class="text-center">이름</th>
-                                    <th scope="col" class="text-center">학번</th>
-                                    <th scope="col" class="text-center">전화번호</th>
-                                    <th scope="col" class="text-center">장애 정보보기</th>
-                                    <th scope="col" class="text-center">서류 확인</th>
-                                    <th scope="col" class="text-center">학생 삭제</th>
-                                </tr>
-                                </thead>
-                                <tbody>
-                                    <tr th:if="${#lists.isEmpty(dsList)}">
-                                        <td class="text-center" th:colspan="7">리스트가 비어있습니다</td>
-                                    </tr>
-                                    <tr th:each="ds, iterStat : ${dsList}">
-                                        <td class="text-center" th:text="${iterStat.index + 1}">1</td>
-                                        <td class="text-center">
-                                            <a th:href="@{'/barrierFree/register/barrierFreeAdminDsDetailPage'(id=${ds.ds_id})}"
-                                                th:text="${ds.name}"
-                                                class="text-decoration-none text-black">이름없음</a>
-                                        </td>
-                                        <td class="text-center" th:text="${ds.student_no}">학번없음</td>
-                                        <td class="text-center" th:text="${ds.phone}">전화없음</td>
-                                        <td class="text-center">
-                                            <button class="btn btn-success btn-sm rounded-0"
-                                                    th:data-ds-id="${ds.ds_id}">정보보기</button>
-                                        </td>
-                                        <td class="text-center">
-                                            <button class="btn btn-secondary btn-sm rounded-0" 
-                                                    th:data-pdf="${ds.file_link}" 
-                                                    onclick="showPdfModal(this)">
-                                            서류 확인
-                                            </button>
-                                        </td>
-                                        <td class="text-center">
-                                            <button class="btn btn-danger btn-sm rounded-0 delete-btn" 
-                                                    th:data-ds-id="${ds.ds_id}">
-                                            삭제
-                                            </button>
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>
+                </div>
+
+                <div class="row g-4 mt-2">
+                    <div class="col-12">
+                    <div class="bg-white border rounded-4 shadow-sm p-3">
+                        <div class="table-responsive">
+                        <table class="table table-bordered table-hover align-middle text-center table-sm text-nowrap mb-0">
+                            <colgroup>
+                            <col style="width: 50px;">   <!-- 번호 -->
+                            <col style="width: 150px;">  <!-- 이름 -->
+                            <col style="width: 150px;">  <!-- 학번 -->
+                            <col style="width: 150px;">  <!-- 전화번호 -->
+                            <col style="width: 120px;">  <!-- 장애 정보보기 -->
+                            <col style="width: 120px;">  <!-- 서류 확인 -->
+                            <col style="width: 120px;">  <!-- 학생 삭제 -->
+                            </colgroup>
+                            <thead class="table-light">
+                            <tr>
+                                <th scope="col" class="text-center">#</th>
+                                <th scope="col" class="text-center">이름</th>
+                                <th scope="col" class="text-center">학번</th>
+                                <th scope="col" class="text-center">전화번호</th>
+                                <th scope="col" class="text-center">장애 정보보기</th>
+                                <th scope="col" class="text-center">서류 확인</th>
+                                <th scope="col" class="text-center">학생 삭제</th>
+                            </tr>
+                            </thead>
+                            <tbody id="ds-tbody">
+                            <!-- Ajax로 데이터가 들어올 예정 -->
+                            </tbody>
+                        </table>
                         </div>
+
+                        <!-- 페이징 영역 -->
+                        <nav>
+                        <ul class="pagination justify-content-center mt-3" id="pagination">
+                            <!-- Ajax 페이지 버튼들 -->
+                        </ul>
+                        </nav>
+                    </div>
                     </div>
                 </div>
+                </div>
+                <!-- 메인 컨텐츠 -->
             </div>
         </div>
     </div>
@@ -238,7 +249,7 @@
     <script>
   $(function() {
     // dsInfoModal 관련 ajax 클릭 이벤트
-    $(document).on("click", ".btn-success", function () {
+    $(document).on("click", ".btn-outline-success", function () {
       const dsId = $(this).data("ds-id");
       $.ajax({
         url: "/api/barrierFree/register/dsInfoModal",
@@ -280,50 +291,119 @@
 
     // 삭제 버튼 클릭 이벤트
     let selectedDsId = null;
+    let currentPage = 1;  // 전역에 currentPage 변수 선언 필요
+
+    // 삭제 버튼 클릭 이벤트
     $(document).on('click', '.delete-btn', function() {
-      selectedDsId = $(this).data('ds-id');
-      console.log("삭제 버튼 클릭, 선택된 ID:", selectedDsId);
-      const deleteModal = new bootstrap.Modal(document.getElementById('deleteConfirmModal'));
-      deleteModal.show();
+    selectedDsId = $(this).data('ds-id');
+    console.log("삭제할 selectedDsId:", selectedDsId);
+    const deleteModal = new bootstrap.Modal(document.getElementById('deleteConfirmModal'));
+    deleteModal.show();
     });
 
-    // 삭제 확인 버튼 클릭 이벤트
+// 삭제 확인 버튼 클릭 이벤트
     $('#confirmDeleteBtn').click(function() {
-      console.log("삭제할 ID:", selectedDsId);
-      if (!selectedDsId) return;
+    if (!selectedDsId) return;
 
-      $.ajax({
+    $.ajax({
         url: '/api/barrierFree/register/deleteDsProcess',
         method: 'POST',
         data: { id: selectedDsId },
         success: function() {
-          const deleteModalEl = document.getElementById('deleteConfirmModal');
-          const deleteModal = bootstrap.Modal.getInstance(deleteModalEl);
-          deleteModal.hide();
+        // 삭제 확인 모달 닫기
+        const deleteModalEl = document.getElementById('deleteConfirmModal');
+        const deleteModal = bootstrap.Modal.getInstance(deleteModalEl);
+        deleteModal.hide();
 
-          $(`button[data-ds-id="${selectedDsId}"]`).closest('tr').remove();
-          selectedDsId = null;
+        selectedDsId = null;
 
-          // 삭제 완료 모달 띄우기
-          const successModal = new bootstrap.Modal(document.getElementById('deleteSuccessModal'));
-          successModal.show();
+        // 삭제 완료 모달 띄우기
+        const successModal = new bootstrap.Modal(document.getElementById('deleteSuccessModal'));
+        successModal.show();
 
+        // 삭제 완료 모달 확인 버튼 클릭 시 목록 다시 불러오기
         document.getElementById('deleteSuccessConfirmBtn').onclick = function () {
-        location.reload();
+            successModal.hide();
+            loadPage(currentPage);  // 현재 페이지 목록 다시 로드
         };
-
-          
         },
-        error: function(xhr, status, error) {
-          console.error('삭제 실패:', status, error);
-          alert("삭제 처리 중 오류가 발생했습니다.");
-        }
-      });
+error: function(xhr, status, error) {
+  console.error("삭제 오류 응답:", xhr.responseText);
+  alert("삭제 처리 중 오류가 발생했습니다.");
+}
+    });
     });
   });
 </script>
 
-</div>
+<script>
+    const pageSize = 10;
+    let currentPage = 1;
+
+    document.addEventListener("DOMContentLoaded", () => {
+        loadPage(1);
+    });
+
+    function loadPage(page) {
+        fetch(`/api/barrierFree/register/pagedDsList?page=${page}&size=${pageSize}`)
+            .then(res => res.json())
+            .then(data => {
+                renderTable(data.list, page);           // page 인자 추가
+                renderPagination(data.totalPages, page);
+                currentPage = page;
+            })
+            .catch(error => {
+                console.error("데이터 로딩 오류:", error);
+            });
+    }
+
+    function renderTable(list, page) {
+        const tbody = document.getElementById("ds-tbody");
+        tbody.innerHTML = "";
+
+        if (list.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="7" class="text-center">리스트가 비어있습니다</td></tr>`;
+            return;
+        }
+
+        list.forEach((ds, index) => {
+            const row = `
+                <tr>
+                    <td class="text-center">${index + 1 + (page - 1) * pageSize}</td>
+                    <td class="text-center">
+                        <a href="/barrierFree/register/barrierFreeAdminDsDetailPage?id=${ds.ds_id}" class="text-decoration-none text-black fw-semibold">
+                            ${ds.name}
+                        </a>
+                    </td>
+                    <td class="text-center">${ds.student_no}</td>
+                    <td class="text-center">${ds.phone}</td>
+                    <td class="text-center">
+                        <button class="btn btn-outline-success btn-sm" data-ds-id="${ds.ds_id}">정보보기</button>
+                    </td>
+                    <td class="text-center">
+                        <button class="btn btn-outline-secondary btn-sm" onclick="showPdfModal(this)" data-pdf="${ds.file_link}">서류 확인</button>
+                    </td>
+                    <td class="text-center">
+                        <button class="btn btn-danger btn-sm delete-btn" data-ds-id="${ds.ds_id}">삭제</button>
+                    </td>
+                </tr>
+            `;
+            tbody.insertAdjacentHTML("beforeend", row);
+        });
+    }
+
+    function renderPagination(totalPages, currentPage) {
+        const pagination = document.getElementById("pagination");
+        pagination.innerHTML = "";
+
+        for (let i = 1; i <= totalPages; i++) {
+            const li = document.createElement("li");
+            li.className = `page-item ${i === currentPage ? 'active' : ''}`;
+            li.innerHTML = `<button class="page-link" onclick="loadPage(${i})">${i}</button>`;
+            pagination.appendChild(li);
+        }
+    }
+</script>
 </body>
 
 </html>

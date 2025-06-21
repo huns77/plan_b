@@ -1,6 +1,7 @@
 package com.choongang.univ.residence.main.mapper;
 
 import com.choongang.univ.residence.main.dto.ResidenceBuildingDto;
+import com.choongang.univ.residence.main.dto.ResidenceBuildingImageDto;
 import com.choongang.univ.residence.main.dto.ResidenceRoomDto;
 import com.choongang.univ.residence.main.dto.ResidenceRoomTypeDto;
 import org.apache.ibatis.annotations.Mapper;
@@ -13,7 +14,9 @@ import java.util.Map;
 public interface ResidenceFacilityMapper {
     public void createBuilding(ResidenceBuildingDto building);
 
-    public void createBuildingImage();
+    public void createBuildingImage(ResidenceBuildingImageDto buildingImage);
+
+    public int countBuildings();
 
     public List<ResidenceBuildingDto> findAllBuilding(
             @Param("index") int index,
