@@ -11,54 +11,151 @@
     <script src="//t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
     <script src="/residence/manage/js/temp.js"></script>
     <script>
-        function fetchAndRender() {
-            getBuildingList().then((data) => {
-                renderBuildingList(data);
-            });
-        }
+        const urlParm = new URL(window.location.href).searchParams;
+        let currentPage = parseInt(urlParm.get("page") ?? "1");
+        let totalPages = 1;
 
-        function getBuildingList() {
-            return fetch(`/api/residence/manage/buildings`, {
+        function fetchAndRenderBuildingList() {
+            const params = new URLSearchParams({
+                page: currentPage
+            }).toString();
+
+            fetch(`/api/residence/manage/buildings?${params}`, {
                 method: "get"
-            }).then(res => res.json())
-                .then(json => json.result);
+            }).then(response => {
+                if (!response.ok) {
+                    return response.json().then(error => {
+                        throw new Error(error);
+                    });
+                }
+                return response.json();
+            }).then(json => {
+                totalPages = Math.max(1, json.result.totalPages);
+                renderBuildingList(json.result.items);
+                renderPagination();
+            }).catch(error => {
+                console.log(error);
+            });
         }
 
         function renderBuildingList(buildingList) {
             const tbodyBuildingList = document.getElementById("tbodyBuildingList");
+            const templateRow = document.querySelector("#template .trBuilding");
             tbodyBuildingList.innerHTML = "";
 
-            buildingList.forEach(building => {
-                const trBuilding = document.querySelector("#template .trBuilding").cloneNode(true);
+            if (buildingList.length === 0) {
+                const tr = document.querySelector("#template .trNoData").cloneNode(true);
+                const colspan = templateRow.children.length;
 
-                trBuilding.querySelector(".tdBuildingId").innerText = building.id;
-                trBuilding.querySelector(".tdBuildingName").innerText = building.name;
-                trBuilding.querySelector(".tdBuildingAddress").innerText = building.address;
-                trBuilding.querySelector(".tdBuildingGroundFloors").innerText = building.groundFloors;
-                trBuilding.querySelector(".tdBuildingBasementFloors").innerText = building.basementFloors;
-                trBuilding.querySelector(".tdBuildingCreatedAt").innerText = formatDate(building.createdAt);
+                tr.querySelector(".tdText").setAttribute("colspan", colspan);
+                tr.querySelector(".tdText").textContent = "데이터가 없습니다.";
 
-                tbodyBuildingList.appendChild(trBuilding);
-            });
+                tbodyBuildingList.appendChild(tr);
+            } else {
+                buildingList.forEach(building => {
+                    const trBuilding = templateRow.cloneNode(true);
+
+                    trBuilding.querySelector(".tdBuildingId").innerText = building.id;
+                    trBuilding.querySelector(".tdBuildingName").innerText = building.name;
+                    trBuilding.querySelector(".tdBuildingAddress").innerText = building.address;
+                    trBuilding.querySelector(".tdBuildingGroundFloors").innerText = building.groundFloors;
+                    trBuilding.querySelector(".tdBuildingBasementFloors").innerText = building.basementFloors;
+                    trBuilding.querySelector(".tdBuildingCreatedAt").innerText = building.createdAt ? formatDate(building.createdAt) : "-";
+
+                    tbodyBuildingList.appendChild(trBuilding);
+                });
+            }
         }
 
+        function renderPagination() {
+            const paginationContainer = document.getElementById("paginationContainer");
+            const paginationTemplateLi = document.querySelector("#paginationTemplate .page-item");
+            const paginationTemplateSpan = document.querySelector("#paginationTemplate .page-link-icon");
+            paginationContainer.innerHTML = "";
+
+            // Previous 버튼
+            const prevLi = paginationTemplateLi.cloneNode(true);
+            const prevLink = prevLi.querySelector(".page-link");
+
+            const prevSpan = paginationTemplateSpan.cloneNode(true);
+            prevSpan.textContent = "<";
+            prevLink.appendChild(prevSpan);
+
+            if (currentPage === 1) {
+                prevLi.classList.add("disabled");
+            } else {
+                prevLi.classList.remove("disabled");
+                prevLink.addEventListener("click", (e) => {
+                    e.preventDefault();
+                    currentPage--;
+                    fetchAndRenderBuildingList();
+                });
+            }
+            paginationContainer.appendChild(prevLi);
+
+            const maxPagesToShow = 5;
+            let startPage = Math.max(1, currentPage - Math.floor(maxPagesToShow / 2));
+            let endPage = Math.min(totalPages, startPage + maxPagesToShow - 1);
+
+            if (endPage - startPage + 1 < maxPagesToShow && totalPages > maxPagesToShow) {
+                startPage = Math.max(1, totalPages - maxPagesToShow + 1);
+                endPage = totalPages;
+            }
+
+            for (let i = startPage; i <= endPage; i++) {
+                const li = paginationTemplateLi.cloneNode(true);
+                const link = li.querySelector(".page-link");
+                link.textContent = i;
+
+                if (i === currentPage) {
+                    li.classList.add("active");
+                    link.setAttribute("aria-current", "page");
+                } else {
+                    li.classList.remove("active");
+                }
+
+                link.addEventListener("click", (e) => {
+                    e.preventDefault();
+                    currentPage = i;
+                    fetchAndRenderBuildingList();
+                });
+                paginationContainer.appendChild(li);
+            }
+
+            // Next 버튼
+            const nextLi = paginationTemplateLi.cloneNode(true);
+            const nextLink = nextLi.querySelector(".page-link");
+
+            const nextSpan = paginationTemplateSpan.cloneNode(true);
+            nextSpan.textContent = ">";
+            nextLink.appendChild(nextSpan);
+
+            if (currentPage === totalPages) {
+                nextLi.classList.add("disabled");
+            } else {
+                nextLi.classList.remove("disabled");
+                nextLink.addEventListener("click", (e) => {
+                    e.preventDefault();
+                    currentPage++;
+                    fetchAndRenderBuildingList();
+                });
+            }
+            paginationContainer.appendChild(nextLi);
+        }
 
         window.addEventListener("DOMContentLoaded", () => {
-            fetchAndRender();
+            fetchAndRenderBuildingList();
         });
     </script>
 </head>
 <body>
     <div class="container-fluid d-flex flex-column min-vh-100" style="width: 1440px">
 
-        <!-- 헤더 -->
         <div th:replace="~{residence/manage/common/header::residenceAdminHeader}"></div>
 
         <div class="row">
-            <!-- 사이드 메뉴 -->
             <div th:replace="~{residence/manage/common/sidebar::residenceAdminSidebar}"></div>
 
-            <!-- 본문 -->
             <div class="col custom-container">
 
                 <div class="row mt-3">
@@ -91,6 +188,11 @@
                             </div>
                         </div>
 
+                        <nav aria-label="Page navigation" class="d-flex justify-content-center mt-3">
+                            <ul class="pagination" id="paginationContainer">
+                            </ul>
+                        </nav>
+
                     </div>
                 </div>
 
@@ -100,7 +202,6 @@
     </div>
 
     <div id="template" class="d-none">
-        <!-- 등록된 건물 -->
         <table>
             <tr class="trBuilding">
                 <td class="tdBuildingId"></td>
@@ -110,7 +211,17 @@
                 <td class="tdBuildingBasementFloors"></td>
                 <td class="tdBuildingCreatedAt"></td>
             </tr>
+            <tr class="trNoData">
+                <td class="tdText text-center"></td>
+            </tr>
         </table>
+    </div>
+
+    <div id="paginationTemplate" class="d-none">
+        <ul>
+            <li class="page-item"><a class="page-link" href="#"></a></li>
+        </ul>
+        <span class="page-link-icon" aria-hidden="true"></span>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"></script>
