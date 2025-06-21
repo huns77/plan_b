@@ -48,6 +48,8 @@ public class MemberAuthRestController {
         } else {
             session.setAttribute("exRelationLoginInfo", exRelationDto);
 
+            System.out.println("getCenter: " + exRelationDto.getCenter());
+
             if (exRelationDto.getCenter().equals("lifeEduStudent")) {
                 LeStudentDto leStudentDto = memberAuthService.leStudentInfoWithExRelLogin(exRelationDto);
                 if (leStudentDto != null) {
