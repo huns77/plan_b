@@ -123,7 +123,7 @@ public class JobReserveAdminServiceImpl {
             return jobResereveAdminSqlMapper.selectAllReservation();
         }
 
-        // 예약 취소
+        // 예약 취소 - 강의실예약번호
         public void cancelReservationService(int id){
             jobResereveAdminSqlMapper.cancelReservation(id);
         }
