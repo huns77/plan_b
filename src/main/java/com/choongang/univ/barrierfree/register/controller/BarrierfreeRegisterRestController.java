@@ -91,6 +91,25 @@ public class BarrierfreeRegisterRestController {
         }
     }
 
+    @RequestMapping("allDsList")
+    public List<Map<String, Object>> allDsList(){
+        return barrierfreeRegisterService.getAllDisabilityStudents();
+    }
+
+    @RequestMapping("pagedDsList")
+    public Map<String, Object> pagedDsList(@RequestParam("page") int page, @RequestParam("size") int size) {
+        return barrierfreeRegisterService.getPagedDisabilityStudents(page, size);
+    }
+
+    @RequestMapping("pagedDsMatching")
+    public Map<String, Object> pagedDsMatching(@RequestParam("page") int page, @RequestParam("size") int size) {
+        return barrierfreeRegisterService.getPagedDsMathing(page, size);
+    }
+
+    @RequestMapping("pagedHelperMatching")
+    public Map<String, Object> pagedHelperMatching (@RequestParam("page") int page, @RequestParam("size") int size) {
+        return barrierfreeRegisterService.getPagedHelperMatching(page, size);
+    }
 
     @RequestMapping("helperMatchingProcess")
     public Map<String, Object> helperMatchingProcess(
