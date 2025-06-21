@@ -2,6 +2,7 @@ package com.choongang.univ.residence.main.controller;
 
 import com.choongang.univ.residence.main.dto.ResidenceArticleDto;
 import com.choongang.univ.residence.main.service.ResidenceArticleServiceImpl;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -18,8 +19,8 @@ public class ResidenceArticleController {
     private ResidenceArticleServiceImpl articleService;
 
     @RequestMapping("/articles")
-    public String articlesPage(Model model) {
-
+    public String articlesPage(Model model, HttpServletRequest request) {
+        model.addAttribute("currentUri", request.getRequestURI());
         return "residence/manage/articlePage";
     }
 
