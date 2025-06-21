@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="/residence/manage/css/common.css">
 
-    <script src="/residence/manage/js/temp.js"></script>
+    <script src="/residence/manage/js/common.js"></script>
     <script>
         const urlParm = new URL(window.location.href).searchParams;
         let currentPage = parseInt(urlParm.get("page") ?? "1");
@@ -143,13 +143,24 @@
             }
             paginationContainer.appendChild(prevLi);
 
-            const maxPagesToShow = 5;
-            let startPage = Math.max(1, currentPage - Math.floor(maxPagesToShow / 2));
-            let endPage = Math.min(totalPages, startPage + maxPagesToShow - 1);
+            // 페이지 번호 계산 (현재 페이지를 중심으로 최대 5개 표시)
+            const maxPagesToShow = 5; // 표시할 최대 페이지 수
+            let startPage;
+            let endPage;
 
-            if (endPage - startPage + 1 < maxPagesToShow && totalPages > maxPagesToShow) {
-                startPage = Math.max(1, totalPages - maxPagesToShow + 1);
+            // 총 페이지 수가 maxPagesToShow보다 작거나 같으면 모든 페이지를 표시
+            if (totalPages <= maxPagesToShow) {
+                startPage = 1;
                 endPage = totalPages;
+            } else {
+                // 현재 페이지를 중심으로 maxPagesToShow 개수만큼 표시
+                startPage = Math.max(1, currentPage - Math.floor(maxPagesToShow / 2));
+                endPage = Math.min(totalPages, startPage + maxPagesToShow - 1);
+
+                // endPage가 totalPages에 미치지 못하면 startPage 조정 (앞부분이 잘릴 경우)
+                if (endPage - startPage + 1 < maxPagesToShow) {
+                    startPage = Math.max(1, totalPages - maxPagesToShow + 1);
+                }
             }
 
             for (let i = startPage; i <= endPage; i++) {

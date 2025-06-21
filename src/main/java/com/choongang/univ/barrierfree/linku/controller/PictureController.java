@@ -4,6 +4,7 @@ import java.io.File;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.FileSystemResource;
@@ -19,6 +20,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import com.choongang.univ.barrierfree.linku.dto.LinkuFileArticleDto;
 import com.choongang.univ.barrierfree.linku.service.LinkuServiceImpl;
+
+import jakarta.servlet.http.HttpSession;
 
 @Controller
 public class PictureController {
@@ -59,19 +62,20 @@ public class PictureController {
 
 
     @RequestMapping("/barrierFree/linku/picturePage")
-    public String picturePage(Model model, 
+    public String picturePage(Model model,
+        @RequestParam(value = "sort", required = false) String sort,
         @RequestParam(value = "page", required = false, defaultValue = "1") int page) {
 
-            int pageSize = 10;
-            int offset = (page - 1) * pageSize;
+        int pageSize = 10;
+        int offset = (page - 1) * pageSize;
 
-        List<LinkuFileArticleDto> pictureList = linkuService.getLinkuPicturesByPaging(offset, pageSize);
+        List<Map<String, Object>> pictureListWithMeta = linkuService.getLinkuPictureListWithMeta(page, pageSize, sort);
         int totalPictures = linkuService.getTotalLinkuPicturesCount();
-        int totalPages = (int) Math.ceil((double) totalPictures / pageSize); 
-        
+        int totalPages = (int) Math.ceil((double) totalPictures / pageSize);
+
         if (totalPages == 0) totalPages = 1;
 
-        model.addAttribute("pictureList", pictureList);
+        model.addAttribute("pictureList", pictureListWithMeta);
         model.addAttribute("currentPage", page);
         model.addAttribute("totalPage", totalPages);
         return "barrierFree/linku/picturePage";

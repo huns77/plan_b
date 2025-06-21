@@ -10,6 +10,7 @@ import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -20,8 +21,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import com.choongang.univ.job.program.dto.JobProgramAttendanceDetailDto;
-import com.choongang.univ.job.program.dto.JobProgramAttendanceFormDto;
+import com.choongang.univ.job.program.dto.JobProgramAttendanceDto;
 import com.choongang.univ.job.program.dto.JobProgramDailyLecturePlanDto;
 import com.choongang.univ.job.program.dto.JobProgramDetailImageDto;
 import com.choongang.univ.job.program.dto.JobProgramDto;
@@ -31,12 +31,14 @@ import com.choongang.univ.portal.dto.AdministrationDto;
 import com.choongang.univ.portal.dto.DepartmentDto;
 import com.choongang.univ.portal.dto.StudentDto;
 
+import lombok.RequiredArgsConstructor;
+
 @Controller
+@RequiredArgsConstructor
 @RequestMapping("job/program/admin")
 public class JobProgramAdminController {
 
-    @Autowired
-    private JobProgramAdminServiceImpl jobProgramAdminService;
+    private final JobProgramAdminServiceImpl jobProgramAdminService; // 필드 주입 말고 생성자 주입 방식 사용해볼게요
 
     @Autowired
     private MemberRegisterService memberRegisterService; // 학과 목록 불러오느라 사용 좀 할게요!
@@ -62,8 +64,8 @@ public class JobProgramAdminController {
     }
 
     // 1. [관리자]프로그램 등록 프로세스
-    @RequestMapping("registerProgramProcess")
-    public String registerProgramProcess(
+    @RequestMapping("saveProgramDraft")
+    public String saveProgramDraft(
         @ModelAttribute JobProgramDto jobProgramDto,
         @ModelAttribute JobProgramDetailImageDto jobProgramDetailImageDto,
         @RequestParam(value = "departmentIds", required = false) List<Integer> departmentIds,
@@ -78,47 +80,21 @@ public class JobProgramAdminController {
         System.out.println(" 학과 ID 리스트: " + jobProgramDto.getDepartmentIds());
         System.out.println(" 학년 코드 리스트: " + jobProgramDto.getGradeCodes());
 
-        // 1. 프로그램 등록
+        // 1. 1차 저장 (프로그램 기본 정보)
         int programId = jobProgramAdminService.registerProgram(jobProgramDto);
 
-        // 2. 선택 학과 저장
+        // 선택 학과 저장
         if(departmentIds != null && !departmentIds.isEmpty()) {
             jobProgramAdminService.registerProgramDepartments(programId, departmentIds);
         }
 
-        // 3. 선택 학년 저장
+        // 선택 학년 저장
         if (gradeLevelIds != null && !gradeLevelIds.isEmpty()) {
             jobProgramAdminService.registerProgramGrades(programId, gradeLevelIds);
         }
 
-
-
-        // 6. 회차 등록
-        List<JobProgramDailyLecturePlanDto> lecturePlans = new ArrayList<>();
-        int sessionCounter = 1;
-        while (true) {
-            String dateStr = paramMap.get("sessionDate_" + sessionCounter);
-            String timeStr = paramMap.get("sessionTime_" + sessionCounter);
-            String title = paramMap.get("sessionTitle_" + sessionCounter);
-            String description = paramMap.get("sessionDescription_" + sessionCounter);
-
-            if (dateStr == null || timeStr == null || title == null || description == null) break;
-
-            JobProgramDailyLecturePlanDto dto = new JobProgramDailyLecturePlanDto();
-            dto.setProgramId(programId);
-            dto.setLectureRound(sessionCounter);
-            dto.setAttendanceDate(LocalDate.parse(dateStr));
-            dto.setDailyBeginsAt(LocalTime.parse(timeStr));
-            dto.setDailyEndsAt(LocalTime.parse(timeStr).plusHours(1));
-            dto.setDetailLectureTitle(title);
-            dto.setDetailLectureDescription(description);
-
-            lecturePlans.add(dto);
-            sessionCounter++;
-        }
-        jobProgramAdminService.registerLecturePlans(lecturePlans);
-
-        return "redirect:/job/program/admin/showProgramListPage";
+        // 2. 2차 저장 페이지로 이동 (세부 회차 정보) 
+        return "redirect:/job/program/admin/registerLecturePlanPage?programId=" + programId;
     }
 
 
@@ -126,8 +102,8 @@ public class JobProgramAdminController {
     @RequestMapping(value = "/registerProgramWithImagesProcess", method = RequestMethod.POST)
     public String registerProgramWithImagesProcess(
         @ModelAttribute JobProgramDto jobProgramDto,
-        @RequestParam("thumbnail") MultipartFile thumbnail,
-        @RequestParam("detailImageFiles") List<MultipartFile> detailImageFiles
+        @RequestParam(value = "thumbnail", required = false) MultipartFile thumbnail,
+        @RequestParam(value = "detailImageFiles", required = false) List<MultipartFile> detailImageFiles
     ) {
 
         System.out.println("=== 컨트롤러 진입 확인 ==="); // 이거 찍히는지 먼저 확인
@@ -140,14 +116,33 @@ public class JobProgramAdminController {
                 allFiles.addAll(detailImageFiles);
             }
 
-            jobProgramAdminService.registerProgramWithImages(jobProgramDto, allFiles);
-            return "redirect:/job/program/admin/showProgramListPage"; // 등록 후 목록 페이지로 이동
+            
+            // 프로그램 정보 + 이미지 등록
+            int programId = jobProgramAdminService.registerProgramWithImages(jobProgramDto, allFiles); // 서비스에서 리턴해준 programId 받아주자
+
+            // 등록된 프로그램 ID 로 세부 회차 등록 페이지로 이동
+            return "redirect:/job/program/admin/registerLecturePlanPage?programId=" + programId; // 1차 저장 후 세부 회차 등록 페이지로 이동
 
         } catch (Exception e) {
             e.printStackTrace();
-            return "error/errorPage"; // 오류 발생 시 에러 페이지로 이동
+            return "error/errorPage";
         }
 
+    }
+
+
+    @RequestMapping("registerLecturePlanPage")
+    public String registerLecturePlanPage(
+        @RequestParam("programId") int programId,
+        Model model
+    ) {
+        JobProgramDto programDto = jobProgramAdminService.getProgramById(programId);
+        List<JobProgramDailyLecturePlanDto> lectureList = jobProgramAdminService.getLecturePlanListByProgramId(programId);
+
+        model.addAttribute("programDto", programDto);
+        model.addAttribute("lectureList", lectureList);
+
+        return "job/program/admin/registerLecturePlanPage";
     }
 
 
@@ -309,33 +304,20 @@ public class JobProgramAdminController {
         // 1. 프로그램 기본 정보 (상단에 프로그램 개요 출력용)
         JobProgramDto program = jobProgramAdminService.getProgramById(programId); // 프로그램 기본 정보
 
+        // 2. 세부 회차 정보 불러오기
+        List<JobProgramDailyLecturePlanDto> lectureList = jobProgramAdminService.getLecturePlanListByProgramId(programId);
+
         // 2. 신청자 목록 불러오기
-        List<Map<String, Object>> applicantList = jobProgramAdminService.getApplicantsByProgramId(programId);
+        List<Map<String, Object>> applicantList = jobProgramAdminService.getApplicantListWithAttendance(programId, dailyLectureId);
 
 
         model.addAttribute("program", program);
-        model.addAttribute("programId", programId);
+        model.addAttribute("programId", programId); // 필수인가여? 모르겠어.. 건드리기 무서웡. 일단 냅둘게.
+        model.addAttribute("lectureList", lectureList);
+        model.addAttribute("dailyLectureId", dailyLectureId);
         model.addAttribute("applicantList", applicantList);
 
-        // // 2. 회차 목록 조회 (드롭다운용)
-        // List<JobProgramDailyLecturePlanDto> lectureList = jobProgramAdminService.getLectureListByProgramId(programId);
-        // model.addAttribute("lectureList", lectureList);
 
-        // 3. 출석 상태 코드 목록 조회 (드롭다운에서 상태명 출력용)
-        // model.addAttribute("statusCodeList", jobProgramAdminService.getAllAttendanceStatusCodes());
-
-    //     // 4. 회차 선택된 경우 → 해당 회차 상세 + 출석 데이터 조회
-    //     if (dailyLectureId != null) {
-    //         model.addAttribute("dailyLectureId", dailyLectureId);
-
-    //         // 4-1. 선택된 회차의 강의 정보
-    //         JobProgramDailyLecturePlanDto selectedLecture = jobProgramAdminService.getLectureById(dailyLectureId);
-    //         model.addAttribute("selectedLecture", selectedLecture);
-
-    //         // 4-2. 선택된 회차의 출석 상세 정보
-    //         List<JobProgramAttendanceDetailDto> attendanceList = jobProgramAdminService.getAttendanceDetails(programId, dailyLectureId);
-    //         model.addAttribute("attendanceList", attendanceList);
-    //     }
 
         return "job/program/admin/showAttendanceDetailPage";
     }
@@ -343,18 +325,90 @@ public class JobProgramAdminController {
 
 
 
-    // // 출석 저장용
-    // @RequestMapping("saveAttendance")
-    // public String saveAttendance(@ModelAttribute JobProgramAttendanceFormDto jobProgramAttendanceFormDto) {
-    //     jobProgramAdminService.saveAttendance(jobProgramAttendanceFormDto);
-    //     return "redirect:/job/program/admin/showAttendanceDetailPage?programId=" + jobProgramAttendanceFormDto.getProgramId();
-    // }
+    // 출석 저장용
+    @RequestMapping("saveAttendance")
+    public String saveAttendance(
+        @RequestParam("programId") int programId,
+        @RequestParam(value = "dailyLectureId", required = false) Integer dailyLectureId,
+        @RequestParam("studentIds") List<Integer> studentIds,
+        @RequestParam("attendanceStatuses") List<String> attendanceStatuses,
+        @RequestParam(value = "attendanceNotes", required = false) List<String> attendanceNotes,
+        RedirectAttributes redirectAttributes
+
+    ) {
+
+        System.out.println("[DEBUG] dailyLectureId = " + dailyLectureId);
+
+        // 신청자가 없을 경우 예외 처리
+        if (studentIds == null || studentIds.isEmpty()) {
+            throw new IllegalArgumentException("신청자 정보가 없습니다. 회차를 선택했는지 확인하세요.");
+        }
+
+        // 회차 선택 안한 경우
+        if (dailyLectureId == null) {
+            redirectAttributes.addFlashAttribute("errorMessage", "회차가 선택되지 않았습니다.");
+            return "redirect:/job/program/admin/showAttendanceDetailPage?programId=" + programId;
+        }
+
+        // 출석 저장 로직
+        List<JobProgramAttendanceDto> attendanceList = new ArrayList<>();
+
+        for (int i = 0; i < studentIds.size(); i++) {
+            JobProgramAttendanceDto dto = new JobProgramAttendanceDto();
+            dto.setProgramId(programId);
+            dto.setDailyLectureId(dailyLectureId);
+            dto.setStudentId(studentIds.get(i));
+            dto.setStatusCode(attendanceStatuses.get(i));
+
+            // 비고 입력 없을 경우 공백 문자열로 처리
+            String note = (attendanceNotes != null && i < attendanceNotes.size()) ? attendanceNotes.get(i) : "";
+            dto.setAttendanceNote(note);
+
+            attendanceList.add(dto);
+        }
+
+        jobProgramAdminService.saveAttendance(attendanceList);
+
+        // 출석 저장 완료 알림 전달
+        redirectAttributes.addFlashAttribute("saveSuccess", true);
+
+
+        return "redirect:/job/program/admin/showAttendanceDetailPage?programId=" + programId
+            + "&dailyLectureId=" + dailyLectureId;
+    }
 
 
 
 
 
 
+    // 5.[관리자] 프로그램 2차 등록 (프로그램 세부 회차 정보 등록)
+    // 세부 회차 등록 처리
+    @PostMapping("saveLectureDraft")
+    public String saveLecturePlan(@ModelAttribute JobProgramDailyLecturePlanDto jobProgramDailyLecturePlanDto) {
+        jobProgramAdminService.registerLecturePlan(jobProgramDailyLecturePlanDto);
+        return "redirect:/job/program/admin/registerLecturePlanPage?programId=" + jobProgramDailyLecturePlanDto.getProgramId();
+    }
+
+
+    // 세부 회차 삭제 처리
+    @PostMapping("deleteLecturePlan")
+    public String deleteLecturePlan(@RequestParam("dailyLectureId") int dailyLectureId,
+                                @RequestParam("programId") int programId) {
+        jobProgramAdminService.deleteLecturePlan(dailyLectureId);
+        return "redirect:/job/program/admin/registerLecturePlanPage?programId=" + programId;
+    }
+
+
+    // 6.[관리자] 프로그램 + 세부회차정보 최종 등록 Commit
+    @PostMapping("commitLecturePlanList")
+    public String commitLecturePlanList(@RequestParam("programId") int programId) {
+
+        // TODO: 필요 시 프로그램 상태를 '작성 완료' 로 업데이트하거나,
+        // 다른 후처리 로직을 여기에 작성 (ex. 상태 변경: draft → complete)
+        
+        return "redirect:/job/program/admin/showProgramListPage";
+    }
 
 }
 

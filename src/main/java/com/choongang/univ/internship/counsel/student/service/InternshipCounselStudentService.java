@@ -90,7 +90,7 @@ public class InternshipCounselStudentService {
             Map<String,Object> map = new HashMap<>();
             InternshipCounselTimeDto timeDto = internshipCounselAdministratorMapper.findCounselTimeByCounselTimeId(e.getCounselTimeId());
             StudentDto studentDto = internshipCounselStudentMapper.findStudentDtoByStudentId(e.getStudentId());
-            double studentEnrollSemester = internshipCounselStudentMapper.findGpa(studentDto.getId());
+            Double studentEnrollSemester = internshipCounselStudentMapper.findGpa(studentDto.getId());
             InternshipCounselPlaceDto internshipChoiceCounselPlaceDto = internshipCounselAdministratorMapper.findCounselPlaceByCounselId(e.getId());
             map.put("counsel", e);
             map.put("time",timeDto);
