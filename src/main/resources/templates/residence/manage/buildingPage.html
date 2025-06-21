@@ -11,8 +11,6 @@
     <script src="//t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
     <script src="/residence/manage/js/temp.js"></script>
     <script>
-        let floorRoomCounts = [];
-
         function fetchAndRender() {
             getBuildingList().then((data) => {
                 renderBuildingList(data);
@@ -24,26 +22,6 @@
                 method: "get"
             }).then(res => res.json())
                 .then(json => json.result);
-        }
-
-        function renderFloorRoomList(floorCount) {
-            const divFloorRoomList = document.getElementById("divFloorRoomList");
-            divFloorRoomList.innerHTML = "";
-            floorRoomCounts = Array.from({length: floorCount}, () => 0);
-
-            for (let i = 0; i < floorCount; i++) {
-                const divFloorRoom = document.querySelector("#template .divFloorRoom").cloneNode(true);
-                const spanFloorNumber = divFloorRoom.querySelector(".spanFloorNumber");
-                const inputFloorRoomCount = divFloorRoom.querySelector(".inputFloorRoomCount");
-
-                spanFloorNumber.innerText = `${i + 1}층`;
-
-                inputFloorRoomCount.addEventListener("change", () => {
-                    floorRoomCounts[i] = parseInt(inputFloorRoomCount.value);
-                });
-
-                divFloorRoomList.appendChild(divFloorRoom);
-            }
         }
 
         function renderBuildingList(buildingList) {
@@ -64,59 +42,8 @@
             });
         }
 
-        function assignBuilding() {
-            const inputName = document.getElementById("inputName");
-            const inputAddress = document.getElementById("inputAddress");
-            const inputGroundFloors = document.getElementById("inputGroundFloors");
-            const inputBasementFloors = document.getElementById("inputBasementFloors");
-            const divFloorRoomList = document.getElementById("divFloorRoomList");
-
-            const param = {
-                name: inputName.value,
-                address: inputAddress.value,
-                groundFloors: inputGroundFloors.value,
-                basementFloors: inputBasementFloors.value,
-                floorRoomCounts: floorRoomCounts
-            };
-
-            fetch("/api/residence/manage/building", {
-                method: "post",
-                headers: {"Content-Type": "application/json"},
-                body: JSON.stringify(param)
-            }).then(res => res.json())
-                .then((json) => {
-                    inputName.value = "";
-                    inputAddress.value = "";
-                    inputGroundFloors.value = "";
-                    inputBasementFloors.value = "";
-                    divFloorRoomList.innerHTML = "";
-                    floorRoomCounts.length = 0;
-                    fetchAndRender();
-                });
-        }
 
         window.addEventListener("DOMContentLoaded", () => {
-            const inputAddress = document.getElementById("inputAddress");
-            const inputGroundFloors = document.getElementById("inputGroundFloors");
-            const btnAssignBuilding = document.getElementById("btnAssignBuilding");
-
-            inputAddress.addEventListener("click", () => {
-                new daum.Postcode({
-                    oncomplete: (data) => {
-                        inputAddress.value = data.roadAddress;
-                    }
-                }).open();
-            });
-
-            inputGroundFloors.addEventListener("change", () => {
-                const floorCount = inputGroundFloors.value;
-                renderFloorRoomList(floorCount);
-            });
-
-            btnAssignBuilding.addEventListener("click", () => {
-                assignBuilding();
-            });
-
             fetchAndRender();
         });
     </script>
@@ -137,54 +64,11 @@
                 <div class="row mt-3">
                     <div class="col">
 
-                        <div class="row align-items-center mb-3">
-                            <div class="col-auto">
-                                <label class="form-label">건물명</label>
-                            </div>
-                            <div class="col-4">
-                                <input class="form-control" id="inputName" type="text"
-                                       placeholder="건물명을 입력하세요"/>
-                            </div>
-                            <div class="col-auto">
-                                <label class="form-label">주소</label>
-                            </div>
-                            <div class="col-4">
-                                <input class="form-control" id="inputAddress" type="text"
-                                       placeholder="주소를 입력하세요" readonly/>
+                        <div class="row">
+                            <div class="col">
+                                <span class="fs-5 fw-bold border-start border-2 ps-2">기숙사 목록</span>
                             </div>
                         </div>
-
-                        <div class="row align-items-center mb-3">
-                            <div class="col-auto">
-                                <label class="form-label">지상층</label>
-                            </div>
-                            <div class="col-4">
-                                <input class="form-control" id="inputGroundFloors" type="number" min="0" max="10"
-                                       placeholder="지상층 수를 입력하세요"/>
-                            </div>
-                            <div class="col-auto">
-                                <label class="form-label">지하층</label>
-                            </div>
-                            <div class="col-4">
-                                <input class="form-control" id="inputBasementFloors" type="number" min="0" max="10"
-                                       placeholder="지하층 수를 입력하세요"/>
-                            </div>
-                        </div>
-
-                        <div class="row mb-3">
-                            <div class="col-2">
-                                <!-- <span class="form-label">건물사진</span> -->
-                            </div>
-                            <div class="col-4">
-                                <!-- <input type="file"/> -->
-                            </div>
-                            <div class="col text-end">
-                                <button type="button" class="btn btn-primary" id="btnAssignBuilding">등록</button>
-                            </div>
-                        </div>
-
-                        <div class="row overflow-y-auto bg-secondary-subtle" id="divFloorRoomList"
-                             style="max-height: 10rem"></div>
 
                         <div class="row mt-3">
                             <div class="col">
@@ -216,28 +100,15 @@
     </div>
 
     <div id="template" class="d-none">
-        <!-- 층별 방 설정 -->
-        <div class="divFloorRoom row mb-2 align-items-center">
-            <div class="col-2">
-                <span class="spanFloorNumber">1층</span>
-            </div>
-            <div class="col-2">
-                <input type="number"
-                       class="inputFloorRoomCount form-control"
-                       value="0"
-                       min="0"
-                       max="99"/>
-            </div>
-        </div>
         <!-- 등록된 건물 -->
         <table>
             <tr class="trBuilding">
-                <td class="tdBuildingId">1</td>
-                <td class="tdBuildingName">강남빌딩</td>
-                <td class="tdBuildingAddress">서울시 강남구 테헤란로 123</td>
-                <td class="tdBuildingGroundFloors">10층</td>
-                <td class="tdBuildingBasementFloors">2층</td>
-                <td class="tdBuildingCreatedAt">2023-01-15</td>
+                <td class="tdBuildingId"></td>
+                <td class="tdBuildingName"></td>
+                <td class="tdBuildingAddress"></td>
+                <td class="tdBuildingGroundFloors"></td>
+                <td class="tdBuildingBasementFloors"></td>
+                <td class="tdBuildingCreatedAt"></td>
             </tr>
         </table>
     </div>
