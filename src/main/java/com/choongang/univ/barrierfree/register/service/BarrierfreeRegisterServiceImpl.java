@@ -8,7 +8,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-import org.apache.ibatis.annotations.Param;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -32,6 +31,7 @@ import com.choongang.univ.portal.dto.SemesterDto;
 public class BarrierfreeRegisterServiceImpl {
 
     private final BarrierfreeFeedbackServiceImpl barrierfreeFeedbackServiceImpl;
+
 
     @Autowired
     private BarrierfreeRegisterSqlMapper barrierfreeRegisterSqlMapper;
