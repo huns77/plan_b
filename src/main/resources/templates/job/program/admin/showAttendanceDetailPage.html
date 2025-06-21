@@ -132,106 +132,117 @@
       <div th:replace="~{job/admin/common/jobAdminSideBar::jobAdminSideBar}"></div>                         
       <div class="col">
 
-        <div class="card-style">
-          <div class="mb-4">
-            <div class="page-title">출석 관리</div>
-            <p class="text-muted">해당 프로그램 참가자의 날짜별 출석 여부를 체크할 수 있습니다.</p>
-          </div>
+        <div class="col mt-4 ps-4 content">
 
-          <!-- 프로그램 정보 -->
-          <div class="card-style mb-4">
-            <div class="page-title">프로그램 정보</div>
-            <p><strong>제목:</strong> <span th:text="${program.programTitle}">제목</span></p>
-            <p><strong>진행 기간:</strong> <span th:text="${program.runStartDate}">시작</span> ~ <span th:text="${program.runEndDate}">종료</span></p>
-            <p><strong>진행 장소:</strong> <span th:text="${program.runLocation}">장소</span></p>
-          </div>
+          <div class="card-style">
+            <div class="mb-4">
+              <div class="page-title">출석 관리</div>
+              <p class="text-muted">해당 프로그램 참가자의 날짜별 출석 여부를 체크할 수 있습니다.</p>
+            </div>
 
-          <div class="row mb-3 align-items-start">
-            <!-- 회차 선택 -->
-            <div class="col-md-9">
-              <label for="dailyLectureSelect" class="form-label fw-bold">회차 선택</label>
-              <form method="get" th:action="@{/job/program/admin/showAttendanceDetailPage}">
-                <input type="hidden" name="programId" th:value="${program.programId}" />
-                <select id="dailyLectureSelect" class="form-select" name="dailyLectureId" onchange="this.form.submit()">
-                  <option disabled th:selected="${dailyLectureId == null}">회차를 선택하세요</option>
-                  <option th:each="lecture : ${lectureList}"
-                          th:value="${lecture.dailyLectureId}"
-                          th:text="${lecture.attendanceDate + ' (' + lecture.lectureTitle + ')'}"
-                          th:selected="${lecture.dailyLectureId == dailyLectureId}">
-                  </option>
+            <!-- 프로그램 정보 -->
+            <div class="card-style mb-4">
+              <div class="page-title">프로그램 정보</div>
+              <p><strong>제목:</strong> <span th:text="${program.programTitle}">제목</span></p>
+              <p><strong>진행 기간:</strong> <span th:text="${program.runStartDate}">시작</span> ~ <span th:text="${program.runEndDate}">종료</span></p>
+              <p><strong>진행 장소:</strong> <span th:text="${program.runLocation}">장소</span></p>
+            </div>
+
+            <!-- 회차 선택 + 출석 상태 필터 -->
+            <div class="row mb-4 align-items-end">
+              <div class="col-md-9">
+                <form method="get" th:action="@{/job/program/admin/showAttendanceDetailPage}">
+                  <input type="hidden" name="programId" th:value="${program.programId}" />
+                  <label for="dailyLectureSelect" class="form-label fw-bold">회차 선택</label>
+                  <select id="dailyLectureSelect" class="form-select" name="dailyLectureId" onchange="this.form.submit()">
+                    <option disabled th:selected="${dailyLectureId == null}">회차를 선택하세요</option>
+                    <option th:each="lecture : ${lectureList}"
+                            th:value="${lecture.dailyLectureId}"
+                            th:text="${lecture.attendanceDate + ' (' + lecture.lectureTitle + ')'}"
+                            th:selected="${lecture.dailyLectureId == dailyLectureId}">
+                    </option>
+                  </select>
+                </form>
+              </div>
+              <div class="col-md-3">
+                <label for="statusFilter" class="form-label fw-bold">출석 상태 선택</label>
+                <select id="statusFilter" class="form-select" style="min-width: 200px;">
+                  <option value="ALL">전체 보기</option>
+                  <option value="P">출석</option>
+                  <option value="A">결석</option>
+                  <option value="L">지각</option>
+                  <option value="E">공결</option>
                 </select>
-              </form>
+              </div>
             </div>
 
-            <!-- 출석 상태 필터 -->
-            <div class="col-md-3">
-              <label for="statusFilter" class="form-label fw-bold">출석 상태 선택</label>
-              <select id="statusFilter" class="form-select">
-                <option value="ALL">전체 보기</option>
-                <option value="P">출석</option>
-                <option value="A">결석</option>
-                <option value="L">지각</option>
-                <option value="E">공결</option>
-              </select>
-            </div>
+
+            <form method="post" th:action="@{/job/program/admin/saveAttendance}">
+              <input type="hidden" name="programId" th:value="${program.programId}" />
+              <input type="hidden" name="dailyLectureId" th:value="${dailyLectureId}" />
+
+              <div class="table-responsive">
+                <table class="table table-style">
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>이름</th>
+                      <th>학번</th>
+                      <th>학과</th>
+                      <th>학년</th>
+                      <th>출석 상태</th>
+                      <th>비고</th>
+                    </tr>
+                  </thead>
+
+                  <tbody>
+                    <tr th:each="student, iterStat : ${applicantList}">
+                      <input type="hidden" name="studentIds" th:value="${student['studentId']}" />
+                      <td th:text="${iterStat.count}"></td>
+                      <td th:text="${student['studentName']}"></td>
+                      <td th:text="${student['studentNo']}"></td>
+                      <td th:text="${student['departmentName']}"></td>
+                      <td th:text="${student['grade'] + '학년'}"></td>
+                      <td>
+                        <div class="attendance-status-group" th:with="status=${student['attendanceStatus']}">
+                          <label class="attendance-option attend" th:classappend="${status == 'P'} ? ' selected'" onclick="selectStatus(this)">
+                            <input type="radio" name="attendanceStatuses" value="P" th:checked="${status == 'P'}"> 출석
+                          </label>
+                          <label class="attendance-option absent" th:classappend="${status == 'A'} ? ' selected'" onclick="selectStatus(this)">
+                            <input type="radio" name="attendanceStatuses" value="A" th:checked="${status == 'A'}"> 결석
+                          </label>
+                          <label class="attendance-option late" th:classappend="${status == 'L'} ? ' selected'" onclick="selectStatus(this)">
+                            <input type="radio" name="attendanceStatuses" value="L" th:checked="${status == 'L'}"> 지각
+                          </label>
+                          <label class="attendance-option excused" th:classappend="${status == 'E'} ? ' selected'" onclick="selectStatus(this)">
+                            <input type="radio" name="attendanceStatuses" value="E" th:checked="${status == 'E'}"> 공결
+                          </label>
+                        </div>
+                      </td>
+
+                      <td>
+                        <input type="text" name="attendanceNotes"
+                              th:value="${student['attendanceNote']}"
+                              class="form-control"
+                              style="min-width: 200px;" />
+                      </td>
+                      
+                    </tr>
+                  </tbody>
+
+                </table>
+              </div>
+
+              <div class="text-end mt-4">
+                <button type="submit" class="btn btn-primary btn-save" id="saveAttendanceBtn" disabled>
+                  출석 저장
+                </button>
+              </div>
+
+            </form>
           </div>
 
-
-          <form method="post" th:action="@{/job/program/admin/saveAttendance}">
-            <input type="hidden" name="programId" th:value="${program.programId}" />
-            <input type="hidden" name="dailyLectureId" th:value="${dailyLectureId}" />
-
-            <div class="table-responsive">
-              <table class="table table-style">
-                <thead>
-                  <tr>
-                    <th>#</th>
-                    <th>이름</th>
-                    <th>학번</th>
-                    <th>학과</th>
-                    <th>학년</th>
-                    <th>출석 상태</th>
-                    <th>비고</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr th:each="student, iterStat : ${applicantList}">
-                    <input type="hidden" name="studentIds" th:value="${student['studentId']}" />
-                    <td th:text="${iterStat.count}"></td>
-                    <td th:text="${student['studentName']}"></td>
-                    <td th:text="${student['studentNo']}"></td>
-                    <td th:text="${student['departmentName']}"></td>
-                    <td th:text="${student['grade'] + '학년'}"></td>
-                    <td>
-                      <div class="attendance-status-group" th:with="status=${student['attendanceStatus']}">
-                        <label class="attendance-option attend" th:classappend="${status == 'P'} ? ' selected'" onclick="selectStatus(this)">
-                          <input type="radio" name="attendanceStatuses" value="P" th:checked="${status == 'P'}"> 출석
-                        </label>
-                        <label class="attendance-option absent" th:classappend="${status == 'A'} ? ' selected'" onclick="selectStatus(this)">
-                          <input type="radio" name="attendanceStatuses" value="A" th:checked="${status == 'A'}"> 결석
-                        </label>
-                        <label class="attendance-option late" th:classappend="${status == 'L'} ? ' selected'" onclick="selectStatus(this)">
-                          <input type="radio" name="attendanceStatuses" value="L" th:checked="${status == 'L'}"> 지각
-                        </label>
-                        <label class="attendance-option excused" th:classappend="${status == 'E'} ? ' selected'" onclick="selectStatus(this)">
-                          <input type="radio" name="attendanceStatuses" value="E" th:checked="${status == 'E'}"> 공결
-                        </label>
-                      </div>
-                    </td>
-                    <td><input type="text" name="attendanceNotes" th:value="${student['attendanceNote']}" class="form-control" /></td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-
-            <div class="text-end mt-4">
-              <button type="submit" class="btn btn-primary btn-save" id="saveAttendanceBtn" disabled>
-                출석 저장
-              </button>
-            </div>
-          </form>
         </div>
-
       </div>
     </div>
   </div>
