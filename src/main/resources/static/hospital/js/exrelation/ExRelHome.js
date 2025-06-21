@@ -252,7 +252,10 @@ const renderWaitingList = function () {
             // console.log(json);
 
             // list.sort((a, b) => (b.enter === true) - (a.enter === true));
-            const entered = json.filter(item => item.enter === true);
+            const entered = json.filter(item =>
+                item.enter === true
+            );
+
             const treatingStdName = document.getElementById('treatingStdName');
             if (entered.length > 0) { // entered 배열에 항목이 있는지 확인
                 treatingStdName.innerText = entered[0].name + '(' + entered[0]['studentNo'] + ') 진료 중'; // 첫 번째 항목의 name 속성 접근
@@ -260,7 +263,9 @@ const renderWaitingList = function () {
                 treatingStdName.innerText = '진료중인 환자 없음';
             }
 
-            const list = json.filter(item => item.enter === false);
+            const list = json.filter(item =>
+                item.enter === false &&
+                item['cancel'] === false );
 
             const colWaitingListBox = document.getElementById('colWaitingListBox');
             colWaitingListBox.innerHTML = '';

@@ -38,18 +38,17 @@ public class SeminarStudentRestController {
     public Map<String,Object> getSeminarList(
         @RequestParam(value = "page",defaultValue = "1")int page,
         @RequestParam(value = "category",required = false)String category,
-        @RequestParam(value = "keyword",required = false)String keyword
+        @RequestParam(value = "keyword",required = false)String keyword,
+        @RequestParam(value = "status", required = false) String status
     ) {
         if ("".equals(category)) category = null;
         if ("".equals(keyword)) keyword = null;
 
         int pageSize = 6;
         int offset = (page - 1) * pageSize;
-        System.out.println("category = " + category);
-        System.out.println("keyword = " + keyword);
         //세미나 리스트
-        List<Map<String, Object>> seminarList = seminarListStudentService.selectSeminarListWithFilter(offset, pageSize, category, keyword);
-        int totalCount = seminarListStudentService.countSeminarListWithFilter(category, keyword);
+        List<Map<String, Object>> seminarList = seminarListStudentService.selectSeminarListWithFilter(offset, pageSize, category, keyword, status);
+        int totalCount = seminarListStudentService.countSeminarListWithFilter(category, keyword, status);
         // 카테고리 리스트 
         List<InternshipCategoryDto> categoryList = seminarExRelationServiceImpl.findCategory();
 
@@ -127,6 +126,8 @@ public class SeminarStudentRestController {
         Map<String,Object> map = new HashMap<>();
         StudentDto studentDto = (StudentDto)session.getAttribute("studentLoginInfo");
         List<Map<String,Object>> seminarList = seminarListStudentService.findSeminarSutdentById(studentDto.getId());
+        List<Map<String,Object>> seminarHistory = seminarListStudentService.findSeminarHistory(studentDto.getId());
+        map.put("seminarHistory", seminarHistory);
         map.put("seminarList", seminarList);
         return map;
     }

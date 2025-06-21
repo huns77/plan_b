@@ -30,6 +30,11 @@ public class ResidenceManageController {
         return "residence/manage/mainPage";
     }
 
+    @RequestMapping("/buildingRegister")
+    public String buildingRegisterPage() {
+        return "residence/manage/buildingRegisterPage";
+    }
+
     @RequestMapping("/buildings")
     public String buildingsPage() {
         return "residence/manage/buildingPage";

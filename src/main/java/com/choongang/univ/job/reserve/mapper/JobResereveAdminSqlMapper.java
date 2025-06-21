@@ -66,10 +66,11 @@ public interface JobResereveAdminSqlMapper {
     // 예약자 전체조회
     public List<JobLectureReserveDto> selectAllReservation();
 
-    // 예약 취소 - 예약번호로
+    // 예약 취소 요청 - 예약번호로
     public void cancelReservation(int id);
 
-
+    // 예약 취소 확정 - 예약번호로
+    public void cancelReservationGrant(int id);
 
 }
 

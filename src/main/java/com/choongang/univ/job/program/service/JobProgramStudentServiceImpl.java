@@ -1,12 +1,18 @@
 package com.choongang.univ.job.program.service;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.choongang.univ.job.program.dto.JobProgramApplicationDto;
 import com.choongang.univ.job.program.dto.JobProgramApplyDto;
+import com.choongang.univ.job.program.dto.JobProgramReviewDto;
 import com.choongang.univ.job.program.dto.LoginStudentDto;
 import com.choongang.univ.job.program.mapper.JobProgramStudentMapper;
 
@@ -156,5 +162,81 @@ public class JobProgramStudentServiceImpl {
         int count = jobProgramStudentMapper.countStudentApplication(programId, studentId);
         return count > 0;
     }
+
+
+
+
+
+    // 4. [학생] 프로그램 신청 내역
+    // 학생 프로그램 신청 내역 조회
+    public List<Map<String, Object>> getEnrichedAppliedProgramListByStudentId(int studentId) {
+
+        List<JobProgramApplicationDto> rawList = jobProgramStudentMapper.findAppliedProgramListByStudentId(studentId);
+        List<Map<String, Object>> result = new ArrayList<>();
+
+        LocalDate today = LocalDate.now();
+
+        for (JobProgramApplicationDto jobProgramApplicationDto : rawList) {
+            Map<String, Object> map = new HashMap<>();
+            map.put("applyId", jobProgramApplicationDto.getApplyId());
+            map.put("programId", jobProgramApplicationDto.getProgramId());
+            map.put("programTitle", jobProgramApplicationDto.getProgramTitle());
+            map.put("runStartDate", jobProgramApplicationDto.getRunStartDate());
+            map.put("runEndDate", jobProgramApplicationDto.getRunEndDate());
+
+            boolean isRunning = !today.isBefore(jobProgramApplicationDto.getRunStartDate()) && !today.isAfter(jobProgramApplicationDto.getRunEndDate());
+            boolean isEnded = today.isAfter(jobProgramApplicationDto.getRunEndDate());
+            boolean isCompleted = "Y".equals(jobProgramApplicationDto.getIsCompleted());
+            boolean hasWrittenReview = "Y".equals(jobProgramApplicationDto.getIsReviewed());
+
+            map.put("isRunning", isRunning);
+            map.put("isEnded", isEnded);
+            map.put("isCompleted", isCompleted);
+            map.put("hasWrittenReview", hasWrittenReview);
+
+            result.add(map);
+        }
+
+        return result;
+    }
+
+
+
+    // 학생 프로그램 신청 상태별 count 계산 로직
+    public Map<String, Integer> getApplicationStatusCounts(List<Map<String, Object>> programList) {
+
+        int applyCount = 0; // 진행 예정
+        int runningCount = 0; // 진행 중
+        int completeCount = 0; // 수료 완료
+
+        // 진행 상태에 따라 카운트 증가
+        for (Map<String, Object> program : programList) {
+            if (Boolean.TRUE.equals(program.get("isRunning"))) {
+                runningCount++;
+            } else if (!Boolean.TRUE.equals(program.get("isEnded"))) {
+                applyCount++; // 진행 예정
+            }
+
+            if (Boolean.TRUE.equals(program.get("isCompleted"))) {
+                completeCount++;
+            }
+        }
+
+        // Map에 넣어줘야 Thymeleaf에서 쓸 수 있음
+        Map<String, Integer> counts = new HashMap<>();
+        counts.put("applyCount", applyCount);
+        counts.put("runningCount", runningCount);
+        counts.put("completeCount", completeCount);
+
+        return counts;
+    } 
+
+
+    // 리뷰 작성
+    public void saveReview(JobProgramReviewDto jobProgramReviewDto) {
+        jobProgramStudentMapper.registerReview(jobProgramReviewDto);
+    }
+
+
 
 }

@@ -64,4 +64,8 @@ public class JobReserveStdServiceImpl {
         return jobReserveStudentInfoSqlMapper.getReservationInfo();
     }
 
+    public List<JobReservationViewDto> getStudentViewInfo(int studentId){
+        return jobReserveStudentInfoSqlMapper.getReservationStudentInfo(studentId);
+    }
+
 }

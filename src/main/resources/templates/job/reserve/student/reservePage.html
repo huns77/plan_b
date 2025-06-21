@@ -41,7 +41,7 @@
 /* 시간 */
 .time-slot.selected {
   background-color: #007bff;
-  color: white;
+  color: white ;
   border-color: #007bff;
 }
 
@@ -148,6 +148,13 @@
 #monthYear{
       font-weight: bold;
 }
+/* 우선순위 추가 */
+#calendarDates .day.selected {
+  color: #fff !important;
+  background-color: #4066cd !important;
+  font-weight: bold;
+}
+
   </style>
 <script>
 
@@ -297,32 +304,33 @@ for (let i = 0; i < firstDay; i++) {
         prevButton.style.pointerEvents = "auto";
     }    
         }
-      // 6/18 6:40 추가
-      let isCalendarVisible = true;
-      // 6/18 6:40 추가
-      function toggleCalendarVisibility() {
-        const calendarEl = document.querySelector(".calendar");
-        const iconEl = document.getElementById("toggleCalendar");
-        const selectDateEl = document.getElementById("selectDate");
+        // 달력토글버튼 주석 ㅠㅠ
+      // // 6/18 6:40 추가
+      // let isCalendarVisible = true;
+      // // 6/18 6:40 추가
+      // function toggleCalendarVisibility() {
+      //   const calendarEl = document.querySelector(".calendar");
+      //   const iconEl = document.getElementById("toggleCalendar");
+      //   const selectDateEl = document.getElementById("selectDate");
 
-        if (isCalendarVisible) {
-          calendarEl.classList.add("d-none");
-          selectDateEl.classList.remove("d-none");
-          iconEl.classList.remove("bi-chevron-up");
-          iconEl.classList.add("bi-chevron-down");
-        } else {
-          calendarEl.classList.remove("d-none");
-          selectDateEl.classList.add("d-none");
-          iconEl.classList.remove("bi-chevron-down");
-          iconEl.classList.add("bi-chevron-up");
-        }
+      //   if (isCalendarVisible) {
+      //     calendarEl.classList.add("d-none");
+      //     selectDateEl.classList.remove("d-none");
+      //     iconEl.classList.remove("bi-chevron-up");
+      //     iconEl.classList.add("bi-chevron-down");
+      //   } else {
+      //     calendarEl.classList.remove("d-none");
+      //     selectDateEl.classList.add("d-none");
+      //     iconEl.classList.remove("bi-chevron-down");
+      //     iconEl.classList.add("bi-chevron-up");
+      //   }
 
-        isCalendarVisible = !isCalendarVisible;
-      }
+      //   isCalendarVisible = !isCalendarVisible;
+      // }
 
 
 
-          // 이전달 다음달 날짜 클릭시 이동
+          
       function attachDateClickEvent(dateCell, monthYearEl, calendarDatesEl) {
         dateCell.addEventListener("click", () => {
           const prevSelected = document.querySelector(".day.selected");
@@ -340,24 +348,16 @@ for (let i = 0; i < firstDay; i++) {
             //  최신추가
             selectedDateStr = selectedDate.toISOString().split("T")[0];  // 전역 저장
 
-            //6/18:6:40
-            // 선택 날짜 표시
-            document.getElementById("selectDate").textContent = `선택한 날짜: ${selectedDateStr}`;
-            document.getElementById("selectDate").classList.remove("d-none");
-
-            // 달력 닫기
+            // 달력 닫기 바이바이 내 달력토글아 
             // document.querySelector(".calendar").classList.add("d-none");
-            // document.getElementById("toggleCalendar").textContent = "날짜 다시 선택";
+            // const iconEl = document.getElementById("toggleCalendar");  
+            // iconEl.classList.remove("bi-chevron-up");
+            // iconEl.classList.add("bi-chevron-down");
             // isCalendarVisible = false;
-            // 달력 닫기
-            document.querySelector(".calendar").classList.add("d-none");
-            const iconEl = document.getElementById("toggleCalendar");  // ✅ i 태그
-            iconEl.classList.remove("bi-chevron-up");
-            iconEl.classList.add("bi-chevron-down");
-            isCalendarVisible = false;
 
 
-
+            //  시간 선택 섹션 보이기
+            document.getElementById("timeSelectionSection").classList.remove("d-none");
 
             // fetch로 서버 전송
             fetch("/api/job/reserve/student/clickedDate", {
@@ -519,14 +519,11 @@ document.getElementById("confirmReservation").addEventListener("click", () => {
   resultModal.show();
 });
 
+  // 달력 토글버튼 주석.. ㅠㅠ
+  // const toggleRow = document.getElementById("calendarToggleRow");
+  // toggleRow.addEventListener("click", toggleCalendarVisibility);
 
-  const toggleRow = document.getElementById("calendarToggleRow");
-toggleRow.addEventListener("click", toggleCalendarVisibility);
 
-  // const toggleIcon = document.getElementById("toggleCalendar");
-  
-  // toggleIcon.removeEventListener("click", toggleCalendarVisibility); // 혹시 이전에 걸려 있었다면 제거
-  // toggleIcon.addEventListener("click", toggleCalendarVisibility);   // 새로 등록
   document.getElementById("submitReservation").addEventListener("click", showReservationModal);
 
   // 예약 확인버튼 클릭시 
@@ -652,14 +649,13 @@ toggleRow.addEventListener("click", toggleCalendarVisibility);
                                 <div class="card sticky-box shadow-sm">
                                     <div class="card-body">
                                         <div class="row">
-                                            <div class="col ">                                                
-
-                                                <div id="calendarToggleRow" class="d-flex justify-content-between align-items-center py-0" style="cursor: pointer;">
-                                                  <i id="toggleCalendar" class="bi bi-chevron-up  ms-auto " style="font-size: 1.2rem;"></i>
+                                            <div class="col ">   
+                                              <div class="row">
+                                                <div class="col-1"></div>
+                                                <div class="col">
+                                                  <span class="fs-4">예약일 선택</span>
                                                 </div>
-
-                                                <!-- 7:37 추가 -->
-                                                 
+                                              </div>                                                                                              
                                                     <div class="calendar" id="calendarContainer">
                                                             <!-- 헤더더 -->
                                                             <div class="calendar-header justify-content-center mb-2">                                                                                                                            
@@ -684,7 +680,7 @@ toggleRow.addEventListener("click", toggleCalendarVisibility);
                                         </div>
                                         <div class="row">
                                             <div class="col">
-                                                <div class="mb-2 d-none" id="selectDate">예약한 날짜</div>
+                                              <div id="timeSelectionSection" class="d-none">
                                                 <div class="time-grid">
                                                 <div class="time-slot" data-time="09:00">09:00-10:00</div>
                                                 <div class="time-slot" data-time="10:00">10:00-11:00</div>
@@ -696,14 +692,20 @@ toggleRow.addEventListener("click", toggleCalendarVisibility);
                                                 <div class="time-slot" data-time="16:00">16:00-17:00</div>
                                                 <div class="time-slot" data-time="17:00">17:00-18:00</div>                            
                                                 <div class="time-slot" data-time="18:00">18:00-19:00</div>   
-                                                </div>
+                                                </div>                                                
+                                              </div>
                                             </div>                                                                                         
                                         </div>   
                                         <div class="row">
                                           <div class="col">
-                                            <span class="fs-6" style="color:#ccc">최대 3시간까지 예약이 가능합니다</span>
+                                            <span class="fs-6" style="color:#999999">일 최대 3시간까지 예약이 가능합니다</span>
                                           </div>
-                                        </div>                                                                              
+                                        </div>                                                                          
+                                        <!-- <div class="row">
+                                          <div class="col">
+                                            <span  class="fs-6" style="color:#999999">기타 문의사항은 창업지원단로 유선 연락바랍니다.</span>
+                                          </div>
+                                        </div>     -->
                                         <h5 class="card-title">2,000,000원~</h5>
 
                                         <div class="row">

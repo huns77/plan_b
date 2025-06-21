@@ -14,7 +14,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.choongang.univ.job.reserve.dto.JobLectureReserveDto;
+import com.choongang.univ.job.reserve.dto.JobReservationViewDto;
 import com.choongang.univ.job.reserve.service.JobReserveServiceImpl;
+import com.choongang.univ.job.reserve.service.JobReserveStdServiceImpl;
 import com.choongang.univ.portal.dto.StudentDto;
 
 import jakarta.servlet.http.HttpSession;
@@ -25,6 +27,10 @@ public class JobReserveStudentRestController {
 
     @Autowired
     private JobReserveServiceImpl jobReserveService;
+
+    @Autowired
+    private JobReserveStdServiceImpl jobReserveStdService;
+    
 
     @PostMapping("clickedDate")
     public List<String> getReservedTimesByDate(@RequestBody Map<String, String> payload) {
@@ -65,6 +71,12 @@ public class JobReserveStudentRestController {
         return (dto != null)
             ? Map.of("login", true)
             : Map.of("login", false);
+    }
+
+    @RequestMapping("myReservation")
+    public List<JobReservationViewDto> myReservation(HttpSession session){
+        StudentDto studentDto = (StudentDto) session.getAttribute("studentLoginInfo");
+        return  jobReserveStdService.getStudentViewInfo(studentDto.getId());
     }
         
 }
