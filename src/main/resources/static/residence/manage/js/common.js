@@ -1,5 +1,13 @@
-// 인터셉터 설정전 임시 스니펫
 window.addEventListener("DOMContentLoaded", () => {
+    const aLogout = document.getElementById("aLogout");
+    aLogout.addEventListener("click", () => {
+        adminLogout();
+    });
+
+    adminSessionCheck();
+});
+
+function adminSessionCheck() {
     fetch("/api/portal/auth/adminSessionCheck")
         .then(res => res.json())
         .then(data => {
@@ -9,7 +17,17 @@ window.addEventListener("DOMContentLoaded", () => {
                 location.href = "/portal/adminLoginPage";
             }
         });
-});
+}
+
+function adminLogout() {
+    fetch("/api/portal/auth/adminLogout", {
+        method: "post"
+    })
+        .then(res => res.json())
+        .then(data => {
+            adminSessionCheck();
+        });
+}
 
 function formatDate(timestamp) {
     if (!timestamp) {
