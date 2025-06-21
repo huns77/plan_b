@@ -97,8 +97,8 @@ public class BarrierfreeRegisterRestController {
     }
 
     @RequestMapping("pagedDsList")
-    public Map<String, Object> pagedDsList(@RequestParam("page") int page, @RequestParam("size") int size) {
-        return barrierfreeRegisterService.getPagedDisabilityStudents(page, size);
+    public Map<String, Object> pagedDsList(@RequestParam("page") int page, @RequestParam("size") int size, @RequestParam(value = "keyword", required = false) String keyword) {
+         return barrierfreeRegisterService.getPagedDisabilityStudents(page, size, keyword);
     }
 
     @RequestMapping("pagedDsMatching")

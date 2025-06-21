@@ -129,9 +129,9 @@ public interface BarrierfreeRegisterSqlMapper {
 
     public void changeHelperStatusBySemesterId(@Param("semesterId") int semesterId);
 
-    public List<Map<String, Object>> forDsPageMapPaging(@Param("offset") int offset, @Param("size") int size);
+    public List<Map<String, Object>> forDsPageMapPaging(@Param("offset") int offset, @Param("size") int size, @Param("keyword") String keyword);
     
-    public int forDsTotalCount();
+    public int forDsTotalCount(@Param("keyword") String keyword);
 
     public List<Map<String, Object>> forDsMatchingPaging(@Param("size") int size, @Param("offset") int offset);
 

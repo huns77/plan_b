@@ -321,11 +321,11 @@ public class BarrierfreeRegisterServiceImpl {
         return barrierfreeRegisterSqlMapper.findMatchingIdByStdId(findStdId);
     }
 
-    // gpt가 만들어준 페이징용 장애학생 전체 리스트 페이징용?
-    public Map<String, Object> getPagedDisabilityStudents(int page, int size) {
+    // 페이징용 장애학생 전체
+    public Map<String, Object> getPagedDisabilityStudents(int page, int size, String keyword) {
         int offset = (page - 1) * size;
-        List<Map<String, Object>> list = barrierfreeRegisterSqlMapper.forDsPageMapPaging(offset, size);
-        int total = barrierfreeRegisterSqlMapper.forDsTotalCount();
+        List<Map<String, Object>> list = barrierfreeRegisterSqlMapper.forDsPageMapPaging(offset, size, keyword);
+        int total = barrierfreeRegisterSqlMapper.forDsTotalCount(keyword);
         int totalPages = (int) Math.ceil((double) total / size);
 
         Map<String, Object> result = new HashMap<>();
@@ -334,6 +334,7 @@ public class BarrierfreeRegisterServiceImpl {
         result.put("page", page);
         return result;
     }
+
 
     // 매칭리스트 - 장애학생용 페이징
     public Map<String, Object> getPagedDsMathing(int page, int size) {

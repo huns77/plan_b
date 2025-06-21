@@ -79,27 +79,37 @@
     ORDER BY brds.id DESC
     </select>
 
-    <select id="forDsPageMapPaging" resultType="map">
-        SELECT 
-            brds.id AS ds_id,
-            brds.file_link,
-            brds.find_std_id,
-            s.id AS student_id,
-            s.name,
-            s.student_no,
-            s.phone,
-            brds.par_phone
-        FROM bf_register_disability_student brds
-        INNER JOIN student s ON s.id = brds.find_std_id
-        ORDER BY brds.id DESC
-        LIMIT #{size} OFFSET #{offset}
-    </select>
+<select id="forDsPageMapPaging" resultType="map">
+    SELECT 
+        brds.id AS ds_id,
+        brds.file_link,
+        brds.find_std_id,
+        s.id AS student_id,
+        s.name,
+        s.student_no,
+        s.phone,
+        brds.par_phone
+    FROM bf_register_disability_student brds
+    INNER JOIN student s ON s.id = brds.find_std_id
+    <where>
+        <if test="keyword != null and keyword != ''">
+            AND s.name LIKE CONCAT('%', #{keyword}, '%')
+        </if>
+    </where>
+    ORDER BY brds.id DESC
+    LIMIT #{size} OFFSET #{offset}
+</select>
 
-    <select id="forDsTotalCount" resultType="int">
-        SELECT COUNT(*)
-        FROM bf_register_disability_student brds
-        INNER JOIN student s ON s.id = brds.find_std_id
-    </select>
+<select id="forDsTotalCount" resultType="int">
+    SELECT COUNT(*)
+    FROM bf_register_disability_student brds
+    INNER JOIN student s ON s.id = brds.find_std_id
+    <where>
+        <if test="keyword != null and keyword != ''">
+            AND s.name LIKE CONCAT('%', #{keyword}, '%')
+        </if>
+    </where>
+</select>
 
     <select id="forDsInfoModalMap" resultType="map" parameterType="int">
         SELECT brds.id AS ds_id,
