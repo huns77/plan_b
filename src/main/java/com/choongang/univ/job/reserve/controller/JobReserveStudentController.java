@@ -13,7 +13,9 @@ import com.choongang.univ.job.reserve.dto.JobCollegeDto;
 import com.choongang.univ.job.reserve.dto.JobRoomDto;
 import com.choongang.univ.job.reserve.service.JobReserveAdminServiceImpl;
 import com.choongang.univ.job.reserve.service.JobReserveServiceImpl;
+import com.choongang.univ.portal.dto.StudentDto;
 
+import jakarta.servlet.http.HttpSession;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -65,8 +67,12 @@ public class JobReserveStudentController {
     }
     
     @RequestMapping("myPage")
-    public String myPage(){
-        return "job/reserve/student/myPage";
+    public String myPage(HttpSession session){
+        StudentDto dto = (StudentDto) session.getAttribute("studentLoginInfo");
+        if(dto != null){
+            return "job/reserve/student/myPage";
+        }
+        return "redirect:/portal/studentLoginPage?redirectUrl=/job/reserve/student/myPage";
     }
     
 

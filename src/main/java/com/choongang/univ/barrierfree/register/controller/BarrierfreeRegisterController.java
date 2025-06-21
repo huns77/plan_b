@@ -501,6 +501,11 @@ public class BarrierfreeRegisterController {
         return "barrierFree/register/barrierFreeAdminHelperBlackPage";
     }
 
+    @RequestMapping("barrierFreeHelperInfoPage")
+    public String barrierFreeHelperInfoPage(){
+        return "barrierFree/register/barrierFreeHelperInfoPage";
+    }
+
 // @RequestMapping("barrierFreeAdminRegisterWeekSchedulePage")
 // public String barrierFreeAdminRegisterWeekSchedulePage(Model model) {
 //     SemesterDto nextSemester = barrierfreeRegisterService.getNextSemester();
