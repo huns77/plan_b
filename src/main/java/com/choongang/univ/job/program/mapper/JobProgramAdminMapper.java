@@ -6,7 +6,6 @@ import java.util.Map;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
-import com.choongang.univ.job.program.dto.JobProgramAttendanceDetailDto;
 import com.choongang.univ.job.program.dto.JobProgramAttendanceDto;
 import com.choongang.univ.job.program.dto.JobProgramAttendanceStatusCodeDto;
 import com.choongang.univ.job.program.dto.JobProgramCategoryDto;
@@ -52,8 +51,6 @@ public interface JobProgramAdminMapper {
     public void deleteDetailImageByDetailImageIdInfo(List<Integer> detailImageId);
 
 
-    // 1.[관리자]프로그램 등록 - 회차 등록
-    public void registerLecturePlan(JobProgramDailyLecturePlanDto dto);
 
 
 
@@ -108,16 +105,11 @@ public interface JobProgramAdminMapper {
     public JobProgramDto findProgramById(int programId);
 
     // 프로그램 ID 로 전체 회차 조회
-    public List<JobProgramDailyLecturePlanDto> findLectureListByProgramId(int programId);
+    // public List<JobProgramDailyLecturePlanDto> findLectureListByProgramId(int programId);
 
     // 특정 회차 ID 로 단일 회차 정보 조회
-    public JobProgramDailyLecturePlanDto findLectureByDailyLectureId(int dailyLectureId);
+    // public JobProgramDailyLecturePlanDto findLectureByDailyLectureId(int dailyLectureId);
 
-    // 프로그램 ID 와 회차 ID로 출석 상세 정보 조회 (출석상태, 학생정보 포함된 join 결과)
-    public List<JobProgramAttendanceDetailDto> findAttendanceDetails(
-        @Param("programId") int programId,
-        @Param("dailyLectureId") int dailyLectureId
-    );
 
     // 총 회차 수 조회 (해당 프로그램의 전체 강의 수)
     public int getTotalLectureCount(@Param("programId") int programId);
@@ -128,32 +120,46 @@ public interface JobProgramAdminMapper {
 
 
     // 출석 저장용
-    // 단건 출석 저장
-    // public void insertAttendance(JobProgramAttendanceDto dto);
+    // 기존 출석 정보 삭제
+    public void deleteAttendanceByProgramAndLecture(    
+                            @Param("programId") int programId,
+                            @Param("dailyLectureId") int dailyLectureId);
 
-    // 기존 출석 있는지 조회 (update 여부 판단용)
-    public JobProgramAttendanceDto findExistingAttendance(
-        @Param("studentId") int studentId,
-        @Param("dailyLectureId") int dailyLectureId);
+    // 신규 출석 정보 주입
+    public void insertAttendance(JobProgramAttendanceDto jobProgramAttendanceDto);
+
+
 
     // 기존 출석 수정
-    public void updateAttendance(JobProgramAttendanceDto dto);
+    // public void updateAttendance(JobProgramAttendanceDto dto);
 
 
 
 
 
 
-    // 출석
-    // public void deleteAttendanceByProgramId(int programId);
-    // public void insertAttendance(JobProgramAttendanceDto dto);
 
 
 
 
 
 
-    // 신청자 목록 불러오기
-    public List<Map<String, Object>> findApplicantsByProgramId(@Param("programId") int programId);
 
+    // 회차별 신청자 목록 + 출석 정보 불러오기
+    public List<Map<String, Object>> findApplicantListWithAttendance(@Param("programId") int programId,
+                                                                    @Param("dailyLectureId") Integer dailyLectureId);
+
+
+
+
+
+    // 5.[관리자] 프로그램 2차 등록 (프로그램 세부 회차 정보 등록)
+    // 회차 등록
+    public int registerLecturePlan(JobProgramDailyLecturePlanDto lecturePlanDto);
+
+    // 특정 프로그램의 모든 회차 조회
+    public List<JobProgramDailyLecturePlanDto> findLecturePlanListByProgramId(int programId);
+
+    // 회차 삭제
+    public int deleteLecturePlanByDailyLectureId(int dailyLectureId);
 }

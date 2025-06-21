@@ -3,6 +3,7 @@ package com.choongang.univ.residence.main.controller;
 import com.choongang.univ.residence.main.dto.ResidenceApplicationCancelDto;
 import com.choongang.univ.residence.main.dto.search.ResidenceApplicationCancelSearchDto;
 import com.choongang.univ.residence.main.service.ResidenceApplicationCancelServiceImpl;
+import com.choongang.univ.residence.main.service.ResidenceApplicationServiceImpl;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -24,7 +25,7 @@ public class ResidenceApplicationCancelRestController {
 
         return Map.of("result", Map.of(
                 "items", cancels,
-                "totalPages", Math.ceil(totalPages / 10.0)
+                "totalPages", Math.ceil(totalPages / (double) ResidenceApplicationServiceImpl.PAGE_COUNT)
         ));
     }
 
