@@ -67,26 +67,7 @@ function initTabSwitching(tabContainerSelector, paneSelector, onTabChange) {
   defaultActive?.click();
 }
 
-// ✅ 상태별로 fetch
-// function fetchReservationViewList(statusType) {
-//   fetch("/api/job/reserve/admin/getReserverInfo")
-//     .then(res => res.json())
-//     .then(data => {
-//       if (statusType === "R") renderCancelRequestOnly(data);
-//       if (statusType === "Y") renderCancelDoneOnly(data);
-//     })
-//     .catch(err => {
-//       console.error("예약 목록 가져오기 실패:", err);
-//       const containerId = statusType === "R" ? "dataListContainerR" : "dataListContainerY";
-//       const container = document.getElementById(containerId);
-//       if (container) {
-//         container.innerHTML = `
-//           <div class="row text-center py-3 text-danger">
-//             <div class="col">예약 정보를 불러오는 데 실패했습니다.</div>
-//           </div>`;
-//       }
-//     });
-// }
+
 function fetchReservationViewList(statusType) {
   fetch("/api/job/reserve/admin/getReserverInfo")
     .then(res => res.json())
@@ -171,8 +152,7 @@ function renderConfirmedOnly(list) {
       clone.querySelector(".nameBox").textContent = reserve.studentName ?? "-";
       clone.querySelector(".roomBox").textContent = reserve.roomName ?? "-";
       clone.querySelector(".dateBox").innerHTML = `${reserve.reserveDate ?? "-"}<br>${reserve.reserveTime ?? ""}`;
-      clone.querySelector(".cancelDateBox").textContent = reserve.cancelDate ?? "-";
-
+      clone.querySelector(".cancelDateBox").textContent = reserve.cancelRequestDate?.split("T")[0] ?? "-";
       const statusBox = clone.querySelector(".statusBox");
       const actionBox = clone.querySelector(".actionBox");
       actionBox.innerHTML = "";
@@ -211,7 +191,7 @@ function renderConfirmedOnly(list) {
       clone.querySelector(".nameBox").textContent = reserve.studentName ?? "-";
       clone.querySelector(".roomBox").textContent = reserve.roomName ?? "-";
       clone.querySelector(".dateBox").innerHTML = `${reserve.reserveDate ?? "-"}<br>${reserve.reserveTime ?? ""}`;
-      clone.querySelector(".cancelDateBox").textContent = reserve.cancelDate ?? "-";
+      clone.querySelector(".cancelDateBox").textContent = reserve.cancelDate?.split("T")[0] ?? "-";
 
       const statusBox = clone.querySelector(".statusBox");
       const actionBox = clone.querySelector(".actionBox");
@@ -231,88 +211,6 @@ function renderConfirmedOnly(list) {
       container.appendChild(clone);
     });
   }
-// 2:51 6/21
-// // ✅ 취소요청 렌더링
-// function renderCancelRequestOnly(list) {
-//   const container = document.getElementById("dataListContainerR");
-//   container.innerHTML = "";
-
-//   const filtered = list.filter(r => r.isCancel === "R");
-//   if (filtered.length === 0) {
-//     container.innerHTML = `<div class="row text-center py-3"><div class="col">취소 요청된 예약이 없습니다.</div></div>`;
-//     return;
-//   }
-
-//   filtered.forEach((reserve, idx) => {
-//     const template = document.getElementById("templateReserveRow");
-//     const clone = template.cloneNode(true);
-//     clone.classList.remove("d-none");
-//     clone.setAttribute("data-reserve-id", reserve.id);
-
-//     clone.querySelector(".idxBox").textContent = idx + 1;
-//     clone.querySelector(".nameBox").textContent = reserve.studentName ?? "-";
-//     clone.querySelector(".roomBox").textContent = reserve.roomName ?? "-";
-//     clone.querySelector(".dateBox").innerHTML = `${reserve.reserveDate ?? "-"}<br>${reserve.reserveTime ?? ""}`;
-//     clone.querySelector(".cancelDateBox").textContent = reserve.cancelDate ?? "-";
-
-//     const statusBox = clone.querySelector(".statusBox");
-//     const actionBox = clone.querySelector(".actionBox");
-//     actionBox.innerHTML = ""; // ✅ 중복 제거
-
-//     statusBox.textContent = "취소요청";
-//     statusBox.classList.add("fw-bold", "text-primary");
-
-//     const approveBtn = document.createElement("button");
-//     approveBtn.className = "btn btn-sm btn-danger approve-btn";
-//     approveBtn.textContent = "취소 승인";
-//     approveBtn.dataset.reserveId = reserve.id;
-//     bindApproveButton(approveBtn, reserve.id);
-//     actionBox.appendChild(approveBtn);
-
-//     container.appendChild(clone);
-//   });
-// }
-
-// // ✅ 취소완료 렌더링
-// function renderCancelDoneOnly(list) {
-//   const container = document.getElementById("dataListContainerY");
-//   container.innerHTML = "";
-
-//   const filtered = list.filter(r => r.isCancel === "Y");
-//   if (filtered.length === 0) {
-//     container.innerHTML = `<div class="row text-center py-3"><div class="col">취소 완료된 예약이 없습니다.</div></div>`;
-//     return;
-//   }
-
-//   filtered.forEach((reserve, idx) => {
-//     const template = document.getElementById("templateReserveRow");
-//     const clone = template.cloneNode(true);
-//     clone.classList.remove("d-none");
-//     clone.setAttribute("data-reserve-id", reserve.id);
-
-//     clone.querySelector(".idxBox").textContent = idx + 1;
-//     clone.querySelector(".nameBox").textContent = reserve.studentName ?? "-";
-//     clone.querySelector(".roomBox").textContent = reserve.roomName ?? "-";
-//     clone.querySelector(".dateBox").innerHTML = `${reserve.reserveDate ?? "-"}<br>${reserve.reserveTime ?? ""}`;
-//     clone.querySelector(".cancelDateBox").textContent = reserve.cancelDate ?? "-";
-
-//     const statusBox = clone.querySelector(".statusBox");
-//     const actionBox = clone.querySelector(".actionBox");
-//     actionBox.innerHTML = ""; // ✅ 혹시 모를 중복 방지
-
-//     statusBox.textContent = "취소완료";
-//     statusBox.classList.add("fw-bold", "text-danger");
-
-//     const detailBtn = document.createElement("button");
-//     detailBtn.className = "btn btn-sm btn-secondary";
-//     detailBtn.textContent = "상세보기";
-//     detailBtn.dataset.reserveId = reserve.id;
-//     bindDetailButton(detailBtn, reserve.id);
-//     actionBox.appendChild(detailBtn);
-
-//     container.appendChild(clone);
-//   });
-// }
 
 // ✅ 승인 버튼 바인딩
 function bindApproveButton(button, reserveId) {
@@ -434,9 +332,9 @@ window.addEventListener("DOMContentLoaded", () => {
   <div class="col-1 border-end">번호</div>
   <div class="col-1 border-end">이름</div>
   <div class="col-2 border-end">강의실명</div>
-  <div class="col-2 border-end">신청일</div>
+  <div class="col-2 border-end">예약일자</div>
   <div class="col-2 border-end">상태</div>
-  <div class="col-2 border-end">취소일</div>
+  <div class="col-2 border-end">요청일</div>
   <div class="col-2 border-end">관리</div>
 </div>
 
