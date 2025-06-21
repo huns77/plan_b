@@ -111,6 +111,26 @@ public class BarrierfreeRegisterRestController {
         return barrierfreeRegisterService.getPagedHelperMatching(page, size);
     }
 
+    @RequestMapping("pagedNowMatching")
+    public Map<String, Object> pagedNowMatching (@RequestParam("page") int page, @RequestParam("size") int size) {
+        return barrierfreeRegisterService.getPagedNowMatching(page, size);
+    }
+    
+    @RequestMapping("pagedMatchingCancel")
+    public Map<String, Object> pagedMatchingCancel (@RequestParam("page") int page, @RequestParam("size") int size) {
+        return barrierfreeRegisterService.getPagedMatchingCancel(page, size);
+    }
+
+    @RequestMapping("pagedNowHelper")
+    public Map<String, Object> pagedNowHelper (@RequestParam("page") int page, @RequestParam("size") int size) {
+        return barrierfreeRegisterService.getPagedNowHelper(page, size);
+    }
+
+    @RequestMapping("pagedBlack")
+    public Map<String, Object> pagedBlack (@RequestParam("page") int page, @RequestParam("size") int size) {
+        return barrierfreeRegisterService.getPagedBlckList(page, size);
+    }
+
     @RequestMapping("helperMatchingProcess")
     public Map<String, Object> helperMatchingProcess(
     @RequestBody BfRegisterHelperMatchingDto helperMatchingDto) {

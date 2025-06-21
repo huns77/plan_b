@@ -332,16 +332,25 @@ public class JobProgramAdminController {
         @RequestParam(value = "dailyLectureId", required = false) Integer dailyLectureId,
         @RequestParam("studentIds") List<Integer> studentIds,
         @RequestParam("attendanceStatuses") List<String> attendanceStatuses,
-        @RequestParam(value = "attendanceNotes", required = false) List<String> attendanceNotes
+        @RequestParam(value = "attendanceNotes", required = false) List<String> attendanceNotes,
+        RedirectAttributes redirectAttributes
+
     ) {
 
         System.out.println("[DEBUG] dailyLectureId = " + dailyLectureId);
 
-        // ✅ 방어 코드: 신청자가 없을 경우 예외 처리
+        // 신청자가 없을 경우 예외 처리
         if (studentIds == null || studentIds.isEmpty()) {
             throw new IllegalArgumentException("신청자 정보가 없습니다. 회차를 선택했는지 확인하세요.");
         }
 
+        // 회차 선택 안한 경우
+        if (dailyLectureId == null) {
+            redirectAttributes.addFlashAttribute("errorMessage", "회차가 선택되지 않았습니다.");
+            return "redirect:/job/program/admin/showAttendanceDetailPage?programId=" + programId;
+        }
+
+        // 출석 저장 로직
         List<JobProgramAttendanceDto> attendanceList = new ArrayList<>();
 
         for (int i = 0; i < studentIds.size(); i++) {
@@ -359,6 +368,10 @@ public class JobProgramAdminController {
         }
 
         jobProgramAdminService.saveAttendance(attendanceList);
+
+        // 출석 저장 완료 알림 전달
+        redirectAttributes.addFlashAttribute("saveSuccess", true);
+
 
         return "redirect:/job/program/admin/showAttendanceDetailPage?programId=" + programId
             + "&dailyLectureId=" + dailyLectureId;

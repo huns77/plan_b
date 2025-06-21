@@ -144,6 +144,24 @@ public interface BarrierfreeRegisterSqlMapper {
     // 총 개수 조회
     public int forHelperMatchingTotalCount(); 
 
+    // 페이징 목록 조회: size, offset 직접 파라미터로 받음
+    public List<Map<String, Object>> findMatchingListPaged(@Param("size") int size, @Param("offset") int offset);
+
+    // 전체 개수 조회: 파라미터 없음
+    public int countMatchingList();
+
+    public List<Map<String, Object>> findMatchingCancelListPaged(@Param("size") int size, @Param("offset") int offset);
+
+    public int findMatchingCancelListCount();
+
+    public List<Map<String, Object>> findNowHelperListPaged(@Param("size") int size, @Param("offset") int offset);
+
+    public int findNowHelperListCount();
+
+    public List<Map<String, Object>> findBlackHelperListPaged(@Param("size") int size, @Param("offset") int offset);
+
+    public int findBlackHelperListCount();
+
 
 }
 
