@@ -121,7 +121,7 @@
 
                 <!-- 👇 여기에 검색창 -->
                 <div class="row mt-3">
-                    <div class="col-4">
+                    <div class="col-3">
                         <input type="text" id="dsSearchInput" placeholder="이름 검색" class="form-control mb-3" />
                     </div>
                 </div>
@@ -146,7 +146,7 @@
                                 <th scope="col" class="text-center">이름</th>
                                 <th scope="col" class="text-center">학번</th>
                                 <th scope="col" class="text-center">전화번호</th>
-                                <th scope="col" class="text-center">장애 정보보기</th>
+                                <th scope="col" class="text-center">장애 정보</th>
                                 <th scope="col" class="text-center">서류 확인</th>
                                 <th scope="col" class="text-center">학생 삭제</th>
                             </tr>
@@ -222,7 +222,7 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
                 </div>
                 <div class="modal-body">
-                    정말 삭제하시겠습니까?
+                    <strong id="deleteDsName" style="color: #dc3545;"></strong>님을 정말 삭제하시겠습니까?
                 </div>
                 <div class="modal-footer">
                     <button type="button" id="confirmDeleteBtn" class="btn btn-danger">삭제</button>
@@ -303,7 +303,9 @@
     // 삭제 버튼 클릭 이벤트
     $(document).on('click', '.delete-btn', function() {
     selectedDsId = $(this).data('ds-id');
+    const selectedDsName = $(this).data('ds-name');
     console.log("삭제할 selectedDsId:", selectedDsId);
+    $('#deleteDsName').text(selectedDsName);
     const deleteModal = new bootstrap.Modal(document.getElementById('deleteConfirmModal'));
     deleteModal.show();
     });
@@ -331,7 +333,7 @@
         // 삭제 완료 모달 확인 버튼 클릭 시 목록 다시 불러오기
         document.getElementById('deleteSuccessConfirmBtn').onclick = function () {
             successModal.hide();
-            loadPage(currentPage);  // 현재 페이지 목록 다시 로드
+            loadPage(currentPage, currentKeyword);  // 현재 페이지 목록 다시 로드
         };
         },
 error: function(xhr, status, error) {
@@ -397,13 +399,13 @@ error: function(xhr, status, error) {
           <td class="text-center">${ds.student_no}</td>
           <td class="text-center">${ds.phone}</td>
           <td class="text-center">
-            <button class="btn btn-outline-success btn-sm" data-ds-id="${ds.ds_id}">정보보기</button>
+            <button class="btn btn-outline-success btn-sm" data-ds-id="${ds.ds_id}">정보</button>
           </td>
           <td class="text-center">
             <button class="btn btn-outline-secondary btn-sm" onclick="showPdfModal(this)" data-pdf="${ds.file_link}">서류 확인</button>
           </td>
           <td class="text-center">
-            <button class="btn btn-danger btn-sm delete-btn" data-ds-id="${ds.ds_id}">삭제</button>
+            <button class="btn btn-danger btn-sm delete-btn" data-ds-id="${ds.ds_id}" data-ds-name="${ds.name}">삭제</button>
           </td>
         </tr>
       `;
