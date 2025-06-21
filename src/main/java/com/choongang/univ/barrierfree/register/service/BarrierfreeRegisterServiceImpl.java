@@ -3,7 +3,7 @@ package com.choongang.univ.barrierfree.register.service;
 import java.io.File;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -320,6 +320,55 @@ public class BarrierfreeRegisterServiceImpl {
     public int getMatchingIdByStdId(int findStdId){
         return barrierfreeRegisterSqlMapper.findMatchingIdByStdId(findStdId);
     }
+
+    // gpt가 만들어준 페이징용 장애학생 전체 리스트 페이징용?
+    public Map<String, Object> getPagedDisabilityStudents(int page, int size) {
+        int offset = (page - 1) * size;
+        List<Map<String, Object>> list = barrierfreeRegisterSqlMapper.forDsPageMapPaging(offset, size);
+        int total = barrierfreeRegisterSqlMapper.forDsTotalCount();
+        int totalPages = (int) Math.ceil((double) total / size);
+
+        Map<String, Object> result = new HashMap<>();
+        result.put("list", list);
+        result.put("totalPages", totalPages);
+        result.put("page", page);
+        return result;
+    }
+
+    // 매칭리스트 - 장애학생용 페이징
+    public Map<String, Object> getPagedDsMathing(int page, int size) {
+        int offset = (page - 1) * size;
+        List<Map<String, Object>> list = barrierfreeRegisterSqlMapper.forDsMatchingPaging(size, offset);
+        int total = barrierfreeRegisterSqlMapper.forDsMatchingTotalCount();
+        int totalPages = (int) Math.ceil((double) total / size);
+
+        Map<String, Object> result = new HashMap<>();
+        result.put("list", list);
+        result.put("totalPages", totalPages);
+        result.put("currentPage", page);
+        result.put("pageSize", size);
+        result.put("totalCount", total);
+
+        return result;
+    }
+
+    // 매칭리스트 - 도우미학생용 페이징
+    public Map<String, Object> getPagedHelperMatching(int page, int size) {
+        int offset = (page - 1) * size;
+        List<Map<String, Object>> list = barrierfreeRegisterSqlMapper.forHelperMatchingPaging(size, offset);
+        int total = barrierfreeRegisterSqlMapper.forHelperMatchingTotalCount();
+        int totalPages = (int) Math.ceil((double) total / size);
+
+        Map<String, Object> result = new HashMap<>();
+        result.put("list", list);
+        result.put("totalPages", totalPages);
+        result.put("currentPage", page);
+        result.put("pageSize", size);
+        result.put("totalCount", total);
+
+        return result;
+    }
+
 
 
 

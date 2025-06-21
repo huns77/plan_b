@@ -47,7 +47,7 @@ public interface BarrierfreeRegisterSqlMapper {
 
     public List<Map<String, Object>> forDsInfoModalMap(@Param("dsId") int dsId);
 
-    public void deleteDsById(@Param("dsId") int id);
+    public void deleteDsById(@Param("id") int id);
 
     public List<Map<String, Object>> forDsMatching();
 
@@ -128,6 +128,21 @@ public interface BarrierfreeRegisterSqlMapper {
     public void changeMatchingBySemesterId(@Param("semesterId") int semesterId);
 
     public void changeHelperStatusBySemesterId(@Param("semesterId") int semesterId);
+
+    public List<Map<String, Object>> forDsPageMapPaging(@Param("offset") int offset, @Param("size") int size);
+    
+    public int forDsTotalCount();
+
+    public List<Map<String, Object>> forDsMatchingPaging(@Param("size") int size, @Param("offset") int offset);
+
+    // 총 개수 조회
+    public int forDsMatchingTotalCount();
+
+    // 페이징된 리스트 조회
+    public List<Map<String, Object>> forHelperMatchingPaging(@Param("size") int size, @Param("offset") int offset);
+
+    // 총 개수 조회
+    public int forHelperMatchingTotalCount(); 
 
 
 }

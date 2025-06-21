@@ -42,11 +42,6 @@
         font-weight: bold;
     }
 
-    thead.custom-dark th {
-        background-color: black;
-        color: white;
-    }
-
     .dual-pdf-modal {
       position: fixed;
       top: 80px;
@@ -84,6 +79,35 @@
       height: 100%;
       border: none;
     }
+.pagination .page-link {
+  color: #f8f9fa;               /* 글자색 밝게 */
+  background-color: #20284B;    /* 배경 어둡게 */
+  border: 1px solid #20284B;
+  border-radius: 0.375rem;
+  margin: 0 0.2rem;
+  padding: 0.4rem 0.75rem;
+  transition: background-color 0.3s, color 0.3s;
+  font-weight: 500;
+}
+
+.pagination .page-link:hover {
+  background-color: #f8f9fa;    /* 배경 밝게 */
+  color: #20284B;               /* 글자 어둡게 */
+  text-decoration: none;
+}
+
+.pagination .page-item.active .page-link {
+  background-color: #f8f9fa;    /* 배경 밝게 */
+  border-color: #20284B;
+  color: #20284B;               /* 글자 어둡게 */
+  font-weight: 700;
+}
+
+.pagination .page-item.disabled .page-link {
+  color: #6c757d;
+  background-color: #e9ecef;
+  pointer-events: none;
+}
   </style>
 
       <!-- <!— session 확인용: 인터셉터 설정전 임시 스니펫 —> -->
@@ -116,124 +140,99 @@
 
             <!-- Main content -->
             <div class="col-10 p-4">
-              <div class="row">
-                  <div class="col">
-                      <!-- 여기에 소제목 작성 -->
-                      <h3 class="mb-1 fw-bold">도우미 신청 장애학생</h3>
-                  </div>
-                  <div class="col">
-                      <!-- 여기에 소제목 작성 -->
-                      <h3 class="mb-1 fw-bold">도우미 지원 학생</h3>
-                  </div>
+              <!-- 관리자 페이지 제목 -->
+              <div class="mb-4">
+                <h2 class="fw-bold text-dark fs-3">
+                  <i class="bi bi-gear-fill me-2" style="color: #20284B;"></i>도우미 매칭 관리
+                </h2>
+                <p class="text-muted">장애학생과 도우미 신청 목록을 확인하고 매칭할 수 있습니다.</p>
               </div>
 
-              <div class="row">
-                <div class="col">
-                  <div class="container-fluid mt-3">
-                    <table class="table table-bordered">
-                      <colgroup>
-                        <col style="width: 50px;">
-                        <col style="width: 55px;">
-                        <col style="width: 150px;">
-                        <col style="width: 150px;">
-                        <col style="width: 200px;">
-                      </colgroup>
-                      <thead class="custom-dark">
-                        <tr>
-                          <th class="text-center"></th>
-                          <th class="text-center">번호</th>
-                          <th class="text-center">이름</th>
-                          <th class="text-center">학번</th>
-                          <th class="text-center">서류 확인</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        <tr th:if="${#lists.isEmpty(dsList)}">
-                          <td class="text-center" th:colspan="5">비어있는 리스트</td>
-                        </tr>
-                        <tr th:each="ds, iterStat : ${dsList}">
-                          <td class="text-center">
-                              <input type="radio" name="selectDs" 
-                              th:value="${ds.id}"
-                              th:data-name="${ds.name}"
-                              th:data-student-no="${ds.student_no}">
-                          </td>
-                          <td class="text-center" th:text="${iterStat.index + 1}">1</td>
-                          <td class="text-center">
-                              <a th:href="@{'/barrierFree/register/barrierFreeAdminDsDetailPage'(id=${ds.ds_id})}"
-                                  th:text="${ds.name}"
-                                  class="text-decoration-none text-black">이름없음</a>
-                          </td>
-                          <td class="text-center" th:text="${ds.student_no}">학번없음</td>
-                          <td class="text-center">
-                            <button class="btn btn-secondary btn-sm rounded-0" th:data-pdf="${ds.file_link}" onclick="showLeftPdfModal(this)">신청서 보기</button>
-                          </td>
-                        </tr>
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-                <div class="col">
-                  <div class="container-fluid mt-3">
-                    <table class="table table-bordered">
-                      <colgroup>
-                        <col style="width: 50px;">
-                        <col style="width: 55px;">
-                        <col style="width: 150px;">
-                        <col style="width: 150px;">
-                        <col style="width: 200px;">
-                      </colgroup>
-                      <thead class="custom-dark">
-                        <tr>
-                          <th class="text-center"></th>
-                          <th class="text-center">번호</th>
-                          <th class="text-center">이름</th>
-                          <th class="text-center">학번</th>
-                          <th class="text-center">서류 확인</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        <tr th:if="${#lists.isEmpty(helperList)}">
-                          <td class="text-center" th:colspan="5">비어있는 리스트</td>
-                        </tr>
-                        <tr th:each="hs, iterStat : ${helperList}">
-                          <td class="text-center">
-                              <input type="radio" name="selectHelper"
-                              th:value="${hs.id}"
-                              th:data-name="${hs.name}"
-                              th:data-student-no="${hs.student_no}">
-                          </td>
-                          <td class="text-center" th:text="${iterStat.index + 1}">1</td>
-                          <td class="text-center">
-                            <a th:href="@{'/barrierFree/register/barrierFreeAdminHelperDetailPage'(id=${hs.id})}"
-                                th:text="${hs.name}"
-                                class="text-decoration-none text-black">이름없음</a>
-                          </td>
-                          <td class="text-center" th:text="${hs.student_no}">학번없음</td>
-                          <td class="text-center">
-                            <button class="btn btn-secondary btn-sm rounded-0" th:data-pdf="${hs.file_link}" onclick="showRightPdfModal(this)">지원서 보기</button>
-                          </td>
-                        </tr>
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
+              <div class="row g-4">
+                <!-- 장애학생 리스트 -->
+<div class="col-md-6">
+  <div class="bg-white border rounded-4 shadow-sm p-3">
+    <h5 class="fw-bold mb-3">
+      <span class="badge bg-primary me-2">🧑‍🦽 장애학생</span>도우미 신청 리스트
+    </h5>
+    <div class="table-responsive">
+      <table class="table table-bordered align-middle text-center mb-0">
+        <colgroup>
+          <col style="width: 50px;">
+          <col style="width: 55px;">
+          <col style="width: 150px;">
+          <col style="width: 150px;">
+          <col style="width: 200px;">
+        </colgroup>
+        <thead class="table-light">
+          <tr>
+            <th></th>
+            <th>번호</th>
+            <th>이름</th>
+            <th>학번</th>
+            <th>서류 확인</th>
+          </tr>
+        </thead>
+        <tbody id="dsListBody">
+          <!-- JS에서 Ajax로 렌더링 -->
+        </tbody>
+      </table>
+    </div>
+    <nav>
+      <ul class="pagination justify-content-center mt-3" id="dsPagination"></ul>
+    </nav>
+  </div>
+</div>
+
+<!-- 도우미 리스트 -->
+<div class="col-md-6">
+  <div class="bg-white border rounded-4 shadow-sm p-3">
+    <h5 class="fw-bold mb-3">
+      <span class="badge bg-success me-2">🎓 도우미학생</span>지원자 리스트
+    </h5>
+    <div class="table-responsive">
+      <table class="table table-bordered align-middle text-center mb-0">
+        <colgroup>
+          <col style="width: 50px;">
+          <col style="width: 55px;">
+          <col style="width: 150px;">
+          <col style="width: 150px;">
+          <col style="width: 200px;">
+        </colgroup>
+        <thead class="table-light">
+          <tr>
+            <th></th>
+            <th>번호</th>
+            <th>이름</th>
+            <th>학번</th>
+            <th>서류 확인</th>
+          </tr>
+        </thead>
+        <tbody id="helperListBody">
+          <!-- JS에서 Ajax로 렌더링 -->
+        </tbody>
+      </table>
+    </div>
+    <nav>
+      <ul class="pagination justify-content-center mt-3" id="helperPagination"></ul>
+    </nav>
+  </div>
+</div>
+                <!-- 여기까지? -->
               </div>
-              <div class="row mt-5">
-                <div class="col"></div>
-                <div class="col"></div>
-                <div class="col-2">
-                    <button 
-                    class="btn btn-primary w-100" 
-                    data-bs-toggle="modal" 
-                    data-bs-target="#matchingModal"
-                    id="openMatchingModalBtn"
-                    onclick="openMatchingModal()">
-                    매칭하기
-                    </button>
-                </div>
+
+              <!-- 매칭 버튼 -->
+              <div class="text-end mt-4">
+                <button class="btn btn-primary px-4 py-2"
+                        data-bs-toggle="modal"
+                        data-bs-target="#matchingModal"
+                        id="openMatchingModalBtn"
+                        onclick="openMatchingModal()">
+                  <i class="bi bi-link-45deg me-1"></i> 매칭하기
+                </button>
               </div>
             </div>
+            <!-- 메인 컨텐츠 -->
         </div>
     </div>
   </div>
@@ -267,7 +266,7 @@
 
   <!-- 매칭 모달 -->
 <div class="modal fade" id="matchingModal" tabindex="-1" aria-hidden="true">
-  <div class="modal-dialog modal-lg modal-dialog-centered">
+  <div class="modal-dialog modal-dialog-centered" style="max-width: 600px;">
     <div class="modal-content rounded-3">
       <div class="modal-header">
         <h5 class="modal-title">도우미 매칭</h5>
@@ -275,11 +274,15 @@
       </div>
 
       <div class="modal-body">
-        <!-- 선택된 학생 정보 표시 -->
-        <div class="mb-3">
-          <p>장애학생 : <span id="selectedDsName"></span> / <span id="selectedDsNumber"></span></p>
-          <p>도우미학생 : <span id="selectedHelperName"></span> / <span id="selectedHelperNumber"></span></p>
-        </div>
+      <!-- 선택된 학생 정보 표시 -->
+      <div class="mb-3">
+        <p class="mb-3">
+          <strong>장애학생</strong><br><span id="selectedDsName"></span> [<span id="selectedDsNumber"></span>]
+        </p>
+        <p class="mb-0">
+          <strong>도우미 학생</strong><br><span id="selectedHelperName"></span> [<span id="selectedHelperNumber"></span>]
+        </p>
+      </div>
 
         <!-- 활동시간 입력 영역 -->
         <div id="activityTimesContainer">
@@ -584,8 +587,136 @@ function closeRightPdfModal() {
   container.appendChild(createActivityEntry());
 
   document.getElementById('matchCompleteConfirmBtn').addEventListener('click', () => {
-  location.reload();
+  matchCompleteModal.hide();
+  loadDsList(dsCurrentPage);      // 장애학생 리스트 재로딩
+  loadHelperList(helperCurrentPage); 
 });
+});
+
+document.addEventListener('DOMContentLoaded', function() {
+  const dsPageSize = 10;
+  let dsCurrentPage = 1;
+
+  const helperPageSize = 10;
+  let helperCurrentPage = 1;
+
+  // 장애학생 리스트 로드
+  function loadDsList(page) {
+    fetch(`/api/barrierFree/register/pagedDsMatching?page=${page}&size=${dsPageSize}`)
+      .then(res => {
+        if (!res.ok) throw new Error("네트워크 에러");
+        return res.json();
+      })
+      .then(data => {
+        const tbody = document.getElementById('dsListBody');
+        tbody.innerHTML = '';
+
+        if (!data.list || data.list.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="5" class="text-center">비어있는 리스트</td></tr>`;
+          renderPagination('dsPagination', 0, 0, loadDsList);
+          return;
+        }
+
+        data.list.forEach((item, idx) => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>
+              <input type="radio" name="selectDs" value="${item.id}" data-name="${item.name}" data-student-no="${item.student_no}">
+            </td>
+            <td>${(page - 1) * dsPageSize + idx + 1}</td>
+            <td>
+              <a href="/barrierFree/register/barrierFreeAdminDsDetailPage?id=${item.ds_id}" class="text-decoration-none fw-semibold text-dark">${item.name}</a>
+            </td>
+            <td>${item.student_no}</td>
+            <td>
+              <button class="btn btn-outline-secondary btn-sm" data-pdf="${item.file_link}" onclick="showLeftPdfModal(this)">신청서 보기</button>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+
+        renderPagination('dsPagination', data.totalPages, page, loadDsList);
+        dsCurrentPage = page;
+      })
+      .catch(err => {
+        console.error('장애학생 리스트 로드 실패:', err);
+      });
+  }
+
+  // 도우미 리스트 로드
+  function loadHelperList(page) {
+    fetch(`/api/barrierFree/register/pagedHelperMatching?page=${page}&size=${helperPageSize}`)
+      .then(res => {
+        if (!res.ok) throw new Error("네트워크 에러");
+        return res.json();
+      })
+      .then(data => {
+        const tbody = document.getElementById('helperListBody');
+        tbody.innerHTML = '';
+
+        if (!data.list || data.list.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="5" class="text-center">비어있는 리스트</td></tr>`;
+          renderPagination('helperPagination', 0, 0, loadHelperList);
+          return;
+        }
+
+        data.list.forEach((item, idx) => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>
+              <input type="radio" name="selectHelper" value="${item.id}" data-name="${item.name}" data-student-no="${item.student_no}">
+            </td>
+            <td>${(page - 1) * helperPageSize + idx + 1}</td>
+            <td>
+              <a href="/barrierFree/register/barrierFreeAdminHelperDetailPage?id=${item.id}" class="text-decoration-none fw-semibold text-dark">${item.name}</a>
+            </td>
+            <td>${item.student_no}</td>
+            <td>
+              <button class="btn btn-outline-secondary btn-sm" data-pdf="${item.file_link}" onclick="showRightPdfModal(this)">지원서 보기</button>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+
+        renderPagination('helperPagination', data.totalPages, page, loadHelperList);
+        helperCurrentPage = page;
+      })
+      .catch(err => {
+        console.error('도우미 리스트 로드 실패:', err);
+      });
+  }
+
+  // 페이지네이션 렌더 함수
+  function renderPagination(containerId, totalPages, currentPage, onPageClick) {
+    const container = document.getElementById(containerId);
+    container.innerHTML = '';
+
+    if (totalPages === 0) return;
+
+    for (let i = 1; i <= totalPages; i++) {
+      const li = document.createElement('li');
+      li.className = 'page-item' + (i === currentPage ? ' active' : '');
+
+      const a = document.createElement('a');
+      a.className = 'page-link';
+      a.href = 'javascript:void(0)';
+      a.textContent = i;
+      a.dataset.page = i;
+
+      a.addEventListener('click', () => {
+        if (i !== currentPage) {
+          onPageClick(i);
+        }
+      });
+
+      li.appendChild(a);
+      container.appendChild(li);
+    }
+  }
+
+  // 초기 로딩
+  loadDsList(dsCurrentPage);
+  loadHelperList(helperCurrentPage);
 });
 </script>
 
