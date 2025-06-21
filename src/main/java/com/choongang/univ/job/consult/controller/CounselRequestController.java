@@ -156,5 +156,11 @@ public class CounselRequestController {
     public String selfTest(){
         return "job/consult/selfTest";
     }
+
+    //ui 확인용..
+    @RequestMapping("ex")
+    public String ex(){
+        return "job/consult/ex";
+    }
     
 }
