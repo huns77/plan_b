@@ -29,6 +29,12 @@ public class JobReserveStudentController {
     @Autowired
     private JobReserveServiceImpl jobReserveService;
 
+    // 예약 신청 소개 페이지
+    @RequestMapping("reserveIntro")
+    public String reserveIntro(){
+        return "job/reserve/student/reserveIntro";
+    }
+
     // 예약 신청 홈
     @RequestMapping("reserveMainPage")
     public String reserveMainPage(Model model){
@@ -66,6 +72,12 @@ public class JobReserveStudentController {
         return "job/reserve/student/reservePage";
     }
     
+
+    @RequestMapping("paymentCompletePage")
+    public String paymentCompletePage(){
+        return "job/reserve/student/paymentCompletePage";
+    }
+
     @RequestMapping("myPage")
     public String myPage(HttpSession session){
         StudentDto dto = (StudentDto) session.getAttribute("studentLoginInfo");
