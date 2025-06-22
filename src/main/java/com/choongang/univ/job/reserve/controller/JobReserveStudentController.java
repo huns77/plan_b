@@ -13,6 +13,7 @@ import com.choongang.univ.job.reserve.dto.JobCollegeDto;
 import com.choongang.univ.job.reserve.dto.JobRoomDto;
 import com.choongang.univ.job.reserve.service.JobReserveAdminServiceImpl;
 import com.choongang.univ.job.reserve.service.JobReserveServiceImpl;
+import com.choongang.univ.job.reserve.service.JobReserveStdServiceImpl;
 import com.choongang.univ.portal.dto.StudentDto;
 
 import jakarta.servlet.http.HttpSession;
@@ -29,6 +30,15 @@ public class JobReserveStudentController {
     @Autowired
     private JobReserveServiceImpl jobReserveService;
 
+    @Autowired
+    private JobReserveStdServiceImpl jobReserveStdService;
+
+    // 예약 신청 소개 페이지
+    @RequestMapping("reserveIntro")
+    public String reserveIntro(){
+        return "job/reserve/student/reserveIntro";
+    }
+
     // 예약 신청 홈
     @RequestMapping("reserveMainPage")
     public String reserveMainPage(Model model){
@@ -40,7 +50,7 @@ public class JobReserveStudentController {
 
     // 예약등록 페이지    
     @RequestMapping("reservePage")
-    public String reservePage(@RequestParam("roomId") int roomId,Model model){
+    public String reservePage(@RequestParam("roomId") int roomId,Model model,HttpSession session){
         JobRoomDto jobRoomDto = jobReserveService.getRoomDtoService(roomId);
         if (jobRoomDto == null) {
             // 1. 로그 남기기
@@ -49,7 +59,8 @@ public class JobReserveStudentController {
             // 2. 사용자에게 오류 페이지 or 안내 페이지로 리다이렉트
             return "redirect:/job/reserve/err/noRoomPage"; // 혹은 에러페이지로
         }
-
+        StudentDto dto = (StudentDto) session.getAttribute("studentLoginInfo");
+        String departName = jobReserveStdService.getDepartmentName(dto.getMajor());
 
         int buildingId = jobRoomDto.getBuildingId();
         JobBuildingDto jobBuildingDto = jobReserveService.getBuildingDtoService(buildingId);
@@ -60,12 +71,18 @@ public class JobReserveStudentController {
         model.addAttribute("jobBuildingDto", jobBuildingDto);
         model.addAttribute("jobRoomDto", jobRoomDto);
         model.addAttribute("imgList", imgList);
-
+        model.addAttribute("departName", departName);
 
 
         return "job/reserve/student/reservePage";
     }
     
+
+    @RequestMapping("paymentCompletePage")
+    public String paymentCompletePage(){
+        return "job/reserve/student/paymentCompletePage";
+    }
+
     @RequestMapping("myPage")
     public String myPage(HttpSession session){
         StudentDto dto = (StudentDto) session.getAttribute("studentLoginInfo");

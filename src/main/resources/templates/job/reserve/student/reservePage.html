@@ -222,6 +222,11 @@ function showReservationModal() {
     alert("시간을 선택해주세요.");
     return;
   }
+    // ✅ 여기서 수량을 반영해야 함!!!
+  const qtyInput = document.querySelector(".qty-input");
+  if (qtyInput) {
+    validateQty(qtyInput);  // 🔥 이거 빠져서 반영이 안 됨
+  }
 
   // 모달에 날짜/시간 정보 삽입
   document.getElementById("modalDate").textContent = selectedDateStr;
@@ -445,11 +450,12 @@ for (let i = 0; i < firstDay; i++) {
         alert("시간을 선택해주세요.");
         
       }
-
+      const qty = parseInt(document.querySelector(".qty-input")?.value || "1");
       const payload = {
         date: selectedDateStr,
         times: selectedTimes,
-        roomId : roomId
+        roomId : roomId,
+        qty: qty  
       };
           
 
@@ -476,6 +482,11 @@ for (let i = 0; i < firstDay; i++) {
 
 
       window.addEventListener("DOMContentLoaded", () => {
+          const qtyInput = document.querySelector(".qty-input");
+  if (qtyInput) {
+    validateQty(qtyInput); // 💡 모달 열기 전에 수량 텍스트 반영
+  }
+
          kakao(); // 실제로 호출되도록!
         const monthYearEl = document.getElementById("monthYear");
         const calendarDatesEl = document.getElementById("calendarDates");
@@ -531,11 +542,124 @@ document.getElementById("confirmReservation").addEventListener("click", () => {
   window.location.href = "/job/reserve/student/myPage";
 });
  
+// 0622
+//  function validateQty(input) {
+//     let value = parseInt(input.value);
+//     const maxQty = parseInt(document.getElementById("maxQty")?.value || "1");
 
+//     if (isNaN(value) || value < 1) {
+//       alert("최소 신청인원은 1명입니다.");
+//       value = 1;
+//     } else if (value > maxQty) {
+//       alert(`최대 신청인원은 ${maxQty}명입니다.`);
+//       value = maxQty;
+//     }
+
+//     input.value = value;
+//     document.getElementById("modalQty").textContent = value;
+//   }
+function validateQty(input) {
+  let value = parseInt(input.value);
+  const maxQty = parseInt(document.getElementById("maxQty")?.value || "1");
+
+  if (isNaN(value) || value < 1) {
+    alert("최소 신청인원은 1명입니다.");
+    value = 1;
+  } else if (value > maxQty) {
+    alert(`최대 신청인원은 ${maxQty}명입니다.`);
+    value = maxQty;
+  }
+
+  input.value = value;
+
+  // ✅ 모달에 있는 모든 modalQty에 값 반영
+  document.querySelectorAll(".modalQty").forEach(el => {
+    el.textContent = value;
+  });
+}
+
+  window.validateQty = validateQty; // ⬅️ 바깥에서도 인식되도록
+
+  function changeQty(button, delta) {
+    const input = button.closest(".quantity-selector").querySelector(".qty-input");
+    let value = parseInt(input.value);
+  
+    const pickWrapper = button.closest(".pickWrapper");
+    const maxQty = parseInt(document.getElementById("maxQty").value) || Infinity;
+    const priceElement = pickWrapper ? pickWrapper.querySelector(".pickPrice") : null;
+    const unitPrice = priceElement ? parseInt(priceElement.dataset.unitPrice) : 0;
+
+    if (isNaN(value)) value = 1;
+    value += delta;
+
+    if (value < 1) {
+      alert("예약 신청인원은 1명부터 입니다.");
+      value = 1;
+    } else if (value > maxQty) {
+      alert("최대 신청인원은 " + maxQty + " 명입니다.");
+      value = maxQty;
+    }
+
+    input.value = value;
+
+    if (priceElement) {
+      priceElement.innerText = `${unitPrice * value}원`;
+    }
+
+    if (typeof updateSummaryUI === "function") {
+      updateSummaryUI();
+    }
+  }
+
+  window.changeQty = changeQty; // ⬅️ 버튼 onclick에서도 접근 가능하게
 
       });
+// function validateQty(input) {
+//   let value = parseInt(input.value);
+//   const maxQty = parseInt(document.getElementById("maxQty")?.value || "1");
 
+//   if (isNaN(value) || value < 1) {
+//     alert("최소 수량은 1개입니다.");
+//     value = 1;
+//   } else if (value > maxQty) {
+//     alert(`최대 수량은 ${maxQty}개입니다.`);
+//     value = maxQty;
+//   }
 
+//   input.value = value;
+// }
+// function changeQty(button, delta) {
+//   const input = button.closest(".quantity-selector").querySelector(".qty-input");
+//   let value = parseInt(input.value);
+  
+//   // maxQty, priceElement, unitPrice는 선택적 (없으면 생략 가능)
+//   const pickWrapper = button.closest(".pickWrapper");
+//   // const maxQty = pickWrapper ? parseInt(pickWrapper.dataset.maxQty) : Infinity;
+//   const maxQty = parseInt(document.getElementById("maxQty").value) || Infinity;
+//   const priceElement = pickWrapper ? pickWrapper.querySelector(".pickPrice") : null;
+//   const unitPrice = priceElement ? parseInt(priceElement.dataset.unitPrice) : 0;
+
+//   if (isNaN(value)) value = 1;
+//   value += delta;
+
+//   if (value < 1) {
+//     alert("예약 신청인원은 1명부터 입니다.");
+//     value = 1;
+//   } else if (value > maxQty) {
+//     alert("최대 주문 수량은 " + maxQty + "개입니다.");
+//     value = maxQty;
+//   }
+
+//   input.value = value;
+
+//   if (priceElement) {
+//     priceElement.innerText = `${unitPrice * value}원`;
+//   }
+
+//   if (typeof updateSummaryUI === "function") {
+//     updateSummaryUI(); // 선택적
+//   }
+// }
 </script>
 
 </head>
@@ -706,13 +830,40 @@ document.getElementById("confirmReservation").addEventListener("click", () => {
                                             <span  class="fs-6" style="color:#999999">기타 문의사항은 창업지원단로 유선 연락바랍니다.</span>
                                           </div>
                                         </div>     -->
-                                        <h5 class="card-title">2,000,000원~</h5>
+                                        
 
                                         <div class="row">
                                             <div class="col">
-                                                신청인원
-                                            </div>
-                                        </div>
+                                                
+                                                <div class="row pb-2" style="border-bottom: solid 0.07em; border-color: #ccc; margin-bottom: 0.5em;">
+                                                  <div class="col-3">
+                                                    신청인원
+                                                  </div>
+                                                  <!-- 수량조절버튼 -->
+                                                  <div class="col-4">
+                                                    <div class="row">
+                                                      <div class="col">
+                                                          <div class="input-group quantity-selector" style="width: 6em;">
+                                                              <button type="button" class="btn btn-outline-secondary btn-sm" onclick="changeQty(this, -1)">−</button>
+                                                              <input type="text" class="form-control form-control-sm text-center qty-input" value="1" oninput="validateQty(this)">
+                                                              <button type="button" class="btn btn-outline-secondary btn-sm" onclick="changeQty(this, 1)">+</button>
+                                                          </div>
+                                                      </div>
+                                                    </div>
+                                                  </div>                                                          
+                                                  <div class="card-title">
+                                                    <div class="row">
+                                                      <div class="col-3">
+                                                        대여료
+                                                      </div>
+                                                      <div class="col">
+                                                        <span th:text="|${jobRoomDto.facilityFee}원|"></span>                                                                                                            
+                                                      </div>
+                                                    </div>
+                                                  </div>
+                                                </div>               
+                                                 
+                                                </div>
                                         <!-- 모달 띄우고 거기서 정보를 보내야함 -->
                                         <button class="btn btn-primary w-100" id="submitReservation">예약하기</button>
                                     </div>
@@ -732,26 +883,95 @@ document.getElementById("confirmReservation").addEventListener("click", () => {
         </div>
 
         <!-- 모달 -->
-         <!-- 예약 확인 모달 -->
 <div class="modal fade" id="confirmModal" tabindex="-1" aria-labelledby="confirmModalLabel" aria-hidden="true">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="confirmModalLabel">예약 확인</h5>
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content border-0 shadow rounded-3">
+
+      <!-- Header -->
+      <div class="modal-header bg-white border-bottom">
+        <h5 class="modal-title fw-bold" id="confirmModalLabel">예약 확인 및 결제</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
       </div>
+
+      <!-- Body -->
       <div class="modal-body">
-        <p><strong>선택한 날짜:</strong> <span id="modalDate"></span></p>
-        <p><strong>선택한 시간:</strong></p>
-        <ul id="modalTimes"></ul>
+
+        <!-- 날짜 및 시간 -->
+        <div class="mb-3">
+          <h6 class="fw-bold mb-2">예약 정보</h6>
+          <p class="mb-1"><strong>선택한 날짜:</strong> <span id="modalDate"></span></p>
+          <p class="mb-1"><strong>선택한 시간:</strong> <span id="modalTimes" class="ms-2"></span></p>
+          <p class="mb-1"><strong>강의실:</strong> <span id="modalRoomName"></span> (<span id="modalCollegeName"></span>)</p>
+          <p><strong>예약 인원:</strong> <span class="modalQty">1</span>명</p>
+        </div>
+
+        <!-- 예약자 정보 -->
+        <div class="mb-3">
+          <h6 class="fw-bold mb-2">예약자 정보</h6>
+          <p class="mb-1">성함: <span th:text="${session.studentLoginInfo.name}">홍길동</span></p>
+          <p class="mb-1">전화 번호: <span th:text="${session.studentLoginInfo.phone}">010-1234-5678</span></p>
+          <p>학과: <span th:text="${departName}">컴퓨터공학과</span></p>
+        </div>
+
+        <!-- 결제 수단 -->
+        <div class="mb-3">
+          <h6 class="fw-bold mb-2">결제 수단</h6>
+          <div class="d-flex flex-wrap gap-2">
+            <button type="button" class="btn btn-outline-warning flex-fill">카카오페이</button>
+            <button type="button" class="btn btn-outline-primary flex-fill">토스페이</button>
+            <button type="button" class="btn btn-outline-secondary flex-fill">신용/체크 카드</button>
+            <button type="button" class="btn btn-outline-danger flex-fill">PAYCO</button>
+            <button type="button" class="btn btn-outline-dark flex-fill">N페이</button>
+          </div>
+        </div>
+
+        <!-- 결제 정보 -->
+        <div class="mb-3">
+          <h6 class="fw-bold mb-2">할인 및 결제 정보</h6>   
+          <strong id="modalPrice" data-unit-price="${jobRoomDto.facilityFee}" th:text="|${jobRoomDto.facilityFee}원|">42,000원</strong>
+
+          <div class="d-flex justify-content-between"><span>할인 금액</span><span>0원</span></div>
+          <div class="d-flex justify-content-between"><span>쿠폰</span><span>0원</span></div>
+          <hr class="my-2">
+          <div class="d-flex justify-content-between text-danger fw-bold">
+            <span>총 결제 금액</span><span  th:text="|${jobRoomDto.facilityFee}원|">42,000원</span>
+          </div>
+        </div>
+
+        <!-- 약관 동의 -->
+        <div class="mb-3">
+          <div class="form-check small">
+            <input class="form-check-input" type="checkbox" id="agree1">
+            <label class="form-check-label" for="agree1">이용 규칙 및 환불 규정 동의 (필수)</label>
+          </div>
+          <div class="form-check small">
+            <input class="form-check-input" type="checkbox" id="agree2">
+            <label class="form-check-label" for="agree2">개인정보 수집 및 이용 동의 (필수)</label>
+          </div>
+          <div class="form-check small">
+            <input class="form-check-input" type="checkbox" id="agree3">
+            <label class="form-check-label" for="agree3">개인정보 제3자 제공 동의 (필수)</label>
+          </div>
+          <div class="form-check small">
+            <input class="form-check-input" type="checkbox" id="agree4">
+            <label class="form-check-label" for="agree4">만 14세 이상 확인 (필수)</label>
+          </div>
+        </div>
+
       </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">취소</button>
+
+      <!-- Footer -->
+      <div class="modal-footer justify-content-between">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">취소</button>
         <button type="button" class="btn btn-primary" id="confirmReservation">예약 확정</button>
       </div>
+
     </div>
   </div>
 </div>
+
+
+
 
 <!-- #2 모달 -->
  <!-- 예약 완료 결과 모달 -->
@@ -771,7 +991,7 @@ document.getElementById("confirmReservation").addEventListener("click", () => {
     </div>
   </div>
 </div>
-
+<input type="hidden" id="maxQty" th:value="${jobRoomDto.capacity}">
 
         <!-- Footer -->
         <div th:replace="~{common/studentFooter::studentFooter}"></div>

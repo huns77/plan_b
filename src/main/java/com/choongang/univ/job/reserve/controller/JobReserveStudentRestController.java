@@ -46,7 +46,8 @@ public class JobReserveStudentRestController {
         String dateStr = (String) request.get("date");
         int roomId = Integer.parseInt(request.get("roomId").toString());
         StudentDto dto = (StudentDto) session.getAttribute("studentLoginInfo");
-        int studentId = dto.getId();        
+        int studentId = dto.getId();  
+        int qty = Integer.parseInt(request.get("qty").toString());      
         List<String> times = (List<String>) request.get("times");
 
         List<JobLectureReserveDto> reservationList = new ArrayList<>();
@@ -57,6 +58,7 @@ public class JobReserveStudentRestController {
             dtoObj.setReserveDate(LocalDate.parse(dateStr));
             dtoObj.setReserveTime(LocalTime.parse(timeStr));
             dtoObj.setIsCancel("N");
+            dtoObj.setHumanCount(qty);
             reservationList.add(dtoObj);
         }
 
