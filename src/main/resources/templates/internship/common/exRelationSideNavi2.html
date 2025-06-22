@@ -23,7 +23,7 @@
                 </div>
                 <div class="row">
                     <div class="col px-3" style="padding-bottom: 0.7em;">
-                        <a href="#" onclick="confirmInfoAndNavigate('/internship/isp/exrelation/internshipRegister')"
+                        <a href="#" onclick="confirmInfoAndNavigate('/internship/isp/exrelation/internshipRegister', this)" th:attr="data-exrelation-id=${exRelationLoginInfo.id}"
                         style="text-decoration: none;"
                         th:classappend="${page == 'internshipRegister'} ? 'active-menu' : ''">
                             <span>
@@ -101,12 +101,13 @@
 
     </div>
     <script th:inline="javascript">
-        function confirmInfoAndNavigate(targetUrl) {
-            const exRelationId = /*[[${exRelationLoginInfo.id}]]*/ 0; // 서버에서 Thymeleaf로 전달
+        function confirmInfoAndNavigate(targetUrl, element) {
+            const exRelationId = element.getAttribute('data-exrelation-id');
 
-            fetch(`/internship/isp/exrelation/confirmMyInfo?exRelationId=${exRelationId}`)
+            fetch(`/api/internship/isp/exrelation/confirmMyInfo?exRelationId=${exRelationId}`)
                 .then(res => res.json())
                 .then(json => {
+                    console.log(json.result)
                     if (json.result === 1) {
                         window.location.href = targetUrl;
                     } else {

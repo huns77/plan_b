@@ -100,6 +100,7 @@ public class RestExRelationController {
     ){
         Map<String, Object> map = new HashMap<>();
         int count = exRelationService.confirmMyInfo(exRelationId);
+        System.out.println("count는: " + count);
         map.put("result", count);
         return map;
 

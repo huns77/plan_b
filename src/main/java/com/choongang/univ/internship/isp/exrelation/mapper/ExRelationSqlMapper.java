@@ -18,6 +18,6 @@ public interface ExRelationSqlMapper {
     public void updateMyExRelationInfoByExRelationId(InternshipExRelationDto internshipExRelationDto);
 
     // 정보 입력했는지 int로 확인
-    public int confirmMyInfoByExRelationId(int exRelationId);
+    public int confirmMyInfoByExRelationId(@Param("exRelationId") int exRelationId);
 
 }
