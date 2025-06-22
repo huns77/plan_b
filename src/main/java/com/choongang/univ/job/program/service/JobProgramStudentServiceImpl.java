@@ -31,25 +31,30 @@ public class JobProgramStudentServiceImpl {
 
 
 
-    // 1. [학생] 전체 프로그램 목록 조회
-    public List<Map<String, Object>> getAllRegisteredProgramList() {
-        List<Map<String, Object>> list = jobProgramStudentMapper.findAllRegisteredProgramList();
-        convertDateTimeFields(list);
-        return list;
-    }
+    // // 1. [학생] 전체 프로그램 목록 조회
+    // public List<Map<String, Object>> getAllRegisteredProgramList() {
+    //     List<Map<String, Object>> list = jobProgramStudentMapper.findAllRegisteredProgramList();
+    //     convertDateTimeFields(list);
+    //     return list;
+    // }
 
-    // 1. [학생] 접수 상태 필터 기반 조회
-    public List<Map<String, Object>> getProgramListByApplyStatues(List<String> applyStatusList) {
-        List<Map<String, Object>> list = jobProgramStudentMapper.findProgramListByApplyStatuses(applyStatusList);
-        convertDateTimeFields(list);
-        return list;
-    }
+    // // 1. [학생] 접수 상태 필터 기반 조회
+    // public List<Map<String, Object>> getProgramListByApplyStatues(List<String> applyStatusList) {
+    //     List<Map<String, Object>> list = jobProgramStudentMapper.findProgramListByApplyStatuses(applyStatusList);
+    //     convertDateTimeFields(list);
+    //     return list;
+    // }
 
-    // 1. [학생] 카테고리 필터 기반 조회
-    public List<Map<String, Object>> getProgramListByCategory(String category) {
-        List<Map<String, Object>> list = jobProgramStudentMapper.findProgramListByCategory(category);
-        convertDateTimeFields(list); // 카테고리 필터링 구현인데 왜 날짜, 시간 나오냐는 의문에 대한 답: 프로그램 조회 시 상세정보 출력 때문에
-        return list;
+    // // 1. [학생] 카테고리 필터 기반 조회
+    // public List<Map<String, Object>> getProgramListByCategory(String category) {
+    //     List<Map<String, Object>> list = jobProgramStudentMapper.findProgramListByCategory(category);
+    //     convertDateTimeFields(list); // 카테고리 필터링 구현인데 왜 날짜, 시간 나오냐는 의문에 대한 답: 프로그램 조회 시 상세정보 출력 때문에
+    //     return list;
+    // }
+
+
+    public List<Map<String, Object>> getProgramListByFilter(List<String> applyStatusList, String category) {
+        return jobProgramStudentMapper.findProgramListByFilter(applyStatusList, category);
     }
 
 
