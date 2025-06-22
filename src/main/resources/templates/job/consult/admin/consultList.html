@@ -32,40 +32,84 @@
             <div class="col">
                 <!-- 내부에 코드 작성 -->
                 <!-- row 잡았는데 이상하면 mx-auto쓰세요 -->
-
-                <h1>관리자용 상담 신청 내역</h1>
+                <div class="row mt-5">
+                    <div class="col">
+                    <h2>상담 신청 목록 관리</h2>
+                    </div>
+                </div>
+                <div class="container my-5">
+                    <div class="p-4 rounded-4 shadow-sm border bg-light">
+                        <div class="d-flex justify-content-center gap-4">
+                            
+                            <!-- 신청 현황 -->
+                            <div class="d-flex flex-column justify-content-center align-items-center px-5 py-4 rounded-4 shadow-sm border"
+                                style="background-color: hsl(226, 100%, 18%); color: white; font-weight: bold; min-width: 180px;">
+                                <div>신청 현황</div>
+                                <div style="font-size: 1.5rem;">4건</div>
+                            </div>
+                            
+                            <!-- 요금 현황 -->
+                            <div class="d-flex flex-column justify-content-center align-items-center px-5 py-4 rounded-4 shadow-sm border"
+                                style="background-color: white; font-weight: bold; min-width: 180px;">
+                                <div>뭘 넣어야</div>
+                                <div style="color: hsl(226, 100%, 18%); font-size: 1.5rem;">8건</div>
+                            </div>
+                            
+                            <!-- 통계 -->
+                            <div class="d-flex flex-column justify-content-center align-items-center px-5 py-4 rounded-4 shadow-sm border"
+                                style="background-color: white; font-weight: bold; min-width: 180px;">
+                                <div>할까</div>
+                                <div style="color: hsl(226, 100%, 18%); font-size: 1.5rem;">8건</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
                 <div th:if="${#lists.isEmpty(consultList)}">
                 <p>상담 내역이 없습니다.</p>
                 </div>
-                <p>여기에 상담 목록이 출력될 예정입니다.</p>
-                <table>
-                    <thead>
-                        <tr>
-                            <th>번호</th>
-                            <th>이름</th>
-                            <th>학번</th>
-                            <th>날짜</th>
-                            <th>시간</th>
-                            <th>유형</th>
-                            <th>상태</th>
-                            <th>관리</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <!-- <span th:text="${consultList}"></span> -->
-                        <tr th:each="consult : ${consultList}">
-                            <td th:text="${consult.id}"></td>
-                            <td th:text="${consult.studentName}"></td>
-                            <td th:text="${consult.studentNo}"></td>
-                            <td th:text="${consult.createdAt}"></td>
-                            <td th:text="${consult.typeName}"></td>
-                            <td th:text="${consult.counselState}"></td>
-                            <td>
-                                <a th:href="@{'/job/consult/admin/consultDetail'(id=${consult.id})}" class="btn btn-sm btn-outline-primary">상세보기</a>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
+            <div class="container my-5">
+                
+                <div class="p-4 rounded-4 shadow-sm border bg-light">
+
+                    <h4 class="mt-1 fw-bold" style="text-align: center;">상담 신청 관리</h4>
+                    <br>
+                    <table class="table text-center align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>번호</th>
+                                <th>이름</th>
+                                <th>학번</th>
+                                <th>상담 신청일</th>
+                                <th>유형</th>
+                                <th>상태</th>
+                                <th>관리</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="consult : ${consultList}">
+                                <td th:text="${consult.id}"></td>
+                                <td th:text="${consult.studentName}"></td>
+                                <td th:text="${consult.studentNo}"></td>
+                                <td th:text="${consult.createdAt}"></td>
+                                <td th:text="${consult.typeName}"></td>
+                                <td>
+                                <th:block th:switch="${consult.counselState}">
+                                    <span th:case="'완료'" class="badge rounded-pill bg-warning" th:text="${consult.counselState}"></span>
+                                    <span th:case="'대기'" class="badge rounded-pill bg-success" th:text="${consult.counselState}"></span>
+                                    <span th:case="'반려'" class="badge rounded-pill bg-danger" th:text="${consult.counselState}"></span>
+                                    <span th:case="*" class="badge rounded-pill bg-secondary" th:text="${consult.counselState}"></span>
+                                </th:block>
+                                </td>
+                                <td>
+                                    <a th:href="@{'/job/consult/admin/consultDetail'(id=${consult.id})}" 
+                                    class="btn btn-sm btn-outline-primary">상세보기</a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+    </div>
+</div>
             
             </div>
         </div>
