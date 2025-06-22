@@ -74,8 +74,6 @@ public class ResidenceApplicationRestController {
             @ModelAttribute ResidenceApplicationSearchDto request,
             @RequestParam(value = "page", required = false, defaultValue = "1") int page) {
 
-        log.info(request.toString());
-
         List<ResidenceApplicationSearchDto> applications = applicationService.getApplications(request, page);
         int totalPages = applicationService.countApplications(request);
 

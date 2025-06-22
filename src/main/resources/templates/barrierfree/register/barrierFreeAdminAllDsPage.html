@@ -93,6 +93,12 @@
   pointer-events: none;
 }
 
+
+  /* tbody의 모든 행과 셀에만 높이 48px 적용 */
+  #ds-tbody tr,
+  #ds-tbody td {
+    height: 48px;
+  }
 </style>
 
 
@@ -253,10 +259,32 @@
     </div>
 
 
-    <script>
-  $(function() {
-    // dsInfoModal 관련 ajax 클릭 이벤트
+<script>
+  // 페이지 관련 전역 변수
+  const pageSize = 10;
+  let currentPage = 1;
+  let currentKeyword = "";
+  let lastFocusedButton = null;
+  let selectedDsId = null;
+
+  // 문서 준비 이벤트 - jQuery와 표준 JS 통합
+  document.addEventListener("DOMContentLoaded", () => {
+    // 초기 데이터 로드
+    loadPage(1, "");
+
+    // 검색창 input 이벤트
+    const searchInput = document.getElementById("dsSearchInput");
+    if (searchInput) {
+      searchInput.addEventListener("input", () => {
+        currentKeyword = searchInput.value.trim();
+        loadPage(1, currentKeyword);
+      });
+    }
+
+    // jQuery 이벤트 바인딩
     $(document).on("click", ".btn-outline-success", function () {
+      lastFocusedButton = this; // 클릭한 버튼 저장
+
       const dsId = $(this).data("ds-id");
       $.ajax({
         url: "/api/barrierFree/register/dsInfoModal",
@@ -269,7 +297,7 @@
             $("#modalStudentNo").text(firstItem.student_no);
 
             const $list = $("#disabilityList");
-            $list.empty(); // 기존 항목 제거
+            $list.empty();
 
             response.forEach(item => {
               const listItem = `<li>${item.disability_name} 장애 ${item.ds_level_name}</li>`;
@@ -286,81 +314,62 @@
       });
     });
 
-    // PDF 모달 띄우기 함수 (전역에 노출)
-    window.showPdfModal = function(button) {
-      const pdfUrl = button.getAttribute('data-pdf');
-      const iframe = document.getElementById('pdfFrame');
-      iframe.src = pdfUrl + "#toolbar=0";
-
-      const pdfModal = new bootstrap.Modal(document.getElementById('pdfModal'));
-      pdfModal.show();
-    };
-
-    // 삭제 버튼 클릭 이벤트
-    let selectedDsId = null;
-    let currentPage = 1;  // 전역에 currentPage 변수 선언 필요
+    $("#dsInfoModal").on("hidden.bs.modal", function () {
+      if (lastFocusedButton) {
+        $(lastFocusedButton).focus();
+        lastFocusedButton = null;
+      }
+    });
 
     // 삭제 버튼 클릭 이벤트
     $(document).on('click', '.delete-btn', function() {
-    selectedDsId = $(this).data('ds-id');
-    const selectedDsName = $(this).data('ds-name');
-    console.log("삭제할 selectedDsId:", selectedDsId);
-    $('#deleteDsName').text(selectedDsName);
-    const deleteModal = new bootstrap.Modal(document.getElementById('deleteConfirmModal'));
-    deleteModal.show();
+      selectedDsId = $(this).data('ds-id');
+      const selectedDsName = $(this).data('ds-name');
+      $('#deleteDsName').text(selectedDsName);
+      const deleteModal = new bootstrap.Modal(document.getElementById('deleteConfirmModal'));
+      deleteModal.show();
     });
 
-// 삭제 확인 버튼 클릭 이벤트
+    // 삭제 확인 버튼 클릭 이벤트
     $('#confirmDeleteBtn').click(function() {
-    if (!selectedDsId) return;
+      if (!selectedDsId) return;
 
-    $.ajax({
+      $.ajax({
         url: '/api/barrierFree/register/deleteDsProcess',
         method: 'POST',
         data: { id: selectedDsId },
         success: function() {
-        // 삭제 확인 모달 닫기
-        const deleteModalEl = document.getElementById('deleteConfirmModal');
-        const deleteModal = bootstrap.Modal.getInstance(deleteModalEl);
-        deleteModal.hide();
+          const deleteModalEl = document.getElementById('deleteConfirmModal');
+          const deleteModal = bootstrap.Modal.getInstance(deleteModalEl);
+          deleteModal.hide();
 
-        selectedDsId = null;
+          selectedDsId = null;
 
-        // 삭제 완료 모달 띄우기
-        const successModal = new bootstrap.Modal(document.getElementById('deleteSuccessModal'));
-        successModal.show();
+          const successModal = new bootstrap.Modal(document.getElementById('deleteSuccessModal'));
+          successModal.show();
 
-        // 삭제 완료 모달 확인 버튼 클릭 시 목록 다시 불러오기
-        document.getElementById('deleteSuccessConfirmBtn').onclick = function () {
+          document.getElementById('deleteSuccessConfirmBtn').onclick = function () {
             successModal.hide();
-            loadPage(currentPage, currentKeyword);  // 현재 페이지 목록 다시 로드
-        };
+            loadPage(currentPage, currentKeyword);
+          };
         },
-error: function(xhr, status, error) {
-  console.error("삭제 오류 응답:", xhr.responseText);
-  alert("삭제 처리 중 오류가 발생했습니다.");
-}
-    });
-    });
-  });
-</script>
-
-<!-- ✅ 스크립트 영역 -->
-<script>
-  const pageSize = 10;
-  let currentPage = 1;
-  let currentKeyword = "";
-
-  document.addEventListener("DOMContentLoaded", () => {
-    loadPage(1, "");
-    
-    // 검색창 input 이벤트
-    const searchInput = document.getElementById("dsSearchInput");
-    searchInput.addEventListener("input", () => {
-      currentKeyword = searchInput.value.trim();
-      loadPage(1, currentKeyword);  // 검색어 바뀔 때마다 1페이지부터 다시 로드
+        error: function(xhr, status, error) {
+          console.error("삭제 오류 응답:", xhr.responseText);
+          alert("삭제 처리 중 오류가 발생했습니다.");
+        }
+      });
     });
   });
+
+  // PDF 모달 띄우기 (전역 함수)
+  window.showPdfModal = function(button) {
+    const pdfUrl = button.getAttribute('data-pdf');
+    const iframe = document.getElementById('pdfFrame');
+    iframe.src = pdfUrl + "#toolbar=0";
+
+    const pdfModal = new bootstrap.Modal(document.getElementById('pdfModal'));
+    pdfModal.show();
+  };
 
   // 페이지 및 검색어 기반 데이터 로드 함수
   function loadPage(page, keyword) {
@@ -413,7 +422,7 @@ error: function(xhr, status, error) {
     });
   }
 
-  // 페이징 렌더링 (keyword도 같이 전달해서 loadPage 호출에 포함)
+  // 페이징 렌더링
   function renderPagination(totalPages, currentPage, keyword) {
     const pagination = document.getElementById("pagination");
     pagination.innerHTML = "";

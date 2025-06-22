@@ -1,5 +1,6 @@
 package com.choongang.univ.job.reserve.service;
 
+import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -71,5 +72,15 @@ public class JobReserveStdServiceImpl {
     public String getDepartmentName(int id){
         return jobReserveStudentInfoSqlMapper.getDepartmentNameById(id);
     }
+
+    // 학생의 강의실 예약정보 가져오기
+public JobReservationViewDto getReservationInfo(int studentId, int roomId, LocalDate date) {
+    JobReservationViewDto param = new JobReservationViewDto();
+    param.setStudentId(studentId);
+    param.setRoomId(roomId);
+    param.setReserveDate(date);
+
+    return jobReserveStudentInfoSqlMapper.getReservationInfoByParams(param);
+}
 
 }

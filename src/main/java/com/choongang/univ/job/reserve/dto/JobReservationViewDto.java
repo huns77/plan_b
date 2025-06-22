@@ -17,14 +17,17 @@ public class JobReservationViewDto {
     private int studentId;
     private String roomName;
     private int roomId;
+    private String imgLink;
     private String buildingName;
     private int buildingId;
     private String collegeName;
     private int collegeId;
     private LocalDate reserveDate;
     private LocalTime reserveTime;
+    private LocalDateTime registerDate;
     private String isCancel;
     private int humanCount;
+    private int facilityFee;
     private LocalDateTime cancelRequestDate;
     private LocalDateTime cancelDate;    
     private int major;
