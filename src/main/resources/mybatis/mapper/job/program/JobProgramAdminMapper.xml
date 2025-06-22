@@ -328,6 +328,25 @@
     </update> -->
 
 
+    <!-- 수료 여부 -->
+    <update id="updateCompletionStatus">
+        UPDATE job_program_apply jpa
+        SET jpa.is_completed = 'Y'
+        WHERE jpa.program_id = #{programId}
+          AND (
+              SELECT COUNT(*)
+              FROM job_program_attendance jpat
+              WHERE jpat.program_id = jpa.program_id 
+                AND jpat.student_id = jpa.student_id 
+                AND jpat.status_code = 'P'
+          ) >= (
+              SELECT ROUND(COUNT(*) * 0.8)
+              FROM job_program_daily_lecture_plan jpdl
+              WHERE jpdl.program_id = jpa.program_id
+          )
+    </update>
+
+
 
 
 
@@ -341,14 +360,14 @@
             s.grade,
             s.phone,
             s.email,
-            jpa.status_code AS attendanceStatus,
-            jpa.attendance_note
+            jpat.status_code AS attendanceStatus,
+            jpat.attendance_note
         FROM job_program_apply jpap
         JOIN student s ON jpap.student_id = s.id
         JOIN department d ON s.major = d.id
-        LEFT JOIN job_program_attendance jpa
-                ON jpap.student_id = jpa.student_id 
-                AND jpa.daily_lecture_id = #{dailyLectureId}
+        LEFT JOIN job_program_attendance jpat
+                ON jpap.student_id = jpat.student_id 
+                AND jpat.daily_lecture_id = #{dailyLectureId}
         WHERE jpap.program_id = #{programId}
     </select>
 

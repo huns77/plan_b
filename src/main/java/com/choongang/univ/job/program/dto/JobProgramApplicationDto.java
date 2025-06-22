@@ -11,6 +11,8 @@ public class JobProgramApplicationDto {
     private String programTitle;
     private LocalDate runStartDate;
     private LocalDate runEndDate;
+    private String isRunning;
+    private String isEnded;
     private String isCompleted;  // 'Y' or 'N'
     private String isReviewed;   // 'Y' or 'N'
 

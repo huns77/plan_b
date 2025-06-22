@@ -134,6 +134,8 @@ public interface JobProgramAdminMapper {
     // public void updateAttendance(JobProgramAttendanceDto dto);
 
 
+    // 수료 판단
+    public int updateCompletionStatus(@Param("programId") int programId);
 
 
 

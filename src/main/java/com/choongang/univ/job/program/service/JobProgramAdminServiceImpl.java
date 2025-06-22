@@ -288,6 +288,10 @@ public class JobProgramAdminServiceImpl {
         }
     }
 
+    // 수료 여부
+    public void updateCompletionStatus(int programId) {
+        jobProgramAdminMapper.updateCompletionStatus(programId);
+    }
 
 
 
