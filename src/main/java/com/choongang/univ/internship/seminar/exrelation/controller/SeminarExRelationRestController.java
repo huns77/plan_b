@@ -30,6 +30,7 @@ import com.choongang.univ.internship.seminar.dto.InternshipSeminarDto;
 import com.choongang.univ.internship.seminar.dto.InternshipSeminarRoomDto;
 import com.choongang.univ.internship.seminar.dto.InternshipSeminarTempDto;
 import com.choongang.univ.internship.seminar.dto.InternshipSeminarUpdateDto;
+import com.choongang.univ.internship.seminar.dto.SeminarReivewWithSeminarDto;
 import com.choongang.univ.internship.seminar.exrelation.service.SeminarExRelationServiceImpl;
 import com.choongang.univ.internship.seminar.student.service.SeminarListStudentService;
 import com.choongang.univ.portal.dto.AdministrationDto;
@@ -267,10 +268,29 @@ public class SeminarExRelationRestController {
             return map;
         }
         map.put("result","success");
-        //삭제요청 상태변경
-        seminarExRelationServiceImpl.updateStatusToDelete(internshipSeminarDeleteDto.getSeminarId());
+        //삭제 상태변경
+        //seminarExRelationServiceImpl.updateStatusToDelete(internshipSeminarDeleteDto.getSeminarId());
         //삭제테이블 생성
+        internshipSeminarDeleteDto.setStatus("삭제대기");
         seminarExRelationServiceImpl.addDeleteTable(internshipSeminarDeleteDto);
         return map; 
+    }
+    @GetMapping("cancelDelete")
+    public Map<String,Object> cancelDelete(@RequestParam("seminarId")String seminarId){
+        Map<String,Object> map = new HashMap<>();
+        if(seminarId == null){
+            map.put("result","fail");
+        }
+        map.put("result", "success");
+        seminarExRelationServiceImpl.cancelDelete(seminarId);
+        return map;
+    }
+    @GetMapping("getReivewList")
+    public Map<String,Object> getReivewList(HttpSession session){
+        ExRelationDto exRelationDto =(ExRelationDto) session.getAttribute("exRelationLoginInfo");
+        Map<String,Object> map = new HashMap<>();
+        List<SeminarReivewWithSeminarDto> list = seminarExRelationServiceImpl.findReviewListByAgencyId(exRelationDto.getId());
+        map.put("reviewList",list);
+        return map;
     }
 }
