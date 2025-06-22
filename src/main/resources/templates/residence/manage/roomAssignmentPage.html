@@ -70,6 +70,14 @@
             box-shadow: 0 0 0.5rem rgba(13, 110, 253, 0.25);
         }
 
+        /* 임시 배정된 지원자 */
+        .applicant-card.temp-assigned-applicant {
+            background-color: #e6f7ff;
+            border-color: #91d5ff;
+            box-shadow: 0 0 0.5rem rgba(145, 213, 255, 0.5);
+            color: #0050b3;
+        }
+
         /* 스크롤 가능한 영역 */
         .scrollable-list {
             max-height: calc(100dvh - 23rem); /* 헤더 및 기타 요소 높이를 고려하여 조정 */
@@ -187,9 +195,22 @@
                             }
                         });
 
+                        // 드롭된 지원자 카드에서 임시 배정 클래스 제거 (새 슬롯으로 이동 시)
+                        document.querySelectorAll(".applicant-card.temp-assigned-applicant").forEach(card => {
+                            if (card.dataset.applicationId === applicationId) {
+                                card.classList.remove("temp-assigned-applicant");
+                            }
+                        });
+
                         span.innerText = application.studentName;
                         span.dataset.applicationId = applicationId;
                         slot.classList.add("temp-assigned");
+
+                        // 지원자 카드에 임시 배정 클래스 추가
+                        const applicantCard = document.querySelector(`.divApplication[data-application-id="${applicationId}"]`);
+                        if (applicantCard) {
+                            applicantCard.classList.add("temp-assigned-applicant");
+                        }
                     });
                 }
 
@@ -232,7 +253,9 @@
                 const divApplication = document.querySelector("#template .divApplication").cloneNode(true);
                 const genderClass = application.gender === "M" ? "bi-person-standing" : "bi-person-standing-dress";
 
+                divApplication.dataset.applicationId = application.id;
                 divApplication.draggable = !application.isAssigned;
+
                 if (application.isAssigned) {
                     divApplication.classList.add("assigned");
                 }
@@ -329,6 +352,13 @@
             document.getElementById("buttonCancel").addEventListener("click", () => {
                 document.querySelectorAll(".divBuildingRoomSlot .spanBuildingRoomSlotInfo").forEach(span => {
                     if (!span.dataset.assigned) {
+                        const applicationId = span.dataset.applicationId;
+                        if (applicationId) {
+                            const applicantCard = document.querySelector(`.divApplication[data-application-id="${applicationId}"]`);
+                            if (applicantCard) {
+                                applicantCard.classList.remove("temp-assigned-applicant"); // 임시 배정 카드 제거
+                            }
+                        }
                         span.innerText = "(비어있음)";
                         delete span.dataset.applicationId;
                         span.closest(".divBuildingRoomSlot").classList.remove("temp-assigned");

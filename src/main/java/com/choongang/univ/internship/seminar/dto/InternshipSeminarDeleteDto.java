@@ -9,6 +9,7 @@ import lombok.Data;
 public class InternshipSeminarDeleteDto {
     private int id;
     private int seminarId;
+    private String status;
     private String memo;
     private LocalDateTime updatedAt;
     private LocalDateTime createdAt;

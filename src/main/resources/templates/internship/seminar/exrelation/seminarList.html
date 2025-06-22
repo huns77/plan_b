@@ -164,7 +164,7 @@
                 <div class="col content m-4 mt-5">
                     <!-- 본문시작 여기서부터 써주세용(row부터 잡기) -->
                     <!-- 제목 영역 -->
-                    <div class="row align-items-center mb-3">
+                    <div class="row align-items-center mb-3 mt-4">
                         <div class="col mb-2">
                             <h2 class="fw-bold mb-2"><i class="bi bi-journal-plus me-2"></i>세미나 목록 및 등록</h2>
                             <p class="text-muted mt-1 mb-4 fs-6">
@@ -347,14 +347,14 @@
                             statusClass = "text-secondary";
                             break;
                     }
-                    if(seminar.status !== "삭제요청" && seminar.status !== "삭제"){
+                    if(!seminar.deleteStatus || seminar.deleteStatus === "반려"){
                         buttons = `
-                            <button class="btn btn-sm btn-outline-warning"style="min-width:75px" onclick="updateSeminarInfo(${seminar.id})">수정</button>
+                            <button class="btn btn-sm btn-outline-warning"style="min-width:75px; " onclick="updateSeminarInfo(${seminar.id})">수정</button>
                             <button class="btn btn-sm btn-outline-danger"style="min-width:75px" onclick="deleteSeminarIfo(${seminar.id})">삭제요청</button>
                             `;
                     }
-                    else {
-                        buttons = `<button class="btn btn-sm btn-outline-secondary"style="min-width:155px" onclick="cancelDelete(${seminar.id})">삭제취소</button>`;
+                    else if(seminar.deleteStatus === "삭제대기"){
+                        buttons = `<button class="btn btn-sm btn-outline-secondary"style="min-width:155px" onclick="cancelDelete(${seminar.id})">삭제요청취소</button>`;
                     }
                     tr.innerHTML = `
                         <td style="cursor: pointer;max-width: 200px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"
@@ -370,6 +370,19 @@
                     tbody.appendChild(tr);
                 });
             });
+        }
+        function cancelDelete(id){
+            fetch(`/api/seminarExRelation/cancelDelete?seminarId=${id}`)
+                .then(res => res.json())
+                .then(json => {
+                    if(json.result === 'fail'){
+                        alert("잘못된 입력 값");
+                    }
+                    if(json.result === 'success'){
+                        alert("삭제요청이 취소 되었습니다.");
+                        location.reload();
+                    }
+                })
         }
         function addSeminar(){
             fetch("/api/seminarExRelation/goToSeminarRegisterPage")
@@ -388,8 +401,10 @@
         function deleteSeminarIfo(id){
             const deleteModal = new bootstrap.Modal(document.getElementById("deleteModal"));
             deleteModal.show();
-            const deleteMemo = document.getElementById("deleteMemo").value;
+
             document.getElementById("deletechecking").addEventListener("click", ()=>{
+                const deleteMemo = document.getElementById("deleteMemo").value;
+                console.log(deleteMemo);
                 fetch("/api/seminarExRelation/deleteCheckProcess", {
                     method :'POST',
                     headers : {"Content-Type" : "application/json"},

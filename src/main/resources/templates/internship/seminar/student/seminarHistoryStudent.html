@@ -247,11 +247,11 @@
                 <div class="mb-3">
                     <label class="form-label">평점</label>
                     <div id="starRating">
-                        <i class="bi bi-star-fill" data-value="1"></i>
-                        <i class="bi bi-star-fill" data-value="2"></i>
-                        <i class="bi bi-star-fill" data-value="3"></i>
-                        <i class="bi bi-star-fill" data-value="4"></i>
-                        <i class="bi bi-star-fill" data-value="5"></i>
+                        <i class="bi bi-star" data-value="1"></i>
+                        <i class="bi bi-star" data-value="2"></i>
+                        <i class="bi bi-star" data-value="3"></i>
+                        <i class="bi bi-star" data-value="4"></i>
+                        <i class="bi bi-star" data-value="5"></i>
                     </div>
                     <input type="hidden" id="reviewScore" name="score">
                 </div>
@@ -372,7 +372,8 @@
                                 // 별점 초기화 + 다시 클릭 가능하게
                                 const stars = document.querySelectorAll("#starRating i");
                                 stars.forEach(s => {
-                                    s.classList.remove("active");
+                                    s.classList.remove("active", "bi-star-fill");
+                                    s.classList.add("bi-star");
                                     s.style.pointerEvents = "auto";
                                 });
 
@@ -382,6 +383,7 @@
                             }
 
                             if (e.target.classList.contains("btn-review-view")) {
+                                const score = parseInt(e.target.dataset.score);
                                 document.getElementById("seminarApplicationId").value = "";
                                 document.getElementById("reviewScore").value = e.target.dataset.score;
                                 document.getElementById("seminarContent").value = e.target.dataset.seminarContent;
@@ -395,9 +397,15 @@
                                 // 별점
                                 const stars = document.querySelectorAll("#starRating i");
                                 stars.forEach(s => {
-                                    s.classList.remove("active");
-                                    if (parseInt(s.getAttribute("data-value")) <= parseInt(e.target.dataset.score)) {
-                                        s.classList.add("active");
+                                    const val = parseInt(s.getAttribute("data-value"));
+
+                                    // 클래스 완전 초기화
+                                    s.classList.remove("bi-star", "bi-star-fill", "active");
+
+                                    if (val <= score) {
+                                        s.classList.add("bi-star-fill", "active");
+                                    } else {
+                                        s.classList.add("bi-star");
                                     }
                                     s.style.pointerEvents = "none"; // 클릭 비활성화
                                 });
@@ -440,24 +448,28 @@
                 }
             })
         })
-        function bindStarClickEvent(){
-            const stars = document.querySelectorAll("#starRating i");
-            const scoreInput = document.getElementById("reviewScore");
+function bindStarClickEvent() {
+    const stars = document.querySelectorAll("#starRating i");
+    const scoreInput = document.getElementById("reviewScore");
 
-            stars.forEach(star => {
-                star.addEventListener("click", function () {
-                const value = parseInt(this.getAttribute("data-value"));
-                scoreInput.value = value;
+    stars.forEach(star => {
+        star.addEventListener("click", function () {
+            const value = parseInt(this.getAttribute("data-value"));
+            scoreInput.value = value;
 
-                stars.forEach(s => {
-                    s.classList.remove("active");
-                    if (parseInt(s.getAttribute("data-value")) <= value) {
-                    s.classList.add("active");
-                    }
-                });
-                });
-            })
-        }
+            stars.forEach(s => {
+                const starVal = parseInt(s.getAttribute("data-value"));
+                s.classList.remove("active", "bi-star", "bi-star-fill");
+
+                if (starVal <= value) {
+                    s.classList.add("active", "bi-star-fill");  // 채워진 별 + 색
+                } else {
+                    s.classList.add("bi-star"); // 빈 별
+                }
+            });
+        });
+    });
+}
             document.addEventListener("DOMContentLoaded", ()=> {
                 studentCheck();
                 renderHistoryList();

@@ -157,6 +157,12 @@ public class CounselRequestController {
         return "job/consult/selfTest";
     }
 
+    @RequestMapping("mindPostIt")
+    public String mindPostIt(){
+        return "job/consult/mindPostIt";
+    }
+
+
     //ui 확인용..
     @RequestMapping("ex")
     public String ex(){
