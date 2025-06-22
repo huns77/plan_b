@@ -75,4 +75,8 @@ public class SeminarExRelationServiceImpl {
     public List<SeminarReivewWithSeminarDto> findReviewListByAgencyId(int agencyId){
         return seminarSqlMapper.findReviewListByAgencyId(agencyId);
     }
+
+    public List<Map<String,Object>> getAllRequestList(int agencyid){
+        return seminarSqlMapper.getAllRequestList(agencyid);
+    }
 }

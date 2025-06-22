@@ -52,4 +52,7 @@ public interface SeminarSqlMapper {
     public void cancelDelete(String seminarId);
 
     public List<SeminarReivewWithSeminarDto> findReviewListByAgencyId(int agencyId);
+
+    public List<Map<String,Object>> getAllRequestList(int agencyId);
+
 }
