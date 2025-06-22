@@ -76,6 +76,7 @@ public class PictureController {
         if (totalPages == 0) totalPages = 1;
 
         model.addAttribute("pictureList", pictureListWithMeta);
+        model.addAttribute("sort", sort);
         model.addAttribute("currentPage", page);
         model.addAttribute("totalPage", totalPages);
         return "barrierFree/linku/picturePage";
