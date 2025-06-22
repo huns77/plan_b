@@ -8,10 +8,10 @@ import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.choongang.univ.job.reserve.dto.JobLectureReserveDto;
@@ -41,6 +41,17 @@ public class JobReserveStudentRestController {
         LocalDate date = LocalDate.parse(dateString); 
         return jobReserveService.searchDate(roomId, date);
     }
+
+    @PostMapping("clickedDateAndStd")
+    public List<JobReservationViewDto> clickedDateAndStd(@RequestBody Map<String, String> payload,HttpSession session){
+        String dateString = payload.get("date");
+        LocalDate date = LocalDate.parse(dateString); 
+        StudentDto student = (StudentDto) session.getAttribute("studentLoginInfo");
+        int a = student.getId();
+        List<JobReservationViewDto> list = jobReserveStdService.getReservationInfoByDateServoce(a, date);
+        return list;
+    }
+
 
     // 예약일 , 방번호 , 학생id 기반 예약정보가 있는지만 확인
     @PostMapping("hasReservation")
@@ -91,5 +102,23 @@ public class JobReserveStudentRestController {
         StudentDto studentDto = (StudentDto) session.getAttribute("studentLoginInfo");
         return  jobReserveStdService.getStudentViewInfo(studentDto.getId());
     }
-        
+ 
+    @GetMapping("nearest")
+    public ResponseEntity<JobReservationViewDto> getNearestReservation(HttpSession session) {
+        StudentDto studentDto = (StudentDto) session.getAttribute("studentLoginInfo");
+        JobReservationViewDto dto = jobReserveStdService.getNearestReservation(studentDto.getId());
+
+        if (dto == null) {
+            return ResponseEntity.noContent().build(); // 204 No Content
+        }
+
+        return ResponseEntity.ok(dto); // 200 OK + JSON
+    }   
+
+    @GetMapping("getDateList")
+    public List<LocalDate> getReservedDates(HttpSession session){
+        StudentDto studentDto = (StudentDto) session.getAttribute("studentLoginInfo");
+        return jobReserveStdService.getReservedDatesForStudentService(studentDto.getId());
+    }
+
 }

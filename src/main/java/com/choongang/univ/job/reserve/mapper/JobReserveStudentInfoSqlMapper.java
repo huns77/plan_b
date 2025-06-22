@@ -1,8 +1,10 @@
 package com.choongang.univ.job.reserve.mapper;
 
+import java.time.LocalDate;
 import java.util.List;
 
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 
 import com.choongang.univ.job.reserve.dto.JobReservationViewDto;
 import com.choongang.univ.portal.dto.StudentDto;
@@ -28,5 +30,14 @@ public interface JobReserveStudentInfoSqlMapper {
 
 
     public JobReservationViewDto getReservationInfoByParams(JobReservationViewDto param);
+
+    // 나의 가장 가까운 예약 - 마이페이지용
+    public JobReservationViewDto getNearestReservation(@Param("studentId") int studentId);
+
+    // 학생의 예약일자 조회
+    public List<LocalDate> getReservedDatesForStudent(int stuendtId);
+
+    // 학생의 해당 날짜에 대한 예약 기록조회
+    public List<JobReservationViewDto> getReservationInfoByDate(    @Param("studentId") int studentId,@Param("reserveDate") LocalDate reserveDate);
 
 }
