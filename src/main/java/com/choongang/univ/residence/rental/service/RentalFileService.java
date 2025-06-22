@@ -48,12 +48,12 @@ public class RentalFileService {
             // 실제 파일 저장
             Thumbnails.of(new ByteArrayInputStream(buffer))
                     .scale(1.0)
-                    .toFile(fullDirPath + filename);
+                    .toFile(fullDirPath + File.separator + filename);
 
             // DB 저장
             residenceRentalItemImageDTO imageDTO = new residenceRentalItemImageDTO();
             imageDTO.setItemId(itemId);
-            imageDTO.setImgLink("/upload/" + todayPath + filename); // ✅ 웹 경로로 저장
+            imageDTO.setImgLink("/uploadFiles/" + todayPath + filename); // ✅ 웹 경로로 저장
             rentalMapper.saveRentalImage(imageDTO);
 
         } catch (Exception e) {
@@ -76,7 +76,9 @@ public class RentalFileService {
         SimpleDateFormat sdf = new SimpleDateFormat("yyyy/MM/dd/");
         String todayPath = sdf.format(new Date());
 
-        String fullDirPath = fileRootPath + todayPath;
+        // 이건 fileRootPath가 /로 끝나든 안 끝나든 항상 슬래시가 중복되거나 빠지지 않게 만들어줌.
+        String fullDirPath = fileRootPath.endsWith("/") ? fileRootPath + todayPath : fileRootPath + "/" + todayPath;
+
         File dir = new File(fullDirPath);
         if (!dir.exists()) {
             dir.mkdirs();
