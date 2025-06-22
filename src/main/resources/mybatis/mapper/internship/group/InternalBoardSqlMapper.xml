@@ -52,15 +52,18 @@
     WHERE igb.id = #{id}        
   </update>        
 
-  <select id="findLatestPostsByGroupId" resultType="map">
-    SELECT gb.*, 
-           s.name AS writerName,
-           (SELECT COUNT(*) FROM isp_group_private_comment c WHERE c.group_private_board_id = gb.id) AS commentCount
-    FROM isp_group_private_board gb
-    JOIN student s ON gb.student_id = s.id
-    WHERE gb.group_id = #{groupId}
-    ORDER BY gb.created_at DESC
-    LIMIT 5
+  <select id="findPagingByGroupId" resultType="com.choongang.univ.internship.group.dto.GroupPrivateBoardDto">
+      SELECT *
+        FROM isp_group_private_board
+      WHERE group_id = #{groupId}
+      ORDER BY created_at DESC
+      LIMIT #{pageSize} OFFSET #{offset}
+  </select>
+
+  <select id="countArticleByGroupId" resultType="int">
+      SELECT COUNT(*)
+        FROM isp_group_private_board
+      WHERE group_id = #{groupId}
   </select>
 
 

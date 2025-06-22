@@ -45,7 +45,7 @@
     FROM isp_seminar s
     LEFT JOIN isp_seminar_room r ON s.seminar_room_id = r.id
     LEFT JOIN isp_seminar_delete d ON s.id = d.seminar_id
-    WHERE s.agency_id = #{agencyId}
+    WHERE s.agency_id = #{agencyId} and s.status != '삭제'
     ORDER BY s.start_date DESC
 </select>
 	<select id="seminarRoomCapacity">
@@ -129,5 +129,41 @@
 		join isp_seminar_review r on r.seminar_application_id = a.id
 		where s.agency_id = #{agencyId}
 		order by r.created_at desc
+	</select>
+
+	<!--삭제요청 목록 -->
+	<select id="getAllRequestList" resultType="map">
+		SELECT 
+			'삭제요청' AS request_type,
+			d.id AS request_id,
+			s.id AS seminar_id,
+			s.title AS seminar_title,
+			d.memo,
+			d.status,
+			d.created_at,
+			d.reject_reason,
+			s.title
+		FROM isp_seminar_delete d
+		JOIN isp_seminar s ON d.seminar_id = s.id
+		WHERE s.agency_id = #{agencyId}
+
+		UNION ALL
+
+		SELECT 
+			'수정요청' AS request_type,
+			u.id AS request_id,
+			s.id AS seminar_id,
+			s.title AS seminar_title,
+			u.memo,
+			u.status,
+			u.created_at,
+			u.reject_reason as reject_reason,
+			s.title
+		FROM isp_seminar_update u
+		JOIN isp_seminar_temp st ON u.seminar_temp_id = st.id
+		JOIN isp_seminar s ON st.seminar_id = s.id
+		WHERE s.agency_id = #{agencyId}
+
+		ORDER BY created_at DESC
 	</select>
 </mapper>
