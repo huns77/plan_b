@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.SessionAttribute;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import com.choongang.univ.job.program.dto.JobProgramApplicationDto;
 import com.choongang.univ.job.program.dto.JobProgramApplyDto;
 import com.choongang.univ.job.program.dto.JobProgramReviewDto;
 import com.choongang.univ.job.program.dto.LoginStudentDto;
@@ -40,35 +41,15 @@ public class JobProgramStudentController {
             @RequestParam(value = "category", required = false) String category,
             Model model) {
 
-        List<Map<String, Object>> programList;
-
-        // 접수 상태 필터링 관련
-        if (applyStatusList == null || applyStatusList.isEmpty()) {
-            // 접수 상태 필터 없을 경우: 전체 접수 중인 프로그램 목록
-            programList = jobProgramStudentService.getAllRegisteredProgramList();
-        } else {
-            // 접수 상태 필터 있는 경우
-            programList = jobProgramStudentService.getProgramListByApplyStatues(applyStatusList);
-        }
-
-        // 카테고리 필터링 관련
-        if ((applyStatusList == null || applyStatusList.isEmpty()) && category != null && !category.isEmpty()) {
-            // 카테고리 필터만 있을 경우
-            programList = jobProgramStudentService.getProgramListByCategory(category);
-        } else if (applyStatusList != null && !applyStatusList.isEmpty()) {
-            // 접수 상태 필터 있을 경우
-            programList = jobProgramStudentService.getProgramListByApplyStatues(applyStatusList);
-        } else {
-            // 기본 전체
-            programList = jobProgramStudentService.getAllRegisteredProgramList();
-        }
+        List<Map<String, Object>> programList = jobProgramStudentService.getProgramListByFilter(applyStatusList, category);
 
         model.addAttribute("programList", programList);
         model.addAttribute("applyStatusList", applyStatusList);
         model.addAttribute("selectedCategory", category);
-        
+
         return "job/program/student/showStudentProgramListPage";
     }
+
 
 
 
@@ -171,27 +152,30 @@ public class JobProgramStudentController {
     // 4. [학생] 프로그램 신청 내역
     // 학생 프로그램 신청 내역 조회
     @RequestMapping("showStudentMyApplicationList")
-    public String showStudentMyApplicationList(
-        HttpSession session, Model model) {
-        
+    public String showStudentMyApplicationList(HttpSession session, Model model) {
         StudentDto loginUser = (StudentDto) session.getAttribute("studentLoginInfo");
         
-        if(loginUser == null) {
+        if (loginUser == null) {
             return "redirect:/portal/studentLoginPage";
         }
 
         int studentId = loginUser.getId();
-
-        List<Map<String, Object>> appliedProgramList = jobProgramStudentService.getEnrichedAppliedProgramListByStudentId(studentId);
+        List<JobProgramApplicationDto> appliedProgramList = jobProgramStudentService.findAppliedProgramListByStudentId(studentId);
 
         int applyCount = 0;
         int runningCount = 0;
         int completeCount = 0;
 
-        for (Map<String, Object> program : appliedProgramList) {
-            if ((boolean) program.get("isRunning")) runningCount++;
-            else if (!(boolean) program.get("isEnded")) applyCount++;
-            if ((boolean) program.get("isCompleted")) completeCount++;
+        for (JobProgramApplicationDto program : appliedProgramList) {
+            if ("Y".equals(program.getIsRunning())) {
+                runningCount++;
+            } else if (!"Y".equals(program.getIsEnded())) {
+                applyCount++;
+            }
+
+            if ("Y".equals(program.getIsCompleted())) {
+                completeCount++;
+            }
         }
 
         model.addAttribute("appliedProgramList", appliedProgramList);
@@ -203,15 +187,25 @@ public class JobProgramStudentController {
     }
 
 
+
     @PostMapping("saveReview")
     public String saveReview(@ModelAttribute JobProgramReviewDto jobProgramReviewDto, HttpSession session) {
-        int studentId = (int) session.getAttribute("studentId");
-        jobProgramReviewDto.setStudentId(studentId);
+        
+        // 세션에서 studentLoginInfo 객체를 꺼냄
+        StudentDto loginUser = (StudentDto) session.getAttribute("studentLoginInfo");
+
+        if (loginUser == null) {
+            return "redirect:/portal/studentLoginPage";
+        }
+
+        // studentId 설정
+        jobProgramReviewDto.setStudentId(loginUser.getId());
         jobProgramReviewDto.setIsVisible("Y");
 
         jobProgramStudentService.saveReview(jobProgramReviewDto);
 
-        return "redirect:/job/program/student/showStudentMyApplicationList";
+        return "redirect:/job/program/student/showStudentMyApplicationList?reviewSaved=true";
     }
+
 
 }

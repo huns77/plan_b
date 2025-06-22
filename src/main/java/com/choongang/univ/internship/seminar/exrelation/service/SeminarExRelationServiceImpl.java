@@ -14,6 +14,7 @@ import com.choongang.univ.internship.seminar.dto.InternshipSeminarDeleteDto;
 import com.choongang.univ.internship.seminar.dto.InternshipSeminarDto;
 import com.choongang.univ.internship.seminar.dto.InternshipSeminarTempDto;
 import com.choongang.univ.internship.seminar.dto.InternshipSeminarUpdateDto;
+import com.choongang.univ.internship.seminar.dto.SeminarReivewWithSeminarDto;
 import com.choongang.univ.internship.seminar.exrelation.mapper.SeminarSqlMapper;
 
 
@@ -67,5 +68,15 @@ public class SeminarExRelationServiceImpl {
     }
     public void addDeleteTable(InternshipSeminarDeleteDto internshipSeminarDeleteDto){
         seminarSqlMapper.addDeleteTable(internshipSeminarDeleteDto);
+    }
+    public void cancelDelete(String seminarId){
+        seminarSqlMapper.cancelDelete(seminarId);
+    }
+    public List<SeminarReivewWithSeminarDto> findReviewListByAgencyId(int agencyId){
+        return seminarSqlMapper.findReviewListByAgencyId(agencyId);
+    }
+
+    public List<Map<String,Object>> getAllRequestList(int agencyid){
+        return seminarSqlMapper.getAllRequestList(agencyid);
     }
 }

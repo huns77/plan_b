@@ -23,6 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.choongang.univ.internship.isp.dto.InternshipExRelationDto;
+import com.choongang.univ.internship.seminar.admin.service.SeminarAdminServiceImpl;
 import com.choongang.univ.internship.seminar.admin.service.SeminarRoomImageServiceImpl;
 import com.choongang.univ.internship.seminar.dto.InternshipCategoryDto;
 import com.choongang.univ.internship.seminar.dto.InternshipSeminarDeleteDto;
@@ -30,6 +31,7 @@ import com.choongang.univ.internship.seminar.dto.InternshipSeminarDto;
 import com.choongang.univ.internship.seminar.dto.InternshipSeminarRoomDto;
 import com.choongang.univ.internship.seminar.dto.InternshipSeminarTempDto;
 import com.choongang.univ.internship.seminar.dto.InternshipSeminarUpdateDto;
+import com.choongang.univ.internship.seminar.dto.SeminarReivewWithSeminarDto;
 import com.choongang.univ.internship.seminar.exrelation.service.SeminarExRelationServiceImpl;
 import com.choongang.univ.internship.seminar.student.service.SeminarListStudentService;
 import com.choongang.univ.portal.dto.AdministrationDto;
@@ -51,7 +53,8 @@ public class SeminarExRelationRestController {
     @Autowired
     private SeminarRoomImageServiceImpl seminarRoomImageServiceImpl;
 
-
+    @Autowired
+    private SeminarAdminServiceImpl seminarAdminServiceImpl;
     @PostMapping("updateSeminar")
     public Map<String, Object> addSeminar(
         @RequestPart("data") InternshipSeminarTempDto dto,
@@ -267,10 +270,50 @@ public class SeminarExRelationRestController {
             return map;
         }
         map.put("result","success");
-        //삭제요청 상태변경
-        seminarExRelationServiceImpl.updateStatusToDelete(internshipSeminarDeleteDto.getSeminarId());
+        //삭제 상태변경
+        //seminarExRelationServiceImpl.updateStatusToDelete(internshipSeminarDeleteDto.getSeminarId());
         //삭제테이블 생성
+        internshipSeminarDeleteDto.setStatus("삭제대기");
         seminarExRelationServiceImpl.addDeleteTable(internshipSeminarDeleteDto);
         return map; 
+    }
+    @GetMapping("cancelDelete")
+    public Map<String,Object> cancelDelete(@RequestParam("seminarId")String seminarId){
+        Map<String,Object> map = new HashMap<>();
+        if(seminarId == null){
+            map.put("result","fail");
+        }
+        map.put("result", "success");
+        seminarExRelationServiceImpl.cancelDelete(seminarId);
+        return map;
+    }
+    @GetMapping("getReivewList")
+    public Map<String,Object> getReivewList(HttpSession session){
+        ExRelationDto exRelationDto =(ExRelationDto) session.getAttribute("exRelationLoginInfo");
+        Map<String,Object> map = new HashMap<>();
+        List<SeminarReivewWithSeminarDto> list = seminarExRelationServiceImpl.findReviewListByAgencyId(exRelationDto.getId());
+        map.put("reviewList",list);
+        return map;
+    }
+    @GetMapping("getAllRequestList")
+    public Map<String,Object> getAllRequestList(HttpSession session){
+        ExRelationDto exRelationDto = (ExRelationDto) session.getAttribute("exRelationLoginInfo");
+        Map<String, Object> map = new HashMap<>();
+
+        if (exRelationDto == null) {
+            map.put("result", "loginFail");
+            return map;
+        }
+        
+        List<Map<String,Object>> list = seminarExRelationServiceImpl.getAllRequestList(exRelationDto.getId());
+        map.put("reviewList", list);
+        return map;
+    }
+    @GetMapping("/getSeminarComparison")
+        public Map<String, Object> getSeminarComparison(@RequestParam("tempId") int tempId) {
+        Map<String, Object> map = new HashMap<>();
+        Map<String, Object> comparison = seminarAdminServiceImpl.selectSeminarComparison(tempId);
+        map.put("comparison", comparison);
+        return map;
     }
 }

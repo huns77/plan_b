@@ -63,65 +63,29 @@ public class JobProgramAdminController {
         return "job/program/admin/registerProgramPage";
     }
 
-    // 1. [관리자]프로그램 등록 프로세스
-    @RequestMapping("saveProgramDraft")
-    public String saveProgramDraft(
+
+
+
+
+
+    // 1. [관리자] 프로그램 정보 + 모집 대상 + 이미지 업로드 통합 등록
+    @RequestMapping("registerProgramProcess") // saveProgramDraft 라고 했었어서, 그 이름으로 들어간 곳들 이름 바꿔주기
+    public String registerProgramProcess(
         @ModelAttribute JobProgramDto jobProgramDto,
-        @ModelAttribute JobProgramDetailImageDto jobProgramDetailImageDto,
         @RequestParam(value = "departmentIds", required = false) List<Integer> departmentIds,
         @RequestParam(value = "gradeLevelIds", required = false) List<Integer> gradeLevelIds,
-        @RequestParam Map<String, String> paramMap) {
-
-        // 바인딩 수동 주입
-        jobProgramDto.setDepartmentIds(departmentIds);
-        jobProgramDto.setGradeCodes(gradeLevelIds);
-
-        // 로그 확인
-        System.out.println(" 학과 ID 리스트: " + jobProgramDto.getDepartmentIds());
-        System.out.println(" 학년 코드 리스트: " + jobProgramDto.getGradeCodes());
-
-        // 1. 1차 저장 (프로그램 기본 정보)
-        int programId = jobProgramAdminService.registerProgram(jobProgramDto);
-
-        // 선택 학과 저장
-        if(departmentIds != null && !departmentIds.isEmpty()) {
-            jobProgramAdminService.registerProgramDepartments(programId, departmentIds);
-        }
-
-        // 선택 학년 저장
-        if (gradeLevelIds != null && !gradeLevelIds.isEmpty()) {
-            jobProgramAdminService.registerProgramGrades(programId, gradeLevelIds);
-        }
-
-        // 2. 2차 저장 페이지로 이동 (세부 회차 정보) 
-        return "redirect:/job/program/admin/registerLecturePlanPage?programId=" + programId;
-    }
-
-
-    // 파일 업로드
-    @RequestMapping(value = "/registerProgramWithImagesProcess", method = RequestMethod.POST)
-    public String registerProgramWithImagesProcess(
-        @ModelAttribute JobProgramDto jobProgramDto,
         @RequestParam(value = "thumbnail", required = false) MultipartFile thumbnail,
         @RequestParam(value = "detailImageFiles", required = false) List<MultipartFile> detailImageFiles
     ) {
-
-        System.out.println("=== 컨트롤러 진입 확인 ==="); // 이거 찍히는지 먼저 확인
         try {
-            List<MultipartFile> allFiles = new ArrayList<>();
-            if (thumbnail != null && !thumbnail.isEmpty()) {
-                allFiles.add(thumbnail);
-            }
-            if (detailImageFiles != null) {
-                allFiles.addAll(detailImageFiles);
-            }
+            // 바인딩 주입
+            jobProgramDto.setDepartmentIds(departmentIds); // 선택 학과
+            jobProgramDto.setGradeCodes(gradeLevelIds); // 선택 학년
 
-            
-            // 프로그램 정보 + 이미지 등록
-            int programId = jobProgramAdminService.registerProgramWithImages(jobProgramDto, allFiles); // 서비스에서 리턴해준 programId 받아주자
+            // 등록 처리 (프로그램 정보 + 대표이미지 + 상세이미지)
+            int programId = jobProgramAdminService.registerFullProgram(jobProgramDto, thumbnail, detailImageFiles);
 
-            // 등록된 프로그램 ID 로 세부 회차 등록 페이지로 이동
-            return "redirect:/job/program/admin/registerLecturePlanPage?programId=" + programId; // 1차 저장 후 세부 회차 등록 페이지로 이동
+            return "redirect:/job/program/admin/registerLecturePlanPage?programId=" + programId;
 
         } catch (Exception e) {
             e.printStackTrace();
@@ -131,12 +95,16 @@ public class JobProgramAdminController {
     }
 
 
+
+
+
+    // 세부 회차 등록
     @RequestMapping("registerLecturePlanPage")
     public String registerLecturePlanPage(
         @RequestParam("programId") int programId,
         Model model
     ) {
-        JobProgramDto programDto = jobProgramAdminService.getProgramById(programId);
+        JobProgramDto programDto = jobProgramAdminService.getProgramByProgramId(programId);
         List<JobProgramDailyLecturePlanDto> lectureList = jobProgramAdminService.getLecturePlanListByProgramId(programId);
 
         model.addAttribute("programDto", programDto);
@@ -206,7 +174,7 @@ public class JobProgramAdminController {
     // 2. [관리자]프로그램 수정 페이지
     @RequestMapping("updateProgramPage")
     public String updateProgramPage(@RequestParam("programId") int programId, Model model) {
-        JobProgramDto programDto = jobProgramAdminService.getProgramById(programId);
+        JobProgramDto programDto = jobProgramAdminService.getProgramByProgramId(programId);
 
         List<JobProgramDetailImageDto> detailImageList = jobProgramAdminService.getDetailImageListByProgramId(programId);
 
@@ -221,58 +189,34 @@ public class JobProgramAdminController {
     }
     
     // 2. [관리자]프로그램 수정 프로세스
-    // 이미지 기능 구현 버전
     @RequestMapping("updateProgramProcess")
     public String updateProgramProcess(
         @ModelAttribute JobProgramDto jobProgramDto,
         @RequestParam(value = "departmentIds", required = false) List<Integer> departmentIds,
         @RequestParam(value = "gradeCodes", required = false) List<Integer> gradeCodes,
-        @RequestParam Map<String, String> paramMap,
         @RequestParam(name = "thumbnail", required = false) MultipartFile thumbnail,
         @RequestParam(name = "detailImageFiles", required = false) List<MultipartFile> detailImageFiles,
         @RequestParam(value = "deletedDetailImageIds", required = false) List<Integer> deletedDetailImageIds
     ) {
-        // 수동 바인딩
-        jobProgramDto.setDepartmentIds(departmentIds);
-        jobProgramDto.setGradeCodes(gradeCodes);
-
-        // 1. 대표 이미지 저장 (변경?)
         try {
-            if (thumbnail != null && !thumbnail.isEmpty()) {
-                String thumbnailPath = jobProgramAdminService.saveFile(thumbnail); // 내부 메서드 또는 서비스 메서드 사용
-                jobProgramDto.setThumbnailPath(thumbnailPath);
-            }
+            // DTO 바인딩
+            jobProgramDto.setDepartmentIds(departmentIds);
+            jobProgramDto.setGradeCodes(gradeCodes);
+
+            // 통합 수정 처리
+            jobProgramAdminService.updateProgramWithImages(
+                jobProgramDto,
+                thumbnail,
+                detailImageFiles,
+                deletedDetailImageIds
+            );
+
+            return "redirect:/job/program/admin/showProgramListPage";
+
         } catch (Exception e) {
             e.printStackTrace();
+            return "error/errorPage";
         }
-
-        // 2. 프로그램 정보 수정
-        jobProgramAdminService.updateProgram(jobProgramDto);
-
-        // 3. 상세 이미지 추가
-        try {
-            if (detailImageFiles != null && !detailImageFiles.isEmpty()) {
-                for (MultipartFile file : detailImageFiles) {
-                    if (file.isEmpty()) continue;
-
-                    String detailPath = jobProgramAdminService.saveFile(file);
-
-                    JobProgramDetailImageDto jobProgramDetailImageDto = new JobProgramDetailImageDto();
-                    jobProgramDetailImageDto.setProgramId(jobProgramDto.getProgramId());
-                    jobProgramDetailImageDto.setDetailImagePath(detailPath);
-
-                    jobProgramAdminService.registerDetailImage(jobProgramDetailImageDto);
-                }
-            }
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-
-        // 4. 상세 이미지 삭제
-        jobProgramAdminService.deleteDetailImageByDetailImageId(deletedDetailImageIds);
-
-
-        return "redirect:/job/program/admin/showProgramListPage";
     }
 
 
@@ -302,7 +246,7 @@ public class JobProgramAdminController {
             Model model) {
 
         // 1. 프로그램 기본 정보 (상단에 프로그램 개요 출력용)
-        JobProgramDto program = jobProgramAdminService.getProgramById(programId); // 프로그램 기본 정보
+        JobProgramDto program = jobProgramAdminService.getProgramByProgramId(programId); // 프로그램 기본 정보
 
         // 2. 세부 회차 정보 불러오기
         List<JobProgramDailyLecturePlanDto> lectureList = jobProgramAdminService.getLecturePlanListByProgramId(programId);
@@ -324,27 +268,17 @@ public class JobProgramAdminController {
 
 
 
-
     // 출석 저장용
     @RequestMapping("saveAttendance")
     public String saveAttendance(
         @RequestParam("programId") int programId,
         @RequestParam(value = "dailyLectureId", required = false) Integer dailyLectureId,
-        @RequestParam("studentIds") List<Integer> studentIds,
-        @RequestParam("attendanceStatuses") List<String> attendanceStatuses,
-        @RequestParam(value = "attendanceNotes", required = false) List<String> attendanceNotes,
+        @RequestParam Map<String, String> paramMap,
         RedirectAttributes redirectAttributes
-
     ) {
-
         System.out.println("[DEBUG] dailyLectureId = " + dailyLectureId);
 
-        // 신청자가 없을 경우 예외 처리
-        if (studentIds == null || studentIds.isEmpty()) {
-            throw new IllegalArgumentException("신청자 정보가 없습니다. 회차를 선택했는지 확인하세요.");
-        }
-
-        // 회차 선택 안한 경우
+        // 회차 선택 안 한 경우
         if (dailyLectureId == null) {
             redirectAttributes.addFlashAttribute("errorMessage", "회차가 선택되지 않았습니다.");
             return "redirect:/job/program/admin/showAttendanceDetailPage?programId=" + programId;
@@ -352,31 +286,44 @@ public class JobProgramAdminController {
 
         // 출석 저장 로직
         List<JobProgramAttendanceDto> attendanceList = new ArrayList<>();
+        int index = 0;
 
-        for (int i = 0; i < studentIds.size(); i++) {
+        while (paramMap.containsKey("studentIds[" + index + "]")) {
             JobProgramAttendanceDto dto = new JobProgramAttendanceDto();
             dto.setProgramId(programId);
             dto.setDailyLectureId(dailyLectureId);
-            dto.setStudentId(studentIds.get(i));
-            dto.setStatusCode(attendanceStatuses.get(i));
 
-            // 비고 입력 없을 경우 공백 문자열로 처리
-            String note = (attendanceNotes != null && i < attendanceNotes.size()) ? attendanceNotes.get(i) : "";
-            dto.setAttendanceNote(note);
+            dto.setStudentId(Integer.parseInt(paramMap.get("studentIds[" + index + "]")));
+            dto.setStatusCode(paramMap.getOrDefault("attendanceStatuses[" + index + "]", ""));
+            dto.setAttendanceNote(paramMap.getOrDefault("attendanceNotes[" + index + "]", ""));
 
             attendanceList.add(dto);
+            index++;
         }
 
-        jobProgramAdminService.saveAttendance(attendanceList);
+        if (attendanceList.isEmpty()) {
+            throw new IllegalArgumentException("신청자 정보가 없습니다.");
+        }
 
-        // 출석 저장 완료 알림 전달
-        redirectAttributes.addFlashAttribute("saveSuccess", true);
+        jobProgramAdminService.saveAttendance(attendanceList); // 1. 출석 저장
+        System.out.println("출석 저장 후 수료 상태 반영 완료");
 
+        jobProgramAdminService.updateCompletionStatus(programId); // 2. 수료 상태 자동 판단 (여기서 핵심!)
+        redirectAttributes.addFlashAttribute("saveSuccess", true); // 3. 저장 완료 메시지
 
         return "redirect:/job/program/admin/showAttendanceDetailPage?programId=" + programId
-            + "&dailyLectureId=" + dailyLectureId;
+                + "&dailyLectureId=" + dailyLectureId;
     }
 
+
+
+
+    // 수료 여부 자동 업데이트
+    @RequestMapping("updateCompletionStatus")
+    public String updateCompletionStatus(@RequestParam("programId") int programId) {
+        jobProgramAdminService.updateCompletionStatus(programId);
+        return "수료 상태 업데이트 완료";
+    }
 
 
 
