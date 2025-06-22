@@ -8,6 +8,98 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="/residence/manage/css/common.css">
 
+    <style>
+        .room-card {
+            border: 1px solid #dee2e6;
+            transition: all 0.2s ease-in-out;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background-color: var(--background-color);
+            color: var(--text-color)
+        }
+
+        .room-card:hover {
+            box-shadow: 0 0 0.5rem rgba(13, 110, 253, 0.25);
+        }
+
+        /* 선택되었을 때의 스타일 */
+        .room-card.selected {
+            background-color: var(--secondary-color);
+            color: #fff;
+            border-color: var(--secondary-color)
+        }
+
+        /* 남성 전용 방 */
+        .room-card.male-room {
+            background-color: #d1ecf1;
+            border-color: #0c5460;
+            color: #0c5460;
+        }
+
+        /* 남성 전용 방 - 선택되었을 때 */
+        .room-card.male-room.selected {
+            background-color: #17a2b8;
+            color: #fff;
+            border-color: #17a2b8;
+        }
+
+        /* 여성 전용 방 */
+        .room-card.female-room {
+            background-color: #f8d7da;
+            border-color: #721c24;
+            color: #721c24;
+        }
+
+        /* 여성 전용 방 - 선택되었을 때 */
+        .room-card.female-room.selected {
+            background-color: #dc3545;
+            color: #fff;
+            border-color: #dc3545;
+        }
+
+        /* 비활성화된 방 (성별이 이미 설정된 방) */
+        .room-card.disabled-room {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        /* 비활성화된 남성 전용 방의 텍스트 색상 */
+        .room-card.male-room.disabled-room {
+            color: #0c5460;
+        }
+
+        /* 비활성화된 여성 전용 방의 텍스트 색상 */
+        .room-card.female-room.disabled-room {
+            color: #721c24;
+        }
+
+        /* 선택된 비활성화 방 (남성) */
+        .room-card.male-room.disabled-room.selected {
+            color: #fff;
+        }
+
+        /* 선택된 비활성화 방 (여성) */
+        .room-card.female-room.disabled-room.selected {
+            color: #fff;
+        }
+
+        /* 방 아이콘 컨테이너 */
+        .room-icon-container {
+            height: 2rem; /* 아이콘 높이 고정 */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* 선택된 카드 내부 아이콘 색상 변경 */
+        .room-card.selected .room-icon-container i {
+            color: #fff;
+        }
+    </style>
+
     <script src="/residence/manage/js/common.js"></script>
     <script>
         function getRoomList(buildingId) {
@@ -44,7 +136,6 @@
             divRoomList.innerHTML = "";
 
             Object.entries(roomList)
-                .sort(([floorA], [floorB]) => parseInt(floorB) - parseInt(floorA)) // 층(key)을 숫자로 변환하여 내림차순 정렬
                 .forEach(([floor, rooms]) => {
                     const divFloorList = document.querySelector("#template .divFloorList").cloneNode(true);
                     const divFloor = divFloorList.querySelector(".divFloor");
@@ -59,20 +150,43 @@
                         inputCheckboxRoom.value = room.id;
 
                         const spanRoomNumber = labelFloorRoom.querySelector(".spanRoomNumber");
-                        spanRoomNumber.innerText = `${room.number}(${room.capacity !== 0 ? `${room.capacity}인실` : `설정안됨`})`;
+                        spanRoomNumber.innerText = `${room.number}`;
+
+                        const roomDetails = labelFloorRoom.querySelector(".room-details");
+                        roomDetails.innerText = `${room.capacity !== 0 ? `${room.capacity}인실` : `설정안됨`}`; // 인실 정보 표시
+
+                        const roomIcon = labelFloorRoom.querySelector(".room-icon-container i"); // 아이콘 요소
+
+                        labelFloorRoom.classList.remove("btn-outline-secondary", "btn-primary", "btn-danger");
+                        labelFloorRoom.classList.add("room-card");
 
                         if (room.gender) {
-                            labelFloorRoom.classList.remove("btn-outline-secondary");
                             inputCheckboxRoom.disabled = true;
+                            labelFloorRoom.classList.add("disabled-room");
 
                             switch (room.gender) {
                                 case "M":
-                                    labelFloorRoom.classList.add("btn-primary");
+                                    labelFloorRoom.classList.add("male-room");
+                                    roomIcon.classList.remove("bi-door-open");
+                                    roomIcon.classList.add("bi-person-standing");
                                     break;
                                 case "F":
-                                    labelFloorRoom.classList.add("btn-danger");
+                                    labelFloorRoom.classList.add("female-room");
+                                    roomIcon.classList.remove("bi-door-open");
+                                    roomIcon.classList.add("bi-person-standing-dress");
                                     break;
                             }
+                        } else {
+                            // 성별이 설정되지 않은 방은 기본 상태로 (선택 가능)
+                            roomIcon.classList.remove("bi-person-standing", "bi-person-standing-dress");
+                            roomIcon.classList.add("bi-door-open"); // 기본 문 아이콘
+                        }
+
+                        // 체크박스 상태에 따라 'selected' 클래스 추가/제거 (초기 렌더링 시)
+                        if (inputCheckboxRoom.checked) {
+                            labelFloorRoom.classList.add("selected");
+                        } else {
+                            labelFloorRoom.classList.remove("selected");
                         }
 
                         divFloorRoomList.appendChild(labelFloorRoom);
@@ -85,6 +199,7 @@
 
         window.addEventListener("DOMContentLoaded", () => {
             const selectBuilding = document.getElementById("selectBuilding");
+            const selectRoomType = document.getElementById("selectRoomType"); // selectRoomType 요소 가져오기
 
             selectBuilding.addEventListener("change", (event) => {
                 getRoomList(event.target.value).then(roomList => {
@@ -108,6 +223,7 @@
             buttonUncheckRoom.addEventListener("click", () => {
                 document.querySelectorAll("#divRoomList .inputCheckboxRoom").forEach(input => {
                     input.checked = false;
+                    // change 이벤트를 수동으로 발생시켜 스타일을 업데이트
                     input.dispatchEvent(new Event("change", {bubbles: true}));
                 });
             });
@@ -117,17 +233,33 @@
             // 이벤트 위임: divRoomList에 한 번만 리스너 등록
             divRoomList.addEventListener("change", (event) => {
                 if (event.target.classList.contains("inputCheckboxRoom")) {
-                    if (event.target.disabled) return;
-
-                    const label = event.target.closest("label");
+                    const label = event.target.closest("label.room-card");
                     if (!label) return;
 
+                    // disabled 상태의 방은 클릭해도 선택되지 않도록 조건 추가
+                    if (event.target.disabled) {
+                        event.target.checked = false; // 혹시라도 체크되면 강제로 해제
+                        return;
+                    }
+
+                    // 현재 선택된 방 종류(roomType)의 성별
+                    const selectedRoomTypeOption = selectRoomType.options[selectRoomType.selectedIndex];
+                    const roomTypeText = selectedRoomTypeOption.textContent;
+                    const selectedGender = roomTypeText.includes("M") ? "M" : (roomTypeText.includes("F") ? "F" : null);
+
+                    // 선택 해제 시, 이전에 추가된 성별 클래스 제거
+                    label.classList.remove("male-room", "female-room");
+
                     if (event.target.checked) {
-                        label.classList.add("btn-secondary");
-                        label.classList.remove("btn-outline-secondary");
+                        label.classList.add("selected");
+                        // 선택된 성별에 따라 클래스 추가
+                        if (selectedGender === "M") {
+                            label.classList.add("male-room");
+                        } else if (selectedGender === "F") {
+                            label.classList.add("female-room");
+                        }
                     } else {
-                        label.classList.add("btn-outline-secondary");
-                        label.classList.remove("btn-secondary");
+                        label.classList.remove("selected");
                     }
                 }
             });
@@ -153,15 +285,23 @@
 
                         <div class="row">
                             <div class="col">
-                                <span>기숙사</span>
-                                <select id="selectBuilding">
+                                <span class="fs-5 fw-bold border-start border-2 ps-2">기숙사 방 설정</span>
+                            </div>
+                        </div>
+
+                        <hr>
+
+                        <div class="row mt-3">
+                            <div class="col">
+                                <label class="form-label fw-bold " for="selectBuilding">기숙사명</label>
+                                <select class="form-control" id="selectBuilding">
                                     <option th:each="building : ${buildings}" th:text="${building.name}"
                                             th:value="${building.id}"></option>
                                 </select>
                             </div>
                             <div class="col">
-                                <span>방 종류</span>
-                                <select id="selectRoomType">
+                                <label class="form-label fw-bold" for="selectRoomType">방 종류</label>
+                                <select class="form-control" id="selectRoomType">
                                     <option th:each="roomType : ${roomTypes}"
                                             th:text="|${roomType.gender} (${roomType.capacity}인실)|"
                                             th:value="${roomType.id}"></option>
@@ -169,18 +309,22 @@
                             </div>
                         </div>
 
-                        <div class="row">
-                            <div id="divRoomList" class="col">
+                        <div class="row mt-3">
+                            <div class="col text-end">
+                                <p class="fw-bold small mb-2 text-danger">
+                                    *방 정보는 등록하시면 수정이 어렵습니다. 등록전 내용을 다시 한번 확인해 주세요.
+                                </p>
+                                <div class="d-flex justify-content-end gap-2 mt-3">
+                                    <button class="btn btn-outline-secondary" id="buttonUncheckRoom">선택 취소</button>
+                                    <button class="btn btn-primary" id="buttonSetRoomType">선택 확정</button>
+                                </div>
                             </div>
                         </div>
 
-                        <div class="row mt-3">
-                            <div class="col">
-                                <!-- 버튼 -->
-                                <div class="d-flex justify-content-end gap-2 mt-3">
-                                    <button class="btn btn-outline-secondary" id="buttonUncheckRoom">선택 취소</button>
-                                    <button class="btn btn-primary" id="buttonSetRoomType">선택한 방 확정</button>
-                                </div>
+                        <hr>
+
+                        <div class="row">
+                            <div id="divRoomList" class="col mb-3 d-flex flex-column flex-grow-1">
                             </div>
                         </div>
 
@@ -193,15 +337,19 @@
     </div>
 
     <div id="template" class="d-none">
-        <div class="divFloorList row mt-3">
+        <div class="divFloorList row mt-3 flex-grow-1">
             <div class="col">
-                <div class="divFloor"></div>
+                <div class="divFloor fw-bold fs-5"></div>
                 <div class="divFloorRoomList mt-3 d-flex flex-wrap gap-2"></div>
             </div>
         </div>
-        <label class="labelFloorRoom col-2 btn btn-outline-secondary rounded-0 py-5">
+        <label class="labelFloorRoom col-2 flex-grow-1 room-card rounded-0 py-3">
             <input class="inputCheckboxRoom d-none" type="checkbox"/>
-            <span class="spanRoomNumber"></span>
+            <div class="room-icon-container text-center mb-2">
+                <i class="bi bi-door-open" style="font-size: 2rem"></i></div>
+            <div class="room-info text-center">
+                <span class="spanRoomNumber d-block fw-bold fs-5"></span>
+                <span class="room-details fs-6"></span></div>
         </label>
     </div>
 

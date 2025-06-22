@@ -45,12 +45,9 @@ public class ResidenceManageController {
     }
 
     @RequestMapping("/rooms")
-    public String roomsPage(
-            Model model,
-            HttpServletRequest request,
-            @RequestParam(value = "page", required = false, defaultValue = "1") int page) {
+    public String roomsPage(Model model, HttpServletRequest request) {
 
-        List<ResidenceBuildingDto> buildings = facilityService.getBuildings(page);
+        List<ResidenceBuildingDto> buildings = facilityService.getBuildings();
         List<ResidenceRoomTypeDto> roomTypes = facilityService.getRoomTypes();
 
         model.addAttribute("buildings", buildings);
