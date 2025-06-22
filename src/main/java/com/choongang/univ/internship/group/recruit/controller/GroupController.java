@@ -37,13 +37,24 @@ public class GroupController {
     private RecruitCommentServiceImpl recruitCommentServiceImpl;
  
 
-    //단체실습 모집글 페이지
     @RequestMapping("recruitArticlePage")
-    public String createRecruitArticle(Model model) {
-        List<Map<String,Object>> recruitArticleList = groupService.getRecruitArticleList();
-        int totalArticleCount = recruitArticleList.size();
+    public String recruitArticlePage(
+        @RequestParam(defaultValue = "1") int page,        // 현재 페이지 번호
+        @RequestParam(defaultValue = "10") int pageSize,   // 한 페이지당 게시글 수
+        Model model
+    ) {
+        int totalArticleCount = groupService.getTotalCount();    // 전체 글 수
+        int totalPage = (int) Math.ceil((double)totalArticleCount / pageSize);
+        int offset = (page - 1) * pageSize;
+
+        List<Map<String,Object>> recruitArticleList = groupService.getRecruitArticleListPaging(offset, pageSize);
+
         model.addAttribute("recruitArticleList", recruitArticleList);
         model.addAttribute("totalArticleCount", totalArticleCount);
+        model.addAttribute("currentPage", page);
+        model.addAttribute("totalPage", totalPage);
+        model.addAttribute("pageSize", pageSize);
+
         return "internship/group/recruit/recruitArticlePage";
     }
     
