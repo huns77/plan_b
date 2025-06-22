@@ -208,8 +208,6 @@ public class RestEduStudentController {
     public List<LeLectureEvaluationQuestionDto> getLectureEvaluationQuestion(@RequestParam("enrollmentId") int enrollmentId) {
         return leEduStudentService.getLectureEvaluationQuestionList(enrollmentId);
     }
-
-    
     
     // 설문 제출
     @RequestMapping("submitEvaluation")
@@ -220,7 +218,7 @@ public class RestEduStudentController {
     // 출결 정보
     @RequestMapping("getAttendance")
     public List<Map<String, Object>> getAttendance(@RequestParam("enrollmentId") int enrollmentId) {
-        return leEduStudentService.getAttendenceList(enrollmentId);
+        return leEduStudentService.getLectureAttendenceData(enrollmentId);
     }
 
     // 성적 중 과제 성적 리스트
@@ -253,12 +251,23 @@ public class RestEduStudentController {
         return leEduStudentService.getLectureArticleList(enrollmentId);
     }
 
-    // 분반별 출결 목록들 가져오기
-    // public List<LeAttendenceDto> getLectureAttendence(
-    //     @RequestParam("studentId") int studentId,
-    //     @RequestParam("enrollmentId") int enrollmentId
-    // ) {
-    //     // return leEduStudentService.getLectureAttendenceList(studentId, enrollmentId);
-    // }
+    // 분반 별 설문 있는지/했는지 확인
+    @RequestMapping("getLectureEvaluation")
+    public Map<String, Object> getLectureEvaluation(
+        @RequestParam("studentId") int studentId,
+        @RequestParam("enrollmentId") int enrollmentId
+    ) {
+        Map<String, Object> map = new HashMap<>();
+
+        boolean evaluationAnswerCheck = leEduStudentService.getLectureEvaluationAnswerCheck(studentId, enrollmentId);
+        boolean evaluationQuestionCheck = leEduStudentService.getLectureEvaluationQuestionCheck(enrollmentId);
+
+        map.put("evaluationAnswerCheck", evaluationAnswerCheck);
+        map.put("evaluationQuestionCheck" ,evaluationQuestionCheck);
+
+        return map;
+    }
+
+    
 
 }

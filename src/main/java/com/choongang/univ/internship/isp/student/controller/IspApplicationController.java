@@ -1,7 +1,10 @@
 package com.choongang.univ.internship.isp.student.controller;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.stream.Collectors;
 
 import com.choongang.univ.internship.isp.dto.*;
 import com.choongang.univ.internship.isp.student.service.IspStudentServiceImpl;
@@ -120,10 +123,37 @@ public class IspApplicationController {
         
         model.addAttribute("studentDto", studentDto);
 
+        // 리스트가 null일 경우 빈 리스트로 초기화
+        List<IspCertificationDto> certList = Optional.ofNullable(formWrapper.getIspCertificationDtos()).orElse(Collections.emptyList());
+        List<IspLanguageDto> langList = Optional.ofNullable(formWrapper.getIspLanguageDtos()).orElse(Collections.emptyList());
+
+        // 필터링
+        List<IspCertificationDto> filteredCerts = certList.stream()
+            .filter(dto ->
+                dto.getCertificateName() != null && !dto.getCertificateName().isBlank() &&
+                dto.getCertiPassDate() != null &&
+                dto.getOrganizationName() != null && !dto.getOrganizationName().isBlank()
+            )
+            .collect(Collectors.toList());
+
+        List<IspLanguageDto> filteredLangs = langList.stream()
+            .filter(dto ->
+                dto.getLanguageName() != null && !dto.getLanguageName().isBlank() &&
+                dto.getExamName() != null && !dto.getExamName().isBlank() &&
+                dto.getLangPassDate() != null &&
+                dto.getScore() != null && !dto.getScore().isBlank()
+            )
+            .collect(Collectors.toList());
+
         ispApplicationService.createApplicationAllData(
             formWrapper.getIspStudentApplicationDto(), 
-            formWrapper.getIspCertificationDtos(),
-            formWrapper.getIspLanguageDtos());
+            filteredCerts,
+            filteredLangs);
+
+        // ispApplicationService.createApplicationAllData(
+        //     formWrapper.getIspStudentApplicationDto(), 
+        //     formWrapper.getIspCertificationDtos(),
+        //     formWrapper.getIspLanguageDtos());
 
         return "redirect:/internship/isp/student/applicationManagement";
     }
@@ -141,15 +171,41 @@ public class IspApplicationController {
         }
 
         int studentApplicationId = formWrapper.getIspStudentApplicationDto().getId();
-        ispApplicationService.updateStudentApplicationAllData(
-            studentApplicationId, 
-            formWrapper.getIspStudentApplicationDto(),
-            formWrapper.getIspCertificationDtos(), 
-            formWrapper.getIspLanguageDtos());
+        
+        // 어학 필터링 (null-safe)
+        List<IspLanguageDto> filteredLanguageList = Optional.ofNullable(formWrapper.getIspLanguageDtos())
+            .orElse(Collections.emptyList())
+            .stream()
+            .filter(dto ->
+                dto.getLanguageName() != null && !dto.getLanguageName().isBlank() &&
+                dto.getExamName() != null && !dto.getExamName().isBlank() &&
+                dto.getLangPassDate() != null &&
+                dto.getScore() != null && !dto.getScore().isBlank()
+            )
+            .toList();
 
-    System.out.println("🔍 전달된 id: " + studentApplicationId);
-    System.out.println("🔍 전달된 title: " + formWrapper.getIspStudentApplicationDto().getTitle());
-    System.out.println("🔍 전달된 info.id: " + formWrapper.getIspStudentApplicationDto().getId());
+        // 자격증 필터링 (null-safe)
+        List<IspCertificationDto> filteredCertList = Optional.ofNullable(formWrapper.getIspCertificationDtos())
+            .orElse(Collections.emptyList())
+            .stream()
+            .filter(dto ->
+                dto.getCertificateName() != null && !dto.getCertificateName().isBlank() &&
+                dto.getCertiPassDate() != null &&
+                dto.getOrganizationName() != null && !dto.getOrganizationName().isBlank()
+            )
+            .toList();
+
+        // 저장
+        ispApplicationService.updateStudentApplicationAllData(
+            studentApplicationId,
+            formWrapper.getIspStudentApplicationDto(),
+            filteredCertList,
+            filteredLanguageList
+        );
+
+        System.out.println("🔍 전달된 id: " + studentApplicationId);
+        System.out.println("🔍 전달된 title: " + formWrapper.getIspStudentApplicationDto().getTitle());
+        System.out.println("🔍 전달된 info.id: " + formWrapper.getIspStudentApplicationDto().getId());
 
         return "redirect:/internship/isp/student/applicationManagement";
     }

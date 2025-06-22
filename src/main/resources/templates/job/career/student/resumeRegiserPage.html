@@ -22,7 +22,6 @@
             overflow-x: hidden;
         }
 
-
         .font-1-5 {
             font-size: 1.5rem;
         }
@@ -33,6 +32,14 @@
 
         .font-2 {
             font-size: 2rem;
+        }
+
+        .font-4-5 {
+            font-size: 4.5rem;
+        }
+
+        .table-font-color {
+            color : #585b5c;
         }
 
         .bg-my-gray {
@@ -61,6 +68,10 @@
             box-shadow: none; /* ← 이것까진 괜찮음 */
         }
 
+        .page-category-gray {
+            color: #959595;
+        }
+
         .radio-wrapper input[type="radio"] {
             accent-color: #0d6efd; /* 부트스트랩 기본 파랑 */
             width: 16px;
@@ -77,6 +88,10 @@
             color: red;
         }
 
+        .centerModalBodyXIcon {
+            color: #f27474;
+        }
+
         .addressSearchBtn:hover {
             background-color: #e9ecef !important;
         }
@@ -86,6 +101,17 @@
             background-color: #fff !important;
             opacity: 1;
         }
+
+        input[type="radio"][name="gender"] {
+            accent-color: #adb5bd;
+            cursor: default;
+        }
+
+        /* input[type="radio"][name="gender"] + span {
+            color: #6c757d;
+        } */
+
+
 
 
     </style>
@@ -114,7 +140,7 @@
                     // document.getElementById('sample6_postcode').value = data.zonecode;
                     document.getElementById("sample6_address").value = addr;
                     // 상세주소 입력 가능하게 변경
-                    document.getElementById("sample6_detailAddress").disabled = false;
+                    document.getElementById("sample6_detailAddress").readOnly = false;
                     // 커서를 상세주소 필드로 이동한다.
                     document.getElementById("sample6_detailAddress").focus();
                 }
@@ -122,18 +148,191 @@
         }
 
 
+        // 이력서 필수 양식 유효성 검사
+        function registerProductOption() {
+            // 모든 값 다 작성됐는지 확인.. 없으면 해당 모달창 잠깐 remove 시키고 경고창 띄운 후에 확인 누르면 다시 입력 모달창 열리게 하기
+            const optionModalProductColorInput = document.querySelector(".optionModalProductColorInput");
+            const optionModalProductPriceInput = document.querySelector(".optionModalProductPriceInput");
+            const optionModalProductStyleCodeInput = document.querySelector(".optionModalProductStyleCodeInput");
+            const optionModalProductDetailImagesInput = document.querySelector(".optionModalProductDetailImagesInput");
+
+            // 모달 창 경고문구 부분
+            const centerModalCheckProductOptionWarningText = document.querySelector(".centerModalCheckProductOptionWarningText");
+
+            if(optionModalProductColorInput.value.trim().length == 0) {
+                bootstrap.Modal.getOrCreateInstance(document.querySelector("#productOptionWritingModal")).hide();
+                // 상품 옵션 등록 안하면 뜨는 경고창 문구 세팅
+                const centerModalCheckProductOption = document.querySelector("#centerModalCheckProductOption");
+                centerModalCheckProductOptionWarningText.innerText = "";
+                centerModalCheckProductOptionWarningText.innerText = "상품 색상 이름을 입력해 주세요";
+                bootstrap.Modal.getOrCreateInstance(centerModalCheckProductOption).show();
+                return;
+            }
+
+            if(optionModalProductPriceInput.value.trim().length == 0) {
+                bootstrap.Modal.getOrCreateInstance(document.querySelector("#productOptionWritingModal")).hide();
+                const centerModalCheckProductOption = document.querySelector("#centerModalCheckProductOption");
+                centerModalCheckProductOptionWarningText.innerText = "";
+                centerModalCheckProductOptionWarningText.innerText = "색상 상품의 가격을 입력해 주세요";
+                bootstrap.Modal.getOrCreateInstance(centerModalCheckProductOption).show();
+                return;
+            }
+
+            if(optionModalProductStyleCodeInput.value.trim().length == 0) {
+                bootstrap.Modal.getOrCreateInstance(document.querySelector("#productOptionWritingModal")).hide();
+                const centerModalCheckProductOption = document.querySelector("#centerModalCheckProductOption");
+                centerModalCheckProductOptionWarningText.innerText = "";
+                centerModalCheckProductOptionWarningText.innerText = "색상 상품의 스타일 코드를 입력해 주세요";
+                bootstrap.Modal.getOrCreateInstance(centerModalCheckProductOption).show();
+                return;
+            }
+
+            // 상세정보는 굳이 없어도 됨
+
+            if(optionModalProductDetailImagesInput.files.length == 0) {
+                bootstrap.Modal.getOrCreateInstance(document.querySelector("#productOptionWritingModal")).hide();
+                const centerModalCheckProductOption = document.querySelector("#centerModalCheckProductOption");
+                centerModalCheckProductOptionWarningText.innerText = "";
+                centerModalCheckProductOptionWarningText.innerText = "색상 상품의 상세 사진들을 업로드해 주세요";
+                bootstrap.Modal.getOrCreateInstance(centerModalCheckProductOption).show();
+                return;
+            }
+            // 여기까지가 색상 옵션에 들어갈 값들
+
+
+            // 상품 사이즈 및 수량 옵션을 체크
+            const sizeOptionInputs = document.querySelectorAll(".addedProductSizeOptionInput:not(.addedProductSizeOptionInputTemplate)");
+            const countOptionInputs = document.querySelectorAll(".addedProductCountOptionInput:not(.addedProductCountOptionInputTemplate)");
+
+            // console.log(sizeOptionInputs);
+            // console.log(countOptionInputs);
+
+
+            // 각 사이즈 및 수량 입력칸에 대해서 확인
+            for (let i = 0; i < sizeOptionInputs.length; i++) {
+                const sizeInput = sizeOptionInputs[i];
+                const countInput = countOptionInputs[i];
+
+                if (sizeInput.value.trim().length === 0) {
+                    bootstrap.Modal.getOrCreateInstance(document.querySelector("#productOptionWritingModal")).hide();
+                    centerModalCheckProductOptionWarningText.innerText = "상품의 사이즈 옵션을 전부 입력해 주세요";
+                    bootstrap.Modal.getOrCreateInstance(document.querySelector("#centerModalCheckProductOption")).show();
+                    return;
+                }
+
+                if (countInput.value.trim().length === 0) {
+                    bootstrap.Modal.getOrCreateInstance(document.querySelector("#productOptionWritingModal")).hide();
+                    centerModalCheckProductOptionWarningText.innerText = "상품의 수량 옵션을 전부 입력해 주세요";
+                    bootstrap.Modal.getOrCreateInstance(document.querySelector("#centerModalCheckProductOption")).show();
+                    return;
+                }
+
+                // 추가적인 검사 (예: 사이즈가 숫자로만 이루어졌는지 확인, 수량이 0보다 큰지 등) -> 작동 엉망이라 급해서 일단 주석.. 추후 수정 필요
+                // if (isNaN(countInput.value) || parseInt(countInput.value) <= 0) {
+                //     bootstrap.Modal.getOrCreateInstance(document.querySelector("#productOptionWritingModal")).hide();
+                //     centerModalCheckProductOptionWarningText.innerText = "입력값이 0보다 커야 합니다.";
+                //     bootstrap.Modal.getOrCreateInstance(document.querySelector("#centerModalCheckProductOption")).show();
+                //     return;
+                // }
+            }
+
+            // 모든 입력창 다 되어있다면 입력 모달창 remove 시키고 해당 옵션이 바로 등록된다고 확인 경고창 띄우기. 확인하면 거기서 파일 다 모아서 등록 처리
+            bootstrap.Modal.getOrCreateInstance(document.querySelector("#productOptionWritingModal")).hide();
+            const centerModalCheckRightNowRegisterWarningSpan = document.querySelector(".centerModalCheckRightNowRegisterWarningSpan");
+            centerModalCheckRightNowRegisterWarningSpan.innerText = "";
+            centerModalCheckRightNowRegisterWarningSpan.innerText = "상품 색상, 사이즈, 수량 옵션이 바로 등록됩니다. \n 괜찮으시다면 확인을 눌러주세요.";
+            bootstrap.Modal.getOrCreateInstance(document.querySelector("#centerModalCheckRightNowRegisterWarning")).show();
+        }
+
+
+
+
+
         document.addEventListener("DOMContentLoaded", function () {
             const birthInput = document.querySelector(".birthDateInput");
 
-            if (birthInput && birthInput.showPicker) {
-                birthInput.addEventListener("click", function (e) {
-                    e.preventDefault(); // 기본 클릭 동작 방지 (선택사항)
-                    this.showPicker();  // 달력 강제 오픈
-                });
+            // 비활성화 처리
+            const nameInput = document.querySelector(".nameInput");
+            const birthDateInput = document.querySelector(".birthDateInput");
+
+            if (nameInput) {
+                nameInput.setAttribute("readonly", true);
+                nameInput.style.pointerEvents = "none";
+            }
+
+            if (birthDateInput) {
+                birthDateInput.setAttribute("readonly", true);
+                birthDateInput.style.pointerEvents = "none";
             }
 
             document.getElementById("sample6_address").readOnly = true;
-            document.getElementById("sample6_detailAddress").disabled = true;
+            document.getElementById("sample6_detailAddress").readOnly = true;
+
+
+            // 유효성 검사
+            const form = document.querySelector("form");
+            form.addEventListener("submit", function (e) {
+
+
+                const form = document.querySelector("form");
+                form.addEventListener("submit", function (e) {
+
+                    const title = form.querySelector("input[name='title']").value.trim();
+                    const phone = form.querySelector("input[name='phone']").value.trim();
+                    const email = form.querySelector("input[name='email']").value.trim();
+                    const basicAddress = form.querySelector("input[name='basicAddress']").value.trim();
+                    const detailAddress = form.querySelector("input[name='detailAddress']").value;
+
+                    console.log(title);
+                    console.log(phone);
+                    console.log(email);
+                    console.log(basicAddress);
+                    console.log(detailAddress);
+
+
+                    // 상세주소가 공백만 있으면 빈 문자열로 처리
+                    const isDetailAddressEmpty = detailAddress.trim() === "";
+
+                    if (title.length == 0 || !title) {
+                        document.querySelector(".modalCheckWarningText").innerText = "";
+                        document.querySelector(".modalCheckWarningText").innerText = "이력서 제목을 입력해 주세요";
+                        bootstrap.Modal.getOrCreateInstance(document.querySelector('#checkWarningModal')).show();
+                        e.preventDefault(); // 폼 전송 막기
+                        return;
+                    }
+
+                    if (phone.length == 0 || !phone) {
+                        document.querySelector(".modalCheckWarningText").innerText = "연락처를 입력해 주세요";
+                        bootstrap.Modal.getOrCreateInstance(document.querySelector('#checkWarningModal')).show();
+                        e.preventDefault(); // 폼 전송 막기
+                        return;
+                    }
+
+                    if (email.length == 0 || !email) {
+                        document.querySelector(".modalCheckWarningText").innerText = "이메일을 입력해 주세요";
+                        bootstrap.Modal.getOrCreateInstance(document.querySelector('#checkWarningModal')).show();
+                        e.preventDefault(); // 폼 전송 막기
+                        return;
+                    }
+
+                    if (basicAddress.length == 0 || !basicAddress) {
+                        document.querySelector(".modalCheckWarningText").innerText = "주소를 입력해 주세요";
+                        bootstrap.Modal.getOrCreateInstance(document.querySelector('#checkWarningModal')).show();
+                        e.preventDefault(); // 폼 전송 막기
+                        return;
+                    }
+
+
+                    if (isDetailAddressEmpty.length == 0 || !isDetailAddressEmpty) {
+                        document.querySelector(".modalCheckWarningText").innerText = "주소를 입력해 주세요";
+                        bootstrap.Modal.getOrCreateInstance(document.querySelector('#checkWarningModal')).show();
+                        e.preventDefault(); // 폼 전송 막기
+                        return;
+                    }
+
+                })
+            });
+
 
         });
 
@@ -154,8 +353,28 @@
 
             <div class="col">
 
+                <!-- 페이지 어딘지 표시 -->
+                <!-- <div class="row mx-auto mb-1">
+                    <div class="col">
+                        <span class="font-0-8 page-category-gray">구직관리 > 이력서 관리 > 이력서 등록</span>
+                    </div>
+                </div> -->
+
+                <div class="row mx-auto mb-2">
+                    <div class="col">
+                        <span class="font-0-8 page-category-gray d-flex align-items-center gap-2">
+                            <span>구직관리</span>
+                            <span>&gt;</span>
+                            <span>이력서 관리</span>
+                            <span>&gt;</span>
+                            <i class="bi bi-pencil-square"></i><span>이력서 등록</span>
+                        </span>
+                    </div>
+                </div>
+
+
                 <!-- 이력서 등록 페이지 -->
-                <div class="row mx-auto mb-4">
+                <div class="row mx-auto mb-3">
                     <div class="col">
                         <span class="font-2 fw-bold">이력서 등록</span>
                     </div>
@@ -168,26 +387,31 @@
                         <div class="row">
                             <div class="col px-3">
 
-                                <!-- <div class="row border-bottom"> -->
-                                <div class="row">
+                                <div class="row border-bottom">
+                                <!-- <div class="row"> -->
                                     <div class="col">
 
-                                        <div class="row py-4 mb-3">
-                                            <div class="col-2">
+                                        <div class="row py-3 mb-3">
+                                            <div class="col">
                                             <!-- 제목 부분 가로축 중앙정렬 하려면 이거 주석 풀고 죄다 복붙하면 됨 -->
                                             <!-- <div class="col-2 d-flex align-items-center"> -->
-                                                <div class="row">
+                                                <div class="row mb-3">
                                                     <div class="col-auto pe-0 d-flex align-items-center">
                                                         <span class="red-font fw-bold me-2">*</span>
                                                     </div>
                                                     <div class="col px-0 d-flex align-items-center">
-                                                        <span class="fw-bold">제목</span>
+                                                        <span class="fw-bold table-font-color">제목</span>
+                                                    </div>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col">
+                                                        <input type="text" class="form-control rounded-0" name="title" placeholder="이력서의 제목을 입력해주세요">
+
                                                     </div>
                                                 </div>
                                             </div>
-                                            <div class="col d-grid">
-                                                <input type="text" class="form-control rounded-0" name="title" placeholder="이력서의 제목을 입력해주세요">
-                                            </div>
+                                            <!-- <div class="col d-grid">
+                                            </div> -->
                                         </div>
 
                                     </div>
@@ -198,125 +422,108 @@
 
                         <div class="row">
                             <div class="col px-3">
-                                <div class="row border-bottom">
+                                <div class="row">
                                     <div class="col">
-                                        <div class="row py-4">
-                                            <div class="col-2">
-                                                <div class="row">
+                                        <div class="row pt-3 pb-1 mt-3">
+
+                                            <div class="col-1">
+                                                <div class="row d-flex align-items-center justify-content-center">
                                                     <div class="col-auto pe-0 d-flex align-items-center">
                                                         <span class="red-font fw-bold me-2">*</span>
                                                     </div>
                                                     <div class="col px-0">
-                                                        <span class="fw-bold">이름</span>
+                                                        <span class="fw-bold table-font-color">이름</span>
                                                     </div>
                                                 </div>
                                             </div>
                                             <div class="col d-grid">
-                                                <input type="text" class="form-control rounded-0" name="name" placeholder="지원자의 이름을 입력해주세요" th:value="${majorData.name}">
+                                                <input type="text" class="form-control rounded-0 nameInput" name="name" placeholder="지원자의 이름을 입력해주세요" th:value="${majorData.name}">
                                             </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
 
-                        <div class="row">
-                            <div class="col px-3">
-                                <div class="row border-bottom">
-                                    <div class="col">
-                                        <div class="row py-4">
-                                            <div class="col-2">
+                                            <div class="col-1">
                                                 <div class="row d-flex justify-content-center align-items-center">
                                                     <div class="col-auto pe-0 d-flex align-items-center">
                                                         <span class="red-font fw-bold me-2 invisible">*</span>
                                                     </div>
                                                     <div class="col px-0">
-                                                        <span class="fw-bold">생년월일</span>
+                                                        <span class="fw-bold table-font-color ">생년월일</span>
                                                     </div>
                                                 </div>
                                             </div>
                                             <div class="col d-grid">
                                                 <input type="date" class="form-control rounded-0 birthDateInput" name="birth" placeholder="생일을 입력해주세요" th:value="${majorData.birth}">
                                             </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
 
-                        <div class="row">
-                            <div class="col px-3">
-                                <div class="row border-bottom">
-                                    <div class="col">
-                                        <div class="row py-4">
-                                            <div class="col-2">
+                                            <div class="col-1">
                                                 <div class="row d-flex justify-content-center align-items-center">
                                                     <div class="col-auto pe-0 d-flex align-items-center">
                                                         <span class="red-font fw-bold me-2 invisible">*</span>
                                                     </div>
                                                     <div class="col px-0">
-                                                        <span class="fw-bold">성별</span>
+                                                        <span class="fw-bold table-font-color">성별</span>
                                                     </div>
                                                 </div>
                                             </div>
                                             <div class="col d-flex align-items-center gap-4">
                                                 <label class="radio-wrapper d-flex align-items-center gap-1 me-1">
-                                                    <input type="radio" name="gender" value="M" th:checked="${majorData.gender == 'M'}" disabled>
+                                                    <input type="radio" name="gender" value="M" th:checked="${majorData.gender == 'M'}"
+                                                        onclick="return false;"
+                                                        onkeydown="return false;"
+                                                        onmousedown="return false;"
+                                                        tabindex="-1">
                                                     <span class="ms-2">남</span>
                                                 </label>
                                                 <label class="radio-wrapper d-flex align-items-center gap-1">
-                                                    <input type="radio" name="gender" value="F" th:checked="${majorData.gender == 'F'}" disabled>
+                                                    <input type="radio" name="gender" value="F" th:checked="${majorData.gender == 'F'}"
+                                                        onclick="return false;"
+                                                        onkeydown="return false;"
+                                                        onmousedown="return false;"
+                                                        tabindex="-1">
                                                     <span class="ms-2">여</span>
                                                 </label>
                                             </div>
+
                                         </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
 
+
                         <div class="row">
                             <div class="col px-3">
-                                <div class="row border-bottom">
+                                <div class="row">
                                     <div class="col">
-                                        <div class="row py-4">
-                                            <div class="col-2">
+                                        <div class="row py-1">
+
+                                            <div class="col-1">
                                                 <div class="row d-flex justify-content-center align-items-center">
                                                     <div class="col-auto pe-0 d-flex align-items-center">
                                                         <span class="red-font fw-bold me-2">*</span>
                                                     </div>
                                                     <div class="col px-0">
-                                                        <span class="fw-bold">연락처</span>
+                                                        <span class="fw-bold table-font-color">연락처</span>
                                                     </div>
                                                 </div>
                                             </div>
                                             <div class="col d-grid">
                                                 <input type="text" name="phone" class="form-control rounded-0" placeholder="연락처를 입력해주세요" th:value="${majorData.phone}">
                                             </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
 
-                        <div class="row">
-                            <div class="col px-3">
-                                <div class="row border-bottom">
-                                    <div class="col">
-                                        <div class="row py-4">
-                                            <div class="col-2">
+                                            <div class="col-1">
                                                 <div class="row">
                                                     <div class="col-auto pe-0 d-flex align-items-center">
                                                         <span class="red-font fw-bold me-2">*</span>
                                                     </div>
                                                     <div class="col px-0">
-                                                        <span class="fw-bold">이메일</span>
+                                                        <span class="fw-bold table-font-color">이메일</span>
                                                     </div>
                                                 </div>
                                             </div>
-                                            <div class="col d-grid">
+                                            <div class="col-7 d-grid">
                                                 <input type="text" name="email" class="form-control rounded-0" placeholder="이메일을 입력해주세요" th:value="${majorData.email + '@gmail.com'}">
                                             </div>
+
                                         </div>
                                     </div>
                                 </div>
@@ -324,17 +531,17 @@
                         </div>
 
                         <div class="row">
-                            <div class="col px-3">
-                                <div class="row border-bottom">
+                            <div class="col px-3 border-bottom">
+                                <div class="row">
                                     <div class="col">
-                                        <div class="row py-4">
-                                            <div class="col-2">
+                                        <div class="row py-3 pt-2 mb-3">
+                                            <div class="col-1">
                                                 <div class="row">
                                                     <div class="col-auto pe-0 d-flex align-items-center">
                                                         <span class="red-font fw-bold me-2">*</span>
                                                     </div>
                                                     <div class="col px-0">
-                                                        <span class="fw-bold">주소</span>
+                                                        <span class="fw-bold table-font-color">주소</span>
                                                     </div>
                                                 </div>
                                             </div>
@@ -365,14 +572,27 @@
                             <div class="col px-3">
                                 <div class="row">
                                     <div class="col">
-                                        <div class="row pt-4 pb-2">
+
+                                        <div class="row pt-3 mt-3">
+                                            <div class="col px-4">
+
+                                                <div class="row">
+                                                    <div class="col border bg-light p-3">
+                                                        <span class="font-0-9 table-font-color">※ 아래 학적 정보 항목은 학사 시스템의 공식 데이터를 기반으로 자동 입력되며, 사용자가 직접 수정할 수 없습니다.</span>
+                                                    </div>
+                                                </div>
+
+                                            </div>
+                                        </div>
+
+                                        <div class="row pt-3 pb-2 mt-3">
                                             <div class="col-2 d-flex align-items-center">
                                                 <div class="row">
                                                     <div class="col-auto pe-0 d-flex align-items-center">
                                                         <span class="red-font fw-bold me-2">*</span>
                                                     </div>
                                                     <div class="col px-0">
-                                                        <span class="fw-bold">주전공</span>
+                                                        <span class="fw-bold table-font-color">주전공</span>
                                                     </div>
                                                 </div>
                                             </div>
@@ -386,7 +606,7 @@
                                                         <span class="red-font fw-bold me-2 invisible">*</span>
                                                     </div>
                                                     <div class="col ps-0" th:if="${majorData.sub_major != 0}">
-                                                        <span class="fw-bold">부전공</span>
+                                                        <span class="fw-bold table-font-color">부전공</span>
                                                     </div>
                                                 </div>
                                             </div>
@@ -405,14 +625,14 @@
                             <div class="col px-3">
                                 <div class="row">
                                     <div class="col">
-                                        <div class="row ">
+                                        <div class="row">
                                             <div class="col-2 d-flex align-items-center">
                                                 <div class="row">
                                                     <div class="col-auto pe-0 d-flex align-items-center">
                                                         <span class="red-font fw-bold me-2">*</span>
                                                     </div>
                                                     <div class="col px-0">
-                                                        <span class="fw-bold">재학상태</span>
+                                                        <span class="fw-bold table-font-color">재학상태</span>
                                                     </div>
                                                 </div>
                                             </div>
@@ -429,7 +649,7 @@
                                                         <span class="red-font fw-bold me-2">*</span>
                                                     </div>
                                                     <div class="col ps-0" th:if="${majorData.sub_major != 0}">
-                                                        <span class="fw-bold">성적평점</span>
+                                                        <span class="fw-bold table-font-color">성적평점</span>
                                                     </div>
                                                 </div>
                                             </div>
@@ -445,17 +665,17 @@
 
 
                         <div class="row">
-                            <div class="col px-3">
-                                <div class="row border-bottom">
+                            <div class="col px-3 border-bottom">
+                                <div class="row">
                                     <div class="col">
-                                        <div class="row pt-2 pb-4">
+                                        <div class="row pt-2 pb-4 mb-3">
                                             <div class="col-2 d-flex align-items-center">
                                                 <div class="row">
                                                     <div class="col-auto pe-0 d-flex align-items-center">
                                                         <span class="red-font fw-bold me-2 invisible">*</span>
                                                     </div>
                                                     <div class="col px-0">
-                                                        <span class="fw-bold">입학일</span>
+                                                        <span class="fw-bold table-font-color">입학일</span>
                                                     </div>
                                                 </div>
                                             </div>
@@ -469,7 +689,7 @@
                                                         <span class="red-font fw-bold me-2 invisible">*</span>
                                                     </div>
                                                     <div class="col ps-0">
-                                                        <span class="fw-bold">졸업일</span>
+                                                        <span class="fw-bold table-font-color">졸업일</span>
                                                     </div>
                                                 </div>
                                             </div>
@@ -486,9 +706,9 @@
 
                         <div class="row">
                             <div class="col px-3">
-                                <div class="row border-bottom">
+                                <div class="row">
                                     <div class="col">
-                                        <div class="row py-4">
+                                        <div class="row py-3 pb-2 mt-3">
                                             <div class="col-2">
                                                 <div class="row">
                                                     <div class="col-auto pe-0 d-flex align-items-center">
@@ -510,9 +730,9 @@
 
                         <div class="row">
                             <div class="col px-3">
-                                <div class="row border-bottom">
+                                <div class="row">
                                     <div class="col">
-                                        <div class="row py-4">
+                                        <div class="row py-2">
                                             <div class="col-2">
                                                 <div class="row">
                                                     <div class="col-auto pe-0 d-flex align-items-center">
@@ -534,9 +754,9 @@
 
                         <div class="row">
                             <div class="col px-3">
-                                <div class="row border-bottom">
+                                <div class="row">
                                     <div class="col">
-                                        <div class="row py-4">
+                                        <div class="row py-2">
                                             <div class="col-2">
                                                 <div class="row">
                                                     <div class="col-auto pe-0 d-flex align-items-center">
@@ -558,9 +778,9 @@
 
                         <div class="row">
                             <div class="col px-3">
-                                <div class="row border-bottom">
+                                <div class="row">
                                     <div class="col">
-                                        <div class="row py-4">
+                                        <div class="row py-2">
                                             <div class="col-2">
                                                 <div class="row">
                                                     <div class="col-auto pe-0 d-flex align-items-center">
@@ -582,9 +802,9 @@
 
                         <div class="row">
                             <div class="col px-3">
-                                <div class="row border-bottom">
+                                <div class="row">
                                     <div class="col">
-                                        <div class="row py-4">
+                                        <div class="row py-2">
                                             <div class="col-2">
                                                 <div class="row">
                                                     <div class="col-auto pe-0 d-flex align-items-center">
@@ -606,9 +826,9 @@
 
                         <div class="row">
                             <div class="col px-3">
-                                <div class="row border-bottom">
+                                <div class="row">
                                     <div class="col">
-                                        <div class="row py-4">
+                                        <div class="row py-2">
                                             <div class="col-2">
                                                 <div class="row">
                                                     <div class="col-auto pe-0 d-flex align-items-center">
@@ -630,9 +850,9 @@
 
                         <div class="row">
                             <div class="col px-3">
-                                <div class="row border-bottom">
+                                <div class="row">
                                     <div class="col">
-                                        <div class="row py-4">
+                                        <div class="row py-2">
                                             <div class="col-2">
                                                 <div class="row">
                                                     <div class="col-auto pe-0 d-flex align-items-center">
@@ -654,9 +874,9 @@
 
                         <div class="row">
                             <div class="col px-3">
-                                <div class="row border-bottom">
+                                <div class="row">
                                     <div class="col">
-                                        <div class="row py-4">
+                                        <div class="row py-2">
                                             <div class="col-2">
                                                 <div class="row">
                                                     <div class="col-auto pe-0 d-flex align-items-center">
@@ -680,7 +900,7 @@
                             <div class="col px-3">
                                 <div class="row">
                                     <div class="col">
-                                        <div class="row py-4">
+                                        <div class="row py-2">
                                             <div class="col-2">
                                                 <div class="row">
                                                     <div class="col-auto pe-0 d-flex align-items-center">
@@ -702,9 +922,9 @@
 
 
 
-                        <div class="row mb-5">
-                            <div class="col text-end">
-                                <button class="btn btn-primary rounded-0">등록</button>
+                        <div class="row my-5 mt-3">
+                            <div class="col text-center">
+                                <button class="btn btn-primary rounded-0 px-4 py-2">등록</button>
                             </div>
                         </div>
 
@@ -724,6 +944,49 @@
         <!-- Footer -->
         <div th:replace="~{common/studentFooter::studentFooter}"></div>
     </div>
+
+
+
+    <!-- 모달 -->
+    <!-- 이력서 필수 작성 항목 유효성 검사 모달 -->
+    <div class="modal fade" id="checkWarningModal" tabindex="-1" aria-labelledby="staticBackdropLabel" data-bs-keyboard="false" aria-hidden="true" data-bs-backdrop="static">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-0">
+                <div class="modal-header d-none">
+                    <h1 class="modal-title fs-5" id="staticBackdropLabel">Modal title</h1>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body border-0 py-5 pb-4">
+                    <div class="row">
+                        <div class="col text-center">
+                            <div class="row">
+                                <div class="col text-center">
+                                    <i class="bi bi-x-circle centerModalBodyXIcon font-4-5"></i>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col text-center">
+                                    <span class=""></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row mt-3">
+                        <div class="col text-center">
+                            <span class="modalCheckWarningText"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <!-- <button type="button" class="btn btn-dark centerModalCheckProductOptionWarningBtn" onclick="checkProductOptionOk()">확인</button> -->
+                    <button type="button" class="btn border rounded-0" data-bs-dismiss="modal">확인</button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+
 
 
 

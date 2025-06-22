@@ -8,10 +8,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
+import com.choongang.univ.internship.isp.dto.InternshipExRelationDto;
 import com.choongang.univ.internship.seminar.dto.InternshipCategoryDto;
+import com.choongang.univ.internship.seminar.dto.InternshipSeminarDeleteDto;
 import com.choongang.univ.internship.seminar.dto.InternshipSeminarDto;
 import com.choongang.univ.internship.seminar.dto.InternshipSeminarTempDto;
 import com.choongang.univ.internship.seminar.dto.InternshipSeminarUpdateDto;
+import com.choongang.univ.internship.seminar.dto.SeminarReivewWithSeminarDto;
 import com.choongang.univ.internship.seminar.exrelation.mapper.SeminarSqlMapper;
 
 
@@ -56,5 +59,20 @@ public class SeminarExRelationServiceImpl {
 
     public InternshipSeminarDto selectById(int id){
         return seminarSqlMapper.selectById(id);
+    }
+    public InternshipExRelationDto selectByAgencyId(int agencyId){
+        return seminarSqlMapper.selectByAgencyId(agencyId);
+    } 
+    public void updateStatusToDelete(int seminarId){
+        seminarSqlMapper.updateStatusToDelete(seminarId);
+    }
+    public void addDeleteTable(InternshipSeminarDeleteDto internshipSeminarDeleteDto){
+        seminarSqlMapper.addDeleteTable(internshipSeminarDeleteDto);
+    }
+    public void cancelDelete(String seminarId){
+        seminarSqlMapper.cancelDelete(seminarId);
+    }
+    public List<SeminarReivewWithSeminarDto> findReviewListByAgencyId(int agencyId){
+        return seminarSqlMapper.findReviewListByAgencyId(agencyId);
     }
 }

@@ -16,7 +16,7 @@ public class JobRoomDto {
     private int facilityFee;
     private String description;
     private String roomFloor;
-    private String type;
+    private String type; // 지워야함
     private String area;
     private String hori;
     private String vert;

@@ -13,5 +13,20 @@ public interface JobReserveStudentInfoSqlMapper {
     // 학생 정보 조회
     public StudentDto getStudentInfoById(int id);
 
+    // 전체 예약 조회
     public List<JobReservationViewDto> getReservationInfo();
+
+    // 학생 예약 정보조회
+    public List<JobReservationViewDto> getReservationStudentInfo(int studentId);
+
+    // 학생 예약일 기반 정보 조회
+
+    // 학생 예약일 예약시간 기반 정보 조회
+
+    // 학과명 가져오기
+    public String getDepartmentNameById(int id);
+
+
+    public JobReservationViewDto getReservationInfoByParams(JobReservationViewDto param);
+
 }

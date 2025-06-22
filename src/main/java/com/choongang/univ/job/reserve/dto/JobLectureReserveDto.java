@@ -14,6 +14,7 @@ public class JobLectureReserveDto {
     private LocalDate reserveDate;
     private LocalTime reserveTime;
     private int humanCount;
+    private LocalDateTime cancelRequestDate;
     private LocalDateTime cancelDate;
     private String isCancel;
     private LocalDateTime registerDate;

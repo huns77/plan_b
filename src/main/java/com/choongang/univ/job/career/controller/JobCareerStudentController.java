@@ -36,35 +36,37 @@ public class JobCareerStudentController {
 
     @RequestMapping("resumeRegiserPage")
     public String resumeRegiserPage(
-        @ModelAttribute("studentLoginInfo") StudentDto studentLoginInfo,
+        HttpSession session,
         Model model
     ) {
-        if(studentLoginInfo == null) {
+        StudentDto studentDto = (StudentDto) session.getAttribute("studentLoginInfo");
+
+        if(studentDto == null) {
             // return "redirect:/portal/studentLoginPage";
             return "redirect:/portal/studentLoginPage?redirectUrl=/job/career/student/resumeRegiserPage";
         }
         // 로그인에서 학생 정보 받아와서 학생의 학적 정보 다 가져오기..
-        System.out.println("resumeRegiserPage studentLoginInfo " + studentLoginInfo);
+        // System.out.println("resumeRegiserPage studentLoginInfo " + studentDto);
 
         // 가져올거
         // 지원자 이름, 생년월일, 성별, 연락처, 이메일, 주소, 주전공, (있으면) 부전공, 재학상태 (여기는 한 테이블), 입학일 -> 이거는 그냥 세션 가져오면 됨... 부전공 없으면 0
         // 주전공, 부전공 이름 불러오면서 학생 정보도 또 불러옴...
-        Map<String,Object> majorData = jobCareerStudentService.findStudentMajorName(studentLoginInfo.getId());
+        Map<String,Object> majorData = jobCareerStudentService.findStudentMajorName(studentDto.getId());
         Date entranceDate = (Date) majorData.get("entrance_year");
         String entranceYear = entranceDate.toString().substring(0, 4) + "-03-01";
         majorData.put("entrance_year", entranceYear);
         model.addAttribute("majorData", majorData);
 
         // 재학상태가 grad면 졸업, enrolled면 재학 -> 이것도 졸업은 날짜 끌고 오려면 졸업 테이블 가야하네
-        if(studentLoginInfo.getStatus().equals("grad")) {
-            Map<String,Object> gradDate = jobCareerStudentService.findStudentGraduatedDate(studentLoginInfo.getId());
+        if(studentDto.getStatus().equals("grad")) {
+            Map<String,Object> gradDate = jobCareerStudentService.findStudentGraduatedDate(studentDto.getId());
             model.addAttribute("gradDate", gradDate.get("date"));
         } else {
             model.addAttribute("gradDate", "");
         }
 
         // 성적평점 (각각 다른 테이블)
-        Map<String,Object> gradeAvg =  jobCareerStudentService.findStudentGradeAVG(studentLoginInfo.getId());
+        Map<String,Object> gradeAvg =  jobCareerStudentService.findStudentGradeAVG(studentDto.getId());
         model.addAttribute("gradeAvg", gradeAvg.get("avg_grade"));
 
         return "job/career/student/resumeRegiserPage";
@@ -72,14 +74,26 @@ public class JobCareerStudentController {
 
     @RequestMapping("registerResumeProcess")
     public String registerResumeProcess(
-        @ModelAttribute("studentLoginInfo") StudentDto studentLoginInfo,
-        @ModelAttribute JobCareerResumeDto jobCareerResumeDto
+        HttpSession session,
+        @ModelAttribute JobCareerResumeDto jobCareerResumeDto,
+        @RequestParam("basicAddress") String basicAddress,
+        @RequestParam(value = "detailAddress", required = false) String detailAddress
     ) {
-        if(studentLoginInfo == null) {
-            return "redirect:/portal/studentLoginPage";
+        StudentDto studentDto = (StudentDto) session.getAttribute("studentLoginInfo");
+
+        if(studentDto == null) {
+            return "redirect:/portal/studentLoginPage?redirectUrl=/job/career/student/resumeRegiserPage";
         }
-        jobCareerResumeDto.setStudentId(studentLoginInfo.getId());
-        // System.out.println(studentLoginInfo);
+
+        // System.out.println(basicAddress);
+        // System.out.println("detailAddress " + detailAddress);
+
+        String fullAddress = jobCareerStudentService.mergeAddress(basicAddress, detailAddress);
+        // System.out.println("fullAddress " + fullAddress);
+
+        jobCareerResumeDto.setStudentId(studentDto.getId());
+        jobCareerResumeDto.setAddress(fullAddress);
+        System.out.println(jobCareerResumeDto);
         // 이력서 관리로
         jobCareerStudentService.registerResume(jobCareerResumeDto);
         return "redirect:/job/career/student/resumeListPage";
@@ -87,16 +101,18 @@ public class JobCareerStudentController {
 
     @RequestMapping("resumeListPage")
     public String resumeListPage(
-        @ModelAttribute("studentLoginInfo") StudentDto studentLoginInfo,
+        HttpSession session,
         Model model
     ) {
-        if(studentLoginInfo == null) {
-            return "redirect:/portal/studentLoginPage";
+        StudentDto studentDto = (StudentDto) session.getAttribute("studentLoginInfo");
+
+        if(studentDto == null) {
+            return "redirect:/portal/studentLoginPage?redirectUrl=/job/career/student/resumeListPage";
         }
 
-        // System.out.println("resumeListPage studentLoginInfo " + studentLoginInfo);
+        // System.out.println("resumeListPage studentDto " + studentDto);
         // 해당 학생의 이력서 목록 불러오기... 제목, 등록일, 최종수정일만 있으면 됨...
-        List<JobCareerResumeDto> jobCareerResumeDtoList = jobCareerStudentService.findResumeListByStudentId(studentLoginInfo.getId());
+        List<JobCareerResumeDto> jobCareerResumeDtoList = jobCareerStudentService.findResumeListByStudentId(studentDto.getId());
         model.addAttribute("jobCareerResumeDtoList", jobCareerResumeDtoList);
 
         // 날짜 포맷터 설정
@@ -144,9 +160,9 @@ public class JobCareerStudentController {
 
         model.addAttribute("applyCountList", applyCountList);
 
-        System.out.println(jobCareerResumeDtoList);
-        System.out.println(applyCountList);
-        System.out.println(model);
+        // System.out.println(jobCareerResumeDtoList);
+        // System.out.println(applyCountList);
+        // System.out.println(model);
 
         // System.out.println(jobCareerResumeDtoList);
         return "/job/career/student/resumeListPage";
@@ -154,13 +170,14 @@ public class JobCareerStudentController {
 
     @RequestMapping("resumeUpdatePage")
     public String resumeUpdatePage(
-        @ModelAttribute("studentLoginInfo") StudentDto studentLoginInfo,
         @RequestParam("resumeId") int resumeId,
         Model model,
         HttpSession session
     ) {
-        if(studentLoginInfo == null) {
-            return "redirect:/portal/studentLoginPage";
+        StudentDto studentDto = (StudentDto) session.getAttribute("studentLoginInfo");
+
+        if(studentDto == null) {
+            return "redirect:/portal/studentLoginPage?redirectUrl=/job/career/student/resumeUpdatePage";
         }
         // System.out.println("resumeUpdatePage studentLoginInfo " + studentLoginInfo);
         // System.out.println((StudentDto)session.getAttribute("studentLoginInfo"));
@@ -173,22 +190,22 @@ public class JobCareerStudentController {
         // 인적사항, 학적 가져올거
         // 지원자 이름, 생년월일, 성별, 연락처, 이메일, 주소, 주전공, (있으면) 부전공, 재학상태 (여기는 한 테이블), 입학일 -> 이거는 그냥 세션 가져오면 됨... 부전공 없으면 0
         // 주전공, 부전공 이름 불러오면서 학생 정보도 또 불러옴...
-        Map<String,Object> majorData = jobCareerStudentService.findStudentMajorName(studentLoginInfo.getId());
+        Map<String,Object> majorData = jobCareerStudentService.findStudentMajorName(studentDto.getId());
         Date entranceDate = (Date) majorData.get("entrance_year");
         String entranceYear = entranceDate.toString().substring(0, 4) + "-03-01";
         majorData.put("entrance_year", entranceYear);
         model.addAttribute("majorData", majorData);
 
         // 재학상태가 grad면 졸업, enrolled면 재학 -> 이것도 졸업은 날짜 끌고 오려면 졸업 테이블 가야하네
-        if(studentLoginInfo.getStatus().equals("grad")) {
-            Map<String,Object> gradDate = jobCareerStudentService.findStudentGraduatedDate(studentLoginInfo.getId());
+        if(studentDto.getStatus().equals("grad")) {
+            Map<String,Object> gradDate = jobCareerStudentService.findStudentGraduatedDate(studentDto.getId());
             model.addAttribute("gradDate", gradDate.get("date"));
         } else {
             model.addAttribute("gradDate", "");
         }
 
         // 성적평점
-        Map<String,Object> gradeAvg =  jobCareerStudentService.findStudentGradeAVG(studentLoginInfo.getId());
+        Map<String,Object> gradeAvg =  jobCareerStudentService.findStudentGradeAVG(studentDto.getId());
         // System.out.println("gradeAvg " + gradeAvg);
         // System.out.println("studentLoginInfo.getId() " + studentLoginInfo.getId());
         model.addAttribute("gradeAvg", gradeAvg.get("avg_grade"));
@@ -210,6 +227,18 @@ public class JobCareerStudentController {
         return "redirect:/job/career/student/resumeListPage";
     }
 
+
+    @RequestMapping("resumeDeleteProcess")
+    public String resumeDeleteProcess(
+        Model model,
+        @RequestParam("resumeId") int resumeId
+    ) {
+        // System.out.println(resumeId);
+        jobCareerStudentService.deleteResume(resumeId);
+        return "redirect:/job/career/student/resumeListPage";
+    }
+
+
     @RequestMapping("recruitmentListPage")
     public String recruitmentListPage(
         Model model
@@ -227,6 +256,8 @@ public class JobCareerStudentController {
         @RequestParam("companyId") int companyId
     ) {
         // 걍 회사 모든 정보 나오게 하면 됨..
+
+        // ??? 여기 걍 복붙해서 그런가 정보가 이상함...
         List<Map<String,Object>> recruitmentList = jobCareerStudentService.findAllRecruitment();
         // System.out.println(recruitmentList);
         model.addAttribute("recruitmentList", recruitmentList);
@@ -344,7 +375,7 @@ public class JobCareerStudentController {
     ) {
         StudentDto studentDto = (StudentDto)session.getAttribute("studentLoginInfo");
         if (studentDto == null) {
-            return "redirect:/portal/studentLoginPage"; // 로그인 페이지로 리디렉션
+            return "redirect:/portal/studentLoginPage?redirectUrl=/job/career/student/studentApplicationListPage"; // 로그인 페이지로 리디렉션
         }
         List<Map<String,Object>> applicationList = jobCareerStudentService.findApplicationByStudentId(studentDto.getId());
 
@@ -353,6 +384,9 @@ public class JobCareerStudentController {
 
         return "job/career/student/studentApplicationListPage";
     }
+
+
+
 
 
 }

@@ -18,6 +18,7 @@ import org.springframework.stereotype.Service;
 import com.choongang.univ.job.reserve.dto.JobBuildingDto;
 import com.choongang.univ.job.reserve.dto.JobLectureReserveDto;
 import com.choongang.univ.job.reserve.dto.JobRoomDto;
+import com.choongang.univ.job.reserve.dto.ReservationCheckDto;
 import com.choongang.univ.job.reserve.mapper.JobReserveSqlMapper;
 
 
@@ -27,58 +28,34 @@ public class JobReserveServiceImpl {
     @Autowired
     private JobReserveSqlMapper jobReserveSqlMapper;
 
-    public List<String> searchDate( int roomId  ,LocalDate date){
-          // 임시로 둔 방번호 나중에 받아오기 roomId로 수정
-
+    public List<String> searchDate(int roomId, LocalDate date) {
+        
+        // 🔸 특정 강의실, 특정 날짜에 이미 예약된 시간 목록을 DB에서 조회
         List<LocalTime> reserveTimes = jobReserveSqlMapper.getReservedTimes(roomId, date);
 
-        // 전체 가능한 시간 목록 (예시: 9:00 ~ 18:00까지 매 시간 단위로 예약 가능)
+        // 🔸 기준이 되는 "전체 예약 가능 시간 목록" 생성 (09:00 ~ 18:00)
         List<LocalTime> allTimes = new ArrayList<>();
         for (int hour = 9; hour <= 18; hour++) {
-            allTimes.add(LocalTime.of(hour, 0));
+            allTimes.add(LocalTime.of(hour, 0));  // 09:00, 10:00, ..., 18:00
         }
 
-        
-        // 결과 구분
+        // 🔸 예약된 시간만 저장할 리스트
         List<String> reservedOnly = new ArrayList<>();
 
-
+        // 🔸 시간 포맷터 (→ "HH:mm" 형식으로 프론트에 전달)
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("HH:mm");
 
+        // 🔸 예약된 시간만 필터링
         for (LocalTime time : allTimes) {
             if (reserveTimes.contains(time)) {
-                reservedOnly.add(time.format(formatter));  // ← 여기서 String으로 변환
+                reservedOnly.add(time.format(formatter));  // 예: "13:00"
             }
         }
 
+        // 🔸 예약된 시간 목록 반환
         return reservedOnly;
     }
 
-        // public void insertBatch(List<Map<String, Object>> list) {
-        //     for (Map<String, Object> a : list) {
-        //         LocalDate date = null;
-        //         LocalTime time = null;
-
-        //         for (Map.Entry<String, Object> entry : a.entrySet()) {
-        //             String key = entry.getKey();
-        //             Object value = entry.getValue();
-
-        //             if ("date".equals(key)) {
-        //                 date = LocalDate.parse((String) value);
-        //             } else if ("time".equals(key)) {
-        //                 time = LocalTime.parse((String) value);
-        //             }
-        //         }
-
-        //         // date, time 둘 다 null이 아닐 때만 DB 저장
-        //         if (date != null && time != null) {
-        //             jobReserveSqlMapper.testRecord(date, time); // reserve에 예약해야함 
-        //         } else {
-        //             // 로그 찍거나 에러 던질 수도 있음
-        //             System.err.println("date 또는 time 누락: " + a);
-        //         }
-        //     }
-        // }
     public void insertBatch(List<JobLectureReserveDto> list) {
     for (JobLectureReserveDto dto : list) {
         if (dto.getReserveDate() != null && dto.getReserveTime() != null) {
@@ -109,5 +86,8 @@ public class JobReserveServiceImpl {
         return jobReserveSqlMapper.getImgLink(roomId);
     }
   
+    public boolean hasUserReservation(ReservationCheckDto dto) {
+    return jobReserveSqlMapper.countReservationByUser(dto) > 0;
+}
 
 }

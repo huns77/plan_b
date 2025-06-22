@@ -9,10 +9,13 @@ import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
+
+import com.choongang.univ.internship.isp.dto.InternshipExRelationDto;
 import com.choongang.univ.internship.seminar.dto.InternshipSeminarApplicationDto;
 import com.choongang.univ.internship.seminar.dto.InternshipSeminarDto;
 import com.choongang.univ.internship.seminar.dto.InternshipSeminarReviewDto;
 import com.choongang.univ.internship.seminar.student.mapper.SeminarStudentSqlMapper;
+import com.choongang.univ.portal.dto.ExRelationDto;
 
 @Service
 public class SeminarListStudentService {
@@ -44,9 +47,9 @@ public class SeminarListStudentService {
             if (now.isBefore(start)) {
                 status = now.isBefore(recruitEnd) ? "접수중" : "접수마감";
             } else if (now.isBefore(end)) {
-                status = "세미나 진행중";
+                status = "진행중";
             } else {
-                status = "종료된 세미나";
+                status = "종료됨";
             }
 
             row.put("status", status);
@@ -81,5 +84,15 @@ public class SeminarListStudentService {
     }
     public void addReivewStudent(InternshipSeminarReviewDto internshipSeminarReviewDto){
         seminarStudentSqlMapper.addReivewStudent(internshipSeminarReviewDto);
+    }
+    public List<Map<String,Object>> selectSeminarListWithFilter(int offset, int limit, String category, String keyword, String status){
+        return seminarStudentSqlMapper.selectSeminarListWithFilter(offset, limit, category, keyword, status);
+    }
+    public int countSeminarListWithFilter(String category, String keyword, String status){
+        return seminarStudentSqlMapper.countSeminarListWithFilter(category, keyword, status);
+    }
+
+    public List<Map<String,Object>> findSeminarHistory(int id){
+        return seminarStudentSqlMapper.findSeminarHistory(id);
     }
 }

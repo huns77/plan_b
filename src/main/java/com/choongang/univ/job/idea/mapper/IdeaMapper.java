@@ -44,11 +44,13 @@ public interface IdeaMapper {
 
     // 댓글 삭제 - 본인 경우 가능
     public void deleteIdeaComment(int commentId);
-
-    public List<IdeaDto> selectPopularIdeaTop3();
+    // 조회수 인기많은순
+    public List<IdeaDto> selectPopularIdeas();
+    // 시작날짜가 오늘보다 위에있는거 오픈예정
     public List<IdeaDto> selectUpcomingIdeas();
     // 화면에 진행준 아이디어 출력하기
     public List<IdeaDto> selectActiveIdeas();
+
     public List<AdminNoticeDto> selectRecentNoticeList();
 
 

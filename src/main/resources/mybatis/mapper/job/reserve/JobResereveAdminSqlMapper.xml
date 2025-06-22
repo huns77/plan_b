@@ -66,36 +66,38 @@
     </select>
     <select id="getRoomsByBuildingMapper">
         SELECT * FROM job_room jr
-        WHERE jr.building_id=#{buildingId}        
+        WHERE jr.building_id=#{buildingId} 
+        AND jr.is_deleted = 'N'       
         ORDER BY jr.id ASC        
-    </select>
+        </select>
     <select id="selectRoomWithBuilding" resultType="map">
         SELECT 
             jr.*, 
             jb.name AS buildingName,
             CASE jr.status
-            WHEN '1' THEN '일반강의실'
-            WHEN '2' THEN '세미나실'
-            WHEN '3' THEN '실습실'
-            ELSE '기타'
+                WHEN '1' THEN '일반강의실'
+                WHEN '2' THEN '세미나실'
+                WHEN '3' THEN '실습실'
+                ELSE '기타'
             END AS statusName
         FROM job_room jr
         INNER JOIN job_building jb ON jr.building_id = jb.id
-            <where>
-                <if test="collegeId != null and collegeId != ''">
+        <where>
+            jr.is_deleted = 'N' 
+            <if test="collegeId != null and collegeId != ''">
                 AND jb.college_id = #{collegeId}
-                </if>
-                <if test="buildingId != null and buildingId != ''">
+            </if>
+            <if test="buildingId != null and buildingId != ''">
                 AND jr.building_id = #{buildingId}
-                </if>
-                <if test="roomId != null and roomId != ''">
+            </if>
+            <if test="roomId != null and roomId != ''">
                 AND jr.id = #{roomId}
-                </if>
-                <if test="status != null and status != ''">
+            </if>
+            <if test="status != null and status != ''">
                 AND jr.status = #{status}
-                </if>
-            </where>
-    ORDER BY jr.id DESC
+            </if>
+        </where>
+        ORDER BY jr.id DESC
     </select>
     <select id="roomListAndBuildingName" resultType="map">
         SELECT 
@@ -109,11 +111,13 @@
             END AS statusName
         FROM job_room jr
         INNER JOIN job_building jb ON jr.building_id = jb.id  
+        WHERE jr.is_deleted = 'N'
         ORDER BY jr.id DESC
     </select>
     <select id="getRoomDto">
         SELECT * FROM job_room jr
         WHERE jr.id = #{id}
+        AND jr.is_deleted = 'N'
     </select>
     <select id="getCollegeId">
         SELECT jb.college_id FROM job_building jb
@@ -142,10 +146,65 @@
     </select>
     <update id="cancelReservation">
     UPDATE job_lecture_reserve
-    SET is_cancel = 'Y',
-        cancel_date = NOW()
+    SET is_cancel = 'R',
+        cancel_request_date = NOW()
     WHERE id = #{id}
     </update>    
+    <update id="cancelReservationGrant">
+    UPDATE job_lecture_reserve
+    SET is_cancel = 'Y',
+        cancel_date = NOW()
+    WHERE id = #{id}    
+    </update>
+    <!-- room 상태 변경 -->
+    <update id="softDeleteRoom">
+        UPDATE job_room
+        SET is_deleted = 'Y'
+        WHERE id = #{roomId}
+    </update>
 
+    <!-- 해당 강의실의 예약 자동 취소 -->
+    <update id="cancelReservationsByRoomId">
+    UPDATE job_lecture_reserve
+    SET is_cancel = 'Y',
+        cancel_date = NOW()
+    WHERE room_id = #{roomId}
+        AND is_cancel = 'N'
+        AND reserve_date >= CURDATE()
+    </update> 
+    <select id="getRoomFullList" resultType="com.choongang.univ.job.reserve.dto.JobRoomFullDto">
+        SELECT 
+            jr.id,
+            jr.name,
+            jr.capacity,
+            jr.img_link AS imgLink,
+            CASE jr.status
+                WHEN 1 THEN '일반강의실'
+                WHEN 2 THEN '세미나실'
+                WHEN 3 THEN '실습실'
+                ELSE '기타'
+            END AS status,
+            jr.facility_fee AS facilityFee,
+            jr.description,
+            jr.room_floor AS roomFloor,            
+            jr.area,
+            jr.hori,
+            jr.vert,
+            jr.height,
+            jr.note,
+            jr.created_at AS createdAt,
+            
+            jb.id AS buildingId,
+            jb.name AS buildingName,
+            jb.address AS buildingAddress,
 
+            jc.id AS collegeId,
+            jc.name AS collegeName
+
+        FROM job_room jr
+        JOIN job_building jb ON jr.building_id = jb.id
+        JOIN job_college jc ON jb.college_id = jc.id
+        WHERE jr.is_deleted = 'N'  
+        ORDER BY jr.id DESC
+    </select>
 </mapper>
