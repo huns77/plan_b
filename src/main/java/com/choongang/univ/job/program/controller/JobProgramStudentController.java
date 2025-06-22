@@ -210,13 +210,22 @@ public class JobProgramStudentController {
 
     @PostMapping("saveReview")
     public String saveReview(@ModelAttribute JobProgramReviewDto jobProgramReviewDto, HttpSession session) {
-        int studentId = (int) session.getAttribute("studentId");
-        jobProgramReviewDto.setStudentId(studentId);
+        
+        // 세션에서 studentLoginInfo 객체를 꺼냄
+        StudentDto loginUser = (StudentDto) session.getAttribute("studentLoginInfo");
+
+        if (loginUser == null) {
+            return "redirect:/portal/studentLoginPage";
+        }
+
+        // studentId 설정
+        jobProgramReviewDto.setStudentId(loginUser.getId());
         jobProgramReviewDto.setIsVisible("Y");
 
         jobProgramStudentService.saveReview(jobProgramReviewDto);
 
-        return "redirect:/job/program/student/showStudentMyApplicationList";
+        return "redirect:/job/program/student/showStudentMyApplicationList?reviewSaved=true";
     }
+
 
 }
