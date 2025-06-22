@@ -168,14 +168,25 @@ public class RestEduStudentController {
     public void submitExam(
         @RequestBody List<LeAnswerSubmissionDto> answerList
     ) {
-
         leEduStudentService.insertExamAnswer(answerList);
     }
 
+    // 분반 시험 상태 확인
+    @RequestMapping("lectureExamStatus")
+    public Map<String, Object> lectureExamStatus(
+        @RequestParam("examId") int examId,
+        @RequestParam("studentId") int studentId
+    ) {
+        return leEduStudentService.getExamStatus(examId, studentId);
+    }
+
+
     // 시험 id로 해당 분반 강의 정보 가져오기
     @RequestMapping("getEnrollmentDataByExamId")
-    public LeEnrollmentDto getEnrollmentDataByExamId(@RequestParam("examId") int examId) {
-        return leEduStudentService.getEnrollmentDataByExamId(examId);
+    public LeEnrollmentDto getEnrollmentDataByExamId(
+        @RequestParam("examId") int examId,
+        @RequestParam("studentId") int studentId) {
+        return leEduStudentService.getEnrollmentDataByExamId(examId, studentId);
     }   
 
     // 과제 목록들
@@ -196,10 +207,21 @@ public class RestEduStudentController {
         leEduStudentService.insertAssignmentAnswer(leAssignmentSubmissionDto);
     }
 
+    // 분반 과제 상태 확인
+    @RequestMapping("lectureAssignmentStatus")
+    public Map<String, Object> lectureAssignmentStatus(
+        @RequestParam("assignmentId") int assignmentId,
+        @RequestParam("studentId") int studentId
+    ) {
+        return leEduStudentService.getAssignmentStatus(studentId, assignmentId);
+    }
+
     // 과제 id로 해당 분반 강의 정보 가져오기
     @RequestMapping("getEnrollmentDataByAssignmentId")
-    public LeEnrollmentDto getEnrollmentDataByAssignmentId(@RequestParam("assignmentId") int assignmentId) {
-        return leEduStudentService.getEnrollmentDataByAssignmentId(assignmentId);
+    public LeEnrollmentDto getEnrollmentDataByAssignmentId(
+        @RequestParam("assignmentId") int assignmentId,
+        @RequestParam("studentId") int studentId) {
+        return leEduStudentService.getEnrollmentDataByAssignmentId(assignmentId, studentId);
     }   
     
 
