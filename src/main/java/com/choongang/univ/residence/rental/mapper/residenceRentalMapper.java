@@ -1,4 +1,5 @@
 package com.choongang.univ.residence.rental.mapper;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import org.apache.ibatis.annotations.Mapper;
@@ -6,11 +7,13 @@ import org.apache.ibatis.annotations.Param;
 import com.choongang.univ.portal.dto.StudentDto;
 import com.choongang.univ.residence.main.dto.ResidenceRoomDto;
 import com.choongang.univ.residence.main.dto.ResidenceStudentDto;
+import com.choongang.univ.residence.rental.dto.rentalApplyDTO;
 import com.choongang.univ.residence.rental.dto.residenceDamagedItemDTO;
 import com.choongang.univ.residence.rental.dto.residenceRentalItemCategoryDTO;
 import com.choongang.univ.residence.rental.dto.residenceRentalItemDTO;
 import com.choongang.univ.residence.rental.dto.residenceRentalItemDetailedCategoryDTO;
 import com.choongang.univ.residence.rental.dto.residenceRentalItemImageDTO;
+import com.choongang.univ.residence.rental.dto.residenceReturnRentalItemDto;
 
 @Mapper
 public interface residenceRentalMapper {
@@ -43,6 +46,11 @@ public interface residenceRentalMapper {
     // 대여중 몇개?
     public int countInUseRentalItemByStudentId(int id);
     public int countAllRentalItemByStudentId(int id);
+
+    // 언제 마지막 대여?
+    public rentalApplyDTO findLastRentalAtByItemId(int itemId);
+    // 반납은 그럼?
+    public residenceReturnRentalItemDto findLastReturnAtByApplyId(int applyId);
 
     // 물품 목록 전체 불러오기
     public List<residenceRentalItemDTO> showAllItemList();
@@ -130,8 +138,8 @@ public interface residenceRentalMapper {
     public ResidenceRoomDto findRoomDtoByStudentId(int id);
 
     //즐찾 가져오기
-    public List<residenceRentalItemDTO> findMyBookmarkItemByStIdLimit(int studentId);  // 4개만
-    public List<residenceRentalItemDTO> findMyBookmarkItemByStId(int studentId);  // 전부
+    public List<Map<String, Object>> findMyBookmarkItemByStIdLimit(int studentId);  // 4개만
+    public List<Map<String, Object>> findMyBookmarkItemByStId(int studentId);  // 전부
 
     public void updateStatusToApplyReturnByApplyId(int id);
 

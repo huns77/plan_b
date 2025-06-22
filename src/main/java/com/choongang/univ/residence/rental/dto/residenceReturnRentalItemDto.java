@@ -1,10 +1,12 @@
 package com.choongang.univ.residence.rental.dto;
-import lombok.Data;
+
 import java.time.LocalDateTime;
 
+import lombok.Data;
+
 @Data
-public class residenceRentalDTO {
+public class residenceReturnRentalItemDto {
     private int id;
-    private int rentalApplyId;
+    private int applyId;
     private LocalDateTime createdAt;
 }

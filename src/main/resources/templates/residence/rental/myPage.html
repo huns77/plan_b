@@ -9,9 +9,24 @@
 
     <title>residenceRentalMyPage</title>
     <style>
+        #myRentalBoxTableWrapper td:nth-child(2),
+        #myRentalBoxTableWrapper th:nth-child(2) {
+            max-width: 300px; /* ✅ 너비 제한: 글자 9~10자 기준 */
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        #myRentalBoxTableWrapper tbody tr {
+            height: 76px; /* ✅ 원하는 높이로 조절 (보통 56~72px이 적당함) */
+        }
+
+        #myRentalBoxTableWrapper th,
+        #myRentalBoxTableWrapper td {
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        }
         /* 표 테두리 없애기 */
-        /* 기존 표 스타일 제거하고 아래로 교체 */
-        /* 표 감싸는 박스에 마진 주기 (my-3 대체) */
         #myRentalBoxTableWrapper {
             width: 95%;
             max-width: 1440px;
@@ -22,6 +37,7 @@
 
         /* 테이블 전체 스타일 */
         #myRentalBoxTableWrapper table {
+            table-layout: fixed; /* ✅ 열 너비 고정 */
             width: 100%; /* wrapper 기준으로 꽉 차게 */
             border-collapse: collapse;
             background: white;
@@ -48,6 +64,9 @@
         #myRentalBoxTableWrapper td:nth-child(2),
         #myRentalBoxTableWrapper th:nth-child(2) {
             text-align: left;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         /*버튼*/
@@ -56,9 +75,23 @@
             height: 32px; /* 고정 높이 */
             font-size: 0.85rem;
             padding: 0; /* 내부 여백 제거 */
-            border-radius: 1 !important; /* 모서리 각지게 */
+            border-radius: 0 !important; /* 모서리 각지게 */
             white-space: nowrap; /* 줄바꿈 방지 */
         }
+        .btn {
+            border-radius: 0rem; /* Bootstrap 기본값 */
+        }
+        .btn-sm {
+            border-radius: 0rem;
+        }
+        .btn-outline-dark {
+            border-radius: 0rem;
+            border: none;
+        }
+        .btn-dark {
+            border-radius: 0rem;
+        }
+        
         .btn-navy {
             background-color: #002f6c !important;  /* 진한 남색 */
             color: white !important;
@@ -126,62 +159,56 @@
         }
         #bookmarkToggle {
             font-size: 40px;
-            color: white;
-            filter: drop-shadow(0 0 3px white); /* 빛나는 효과 */
+            color: #ffffff; /*하얗게 서리가 낀 듯한 맑은 실버 느낌*/
+            filter: drop-shadow(0 0 3px rgb(198, 226, 255)); /* 빛나는 효과 푸른 하늘 느낌 섞인 은은한 실버*/
         }
 
         /*즐겨찾기 카드*/
+        
         #itemBox {
             width: 95%;
             max-width: 1440px;
             margin: 0 auto;
             display: flex;
-            flex-wrap: nowrap; /* 한 줄에 무조건 4개만, 넘치면 스크롤 or 잘림 */
-            overflow-x: hidden; /* 넘치는 건 숨김 (자르는 효과) */
-            gap: 16px; /* 카드 사이 간격 */
+            flex-wrap: wrap; /* ✅ nowrap → wrap */
+            justify-content: flex-start; /* 카드들이 좌측 정렬되도록 */
+            border-radius: 0%;
+            gap: 20px;
         }
 
         /* 카드 고정 크기 */
         #itemBox > .itemBoxWrapper {
-            flex: 0 0 calc((100% - 3 * 16px) / 4); /* gap 16px이 3번 있으니 빼주고 4등분 */
-            box-sizing: border-box;
+            width: calc((100% - 3 * 20px) / 4); /* gap이 20px이라면 이 값 맞춰야 함 */
+            flex-shrink: 0; /* ✅ 줄어들지 않게 */
         }
 
+
         #itemBox > .itemBoxWrapper .card {
-            border-radius: 6px; /* 둥근 정도 줄임 (기존 10~15보다 작게) */
-            box-shadow: 0 2px 6px rgba(0,0,0,0.12); /* 적당한 그림자 */
+            height: 360px; /* 또는 380px, 원하는 높이 */
+            border-radius: 0px; /* 둥근 정도 줄임 (기존 10~15보다 작게) */
+            box-shadow: 0 2px 6px rgba(0.5,0.5,0.5,0.12); /* 적당한 그림자 */
             transition: transform 0.2s ease, box-shadow 0.2s ease;
             cursor: pointer;
             height: 100%;
             display: flex;
             flex-direction: column;
+            max-width: 100%;  /* ✅ 안 넘치게 */
+            min-width: 0;     /* ✅ flex 아이템 줄어들 수 있게 */
         }
 
         #itemBox > .itemBoxWrapper .card:hover {
             transform: translateY(-4px);
-            box-shadow: 0 8px 20px rgba(0,0,0,0.16);
+            box-shadow: 0 5px 20px rgba(0.5,0.5,0.5,0.16);
         }
 
-        /* 이미지 높이 고정, 가로폭 100% */
-        #itemBox > .itemBoxWrapper .card .card-img-top {
-            height: 200px;
-            object-fit: cover;
-            border-radius: 6px 6px 0 0; /* 윗부분만 둥글게 */
-        }
+
         /* 이미지 영역 */
         #itemBox > .itemBoxWrapper .card .position-relative {
             height: 200px; /* 이미지 영역 고정 */
             overflow: hidden;
-            border-radius: 6px 6px 0 0;
+            border-radius: 2px 2px 0 0;
+            flex-shrink: 0;           /* ✅ 카드 레이아웃 고정 */
         }
-
-        /* 이미지: 카드 영역 꽉 채우고 잘림 허용 */
-        #itemBox > .itemBoxWrapper .card img.card-img-top {
-            width: 100%;
-            height: 100%;
-            object-fit: cover; /* 잘려도 됨 */
-        }
-
 
         /* 카드 본문도 flex로 꽉차게 */
         #itemBox > .itemBoxWrapper .card-body {
@@ -196,33 +223,247 @@
             text-overflow: ellipsis;
             font-weight: 600;
         }
+
+        /*줄간격 통일*/
+        .equal-line-spacing > div {
+        margin-bottom: 8px; /* 원하는 줄간격으로 통일 */
+        }
+        .equal-line-spacing h5 {
+        margin: 0; /* 기본 마진 제거 */
+        font-size: 1.3em;
+        }
+        /* 이미지 자체 크기 고정 + 잘려도 OK */
+        #itemBox > .itemBoxWrapper .card img.card-img-top {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            display: block;
+        }
+
     </style>
-    <script>
+</head>
+<body>
+<!--jj-->
+<div class="container-fluid d-flex flex-column min-vh-100" style="width: 1440px; margin: 0 auto;">
+
+    <!-- Topbar -->
+        <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
+
+    <!-- Body -->
+    <div class="row">
+        <div class="col px-0">
+            <div class="row gx-0 flex-grow-1">
+                <!-- Sidebar --> 
+                <div class="col-auto">
+                    <div th:replace="~{residence/common/studentSidebar :: studentSidebar}"></div>
+                </div>
+
+                <!-- Main Content -->
+                <div class="col">
+                    <div class="row">
+                        <div class="col">
+                            <div class="row p-5" style="background-color: black; color: white; width: 95%; max-width: 1440px; margin: 0 auto;">
+                                <div id="myInfoBox">
+                                    <!--마이페이지 정보 템플릿-->
+                                </div>
+                            </div>
+                            <div id="myRentalBoxTableWrapper" class="px-0">
+                                <table class="table align-middle text-center">
+                                    <colgroup>
+                                        <col style="width: 190px;">
+                                        <col style="width: 390px;">
+                                        <col style="width: 119.18px;">
+                                        <col style="width: 129.18px;">
+                                        <col style="width: 200px;">
+                                        <col style="width: 150px;">
+                                    </colgroup>
+                                    <thead>
+                                        <tr>
+                                            <th colspan="10">
+                                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                                    <div class="fs-5">나의 물품 대여</div>
+                                                    <div id="paginationContainer"></div>
+                                                </div>
+                                            </th>
+                                        </tr>
+                                        <tr>
+                                        <th class="text-start" style="width: 191.41px;">대여신청</th>
+                                        <th>물품명</th>
+                                        <th>이용시간</th>
+                                        <th>포인트</th>
+                                        <th>상태</th>
+                                        <th>관리</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody  id="myRentalBox">
+                                        <!-- 여기에 template를 이용해 tr.itemListWrapper를 동적으로 추가 -->
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="row my-3 px-5">
+                                <div class="col-auto fw-bold fs-5 px-0">즐겨찾기</div>
+                                <div class="col-10"></div>
+                                <div class="col-auto ps-4 pe-0">
+                                    <a href="/residence/student/rental/myBookmark" style="text-decoration: none; color: rgb(82, 82, 82); font-size: 1.1em;">
+                                        더보기<i class="bi bi-chevron-right text-secondary" ></i>
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="my-3 d-flex justify-content-center">
+                                <hr style="border: 1px solid black; opacity: 1; width: 95%; max-width: 1440px; margin: 0 auto;">
+                            </div>
+                            <div class="row mb-3">
+                                <div id="itemBox">
+                                    <!--즐찾 정보 템플릿-->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Footer -->
+        <div th:replace="~{common/studentFooter::studentFooter}"></div>
+</div>
+<!--템플릿-->
+<div id="myInfotemplete" class="d-none">
+    <div class="row myInfoWrapper fw-bold">
+        <div class="col"> 
+            <div class="row text-secondary">대여 내역</div>
+            <div class="row">
+                <div class="col-auto rentalApply px-0"></div>
+            </div>
+        </div>
+        <div class="col d-flex justify-content-center">
+            <div style="width: 1px; background-color: #ccc; height: 100%;"></div>
+        </div>
+        <div class="col"> 
+            <div class="row text-secondary">대여 중</div>
+            <div class="row">
+                <div class="col-auto rentalCount px-0"></div>
+            </div>
+        </div>
+        <div class="col d-flex justify-content-center">
+            <div style="width: 1px; background-color: #ccc; height: 100%;"></div>
+        </div>
+        <div class="col"> <!--포인트-->
+            <div class="row text-secondary">내 포인트</div>
+            <div class="row">
+                <div class="col-auto myPoint px-0" style="font-size: xx-large;"></div>
+            </div>
+        </div>
+    </div>
+</div>
+<!--즐찾 아이템 템플릿-->
+<div id="itemBoxTemplete" class="d-none">
+  <div class="col itemBoxWrapper">
+    <div class="card h-100 border-0 text-center d-flex flex-column shadow-sm card-hover-effect" data-id="">
+      <div class="position-relative">
+        <img src="" class="card-img-top" alt="상품 이미지">
+        <button class="position-absolute border-0 shadow-sm like-btn" style="top: 10px; right: 10px;">
+          <i id="bookmarkToggle" class="bi bi-bookmark-fill"></i>
+        </button>
+      </div>
+      <div class="card-body d-flex flex-column justify-content-between ">
+        <!-- 카테고리-->
+        <div class="d-flex justify-content-between mb-2 equal-line-spacing" style="font-size: 0.9em;">
+            <div>
+            <span class="pe-0 bigCate text-secondary"></span><i class="bi bi-chevron-right" ></i>
+            <span class="ps-0 detailCate"></span>
+            </div>
+        </div>
+
+        <!-- 물품명 + 수량 -->
+        <div class="d-flex justify-content-between align-items-center equal-line-spacing">
+            <h5 class="itemName text-start mb-3 m-0 text-dark" style="font-size: 1.25em;"></h5>
+        </div>
+        <div class="d-flex justify-content-between equal-line-spacing" style="font-size: 0.9em;">
+            <div  class=" text-start m-0 text-muted">
+                <i class="bi bi-stopwatch px-0"></i>
+                <span class="limitHours px-0">
+            </div >
+            <div  class="text-center m-0 text-muted">
+                <i class="bi bi-database-fill px-0"></i>
+                <span class="point px-0"></span>
+            </div >
+            <div  class="text-end m-0">
+                <i class="bi bi-inbox-fill text-muted"></i>
+                <span class="availableQ px-0"></span>
+            </div >
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<!--대여목록 표 템플릿-->
+<template id="itemTemplete">
+    <tr class="itemListWrapper clickable-row" data-id="">
+        <td class="rentalTime text-start"></td>
+        <td>
+            <div class="d-flex align-items-center gap-2">
+                <img class="imgLink" src="" alt="물품 이미지" style="width: 56px; height: 56px; flex-shrink: 0; display: block; object-fit: cover; border-radius: 2px;">
+                <div class="itemName ellipsis-text"></div>
+            </div>
+        </td>
+        <td class="timeLimit"></td>
+        <td class="point"></td>
+        <td>
+            <div class="row"><div class="ststus"></div></div>
+            <div class="row"><div class="manage"></div></div>
+        </td>
+        <td class="updateStatusButton"></td>
+    </tr>
+</template>
+
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
+        crossorigin="anonymous"></script>
+</body>
+<script>
+        let itemsPerPage = 5; // 페이지당 항목 수
+        let currentPage = 1;     // 현재 페이지
+        let allRentalItems = []; // 서버에서 받은 모든 데이터 저장용
+
         window.addEventListener("DOMContentLoaded", ()=>{
             renderMyInfo();
             renderBookmarkItemCard();
-            renderResiStuRentalTable();
+            renderResiStuRentalTable(1);  // 첫 페이지 렌더링
         })
 
-        function renderResiStuRentalTable(){
+        function renderResiStuRentalTable(page = 1){
+            currentPage = page; // 현재 페이지 업데이트
+
             fetch(`/api/residence/student/rental/resiStuRentalTable`)
                 .then(response => response.json())
                 .then(json => {
+                    allRentalItems = json;  // 전체 데이터를 저장
+
                     const myRentalBox = document.getElementById("myRentalBox");
                     myRentalBox.innerHTML = "";
                     
                     if (json.length === 0) {
                         myRentalBox.innerHTML = `
                             <tr>
-                                <td class="text-center" colspan="7">대여 중인 물품이 없습니다.</td>
+                                <td class="text-center" colspan="6">대여 중인 물품이 없습니다.</td>
                             </tr>
                         `;
+                         // 페이징도 초기화
+                        renderPagination();
+
                         return;
                     }
+                    // 현재 페이지에 맞게 데이터 자르기
+                    const startIdx = (currentPage - 1) * itemsPerPage;
+                    const endIdx = startIdx + itemsPerPage;
+                    const pageItems = allRentalItems.slice(startIdx, endIdx);
 
                     const template = document.getElementById("itemTemplete");
 
-                    for(const item of json){
+                    for(const item of pageItems){
                         // 템플릿의 내용을 가져와서 복제
                         const itemListWrapper = template.content.querySelector(".itemListWrapper").cloneNode(true);
 
@@ -246,20 +487,52 @@
                         const year = date.getFullYear();
                         const month = (date.getMonth() + 1).toString().padStart(2, "0");
                         const day = date.getDate().toString().padStart(2, "0");
-                        const hour = date.getHours();
+                        const hour = String(date.getHours()).padStart(2, "0"); // 0 → "00", 1 → "01", 12 → "12"
                         const minute = date.getMinutes().toString().padStart(2, "0");
 
                         // "2025-05-01 12시59분" 형태로 포맷팅
-                        rentalTime.innerText = `${year}-${month}-${day} ${hour}시${minute}분`;
+                        // 기존 텍스트 형식 만들기
+                        const dateText = `${year}-${month}-${day} `;  // 뒤에 공백 포함
+                        const timeText = `${hour}:${minute}`;
+
+                        // rentalTime 요소 초기화
+                        rentalTime.textContent = "";  // 기존 내용 지우기
+
+                        // 날짜 텍스트 노드 추가
+                        rentalTime.appendChild(document.createTextNode(dateText));
+
+                        // 시간 텍스트를 감싸는 <span> 생성
+                        const boldSpan = document.createElement("span");
+                        boldSpan.style.fontWeight = "bold";
+                        boldSpan.textContent = timeText;
+
+                        // span 추가
+                        rentalTime.appendChild(boldSpan);
+                        // ㄴ 시간만 두껍게 
+
+                        // 사진 작게 넣기
+                        const imgTag = itemListWrapper.querySelector(".imgLink");
+                        if (item.imgLink) {
+                        if (item.imgLink.startsWith("/uploadFiles/")) {
+                            imgTag.src = item.imgLink;
+                        } else {
+                            imgTag.src = `/uploadFiles/${item.imgLink}`;
+                        }
+                        } else {
+                        imgTag.src = "https://dummyimage.com/150x150/cccccc/000000&text=No+Image";;
+                        }
 
                         const itemName = itemListWrapper.querySelector(".itemName");
-                        itemName.innerText = item.itemName; 
+                        itemName.innerText = item.itemName;
+                        itemName.style.fontWeight = "bold";
+
+
                         const timeLimit = itemListWrapper.querySelector(".timeLimit");
                         timeLimit.innerText = item.limitHours+"시간";
                         const point = itemListWrapper.querySelector(".point");
-                        point.innerText = item.point+"p";
+                        point.innerText = item.point+"포인트";
                         const ststus = itemListWrapper.querySelector(".ststus");
-                        if(item.status === "반납 신청" || item.status === "대여 신청" || item.status === "분실"){
+                        if(item.status === "대여 신청" || item.status === "분실"){
                             ststus.innerText = item.status;
                             // 시간 출력 안 함
                             if(item.status === "분실"){
@@ -299,10 +572,7 @@
                         }
 
                         const updateStatusButtonTd = itemListWrapper.querySelector(".updateStatusButton");
-                        const reportLostButtonTd = itemListWrapper.querySelector(".reportLostButton");
-
                         updateStatusButtonTd.innerHTML = "";
-                        reportLostButtonTd.innerHTML = "";
                         
                         // 기존 innerText 설정 대신 버튼을 새로 만들어서 넣기
                         if(item.status === "대여 신청"){
@@ -315,25 +585,19 @@
                             updateStatusButtonTd.appendChild(cancelBtn);
 
                         } else if(item.status === "대여 중") {
-                            // 반납 버튼
-                            const returnBtn = document.createElement("button");
-                            returnBtn.classList.add("btn", "btn-sm", "me-1", "my-btn", "btn-navy");
-                            returnBtn.innerText = "반납";
-                            returnBtn.addEventListener("click", () => returnRentalItem(item.applyId));
-                            updateStatusButtonTd.appendChild(returnBtn);
+                            // // 반납 버튼
+                            // const returnBtn = document.createElement("button");
+                            // returnBtn.classList.add("btn", "btn-sm", "me-1", "my-btn", "btn-navy");
+                            // returnBtn.innerText = "반납";
+                            // returnBtn.addEventListener("click", () => returnRentalItem(item.applyId));
+                            // updateStatusButtonTd.appendChild(returnBtn);
 
                             // 분실 신고 버튼
                             const reportBtn = document.createElement("button");
                             reportBtn.classList.add("btn", "btn-sm", "btn-warning", "my-btn");
                             reportBtn.innerText = "분실 신고";
                             reportBtn.addEventListener("click", () => applyLostItem(item.applyId));
-                            reportLostButtonTd.appendChild(reportBtn); // ✅ 분실 버튼은 여기!
-
-                        } else if(item.status === "반납 신청"){
-                            const waitingText = document.createElement("span");
-                            waitingText.innerText = "반납 대기 중";
-                            waitingText.style.color = "black";
-                            updateStatusButtonTd.appendChild(waitingText);
+                            updateStatusButtonTd.appendChild(reportBtn); // ✅ 분실 버튼은 여기!
 
                         } else if(item.status === "분실"){
                             const waitingText = document.createElement("span");
@@ -351,7 +615,30 @@
 
                         myRentalBox.appendChild(itemListWrapper);
                     }
-                })
+                    // 페이지네이션 렌더링 호출
+                    renderPagination();
+                });
+        }
+        function renderPagination() {
+            const paginationContainer = document.getElementById("paginationContainer");
+            paginationContainer.innerHTML = "";
+
+            const totalPages = Math.ceil(allRentalItems.length / itemsPerPage);
+            if (totalPages <= 1) return; // 페이지가 1개 이하면 페이징 안 만듦
+
+            for (let i = 1; i <= totalPages; i++) {
+                const button = document.createElement("button");
+                button.className = "btn btn-sm btn-outline-dark mx-1";
+                button.textContent = i;
+                if (i === currentPage) {
+                    button.classList.add("active");
+                }
+                button.addEventListener("click", () => {
+                    if (i === currentPage) return; // 같은 페이지 클릭 시 무시
+                    renderResiStuRentalTable(i);
+                });
+                paginationContainer.appendChild(button);
+            }
         }
 
         // 분실 신고
@@ -395,21 +682,21 @@
             })
         }
 
-        function returnRentalItem(applyId){
-            fetch(`/api/residence/student/rental/returnRentalItem?applyId=${applyId}`)
-            .then(response => response.json())
-            .then(json => {
-                if(json.result==="success"){
-                    alert("물품 반납 요청이 접수되었습니다.");
-                    renderMyInfo();
-                    renderBookmarkItemCard();
-                    renderResiStuRentalTable();
-                }else{
-                    alert("알 수 없는 오류가 발생했습니다.");
-                }
+        // function returnRentalItem(applyId){
+        //     fetch(`/api/residence/student/rental/returnRentalItem?applyId=${applyId}`)
+        //     .then(response => response.json())
+        //     .then(json => {
+        //         if(json.result==="success"){
+        //             alert("물품 반납 요청이 접수되었습니다.");
+        //             renderMyInfo();
+        //             renderBookmarkItemCard();
+        //             renderResiStuRentalTable();
+        //         }else{
+        //             alert("알 수 없는 오류가 발생했습니다.");
+        //         }
                 
-            })
-        }
+        //     })
+        // }
 
         function renderMyInfo(){
             fetch(`/api/residence/student/rental/renderMyPageInfo`)
@@ -427,11 +714,16 @@
 
                     // 텍스트 정보 삽입
                     const myPoint = myInfoWrapper.querySelector(".myPoint");
-                    myPoint.innerText = "500";
+                    myPoint.innerText = "5,000";
+                    myPoint.style.color = "orangered";
+                    myPoint.style.fontSize = "3em";
+                    // @@@@@나중에 적용!! myPoint.innerText = pointValue.toLocaleString();  // 자동으로 천단위 쉼표 적용
                     const rentalCount = myInfoWrapper.querySelector(".rentalCount");
                     rentalCount.innerText = json.inUseItemCount;
+                    rentalCount.style.fontSize = "3em";
                     const rentalApply = myInfoWrapper.querySelector(".rentalApply");
                     rentalApply.innerText = json.allMyItemCount;
+                    rentalApply.style.fontSize = "3em";
 
                     myInfoBox.appendChild(myInfoWrapper);
                 }
@@ -455,168 +747,70 @@
                     imgTag.src = itemData.imgLink ? itemData.imgLink : "https://th.bing.com/th/id/R.34689b2067159d3dcb98f89c7cc89a38?rik=T0wgZCy5WRZyUQ&riu=http%3a%2f%2fwww.boxok.co.kr%2fcompany%2fimages%2fsub%2fcert-00.png&ehk=qT3kztdABr9mRZTI0zJxwRFzrM8w8cxDlZigF5UrZCU%3d&risl=&pid=ImgRaw&r=0";
 
                     const itemName = itemBoxWrapper.querySelector(".itemName");
-                    itemName.innerText = itemData.itemDTO.name;
+                    itemName.innerText = itemData.itemName;
+                    itemName.style.bold;
+                    const detailCate = itemBoxWrapper.querySelector(".detailCate");
+                    detailCate.innerText = itemData.detailCate;
+                    const limitHours = itemBoxWrapper.querySelector(".limitHours");
+                    limitHours.innerText = itemData.limitHours+"시간";
+                    const point = itemBoxWrapper.querySelector(".point");
+                    point.innerText = itemData.point+"P";
+                    const bigCate = itemBoxWrapper.querySelector(".bigCate");
+                    bigCate.innerText = itemData.bigCate;
+                    const availableQ = itemBoxWrapper.querySelector(".availableQ");
+                    availableQ.innerHTML = ""; // 기존 내용 제거
 
+                    // limitHours 숫자 노드 + '시간' 텍스트 노드
+                    limitHours.innerText = "";  // 기존 내용 비우기
+                    const limitNumber = document.createElement("span");
+                    limitNumber.style.fontSize = "1.1em";
+                    limitNumber.style.fontWeight = "bold";
+                    limitNumber.innerText = itemData.limitHours;
+                    limitHours.appendChild(limitNumber);
+                    limitHours.appendChild(document.createTextNode("시간"));
+
+                    limitHours.setAttribute("title", "대여 가능한 최대 시간");
+                    point.setAttribute("title", "사용 시 사용되는 포인트");
+
+                    // point 숫자 노드 + 'p' 텍스트 노드
+                    point.innerText = "";
+                    const pointNumber = document.createElement("span");
+                    pointNumber.style.fontSize = "1.1em";
+                    pointNumber.style.fontWeight = "bold";
+                    pointNumber.innerText = itemData.point;
+                    point.appendChild(pointNumber);
+                    point.appendChild(document.createTextNode("p"));
                     
                     // 카드에 itemId 저장하고 클릭하면 이동하게 하기!
                     const card = itemBoxWrapper.querySelector(".card");
-                    const itemId = itemData.itemDTO.id;
+                    const itemId = itemData.itemId;
                     card.setAttribute("data-id", itemId); // data-id로 저장
                     card.addEventListener("click", () => {
                         window.location.href = `/residence/student/rental/detailedItemPage?itemId=${itemId}`; // 클릭하면 이동
                     });
+
+                    if(itemData.availableQ === 0 || itemData.availableQ === "0"){
+                        availableQ.innerText = itemData.availableQ+"개"
+                        availableQ.style.fontSize = "1.1emem";
+                        availableQ.style.color = "gray";
+                        // 카드 배경 전체 회색으로 흐리게 (인라인 스타일)
+                        card.style.backgroundColor = "#f2f2f2";
+                        card.style.opacity = "0.7";
+                    }else{
+                        const redText = document.createElement("span");
+                        redText.innerText = itemData.availableQ+"개";
+                        redText.style.fontWeight = "bold";
+                        redText.style.fontSize = "1.1em";
+                        if(itemData.availableQ <3){
+                            redText.style.color = "red";
+                        }
+    
+                        availableQ.appendChild(redText);
+                    }
 
                     itemBox.appendChild(itemBoxWrapper);
                 }
             })
     }
     </script>
-
-</head>
-<body>
-<!--jj-->
-<div class="container-fluid d-flex flex-column min-vh-100" style="width: 1440px; margin: 0 auto;">
-
-    <!-- Topbar -->
-        <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
-
-    <!-- Body -->
-    <div class="row">
-        <div class="col px-0">
-            <div class="row gx-0 flex-grow-1">
-                <!-- Sidebar --> 
-                <div class="col-auto">
-                    <div th:replace="~{residence/common/studentSidebar :: studentSidebar}"></div>
-                </div>
-
-                <!-- Main Content -->
-                <div class="col">
-                    <div class="row">
-                        <div class="col">
-                            <div class="row p-5" style="background-color: black; color: white; width: 95%; max-width: 1440px; margin: 0 auto;">
-                                <div id="myInfoBox">
-                                    <!--마이페이지 정보 템플릿-->
-                                </div>
-                            </div>
-                            <div id="myRentalBoxTableWrapper" class="px-0">
-                                <table class="table align-middle text-center">
-                                    <thead>
-                                        <tr>
-                                            <th colspan="10" class="text-start fs-5">나의 물품 대여</th>
-                                        </tr>
-                                        <tr>
-                                        <th class="text-start">대여신청</th>
-                                        <th>물품명</th>
-                                        <th>이용시간</th>
-                                        <th>포인트</th>
-                                        <th>상태</th>
-                                        <th>관리</th>
-                                        <th>신고</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody  id="myRentalBox">
-                                        <!-- 여기에 template를 이용해 tr.itemListWrapper를 동적으로 추가 -->
-                                    </tbody>
-                                </table>
-                            </div>
-                            <div class="row my-3 px-5">
-                                <div class="col-auto fw-bold fs-5 px-0">즐겨찾기</div>
-                                <div class="col-10"></div>
-                                <div class="col-auto ps-4 pe-0">
-                                    <a href="/residence/student/rental/myBookmark" style="text-decoration: none; color: rgb(82, 82, 82); font-size: 1.1em;">
-                                        더보기<i class="bi bi-chevron-right text-secondary" ></i>
-                                    </a>
-                                </div>
-                            </div>
-                            <div class="my-3 d-flex justify-content-center">
-                                <hr style="border: 1px solid black; opacity: 1; width: 95%; max-width: 1440px; margin: 0 auto;">
-                            </div>
-                            <div class="row">
-                                <div id="itemBox">
-                                    <!--즐찾 정보 템플릿-->
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-
-    <!-- Footer -->
-        <div th:replace="~{common/studentFooter::studentFooter}"></div>
-</div>
-<!--템플릿-->
-<div id="myInfotemplete" class="d-none">
-    <div class="row myInfoWrapper fw-bold">
-        <div class="col"> <!--학생 정보-->
-            <div class="row text-secondary">대여 내역</div>
-            <div class="row fs-2">
-                <div class="col-auto rentalApply px-0"></div>
-                <div class="col-auto">개</div>
-            </div>
-        </div>
-        <div class="col d-flex justify-content-center">
-            <div style="width: 1px; background-color: #ccc; height: 100%;"></div>
-        </div>
-        <div class="col"> <!--학생 정보-->
-            <div class="row text-secondary">대여 중</div>
-            <div class="row fs-2">
-                <div class="col-auto rentalCount px-0"></div>
-                <div class="col-auto">개</div>
-            </div>
-        </div>
-        <div class="col d-flex justify-content-center">
-            <div style="width: 1px; background-color: #ccc; height: 100%;"></div>
-        </div>
-        <div class="col"> <!--포인트-->
-            <div class="row text-secondary">내 포인트</div>
-            <div class="row fs-2">
-                <div class="col-auto myPoint px-0"></div>
-                <div class="col-auto">P</div>
-            </div>
-        </div>
-    </div>
-</div>
-<!--즐찾 아이템 템플릿-->
-<div id="itemBoxTemplete" class="d-none">
-  <div class="col itemBoxWrapper">
-    <div class="card h-100 border-0 text-center d-flex flex-column shadow-sm card-hover-effect" data-id="">
-      <div class="position-relative" style="height: 200px;">
-        <img src="" class="card-img-top" alt="상품 이미지" style="object-fit: cover; height: 100%; width: 100%; border-radius: 0;">
-        <button class="position-absolute top-0 end-0 m-2 border-0 shadow-sm like-btn">
-          <i id="bookmarkToggle" class="bi bi-bookmark-fill"></i>
-        </button>
-      </div>
-      <div class="card-body d-flex flex-column justify-content-between">
-        <!-- 물품명 -->
-        <div class="d-flex justify-content-between align-items-center mb-2">
-          <h5 class="itemName text-start pt-2 pb-4"></h5><hr>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-<!--대여목록 표 템플릿-->
-<template id="itemTemplete">
-    <tr class="itemListWrapper clickable-row" data-id="">
-        <td class="rentalTime text-start"></td>
-        <td class="itemName ellipsis-text"></td>
-        <td class="timeLimit"></td>
-        <td class="point"></td>
-        <td>
-            <div class="row"><div class="ststus"></div></div>
-            <div class="row"><div class="manage"></div></div>
-        </td>
-        <td class="updateStatusButton"></td>
-        <td class="reportLostButton"></td>
-    </tr>
-</template>
-
-
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
-        integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
-        crossorigin="anonymous"></script>
-</body>
 </html>
