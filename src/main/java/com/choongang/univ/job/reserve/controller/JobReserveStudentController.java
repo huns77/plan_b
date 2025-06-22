@@ -1,5 +1,7 @@
 package com.choongang.univ.job.reserve.controller;
 
+import java.time.LocalDate;
+import java.util.Arrays;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -10,10 +12,14 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import com.choongang.univ.job.reserve.dto.JobBuildingDto;
 import com.choongang.univ.job.reserve.dto.JobCollegeDto;
+import com.choongang.univ.job.reserve.dto.JobReservationViewDto;
 import com.choongang.univ.job.reserve.dto.JobRoomDto;
 import com.choongang.univ.job.reserve.service.JobReserveAdminServiceImpl;
 import com.choongang.univ.job.reserve.service.JobReserveServiceImpl;
+import com.choongang.univ.job.reserve.service.JobReserveStdServiceImpl;
+import com.choongang.univ.portal.dto.StudentDto;
 
+import jakarta.servlet.http.HttpSession;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -27,6 +33,15 @@ public class JobReserveStudentController {
     @Autowired
     private JobReserveServiceImpl jobReserveService;
 
+    @Autowired
+    private JobReserveStdServiceImpl jobReserveStdService;
+
+    // 예약 신청 소개 페이지
+    @RequestMapping("reserveIntro")
+    public String reserveIntro(){
+        return "job/reserve/student/reserveIntro";
+    }
+
     // 예약 신청 홈
     @RequestMapping("reserveMainPage")
     public String reserveMainPage(Model model){
@@ -38,7 +53,7 @@ public class JobReserveStudentController {
 
     // 예약등록 페이지    
     @RequestMapping("reservePage")
-    public String reservePage(@RequestParam("roomId") int roomId,Model model){
+    public String reservePage(@RequestParam("roomId") int roomId,Model model,HttpSession session){
         JobRoomDto jobRoomDto = jobReserveService.getRoomDtoService(roomId);
         if (jobRoomDto == null) {
             // 1. 로그 남기기
@@ -49,6 +64,13 @@ public class JobReserveStudentController {
         }
 
 
+        StudentDto dto = (StudentDto) session.getAttribute("studentLoginInfo");
+    if (dto == null) {
+        // 🔒 로그인 안 된 상태 → 로그인 페이지로 이동 (리다이렉트)
+        return "redirect:/portal/studentLoginPage?redirectUrl=/job/reserve/student/reservePage?roomId=" + roomId;
+    }        
+        String departName = jobReserveStdService.getDepartmentName(dto.getMajor());
+
         int buildingId = jobRoomDto.getBuildingId();
         JobBuildingDto jobBuildingDto = jobReserveService.getBuildingDtoService(buildingId);
         int collegeId = jobBuildingDto.getCollegeId();
@@ -58,15 +80,50 @@ public class JobReserveStudentController {
         model.addAttribute("jobBuildingDto", jobBuildingDto);
         model.addAttribute("jobRoomDto", jobRoomDto);
         model.addAttribute("imgList", imgList);
-
+        model.addAttribute("departName", departName);
 
 
         return "job/reserve/student/reservePage";
     }
     
+
+    @RequestMapping("paymentCompletePage")
+    public String paymentCompletePage(
+        HttpSession session,
+        @RequestParam("date") String date,
+        @RequestParam("times") String times,
+        @RequestParam("roomId") int roomId,
+        Model model        
+        ){
+        StudentDto dto = (StudentDto) session.getAttribute("studentLoginInfo");
+        if(dto != null){
+    // 파라미터 변환
+    int studentId = dto.getId();
+    LocalDate reserveDate = LocalDate.parse(date);
+    List<String> timeList = Arrays.asList(times.split(","));
+    // 예약 정보 조회
+    JobReservationViewDto reservationInfoList =
+        jobReserveStdService.getReservationInfo(studentId, roomId, reserveDate);
+
+    // 모델에 추가
+    model.addAttribute("reservationInfoList", reservationInfoList);
+    model.addAttribute("date", date);
+    model.addAttribute("timeList", timeList);
+
+            return "job/reserve/student/paymentCompletePage";
+
+
+        }        
+        return "redirect:/portal/studentLoginPage?redirectUrl=/job/reserve/student/paymentCompletePage" ;
+    }
+
     @RequestMapping("myPage")
-    public String myPage(){
-        return "job/reserve/student/myPage";
+    public String myPage(HttpSession session){
+        StudentDto dto = (StudentDto) session.getAttribute("studentLoginInfo");
+        if(dto != null){
+            return "job/reserve/student/myPage";
+        }
+        return "redirect:/portal/studentLoginPage?redirectUrl=/job/reserve/student/myPage";
     }
     
 

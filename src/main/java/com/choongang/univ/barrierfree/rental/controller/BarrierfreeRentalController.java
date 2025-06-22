@@ -89,7 +89,7 @@ public class BarrierfreeRentalController {
         model.addAttribute("equipment", equipment);
         model.addAttribute("reviewList", reviewList);
 
-        return "barrierFree/rental/detailAndRequest?redirectUrl=/barrierFree/categoryDetail";
+        return "barrierFree/rental/detailAndRequest";
     }
 
     @PostMapping("/rentalRequestProcess")

@@ -15,6 +15,12 @@ public interface GroupSqlMapper {
     //모집글 생성
     public int createRecruitArticle(GroupDto groupDto);
 
+    // 페이징된 모집글 목록
+    public List<GroupDto> findPaging(@Param("offset") int offset, @Param("pageSize") int pageSize);
+
+    // 전체 글 개수(총 게시글 수)
+    public int getTotalCount();
+
     //정보 다 찾아
     public List<GroupDto> findAll();
 

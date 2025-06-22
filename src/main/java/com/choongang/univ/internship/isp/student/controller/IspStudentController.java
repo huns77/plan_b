@@ -47,13 +47,14 @@ public class IspStudentController {
             return "redirect:/portal/studentLoginPage?redirectUrl=/internship/isp/student/internshipApplication";
         }
 
-        // 학생신청서(모달용)
-        List<IspStudentApplicationDto> applicationList = ispApplicationService.myApplicationList(studentDto.getId());
-        model.addAttribute("applicationList", applicationList);
-
         // 승인된 실습목록
         List<Map<String, Object>> info = ispStudentService.getAllRecruitListForSearch(searchOption, searchWord, (page-1)*10);
         model.addAttribute("information", info);
+
+
+        // 학생신청서(모달용)
+        List<IspStudentApplicationDto> applicationList = ispApplicationService.myApplicationList(studentDto.getId());
+        model.addAttribute("applicationList", applicationList);
 
         // 학생신청서(신청 갯수. 모달용)
         int applicationCount = ispApplicationService.myApplicationCount(studentDto.getId());
@@ -123,6 +124,16 @@ public class IspStudentController {
         InternshipExRelationDto internshipExRelationDto = internshipService.getExRelationInfo(ispRecruitDto.getExRelationId());
         model.addAttribute("internshipExRelationDto", internshipExRelationDto);
         
+        // 학생신청서(모달용)
+        List<IspStudentApplicationDto> applicationList = ispApplicationService.myApplicationList(studentDto.getId());
+        model.addAttribute("applicationList", applicationList);
+
+        // 학생신청서(신청 갯수. 모달용)
+        int applicationCount = ispApplicationService.myApplicationCount(studentDto.getId());
+        model.addAttribute("applicationCount", applicationCount);
+        
+
+
         return "/internship/isp/student/detailInternshipInfo";
     }
 

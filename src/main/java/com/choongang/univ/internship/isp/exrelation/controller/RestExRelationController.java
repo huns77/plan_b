@@ -93,5 +93,18 @@ public class RestExRelationController {
 
     }
 
+    // 정보 입력했는지 확인
+    @RequestMapping("confirmMyInfo")
+    public Map<String, Object> confirmMyInfo(
+        @RequestParam("exRelationId") int exRelationId
+    ){
+        Map<String, Object> map = new HashMap<>();
+        int count = exRelationService.confirmMyInfo(exRelationId);
+        System.out.println("count는: " + count);
+        map.put("result", count);
+        return map;
+
+    }
+
 
 }

@@ -2,6 +2,7 @@ package com.choongang.univ.job.program.service;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -9,7 +10,9 @@ import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.choongang.univ.job.program.dto.JobProgramApplicationDto;
 import com.choongang.univ.job.program.dto.JobProgramApplyDto;
+import com.choongang.univ.job.program.dto.JobProgramReviewDto;
 import com.choongang.univ.job.program.dto.LoginStudentDto;
 import com.choongang.univ.job.program.mapper.JobProgramStudentMapper;
 
@@ -28,25 +31,30 @@ public class JobProgramStudentServiceImpl {
 
 
 
-    // 1. [학생] 전체 프로그램 목록 조회
-    public List<Map<String, Object>> getAllRegisteredProgramList() {
-        List<Map<String, Object>> list = jobProgramStudentMapper.findAllRegisteredProgramList();
-        convertDateTimeFields(list);
-        return list;
-    }
+    // // 1. [학생] 전체 프로그램 목록 조회
+    // public List<Map<String, Object>> getAllRegisteredProgramList() {
+    //     List<Map<String, Object>> list = jobProgramStudentMapper.findAllRegisteredProgramList();
+    //     convertDateTimeFields(list);
+    //     return list;
+    // }
 
-    // 1. [학생] 접수 상태 필터 기반 조회
-    public List<Map<String, Object>> getProgramListByApplyStatues(List<String> applyStatusList) {
-        List<Map<String, Object>> list = jobProgramStudentMapper.findProgramListByApplyStatuses(applyStatusList);
-        convertDateTimeFields(list);
-        return list;
-    }
+    // // 1. [학생] 접수 상태 필터 기반 조회
+    // public List<Map<String, Object>> getProgramListByApplyStatues(List<String> applyStatusList) {
+    //     List<Map<String, Object>> list = jobProgramStudentMapper.findProgramListByApplyStatuses(applyStatusList);
+    //     convertDateTimeFields(list);
+    //     return list;
+    // }
 
-    // 1. [학생] 카테고리 필터 기반 조회
-    public List<Map<String, Object>> getProgramListByCategory(String category) {
-        List<Map<String, Object>> list = jobProgramStudentMapper.findProgramListByCategory(category);
-        convertDateTimeFields(list); // 카테고리 필터링 구현인데 왜 날짜, 시간 나오냐는 의문에 대한 답: 프로그램 조회 시 상세정보 출력 때문에
-        return list;
+    // // 1. [학생] 카테고리 필터 기반 조회
+    // public List<Map<String, Object>> getProgramListByCategory(String category) {
+    //     List<Map<String, Object>> list = jobProgramStudentMapper.findProgramListByCategory(category);
+    //     convertDateTimeFields(list); // 카테고리 필터링 구현인데 왜 날짜, 시간 나오냐는 의문에 대한 답: 프로그램 조회 시 상세정보 출력 때문에
+    //     return list;
+    // }
+
+
+    public List<Map<String, Object>> getProgramListByFilter(List<String> applyStatusList, String category) {
+        return jobProgramStudentMapper.findProgramListByFilter(applyStatusList, category);
     }
 
 
@@ -164,43 +172,66 @@ public class JobProgramStudentServiceImpl {
 
 
 
+
     // 4. [학생] 프로그램 신청 내역
     // 학생 프로그램 신청 내역 조회
-    public List<Map<String, Object>> getAppliedProgramListByStudentId(int studentId) {
-        return jobProgramStudentMapper.findAppliedProgramListByStudentId(studentId);
-    }
+    // public List<Map<String, Object>> getEnrichedAppliedProgramListByStudentId(int studentId) {
 
-    public List<Map<String, Object>> getProcessedAppliedProgramListByStudentId(int studentId) {
-        List<Map<String, Object>> programList = jobProgramStudentMapper.findAppliedProgramListByStudentId(studentId);
+    //     List<JobProgramApplicationDto> rawList = jobProgramStudentMapper.findAppliedProgramListByStudentId(studentId);
+    //     List<Map<String, Object>> result = new ArrayList<>();
+
+    //     LocalDate today = LocalDate.now();
+
+    //     for (JobProgramApplicationDto jobProgramApplicationDto : rawList) {
+    //         Map<String, Object> map = new HashMap<>();
+    //         map.put("applyId", jobProgramApplicationDto.getApplyId());
+    //         map.put("programId", jobProgramApplicationDto.getProgramId());
+    //         map.put("programTitle", jobProgramApplicationDto.getProgramTitle());
+    //         map.put("runStartDate", jobProgramApplicationDto.getRunStartDate());
+    //         map.put("runEndDate", jobProgramApplicationDto.getRunEndDate());
+
+    //         boolean isRunning = !today.isBefore(jobProgramApplicationDto.getRunStartDate()) && !today.isAfter(jobProgramApplicationDto.getRunEndDate());
+    //         boolean isEnded = today.isAfter(jobProgramApplicationDto.getRunEndDate());
+    //         boolean isCompleted = "Y".equals(jobProgramApplicationDto.getIsCompleted());
+    //         boolean hasWrittenReview = "Y".equals(jobProgramApplicationDto.getIsReviewed());
+
+    //         map.put("isRunning", isRunning);
+    //         map.put("isEnded", isEnded);
+    //         map.put("isCompleted", isCompleted);
+    //         map.put("hasWrittenReview", hasWrittenReview);
+
+    //         result.add(map);
+    //     }
+
+    //     return result;
+    // }
+    public List<JobProgramApplicationDto> findAppliedProgramListByStudentId(int studentId) {
+        
+        List<JobProgramApplicationDto> appliedList = jobProgramStudentMapper.findAppliedProgramListByStudentId(studentId);
 
         LocalDate today = LocalDate.now();
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy.MM.dd");
 
-        for (Map<String, Object> program : programList) {
-            System.out.println("====== 프로그램 정보 디버깅 ======");
-            System.out.println("원본 runStartDate: " + program.get("runStartDate"));
-            System.out.println("원본 runEndDate: " + program.get("runEndDate"));
+        for (JobProgramApplicationDto program : appliedList) {
 
-            LocalDate startDate = LocalDate.parse(program.get("runStartDate").toString());
-            LocalDate endDate = LocalDate.parse(program.get("runEndDate").toString());
+            boolean isRunning = false;
+            boolean isEnded = false;
 
-            boolean isRunning = !today.isBefore(startDate) && !today.isAfter(endDate);
-            boolean isEnded = today.isAfter(endDate);
-            boolean isCompleted = "Y".equals(program.get("isCompleted"));
-            boolean hasWrittenReview = "Y".equals(program.get("isReviewed"));
+            if (program.getRunStartDate() != null && program.getRunEndDate() != null) {
+                isRunning = !today.isBefore(program.getRunStartDate()) && !today.isAfter(program.getRunEndDate());
+                isEnded = today.isAfter(program.getRunEndDate());
+            }
 
-            // 날짜 포맷 문자열도 함께 넣어줌
-            String runDateFormatted = startDate.format(formatter) + " ~ " + endDate.format(formatter);
-
-            program.put("isRunning", isRunning);
-            program.put("isEnded", isEnded);
-            program.put("isCompleted", isCompleted);
-            program.put("hasWrittenReview", hasWrittenReview);
-            program.put("runDateFormatted", runDateFormatted);  // ✅ 추가됨
+            program.setIsRunning(isRunning ? "Y" : "N");
+            program.setIsEnded(isEnded ? "Y" : "N");
         }
 
-        return programList;
+    
+
+        return appliedList;
     }
+
+
+
 
     // 학생 프로그램 신청 상태별 count 계산 로직
     public Map<String, Integer> getApplicationStatusCounts(List<Map<String, Object>> programList) {
@@ -231,5 +262,10 @@ public class JobProgramStudentServiceImpl {
         return counts;
     } 
 
+
+    // 리뷰 작성
+    public void saveReview(JobProgramReviewDto jobProgramReviewDto) {
+        jobProgramStudentMapper.registerReview(jobProgramReviewDto);
+    }
 
 }
