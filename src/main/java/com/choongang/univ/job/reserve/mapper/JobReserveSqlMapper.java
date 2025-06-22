@@ -11,6 +11,7 @@ import org.apache.ibatis.annotations.Param;
 import com.choongang.univ.job.reserve.dto.JobBuildingDto;
 import com.choongang.univ.job.reserve.dto.JobLectureReserveDto;
 import com.choongang.univ.job.reserve.dto.JobRoomDto;
+import com.choongang.univ.job.reserve.dto.ReservationCheckDto;
 
 @Mapper
 public interface JobReserveSqlMapper {
@@ -36,5 +37,9 @@ public interface JobReserveSqlMapper {
     // 강의실 예약 등록
     public void lectureReserve(JobLectureReserveDto jobLectureReserveDto);
 
+    // 학생의 예약정보 확인 - 해당날짜에 대해 예약이 있나, 취소대기 포함
+    public int countReservationByUser(ReservationCheckDto reservationCheckDto);
+
+    
 
 }

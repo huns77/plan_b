@@ -1,5 +1,7 @@
 package com.choongang.univ.job.reserve.controller;
 
+import java.time.LocalDate;
+import java.util.Arrays;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -10,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import com.choongang.univ.job.reserve.dto.JobBuildingDto;
 import com.choongang.univ.job.reserve.dto.JobCollegeDto;
+import com.choongang.univ.job.reserve.dto.JobReservationViewDto;
 import com.choongang.univ.job.reserve.dto.JobRoomDto;
 import com.choongang.univ.job.reserve.service.JobReserveAdminServiceImpl;
 import com.choongang.univ.job.reserve.service.JobReserveServiceImpl;
@@ -59,7 +62,13 @@ public class JobReserveStudentController {
             // 2. 사용자에게 오류 페이지 or 안내 페이지로 리다이렉트
             return "redirect:/job/reserve/err/noRoomPage"; // 혹은 에러페이지로
         }
+
+
         StudentDto dto = (StudentDto) session.getAttribute("studentLoginInfo");
+    if (dto == null) {
+        // 🔒 로그인 안 된 상태 → 로그인 페이지로 이동 (리다이렉트)
+        return "redirect:/portal/studentLoginPage?redirectUrl=/job/reserve/student/reservePage?roomId=" + roomId;
+    }        
         String departName = jobReserveStdService.getDepartmentName(dto.getMajor());
 
         int buildingId = jobRoomDto.getBuildingId();
@@ -79,8 +88,33 @@ public class JobReserveStudentController {
     
 
     @RequestMapping("paymentCompletePage")
-    public String paymentCompletePage(){
-        return "job/reserve/student/paymentCompletePage";
+    public String paymentCompletePage(
+        HttpSession session,
+        @RequestParam("date") String date,
+        @RequestParam("times") String times,
+        @RequestParam("roomId") int roomId,
+        Model model        
+        ){
+        StudentDto dto = (StudentDto) session.getAttribute("studentLoginInfo");
+        if(dto != null){
+    // 파라미터 변환
+    int studentId = dto.getId();
+    LocalDate reserveDate = LocalDate.parse(date);
+    List<String> timeList = Arrays.asList(times.split(","));
+    // 예약 정보 조회
+    JobReservationViewDto reservationInfoList =
+        jobReserveStdService.getReservationInfo(studentId, roomId, reserveDate);
+
+    // 모델에 추가
+    model.addAttribute("reservationInfoList", reservationInfoList);
+    model.addAttribute("date", date);
+    model.addAttribute("timeList", timeList);
+
+            return "job/reserve/student/paymentCompletePage";
+
+
+        }        
+        return "redirect:/portal/studentLoginPage?redirectUrl=/job/reserve/student/paymentCompletePage" ;
     }
 
     @RequestMapping("myPage")
