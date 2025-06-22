@@ -16,6 +16,7 @@ import com.choongang.univ.job.reserve.dto.JobBuildingDto;
 import com.choongang.univ.job.reserve.dto.JobCollegeDto;
 import com.choongang.univ.job.reserve.dto.JobLectureReserveDto;
 import com.choongang.univ.job.reserve.dto.JobRoomDto;
+import com.choongang.univ.job.reserve.dto.JobRoomFullDto;
 import com.choongang.univ.job.reserve.dto.JobRoomImageDto;
 import com.choongang.univ.job.reserve.mapper.JobResereveAdminSqlMapper;
 
@@ -115,6 +116,11 @@ public class JobReserveAdminServiceImpl {
         
             return jobResereveAdminSqlMapper.cancelReservationsByRoomId(roomId);
         }        
+
+        // 강의실 리스트 (모든정보)
+        public List<JobRoomFullDto> getRoomFullDtoList(){
+            return jobResereveAdminSqlMapper.getRoomFullList();
+        }
 
         /*  예약 관련  */
         

@@ -228,7 +228,14 @@
                 </choose>
             </if>
         </where>
-        ORDER BY id DESC
+        <choose>
+            <when test="sort == 'oldest'">
+                ORDER BY id ASC
+            </when>
+            <otherwise>
+                ORDER BY id DESC
+            </otherwise>
+        </choose>
         LIMIT #{offset}, #{pageSize}
     </select>
 
@@ -385,6 +392,29 @@
             </otherwise>
         </choose>
         LIMIT #{offset}, #{pageSize}
+    </select>
+
+    <!--특정 아이디 나의 찜 페이징-->
+    <select id="findLikedArticlesByStudentIdPaging" parameterType="map" resultType="com.choongang.univ.barrierfree.linku.dto.LinkuArticleDto">
+        SELECT a.* FROM bf_linku_article a
+        JOIN bf_linku_like l ON a.id = l.article_id
+        WHERE l.linku_student_id = #{studentId}
+                <choose>
+            <when test="sort == 'oldest'">
+                ORDER BY a.id ASC
+            </when>
+            <otherwise>
+                ORDER BY a.id DESC
+            </otherwise>
+        </choose>
+        LIMIT #{offset}, #{pageSize}
+    </select>
+
+    <!--특정 아이디 좋아요 수-->
+    <select id="getTotalLikedArticlesCountByStudentId" parameterType="int" resultType="int">
+        SELECT COUNT(*)
+        FROM bf_linku_like
+        WHERE linku_student_id = #{studentId}
     </select>
 
 
