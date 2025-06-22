@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.choongang.univ.job.reserve.dto.JobBuildingDto;
 import com.choongang.univ.job.reserve.dto.JobReservationViewDto;
 import com.choongang.univ.job.reserve.dto.JobRoomDto;
+import com.choongang.univ.job.reserve.dto.JobRoomFullDto;
 import com.choongang.univ.job.reserve.service.JobReserveAdminServiceImpl;
 import com.choongang.univ.job.reserve.service.JobReserveStdServiceImpl;
 
@@ -63,6 +64,34 @@ public class JobReserveAdminRestController {
         return list; 
     }
 
+    // 전체 강의실 정보 (FullDto) + 페이징
+    // @GetMapping("getRoomFullList")
+    // public Map<String, Object> getRoomFullList(
+    //         @RequestParam(defaultValue = "1") int page,
+    //         @RequestParam(defaultValue = "12") int size
+    // ) {
+    //     List<JobRoomFullDto> allRooms = jobReserveAdminService.getRoomFullDtoList();
+    //     int total = allRooms.size();
+
+    //     int start = (page - 1) * size;
+    //     int end = Math.min(start + size, total);
+    //     List<JobRoomFullDto> pagedRooms = allRooms.subList(start, end);
+
+    //     Map<String, Object> result = new HashMap<>();
+    //     result.put("list", pagedRooms);
+    //     result.put("total", total);
+    //     return result;
+    // }   
+    @GetMapping("getRoomFullList")
+    public Map<String, Object> getRoomFullList() {
+        List<JobRoomFullDto> allRooms = jobReserveAdminService.getRoomFullDtoList();
+
+        Map<String, Object> result = new HashMap<>();
+        result.put("list", allRooms);
+        result.put("total", allRooms.size());
+        System.out.println("리스트 크기: " + (allRooms != null ? allRooms.size() : "null"));
+        return result;
+    }     
 
     // 기본 listRendering
     @RequestMapping("getList")
