@@ -9,6 +9,7 @@ import com.choongang.univ.job.reserve.dto.JobBuildingDto;
 import com.choongang.univ.job.reserve.dto.JobCollegeDto;
 import com.choongang.univ.job.reserve.dto.JobLectureReserveDto;
 import com.choongang.univ.job.reserve.dto.JobRoomDto;
+import com.choongang.univ.job.reserve.dto.JobRoomFullDto;
 import com.choongang.univ.job.reserve.dto.JobRoomImageDto;
 
 @Mapper
@@ -72,6 +73,8 @@ public interface JobResereveAdminSqlMapper {
     // 예약 취소 확정 - 예약번호로
     public void cancelReservationGrant(int id);
 
+    // 예약 강의실 정보
+    public List<JobRoomFullDto> getRoomFullList();
 }
 
 

@@ -34,14 +34,13 @@ public interface JobProgramAdminMapper {
     public int registerProgramInfo(JobProgramDto jobProgramDto);
 
     // 1.[관리자]프로그램 등록 - 모집 학과 등록
-    public void registerProgramDepartmentInfo(
-        @Param("programId") int programId,
-        @Param("departmentId") int departmentId);
+    public void registerProgramDepartment(@Param("programId") int programId,
+                                            @Param("departmentId") int departmentId);  
 
     // 1. 프로그램 등록 - 모집 학년 등록
     public void registerProgramGradeInfo(@Param("programId") int programId, @Param("gradeLevelId") int gradeLevelId);
 
-    // 1.[관리자]프로그램 등록 - 이미지 1장 등록
+    // 1.[관리자]프로그램 등록 - 상세 이미지 단건 등록
     public void registerDetailImage(JobProgramDetailImageDto jobProgramDetailImageDto);
 
     // 1.[관리자]프로그램 등록 - 해당 프로그램 이미지 리스트 조회
@@ -134,6 +133,8 @@ public interface JobProgramAdminMapper {
     // public void updateAttendance(JobProgramAttendanceDto dto);
 
 
+    // 수료 판단
+    public int updateCompletionStatus(@Param("programId") int programId);
 
 
 

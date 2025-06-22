@@ -108,6 +108,15 @@
   background-color: #e9ecef;
   pointer-events: none;
 }
+
+  thead.table-light tr,
+  thead.table-light th {
+    height: 33px;
+    line-height: 33px; /* 텍스트 수직 정렬 도움 */
+    padding-top: 0;    /* 기본 패딩 줄이기 */
+    padding-bottom: 0;
+  }
+
   </style>
 
       <!-- <!— session 확인용: 인터셉터 설정전 임시 스니펫 —> -->
@@ -167,7 +176,7 @@
         <thead class="table-light">
           <tr>
             <th></th>
-            <th>번호</th>
+            <th>#</th>
             <th>이름</th>
             <th>학번</th>
             <th>서류 확인</th>
@@ -202,7 +211,7 @@
         <thead class="table-light">
           <tr>
             <th></th>
-            <th>번호</th>
+            <th>#</th>
             <th>이름</th>
             <th>학번</th>
             <th>서류 확인</th>
@@ -625,7 +634,7 @@ document.addEventListener('DOMContentLoaded', function() {
             </td>
             <td>${(page - 1) * dsPageSize + idx + 1}</td>
             <td>
-              <a href="/barrierFree/register/barrierFreeAdminDsDetailPage?id=${item.ds_id}" class="text-decoration-none fw-semibold text-dark">${item.name}</a>
+              <a href="javascript:void(0);" class="text-decoration-none text-dark" style="pointer-events: none; cursor: default;">${item.name}</a>
             </td>
             <td>${item.student_no}</td>
             <td>
@@ -668,7 +677,7 @@ document.addEventListener('DOMContentLoaded', function() {
             </td>
             <td>${(page - 1) * helperPageSize + idx + 1}</td>
             <td>
-              <a href="/barrierFree/register/barrierFreeAdminHelperDetailPage?id=${item.id}" class="text-decoration-none fw-semibold text-dark">${item.name}</a>
+              <a href="javascript:void(0);" class="text-decoration-none text-dark disabled" style="pointer-events: none; cursor: default;">${item.name}</a>
             </td>
             <td>${item.student_no}</td>
             <td>
@@ -713,6 +722,28 @@ document.addEventListener('DOMContentLoaded', function() {
       container.appendChild(li);
     }
   }
+
+  // 장애학생 테이블 클릭 시 라디오 버튼 선택
+document.getElementById('dsListBody').addEventListener('click', function(event) {
+  const tr = event.target.closest('tr');
+  if (tr) {
+    const radio = tr.querySelector('input[type="radio"][name="selectDs"]');
+    if (radio) {
+      radio.checked = true;
+    }
+  }
+});
+
+// 도우미 테이블 클릭 시 라디오 버튼 선택
+document.getElementById('helperListBody').addEventListener('click', function(event) {
+  const tr = event.target.closest('tr');
+  if (tr) {
+    const radio = tr.querySelector('input[type="radio"][name="selectHelper"]');
+    if (radio) {
+      radio.checked = true;
+    }
+  }
+});
 
   // 초기 로딩
   loadDsList(dsCurrentPage);

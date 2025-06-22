@@ -96,7 +96,7 @@ public interface LinkuSqlMapper {
     public int getTotalArticleCount(@Param("searchOption") String searchOption,@Param("searchWord") String searchWord);
 
     // 페이징 처리된 게시글 목록 가져오기
-    public List<LinkuArticleDto> findArticlesByPaging(@Param("offset") int offset, @Param("pageSize") int pageSize, @Param("searchOption") String searchOption, @Param("searchWord") String searchWord) ;
+    public List<LinkuArticleDto> findArticlesByPaging(@Param("offset") int offset, @Param("pageSize") int pageSize,  @Param("sort") String sort, @Param("searchOption") String searchOption, @Param("searchWord") String searchWord) ;
 
     // top3글 찾기
     List<LinkuArticleDto> findArticlesByPagingExcludingTop3();
@@ -140,5 +140,10 @@ public interface LinkuSqlMapper {
 
     public List<Map<String, Object>> getFileArticleWithMetaByPaging (@Param("offset") int offset, @Param("pageSize") int pageSize, @Param("sort") String sort);
 
-    List<Map<String, Object>> getFileArticleWithMetaByPaging(Map<String, Object> paramMap);
+    public List<Map<String, Object>> getFileArticleWithMetaByPaging(Map<String, Object> paramMap);
+
+    public List<LinkuArticleDto> findLikedArticlesByStudentIdPaging(@Param("studentId") int studentId, @Param("offset") int offset, @Param("pageSize") int pageSize, @Param("sort") String sort);
+
+    public int getTotalLikedArticlesCountByStudentId(int studentId);
+
 }
