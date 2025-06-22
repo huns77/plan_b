@@ -42,6 +42,11 @@ public class JobProgramAdminServiceImpl {
         return jobProgramAdminMapper.findAllCategories();
     }
 
+    // 학과 목록 가져오기
+    public List<DepartmentDto> getAllDepartments() {
+        return jobProgramAdminMapper.findAllDepartments();
+    }
+
     // 학년 상태 조회 목록 가져오기
     public List<JobProgramGradeLevelDto> getAllGradeLevels() {
         return jobProgramAdminMapper.findAllGradeLevels();
@@ -54,70 +59,57 @@ public class JobProgramAdminServiceImpl {
 
 
 
-    // 1.[관리자]프로그램 등록
-    public int registerProgram(JobProgramDto jobProgramDto) {
-        return jobProgramAdminMapper.registerProgramInfo(jobProgramDto);
-    }
-
-    // 1.[관리자]프로그램 학과 저장
-    public void registerProgramDepartments(
-        int programId,
-        List<Integer> departmentIds
-    ) {
-        for(int departmentId : departmentIds) {
-            jobProgramAdminMapper.registerProgramDepartmentInfo(programId, departmentId);
+    // 1. 프로그램 전체 등록 (프로그램 정보 + 모집대상 + 이미지)
+    public int registerFullProgram(JobProgramDto jobProgramDto, MultipartFile thumbnail, List<MultipartFile> detailImageFiles) throws IOException {
+        // 1-1. 대표 이미지 저장
+        if (thumbnail != null && !thumbnail.isEmpty()) {
+            String thumbnailPath = saveFile(thumbnail);
+            jobProgramDto.setThumbnailPath(thumbnailPath);
         }
-    }
 
-    // 1. [관리자]프로그램 학년 저장
-    public void registerProgramGrades(int programId, List<Integer> gradeLevelIds) {
-        for (Integer gradeId : gradeLevelIds) {
-            jobProgramAdminMapper.registerProgramGradeInfo(programId, gradeId);
-        }
-    }
+        // 1-2. 프로그램 정보 저장
+        jobProgramAdminMapper.registerProgramInfo(jobProgramDto);
+        int programId = jobProgramDto.getProgramId();
 
-    // 1.[관리자]프로그램 등록 - 상세이미지 등록
-    public void registerDetailImage(JobProgramDetailImageDto jobProgramDetailImageDto) {
-        jobProgramAdminMapper.registerDetailImage(jobProgramDetailImageDto);
-    }
+        List<Integer> departmentIds = jobProgramDto.getDepartmentIds();
 
-    // 1.[관리자]프로그램 등록 - 상세이미지 리스트 조회
-    public List<JobProgramDetailImageDto> getDetailImageListByProgramId(int programId) {
-        return jobProgramAdminMapper.findDetailImageListByProgramId(programId);
-    }
+        // ✅ 여기!
+        System.out.println("저장된 programId: " + programId);
+        System.out.println("넘겨받은 학과 ID들: " + departmentIds);
 
-    // 1.[관리자]프로그램 등록 - 이미지
-    public int registerProgramWithImages(JobProgramDto jobProgramDto, List<MultipartFile> files) throws IOException {
-        // 1. 대표 이미지 저장 (첫 번째 파일)
-        if (files != null && !files.isEmpty()) {
-            MultipartFile thumbnailFile = files.get(0);
-            if (!thumbnailFile.isEmpty()) {
-                String thumbnailPath = saveFile(thumbnailFile);
-                jobProgramDto.setThumbnailPath(thumbnailPath);
+        // 1-3. 학과 저장
+        if (departmentIds != null && !departmentIds.isEmpty()) {
+            for (int departmentId : departmentIds) {
+                jobProgramAdminMapper.registerProgramDepartment(programId, departmentId);
             }
         }
 
-        // 2. 프로그램 등록 (thumbnailPath 포함됨)
-        jobProgramAdminMapper.registerProgramInfo(jobProgramDto);
-        int programId = jobProgramDto.getProgramId();
-        System.out.println("프로그램 등록됨. ID = " + programId);
+        // 1-4. 학년 저장
+        List<Integer> gradeIds = jobProgramDto.getGradeCodes();
+        if (gradeIds != null && !gradeIds.isEmpty()) {
+            for (int gradeId : gradeIds) {
+                jobProgramAdminMapper.registerProgramGradeInfo(programId, gradeId);
+            }
+        }
 
-        // 3. 상세 이미지들 저장 (두 번째 파일부터)
-        for (int i = 1; i < files.size(); i++) {
-            MultipartFile file = files.get(i);
-            if (file.isEmpty()) continue;
+        // 1-5. 상세 이미지 저장
+        if (detailImageFiles != null && !detailImageFiles.isEmpty()) {
+            for (MultipartFile file : detailImageFiles) {
+                if (file.isEmpty()) continue;
 
-            String detailImagePath = saveFile(file);
+                String detailImagePath = saveFile(file);
 
-            JobProgramDetailImageDto imageDto = new JobProgramDetailImageDto();
+                JobProgramDetailImageDto imageDto = new JobProgramDetailImageDto();
+                imageDto.setProgramId(programId);
+                imageDto.setDetailImagePath(detailImagePath);
 
-            imageDto.setProgramId(programId);
-            imageDto.setDetailImagePath(detailImagePath);
-            jobProgramAdminMapper.registerDetailImage(imageDto);
+                jobProgramAdminMapper.registerDetailImage(imageDto);
+            }
         }
 
         return programId;
     }
+
 
     // 파일 저장 메서드 (내부용)
     public String saveFile(MultipartFile file) throws IOException {
@@ -134,12 +126,24 @@ public class JobProgramAdminServiceImpl {
         return "/uploadFiles/program/" + newFileName;
     }
 
+
+    // 상세 이미지 등록
+    public void registerDetailImage(JobProgramDetailImageDto imageDto) {
+    jobProgramAdminMapper.registerDetailImage(imageDto);
+
+}
     // 상세 이미지 단건 삭제
     public void deleteDetailImageByDetailImageId(List<Integer> deletedDetailImageIds) {
         if (deletedDetailImageIds != null && !deletedDetailImageIds.isEmpty()) {
             jobProgramAdminMapper.deleteDetailImageByDetailImageIdInfo(deletedDetailImageIds);
         }
     }
+
+    // 상세 이미지 목록 조회
+    public List<JobProgramDetailImageDto> getDetailImageListByProgramId(int programId) {
+        return jobProgramAdminMapper.findDetailImageListByProgramId(programId);
+    }
+
 
 
 
@@ -203,30 +207,50 @@ public class JobProgramAdminServiceImpl {
 
 
 
+
+
+
     // 2.[관리자]프로그램 수정
-    public JobProgramDto getProgramById(int programId) {
-        JobProgramDto programDto = jobProgramAdminMapper.findProgramById(programId);
+    public void updateProgramWithImages(
+        JobProgramDto jobProgramDto,
+        MultipartFile thumbnail,
+        List<MultipartFile> detailImageFiles,
+        List<Integer> deletedDetailImageIds
+    ) throws IOException {
 
-        List<Integer> departmentIds = jobProgramAdminMapper.findDepartmentIdsByProgramId(programId);
-        List<Integer> gradeCodes = jobProgramAdminMapper.findGradeCodesByProgramId(programId);
-        List<JobProgramDailyLecturePlanDto> lecturePlans = jobProgramAdminMapper.findLecturePlansByProgramId(programId);
+        int programId = jobProgramDto.getProgramId();
 
-        programDto.setDepartmentIds(departmentIds);
-        programDto.setGradeCodes(gradeCodes);
-        programDto.setLecturePlans(lecturePlans);
+        // 썸네일 변경 시 파일 저장 및 경로 갱신
+        if (thumbnail != null && !thumbnail.isEmpty()) {
+            String thumbnailPath = saveFile(thumbnail);
+            jobProgramDto.setThumbnailPath(thumbnailPath);
+        }
 
-        System.out.println("✔ 학과 선택값: " + departmentIds);
-        System.out.println("✔ 학년 선택값: " + gradeCodes);
-        System.out.println("✔ 회차 리스트: " + lecturePlans);
+        // 1. 프로그램 기본 정보 + 학과/학년 수정
+        updateProgram(jobProgramDto);
 
+        // 2. 상세 이미지 추가
+        if (detailImageFiles != null && !detailImageFiles.isEmpty()) {
+            for (MultipartFile file : detailImageFiles) {
+                if (file.isEmpty()) continue;
 
-        return programDto;
+                String detailImagePath = saveFile(file);
+                JobProgramDetailImageDto imageDto = new JobProgramDetailImageDto();
+                imageDto.setProgramId(programId);
+                imageDto.setDetailImagePath(detailImagePath);
+
+                registerDetailImage(imageDto);
+            }
+        }
+
+        // 3. 상세 이미지 삭제
+        deleteDetailImageByDetailImageId(deletedDetailImageIds);
     }
 
-    public List<DepartmentDto> getAllDepartments() {
-        List<DepartmentDto> list = jobProgramAdminMapper.findAllDepartments();
-        return list != null ? list : new ArrayList<>();
-    }
+
+
+
+
 
     public void updateProgram(JobProgramDto jobProgramDto) {
         jobProgramAdminMapper.updateProgramInfo(jobProgramDto);
@@ -235,21 +259,22 @@ public class JobProgramAdminServiceImpl {
 
         // 학과 갱신
         jobProgramAdminMapper.deleteTargetDepartmentsByProgramId(programId);
-        if (jobProgramDto.getDepartmentIds() != null) {
-            for (Integer id : jobProgramDto.getDepartmentIds()) {
-                jobProgramAdminMapper.registerProgramDepartmentInfo(programId, id);
+        List<Integer> departmentIds = jobProgramDto.getDepartmentIds();
+        if (departmentIds != null && !departmentIds.isEmpty()) {
+            for (int departmentId : departmentIds) {
+                jobProgramAdminMapper.registerProgramDepartment(programId, departmentId);
             }
         }
 
         // 학년 갱신
-        jobProgramAdminMapper.deleteProgramGradesByProgramId(programId); // XML에 새로 추가 필요
+        jobProgramAdminMapper.deleteProgramGradesByProgramId(programId);
         if (jobProgramDto.getGradeCodes() != null) {
             for (Integer code : jobProgramDto.getGradeCodes()) {
                 jobProgramAdminMapper.registerProgramGradeInfo(programId, code);
             }
         }
-
     }
+
 
 
 

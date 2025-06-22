@@ -25,4 +25,8 @@ public interface JobReserveStudentInfoSqlMapper {
 
     // 학과명 가져오기
     public String getDepartmentNameById(int id);
+
+
+    public JobReservationViewDto getReservationInfoByParams(JobReservationViewDto param);
+
 }
