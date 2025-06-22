@@ -23,6 +23,6 @@ public interface JobReserveStudentInfoSqlMapper {
 
     // 학생 예약일 예약시간 기반 정보 조회
 
-    
-
+    // 학과명 가져오기
+    public String getDepartmentNameById(int id);
 }
