@@ -25,9 +25,13 @@ public class JobProgramApplicationDto {
 
     // 작성자 정보
     private String studentName;      // 작성자 이름
-    private String studentNo;    // 학번
+    private String studentNo;        // 학번
     private String departmentName;   // 학과명
     
     private String createdAtStr;     // 후기 등록일 (포맷된 문자열로 저장)
+
+    private Integer rating;
+    private String reviewContent;
+
 
 }

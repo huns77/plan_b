@@ -191,6 +191,8 @@ public class JobProgramStudentController {
     @PostMapping("saveReview")
     public String saveReview(@ModelAttribute JobProgramReviewDto jobProgramReviewDto, HttpSession session) {
         
+        System.out.println("별점: " + jobProgramReviewDto.getRating());  // ← 무조건 0 찍히는지 확인
+
         // 세션에서 studentLoginInfo 객체를 꺼냄
         StudentDto loginUser = (StudentDto) session.getAttribute("studentLoginInfo");
 
@@ -201,9 +203,13 @@ public class JobProgramStudentController {
         // studentId 설정
         jobProgramReviewDto.setStudentId(loginUser.getId());
         jobProgramReviewDto.setIsVisible("Y");
-
         jobProgramStudentService.saveReview(jobProgramReviewDto);
 
+        // 후기 작성 내용 임시 저장
+        session.setAttribute("reviewSaveContent", jobProgramReviewDto.getReviewContent());
+
+
+    
         return "redirect:/job/program/student/showStudentMyApplicationList?reviewSaved=true";
     }
 

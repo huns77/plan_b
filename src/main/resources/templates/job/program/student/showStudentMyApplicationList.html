@@ -34,6 +34,7 @@
 .badge-review-done {
   background-color: #f0e6ff;
   color: #9333ea;
+  border: none;
 }
 
 .badge-review-await {
@@ -44,6 +45,26 @@
 .badge-disabled {
   background-color: #f8f9fa;
   color: #adb5bd;
+}
+
+.badge {
+  display: inline-block;
+  font-weight: 500;
+  text-align: center;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.badge-review-done {
+  background-color: #f0e6ff;
+  color: #9333ea;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  transition: all 0.2s ease-in-out;
+}
+
+.badge-review-done:hover {
+  background-color: #e4d4ff;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
 }
 
 .custom-toast-wrapper {
@@ -74,6 +95,18 @@ animation: fadeinout 3s ease-in-out;
 100% { opacity: 0; }
 }
 
+
+.filter-card.active {
+border: 2px solid #0d6efd !important; /* Bootstrap primary color */
+box-shadow: 0 0 12px rgba(13, 110, 253, 0.3); /* 연한 파란 그림자 */
+background-color: #e7f1ff; /* 살짝 밝은 파란 배경 */
+transition: all 0.3s ease;
+}
+
+.filter-card.active .card-title {
+color: #0d6efd; /* 텍스트 강조 */
+font-weight: bold;
+}
 </style>
 
 </head>
@@ -86,43 +119,54 @@ animation: fadeinout 3s ease-in-out;
     <div class="col mt-4 ps-4">
         <div class="row mb-4 text-end">
             <div class="col text-secondary fw-semibold" style="font-size: 0.9em;">
-            취업 지원 프로그램 &gt; 프로그램 신청 내역
+                <a th:href="@{/job/program/student/showStudentProgramListPage}"
+                    class="text-decoration-none text-primary fw-semibold">
+                    취업 지원 프로그램
+                </a>
+                &gt; 프로그램 신청 내역
             </div>
+
         </div>
 
         <div class="row mb-3">
-        <div class="col">
-            <h4 class="fw-bold">프로그램 신청 내역</h4>
-            <p class="text-muted" style="font-size: 0.9em;">내가 신청한 프로그램을 확인할 수 있습니다.</p>
-        </div>
+            <div class="col">
+                <h2 class="fw-bold">프로그램 신청 내역</h2>
+                <p class="text-muted" style="font-size: 0.9em; margin-top: 1.3rem">내가 신청한 프로그램 목록을 확인할 수 있습니다.</p>
+            </div>
         </div>
 
         <!-- 진행 상황 대시보드 -->
         <div class="row text-center mb-4">
+            <!-- 진행 예정 -->
             <div class="col-md-4">
-            <div class="card shadow-sm border-0">
-                <div class="card-body">
-                <h5 class="card-title fw-bold">진행 예정</h5>
-                <p class="display-6 text-primary" th:text="${applyCount}">0</p>
+                <div class="card shadow-sm border-0 filter-card" data-filter="scheduled">
+                    <div class="card-body text-center">
+                    <h5 class="card-title fw-bold">진행 예정</h5>
+                    <p class="display-6 text-primary" th:text="${applyCount}">0</p>
+                    </div>
                 </div>
             </div>
-            </div>
+
+            <!-- 진행 중 -->
             <div class="col-md-4">
-            <div class="card shadow-sm border-0">
-                <div class="card-body">
-                <h5 class="card-title fw-bold">진행 중</h5>
-                <p class="display-6 text-primary" th:text="${runningCount}">0</p>
+                <div class="card shadow-sm border-0 filter-card" data-filter="running">
+                    <div class="card-body text-center">
+                    <h5 class="card-title fw-bold">진행 중</h5>
+                    <p class="display-6 text-primary" th:text="${runningCount}">0</p>
+                    </div>
                 </div>
             </div>
-            </div>
+
+            <!-- 수료 완료 -->
             <div class="col-md-4">
-            <div class="card shadow-sm border-0">
-                <div class="card-body">
-                <h5 class="card-title fw-bold">수료 완료</h5>
-                <p class="display-6 text-success" th:text="${completeCount}">0</p>
+                <div class="card shadow-sm border-0 filter-card" data-filter="completed">
+                    <div class="card-body text-center">
+                    <h5 class="card-title fw-bold">수료 완료</h5>
+                    <p class="display-6 text-success" th:text="${completeCount}">0</p>
+                    </div>
                 </div>
             </div>
-            </div>
+
         </div>
 
         <!-- 신청내역 목록 테이블 -->
@@ -138,7 +182,9 @@ animation: fadeinout 3s ease-in-out;
             </tr>
             </thead>
             <tbody>
-            <tr th:each="program, stat : ${appliedProgramList}" class="text-center">
+                <tr th:each="program, stat : ${appliedProgramList}"
+                    class="text-center program-row"
+                    th:attr="data-status=${program.isCompleted == 'Y' ? 'completed' : (program.isRunning == 'Y' ? 'running' : 'scheduled')}">
                 <td th:text="${stat.index + 1}">1</td>
                 <td class="text-start">
                     <a th:href="@{'/job/program/student/showStudentProgramDetailPage'(programId=${program.programId})}"
@@ -162,8 +208,16 @@ animation: fadeinout 3s ease-in-out;
 
                 <!-- 후기 작성 -->
                 <td>
-                    <!-- 작성 완료 -->
-                    <span th:if="${program.isReviewed == 'Y'}" class="badge-soft badge-review-done">작성 완료</span>
+                    <!-- 작성 완료 → 클릭 시 후기 모달 표시 -->
+                    <button th:if="${program.isReviewed == 'Y'}"
+                            type="button"
+                            class="badge-soft badge-review-done"
+                            style="cursor:pointer;"
+                            data-bs-toggle="modal"
+                            th:attr="data-bs-target='#reviewViewModal' + ${program.programId}">
+                        작성 완료
+                    </button>
+
 
                     <!-- 작성 가능 -->
                     <button th:if="${program.isCompleted == 'Y' and program.isReviewed != 'Y'}"
@@ -243,7 +297,7 @@ animation: fadeinout 3s ease-in-out;
                                 <!-- 숨겨진 값 -->
                                 <input type="hidden" name="programId" th:value="${program.programId}" />
                                 <input type="hidden" name="applyId" th:value="${program.applyId}" />
-                                <input type="hidden" id="ratingInput__[[${program.programId}]]" name="rating" value="0" />
+                                <input type="hidden" th:id="'ratingInput__' + ${program.programId}" name="rating" value="0" />
 
                                 <!-- 별점 영역 -->
                                 <div class="mb-4">
@@ -276,7 +330,47 @@ animation: fadeinout 3s ease-in-out;
                     </div>
                 </div>
             </div>
+
+
+
+            <!-- 후기 보기 모달 -->
+            <div class="modal fade" th:id="'reviewViewModal' + ${program.programId}" tabindex="-1">
+                <div class="modal-dialog modal-lg modal-dialog-centered">
+                    <div class="modal-content shadow">
+                        <div class="modal-header bg-light">
+                            <h5 class="modal-title fw-bold">작성한 후기 확인</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body px-4 py-3">
+                            <div class="mb-3">
+                            <label class="form-label fw-bold">만족도</label>
+                            <div>
+                                <span th:each="i : ${#numbers.sequence(1, 5)}"
+                                    class="bi fs-4"
+                                    th:classappend="${i <= program.rating} ? 'bi-star-fill text-warning' : 'bi-star text-warning'">
+                                </span>
+                            </div>
+                            </div>
+                            <div class="mb-3">
+                            <label class="form-label fw-bold">작성한 내용</label>
+                            <p class="border rounded p-3 bg-light" th:text="${program.reviewContent}">후기 내용</p>
+                            </div>
+                            <div class="text-end">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">닫기</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
         </div>
+
+
+
+
+
+
+
 
 
 
@@ -342,6 +436,42 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 });
 </script>
+
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const cards = document.querySelectorAll('.filter-card');
+  const rows = document.querySelectorAll('.program-row');
+  let activeFilter = null;
+
+  cards.forEach(card => {
+    card.addEventListener('click', function () {
+      const selectedFilter = this.getAttribute('data-filter');
+
+      if (activeFilter === selectedFilter) {
+        // 해제
+        cards.forEach(c => c.classList.remove('active'));
+        rows.forEach(row => row.style.display = '');
+        activeFilter = null;
+      } else {
+        // 강조 적용
+        cards.forEach(c => c.classList.remove('active'));
+        this.classList.add('active');
+
+        rows.forEach(row => {
+          const status = row.getAttribute('data-status');
+          row.style.display = (status === selectedFilter) ? '' : 'none';
+        });
+
+        activeFilter = selectedFilter;
+      }
+    });
+  });
+});
+</script>
+
+
+
 
 </body>
 </html>

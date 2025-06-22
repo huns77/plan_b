@@ -228,22 +228,14 @@
             COALESCE(jpa.is_completed, 'N') AS isCompleted,
 
             CASE
-                WHEN EXISTS (
-                    SELECT 1
-                    FROM job_program_review jpr
-                    WHERE jpr.student_id = #{studentId}
-                    AND jpr.apply_id = jpa.apply_id
-                ) THEN 'Y'
+                WHEN jpr.review_id IS NOT NULL THEN 'Y'
                 ELSE 'N'
             END AS isReviewed,
 
-            (
-                SELECT DATE_FORMAT(jpr.created_at, '%Y.%m.%d %H:%i')
-                FROM job_program_review jpr
-                WHERE jpr.student_id = #{studentId}
-                AND jpr.apply_id = jpa.apply_id
-                LIMIT 1
-            ) AS createdAtStr,
+            DATE_FORMAT(jpr.created_at, '%Y.%m.%d %H:%i') AS createdAtStr,
+
+            jpr.review_content AS reviewContent,
+            jpr.rating AS rating,
 
             jpc.category_name AS categoryName,
             s.name AS studentName,
@@ -255,9 +247,13 @@
         JOIN student s ON s.id = jpa.student_id
         JOIN department d ON d.id = s.major
         JOIN job_program_category jpc ON jp.category_id = jpc.category_id
+        LEFT JOIN job_program_review jpr 
+            ON jpr.apply_id = jpa.apply_id AND jpr.student_id = jpa.student_id
+
         WHERE jpa.student_id = #{studentId}
         ORDER BY jp.run_start_date DESC
     </select>
+
 
 
 
