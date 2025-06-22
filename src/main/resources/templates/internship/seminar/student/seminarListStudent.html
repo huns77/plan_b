@@ -551,13 +551,22 @@
         // 카테고리 드롭다운 렌더
         function renderCategoryOptions(categoryList) {
             const select = document.getElementById("categorySelect");
-            if (select.options.length > 1) return; // 이미 렌더링된 경우 중복 방지
+
+            // 이미 렌더링된 경우 중복 방지
+            if (select.options.length > 1) return;
+
             select.innerHTML = `<option value="">전체 카테고리</option>`;
             categoryList.forEach(c => {
                 const opt = document.createElement("option");
                 opt.value = c.categoryName;
                 opt.textContent = c.categoryName;
                 select.appendChild(opt);
+            });
+
+            // ✅ 변경 시 세미나 목록 새로 불러오기
+            select.addEventListener("change", () => {
+                currentCategory = select.value;
+                loadSeminarList(1); // 1페이지부터 다시 로딩
             });
         }
 
@@ -574,7 +583,7 @@
             });
         })
         window.addEventListener("load", () => {
-             setTimeout(() => {
+            setTimeout(() => {
                 window.scrollTo({ top: 0, behavior: "auto" });
                 history.replaceState(null, "", window.location.pathname);
             }, 10);

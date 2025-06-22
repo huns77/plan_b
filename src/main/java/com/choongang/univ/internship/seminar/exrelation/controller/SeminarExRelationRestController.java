@@ -25,6 +25,7 @@ import org.springframework.web.multipart.MultipartFile;
 import com.choongang.univ.internship.isp.dto.InternshipExRelationDto;
 import com.choongang.univ.internship.seminar.admin.service.SeminarRoomImageServiceImpl;
 import com.choongang.univ.internship.seminar.dto.InternshipCategoryDto;
+import com.choongang.univ.internship.seminar.dto.InternshipSeminarDeleteDto;
 import com.choongang.univ.internship.seminar.dto.InternshipSeminarDto;
 import com.choongang.univ.internship.seminar.dto.InternshipSeminarRoomDto;
 import com.choongang.univ.internship.seminar.dto.InternshipSeminarTempDto;
@@ -257,5 +258,19 @@ public class SeminarExRelationRestController {
         }
         map.put("result","success");
         return map;
+    }
+    @PostMapping("deleteCheckProcess")
+    public Map<String,Object> deleteCheckProcess(@RequestBody InternshipSeminarDeleteDto internshipSeminarDeleteDto){
+        Map<String,Object> map = new HashMap<>();
+        if(internshipSeminarDeleteDto == null){
+            map.put("result","fail");
+            return map;
+        }
+        map.put("result","success");
+        //삭제요청 상태변경
+        seminarExRelationServiceImpl.updateStatusToDelete(internshipSeminarDeleteDto.getSeminarId());
+        //삭제테이블 생성
+        seminarExRelationServiceImpl.addDeleteTable(internshipSeminarDeleteDto);
+        return map; 
     }
 }
