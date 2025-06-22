@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.SessionAttribute;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import com.choongang.univ.job.program.dto.JobProgramApplicationDto;
 import com.choongang.univ.job.program.dto.JobProgramApplyDto;
 import com.choongang.univ.job.program.dto.JobProgramReviewDto;
 import com.choongang.univ.job.program.dto.LoginStudentDto;
@@ -171,27 +172,30 @@ public class JobProgramStudentController {
     // 4. [학생] 프로그램 신청 내역
     // 학생 프로그램 신청 내역 조회
     @RequestMapping("showStudentMyApplicationList")
-    public String showStudentMyApplicationList(
-        HttpSession session, Model model) {
-        
+    public String showStudentMyApplicationList(HttpSession session, Model model) {
         StudentDto loginUser = (StudentDto) session.getAttribute("studentLoginInfo");
         
-        if(loginUser == null) {
+        if (loginUser == null) {
             return "redirect:/portal/studentLoginPage";
         }
 
         int studentId = loginUser.getId();
-
-        List<Map<String, Object>> appliedProgramList = jobProgramStudentService.getEnrichedAppliedProgramListByStudentId(studentId);
+        List<JobProgramApplicationDto> appliedProgramList = jobProgramStudentService.findAppliedProgramListByStudentId(studentId);
 
         int applyCount = 0;
         int runningCount = 0;
         int completeCount = 0;
 
-        for (Map<String, Object> program : appliedProgramList) {
-            if ((boolean) program.get("isRunning")) runningCount++;
-            else if (!(boolean) program.get("isEnded")) applyCount++;
-            if ((boolean) program.get("isCompleted")) completeCount++;
+        for (JobProgramApplicationDto program : appliedProgramList) {
+            if ("Y".equals(program.getIsRunning())) {
+                runningCount++;
+            } else if (!"Y".equals(program.getIsEnded())) {
+                applyCount++;
+            }
+
+            if ("Y".equals(program.getIsCompleted())) {
+                completeCount++;
+            }
         }
 
         model.addAttribute("appliedProgramList", appliedProgramList);
@@ -201,6 +205,7 @@ public class JobProgramStudentController {
 
         return "job/program/student/showStudentMyApplicationList";
     }
+
 
 
     @PostMapping("saveReview")

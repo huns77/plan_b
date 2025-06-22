@@ -324,27 +324,17 @@ public class JobProgramAdminController {
 
 
 
-
     // 출석 저장용
     @RequestMapping("saveAttendance")
     public String saveAttendance(
         @RequestParam("programId") int programId,
         @RequestParam(value = "dailyLectureId", required = false) Integer dailyLectureId,
-        @RequestParam("studentIds") List<Integer> studentIds,
-        @RequestParam("attendanceStatuses") List<String> attendanceStatuses,
-        @RequestParam(value = "attendanceNotes", required = false) List<String> attendanceNotes,
+        @RequestParam Map<String, String> paramMap,
         RedirectAttributes redirectAttributes
-
     ) {
-
         System.out.println("[DEBUG] dailyLectureId = " + dailyLectureId);
 
-        // 신청자가 없을 경우 예외 처리
-        if (studentIds == null || studentIds.isEmpty()) {
-            throw new IllegalArgumentException("신청자 정보가 없습니다. 회차를 선택했는지 확인하세요.");
-        }
-
-        // 회차 선택 안한 경우
+        // 회차 선택 안 한 경우
         if (dailyLectureId == null) {
             redirectAttributes.addFlashAttribute("errorMessage", "회차가 선택되지 않았습니다.");
             return "redirect:/job/program/admin/showAttendanceDetailPage?programId=" + programId;
@@ -352,31 +342,44 @@ public class JobProgramAdminController {
 
         // 출석 저장 로직
         List<JobProgramAttendanceDto> attendanceList = new ArrayList<>();
+        int index = 0;
 
-        for (int i = 0; i < studentIds.size(); i++) {
+        while (paramMap.containsKey("studentIds[" + index + "]")) {
             JobProgramAttendanceDto dto = new JobProgramAttendanceDto();
             dto.setProgramId(programId);
             dto.setDailyLectureId(dailyLectureId);
-            dto.setStudentId(studentIds.get(i));
-            dto.setStatusCode(attendanceStatuses.get(i));
 
-            // 비고 입력 없을 경우 공백 문자열로 처리
-            String note = (attendanceNotes != null && i < attendanceNotes.size()) ? attendanceNotes.get(i) : "";
-            dto.setAttendanceNote(note);
+            dto.setStudentId(Integer.parseInt(paramMap.get("studentIds[" + index + "]")));
+            dto.setStatusCode(paramMap.getOrDefault("attendanceStatuses[" + index + "]", ""));
+            dto.setAttendanceNote(paramMap.getOrDefault("attendanceNotes[" + index + "]", ""));
 
             attendanceList.add(dto);
+            index++;
         }
 
-        jobProgramAdminService.saveAttendance(attendanceList);
+        if (attendanceList.isEmpty()) {
+            throw new IllegalArgumentException("신청자 정보가 없습니다.");
+        }
 
-        // 출석 저장 완료 알림 전달
-        redirectAttributes.addFlashAttribute("saveSuccess", true);
+        jobProgramAdminService.saveAttendance(attendanceList); // 1. 출석 저장
+        System.out.println("출석 저장 후 수료 상태 반영 완료");
 
+        jobProgramAdminService.updateCompletionStatus(programId); // 2. 수료 상태 자동 판단 (여기서 핵심!)
+        redirectAttributes.addFlashAttribute("saveSuccess", true); // 3. 저장 완료 메시지
 
         return "redirect:/job/program/admin/showAttendanceDetailPage?programId=" + programId
-            + "&dailyLectureId=" + dailyLectureId;
+                + "&dailyLectureId=" + dailyLectureId;
     }
 
+
+
+
+    // 수료 여부 자동 업데이트
+    @RequestMapping("updateCompletionStatus")
+    public String updateCompletionStatus(@RequestParam("programId") int programId) {
+        jobProgramAdminService.updateCompletionStatus(programId);
+        return "수료 상태 업데이트 완료";
+    }
 
 
 
