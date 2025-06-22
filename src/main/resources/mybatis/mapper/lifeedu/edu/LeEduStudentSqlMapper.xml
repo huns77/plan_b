@@ -34,9 +34,15 @@
         on lp.enrollment_id = le.id
         inner join le_lecture_section lls 
         on lls.id = le.lecture_section_id
-        where le.student_id = #{studnetId}
+        where le.student_id = #{studentId}
         and le.active = 0 and le.is_passed = 0
         and lls.start_date &gt; CURDATE()
+        AND NOT EXISTS (
+            SELECT 1 
+            FROM le_refund lr 
+            WHERE lr.payment_id = lp.id
+                AND lr.status = 'APPROVED'
+        )
     </select>
 
     <!-- 학생별로 수강 완료 강의 목록 찾는 쿼리  -->
@@ -88,9 +94,15 @@
         on lp.enrollment_id = le.id
         inner join le_lecture_section lls 
         on lls.id = le.lecture_section_id
-        where le.student_id = #{studnetId}
+        where le.student_id = #{studentId}
         and le.active = 0 and le.is_passed = 0
         and lls.start_date &gt; CURDATE()
+        AND NOT EXISTS (
+            SELECT 1 
+            FROM le_refund lr 
+            WHERE lr.payment_id = lp.id
+                AND lr.status = 'APPROVED'
+        )
     </select>
 
     <!-- 학생 별로 수강 완료 강의 찾는 쿼리 -->
@@ -243,7 +255,7 @@
     <!-- 시험 id로 해당 수강 정보 찾기 -->
     <select id="findEnrollmentByExamId">
         select * from le_enrollment le 
-        where le.student_id = #{studnetId} and le.lecture_section_id = (
+        where le.student_id = #{studentId} and le.lecture_section_id = (
 	        select distinct(lls.id) from le_lecture_section lls 
 	        inner join le_exam le
 	        on lls.id = le.lecture_section_id
@@ -280,11 +292,11 @@
     <!-- 과제 id로 해당 수강 정보 찾기 -->
     <select id="findEnrollmentByAssignmentId">
         select * from le_enrollment le 
-        where le.student_id = 1 and le.lecture_section_id = (
+        where le.student_id = #{studentId} and le.lecture_section_id = (
 	        select lls.id from le_lecture_section lls 
 	        where lls.id = (
 		        select la.lecture_section_id from le_assignment la
-		        where la.id = 2
+		        where la.id = #{assignmentId}
 	        )
         ) and le.is_passed = 0 and le.active = 0
     </select>
@@ -485,5 +497,33 @@
         where le.lecture_section_id = #{lectureSectionId}
     </select>
 
+    <!-- 납부 id로 환불 정보 찾기 -->
+    <select id="findRefundByPaymentId">
+        select * from le_refund lr
+        where lr.payment_id = #{paymentId}
+    </select>
 
+    <!-- 분반에 대한 시험 제출 완료했는지 확인 -->
+    <select id="findExamQuestionSubmitCheck">
+        select las.* from le_answer_submission las 
+        inner join le_question lq 
+        on lq.id = las.question_id 
+        inner join le_exam le
+        on le.id = lq.exam_id
+        where lq.exam_id = #{examId} and las.student_id = #{studentId}
+    </select>
+
+    <!-- 분반에 해당하는 시험 질문 있는지 확인 -->
+    <select id="findExamQuestionExists">
+        select count(*) from le_question lq 
+        where lq.exam_id = #{examId}
+    </select>
+
+    <!-- 분반에 대한 과제 제출 완료했는지 확인 -->
+    <select id="findAssignmentSubmitCheck">
+        select las.* from le_assignment_submission las 
+        inner join le_assignment la 
+        on la.id = las.assignment_id
+        where las.student_id = #{studentId} and la.id = #{assignmentId}
+    </select>
 </mapper>
