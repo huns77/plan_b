@@ -206,31 +206,26 @@
                         const roomDetails = labelFloorRoom.querySelector(".room-details");
                         roomDetails.innerText = `${room.capacity !== 0 ? `${room.capacity}인실` : `설정안됨`}`; // 인실 정보 표시
 
-                        const roomIcon = labelFloorRoom.querySelector(".room-icon-container i"); // 아이콘 요소
-
-                        labelFloorRoom.classList.remove("btn-outline-secondary", "btn-primary", "btn-danger");
-                        labelFloorRoom.classList.add("room-card");
+                        const roomIconContainer = labelFloorRoom.querySelector(".room-icon-container"); // 아이콘 컨테이너
 
                         if (room.gender) {
+                            roomIconContainer.innerHTML = "";
+
                             inputCheckboxRoom.disabled = true;
                             labelFloorRoom.classList.add("disabled-room");
 
-                            switch (room.gender) {
-                                case "M":
+                            for (let i = 0; i < room.capacity; i++) {
+                                const icon = document.createElement("i");
+                                icon.style.fontSize = "2rem"; // 아이콘 크기 고정
+                                if (room.gender === "M") {
+                                    icon.classList.add("bi", "bi-person-standing");
                                     labelFloorRoom.classList.add("male-room");
-                                    roomIcon.classList.remove("bi-door-open");
-                                    roomIcon.classList.add("bi-person-standing");
-                                    break;
-                                case "F":
+                                } else if (room.gender === "F") {
+                                    icon.classList.add("bi", "bi-person-standing-dress");
                                     labelFloorRoom.classList.add("female-room");
-                                    roomIcon.classList.remove("bi-door-open");
-                                    roomIcon.classList.add("bi-person-standing-dress");
-                                    break;
+                                }
+                                roomIconContainer.appendChild(icon);
                             }
-                        } else {
-                            // 성별이 설정되지 않은 방은 기본 상태로 (선택 가능)
-                            roomIcon.classList.remove("bi-person-standing", "bi-person-standing-dress");
-                            roomIcon.classList.add("bi-door-open"); // 기본 문 아이콘
                         }
 
                         // 체크박스 상태에 따라 'selected' 클래스 추가/제거 (초기 렌더링 시)

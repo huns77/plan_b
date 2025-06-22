@@ -8,6 +8,10 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="/residence/manage/css/common.css">
 
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/ko.js"></script>
+
     <script src="/residence/manage/js/common.js"></script>
     <script>
         function getSchedules() {
@@ -29,11 +33,12 @@
                 tr.querySelector(".tdYear").innerText = schedule.year;
                 tr.querySelector(".tdTerm").innerText = schedule.term;
                 tr.querySelector(".tdName").innerText = schedule.name;
-                tr.querySelector(".tdStayDate").innerText = `${formatDate(schedule.stayStartDate)} ~ ${formatDate(schedule.stayEndDate)}`;
                 tr.querySelector(".tdApplicationDate").innerText = `${formatDate(schedule.applicationStartDate)} ~ ${formatDate(schedule.applicationEndDate)}`;
                 tr.querySelector(".tdCancelDate").innerText = `${formatDate(schedule.cancelStayStartDate)} ~ ${formatDate(schedule.cancelStayEndDate)}`;
                 tr.querySelector(".tdApplicationResultDate").innerText = `${formatDate(schedule.applicationResultStartDate)} ~ ${formatDate(schedule.applicationResultEndDate)}`;
                 tr.querySelector(".tdAssignmentResultDate").innerText = `${formatDate(schedule.assignmentResultStartDate)} ~ ${formatDate(schedule.assignmentResultEndDate)}`;
+                tr.querySelector(".tdStayDate").innerText = `${formatDate(schedule.stayStartDate)} ~ ${formatDate(schedule.stayEndDate)}`;
+
 
                 tbody.appendChild(tr);
             });
@@ -62,8 +67,6 @@
             const inputYear = document.getElementById("inputYear");
             const selectTerm = document.getElementById("selectTerm");
             const inputName = document.getElementById("inputName");
-            const inputStayStartDate = document.getElementById("inputStayStartDate");
-            const inputStayEndDate = document.getElementById("inputStayEndDate");
             const inputApplicationStartDate = document.getElementById("inputApplicationStartDate");
             const inputApplicationEndDate = document.getElementById("inputApplicationEndDate");
             const inputCancelStayStartDate = document.getElementById("inputCancelStayStartDate");
@@ -72,13 +75,13 @@
             const inputApplicationResultEndDate = document.getElementById("inputApplicationResultEndDate");
             const inputAssignmentResultStartDate = document.getElementById("inputAssignmentResultStartDate");
             const inputAssignmentResultEndDate = document.getElementById("inputAssignmentResultEndDate");
+            const inputStayStartDate = document.getElementById("inputStayStartDate");
+            const inputStayEndDate = document.getElementById("inputStayEndDate");
 
             const param = {
                 year: inputYear.value,
                 term: selectTerm.value,
                 name: inputName.value,
-                stayStartDate: inputStayStartDate.value,
-                stayEndDate: inputStayEndDate.value,
                 applicationStartDate: inputApplicationStartDate.value,
                 applicationEndDate: inputApplicationEndDate.value,
                 cancelStayStartDate: inputCancelStayStartDate.value,
@@ -86,7 +89,9 @@
                 applicationResultStartDate: inputApplicationResultStartDate.value,
                 applicationResultEndDate: inputApplicationResultEndDate.value,
                 assignmentResultStartDate: inputAssignmentResultStartDate.value,
-                assignmentResultEndDate: inputAssignmentResultEndDate.value
+                assignmentResultEndDate: inputAssignmentResultEndDate.value,
+                stayStartDate: inputStayStartDate.value,
+                stayEndDate: inputStayEndDate.value
             };
 
             fetch("/api/residence/manage/schedule", {
@@ -102,16 +107,16 @@
                     inputYear.value = "";
                     selectTerm.selectedIndex = 0;
                     inputName.value = "";
-                    inputStayStartDate.value = "";
-                    inputStayEndDate.value = "";
-                    inputApplicationStartDate.value = "";
-                    inputApplicationEndDate.value = "";
-                    inputCancelStayStartDate.value = "";
-                    inputCancelStayEndDate.value = "";
-                    inputApplicationResultStartDate.value = "";
-                    inputApplicationResultEndDate.value = "";
-                    inputAssignmentResultStartDate.value = "";
-                    inputAssignmentResultEndDate.value = "";
+                    inputApplicationStartDate._flatpickr.clear();
+                    inputApplicationEndDate._flatpickr.clear();
+                    inputCancelStayStartDate._flatpickr.clear();
+                    inputCancelStayEndDate._flatpickr.clear();
+                    inputApplicationResultStartDate._flatpickr.clear();
+                    inputApplicationResultEndDate._flatpickr.clear();
+                    inputAssignmentResultStartDate._flatpickr.clear();
+                    inputAssignmentResultEndDate._flatpickr.clear();
+                    inputStayStartDate._flatpickr.clear();
+                    inputStayEndDate._flatpickr.clear();
                 });
         }
 
@@ -135,6 +140,14 @@
         }
 
         window.addEventListener("DOMContentLoaded", () => {
+            flatpickr(".flatpickr-datetime", {
+                enableTime: true,
+                dateFormat: "Y-m-d\\TH:i:S",
+                altInput: true,
+                altFormat: "Y년 n월 j일 H시 i분",
+                locale: "ko"
+            });
+
             getSchedules().then(scheduleList => {
                 renderSchedules(scheduleList);
             });
@@ -172,97 +185,142 @@
 
     <div class="container-fluid d-flex flex-column min-vh-100" style="width: 1440px">
 
-        <!-- 헤더 -->
         <div th:replace="~{residence/manage/common/header::residenceAdminHeader}"></div>
 
         <div class="row">
-            <!-- 사이드 메뉴 -->
             <div th:replace="~{residence/manage/common/sidebar::residenceAdminSidebar}"></div>
 
-            <!-- 본문 -->
             <div class="col custom-container">
 
                 <div class="row">
                     <div class="col">
 
-                        <div class="row align-items-center mt-3">
-                            <div class="col-auto">
-                                <label class="form-label mb-0">운영년도:</label>
-                            </div>
-                            <div class="col-auto">
-                                <input id="inputYear" type="number" class="form-control"/>
-                            </div>
-                            <div class="col-auto">
-                                <label class="form-label mb-0">운영학기:</label>
-                            </div>
-                            <div class="col-auto">
-                                <select id="selectTerm" class="form-select">
-                                    <option>1학기</option>
-                                    <option>2학기</option>
-                                    <option>계절학기(여름)</option>
-                                    <option>계절학기(겨울)</option>
-                                </select>
-                            </div>
-                            <div class="col-auto">
-                                <label class="form-label mb-0">일정명칭:</label>
-                            </div>
-                            <div class="col-auto">
-                                <input id="inputName" type="text" class="form-control"/>
+                        <div class="row mt-3">
+                            <div class="col">
+                                <span class="fs-5 fw-bold border-start border-2 ps-2">모집일정 관리</span>
                             </div>
                         </div>
 
-                        <div class="row align-items-center mt-3">
-                            <div class="col-auto"><label class="form-label mb-0">거주기간:</label></div>
-                            <div class="col-auto"><input id="inputStayStartDate" type="datetime-local"
-                                                         class="form-control"/></div>
-                            <div class="col-auto">~</div>
-                            <div class="col-auto"><input id="inputStayEndDate" type="datetime-local"
-                                                         class="form-control"/>
+                        <hr>
+
+                        <div class="row mt-3">
+                            <div class="col-12">
+                                <div class="card rounded-0">
+                                    <div class="card-header fw-bold">기본 정보</div>
+                                    <div class="card-body">
+                                        <div class="row">
+                                            <div class="col-md-4">
+                                                <label class="form-label fw-bold" for="inputYear">운영년도</label>
+                                                <input class="form-control" id="inputYear" type="number" min="1900"
+                                                       placeholder="운영년도를 입력하세요"/>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <label class="form-label fw-bold" for="selectTerm">운영학기</label>
+                                                <select class="form-select" id="selectTerm">
+                                                    <option>1학기</option>
+                                                    <option>2학기</option>
+                                                    <option>계절학기(여름)</option>
+                                                    <option>계절학기(겨울)</option>
+                                                </select>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <label class="form-label fw-bold" for="inputName">일정명칭</label>
+                                                <input class="form-control" id="inputName" type="text"
+                                                       placeholder="일정명칭을 입력하세요"/>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
 
-                        <div class="row align-items-center mt-3">
-                            <div class="col-auto"><label class="form-label mb-0">입사신청기간:</label></div>
-                            <div class="col-auto"><input id="inputApplicationStartDate" type="datetime-local"
-                                                         class="form-control"/></div>
-                            <div class="col-auto">~</div>
-                            <div class="col-auto"><input id="inputApplicationEndDate" type="datetime-local"
-                                                         class="form-control"/></div>
+                        <div class="row mt-4">
+                            <div class="col-12">
+                                <div class="card rounded-0">
+                                    <div class="card-header fw-bold">기간 설정</div>
+                                    <div class="card-body">
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <label class="form-label fw-bold">입사신청기간</label>
+                                                <div class="input-group">
+                                                    <input id="inputApplicationStartDate" type="text"
+                                                           class="form-control flatpickr-datetime"
+                                                           placeholder="시작일을 선택하세요"/>
+                                                    <span class="input-group-text">~</span>
+                                                    <input id="inputApplicationEndDate" type="text"
+                                                           class="form-control flatpickr-datetime"
+                                                           placeholder="종료일을 선택하세요"/>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label fw-bold">입사취소신청기간</label>
+                                                <div class="input-group">
+                                                    <input id="inputCancelStayStartDate" type="text"
+                                                           class="form-control flatpickr-datetime"
+                                                           placeholder="시작일을 선택하세요"/>
+                                                    <span class="input-group-text">~</span>
+                                                    <input id="inputCancelStayEndDate" type="text"
+                                                           class="form-control flatpickr-datetime"
+                                                           placeholder="종료일을 선택하세요"/>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="row mt-3">
+                                            <div class="col-md-6">
+                                                <label class="form-label fw-bold">선발결과조회기간</label>
+                                                <div class="input-group">
+                                                    <input id="inputApplicationResultStartDate" type="text"
+                                                           class="form-control flatpickr-datetime"
+                                                           placeholder="시작일을 선택하세요"/>
+                                                    <span class="input-group-text">~</span>
+                                                    <input id="inputApplicationResultEndDate" type="text"
+                                                           class="form-control flatpickr-datetime"
+                                                           placeholder="종료일을 선택하세요"/>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label fw-bold">호실배정결과조회기간</label>
+                                                <div class="input-group">
+                                                    <input id="inputAssignmentResultStartDate" type="text"
+                                                           class="form-control flatpickr-datetime"
+                                                           placeholder="시작일을 선택하세요"/>
+                                                    <span class="input-group-text">~</span>
+                                                    <input id="inputAssignmentResultEndDate" type="text"
+                                                           class="form-control flatpickr-datetime"
+                                                           placeholder="종료일을 선택하세요"/>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="row mt-3">
+                                            <div class="col-md-6">
+                                                <label class="form-label fw-bold">거주기간</label>
+                                                <div class="input-group">
+                                                    <input id="inputStayStartDate" type="text"
+                                                           class="form-control flatpickr-datetime"
+                                                           placeholder="시작일을 선택하세요"/>
+                                                    <span class="input-group-text">~</span>
+                                                    <input id="inputStayEndDate" type="text"
+                                                           class="form-control flatpickr-datetime"
+                                                           placeholder="종료일을 선택하세요"/>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
-
-                        <div class="row align-items-center mt-3">
-                            <div class="col-auto"><label class="form-label mb-0">입사취소신청기간:</label></div>
-                            <div class="col-auto"><input id="inputCancelStayStartDate" type="datetime-local"
-                                                         class="form-control"/></div>
-                            <div class="col-auto">~</div>
-                            <div class="col-auto"><input id="inputCancelStayEndDate" type="datetime-local"
-                                                         class="form-control"/></div>
-                        </div>
-
-                        <div class="row align-items-center mt-3">
-                            <div class="col-auto"><label class="form-label mb-0">선발결과조회기간:</label></div>
-                            <div class="col-auto"><input id="inputApplicationResultStartDate" type="datetime-local"
-                                                         class="form-control"/></div>
-                            <div class="col-auto">~</div>
-                            <div class="col-auto"><input id="inputApplicationResultEndDate" type="datetime-local"
-                                                         class="form-control"/></div>
-                        </div>
-
-                        <div class="row align-items-center mt-3">
-                            <div class="col-auto"><label class="form-label mb-0">호실배정결과조회기간:</label></div>
-                            <div class="col-auto"><input id="inputAssignmentResultStartDate" type="datetime-local"
-                                                         class="form-control"/></div>
-                            <div class="col-auto">~</div>
-                            <div class="col-auto"><input id="inputAssignmentResultEndDate" type="datetime-local"
-                                                         class="form-control"/></div>
-                        </div>
+                        <hr>
 
                         <div class="row mt-3 justify-content-end">
                             <div class="col-auto">
-                                <button id="buttonDeleteSchedule" class="btn btn-danger">선택항목 삭제</button>
+                                <button id="buttonDeleteSchedule" class="btn btn-danger fw-bold">선택항목 삭제</button>
                             </div>
                             <div class="col-auto">
-                                <button id="buttonSaveSchedule" class="btn btn-primary">저장</button>
+                                <button id="buttonSaveSchedule" class="btn btn-primary fw-bold">
+                                    <i class="bi bi-plus-circle me-2"></i>새 일정 추가
+                                </button>
                             </div>
                         </div>
 
@@ -277,11 +335,11 @@
                                             <th scope="col">운영년도</th>
                                             <th scope="col">운영학기</th>
                                             <th scope="col">일정명칭</th>
-                                            <th scope="col">거주기간</th>
                                             <th scope="col">입사신청기간</th>
                                             <th scope="col">입사취소신청기간</th>
                                             <th scope="col">선발결과조회기간</th>
                                             <th scope="col">호실배정결과조회기간</th>
+                                            <th scope="col">거주기간</th>
                                         </tr>
                                         </thead>
                                         <tbody></tbody>
@@ -305,11 +363,11 @@
                 <td class="tdYear">2024</td>
                 <td class="tdTerm">1학기</td>
                 <td class="tdName">신입생 모집</td>
-                <td class="tdStayDate">2024.01.01 ~ 2024.01.31</td>
                 <td class="tdApplicationDate">2024.01.01 ~ 2024.01.31</td>
                 <td class="tdCancelDate">2024.01.01 ~ 2024.01.31</td>
                 <td class="tdApplicationResultDate">2024.02.10 ~ 2024.02.15</td>
                 <td class="tdAssignmentResultDate">2024.02.20 ~ 2024.02.25</td>
+                <td class="tdStayDate">2024.01.01 ~ 2024.01.31</td>
             </tr>
         </table>
     </div>
