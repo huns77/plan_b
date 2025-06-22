@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 
 import com.choongang.univ.internship.isp.dto.InternshipExRelationDto;
 import com.choongang.univ.internship.seminar.dto.InternshipCategoryDto;
+import com.choongang.univ.internship.seminar.dto.InternshipSeminarDeleteDto;
 import com.choongang.univ.internship.seminar.dto.InternshipSeminarDto;
 import com.choongang.univ.internship.seminar.dto.InternshipSeminarTempDto;
 import com.choongang.univ.internship.seminar.dto.InternshipSeminarUpdateDto;
@@ -61,4 +62,10 @@ public class SeminarExRelationServiceImpl {
     public InternshipExRelationDto selectByAgencyId(int agencyId){
         return seminarSqlMapper.selectByAgencyId(agencyId);
     } 
+    public void updateStatusToDelete(int seminarId){
+        seminarSqlMapper.updateStatusToDelete(seminarId);
+    }
+    public void addDeleteTable(InternshipSeminarDeleteDto internshipSeminarDeleteDto){
+        seminarSqlMapper.addDeleteTable(internshipSeminarDeleteDto);
+    }
 }

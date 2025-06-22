@@ -17,5 +17,7 @@ public interface ExRelationSqlMapper {
     // 외부업체 정보 수정
     public void updateMyExRelationInfoByExRelationId(InternshipExRelationDto internshipExRelationDto);
 
+    // 정보 입력했는지 int로 확인
+    public int confirmMyInfoByExRelationId(int exRelationId);
 
 }
