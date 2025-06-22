@@ -196,6 +196,13 @@ public class SeminarAdminRestController {
         return map;
 
     }
+    @GetMapping("deleteApprovalList")
+    public Map<String,Object> deleteApprovalList(){
+        List<Map<String,Object>> list = seminarAdminServiceImpl.deleteApprovalList();
+        Map<String,Object> map = new HashMap<>();
+        map.put("getDeleteApprovalList", list);
+        return map;
+    }
     @GetMapping("/getSeminarComparison")
     public Map<String,Object> getSeminarComparison(@RequestParam("tempId")int tempId){
         return seminarAdminServiceImpl.selectSeminarComparison(tempId);
@@ -222,6 +229,31 @@ public class SeminarAdminRestController {
         } catch (Exception e) {
             map.put("result", "fail");
             map.put("message", e.getMessage());
+            e.printStackTrace();
+        }
+        return map;
+    }
+    @PostMapping("/approveDeleteConfirm")
+    public Map<String, Object> approveDeleteConfirm(@RequestParam("seminarId") int seminarId) {
+        Map<String, Object> map = new HashMap<>();
+        try {
+            seminarAdminServiceImpl.approveDeleteSeminar(seminarId); // 실제로 상태를 '삭제'로 변경하는 로직
+            map.put("result", "success");
+        } catch (Exception e) {
+            map.put("result", "fail");
+            map.put("message", e.getMessage());
+            e.printStackTrace();
+        }
+        return map;
+    }
+    @GetMapping("updateSeminarStatusCancel")
+    public Map<String,Object> updateSeminarStatusCancel(@RequestParam("seminarId")int seminarId, @RequestParam("rejectReason")String rejectReason){
+        Map<String,Object> map = new HashMap<>();
+        try{
+            seminarAdminServiceImpl.updateSeminarStatusCancel(seminarId, rejectReason); //삭제 반려 상태 변경
+            map.put("result","success");
+        } catch(Exception e){
+            map.put("result","fail");
             e.printStackTrace();
         }
         return map;
