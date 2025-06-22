@@ -66,6 +66,7 @@ public class ArticleController {
         // model.addAttribute("dataListP", dataListP);
         model.addAttribute("popularList", popularList);
 
+        model.addAttribute("sort", sort);
         model.addAttribute("currentPage", page);
         model.addAttribute("totalPage", totalPage);
 

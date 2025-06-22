@@ -23,7 +23,7 @@
                 </div>
                 <div class="row">
                     <div class="col px-3" style="padding-bottom: 0.7em;">
-                        <a href="/internship/isp/exrelation/internshipRegister"
+                        <a href="#" onclick="confirmInfoAndNavigate('/internship/isp/exrelation/internshipRegister', this)" th:attr="data-exrelation-id=${exRelationLoginInfo.id}"
                         style="text-decoration: none;"
                         th:classappend="${page == 'internshipRegister'} ? 'active-menu' : ''">
                             <span>
@@ -76,6 +76,17 @@
                 </div>
                 <div class="row">
                     <div class="col px-3" style="padding-bottom: 0.7em;">
+                        <a href="/internship/seminar/exrelation/seminarRequestStatus" 
+                        style="text-decoration: none;"
+                        th:classappend="${page == 'seminarRequestStatus'} ? 'active-menu' : ''">
+                            <span>
+                                수정/삭제 요청 현황
+                            </span>
+                        </a>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col px-3" style="padding-bottom: 0.7em;">
                         <a href="/internship/seminar/exrelation/seminarReviewList" 
                         style="text-decoration: none;"
                         th:classappend="${page == 'seminarReviewList'} ? 'active-menu' : ''">
@@ -100,4 +111,29 @@
         </div>
 
     </div>
+    <script th:inline="javascript">
+        function confirmInfoAndNavigate(targetUrl, element) {
+            const exRelationId = element.getAttribute('data-exrelation-id');
+
+            fetch(`/api/internship/isp/exrelation/confirmMyInfo?exRelationId=${exRelationId}`)
+                .then(res => res.json())
+                .then(json => {
+                    console.log(json.result)
+                    if (json.result === 1) {
+                        window.location.href = targetUrl;
+                    } else {
+                        let modal = new bootstrap.Modal(document.getElementById('infoRequiredModal'));
+                        modal.show();
+                    }
+                })
+                .catch(err => {
+                    alert("정보 확인 중 오류가 발생했습니다.");
+                    console.error(err);
+                });
+        }
+    </script>
 </div>
+
+
+
+

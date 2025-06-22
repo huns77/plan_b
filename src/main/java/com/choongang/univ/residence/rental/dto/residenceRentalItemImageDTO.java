@@ -4,7 +4,7 @@ import java.time.LocalDateTime;
 
 @Data
 public class residenceRentalItemImageDTO {
-    private String id;
+    private int id;
     private int itemId;
     private String imgLink;
     private LocalDateTime createdAt;

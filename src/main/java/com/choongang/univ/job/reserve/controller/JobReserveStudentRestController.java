@@ -11,10 +11,12 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.choongang.univ.job.reserve.dto.JobLectureReserveDto;
 import com.choongang.univ.job.reserve.dto.JobReservationViewDto;
+import com.choongang.univ.job.reserve.dto.ReservationCheckDto;
 import com.choongang.univ.job.reserve.service.JobReserveServiceImpl;
 import com.choongang.univ.job.reserve.service.JobReserveStdServiceImpl;
 import com.choongang.univ.portal.dto.StudentDto;
@@ -40,13 +42,23 @@ public class JobReserveStudentRestController {
         return jobReserveService.searchDate(roomId, date);
     }
 
+    // 예약일 , 방번호 , 학생id 기반 예약정보가 있는지만 확인
+    @PostMapping("hasReservation")
+    public Map<String, Boolean> hasReservation(@RequestBody ReservationCheckDto dto, HttpSession session) {
+        StudentDto student = (StudentDto) session.getAttribute("studentLoginInfo");
+        dto.setStudentId(student.getId());
+
+        boolean exists = jobReserveService.hasUserReservation(dto);
+        return Map.of("exists", exists);
+    }    
 
     @PostMapping("/submit")
     public ResponseEntity<?> reserve(@RequestBody Map<String, Object> request, HttpSession session) {
         String dateStr = (String) request.get("date");
         int roomId = Integer.parseInt(request.get("roomId").toString());
         StudentDto dto = (StudentDto) session.getAttribute("studentLoginInfo");
-        int studentId = dto.getId();        
+        int studentId = dto.getId();  
+        int qty = Integer.parseInt(request.get("qty").toString());      
         List<String> times = (List<String>) request.get("times");
 
         List<JobLectureReserveDto> reservationList = new ArrayList<>();
@@ -57,6 +69,7 @@ public class JobReserveStudentRestController {
             dtoObj.setReserveDate(LocalDate.parse(dateStr));
             dtoObj.setReserveTime(LocalTime.parse(timeStr));
             dtoObj.setIsCancel("N");
+            dtoObj.setHumanCount(qty);
             reservationList.add(dtoObj);
         }
 

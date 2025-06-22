@@ -19,14 +19,18 @@ public interface JobProgramStudentMapper {
 
 
 
-    // 1. [학생] 프로그램 목록 조회
-    public List<Map<String,Object>> findAllRegisteredProgramList();
+    // // 1. [학생] 프로그램 목록 조회
+    // public List<Map<String,Object>> findAllRegisteredProgramList();
 
-    // 1. [학생] 프로그램 목록 조회 (접수 상태 필터)
-    public List<Map<String, Object>> findProgramListByApplyStatuses(@Param("statusList") List<String> statusList);
+    // // 1. [학생] 프로그램 목록 조회 (접수 상태 필터)
+    // public List<Map<String, Object>> findProgramListByApplyStatuses(@Param("statusList") List<String> statusList);
 
-    // 1. [학생] 프로그램 목록 조회 (카테고리 필터)
-    public List<Map<String, Object>> findProgramListByCategory(@Param("category") String category);
+    // // 1. [학생] 프로그램 목록 조회 (카테고리 필터)
+    // public List<Map<String, Object>> findProgramListByCategory(@Param("category") String category);
+
+
+    public List<Map<String, Object>> findProgramListByFilter(@Param("statusList") List<String> statusList,
+                                                    @Param("category") String category);
 
 
 
