@@ -33,6 +33,22 @@
         color: white;
         border-color: #212529;
     }
+
+    .thumbnail-wrapper {
+        position: relative;
+        overflow: hidden;
+    }
+
+    .thumbnail-wrapper .overlay {
+        background-color: rgba(0, 0, 0, 0.65);
+        opacity: 0;
+        transition: opacity 0.3s ease-in-out;
+        z-index: 2;
+    }
+
+    .thumbnail-wrapper:hover .overlay {
+        opacity: 1;
+    }
     </style>
 
 </head>
@@ -54,56 +70,58 @@
             <span class="fw-bold font-2">이달의 프로그램 일정</span>
 
         <form method="get" action="/job/program/student/showStudentProgramListPage" id="filterForm">
-            <!-- 접수상태 -->
-            <div class="d-flex flex-wrap gap-2 my-4">
-                <input type="checkbox" class="btn-check" id="btn1" name="applyStatus" value="접수예정"
-                th:checked="${applyStatusList != null and #lists.contains(applyStatusList, '접수예정')}">
-                <label for="btn1" class="filter-chip"
-                th:classappend="${applyStatusList != null and #lists.contains(applyStatusList, '접수예정')} ? ' active-chip' : ''">
-                접수예정
-                </label>
+            <div class="d-flex flex-column align-items-center my-4">
+                <!-- 접수상태 -->
+                <div class="d-flex flex-wrap gap-2 my-4">
+                    <input type="checkbox" class="btn-check" id="btn1" name="applyStatus" value="접수예정"
+                    th:checked="${applyStatusList != null and #lists.contains(applyStatusList, '접수예정')}">
+                    <label for="btn1" class="filter-chip"
+                    th:classappend="${applyStatusList != null and #lists.contains(applyStatusList, '접수예정')} ? ' active-chip' : ''">
+                    접수예정
+                    </label>
 
-                <input type="checkbox" class="btn-check" id="btn2" name="applyStatus" value="접수중"
-                th:checked="${applyStatusList != null and #lists.contains(applyStatusList, '접수중')}">
-                <label for="btn2" class="filter-chip"
-                th:classappend="${applyStatusList != null and #lists.contains(applyStatusList, '접수중')} ? ' active-chip' : ''">
-                접수중
-                </label>
+                    <input type="checkbox" class="btn-check" id="btn2" name="applyStatus" value="접수중"
+                    th:checked="${applyStatusList != null and #lists.contains(applyStatusList, '접수중')}">
+                    <label for="btn2" class="filter-chip"
+                    th:classappend="${applyStatusList != null and #lists.contains(applyStatusList, '접수중')} ? ' active-chip' : ''">
+                    접수중
+                    </label>
 
-                <input type="checkbox" class="btn-check" id="btn3" name="applyStatus" value="접수마감"
-                th:checked="${applyStatusList != null and #lists.contains(applyStatusList, '접수마감')}">
-                <label for="btn3" class="filter-chip"
-                th:classappend="${applyStatusList != null and #lists.contains(applyStatusList, '접수마감')} ? ' active-chip' : ''">
-                접수마감
-                </label>
-            </div>
+                    <input type="checkbox" class="btn-check" id="btn3" name="applyStatus" value="접수마감"
+                    th:checked="${applyStatusList != null and #lists.contains(applyStatusList, '접수마감')}">
+                    <label for="btn3" class="filter-chip"
+                    th:classappend="${applyStatusList != null and #lists.contains(applyStatusList, '접수마감')} ? ' active-chip' : ''">
+                    접수마감
+                    </label>
+                </div>
 
-            <!-- 카테고리 -->
-            <input type="hidden" name="category" id="selectedCategoryInput" />
-            <div class="d-flex flex-wrap gap-2 mb-4">
-                <button type="button" class="filter-chip"
-                th:classappend="${selectedCategory == '공기업'} ? ' active-chip' : ''"
-                onclick="submitCategory('공기업')">공기업</button>
+                <!-- 카테고리 -->
+                <input type="hidden" name="category" id="selectedCategoryInput" />
+                <div class="d-flex flex-wrap gap-2 mb-4">
+                    <button type="button" class="filter-chip"
+                    th:classappend="${selectedCategory == '공기업'} ? ' active-chip' : ''"
+                    onclick="submitCategory('공기업')">공기업</button>
 
-                <button type="button" class="filter-chip"
-                th:classappend="${selectedCategory == '사기업'} ? ' active-chip' : ''"
-                onclick="submitCategory('사기업')">사기업</button>
+                    <button type="button" class="filter-chip"
+                    th:classappend="${selectedCategory == '사기업'} ? ' active-chip' : ''"
+                    onclick="submitCategory('사기업')">사기업</button>
 
-                <button type="button" class="filter-chip"
-                th:classappend="${selectedCategory == '자격증'} ? ' active-chip' : ''"
-                onclick="submitCategory('자격증')">자격증</button>
+                    <button type="button" class="filter-chip"
+                    th:classappend="${selectedCategory == '자격증'} ? ' active-chip' : ''"
+                    onclick="submitCategory('자격증')">자격증</button>
 
-                <button type="button" class="filter-chip"
-                th:classappend="${selectedCategory == '채용'} ? ' active-chip' : ''"
-                onclick="submitCategory('채용')">채용</button>
+                    <button type="button" class="filter-chip"
+                    th:classappend="${selectedCategory == '채용'} ? ' active-chip' : ''"
+                    onclick="submitCategory('채용')">채용</button>
 
-                <button type="button" class="filter-chip"
-                th:classappend="${selectedCategory == '창업'} ? ' active-chip' : ''"
-                onclick="submitCategory('창업')">창업</button>
+                    <button type="button" class="filter-chip"
+                    th:classappend="${selectedCategory == '창업'} ? ' active-chip' : ''"
+                    onclick="submitCategory('창업')">창업</button>
 
-                <button type="button" class="filter-chip"
-                th:classappend="${selectedCategory == '어학'} ? ' active-chip' : ''"
-                onclick="submitCategory('어학')">어학</button>
+                    <button type="button" class="filter-chip"
+                    th:classappend="${selectedCategory == '어학'} ? ' active-chip' : ''"
+                    onclick="submitCategory('어학')">어학</button>
+                </div>
             </div>
         </form>
 
@@ -111,37 +129,31 @@
 
             <!-- 카드 1줄 4개, 포스터 비율 유지 -->
             <div class="row g-4 mt-4" th:if="${programList != null}">
-            <div class="col-12 col-md-6 col-lg-3" th:each="program : ${programList}">
-                <a th:href="@{'/job/program/student/showStudentProgramDetailPage?programId=' + ${program['programId']}}"
-                style="text-decoration: none;">
-                <div class="card h-100 border-0 bg-transparent">
-                    
-                    <!-- ✅ 썸네일 이미지 -->
-                    <div class="rounded-4 shadow-sm overflow-hidden" style="height: auto;">
-                        <img th:src="@{${program['thumbnailPath']}}"
-                            class="w-100"
-                            style="object-fit: cover;">
-                    </div>
+                <div class="col-12 col-md-6 col-lg-3" th:each="program : ${programList}">
+                    <a th:href="@{'/job/program/student/showStudentProgramDetailPage?programId=' + ${program['programId']}}"
+                        style="text-decoration: none; color: inherit;">
+                        <div class="card h-100 border-0 bg-transparent">
+                            <!-- ✅ 썸네일 + 오버레이 -->
+                            <div class="thumbnail-wrapper position-relative rounded-4 shadow-sm overflow-hidden" style="height: 380px;">
+                                <img th:src="@{${program['thumbnailPath']}}" class="w-100 h-100" style="object-fit: cover;">
 
-                    <!-- 텍스트 정보 -->
-                    <div class="card-body px-0">
-                    <p class="text-muted mt-3 mb-1 small"
-                        th:text="|${#dates.format(program['runStartDate'], 'yyyy.MM.dd')} ~ ${#dates.format(program['runEndDate'], 'yyyy.MM.dd')}|">
-                        2025.05.28 ~ 2025.06.30
-                    </p>
-                    <p class="fw-semibold mb-1 text-dark text-truncate"
-                        th:text="${program['programTitle']}">
-                        프로그램 제목입니다
-                    </p>
-                    <p class="text-secondary small text-truncate"
-                        th:if="${program['programSummary'] != null}"
-                        th:text="${program['programSummary']}">
-                        프로그램 요약 설명
-                    </p>
-                    </div>
+                                    <!-- ✅ 오버레이 내용 -->
+                                    <div class="overlay position-absolute top-0 start-0 w-100 h-100 d-flex flex-column justify-content-center align-items-center text-white text-center px-2">
+                                    <div class="fw-bold" style="font-size: 1.1rem;" th:text="${program['programTitle']}">제목</div>
+                                    <div style="font-size: 0.9rem;" th:text="|${#dates.format(program['runStartDate'], 'yyyy.MM.dd')} ~ ${#dates.format(program['runEndDate'], 'yyyy.MM.dd')}|">
+                                        2025.05.28 ~ 06.30
+                                    </div>
+                                    <div style="font-size: 0.85rem;" th:if="${program['programSummary'] != null}" th:text="${program['programSummary']}">
+                                        요약 설명
+                                    </div>
+                                </div>
+                            </div>
+
+
+                        </div>
+                    </a>
                 </div>
-                </a>
-            </div>
+
             </div>
 
 
