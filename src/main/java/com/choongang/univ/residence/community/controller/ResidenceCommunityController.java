@@ -3,6 +3,7 @@ package com.choongang.univ.residence.community.controller;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -331,11 +332,11 @@ public class ResidenceCommunityController {
             List<ResidenceCommunityArticleOf1stBoardDto> residenceCommunityArticleOf1stBoardDtoList = 
             residenceCommunityService.get1stBoardArticleListForPage(searchOption, searchWord, currentPage, articleCountForPage);
 
-            List<Map<String, Object>> ResidenceCommunityArticleIdAndUserNicknameOn1stBoardDtoList =
+            List<Map<String, Object>> residenceCommunityArticleIdAndUserNicknameOn1stBoardDtoList =
             residenceCommunityService.getWriterInfoAndArticleInfoAboutArticleOn1stBoard(searchOption, searchWord, currentPage, articleCountForPage);
 
             model.addAttribute("residenceCommunityArticleOf1stBoardDtoList", residenceCommunityArticleOf1stBoardDtoList); // Dto + List
-            model.addAttribute("ResidenceCommunityArticleIdAndUserNicknameOn1stBoardDtoList", ResidenceCommunityArticleIdAndUserNicknameOn1stBoardDtoList);
+            model.addAttribute("residenceCommunityArticleIdAndUserNicknameOn1stBoardDtoList", residenceCommunityArticleIdAndUserNicknameOn1stBoardDtoList);
             // List + Map
 
         } else if (boardId == 2) {
@@ -343,11 +344,11 @@ public class ResidenceCommunityController {
             List<ResidenceCommunityArticleOf2ndBoardDto> residenceCommunityArticleOf2ndBoardDtoList = 
             residenceCommunityService.get2ndBoardArticleListForPage(searchOption, searchWord, currentPage, articleCountForPage);
 
-            List<Map<String, Object>> ResidenceCommunityArticleIdAndUserNicknameOn2ndBoardDtoList =
+            List<Map<String, Object>> residenceCommunityArticleIdAndUserNicknameOn2ndBoardDtoList =
             residenceCommunityService.getWriterInfoAndArticleInfoAboutArticleOn2ndBoard(searchOption, searchWord, currentPage, articleCountForPage);
 
             model.addAttribute("residenceCommunityArticleOf2ndBoardDtoList", residenceCommunityArticleOf2ndBoardDtoList); // Dto + List
-            model.addAttribute("ResidenceCommunityArticleIdAndUserNicknameOn2ndBoardDtoList", ResidenceCommunityArticleIdAndUserNicknameOn2ndBoardDtoList);
+            model.addAttribute("residenceCommunityArticleIdAndUserNicknameOn2ndBoardDtoList", residenceCommunityArticleIdAndUserNicknameOn2ndBoardDtoList);
             // List + Map
 
         } else if (boardId == 3) {
@@ -355,11 +356,11 @@ public class ResidenceCommunityController {
             List<ResidenceCommunityArticleOf3rdBoardDto> residenceCommunityArticleOf3rdBoardDtoList = 
             residenceCommunityService.get3rdBoardArticleListForPage(searchOption, searchWord, currentPage, articleCountForPage);
 
-            List<Map<String, Object>> ResidenceCommunityArticleIdAndUserNicknameOn3rdBoardDtoList =
+            List<Map<String, Object>> residenceCommunityArticleIdAndUserNicknameOn3rdBoardDtoList =
             residenceCommunityService.getWriterInfoAndArticleInfoAboutArticleOn3rdBoard(searchOption, searchWord, currentPage, articleCountForPage);
 
             model.addAttribute("residenceCommunityArticleOf3rdBoardDtoList", residenceCommunityArticleOf3rdBoardDtoList); // Dto + List
-            model.addAttribute("ResidenceCommunityArticleIdAndUserNicknameOn3rdBoardDtoList", ResidenceCommunityArticleIdAndUserNicknameOn3rdBoardDtoList);
+            model.addAttribute("residenceCommunityArticleIdAndUserNicknameOn3rdBoardDtoList", residenceCommunityArticleIdAndUserNicknameOn3rdBoardDtoList);
             // List + Map
 
         }
@@ -577,6 +578,13 @@ public class ResidenceCommunityController {
             residenceCommunityArticleOf1stBoardDto = residenceCommunityService.getArticleFrom1stBoardByArticleId(articleId);
             model.addAttribute("residenceCommunityArticleOf1stBoardDto", residenceCommunityArticleOf1stBoardDto); // Dto
 
+            Map<String, Object> infosAboutArticleOn1stBoard = new HashMap<>();
+            infosAboutArticleOn1stBoard = residenceCommunityService.getWriterInfoAndArticleInfoFrom1stBoardByArticleId(articleId);
+            model.addAttribute("infosAboutArticleOn1stBoard", infosAboutArticleOn1stBoard); // Map --- Dto
+
+            int totalCommentCountForArticleOn1stBoard = residenceCommunityService.totalCommentCountForArticleOn1stBoard(articleId);
+            model.addAttribute("totalCommentCountForArticleOn1stBoard", totalCommentCountForArticleOn1stBoard);
+
             ResidenceCommunityArticleOf1stBoardDto previousResidenceCommunityArticleOf1stBoardDto =
             new ResidenceCommunityArticleOf1stBoardDto();
             previousResidenceCommunityArticleOf1stBoardDto = residenceCommunityService.getPreviousArticleOn1stBoardByArticleId(articleId);
@@ -598,6 +606,13 @@ public class ResidenceCommunityController {
             residenceCommunityArticleOf2ndBoardDto = residenceCommunityService.getArticleFrom2ndBoardByArticleId(articleId);
             model.addAttribute("residenceCommunityArticleOf2ndBoardDto", residenceCommunityArticleOf2ndBoardDto); // Dto
 
+            Map<String, Object> infosAboutArticleOn2ndBoard = new HashMap<>();
+            infosAboutArticleOn2ndBoard = residenceCommunityService.getWriterInfoAndArticleInfoFrom2ndBoardByArticleId(articleId);
+            model.addAttribute("infosAboutArticleOn2ndBoard", infosAboutArticleOn2ndBoard); // Map --- Dto
+
+            int totalCommentCountForArticleOn2ndBoard = residenceCommunityService.totalCommentCountForArticleOn2ndBoard(articleId);
+            model.addAttribute("totalCommentCountForArticleOn2ndBoard", totalCommentCountForArticleOn2ndBoard);
+
             ResidenceCommunityArticleOf2ndBoardDto previousResidenceCommunityArticleOf2ndBoardDto =
             new ResidenceCommunityArticleOf2ndBoardDto();
             previousResidenceCommunityArticleOf2ndBoardDto = residenceCommunityService.getPreviousArticleOn2ndBoardByArticleId(articleId);
@@ -618,6 +633,13 @@ public class ResidenceCommunityController {
             residenceCommunityArticleOf3rdBoardDto = residenceCommunityService.getArticleFrom3rdBoardByArticleId(articleId);
             model.addAttribute("residenceCommunityArticleOf3rdBoardDto", residenceCommunityArticleOf3rdBoardDto); // Dto
 
+            Map<String, Object> infosAboutArticleOn3rdBoard = new HashMap<>();
+            infosAboutArticleOn3rdBoard = residenceCommunityService.getWriterInfoAndArticleInfoFrom3rdBoardByArticleId(articleId);
+            model.addAttribute("infosAboutArticleOn3rdBoard", infosAboutArticleOn3rdBoard); // Map --- Dto
+
+            int totalCommentCountForArticleOn3rdBoard = residenceCommunityService.totalCommentCountForArticleOn3rdBoard(articleId);
+            model.addAttribute("totalCommentCountForArticleOn3rdBoard", totalCommentCountForArticleOn3rdBoard);
+
             ResidenceCommunityArticleOf3rdBoardDto previousResidenceCommunityArticleOf3rdBoardDto =
             new ResidenceCommunityArticleOf3rdBoardDto();
             previousResidenceCommunityArticleOf3rdBoardDto = residenceCommunityService.getPreviousArticleOn3rdBoardByArticleId(articleId);
@@ -628,9 +650,9 @@ public class ResidenceCommunityController {
             nextResidenceCommunityArticleOf3rdBoardDto = residenceCommunityService.getNextArticleOn3rdBoardByArticleId(articleId);
             model.addAttribute("nextResidenceCommunityArticleOf3rdBoardDto", nextResidenceCommunityArticleOf3rdBoardDto); // Dto
 
-            List<ResidenceCommunityCommentOf3rdBoardDto> ResidenceCommunityCommentOf3rdBoardDtoList =
+            List<ResidenceCommunityCommentOf3rdBoardDto> residenceCommunityCommentOf3rdBoardDtoList =
             residenceCommunityService.get3rdBoardCommentListOnArticle(articleId);
-            model.addAttribute("ResidenceCommunityCommentOf3rdBoardDtoList", ResidenceCommunityCommentOf3rdBoardDtoList); // Dto + List
+            model.addAttribute("residenceCommunityCommentOf3rdBoardDtoList", residenceCommunityCommentOf3rdBoardDtoList); // Dto + List
 
         }
 
