@@ -314,6 +314,32 @@
                     }
                 }
             });
+
+            selectRoomType.addEventListener("change", (event) => {
+                const selectedRoomTypeOption = event.target.options[event.target.selectedIndex];
+                const roomTypeText = selectedRoomTypeOption.textContent;
+                const newSelectedGender = roomTypeText.includes("M") ? "M" : (roomTypeText.includes("F") ? "F" : null);
+
+                // 현재 체크된 모든 방 찾기
+                const inputCheckboxRoomList = document.querySelectorAll(".inputCheckboxRoom:checked");
+
+                inputCheckboxRoomList.forEach(input => {
+                    const label = input.closest("label.room-card");
+                    if (!label) return;
+
+                    // 기존 성별 클래스 제거
+                    label.classList.remove("male-room", "female-room");
+
+                    // 새로운 성별에 따라 클래스 추가 (선택된 상태인 경우에만)
+                    if (input.checked) { // 선택된 방만 색상 변경
+                        if (newSelectedGender === "M") {
+                            label.classList.add("male-room");
+                        } else if (newSelectedGender === "F") {
+                            label.classList.add("female-room");
+                        }
+                    }
+                });
+            });
         });
     </script>
 </head>
