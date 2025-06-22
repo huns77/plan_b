@@ -52,26 +52,59 @@ public class MyController {
     }
 
     @RequestMapping("myFavorites")
-public String myFavorites(HttpSession session, Model model) {
-    List<Map<String, Object>> dataList = linkuService.getMyFavoritesArticles(session);
-    model.addAttribute("dataList", dataList);
-    System.out.println("dataList: " + dataList);
-    return "barrierFree/linku/myFavorites";
-}
+    public String myFavorites(
+            HttpSession session,
+            Model model,
+            @RequestParam(value = "page", defaultValue = "1") int page,
+            @RequestParam(value = "pageSize", defaultValue = "10") int pageSize,
+            @RequestParam(value = "sort", defaultValue = "recent") String sort 
+    ) {
+        // 세션에서 학생 정보 가져오기
+        LinkuStudentDto linkuStudentInfo = (LinkuStudentDto) session.getAttribute("linkuStudentInfo");
+        if (linkuStudentInfo == null) {
+            StudentDto studentDto = (StudentDto) session.getAttribute("studentLoginInfo");
+            if (studentDto != null) {
+                linkuStudentInfo = linkuService.getByDsStudentId(studentDto.getId());
+                session.setAttribute("linkuStudentInfo", linkuStudentInfo);
+            }
+        }
+        int studentId = (linkuStudentInfo != null) ? linkuStudentInfo.getDsStudentId() : -1;
+        int totalCount = 0;
+        if (studentId != -1) {
+            totalCount = linkuService.getTotalMyFavoritesCount(studentId);
+        }
+        int totalPage = (int) Math.ceil((double) totalCount / pageSize);
+        List<Map<String, Object>> dataList = linkuService.getMyFavoritesArticles(session, page, pageSize, sort);
+        model.addAttribute("dataList", dataList);
+        model.addAttribute("currentPage", page);
+        model.addAttribute("totalPage", totalPage);
+        model.addAttribute("sort", sort);
+        System.out.println("dataList: " + dataList);
+        return "barrierFree/linku/myFavorites";
+    }
 
     @RequestMapping("myArticles")
-public String myArticles(HttpSession session, Model model, @RequestParam(value = "sort", required = false) String sort) {
-    // 로그인한 학생 정보
-    StudentDto studentDto = (StudentDto) session.getAttribute("studentLoginInfo");
-    int studentId = studentDto.getId();
+    public String myArticles(HttpSession session, Model model,
+        @RequestParam(value = "page", defaultValue = "1") int page,
+        @RequestParam(value = "pageSize", defaultValue = "10") int pageSize,
+        @RequestParam(value = "sort", defaultValue = "recent") String sort) {
+        // 로그인한 학생 정보
+        StudentDto studentDto = (StudentDto) session.getAttribute("studentLoginInfo");
+        int studentId = studentDto.getId();
 
-    // 본인이 쓴 글만 가져오기 (LinkuService에 메서드 새로 만들기!)
-    List<Map<String, Object>> myArticleList = linkuService.getArticleListByStudentId(studentId, sort);
+        // 전체 카운트 및 총 페이지 계산
+        int totalCount = linkuService.getTotalMyArticlesCount(studentId);
+        int totalPage = (int) Math.ceil((double) totalCount / pageSize);
 
-    model.addAttribute("dataList", myArticleList);
+        // 페이징된 본인 글 목록
+        List<Map<String, Object>> myArticleList = linkuService.getMyArticlesByPaging(studentId, page, pageSize, sort);
 
-    return "barrierFree/linku/myArticles";
-}
+        model.addAttribute("dataList", myArticleList);
+        model.addAttribute("currentPage", page);
+        model.addAttribute("totalPage", totalPage);
+        model.addAttribute("sort", sort);
+        return "barrierFree/linku/myArticles";
+    }
 
     @RequestMapping("myPictures")
     public String myPictures() {

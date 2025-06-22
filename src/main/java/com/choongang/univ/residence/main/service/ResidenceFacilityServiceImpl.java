@@ -70,6 +70,10 @@ public class ResidenceFacilityServiceImpl {
         return facilityMapper.countBuildings();
     }
 
+    public List<ResidenceBuildingDto> getBuildings() {
+        return facilityMapper.findAllBuilding(0, Integer.MAX_VALUE);
+    }
+
     public List<ResidenceBuildingDto> getBuildings(int page) {
         return facilityMapper.findAllBuilding((page - 1) * PAGE_COUNT, PAGE_COUNT);
     }

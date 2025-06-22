@@ -68,4 +68,8 @@ public class JobReserveStdServiceImpl {
         return jobReserveStudentInfoSqlMapper.getReservationStudentInfo(studentId);
     }
 
+    public String getDepartmentName(int id){
+        return jobReserveStudentInfoSqlMapper.getDepartmentNameById(id);
+    }
+
 }
