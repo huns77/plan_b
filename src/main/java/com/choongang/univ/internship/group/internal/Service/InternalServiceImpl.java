@@ -37,9 +37,7 @@ public class InternalServiceImpl {
         return groupMemberSqlMapper.findMembersByGroupId(groupId);
     }
 
-    public List<Map<String, Object>> getLatestArticleByGroupId(int groupId) {
-        return internalBoardSqlMapper.findLatestPostsByGroupId(groupId);
-    }
+
     
 
     

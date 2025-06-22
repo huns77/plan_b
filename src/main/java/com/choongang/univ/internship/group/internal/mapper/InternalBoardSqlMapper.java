@@ -18,6 +18,14 @@ public interface InternalBoardSqlMapper {
 
     public List<GroupPrivateBoardDto> findAll();
 
+    public List<GroupPrivateBoardDto> findPagingByGroupId(
+        @Param("groupId") int groupId,
+        @Param("offset") int offset,
+        @Param("pageSize") int pageSize
+    );
+
+    public int countArticleByGroupId(@Param("groupId") int groupId);
+
     public int createGroupArticle(GroupPrivateBoardDto groupPrivateBoardDto);
 
     public int showCommentCountAtGroupList (int groupId);
