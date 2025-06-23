@@ -204,52 +204,53 @@ select.form-control:focus {
         let existingDateStr = null;
         let existingTimeStr = null;
 
-        function counselRecord(){
-            fetch(`/api/internship/counsel/student/selectCounselProcess?counselId=${counselId}`)
-            .then(response =>response.json())
-            .then(json=>{
-                
+        function counselRecord() {
+            return fetch(`/api/internship/counsel/student/selectCounselProcess?counselId=${counselId}`)
+            .then(response => response.json())
+            .then(json => {
+                const content1 = document.getElementById("content1");
+                content1.innerText = json.counsel.content;
+                const counselCategory = document.getElementById("counselCategory");
+                counselCategory.value = json.counsel.counselCategory;
+                const counselDate = document.getElementById("counselDate");
+                counselDate.innerText = json.time.counselDate;
+                const counselTime = document.getElementById("counselTime");
+                counselTime.innerText = json.time.counselTime;
+                const counselTimeId = document.getElementById("counselTimeId");
+                counselTimeId.value = json.time.id;
 
-                // console.log("✅ selectCounselProcess 응답 json:", json);
-                    const content1 = document.getElementById("content1");
-                    content1.innerText = json.counsel.content;
-                    const counselCategory = document.getElementById("counselCategory");
-                    counselCategory.value = json.counsel.counselCategory;
-                    const counselDate = document.getElementById("counselDate");
-                    counselDate.innerText = json.time.counselDate;
-                    const counselTime = document.getElementById("counselTime");
-                    counselTime.innerText = json.time.counselTime;
-                    const counselTimeId = document.getElementById("counselTimeId");
-                    counselTimeId.value =json.time.id;
+                existingDateStr = json.time.counselDate;
+                existingTimeStr = json.time.counselTime;
 
-                     existingDateStr = json.time.counselDate;
-                     existingTimeStr = json.time.counselTime;
-
-                     highlightExistingSelection();
-                    
-                
+                // 🔥 여기 추가!
+                const now = new Date();
+                fetchAvailableDatesAndRender(now.getFullYear(), now.getMonth());
             });
         }
 
         function highlightExistingSelection() {
-  if (!existingDateStr) return;
+            if (!existingDateStr) return;
 
-  // 날짜 셀 선택
-  const dayCells = document.querySelectorAll(".day-cell");
-  dayCells.forEach(cell => {
-    if (cell.dataset.date === existingDateStr) {
-        cell.style.setProperty("background-color", "rgb(0, 36, 83)", "important");
-      cell.style.color = "white";
-      selectedDateStr = existingDateStr;
-      selectedDateCell = cell;
+            // 날짜 셀 선택
+            const dayCells = document.querySelectorAll(".day-cell");
+            dayCells.forEach(cell => {
+                if (cell.dataset.date === existingDateStr) {
+                    cell.style.setProperty("background-color", "rgb(0, 36, 83)", "important");
+                    cell.style.opacity=1;
+                    cell.style.color = "white";
+                    cell.style.cursor = "pointer";
+                    selectedDateStr = existingDateStr;
+                    selectedDateCell = cell;
+                
+                
 
-      // 🔥 해당 날짜의 시간 리스트 자동 렌더링
-      clickCalendar(existingDateStr);
+                // 🔥 해당 날짜의 시간 리스트 자동 렌더링
+                clickCalendar(existingDateStr);
 
-      // 나중에 시간 박스도 자동 선택됨
-    }
-  });
-}
+                // 나중에 시간 박스도 자동 선택됨
+                }
+            });
+        }
 
 
         window.addEventListener('scroll', function () {
@@ -272,14 +273,15 @@ select.form-control:focus {
                 button.style.bottom = '20px';
             }
         });
+    
     </script>
 
-        <script>
-
+    <script>
 
         let availableList = [];
 
         function firstAvaiiableTime(){
+            
             fetch("/api/internship/counsel/student/availablefirstTimeProcess")
             .then(response => response.json())
             .then(json => {
@@ -306,7 +308,7 @@ select.form-control:focus {
                     availableList = json;
                     renderCalendar(year, month);
                     renderCalendar1(year, month);
-                    
+                    highlightExistingSelection();
                 });
         }
 
@@ -531,45 +533,45 @@ select.form-control:focus {
         
         let selectedTimeElement = null; 
 
-        function clickCalendar(dateStr) {
-    const timeList = document.getElementById("timeList");
-    const counselDate = document.getElementById("counselDate");
-    const counselTime = document.getElementById("counselTime");
-    const counselTimeId = document.getElementById("counselTimeId");
+    function clickCalendar(dateStr) {
+        const timeList = document.getElementById("timeList");
+        const counselDate = document.getElementById("counselDate");
+        const counselTime = document.getElementById("counselTime");
+        const counselTimeId = document.getElementById("counselTimeId");
 
-    const fixedTimeSlots = [
-        "09:00:00", "10:00:00", "11:00:00", "12:00:00",
-        "14:00:00", "15:00:00", "16:00:00", "17:00:00"
-    ];
+        const fixedTimeSlots = [
+            "09:00:00", "10:00:00", "11:00:00", "12:00:00",
+            "14:00:00", "15:00:00", "16:00:00", "17:00:00"
+        ];
 
-    counselDate.innerText = dateStr;
-    timeList.innerHTML = "";
-    if (counselTime) counselTime.innerText = "";
-    if (counselTimeId) counselTimeId.value = "";
+        counselDate.innerText = dateStr;
+        timeList.innerHTML = "";
+        if (counselTime) counselTime.innerText = "";
+        if (counselTimeId) counselTimeId.value = "";
 
-    const filteredList = availableList.filter(item => item.counselDate === dateStr);
+        const filteredList = availableList.filter(item => item.counselDate === dateStr);
 
-    // 👉 여기 반복문: 시간 박스 렌더링
-    for (const timeStr of fixedTimeSlots) {
-        const item = filteredList.find(x => x.counselTime === timeStr);
+        // 👉 여기 반복문: 시간 박스 렌더링
+        for (const timeStr of fixedTimeSlots) {
+            const item = filteredList.find(x => x.counselTime === timeStr);
 
-        const timeWrapper = document.querySelector("#template .timeWrapper").cloneNode(true);
-        const time = timeWrapper.querySelector(".time");
+            const timeWrapper = document.querySelector("#template .timeWrapper").cloneNode(true);
+            const time = timeWrapper.querySelector(".time");
 
-        time.innerText = timeStr.slice(0, 5);
-        time.setAttribute("data-time", timeStr);
+            time.innerText = timeStr.slice(0, 5);
+            time.setAttribute("data-time", timeStr);
 
-        if (item) {
-            time.style.border = "1px solid #999999";
-            time.style.cursor = "pointer";
-            time.addEventListener("click", () => clickTime(item.counselTime, item.id));
-        } else {
-            time.style.opacity = 0.3;
-            time.style.pointerEvents = "none";
+            if (item) {
+                time.style.border = "1px solid #999999";
+                time.style.cursor = "pointer";
+                time.addEventListener("click", () => clickTime(item.counselTime, item.id));
+            } else {
+                time.style.opacity = 0.3;
+                time.style.pointerEvents = "none";
+            }
+
+            timeList.appendChild(timeWrapper);
         }
-
-        timeList.appendChild(timeWrapper);
-    }
 
     // ✅ 🔽 여기! 반복문 끝난 직후에 자동 선택 코드 추가 🔽
         if (existingDateStr === dateStr && existingTimeStr) {
@@ -593,125 +595,142 @@ select.form-control:focus {
         }
     }
 
-        function renderDisabledTimeList() {
-            const timeList = document.getElementById("timeList");
-            timeList.innerHTML = "";
+    function renderDisabledTimeList() {
+        const timeList = document.getElementById("timeList");
+        timeList.innerHTML = "";
 
-            const fixedTimeSlots = [
-                "09:00:00", "10:00:00", "11:00:00", "12:00:00",
-                "14:00:00", "15:00:00", "16:00:00", "17:00:00"
-            ];
+        const fixedTimeSlots = [
+            "09:00:00", "10:00:00", "11:00:00", "12:00:00",
+            "14:00:00", "15:00:00", "16:00:00", "17:00:00"
+        ];
 
-            for (const timeStr of fixedTimeSlots) {
-                const timeWrapper = document.querySelector("#template .timeWrapper").cloneNode(true);
-                const time = timeWrapper.querySelector(".time");
+        for (const timeStr of fixedTimeSlots) {
+            const timeWrapper = document.querySelector("#template .timeWrapper").cloneNode(true);
+            const time = timeWrapper.querySelector(".time");
 
-                time.innerText = timeStr.slice(0, 5);
-                 time.setAttribute("data-time", timeStr); 
-                time.style.opacity = 0.3;
-                time.style.pointerEvents = "none";
-                
+            time.innerText = timeStr.slice(0, 5);
+                time.setAttribute("data-time", timeStr); 
+            time.style.opacity = 0.3;
+            time.style.pointerEvents = "none";
+            
 
-                timeList.appendChild(timeWrapper);
-            }
+            timeList.appendChild(timeWrapper);
         }
+    }
         
-        function clickTime(recurrenceTime, Id) {
-            const counselTime = document.getElementById("counselTime");
-            const counselTimeId = document.getElementById("counselTimeId");
+    function clickTime(recurrenceTime, Id) {
+        const counselTime = document.getElementById("counselTime");
+        const counselTimeId = document.getElementById("counselTimeId");
 
-            if (counselTime) counselTime.innerText = recurrenceTime.slice(0, 5);;
-            if (counselTimeId) counselTimeId.value = Id;
-            // if (counselTimeId) counselTimeId.innerText = Id;
+        if (counselTime) counselTime.innerText = recurrenceTime.slice(0, 5);;
+        if (counselTimeId) counselTimeId.value = Id;
+        // if (counselTimeId) counselTimeId.innerText = Id;
 
-            // 이전 선택 시간 초기화
-            if (selectedTimeElement) {
-                selectedTimeElement.style.backgroundColor = ""; // 초기화
-                selectedTimeElement.style.color = "";           // 초기화
+        // 이전 선택 시간 초기화
+        if (selectedTimeElement) {
+            selectedTimeElement.style.backgroundColor = ""; // 초기화
+            selectedTimeElement.style.color = "";           // 초기화
+        }
+
+        // 현재 선택 시간 강조
+        const allTimeElements = document.querySelectorAll(".time");
+        allTimeElements.forEach(el => {
+            if (el.dataset.time === recurrenceTime)  {
+                el.style.backgroundColor = "rgb(0, 36, 83)";
+                el.style.color = "white";
+                selectedTimeElement = el;
             }
+        });
+    }
 
-            // 현재 선택 시간 강조
-            const allTimeElements = document.querySelectorAll(".time");
-            allTimeElements.forEach(el => {
-                if (el.dataset.time === recurrenceTime)  {
-                    el.style.backgroundColor = "rgb(0, 36, 83)";
-                    el.style.color = "white";
-                    selectedTimeElement = el;
-                }
-            });
-        }
+    function registerCounsel(){
+        const counselCategory = document.getElementById("counselCategory").value;
+        const counselTimeId = document.getElementById("counselTimeId").value;
+        const agree = document.getElementById("agree");
+        const content1 =document.getElementById("content1").value;
+        
+        fetch("/api/internship/counsel/student/registerCounselProcess",{
+            method:"POST",
+            headers:{
+                "Content-Type":"application/x-www-form-urlencoded"
+            },
+            body: `counselCategory=${counselCategory}&counselTimeId=${counselTimeId}&content=${content1}`
+            }).then(response =>response.json())
+            .then(json=>{
+                location.href = "/internship/counsel/student/applicationStatusPage";
+        });
+        
 
-        function registerCounsel(){
-            const counselCategory = document.getElementById("counselCategory").value;
-            const counselTimeId = document.getElementById("counselTimeId").value;
-            const agree = document.getElementById("agree");
-            const content1 =document.getElementById("content1").value;
-            
-            fetch("/api/internship/counsel/student/registerCounselProcess",{
-                method:"POST",
-                headers:{
-                    "Content-Type":"application/x-www-form-urlencoded"
-                },
-                body: `counselCategory=${counselCategory}&counselTimeId=${counselTimeId}&content=${content1}`
-                }).then(response =>response.json())
-                .then(json=>{
-                    location.href = "/internship/counsel/student/applicationStatusPage";
-            });
-            
-
-        }
+    }
        
         
         document.addEventListener("DOMContentLoaded", () => {
             counselRecord();
-        firstAvaiiableTime();
-        // 선택 버튼 클릭 시 자동 선택 처리
-        const checkBtn = document.getElementById("check");
-        checkBtn.addEventListener("click", () => {
-        fetch("/api/internship/counsel/student/availablefirstTimeProcess")
-            .then(response => response.json())
-            .then(json => {
-            const dateStr = json.counselDate;
-            const timeStr = json.counselTime;
-            const id = json.id;
+            firstAvaiiableTime();
+            // 선택 버튼 클릭 시 자동 선택 처리
+            const checkBtn = document.getElementById("check");
+            checkBtn.addEventListener("click", () => {
+            fetch("/api/internship/counsel/student/availablefirstTimeProcess")
+                .then(response => response.json())
+                .then(json => {
+                const dateStr = json.counselDate;
+                const timeStr = json.counselTime;
+                const id = json.id;
 
-            // 날짜 표시
-            document.getElementById("counselDate").innerText = dateStr;
-            document.getElementById("counselTime").innerText = timeStr.slice(0,5);
-             
-            document.getElementById("counselTimeId").value = id;
+                // 날짜 표시
+                document.getElementById("counselDate").innerText = dateStr;
+                document.getElementById("counselTime").innerText = timeStr.slice(0,5);
+                    
+                document.getElementById("counselTimeId").value = id;
 
-            // 날짜 셀 선택 강조
-            document.querySelectorAll(".day-cell").forEach(c => {
-                if (c.dataset.date === dateStr) {
-                c.style.backgroundColor = "rgb(0, 36, 83)";
-                c.style.color = "white";
-                } else {
-                c.style.backgroundColor = "";
-                c.style.color = "";
-                }
-            });
+                // 날짜 셀 선택 강조
+                document.querySelectorAll(".day-cell").forEach(c => {
+                    if (c.dataset.date === dateStr) {
+                    c.style.backgroundColor = "rgb(0, 36, 83)";
+                    c.style.color = "white";
+                    } else {
+                    c.style.backgroundColor = "";
+                    c.style.color = "";
+                    }
+                });
 
             // 시간 선택 강조
-            const allTimeElements = document.querySelectorAll(".time");
-           
-            allTimeElements.forEach(el => {
-                if (el.dataset.time === timeStr) {
-                el.style.backgroundColor = "rgb(0, 36, 83)";
-                el.style.color = "white";
-                el.style.setProperty("opacity", "1", "important");
-                selectedTimeElement = el;
-               
-                } else {
-                el.style.backgroundColor = "";
-                el.style.color = "";
-                }
-            });
+                const allTimeElements = document.querySelectorAll(".time");
+            
+                allTimeElements.forEach(el => {
+                    if (el.dataset.time === timeStr) {
+                    el.style.backgroundColor = "rgb(0, 36, 83)";
+                    el.style.color = "white";
+                    el.style.setProperty("opacity", "1", "important");
+                    selectedTimeElement = el;
+                
+                    } else {
+                    el.style.backgroundColor = "";
+                    el.style.color = "";
+                    }
+                });
 
+                });
             });
+         });
+
+    function updateCounsel(){
+        counselCategory = document.getElementById("counselCategory").value;
+        counselTimeId = document.getElementById("counselTimeId").value;
+        content1 = document.getElementById("content1").value;
+        fetch(`/api/internship/counsel/student/updateCounselProcess?counselId=${counselId}`,{
+            method:"POST",
+            headers:{
+                "Content-Type":"application/x-www-form-urlencoded"
+            },
+            body: `counselCategory=${counselCategory}&counselTimeId=${counselTimeId}&content=${content1}`
+            }).then(response =>response.json())
+            .then(json=>{
+                location.href = "/internship/counsel/student/applicationStatusPage";
         });
-    });
+    }
     </script>
+    
 </head>
 <body class="min-vh-100 d-flex flex-column" id="top">
 
@@ -963,7 +982,7 @@ select.form-control:focus {
                                                 </div> 
                                             </div>  
                                             <div class="col-3 d-grid text-end g-0">
-                                                <div onclick="registerCounsel()" class="btn btn-primary py-3" style="border: none; background-color: rgb(17, 18, 90); ">신청하기</div>
+                                                <div onclick="updateCounsel()" class="btn btn-primary py-3" style="border: none; background-color: rgb(17, 18, 90); ">수정하기</div>
                                             </div>
                                             <!-- <div class="col-auto" style="width: 3.5em;"></div> -->
                                         </div>
