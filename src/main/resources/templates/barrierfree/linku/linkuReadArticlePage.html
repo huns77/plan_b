@@ -164,6 +164,41 @@
         }
 
     </style>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+    $(document).ready(function(){
+        $(".btn-like").click(function(){
+        const $btn = $(this);
+        const articleId = $btn.data("article-id");
+
+        $.ajax({
+            url: "/barrierFree/linku/like",
+            method: "POST",
+            data: { articleId: articleId },
+            success: function(response) {
+            if (response.result === "success") {
+                // 좋아요 수 갱신
+                $btn.find(".like-count").text(response.likeCount);
+
+                // 효과 (예: 색상 변경)
+                if (response.liked) {
+                alert("좋아요 완료!");
+                } else {
+                alert("이미 좋아요 했어요!");
+                }
+            } else {
+                alert(response.message);
+            }
+            },
+            error: function() {
+            alert("서버 오류 발생");
+            }
+        });
+        });
+    });
+    </script>
+
 </head>
 <body>
     
@@ -277,7 +312,9 @@
                             <form th:action="@{/barrierFree/linku/linkuArticleLikeProcess}" method="post">
                                 <input type="hidden" name="articleId" th:value="${articleData.linkuArticleDto.id}" />
                                 <input type="hidden" name="linkuStudentId" th:value="${session.studentLoginInfo.id}" />
-                                <button type="submit" class="btn btn-outline-danger">♡좋아요 <span th:text="${likeCount}" class="ms-2"></span></button>
+                                <button type="submit" onclick="confirmlike()" class="btn btn-outline-danger">♡좋아요 
+                                    <span th:text="${likeCount}" class="ms-2"></span>
+                                </button>
                             </form>
                         </div>
                         <!--댓글-->

@@ -234,6 +234,16 @@ create table hosp_dx_img
     created_at datetime default now()
 );
 
+drop table if exists hosp_img_temp;
+
+create table hosp_img_temp
+(
+    id         int primary key auto_increment,
+    pt_id      int,
+    path       varchar(100),
+    name       varchar(100),
+    created_at datetime default now()
+);
 
 
 
