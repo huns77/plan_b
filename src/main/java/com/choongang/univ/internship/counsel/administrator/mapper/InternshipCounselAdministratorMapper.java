@@ -67,4 +67,5 @@ public InternshipCounselResultDto findCounselResultByCounselId(int counselId);
 public List<InternshipCounselReviewDto> reviewListByadministratorId(int administratorId);
 public void registerReport(InternshipCounselReportDto internshipCounselReportDto);
 public List<InternshipCounselReportDto> allReport();
+public List<InternshipCounselScheduleDto> nextMonthSchedule(LocalDate startDay);
 }

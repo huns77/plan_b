@@ -63,4 +63,35 @@ public class MentoringAdminController {
         return "internship/mentoring/admin/findMenteeListPageForAdmin";
     }
 
+    
+    // 멘토구해요 - 특정 글 삭제 
+    @RequestMapping("cancelMatchingRequestInFindMentee")
+    public String cancelMatchingRequestInFindMentee(HttpSession session, Model model) {
+
+        AdministrationDto adminSession = (AdministrationDto) session.getAttribute("adminLoginInfo");
+        if (adminSession == null) {
+            return "redirect:/portal/adminLoginPage";
+        }
+
+        List<Map<String,Object>> dataList = mentoringService.getMenteeArticleListForAdmin();
+        model.addAttribute("dataList", dataList);
+
+        return "internship/mentoring/admin/findMenteeListPageForAdmin";
+    }
+
+    // 멘토구해요 - 특정 글 삭제 
+    @RequestMapping("cancelMatchingRequestInFindMentor")
+    public String cancelMatchingRequestInFindMentor(HttpSession session, Model model) {
+
+        AdministrationDto adminSession = (AdministrationDto) session.getAttribute("adminLoginInfo");
+        if (adminSession == null) {
+            return "redirect:/portal/adminLoginPage";
+        }
+
+        List<Map<String,Object>> dataList = mentoringService.getMenteeArticleListForAdmin();
+        model.addAttribute("dataList", dataList);
+
+        return "internship/mentoring/admin/findMenteeListPageForAdmin";
+    }
+
 }
