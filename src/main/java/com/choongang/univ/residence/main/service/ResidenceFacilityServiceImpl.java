@@ -4,6 +4,7 @@ import com.choongang.univ.residence.main.dto.ResidenceBuildingDto;
 import com.choongang.univ.residence.main.dto.ResidenceBuildingImageDto;
 import com.choongang.univ.residence.main.dto.ResidenceRoomDto;
 import com.choongang.univ.residence.main.dto.ResidenceRoomTypeDto;
+import com.choongang.univ.residence.main.dto.ResidenceSpaceDto;
 import com.choongang.univ.residence.main.mapper.ResidenceFacilityMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -99,5 +100,17 @@ public class ResidenceFacilityServiceImpl {
 
             facilityMapper.updateRoomType(room);
         });
+    }
+
+    public void createSpace(ResidenceSpaceDto residenceSpaceDto){
+        facilityMapper.createSpace(residenceSpaceDto);
+    }
+
+    public List<ResidenceSpaceDto> findAllSpaces(){
+        return facilityMapper.findAllSpaces();
+    }
+
+    public ResidenceSpaceDto findSpaceById(int id){
+        return facilityMapper.findSpaceById(id);
     }
 }
