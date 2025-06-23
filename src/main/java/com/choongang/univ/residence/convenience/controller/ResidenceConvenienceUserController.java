@@ -32,17 +32,22 @@ public class ResidenceConvenienceUserController {
 
     @RequestMapping("residenceConvenienceUserPage1")
     public String residenceConvenienceUserPage1(Model model) {
-        //List<Map<String,Object>> listMap = 
+        int cateId = 1;
+        
         List<Map<String,Object>> lm = service.findAll();
         model.addAttribute("dataList", lm);
         return "residence/convenience/residenceConvenienceUserPage1";
     }
 
-    @RequestMapping("residenceConvenienceUserPage2")
-    public String residenceConvenienceUserPage2(@RequestParam("cateId") int cateId, Model model) {
-        model.addAttribute("cateId", cateId);
-        return "residence/convenience/residenceConvenienceUserPage2";
-    }
+        @RequestMapping("residenceConvenienceUserPage2")
+        public String residenceConvenienceUserPage2(
+        @RequestParam(value = "cateId", defaultValue = "1") int cateId,
+        Model model) {
+
+            model.addAttribute("cateId", cateId);
+            return "residence/convenience/residenceConvenienceUserPage2";
+        }
+
 
 
     @ResponseBody

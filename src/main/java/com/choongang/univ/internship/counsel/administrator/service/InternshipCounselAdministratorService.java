@@ -11,7 +11,9 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -65,7 +67,7 @@ public class InternshipCounselAdministratorService {
   }
 
   // @Scheduled(cron = "0 * * * * *")
-  @Scheduled(cron = "0 0 0 25 * *")
+  @Scheduled(cron = "0 0 0 5 * *")
   public void resisterAllTimeService(){
     List<InternshipCounselScheduleDto> adminisrtatorList = administratorMapper.availableAllTime();
     LocalDate now = LocalDate.now();
@@ -91,7 +93,51 @@ public class InternshipCounselAdministratorService {
 
     }}
   }
+@Scheduled(cron = "0 2 0 5 * *")
+public void updateCounselSchduleService() {
+    LocalDate now = LocalDate.now();
 
+    // 1. 다음 달 1일 날짜
+    LocalDate nextMonthStart = now.plusMonths(2).withDayOfMonth(1);
+
+    // 2. 다음 달에 이미 등록된 관리자들의 ID 리스트 조회
+    List<InternshipCounselScheduleDto> nextAdminScheduleList =
+        administratorMapper.nextMonthSchedule(nextMonthStart);
+
+    // 3. ID만 추출해서 Set으로 저장 (int → Integer 자동 박싱)
+    Set<Integer> nextMonthAdminIds = nextAdminScheduleList.stream()
+        .map(InternshipCounselScheduleDto::getAdministratorId)
+        .collect(Collectors.toSet());
+
+    // 4. 현재 전체 관리자 스케줄 조회
+    List<InternshipCounselScheduleDto> allScheduleList = administratorMapper.availableAllTime();
+
+    // 5. 복사 대상 스케줄만 추림
+    List<InternshipCounselScheduleDto> counselScheduleDtos = new ArrayList<>();
+
+    for (InternshipCounselScheduleDto e : allScheduleList) {
+        boolean isNotDuplicated = !nextMonthAdminIds.contains(e.getAdministratorId());
+        boolean isThisMonthSchedule = e.getStartDay().equals(now.plusMonths(1).withDayOfMonth(1));
+
+        if (isNotDuplicated && isThisMonthSchedule) {
+            counselScheduleDtos.add(e);
+        }
+    }
+
+    // 6. 다음 달 일정으로 복사해서 등록
+    for (InternshipCounselScheduleDto e : counselScheduleDtos) {
+        InternshipCounselScheduleDto newDto = new InternshipCounselScheduleDto();
+        newDto.setAdministratorId(e.getAdministratorId());
+        newDto.setStartDay(e.getStartDay().plusMonths(2));
+        newDto.setEndDay(e.getEndDay().plusMonths(2));
+        newDto.setStartTime(e.getStartTime());
+        newDto.setEndTime(e.getEndTime());
+        newDto.setRecurrenceDay(e.getRecurrenceDay());
+        newDto.setRecurrenceTime(e.getRecurrenceTime());
+
+        administratorMapper.resisterCounselSchedule(newDto);
+    }
+}
 
   public List<InternshipCounselTimeDto> availableAllTimeService(){
     List<InternshipCounselTimeDto> internshipCounselTimeList = administratorMapper.allCounselTime();

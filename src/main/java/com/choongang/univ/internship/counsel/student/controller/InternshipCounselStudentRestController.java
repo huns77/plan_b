@@ -114,7 +114,7 @@ public class InternshipCounselStudentRestController {
         
          for(InternshipCounselTimeDto e : internshipCounselTimeList){
             if(now.isBefore(e.getCounselDate())){
-                System.out.println("전체 리스트: " + e.getCounselDate() + " " + e.getCounselTime());
+                
                 list.add(e);
                 // System.out.println("d" +list.get(0));
             }
@@ -123,5 +123,13 @@ public class InternshipCounselStudentRestController {
         return availableFristTime; 
         
     }
+
+    @RequestMapping("selectCounselProcess")
+    public Map<String,Object> selectCounselProcess(@RequestParam("counselId") int counselId) {
+        Map<String,Object> dataList = internshipCounselStudentService.selectCounselService(counselId);
+        
+        return dataList;
+    }
+    
     
 }

@@ -1,6 +1,7 @@
 package com.choongang.univ.job.career.controller;
 
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -8,6 +9,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.choongang.univ.job.career.dto.JobCareerCompanyTypeDto;
 import com.choongang.univ.job.career.dto.JobCareerExternalCompanyDto;
@@ -24,7 +26,8 @@ public class JobCareerAdminController {
 
 
     @RequestMapping("externalcompany/registerCompanyPage")
-    public String registerCompanyPage(Model model
+    public String registerCompanyPage(
+        Model model
     ) {
         List<JobCareerIndustrySectorDto> industrySectorDtoList = jobCareerAdminService.getAllIndustrySectorDto();
         List<JobCareerCompanyTypeDto> CompanyTypeList = jobCareerAdminService.findAllJobCareerCompanyTypeDto();
@@ -42,11 +45,32 @@ public class JobCareerAdminController {
         @ModelAttribute ExRelationDto exRelationDto,
         @ModelAttribute("adminLoginInfo") AdministrationDto admin,
         @RequestParam("basicAddress") String basicAddress,
-        @RequestParam(value = "detailAddress", required = false) String detailAddress
+        @RequestParam(value = "detailAddress", required = false) String detailAddress,
+        @RequestParam(value = "uploadFiles", required = false) MultipartFile uploadFiles
     ) {
         // params.setAdministratorId(admin.getId());
         // System.out.println(params);
-        // jobCareerAdminService.registerCompany(params, exRelationDto);
+        System.out.println(uploadFiles);
+
+        try{
+            if(uploadFiles != null) {
+                // String filename = multipartFile.getOriginalFilename();
+                // // multipartFile.getBytes();
+                // multipartFile.transferTo(new File("C:/uploadFiles/" + filename));
+
+                // 데이터가 채워진 경우
+                Map<String, Object> companyLogo = jobCareerAdminService.saveImage(uploadFiles.getBytes(), uploadFiles.getOriginalFilename());
+                params.setLink((String)companyLogo.get("location"));
+            }
+        } catch(Exception e) {
+            e.printStackTrace();
+        }
+
+        String fullAddress = jobCareerAdminService.mergeAddress(basicAddress, detailAddress);;
+        params.setAddress(fullAddress);
+
+        // System.out.println(params);
+        jobCareerAdminService.registerCompany(params, exRelationDto);
         return "redirect:/job/admin/externalcompany/externalCompanyList";
     }
 

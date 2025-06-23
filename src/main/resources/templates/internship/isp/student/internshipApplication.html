@@ -146,8 +146,8 @@
 
         .pagination .page-item.active .page-link {
             font-weight: bold;
-            font-size: 1.15rem;
-            color: #212529; /* 현재 페이지도 검정색 */
+            /* font-size: 1.15rem; */
+            color: #212529;
             text-decoration: underline;
             border: none;
             background-color: transparent;
@@ -371,11 +371,14 @@
                         <!-- 상단제목 -->
                         <form th:action="@{/internship/isp/student/internshipApplication}" method="get" class="row my-4">
                             <div class="col-auto align-items-end d-flex" style="padding-left: 0.6rem;">
-                                <span style="font-weight: bold; font-size: 1.25em;"><i class="bi bi-card-text"></i> 등록된 현장실습 모집 리스트</span>
+                                <span style="font-weight: bold; font-size: 1.5em; color: #002c87;">
+                                    <span style="border: #002d8760 2px solid;" class="me-1"></span>
+                                    <!-- <i class="bi bi-card-text"></i>  -->
+                                    등록된 현장실습 모집 리스트</span>
                             </div>
                             <!-- 검색 -->
-                            <div class="col d-flex ms-5 me-2" style="border: #0d6efd 2px solid; border-radius: 15rem;">
-                                <i class="bi bi-search ms-2" style="font-size: x-large; color: #0d6efd;"></i>
+                            <div class="col d-flex ms-5 me-2" style="border: #002c87 2px solid; border-radius: 15rem;">
+                                <i class="bi bi-search ms-2" style="font-size: x-large; color: #002c87;"></i>
                                 <select name="searchOption" class="form-select" style="border: 0; width: 8rem;">
                                     <option value="title" th:selected="${#strings.equals(param.searchOption, 'title')}">실습명</option>
                                     <option value="description" th:selected="${#strings.equals(param.searchOption, 'description')}">내용</option>
@@ -423,11 +426,13 @@
                                             </td>
                                             <td>
                                                 <a th:href="|/internship/isp/student/detailInternshipInfo?id=${info[ispRecruitDto].id}|">
-                                                    <button class="btn btn-outline-primary btn-sm" style="border-radius: 0; border: 0;">상세보기</button>
+                                                    <button class="btn btn-sm" style="border-radius: 0; border: 1px #002c87 solid; color: #002c87;">상세보기</button>
                                                 </a>
                                             </td>
                                             <td>
-                                                <button onclick="applyRecruit(this)" th:data-recruit-id="${info[ispRecruitDto].id}" class="btn btn-primary btn-sm" style="border-radius: 0;">신청하기</button>
+                                                <button onclick="applyRecruit(this)" th:data-recruit-id="${info[ispRecruitDto].id}" class="btn btn-sm" style="border-radius: 0; background-color: #002c87; color: white;">
+                                                    신청하기
+                                                </button>
                                             </td>
                                         </tr>
                                     </tbody>
@@ -444,9 +449,10 @@
                                                 <i class="bi bi-chevron-double-left"></i>
                                             </a>
                                         </li>
-                                        <li class="page-item" aria-current="page" th:each="i : ${#numbers.sequence(startPage, endPage)}">
-                                            <a class="page-link" th:href="|/internship/isp/student/internshipApplication?page=${i}${searchQuery}|" th:text="${i}"
-                                            th:classappend="${currentPage == i} ? 'page-link active'"></a>
+                                        <li class="page-item" th:each="i : ${#numbers.sequence(startPage, endPage)}"
+                                            th:classappend="${currentPage == i} ? 'active'">
+                                            <a class="page-link" th:href="|/internship/isp/student/internshipApplication?page=${i}${searchQuery}|"
+                                            th:text="${i}"></a>
                                         </li>
                                         <li class="page-item">
                                             <a class="page-link" th:href="|/internship/isp/student/internshipApplication?page=${endPage+1}|"
@@ -487,8 +493,8 @@
 
 <!-- 모달 시작 -->
 <div class="modal fade" id="applicationModal" tabindex="-1" aria-labelledby="applicationModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-xl">
-        <div class="modal-content">
+    <div class="modal-dialog modal-l">
+        <div class="modal-content" style="border-radius: 0;">
         <div class="modal-header">
             <h5 class="modal-title" id="applicationModalLabel">신청서 확인</h5>
             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
@@ -497,54 +503,57 @@
 
             <!-- 모달 본문 -->
             <div class="row">
-                <div class="col">
-                        <div class="row mx-3">
-                            <div class="col">
-                                <span>총 </span>
-                                <span th:text="${applicationCount}"></span>
-                                <span>건</span>
-                            </div>
+                <div class="col my-3">
+                    <div class="row">
+                        <div class="col">
+                            <span style="color: #a3a3a3;">총 </span>
+                            <span th:text="${applicationCount}" class="fw-bold"></span><span style="color: #a3a3a3;">건</span>
                         </div>
-                        <div class="row mx-3" th:unless="${applicationList.isEmpty()}">
-                            <hr>
-                            <div class="col-12 px-0" style="border-radius: 15px;" th:each="list : ${applicationList}">
-                                <div class="row px-2">
-                                    <div class="col-1">
-                                        <input type="radio" name="id" 
-                                        th:value="${list.id}">
-                                    </div>
-                                    <div class="col-6">
-                                        <div class="row">
-                                            <div class="col">
-                                                <h5 class="fw-bold">
-                                                    <span>"</span>
-                                                    <span th:text="${list.title}"></span>
-                                                    <span>"</span>
-                                                </h5>
+                    </div>
+                    <div class="row" th:unless="${applicationList.isEmpty()}">
+                        <hr>
+                        <div class="col-12 px-0" style="border-radius: 15px;" th:each="list : ${applicationList}">
+                            <div class="row">
+                                <div class="col-1">
+                                    <input type="radio" name="id" th:value="${list.id}">
+                                </div>
+                                <div class="col-6">
+                                    <div class="row">
+                                        <div class="col">
+                                            <div class="row">
+                                                <div class="col" style="color: #a3a3a3;">
+                                                    <span th:text="${#temporals.format(list.createdAt, 'yyyy-MM-dd HH:mm')}"></span>
+                                                    <span class="ms-2">저장</span>
+                                                </div>
+                                            </div>
+                                            <div class="row">
+                                                <div class="col">
+                                                    <h5 class="fw-bold">
+                                                        <span th:text="${list.title}"></span>
+                                                    </h5>
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
-                                    <!-- <div class="col-6 mt-auto pb-4 pe-4 text-end">
-                                        <span class="text-end">작성일</span>
-                                        <span th:text="${#temporals.format(list.createdAt, 'yyyy.MM.dd')}"></span>
-                                    </div> -->
                                 </div>
-                                <hr>
                             </div>
+                            <hr>
                         </div>
-<!--                        <div class="row">-->
-<!--                            <div class="col">-->
-<!--                                <button class="btn btn-primary" id="applyConfirmBtn">선택하기</button>-->
-<!--                            </div>-->
-<!--                        </div>-->
+                    </div>
+                    <div class="row">
+                        <div class="col mt-3" style="color: #a3a3a3;">
+                            <p>제출한 신청서는 해당 실습기관에 제공됩니다.</p>
+                            <p>실습 종료 후에는 개인정보 보호법에 따라 신청서를 즉시 파기합니다. 신청서를 제출하실 경우 개인정보 제공에 동의한 것으로 간주됩니다.</p>
+                        </div>
+                    </div>
                 </div>
             </div>
 
         </div>
         <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">취소</button>
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" style="border-radius: 0;">취소</button>
             <!-- 신청하기 버튼 -->
-            <button type="button" class="btn btn-primary" id="submitApplicationBtn">신청하기</button>
+            <button type="button" class="btn btn-primary" id="submitApplicationBtn" style="border-radius: 0; background-color: #002c87;">신청하기</button>
 
         </div>
         </div>

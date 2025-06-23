@@ -123,4 +123,9 @@ public class AdminConsultService {
     public int getEmptyJournals(){
         return adminConsultMapper.countEmptyJournals();
     }
+
+    //검색용
+    public List<AdminConsultListDto> searchConsultList(String startDate, String endDate, String keyword, List<String> status){
+        return adminConsultMapper.searchConsultList(startDate, endDate, keyword, status);
+    }
 }
