@@ -273,10 +273,7 @@ public class JobCareerCompanyController {
     public String updateRecruitmentProcess(
         @RequestParam("recruitmentId") int recruitmentId,
         @RequestParam("middleWorkCategoryId") int middleWorkCategoryId,
-        @ModelAttribute JobCareerRecruitmentPostingDto params,
-        @RequestParam("basicAddress") String basicAddress,
-        @RequestParam(value = "detailAddress", required = false) String detailAddress,
-        @RequestParam(value = "imageLink", required = false) MultipartFile imageLink
+        @ModelAttribute JobCareerRecruitmentPostingDto params
     ) {
         // System.out.println(recruitmentId);
         // System.out.println(middleWorkCategoryId);
