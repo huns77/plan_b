@@ -77,7 +77,7 @@ public class InternalBoardController {
         params.setStudentId(sessionStudentDto.getId());
         internalBoardServiceImpl.writeGroupArticle(params);
 
-        return "redirect:/internship/group/internal/groupArticlePage?groupId=" + params.getGroupId();
+        return "redirect:/internship/group/internal/groupMainPage?groupId=" + params.getGroupId();
     }
 
     //그룸 게시글 열람
@@ -122,7 +122,7 @@ public class InternalBoardController {
     @RequestMapping("updateGroupArticleProcess")
     public String updateGroupArticleProcess(@ModelAttribute GroupPrivateBoardDto params) {
         internalBoardServiceImpl.updateGroupArticle(params);
-        return "redirect:/internship/group/internal/groupArticlePage?groupId=" + params.getGroupId();
+        return "redirect:/internship/group/internal/groupMainPage?groupId=" + params.getGroupId();
     }
 
 }
