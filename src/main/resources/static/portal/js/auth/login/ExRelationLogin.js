@@ -41,10 +41,15 @@ const exRelationLoginAction = function () {
                     } else if (json['result']['center'] === 'hospital') {
                         location.href = `/exRelation/hospital`;
                     } else if (json['result']['center'] === 'lifeEduStudent') {
-                        location.href = `/exRelation/lifeEduStudent`;
+                        // location.href = `/exRelation/lifeEduStudent`;
+                        // redirectUrl이 있으면 해당 주소로, 없으면 기본값
+                        const params = new URLSearchParams(window.location.search);
+                        location.href = params.get('redirectUrl') || '/';
                     } else if (json['result']['center'] === 'lifeEduInstructor') {
                         location.href = `/exRelation/lifeEduInstructor`;
                     }
+
+
 
                 }
             });

@@ -32,29 +32,34 @@ public class ResidenceConvenienceService {
         repo.uploadConvenience(adminId, params);
     }
 
-    public List<Map<String, Object>> findAll() {
-        List<Map<String, Object>> lMap = new ArrayList<>();
+   public List<Map<String, Object>> findAll() {
+    List<Map<String, Object>> lMap = new ArrayList<>();
 
-        for (int i = 1; i <= 3; i++) {
-            Map<String, Object> map = new HashMap<>();
+    for (int i = 1; i <= 3; i++) {
+        Map<String, Object> map = new HashMap<>();
 
-            List<String> nameList = repo.getNameByCate(i);
-            List<String> imageList = new ArrayList<>();
+        List<String> nameList = repo.getNameByCate(i);
+        List<String> imageList = new ArrayList<>();
+        List<Integer> facilityIdList = new ArrayList<>(); // ✅ 위치 이동
 
-            for (String name : nameList) {
-                int facilityId = repo.getIdByName(name); // 편의시설 id 가져오기
-                String imagePath = repo.getFirstImageByConvenienceId(facilityId); // 첫 번째 이미지 가져오기
-                imageList.add(imagePath != null ? imagePath : "/img/default.png");
-            }
-            map.put("NameList", nameList);
-            map.put("ImageList", imageList);
-            map.put("CateName", repo.getCateNameById(i));
-            map.put("CateId", i);
-            lMap.add(map);
+        for (String name : nameList) {
+            int facilityId = repo.getIdByName(name); // 편의시설 id 가져오기
+            String imagePath = repo.getFirstImageByConvenienceId(facilityId); // 첫 번째 이미지 가져오기
+            imageList.add(imagePath != null ? imagePath : "/img/default.png");
+            facilityIdList.add(facilityId);
         }
 
-        return lMap;
+        map.put("NameList", nameList);
+        map.put("ImageList", imageList);
+        map.put("CateName", repo.getCateNameById(i));
+        map.put("CateId", i);
+        map.put("FacilityIdList", facilityIdList); // ✅ 정확한 값만 들어감
+        lMap.add(map);
     }
+
+    return lMap;
+}
+
 
     public List<Map<String, Object>> getConvenienceListByCategory(int categoryId) {
         List<Map<String, Object>> resultList = new ArrayList<>();
