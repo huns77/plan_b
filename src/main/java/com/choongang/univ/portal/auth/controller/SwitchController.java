@@ -15,32 +15,26 @@ public class SwitchController {
     public String jobExRelationPage() {
         return "/job/jobExRelationPage";
     }
-
     @RequestMapping("exRelation/barrierFree")
     public String barrierFreeExRelationPage() {
         return "/barrierfree/barrierFreeExRelationPage";
     }
-
     @RequestMapping("exRelation/internship")
     public String internshipExRelationPage() {
         return "/internship/internshipExRelationPage";
     }
-
     @RequestMapping("exRelation/residence")
     public String residenceExRelationPage() {
         return "/residence/residenceExRelationPage";
     }
-
     @RequestMapping("exRelation/hospital")
     public String exRelationHome() {
         return "hospital/exrelation/exRelationHome";
     }
-
     @RequestMapping("exRelation/lifeEduStudent")
     public String lifeEduStudentExRelationPage() {
         return "/lifeedu/lifeEduStudentExRelationPage";
     }
-
     @RequestMapping("exRelation/lifeEduInstructor")
     public String lifeEduInstructorExRelationPage() {
         return "/lifeedu/lifeEduInstructorExRelationPage";
@@ -62,6 +56,11 @@ public class SwitchController {
     public String residenceStudentPage() {
         return "/residence/residenceStudentPage";
     }
+    @RequestMapping("hospital")
+    public String hospitalStudentPage() {
+        return "/hospital/student/studentReservation";
+    }
+
 
     @RequestMapping("sample")
     public String samplePage() {
