@@ -565,26 +565,6 @@ public class LeEduStudentServiceImpl {
         leEduStudentSqlMapper.insertExamAnswer(list);
     }
 
-    // 시험 답안 제출했는지 확인
-    // public int getExamSubmitCheck(int examId, int studentId) {
-    //     // 문제 존재 여부
-    //     int questionExists = leEduStudentSqlMapper.findExamQuestionExists(examId);
-        
-    //     if (questionExists == 0) {
-    //         return 3; // 문제 없음
-    //     }
-
-    //     List<LeAnswerSubmissionDto> leAnswerSubmissionList = leEduStudentSqlMapper.findExamQuestionSubmitCheck(examId, studentId);
-
-
-    //     // 문제는 있으니 제출 여부 확인
-    //     if (leAnswerSubmissionList != null && !leAnswerSubmissionList.isEmpty()) {
-    //         return 1; // 제출 완료
-    //     } else {
-    //         return 2; // 미제출 (응시 가능)
-    //     }
-    // }
-
     // 시험 상태들 확인
     public Map<String, Object> getExamStatus(int examId, int studentId) {
         Map<String, Object> map = new HashMap<>();
@@ -723,7 +703,7 @@ public class LeEduStudentServiceImpl {
         leEduStudentSqlMapper.insertLectureEvaluationAnswers(list);
     }
 
-    // 강의에 대한 과제 점수 리스트
+    // 강의에 대한 과제 점수 리스트 - 성적
     public List<Map<String, Object>> getScoreAssignmentList(int studentId, int lectureSectionId) {
         List<Map<String, Object>> dataList = new ArrayList<>();
 
@@ -733,6 +713,10 @@ public class LeEduStudentServiceImpl {
             Map<String, Object> map = new HashMap<>();
 
             LeAssignmentSubmissionDto leAssignmentSubmissionDto = leEduStudentSqlMapper.findAssignmentSubmissionByAssignmentIdAndStudentId(studentId, leAssignmentDto.getId());
+
+            if(leAssignmentSubmissionDto.getReceivedScore() == null) {
+                continue;
+            }
 
             map.put("leAssignmentSubmissionDto", leAssignmentSubmissionDto);
             map.put("leAssignmentDto", leAssignmentDto);
@@ -748,50 +732,118 @@ public class LeEduStudentServiceImpl {
         return leEduStudentSqlMapper.findLectureSectionDataByEnrollmentId(enrollmentId);
     }
     
-    // 강의에 대한 시험 점수 리스트
-    public List<Map<String, Object>> getScoreExamList(int studentId, int lectureSectionId) {
-        List<Map<String, Object>> dataList = new ArrayList<>();
+    // 강의에 대한 시험 점수 리스트 - 성적
+    // public List<Map<String, Object>> getScoreExamList(int studentId, int lectureSectionId) {
+    //     List<Map<String, Object>> dataList = new ArrayList<>();
 
-        List<LeExamDto> leExamList = leEduStudentSqlMapper.findExamScoreList(lectureSectionId);
+    //     List<LeExamDto> leExamList = leEduStudentSqlMapper.findExamScoreList(lectureSectionId);
 
-        for(LeExamDto leExamDto : leExamList) {
-            Map<String, Object> map1 = new HashMap<>();
+    //     for(LeExamDto leExamDto : leExamList) {
+    //         Map<String, Object> map1 = new HashMap<>();
 
-            List<LeQuestionDto> leQuestionList = leEduStudentSqlMapper.findQuestionByExamId(leExamDto.getId());
+    //         List<LeQuestionDto> leQuestionList = leEduStudentSqlMapper.findQuestionByExamId(leExamDto.getId());
 
-            List<Map<String, Object>> examQuestionData = new ArrayList<>();
+    //         if(leQuestionList == null || leQuestionList.isEmpty()) {
+    //             continue;
+    //         }
 
-            int totalScore = 0;
-            int receivedScore = 0;
+    //         List<Map<String, Object>> examQuestionData = new ArrayList<>();
 
-            for(LeQuestionDto leQuestionDto : leQuestionList) {
-                Map<String, Object> map2 = new HashMap<>();
+    //         int totalScore = 0;
+    //         int receivedScore = 0;
 
-                LeAnswerSubmissionDto leAnswerSubmissionDto = leEduStudentSqlMapper.findExamSubmissionByQuestionIdAndStudentId(studentId, leQuestionDto.getId());
+    //         for(LeQuestionDto leQuestionDto : leQuestionList) {
+    //             Map<String, Object> map2 = new HashMap<>();
 
-                totalScore += leQuestionDto.getScore();
+    //             LeAnswerSubmissionDto leAnswerSubmissionDto = leEduStudentSqlMapper.findExamSubmissionByQuestionIdAndStudentId(studentId, leQuestionDto.getId());
 
-                // 정답 비교 및 점수 계산
-                if (leQuestionDto.getAnswer().equals(leAnswerSubmissionDto.getAnswer())) {
-                    receivedScore += leQuestionDto.getScore();
-                }
+    //             if(leAnswerSubmissionDto == null) {
+    //                 continue;
+    //             }
 
-                map2.put("leQuestionDto", leQuestionDto);
-                map2.put("leAnswerSubmissionDto", leAnswerSubmissionDto);
+    //             totalScore += leQuestionDto.getScore();
 
-                examQuestionData.add(map2);
-            }
+    //             // 정답 비교 및 점수 계산
+    //             if (leQuestionDto.getAnswer().equals(leAnswerSubmissionDto.getAnswer())) {
+    //                 receivedScore += leQuestionDto.getScore();
+    //             }
 
-            map1.put("examQuestionData", examQuestionData);
-            map1.put("leExamDto", leExamDto);
-            map1.put("totalScore", totalScore);
-            map1.put("receivedScore", receivedScore);
+    //             map2.put("leQuestionDto", leQuestionDto);
+    //             map2.put("leAnswerSubmissionDto", leAnswerSubmissionDto);
 
-            dataList.add(map1);
+    //             examQuestionData.add(map2);
+    //         }
+
+    //         map1.put("examQuestionData", examQuestionData);
+    //         map1.put("leExamDto", leExamDto);
+    //         map1.put("totalScore", totalScore);
+    //         map1.put("receivedScore", receivedScore);
+
+    //         dataList.add(map1);
+    //     }
+
+    //     return dataList;
+    // }
+
+public List<Map<String, Object>> getScoreExamList(int studentId, int lectureSectionId) {
+    List<Map<String, Object>> dataList = new ArrayList<>();
+
+    List<LeExamDto> leExamList = leEduStudentSqlMapper.findExamScoreList(lectureSectionId);
+
+    for (LeExamDto leExamDto : leExamList) {
+        List<LeQuestionDto> leQuestionList = leEduStudentSqlMapper.findQuestionByExamId(leExamDto.getId());
+
+        // ❗ 질문이 아예 없으면 포함하지 않음
+        if (leQuestionList == null || leQuestionList.isEmpty()) {
+            continue;
         }
 
-        return dataList;
+        List<Map<String, Object>> examQuestionData = new ArrayList<>();
+
+        int totalScore = 0;
+        int receivedScore = 0;
+        boolean hasAnySubmission = false;
+
+        for (LeQuestionDto leQuestionDto : leQuestionList) {
+            Map<String, Object> map2 = new HashMap<>();
+
+            // ✅ 시험 총점은 무조건 누적
+            totalScore += leQuestionDto.getScore();
+
+            LeAnswerSubmissionDto leAnswerSubmissionDto =
+                leEduStudentSqlMapper.findExamSubmissionByQuestionIdAndStudentId(studentId, leQuestionDto.getId());
+
+            if (leAnswerSubmissionDto != null && leAnswerSubmissionDto.getAnswer() != null) {
+                hasAnySubmission = true;
+
+                if (leQuestionDto.getAnswer() != null &&
+                    leQuestionDto.getAnswer().equals(leAnswerSubmissionDto.getAnswer())) {
+                    receivedScore += leQuestionDto.getScore();
+                }
+            }
+
+            map2.put("leQuestionDto", leQuestionDto);
+            map2.put("leAnswerSubmissionDto", leAnswerSubmissionDto);
+            examQuestionData.add(map2);
+        }
+
+        // ❗ 하나라도 제출한 게 없다면 리스트에 포함하지 않음
+        if (!hasAnySubmission) {
+            continue;
+        }
+
+        Map<String, Object> map1 = new HashMap<>();
+        map1.put("examQuestionData", examQuestionData);
+        map1.put("leExamDto", leExamDto);
+        map1.put("totalScore", totalScore);
+        map1.put("receivedScore", receivedScore);
+
+        dataList.add(map1);
     }
+
+    return dataList;
+}
+
 
     // 분반별로 게시글 찾기
     public List<LeLectureArticleDto> getLectureArticleList(int enrollmentId) {

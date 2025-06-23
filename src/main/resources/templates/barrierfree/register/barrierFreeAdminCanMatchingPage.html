@@ -79,27 +79,28 @@
       height: 100%;
       border: none;
     }
+
 .pagination .page-link {
-  color: #f8f9fa;               /* 글자색 밝게 */
-  background-color: #20284B;    /* 배경 어둡게 */
+  color: #20284B;
+  background-color: #f8f9fa;
   border: 1px solid #20284B;
-  border-radius: 0.375rem;
+  border-radius: 0.375rem; /* 부드러운 둥근 모서리 */
   margin: 0 0.2rem;
-  padding: 0.4rem 0.75rem;
+  padding: 0.4rem 0.75rem; /* 세로 패딩 조금 줄임 */
   transition: background-color 0.3s, color 0.3s;
   font-weight: 500;
 }
 
 .pagination .page-link:hover {
-  background-color: #f8f9fa;    /* 배경 밝게 */
-  color: #20284B;               /* 글자 어둡게 */
+  background-color: #20284B;
+  color: white;
   text-decoration: none;
 }
 
 .pagination .page-item.active .page-link {
-  background-color: #f8f9fa;    /* 배경 밝게 */
+  background-color: #20284B;
   border-color: #20284B;
-  color: #20284B;               /* 글자 어둡게 */
+  color: white;
   font-weight: 700;
 }
 
@@ -690,32 +691,55 @@ document.addEventListener('DOMContentLoaded', function() {
   }
 
   // 페이지네이션 렌더 함수
-  function renderPagination(containerId, totalPages, currentPage, onPageClick) {
-    const container = document.getElementById(containerId);
-    container.innerHTML = '';
+function renderPagination(containerId, totalPages, currentPage, onPageClick) {
+  const container = document.getElementById(containerId);
+  container.innerHTML = '';
 
-    if (totalPages === 0) return;
+  if (totalPages === 0) return;
 
-    for (let i = 1; i <= totalPages; i++) {
-      const li = document.createElement('li');
-      li.className = 'page-item' + (i === currentPage ? ' active' : '');
+  const maxVisiblePages = 5;
+  const currentBlock = Math.floor((currentPage - 1) / maxVisiblePages);
+  const startPage = currentBlock * maxVisiblePages + 1;
+  const endPage = Math.min(startPage + maxVisiblePages - 1, totalPages);
 
-      const a = document.createElement('a');
-      a.className = 'page-link';
-      a.href = 'javascript:void(0)';
-      a.textContent = i;
-      a.dataset.page = i;
-
-      a.addEventListener('click', () => {
-        if (i !== currentPage) {
-          onPageClick(i);
-        }
-      });
-
-      li.appendChild(a);
-      container.appendChild(li);
-    }
+  // 이전 버튼 («)
+  const prevBtn = document.createElement('li');
+  prevBtn.className = 'page-item' + (currentPage === 1 ? ' disabled' : '');
+  prevBtn.innerHTML = `
+    <a class="page-link" href="javascript:void(0)" aria-label="Previous">&laquo;</a>`;
+  if (currentPage > 1) {
+    prevBtn.addEventListener('click', () => onPageClick(currentPage - 1));
   }
+  container.appendChild(prevBtn);
+
+  // 페이지 번호들
+  for (let i = startPage; i <= endPage; i++) {
+    const li = document.createElement('li');
+    li.className = 'page-item' + (i === currentPage ? ' active' : '');
+
+    const a = document.createElement('a');
+    a.className = 'page-link';
+    a.href = 'javascript:void(0)';
+    a.textContent = i;
+
+    a.addEventListener('click', () => {
+      if (i !== currentPage) onPageClick(i);
+    });
+
+    li.appendChild(a);
+    container.appendChild(li);
+  }
+
+  // 다음 버튼 (»)
+  const nextBtn = document.createElement('li');
+  nextBtn.className = 'page-item' + (currentPage === totalPages ? ' disabled' : '');
+  nextBtn.innerHTML = `
+    <a class="page-link" href="javascript:void(0)" aria-label="Next">&raquo;</a>`;
+  if (currentPage < totalPages) {
+    nextBtn.addEventListener('click', () => onPageClick(currentPage + 1));
+  }
+  container.appendChild(nextBtn);
+}
 
   // 장애학생 테이블 클릭 시 라디오 버튼 선택
 document.getElementById('dsListBody').addEventListener('click', function(event) {
