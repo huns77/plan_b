@@ -28,5 +28,11 @@ public class InternshipCounselStudentController {
     public String consultationResultPage() {
         return "internship/counsel/student/consultationResultPage";
     }
+
+    @RequestMapping("updateCounselPage")
+    public String updateCounselPage() {
+        return "internship/counsel/student/updateCounselPage";
+    }
+    
     
 }

@@ -418,18 +418,47 @@
     });
   }
 
-  // 페이징 렌더링
-  function renderPagination(totalPages, currentPage, keyword) {
-    const pagination = document.getElementById("pagination");
-    pagination.innerHTML = "";
+function renderPagination(totalPages, currentPage, keyword) {
+  const pagination = document.getElementById("pagination");
+  pagination.innerHTML = "";
 
-    for (let i = 1; i <= totalPages; i++) {
-      const li = document.createElement("li");
-      li.className = `page-item ${i === currentPage ? "active" : ""}`;
-      li.innerHTML = `<button class="page-link" onclick="loadPage(${i}, '${keyword.replace(/'/g, "\\'")}')">${i}</button>`;
-      pagination.appendChild(li);
-    }
+  if (totalPages === 0) return;
+
+  const maxVisiblePages = 5;
+  const currentBlock = Math.floor((currentPage - 1) / maxVisiblePages);
+  const startPage = currentBlock * maxVisiblePages + 1;
+  const endPage = Math.min(startPage + maxVisiblePages - 1, totalPages);
+
+  // 이전 버튼
+const prevLi = document.createElement("li");
+prevLi.className = "page-item" + (currentPage === 1 ? " disabled" : "");
+prevLi.innerHTML = `<button class="page-link" aria-label="Previous">&laquo;</button>`;
+if (currentPage > 1) {
+  prevLi.querySelector("button").addEventListener("click", () => {
+    loadPage(currentPage - 1, keyword);
+  });
+}
+pagination.appendChild(prevLi);
+
+  // 페이지 번호 버튼들
+  for (let i = startPage; i <= endPage; i++) {
+    const li = document.createElement("li");
+    li.className = `page-item ${i === currentPage ? "active" : ""}`;
+    li.innerHTML = `<button class="page-link" onclick="loadPage(${i}, '${keyword.replace(/'/g, "\\'")}')">${i}</button>`;
+    pagination.appendChild(li);
   }
+
+// 다음 버튼
+const nextLi = document.createElement("li");
+nextLi.className = "page-item" + (currentPage === totalPages ? " disabled" : "");
+nextLi.innerHTML = `<button class="page-link" aria-label="Next">&raquo;</button>`;
+if (currentPage < totalPages) {
+  nextLi.querySelector("button").addEventListener("click", () => {
+    loadPage(currentPage + 1, keyword);
+  });
+}
+pagination.appendChild(nextLi);
+}
 </script>
 </body>
 
