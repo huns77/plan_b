@@ -118,17 +118,18 @@ public class CounselRequestController {
         //위에 아이디 기준으로 상담내역 조회하는 메서드 호출 ㄱㄱ
         List<Map<String, Object>> reservations = consultRequestService.getReservationsByStudentId(student.getId());
         
-        //테스트용으로 첫 번째 상담 상태 '완료' 바꾸기
-        if(!reservations.isEmpty()){
-            Map<String , Object> first = reservations.get(0);
-            CounselRequestSaveDto saveDto = (CounselRequestSaveDto) first.get("request");
-            saveDto.setCounselState("완료");
-        }
+        //카테고리별조회
         if(counselTypeId == null){
             reservations = consultRequestService.getReservationsByStudentId(student.getId());
         }else{
             reservations = consultRequestService.getReservationsByStudentId(student.getId(), counselTypeId);
         }
+
+        //테스트용으로 첫 번째 상담 상태 '완료' 바꾸기
+        // if (!reservations.isEmpty()) {
+        //     Map<String , Object> first = reservations.get(0);
+        //     first.put("request.counselState", "완료");
+        // }
         model.addAttribute("reservations", reservations);
 
         return "job/consult/consultReservationList";
