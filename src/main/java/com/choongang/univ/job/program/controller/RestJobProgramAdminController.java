@@ -23,7 +23,7 @@ public class RestJobProgramAdminController {
     @PostMapping("/toggleReview")
     public ResponseEntity<Map<String, Object>> toggleReview(@RequestBody Map<String, Object> request) {
         Integer reviewId = (Integer) request.get("reviewId");
-        String isVisible  = (String) request.get("isVisible ");
+        String isVisible  = (String) request.get("isVisible");
 
         boolean success = jobProgramAdminService.toggleReviewHidden(reviewId, isVisible);
 

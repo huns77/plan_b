@@ -378,7 +378,7 @@ public class JobProgramAdminController {
 
     
     // 8.[관리자] 프로그램별 후기 관리 페이지
-    @RequestMapping("adminReviewListByProgramIdPage")
+    @RequestMapping("adminReviewListByProgramIdPage/{programId}")
     public String adminReviewListByProgramIdPage(@PathVariable("programId") int programId, Model model) {
         List<Map<String, Object>> reviewList = jobProgramAdminService.getReviewListByProgramId(programId);
         int reviewCount = reviewList.size();
