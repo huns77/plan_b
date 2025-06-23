@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Map;
 
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 
 import com.choongang.univ.job.consult.dto.CounselJournalDto;
 import com.choongang.univ.job.consult.dto.CounselProcessDto;
@@ -27,4 +28,8 @@ public interface JobConsultSqlMapper {
 
     //피드백중복
     public int countFeedbackByRequestId(int requestId);
+
+    //상담신청내역 카테고리별조회
+    public List<Map<String, Object>> findReservationsByStudentIdAndType(@Param("studentId") int studentId,
+                                                                        @Param("counselTypeId") int counselTypeId);
 }

@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link href="https://cdn.jsdelivr.net/npm/spoqa-han-sans@2.1.2/css/SpoqaHanSansNeo.css" rel="stylesheet">
     <link rel="stylesheet" th:href="@{/job/public/css/job.css}" />
+    <link rel="stylesheet" th:href="@{/job/career/css/jobCareer.css}" />
 
     <title>취창업센터</title>
 
@@ -39,17 +40,322 @@
 
         /* readonly 상태에서 배경색을 고정 */
         input[readonly] {
-            background-color: #cecece;
+            background-color: #e9e9e9;
         }
 
         /* 포커스를 주었을 때에도 배경색이 변경되지 않도록 */
         input[readonly]:focus {
-            background-color: #cecece !important;
+            background-color: #e9e9e9 !important;
             box-shadow: none; /* 포커스 시 기본적인 박스 쉐도우 제거 */
         }
 
 
+        .font-4-5 {
+            font-size: 4.5rem;
+        }
+
+        .table-font-color {
+            color : #585b5c;
+        }
+
+        .readonly-gray {
+            background-color: #e9e9e9;
+        }
+
+        .bg-my-gray {
+            background-color: #cecece;
+        }
+
+        /* readonly 상태에서 배경색을 고정 */
+        input[readonly] {
+            background-color: #e9e9e9;
+        }
+
+        /* 포커스를 주었을 때에도 배경색이 변경되지 않도록 */
+        input[readonly]:focus {
+            background-color: #e9e9e9 !important;
+            box-shadow: none; /* 포커스 시 기본적인 박스 쉐도우 제거 */
+        }
+
+        input[type="date"] {
+            pointer-events: auto !important;
+            -webkit-appearance: none;
+            appearance: auto;
+        }
+
+        input[readonly]:focus {
+            background-color: #cecece !important;
+            box-shadow: none; /* ← 이것까진 괜찮음 */
+        }
+
+        .page-category-gray {
+            color: #959595;
+        }
+
+        .radio-wrapper input[type="radio"] {
+            accent-color: #0d6efd; /* 부트스트랩 기본 파랑 */
+            width: 16px;
+            height: 16px;
+            margin: 0;
+        }
+
+        .radio-wrapper span {
+            font-size: 0.95rem;
+            color: #212529;
+        }
+
+        .red-font {
+            color: red;
+        }
+
+        .centerModalBodyXIcon {
+            color: #f27474;
+        }
+
+        .addressSearchBtn:hover {
+            background-color: #e9ecef !important;
+        }
+
+        #sample6_address,
+        #sample6_detailAddress {
+            background-color: #fff !important;
+            opacity: 1;
+        }
+
+        input[type="radio"][name="gender"] {
+            accent-color: #adb5bd;
+            cursor: default;
+        }
+
+        /* input[type="radio"][name="gender"] + span {
+            color: #6c757d;
+        } */
+
+        #fileNameDisplay {
+            background-color: #fff !important;
+            cursor: default;
+        }
+
+        #fileNameDisplay:focus {
+            background-color: #fff !important;
+            box-shadow: none; /* 포커스 효과 제거 */
+        }
+
+        /* 툴팁 배경색/글자색 커스터마이징 */
+        .tooltip .tooltip-inner {
+            background-color: #3d3d3d;      /* 배경색 */
+            color: #fff;                 /* 글씨색 */
+            font-size: 0.8rem;          /* 글씨 크기 */
+            padding: 10px;           /* 내부 여백 */
+            border-radius: 3px;          /* 둥글기 */
+            max-width: 250px;            /* 최대 너비 */
+            text-align: left !important;
+        }
+
     </style>
+
+    <script src="//t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
+
+    <script>
+
+        function sample6_execDaumPostcode() {
+            new daum.Postcode({
+                oncomplete: function(data) {
+                    // 팝업에서 검색결과 항목을 클릭했을때 실행할 코드를 작성하는 부분.
+
+                    // 각 주소의 노출 규칙에 따라 주소를 조합한다.
+                    // 내려오는 변수가 값이 없는 경우엔 공백('')값을 가지므로, 이를 참고하여 분기 한다.
+                    var addr = ''; // 주소 변수
+                    var extraAddr = ''; // 참고항목 변수
+
+                    //사용자가 선택한 주소 타입에 따라 해당 주소 값을 가져온다.
+                    if (data.userSelectedType === 'R') { // 사용자가 도로명 주소를 선택했을 경우
+                        addr = data.roadAddress;
+                    } else { // 사용자가 지번 주소를 선택했을 경우(J)
+                        addr = data.jibunAddress;
+                    }
+
+                    // 우편번호와 주소 정보를 해당 필드에 넣는다.
+                    // document.getElementById('sample6_postcode').value = data.zonecode;
+                    document.getElementById("sample6_address").value = addr;
+                    // 상세주소 입력 가능하게 변경
+                    document.getElementById("sample6_detailAddress").readOnly = false;
+                    // 커서를 상세주소 필드로 이동한다.
+                    document.getElementById("sample6_detailAddress").focus();
+                }
+            }).open();
+        }
+
+        function updateFileLabel(input) {
+            const fileNameDisplay = document.getElementById("fileNameDisplay");
+            if (input.files.length > 0) {
+                fileNameDisplay.value = input.files[0].name;
+            } else {
+                fileNameDisplay.value = "선택된 파일 없음";
+            }
+        }
+
+        function updateCharCount(textarea, targetId) {
+            document.getElementById(targetId).innerText = textarea.value.length;
+        }
+
+        function goBack() {
+            window.history.back();
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const photo = document.getElementById("profilePhoto");
+            const addBtn = document.getElementById("addPhotoBtn");
+            const changeBtn = document.getElementById("changePhotoBtn");
+            const photoInput = document.getElementById("photoInput");
+
+             // 1. 페이지 진입 시 초기 상태 설정
+            if (photo.getAttribute("src") && photo.getAttribute("src").trim() !== "") {
+                photo.classList.remove("d-none");       // 사진 보여줌
+                addBtn.classList.add("d-none");         // 사진 추가 버튼 숨김
+                changeBtn.classList.remove("d-none");   // 변경 버튼 보여줌
+            } else {
+                photo.classList.add("d-none");
+                addBtn.classList.remove("d-none");
+                changeBtn.classList.add("d-none");
+            }
+
+            // 2. '사진 추가' 또는 '변경' 버튼 클릭 시 파일 선택창 열기
+            addBtn.addEventListener("click", () => photoInput.click());
+            changeBtn.addEventListener("click", () => photoInput.click());
+
+            // 3. 파일 선택 시 미리보기
+            photoInput.addEventListener("change", function () {
+                const file = photoInput.files[0];
+                if (file && file.type.startsWith("image/")) {
+                    const reader = new FileReader();
+                    reader.onload = function (e) {
+                        photo.setAttribute("src", e.target.result);
+                        photo.classList.remove("d-none");
+                        addBtn.classList.add("d-none");
+                        changeBtn.classList.remove("d-none");
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+
+            const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+            tooltipTriggerList.forEach(function (tooltipTriggerEl) {
+                new bootstrap.Tooltip(tooltipTriggerEl);
+            });
+
+
+
+            const birthInput = document.querySelector(".birthDateInput");
+
+            // 비활성화 처리
+            const nameInput = document.querySelector(".nameInput");
+            const birthDateInput = document.querySelector(".birthDateInput");
+
+            if (nameInput) {
+                nameInput.setAttribute("readonly", true);
+                nameInput.style.pointerEvents = "none";
+            }
+
+            if (birthDateInput) {
+                birthDateInput.setAttribute("readonly", true);
+                birthDateInput.style.pointerEvents = "none";
+            }
+
+            document.getElementById("sample6_address").readOnly = true;
+            document.getElementById("sample6_detailAddress").readOnly = true;
+
+            const basicAddressInput = document.getElementById("sample6_address");
+            const detailAddressInput = document.getElementById("sample6_detailAddress");
+
+            // 1. 페이지 로드시 기본주소 값이 있으면 상세주소 입력 가능하게
+            if (basicAddressInput.value.trim() !== "") {
+                detailAddressInput.readOnly = false;
+            } else {
+                detailAddressInput.readOnly = true;
+            }
+
+
+            // submit 유효성 검사
+            const form = document.querySelector("form");
+            form.addEventListener("submit", function (e) {
+
+                const title = form.querySelector("input[name='title']").value.trim();
+                const phone = form.querySelector("input[name='phone']").value.trim();
+                const email = form.querySelector("input[name='email']").value.trim();
+                const basicAddress = form.querySelector("input[name='basicAddress']").value.trim();
+                const detailAddress = form.querySelector("input[name='detailAddress']").value.trim();
+                const resumeFileInput = form.querySelector("input[name='resumeFile']");
+                const file = resumeFileInput.files[0];
+
+                console.log(title);
+                console.log(phone);
+                console.log(email);
+                console.log(basicAddress);
+                console.log(detailAddress);
+
+
+                // (1) 파일 용량 체크 (20MB = 20 * 1024 * 1024)
+                if (file && file.size > 20 * 1024 * 1024) {
+                    showWarning("첨부파일은 20MB 이내로 업로드해주세요.");
+                    e.preventDefault();
+                    return;
+                }
+
+                if (!title) {
+                    showWarning("이력서 제목을 입력해 주세요");
+                    e.preventDefault();
+                    return;
+                }
+
+                if (!phone) {
+                    showWarning("연락처를 입력해 주세요");
+                    e.preventDefault();
+                    return;
+                }
+
+                if (!email) {
+                    showWarning("이메일을 입력해 주세요");
+                    e.preventDefault();
+                    return;
+                }
+
+                if (!basicAddress) {
+                    showWarning("주소를 입력해 주세요");
+                    e.preventDefault();
+                    return;
+                }
+
+                if (!detailAddress) {
+                    showWarning("상세주소를 입력해 주세요");
+                    e.preventDefault();
+                    return;
+                }
+
+            });
+
+            function showWarning(msg) {
+                const modalText = document.querySelector(".modalCheckWarningText");
+                modalText.innerText = msg;
+                bootstrap.Modal.getOrCreateInstance(document.querySelector('#checkWarningModal')).show();
+            }
+
+
+        });
+
+        // function validateForm() {
+        //     const name = document.getElementById("name").value.trim();
+        //     if (name === "") {
+        //         alert("이름을 입력해주세요");
+        //         return false; // 이러면 전송 안 됨
+        //     }
+
+        //     return true; // 전송됨
+        // }
+
+
+    </script>
 </head>
 <body>
     <!-- 이거는 학생 액터쪽 기본 코드 -->
@@ -66,240 +372,811 @@
 
             <div class="col">
 
-                <!-- 이력서 수정 페이지 -->
-                <div class="row mx-auto mb-4">
+                <div class="row mx-auto mb-2">
+                    <div class="col">
+                        <span class="font-0-8 page-category-gray d-flex align-items-center gap-2">
+                            <span>구직관리</span>
+                            <span>&gt;</span>
+                            <span>이력서 관리</span>
+                            <span>&gt;</span>
+                            <i class="bi bi-pencil-square"></i><span>이력서 수정</span>
+                        </span>
+                    </div>
+                </div>
+
+
+                <div class="row mx-auto mb-3 d-flex align-items-center">
                     <div class="col">
                         <span class="font-2 fw-bold">이력서 수정</span>
+                    </div>
+                    <div class="col-auto text-end">
+                        <a class="btn rounded-0 back-page-btn" onclick="goBack()">이전</a>
                     </div>
                 </div>
 
                 <!-- 이력서 내용 부분 -->
-                <form class="row mx-auto" action="/job/career/student/resumeUpdateProcess" method="post">
+                <form class="row mx-auto" action="/job/career/student/resumeUpdateProcess" method="post" enctype="multipart/form-data" onsubmit="return validateForm()">
                     <div class="col">
 
                         <input type="hidden" class="form-control" name="id" th:value="${jobCareerResumeDto.id}">
 
-                        <div class="row mb-3">
-                            <div class="col-2">
-                                <span class="fw-bold">제목</span>
-                            </div>
-                            <div class="col d-grid">
-                                <input type="text" class="form-control" name="title" placeholder="이력서의 제목을 입력해주세요" th:value="${jobCareerResumeDto.title}">
+                        <div class="row">
+                            <div class="col px-3">
+
+                                <div class="row border-bottom">
+                                <!-- <div class="row"> -->
+                                    <div class="col">
+
+
+                                        <div class="row pb-3 pt-3 mb-2">
+                                            <div class="col">
+                                                <div class="row mb-3">
+                                                    <div class="col-auto pe-0 d-flex align-items-center">
+                                                        <span class="red-font fw-bold me-2">*</span>
+                                                    </div>
+                                                    <div class="col px-0 d-flex align-items-center">
+                                                        <span class="fw-bold table-font-color">제목</span>
+                                                    </div>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col">
+                                                        <input type="text" class="form-control rounded-0" name="title" placeholder="이력서의 제목을 입력해주세요" th:value="${jobCareerResumeDto.title}">
+
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                    </div>
+                                </div>
+
                             </div>
                         </div>
 
-                        <div class="row mb-3">
-                            <div class="col-2">
-                                <span class="fw-bold">이름</span>
-                            </div>
-                            <div class="col d-grid">
-                                <input type="text" class="form-control"  name="name" placeholder="지원자의 이름을 입력해주세요" th:value="${jobCareerResumeDto.name}">
+                        <div class="row pt-2 mt-2">
+                            <div class="col py-2 px-4">
+
+                                <div class="row g-3">
+                                    <div class="col border bg-light p-3 py-2">
+                                        <div class="row">
+                                            <div class="col pb-1">
+                                                <span class="font-0-8 table-font-color fw-bold d-inline-block m-0 p-0">📌 증명사진 업로드 안내</span>
+                                            </div>
+                                        </div>
+                                        <div class="row ps-3">
+                                            <div class="col mt-2">
+                                                <div class="row">
+                                                    <div class="col border-start border-4 d-flex justify-content-start" style="border-color: #c4c4c4 !important;">
+                                                        <span class="font-0-8 table-font-color">이력서에 첨부되는 증명사진은 다음 기준에 맞추어 등록해주시기 바랍니다.</span><br>
+                                                    </div>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col border-start border-4 d-flex justify-content-start" style="border-color: #c4c4c4 !important;">
+                                                        <span class="font-0-8 table-font-color">• 사진 비율: 3:4 (예: 300x400px, 450x600px, 600x800px 등)</span><br>
+                                                    </div>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col border-start border-4 d-flex justify-content-start" style="border-color: #c4c4c4 !important;">
+                                                        <span class="font-0-8 table-font-color">• 파일 형식: JPG, PNG, JPEG 등의 이미지 확장자</span><br>
+                                                    </div>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col border-start border-4 d-flex justify-content-start" style="border-color: #c4c4c4 !important;">
+                                                        <span class="font-0-8 table-font-color">• 최대 용량: 20MB 이내</span><br>
+                                                    </div>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col border-start border-4 d-flex justify-content-start" style="border-color: #c4c4c4 !important;">
+                                                        <span class="font-0-8 table-font-color">※ 등록된 사진은 채용 담당자가 열람하게 되므로, 최근 6개월 이내 촬영한 단정한 증명사진을 등록해주시기 바랍니다.</span><br>
+                                                    </div>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col border-start border-4 d-flex justify-content-start" style="border-color: #c4c4c4 !important;">
+                                                        <span class="font-0-8 table-font-color">※ 사진의 해상도나 비율이 적절하지 않을 경우, 시스템에 의해 자동으로 조정되거나 등록이 제한될 수 있습니다.</span><br>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                    </div>
+                                </div>
+
                             </div>
                         </div>
 
-                        <div class="row mb-3">
-                            <div class="col-2">
-                                <span class="fw-bold">생년월일</span>
-                            </div>
-                            <div class="col d-grid">
-                                <input type="date" class="form-control" name="birth" placeholder="생일을 입력해주세요" th:value="${jobCareerResumeDto.birth}">
-                            </div>
-                        </div>
 
-                        <div class="row mb-3">
-                            <div class="col-2">
-                                <span class="fw-bold">성별</span>
+                        <div class="row border-bottom">
+
+                            <div class="col-auto py-3 px-3 pe-2 d-flex justify-content-center">
+                                <div class="row w-100">
+                                    <div class="col border px-0 position-relative" style="aspect-ratio: 3 / 4; width: 190px;  overflow: hidden;">
+                                        <img id="profilePhoto" th:if="${jobCareerResumeDto.imageLink != null}" th:src="|/uploadFiles/${jobCareerResumeDto.imageLink}|" alt="증명사진" class="w-100 h-100 object-fit-cover d-none" >
+                                        <img id="profilePhoto" th:unless="${jobCareerResumeDto.imageLink != null}" alt="증명사진" class="w-100 h-100 object-fit-cover d-none" >
+
+                                        <button id="addPhotoBtn" type="button" class="btn w-100 h-100 d-flex align-items-center justify-content-center">
+                                            <div class="row">
+                                                <div class="col">
+                                                    <i class="bi bi-plus-circle me-1 font-color-8f8f8f"></i><br>
+                                                    <p class="font-color-8f8f8f mb-0">사진 추가</p>
+                                                </div>
+                                            </div>
+                                        </button>
+
+                                        <button id="changePhotoBtn" type="button" class="btn btn-sm rounded-0 btn-dark position-absolute bottom-0 end-0 m-1 d-none">
+                                            변경
+                                        </button>
+
+                                        <input type="file" id="photoInput" name="photoInput" accept="image/*" class="d-none" >
+                                    </div>
+                                </div>
                             </div>
-                            <div class="col d-grid">
+
+                            <div class="col d-flex flex-column justify-content-center">
+                                <!-- 여기가 첫 단락 -->
+                                 <div class="row">
+                                    <div class="col px-3">
+                                        <div class="row">
+                                            <div class="col">
+                                                <div class="row pt-3 pb-1 mt-3">
+
+                                                    <div class="col-1">
+                                                        <div class="row d-flex align-items-center justify-content-center">
+                                                            <div class="col-auto pe-0 d-flex align-items-center">
+                                                                <span class="red-font fw-bold me-2">*</span>
+                                                            </div>
+                                                            <div class="col px-0">
+                                                                <span class="fw-bold table-font-color">이름</span>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-3 d-grid">
+                                                        <input type="text" class="form-control rounded-0 nameInput" name="name" placeholder="지원자의 이름을 입력해주세요" th:value="${jobCareerResumeDto.name}">
+                                                    </div>
+
+                                                    <div class="col-2 pe-0">
+                                                        <div class="row d-flex justify-content-center align-items-center">
+                                                            <div class="col-auto pe-0 d-flex align-items-center">
+                                                                <span class="red-font fw-bold me-2 invisible">*</span>
+                                                            </div>
+                                                            <div class="col px-0">
+                                                                <span class="fw-bold table-font-color ">생년월일</span>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col d-grid ps-0">
+                                                        <input type="date" class="form-control rounded-0 birthDateInput" name="birth" placeholder="생일을 입력해주세요" th:value="${jobCareerResumeDto.birth}">
+                                                    </div>
+
+                                                    <div class="col-1">
+                                                        <div class="row d-flex justify-content-center align-items-center">
+                                                            <div class="col-auto pe-0 d-flex align-items-center">
+                                                                <span class="red-font fw-bold me-2 invisible">*</span>
+                                                            </div>
+                                                            <div class="col px-0">
+                                                                <span class="fw-bold table-font-color">성별</span>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col d-flex align-items-center gap-4">
+                                                        <label class="radio-wrapper d-flex align-items-center gap-1 me-1">
+                                                            <input type="radio" name="gender" value="M" th:checked="${jobCareerResumeDto.gender == 'M'}"
+                                                                onclick="return false;"
+                                                                onkeydown="return false;"
+                                                                onmousedown="return false;"
+                                                                tabindex="-1">
+                                                            <span class="ms-2">남</span>
+                                                        </label>
+                                                        <label class="radio-wrapper d-flex align-items-center gap-1">
+                                                            <input type="radio" name="gender" value="F" th:checked="${jobCareerResumeDto.gender == 'F'}"
+                                                                onclick="return false;"
+                                                                onkeydown="return false;"
+                                                                onmousedown="return false;"
+                                                                tabindex="-1">
+                                                            <span class="ms-2">여</span>
+                                                        </label>
+                                                    </div>
+
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- 두번째 -->
                                 <div class="row">
-                                    <div class="col-auto ">
-                                        <input name="gender" value="M" type="radio"
-                                            th:checked="${jobCareerResumeDto.gender == 'M'}">
+                                    <div class="col px-3">
+                                        <div class="row">
+                                            <div class="col">
+                                                <div class="row py-1">
+
+                                                    <div class="col-1">
+                                                        <div class="row d-flex justify-content-center align-items-center">
+                                                            <div class="col-auto pe-0 d-flex align-items-center">
+                                                                <span class="red-font fw-bold me-2">*</span>
+                                                            </div>
+                                                            <div class="col px-0">
+                                                                <span class="fw-bold table-font-color">연락처</span>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col d-grid">
+                                                        <input type="text" name="phone" class="form-control rounded-0" placeholder="연락처를 입력해주세요" th:value="${jobCareerResumeDto.phone}">
+                                                    </div>
+
+                                                    <div class="col-2 pe-0">
+                                                        <div class="row">
+                                                            <div class="col-auto pe-0 d-flex align-items-center">
+                                                                <span class="red-font fw-bold me-2">*</span>
+                                                            </div>
+                                                            <div class="col px-0">
+                                                                <span class="fw-bold table-font-color">이메일</span>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-6 d-grid ps-0">
+                                                        <input type="text" name="email" class="form-control rounded-0" placeholder="이메일을 입력해주세요" th:value="${jobCareerResumeDto.email}">
+                                                    </div>
+
+                                                </div>
+                                            </div>
+                                        </div>
                                     </div>
-                                    <div class="col-auto">
-                                        <span>남</span>
+                                </div>
+
+                                <!-- 세번째 -->
+                                <div class="row">
+                                    <div class="col px-3">
+                                        <div class="row">
+                                            <div class="col">
+                                                <div class="row py-3 pt-2">
+                                                    <div class="col-1">
+                                                        <div class="row">
+                                                            <div class="col-auto pe-0 d-flex align-items-center">
+                                                                <span class="red-font fw-bold me-2">*</span>
+                                                            </div>
+                                                            <div class="col px-0">
+                                                                <span class="fw-bold table-font-color">주소</span>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col d-grid">
+                                                        <div class="row">
+                                                            <div class="col-auto pe-0">
+                                                                <input class="btn border rounded-0 border-end-0 addressSearchBtn" type="button" onclick="sample6_execDaumPostcode()" value="주소 검색" style="background-color: #f8f9fa;" >
+                                                            </div>
+                                                            <div class="col ps-0">
+                                                                <input class="form-control rounded-0" type="text" id="sample6_address" name="basicAddress" placeholder="주소 검색을 통해 주소를 입력해주세요">
+                                                            </div>
+                                                        </div>
+                                                        <div class="row">
+                                                            <div class="col">
+                                                                <input class="form-control rounded-0 border-top-0" type="text" name="detailAddress" id="sample6_detailAddress" placeholder="상세 주소를 입력해주세요">
+                                                            </div>
+                                                        </div>
+
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
                                     </div>
-                                    <div class="col-auto">
-                                        <input name="gender" value="F" type="radio"
-                                            th:checked="${jobCareerResumeDto.gender == 'F'}">
-                                    </div>
-                                    <div class="col-auto">
-                                        <span>여</span>
+                                </div>
+
+                            </div>
+                        </div>
+
+
+                        <div class="row">
+                            <div class="col px-3">
+                                <div class="row">
+                                    <div class="col">
+
+                                        <div class="row pt-2 mt-2">
+                                            <div class="col px-4 py-2">
+
+                                                <div class="row">
+                                                    <div class="col border bg-light p-3 py-2">
+                                                        <div class="row">
+                                                            <div class="col-auto pe-0">
+                                                                <span class="font-0-8 table-font-color">※</span>
+                                                            </div>
+                                                            <div class="col ps-1">
+                                                                <span class="font-0-8 table-font-color">아래 학적 정보 항목은 학사 시스템의 공식 데이터를 기반으로 자동 입력되며, 사용자가 직접 수정하실 수 없습니다.</span><br>
+                                                                <span class="font-0-8 table-font-color">해당 내용이 사실과 다르거나 변경이 필요한 경우, 학생지원센터 또는 학과 사무실에 정정 요청을 진행해 주시기 바랍니다.</span>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                            </div>
+                                        </div>
+
+                                        <div class="row pt-3 pb-2 mt-3">
+                                            <div class="col-2 d-flex align-items-center">
+                                                <div class="row">
+                                                    <div class="col-auto pe-0 d-flex align-items-center">
+                                                        <span class="red-font fw-bold me-2">*</span>
+                                                    </div>
+                                                    <div class="col px-0">
+                                                        <span class="fw-bold table-font-color">주전공</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col d-grid">
+                                                <input type="text" class="form-control rounded-0" readonly th:value="${majorData.department_name}">
+                                            </div>
+
+                                            <div class="col-2 d-flex align-items-center">
+                                                <div class="row">
+                                                    <div class="col-auto pe-0 d-flex align-items-center">
+                                                        <span class="red-font fw-bold me-2 invisible">*</span>
+                                                    </div>
+                                                    <div class="col ps-0" th:if="${majorData.sub_major != 0}">
+                                                        <span class="fw-bold table-font-color">부전공</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col d-grid" th:if="${majorData.sub_major != 0}">
+                                                <input type="text" class="form-control rounded-0" readonly th:value="${majorData.department_name2}">
+                                            </div>
+
+                                        </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
 
-                        <div class="row mb-3">
-                            <div class="col-2">
-                                <span class="fw-bold">연락처</span>
-                            </div>
-                            <div class="col d-grid">
-                                <input type="text" name="phone" class="form-control" placeholder="연락처를 입력해주세요" th:value="${jobCareerResumeDto.phone}">
-                            </div>
-                        </div>
+                        <div class="row">
+                            <div class="col px-3">
+                                <div class="row">
+                                    <div class="col">
+                                        <div class="row">
+                                            <div class="col-2 d-flex align-items-center">
+                                                <div class="row">
+                                                    <div class="col-auto pe-0 d-flex align-items-center">
+                                                        <span class="red-font fw-bold me-2">*</span>
+                                                    </div>
+                                                    <div class="col px-0">
+                                                        <span class="fw-bold table-font-color">재학상태</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col d-grid" th:if="${majorData.status == 'enrolled'}">
+                                                <input type="text" class="form-control rounded-0" readonly value="재학">
+                                            </div>
+                                            <div class="col d-grid" th:if="${majorData.status == 'grad'}">
+                                                <input type="text" class="form-control rounded-0" readonly value="졸업">
+                                            </div>
 
-                        <div class="row mb-3">
-                            <div class="col-2">
-                                <span class="fw-bold">이메일</span>
-                            </div>
-                            <div class="col d-grid">
-                                <input type="text" name="email" class="form-control" placeholder="이메일을 입력해주세요" th:value="${jobCareerResumeDto.email}">
-                            </div>
-                        </div>
+                                            <div class="col-2 d-flex align-items-center">
+                                                <div class="row">
+                                                    <div class="col-auto pe-0 d-flex align-items-center">
+                                                        <span class="red-font fw-bold me-2">*</span>
+                                                    </div>
+                                                    <div class="col ps-0" th:if="${majorData.sub_major != 0}">
+                                                        <span class="fw-bold table-font-color">성적평점</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col d-grid">
+                                                <input type="text" class="form-control rounded-0" readonly th:value="${gradeAvg}">
+                                            </div>
 
-                        <div class="row mb-3">
-                            <div class="col-2">
-                                <span class="fw-bold">주소</span>
-                            </div>
-                            <div class="col d-grid">
-                                <input type="text" name="address" class="form-control" placeholder="주소를 입력해주세요" th:value="${jobCareerResumeDto.address}">
-                            </div>
-                        </div>
-
-                        <!-- 학적 -->
-                        <div class="row mb-3">
-                            <div class="col-2">
-                                <span class="fw-bold">주전공</span>
-                            </div>
-                            <div class="col d-grid">
-                                <input type="text" class="form-control bg-my-gray" readonly th:value="${majorData.department_name}">
-                            </div>
-                            <div class="col-2" th:if="${majorData.sub_major != 0}">
-                                <span class="fw-bold">부전공</span>
-                            </div>
-                            <div class="col d-grid" th:if="${majorData.sub_major != 0}">
-                                <input type="text" class="form-control bg-my-gray" readonly th:value="${majorData.department_name2}">
-                            </div>
-                        </div>
-
-                        <div class="row mb-3">
-                            <div class="col-2">
-                                <span class="fw-bold">재학상태</span>
-                            </div>
-                            <div class="col d-grid" th:if="${majorData.status == 'enrolled'}">
-                                <input type="text" class="form-control bg-my-gray" readonly value="재학">
-                            </div>
-                            <div class="col d-grid" th:if="${majorData.status == 'grad'}">
-                                <input type="text" class="form-control bg-my-gray" readonly value="졸업">
-                            </div>
-                            <div class="col-2">
-                                <span class="fw-bold">성적평점</span>
-                            </div>
-                            <div class="col d-grid">
-                                <input type="text" class="form-control bg-my-gray" readonly th:value="${gradeAvg}">
-                            </div>
-                        </div>
-
-                        <div class="row mb-3">
-                            <div class="col-2">
-                                <span class="fw-bold">입학일</span>
-                            </div>
-                            <div class="col d-grid">
-                                <input type="text" class="form-control bg-my-gray" readonly th:value="${majorData.entrance_year}">
-                            </div>
-                            <div class="col-2" th:if="${majorData.status == 'grad'}">
-                                <span class="fw-bold">졸업일</span>
-                            </div>
-                            <div class="col d-grid" th:if="${majorData.status == 'grad'}">
-                                <input type="text" class="form-control bg-my-gray" readonly th:value="${gradDate}">
-                            </div>
-                        </div>
-
-                        <div class="row mb-3">
-                            <div class="col-2">
-                                <span class="fw-bold">지원 동기</span>
-                            </div>
-                            <div class="col d-grid">
-                                <textarea type="text" class="form-control" name="motivation" placeholder="지원 동기를 입력해주세요" rows="3" th:text="${jobCareerResumeDto.motivation}"></textarea>
-                            </div>
-                        </div>
-
-                        <div class="row mb-3">
-                            <div class="col-2">
-                                <span class="fw-bold">성격 장단점</span>
-                            </div>
-                            <div class="col d-grid">
-                                <textarea type="text" class="form-control" name="personality" placeholder="성격 장단점을 입력해주세요" rows="3" th:text="${jobCareerResumeDto.personality}"></textarea>
-                            </div>
-                        </div>
-
-                        <div class="row mb-3">
-                            <div class="col-2">
-                                <span class="fw-bold">업무 스킬</span>
-                            </div>
-                            <div class="col d-grid">
-                                <textarea type="text" class="form-control" name="skill" placeholder="업무 스킬을 입력해주세요" rows="3" th:text="${jobCareerResumeDto.skill}"></textarea>
-                            </div>
-                        </div>
-
-                        <div class="row mb-3">
-                            <div class="col-2">
-                                <span class="fw-bold">활동 내역</span>
-                            </div>
-                            <div class="col d-grid">
-                                <textarea type="text" class="form-control" name="careerActivity" placeholder="활동 내역을 입력해주세요" rows="3" th:text="${jobCareerResumeDto.careerActivity}"></textarea>
-                            </div>
-                        </div>
-
-                        <div class="row mb-3">
-                            <div class="col-2">
-                                <span class="fw-bold">자격증 내역</span>
-                            </div>
-                            <div class="col d-grid">
-                                <textarea type="text" class="form-control" name="license" placeholder="자격증 내역을 입력해주세요" rows="3" th:text="${jobCareerResumeDto.license}"></textarea>
-                            </div>
-                        </div>
-
-                        <div class="row mb-3">
-                            <div class="col-2">
-                                <span class="fw-bold">수상내역</span>
-                            </div>
-                            <div class="col d-grid">
-                                <textarea type="text" class="form-control" name="awardsLog" placeholder="수상내역을 입력해주세요" rows="3" th:text="${jobCareerResumeDto.awardsLog}"></textarea>
-                            </div>
-                        </div>
-
-                        <div class="row mb-3">
-                            <div class="col-2">
-                                <span class="fw-bold">경력</span>
-                            </div>
-                            <div class="col d-grid">
-                                <textarea type="text" class="form-control" name="workExperience" placeholder="경력을 입력해주세요" rows="3" th:text="${jobCareerResumeDto.workExperience}"></textarea>
-                            </div>
-                        </div>
-
-                        <div class="row mb-3">
-                            <div class="col-2">
-                                <span class="fw-bold">입사 후 포부</span>
-                            </div>
-                            <div class="col d-grid">
-                                <textarea type="text" class="form-control" name="careerPlan" placeholder="입사 후 포부를 입력해주세요" rows="3" th:text="${jobCareerResumeDto.careerPlan}"></textarea>
-                            </div>
-                        </div>
-
-                        <div class="row mb-4">
-                            <div class="col-2">
-                                <span class="fw-bold">하고 싶은 말</span>
-                            </div>
-                            <div class="col d-grid">
-                                <textarea type="text" class="form-control" name="etcComments" placeholder="하고 싶은 말을 입력해주세요" rows="3" th:text="${jobCareerResumeDto.etcComments}"></textarea>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
 
 
-                        <div class="row mb-5">
-                            <div class="col text-center">
-                                <button class="btn btn-primary rounded-0 font-0-9">수정</button>
+                        <div class="row">
+                            <div class="col px-3 border-bottom">
+                                <div class="row">
+                                    <div class="col">
+                                        <div class="row pt-2 pb-2 mb-3">
+                                            <div class="col-2 d-flex align-items-center">
+                                                <div class="row">
+                                                    <div class="col-auto pe-0 d-flex align-items-center">
+                                                        <span class="red-font fw-bold me-2 invisible">*</span>
+                                                    </div>
+                                                    <div class="col px-0">
+                                                        <span class="fw-bold table-font-color">입학일</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col d-grid">
+                                                <input type="text" class="form-control rounded-0" readonly th:value="${majorData.entrance_year}">
+                                            </div>
+
+                                            <div class="col-2 d-flex align-items-center" th:if="${majorData.status == 'grad'}">
+                                                <div class="row">
+                                                    <div class="col-auto pe-0 d-flex align-items-center">
+                                                        <span class="red-font fw-bold me-2 invisible">*</span>
+                                                    </div>
+                                                    <div class="col ps-0">
+                                                        <span class="fw-bold table-font-color">졸업일</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col d-grid" th:if="${majorData.status == 'grad'}">
+                                                <input type="text" class="form-control rounded-0" readonly th:value="${gradDate}">
+                                            </div>
+
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row pt-2 mt-2">
+                            <div class="col px-4">
+
+                                <div class="row">
+                                    <div class="col p-3 py-2">
+
+                                        <div class="row">
+                                            <div class="col border bg-light p-3 py-2">
+                                                <div class="row">
+                                                    <div class="col-auto pe-0">
+                                                        <span class="font-0-8 table-font-color">※</span>
+                                                    </div>
+                                                    <div class="col ps-1">
+                                                        <span class="font-0-8 table-font-color">아래 항목은 자기소개서에 준하는 내용으로, 지원자의 강점과 경험을 표현하는 구간입니다. 문항의 목적에 맞는 내용을 자유롭게 작성해 주세요.</span><br>
+                                                        <span class="font-0-8 table-font-color">각 항목은 형식에 제한 없이 자유롭게 작성하실 수 있으며 한글 1000자 이내로 작성 가능합니다. (항목별 글자 수는 입력 시 자동으로 계산됩니다)</span><br>
+                                                        <span class="font-0-8 table-font-color">항목 옆의 물음표 아이콘에 마우스를 올리면 간단한 설명을 확인할 수 있습니다.</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                    </div>
+                                </div>
+
                             </div>
                         </div>
 
 
+                        <div class="row">
+                            <div class="col px-3">
+                                <div class="row">
+                                    <div class="col">
+                                        <div class="row py-3 pb-2 mt-3">
+                                            <div class="col-2">
+                                                <div class="row">
+                                                    <div class="col-auto pe-0 d-flex align-items-center">
+                                                        <span class="red-font fw-bold me-2 invisible">*</span>
+                                                    </div>
+                                                    <div class="col px-0 d-flex align-items-center">
+                                                        <span class="fw-bold table-font-color pe-2">지원 동기</span>
+                                                        <i class="bi bi-question-circle font-color-8f8f8f font-0-8"
+                                                        data-bs-toggle="tooltip" data-bs-placement="bottom" title="이 회사/직무에 지원하게 된 계기를 구체적으로 작성하여 본인의 열정을 보여주세요."></i>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col d-grid">
+                                                <textarea name="motivation"
+                                                        class="form-control rounded-0"
+                                                        placeholder="지원 동기를 입력해주세요"
+                                                        rows="3"
+                                                        maxlength="1000"
+                                                        oninput="updateCharCount(this, 'motivationCount')"
+                                                        th:text="${jobCareerResumeDto.motivation}"></textarea>
+                                                <div class="text-end font-0-8 font-color-8f8f8f mt-1">
+                                                    <span id="motivationCount" >0</span> / 1000자
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+
+                        <div class="row">
+                            <div class="col px-3">
+                                <div class="row">
+                                    <div class="col">
+                                        <div class="row py-2">
+                                            <div class="col-2">
+                                                <div class="row">
+                                                    <div class="col-auto pe-0 d-flex align-items-center">
+                                                        <span class="red-font fw-bold me-2 invisible">*</span>
+                                                    </div>
+                                                    <div class="col px-0">
+                                                        <span class="fw-bold table-font-color">성격 장단점</span>
+                                                        <i class="bi bi-question-circle font-color-8f8f8f font-0-8"
+                                                        data-bs-toggle="tooltip" data-bs-placement="bottom" title="자신의 성격에서 업무에 도움이 될 강점과 보완이 필요한 점을 작성해 주세요"></i>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col d-grid">
+                                                <textarea name="personality" class="form-control rounded-0"
+                                                        maxlength="1000" rows="3"
+                                                        oninput="updateCharCount(this, 'countPersonality')"
+                                                        placeholder="성격 장단점을 입력해주세요"
+                                                        th:text="${jobCareerResumeDto.personality}"></textarea>
+                                                <div class="text-end font-color-8f8f8f font-0-8 mt-1">
+                                                    <span id="countPersonality">0</span> / 1000자
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col px-3">
+                                <div class="row">
+                                    <div class="col">
+                                        <div class="row py-2">
+                                            <div class="col-2">
+                                                <div class="row">
+                                                    <div class="col-auto pe-0 d-flex align-items-center">
+                                                        <span class="red-font fw-bold me-2 invisible">*</span>
+                                                    </div>
+                                                    <div class="col px-0">
+                                                        <span class="fw-bold table-font-color">업무 스킬</span>
+                                                        <i class="bi bi-question-circle font-color-8f8f8f font-0-8"
+                                                        data-bs-toggle="tooltip" data-bs-placement="bottom" title="직무와 관련해 보유한 기술, 능력 등을 구체적으로 입력해 주세요."></i>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col d-grid">
+                                                <textarea name="skill" class="form-control rounded-0"
+                                                        maxlength="1000" rows="3"
+                                                        oninput="updateCharCount(this, 'countSkill')"
+                                                        placeholder="업무 스킬을 입력해주세요"
+                                                        th:text="${jobCareerResumeDto.skill}"></textarea>
+                                                <div class="text-end font-color-8f8f8f font-0-8 mt-1">
+                                                    <span id="countSkill">0</span> / 1000자
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col px-3">
+                                <div class="row">
+                                    <div class="col">
+                                        <div class="row py-2">
+                                            <div class="col-2">
+                                                <div class="row">
+                                                    <div class="col-auto pe-0 d-flex align-items-center">
+                                                        <span class="red-font fw-bold me-2 invisible">*</span>
+                                                    </div>
+                                                    <div class="col px-0">
+                                                        <span class="fw-bold table-font-color">활동 내역</span>
+                                                        <i class="bi bi-question-circle font-color-8f8f8f font-0-8"
+                                                        data-bs-toggle="tooltip" data-bs-placement="bottom" title="대외활동, 동아리, 봉사활동 등 의미 있는 경험이 있다면 작성해 주세요."></i>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col d-grid">
+                                                <textarea name="careerActivity" class="form-control rounded-0"
+                                                        maxlength="1000" rows="3"
+                                                        oninput="updateCharCount(this, 'countCareerActivity')"
+                                                        placeholder="활동 내역을 입력해주세요"
+                                                        th:text="${jobCareerResumeDto.careerActivity}"></textarea>
+                                                <div class="text-end font-color-8f8f8f font-0-8 mt-1">
+                                                    <span id="countCareerActivity">0</span> / 1000자
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col px-3">
+                                <div class="row">
+                                    <div class="col">
+                                        <div class="row py-2">
+                                            <div class="col-2">
+                                                <div class="row">
+                                                    <div class="col-auto pe-0 d-flex align-items-center">
+                                                        <span class="red-font fw-bold me-2 invisible">*</span>
+                                                    </div>
+                                                    <div class="col px-0">
+                                                        <span class="fw-bold table-font-color">자격증 내역</span>
+                                                        <i class="bi bi-question-circle font-color-8f8f8f font-0-8"
+                                                        data-bs-toggle="tooltip" data-bs-placement="bottom" title="보유하고 있는 자격증이나 수료증을 기재해 주세요. 발급기관과 취득년도도 함께 입력하면 좋습니다."></i>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col d-grid">
+                                                <textarea name="license" class="form-control rounded-0"
+                                                        maxlength="1000" rows="3"
+                                                        oninput="updateCharCount(this, 'countLicense')"
+                                                        placeholder="자격증 내역을 입력해주세요"
+                                                        th:text="${jobCareerResumeDto.license}"></textarea>
+                                                <div class="text-end font-color-8f8f8f font-0-8 mt-1">
+                                                    <span id="countLicense">0</span> / 1000자
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col px-3">
+                                <div class="row">
+                                    <div class="col">
+                                        <div class="row py-2">
+                                            <div class="col-2">
+                                                <div class="row">
+                                                    <div class="col-auto pe-0 d-flex align-items-center">
+                                                        <span class="red-font fw-bold me-2 invisible">*</span>
+                                                    </div>
+                                                    <div class="col px-0">
+                                                        <span class="fw-bold table-font-color">수상내역</span>
+                                                        <i class="bi bi-question-circle font-color-8f8f8f font-0-8"
+                                                        data-bs-toggle="tooltip" data-bs-placement="bottom" title="공모전, 대회 등에서 수상한 경험이 있다면 작성해 주세요. 수상명, 주최기관, 수상일 등을 포함해 주세요."></i>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col d-grid">
+                                                <textarea name="awardsLog" class="form-control rounded-0"
+                                                        maxlength="1000" rows="3"
+                                                        oninput="updateCharCount(this, 'count_awardsLog')"
+                                                        placeholder="수상 내역을 입력해주세요"
+                                                        th:text="${jobCareerResumeDto.awardsLog}"></textarea>
+                                                <div class="text-end font-color-8f8f8f font-0-8 mt-1">
+                                                    <span id="count_awardsLog">0</span> / 1000자
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col px-3">
+                                <div class="row">
+                                    <div class="col">
+                                        <div class="row py-2">
+                                            <div class="col-2">
+                                                <div class="row">
+                                                    <div class="col-auto pe-0 d-flex align-items-center">
+                                                        <span class="red-font fw-bold me-2 invisible">*</span>
+                                                    </div>
+                                                    <div class="col px-0">
+                                                        <span class="fw-bold table-font-color">경력</span>
+                                                        <i class="bi bi-question-circle font-color-8f8f8f font-0-8"
+                                                        data-bs-toggle="tooltip" data-bs-placement="bottom" title="인턴, 아르바이트, 정규직 등의 직무 경험을 구체적으로 작성해 주세요. 직무 내용과 성과도 함께 적으면 좋습니다."></i>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col d-grid">
+                                                <textarea name="workExperience" class="form-control rounded-0"
+                                                        maxlength="1000" rows="3"
+                                                        oninput="updateCharCount(this, 'count_workExperience')"
+                                                        placeholder="경력을 입력해주세요"
+                                                        th:text="${jobCareerResumeDto.workExperience}"></textarea>
+                                                <div class="text-end font-color-8f8f8f font-0-8 mt-1">
+                                                    <span id="count_workExperience">0</span> / 1000자
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col px-3">
+                                <div class="row">
+                                    <div class="col">
+                                        <div class="row py-2">
+                                            <div class="col-2">
+                                                <div class="row">
+                                                    <div class="col-auto pe-0 d-flex align-items-center">
+                                                        <span class="red-font fw-bold me-2 invisible">*</span>
+                                                    </div>
+                                                    <div class="col px-0">
+                                                        <span class="fw-bold table-font-color">입사 후 포부</span>
+                                                        <i class="bi bi-question-circle font-color-8f8f8f font-0-8"
+                                                        data-bs-toggle="tooltip" data-bs-placement="bottom" title="입사 후 회사에서 이루고 싶은 목표나 비전, 계획을 작성해 주세요. 회사의 방향성과 연결되면 더 좋습니다."></i>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col d-grid">
+                                                <textarea name="careerPlan" class="form-control rounded-0"
+                                                        maxlength="1000" rows="3"
+                                                        oninput="updateCharCount(this, 'count_careerPlan')"
+                                                        placeholder="입사 후 포부를 입력해주세요"
+                                                        th:text="${jobCareerResumeDto.careerPlan}"></textarea>
+                                                <div class="text-end font-color-8f8f8f font-0-8 mt-1">
+                                                    <span id="count_careerPlan">0</span> / 1000자
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col px-3">
+                                <div class="row">
+                                    <div class="col">
+                                        <div class="row py-2">
+                                            <div class="col-2">
+                                                <div class="row">
+                                                    <div class="col-auto pe-0 d-flex align-items-center">
+                                                        <span class="red-font fw-bold me-2 invisible">*</span>
+                                                    </div>
+                                                    <div class="col px-0">
+                                                        <span class="fw-bold table-font-color">하고 싶은 말</span>
+                                                        <i class="bi bi-question-circle font-color-8f8f8f font-0-8"
+                                                        data-bs-toggle="tooltip" data-bs-placement="bottom" title="위 항목 외에 지원자가 꼭 하고 싶은 이야기나 강조하고 싶은 내용을 작성해 주세요."></i>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col d-grid">
+                                                <textarea name="etcComments" class="form-control rounded-0"
+                                                        maxlength="1000" rows="3"
+                                                        oninput="updateCharCount(this, 'count_etcComments')"
+                                                        placeholder="하고 싶은 말을 입력해주세요"
+                                                        th:text="${jobCareerResumeDto.etcComments}"></textarea>
+                                                <div class="text-end font-color-8f8f8f font-0-8 mt-1">
+                                                    <span id="count_etcComments">0</span> / 1000자
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row mb-4 border-bottom pb-4">
+                            <div class="col px-3">
+                                <div class="row">
+                                    <div class="col">
+                                        <div class="row py-2">
+                                            <div class="col-2">
+                                                <div class="row">
+                                                    <div class="col-auto pe-0 d-flex align-items-center">
+                                                        <span class="red-font fw-bold me-2 invisible">*</span>
+                                                    </div>
+                                                    <div class="col px-0">
+                                                        <span class="fw-bold table-font-color">첨부파일 업로드</span>
+                                                        <i class="bi bi-question-circle font-color-8f8f8f font-0-8"
+                                                        data-bs-toggle="tooltip" data-bs-placement="bottom" title="포트폴리오, 기술증명서 등 첨부하실 파일을 20MB 이내로 업로드해 주세요"></i>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col d-grid">
+                                                <input type="file" id="resumeFileInput" name="resumeFile" style="display: none;" onchange="updateFileLabel(this)">
+                                                <div class="input-group">
+                                                    <label for="resumeFileInput" class="btn rounded-0 border" style="background-color: #f8f9fa">파일 선택</label>
+                                                    <input type="text" class="form-control rounded-0" id="fileNameDisplay" placeholder="첨부파일 크기는 20MB 이내로 업로드해주세요."th:value="${jobCareerResumeDto.originalImagename}" readonly>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                    <div class="row my-5 mt-3 pe-0">
+                        <div class="col text-start">
+                            <a class="btn rounded-0 back-page-btn" href="/job/career/student/resumeListPage">목록</a>
+                        </div>
+                        <div class="col text-end pe-0">
+                            <button class="btn btn-primary rounded-0">수정</button>
+                        </div>
                     </div>
 
                 </form>
 
-                <!-- 나중에 파일 추가도 넣기..;; -->
 
 
 

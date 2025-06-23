@@ -107,4 +107,15 @@ public class HospExRelServiceImpl implements  HospExRelService{
     public void printRx(HospRxDto hospRxDto) {
         hospExRelSqlMapper.updateRxPrint(hospRxDto);
     }
+
+    @Override
+    public List<HospDiseaseDto> getDiseaseList() {
+        return hospExRelSqlMapper.selectDiseaseList();
+    }
+
+    @Override
+    public List<HospMedicineDto> getMedicineList() {
+        return hospExRelSqlMapper.selectMedicineList();
+    }
+
 }

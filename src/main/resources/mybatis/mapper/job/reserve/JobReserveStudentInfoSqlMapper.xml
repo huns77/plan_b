@@ -30,13 +30,15 @@
         r.reserve_date AS reserveDate,
         r.reserve_time AS reserveTime,
         r.is_cancel AS isCancel,
-        r.cancel_date AS cancelDate
+        r.cancel_date AS cancelDate,
+        r.register_date AS registerDate
         FROM job_lecture_reserve r
         JOIN student s ON r.student_id = s.id
         JOIN job_room rm ON r.room_id = rm.id
         JOIN job_building b ON rm.building_id = b.id
         JOIN job_college c ON b.college_id = c.id   
-        WHERE rm.is_deleted = 'N'        
+        WHERE rm.is_deleted = 'N'  
+        AND r.reserve_date >= CURDATE()       
         ORDER BY r.reserve_date DESC, r.reserve_time DESC
     </select>
     <select id="getReservationStudentInfo">
