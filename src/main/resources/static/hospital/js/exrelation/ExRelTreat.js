@@ -5,7 +5,90 @@ window.addEventListener("DOMContentLoaded", () => {
     showWaitingListBtnAction();
     showReservationListBtnAction();
     showVisitedListBtnAction();
+
+    tempImg();
+
+    searchDiagnosis();
+    searchMedicine();
 });
+
+const searchDiagnosis = function () {
+    attachAutocomplete(
+        'diagnosisInput',
+        '/api/hosp/exrelation/disease?query=',
+        selectedItem => {
+            console.log('선택된 진단:', selectedItem.id, selectedItem.name);
+            // 여기서 선택된 객체를 이용해 추가 로직 실행
+            renderDiagnosis(selectedItem.id, selectedItem.name);
+        }
+    );
+};
+
+const searchMedicine = function () {
+    attachAutocomplete(
+        'medicineInput',
+        '/api/hosp/exrelation/medicine?query=',
+        selectedItem => {
+            console.log('선택된 처방약:', selectedItem.id, selectedItem.name);
+            // 여기서 선택된 객체를 이용해 추가 로직 실행
+            renderMedicine(selectedItem.id, selectedItem.name);
+        }
+    );
+};
+
+// const renderDiagnosis = function (id, name) {
+//     const diagnosisList = document.getElementById('diagnosisList');
+//
+//     const rowEachDiagnosis = document.querySelector('#template .rowEachDiagnosis').cloneNode(true);
+//     rowEachDiagnosis.dataset.id = id;
+//
+//     const inputDiagnosis = rowEachDiagnosis.querySelector('.inputDiagnosis');
+//     inputDiagnosis.value = name;
+//
+//     diagnosisList.appendChild(rowEachDiagnosis);
+// };
+//
+// const renderMedicine = function (id, name) {
+//     const medicineList = document.getElementById('medicineList');
+//
+//     const rowEachMedicine = document.querySelector('#template .rowEachMedicine').cloneNode(true);
+//     rowEachMedicine.dataset.id = id;
+//
+//     const inputMedicine = rowEachMedicine.querySelector('.inputMedicine');
+//     inputMedicine.innerText = name;
+//
+//     medicineList.appendChild(rowEachMedicine);
+// };
+
+const renderDiagnosis = function (id, name) {
+    const diagnosisList = document.getElementById('diagnosisList');
+    const row = document.querySelector('#template .rowEachDiagnosis').cloneNode(true);
+
+    // id 저장
+    row.dataset.id = id;
+    // 값 채우기
+    row.querySelector('.inputDiagnosis').value = name;
+    // 삭제 버튼 클릭 시 row 제거
+    row.querySelector('.btn-delete')
+        .addEventListener('click', () => row.remove());
+
+    diagnosisList.appendChild(row);
+};
+
+const renderMedicine = function (id, name) {
+    const medicineList = document.getElementById('medicineList');
+    const row = document.querySelector('#template .rowEachMedicine').cloneNode(true);
+
+    // id 저장
+    row.dataset.id = id;
+    // 이름 출력
+    row.querySelector('.inputMedicine').value = name;
+    // 삭제 버튼 클릭 시 row 제거
+    row.querySelector('.btn-delete')
+        .addEventListener('click', () => row.remove());
+
+    medicineList.appendChild(row);
+};
 
 const renderModalPersonalChart = function (patient) {
     fetch(`/api/hosp/exrelation/personalChart?stdId=${patient['stdId']}`)
@@ -140,16 +223,121 @@ const renderWaitingList = function () {
         });
 };
 
+// 1) "보내기" 버튼에 클릭 핸들러 등록
 const treatFinAction = function (ptId) {
-    const colTreatFin = document.getElementsByClassName('colTreatFin');
-    // 모든 colTreatFin 요소에 대해 클릭 이벤트 리스너 추가
-    Array.from(colTreatFin).forEach((element) => {
-        element.onclick = () => {
-            console.log(ptId);  // 클릭 시 ptId 출력
+    const btns = document.getElementsByClassName('colTreatFin');
+    Array.from(btns).forEach(btn =>
+        btn.addEventListener('click', () => submitChart(ptId))
+    );
+};
 
-            fetch(`/api/hosp/exrelation/`)
-        };
+// 2) 폼 데이터를 수집해서 서버로 전송
+function submitChart(ptId) {
+    // 필드 값 꺼내기
+    const symptom  = document.getElementById('symptom').value;
+    const treatEx  = document.getElementById('treatEx').value;
+    const history  = document.getElementById('history').value;
+    const medicine = document.getElementById('medicine').value;
+    const exam     = document.getElementById('exam').value;
+    const judge    = document.getElementById('judge').value;
+    const dx       = document.getElementById('dx').value;
+    const followPlan = document.getElementById('followPlan').value;
+    const guide    = document.getElementById('guide').value;
+    const comment  = document.getElementById('comment').value;
+
+    // 사진 파일
+    const photosInput = document.getElementById('medicalPhotosInput');
+    const files = Array.from(photosInput.files).slice(0, 3);
+
+    // 선택된 진단명 (dataset.id 에 반드시 id를 저장해두세요)
+    const diagnoses = Array.from(
+        document.querySelectorAll('#diagnosisList .rowEachDiagnosis')
+    ).map(row => ({
+        id:   row.dataset.id,
+        name: row.querySelector('.inputDiagnosis').value
+    }));
+
+    // 선택된 처방약
+    const prescriptions = Array.from(
+        document.querySelectorAll('#medicineList .rowEachMedicine')
+    ).map(row => ({
+        id:        row.dataset.id,
+        name:      row.querySelector('.inputMedicine').innerText,
+        count:     row.querySelector('.count').value,
+        frequency: row.querySelector('.frequency').value,
+        duration:  row.querySelector('.duration').value
+    }));
+
+    // FormData 에 담기
+    const form = new FormData();
+    form.append('ptId', ptId);
+    form.append('symptom', symptom);
+    form.append('treatEx', treatEx);
+    form.append('history', history);
+    form.append('medicine', medicine);
+    form.append('exam', exam);
+    form.append('judge', judge);
+    form.append('dx', dx);
+    form.append('followPlan', followPlan);
+    form.append('guide', guide);
+    form.append('comment', comment);
+    form.append('diagnoses', JSON.stringify(diagnoses));
+    form.append('prescriptions', JSON.stringify(prescriptions));
+    files.forEach(file => form.append('photos', file));
+
+    fetch('/api/hosp/exrelation/submitChart', {
+        method: 'POST',
+        body: form
+    })
+        .then(res => {
+            // if (!res.ok) throw new Error(res.status);
+            // return res.json();
+        })
+        .then(json => {
+            // alert('전송 성공');
+            // 필요 시 화면 초기화 또는 리스트 재조회
+        })
+        .catch(err => {
+            // console.error(err);
+            // alert('전송 실패');
+        });
+}
+
+const tempImg = function () {
+
+    const input = document.getElementById('medicalPhotosInput');
+    const previewContainer = document.getElementById('medicalPhotosPreview');
+
+    input.addEventListener('change', () => {
+        // 기존 프리뷰 초기화
+        previewContainer.innerHTML = '';
+
+        const allFiles = Array.from(input.files);
+        if (allFiles.length > 3) {
+            alert('이미지는 최대 3장까지만 선택할 수 있습니다.');
+        }
+
+        // 최대 3개까지만 처리
+        const filesToShow = allFiles.slice(0, 3);
+
+        filesToShow.forEach(file => {
+            if (!file.type.startsWith('image/')) return;
+
+            const reader = new FileReader();
+            reader.onload = e => {
+                const img = document.createElement('img');
+                img.src = e.target.result;
+                img.className = 'img-fluid rounded';
+                img.style.maxHeight = '6rem';
+                img.style.objectFit = 'cover';
+                img.style.display = 'inline-block';
+                img.style.marginRight = '0.5rem';
+                previewContainer.appendChild(img);
+            };
+            reader.readAsDataURL(file);
+        });
     });
+
 };
 
 const waitingBtnAction = function (ptId) {
@@ -185,7 +373,7 @@ function renderVisitHistory(list, DOM) {
         let count = 1;
 
         for (let history of list) {
-            if (count === 1) {
+            if (history['hospDxDetailDto']['id'] === 0) {
                 const rowChartVisitHistoryToday = document.querySelector("#template .rowChartVisitHistoryToday").cloneNode(true);
 
                 const spanChartVisitHistoryTodayDate = rowChartVisitHistoryToday.querySelector('.spanChartVisitHistoryTodayDate');
@@ -384,7 +572,6 @@ const renderChart = function (patient) {
         });
 };
 
-
 // 진단 상세 항목을 추가하는 함수
 const appendDxDetail = function (label, content, DOM) {
     // 내용이 null이 아니면 추가
@@ -456,7 +643,6 @@ function formatRelativeDate(dateString) {
 
     return `(${dayName} - ${relativeTime})`;
 }
-
 
 const calculateAge = function (birthDateString) {
     const today = new Date(); // 현재 날짜
@@ -699,3 +885,117 @@ const renderVisitedList = function () {
         });
 
 };
+
+/**
+ * 방향키 네비게이션이 깜빡이지 않도록 개선된 attachAutocomplete
+ *
+ * @param {string} inputId    - 입력창 ID
+ * @param {string} apiPath    - '/api/... ?query=' 형태의 엔드포인트
+ * @param {function(Object)} onSelect - 선택 시 호출되는 콜백(item:{id,name})
+ */
+function attachAutocomplete(inputId, apiPath, onSelect) {
+    const inputEl = document.getElementById(inputId);
+    inputEl.parentNode.style.position = 'relative';
+
+    // 드롭다운 박스
+    const box = document.createElement('div');
+    box.className = 'list-group position-absolute w-100';
+    box.style.top    = `${inputEl.offsetHeight}px`;
+    box.style.zIndex = '1000';
+    inputEl.parentNode.appendChild(box);
+
+    // 선택된 항목이 들어갈 리스트 컨테이너
+    // (inputId 에 따라 적절한 리스트를 참조)
+    const listContainer = document.getElementById(
+        inputId === 'diagnosisInput' ? 'diagnosisList'
+            : inputId === 'medicineInput'   ? 'medicineList'
+                : ''
+    );
+
+    let timer, items = [], focused = -1, skipInput = false;
+
+    // 문자 입력 디바운스
+    inputEl.addEventListener('input', () => {
+        if (skipInput) { skipInput = false; return; }
+        clearTimeout(timer);
+        box.innerHTML = '';
+        const q = inputEl.value.trim();
+        if (!q) return;
+        timer = setTimeout(() => {
+            fetch(apiPath + encodeURIComponent(q), { method: 'GET' })
+                .then(r => r.ok ? r.json() : Promise.reject(r.status))
+                .then(arr => {
+                    // 서버에서 받은 전체 배열
+                    items = arr.filter(it =>
+                        it.name.toLowerCase().includes(q.toLowerCase())
+                    );
+                    renderDropdown();
+                })
+                .catch(console.error);
+        }, 300);
+    });
+
+    // 화살표 / Enter 키 네비게이션
+    inputEl.addEventListener('keydown', e => {
+        const links = box.querySelectorAll('a');
+        if (e.key === 'ArrowDown' && links.length) {
+            e.preventDefault(); skipInput = true;
+            focused = Math.min(focused+1, links.length-1);
+            highlight(focused);
+        }
+        else if (e.key === 'ArrowUp' && links.length) {
+            e.preventDefault(); skipInput = true;
+            focused = Math.max(focused-1, 0);
+            highlight(focused);
+        }
+        else if (e.key === 'Enter') {
+            e.preventDefault();
+            if (focused >= 0 && links[focused]) links[focused].click();
+        }
+    });
+
+    // 포커스 아웃 시 드롭다운 지우기
+    inputEl.addEventListener('blur', () => {
+        setTimeout(() => box.innerHTML = '', 200);
+    });
+
+    function renderDropdown() {
+        box.innerHTML = '';
+        focused = -1;
+
+        // 1) 이미 선택된 항목들의 ID 집합
+        const selectedIds = new Set(
+            Array.from(listContainer.children)
+                .map(row => row.dataset.id)
+        );
+
+        // 2) 필터링 후 렌더
+        items
+            .filter(item => !selectedIds.has(String(item.id)))
+            .forEach(item => {
+                const a = document.createElement('a');
+                a.href = '#';
+                a.className = 'list-group-item list-group-item-action py-1';
+                a.textContent = item.name;
+                a.addEventListener('click', ev => {
+                    ev.preventDefault();
+                    onSelect(item);
+                    box.innerHTML = '';
+                    inputEl.value = '';
+                });
+                box.appendChild(a);
+            });
+    }
+
+    function highlight(idx) {
+        const links = box.querySelectorAll('a');
+        links.forEach((a,i) => {
+            a.classList.toggle('active', i===idx);
+            if (i===idx) a.scrollIntoView({ block: 'nearest' });
+        });
+    }
+}
+
+
+
+

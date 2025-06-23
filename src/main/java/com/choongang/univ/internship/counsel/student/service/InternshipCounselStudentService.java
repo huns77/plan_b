@@ -111,4 +111,14 @@ public class InternshipCounselStudentService {
         internshipCounselStudentMapper.registerReview(internshipCounselReviewDto);
     }
 
+    public Map<String,Object> selectCounselService(int counselId){
+        Map<String,Object> datalist = new HashMap<>();
+        InternshipCounselDto internshipCounselDto = internshipCounselStudentMapper.selectCounsel(counselId);
+        InternshipCounselTimeDto internshipCounselTimeDto = internshipCounselAdministratorMapper.findCounselTimeByCounselTimeId(internshipCounselDto.getCounselTimeId());
+        datalist.put("time", internshipCounselTimeDto);
+        datalist.put("counsel",internshipCounselDto);
+        return datalist;
+
+    };
+
 }
