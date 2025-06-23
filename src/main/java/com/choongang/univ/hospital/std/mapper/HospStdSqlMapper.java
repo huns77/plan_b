@@ -13,4 +13,6 @@ public interface HospStdSqlMapper {
     List<HospResDetailDto> selectReservationListForStudent();
 
     List<HospResDetailDto> selectStudentReservation(@Param("id") int id);
+
+    void deleteStudentReservation(@Param("id") int id);
 }

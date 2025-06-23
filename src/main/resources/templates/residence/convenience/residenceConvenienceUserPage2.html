@@ -161,7 +161,7 @@
     <div class="container-fluid">
       <div class="row">
         <div class="col-10 offset-1 py-4" id="detailContent">
-          <button class="btn btn-outline-secondary mb-4" onclick="goBackToMain()">← 뒤로가기</button>
+          <button class="btn btn-outline-secondary mb-4" onclick="goBackToMain()">← 맵으로</button>
 
           <!-- 상단 이미지 2개 -->
           <div class="row mb-4" id="topImageContainer"></div>
@@ -322,6 +322,7 @@
     let currentSortType = 'rate'; // 'rate' or 'comment'
     let cachedDataList = []; // 최근 가져온 데이터 캐시
 
+    
     function toggleSortOrder() {
       const btn = document.getElementById("sortToggleBtn");
 
@@ -465,18 +466,26 @@
 
 
     window.addEventListener("DOMContentLoaded", () => {
-  const urlParams = new URLSearchParams(window.location.search);
-  const id = urlParams.get("id");
-  const cateId = urlParams.get("cateId");
+      const urlParams = new URLSearchParams(window.location.search);
+      const id = urlParams.get("id");
+      const cateId = urlParams.get("cateId");
 
-  if (id) {
-    loadDetail(id); // 상세보기 로딩
-  }
+      if (id) {
+        loadDetail(id); // 상세보기 로딩
+      } else if (cateId) {
+        showCategoryDetail(cateId); // 리스트 렌더링
+      } else {
+        showCategoryDetail(initialCateId); // 기본값으로 렌더링
+      }
 
-  document.getElementById("backBtn").addEventListener("click", () => {
-    showCategoryDetail(cateId); // 리스트 & 맵 다시 표시
-  });
-});
+      const backBtn = document.getElementById("backBtn");
+      if (backBtn) {
+        backBtn.addEventListener("click", () => {
+          showCategoryDetail(cateId || initialCateId);
+        });
+      }
+    });
+
 
 
 
