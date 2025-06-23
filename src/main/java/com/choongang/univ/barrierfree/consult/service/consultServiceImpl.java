@@ -171,6 +171,12 @@ public class consultServiceImpl {
         return consultSqlMapper.choseCounselor(id); // 상담사 선택
     }
 
+    // 일정 중복 여부 확인
+    public boolean isScheduleDuplicated(int counselorId, LocalDate date, LocalTime startTime) {
+        int count = consultSqlMapper.isScheduleDuplicated(counselorId, date, startTime);
+        return count > 0;
+    }
+
     // 반복일정등록
     public void registerRepeat(RepeatScheduleDto repeatScheduleDto) {
         consultSqlMapper.createRepeat(repeatScheduleDto);
@@ -193,13 +199,25 @@ public class consultServiceImpl {
 
                 // 한 시간씩 쪼개서 저장
                 for (LocalTime time = startTime; time.isBefore(endTime); time = time.plusHours(1)) {
-                    RealScheduleDto schedule = new RealScheduleDto();
-                    schedule.setCounselorId(repeatScheduleDto.getCounselorId());
-                    schedule.setDate(date);
-                    schedule.setStartTime(time);
-                    schedule.setEndTime(time.plusHours(1));
+                    // RealScheduleDto schedule = new RealScheduleDto();
+                    // schedule.setCounselorId(repeatScheduleDto.getCounselorId());
+                    // schedule.setDate(date);
+                    // schedule.setStartTime(time);
+                    // schedule.setEndTime(time.plusHours(1));
 
-                    consultSqlMapper.createSingle(schedule);
+                    // consultSqlMapper.createSingle(schedule);
+                    if (!isScheduleDuplicated(repeatScheduleDto.getCounselorId(), date, time)) {
+                        RealScheduleDto schedule = new RealScheduleDto();
+                        schedule.setCounselorId(repeatScheduleDto.getCounselorId());
+                        schedule.setDate(date);
+                        schedule.setStartTime(time);
+                        schedule.setEndTime(time.plusHours(1));
+
+                        consultSqlMapper.createSingle(schedule);
+                    } else {
+                        // 생략하거나 로그로 남겨도 됨
+                        System.out.println("중복된 일정 존재: " + date + " " + time);
+                    }
                 }
             }
         }

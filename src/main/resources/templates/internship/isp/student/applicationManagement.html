@@ -125,9 +125,52 @@
             box-shadow: 0 6px 12px rgba(0, 0, 0, 0.068);
         }
 
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
     </style>
 
+    <script>
+        // 스피너
+        document.addEventListener("DOMContentLoaded", function () {
+            const spinner = document.getElementById("page-loading-spinner");
 
+            if (!spinner) return;
+
+            // 링크 클릭 시
+            document.querySelectorAll("a[href]").forEach(function (link) {
+                if (link.target === "_blank") return;
+
+                link.addEventListener("click", function (e) {
+                    const href = link.getAttribute("href");
+
+                    if (
+                        !href ||
+                        href.startsWith("#") ||
+                        href.startsWith("javascript:") ||
+                        e.ctrlKey || e.metaKey || e.button !== 0
+                    ) return;
+
+                    spinner.classList.remove("d-none");
+                });
+            });
+
+            // 폼 제출 시
+            document.querySelectorAll("form").forEach(function (form) {
+                form.addEventListener("submit", function () {
+                    spinner.classList.remove("d-none");
+                });
+            });
+        });
+
+        window.addEventListener("pageshow", function (event) {
+            // 페이지가 bfcache에서 복원될 경우에도 스피너 숨김
+            const spinner = document.getElementById("page-loading-spinner");
+            if (spinner) spinner.classList.add("d-none");
+        });
+    </script>
     
 </head>
 <body class="min-vh-100 d-flex flex-column" id="top">
@@ -151,15 +194,17 @@
             <div class="col content">
                 <!-- 본문 위쪽 여백 -->
                 <div class="row">
-                    <div class="col mx-4">
+                    <div class="col mx-4 my-4">
 
                         <!-- 본문 내용 -->
                         <!-- 제목 -->
                         <div class="row">
                             <div class="col mb-4 mt-auto position-relative">
-                                <span style="font-size: xx-large; font-weight: bold;">나의 신청서</span>
+                                <span style="font-size: xx-large; font-weight: bold; color: #002c87;">
+                                    나의 신청서
+                                </span>
                                 <a href="/internship/isp/student/registerApplication" style="color: inherit; text-decoration: none;">
-                                    <button class="btn btn-primary btn-sm mb-2" style="border-radius: 0;">
+                                    <button class="btn btn-sm mb-2" style="border-radius: 0; background-color: #002c87; color: white;">
                                         <i class="bi bi-plus"></i>
                                         신청서 작성
                                     </button>
@@ -189,17 +234,16 @@
                         <div th:unless="${applicationList.isEmpty()}">
                             <div class="row mx-3">
                                 <div class="col">
-                                    <span>총 </span>
-                                    <span th:text="${applicationCount}" class="fw-bold"></span>
-                                    <span class="p-0">건</span>
+                                    <span style="color: #6c7277;">작성된 신청서 총 </span>
+                                    <span th:text="${applicationCount}" class="fw-bold"></span><span class="p-0" style="color: #6c7277;">건</span>
                                 </div>
                             </div>
                             <hr class="my-0 mx-3">
                             <div class="row mx-3" th:unless="${applicationList.isEmpty()}">
                                 <div class="col">
                                     <div class="row p-1" style="background-color: #f3f3f3;">
-                                        <div class="col-9 text-center" style="font-size: 0.9rem;">신청서 제목</div>
-                                        <div class="col-3 text-center" style="font-size: 0.9rem; padding-left: 5rem;">신청서 관리</div>
+                                        <div class="col-9 text-center" style="font-size: 0.9rem; color: #6c7277;">신청서 제목</div>
+                                        <div class="col-3 text-center" style="font-size: 0.9rem; padding-left: 5rem; color: #6c7277;">신청서 관리</div>
                                     </div>
                                     <hr class="mt-0">
                                     <div class="row">
@@ -222,9 +266,10 @@
                                                     </div>
                                                     <div class="row">
                                                         <div class="col">
-                                                            <a th:href="|/internship/isp/student/detailStudentApplicationInfo?studentApplicationId=${list.id}|" class="text-decoration-none text-primary small fw-semibold"
+                                                            <a th:href="|/internship/isp/student/detailStudentApplicationInfo?studentApplicationId=${list.id}|" class="text-decoration-none small fw-semibold"
                                                             data-bs-target="#applicationModal"
-                                                            th:attr="data-id=${list.id}">
+                                                            th:attr="data-id=${list.id}"
+                                                            style="color: #002c87;">
                                                                 자세히 보기
                                                                 <i class="bi bi-chevron-right" style="font-size: 0.8rem;"></i>
                                                             </a>
@@ -493,6 +538,42 @@ document.addEventListener('DOMContentLoaded', function () {
 
 </script>
 
+<!-- 스피너 -->
+<div id="page-loading-spinner" class="d-none"
+     style="
+        position: fixed;
+        top: 0; left: 0;
+        width: 100vw;
+        height: 100vh;
+        background-color: rgba(0, 0, 0, 0.4);
+        z-index: 2000;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+     ">
+    <div style="
+        background: white;
+        padding: 2rem 2.5rem;
+        border-radius: 1.25rem;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+        min-width: 220px;
+        text-align: center;
+     ">
+        <!-- ✨ fancy spinner -->
+        <div style="
+            margin: 0 auto 1rem;
+            width: 48px;
+            height: 48px;
+            border: 6px solid #e0e0e0;
+            border-top: 6px solid #0d6efd;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        "></div>
 
+        <div style="font-weight: 500; font-size: 1rem; color: #333;">
+            로딩 중입니다...
+        </div>
+    </div>
+</div>
 </body>
 </html>

@@ -58,4 +58,6 @@ public interface BarrierfreeRentalSqlMapper {
     public void insertPenaltyRecord(BfRentalPenaltyRecordDto bfRentalPenaltyRecordDto);
 
     public void updatePhoto(@Param("equipmentId") Integer equipmentId, @Param("photo") String photo);
+
+    public List<Map<String, Object>> findAllRentalList();
 }

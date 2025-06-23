@@ -165,7 +165,11 @@ public class LeFundingController {
         int studentId = exRelationDto.getId();
         LeFundingDto dto = new LeFundingDto();
         dto.setStudentId(studentId);
-        String studentName = leFundingService.getStudentNameByFundingId(studentId);
+
+        LeStudentDto studentDto = leFundingMyPageService.getStudentByRelationId(studentId);
+        String studentName = studentDto.getName();
+    
+
         model.addAttribute("studentName", studentName);
         model.addAttribute("leFundingDto", dto);
         return "lifeedu/funding/fundingProposalForm";
