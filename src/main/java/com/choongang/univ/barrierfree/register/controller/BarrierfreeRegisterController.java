@@ -45,7 +45,7 @@ public class BarrierfreeRegisterController {
         StudentDto studentLoginInfo = (StudentDto) session.getAttribute("studentLoginInfo");
         if (studentLoginInfo == null) {
             // 1. 로그인 정보가 없으면 바로 로그인 알림 페이지로 이동
-            return "barrierFree/register/barrierFreeRegisterloginAlert";
+            return "redirect:/portal/studentLoginPage?redirectUrl=/barrierFree/register/barrierFreeHelperCheckPage";
         }
         
         int findStdId = studentLoginInfo.getId();
@@ -133,8 +133,12 @@ public class BarrierfreeRegisterController {
         if (studentLoginInfo != null) {
             BfRegisterDisabilityStudentDto disabilityStudentDto  = barrierfreeRegisterService.getDisabilityStudentByFindStdId(studentLoginInfo.getId());
             model.addAttribute("disabilityStudentDto", disabilityStudentDto);
+
+                if (disabilityStudentDto != null) {
+                    model.addAttribute("defense", true);
+                }
         } else {
-            return "barrierFree/register/barrierFreeRegisterloginAlert";
+            return "redirect:/portal/studentLoginPage?redirectUrl=/barrierFree/register/barrierFreeRegisterDsPage";
         }
 
         return "barrierFree/register/barrierFreeRegisterDsPage";
@@ -175,7 +179,7 @@ public class BarrierfreeRegisterController {
             model.addAttribute("disabilityStudentDto", disabilityStudentDto);
 
         } else {
-            return "barrierFree/register/barrierFreeRegisterloginAlert";
+            return "redirect:/portal/studentLoginPage?redirectUrl=/barrierFree/register/barrierFreeAskHelperPage";
         }
 
         return "barrierFree/register/barrierFreeAskHelperPage";
@@ -193,7 +197,7 @@ public class BarrierfreeRegisterController {
         // 뒤늦게 추가 - 문제 생기면 지울것
         if (studentLoginInfo == null) {
             // 1. 로그인 정보가 없으면 바로 로그인 알림 페이지로 이동
-            return "barrierFree/register/barrierFreeRegisterloginAlert";
+            return "redirect:/portal/studentLoginPage?redirectUrl=/barrierFree/register/barrierFreeAskHelperPage";
         }
 
         BfRegisterDisabilityStudentDto needDsId = barrierfreeRegisterService.getDisabilityStudentByFindStdId(studentLoginInfo.getId());
@@ -229,7 +233,7 @@ public class BarrierfreeRegisterController {
             }
 
         } else {
-            return "barrierFree/register/barrierFreeRegisterloginAlert";
+            return "redirect:/portal/studentLoginPage?redirectUrl=/barrierFree/register/barrierFreeRegisterHelperPage";
         }
 
         return "barrierFree/register/barrierFreeRegisterHelperPage";
@@ -246,7 +250,7 @@ public class BarrierfreeRegisterController {
         // 뒤늦게 추가 - 문제 생기면 지울것
         if (studentLoginInfo == null) {
             // 1. 로그인 정보가 없으면 바로 로그인 알림 페이지로 이동
-            return "barrierFree/register/barrierFreeRegisterloginAlert";
+            return "redirect:/portal/studentLoginPage?redirectUrl=/barrierFree/register/barrierFreeRegisterHelperPage";
         }
 
         SemesterDto nextSemester = barrierfreeRegisterService.getNextSemester();
@@ -321,12 +325,14 @@ public class BarrierfreeRegisterController {
         Integer semesterId = barrierfreeRegisterService.getCurrentSemesterId(today);
         if (semesterId == null) {
             System.out.println("현재 진행중인 학기가 없습니다");
+            return "barrierFree/register/barrierFreeAdminMatchingDetailPage"; 
         }
 
         LocalDate semesterEndDate = barrierfreeRegisterService.getSemesterEndDateById(semesterId);
 
         if (today.isAfter(semesterEndDate)) {
             barrierfreeRegisterService.updateMatchingBySemesterId(semesterId);
+            barrierfreeRegisterService.updateHelperStatusBySemesterId(semesterId);
             System.out.println("학기 종료에 따라 매칭 상태가 업데이트 되었습니다.");
         } else {
             System.out.println("아직 학기가 종료되지 않았습니다.");
@@ -351,7 +357,7 @@ public class BarrierfreeRegisterController {
         StudentDto studentLoginInfo = (StudentDto) session.getAttribute("studentLoginInfo");
         if (studentLoginInfo == null) {
             // 로그인 안 한 경우
-            return "barrierFree/register/barrierFreeRegisterloginAlert";
+            return "redirect:/portal/studentLoginPage?redirectUrl=/barrierFree/register/barrierFreeMyMatchingPage";
         }
         BfRegisterDisabilityStudentDto disabilityStudentDto  = barrierfreeRegisterService.getDisabilityStudentByFindStdId(studentLoginInfo.getId());
         model.addAttribute("disabilityStudentDto", disabilityStudentDto);
@@ -410,7 +416,7 @@ public class BarrierfreeRegisterController {
         StudentDto studentLoginInfo = (StudentDto) session.getAttribute("studentLoginInfo");
         if (studentLoginInfo == null) {
             // 1. 로그인 정보가 없으면 바로 로그인 알림 페이지로 이동
-            return "barrierFree/register/barrierFreeRegisterloginAlert";
+            return "redirect:/portal/studentLoginPage?redirectUrl=/barrierFree/register/barrierFreeHelperMyPage";
         }
 
         model.addAttribute("studentLoginInfo", studentLoginInfo);
@@ -495,6 +501,11 @@ public class BarrierfreeRegisterController {
         return "barrierFree/register/barrierFreeAdminHelperBlackPage";
     }
 
+    @RequestMapping("barrierFreeHelperInfoPage")
+    public String barrierFreeHelperInfoPage(){
+        return "barrierFree/register/barrierFreeHelperInfoPage";
+    }
+
 // @RequestMapping("barrierFreeAdminRegisterWeekSchedulePage")
 // public String barrierFreeAdminRegisterWeekSchedulePage(Model model) {
 //     SemesterDto nextSemester = barrierfreeRegisterService.getNextSemester();
@@ -511,14 +522,6 @@ public class BarrierfreeRegisterController {
 
 //     return "barrierFree/register/barrierFreeAdminRegisterWeekSchedulePage"; // 이 HTML 만들어두면 됨
 // }
-
-
-
-
-    
-
-
-
 
 
 

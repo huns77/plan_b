@@ -11,6 +11,7 @@ public class HospRxDetailDto {
     private int dxId;
     private String comment;
     private int expiry;
+    private boolean isPrint;
     private LocalDateTime createdAt;
 
     private List<HospRxMeDetailDto> hospRxMeDetailDtoList;

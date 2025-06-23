@@ -47,7 +47,7 @@ public interface BarrierfreeRegisterSqlMapper {
 
     public List<Map<String, Object>> forDsInfoModalMap(@Param("dsId") int dsId);
 
-    public void deleteDsById(@Param("dsId") int id);
+    public void deleteDsById(@Param("id") int id);
 
     public List<Map<String, Object>> forDsMatching();
 
@@ -125,7 +125,42 @@ public interface BarrierfreeRegisterSqlMapper {
 
     public Integer findCurrentSemesterId(LocalDate today);
 
-    public void changeMatchingBySemesterId(@Param("id") int id);
+    public void changeMatchingBySemesterId(@Param("semesterId") int semesterId);
+
+    public void changeHelperStatusBySemesterId(@Param("semesterId") int semesterId);
+
+    public List<Map<String, Object>> forDsPageMapPaging(@Param("offset") int offset, @Param("size") int size, @Param("keyword") String keyword);
+    
+    public int forDsTotalCount(@Param("keyword") String keyword);
+
+    public List<Map<String, Object>> forDsMatchingPaging(@Param("size") int size, @Param("offset") int offset);
+
+    // 총 개수 조회
+    public int forDsMatchingTotalCount();
+
+    // 페이징된 리스트 조회
+    public List<Map<String, Object>> forHelperMatchingPaging(@Param("size") int size, @Param("offset") int offset);
+
+    // 총 개수 조회
+    public int forHelperMatchingTotalCount(); 
+
+    // 페이징 목록 조회: size, offset 직접 파라미터로 받음
+    public List<Map<String, Object>> findMatchingListPaged(@Param("size") int size, @Param("offset") int offset);
+
+    // 전체 개수 조회: 파라미터 없음
+    public int countMatchingList();
+
+    public List<Map<String, Object>> findMatchingCancelListPaged(@Param("size") int size, @Param("offset") int offset);
+
+    public int findMatchingCancelListCount();
+
+    public List<Map<String, Object>> findNowHelperListPaged(@Param("size") int size, @Param("offset") int offset);
+
+    public int findNowHelperListCount();
+
+    public List<Map<String, Object>> findBlackHelperListPaged(@Param("size") int size, @Param("offset") int offset);
+
+    public int findBlackHelperListCount();
 
 
 }

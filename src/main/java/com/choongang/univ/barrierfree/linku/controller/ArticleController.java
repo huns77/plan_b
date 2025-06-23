@@ -33,44 +33,40 @@ public class ArticleController {
     private MemberAuthService memberAuthService;
 
     @RequestMapping("linkuMainBoardPage")
-    public String linkuMainBoardPage(Model model, 
+    public String linkuMainBoardPage(HttpSession session, Model model, 
         @RequestParam(value = "sort", required = false) String sort,
         @RequestParam(value = "page", required = false, defaultValue = "1") int page, 
         @RequestParam(value="searchOption", required=false) String searchOption,
         @RequestParam(value="searchWord", required=false) String searchWord) {
 
-        int pageSize = 10; // 한 페이지에 보여줄 일반 게시글 수
-        int totalCount = linkuService.getTotalArticleCount();
-        int totalPage = (int) Math.ceil((double) totalCount / pageSize);
+            BfRegisterDisabilityStudentDto studentDto = (BfRegisterDisabilityStudentDto) session
+            .getAttribute("bfRegisterDisabilityStudentDto");
 
-        List<Map<String, Object>> dataList = linkuService.getArticleListByPaging(page, pageSize);
+            if (studentDto == null) {
+                System.out.println("bfRegisterDisabilityStudentDto: " + studentDto);
+                return "redirect:/barrierFree";
+            }
+
+        int pageSize = 10; // 한 페이지에 보여줄 일반 게시글 수
+        int totalCount = linkuService.getTotalArticleCount(searchOption, searchWord);       
+
+        int totalPage = (int) Math.ceil((double) totalCount / pageSize);
+        
+        
+
+        List<Map<String, Object>> dataList = linkuService.getArticleListByPaging(page, pageSize, sort, searchOption, searchWord);
 
         // 페이징
-        List<Map<String, Object>> dataListP = linkuService.getArticleListBySort(sort);
+        // List<Map<String, Object>> dataListP = linkuService.getArticleListBySort(sort, searchOption, searchWord);
 
-        // prepare popularList with student nickname
-        List<LinkuArticleDto> top3Articles = linkuService.getTop3PopularArticlesByLikes();
-        List<Map<String, Object>> popularList = new ArrayList<>();
-        for (LinkuArticleDto article : top3Articles) {
-            Map<String, Object> map = new HashMap<>();
-            map.put("linkuArticleDto", article);
-
-            LinkuStudentDto student = linkuService.getByDsStudentId(article.getLinkuStudentId());
-            map.put("linkuStudentDto", student);
-
-            int commentCount = linkuService.getLinkuCommentListByArticleId(article.getId()).size();
-            int articleCount = linkuService.getArticleLikeCount(article.getId());
-
-            map.put("commentCount", commentCount);
-            map.put("articleCount", articleCount);   
-
-            popularList.add(map);
-        }
+        // prepare popularList with category name and student nickname
+        List<Map<String, Object>> popularList = linkuService.getTop3PopularArticlesByLikes();
 
         model.addAttribute("dataList", dataList);
-        model.addAttribute("dataListP", dataListP);
+        // model.addAttribute("dataListP", dataListP);
         model.addAttribute("popularList", popularList);
 
+        model.addAttribute("sort", sort);
         model.addAttribute("currentPage", page);
         model.addAttribute("totalPage", totalPage);
 

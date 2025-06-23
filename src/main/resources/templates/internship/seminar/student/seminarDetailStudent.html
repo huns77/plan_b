@@ -13,9 +13,8 @@
         html, body {
             height: 100%;
         }
-
         .container-fluid {
-            min-height: 100vh;
+            /*min-height: 100vh;*/
             display: flex;
             flex-direction: column;
         }
@@ -23,24 +22,7 @@
         .row.flex-grow-1 {
             flex-grow: 1;
         }
-        .top-button {
-            position: fixed;
-            bottom: 20px;       /* 아래 여백 */
-            right: calc((100vw - 1440px) / 2 + 20px);       /* 오른쪽 여백 */
-            width: 48px;
-            height: 48px;
-            background-color: #ffffff;
-            color: white;
-            text-align: center;
-            line-height: 48px;
-            border-radius: 50%;
-            font-size: 24px;
-            font-weight: bold;
-            text-decoration: none;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
-            z-index: 1000;
-            /*transition: transform 0.2s ease-in-out;*/
-        }
+
         #sidebar {
             min-height: 100vh; /* 기본 높이 보장 */
             height: 100%;
@@ -52,6 +34,7 @@
         .accordion-button {
             border: none !important;
             box-shadow: none !important;
+            z-index: 0 !important;
             /* background-color: rgb(17, 18, 90);
             color: white; */
         }
@@ -91,12 +74,71 @@
             scroll-behavior: smooth;
         }
 
+        .top-button {
+            position: fixed;
+            bottom: 20px;       /* 아래 여백 */
+            right: calc((100vw - 1440px) / 2 + 20px);        /* 오른쪽 여백 */
+            width: 48px;
+            height: 48px;
+            background-color: #ffffff;
+            color: white;
+            text-align: center;
+            line-height: 48px;
+            border-radius: 50%;
+            font-size: 24px;
+            font-weight: bold;
+            text-decoration: none;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+            z-index: 1000;
+        }
+
+        .top-button:hover {
+            background-color: #ffffff;
+        }
+
+        /* 길이조절 */
+        .sideNavi{
+            width: 16em;
+            height: calc(100vh - 60px);
+            position: sticky;
+            z-index: 0 !important; 
+            top: 10vh;
+        }
+
+        .content{
+            width: calc(1440px - 16em);
+            /* 가운데 정렬 */
+            margin: 0 auto;
+        }
+
+        .wrapper {
+            min-width: 1440px;
+            margin: 0 auto;
+        }
+
+        .row {
+            margin-right: 0;
+            margin-left: 0;
+        }
+
+        .col {
+            padding-right: 0;
+            padding-left: 0;
+        }
+
+        #studentTopbar {
+            position: relative;
+            }
+
+        hr{
+            opacity: 1 !important;
+            color: #d4d4d4;
+        }
         .applicationBox{
             position: fixed;
             top:30%;
             bottom: 50%;
-            left: 75%;
-            transform: translateX(-50%); /* 1440px의 절반 */
+            right: calc((100vw - 1440px) / 2 + 20px);
             width: 280px;
             height: 250px;
             background-color: #ffffff;
@@ -157,8 +199,66 @@
             min-width: 1440px;
             margin: 0 auto;
         }
-        
+        #imgs img {
+        width: 100%;
+        max-width: 300px;
+        height: auto;
+        display: block;
+        }
+        .backButton:hover{
+            display: inline-block;
+            color: #0d6efd;
+            animation: backLeft 2s ease-in-out infinite;
+        }
+        .backButton {
+            color: #0d6efd;
+        }
+
+        @keyframes backLeft {
+        0% {
+            transform: translateX(0px);
+        }
+        25% {
+            transform: translateX(-5px);
+        }
+        50% {
+            transform: translateX(0px);
+        }
+        75% {
+            transform: translateX(0px);
+        }
+        100% {
+            transform: translateX(0px);
+        }
+        }
     </style>
+
+    <script>
+        window.addEventListener('scroll', function () {
+            const button = document.querySelector('.top-button');
+
+            if (!button) return;
+
+            const scrollBottom = window.scrollY + window.innerHeight;
+            const documentHeight = document.documentElement.scrollHeight;
+            const footerHeight = 76.4; // ← 정확히 고정된 푸터 높이(px)
+
+            const distanceToBottom = documentHeight - scrollBottom;
+
+            if (distanceToBottom <= footerHeight) {
+                // 푸터가 보이면 → 버튼을 푸터 위로 올림
+                const extra = footerHeight - distanceToBottom;
+                button.style.bottom = `${20 + extra}px`;
+            } else {
+                // 푸터가 보이지 않으면 → 기본 위치 유지
+                button.style.bottom = '20px';
+            }
+        });
+    </script>
+
+
+
+
 
 
 
@@ -167,141 +267,128 @@
 
 <div class="container-fluid flex-grow-1 p-0">
     <!-- 상단바 -->
-    <div class="row gx-0">
-        <div class="col-12">
-            <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
-        </div>
-    </div>
+    <div th:replace="~{common/studentTopbar::studentTopbar}" id="studentTopbar"></div>
+
 
     <!-- 본문 영역 + 사이드바 -->
-    <main class="flex-grow-1 wrapper">
-        <div class="row gx-0 h-100">
-            <!-- 사이드바 -->
-            <div class="col-2 p-0 d-flex flex-column sideNavi">
-                <div th:replace="~{internship/common/studentSideNavi(page='')}"></div>
+<main class="flex-grow-1 wrapper">
+  <div class="row" style="min-height: 100%;">
+    <!-- 사이드바 -->
+    <div class="col-2 p-0 d-flex flex-column sideNavi">
+      <div th:replace="~{internship/common/studentSideNavi2(page='seminarListStudent')}"></div>
+    </div>
+
+    <!-- 본문 -->
+    <div class="col content">
+        <div class="mx-4">
+            <!-- 제목 -->
+            <div class="row mb-4">
+                <div class="col">
+                    <span onclick="window.location.href=document.referrer" style="cursor: pointer;" class="backButton">
+                    <i class="bi bi-chevron-left" style="font-size: 35px;"></i>
+                    </span>
+                    <span style="font-size: xx-large;">세미나 신청</span>
+                    <hr>
+                </div>
+            </div>
+            <!-- 제목-->
+            <div class="row">
+                <div class="col ps-3">
+                    <div class="" style="font-size: 0.8em;">
+                        <span style="color: #666;">카테고리 </span>
+                        <span class="fw-bold"><i class="bi bi-chevron-right"></i></span>
+                        <span id="category" style="color: #A0522D" class="fw-bold"></span>
+                    </div>
+                    <div class="fs-2 fw-bold mb-5" id="title"></div>
+                </div>
+            </div>
+            <!-- 이미지 + 상세정보 -->
+            <div class="row">
+            <!-- 이미지 -->
+                <div class="col-4 mb-5">
+                    <div id="imgs" class="text-center pe-4">
+                    <!-- JS에서 img 삽입 -->
+                    </div>
+                </div>
+
+            <!-- 상세정보 -->
+            <div class="col-7 p-0 text-start">
+                <div class="mb-2 d-flex align-items-center">
+                    <i class="bi bi-clock-fill fs-5 me-2 text-secondary"></i>
+                    <div><strong>시작시간</strong> <span id="startDates"></span></div>
+                </div>
+
+                <div class="mb-2 d-flex align-items-center">
+                    <i class="bi bi-geo-alt-fill fs-5 me-2 text-secondary"></i>
+                    <div><strong>장소</strong> <span id="address"></span></div>
+                </div>
+
+                <div class="mb-2 d-flex align-items-center">
+                    <i class="bi bi-people-fill fs-5 me-2 text-secondary"></i>
+                    <div><strong>모집인원</strong> <span id="capacity"></span>명</div>
+                </div>
+
+                <div class="mb-2 d-flex align-items-center">
+                    <i class="bi bi-calendar-check fs-5 me-2 text-secondary"></i>
+                    <div><strong>신청기간</strong> <span id="recruitDate"></span></div>
+                </div>
+
+                <div class="mb-2 d-flex align-items-start">
+                    <i class="bi bi-person-badge-fill fs-5 me-2 text-secondary"></i>
+                    <div><strong>강사명</strong> <span id="manageName"></span></div>
+                </div>
             </div>
 
-            <!-- 본문 -->
-            <div class="col-10 p-0 content">
-                <!-- 본문 위쪽 여백 -->
-                <div class="row">
-                    <div class="col my-4"></div>
-                </div>
-                <div class="row">
-                    <!-- 왼쪽 여백 -->
-                    <div class="col-1"></div>
-                    <div class="col-10">
-                        <!-- 내용 (row부터) 참고로 사이드바 주석 풀어줘야하고 page는 현재 페이지 넣어주기  -->
-                        <div class="row">
-                            <div class="col mb-4">
-                                <span style="font-size: xx-large;">세미나 신청</span>
-                                <hr>
-                            </div>
-                        </div>
-                        <!-- 카테고리 -->
-                        <div class="row">
-                            <div class="col-auto mb-1" style="font-size: 0.8em;">
-                                <span style="color: #666;">카테고리 </span><span class="fw-bold"><i class="bi bi-chevron-right"></i></span>
-                                <span id="category" style="color: #666;" class="fw-bold"></span>
-                            </div>
-                        </div>
-                        <!-- 제목 -->
-                        <div class="row">
-                            <div class="col">
-                                <span id="title" class="fs-1 fw-bold"></span>
-                            </div>
-                        </div>
-
-                        <!-- 시작날짜 -->
-                        <div class="row">
-                            <div class="col">
-                                <span id="startDates"></span>
-                            </div>
-                        </div>
-                        <!-- 장소 -->
-                        <div class="row">
-                            <div class="col">
-                                <span id="address"></span>
-                            </div>
-                        </div>
-                        <!-- 모집인원-->
-                        <div class="row">
-                            <div class="col">
-                                <span id="capacity"></span>
-                            </div>
-                        </div>
-                        <!-- 신청기간 -->
-                        <div class="row">
-                            <div class="col">
-                                <span id="recruitDate"></span>
-                            </div>
-                        </div>
-                        <!-- 강사명 -->
-                        <div class="row">
-                            <div class="col">
-                                <span id="manageName"></span>
-                            </div>
-                        </div>
-                        <!-- 상세 설명-->
-                         <div class="row">
-                            <div class="col">
-                                <div class="row">
-                                    <div class="col my-4">
-                                        <h3>세미나 상세 글</h3>
-                                    </div>
-                                </div>
-                                <div class="row">
-                                    <div class="col">
-                                        <span id="description"></span>
-                                    </div>
-                                </div>
-                                <div class="row">
-                                    <div class="col">
-                                        <h3>세미나 포스터 </h3>
-                                    </div>
-                                <div class="row">
-                                    <div class="col my-3"id="imgs">
-                                    </div>
-                                </div>
-                            </div>
-                         </div>
-
-
-                    </div>
-                    <div class="col-1"></div>
-                </div>
-                <div id="applicationBox" class="applicationBox p-4">
-                    <div class="row">
-                        <div class="col">
-                            <h5> 세미나 정보 </h5>
-                        </div>
-                    </div>
-                    <hr>
-                    <div class="row info-row">
-                        <div class="col-auto text-start">남은 기한 :</div>
-                        <div class="col text-end" id="remainDays"></div>
-                    </div>
-                    <div class="row info-row">
-                        <div class="col-auto text-start">카테고리 :</div>
-                        <div class="col text-end" id="type"></div>
-                    </div>
-                    <div class="row info-row mb-3">
-                        <div class="col-auto text-start">현재 신청 :</div>
-                        <div class="col text-end">
-                            <span id="currentCount"></span> / <span id="maxCount"></span>명
-                        </div>
-                    </div>
-                    <hr>
-                    <div class="row">
-                        <div class="col text-center">
-                            <button id="applyButton" class="btn btn-secondary w-100"  disabled>로딩중..</button>
-                        </div>
-                    </div>
+                <div class="col-1"></div>
+            </div>
+            <!-- 상세 글 -->
+            <div class="row">
+                <div class="col-11 mt-5 mb-3">
+                    <h3 class="fw-bold mb-4"><i class="bi bi-file-earmark-text"></i> 세미나 상세 글</h3>
+                    <hr style="
+                    border: none;
+                    height: 3px;
+                    background: linear-gradient(to right, #478ffa, #7d3bf7);
+                    border-radius: 2px;
+                    max-width: 230px;
+                    ">
+                    <div class=" lh-lg text-body" id="description"></div>
                 </div>
             </div>
         </div>
-    </main>
+    </div>
+</div>
 
+        <!-- 신청 정보 박스 -->
+        <div id="applicationBox" class="applicationBox p-4">
+            <div class="row">
+                <div class="col">
+                    <h5> 세미나 정보 </h5>
+                </div>
+            </div>
+            <hr>
+            <div class="row info-row">
+                    <div class="col-auto text-start">남은 기한 :</div>
+                    <div class="col text-end" id="remainDays"></div>
+            </div>
+            <div class="row info-row">
+                    <div class="col-auto text-start">카테고리 :</div>
+                    <div class="col text-end" id="type"></div>
+            </div>
+            <div class="row info-row mb-3">
+                    <div class="col-auto text-start">현재 신청 :</div>
+                    <div class="col text-end">
+                        <span id="currentCount"></span> / <span id="maxCount"></span>명
+                    </div>
+            </div>
+            <hr>
+            <div class="row">
+                <div class="col text-center">
+                    <button id="applyButton" class="btn btn-secondary w-100" disabled>로딩중..</button>
+                </div>
+            </div>
+        </div>
+        <!-- 하단 올라가기 버튼 -->
         <div class="row">
             <div class="col">
                 <a href="#top" class="top-button" style="color: inherit; text-decoration: none;">
@@ -309,21 +396,26 @@
                 </a>
             </div>
         </div>
-    <!-- 푸터 -->
-    <div class="row gx-0 mt-auto">
-        <div class="col-12">
-            <div id="footer" th:replace="~{common/studentFooter::studentFooter}"></div>
+        <!-- 푸터 -->
+        <div class="row gx-0">
+            <div class="col-12">
+                <div id="footer" th:replace="~{common/studentFooter::studentFooter}"></div>
+            </div>
         </div>
-    </div>
+    
+</main>
+
+
+
 </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
-            integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
-            crossorigin="anonymous">
-    </script>
-    <script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
+        crossorigin="anonymous"></script>
+<script>
         let seminarId = null;
-        let studentId = null;
 
         function applyButtons() {
 
@@ -376,6 +468,19 @@
 
             return `${year}. ${month}. ${day} (${weekday}) ${startHour}:${startMin} ~ ${endHour}:${endMin}`;
         }
+
+    // 뒤로가기 버튼
+    document.addEventListener("DOMContentLoaded", function () {
+        const backBtn = document.getElementById("backButton");
+
+        backBtn.addEventListener("click", function () {
+            if (document.referrer && document.referrer !== window.location.href) {
+                window.location.href = document.referrer;
+            } else {
+                window.location.href = "/internship/isp/exrelation/seminarListStudent";
+            }
+        });
+    });
         function renderDetailSeminar(){
             const urlParams = new URLSearchParams(window.location.search);
             const id = urlParams.get("id");
@@ -387,13 +492,8 @@
                         return;
                     }
                     console.log(json);
-                    studentId = json.studentId;
                     const role = json.userRole;
-                    console.log(studentId);
-                    if(role === 'student')
-                    console.log(json.seminar);
                     const modeltitle = document.getElementById("modeltitle").textContent = `"${json.seminar.title}"`;
-                    console.log(modeltitle);
                     const title = document.getElementById("title").innerText = json.seminar.title;
                     console.log(title);
                     const category = document.getElementById("category").innerText = json.seminar.categoryName;
@@ -407,25 +507,51 @@
                     const description = document.getElementById("description").innerHTML = json.seminar.description;
                     const imgs = document.getElementById("imgs");
                     const img = document.createElement("img");
-                    img.src= json.seminar.image;
-                    img.style.width = "550px";
+                    img.src = json.seminar.image && json.seminar.image.trim() !== ""
+                    ? json.seminar.image
+                    : "/internship/manage/images/defaultImg.png";
+                    img.onerror = function () {
+                        this.src = "/internship/manage/images/defaultImg.png";
+                    };
+                    img.alt = "세미나 이미지";
+                    img.classList.add("img-fluid");  // Bootstrap 클래스로 정렬/디자인
+                    img.style.width = "100%";  // col-3에 맞춰 너비 조정
+                    img.style.maxWidth = "100%";
+                    img.style.height = "auto";
                     imgs.appendChild(img);
                     const start = new Date(json.seminar.recruitStartDate);
                     const end = new Date(json.seminar.recruitEndDate);
+                    const seminarStartDate = new Date(json.seminar.start_date);
+                    const seminarEndDate = new Date(json.seminar.end_date);
+
                     // 오늘 날짜 기준으로 남은 일수 계산
                     const today = new Date();
                     const diff = new Date(json.seminar.recruitEndDate) - today;  // 밀리초
                     const daysLeft = Math.ceil(diff / (1000 * 60 * 60 * 24));
-                    console.log(daysLeft);
+                    const hasStarted = today >= seminarStartDate && today <= seminarEndDate;
                     const daysText = daysLeft > 0 ? `${daysLeft}일` : '마감됨';
-                    if(daysLeft <= 0){
+
+                    if (hasStarted) {
+                        const applyButton = document.getElementById("applyButton");
+                        applyButton.disabled = true;
+                        applyButton.classList.remove("btn-primary");
+                        applyButton.classList.add("btn-secondary");
+                        applyButton.innerText = "세미나 진행중";
+                    }
+
+                    if (daysLeft <= 0) {
                         const applyButton = document.getElementById("applyButton");
                         applyButton.disabled = true;  // 클릭 안됨
                         applyButton.classList.remove("btn-primary");
                         applyButton.classList.add("btn-secondary");
-                        applyButton.innerText = "마감됨";
-                    }
-                    else{
+
+                        // ✅ 접수 마감 vs 종료된 세미나 구분
+                        if (today < seminarStartDate) {
+                            applyButton.innerText = "접수마감";
+                        } else {
+                            applyButton.innerText = "종료된 세미나";
+                        }
+                    } else {
                         const applyButton = document.getElementById("applyButton");
                         document.getElementById("remainDays").innerText = `${daysLeft}일`;
                         applyButton.classList.remove("btn-secondary");
@@ -433,20 +559,13 @@
                         applyButton.innerText = "신청하기";
                         applyButton.disabled = false;
                     }
-                    console.log(json.currentCount);
-                    if(json.currentCount >= 1){
+
+                    if (json.currentCount >= 1) {
                         const applyButton = document.getElementById("applyButton");
                         applyButton.disabled = true;  // 클릭 안됨
                         applyButton.classList.remove("btn-primary");
                         applyButton.classList.add("btn-secondary");
                         applyButton.innerText = "신청완료";
-                    }
-                    if(daysLeft <= 0){
-                        const applyButton = document.getElementById("applyButton");
-                        applyButton.disabled = true;  // 클릭 안됨
-                        applyButton.classList.remove("btn-primary");
-                        applyButton.classList.add("btn-secondary");
-                        applyButton.innerText = "종료된 세미나";
                     }
                     const remainDays = document.getElementById("remainDays");
                     document.getElementById("remainDays").innerText = daysText;
@@ -454,56 +573,50 @@
                     document.getElementById("maxCount").innerText = json.seminar.capacity;
                     document.getElementById("currentCount").innerText = json.count;
                     
-                })
-                }
-                
-                function okButton(){
-                    
-                }
-                document.addEventListener("DOMContentLoaded", () => {
-                    renderDetailSeminar();
-
                     const applyButton = document.getElementById("applyButton");
                     const myModalEl = document.getElementById("myModal");
 
-                    const bsModal = new bootstrap.Modal(myModalEl);
+                    if (applyButton && myModalEl) {
+                        const bsModal = new bootstrap.Modal(myModalEl, {
+                            scroll: true
+                        });
 
-                    applyButton.addEventListener("click", () => {
-                        bsModal.show();
-                    });
+                        applyButton.addEventListener("click", () => {
+                            bsModal.show();
+                        });
 
-                    myModalEl.addEventListener("shown.bs.modal", () => {
-                        const myInput = document.getElementById("myInput");
-                        if (myInput) {
-                            myInput.focus();  // ← 괄호 필수
+                        const confirmBtn = document.getElementById("confirmApplyBtn");
+                        if(confirmBtn) {
+                            confirmBtn.addEventListener("click", () => {
+                                const urlParams = new URLSearchParams(window.location.search);
+                                const id = urlParams.get("id");
+
+                                fetch("/api/student/addSeminarStudent", {
+                                    method : 'POST',
+                                    headers : {"Content-Type" : "application/json"},
+                                    body : JSON.stringify({ seminarId : id })
+                                })
+                                .then(res => res.json())
+                                .then(json => {
+                                    if(json.result === "loginFail"){
+                                        alert("학생만 신청할 수 있습니다. 로그인해주세요.");
+                                        location.reload();
+                                    } else {
+                                        alert("신청 되었습니다.");
+                                        location.href="/internship/seminar/student/seminarApplicationStudent";
+                                    }
+                                });
+                            });
                         }
-                    });
+                    }
+                })
+                }
+                
+                document.addEventListener("DOMContentLoaded", async () => {
+                    renderDetailSeminar();
 
-                    const confirmBtn = document.getElementById("confirmApplyBtn");
-                    confirmBtn.addEventListener("click", () => {
-                    const urlParams = new URLSearchParams(window.location.search);
-                    const id = urlParams.get("id");
-                        fetch("/api/student/addSeminarStudent", {
-                            method : 'POST',
-                            headers : {"Content-Type" : "application/json"},
-                            body : JSON.stringify({studentId,seminarId : id})
-                        })
-                            .then(res => res.json())
-                            .then(json => {
-                                if(json.result === "loginFail"){
-                                    alert("학생만 신청할 수 있습니다. 로그인해주세요.");
-                                    location.reload();
-                                }
-                                else {
-                                    console.log(json);
-                                    alert("신청 되었습니다.");
-                                    location.href="/internship/seminar/student/seminarApplicationStudent";
-                                }
-                            })
-
-
-                    });
                 });
+
     </script>
             
 <div class="modal fade" id="myModal" tabindex="-1" aria-labelledby="myModalLabel" aria-hidden="true">
@@ -515,7 +628,7 @@
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
       </div>
 
-      <div class="modal-body">
+      <div class="modal-body modal-open-scrollbar-hidden-fix">
         <p class="fs-5"><span id="modeltitle"></span>세미나에 신청하시겠습니까?</p>
         <p style="font-size: 12px; color: red;">	<i class="bi bi-exclamation-triangle-fill"></i>신청 후 마감일 이전까지만 취소할 수 있습니다.</p>
       </div>
@@ -530,3 +643,4 @@
 </div>
 </body>
 </html>
+

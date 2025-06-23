@@ -37,6 +37,11 @@ public class GroupServiceImpl {
         return groupStudentSqlMapper.findNameById(studentId);
     }
 
+    //페이징용
+    public int getTotalCount() {
+        return groupSqlMapper.getTotalCount();
+    }
+
 
     // 모집글 작성
 
@@ -60,13 +65,13 @@ public class GroupServiceImpl {
     }
 
     
-    public List<Map<String,Object>>getRecruitArticleList() {
-        List<Map<String,Object>> recruitArticleList = new ArrayList<>();
-        List<GroupDto> groupDtoList = groupSqlMapper.findAll();
-        
-        for(GroupDto groupDto:groupDtoList) {
-            Map<String,Object> map = new HashMap<>();
-            
+    public List<Map<String, Object>> getRecruitArticleListPaging(int offset, int pageSize) {
+        List<Map<String, Object>> recruitArticleList = new ArrayList<>();
+        List<GroupDto> groupDtoList = groupSqlMapper.findPaging(offset, pageSize);
+
+        for (GroupDto groupDto : groupDtoList) {
+            Map<String, Object> map = new HashMap<>();
+
             int commentCount = groupSqlMapper.showCommentCountAtRecruitList(groupDto.getId());
             StudentDto studentDto = groupSqlMapper.findStudentById(groupDto.getStudentId());
             map.put("studentDto", studentDto);
@@ -93,6 +98,13 @@ public class GroupServiceImpl {
     public void deleteRecruitArticle(int id) {
         groupSqlMapper.deleteRecruitArticleById(id);
     }
+
+    //모집글 삭제 로직
+    public boolean isWriter(int studentId, int groupId) {
+        GroupDto groupDto = groupSqlMapper.findArticleById(groupId);
+        return groupDto != null && groupDto.getStudentId() == studentId;
+    }
+
     //모집글 수정
     public void updateRecruitArticle(GroupDto groupDto) {
         groupSqlMapper.updateRecruitArticleById(groupDto);

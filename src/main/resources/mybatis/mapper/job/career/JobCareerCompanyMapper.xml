@@ -15,6 +15,14 @@
         SELECT * FROM job_career_middle_work_category WHERE major_category_id = #{majorCategoryId}
     </select>
 
+    <select id="findAllJobCareerRegionMajorCategory">
+        SELECT * FROM job_career_region_major_category
+    </select>
+
+    <select id="findRegionMiddleCategoryByMajorCategoryId">
+        SELECT * FROM job_career_region_middle_category WHERE region_major_category_id = #{majorCategoryId}
+    </select>
+
     <select id="findAllEmploymentType">
         SELECT * FROM job_career_employment_type
     </select>
@@ -23,7 +31,6 @@
         SELECT * FROM job_career_employment_type WHERE id = #{employmentTypeId}
     </select>
 
-
     <insert id="registerRecruitment">
         <selectKey keyProperty="id" resultType="int" order="AFTER">
             SELECT MAX(jcrp.id) FROM job_career_recruitment_posting jcrp
@@ -31,6 +38,7 @@
         INSERT INTO job_career_recruitment_posting (
             external_company_id,
             employment_type_id,
+            region_middle_category_id,
             title,
             apply_deadline,
             recruit_count,
@@ -44,11 +52,14 @@
             salary_type,
             salary,
             benefit,
+            etc_info,
             link,
+            original_filename,
             is_end
         ) VALUES (
             #{externalCompanyId},
             #{employmentTypeId},
+            #{regionMiddleCategoryId},
             #{title},
             #{applyDeadline},
             #{recruitCount},
@@ -62,7 +73,9 @@
             #{salaryType},
             #{salary},
             #{benefit},
+            #{etcInfo},
             #{link},
+            #{originalFilename},
             'N'
         )
     </insert>
@@ -134,8 +147,50 @@
         INNER JOIN job_career_recruitment_work_category jcrwc ON jcrp.id = jcrwc.recruitment_id
         INNER JOIN job_career_middle_work_category jcmwc ON jcmwc.id = jcrwc.middle_work_category_id
         WHERE jcrp.external_company_id = #{externalCompanyId} AND jcrp.apply_deadline &gt;= CURDATE()
+        <!-- <if test="searchOption != null and searchWord != null">
+            <choose>
+                <when test="searchOption == 'title'">
+                    AND recruitment_title LIKE CONCAT('%', #{searchWord}, '%')
+                </when>
+                <when test="searchOption == 'jobDescription'">
+                    AND jcrp.job_description LIKE CONCAT('%', #{searchWord}, '%')
+                </when>
+            </choose>
+        </if> -->
+        <if test="searchOption != null and searchWord != null and searchWord != ''">
+            <choose>
+                <when test="searchOption == 'title'">
+                    AND jcrp.title LIKE CONCAT('%', #{searchWord}, '%')
+                </when>
+                <when test="searchOption == 'jobDescription'">
+                    AND jcrp.job_description LIKE CONCAT('%', #{searchWord}, '%')
+                </when>
+            </choose>
+        </if>
         ORDER BY recruitment_id DESC
     </select>
+
+    <!-- 채용 공고 불러오기 -->
+    <select id="findAllRecruitment">
+        SELECT fa.* FROM fp_article fa
+        <if test="searchOption != null and searchWord != null">
+            <choose>
+                <when test="searchOption == 'title'">
+                    WHERE fa.title LIKE CONCAT('%', #{searchWord}, '%')
+                </when>
+                <when test="searchOption == 'content'">
+                    WHERE fa.content LIKE CONCAT('%', #{searchWord}, '%')
+                </when>
+                <when test="searchOption == 'nickname'">
+                    INNER JOIN fp_user fu ON fu.id = fa.user_id
+                    WHERE fu.nickname LIKE CONCAT('%', #{searchWord}, '%')
+                </when>
+            </choose>
+        </if>
+        ORDER BY fa.id DESC
+        LIMIT #{index}, 10
+    </select>
+
 
     <select id="findRecruitmentPostingById" resultType="map">
         SELECT
@@ -181,6 +236,11 @@
         WHERE jca.id = #{applicationId}
     </select>
 
+    <!-- <select id="findApplicationById">
+        SELECT * FROM job_career_application jca
+        WHERE jca.id = #{applicationId}
+    </select> -->
+
 
     <select id="findAllApplicationByCompanyId" resultType="map">
         SELECT
@@ -218,6 +278,16 @@
     <update id="updateApplyResulttNotPassById">
         UPDATE job_career_application SET apply_result = '불합격' WHERE id = #{applicationId}
     </update>
+
+    <select id="findCompanyAddress">
+        SELECT jcec.address FROM job_career_external_company jcec
+        WHERE jcec.id = #{companyId}
+    </select>
+    <select id="findCompanyAddressByRelationId">
+        SELECT jcec.address FROM job_career_external_company jcec
+        WHERE jcec.relation_id = #{companyId}
+    </select>
+
 
 
 

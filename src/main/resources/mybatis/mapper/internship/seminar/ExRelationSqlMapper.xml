@@ -32,16 +32,22 @@
 		select * from isp_seminar_category;
 	</select>
 	<!-- 기관별 세미나 목록 조회-->
-	<select id="findSeminarByagencyId">
-		SELECT s.*, r.room_name AS roomName,
-			(SELECT COUNT(*) 
-			FROM isp_seminar_application a 
-			WHERE a.seminar_id = s.id) AS applicationCount
-		FROM isp_seminar s
-		LEFT JOIN isp_seminar_room r ON s.seminar_room_id = r.id
-		WHERE s.agency_id = #{agencyId}
-		ORDER BY s.start_date DESC
-	</select>
+<select id="findSeminarByagencyId">
+    SELECT 
+        s.*, 
+        r.room_name AS roomName,
+        d.status AS deleteStatus,
+        (
+            SELECT COUNT(*) 
+            FROM isp_seminar_application a 
+            WHERE a.seminar_id = s.id
+        ) AS applicationCount
+    FROM isp_seminar s
+    LEFT JOIN isp_seminar_room r ON s.seminar_room_id = r.id
+    LEFT JOIN isp_seminar_delete d ON s.id = d.seminar_id
+    WHERE s.agency_id = #{agencyId} and s.status != '삭제'
+    ORDER BY s.start_date DESC
+</select>
 	<select id="seminarRoomCapacity">
 		select capacity from isp_seminar_room where id = #{id};
 	</select> 
@@ -95,4 +101,69 @@
     <select id="selectById">
         select * from isp_seminar where id = #{id};
     </select>
+
+	<select id="selectByAgencyId">
+		select * from isp_ex_relation where ex_relation_id = #{agencyId}
+	</select>
+	<!-- 삭제요청 -->
+	<update id="updateStatusToDelete" parameterType="int">
+		update isp_seminar set status = '삭제', updated_at = now() where id = #{seminarId};
+	</update>
+	<insert id="addDeleteTable">
+		insert into isp_seminar_delete(
+			seminar_id,
+			memo
+		) values(#{seminarId}, #{memo})
+	</insert>
+	<select id="selectDeleteStatus">
+		select * from selectDeleteStatus;
+	</select>
+	<delete id="cancelDelete">
+		delete from isp_seminar_delete where seminar_id = #{seminarId};
+	</delete>
+
+	<!-- 리뷰 -->
+	<select id="findReviewListByAgencyId" resultType="com.choongang.univ.internship.seminar.dto.SeminarReivewWithSeminarDto">
+		select r.*, s.manager_name as managerName,s.id AS seminarId, s.title AS seminarTitle, s.start_date, s.end_date from isp_seminar s
+		join isp_seminar_application a on s.id = a.seminar_id
+		join isp_seminar_review r on r.seminar_application_id = a.id
+		where s.agency_id = #{agencyId}
+		order by r.created_at desc
+	</select>
+
+	<!--삭제요청 목록 -->
+	<select id="getAllRequestList" resultType="map">
+		SELECT 
+			'삭제요청' AS request_type,
+			d.id AS request_id,
+			s.id AS seminar_id,
+			s.title AS seminar_title,
+			d.memo,
+			d.status,
+			d.created_at,
+			d.reject_reason,
+			s.title
+		FROM isp_seminar_delete d
+		JOIN isp_seminar s ON d.seminar_id = s.id
+		WHERE s.agency_id = #{agencyId}
+
+		UNION ALL
+
+		SELECT 
+			'수정요청' AS request_type,
+			u.id AS request_id,
+			s.id AS seminar_id,
+			s.title AS seminar_title,
+			u.memo,
+			u.status,
+			u.created_at,
+			u.reject_reason as reject_reason,
+			s.title
+		FROM isp_seminar_update u
+		JOIN isp_seminar_temp st ON u.seminar_temp_id = st.id
+		JOIN isp_seminar s ON st.seminar_id = s.id
+		WHERE s.agency_id = #{agencyId}
+
+		ORDER BY created_at DESC
+	</select>
 </mapper>

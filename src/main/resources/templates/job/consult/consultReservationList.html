@@ -16,9 +16,9 @@
         /* body {
             font-family: 'Spoqa Han Sans Neo', 'sans-serif';
         } */
-
-
-
+    body {
+    overflow-x: hidden;
+    }    
     </style>
 </head>
 <body>
@@ -35,75 +35,124 @@
             <div th:replace="~{job/common/jobStudentSideBar::jobStudentSideBar}"></div>
             <div class="col">
                 <!-- 내부에 코드 작성 -->
-                <div class="container py-5">
-                    <h2 class="text-center mb-5">상담 신청 내역</h2>
-
-                    <div class="row justify-content-center">
-                        <div class="col-md-10">
-                            <table class="table table-bordered table-hover text-center align-middle">
-                                <thead class="table-light">
-                                    <tr>
-                                        <th>상담일</th>
-                                        <th>시간</th>
-                                        <th>상담 유형</th>
-                                        <th>상담사</th>
-                                        <th>상태</th>
-                                        <th>상세</th>
-                                        <th>피드백</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr th:each="reservation : ${reservations}">
-                                        <td th:text="${reservation['request'].counselDate}"></td>
-                                        <td th:text="${reservation['request'].counselTime}"></td>
-                                        <td th:text="${reservation['type'].name}"></td>
-                                        <td th:text="${reservation['counselor'].name}"></td>
-                                        <td th:text="${reservation['request'].counselState}"></td>
-                                        <td>
-                                            <th:block th:if="${reservation['request'].counselState == '반려'}">
-                                                <button type="button" class="btn btn-sm btn-outline-danger"
-                                                        data-bs-toggle="modal"
-                                                        th:attr="data-bs-target='#rejectedReasonModal__' + ${reservation['request'].id}">
-                                                    반려 사유 보기
-                                                </button>
-                                            </th:block>
-
-                                            <div class="modal fade"
-                                                th:id="'rejectedReasonModal__' + ${reservation['request'].id}"
-                                                tabindex="-1"
-                                                aria-labelledby="rejectedReasonModalLabel"
-                                                aria-hidden="true">
-                                                <div class="modal-dialog">
-                                                    <div class="modal-content">
-                                                        <div class="modal-header">
-                                                            <h5 class="modal-title">반려 사유</h5>
-                                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                                                        </div>
-                                                        <div class="modal-body">
-                                                            <th:block th:if="${reservation['process'] != null}">
-                                                                <span th:text="${reservation['process'].counselorComment}">코멘트</span>
-                                                            </th:block>
-                                                            <th:block th:unless="${reservation['process'] != null}">
-                                                                <span>처리 내역 없음</span>
-                                                            </th:block>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </td>
-                                        <td>
-                                            <button class="btn btn-sm btn-outline-primary"
-                                                    th:if="${reservation['request'].counselState == '완료' and reservation['request'].id != null}"
-                                                    th:onclick="'location.href=\'/job/consult/studentFeedbackForm?counselRequestId=' + ${reservation['request'].id} + '\';'">
-                                                피드백 작성
-                                            </button>
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
+                <!-- 타이틀 박스 -->
+                <div class="mb-4 ms-5 mt-5">
+                    <div class="d-inline-block bg-white px-4 py-2 border rounded-pill fw-bold shadow-sm" style="color: hsl(226, 100%, 18%);">
+                        상담 신청 내역
                     </div>
                 </div>
+
+                <!-- 설명 텍스트 -->
+                <div class="ms-5">
+                    <p class="text-secondary mb-4">최근 상담 신청 내역을 조회합니다.</p>
+                </div>
+                        <!-- <div class="p-4 rounded-4 shadow-sm border" style="background-color: #ffffff;"> -->
+                            <div class="container py-4">
+                                <!-- 카테고리 탭 -->
+                                <ul class="nav nav-tabs mb-4 justify-content-center">
+                                    <li class="nav-item">
+                                        <a class="nav-link [[${counselTypeId} == null ? 'active' : '']]" th:href="@{/job/consult/consultReservationList}">전체</a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a class="nav-link [[${counselTypeId} == 2 ? 'active' : '']]" th:href="@{/job/consult/consultReservationList(counselTypeId=2)}">진로상담</a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a class="nav-link [[${counselTypeId} == 3 ? 'active' : '']]" th:href="@{/job/consult/consultReservationList(counselTypeId=3)}">취업상담</a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a class="nav-link [[${counselTypeId} == 1 ? 'active' : '']]" th:href="@{/job/consult/consultReservationList(counselTypeId=1)}">이력서첨삭</a>
+                                    </li>
+                                </ul>
+
+                            <div class="row justify-content-center">
+                                <div class="col-md-10">
+                                    <table class="table table-bordered table-hover text-center align-middle">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th>상담일</th>
+                                                <th>접수일</th>
+                                                <th>상담 유형</th>
+                                                <th>상담사</th>
+                                                <th>상태</th>
+                                                <th>상세</th>
+                                                <th>피드백</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr th:each="reservation : ${reservations}">
+                                                <td th:text="${reservation['request'].counselDate}"></td>
+                                                <td th:text="${#temporals.format(reservation['request'].createdAt, 'yyyy-MM-dd HH:mm')}"></td>
+                                                <td th:text="${reservation['type'].name}"></td>
+                                                <td th:text="${reservation['counselor'].name}"></td>
+                                                <td>
+                                                    <th:block th:switch="${reservation['request'].counselState}">
+                                                        <span th:case="'완료'" class="badge text-bg-warning p-2">완료</span>
+                                                        <span th:case="'반려'" class="badge text-bg-danger p-2">반려</span>
+                                                        <span th:case="'대기'" class="badge text-bg-success p-2">대기</span>
+                                                        <span th:case="'승인'" class="badge text-bg-primary p-2">승인</span>
+                                                        <span th:case="*"
+                                                            class="badge text-bg-secondary p-2"
+                                                            th:text="${reservation['request'].counselState}"></span>
+                                                    </th:block>
+                                                </td>
+                                                <td>
+                                                    <th:block th:if="${reservation['request'].counselState == '반려'}">
+                                                        <button type="button" class="btn btn-sm btn-outline-danger"
+                                                                data-bs-toggle="modal"
+                                                                th:attr="data-bs-target='#rejectedReasonModal__' + ${reservation['request'].id}">
+                                                            반려 사유 보기
+                                                        </button>
+                                                    </th:block>
+
+                                                    <div class="modal fade"
+                                                        th:id="'rejectedReasonModal__' + ${reservation['request'].id}"
+                                                        tabindex="-1"
+                                                        aria-labelledby="rejectedReasonModalLabel"
+                                                        aria-hidden="true">
+                                                        <div class="modal-dialog">
+                                                            <div class="modal-content">
+                                                                <div class="modal-header">
+                                                                    <h5 class="modal-title">반려 사유</h5>
+                                                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                                </div>
+                                                                <div class="modal-body">
+                                                                    <th:block th:if="${reservation['process'] != null}">
+                                                                        <span th:text="${reservation['process'].counselorComment}">코멘트</span>
+                                                                    </th:block>
+                                                                    <th:block th:unless="${reservation['process'] != null}">
+                                                                        <span>처리 내역 없음</span>
+                                                                    </th:block>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                                <td>
+                                                    <th:block th:if="${reservation['request'].counselState == '완료'}">
+                                                        <th:block th:if="${reservation['hasFeedback']}">
+                                                        <span class="badge bg-success text-white fw-bold" 
+                                                            style="display: inline-block; width: 100px; height: 130; text-align: center; padding: 10px 0; border-radius: 5px;">
+                                                            피드백 작성 완료
+                                                        </span>
+                                                        </th:block>
+                                                        <th:block th:unless="${reservation['hasFeedback']}">
+                                                            <button class="btn btn-sm btn-outline-primary"
+                                                                    th:onclick="'location.href=\'/job/consult/studentFeedbackForm?counselRequestId=' + ${reservation['request'].id} + '\';'">
+                                                                피드백 작성
+                                                            </button>
+                                                        </th:block>
+                                                    </th:block>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    <!--둥근박스-->
+                <!-- </div> -->
+                <!--내부-->
+            </div>
                 <!--하단-->
             </div>
         </div>

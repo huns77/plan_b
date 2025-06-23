@@ -4,6 +4,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.checkerframework.checker.units.qual.g;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.kafka.KafkaProperties.Admin;
 import org.springframework.stereotype.Service;
@@ -33,23 +34,44 @@ public class ConsultRequestService {
     public List<Map<String, Object>> getReservationsByStudentId(int studentId){
         List<Map<String, Object>> resultList = new ArrayList<>();
         List<CounselRequestSaveDto> requests = jobConsultSqlMapper.findByStudentId(studentId);
-
         for (CounselRequestSaveDto request : requests){
             Map<String, Object> map = new HashMap<>();
 
             CounselProcessDto process = adminConsultMapper.findLatestProcessByRequestId(request.getId());
             JobCounselorDto counselor = jobConsultSqlMapper.findCounselorById(request.getJobCounselorId());
             CounselTypeDto type = jobConsultSqlMapper.findTypeById(request.getCounselTypeId());
+            
+            Integer feedbackCount = jobConsultSqlMapper.countFeedbackByRequestId(request.getId());
+            boolean hasFeedback = (feedbackCount > 0);
 
             map.put("request", request);
             map.put("process", process);
             map.put("counselor", counselor);
             map.put("type", type);
+            map.put("hasFeedback", hasFeedback);
             System.out.println("map: " + map);
             resultList.add(map);
         }
         System.out.println("조회된 상담: " + resultList.size());
         return resultList;
+    }
+
+    //학생상세조회.. 고도화하다가 혈압올라 쓰러지겟다ㅋㅋ
+    public List<Map<String, Object>> getReservationsByStudentId(int studentId, Integer counselTypeId){
+        List<Map<String, Object>> fullList = getReservationsByStudentId(studentId);
+        
+        if (counselTypeId == null) {
+            return fullList;
+        }
+        
+        List<Map<String, Object>> filteredList = fullList.stream()
+            .filter(map -> {
+                CounselRequestSaveDto request = (CounselRequestSaveDto) map.get("request");
+                return request.getCounselTypeId() == counselTypeId;
+            })
+            .toList();
+            
+        return filteredList;
     }
 
     public void insertStudentFeedback(StudentFeedbackDto studentFeedbackDto){

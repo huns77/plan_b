@@ -1,12 +1,14 @@
 package com.choongang.univ.residence.main.controller;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 import com.choongang.univ.portal.dto.StudentDto;
 import com.choongang.univ.residence.main.dto.*;
+import com.choongang.univ.residence.main.service.ResidenceArticleServiceImpl;
+import com.choongang.univ.residence.main.service.ResidenceFacilityServiceImpl;
+import com.choongang.univ.residence.main.service.ResidencePaymentServiceImpl;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -16,7 +18,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import com.choongang.univ.residence.main.service.ResidenceStudentServiceImpl;
-import com.choongang.univ.residence.main.service.ResidenceManageServiceImpl;
 
 
 @Controller
@@ -27,8 +28,13 @@ public class ResidenceStudentController {
     private ResidenceStudentServiceImpl residenceStudentService;
 
     @Autowired
-    private ResidenceManageServiceImpl residenceManageServiceImpl;
+    private ResidenceFacilityServiceImpl facilityService;
 
+    @Autowired
+    private ResidenceArticleServiceImpl articleService;
+
+    @Autowired
+    private ResidencePaymentServiceImpl paymentService;
 
     @RequestMapping("residenceStudentMyPage")
     public String residenceStudentmyPage(HttpSession session, Model model) {
@@ -91,7 +97,7 @@ public class ResidenceStudentController {
             totalList.add(dto);
         }
 
-        List<ResidenceRoomTypeDto> roomTypeList = residenceManageServiceImpl.getRoomTypes();
+        List<ResidenceRoomTypeDto> roomTypeList = facilityService.getRoomTypes();
 
         ResidenceRoomTypeDto room2 = roomTypeList.get(3);
         ResidenceRoomTypeDto room3 = roomTypeList.get(4);
@@ -126,7 +132,7 @@ public class ResidenceStudentController {
     @RequestMapping("residenceStudentReadRoomPage")
     public String residenceStudentReadRoomPage(Model model) {
 
-        List<ResidenceRoomTypeDto> roomTypeList = residenceManageServiceImpl.getRoomTypes();
+        List<ResidenceRoomTypeDto> roomTypeList = facilityService.getRoomTypes();
 
         ResidenceRoomTypeDto room2 = roomTypeList.get(3);
         ResidenceRoomTypeDto room3 = roomTypeList.get(4);
@@ -183,13 +189,13 @@ public class ResidenceStudentController {
     @RequestMapping("residenceStudentReadArticlePage")
     public String residenceStudentReadArticlePage(Model model, @RequestParam("id") int id) {
 
-        ResidenceArticleDto residenceArticleDto = residenceManageServiceImpl.getArticleByCategoryId(id);
+        ResidenceArticleDto residenceArticleDto = articleService.getArticleByCategoryId(id);
 
         if (residenceArticleDto != null) {
             String content = residenceArticleDto.getContent();
             int categoryId = residenceArticleDto.getCategoryId();
 
-            Map<Integer, String> categoryMap = residenceStudentService.categoryMap;
+            Map<Integer, String> categoryMap = articleService.categoryMap;
 
             String category = categoryMap.get(categoryId);
 
@@ -247,7 +253,7 @@ public class ResidenceStudentController {
 
     @RequestMapping("residenceStudentPaymentProcess")
     public String residenceStudentPaymentProcess(@ModelAttribute ResidencePaymentHistoryDto param) {
-        residenceManageServiceImpl.completePaymentAndRegisterStudent(List.of(param));
+        paymentService.completePaymentAndRegisterStudent(List.of(param));
 
         return "redirect:/residence/student/residenceStudentMyPage";
     }

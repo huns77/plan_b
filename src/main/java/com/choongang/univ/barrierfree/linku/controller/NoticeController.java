@@ -19,10 +19,34 @@ public class NoticeController {
     private LinkuServiceImpl linkuService;
 
     @RequestMapping("noticePage")
-    public String noticePage(Model model) {
+    public String noticePage(
+            @RequestParam(name = "sort", defaultValue = "recent") String sort,
+            @RequestParam(name = "page", defaultValue = "1") int page,
+            @RequestParam(name = "pageSize", defaultValue = "10") int pageSize,
+            Model model) {
 
-    List<LinkuNoticeDto> noticeList = linkuService.getAllLinkuNotices();
-    model.addAttribute("notice", noticeList);
+        List<LinkuNoticeDto> allNotices;
+        if ("oldest".equals(sort)) {
+            allNotices = linkuService.findAllLinkuNoticesAsc();
+        } else {
+            allNotices = linkuService.getAllLinkuNotices();
+        }
+
+        int totalNotices = allNotices.size();
+        int totalPages = (int) Math.ceil((double) totalNotices / pageSize);
+        int fromIndex = (page - 1) * pageSize;
+        int toIndex = Math.min(fromIndex + pageSize, totalNotices);
+        List<LinkuNoticeDto> noticeList;
+        if (fromIndex >= 0 && fromIndex < totalNotices) {
+            noticeList = allNotices.subList(fromIndex, toIndex);
+        } else {
+            noticeList = java.util.Collections.emptyList();
+        }
+
+        model.addAttribute("notice", noticeList);
+        model.addAttribute("sort", sort);
+        model.addAttribute("currentPage", page);
+        model.addAttribute("totalPage", totalPages);
 
         return "barrierFree/linku/noticePage";
     }

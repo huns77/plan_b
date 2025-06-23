@@ -61,10 +61,41 @@
         font-weight: bold;
     }
 
-    thead.custom-dark th {
-        background-color: black;
-        color: white;
-    }
+   /* gpt가 도와준 페이징 */
+.pagination .page-link {
+  color: #20284B;
+  background-color: #f8f9fa;
+  border: 1px solid #20284B;
+  border-radius: 0.375rem; /* 부드러운 둥근 모서리 */
+  margin: 0 0.2rem;
+  padding: 0.4rem 0.75rem; /* 세로 패딩 조금 줄임 */
+  transition: background-color 0.3s, color 0.3s;
+  font-weight: 500;
+}
+
+.pagination .page-link:hover {
+  background-color: #20284B;
+  color: white;
+  text-decoration: none;
+}
+
+.pagination .page-item.active .page-link {
+  background-color: #20284B;
+  border-color: #20284B;
+  color: white;
+  font-weight: 700;
+}
+
+.pagination .page-item.disabled .page-link {
+  color: #6c757d;
+  background-color: #e9ecef;
+  pointer-events: none;
+}
+
+  /* tbody의 모든 행과 셀에만 높이 48px 적용 */
+  #helper-tbody tr {
+    height: 40px;
+  }
 
 </style>
 
@@ -81,69 +112,134 @@
             </div>
 
             <!-- Main content -->
-            <div class="col-10 p-4">
-                <div class="row">
-                    <div class="col">
-                        <!-- 여기에 소제목 작성 -->
-                        <h3 class="mb-1 fw-bold">현재 도우미 명단</h3>
-                    </div>
-                </div>
+<div class="col-10 p-4">
+  <div class="row">
+    <div class="col">
+      <h3 class="mb-1 fw-bold d-flex align-items-center">
+        <i class="bi bi-person-badge me-2 fs-4" style="color: #20284B;"></i>
+        현재 도우미 명단
+      </h3>
+    </div>
+  </div>
 
-                <div class="container-fluid mt-3 " style="min-width: 960px;">
-                    <div class="row">
-                        <div class="col-12">
-                        <table class="table table-bordered">
-                            <colgroup>
-                            <col style="width: 50px;">   <!-- 번호 -->
-                            <col style="width: 150px;">  <!-- 이름 -->
-                            <col style="width: 150px;">  <!-- 학번 -->
-                            <col style="width: 150px;">  <!-- 전화번호 -->
-                            <col style="width: 150px;">  <!-- 학과 -->
-                            </colgroup>
-                            <thead class="custom-dark">
-                            <tr>
-                                <th scope="col" class="text-center">번호</th>
-                                <th scope="col" class="text-center">이름</th>
-                                <th scope="col" class="text-center">학번</th>
-                                <th scope="col" class="text-center">전화번호</th>
-                                <th scope="col" class="text-center">학과</th>
-                            </tr>
-                            </thead>
-                            <tbody>
-                                <tr th:if="${#lists.isEmpty(helperList)}">
-                                    <td class="text-center" th:colspan="5">리스트가 비어있습니다</td>
-                                </tr>
-                                <tr th:each="hp, iterStat : ${helperList}">
-                                    <td class="text-center" th:text="${iterStat.index + 1}">1</td>
-                                    <td class="text-center">
-                                        <a th:href="@{'/barrierFree/register/barrierFreeAdminHelperDetailPage'(id=${hp.id})}"
-                                            th:text="${hp.std_name}"
-                                            class="text-decoration-none text-black">이름없음</a>
-                                    </td>
-                                    <td class="text-center" th:text="${hp.student_no}">학번없음</td>
-                                    <td class="text-center" th:text="${hp.phone}">전화없음</td>
-                                    <td class="text-center" th:text="${hp.major_name}">전공없음</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                        </div>
-                    </div>
-                    <div class="row mt-5">
-                        <div class="col"></div>
-                        <div class="col"></div>
-                        <div class="col-3">
-                            <a href="/barrierFree/register/barrierFreeAdminHelperBlackPage" class="btn btn-secondary w-100" role="button">
-                            도우미 활동 정지 명단
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            </div>
+  <div class="row g-4 mt-3">
+    <div class="col-12">
+      <div class="bg-white border rounded-4 shadow-sm p-3">
+        <div class="table-responsive">
+          <table class="table table-bordered table-hover align-middle text-center table-sm text-nowrap mb-0">
+            <colgroup>
+              <col style="width: 50px;">
+              <col style="width: 120px;">
+              <col style="width: 150px;">
+              <col style="width: 150px;">
+              <col style="width: 150px;">
+            </colgroup>
+            <thead class="table-light">
+              <tr>
+                <th scope="col" class="text-center">#</th>
+                <th scope="col" class="text-center">이름</th>
+                <th scope="col" class="text-center">학번</th>
+                <th scope="col" class="text-center">전화번호</th>
+                <th scope="col" class="text-center">학과</th>
+              </tr>
+            </thead>
+            <tbody id="helper-tbody">
+              <tr>
+                <td class="text-center" colspan="5">로딩 중...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <nav aria-label="Page navigation" class="mt-3">
+    <ul class="pagination justify-content-center" id="helperPagination"></ul>
+  </nav>
+
+  <div class="row mt-4">
+    <div class="col"></div>
+    <div class="col"></div>
+    <div class="col-3">
+      <a href="/barrierFree/register/barrierFreeAdminHelperBlackPage" class="btn btn-outline-secondary w-100" role="button">
+        도우미 활동 정지 명단
+      </a>
+    </div>
+  </div>
+</div>
+            <!-- 메인 컨텐츠 -->
         </div>
     </div>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
         integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
         crossorigin="anonymous"></script>
+        <script>
+  const helperPageSize = 10;
+  let helperCurrentPage = 1;
+
+  document.addEventListener('DOMContentLoaded', () => {
+    loadHelperList(helperCurrentPage);
+  });
+
+  function loadHelperList(page) {
+    fetch(`/api/barrierFree/register/pagedNowHelper?page=${page}&size=${helperPageSize}`)
+      .then(res => res.json())
+      .then(data => {
+        renderHelperTable(data.list, page);
+        renderHelperPagination(data.totalPages, page);
+        helperCurrentPage = page;
+      })
+      .catch(err => {
+        console.error('도우미 리스트 로딩 실패:', err);
+        const tbody = document.getElementById('helper-tbody');
+        tbody.innerHTML = `<tr><td colspan="5" class="text-center text-danger">데이터를 불러오는 중 오류가 발생했습니다.</td></tr>`;
+      });
+  }
+
+  function renderHelperTable(list, page) {
+    const tbody = document.getElementById('helper-tbody');
+    tbody.innerHTML = '';
+
+    if (!list || list.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="5" class="text-center">리스트가 비어있습니다</td></tr>`;
+      return;
+    }
+
+    list.forEach((helper, idx) => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td class="text-center">${idx + 1 + (page - 1) * helperPageSize}</td>
+        <td class="text-center">
+          <a href="/barrierFree/register/barrierFreeAdminHelperDetailPage?id=${helper.id}" 
+             class="text-decoration-none text-dark fw-semibold">${helper.std_name}</a>
+        </td>
+        <td class="text-center">${helper.student_no}</td>
+        <td class="text-center">${helper.phone || '-'}</td>
+        <td class="text-center">${helper.major_name || '-'}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function renderHelperPagination(totalPages, currentPage) {
+    const pagination = document.getElementById('helperPagination');
+    pagination.innerHTML = '';
+
+    for (let i = 1; i <= totalPages; i++) {
+      const li = document.createElement('li');
+      li.className = 'page-item ' + (i === currentPage ? 'active' : '');
+      li.innerHTML = `<button class="page-link">${i}</button>`;
+      li.addEventListener('click', (e) => {
+        e.preventDefault();
+        if (i !== currentPage) {
+          loadHelperList(i);
+        }
+      });
+      pagination.appendChild(li);
+    }
+  }
+</script>
 </body>
 
 </html>

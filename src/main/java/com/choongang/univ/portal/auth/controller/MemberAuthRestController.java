@@ -48,6 +48,8 @@ public class MemberAuthRestController {
         } else {
             session.setAttribute("exRelationLoginInfo", exRelationDto);
 
+            System.out.println("getCenter: " + exRelationDto.getCenter());
+
             if (exRelationDto.getCenter().equals("lifeEduStudent")) {
                 LeStudentDto leStudentDto = memberAuthService.leStudentInfoWithExRelLogin(exRelationDto);
                 if (leStudentDto != null) {
@@ -330,7 +332,8 @@ public class MemberAuthRestController {
             session.setAttribute("kakaoLogin", true);
 
             // ✅ 최종 페이지로 리다이렉트
-            URI redirectUri = URI.create("/portal/mainPage");
+//            URI redirectUri = URI.create("/portal/mainPage");
+            URI redirectUri = URI.create("/");
             return ResponseEntity.status(HttpStatus.FOUND)
                     .location(redirectUri)
                     .build();
@@ -362,7 +365,8 @@ public class MemberAuthRestController {
             // 일반 로그인: 바로 세션 무효화
             session.invalidate();
 
-            String redirectLink = "http://localhost:8080/portal/mainPage";
+//            String redirectLink = "http://localhost:8080/portal/mainPage";
+            String redirectLink = "http://localhost:8080/";
 
             return ResponseEntity.status(HttpStatus.FOUND)
                     .location(URI.create(redirectLink))

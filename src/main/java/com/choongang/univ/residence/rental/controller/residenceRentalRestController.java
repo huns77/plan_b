@@ -1,29 +1,24 @@
 package com.choongang.univ.residence.rental.controller;
-
-import java.io.ByteArrayInputStream;
-import java.io.File;
-import java.text.SimpleDateFormat;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.choongang.univ.residence.rental.dto.rentalApplyDTO;
 import com.choongang.univ.residence.rental.dto.residenceDamagedItemDTO;
 import com.choongang.univ.residence.rental.dto.residenceRentalItemCategoryDTO;
 import com.choongang.univ.residence.rental.dto.residenceRentalItemDTO;
 import com.choongang.univ.residence.rental.dto.residenceRentalItemDetailedCategoryDTO;
+import com.choongang.univ.residence.rental.dto.residenceReturnRentalItemDto;
 import com.choongang.univ.residence.rental.service.RentalFileService;
 import com.choongang.univ.residence.rental.service.residenceRentalService;
-
-import net.coobird.thumbnailator.Thumbnails;
 
 @RestController
 @RequestMapping("api/residence/rental")
@@ -88,15 +83,38 @@ public class residenceRentalRestController {
             int itemCount = residenceRentalService.getRegisterCountByItemName(i.getName());
             map.put("itemCount", itemCount);
             map.put("itemDto", i);
+
             list.add(map);
         }
         return list;
     }
     // 작은표 리스트
     @RequestMapping("renderItemInfo")
-    public List<residenceRentalItemDTO> renderItemInfo(@RequestParam("name")String name){
+    public List<Map<String, Object>> renderItemInfo(@RequestParam("name")String name){
+        List<Map<String, Object>> list = new ArrayList<>();
         List<residenceRentalItemDTO> itemList = residenceRentalService.getlItemDtoListByItemName(name);
-        return itemList;
+        for(residenceRentalItemDTO itemDto : itemList){
+            Map<String, Object> map = new HashMap<>();
+            // 마지막 대여 기록
+            rentalApplyDTO rentalApplyDTO = residenceRentalService.getLastRentalAtByItemId(itemDto.getId());
+            if(rentalApplyDTO != null){
+                LocalDateTime rentalRecord = rentalApplyDTO.getCreatedAt();
+                DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+                residenceReturnRentalItemDto returnDto = residenceRentalService.getLastReturnAtByApplyId(rentalApplyDTO.getId());
+                if(returnDto != null){
+                    LocalDateTime returnRecord = returnDto.getCreatedAt();
+                    map.put("returnRecord", returnRecord.format(formatter));
+                }
+                if (rentalRecord != null) {
+                    map.put("rentalRecord", rentalRecord.format(formatter));
+                }
+            } else {
+                map.put("rentalRecord", "noRecord");
+            }
+            map.put("itemDto", itemDto);
+            list.add(map);
+        }
+        return list;
     }
 
     @RequestMapping("renderRequestTable")

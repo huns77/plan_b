@@ -15,7 +15,7 @@
         }
 
         .container-fluid {
-            /* min-height: 100vh; */
+            /*min-height: 100vh;*/
             display: flex;
             flex-direction: column;
         }
@@ -31,42 +31,12 @@
             color: white; */
         }
 
-        /* 아코디언 버튼에 경계선 제거 */
-        .accordion-button {
-            border: none !important;
-            box-shadow: none !important;
-            /* background-color: rgb(17, 18, 90);
-            color: white; */
-        }
-
-        /* .accordion-button.collapsed::after,
-        .accordion-button:not(.collapsed)::after {
-            filter: brightness(0) invert(1);
-            흰색 아이콘
-        } */
-
-        .accordion-item,
-        .accordion-collapse,
-        .accordion-body,
-        .accordion {
-            border: none !important;
-            box-shadow: none !important;
-            outline: none !important;
-        }
-
-        /* 아코디언 선택 시 색상빼기 */
-        .accordion-button:not(.collapsed) {
-            background-color: #ffffff !important;
-            color: inherit; /* 글자색 유지 */
-        }
-
         /* 해당 페이지 들어가면 글자 강조 */
         .active-menu {
             color: #0d6efd !important;
             font-weight: bold;
         }
 
-        /* a태그 */
         a {
             color: inherit;
         }
@@ -78,7 +48,7 @@
         .top-button {
             position: fixed;
             bottom: 20px;       /* 아래 여백 */
-            right: calc((100vw - 1440px) / 2 + 20px);       /* 오른쪽 여백 */
+            right: calc((100vw - 1440px) / 2 + 20px);        /* 오른쪽 여백 */
             width: 48px;
             height: 48px;
             background-color: #ffffff;
@@ -97,9 +67,13 @@
             background-color: #ffffff;
         }
 
+        /* 길이조절 */
         .sideNavi{
             width: 16em;
-            height: 100vh;
+            height: calc(100vh - 60px);
+            position: sticky;
+            z-index: 0 !important; 
+            top: 10vh;
         }
 
         .content{
@@ -123,7 +97,14 @@
             padding-left: 0;
         }
 
+        #studentTopbar {
+            position: relative;
+            }
 
+        hr{
+            opacity: 1 !important;
+            color: #d4d4d4;
+        }
 
     </style>
 
@@ -152,6 +133,21 @@
             const tbody = document.querySelector("table tbody");
             tbody.innerHTML = "";
 
+            // 년도 필터의 버그를 위함... ... ... 
+            if (!gradeList || gradeList.length === 0) {
+                const emptyRow = document.createElement("tr");
+                emptyRow.innerHTML = `
+                    <td colspan="7" class="text-center text-muted">
+                        <div>해당 년도에 종료된 현장실습이 없습니다.</div>
+                        <a href="/internship/isp/student/internshipApplication" style="font-size: small; color: #0d6efd">
+                            실습 신청하러 가기<i class="bi bi-arrow-up-right"></i>
+                        </a>
+                    </td>`;
+                tbody.appendChild(emptyRow);
+                return; // 👈 여기서 바로 리턴해야 forEach로 넘어가지 않음
+            }
+            // 여기까지 버그를 위한 내용...
+
             gradeList.forEach((grade, index) => {
             const row = document.createElement("tr");
             row.innerHTML = `
@@ -161,7 +157,6 @@
                 <td>${grade.ispRecruitDto.startDate} ~ ${grade.ispRecruitDto.endDate}</td>
                 <td>${grade.professorDto.name}</td>
                 <td>${grade.ispProfessorStudentScoreDto.grade}</td>
-                <td>-</td>
             `;
             tbody.appendChild(row);
             });
@@ -181,18 +176,15 @@
 
 <div class="container-fluid flex-grow-1 p-0">
     <!-- 상단바 -->
-    <div class="row gx-0">
-        <div class="col-12">
-            <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
-        </div>
-    </div>
+    <div th:replace="~{common/studentTopbar::studentTopbar}" id="studentTopbar"></div>
+
 
     <!-- 본문 영역 + 사이드바 -->
     <main  class="flex-grow-1 wrapper">
-        <div class="row gx-0" style="min-height: 100%;">
+        <div class="row" style="min-height: 100%;">
             <!-- 사이드바 -->
-            <div class="col-2 p-0 d-flex flex-column sideNavi" style="overflow-y: auto; position: sticky; top: 84.24px;">
-                <div th:replace="~{internship/common/studentSideNavi(page='gradeCheck')}"></div>
+            <div class="col-2 p-0 d-flex flex-column sideNavi">
+                <div th:replace="~{internship/common/studentSideNavi2(page='gradeCheck')}"></div>
             </div>
 
             <!-- 본문 -->
@@ -217,10 +209,10 @@
                             <div class="col-auto pe-0" style="display: inline; font-size: small">
                                 <p class="m-0"><i class="bi bi-dot"></i>실습종료된 목록들을 확인할 수 있습니다.</p>
                                 <p class="m-0"><i class="bi bi-dot"></i>성적을 조회하기 위해서는
-                                    <a href="/internship/isp/student/myInternshipStatus" style="color: #0d6efd">
-                                        <span class="p-0">만족도 평가</span>
-                                    </a>
-                                    <span class="p-0">가 선행되어야 합니다.</span>
+                                    <a href="/internship/isp/student/myInternshipStatus" style="color: #0d6efd"><!--
+                                        --><span class="p-0">만족도 평가</span><!--
+                                    --></a><!--
+                                    --><span class="p-0">가 선행되어야 합니다.</span>
                                 </p>
                                 <p class="m-0"><i class="bi bi-dot"></i>기타 문의사항은 T.02-561-1911로 연락 바랍니다.</p>
                             </div>
@@ -248,7 +240,7 @@
                                             <th scope="col">실습기간</th>
                                             <th scope="col" width="10%">지도교수명</th>
                                             <th scope="col" width="5%">학점</th>
-                                            <th scope="col">비고</th>
+                                            <!-- <th scope="col">비고</th> -->
                                             
                                             <!-- 비고란은 만족도평가를 완료했는지 보여주기 -->
                                         </tr>
@@ -265,7 +257,7 @@
                                             </td>
                                             <td th:text="${grade.professorDto.name}"></td>
                                             <td th:text="${grade.ispProfessorStudentScoreDto == null ? '-' : grade.ispProfessorStudentScoreDto.grade}"></td>
-                                            <td>-</td>
+                                            <!-- <td>-</td> -->
                                         </tr>
                                         <tr th:if="${gradeInfo.size() == 0}">
                                             <td colspan="7" class="text-center text-muted">
@@ -295,7 +287,7 @@
         </div>
         <!-- 푸터 -->
         <div class="row gx-0">
-            <div class="col-12">
+            <div class="col-12" style="z-index: 990;">
                 <div id="footer" th:replace="~{common/studentFooter::studentFooter}"></div>
             </div>
         </div>

@@ -191,8 +191,8 @@
                                         <div class="row">
                                             <div class="col">
                                                 <ul class="nav nav-tabs">
-                                                    <li class="nav-item"><button class="nav-link active navs" onclick="activateTab('approval')" id="tab-approval">수정 대기</button></li>
-                                                    <li class="nav-item"><button class="nav-link navs" onclick="activateTab('approved')" id="tab-approved">삭제 대기</button></li>
+                                                    <li class="nav-item"><button class="nav-link active navs" onclick="activateTab('update')" id="tab-approval">수정 대기</button></li>
+                                                    <li class="nav-item"><button class="nav-link navs" onclick="activateTab('delete')" id="tab-approved">삭제 대기</button></li>
                                                 </ul>
                                             </div>
                                         </div>
@@ -203,15 +203,16 @@
                                                         <thead class="table-light">
                                                             <tr>
                                                             <th style="width: 10%;">요청기관명</th>
-                                                            <th style="width: 20%;">세미나 제목</th>
+                                                            <th style="width: 20%;">세미나명</th>
                                                             <th style="width: 15%;">요청일</th>
-                                                            <th style="width: 10%">수정 사유</th>
-                                                            <th style="width: 5%;">상태</th>
+                                                            <th style="width: 10%">사유</th>
+                                                            <th style="width: 8%;">상태</th>
                                                             <th style="width: 10%;">처리</th>
                                                             </tr>
                                                         </thead>
                                                         <tbody id="approvalTableBody">
                                                         </tbody>
+                                                        <tbody id="deleteApprovalTable" class="d-none"></tbody>
                                                     </table>
                                                 </div>
                                             </div>
@@ -344,6 +345,21 @@
         <script>
         let seminarLogData = null;
         let isAfter = false;
+            function activateTab(type) {
+                document.getElementById("tab-approval").classList.remove("active");
+                document.getElementById("tab-approved").classList.remove("active");
+
+                document.getElementById("approvalTableBody").classList.add("d-none");
+                document.getElementById("deleteApprovalTable").classList.add("d-none");
+
+                if (type === "update") {
+                    document.getElementById("tab-approval").classList.add("active");
+                    document.getElementById("approvalTableBody").classList.remove("d-none");
+                } else if (type === "delete") {
+                    document.getElementById("tab-approved").classList.add("active");
+                    document.getElementById("deleteApprovalTable").classList.remove("d-none");
+                }
+            }
             function toggleContent() {
                 if (isAfter) {
                     showBeforeContent();
@@ -368,6 +384,74 @@
                 const minute = String(date.getMinutes()).padStart(2, "0");
 
                 return `${year}년 ${month}월 ${day}일 (${dayOfWeek}) ${hour}:${minute}`;
+            }
+
+            // delete 렌더링
+            function renderDeleteApproval() {
+                fetch("/api/admin/seminar/deleteApprovalList")
+                    .then(res => res.json())
+                    .then(json => {
+                    const tbody = document.getElementById("deleteApprovalTable");
+                    tbody.innerHTML = "";
+                    
+                    for (const data of json.getDeleteApprovalList) {
+
+                        const date = formatDateTimeKorean(data.createdAt);
+                        const tr = document.createElement("tr");
+                        tr.innerHTML = `
+                        <td>${data.relationName}</td>
+                        <td>${data.title}</td>
+                        <td>${date}</td>
+                        <td>${data.memo || "-"}</td>
+                        <td>${data.status}</td>
+                        <td>
+                            <button class="btn btn-success btn-sm me-1" onclick="approveDelete(${data.seminarId})">승인</button>
+                            <button class="btn btn-danger btn-sm" onclick="rejectDelete(${data.seminarId})">반려</button>
+                        </td>
+                        `;
+                        tbody.appendChild(tr);
+                    }
+                });
+            }
+            function approveDelete(id){
+                console.log(id);
+                fetch(`/api/admin/seminar/approveDeleteConfirm?seminarId=${id}`, {
+                    method : 'POST',
+                })
+                .then(res => res.json())
+                .then(json => {
+                    if(json.result === "success"){
+                        alert("승인되었습니다.");
+                        location.reload();
+                    }
+                })
+                    
+            }
+            function rejectDelete(id){
+                const modalElement = document.getElementById('updateLogModal');
+                const modal = bootstrap.Modal.getOrCreateInstance(modalElement);
+                modal.hide();
+                const rejectModal = new bootstrap.Modal(document.getElementById("rejectReasonModal"));
+                rejectModal.show();
+
+                const rejectButton = document.getElementById("rejectButton");
+
+                rejectButton.onclick = () => {
+                    const rejectReason = document.getElementById("rejectReason").value;
+                    fetch(`/api/admin/seminar/updateSeminarStatusCancel?seminarId=${id}&rejectReason=${encodeURIComponent(rejectReason)}`)
+                        .then(res => res.json())
+                        .then(json => {
+                            if(json.resultt === 'fail'){
+                                alert("오류 발생");
+                            }
+                            if(json.result === 'success'){
+                                alert("반려처리되었습니다.");
+                                rejectModal.hide();
+                                
+                            }
+
+                        })
+                }
             }
             function renderUpdateApproval(){
                 fetch("/api/admin/seminar/updateApprovalList")
@@ -395,30 +479,31 @@
             }
                 //승인 버튼 클릭시
                 function okButton() {
-                if (!seminarLogData || !seminarLogData.tempId) {
-                    alert("데이터를 불러오는 데 문제가 발생했습니다.");
-                    return;
-                }
-                const updateModal = bootstrap.Modal.getInstance(document.getElementById("updateLogModal"));
-                if (updateModal) updateModal.hide();
-                const confirmResult = confirm("이 수정 요청을 승인하시겠습니까?");
-                if (!confirmResult) return;
-                console.log(seminarLogData.tempId);
-                fetch(`/api/admin/seminar/approveUpdate?tempId=${seminarLogData.tempId}`, {
-                    method: "POST",
-                    credentials: "include"
-                })
-                .then(res => res.json())
-                .then(json => {
-                    if (json.result === "success") {
-                        alert("수정 요청이 승인되었습니다.");
-                        bootstrap.Modal.getInstance(document.getElementById("updateLogModal")).hide();
-                        location.reload() // 리스트 다시 불러오기
-                    } else {
-                        alert("승인 처리에 실패했습니다.");
+                    if (!seminarLogData || !seminarLogData.tempId) {
+                        alert("데이터를 불러오는 데 문제가 발생했습니다.");
+                        return;
                     }
-                });
+                    const updateModal = bootstrap.Modal.getInstance(document.getElementById("updateLogModal"));
+                    if (updateModal) updateModal.hide();
+                    const confirmResult = confirm("이 수정 요청을 승인하시겠습니까?");
+                    if (!confirmResult) return;
+                    console.log(seminarLogData.tempId);
+                    fetch(`/api/admin/seminar/approveUpdate?tempId=${seminarLogData.tempId}`, {
+                        method: "POST",
+                        credentials: "include"
+                    })
+                    .then(res => res.json())
+                    .then(json => {
+                        if (json.result === "success") {
+                            alert("수정 요청이 승인되었습니다.");
+                            bootstrap.Modal.getInstance(document.getElementById("updateLogModal")).hide();
+                            location.reload() // 리스트 다시 불러오기
+                        } else {
+                            alert("승인 처리에 실패했습니다.");
+                        }
+                    });
             }
+            
             //반려 버튼 클릭시
             function failButton() {
                 if (!seminarLogData || !seminarLogData.tempId) {
@@ -445,16 +530,15 @@
                         if (json.result === "success") {
                             alert("반려 처리 완료");
 
-                            // ✅ update 모달도 닫기
+                            // update 모달도 닫기
                             const updateModalEl = document.getElementById("updateLogModal");
                             const updateModal = bootstrap.Modal.getOrCreateInstance(updateModalEl);
                             updateModal.hide();
 
-                            // ✅ reject 모달 닫기
+                            // reject 모달 닫기
                             const rejectModal = bootstrap.Modal.getInstance(document.getElementById("rejectReasonModal"));
                             rejectModal.hide();
-
-                            renderUpdateApproval();
+                            location.reload()
                         } else {
                             alert("반려 처리 실패");
                         }
@@ -566,6 +650,7 @@
         });
             document.addEventListener("DOMContentLoaded", ()=>{
                 renderUpdateApproval();
+                renderDeleteApproval();
             })
         </script>
 </body>

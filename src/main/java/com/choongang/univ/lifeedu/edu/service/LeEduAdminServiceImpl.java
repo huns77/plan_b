@@ -1,6 +1,7 @@
 package com.choongang.univ.lifeedu.edu.service;
 
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -142,5 +143,61 @@ public class LeEduAdminServiceImpl {
 
     public List<LeLectureEvaluationQuestionDto> getLectureEvaluationQuestionList(int lectureId) {
         return leEduAdminSqlMapper.getLectureEvaluationQuestionList(lectureId);
+    }
+
+    public LeLectureDto getLectureById(int id) {
+        return leEduAdminSqlMapper.getLectureById(id);
+    }
+
+    public void updateLecture(LeLectureDto leLectureDto) {
+        leEduAdminSqlMapper.updateLecture(leLectureDto);
+    }
+
+    public void deleteLecture(int id) {
+        leEduAdminSqlMapper.deleteLecture(id);
+    }
+
+    public LeLectureSectionDto getLectureSectionById(int id) {
+        return leEduAdminSqlMapper.getLectureSectionById(id);
+    }
+
+    public void updateLectureSection(LeLectureSectionDto leLectureSectionDto) {
+        leEduAdminSqlMapper.updateLectureSection(leLectureSectionDto);
+    }
+
+    public void deleteLectureSection(int id) {
+        leEduAdminSqlMapper.deleteLectureSection(id);
+    }
+
+    public LeLectureTimeDto getLectureTimeById(int id) {
+        return leEduAdminSqlMapper.getLectureTimeById(id);
+    }
+
+    public void updateLectureTime(LeLectureTimeDto leLectureTimeDto) {
+        leEduAdminSqlMapper.updateLectureTime(leLectureTimeDto);
+    }
+
+    public void deleteLectureTime(int id) {
+        leEduAdminSqlMapper.deleteLectureTime(id);
+    }
+
+    public List<Map<String, Object>> getUnpaidPayment() {
+        return leEduAdminSqlMapper.getUnpaidPayment();
+    }
+
+    public List<Map<String, Object>> getUnpaidDetailsByStudentId(int studentId) {
+        return leEduAdminSqlMapper.getUnpaidDetailsByStudentId(studentId);
+    }
+
+    public void updatePayment(int paymentId) {
+        leEduAdminSqlMapper.updatePayment(paymentId);
+    }
+
+    public List<Map<String, Object>> getRefundList() {
+        return leEduAdminSqlMapper.getRefundList();
+    }
+
+    public void updateRefund(int refundId) {
+        leEduAdminSqlMapper.updateRefund(refundId);
     }
 }

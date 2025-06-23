@@ -10,6 +10,10 @@
         integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
     <title>barrierFreeStudentPage</title>
 
+    <script th:inline="javascript">
+        let alreadyRegistered = /*[[${defense}]]*/ false;
+    </script>
+
 
     <script>
     document.addEventListener('DOMContentLoaded', function () {
@@ -41,6 +45,12 @@
 
     form.addEventListener('submit', function (e) {
         e.preventDefault(); // 기본 제출 막기
+
+        if (alreadyRegistered) {
+            alert('이미 등록된 상태입니다.');
+            window.location.href = "/barrierFree";
+            return; // 이후 코드 실행 막기
+        }
 
         // 보호자 전화번호 확인
         if (!guardianPhoneInput.value.trim()) {
@@ -124,13 +134,9 @@
         });
     });
 });
-    </script>
-    <div th:if="${disabilityStudentDto != null}">
-        <script>
-            alert('이미 등록된 상태입니다.');
-            window.location.href = "/barrierFree"; // 원하는 메인 페이지 경로로 변경
-        </script>
-    </div>
+</script>
+
+
 
 
     <style>
@@ -205,7 +211,8 @@
         .custom-border-box {
             border: 1px solid #ccc;
             border-radius: 6px;
-            padding: 10px; /* 없으면 너무 딱 붙어서 테두리가 안 보이는 느낌 */
+            padding: 8px; /* 10px에서 조금 줄임 */
+            margin-bottom: 8px; /* 기존보다 작게 */
         }
         
     </style>
@@ -231,116 +238,107 @@
             <!-- Main content -->
             
             <div class="col mt-4 ms-4 me-4">
-                <div class="row">
-                    <div class="col-2"></div>
-                    <div class="col">
-                        <form id="disabilityForm" action="/barrierFree/register/registerDisabilityProcess" method="post" enctype="multipart/form-data">
-                            <input type="hidden" name="findStdId" th:value="${studentLoginInfo.id}" />
-                            <div class="row">
-                                <div class="col text-center fs-2 fw-bold">
-                                    장애학생 등록 신청
-                                </div>
-                            </div>
-                            <div class="row mt-4">
-                                <div class="col-3 fw-bold">
-                                    학생 이름
-                                </div>
-                                <div class="col fs-6">
-                                    <span th:text="${studentLoginInfo.name}"></span>
-                                </div>
-                            </div>
-                            <div class="row mt-3">
-                                <div class="col-3 fw-bold">
-                                    학번
-                                </div>
-                                <div class="col d-flex align-items-end">
-                                    <span th:text="${studentLoginInfo.studentNo}"></span>
-                                </div>
-                            </div>
-                            <div class="row mt-3">
-                                <div class="col-3 fw-bold">
-                                    전화번호
-                                </div>
-                                <div class="col d-flex align-items-end">
-                                    <span th:text="${studentLoginInfo.phone}"></span>
-                                </div>
-                            </div>
-                            <div class="row mt-3">
-                                <div class="col-3 fw-bold">
-                                    보호자 전화번호
-                                </div>
-                                <div class="col d-flex align-items-end">
-                                    <input type="text" id="guardianPhone" placeholder="XXX-XXXX-XXXX" pattern="\d{3}-\d{4}-\d{4}" name="parPhone" required>
-                                </div>
-                            </div>
-                            <div class="row mt-4">
-                                <div class="col-auto fw-bold">
-                                    장애 등록
-                                </div>
-                            </div>
-                            <div class="row mt-2">
-                                <div class="col text-danger">
-                                    * 허위사실 등록 시 관리자 권한으로 등록이 취소됩니다.
-                                </div>
-                            </div>
-                            <div class="row">
-                                <div class="col text-danger">
-                                    * 등록 시 정보 수정이 어려우니 등록 전 한번 더 확인해주세요.
-                                </div>
-                            </div>
-                            <div id="container">
-                                <div class="custom-border-box mt-2 disability-row">
-                                    <div class="row mt-1">
-                                    <div class="col-1 text-center">
-                                        <input type="checkbox" name="selected" value="true">
-                                    </div>
-                                    <div class="col-auto">장애 유형</div>
-                                    <div class="col-auto">
-                                        <select class="form-select form-select-sm" name="disabilities[0].typeId" required>
-                                        <option value="" disabled selected>선택</option>
-                                        <option value="1">시각</option>
-                                        <option value="2">청각</option>
-                                        <option value="3">지체</option>
-                                        <option value="4">정신</option>
-                                        <option value="5">지적</option>
-                                        <option value="6">언어</option>
-                                        </select>
-                                    </div>
-                                    <div class="col-auto">장애 정도</div>
-                                    <div class="col-auto">
-                                        <select class="form-select form-select-sm" name="disabilities[0].levelId" required>
-                                        <option value="" disabled selected>선택</option>
-                                        <option value="1">경증</option>
-                                        <option value="2">중증</option>
-                                        </select>
-                                    </div>
-                                    <div class="col text-center">
-                                        <button type="button" class="btn btn-secondary btn-sm add-btn">추가 입력</button>
-                                    </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="row mt-4">
-                                <div class="col-auto fw-bold">
-                                    장애인 증명서(pdf)
-                                </div>
-                                <div class="col">
-                                    <input type="file" id="documentUpload" name="file" accept="application/pdf">
-                                </div>
-                            </div>
-                            <div class="row mt-2">
-                                <div class="col text-end">
-                                    <button type="submit" class="btn btn-secondary">등록하기</button>
-                                </div>
-                            </div>
-                        </form>
-                        <div class="row mt-5"></div>
+            <div class="row mb-5">
+                <div class="col" style="max-width: 900px; margin-left: 2rem;">
+                <div class="card shadow rounded-4 border-0" style="background-color: #fefefe; padding: 1.5rem 2rem;">
+                    <div class="card-body p-4">
+                    <h2 class="text-center fw-bold mb-4">장애학생 등록 신청</h2>
+                    
+                    <div class="alert alert-light border mb-4 small" style="line-height: 1.6;">
+                        <div class="text-danger">* 허위 사실 등록 시, 관리자 권한으로 등록이 <strong>취소</strong>될 수 있습니다.</div>
+                        <div class="text-danger">* 등록 후 정보 수정이 어렵습니다. 등록 전 내용을 다시 확인해주세요.</div>
                     </div>
-                    <div class="col-2"></div>
+
+                    <form id="disabilityForm" action="/barrierFree/register/registerDisabilityProcess" method="post" enctype="multipart/form-data">
+                        <input type="hidden" name="findStdId" th:value="${studentLoginInfo.id}" />
+
+                        <!-- 기본 정보 -->
+                        <div class="mb-3 row">
+                        <div class="col-sm-4 col-form-label fw-bold">이름</div>
+                        <div class="col-sm-8">
+                            <span class="form-control bg-light" th:text="${studentLoginInfo.name}"></span>
+                        </div>
+                        </div>
+
+                        <div class="mb-3 row">
+                        <div class="col-sm-4 col-form-label fw-bold">학번</div>
+                        <div class="col-sm-8">
+                            <span class="form-control bg-light" th:text="${studentLoginInfo.studentNo}"></span>
+                        </div>
+                        </div>
+
+                        <div class="mb-3 row">
+                        <div class="col-sm-4 col-form-label fw-bold">전화번호</div>
+                        <div class="col-sm-8">
+                            <span class="form-control bg-light" th:text="${studentLoginInfo.phone}"></span>
+                        </div>
+                        </div>
+
+                        <!-- 보호자 전화번호 입력 -->
+                        <div class="mb-4 row">
+                        <label for="guardianPhone" class="col-sm-4 col-form-label fw-bold">
+                            보호자 전화번호
+                            <small class="text-muted ms-1">(필수 입력)</small>
+                        </label>
+                        <div class="col-sm-8">
+                            <input type="text" id="guardianPhone" name="parPhone" placeholder="XXX-XXXX-XXXX" pattern="\d{3}-\d{4}-\d{4}" class="form-control" required>
+                        </div>
+                        </div>
+
+                        <!-- 장애 정보 -->
+                        <div id="container">
+                        <div class="custom-border-box p-3 mb-3 border rounded disability-row">
+                            <div class="row align-items-center mb-1">
+                            <div class="col-auto">
+                                <input type="checkbox" name="selected" value="true">
+                            </div>
+                            <div class="col-auto fw-semibold">장애 유형</div>
+                            <div class="col-md-3">
+                                <select class="form-select form-select-sm" name="disabilities[0].typeId" required>
+                                <option value="" disabled selected>선택</option>
+                                <option value="1">시각</option>
+                                <option value="2">청각</option>
+                                <option value="3">지체</option>
+                                <option value="4">정신</option>
+                                <option value="5">지적</option>
+                                <option value="6">언어</option>
+                                </select>
+                            </div>
+                            <div class="col-auto fw-semibold">장애 정도</div>
+                            <div class="col-md-3">
+                                <select class="form-select form-select-sm" name="disabilities[0].levelId" required>
+                                <option value="" disabled selected>선택</option>
+                                <option value="1">경증</option>
+                                <option value="2">중증</option>
+                                </select>
+                            </div>
+                            <div class="col text-end">
+                                <button type="button" class="btn btn-outline-secondary btn-sm add-btn">+ 추가 입력</button>
+                            </div>
+                            </div>
+                        </div>
+                        </div>
+
+                        <!-- 장애인 증명서 -->
+                        <div class="mb-4">
+                        <label for="documentUpload" class="form-label fw-bold">
+                            장애인 증명서 (PDF)
+                        </label>
+                        <input type="file" class="form-control" id="documentUpload" name="file" accept="application/pdf" required>
+                        </div>
+
+                        <!-- 제출 -->
+                        <div class="text-end">
+                        <button type="submit" class="btn btn-outline-primary px-4">등록하기</button>
+                        </div>
+                    </form>
+
+                    </div>
+                </div>
                 </div>
             </div>
-        </div>
+            </div>
+        <!-- 메인 컨텐츠 -->
 
         <!-- Footer -->
         <div class="row gx-0">

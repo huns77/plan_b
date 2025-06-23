@@ -187,4 +187,138 @@
         WHERE lecture_evaluation_question_id = #{id}
     </delete>
 
+    <!-- 강의 선택 -->
+    <select id="getLectureById" resultType="com.choongang.univ.lifeedu.edu.dto.LeLectureDto">
+        SELECT * FROM le_lecture
+        WHERE id = #{id}
+    </select>
+
+    <!-- 1. 강의 수정 -->
+    <update id="updateLecture" parameterType="com.choongang.univ.lifeedu.edu.dto.LeLectureDto">
+        UPDATE le_lecture
+        SET title = #{title},
+            lecturer_id = #{lecturerId},
+            tuition_fee = #{tuitionFee},
+            attendence_ratio = #{attendenceRatio},
+            assignment_ratio = #{assignmentRatio},
+            exam_ratio = #{examRatio},
+            syllabus_address = #{syllabusAddress}
+        WHERE id = #{id}
+    </update>
+
+    <!-- 2. 강의 삭제 -->
+    <delete id="deleteLecture" parameterType="int">
+        DELETE FROM le_lecture WHERE id = #{id}
+    </delete>
+
+    <!-- 분반 선택 -->
+    <select id="getLectureSectionById" resultType="com.choongang.univ.lifeedu.edu.dto.LeLectureSectionDto">
+        SELECT * FROM le_lecture_section
+        WHERE id = #{id}
+    </select>
+
+    <!-- 3. 분반 수정 -->
+    <update id="updateLectureSection" parameterType="com.choongang.univ.lifeedu.edu.dto.LeLectureSectionDto">
+        UPDATE le_lecture_section
+        SET lecture_id = #{lectureId},
+            classification = #{classification},
+            max_enrollment = #{maxEnrollment},
+            start_date = #{startDate},
+            end_date = #{endDate},
+            total_session = #{totalSession}
+        WHERE id = #{id}
+    </update>
+
+    <!-- 4. 분반 삭제 -->
+    <delete id="deleteLectureSection" parameterType="int">
+        DELETE FROM le_lecture_section WHERE id = #{id}
+    </delete>
+
+    <!-- 시간 선택 -->
+    <select id="getLectureTimeById" resultType="com.choongang.univ.lifeedu.edu.dto.LeLectureTimeDto">
+        SELECT * FROM le_lecture_time
+        WHERE id = #{id}
+    </select>
+
+    <!-- 5. 시간 수정 -->
+    <update id="updateLectureTime" parameterType="com.choongang.univ.lifeedu.edu.dto.LeLectureTimeDto">
+        UPDATE le_lecture_time
+        SET lecture_section_id = #{lectureSectionId},
+            day_of_week = #{dayOfWeek},
+            start_time = #{startTime},
+            end_time = #{endTime},
+            classroom_id = #{classroomId}
+        WHERE id = #{id}
+    </update>
+
+    <!-- 6. 시간 삭제 -->
+    <delete id="deleteLectureTime" parameterType="int">
+        DELETE FROM le_lecture_time WHERE id = #{id}
+    </delete>
+
+    <!-- payment -->
+    <select id="getUnpaidPayment" resultType="Map">
+        SELECT 
+            ls.id AS student_id,
+            ls.name AS student_name,
+            SUM(ll.tuition_fee) AS total_unpaid
+        FROM le_payment lp
+        JOIN le_enrollment le ON lp.enrollment_id = le.id
+        JOIN le_student ls ON le.student_id = ls.id
+        JOIN le_lecture_section lls ON le.lecture_section_id = lls.id
+        JOIN le_lecture ll ON lls.lecture_id = ll.id
+        WHERE lp.status = 'UNPAID'
+        GROUP BY ls.id, ls.name
+    </select>
+
+    <select id="getUnpaidDetailsByStudentId" parameterType="int" resultType="Map">
+        SELECT 
+            lp.id AS payment_id,
+            ll.title AS lecture_title,
+            lls.classification AS section_name,
+            lp.status,
+            ll.tuition_fee,
+            lp.created_at
+        FROM le_payment lp
+        JOIN le_enrollment le ON lp.enrollment_id = le.id
+        JOIN le_lecture_section lls ON le.lecture_section_id = lls.id
+        JOIN le_lecture ll ON lls.lecture_id = ll.id
+        WHERE lp.status = 'UNPAID'
+        AND le.student_id = #{studentId}
+    </select>
+
+    <update id="updatePayment" parameterType="int">
+        UPDATE le_payment
+        SET status = 'PAID',
+            paid_at = NOW()
+        WHERE id = #{paymentId}
+    </update>
+
+    <select id="getRefundList" resultType="Map">
+        <![CDATA[
+            SELECT 
+                ls.name AS student_name,
+                lr.*,
+                ll.title AS lecture_title,
+                lls.classification AS section_name,
+                lls.start_date,
+                ll.tuition_fee,
+                lp.paid_at
+            FROM le_refund lr
+            JOIN le_payment lp ON lr.payment_id = lp.id
+            JOIN le_enrollment le ON lp.enrollment_id = le.id
+            JOIN le_student ls ON le.student_id = ls.id
+            JOIN le_lecture_section lls ON le.lecture_section_id = lls.id
+            JOIN le_lecture ll ON lls.lecture_id = ll.id
+            WHERE lls.end_date > NOW() AND lr.status = 'REQUESTED'
+        ]]>
+    </select>
+
+    <update id="updateRefund" parameterType="int">
+        UPDATE le_refund
+        SET status = 'APPROVED',
+            processed_at = NOW()
+        WHERE id = #{refundId}
+    </update>
+
 </mapper>

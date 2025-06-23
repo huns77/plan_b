@@ -11,9 +11,11 @@ public class HospPtDto {
 //    private int regId;
     private boolean isEnter;
     private boolean isEr;
+    private boolean isCancel;
     private int docId;
-    private LocalDateTime createdAt;
     private int stdId;
     private double temp;
     private String comment;
+
+    private LocalDateTime createdAt;
 }

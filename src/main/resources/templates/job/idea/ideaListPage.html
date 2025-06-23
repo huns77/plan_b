@@ -37,14 +37,14 @@
               <div class="container py-5">
                 <nav class="navbar navbar-expand-lg navbar-light bg-light mb-4">
                   <div class="container-fluid">
-                    <a class="navbar-brand" href="#">캠퍼스랩</a>
+                    <a class="navbar-brand" href="/job/idea/ideaMainPage">캠퍼스랩</a>
                     <div class="collapse navbar-collapse">
                       <ul class="navbar-nav me-auto mb-2 mb-lg-0">
                         <li class="nav-item">
                           <a class="nav-link" href="/job/idea/ideaListPage">아이디어 목록</a>
                         </li>
                         <li class="nav-item">
-                          <a class="nav-link" href="/job/idea/itemInsertPage">아이디어 등록</a>
+                          <a class="nav-link" href="/job/idea/ideaInsertPage">아이디어 등록</a>
                         </li>
                       </ul>
                     </div>
@@ -53,29 +53,49 @@
               
                 <h2 class="mb-4">아이디어 목록</h2>
             
-                <div class="row row-cols-1 row-cols-md-2 g-4">
+                <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
                   <div class="col" th:each="idea : ${ideaList}">
-                    <div class="card h-100">
+                    <div class="card h-100 shadow-sm rounded-4">
+                      <!-- 대표 이미지 -->
+                      <a th:href="@{|/job/idea/ideaDetailPage?ideaId=${idea.ideaId}|}">
+                        <img th:src="@{${idea.mainImageUrl}}" class="card-img-top rounded-top" alt="대표 이미지"
+                             style="height: 180px; object-fit: cover;">
+                      </a>
                       <div class="card-body">
                         <!-- 상세페이지 링크 연결 -->
                         <a th:href="@{|/job/idea/ideaDetailPage?ideaId=${idea.ideaId}|}" class="text-decoration-none">
+                          <!-- <img th:src="@{${idea.mainImageUrl}}" class="card-img-top" alt="대표 이미지"> -->
                           <h5 class="card-title" th:text="${idea.title}">아이디어 제목</h5>
                         </a>
-                        <p class="card-text" th:text="${idea.ideaPurpose}">창업 동기</p>
-                        <p class="card-text">
-                          <strong>카테고리:</strong> <span th:text="${idea.categoryCode}">카테고리</span><br>
-                          <strong>모집 기간:</strong> <span th:text="${idea.startDate}"></span> ~ <span th:text="${idea.endDate}"></span>
-                          <strong>조회수:</strong> <span th:text="${idea.viewCount}"></span>
-                        </p>
-                      </div>
+                        
+          <!-- 창업 동기 -->
+          <p class="card-text text-muted mb-3" th:text="${idea.ideaPurpose}">창업 동기</p>
+
+          <!-- 카테고리, 기간, D-Day -->
+            <div class="d-flex flex-wrap justify-content-between align-items-center">
+              <span class="badge bg-success me-1" th:text="${idea.categoryCode}">카테고리</span>
+              <span class="badge bg-danger">D-
+                <span th:text="${idea.dDay}">3</span>
+              </span>
+            </div>
+
+            <!-- 기간 + 조회수 -->
+            <div class="mt-2" style="font-size: 0.9rem;">
+              <strong>모집 기간:</strong> 
+              <span th:text="${idea.startDate}">시작일</span> ~ 
+              <span th:text="${idea.endDate}">마감일</span><br>
+              <strong>조회수:</strong> <span th:text="${idea.viewCount}">0</span>
                     </div>
                   </div>
                 </div>
-            
-                <div class="mt-4">
-                  <a href="/job/idea/itemInsertPage" class="btn btn-primary">✍️ 아이디어 등록하기</a>
-                </div>
               </div>
+            </div>
+            
+                  <!-- 등록 버튼 -->
+              <div class="mt-5 text-end">
+                <a href="/job/idea/ideaInsertPage" class="btn btn-primary btn-lg rounded-pill">✍️ 아이디어 등록하기</a>
+              </div>
+            </div>
           </div>
       </div>
   </div>

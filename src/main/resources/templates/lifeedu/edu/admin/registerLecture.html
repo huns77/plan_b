@@ -8,6 +8,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet" />
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <link rel="stylesheet" th:href="@{/lifeedu/edu/css/adminCss.css}" />
 
     <title>lifeEduAdminPage</title>
 
@@ -25,20 +26,31 @@
 
 </head>
 <body>
+    <script>
+        let isEditMode = false;
+        let editingLectureId = null;
+        let lectureRegisterModal;
+        let existingSectionIds = [];
+        let existingTimeIds = {};
+    </script>
+
 
     <div class="container-fluid d-flex flex-column min-vh-100" style="width: 1440px; margin: 0 auto;">
 
+        <div class="admin-topbar" th:replace="~{lifeedu/edu/admin/adminTopbar::adminTopbar}"></div>
+            
+
         <div class="row gx-0 flex-grow-1" style="min-height: 0; flex-grow: 1; display: flex; overflow: hidden;">
             <!-- Leftbar (sidebar) -->
-            <div class="col-md-2 col-lg-2" style="height: 100%; border-right: 1px solid #bebebe;">
-                <div th:replace="~{lifeedu/edu/admin/adminLeftbar::adminLeftbar}"></div>
+            <div class="col-md-2 col-lg-2 d-flex flex-column p-0">
+                <div class="admin-leftbar w-100 h-100" th:replace="~{lifeedu/edu/admin/adminLeftbar::adminLeftbar}"></div>
             </div>
 
             <div class="col-md-10 col-lg-10">
 
                 <!-- 검색 및 등록 버튼 -->
                 <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h4>강의 목록</h4>
+                    <h3>강의 목록</h3>
                     <div class="d-flex align-items-center mb-3">
                         <input type="text" id="lectureSearchInput" class="form-control" style="width: 200px; height: 38px;" placeholder="강의명/강사명 검색" />
                         <button class="btn btn-outline-dark ms-2" id="btnOpenLectureRegister" style="height: 38px;">
@@ -54,6 +66,7 @@
                             <th>강의명</th>
                             <th>강사명</th>
                             <th>등록일</th>
+                            <th>관리</th>
                         </tr>
                     </thead>
                     <tbody></tbody>
@@ -70,7 +83,7 @@
                     <table class="table table-bordered" id="sectionTable">
                         <thead class="table-light">
                             <tr>
-                                <th>ID</th>
+                                <th>분반명</th>
                                 <th>최대 수강 인원</th>
                                 <th>시작일</th>
                                 <th>종료일</th>
@@ -108,6 +121,8 @@
                 </div>
                 <div class="modal-body">
                     <form id="lectureRegisterForm">
+                        <input type="hidden" id="lectureId" name="id" />
+
                         <!-- 강의 정보 -->
                         <div class="mb-3 row">
                             <label class="col-sm-2 col-form-label">강의명</label>
@@ -128,19 +143,35 @@
                             <div class="col-sm-4">
                                 <input type="number" min="0" class="form-control" name="tuitionFee" required />
                             </div>
-                            <label class="col-sm-2 col-form-label">출석 비율(%)</label>
-                            <div class="col-sm-4">
-                                <input type="number" min="0" max="100" class="form-control" name="attendenceRatio" required />
-                            </div>
                         </div>
                         <div class="mb-3 row">
-                            <label class="col-sm-2 col-form-label">과제 비율(%)</label>
-                            <div class="col-sm-4">
-                                <input type="number" min="0" max="100" class="form-control" name="assignmentRatio" required />
-                            </div>
-                            <label class="col-sm-2 col-form-label">시험 비율(%)</label>
-                            <div class="col-sm-4">
-                                <input type="number" min="0" max="100" class="form-control" name="examRatio" required />
+                            <div class="mb-3 row align-items-center">
+                                <label class="col-sm-2 col-form-label">평가 비율(%)</label>
+                                <div class="col-sm-10">
+                                    <div class="row g-2">
+                                        <div class="col-md-4">
+                                            <div class="input-group">
+                                                <span class="input-group-text">출석</span>
+                                                <input type="number" min="0" max="100" name="attendenceRatio" class="form-control" required>
+                                                <span class="input-group-text">%</span>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="input-group">
+                                                <span class="input-group-text">과제</span>
+                                                <input type="number" min="0" max="100" name="assignmentRatio" class="form-control" required>
+                                                <span class="input-group-text">%</span>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="input-group">
+                                                <span class="input-group-text">시험</span>
+                                                <input type="number" min="0" max="100" name="examRatio" class="form-control" required>
+                                                <span class="input-group-text">%</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
 
@@ -150,7 +181,7 @@
                         <button type="button" class="btn btn-secondary mb-3" id="btnAddSection"><i class="bi bi-plus-circle"></i> 분반 추가</button>
 
                         <div class="text-end">
-                            <button type="submit" class="btn btn-primary">등록하기</button>
+                            <button id="lectureSubmitBtn"  type="submit" class="btn btn-primary">등록하기</button>
                         </div>
                     </form>
                 </div>
@@ -231,6 +262,10 @@
                             <td>${lec.title}</td>
                             <td>${lecturerName}</td>
                             <td>${created}</td>
+                            <td>
+                                <button class="btn btn-sm btn-outline-primary btnEditLecture" data-id="${lec.id}"><i class="bi bi-pencil"></i></button>
+                                <button class="btn btn-sm btn-outline-danger btnDeleteLecture" data-id="${lec.id}"><i class="bi bi-trash"></i></button>
+                            </td>
                         </tr>`);
                         lectureTableBody.append(row);
                     });
@@ -274,7 +309,7 @@
                             data.forEach(sec => {
                                 const row = $(`
                                     <tr class="pointer" data-id="${sec.id}">
-                                        <td>${sec.id}</td>
+                                        <td>${sec.classification}</td>
                                         <td>${sec.maxEnrollment}</td>
                                         <td>${sec.startDate}</td>
                                         <td>${sec.endDate}</td>
@@ -300,10 +335,21 @@
                                 return;
                             }
 
+                            const dayMap = {
+                                'MON': '월',
+                                'TUE': '화',
+                                'WED': '수',
+                                'THU': '목',
+                                'FRI': '금',
+                                'SAT': '토',
+                                'SUN': '일'
+                            };
+
                             data.forEach(time => {
+                                const koreanDay = dayMap[time.dayOfWeek] || time.dayOfWeek;
                                 const row = $(`
                                     <tr>
-                                        <td>${time.dayOfWeek}</td>
+                                        <td>${koreanDay}</td>
                                         <td>${time.startTime}</td>
                                         <td>${time.endTime}</td>
                                         <td>${time.classroomId}</td>
@@ -343,10 +389,17 @@
                     $('#lectureRegisterForm')[0].reset();  // form 초기화
                 }
 
-                // 강의 등록 모달 열기
-                $('#btnOpenLectureRegister').on('click', function() {
-                    resetLectureRegisterForm();
-                    lectureRegisterModal.show();
+                $(document).ready(function () {
+                    const modalEl = document.getElementById('lectureRegisterModal');
+                    lectureRegisterModal = new bootstrap.Modal(modalEl);
+
+                    $('#btnOpenLectureRegister').on('click', function () {
+                        isEditMode = false;
+                        editingLectureId = null;
+                        $('#lectureSubmitBtn').text('등록하기');
+                        resetLectureRegisterForm();
+                        lectureRegisterModal.show();
+                    });
                 });
 
                 function createSectionInput(index) {
@@ -402,13 +455,13 @@
                             <label class="form-label">요일</label>
                             <select name="sections[${sectionIndex}].times[${timeIndex}].dayOfWeek" class="form-select" required>
                                 <option value="">선택</option>
-                                <option value="월">월</option>
-                                <option value="화">화</option>
-                                <option value="수">수</option>
-                                <option value="목">목</option>
-                                <option value="금">금</option>
-                                <option value="토">토</option>
-                                <option value="일">일</option>
+                                <option value="MON">월</option>
+                                <option value="TUE">화</option>
+                                <option value="WED">수</option>
+                                <option value="THU">목</option>
+                                <option value="FRI">금</option>
+                                <option value="SAT">토</option>
+                                <option value="SUN">일</option>
                             </select>
                         </div>
                         <div class="col-md-3">
@@ -421,7 +474,7 @@
                         </div>
                         <div class="col-md-3">
                             <label class="form-label">강의실</label>
-                            <input type="text" name="sections[${sectionIndex}].times[${timeIndex}].room" class="form-control" required />
+                            <input type="text" name="sections[${sectionIndex}].times[${timeIndex}].classroomId" class="form-control" required />
                         </div>
                         <div class="col-md-1 d-flex align-items-end">
                             <button type="button" class="btn btn-danger btn-sm btnRemoveTime" title="삭제">
@@ -501,7 +554,6 @@
                     e.preventDefault();
                     const form = $(this);
 
-                    // 1) 강의 정보 JSON 생성
                     const lectureData = {
                         title: form.find('[name=title]').val() || form.find('#lectureTitle').val(),
                         lecturerId: form.find('[name=lecturerId]').val() || form.find('#lecturerSelect').val(),
@@ -511,106 +563,285 @@
                         examRatio: form.find('[name=examRatio]').val()
                     };
 
-                    // 비율 합 체크
-                    const totalRatio = 
-                        Number(lectureData.attendenceRatio) + 
-                        Number(lectureData.assignmentRatio) + 
-                        Number(lectureData.examRatio);
-                    if(totalRatio !== 100) {
+                    const totalRatio = Number(lectureData.attendenceRatio) + Number(lectureData.assignmentRatio) + Number(lectureData.examRatio);
+                    if (totalRatio !== 100) {
                         alert('출석, 과제, 시험 비율의 합은 100이어야 합니다.');
                         return;
                     }
 
-                    // 2) 강의 등록 후 ID 받아 분반 & 시간 등록 순서로 진행
+                    const method = isEditMode ? 'PUT' : 'POST';
+                    const url = isEditMode 
+                        ? '/api/exRelation/lifeEduStudent/admin/updateLecture' 
+                        : '/api/exRelation/lifeEduStudent/admin/registerLectureProcess';
+
+                    if (isEditMode) lectureData.id = editingLectureId;
+
                     $.ajax({
-                        url: '/api/exRelation/lifeEduStudent/admin/registerLectureProcess',
-                        method: 'POST',
+                        url,
+                        method,
                         contentType: 'application/json',
                         data: JSON.stringify(lectureData),
                         success: function(savedLecture) {
-                            // savedLecture에 id가 있다고 가정
-                            const lectureId = savedLecture.id;
-                            const sections = [];
+                            const lectureId = isEditMode ? editingLectureId : savedLecture.id;
 
-                            // 분반 데이터 준비
+                            const sections = [];
+                            const currentSectionIds = [];
+                            const currentTimeIds = {};
+
                             $('#sectionsWrapper .section-block').each(function(i, elem) {
                                 const $elem = $(elem);
-                                sections.push({
-                                    lectureId: lectureId,
+                                const section = {
+                                    lectureId,
                                     classification: $elem.find(`[name="sections[${i}].classification"]`).val(),
                                     maxEnrollment: $elem.find(`[name="sections[${i}].maxEnrollment"]`).val(),
                                     startDate: $elem.find(`[name="sections[${i}].startDate"]`).val(),
                                     endDate: $elem.find(`[name="sections[${i}].endDate"]`).val(),
                                     totalSession: $elem.find(`[name="sections[${i}].totalSession"]`).val(),
                                     times: []
+                                };
+                                const sectionId = $elem.data('section-id');
+                                if (sectionId) {
+                                    section.id = sectionId;
+                                    currentSectionIds.push(sectionId);
+                                }
+                                sections.push(section);
+
+                                const times = [];
+                                currentTimeIds[sectionId] = [];
+
+                                $elem.find('.time-block').each(function(j, tElem) {
+                                    const $t = $(tElem);
+                                    const time = {
+                                        lectureSectionId: sectionId,
+                                        dayOfWeek: $t.find(`[name="sections[${i}].times[${j}].dayOfWeek"]`).val(),
+                                        startTime: $t.find(`[name="sections[${i}].times[${j}].startTime"]`).val(),
+                                        endTime: $t.find(`[name="sections[${i}].times[${j}].endTime"]`).val(),
+                                        classroomId: $t.find(`[name="sections[${i}].times[${j}].classroomId"]`).val()
+                                    };
+                                    const timeId = $t.data('time-id');
+                                    if (timeId) {
+                                        time.id = timeId;
+                                        currentTimeIds[sectionId].push(timeId);
+                                    }
+                                    times.push(time);
+                                });
+
+                                section.times = times;
+                            });
+
+                            // 삭제할 분반 처리
+                            const sectionsToDelete = existingSectionIds.filter(id => !currentSectionIds.includes(id));
+                            sectionsToDelete.forEach(sectionId => {
+                                $.ajax({
+                                    url: `/api/exRelation/lifeEduStudent/admin/deleteLectureSection?id=${sectionId}`,
+                                    method: 'DELETE',
+                                    success: () => console.log(`분반 ${sectionId} 삭제 완료`),
+                                    error: err => alert(`분반 삭제 실패: ${err.responseText}`)
                                 });
                             });
 
-                            // 분반 하나씩 등록 + 시간 등록 함수
-                            function registerSectionAndTimes(index) {
-                                if(index >= sections.length) {
-                                    alert('강의 등록 성공');
-                                    lectureRegisterModal.hide();
-                                    loadLectures();
-                                    return;
-                                }
-                                const section = sections[index];
-                                $.ajax({
-                                    url: '/api/exRelation/lifeEduStudent/admin/registerLectureSectionProcess',
-                                    method: 'POST',
-                                    contentType: 'application/json',
-                                    data: JSON.stringify(section),
-                                    success: function(savedSection) {
-                                        const sectionId = savedSection.id;
-
-                                        // 시간 데이터 준비
-                                        const $sectionElem = $('#sectionsWrapper .section-block').eq(index);
-                                        const times = [];
-                                        $sectionElem.find('.time-block').each(function(j, tElem){
-                                            const $t = $(tElem);
-                                            times.push({
-                                                lectureSectionId: sectionId,
-                                                dayOfWeek: $t.find(`[name="sections[${index}].times[${j}].dayOfWeek"]`).val(),
-                                                startTime: $t.find(`[name="sections[${index}].times[${j}].startTime"]`).val(),
-                                                endTime: $t.find(`[name="sections[${index}].times[${j}].endTime"]`).val(),
-                                                classroomId: $t.find(`[name="sections[${index}].times[${j}].room"]`).val()
-                                            });
-                                        });
-
-                                        // 시간들을 순차 등록
-                                        function registerTimeList(timeIndex) {
-                                            if(timeIndex >= times.length) {
-                                                // 다음 분반 등록
-                                                registerSectionAndTimes(index + 1);
-                                                return;
-                                            }
-                                            $.ajax({
-                                                url: '/api/exRelation/lifeEduStudent/admin/registerLectureTimeProcess',
-                                                method: 'POST',
-                                                contentType: 'application/json',
-                                                data: JSON.stringify(times[timeIndex]),
-                                                success: function() {
-                                                    registerTimeList(timeIndex + 1);
-                                                },
-                                                error: function(err) {
-                                                    alert('시간 등록 실패: ' + err.responseText);
-                                                }
-                                            });
-                                        }
-                                        registerTimeList(0);
-                                    },
-                                    error: function(err) {
-                                        alert('분반 등록 실패: ' + err.responseText);
+                            // 삭제할 시간 처리
+                            const timesToDelete = [];
+                            for (const sectionId in existingTimeIds) {
+                                const currentIds = currentTimeIds[sectionId] || [];
+                                existingTimeIds[sectionId].forEach(timeId => {
+                                    if (!currentIds.includes(timeId)) {
+                                        timesToDelete.push(timeId);
                                     }
                                 });
                             }
-                            registerSectionAndTimes(0);
+
+                            timesToDelete.forEach(timeId => {
+                                $.ajax({
+                                    url: `/api/exRelation/lifeEduStudent/admin/deleteLectureTime?id=${timeId}`,
+                                    method: 'DELETE',
+                                    success: () => console.log(`시간 ${timeId} 삭제 완료`),
+                                    error: err => alert(`시간 삭제 실패: ${err.responseText}`)
+                                });
+                            });
+
+                            // 분반 및 시간 저장
+                            function saveSectionAndTimes(index) {
+                                if (index >= sections.length) {
+                                    alert(isEditMode ? '강의 수정 완료' : '강의 등록 성공');
+                                    lectureRegisterModal.hide();
+                                    isEditMode = false;
+                                    editingLectureId = null;
+                                    loadLectures();
+                                    return;
+                                }
+
+                                const section = sections[index];
+                                const $sectionElem = $('#sectionsWrapper .section-block').eq(index);
+                                const url = section.id
+                                    ? '/api/exRelation/lifeEduStudent/admin/updateLectureSection'
+                                    : '/api/exRelation/lifeEduStudent/admin/registerLectureSectionProcess';
+                                const method = section.id ? 'PUT' : 'POST';
+
+                                $.ajax({
+                                    url,
+                                    method,
+                                    contentType: 'application/json',
+                                    data: JSON.stringify(section),
+                                    success: function(savedSection) {
+                                        const sectionId = section.id || savedSection.id;
+                                        const times = section.times;
+
+                                        function saveTime(index2) {
+                                            if (index2 >= times.length) {
+                                                saveSectionAndTimes(index + 1);
+                                                return;
+                                            }
+
+                                            const t = times[index2];
+                                            t.lectureSectionId = sectionId;
+                                            const url = t.id
+                                                ? '/api/exRelation/lifeEduStudent/admin/updateLectureTime'
+                                                : '/api/exRelation/lifeEduStudent/admin/registerLectureTimeProcess';
+                                            const method = t.id ? 'PUT' : 'POST';
+
+                                            $.ajax({
+                                                url,
+                                                method,
+                                                contentType: 'application/json',
+                                                data: JSON.stringify(t),
+                                                success: function() {
+                                                    saveTime(index2 + 1);
+                                                },
+                                                error: function(err) {
+                                                    alert('시간 처리 실패: ' + err.responseText);
+                                                }
+                                            });
+                                        }
+
+                                        saveTime(0);
+                                    },
+                                    error: function(err) {
+                                        alert('분반 처리 실패: ' + err.responseText);
+                                    }
+                                });
+                            }
+
+                            saveSectionAndTimes(0);
                         },
                         error: function(err) {
-                            alert('강의 등록 실패: ' + err.responseText);
+                            alert('강의 처리 실패: ' + err.responseText);
                         }
                     });
                 });
+
+                // 강의 수정 버튼 클릭 시
+                $('#lectureTable').on('click', '.btnEditLecture', function () {
+                    const lectureId = $(this).data('id');
+                    isEditMode = true;
+                    editingLectureId = lectureId;
+                    $('#lectureSubmitBtn').text('수정하기');
+
+                    // 강의 정보 로딩
+                    $.ajax({
+                        url: `/api/exRelation/lifeEduStudent/admin/getLectureById?id=${lectureId}`,
+                        method: 'GET',
+                        success: function (lecture) {
+                            $('#lectureId').val(lecture.id);
+                            $('#lectureTitle').val(lecture.title);
+                            $('#lecturerSelect').val(lecture.lecturerId);
+                            $('input[name="tuitionFee"]').val(lecture.tuitionFee);
+                            $('input[name="attendenceRatio"]').val(lecture.attendenceRatio);
+                            $('input[name="assignmentRatio"]').val(lecture.assignmentRatio);
+                            $('input[name="examRatio"]').val(lecture.examRatio);
+
+                            // 분반 및 시간 정보 로딩 후 모달 열기
+                            loadSectionsAndTimes(lectureId);
+                        },
+                        error: () => alert('강의 정보 불러오기 실패'),
+                    });
+                });
+
+                function loadSectionsAndTimes(lectureId) {
+                    const sectionsWrapper = $('#sectionsWrapper');
+                    sectionsWrapper.empty();
+
+                    $.ajax({
+                        url: `/api/exRelation/lifeEduStudent/admin/getAllLectureSectionListByLectureId?lectureId=${lectureId}`,
+                        method: 'GET',
+                        success: function (sections) {
+                            existingSectionIds = [];
+                            existingTimeIds = {};
+
+                            let loadedSections = 0;
+
+                            if (sections.length === 0) {
+                                lectureRegisterModal.show();
+                                return;
+                            }
+
+                            sections.forEach((sec, secIdx) => {
+                                existingSectionIds.push(sec.id);
+                                existingTimeIds[sec.id] = [];
+
+                                sectionsWrapper.append(createSectionInput(secIdx));
+                                const block = sectionsWrapper.find('.section-block').last();
+
+                                block.find(`input[name="sections[${secIdx}].classification"]`).val(sec.classification);
+                                block.find(`input[name="sections[${secIdx}].maxEnrollment"]`).val(sec.maxEnrollment);
+                                block.find(`input[name="sections[${secIdx}].totalSession"]`).val(sec.totalSession);
+                                block.find(`input[name="sections[${secIdx}].startDate"]`).val(sec.startDate);
+                                block.find(`input[name="sections[${secIdx}].endDate"]`).val(sec.endDate);
+                                block.attr('data-section-id', sec.id);
+
+                                const timeList = block.find('.time-list');
+                                timeList.empty();
+
+                                $.ajax({
+                                    url: `/api/exRelation/lifeEduStudent/admin/getLectureTimeListBySectionId?sectionId=${sec.id}`,
+                                    method: 'GET',
+                                    success: function (times) {
+                                        times.forEach((time, timeIdx) => {
+                                            existingTimeIds[sec.id].push(time.id);
+
+                                            timeList.append(createTimeInput(secIdx, timeIdx));
+                                            const timeBlock = timeList.find('.time-block').last();
+
+                                            timeBlock.find(`select[name="sections[${secIdx}].times[${timeIdx}].dayOfWeek"]`).val(time.dayOfWeek);
+                                            timeBlock.find(`input[name="sections[${secIdx}].times[${timeIdx}].startTime"]`).val(time.startTime);
+                                            timeBlock.find(`input[name="sections[${secIdx}].times[${timeIdx}].endTime"]`).val(time.endTime);
+                                            timeBlock.find(`input[name="sections[${secIdx}].times[${timeIdx}].classroomId"]`).val(time.classroomId);
+
+                                            timeBlock.data('time-id', time.id);
+                                        });
+
+                                        loadedSections++;
+                                        if (loadedSections === sections.length) {
+                                            lectureRegisterModal.show();
+                                        }
+                                    },
+                                    error: () => alert('시간 정보 불러오기 실패'),
+                                });
+                            });
+                        },
+                        error: () => alert('분반 정보 불러오기 실패'),
+                    });
+                }
+
+
+
+                $('#lectureTable').on('click', '.btnDeleteLecture', function () {
+                    const lectureId = $(this).data('id');
+                    if (confirm('이 강의를 정말 삭제하시겠습니까?')) {
+                        $.ajax({
+                            url: `/api/exRelation/lifeEduStudent/admin/deleteLecture?id=${lectureId}`,
+                            method: 'DELETE',
+                            success: function () {
+                                alert('삭제되었습니다.');
+                                loadLectures(); // 목록 갱신
+                            },
+                            error: function () {
+                                alert('삭제 실패');
+                            }
+                        });
+                    }
+                });
+
 
                 // 초기 데이터 로드
                 loadLecturers().then(() => {

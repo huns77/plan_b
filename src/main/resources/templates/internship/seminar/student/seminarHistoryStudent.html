@@ -123,9 +123,12 @@
             padding-right: 0;
             padding-left: 0;
         }
-
-
-
+        #starRating i.active {
+            color: gold;
+        }
+        textarea {
+        resize: none;
+        }
     </style>
 
     <script>
@@ -156,18 +159,16 @@
 
 <div class="container-fluid flex-grow-1 p-0">
     <!-- 상단바 -->
-    <div class="row gx-0">
-        <div class="col-12">
+
             <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
-        </div>
-    </div>
+
 
     <!-- 본문 영역 + 사이드바 -->
     <main  class="flex-grow-1 wrapper">
         <div class="row gx-0" style="min-height: 100%;">
             <!-- 사이드바 -->
-            <div class="col-2 p-0 d-flex flex-column sideNavi" style="overflow-y: auto; position: sticky; top: 84.24px;">
-                <div th:replace="~{internship/common/studentSideNavi(page='seminarHistoryStudent')}"></div>
+            <div class="col-2 p-0 d-flex flex-column sideNavi">
+                <div th:replace="~{internship/common/studentSideNavi2(page='seminarHistoryStudent')}"></div>
             </div>
 
             <!-- 본문 -->
@@ -175,20 +176,27 @@
             <!-- 여기부터 row잡아서 본문 시작 -->
              <div class="row">
                 <div class="col m-4">
-                    <div class="row">
-                        <div class="col mb-4">
-                            <span style="font-size: xx-large;">세미나 참여이력</span>
-                            <hr>
+                        <div class="row">
+                            <div class="col d-flex mb-2">
+                                <span style=" width: 4px; height: 70%; background-color: #0d6efd; margin-right: 10px; margin-top: 9px;"></span>
+                                 <span style="font-size: xx-large;">세미나 참여이력</span>
+                            </div>
+                                <p class="text-muted mt-3 mb-5" >
+                                    참여한 세미나 내역을 확인하고, 후기를 작성하거나 후기를 조회할 수 있습니다.
+                                </p>
                         </div>
-                    </div>
+                        <div class="alert alert-warning d-flex m-2 justify-content-between align-items-center">
+                            <span>아직 작성하지 않은 후기가 1건 있습니다.</span>
+                            <button class="btn btn-sm btn-primary" onclick="scrollToFirstUnwritten()">지금 작성하기</button>
+                        </div>
                     <div class="row p-0">
                         <div class="col-12">
                             <table class="table text-center align-middle">
                                 <thead style="background-color: #0d6efd;">
                                     <tr>
-                                        <th style="width: 18%;">일자</th>
+                                        <th style="width: 15%;">일자</th>
                                         <th style="width: 10%;">분야</th>
-                                        <th style="width: 17%;">프로그램명</th>
+                                        <th style="width: 20%;">프로그램명</th>
                                         <th style="width: 14%;">상태</th>
                                         <th style="width: 8%;">후기상태</th>
                                         <th style="width: 10%;">후기관리</th>
@@ -239,21 +247,21 @@
                 <div class="mb-3">
                     <label class="form-label">평점</label>
                     <div id="starRating">
-                        <i class="bi bi-star-fill" data-value="1"></i>
-                        <i class="bi bi-star-fill" data-value="2"></i>
-                        <i class="bi bi-star-fill" data-value="3"></i>
-                        <i class="bi bi-star-fill" data-value="4"></i>
-                        <i class="bi bi-star-fill" data-value="5"></i>
+                        <i class="bi bi-star" data-value="1"></i>
+                        <i class="bi bi-star" data-value="2"></i>
+                        <i class="bi bi-star" data-value="3"></i>
+                        <i class="bi bi-star" data-value="4"></i>
+                        <i class="bi bi-star" data-value="5"></i>
                     </div>
                     <input type="hidden" id="reviewScore" name="score">
                 </div>
                 <div class="mb-3">
                     <label for="seminarContent" class="form-label">세미나에 대한 후기 </label>
-                    <textarea class="form-control" id="seminarContent" rows="4" required></textarea>
+                    <textarea class="form-control auto-resize" id="seminarContent" rows="4" required ></textarea>
                 </div>
                 <div class="mb-3">
                     <label for="managerContent" class="form-label">강사에 대한 후기 </label>
-                    <textarea class="form-control" id="managerContent" rows="4" required></textarea>
+                    <textarea class="form-control auto-resize" id="managerContent" rows="4" required></textarea>
                 </div>
                 <button type="submit" class="btn btn-primary w-100">저장</button>
             </form>
@@ -304,21 +312,37 @@
                         for(let i = 0; i < json.seminarHistoryList.length; i++){
                             const seminar = json.seminarHistoryList[i];
                             const tr = document.createElement("tr");
-                            const reviewStatusText = seminar.review_status === "작성완료" ? "작성 완료" : "미작성";
+                            const reviewStatusText = seminar.review_status === "작성완료" ?
+                             `<span class="text-success">작성 완료</span>` :
+                             `<span class="text-danger">미작성</span>`;
+                            let statusBadge;
+                            switch (seminar.status) {
+                            case "참석완료":
+                                statusBadge = `<span class="text-success">참석완료</span>`;
+                                break;
+                            case "출석확인중":
+                                statusBadge = `<span class="text-secondary">출석확인중</span>`;
+                                break;
+                            case "보류":
+                                statusBadge = `<span class="text-warning">보류</span>`;
+                                break;
+                            default:
+                                statusBadge = `<span class="badge bg-secondary">${seminar.status}</span>`;
+                            }
                             const scoreText = seminar.score != null ? seminar.score + "점" : "-";
                             const reviewButton = seminar.review_status === "작성완료"
-                                ? `<button class="btn btn-sm btn-success btn-review-view" 
+                                ? `<button class="btn btn-sm btn-outline-secondary btn-review-view" 
                                 data-score="${seminar.score}" 
                                 data-seminar-content="${seminar.seminar_content}" 
-                                data-manager-content="${seminar.manager_content}">보기</button>`
-                                : `<button class="btn btn-sm btn-outline-primary btn-review-write" data-application-id="${seminar.application_id}">후기 작성</button>`;
+                                data-manager-content="${seminar.manager_content}" style="min-width:100px"><i class="bi bi-eye"></i> 보기</button>`
+                                : `<button class="btn btn-sm btn-outline-primary btn-review-write" data-application-id="${seminar.application_id}"style="min-width:100px">  <i class="bi bi-pencil-square"></i> 후기 작성</button>`;
                             const startDate = formatDateOnly(seminar.start_date);
                             tr.innerHTML = `
                                 <td>${startDate}</td>
                                 <td>${seminar.category_name}</td>
                                 <td>${seminar.title}</td>
-                                <td>${seminar.status}</td>
-                                <td>${reviewStatusText}</td>
+                                <td>${statusBadge}</td>
+                                <td style=>${reviewStatusText}</td>
                                 <td>${reviewButton}</td>
                             `;
                             seminarList.appendChild(tr);
@@ -326,6 +350,12 @@
                     }
 
                         document.addEventListener("click", function (e) {
+                            document.querySelectorAll("textarea.auto-resize").forEach(textarea => {
+                                textarea.addEventListener("input", function () {
+                                    this.style.height = 'auto';
+                                    this.style.height = this.scrollHeight + "px";
+                                });
+                            });
                          // 후기 작성 버튼
                             if (e.target.classList.contains("btn-review-write")) {
                                 const applicationId = e.target.dataset.applicationId;
@@ -342,15 +372,18 @@
                                 // 별점 초기화 + 다시 클릭 가능하게
                                 const stars = document.querySelectorAll("#starRating i");
                                 stars.forEach(s => {
-                                    s.classList.remove("active");
+                                    s.classList.remove("active", "bi-star-fill");
+                                    s.classList.add("bi-star");
                                     s.style.pointerEvents = "auto";
                                 });
 
                                 const modal = new bootstrap.Modal(document.getElementById("reviewModal"));
                                 modal.show();
+                                bindStarClickEvent();
                             }
 
                             if (e.target.classList.contains("btn-review-view")) {
+                                const score = parseInt(e.target.dataset.score);
                                 document.getElementById("seminarApplicationId").value = "";
                                 document.getElementById("reviewScore").value = e.target.dataset.score;
                                 document.getElementById("seminarContent").value = e.target.dataset.seminarContent;
@@ -361,12 +394,18 @@
                                 document.getElementById("managerContent").readOnly = true;
                                 document.querySelector("#reviewForm button[type='submit']").style.display = "none";
 
-                                // ⭐ 별점 UI
+                                // 별점
                                 const stars = document.querySelectorAll("#starRating i");
                                 stars.forEach(s => {
-                                    s.classList.remove("active");
-                                    if (parseInt(s.getAttribute("data-value")) <= parseInt(e.target.dataset.score)) {
-                                        s.classList.add("active");
+                                    const val = parseInt(s.getAttribute("data-value"));
+
+                                    // 클래스 완전 초기화
+                                    s.classList.remove("bi-star", "bi-star-fill", "active");
+
+                                    if (val <= score) {
+                                        s.classList.add("bi-star-fill", "active");
+                                    } else {
+                                        s.classList.add("bi-star");
                                     }
                                     s.style.pointerEvents = "none"; // 클릭 비활성화
                                 });
@@ -409,24 +448,28 @@
                 }
             })
         })
-            document.addEventListener("DOMContentLoaded", function () {
-            const stars = document.querySelectorAll("#starRating i");
-            const scoreInput = document.getElementById("reviewScore");
+function bindStarClickEvent() {
+    const stars = document.querySelectorAll("#starRating i");
+    const scoreInput = document.getElementById("reviewScore");
 
-            stars.forEach(star => {
-                star.addEventListener("click", function () {
-                const value = parseInt(this.getAttribute("data-value"));
-                scoreInput.value = value;
+    stars.forEach(star => {
+        star.addEventListener("click", function () {
+            const value = parseInt(this.getAttribute("data-value"));
+            scoreInput.value = value;
 
-                stars.forEach(s => {
-                    s.classList.remove("active");
-                    if (parseInt(s.getAttribute("data-value")) <= value) {
-                    s.classList.add("active");
-                    }
-                });
-                });
+            stars.forEach(s => {
+                const starVal = parseInt(s.getAttribute("data-value"));
+                s.classList.remove("active", "bi-star", "bi-star-fill");
+
+                if (starVal <= value) {
+                    s.classList.add("active", "bi-star-fill");  // 채워진 별 + 색
+                } else {
+                    s.classList.add("bi-star"); // 빈 별
+                }
             });
-            });
+        });
+    });
+}
             document.addEventListener("DOMContentLoaded", ()=> {
                 studentCheck();
                 renderHistoryList();

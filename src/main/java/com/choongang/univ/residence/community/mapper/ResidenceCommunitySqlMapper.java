@@ -56,9 +56,15 @@ public interface ResidenceCommunitySqlMapper {
 
     public List<ResidenceCommunityArticleOf2ndBoardDto> get2ndBoardArticleListForMainPage();
 
-    public ResidenceCommunityArticleOf1stBoardDto get1stTopicCardArticle(int articleId); // 알고리즘 보완 후 구현 예정...
+    public List<ResidenceCommunityArticleOf1stBoardDto> get1stTopicCardArticleListForMainPage();
 
-    public ResidenceCommunityArticleOf1stBoardDto get2ndTopicCardArticle(int articleId); // 알고리즘 보완 후 구현 예정...
+    public List<ResidenceCommunityArticleOf1stBoardDto> get2ndTopicCardArticleListForMainPage();
+
+    public int totalCommentCountForArticleOn1stBoard(int articleId);
+
+    public int totalCommentCountForArticleOn2ndBoard(int articleId);
+
+    public int totalCommentCountForArticleOn3rdBoard(int articleId);
 
     public List<ResidenceCommunityArticleOf1stBoardDto> get1stBoardArticleListForPage
     (@Param("searchOption") String searchOption, @Param("searchWord") String searchWord,

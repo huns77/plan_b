@@ -19,12 +19,14 @@
     body {
   overflow-x: hidden;
 }      
-
+.border-radius{
+    border-radius: 0.23rem;
+}
     .filter {
         border: 1px solid #dee2e6;
         padding: 1rem;
-        background-color: #f8f9fa;
-        /* border-radius: 0.5rem; */
+        /* background-color: #f8f9fa; */
+        border-radius: 0.5rem;
     }
     /* .search {
         border: 1px solid #0e3e6e;
@@ -37,18 +39,20 @@
         justify-content: center;
         width: 100%;
         height: 38px;
-        padding: 0 0.75rem;
+        padding: 0 0.25rem;
         font-size: 0.875rem;
         font-weight: 500;
         color: #ffffff;
         background-color: #4a5a87; /* 보라 회색 */
         border: 1px solid #3c4a6b;
         /* border-radius: 0.375rem; */
+        border-radius: 0.23rem;
         cursor: pointer;
         transition: background-color 0.2s, border-color 0.2s;
     }
 
     .search:hover {
+        color: #ffffff;
         background-color: #3c4a6b;  /* hover 시 조금 더 진하게 */
         border-color: #2e3a56;
     }
@@ -220,23 +224,26 @@
   border-top: 0.2rem solid #ccc;
   margin: 0 0 0.5rem 0;
 }
+
     </style>
     <script>
-  // 세션 정보 찾기
-  function checkAndGo(event, roomId) {
-    fetch('/api/job/reserve/student/sessionCheck')
-      .then(res => res.json())
-      .then(data => {
-        if (data.login) {
-          // 🔸 로그인 상태 → roomId만 넘기면 됨
-          window.location.href = `/job/reserve/student/reservePage?roomId=${roomId}`;
-        } else {
-          alert("로그인 후 이용 가능합니다.");
-          window.location.href = "/portal/studentLoginPage";
-        } 
-      });
-  }
 
+function checkAndGo(event, roomId) {
+  fetch('/api/job/reserve/student/sessionCheck')
+    .then(res => res.json())
+    .then(data => {
+      if (data.login) {
+        // 🔸 로그인 상태 → 예약 페이지 이동
+        window.location.href = `/job/reserve/student/reservePage?roomId=${roomId}`;
+      } else {
+        alert("로그인 후 이용 가능합니다.");
+
+        // 🔸 현재 사용자가 가고자 했던 URL 설정
+        const redirectUrl = encodeURIComponent(`/job/reserve/student/reservePage?roomId=${roomId}`);
+        window.location.href = `/portal/studentLoginPage?redirectUrl=${redirectUrl}`;
+      }
+    });
+}
 
 // ✅ 1. 전역 상태 정의 (기존 유지)
 let selectedDateStr = null;
@@ -364,61 +371,132 @@ function attachDateClickEvent(dateCell, monthYearEl, calendarDatesEl) {
         });
     }
 
+// 9:51 6-22
+        // function loadRoomList() {
+        //     fetch(`/api/job/reserve/admin/getRoomFullList`)
+        //         .then(res => res.json())
+        //         .then(data => {
+        //             const list = data.list || [];
+        //             const container = document.getElementById("roomListContainer");
+        //             container.innerHTML = "";
 
-        // 페이징용 전역변수
-        let currentPage = 1;
-        const pageSize = 12; // 자르는 크기
+        //             if (list.length === 0) {
+        //                 container.innerHTML = `<div class="text-center py-2 text-muted">강의실이 없습니다.</div>`;
+        //                 return;
+        //             }
 
-        function loadRoomList(page = 1) {
-            currentPage = page;
+        //             // ✅ 1. 단과대별로 그룹핑
+        //             const grouped = {};
+        //             list.forEach(room => {
+        //                 const collegeName = room.collegeName || "기타";
+        //                 if (!grouped[collegeName]) grouped[collegeName] = [];
+        //                 grouped[collegeName].push(room);
+        //             });
 
-            fetch(`/api/job/reserve/admin/getList?page=${page}&size=${pageSize}`)
-                .then(res => {
-                    if (!res.ok) throw new Error("서버 응답 오류");
-                    return res.json();
-                })
-                .then(data => {
-                    const list = data.list || [];
-                    const totalCount = data.total || 0;
+        //             // ✅ 2. 그룹별 섹션 렌더링
+        //             Object.entries(grouped).forEach(([collegeName, rooms]) => {
+        //                 // 제목
+        //                 const sectionTitle = document.createElement("h4");
+        //                 sectionTitle.className = "mt-4 fw-bold";
+        //                 sectionTitle.textContent = collegeName;
+        //                 container.appendChild(sectionTitle);
 
-                    const container = document.getElementById("roomListContainer");
-                    container.innerHTML = "";
+        //                 // 카드 Row
+        //                 const row = document.createElement("div");
+        //                 row.className = "row gy-4";
 
-                    if (list.length === 0) {
-                        container.innerHTML = `
-                            <div class="row text-center py-2">
-                                <div class="col">강의실이 없습니다.</div>
-                            </div>`;
-                        return;
-                    }
+        //                 rooms.forEach(room => {
+        //                     const col = document.createElement("div");
+        //                     col.className = "col-4";
+        //                     // width: 100%; height: 200px; object-fit: cover; 
+        //                     const html = `
+        //                     <div class="card shadow-sm border-0 h-100" onclick="checkAndGo(event, ${room.id})" style="cursor: pointer;">
+        //                         <div class="row">
+        //                             <div class="col-12">
+        //                                 <img class="img-fluid" src="/uploadFiles/${room.imgLink || '/img/default.png'}"
+        //                                     alt="강의실 이미지"
+        //                                     style="border-radius: 0.5rem 0.5rem 0 0;width: 100%; aspect-ratio: 3/1.47 ; object-fit: cover;" />
+        //                             </div>
+        //                         </div>
+        //                         <div class="row px-3 pt-3">
+        //                             <div class="col-12 text-start">
+        //                                 <h5 class="mb-1">${room.name || ''}</h5>
+        //                                 <p class="text-muted mb-1">${room.buildingName || ''}</p>
+        //                                 <p class="small mb-1"><strong>유형:</strong> ${room.status || '기타'}</p>
+        //                                 <p class="small mb-0"><strong>수용인원:</strong> ${room.capacity || 'N/A'}명</p>
+        //                             </div>
+        //                         </div>
+        //                         <div class="row px-3 pb-3 mt-2">
+        //                             <div class="col-12">
+        //                                 <a href="#" class="btn search w-100 py-2"
+        //                                     onclick="checkAndGo(event, ${room.id}); event.stopPropagation();">
+        //                                     예약하기
+        //                                 </a>
+        //                             </div>
+        //                         </div>
+        //                     </div>
+        //                     `;
+        //                     col.innerHTML = html;
+        //                     row.appendChild(col);
+        //                 });
 
-                    list.forEach((room, index) => {
-                        const number = (page - 1) * pageSize + index + 1;
-                        const html = `
-                            <div class="row text-center py-2 border-bottom mx-auto">
-                                <div class="col-1">${number}</div>
-                                <div class="col-2">${room.buildingName || ''}</div>
-                                <div class="col-2">${room.name || ''}</div>                                
-                                <div class="col-2">${room.statusName || ''}</div>
-                                <div class="col-2">${room.capacity || ''}</div>
-                                <div class="col-2">${room.room_floor || ''}</div>
-                                <div class="col-1">
-                                  <a href="#" class="btn btn-sm no-radius" style="background-color: #4a5a87; border: 1px solid #3c4a6b; color: #ffffff; "onclick="checkAndGo(event, ${room.id})">예약</a>  
-                                </div>
-                            </div>
-                        `;
-                        container.insertAdjacentHTML("beforeend", html);
-                    });
+        //                 container.appendChild(row);
+        //             });
+        //         })
+        //         .catch(err => {
+        //             console.error("강의실 목록 요청 실패:", err);
+        //             container.innerHTML = `<div class="text-center text-danger py-2">데이터를 불러오는 중 오류가 발생했습니다.</div>`;
+        //         });
+        // }
+function loadRoomList() {
+    fetch(`/api/job/reserve/admin/getRoomFullList`)
+        .then(res => res.json())
+        .then(data => {
+            const list = data.list || [];
+            const container = document.getElementById("roomListContainer");
+            container.innerHTML = "";
 
-                    renderPagination(totalCount, page);
-                })
-                .catch(err => {
-                    console.error("강의실 목록 요청 실패:", err);
-                    document.getElementById("roomListContainer").innerHTML = `
-                        <div class="row text-center py-2">
-                            <div class="col text-danger">데이터를 불러오는 중 오류가 발생했습니다.</div>
-                        </div>`;
-                });   } 
+            if (list.length === 0) {
+                container.innerHTML = `<div class="text-center py-2 text-muted">강의실이 없습니다.</div>`;
+                return;
+            }
+
+            const row = document.createElement("div");
+            row.className = "row gy-4";
+
+            list.forEach(room => {
+                const col = document.createElement("div");
+                col.className = "col-4";
+
+                const html = `
+                <div class="card shadow-sm border-0 h-100" onclick="checkAndGo(event, ${room.id})" style="cursor: pointer;">
+                    <img class="img-fluid" src="/uploadFiles/${room.imgLink || '/img/default.png'}"
+                        alt="강의실 이미지"
+                        style="border-radius: 0.5rem 0.5rem 0 0; width: 100%; aspect-ratio: 3/1.47; object-fit: cover;" />
+                    <div class="p-3 text-start">
+                        <h5 class="mb-1">${room.name || ''}</h5>
+                        <p class="text-muted mb-1">${room.collegeName || '기타'}-${room.buildingName || ''}</p>                        
+                        <p class="small mb-1"><strong>유형:</strong> ${room.status || '기타'}</p>
+                        <p class="small mb-0"><strong>수용인원:</strong> ${room.capacity || 'N/A'}명</p>
+                        <a href="#" class="btn search w-100 py-2 mt-3"
+                            onclick="checkAndGo(event, ${room.id}); event.stopPropagation();">
+                            예약하기
+                        </a>
+                    </div>
+                </div>
+                `;
+
+                col.innerHTML = html;
+                row.appendChild(col);
+            });
+
+            container.appendChild(row);
+        })
+        .catch(err => {
+            console.error("강의실 목록 요청 실패:", err);
+            container.innerHTML = `<div class="text-center text-danger py-2">데이터를 불러오는 중 오류가 발생했습니다.</div>`;
+        });
+}
 
         let filteredData = [];
         let filteredCurrentPage = 1;
@@ -623,80 +701,53 @@ window.addEventListener("DOMContentLoaded", () => {
     <!-- 이거는 학생 액터쪽 기본 코드 -->
     <div class="container-fluid d-flex flex-column min-vh-100" style=" padding:0;">
         <!-- 학생 액터쪽 상단 네비게이션 -->
-        <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
+        <div  th:replace="~{common/studentTopbar::studentTopbar}"></div>
 
         <!-- 학생 액터쪽 본문 -->
               <div class="row mx-auto" style="width: 1440px; ">
                 <!-- 사이드바, col-2 -->
                 <div th:replace="~{job/common/jobStudentSideBar::jobStudentSideBar}"></div>
-                <div class="col py-3">
-                      <div class="row">
-                          <div class="col pt-3">
-                            <!-- 내용 -->
-
-                                  <div class="row">
-                                      <div class="col fw-bold border-bottom pb-2 mb-3"><i class="bi bi-square-fill" style="color: #2e3a56; font-size: 1.35rem;"></i>&nbsp;<span style="font-size: larger;">강의실 예약</span></div>
-                                  </div>                            
-                              <!-- test start -->
-                                  <ul class="nav nav-tabs">
-                                  <li class="nav-item ">
-                                      <button class="nav-link active no-radius" data-bs-toggle="tab" data-bs-target="#available" type="button">강의실</button>
-                                  </li>
-                                  <li class="nav-item ">
-                                      <button class="nav-link no-radius" data-bs-toggle="tab" data-bs-target="#status" type="button">현황</button>
-                                  </li>
-                                  </ul>
-
-                                  <div class="tab-content mt-3">
-                                      <!-- 강의실 탭 내용 -->                                 
-                                  <div class="tab-pane fade show active" id="available">
+                <div class="col py-2">
+                        <div class="row mx-auto mb-2">
+                            <div class="col fw-bold fs-2 border-bottom pb-2 mb-3">&nbsp;<span class="vr me-2" style="width: 0.27rem;"></span><span style="font-size: larger;color: #253453;">강의실 관리</span></div>
+                        </div>                    
                                       <!-- 필터 -->
-                                      <div class="row g-2 mb-4 align-items-end filter mx-auto">
+                                      <div class="row g-2 mb-4 pb-4 px-2 align-items-center filter mx-auto">
                                           <div class="col-3">
-                                              <label for="collegeFilter" class="form-label mb-1 ">단과대</label>
-                                              <select class="form-select no-radius" id="collegeFilter">
-                                                  <option value="">선택</option>
+                                              <!-- <label for="collegeFilter" class="form-label mb-1 ">단과대</label> -->
+                                              <select class="form-select border-radius" id="collegeFilter">
+                                                  <option value="">단과대</option>
                                                   <option th:each="college : ${collegeList}" th:value="${college.id}" th:text="${college.name}"></option>
                                               </select>
                                           </div>
                                           <div class="col-3">
-                                              <label for="buildingFilter" class="form-label mb-1">건물</label>
-                                              <select class="form-select no-radius" id="buildingFilter">
-                                                  <option value="">선택</option>
+                                              <!-- <label for="buildingFilter" class="form-label mb-1">건물</label> -->
+                                              <select class="form-select border-radius" id="buildingFilter">
+                                                  <option value="">건물</option>
                                               </select>
                                           </div>
                                           <div class="col-2">
-                                              <label for="roomFilter" class="form-label mb-1">강의실</label>
-                                              <select class="form-select no-radius" id="roomFilter">
-                                                  <option value="">선택</option>
+                                              <!-- <label for="roomFilter" class="form-label mb-1">강의실</label> -->
+                                              <select class="form-select border-radius" id="roomFilter">
+                                                  <option value="">강의실</option>
                                               </select>
                                           </div>
                                           <div class="col-2">
-                                              <label for="statusFilter" class="form-label mb-1">유형</label>
-                                              <select class="form-select no-radius" id="statusFilter">
-                                                  <option value="">선택</option>
+                                              <!-- <label for="statusFilter" class="form-label mb-1">유형</label> -->
+                                              <select class="form-select border-radius" id="statusFilter">
+                                                  <option value="">유형</option>
                                                   <option value="1">일반강의실</option>
                                                   <option value="2">세미나실</option>
                                                   <option value="3">실습실</option>
                                               </select>
                                           </div>
                                           <div class="col-2">
-                                              <label class="form-label mb-1 invisible">검색</label>
+                                              <!-- <label class="form-label mb-1 invisible">검색</label> -->
                                               <span class="search-box search" onclick="filterRooms()">
                                                   <i class="bi bi-search me-1"></i>검색
                                               </span>
                                           </div>
                                       </div> 
-                                      <!-- 리스트 헤더 -->
-                                      <div class="row fw-bold text-center border-bottom bg-light py-2 mx-auto">
-                                          <div class="col-1 border-end">번호</div>
-                                          <div class="col-2 border-end">건물</div>
-                                          <div class="col-2 border-end">강의실명</div>                                    
-                                          <div class="col-2 border-end">유형</div>
-                                          <div class="col-2 border-end">정원</div>
-                                          <div class="col-2 border-end">층</div>
-                                          <div class="col-1">예약</div>
-                                      </div>
 
                                       <!-- 리스트 내용 -->
                                       <div id="roomListContainer">
@@ -707,96 +758,7 @@ window.addEventListener("DOMContentLoaded", () => {
                                       </div>
 
                                       <!-- 페이징 -->
-                                      <div id="paginationContainer" class="mt-4 text-center"></div>                                                               
-                                  </div>
-
-
-
-                                      <!-- 현황 탭 내용 -->                                
-                                  <div class="tab-pane fade" id="status">
-                                      <!-- 예약 정보 -->
-                                      <!-- 년도 -->
-                                      <!-- 연도 네비게이션 -->
-                                      <div class="calendar-header justify-content-center mb-2">
-                                      <button class="nav-button" id="prevYear">&lt;</button>
-                                      <span id="yearOnly" class="fs-1 fw-bold">2025</span>
-                                      <button class="nav-button" id="nextYear">&gt;</button>
-                                      </div>
-
-
-                                      <!-- 선 추가 (연도 아래) -->
-                                      <div class="row gx-0 my-0 py-0">
-                                      <div class="col-12 px-0">
-                                          <hr class="month-divider m-0 p-0">
-                                      </div>
-                                      </div>
-                                          <!-- 월 선택 그리드 -->
-                                          <div class="row mx-auto" id="monthTabs">
-                                              <div class="col month-tab" data-month="0">1</div>
-                                              <div class="col month-tab" data-month="1">2</div>
-                                              <div class="col month-tab" data-month="2">3</div>
-                                              <div class="col month-tab" data-month="3">4</div>
-                                              <div class="col month-tab" data-month="4">5</div>
-                                              <div class="col month-tab" data-month="5">6</div>
-                                              <div class="col month-tab" data-month="6">7</div>
-                                              <div class="col month-tab" data-month="7">8</div>
-                                              <div class="col month-tab" data-month="8">9</div>
-                                              <div class="col month-tab" data-month="9">10</div>
-                                              <div class="col month-tab" data-month="10">11</div>
-                                              <div class="col month-tab" data-month="11">12</div>
-                                          </div>
-                                      <!-- 선 추가 (연도 아래) -->
-                                      <div class="row gx-0 my-0 py-0">
-                                      <div class="col-12 px-0">
-                                          <hr class="month-dividerbottom m-0 p-0">
-                                      </div>                                    
-
-                                      <div class="row" >
-                                          <!-- 날짜 -->
-                                          
-                                              <div class="col-5">
-                                                  <div class="text-center my-2"><span id="monthOnly" class="fs-2 fw-bold text-dark"></span></div>
-                                                  <div class="calendar">
-                                                      <!-- fortest -->
-
-                                                          <!-- 헤더 -->
-                                                      <!-- 클릭없을시 현재 날짜 기준 해당월 -->
-                                                      <!-- 클릭시 해당 월 -->
-                                                          <!-- 요일 -->
-                                                          <div class="calendar-grid" id="calendarWeekdays">
-                                                              <div class="weekday">SUN</div>
-                                                              <div class="weekday">MON</div>
-                                                              <div class="weekday">TUE</div>
-                                                              <div class="weekday">WEB</div>
-                                                              <div class="weekday">THU</div>
-                                                              <div class="weekday">FRI</div>
-                                                              <div class="weekday">SAT</div>
-                                                          </div>
-                                                          <!-- 날짜 -->
-                                                          <div class="calendar-grid" id="calendarDates"></div>
-                                                  </div>
-
-
-                                              </div>
-                                              <div class="col">
-                                                  예약정보조회
-                                              </div>
-
-                                      </div>                                
-                                  </div>
-                                  </div>
-
-
-                            <!-- test end -->                                             
-                            
-
-
-
-
-
-                            </div>
-                        </div>
-                    </div>
+                                      <div id="paginationContainer" class="mt-4 text-center"></div>  
                 </div>                
               </div>
 

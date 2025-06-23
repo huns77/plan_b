@@ -1,9 +1,7 @@
 package com.choongang.univ.hospital.exrelation.mapper;
 
-import com.choongang.univ.hospital.dto.HospPtDetailDto;
-import com.choongang.univ.hospital.dto.HospPtDto;
-import com.choongang.univ.hospital.dto.HospPtWithStudentDto;
-import com.choongang.univ.hospital.dto.HospResWithStudentDto;
+import com.choongang.univ.hospital.dto.*;
+import com.choongang.univ.portal.dto.StudentDto;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
@@ -15,7 +13,7 @@ public interface HospExRelSqlMapper {
 
     List<HospPtDto> selectWaitingHospPTList();
 
-    List<HospPtWithStudentDto> selectWaitingHospPTStudentList();
+//    List<HospPtWithStudentDto> selectWaitingHospPTStudentList();
     List<HospPtWithStudentDto> selectWaitingAndTreatHospPTStudentList();
 
 //    HospStdDetailDto selectStdDetailDtoResChartList(
@@ -28,7 +26,17 @@ public interface HospExRelSqlMapper {
 
     List<HospPtDetailDto> selectPersonalSequence(@Param("date") LocalDate date);
     List<HospResWithStudentDto> selectReservationList(@Param("date") LocalDate date);
+    List<HospRegWithStudentDto> selectRegisterList(@Param("date") LocalDate date);
+
+    StudentDto selectStudentDtoByNameStdNo(StudentDto studentDto);
+    void insertStudentHospReg(HospRegDto hospRegDto);
+    void insertStudentHospPt(HospPtDto hospPtDto);
 
     void updatePtEntering(@Param("ptId") int ptId);
     void updatePtWaiting(@Param("ptId") int ptId);
+    void updateRxPrint(HospRxDto hospRxDto);
+
+    List<HospDiseaseDto> selectDiseaseList();
+    List<HospMedicineDto> selectMedicineList();
+
 }

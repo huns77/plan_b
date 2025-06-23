@@ -9,8 +9,8 @@ public class ResidenceApplicationCancelSearchDto {
     String status;
     Integer year;
     String term;
+    Integer scheduleId;
     Integer roomTypeId;
-    String scheduleName;
     String studentName;
     String gender;
     String phone;

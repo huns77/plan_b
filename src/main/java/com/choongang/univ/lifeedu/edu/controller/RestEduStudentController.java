@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.choongang.univ.lifeedu.edu.dto.LeAnswerSubmissionDto;
 import com.choongang.univ.lifeedu.edu.dto.LeAssignmentDto;
 import com.choongang.univ.lifeedu.edu.dto.LeAssignmentSubmissionDto;
+import com.choongang.univ.lifeedu.edu.dto.LeAttendenceDto;
 import com.choongang.univ.lifeedu.edu.dto.LeEnrollmentDto;
 import com.choongang.univ.lifeedu.edu.dto.LeExamDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLectureArticleDto;
@@ -167,14 +168,25 @@ public class RestEduStudentController {
     public void submitExam(
         @RequestBody List<LeAnswerSubmissionDto> answerList
     ) {
-
         leEduStudentService.insertExamAnswer(answerList);
     }
 
+    // 분반 시험 상태 확인
+    @RequestMapping("lectureExamStatus")
+    public Map<String, Object> lectureExamStatus(
+        @RequestParam("examId") int examId,
+        @RequestParam("studentId") int studentId
+    ) {
+        return leEduStudentService.getExamStatus(examId, studentId);
+    }
+
+
     // 시험 id로 해당 분반 강의 정보 가져오기
     @RequestMapping("getEnrollmentDataByExamId")
-    public LeEnrollmentDto getEnrollmentDataByExamId(@RequestParam("examId") int examId) {
-        return leEduStudentService.getEnrollmentDataByExamId(examId);
+    public LeEnrollmentDto getEnrollmentDataByExamId(
+        @RequestParam("examId") int examId,
+        @RequestParam("studentId") int studentId) {
+        return leEduStudentService.getEnrollmentDataByExamId(examId, studentId);
     }   
 
     // 과제 목록들
@@ -195,10 +207,21 @@ public class RestEduStudentController {
         leEduStudentService.insertAssignmentAnswer(leAssignmentSubmissionDto);
     }
 
+    // 분반 과제 상태 확인
+    @RequestMapping("lectureAssignmentStatus")
+    public Map<String, Object> lectureAssignmentStatus(
+        @RequestParam("assignmentId") int assignmentId,
+        @RequestParam("studentId") int studentId
+    ) {
+        return leEduStudentService.getAssignmentStatus(studentId, assignmentId);
+    }
+
     // 과제 id로 해당 분반 강의 정보 가져오기
     @RequestMapping("getEnrollmentDataByAssignmentId")
-    public LeEnrollmentDto getEnrollmentDataByAssignmentId(@RequestParam("assignmentId") int assignmentId) {
-        return leEduStudentService.getEnrollmentDataByAssignmentId(assignmentId);
+    public LeEnrollmentDto getEnrollmentDataByAssignmentId(
+        @RequestParam("assignmentId") int assignmentId,
+        @RequestParam("studentId") int studentId) {
+        return leEduStudentService.getEnrollmentDataByAssignmentId(assignmentId, studentId);
     }   
     
 
@@ -207,8 +230,6 @@ public class RestEduStudentController {
     public List<LeLectureEvaluationQuestionDto> getLectureEvaluationQuestion(@RequestParam("enrollmentId") int enrollmentId) {
         return leEduStudentService.getLectureEvaluationQuestionList(enrollmentId);
     }
-
-    
     
     // 설문 제출
     @RequestMapping("submitEvaluation")
@@ -219,7 +240,7 @@ public class RestEduStudentController {
     // 출결 정보
     @RequestMapping("getAttendance")
     public List<Map<String, Object>> getAttendance(@RequestParam("enrollmentId") int enrollmentId) {
-        return leEduStudentService.getAttendenceList(enrollmentId);
+        return leEduStudentService.getLectureAttendenceData(enrollmentId);
     }
 
     // 성적 중 과제 성적 리스트
@@ -246,10 +267,29 @@ public class RestEduStudentController {
         return leEduStudentService.getScoreExamList(studentId, lectureSectionId);
     }
 
-    // 강의별 게시글 목록 불러오기
+    // 분반별 게시글 목록 불러오기
     @RequestMapping("getLectureArticle")
-    public List<LeLectureArticleDto> getLectureArticle(@RequestParam("lectureSectionId") int lectureSectionId) {
-        return leEduStudentService.getLectureArticleList(lectureSectionId);
+    public List<LeLectureArticleDto> getLectureArticle(@RequestParam("enrollmentId") int enrollmentId) {
+        return leEduStudentService.getLectureArticleList(enrollmentId);
     }
+
+    // 분반 별 설문 있는지/했는지 확인
+    @RequestMapping("getLectureEvaluation")
+    public Map<String, Object> getLectureEvaluation(
+        @RequestParam("studentId") int studentId,
+        @RequestParam("enrollmentId") int enrollmentId
+    ) {
+        Map<String, Object> map = new HashMap<>();
+
+        boolean evaluationAnswerCheck = leEduStudentService.getLectureEvaluationAnswerCheck(studentId, enrollmentId);
+        boolean evaluationQuestionCheck = leEduStudentService.getLectureEvaluationQuestionCheck(enrollmentId);
+
+        map.put("evaluationAnswerCheck", evaluationAnswerCheck);
+        map.put("evaluationQuestionCheck" ,evaluationQuestionCheck);
+
+        return map;
+    }
+
+    
 
 }

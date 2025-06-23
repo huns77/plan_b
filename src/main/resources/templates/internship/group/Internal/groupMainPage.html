@@ -128,6 +128,40 @@
 
     </style>
 
+        <style>
+        body {
+            background: #f6f8fa;
+        }
+
+        .board-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 2px 16px rgba(30, 48, 120, 0.09);
+            padding: 40px 36px;
+        }
+
+        .table thead th {
+            border-top: 2px solid #002060 !important;
+        }
+
+        .custom-primary {
+            color: #15335d !important;
+        }
+
+        .btn-custom {
+            background-color: #15335d !important;
+            border-color: #15335d !important;
+            color: #fff !important;
+        }
+
+        .btn-custom:hover,
+        .btn-custom:focus {
+            background-color: #132c50 !important;
+            border-color: #132c50 !important;
+            color: #fff !important;
+        }
+    </style>    
+
     <script>
         window.addEventListener('scroll', function () {
             const button = document.querySelector('.top-button');
@@ -150,6 +184,17 @@
             }
         });
     </script>
+
+    <style>
+        .custom-border {
+    border: 2px solid #002060 !important; /* 원하는 색상 코드 */
+    border-radius: px;
+
+    }
+        .custom-border-bottom {
+    border-bottom: 2px solid #002060 !important;
+    }
+    </style>
 
 
 
@@ -183,7 +228,7 @@
                         <!-- 제목 -->
                         <div class="row">
                             <div class="col mb-4">
-                                <span style="font-size: xx-large;">그룹 상세페이지</span>
+                                <span style="font-size: xx-large;">나의 그룹</span>
                                 <hr>
                             </div>
                         </div>
@@ -198,13 +243,13 @@
                             <div class="row mb-4">
                                 <div class="col-md-8 text-center">
                                     <h3 class="fw-bold mb-2" th:text="${groupInfo['groupName']}">그룹 이름</h3>
-                                    <div class="mb-1 text-muted" th:text="${groupInfo['leaderName']}">그룹장 이름</div>
+                                    <div class="mb-1 text-muted" th:text="|그룹장: ${groupInfo['leaderName']}|">그룹장 이름</div>
                                 </div>
                                 <div class="col-md-4">
                                     <div>
                                         <div class="fw-bold mb-2">그룹원 현황</div>
                                         <!-- 그룹원 현황 박스 -->
-                                        <ul class="list-group border rounded">
+                                        <ul class="list-group custom-border rounded">
                                             <li class="list-group-item py-1 px-2"
                                                 th:each="member : ${memberList}"
                                                 th:text="${member.memberName}">홍길동</li>
@@ -215,35 +260,34 @@
 
                             <div class="row mb-0">
                                 <div class="col-12">
-                                    <!-- 게시판 전체를 card(또는 border rounded box)로 감싸서 박스 유지 -->
                                     <div class="card shadow-sm">
                                         <div class="card-body px-0">
-                                            <div class="d-flex justify-content-between align-items-center pb-2 mb-2 border-bottom px-4">
-                                                <span class="fw-bold" th:text="'게시글 ' + ${#lists.size(latestArticleList)} + '개'">게시글 6개</span>
+                                            <div class="d-flex justify-content-between align-items-center pb-2 mb-2 custom-border-bottom px-4">
+                                                <span class="fw-bold" th:text="'게시글 ' + ${totalArticleCount} + '개'">게시글 0개</span>
                                                 <span class="fw-bold">그룹 게시판</span>
-                                                <a th:href="@{/internship/group/internal/groupArticlePage(groupId=${groupInfo.id})}" class="text-decoration-none small">더보기 &gt;</a>
                                             </div>
                                             <div class="table-responsive px-4 pb-3">
                                                 <table class="table align-middle mb-0">
                                                     <thead class="table-light">
                                                         <tr>
                                                             <th style="width:5%;">#</th>
-                                                            <th>제목 (댓글)</th>
-                                                            <th style="width:30%;">작성자</th>
-                                                            <th style="width:18%;">작성일자</th>
-                                                            <th style="width:12%;">조회수</th>
+                                                            <th style="width:10%;">번호</th>
+                                                            <th style="width:40%;">제목 (그룹 이름) (댓글 수)</th>
+                                                            <th style="width:15%;">작성자</th>
+                                                            <th style="width:20%;">작성일자</th>
+                                                            <th style="width:15%;">조회수</th>
                                                         </tr>
                                                     </thead>
                                                     <tbody>
-                                                        <tr th:each="post, stat : ${latestArticleList}">
-                                                            <td th:text="${stat.count}">1</td>
+                                                        <tr th:each="groupInternal : ${groupArticleList}">
+                                                            <td th:text="${groupInternal.groupPrivateBoardDto.id}"></td>
                                                             <td>
-                                                                <span th:text="${post['title']}">이것이 게시글 제목입니다</span>
-                                                                <span th:if="${post['commentCount'] > 0}" th:text="'(' + ${post['commentCount']} + ')'"></span>
-                                                            </td>
-                                                            <td th:text="${post['writerName']}">홍길동</td>
-                                                            <td th:text="${#dates.format(post['createdAt'], 'yyyy-MM-dd')}"></td>
-                                                            <td th:text="${post['readCount']}">15</td>
+                                                                <a th:href="|/internship/group/internal/readGroupArticlePage?id=${groupInternal.groupPrivateBoardDto.id}|"
+                                                                th:text="${groupInternal.groupPrivateBoardDto.title}"></a>
+                                                            </td>                                                    
+                                                            <td th:text="${groupInternal.studentDto.name}"></td>
+                                                            <td th:text="${#temporals.format(groupInternal.groupPrivateBoardDto.createdAt, 'yyyy-MM-dd HH:mm')}"></td>
+                                                            <td th:text="${groupInternal.groupPrivateBoardDto.readCount}"></td>
                                                         </tr>
                                                     </tbody>
                                                 </table>
@@ -253,6 +297,39 @@
                                     <!-- /card -->
                                 </div>
                             </div>
+                                <div class="row mt-5" th:if="${session.studentLoginInfo != null}">
+                                    <div class="col text-end">
+                                    <a href="/internship/group/recruit/writeRecruitArticlePage"
+                                        class="btn btn-custom px-5 py-2">글쓰기</a>
+                                </div>
+                            </div>                              
+                            <!-- 페이징 -->
+                            <div class="row mt-4">
+                                <div class="col d-flex justify-content-center">
+                                    <nav aria-label="Page navigation">
+                                        <ul class="pagination">
+                                            <!-- 이전 버튼 -->
+                                            <li class="page-item" th:classappend="${currentPage == 1} ? 'disabled'">
+                                                <a class="page-link"
+                                                th:href="@{/internship/group/internal/groupMainPage(groupId=${groupId}, page=${currentPage-1}, pageSize=${pageSize})}">이전</a>
+                                            </li>
+                                            <!-- 페이지 번호 반복 -->
+                                            <li class="page-item"
+                                                th:each="i : ${#numbers.sequence(1, totalPage)}"
+                                                th:classappend="${i == currentPage} ? 'active'">
+                                                <a class="page-link"
+                                                th:href="@{/internship/group/internal/groupMainPage(groupId=${groupId}, page=${i}, pageSize=${pageSize})}"
+                                                th:text="${i}">1</a>
+                                            </li>
+                                            <!-- 다음 버튼 -->
+                                            <li class="page-item" th:classappend="${currentPage == totalPage} ? 'disabled'">
+                                                <a class="page-link"
+                                                th:href="@{/internship/group/internal/groupMainPage(groupId=${groupId}, page=${currentPage+1}, pageSize=${pageSize})}">다음</a>
+                                            </li>
+                                        </ul>
+                                    </nav>
+                                </div>
+                            </div>                                                                                  
                         </div>
                         <!--여기까지-->
                     </div>

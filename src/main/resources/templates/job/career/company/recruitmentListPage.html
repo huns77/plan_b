@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link href="https://cdn.jsdelivr.net/npm/spoqa-han-sans@2.1.2/css/SpoqaHanSansNeo.css" rel="stylesheet">
     <link rel="stylesheet" th:href="@{/job/public/css/job.css}" />
+    <link rel="stylesheet" th:href="@{/job/career/css/jobCareer.css}" />
 
     <title>채용 공고 관리</title>
 
@@ -22,9 +23,9 @@
             white-space: nowrap;
         } */
 
-        .min-width-table {
+        /* .min-width-table {
             flex-wrap: nowrap;
-        }
+        } */
 
         .font-1-5 {
             font-size: 1.5rem;
@@ -38,8 +39,268 @@
             font-size: 2rem;
         }
 
+        .recruitmentListDiv p { /* 또는 특정 p 태그에만 클래스 추가 */
+            word-break: keep-all; /* 한글은 단어 단위로 줄바꿈 시도 */
+            overflow-wrap: break-word; /* 긴 단어가 영역 밖으로 나갈 때 강제 줄바꿈 */
+        }
+
+        .toggle-container {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .toggle-button {
+            width: 56px;
+            height: 25px;
+            background-color: #ccc;
+            border-radius: 15px;
+            position: relative;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .toggle-button.active {
+            background-color: #4CAF50;
+        }
+
+        .toggle-circle {
+            width: 20px;
+            height: 20px;
+            background-color: white;
+            border-radius: 50%;
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            transition: left 0.3s ease;
+        }
+
+        .toggle-button.active .toggle-circle {
+            left: 32px;
+        }
+
+        .toggle-label {
+            font-size: 0.9rem;
+            color: #808080;
+        }
+
     </style>
     <script>
+        function goBack() {
+            window.history.back();
+        }
+
+        let fullList = [];           // 서버에서 가져온 전체 데이터
+        let filteredList = [];       // 토글 / 검색 필터가 적용된 리스트
+        let currentPage = 1;
+        const itemsPerPage = 10;
+
+        function fetchRecruitmentList() {
+            fetch("/api/job/career/company/findAllRecruitmentByCompanyId")
+                .then(response => response.json())
+                .then(json => {
+                    if (json.length === 1 && json[0].error === true) {
+                        window.location.href = "/job/career/company/companyLoginPage";
+                        return;
+                    }
+
+                    fullList = json;
+                    filteredList = filterRecruitmentList();  // 디폴트: 채용중만
+                    renderRecruitmentListTable();
+                });
+        }
+
+        function filterRecruitmentList() {
+            const toggle = document.getElementById("toggleSwitch");
+            const isActive = toggle.classList.contains("active");
+
+            const now = new Date();
+
+            return fullList.filter(item => {
+                const deadline = new Date(item.apply_deadline);
+                const isRecruiting = item.is_end === 'N' && deadline > now;
+                return isActive ? isRecruiting : !isRecruiting;
+            });
+        }
+
+        function renderRecruitmentListTable() {
+            const recruitmentListDiv = document.querySelector(".recruitmentListDiv");
+            recruitmentListDiv.innerText = "";
+
+            const toggle = document.getElementById("toggleSwitch");
+            const isActive = toggle.classList.contains("active");
+
+            // 공고 자체가 하나도 없는 경우
+            if (!fullList || fullList.length === 0) {
+                const recruitmentNotExistRowWrapper = document.querySelector("#recruitmentNotExistRowTemplate .recruitmentNotExistRowWrapper").cloneNode(true);
+                recruitmentNotExistRowWrapper.classList.remove("border-bottom");
+                const existListFilterLow = document.querySelector(".existListFilterLow");
+                if (existListFilterLow) existListFilterLow.remove();
+                recruitmentListDiv.appendChild(recruitmentNotExistRowWrapper);
+                return;
+            }
+
+            // 공고는 있는데, 필터에 따라 선택된 것이 없을 경우
+            if (filteredList.length === 0) {
+                const templateId = isActive
+                    ? "#recruitmentNotExistRowTemplate" // 채용중인데 없을 경우
+                    : "#recruitmentClosedEmptyTemplate"; // 마감 공고 없을 경우
+                const rowWrapper = document.querySelector(`${templateId} .recruitmentNotExistRowWrapper, ${templateId} .recruitmentClosedEmptyRowWrapper`).cloneNode(true);
+                const existListFilterLow = document.querySelector(".existListFilterLow");
+                if (existListFilterLow) existListFilterLow.remove();
+                const recruitmentListPaginationDiv = document.querySelector(".recruitmentListPaginationDiv");
+                if (recruitmentListPaginationDiv) recruitmentListPaginationDiv.remove();
+                recruitmentListDiv.appendChild(rowWrapper);
+                return;
+            }
+
+            const startIdx = (currentPage - 1) * itemsPerPage;
+            const endIdx = startIdx + itemsPerPage;
+            const paginatedList = filteredList.slice(startIdx, endIdx);
+
+            const recruitmentTableWrapper = document.querySelector("#recruitmentTableTemplate .recruitmentTableWrapper").cloneNode(true);
+            const recruitmentRowDiv = recruitmentTableWrapper.querySelector(".recruitmentRowDiv");
+
+            for (const recruitment of paginatedList) {
+                const recruitmentExistRowWrapper = document.querySelector("#recruitmentExistRowTemplate .recruitmentExistRowWrapper").cloneNode(true);
+
+                recruitmentExistRowWrapper.querySelector(".recruitmentIdSpan").innerText = recruitment.recruitment_id;
+                recruitmentExistRowWrapper.querySelector(".recruitmentTitleSpan").innerText = recruitment.summaryRecruitmentTitle;
+                recruitmentExistRowWrapper.querySelector(".recruitmentCreatedAtSpan").innerText = recruitment.created_at;
+                recruitmentExistRowWrapper.querySelector(".recruitmentDeadlineSpan").innerText = recruitment.apply_deadline;
+
+                const now = new Date();
+                const deadline = new Date(recruitment.apply_deadline);
+                const isRecruiting = recruitment.is_end === 'N' && deadline > now;
+                recruitmentExistRowWrapper.querySelector(".recruitmentIsExpiredSpan").innerText = isRecruiting ? "채용중" : "마감";
+
+                recruitmentExistRowWrapper.querySelector(".recruitmentWorkCateSpan").innerText = recruitment.middle_work_category_name;
+                recruitmentExistRowWrapper.querySelector(".recruitCountSpan").innerText = recruitment.recruit_count + "명";
+                recruitmentExistRowWrapper.querySelector(".recruitmentApplyCountSpan").innerText = recruitment.apply_count + "명";
+
+                recruitmentExistRowWrapper.querySelector(".recruitmentBtn").setAttribute("onclick", `moveRecruitmentDetailPage(${recruitment.recruitment_id})`);
+
+                recruitmentRowDiv.appendChild(recruitmentExistRowWrapper);
+            }
+
+            recruitmentListDiv.appendChild(recruitmentTableWrapper);
+            renderPaginationButtons();
+        }
+
+        function renderPaginationButtons() {
+            const paginationDiv = document.querySelector(".recruitmentListPaginationDiv");
+            paginationDiv.innerText = "";
+
+            const totalPages = Math.ceil(filteredList.length / itemsPerPage);
+            if (totalPages === 0) return;
+
+            const startPage = Math.floor((currentPage - 1) / 10) * 10 + 1;
+            const endPage = Math.min(startPage + 9, totalPages);
+
+            const makeBtn = (label, page, disabled = false, isActive = false) => {
+                const btn = document.querySelector("#recruitmentPaginationButtonTemplate .paginationBtn").cloneNode(true);
+                btn.innerHTML = label;
+                if (isActive) {
+                    btn.classList.add("fw-bold", "bg-white", "border");
+                }
+                if (disabled) {
+                    btn.disabled = true;
+                    btn.classList.add("font-color-8f8f8f", "border-0");
+                } else {
+                    btn.addEventListener("click", () => {
+                        currentPage = page;
+                        renderRecruitmentListTable();
+                    });
+                }
+                return btn;
+            };
+
+            // ◀ 이전
+            paginationDiv.appendChild(makeBtn('<i class="bi bi-chevron-left"></i>', startPage - 10, startPage === 1));
+
+            // 1 ~ 10 숫자
+            for (let i = startPage; i <= endPage; i++) {
+                const isActive = i === currentPage;
+                paginationDiv.appendChild(makeBtn(i, i, false, isActive));
+            }
+
+            // ▶ 다음
+            paginationDiv.appendChild(makeBtn('<i class="bi bi-chevron-right"></i>', endPage + 1, endPage >= totalPages));
+        }
+
+        function performSearch() {
+            const input = document.querySelector(".search-input");
+            const select = document.querySelector(".search-select");
+
+            if (!input || !select) return;
+
+            const searchWord = input.value.trim();
+            const searchOption = select.value;
+
+            currentPage = 1;
+
+            fetch(`/api/job/career/company/findAllRecruitmentByCompanyId?searchOption=${searchOption}&searchWord=${searchWord}`)
+                .then(response => response.json())
+                .then(json => {
+                    fullList = json;
+                    filteredList = filterRecruitmentList();
+                    renderRecruitmentListTable();
+                });
+        }
+
+        function addSearchEvent() {
+            const input = document.querySelector(".search-input");
+            const searchBtn = document.querySelector(".search-button");
+
+            if (input) {
+                input.addEventListener("keydown", function (e) {
+                    if (e.key === "Enter") {
+                        performSearch();
+                    }
+                });
+
+                input.addEventListener("input", function () {
+                    if (input.value.trim() === "") {
+                        // 검색어를 모두 지웠을 때는 원래 목록을 fetch로 새로 받아와서 갱신
+                        currentPage = 1;
+                        fetchRecruitmentList(); // ← 여기를 filterRecruitmentList() 대신 fetch로 바꿈
+                    }
+                });
+            }
+
+            if (searchBtn) {
+                searchBtn.addEventListener("click", function () {
+                    performSearch();
+                });
+            }
+        }
+
+        function moveRecruitmentDetailPage(recruitmentId) {
+            window.location.href = "/job/career/company/recruitmentDetailPage?recruitmentId=" + recruitmentId;
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
+            const toggle = document.getElementById("toggleSwitch");
+            const label = document.getElementById("toggleLabel");
+
+            toggle.addEventListener("click", function () {
+                toggle.classList.toggle("active");
+                const isActive = toggle.classList.contains("active");
+                label.innerText = isActive ? "채용중" : "마감";
+                currentPage = 1;
+                filteredList = filterRecruitmentList();
+                renderRecruitmentListTable();
+            });
+
+
+            // renderRecruitmentListTable();
+            fetchRecruitmentList();
+            addSearchEvent(); // 여기 추가
+
+        });
+
+
+
 
     </script>
 </head>
@@ -52,88 +313,91 @@
             <div class="col-2 sideBar px-0">
                 <div th:replace="~{job/career/common/externalCompanySideBar::jobCompanySideBar}"></div>
             </div>
-            <div class="col-10 p-4">
-                <div class="row mb-4">
+            <div class="col-10 p-4 pt-3">
+
+                <div class="row mb-1">
+                    <div class="col">
+                        <span class="font-0-8 page-category-gray d-flex align-items-center gap-2">
+                            <span>채용 공고 관리</span>
+                            <span>&gt;</span>
+                            <i class="bi bi-briefcase"></i><span>채용 공고 관리</span>
+                        </span>
+                    </div>
+                </div>
+
+                <div class="row mb-3 d-flex align-items-center">
                     <div class="col">
                         <span class="fw-bold font-2">채용 공고 관리</span>
+                    </div>
+
+                </div>
+
+                <div class="row mb-3 d-flex align-items-center existListFilterLow">
+                    <div class="col">
+                        <div class="toggle-container">
+                            <div id="toggleSwitch" class="toggle-button active">
+                                <div class="toggle-circle"></div>
+                            </div>
+                            <span id="toggleLabel" class="toggle-label">채용중</span>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="row d-flex justify-content-end">
+                            <div class="col-auto pe-0">
+                                <!-- 카테고리 선택 -->
+                                <div class="row">
+                                    <div class="col">
+                                        <select class="form-select rounded-0 font-0-9 search-select" aria-label="카테고리 선택">
+                                            <option class="font-0-9" value="title">제목</option>
+                                            <option class="font-0-9" value="jobDescription">주요업무</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-auto pe-0  ps-0">
+                                <!-- 검색창 -->
+                                <div class="row">
+                                    <div class="col">
+                                        <input type="text" class="form-control rounded-0 font-0-9 border-start-0 border-end-0 search-input" placeholder="제목이나 주요업무 검색" aria-label="Search">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-auto ps-0">
+                                <!-- 돋보기 버튼 -->
+                                <div class="row">
+                                    <div class="col">
+                                        <button class="btn rounded-0 font-0-9 border border-start-0 search-button" type="button">
+                                            <i class="bi bi-search font-0-9"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
                 <!-- 채용 공고 목록 -->
 
-                <div class="row  min-width-table" style="overflow-x: auto;">
-                <!-- <div class="row"> -->
-                    <div class="col">
-
-                        <div class="row gx-0 pb-3 border-bottom border-dark">
-                            <div class="col-1 text-center px-0">
-                                <span class="fw-bold">번호</span>
-                            </div>
-                            <div class="col text-center">
-                                <span class="fw-bold">제목</span>
-                            </div>
-                            <div class="col text-center">
-                                <span class="fw-bold">등록일</span>
-                            </div>
-                            <div class="col text-center">
-                                <span class="fw-bold">접수마감일</span>
-                            </div>
-                            <div class="col-1 text-center">
-                                <span class="fw-bold">마감여부</span>
-                            </div>
-                            <div class="col text-center">
-                                <span class="fw-bold">모집직무</span>
-                            </div>
-                            <div class="col-1 text-center">
-                                <span class="fw-bold">모집인원</span>
-                            </div>
-                            <div class="col-1 text-center">
-                                <span class="fw-bold">지원인원</span>
-                            </div>
-                            <div class="col-1 text-center">
-                                <span class="fw-bold">관리</span>
-                            </div>
-                        </div>
+                <div class="row min-width-table w-100 mx-auto">
+                    <div class="col recruitmentListDiv w-100 px-0">
+                        <!-- 여기가 뭐든 나오는 곳 -->
 
 
-                        <div class="row gx-0">
-                            <div class="col" th:if="${recruitmentPostingList}">
-                                <!-- 채용 공고 관리 반복될 부분 -->
-                                <div class="row gx-0 py-2 align-items-center border-bottom" th:each="posting : ${recruitmentPostingList}">
-                                    <div class="col-1 text-center px-0">
-                                        <span class="" th:text="${posting['recruitment_id']}"></span>
-                                    </div>
-                                    <div class="col">
-                                        <span class="" th:text="${posting['summaryRecruitmentTitle']}"></span>
-                                    </div>
-                                    <div class="col text-center">
-                                        <span class="" th:text="${posting['created_at']}"></span>
-                                    </div>
-                                    <div class="col text-center">
-                                        <span class="" th:text="${posting['apply_deadline']}"></span>
-                                    </div>
-                                    <div class="col-1 text-center">
-                                        <span class="" th:text="${posting['isExpired']}"></span>
-                                    </div>
-                                    <div class="col text-center">
-                                        <span class="" th:text="${posting['middle_work_category_name']}"></span>
-                                    </div>
-                                    <div class="col-1 text-center">
-                                        <span class="" th:text="${posting['recruit_count'] + '명'}"></span>
-                                    </div>
-                                    <div class="col-1 text-center">
-                                        <span class="" th:text="${posting['apply_count'] + '명'}"></span>
-                                    </div>
-                                    <div class="col-1 text-center">
-                                        <a class="btn btn-dark rounded-0" th:href="|/job/career/company/recruitmentDetailPage?recruitmentId=${posting['recruitment_id']}|">관리</a>
-                                    </div>
-                                </div>
-
-
-                            </div>
-                        </div>
                     </div>
                 </div>
+
+                <div class="row mt-4 w-100 mx-auto">
+                    <div class="col text-start ps-0">
+                        <a class="btn rounded-0 back-page-btn" onclick="goBack()">이전</a>
+                    </div>
+                    <div class="col text-center recruitmentListPaginationDiv d-flex justify-content-center">
+
+                    </div>
+                    <div class="col text-end pe-0">
+                        <a class="btn rounded-0 btn-primary" href="/job/career/company/companyRegisterRecruitment">등록</a>
+                    </div>
+                </div>
+
             </div>
         </div>
 
@@ -141,6 +405,155 @@
         <div th:replace="~{common/studentFooter::studentFooter}"></div>
 
     </div>
+
+    <!-- 템플릿 -->
+    <!-- 공고가 있을 때 테이블 -->
+    <div id="recruitmentTableTemplate" class="d-none">
+        <div class="recruitmentTableWrapper row gx-0 " style="border-top: 2px;">
+            <div class="col px-0">
+                <div class="row border-bottom py-2 w-100 mx-auto" style="border-top: 2px solid #a3a3a3;">
+                    <div class="col-1 text-center px-0">
+                        <span class="fw-bold font-0-9-5">번호</span>
+                    </div>
+                    <div class="col-2 text-center">
+                        <span class="fw-bold font-0-9-5">제목</span>
+                    </div>
+                    <div class="col text-center">
+                        <span class="fw-bold font-0-9-5">등록일</span>
+                    </div>
+                    <div class="col-2 text-center">
+                        <span class="fw-bold font-0-9-5">접수마감일</span>
+                    </div>
+                    <div class="col text-center">
+                        <span class="fw-bold font-0-9-5">모집직무</span>
+                    </div>
+                    <div class="col-1 text-center">
+                        <span class="fw-bold font-0-9-5">마감여부</span>
+                    </div>
+                    <div class="col-1 text-center">
+                        <span class="fw-bold font-0-9-5">모집인원</span>
+                    </div>
+                    <div class="col-1 text-center">
+                        <span class="fw-bold font-0-9-5">지원인원</span>
+                    </div>
+                    <div class="col-1 text-center">
+                        <span class="fw-bold font-0-9-5">관리</span>
+                    </div>
+                </div>
+
+                <div class="row gx-0  w-100 mx-auto">
+                    <div class="col">
+                        <div class="recruitmentRowDiv row gx-0">
+                        <!-- 채용 공고 관리 반복될 부분 -->
+                        <!-- recruitmentExistRowWrapper가 들어와야 함 -->
+
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+
+        <!-- 페이징 부분 -->
+        <!-- <div class="row mt-3 justify-content-center recruitmentPaginationDiv">
+        </div> -->
+        <div class="row mt-3 justify-content-center">
+            <div class="col-auto d-flex flex-wrap gap-1 recruitmentPaginationDiv">
+
+            </div>
+        </div>
+
+    </div>
+
+    <!-- 공고가 있을 때 반복 행 -->
+    <!-- recruitmentRowDiv 안에 들어가야 함 -->
+    <div id="recruitmentExistRowTemplate" class="d-none">
+        <div class="recruitmentExistRowWrapper">
+            <div class="row gx-0 py-2 align-items-center border-bottom">
+                <div class="col-1 text-center px-0">
+                    <span class="recruitmentIdSpan font-0-9-5"></span>
+                </div>
+                <div class="col-2">
+                    <span class="recruitmentTitleSpan font-0-9-5"></span>
+                </div>
+                <div class="col text-center">
+                    <span class="recruitmentCreatedAtSpan font-0-9-5"></span>
+                </div>
+                <div class="col-2 text-center">
+                    <span class="recruitmentDeadlineSpan font-0-9-5"></span>
+                </div>
+                <div class="col text-center">
+                    <span class="recruitmentWorkCateSpan font-0-9-5"></span>
+                </div>
+                <div class="col-1 text-center">
+                    <span class="recruitmentIsExpiredSpan font-0-9-5"></span>
+                </div>
+                <div class="col-1 text-center">
+                    <span class="recruitCountSpan font-0-9-5"></span>
+                </div>
+                <div class="col-1 text-center">
+                    <span class="recruitmentApplyCountSpan font-0-9-5"></span>
+                </div>
+                <div class="col-1 text-center">
+                    <button class="btn btn-dark rounded-0 recruitmentBtn font-0-9-5">관리</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 페이지 버튼 템플릿 -->
+    <div id="recruitmentPaginationButtonTemplate" class="d-none">
+        <button class="btn rounded-0 paginationBtn px-2 py-1"></button>
+    </div>
+    <!-- <div id="recruitmentPaginationButtonTemplate" class="d-none">
+        <div class="col-auto paginationBtnWrapper">
+            <button class="btn rounded-0 mx-1 paginationBtn"></button>
+        </div>
+    </div> -->
+
+    <!-- 공고 없을 때 나올 거 -->
+    <div id="recruitmentNotExistRowTemplate" class="d-none">
+        <div class="col">
+            <div class="row gx-0 py-2 align-items-center border-bottom recruitmentNotExistRowWrapper">
+                <div class="col">
+                    <div class="row py-2 align-items-center border w-100 mx-auto" style="border-top: 2px solid black !important;">
+                        <div class="col text-center py-4 px-3">
+                            <i class="bi bi-folder-x font-4-5 text-secondary mb-3 pb-2"></i>
+                            <h4 class="fw-bold pb-1 mt-2">현재 등록한 공고가 없습니다</h4>
+                            <p class="mt-2 mb-2 font-color-5f5f5f font-0-9">
+                                귀사의 인재 확보를 위해 채용 공고를 등록해보세요. <br> 등록된 공고는 학사시스템에 참여하고 있는 다양한 전공과 역량을 갖춘 재학생 및 졸업예정자들에게 노출되며, <br> 기업의 채용 브랜딩 효과와 함께 적극적인 구직자의 지원을 유도할 수 있습니다.
+                            </p>
+                            <p class="mb-3 font-my-gray">
+                                지금 바로 <strong>오른쪽 하단의 등록 버튼</strong>을 눌러 채용 공고를 등록하시고, 귀사에 적합한 인재를 빠르게 만나보세요.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 마감 공고가 없을 때 메시지 템플릿 -->
+    <div id="recruitmentClosedEmptyTemplate" class="d-none">
+        <div class="col">
+            <div class="row gx-0 py-2 align-items-center recruitmentClosedEmptyRowWrapper">
+                <div class="col">
+                    <div class="row py-2 align-items-center border w-100 mx-auto" style="border-top: 2px solid black !important;">
+                        <div class="col text-center py-4 px-3">
+                            <i class="bi bi-check2-square font-4-5 text-secondary mb-3 pb-2"></i>
+                            <h4 class="fw-bold pb-1 mt-2">마감된 공고가 없습니다</h4>
+                            <p class="mt-2 mb-2 font-color-5f5f5f font-0-9">
+                                현재 마감된 채용 공고가 없습니다. <br>
+                                채용 마감 후에는 이곳에 자동으로 표시됩니다.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
 
 
 

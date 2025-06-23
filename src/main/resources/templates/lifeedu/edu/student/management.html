@@ -14,6 +14,20 @@
             list-style: none;   /* 점 제거 */
             margin: 0;          /* 필요 시 마진도 제거 */
         }
+
+        .menu-tab {
+            padding: 12px 16px;
+            font-weight: bold;
+            cursor: pointer;
+            color: #555;
+            position: relative;
+            }
+
+        .menu-tab.selected {
+            color: #007bff;
+            border-bottom: 3px solid #007bff;
+        }
+
     </style>
 
     <script>
@@ -27,6 +41,17 @@
         
         const urlParam = new URL(window.location.href).searchParams;
         const studentId = urlParam.get("studentId");
+
+        function setSelectedTab(tabId) {
+            const tabs = document.querySelectorAll('.menu-tab');
+            tabs.forEach(tab => tab.classList.remove('selected'));
+
+            const selectedTab = document.getElementById(tabId);
+            if (selectedTab) {
+                selectedTab.classList.add('selected');
+            }
+        }
+
 
         // 미납 내역 리스트
         function showUnpaidList() {
@@ -43,6 +68,9 @@
 
                         const lectureName = lectureUnpaidWrapper.querySelector(".lectureName");
                         lectureName.innerText = lectureUnpaidData.leLectureDto.title;
+
+                        const lectureSectionClass = lectureUnpaidWrapper.querySelector(".lectureSectionClass");
+                        lectureSectionClass.innerText = lectureUnpaidData.leLectureSectionDto.classification;
 
                         const lectureSectionId = lectureUnpaidWrapper.querySelector(".lectureSectionId");
                         lectureSectionId.innerText = lectureUnpaidData.leLectureSectionDto.id;
@@ -107,8 +135,6 @@
             fetch(`/api/exRelation/lifeEduStudent/getPaidList?studentId=${studentId}`)
                 .then(response => response.json())
                 .then(json => {
-                    console.log(json);
-
                     const lecturePaidList = document.getElementById("lecturePaidList");
                     lecturePaidList.innerHTML = "";
 
@@ -117,6 +143,9 @@
 
                         const lectureName = lecturePaidWrapper.querySelector(".lectureName");
                         lectureName.innerText = lecturePaidData.leLectureDto.title;
+
+                        const lectureSectionClass = lecturePaidWrapper.querySelector(".lectureSectionClass");
+                        lectureSectionClass.innerText = lecturePaidData.leLectureSectionDto.classification;
 
                         const lectureSectionId = lecturePaidWrapper.querySelector(".lectureSectionId");
                         lectureSectionId.innerText = lecturePaidData.leLectureSectionDto.id;
@@ -190,6 +219,9 @@
                         const lectureName = lectureRefundWrapper.querySelector(".lectureName");
                         lectureName.innerText = lectureRefundData.leLectureDto.title;
 
+                        const lectureSectionClass = lectureRefundWrapper.querySelector(".lectureSectionClass");
+                        lectureSectionClass.innerText = lectureRefundData.leLectureSectionDto.classification;
+
                         const lectureSectionId = lectureRefundWrapper.querySelector(".lectureSectionId");
                         lectureSectionId.innerText = lectureRefundData.leLectureSectionDto.id;
 
@@ -250,6 +282,7 @@
 
 
             showUnpaidList();
+            setSelectedTab("tabUnPaid");
         }
 
         function clickPaidList() {
@@ -261,6 +294,7 @@
             document.getElementById("lectureRefundList").style.display = "none";
 
             showPaidList();
+            setSelectedTab("tabPaid");
         }
 
         function clickRefundList() {
@@ -273,6 +307,7 @@
             
 
             showRefundList();
+            setSelectedTab("tabRefund");
         }
 
 
@@ -298,18 +333,18 @@
                 <div class="col-1"></div>
                 <div class="col">
                     <div class="row mt-3 text-center">
-                        <div class="col" onclick="clickUnpaidList()">
+                        <div class="col menu-tab selected" id="tabUnPaid" onclick="clickUnpaidList()">
                             미납 내역
                         </div>
-                        <div class="col" onclick="clickPaidList()">
+                        <div class="col menu-tab" id="tabPaid" onclick="clickPaidList()">
                             수납 내역
                         </div>
-                        <div class="col" onclick="clickRefundList()">
+                        <div class="col menu-tab" id="tabRefund" onclick="clickRefundList()">
                             환불 내역
                         </div>
                     </div>
 
-                    <div class="row mt-2">
+                    <div class="row mt-4">
                         <div class="col" id="lectureUnpaidList">
 
                         </div>
@@ -323,14 +358,18 @@
                                         <div class="row rounded-1 border py-2" style="border-color: #bebebe;">
                                             <div class="col">
                                                 <div class="row">
-                                                    <div class="col-auto lectureName"></div>
-                                                    (<div class="col-auto lectureSectionId"></div>)
-                                                    <div class="col-auto lecturerSectionStartDate"></div>
-                                                    <div class="col-auto">~</div>
-                                                    <div class="col-auto lecturerSectionEndDate"></div>
+                                                    <div class="col-auto fw-bold lectureName"></div>
+                                                    (<div class="col-auto lectureSectionClass fw-bold px-1"></div>)
+                                                    (<div class="col-auto px-1 lectureSectionId"></div>)
                                                 </div>
                                                 <div class="row">
-                                                    <div class="col lecturerName"></div>
+                                                    <div class="col-auto pe-0"><i class="bi bi-calendar"></i></div>
+                                                    <div class="col-auto pe-1 lecturerSectionStartDate"></div>
+                                                    <div class="col-auto px-0">~</div>
+                                                    <div class="col-auto ps-1 lecturerSectionEndDate"></div>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col-auto pe-2 lecturerName"></div>강사
                                                 </div>
                                             </div>
                                             <div class="col-auto text-end d-flex align-items-center">
@@ -343,7 +382,7 @@
                         </div>
                     </div>
 
-                    <div class="row mt-2">
+                    <div class="row">
                         <div class="col" id="lecturePaidList">
 
                         </div>
@@ -357,14 +396,18 @@
                                         <div class="row rounded-1 border py-2" style="border-color: #bebebe;">
                                             <div class="col">
                                                 <div class="row">
-                                                    <div class="col-auto lectureName"></div>
-                                                    (<div class="col-auto lectureSectionId"></div>)
-                                                    <div class="col-auto lecturerSectionStartDate"></div>
-                                                    <div class="col-auto">~</div>
-                                                    <div class="col-auto lecturerSectionEndDate"></div>
+                                                    <div class="col-auto fw-bold lectureName"></div>
+                                                    (<div class="col-auto lectureSectionClass fw-bold px-1"></div>)
+                                                    (<div class="col-auto px-1 lectureSectionId"></div>)
                                                 </div>
                                                 <div class="row">
-                                                    <div class="col lecturerName"></div>
+                                                    <div class="col-auto pe-0"><i class="bi bi-calendar"></i></div>
+                                                    <div class="col-auto pe-1 lecturerSectionStartDate"></div>
+                                                    <div class="col-auto px-0">~</div>
+                                                    <div class="col-auto ps-1 lecturerSectionEndDate"></div>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col-auto pe-2 lecturerName"></div>강사
                                                 </div>
                                             </div>
                                             <div class="col-auto text-end d-flex align-items-center">
@@ -377,7 +420,7 @@
                         </div>
                     </div>
 
-                    <div class="row mt-2">
+                    <div class="row">
                         <div class="col" id="lectureRefundList">
 
                         </div>
@@ -391,14 +434,18 @@
                                         <div class="row rounded-1 border py-2" style="border-color: #bebebe;">
                                             <div class="col">
                                                 <div class="row">
-                                                    <div class="col-auto lectureName"></div>
-                                                    (<div class="col-auto lectureSectionId"></div>)
-                                                    <div class="col-auto lecturerSectionStartDate"></div>
-                                                    <div class="col-auto">~</div>
-                                                    <div class="col-auto lecturerSectionEndDate"></div>
+                                                    <div class="col-auto fw-bold lectureName"></div>
+                                                    (<div class="col-auto lectureSectionClass fw-bold px-1"></div>)
+                                                    (<div class="col-auto px-1 lectureSectionId"></div>)
                                                 </div>
                                                 <div class="row">
-                                                    <div class="col lecturerName"></div>
+                                                    <div class="col-auto pe-0"><i class="bi bi-calendar"></i></div>
+                                                    <div class="col-auto pe-1 lecturerSectionStartDate"></div>
+                                                    <div class="col-auto px-0">~</div>
+                                                    <div class="col-auto ps-1 lecturerSectionEndDate"></div>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col-auto pe-2 lecturerName"></div>강사
                                                 </div>
                                             </div>
                                             <div class="col-auto text-end d-flex align-items-center lectureRefundStatus">
