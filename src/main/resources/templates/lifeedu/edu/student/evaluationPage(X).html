@@ -28,7 +28,47 @@
         const assignmentId = urlParam.get("assignmentId");
         let enrollmentId = null;
 
-        
+        // 설문
+        function showEvaluationList() {
+            console.log("showEvaluationList() 호출됨");
+            document.getElementById("evaluationAvailable").classList.add("d-none");
+            // document.getElementById("evaluationEvaluationContainer").style.display = "block";
+            // document.getElementById("evaluationEvaluationContainer").classList.remove("d-none");
+
+            fetch(`/api/exRelation/lifeEduStudent/getLectureEvaluationQuestion?enrollmentId=${enrollmentId}`)
+                .then(response => response.json())
+                .then(json => {
+                    const evaluationList = document.getElementById("evaluationList");
+                    const noEvaluationMessage = document.getElementById("noEvaluationMessage");
+                    const contentContainer = document.getElementById("evaluationEvaluationContainer");
+                    const textIdElement = document.getElementById("evaluationTextId");
+
+                    evaluationList.innerHTML = "";
+
+                    // 라디오 설문 생성
+                    for (const evaluationData of json) {
+                        document.getElementById("evaluationEvaluationContainer").classList.remove("d-none");
+                        document.getElementById("evaluationList").classList.remove("d-none");
+                        const evaluationWrapper = document.querySelector("#templete3 .evaluationWrapper").cloneNode(true);
+
+                        evaluationWrapper.querySelector(".evaluationNumber").innerText = evaluationData.number;
+                        evaluationWrapper.querySelector(".evaluationContent").innerText = evaluationData.content;
+                        evaluationWrapper.querySelector(".lectureEvaluationQuestionId").value = evaluationData.id;
+
+                        const radios = evaluationWrapper.querySelectorAll('input[type="radio"]');
+                        radios.forEach(radio => {
+                            radio.name = `evaluation_${evaluationData.id}`;
+                        });
+
+                        evaluationList.appendChild(evaluationWrapper);
+                    }
+
+                    // // 주관식 설문 있는 경우 보여주기
+                    if (textIdElement && textIdElement.value && contentContainer) {
+                        contentContainer.classList.remove("d-none");
+                    }
+                });
+        }
 
         
 
