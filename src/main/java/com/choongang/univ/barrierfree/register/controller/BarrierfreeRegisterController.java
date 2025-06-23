@@ -141,6 +141,15 @@ public class BarrierfreeRegisterController {
             return "redirect:/portal/studentLoginPage?redirectUrl=/barrierFree/register/barrierFreeRegisterDsPage";
         }
 
+        if (barrierfreeRegisterService.countInfo() > 0) {
+        System.out.println("이미 기초 정보가 등록되어 있습니다.");
+        } else {
+            // 주차가 등록되어 있지 않으면 새로 등록
+            barrierfreeRegisterService.insertInfo();
+            System.out.println("기초 정보 등록 완료");
+        }
+
+
         return "barrierFree/register/barrierFreeRegisterDsPage";
     }
 
