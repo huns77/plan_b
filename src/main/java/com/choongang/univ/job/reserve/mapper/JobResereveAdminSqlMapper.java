@@ -75,6 +75,9 @@ public interface JobResereveAdminSqlMapper {
 
     // 예약 강의실 정보
     public List<JobRoomFullDto> getRoomFullList();
+
+    // 예약 강의실 필터 정보
+    public List<JobRoomFullDto> getRoomFilterFullList(Map<String, Object> params);
 }
 
 

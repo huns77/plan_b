@@ -46,7 +46,7 @@ public class JobReserveAdminRestController {
         return jobReserveAdminService.getRoomsByBuildingService(buildingId);
     }
 
-
+    // 리스트 가져오는 용도 ( 검색필터 사용시)
     @RequestMapping("selectList")
     public List<Map<String,Object>>  selectList(
         @RequestParam(value="collegeId", required = false) String collegeId,
@@ -63,25 +63,12 @@ public class JobReserveAdminRestController {
         List<Map<String,Object>> list= jobReserveAdminService.getFilteredRooms(params);
         return list; 
     }
+    
+// jobReserveAdminSErviceIMpl   getFilterimgRooms
+    // @GetMapping("getFilterRoomList")
+    // public Map<String,Object> 
 
-    // 전체 강의실 정보 (FullDto) + 페이징
-    // @GetMapping("getRoomFullList")
-    // public Map<String, Object> getRoomFullList(
-    //         @RequestParam(defaultValue = "1") int page,
-    //         @RequestParam(defaultValue = "12") int size
-    // ) {
-    //     List<JobRoomFullDto> allRooms = jobReserveAdminService.getRoomFullDtoList();
-    //     int total = allRooms.size();
-
-    //     int start = (page - 1) * size;
-    //     int end = Math.min(start + size, total);
-    //     List<JobRoomFullDto> pagedRooms = allRooms.subList(start, end);
-
-    //     Map<String, Object> result = new HashMap<>();
-    //     result.put("list", pagedRooms);
-    //     result.put("total", total);
-    //     return result;
-    // }   
+  
     @GetMapping("getRoomFullList")
     public Map<String, Object> getRoomFullList() {
         List<JobRoomFullDto> allRooms = jobReserveAdminService.getRoomFullDtoList();

@@ -162,6 +162,11 @@ public interface BarrierfreeRegisterSqlMapper {
 
     public int findBlackHelperListCount();
 
+    public int countType();
+    public void insertDefaultTypes();
+
+    public int countLevel();
+    public void insertDefaultLevels();
 
 }
 

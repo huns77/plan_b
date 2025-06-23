@@ -38,17 +38,33 @@
             justify-content: center;
         }
 
-            .btn-myblue-solid {
-        display: inline-block;
-        text-decoration: none;
-        background-color: #1c2d5a;
-        color: white;
-        font-weight: 600;
-        padding: 10px 20px;
-        border: 2px solid #1c2d5a;
-        border-radius: 20px;
-        transition: none;
-    }
+        .btn-myblue-solid {
+            display: inline-block;
+            text-decoration: none;
+            background-color: #1c2d5a;
+            color: white;
+            font-weight: 600;
+            padding: 10px 20px;
+            border: 2px solid #1c2d5a;
+            border-radius: 20px;
+            transition: none;
+        }
+
+        .table thead th {
+            background-color: #1c2d5a;
+            color: rgb(255, 255, 255);
+        }
+
+        .btn-darkblue {
+            background-color: #1c2d5a;
+            color: white;
+            border: none;
+        }
+
+        .btn-darkblue:hover {
+            background-color: #152346;
+        }
+
     </style>
 </head>
 
@@ -66,42 +82,91 @@
             </div>
 
             <div class="col-10 p-4">
-                <div class="container mt-5 mb-5">
+                <div class="container mb-5">
 
-                    <h3 class="mb-4">보조기기 대여 신청</h3>
-
-                    <table class="table table-bordered text-center mb-4">
-                        <thead class="table-light">
-                            <tr>
-                                <th>기기 번호</th>
-                                <th>장애 유형</th>
-                                <th>보조 기기명</th>
-                                <th>대여 기간</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td th:text="${equipment.equipment_id}">24</td>
-                                <td th:text="${equipment.disabled_name}">지체장애</td>
-                                <td th:text="${equipment.category_name}">휠체어</td>
-                                <td>최대 3일</td>
-                            </tr>
-                        </tbody>
-                    </table>
-
-                    <div class="border rounded p-3 mb-4" style="background-color: #f8f9fa;">
-                        <h5 class="fw-bold mb-3">[기기 상세정보]</h5>
-                        <ul class="mb-0">
-                            <li><strong>기기 설명:</strong> <span th:text="${equipment.remark}"></span></li>
-                            <li><strong>기기 특징:</strong> <span th:text="${equipment.features}"></span></li>
-                            <li><strong>제조사:</strong> <span th:text="${equipment.factory}"></span></li>
-                            <li><strong>크기/무게:</strong> <span th:text="${equipment.size} + ' / ' + ${equipment.weight}"></span></li>
-                            <li><strong>색상:</strong> <span th:text="${equipment.color}"></span></li>
-                            <li><strong>전원 필요:</strong> <span th:text="${equipment.requires_power} ? '필요' : '불필요'"></span></li>
-                            <li><strong>케이블 포함:</strong> <span th:text="${equipment.has_cable} ? '예' : '아니오'"></span></li>
-                            <li><strong>기타 구성품:</strong> <span th:text="${equipment.accessory} ?: '-' "></span></li>
-                        </ul>
+                    <div class="row">
+                        <div class="col">
+                            <h2 class="mt-4 mb-4 fw-bold " style="color: #1c2d5a;">
+                                <i class="bi bi-laptop me-2"></i>보조기기 대여신청
+                            </h2>
+                        </div>
                     </div>
+
+                    <div class="row">
+                        <div class="col">
+                            <table class="table table-bordered text-center mb-4">
+                                <thead style="background-color: #1c2d5a;">
+                                    <tr>
+                                        <th>기기 번호</th>
+                                        <th>장애 유형</th>
+                                        <th>보조 기기명</th>
+                                        <th>대여 기간</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td th:text="${equipment.equipment_id}">24</td>
+                                        <td th:text="${equipment.disabled_name}">지체장애</td>
+                                        <td th:text="${equipment.category_name}">휠체어</td>
+                                        <td>최대 3일</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col">
+                            <div class="text-center mb-4">
+                                <img th:if="${equipment['photo'] != null}"
+                                    th:src="@{|/uploadFiles/${equipment['photo']}|}"
+                                    class="img-fluid "
+                                    style="max-width: 400px; max-height: 300px; object-fit: contain;"
+                                    alt="기기 이미지">
+
+                                <img th:if="${equipment['photo'] == null}"
+                                    src="/barrierfree/images/default-equipment.jpg"
+                                    class="img-fluid"
+                                    style="max-width: 400px; max-height: 300px; object-fit: contain;"
+                                    alt="기본 기기 이미지">
+                            </div>
+
+                        </div>
+
+                        <div class="col">
+                            <div class="border rounded p-3 mb-4" style="background-color: #f8f9fa;">
+                                <h5 class="fw-bold mb-3">[기기 상세정보]</h5>
+                                <ul class="mb-0">
+                                    <li><strong>기기 설명:</strong> <span th:text="${equipment.remark}"></span></li>
+                                    <li><strong>기기 특징:</strong> <span th:text="${equipment.features}"></span></li>
+                                    <li><strong>제조사:</strong> <span th:text="${equipment.factory}"></span></li>
+                                    <li><strong>크기/무게:</strong> <span th:text="${equipment.size} + ' / ' + ${equipment.weight}"></span></li>
+                                    <li><strong>색상:</strong> <span th:text="${equipment.color}"></span></li>
+                                    <li><strong>전원 필요:</strong> <span th:text="${equipment.requires_power} ? '필요' : '불필요'"></span></li>
+                                    <li><strong>케이블 포함:</strong> <span th:text="${equipment.has_cable} ? '예' : '아니오'"></span></li>
+                                    <li><strong>기타 구성품:</strong> <span th:text="${equipment.accessory} ?: '-' "></span></li>
+                                    <li><strong>전원 필요:</strong>
+                                        <span th:text="${equipment.requires_power != null and equipment.requires_power} ? '필요' : '불필요'"></span>
+                                    </li>
+                                    <li><strong>케이블 포함:</strong>
+                                        <span th:text="${equipment.has_cable != null and equipment.has_cable} ? '포함' : '미포함'"></span>
+                                    </li>
+                                    <li><strong>초기화 필요:</strong>
+                                        <span th:text="${equipment.needs_reset != null and equipment.needs_reset} ? '필요' : '불필요'"></span>
+                                    </li>
+                                    <li><strong>인터넷 필요:</strong>
+                                        <span th:text="${equipment.needs_internet != null and equipment.needs_internet} ? '필요' : '불필요'"></span>
+                                    </li>
+
+                                </ul>
+                            </div>
+
+                        </div>
+                    </div>
+
+
+
+
 
 
 
@@ -126,7 +191,7 @@
 
 
                     <div class="text-center">
-                        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#confirmModal">대여 신청하기</button>
+                        <button class="btn btn-darkblue" data-bs-toggle="modal" data-bs-target="#confirmModal">대여 신청하기</button>
                     </div>
                 </div>
 
@@ -174,7 +239,7 @@
 
                                 <div class="modal-footer justify-content-center">
                                     <!-- 대여 가능할 때만 대여신청 버튼 보여줌 -->
-                                    <button type="btn-pay-kakao" class="btn btn-primary"
+                                    <button type="submit" class="btn btn-darkblue"
                                             th:if="${equipment['rental_status']} == '대여가능'">
                                         대여신청
                                     </button>

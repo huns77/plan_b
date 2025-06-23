@@ -88,6 +88,13 @@ public class JobReserveAdminServiceImpl {
         public List<Map<String, Object>> getFilteredRooms(Map<String, Object> filterParams) {
             return jobResereveAdminSqlMapper.selectRoomWithBuilding(filterParams);
         }
+
+        // 카드형 selectList - 06 23
+        public List<JobRoomFullDto> getFilterimgRooms(Map<String, Object> filterParams){
+            return jobResereveAdminSqlMapper.getRoomFilterFullList(filterParams);
+        }
+
+
         // 강의실 여러개
         public List<Map<String, Object>> getRooms(){
             return jobResereveAdminSqlMapper.roomListAndBuildingName();
