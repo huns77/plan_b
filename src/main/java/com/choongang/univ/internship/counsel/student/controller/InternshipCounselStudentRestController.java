@@ -123,5 +123,13 @@ public class InternshipCounselStudentRestController {
         return availableFristTime; 
         
     }
+
+    @RequestMapping("selectCounselProcess")
+    public Map<String,Object> selectCounselProcess(@RequestParam("counselId") int counselId) {
+        Map<String,Object> dataList = internshipCounselStudentService.selectCounselService(counselId);
+        
+        return dataList;
+    }
+    
     
 }

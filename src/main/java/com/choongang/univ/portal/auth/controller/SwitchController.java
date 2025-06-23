@@ -37,7 +37,8 @@ public class SwitchController {
     }
     @RequestMapping("exRelation/lifeEduInstructor")
     public String lifeEduInstructorExRelationPage() {
-        return "/lifeedu/lifeEduInstructorExRelationPage";
+//        return "/lifeedu/lifeEduInstructorExRelationPage";
+        return  "redirect:/exRelation/lifeEduStudent/instructor/myLecturePage";
     }
 
     @RequestMapping("job")

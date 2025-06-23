@@ -1,155 +1,201 @@
-//  선택된 시간 버튼
-let selectedTimeBtn = null;
+// DOMContentLoaded 시 initDatePicker 실행
+window.addEventListener('DOMContentLoaded', function () {
+    initDatePicker();
+});
 
-//  캘린더 상태
-let currentYear, currentMonth;
-let selectedDate; // Date 객체
+const personalSequence = function (date) {
+    fetch(`/api/hosp/exrelation/personalSequence?date=${date}`)
+        .then(response => response.json())
+        .then(list => {
 
-// ---------------------------------
-// DOM 준비되면 initCalendar 호출
-// ---------------------------------
-window.addEventListener('DOMContentLoaded', initCalendar);
+            // 수납 대기
+            const receiptList = list.filter(item =>
+                item.hospDxDetailDto?.hospRxDetailDto?.print === true &&
+                item.hospDxDetailDto?.hospReceiptDetailDto?.hospPaymentDto?.createdAt === null
+            );
 
-// ----------------------------
-// 1) 캘린더 초기화
-// ----------------------------
-function initCalendar() {
-    const today = new Date();
-    currentYear  = today.getFullYear();
-    currentMonth = today.getMonth();
-    selectedDate = today;
-    renderCalendar();
-    // 최초 시간 로드
-    loadAndRenderTimes(toInputValue(selectedDate));
+            const payedList = list.filter(item =>
+                item['hospDxDetailDto'] &&
+                item['hospDxDetailDto']['id'] !== 0 &&
+                item['hospDxDetailDto']['hospReceiptDetailDto'] &&
+                item['hospDxDetailDto']['hospReceiptDetailDto']['hospPaymentDto'] &&
+                item['hospDxDetailDto']['hospReceiptDetailDto']['hospPaymentDto']['id'] !== 0
+            );
 
-    document.getElementById('prevMonth').addEventListener('click', () => {
-        currentMonth--;
-        if (currentMonth < 0) {
-            currentMonth = 11;
-            currentYear--;
-        }
-        renderCalendar();
-    });
+            console.log(receiptList);
+            console.log(payedList);
 
-    document.getElementById('nextMonth').addEventListener('click', () => {
-        currentMonth++;
-        if (currentMonth > 11) {
-            currentMonth = 0;
-            currentYear++;
-        }
-        renderCalendar();
-    });
-}
 
-// ----------------------------
-// 2) 캘린더 그리기
-// ----------------------------
-function renderCalendar() {
-    const monthYearEl = document.getElementById('monthYear');
-    monthYearEl.textContent = `${currentYear}년 ${currentMonth+1}월`;
+            const spanPaymentCompleteCount = document.getElementById('spanPaymentCompleteCount');
+            spanPaymentCompleteCount.innerText = payedList.length + ' 건';
 
-    const body = document.getElementById('calendarBody');
-    body.innerHTML = '';
+            const colPaymentCompleteAmount = document.getElementById('colPaymentCompleteAmount');
 
-    // 해당 달 1일의 요일, 마지막 일
-    const firstDay = new Date(currentYear, currentMonth, 1).getDay();
-    const lastDate = new Date(currentYear, currentMonth+1, 0).getDate();
+            const spanTotalReservationCount = document.getElementById('spanTotalReservationCount');
 
-    let row = document.createElement('tr');
-    // 1) 1일 전에 빈 칸 채우기
-    for (let i = 0; i < firstDay; i++) {
-        row.appendChild(document.createElement('td'));
-    }
-    // 2) 날짜 채우기
-    for (let day = 1; day <= lastDate; day++) {
-        if (row.children.length === 7) {
-            body.appendChild(row);
-            row = document.createElement('tr');
-        }
-        const cell = document.createElement('td');
-        cell.textContent = day;
-        cell.classList.add('day-cell');
-        // 오늘 / 선택된 날짜 강조
-        const thisDate = new Date(currentYear, currentMonth, day);
-        if (thisDate.toDateString() === (new Date()).toDateString()) {
-            cell.classList.add('fw-bold');
-        }
-        if (selectedDate.toDateString() === thisDate.toDateString()) {
-            cell.classList.add('bg-primary','text-white');
-        }
-        // 클릭 이벤트: 날짜 선택
-        cell.addEventListener('click', () => {
-            selectedDate = thisDate;
-            renderCalendar();  // 다시 그려서 선택 강조
-            loadAndRenderTimes(toInputValue(thisDate));
-        });
-        row.appendChild(cell);
-    }
-    // 마지막 주 남은 빈 칸
-    while (row.children.length < 7) {
-        row.appendChild(document.createElement('td'));
-    }
-    body.appendChild(row);
-}
+            const colPersonalSequenceListBox = document.getElementById('colPersonalSequenceListBox');
+            colPersonalSequenceListBox.innerHTML = '';
 
-// ----------------------------
-// 3) 서버에서 가능한 시간 가져와 렌더
-// ----------------------------
-async function loadAndRenderTimes(dateStr) {
-    const container = document.getElementById('timeSlots');
-    selectedTimeBtn = null;
-    container.innerHTML = '';
-
-    try {
-        const res   = await fetch(`/api/hosp/student/availableTimes?date=${encodeURIComponent(dateStr)}`);
-        if (!res.ok) throw new Error(res.status);
-        const times = await res.json();  // ["09:00","09:30",...]
-        renderTimeSlots(times, container);
-    } catch (err) {
-        console.error(err);
-        container.innerHTML = '<div class="text-danger">시간 정보를 불러올 수 없습니다.</div>';
-    }
-}
-
-// ----------------------------
-// 4) timeSlots 버튼 렌더링
-// ----------------------------
-function renderTimeSlots(times, container) {
-    container.innerHTML = '';
-    if (!times || !times.length) {
-        container.innerHTML = '<div class="text-muted">예약 가능한 시간이 없습니다.</div>';
-        return;
-    }
-    times.forEach(time => {
-        const col = document.createElement('div');
-        col.className = 'col-2';
-
-        const btn = document.createElement('button');
-        btn.type        = 'button';
-        btn.className   = 'btn btn-outline-primary w-100';
-        btn.textContent = time;
-        btn.dataset.time = time;
-
-        btn.addEventListener('click', () => {
-            if (selectedTimeBtn) {
-                selectedTimeBtn.classList.replace('btn-primary', 'btn-outline-primary');
+            if (receiptList.length === 0 && payedList.length === 0) {
+                colPersonalSequenceListBox.style.textAlign = 'center';
+                colPersonalSequenceListBox.innerText = " 없습니다";
+                colPaymentCompleteAmount.innerText = '0원';
+                    spanTotalReservationCount.innerText = receiptList.length;
+                return;
             }
-            btn.classList.replace('btn-outline-primary', 'btn-primary');
-            selectedTimeBtn = btn;
-            console.log('선택된 시간:', time);
+
+            const ptStatusCount = document.getElementById('ptStatusCount');
+            ptStatusCount.innerText = receiptList.length + payedList.length;
+
+
+            spanTotalReservationCount.innerText = receiptList.length;
+
+
+            if (receiptList.length > 0) {
+                receiptList.forEach((waitingPay, index) => {
+                    const rowEachPersonalSequence = document.querySelector('#template .rowEachPersonalSequence').cloneNode(true);
+
+                    const colPersonalName = rowEachPersonalSequence.querySelector('.colPersonalName');
+                    colPersonalName.innerText = waitingPay['name'];
+
+                    const colPersonalStdNo = rowEachPersonalSequence.querySelector('.colPersonalStdNo');
+                    colPersonalStdNo.innerText = waitingPay['studentNo'];
+
+                    const colPersonalBirth = rowEachPersonalSequence.querySelector('.colPersonalBirth');
+                    colPersonalBirth.innerText = waitingPay['birth'];
+
+                    const colPersonalDoc = rowEachPersonalSequence.querySelector('.colPersonalDoc');
+                    colPersonalDoc.innerText = waitingPay['hospDocDto']['name'];
+
+                    const colPersonalAmount = rowEachPersonalSequence.querySelector('.colPersonalAmount');
+                    colPersonalAmount.innerText = waitingPay['hospDxDetailDto']['hospReceiptDetailDto']['amount'].toLocaleString('ko-KR') + '원';
+
+                    const spanPersonalStatus = rowEachPersonalSequence.querySelector('.spanPersonalStatus');
+                    spanPersonalStatus.innerText = '납부 대기';
+
+                    const spanPersonalStatusTime = rowEachPersonalSequence.querySelector('.spanPersonalStatusTime');
+                    spanPersonalStatusTime.innerText = '(' + waitingPay['hospDxDetailDto']['hospReceiptDetailDto']['createdAt'].substring(11, 16) + ')';
+
+                    colPersonalSequenceListBox.appendChild(rowEachPersonalSequence);
+
+                    if (index < receiptList.length - 1) {
+                        const rowBorder = document
+                            .querySelector('#template .rowBorder')
+                            .cloneNode(true);
+                        colPersonalSequenceListBox.appendChild(rowBorder);
+                    }
+
+                });
+            } else {
+                colPersonalSequenceListBox.style.textAlign = 'center';
+                colPersonalSequenceListBox.innerText = "납부 대기 중인 환자가 없습니다";
+            }
+
+            if (payedList.length === 0) {
+                colPaymentCompleteAmount.innerText = '0원';
+                return
+            }
+
+            const rowEmpty = document.querySelector('#template .rowEmpty').cloneNode(true);
+            colPersonalSequenceListBox.appendChild(rowEmpty);
+
+            // 수납 완료
+            let paymentCompleteAmount = 0;
+            if (payedList.length > 0) {
+
+
+                payedList.forEach((payment, index) => {
+                    const rowEachPersonalSequence = document.querySelector('#template .rowEachPersonalSequence').cloneNode(true);
+
+                    const colPersonalName = rowEachPersonalSequence.querySelector('.colPersonalName');
+                    colPersonalName.innerText = payment['name'];
+
+                    const colPersonalStdNo = rowEachPersonalSequence.querySelector('.colPersonalStdNo');
+                    colPersonalStdNo.innerText = payment['studentNo'];
+
+                    const colPersonalBirth = rowEachPersonalSequence.querySelector('.colPersonalBirth');
+                    colPersonalBirth.innerText = payment['birth'];
+
+                    const colPersonalDoc = rowEachPersonalSequence.querySelector('.colPersonalDoc');
+                    colPersonalDoc.innerText = payment['hospDocDto']['name'];
+
+                    const colPersonalAmount = rowEachPersonalSequence.querySelector('.colPersonalAmount');
+                    colPersonalAmount.innerText = payment['hospDxDetailDto']['hospReceiptDetailDto']['amount'].toLocaleString('ko-KR') + '원';
+                    paymentCompleteAmount += payment['hospDxDetailDto']['hospReceiptDetailDto']['amount'];
+
+                    const spanPersonalStatus = rowEachPersonalSequence.querySelector('.spanPersonalStatus');
+                    spanPersonalStatus.innerText = '납부 완료';
+
+                    const spanPersonalStatusTime = rowEachPersonalSequence.querySelector('.spanPersonalStatusTime');
+                    spanPersonalStatusTime.innerText = '(' + payment['hospDxDetailDto']['hospReceiptDetailDto']['hospPaymentDto']['createdAt'].substring(11, 16) + ')';
+
+                    colPersonalSequenceListBox.appendChild(rowEachPersonalSequence);
+
+                    if (index < payedList.length - 1) {
+                        const rowBorder = document
+                            .querySelector('#template .rowBorder')
+                            .cloneNode(true);
+                        colPersonalSequenceListBox.appendChild(rowBorder);
+                    }
+
+                });
+            } else {
+                // colPersonalSequenceListBox.style.textAlign = 'center';
+                // colPersonalSequenceListBox.innerText = "납부 완료한 환자가 없습니다";
+
+
+            }
+            colPaymentCompleteAmount.innerText = paymentCompleteAmount.toLocaleString('ko-KR') + '원';
+
+
+
+            // if (payedList.length > 0) {
+            //     let sum = 0;
+            //     payedList.forEach((payment, index) => {
+            //         sum += payment['hospDxDetailDto']['hospReceiptDetailDto']['amount'];
+            //     })
+            //
+            //     const totalPaymentPrice = document.getElementById('totalPaymentPrice');
+            //     totalPaymentPrice.innerText = sum.toLocaleString('ko-KR') + '원';
+            // }
+
         });
+}
 
-        col.appendChild(btn);
-        container.appendChild(col);
+// 달력 UI 생성 및 이벤트 바인딩
+const initDatePicker = function () {
+    const picker = document.getElementById('datePicker');
+    const ptStatusDate = document.getElementById('ptStatusDate');
+
+    // 기본값 오늘 날짜 세팅
+    const today = new Date();
+    picker.value = toInputValue(today);
+    ptStatusDate.innerText = '(' + toDisplayText(today) + ')';
+
+    personalSequence(toInputValue(today));
+
+    // 사용자가 날짜 선택 시 화면 갱신
+    picker.addEventListener('change', function () {
+        if (!this.value) return;
+        const [yy, mm, dd] = this.value.split('-').map(Number);
+        const selected = new Date(yy, mm - 1, dd);
+        ptStatusDate.innerText = '(' + toDisplayText(selected) + ')';
+
+        personalSequence(toInputValue(selected));
+
     });
-}
+};
 
-// ----------------------------
-// 유틸: Date → "YYYY-MM-DD"
-// ----------------------------
-function toInputValue(date) {
+
+// 날짜 문자열 ↔ input value 포맷 변환 함수
+const toInputValue = function (date) {
     const yy = date.getFullYear();
-    const mm = String(date.getMonth()+1).padStart(2,'0');
-    const dd = String(date.getDate()).padStart(2,'0');
+    const mm = String(date.getMonth() + 1).padStart(2, '0');
+    const dd = String(date.getDate()).padStart(2, '0');
     return `${yy}-${mm}-${dd}`;
-}
+};
+
+// 화면 표시용 한글 날짜 문자열 생성 함수
+const toDisplayText = function (date) {
+    return `${date.getFullYear()}년 ${date.getMonth() + 1}월 ${date.getDate()}일`;
+};

@@ -34,22 +34,46 @@ public class EduStudentController {
         return "lifeedu/testPage";
     }
 
+    // @RequestMapping("education")
+    // public String education(
+    //     HttpSession session,
+    //     Model model,
+    //     @RequestParam("id") int id) {
+    //         LeStudentDto sessionLeStudentDto = (LeStudentDto)session.getAttribute("leStudentLoginInfo");
+
+    //         model.addAttribute("sessionLeStudentDto", sessionLeStudentDto);
+
+    //         // LeStudentDto leStudentLoginInfo = (LeStudentDto)session.getAttribute("leStudentLoginInfo");
+    //         Map<String, Object> enrollmentCountData = leEduStudentService.getEnrollmentCountData(id);
+            
+    //         model.addAttribute("enrollmentCountData", enrollmentCountData);
+    //         // model.addAttribute("leStudentLoginInfo", leStudentLoginInfo);
+
+    //     return "lifeedu/edu/student/mainPage"; 
+    // }
+
+
     @RequestMapping("education")
     public String education(
         HttpSession session,
-        Model model,
-        @RequestParam("id") int id) {
+        Model model
+        ) {
             LeStudentDto sessionLeStudentDto = (LeStudentDto)session.getAttribute("leStudentLoginInfo");
+            if (sessionLeStudentDto == null)
+            {
+                return "redirect:/portal/exRelationLoginPage?redirectUrl=/exRelation/lifeEduStudent/education";
+            }
             model.addAttribute("sessionLeStudentDto", sessionLeStudentDto);
 
             // LeStudentDto leStudentLoginInfo = (LeStudentDto)session.getAttribute("leStudentLoginInfo");
-            Map<String, Object> enrollmentCountData = leEduStudentService.getEnrollmentCountData(id);
+            Map<String, Object> enrollmentCountData = leEduStudentService.getEnrollmentCountData(sessionLeStudentDto.getId());
             
             model.addAttribute("enrollmentCountData", enrollmentCountData);
             // model.addAttribute("leStudentLoginInfo", leStudentLoginInfo);
 
         return "lifeedu/edu/student/mainPage"; 
     }
+
 
     @RequestMapping("courseApply")
     public String courseApply(
