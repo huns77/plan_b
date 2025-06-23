@@ -8,6 +8,19 @@
           integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
 
     <title>adminRentalMainPage</title>
+    <style>
+        .btb {
+            border-radius: 0;
+            background-color: white;
+            color: #000 !important; /* 검정 텍스트 */
+            border: none;
+        }
+
+        .btb.active {
+            background-color: #000 !important; /* 선택된 버튼 배경: 검정 */
+            color: #fff !important;            /* 글자: 흰색 */
+        }
+    </style>
 </head>
 
 <body>
@@ -47,9 +60,11 @@
                 </div>
             </div>
         </div>
-        <div class="col p-4 ms-auto" style="max-width: calc(100% - 250px);">
+        <div class="col pt-0 p-4 ms-auto" style="max-width: calc(100% - 250px);">
             
-            <div class="table-responsive rounded shadow-sm bg-white p-3">
+            <div class="table bg-white p-3">
+                <div class="text-center fw-bold fs-5 pb-3">물품 대여 현황 및 내역</div>
+                
                 <!--검색-->
                 <div class="row">
                     <div class="col mb-3 d-flex justify-content-start">
@@ -62,52 +77,62 @@
                         </select>
                     </div>
                 </div>
-                <table class="table table-bordered table-hover table-striped align-middle text-center mb-0">
-                    <thead class="table-dark">
-                        <tr>
+                <table class="table table-bordered table-hover table-striped align-middle text-center mb-0" style="table-layout: fixed; width: 100%;">
+                    <colgroup>
+                        <col style="width:4%">
+                        <col style="width:5%">
+                        <col style="width:25%">
+                        <col style="width:9%">
+                        <col style="width:9%">
+                        <col style="width:7%">
+                        <col style="width:7%">
+                        <col style="width:13%">
+                        <col style="width:9%">
+                        <col style="width:13%">
+                    </colgroup>
+                    <thead class="table-light">
+                        <!-- <tr>
                             <th colspan="13" class="text-center fs-5">📋 물품 대여 현황 및 내역</th>
-                        </tr>
+                        </tr> -->
                         <tr>
-                            <th rowspan="1" scope="col">No</th>
+                            <th rowspan="2" scope="col" class="align-middle">No</th>
                             <th colspan="2" scope="col">물품 정보</th>
                             <th colspan="5" scope="col">대여 학생 정보</th>
-                            <th rowspan="1" scope="col">상태</th>
-                            <th rowspan="1" scope="col">기록</th>
+                            <th rowspan="2" scope="col" class="align-middle">상태</th>
+                            <th rowspan="2" scope="col" class="align-middle">기록</th>
                         </tr>
                         <tr>
-                            <th scope="col"></th>
-                            <th scope="col">물품 번호</th>
-                            <th scope="col">물품명</th>
+                            <th scope="col">번호</th>
+                            <th scope="col">품명</th>
 
                             <th scope="col">이름</th>
                             <th scope="col">학번</th>
                             <th scope="col">건물명</th>
                             <th scope="col">방호수</th>
-                            <th scope="col">전화번호</th>
-
-                            <th scope="col"></th>
-                            <th scope="col"></th>
+                            <th scope="col">휴대폰</th>
                         </tr>
                     </thead>
                     <tbody id="rentalItemListBox">
                         <!-- JavaScript에서 렌더링 -->
                     </tbody>
                     <template id="rentalItemTemplete">
-                        <tr class="rentalItemListWrapper bg-light">
-                            <td class="number fw-bold"></td>
+                        <tr class="rentalItemListWrapper bg-light" data-id="">
+                            <td class="number"></td>
 
                             <!-- 물품 정보 -->
                             <td class="itemId text-secondary"></td>
-                            <td class="itemName fw-semibold text-primary"></td>
-
+                            <td class="itemName px-3 fw-semibold p-0 text-truncate">
+                                <span class="d-inline-block w-100"
+                                    style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"></span>
+                            </td>
                             <!-- 학생 정보 -->
-                            <td class="studentName"></td>
-                            <td class="studentNumber text-muted"></td>
+                            <td class="studentName fw-semibold"></td>
+                            <td class="studentNumber"></td>
                             <td class="buildingName"></td>
                             <td class="roomNumber"></td>
                             <td class="phone"></td>
 
-                            <td class="status"></td>
+                            <td class="status fw-semibold"></td>
                             <td class="record"></td>
                         </tr>
                     </template>
@@ -116,6 +141,7 @@
                 <div class="mt-3 text-center" id="paginationContainer">
                     <!-- JS에서 페이지 버튼 생성됨 -->
                 </div>
+                
             </div>
         </div>
     </div>
@@ -126,7 +152,7 @@
         crossorigin="anonymous"></script>
 
     <script>
-        let itemsPerPage = 15; // 페이지당 항목 수
+        let itemsPerPage = 10; // 페이지당 항목 수
         let allRentalItems = []; // 대여 데이터 전체 배열
         let currentPage = 1;     // 현재 페이지
         let filteredRentalItems = [];  // 검색 결과용 배열
@@ -158,6 +184,39 @@
             }
             currentPage = 1;
             renderRentalItemRecordTable(currentPage);
+        }
+
+        function createStyledDateTimeElement(dateStr, includeDate = true) {
+            if (!dateStr) return document.createTextNode("");
+
+            const date = new Date(dateStr);
+            if (isNaN(date)) return document.createTextNode(dateStr); // 파싱 실패 시
+
+            const month = String(date.getMonth() + 1).padStart(2, "0");
+            const day = String(date.getDate()).padStart(2, "0");
+            const hour = String(date.getHours()).padStart(2, "0");
+            const minute = String(date.getMinutes()).padStart(2, "0");
+
+            const container = document.createElement("div");  // 전체 감싸는 div
+
+            const fragment = document.createDocumentFragment();
+
+            if (includeDate) {
+                const dateDiv = document.createElement("div");  // 날짜 부분 div
+                dateDiv.style.color = "#6c757d";  // Bootstrap의 text-secondary 색상 비슷하게
+                dateDiv.className = "fw-bold";
+                dateDiv.style.fontSize = "0.8em"; // 글자 작게
+                dateDiv.textContent = `${month}-${day} `;
+                fragment.appendChild(dateDiv);
+            }
+
+            const timeDiv = document.createElement("span");  // 시간 부분 div
+            timeDiv.className = "fw-bold";
+            timeDiv.style.color = "#0057da";
+            timeDiv.textContent = `${hour}:${minute}`;
+            fragment.appendChild(timeDiv);
+
+            return fragment;
         }
 
         function renderRentalItemRecordTable(page = 1){
@@ -193,20 +252,64 @@
                 clone.querySelector(".roomNumber").textContent = item.roomNumber;
                 clone.querySelector(".phone").textContent = item.phone;
 
-                clone.querySelector(".status").textContent = item.status;
-                if(item.status === "대여 중"){
-                    clone.querySelector(".record").textContent = item.appliedAt+"~";
-                }else if(item.status === "분실"){
-                    clone.querySelector(".record").textContent = item.lostAt;
-                }else if(item.status === "수리 완료"){
-                    clone.querySelector(".record").textContent = item.repairAt;
-                }else if(item.status === "수리 중"){
-                    clone.querySelector(".record").textContent = item.repairAt+"~";
-                }else if(item.status === "반납 완료"){
-                    clone.querySelector(".record").textContent = item.appliedAt+" ~ "+item.returnAt;
+                // 아이템 ID 저장
+                clone.setAttribute("data-id", item.itemId);
+
+                // 클릭 시 상세 페이지 이동
+                clone.addEventListener("click", (e) => {
+                    // 버튼 클릭했을 경우는 무시
+                    if (e.target.closest("button")) return;
+
+                    const itemId = clone.getAttribute("data-id");
+                    window.location.href = `/residence/student/rental/detailedItemPage?itemId=${itemId}`;
+                });
+
+                // 🔽 여기에 추가하면 됩니다!
+                const recordCell = clone.querySelector(".record");
+                const statusCell = clone.querySelector(".status");
+                const status = item.status;
+
+                // 상태별 색상 매핑
+                const statusColorMap = {
+                    "대여 중": "#0057da",       // 파랑
+                    "분실": "#e90000",          // 빨강
+                    "수리 중": "rgb(231, 112, 0)",       // 주황
+                    "수리 완료": "#009b00",     // 초록
+                    "반납 완료": "#6c757d"      // 회색
+                };
+
+                // 상태 스타일 적용
+                statusCell.textContent = status;
+                statusCell.style.color = statusColorMap[status] || "#000";
+                statusCell.style.fontWeight = "bold";
+
+                recordCell.textContent = ""; // 기존 텍스트 초기화
+
+                if (status === "대여 중") {
+                    recordCell.appendChild(createStyledDateTimeElement(item.appliedAt));
+                    recordCell.appendChild(document.createTextNode(" ~"));
+                } else if (status === "분실") {
+                    recordCell.appendChild(createStyledDateTimeElement(item.lostAt));
+                } else if (status === "수리 완료") {
+                    recordCell.appendChild(createStyledDateTimeElement(item.repairAt));
+                } else if (status === "수리 중") {
+                    recordCell.appendChild(createStyledDateTimeElement(item.repairAt));
+                    recordCell.appendChild(document.createTextNode(" ~"));
+                } else if (status === "반납 완료") {
+                    const startDate = new Date(item.appliedAt);
+                    const endDate = new Date(item.returnAt);
+                    const sameDay = startDate.toDateString() === endDate.toDateString();
+
+                    recordCell.appendChild(createStyledDateTimeElement(item.appliedAt, true));
+                    recordCell.appendChild(document.createTextNode(" ~ "));
+                    recordCell.appendChild(createStyledDateTimeElement(item.returnAt, !sameDay));
                 }
 
-                itemListBox.appendChild(clone);
+                // 나머지 셀에도 필요한 정보 넣고
+                clone.querySelector(".status").textContent = item.status;
+
+                // 마지막에 append
+                document.querySelector("#rentalItemListBox").appendChild(clone);
             });
 
             renderPagination();
@@ -219,7 +322,7 @@
             const totalPages = Math.ceil(filteredRentalItems.length / itemsPerPage);
             for (let i = 1; i <= totalPages; i++) {
                 const button = document.createElement("button");
-                button.className = "btn btn-sm btn-outline-primary mx-1";
+                button.className = "btn btn-sm btn-dark btb mx-1 fw-bold";
                 button.textContent = i;
                 if (i === currentPage) {
                     button.classList.add("active");
