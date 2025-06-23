@@ -386,36 +386,42 @@
                                 tdRecord.style.fontWeight = 'bold';
                             }else if(subItem.itemDto.status === '대여 중'){
                                 // 현재 시간과 대여 시작 시간 비교
-        const now = new Date();
-        const usageLimitMs = limitHours * 60 * 60 * 1000;
-        const endTime = new Date(rentalDate.getTime() + usageLimitMs);
-        const diffMs = endTime - now;
+                                const now = new Date();
+                                const usageLimitMs = limitHours * 60 * 60 * 1000;
+                                const endTime = new Date(rentalDate.getTime() + usageLimitMs);
+                                const diffMs = endTime - now;
 
-        let infoStr = "";
+                                let infoStr = "";
 
-        if (diffMs < 0) {
-            // 초과된 시간 계산
-            const overMs = now - endTime;
-            const overHours = Math.floor(overMs / (1000 * 60 * 60));
-            const overMins = Math.floor((overMs % (1000 * 60 * 60)) / (1000 * 60));
+                                if (diffMs < 0) {
+                                    // 초과된 시간 계산
+                                    const overMs = now - endTime;
+                                    const totalOverMinutes = Math.floor(overMs / (1000 * 60));
+                                    const overDays = Math.floor(totalOverMinutes / (60 * 24));
+                                    const overHours = Math.floor((totalOverMinutes % (60 * 24)) / 60);
+                                    const overMins = totalOverMinutes % 60;
 
-            infoStr = ` (초과된 시간 +1일 ${String(overHours).padStart(2, '0')}:${String(overMins).padStart(2, '0')})`;
-            tdRecord.style.color = 'red';
-        } else {
-            // 남은 시간 계산
-            const remainHours = Math.floor(diffMs / (1000 * 60 * 60));
-            const remainMins = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
+                                    if (overDays > 0) {
+                                        infoStr = ` (+${overDays}일 ${String(overHours).padStart(2, '0')}:${String(overMins).padStart(2, '0')})`;
+                                    } else {
+                                        infoStr = ` (+${String(overHours).padStart(2, '0')}:${String(overMins).padStart(2, '0')})`;
+                                    }
+                                    tdRecord.style.color = '#d94a4a';
+                                } else {
+                                    // 남은 시간 계산
+                                    const remainHours = Math.floor(diffMs / (1000 * 60 * 60));
+                                    const remainMins = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
 
-            infoStr = ` (남은 시간 - ${String(remainHours).padStart(2, '0')}:${String(remainMins).padStart(2, '0')})`;
-            tdRecord.style.color = '#3b6ea5'; // 파랑
-        }
+                                    infoStr = ` (-${String(remainHours).padStart(2, '0')}:${String(remainMins).padStart(2, '0')})`;
+                                    tdRecord.style.color = '#3b6ea5'; // 파랑
+                                }
 
-        tdRecord.textContent = baseTimeStr + ' ~' + infoStr;
-        tdRecord.style.fontWeight = 'bold';
+                                tdRecord.textContent = baseTimeStr + ' ~' + infoStr;
+                                tdRecord.style.fontWeight = 'bold';
                             }
                         }else if(subItem.itemDto.status === '대여 가능'){
                             const rentalDate = new Date(subItem.rentalRecord);
-                            const recordDate = new Date(subItem.returnRecord);
+                            const returnDate = new Date(subItem.returnRecord);
                             // 날짜 포맷 함수
                             function formatDate(date) {
                                 const mm = String(date.getMonth() + 1).padStart(2, '0');
@@ -427,8 +433,7 @@
 
                             // 텍스트 설정
                             tdRecord.textContent = `${formatDate(rentalDate)} ~ ${formatDate(returnDate)}`;
-                            tdRecord.style.color = '#3b6ea5';
-                            tdRecord.style.fontWeight = 'bold';
+                            tdRecord.style.color = 'gray';
                         }else if(subItem.itemDto.status === '수리 중'){
                                 const date = new Date(subItem.damageRecord);
                                 const yyyy = date.getFullYear();
@@ -439,13 +444,22 @@
                                 tdRecord.textContent = `${yyyy}-${mm}-${dd} ${hh}:${min}`+'~';
                                 tdRecord.style.color = '#3ca57b';
                                 tdRecord.style.fontWeight = 'bold';  // 초록
+                        }else if(subItem.itemDto.status === '분실'){
+                                const date = new Date(subItem.lostRecord);
+                                const yyyy = date.getFullYear();
+                                const mm = String(date.getMonth() + 1).padStart(2, '0');
+                                const dd = String(date.getDate()).padStart(2, '0');
+                                const hh = String(date.getHours()).padStart(2, '0');
+                                const min = String(date.getMinutes()).padStart(2, '0');
+                                tdRecord.textContent = `${yyyy}-${mm}-${dd} ${hh}:${min}`;
+                                tdRecord.style.color = '#d94a4a';
                         }
                     }
                     trRow.appendChild(tdRecord);
 
                     // 관리
                     const tdAction = document.createElement('td');
-                    if (subItem.itemDto.status === "대여 가능") {
+                    if (subItem.itemDto.status === "대여 가능" || subItem.itemDto.status === "분실") {
                         const btn = document.createElement('button');
                         btn.className = 'btn btn-sm';
                         btn.style.backgroundColor = '#d94a4a';
@@ -516,10 +530,10 @@
                 <table class="table table-bordered text-center align-middle custom-table-width">
                     <thead class="table-light">
                         <tr>
-                            <th style="width:10%">물품 번호</th>
-                            <th style="width:40%">물품명</th>
+                            <th style="width:8%">물품 번호</th>
+                            <th style="width:37%">물품명</th>
                             <th style="width:10%">상태</th>
-                            <th style="width:30%">기록</th>
+                            <th style="width:35%">기록</th>
                             <th style="width:10%">관리</th>
                         </tr>
                     </thead>

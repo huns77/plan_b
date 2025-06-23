@@ -89,7 +89,7 @@ public class residenceRentalService {
     public List<residenceRentalItemDTO> getRentalItemDtoListWhereWaitForApprove(){
         return residenceRentalMapper.findRentalItemDtoListWhereWaitForApprove();
     }
-    public residenceRentalItemDTO getItemDtoWhereWaitForApproveByItemId(int id){
+    public List<residenceRentalItemDTO> getItemDtoWhereWaitForApproveByItemId(int id){
         return residenceRentalMapper.findItemDtoWhereWaitForApproveByItemId(id);
     }
 
