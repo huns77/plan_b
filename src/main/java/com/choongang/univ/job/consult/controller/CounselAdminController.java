@@ -38,6 +38,16 @@ public class CounselAdminController {
                               @RequestParam(value = "status", required = false) List<String> status,
                             Model model){
         List<AdminConsultListDto> consultList;
+        if((startDate == null || startDate.isEmpty()) &&
+        (endDate == null || endDate.isEmpty()) &&
+        (keyword == null || keyword.isEmpty()) &&
+        (status == null || status.isEmpty())){
+            consultList = adminConsultService.getAllconsultListForAdmin();
+        }else{
+            consultList = adminConsultService.searchConsultList(startDate, endDate, keyword, status);
+        }
+        model.addAttribute("consultList", consultList);
+        // List<AdminConsultListDto> consultList;
         // List<AdminConsultListDto> consultList = adminConsultService.getAllconsultListForAdmin();
         // model.addAttribute("consultList", consultList);
         // System.out.println("consultList size : " + consultList.size());
