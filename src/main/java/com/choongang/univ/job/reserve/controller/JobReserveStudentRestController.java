@@ -131,10 +131,11 @@ public class JobReserveStudentRestController {
 
 
         JobReservationViewDto reservation = jobReserveStdService.getReservation(reserveId);
+        if (reservation == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "예약 정보를 찾을 수 없습니다.");
+        }        
         JobStudentInfoDto studentDto =  jobReserveStdService.getStudentInfoService(reservation.getStudentId());
-if (reservation == null) {
-    throw new ResponseStatusException(HttpStatus.NOT_FOUND, "예약 정보를 찾을 수 없습니다.");
-}
+
         Map<String,Object> map = new HashMap<>();
         System.out.println(studentDto);
         System.out.println(reservation);

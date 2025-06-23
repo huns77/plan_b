@@ -68,7 +68,14 @@
                 applicationList.forEach(item => {
                     const tr = templateRow.cloneNode(true);
 
-                    tr.querySelector(".inputCheckbox").value = item.id;
+                    // 방 배정된 서류는 수정 불가능하게 처리
+                    const checkbox = tr.querySelector(".inputCheckbox");
+                    if (item.isAssigned === "Y") {
+                        checkbox.disabled = true;
+                    } else {
+                        checkbox.value = item.id;
+                    }
+
                     tr.querySelector(".tdId").innerText = item.id;
                     tr.querySelector(".tdYear").innerText = item.scheduleYear;
                     tr.querySelector(".tdTerm").innerText = item.scheduleTerm;
@@ -187,7 +194,8 @@
 
         function updateCheckAllCheckboxState() {
             const checkAll = document.getElementById("inputCheckboxCheckAll");
-            const checkboxes = document.querySelectorAll("#tableApplications .inputCheckbox");
+            // disabled 되지 않은 체크박스만 선택
+            const checkboxes = document.querySelectorAll("#tableApplications .inputCheckbox:not(:disabled)");
 
             if (checkboxes.length === 0) {
                 checkAll.checked = false;
@@ -231,7 +239,8 @@
         }
 
         async function editApplication(status) {
-            const applications = document.querySelectorAll("#tableApplications .inputCheckbox:checked");
+            // disabled 되지 않은 체크박스 중 체크된 항목만 선택
+            const applications = document.querySelectorAll("#tableApplications .inputCheckbox:checked:not(:disabled)");
             const ids = [...applications].map(checkbox => checkbox.value);
 
             if (ids.length === 0) {
@@ -278,7 +287,8 @@
 
             const inputCheckboxCheckAll = document.getElementById("inputCheckboxCheckAll");
             inputCheckboxCheckAll.addEventListener("change", (e) => {
-                const checkboxes = document.querySelectorAll("#tableApplications .inputCheckbox");
+                // disabled 되지 않은 체크박스만 선택
+                const checkboxes = document.querySelectorAll("#tableApplications .inputCheckbox:not(:disabled)");
                 checkboxes.forEach(cb => cb.checked = e.target.checked);
                 updateCheckAllCheckboxState();
             });
@@ -387,17 +397,19 @@
                                                    class="table table-bordered text-center align-middle">
                                                 <thead class="table-light">
                                                 <tr>
-                                                    <th scope="col" style="width: 2.5rem"><input type="checkbox" id="inputCheckboxCheckAll"></th>
-                                                    <th scope="col">입사신청번호</th>
-                                                    <th scope="col">운영년도</th>
-                                                    <th scope="col">운영구간</th>
-                                                    <th scope="col">모집일정명</th>
-                                                    <th scope="col">희망인실</th>
-                                                    <th scope="col">성적배점</th>
-                                                    <th scope="col">거리배점</th>
-                                                    <th scope="col">지원상태</th>
-                                                    <th scope="col">접수서류</th>
-                                                    <th scope="col">신청일</th>
+                                                    <th scope="col" style="width: 2.5rem">
+                                                        <input type="checkbox" id="inputCheckboxCheckAll">
+                                                    </th>
+                                                    <th scope="col" style="width: 7rem">입사신청번호</th>
+                                                    <th scope="col" style="width: 5rem">운영년도</th>
+                                                    <th scope="col" style="width: 5rem">운영구간</th>
+                                                    <th scope="col" style="width: 7rem">모집일정명</th>
+                                                    <th scope="col" style="width: 5rem">희망인실</th>
+                                                    <th scope="col" style="width: 5rem">성적배점</th>
+                                                    <th scope="col" style="width: 5rem">거리배점</th>
+                                                    <th scope="col" style="width: 5rem">지원상태</th>
+                                                    <th scope="col" style="width: 5rem">접수서류</th>
+                                                    <th scope="col" style="width: 7rem">신청일</th>
                                                 </tr>
                                                 </thead>
                                                 <tbody></tbody>

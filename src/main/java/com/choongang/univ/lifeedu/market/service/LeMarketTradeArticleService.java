@@ -56,6 +56,10 @@ public class LeMarketTradeArticleService {
 
         Map<String, Object> map = new HashMap<>();
         LeMarketTradeArticleDto leMarketTradeArticleDto = leMarketTradeArticleSqlMapper.findTradeArticleById(id);
+
+        System.out.println("조회수 확인: " + leMarketTradeArticleDto.getReadCount());
+
+
         LeStudentDto leStudentDto = leEduStudentSqlMapper.findStudentById(leMarketTradeArticleDto.getStudentId());
 
         map.put("leMarketTradeArticleDto", leMarketTradeArticleDto);

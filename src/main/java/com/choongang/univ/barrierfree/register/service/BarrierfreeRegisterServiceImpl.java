@@ -278,6 +278,18 @@ public class BarrierfreeRegisterServiceImpl {
         barrierfreeRegisterSqlMapper.changeHelperStatusBySemesterId(semesterId);
     }
 
+    // 기초 정보 등록을 위한 2개 코드
+    public int countInfo() {
+        return barrierfreeRegisterSqlMapper.countType() + barrierfreeRegisterSqlMapper.countLevel();
+    }
+
+    public void insertInfo(){
+        barrierfreeRegisterSqlMapper.insertDefaultLevels();
+        barrierfreeRegisterSqlMapper.insertDefaultTypes();
+    }
+
+
+
 
 
     // 주차 등록을 위한 gpt와의 협업

@@ -268,4 +268,24 @@ public class JobProgramStudentServiceImpl {
         jobProgramStudentMapper.registerReview(jobProgramReviewDto);
     }
 
+
+
+
+    // 후기 미리보기 목록 출력
+    public List<Map<String, Object>> getRecentVisibleReviewListByProgramId(int programId, int limit) {
+        return jobProgramStudentMapper.findRecentVisibleReviewListByProgramId(programId, limit);
+    }
+
+    // AJAX 후기 더보기 버튼 누르면 뜨는 후기 전체 목록 모달
+    public List<Map<String, Object>> getVisibleReviewList(int programId) {
+        return jobProgramStudentMapper.getVisibleReviewListInfo(programId);
+    }
+
+
+    // 추천 프로그램 3개 가져오기
+    public List<Map<String, Object>> getRecommendedProgramListByCategoryId(int currentProgramId, int categoryId) {
+        return jobProgramStudentMapper.findRandomProgramListByCategoryId(currentProgramId, categoryId);
+    }
+
+
 }

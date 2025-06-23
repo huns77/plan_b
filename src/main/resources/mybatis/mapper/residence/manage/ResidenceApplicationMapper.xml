@@ -17,6 +17,11 @@
                 #{assignmentResultStartDate}, #{assignmentResultEndDate})
     </insert>
 
+    <select id="countApplicationSchedule">
+        select count(*)
+        from residence_application_schedule
+    </select>
+
     <select id="findAllApplicationSchedule">
         select *
         from residence_application_schedule
@@ -39,6 +44,14 @@
         values (#{roomTypeId}, #{applicationScheduleId}, #{capacity}, #{gender}, #{fee});
     </insert>
 
+    <select id="countRoomRecruit">
+        select count(*)
+        from residence_room_recruit rrr
+             inner join residence_application_schedule ras on rrr.application_schedule_id = ras.id
+             inner join residence_room_type rrt on rrr.room_type_id = rrt.id
+        order by rrr.id
+    </select>
+
     <select id="findAllRoomRecruits">
         select rrr.*,
                ras.name as applicationScheduleName,
@@ -47,6 +60,7 @@
              inner join residence_application_schedule ras on rrr.application_schedule_id = ras.id
              inner join residence_room_type rrt on rrr.room_type_id = rrt.id
         order by rrr.id
+        limit #{index}, #{limit}
     </select>
 
     <delete id="deleteRoomRecruitById">
@@ -93,11 +107,13 @@
         ra.gpa_score as gpaScore,
         ra.distance,
         ra.distance_score as distanceScore,
-        ra.created_at as createdAt
+        ra.created_at as createdAt,
+        if(rra.application_id is not null, 'Y', 'N') as isAssigned
         from residence_application ra
         inner join residence_room_recruit rrr on ra.room_recruit_id = rrr.id
         inner join residence_room_type rrt on rrr.room_type_id = rrt.id
         inner join residence_application_schedule ras on rrr.application_schedule_id = ras.id
+        left join residence_room_assignment rra on ra.id = rra.application_id
         <where>
             <if test="scheduleYear != null">
                 and ras.year = #{scheduleYear}
