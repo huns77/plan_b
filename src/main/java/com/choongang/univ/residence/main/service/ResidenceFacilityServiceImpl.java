@@ -1,11 +1,15 @@
 package com.choongang.univ.residence.main.service;
 
 import com.choongang.univ.residence.main.dto.ResidenceBuildingDto;
+import com.choongang.univ.residence.main.dto.ResidenceBuildingImageDto;
 import com.choongang.univ.residence.main.dto.ResidenceRoomDto;
 import com.choongang.univ.residence.main.dto.ResidenceRoomTypeDto;
+import com.choongang.univ.residence.main.dto.ResidenceSpaceDto;
 import com.choongang.univ.residence.main.mapper.ResidenceFacilityMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 import java.util.Map;
@@ -15,11 +19,16 @@ public class ResidenceFacilityServiceImpl {
     @Autowired
     private ResidenceFacilityMapper facilityMapper;
 
+    @Autowired
+    private ResidenceFileServiceImpl fileService;
+
     public static final int PAGE_COUNT = 10;
 
-    public void addBuilding(ResidenceBuildingDto building) {
+    @Transactional
+    public void addBuilding(ResidenceBuildingDto building, List<MultipartFile> uploadFiles) {
         facilityMapper.createBuilding(building);
         createRoomsForBuilding(building);
+        createImagesForBuilding(building, uploadFiles);
     }
 
     private void createRoomsForBuilding(ResidenceBuildingDto building) {
@@ -39,6 +48,31 @@ public class ResidenceFacilityServiceImpl {
                 facilityMapper.createRoom(room);
             }
         }
+    }
+
+    private void createImagesForBuilding(ResidenceBuildingDto building, List<MultipartFile> uploadFiles) {
+        List<String> imagePaths = fileService.saveImages(uploadFiles);
+
+        for (String path : imagePaths) {
+            if (path == null) {
+                continue;
+            }
+
+            ResidenceBuildingImageDto image = ResidenceBuildingImageDto.builder()
+                    .buildingId(building.getId())
+                    .imageLoc(path)
+                    .build();
+
+            facilityMapper.createBuildingImage(image);
+        }
+    }
+
+    public int countBuildings() {
+        return facilityMapper.countBuildings();
+    }
+
+    public List<ResidenceBuildingDto> getBuildings() {
+        return facilityMapper.findAllBuilding(0, Integer.MAX_VALUE);
     }
 
     public List<ResidenceBuildingDto> getBuildings(int page) {
@@ -66,5 +100,17 @@ public class ResidenceFacilityServiceImpl {
 
             facilityMapper.updateRoomType(room);
         });
+    }
+
+    public void createSpace(ResidenceSpaceDto residenceSpaceDto){
+        facilityMapper.createSpace(residenceSpaceDto);
+    }
+
+    public List<ResidenceSpaceDto> findAllSpaces(){
+        return facilityMapper.findAllSpaces();
+    }
+
+    public ResidenceSpaceDto findSpaceById(int id){
+        return facilityMapper.findSpaceById(id);
     }
 }

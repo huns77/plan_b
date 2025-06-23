@@ -101,7 +101,6 @@
 
         .sideNavi{
             width: 16em;
-            height: 100vh;
             position: sticky;
             top: 0;
             height: 100vh;
@@ -193,19 +192,19 @@
         /* #studentTopbar {
             position: relative;
         } */
-.page-item.active .page-link {
-    background-color: #0d6efd;
-    border-color: #0d6efd;
-    color: white;
-}
-.page-item.disabled .page-link {
-    color: #ccc;
-    pointer-events: none;
-}
-.page-link {
-    border-radius: 6px;
-    margin: 0 2px;
-}
+        .page-item.active .page-link {
+            background-color: #0d6efd;
+            border-color: #0d6efd;
+            color: white;
+        }
+        .page-item.disabled .page-link {
+            color: #ccc;
+            pointer-events: none;
+        }
+        .page-link {
+            border-radius: 6px;
+            margin: 0 2px;
+        }
     </style>
 
     <script>
@@ -249,34 +248,30 @@
     <main  class="flex-grow-1 wrapper">
         <div class="row gx-0" style="min-height: 100%; overflow: visible;">
             <!-- 사이드바 -->
-            <div class="col-2 p-0 d-flex flex-column sideNavi" style="position: sticky;">
+            <div class="col-2 p-0 d-flex flex-column sideNavi">
                 <div th:replace="~{internship/common/studentSideNavi2(page='seminarListStudent')}"></div>
             </div>
 
             <!-- 본문 -->
-            <div class="col content">
+            <div class="col content" style="margin-top: 10vh;">
             <!-- 여기부터 row잡아서 본문 시작 -->
                 <div class="row">
                     <div class="col m-4">
                         <div class="row img-fluid mb-1">
                             <div class="col-12 position-relative text-center" 
-                                style="background: url('/internship/manage/images/desk-3139127_1280.png') no-repeat center center / cover; height: 400px;">
+                                style="background: url('/internship/manage/images/7825.jpg') no-repeat center center / cover; height: 400px;">
                                 
                                 <div style="
                                     position: absolute;
-                                    top: 50%;
+                                    top: 40%;
                                     left: 50%;
                                     transform: translate(-50%, -50%);
-                                    background-color: rgba(0, 0, 0, 0.5);
-                                    color: white;
                                     padding: 1.5rem 1rem;
-                                    border-radius: 12px;
-                                    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
                                     line-height: 1.5;
                                     max-width: 100%;
                                 ">
-                                <h2 class="fw-bold mb-2">지금, 나의 미래를 설계하는 시간</h2>
-                                <p class="my-3">실습기관이 주최하는 다양한 세미나에 참여해 보세요</p>
+                                <h2 class="fw-bold my-4" style="color: #0d6efd;">미래를 향한 첫 걸음</h2>
+                                <p class="my-3">실습기관이 주최하는 다양한 세미나에서 직접 경험을 쌓아보세요.</p>
                                 </div>
 
                             </div>
@@ -551,13 +546,22 @@
         // 카테고리 드롭다운 렌더
         function renderCategoryOptions(categoryList) {
             const select = document.getElementById("categorySelect");
-            if (select.options.length > 1) return; // 이미 렌더링된 경우 중복 방지
+
+            // 이미 렌더링된 경우 중복 방지
+            if (select.options.length > 1) return;
+
             select.innerHTML = `<option value="">전체 카테고리</option>`;
             categoryList.forEach(c => {
                 const opt = document.createElement("option");
                 opt.value = c.categoryName;
                 opt.textContent = c.categoryName;
                 select.appendChild(opt);
+            });
+
+            // ✅ 변경 시 세미나 목록 새로 불러오기
+            select.addEventListener("change", () => {
+                currentCategory = select.value;
+                loadSeminarList(1); // 1페이지부터 다시 로딩
             });
         }
 
@@ -569,12 +573,12 @@
                     document.querySelectorAll("#statusFilter button").forEach(b => b.classList.remove("active"));
                     btn.classList.add("active");
                     applyFilter(1);  // 새 필터로 목록 다시 로드
-                    window.scrollTo({ top: 0, behavior: "smooth" });
+                    //window.scrollTo({ top: 0, behavior: "smooth" });
                 });
             });
         })
         window.addEventListener("load", () => {
-             setTimeout(() => {
+            setTimeout(() => {
                 window.scrollTo({ top: 0, behavior: "auto" });
                 history.replaceState(null, "", window.location.pathname);
             }, 10);

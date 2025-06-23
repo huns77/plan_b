@@ -11,6 +11,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
 
 import com.choongang.univ.barrierfree.linku.dto.LinkuArticleDto;
 import com.choongang.univ.barrierfree.linku.dto.LinkuCommentDto;
@@ -66,6 +67,7 @@ public class ArticleController {
         // model.addAttribute("dataListP", dataListP);
         model.addAttribute("popularList", popularList);
 
+        model.addAttribute("sort", sort);
         model.addAttribute("currentPage", page);
         model.addAttribute("totalPage", totalPage);
 

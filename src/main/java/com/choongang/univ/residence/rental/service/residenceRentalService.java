@@ -1,6 +1,7 @@
 package com.choongang.univ.residence.rental.service;
 
 import java.sql.Timestamp;
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -15,10 +16,13 @@ import org.springframework.transaction.annotation.Transactional;
 import com.choongang.univ.portal.dto.StudentDto;
 import com.choongang.univ.residence.main.dto.ResidenceRoomDto;
 import com.choongang.univ.residence.main.dto.ResidenceStudentDto;
+import com.choongang.univ.residence.rental.dto.rentalApplyDTO;
 import com.choongang.univ.residence.rental.dto.residenceDamagedItemDTO;
+import com.choongang.univ.residence.rental.dto.residenceLostItemDTO;
 import com.choongang.univ.residence.rental.dto.residenceRentalItemCategoryDTO;
 import com.choongang.univ.residence.rental.dto.residenceRentalItemDTO;
 import com.choongang.univ.residence.rental.dto.residenceRentalItemDetailedCategoryDTO;
+import com.choongang.univ.residence.rental.dto.residenceReturnRentalItemDto;
 import com.choongang.univ.residence.rental.mapper.residenceRentalMapper;
 
 @Service
@@ -94,11 +98,6 @@ public class residenceRentalService {
         List<Map<String, Object>> result = residenceRentalMapper.findRequestRentalItemList();
         List<Map<String, Object>> newResult = new ArrayList<>();
         for (Map<String, Object> row : result) {
-
-            // LocalDateTime 문자열로 변환해서 넘기기 
-            // LocalDateTime appliedAt = (LocalDateTime)row.get("applied_at");
-            // DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
-            // String appliedAtStr = appliedAt != null ? appliedAt.format(formatter) : "날짜 없음";
             Timestamp appliedAtTs = (Timestamp) row.get("applied_at");
             String appliedAtStr = appliedAtTs != null
                     ? appliedAtTs.toLocalDateTime().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"))
@@ -151,9 +150,53 @@ public class residenceRentalService {
             Integer roomNumber = row.get("room_number") != null ? (Integer) row.get("room_number") : 0;
             String phone = row.get("student_phone") != null ? (String) row.get("student_phone") : "전화번호 없음";
             int applyId = (int)row.get("apply_id");
+            int itemLimitHours = (int)row.get("item_limit_hours");
+            String remainingTimeStr;
 
             Map<String, Object> map = new HashMap<>();
-            map.put("appliedAt", appliedAtStr);
+
+            if (appliedAtTs == null) {
+                remainingTimeStr = "날짜 없음";
+            } else {
+                // 1. 신청 시간
+                LocalDateTime appliedAt = appliedAtTs.toLocalDateTime();
+
+                // 2. 마감 시간 = 신청 시간 + 제한 시간
+                LocalDateTime deadline = appliedAt.plusHours(itemLimitHours);
+
+                // 3. 현재 시간
+                LocalDateTime now = LocalDateTime.now();
+
+                // 4. 시간 차이 계산
+                Duration duration = Duration.between(now, deadline);
+                long diffMinutes = duration.toMinutes();
+                long absMinutes = Math.abs(diffMinutes);
+
+                // 5. 출력 문자열 결정
+                long days = absMinutes / (60 * 24);
+                long hours = (absMinutes % (60 * 24)) / 60;
+                long minutes = absMinutes % 60;
+
+                if (diffMinutes > 0) {
+                    // 남은 시간
+                    if (days > 0) {
+                        remainingTimeStr = String.format("%d일 %02d:%02d", days, hours, minutes);
+                    } else {
+                        remainingTimeStr = String.format("%02d:%02d", hours, minutes);
+                    }
+                    map.put("remainingTime", "ok");
+                    map.put("appliedAt", remainingTimeStr);
+                } else if (diffMinutes < 0) {
+                    // 초과 시간
+                    if (days > 0) {
+                        remainingTimeStr = String.format("%d일 %02d:%02d 초과", days, hours, minutes);
+                    } else {
+                        remainingTimeStr = String.format("%02d:%02d 초과", hours, minutes);
+                    }
+                    map.put("remainingTime", "over");
+                    map.put("appliedAt", remainingTimeStr);
+                }
+
             map.put("itemId", itemId);
             map.put("itemName", itemName);
             map.put("studentName", studentName);
@@ -164,9 +207,16 @@ public class residenceRentalService {
             map.put("applyId", applyId);
 
             newResult.add(map);
-        }
+        }}
         return newResult;
     }
+
+    // 반납 처리
+    public void returnItemAndUpdateStatusToAvailable(int applyId){
+        residenceRentalMapper.addReturnTable(applyId);
+        residenceRentalMapper.updateStatusToAvailableByapplyId(applyId);
+    }
+
     // 수리중 리스트
     public List<Map<String, Object>> findRepairItemList(){
         List<Map<String, Object>> result = residenceRentalMapper.findRepairItemList();
@@ -321,6 +371,15 @@ public class residenceRentalService {
         return newResult;
     }
 
+    // 수리 내역
+    public residenceDamagedItemDTO getLastRepairAtByApplyId(int id){
+        return residenceRentalMapper.findLastRepairAtByApplyId(id);
+    }
+    // 분실 내역
+    public residenceLostItemDTO getLastLostAtByRentalId(int id){
+        return residenceRentalMapper.findLastLostAtByRentalId(id);
+    }
+
     public void deleteItem(int id){
         residenceRentalMapper.deleteItemByItemId(id);
     }
@@ -354,6 +413,16 @@ public class residenceRentalService {
         return residenceRentalMapper.showImageByItemId(id);
     }
 
+    // 마지막 대여 기록
+    public rentalApplyDTO getLastRentalAtByItemId(int itemId){
+        return residenceRentalMapper.findLastRentalAtByItemId(itemId);
+    }
+
+    // ㄴ 반납
+    public residenceReturnRentalItemDto getLastReturnAtByApplyId(int id){
+        return residenceRentalMapper.findLastReturnAtByApplyId(id);
+    }
+
     // 물품 디테일 페이지
     public Map<String, Object> getItemWithCategoriesByItemId(int id){
         Map<String, Object> map = new HashMap<>();
@@ -363,6 +432,19 @@ public class residenceRentalService {
         int itemQ = residenceRentalMapper.showAllItemQuantityByItemName(itemDTO.getName());
         String img = residenceRentalMapper.showImageByItemId(id);
         int availableQuantity = residenceRentalMapper.findAvailableCountByItemName(itemDTO.getName());
+        rentalApplyDTO rentalApplyDTO = residenceRentalMapper.findLastRentalAtByItemId(itemDTO.getId());
+        
+        if(rentalApplyDTO != null){
+            LocalDateTime recentRentalAt = rentalApplyDTO.getCreatedAt();
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+            if (recentRentalAt != null) {
+                map.put("recentRentalAt", recentRentalAt.format(formatter));
+            }
+        } else {
+            map.put("recentRentalAt", "null");
+        }
+
+        
         map.put("availableQ", availableQuantity);
         map.put("itemQ", itemQ);
         map.put("img", img);
@@ -444,11 +526,59 @@ public class residenceRentalService {
     }
 
     // 즐찾 아이템 가져오기
-    public List<residenceRentalItemDTO> getMyBookmarkItemByStIdLimit(int id){  // 4개
-        return residenceRentalMapper.findMyBookmarkItemByStIdLimit(id);
+    public List<Map<String, Object>> getMyBookmarkItemByStIdLimit(int id){  // 4개
+        List<Map<String, Object>> bookmarkList = residenceRentalMapper.findMyBookmarkItemByStIdLimit(id);
+        List<Map<String, Object>> list = new ArrayList<>();
+
+        for (Map<String, Object> rentalItem : bookmarkList) {
+            String itemName = (String) rentalItem.get("item_name");
+            int limitHours = (int)rentalItem.get("limit_hours");
+            int point = (int) rentalItem.get("point");
+            int itemId = (int) rentalItem.get("item_id");
+            Long availableQ = (Long) rentalItem.get("available_count");
+            String detailCate = (String) rentalItem.get("detail_cate");
+            String bigCate = (String) rentalItem.get("big_cate");
+            String imgLink = residenceRentalMapper.showImageByItemId(itemId);
+        
+            Map<String, Object> map = new HashMap<>();
+            map.put("itemName", itemName);
+            map.put("limitHours", limitHours);
+            map.put("itemId", itemId);
+            map.put("point", point);
+            map.put("availableQ", availableQ);
+            map.put("detailCate", detailCate);
+            map.put("bigCate", bigCate);
+            map.put("imgLink", imgLink);
+            list.add(map);
+        }
+        return list;
     }
-    public List<residenceRentalItemDTO> getMyBookmarkItemByStId(int id){  // 다
-        return residenceRentalMapper.findMyBookmarkItemByStId(id);
+    public List<Map<String, Object>> getMyBookmarkItemByStId(int id){  // 전체 북마크
+        List<Map<String, Object>> bookmarkList = residenceRentalMapper.findMyBookmarkItemByStId(id);
+        List<Map<String, Object>> list = new ArrayList<>();
+
+        for (Map<String, Object> rentalItem : bookmarkList) {
+            String itemName = (String) rentalItem.get("item_name");
+            int limitHours = (int)rentalItem.get("limit_hours");
+            int point = (int) rentalItem.get("point");
+            int itemId = (int) rentalItem.get("item_id");
+            Long availableQ = (Long) rentalItem.get("available_count");
+            String detailCate = (String) rentalItem.get("detail_cate");
+            String bigCate = (String) rentalItem.get("big_cate");
+            String imgLink = residenceRentalMapper.showImageByItemId(itemId);
+
+            Map<String, Object> map = new HashMap<>();
+            map.put("itemName", itemName);
+            map.put("limitHours", limitHours);
+            map.put("itemId", itemId);
+            map.put("point", point);
+            map.put("availableQ", availableQ);
+            map.put("detailCate", detailCate);
+            map.put("bigCate", bigCate);
+            map.put("imgLink", imgLink);
+            list.add(map);
+        }
+        return list;
     }
 
     // 학생 대여 테이블
@@ -464,6 +594,7 @@ public class residenceRentalService {
             int itemId = (int) rentalItem.get("item_id");
             int applyId = (int) rentalItem.get("apply_id");
             String status = (String) rentalItem.get("status");
+            String imgLink = (String) rentalItem.get("img_link");
             
             // ✅ Timestamp -> LocalDateTime으로 변환
             Timestamp ts = (Timestamp) rentalItem.get("applied_at");
@@ -477,6 +608,7 @@ public class residenceRentalService {
             map.put("point", point);
             map.put("status", status);
             map.put("appliedAt", appliedAt);
+            map.put("imgLink", imgLink);
             list.add(map);
         }
         return list;

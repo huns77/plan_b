@@ -11,4 +11,5 @@ public class ResidenceSpaceDto {
     private String location;
     private String content;
     private LocalDateTime createdAt;
-}
+    private String imagePath;
+}   

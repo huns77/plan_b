@@ -123,40 +123,11 @@
             padding-right: 0;
             padding-left: 0;
         }
-        #seminarSidebar {
-            position: fixed;
-            top: 0;
-            right: 0;
-            width: 400px;
-            height: 100vh;
-            background-color: white;
-            box-shadow: -2px 0 10px rgba(0, 0, 0, 0.1);
-            padding: 1.5rem;
-            z-index: 1050;
-            overflow-y: auto;
 
-            opacity: 0;
-            transform: translateX(100%);
-            transition: opacity 0.3s ease, transform 0.3s ease;
-            display: none;
+        .liList:hover{
+            transform: translateY(-5px);
+            transition: all 0.2s ease-in-out;
         }
-
-        #seminarSidebar.show {
-            opacity: 1;
-            transform: translateX(0%);
-        }
-        #seminarSidebar {
-            opacity: 0;
-            transform: translateX(100%);
-            transition: opacity 0.3s ease, transform 0.3s ease;
-        }
-
-        #seminarSidebar.show {
-            opacity: 1;
-            transform: translateX(0);
-        }
-
-
     </style>
 
     <script>
@@ -190,22 +161,18 @@
 
 </head>
 <body class="min-vh-100 d-flex flex-column" id="top">
-
+    <main  class="flex-grow-1 wrapper">
 <div class="container-fluid flex-grow-1 p-0">
     
-    <!-- 상단바 -->
-    <div class="row gx-0">
-        <div class="col-12">
             <div th:replace="~{internship/common/adminTopbar::adminTopbar}"></div>
-        </div>
-    </div>
+
 
     <!-- 본문 영역 + 사이드바 -->
-    <main  class="flex-grow-1 wrapper">
+
         <div class="row gx-0" style="min-height: 100%;">
             <!-- 사이드바 -->
             <div class="col-2 p-0 d-flex flex-column sideNavi" style="overflow-y: auto; position: sticky; top: 84.24px;">
-		        <div th:replace="~{internship/common/adminTopNaviTest(page='attendedManager')}"></div>
+		        <div th:replace="~{internship/common/adminSideNavi(page='attendedManager')}"></div>
             </div>
 
             <!-- 본문 -->
@@ -222,7 +189,7 @@
                                     <div class="input-group mb-3">
                                         <input type="text" id="selectedSeminarTitle" class="form-control" placeholder="세미나를 선택하세요" readonly>
                                         <input type="hidden" id="selectedSeminarId"> <!-- 실제 ID 저장 -->
-                                        <button class="btn btn-outline-primary" type="button" onclick="toggleSeminarSidebar()">
+                                        <button class="btn btn-outline-primary" type="button" onclick="openSeminarOffcanvas()">
                                         세미나 선택
                                         </button>
                                     </div>
@@ -291,27 +258,27 @@
 
 
 </div>
-    <!-- 사이드 바 -->
-    <div id="seminarSidebar" class="position-fixed top-0 end-0 bg-white shadow p-4" style="width: 400px; height: 100vh; display: none; z-index: 1050; overflow-y: auto;">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-            <h5 class="mb-0">세미나 목록</h5>
-            <button class="btn-close" onclick="toggleSeminarSidebar()"></button>
+    <!-- 오프캔버스 사이드바 -->
+    <div class="offcanvas offcanvas-end" tabindex="-1" id="seminarSidebar" aria-labelledby="seminarSidebarLabel">
+        <div class="offcanvas-header">
+            <h5 class="offcanvas-title fw-bold" id="seminarSidebarLabel"><i class="bi bi-list-ul me-2"></i>세미나 선택</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
         </div>
-
-        <!-- 검색창 -->
-        <div class="row mb-3">
-            <div class="col">
-            <input type="text" id="seminarSearchInput" class="form-control" placeholder="세미나 제목 검색">
+        <div class="offcanvas-body">
+            <!-- 검색창 -->
+            <div class="input-group mb-4">
+            <input type="text" id="seminarSearchInput" class="form-control" placeholder="세미나 제목 검색"
+                    onkeydown="if(event.key === 'Enter') confirmSeminarSelection()">
+            <button class="btn btn-outline-secondary" type="button" onclick="confirmSeminarSelection()">
+                <i class="bi bi-search"></i>
+            </button>
             </div>
-            <div class="col-auto">
-                <button class="btn btn-primary" onclick="confirmSeminarSelection()">확인</button>
-            </div>
 
+            <!-- 세미나 목록 -->
+            <div id="seminarList" class="d-flex flex-column gap-3">
+            <!-- JS로 렌더링 -->
+            </div>
         </div>
-
-        <!-- 세미나 리스트 -->
-        <ul id="seminarList">
-        </ul>
     </div>
 
 
@@ -341,62 +308,52 @@
                 const seminarList = document.getElementById("seminarList");
                 seminarList.innerHTML = "";
 
-                list.forEach(seminar => {
-                    const row = document.createElement("div");
-                    row.className ="row";
-                    const li = document.createElement("div");
-                    li.className = " d-flex align-items-start gap-3 my-2 border border-1";
-                    li.style.cursor = "pointer";
-                    li.setAttribute("data-id", seminar.id);
-                    li.setAttribute("data-title", seminar.title);
-                    li.onclick = () => selectSeminar(seminar.id, seminar.title);
-                    row.appendChild(li);
+                list.forEach((seminar, index) => {
+                    setTimeout(() => {
+                        const row = document.createElement("div");
+                        row.className = "row";
+                        const li = document.createElement("div");
+                        li.className = "d-flex align-items-start gap-3 my-1 p-2 border border-1 liList";
+                        li.style.cursor = "pointer";
+                        li.setAttribute("data-id", seminar.id);
+                        li.setAttribute("data-title", seminar.title);
+                        li.onclick = () => selectSeminar(seminar.id, seminar.title);
+                        row.appendChild(li);
 
-                    if (seminar.image) {
-                        li.innerHTML = `
-                            <img src="${seminar.image}" onerror="this.onerror=null; this.src='/internship/manage/images/defaultImg.png';"
+                        li.innerHTML = seminar.image ? `
+                            <img src="${seminar.image}" loading="lazy" onerror="this.onerror=null; this.src='/internship/manage/images/defaultImg.png';"
                                 style="width: 60px; height: 50px; object-fit: cover; border-radius: 6px;">
                             <div>
                                 <div class="fw-bold">${seminar.title}</div>
-                                <div class="small text-muted">${seminar.manager_name || '-'}</div>
+                                <i class="bi bi-person-fill"></i> <span class="small text-muted">${seminar.managerName || '-'}</span>
                             </div>
-                        `;
-                    } else {
-                        li.innerHTML = `
+                        ` : `
                             <div>
                                 <div class="fw-bold"><i class="bi bi-journal-text me-1"></i> ${seminar.title}</div>
                                 <div class="small text-muted">${seminar.manager_name || '-'}</div>
                             </div>
                         `;
-                    }
 
-                    seminarList.appendChild(li);
+                        seminarList.appendChild(row);
+                    }, index * 5); // 5ms 단위 분산 렌더링
                 });
             }
-            //전체세미나(offset)
-            function toggleSeminarSidebar() {
-                document.getElementById("seminarSearchInput").value = "";
-                const sidebar = document.getElementById("seminarSidebar");
-                if (sidebar.classList.contains("show")) {
-                    // fade-out + slide-out
-                    sidebar.classList.remove("show");
-                    setTimeout(() => {
-                        sidebar.style.display = "none";
-                    }, 300);
-                } else {
-                    sidebar.style.display = "block";
-                    setTimeout(() => {
-                        sidebar.classList.add("show");
-                    }, 10);
-                    const seminarList = document.getElementById("seminarList");
-                    const url = "/api/admin/seminar/attendSeminarList"
-                    fetch("/api/admin/seminar/attendSeminarList")
-                        .then(res => res.json())
-                        .then(json => {
-                            console.log(json);
-                             renderSeminarList(json.seminarLists); 
-                        });
-                }
+
+            async function openSeminarOffcanvas() {
+                const sidebarEl = document.getElementById("seminarSidebar");
+                const seminarSearchInput = document.getElementById("seminarSearchInput");
+
+                seminarSearchInput.value = "";
+
+                const res = await fetch("/api/admin/seminar/attendSeminarList");
+                const json = await res.json();
+
+                // 렌더링은 렌더링 타이밍에 맞춰 브라우저에게 위임
+                requestAnimationFrame(() => {
+                    renderSeminarList(json.seminarLists);
+                    const bsSidebar = new bootstrap.Offcanvas(sidebarEl);
+                    bsSidebar.show();
+                });
             }
 
             function selectSeminar(id, title) {
@@ -412,8 +369,6 @@
                 const newStatus = event.target.getAttribute("data-progress");
                 const tr = event.target.closest("tr");
                 const statusCell = tr.querySelector(".status-text");
-
-
                 statusCell.textContent = newStatus;
             }
             function formatDateOnly(dateStr) {
@@ -469,7 +424,6 @@
                 const rows = document.querySelectorAll("#attendanceTableBody tr");
                 rows.forEach(tr => {
                     const checkbox = tr.querySelector(".onlyCheck");
-                    const items = document.querySelectorAll(".items");
                     if (checkbox.checked) {
                         const statusCell = tr.querySelector(".status-text");
                         statusCell.textContent = newStatus;
@@ -491,12 +445,13 @@
                     }
                 const allRows = document.querySelectorAll("#attendanceTableBody tr");
 
-                const attendances = Array.from(allRows).map(tr => {
-                    return {
-                        studentId: parseInt(tr.dataset.id),
-                        status: tr.querySelector(".status-text").textContent.trim()
-                    };
-                });
+                const attendances = Array.from(allRows).filter(tr => {
+                    const cb = tr.querySelector(".onlyCheck");
+                    return cb.checked;
+                }).map(tr => ({
+                    studentId: parseInt(tr.dataset.id),
+                    status: tr.querySelector(".status-text").textContent.trim()
+                }));
 
                 fetch("/api/admin/seminar/attendance", {
                     method: "POST",
@@ -508,6 +463,10 @@
                         if (json.result === "success") {
                             alert("출석 상태가 저장되었습니다!");
                             renderAttended(selectedSeminarId); // 선택된 세미나로 다시 조회
+                            const allChecked = document.getElementById("allChecked");
+                            const checkboxes = document.querySelectorAll(".onlyCheck");
+                            allChecked.checked = false;
+                            checkboxes.forEach(cb => cb.checked = false);
                         } else {
                             alert("저장 실패!");
                         }

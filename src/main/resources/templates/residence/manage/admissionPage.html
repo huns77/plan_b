@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="/residence/manage/css/common.css">
 
-    <script src="/residence/manage/js/temp.js"></script>
+    <script src="/residence/manage/js/common.js"></script>
     <script>
         const urlParm = new URL(window.location.href).searchParams;
         let currentPage = parseInt(urlParm.get("page") ?? "1");
@@ -126,13 +126,24 @@
             }
             paginationContainer.appendChild(prevLi);
 
-            const maxPagesToShow = 5;
-            let startPage = Math.max(1, currentPage - Math.floor(maxPagesToShow / 2));
-            let endPage = Math.min(totalPages, startPage + maxPagesToShow - 1);
+            // 페이지 번호 계산 (현재 페이지를 중심으로 최대 5개 표시)
+            const maxPagesToShow = 5; // 표시할 최대 페이지 수
+            let startPage;
+            let endPage;
 
-            if (endPage - startPage + 1 < maxPagesToShow && totalPages > maxPagesToShow) {
-                startPage = Math.max(1, totalPages - maxPagesToShow + 1);
+            // 총 페이지 수가 maxPagesToShow보다 작거나 같으면 모든 페이지를 표시
+            if (totalPages <= maxPagesToShow) {
+                startPage = 1;
                 endPage = totalPages;
+            } else {
+                // 현재 페이지를 중심으로 maxPagesToShow 개수만큼 표시
+                startPage = Math.max(1, currentPage - Math.floor(maxPagesToShow / 2));
+                endPage = Math.min(totalPages, startPage + maxPagesToShow - 1);
+
+                // endPage가 totalPages에 미치지 못하면 startPage 조정 (앞부분이 잘릴 경우)
+                if (endPage - startPage + 1 < maxPagesToShow) {
+                    startPage = Math.max(1, totalPages - maxPagesToShow + 1);
+                }
             }
 
             for (let i = startPage; i <= endPage; i++) {
@@ -285,95 +296,123 @@
 
     <div class="container-fluid d-flex flex-column min-vh-100" style="width: 1440px">
 
-        <!-- 헤더 -->
         <div th:replace="~{residence/manage/common/header::residenceAdminHeader}"></div>
 
         <div class="row">
-            <!-- 사이드 메뉴 -->
             <div th:replace="~{residence/manage/common/sidebar::residenceAdminSidebar}"></div>
 
-            <!-- 본문 -->
             <div class="col custom-container">
 
                 <div class="row">
                     <div class="col">
 
                         <div class="row mt-3">
-                            <div class="col-auto">운영년도:</div>
-                            <div class="col-auto">
-                                <select id="selectYear">
-                                    <option value="">전체</option>
-                                    <option th:each="year : ${years}"
-                                            th:text="${year}"></option>
-                                </select>
-                            </div>
-                            <div class="col-auto">운영구간:</div>
-                            <div class="col-auto">
-                                <select id="selectTerm">
-                                    <option value="">전체</option>
-                                    <option>1학기</option>
-                                    <option>2학기</option>
-                                    <option>계절학기(여름)</option>
-                                    <option>계절학기(겨울)</option>
-                                </select>
-                            </div>
-                            <div class="col-auto">모집일정명:</div>
-                            <div class="col-auto">
-                                <select id="selectSchedule">
-                                    <option value="">전체</option>
-                                    <option th:each="schedule : ${schedules}" th:text="${schedule.name}"
-                                            th:value="${schedule.id}"></option>
-                                </select>
-                            </div>
-                            <div class="col-auto">인실:</div>
-                            <div class="col-auto">
-                                <select id="selectRoomType">
-                                    <option value="">전체</option>
-                                    <option th:each="roomType : ${roomTypes}" th:value="${roomType.id}"
-                                            th:text="|${roomType.capacity}인실 (${roomType.gender})|"></option>
-                                </select>
+                            <div class="col">
+                                <span class="fs-5 fw-bold border-start border-2 ps-2">기숙사생 선발</span>
                             </div>
                         </div>
 
-                        <div class="row mt-3 justify-content-end">
-                            <div class="col-auto">
-                                <button id="buttonApplicationConfirmed" class="btn btn-outline-primary">합격</button>
-                            </div>
-                            <div class="col-auto">
-                                <button id="buttonApplicationIneligible" class="btn btn-outline-danger">불합격</button>
-                            </div>
-                            <div class="col-auto">
-                                <button id="buttonApplicationUnconfirmed" class="btn btn-outline-secondary">초기화</button>
+                        <hr>
+
+                        <div class="row mt-3">
+                            <div class="col-12">
+                                <div class="card">
+                                    <div class="card-header fw-bold">검색 조건</div>
+                                    <div class="card-body">
+                                        <div class="row">
+                                            <div class="col-md-3">
+                                                <label class="form-label fw-bold" for="selectYear">운영년도</label>
+                                                <select class="form-select" id="selectYear">
+                                                    <option value="">전체</option>
+                                                    <option th:each="year : ${years}"
+                                                            th:text="${year}"></option>
+                                                </select>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <label class="form-label fw-bold" for="selectTerm">운영구간</label>
+                                                <select class="form-select" id="selectTerm">
+                                                    <option value="">전체</option>
+                                                    <option>1학기</option>
+                                                    <option>2학기</option>
+                                                    <option>계절학기(여름)</option>
+                                                    <option>계절학기(겨울)</option>
+                                                </select>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <label class="form-label fw-bold" for="selectSchedule">모집일정명</label>
+                                                <select class="form-select" id="selectSchedule">
+                                                    <option value="">전체</option>
+                                                    <option th:each="schedule : ${schedules}" th:text="${schedule.name}"
+                                                            th:value="${schedule.id}"></option>
+                                                </select>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <label class="form-label fw-bold" for="selectRoomType">인실</label>
+                                                <select class="form-select" id="selectRoomType">
+                                                    <option value="">전체</option>
+                                                    <option th:each="roomType : ${roomTypes}" th:value="${roomType.id}"
+                                                            th:text="|${roomType.capacity}인실 (${roomType.gender})|"></option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
+                        <hr>
 
-                        <div class="table-responsive mt-3">
-                            <table id="tableApplications"
-                                   class="table table-bordered text-center align-middle">
-                                <thead class="table-light">
-                                <tr>
-                                    <th><input type="checkbox" id="inputCheckboxCheckAll"></th>
-                                    <th>입사신청번호</th>
-                                    <th>운영년도</th>
-                                    <th>운영구간</th>
-                                    <th>모집일정명</th>
-                                    <th>희망인실</th>
-                                    <th>성적배점</th>
-                                    <th>거리배점</th>
-                                    <th>지원상태</th>
-                                    <th>접수서류</th>
-                                    <th>신청일</th>
-                                </tr>
-                                </thead>
-                                <tbody></tbody>
-                            </table>
+                        <div class="row mt-3">
+                            <div class="col-12">
+                                <div class="card">
+                                    <div class="card-header fw-bold d-flex justify-content-between align-items-center">
+                                        <span>입사선발 목록 <span class="small custom-text-emphasis">*방 배정이 완료된 신청은 수정이 불가능합니다.</span></span>
+                                        <div class="d-flex gap-2">
+                                            <button id="buttonApplicationConfirmed"
+                                                    class="btn btn-outline-primary btn-sm">
+                                                <i class="bi bi-check-circle me-2"></i>합격
+                                            </button>
+                                            <button id="buttonApplicationIneligible"
+                                                    class="btn btn-outline-danger btn-sm">
+                                                <i class="bi bi-x-circle me-2"></i>불합격
+                                            </button>
+                                            <button id="buttonApplicationUnconfirmed"
+                                                    class="btn btn-outline-secondary btn-sm">
+                                                <i class="bi bi-arrow-counterclockwise me-2"></i>초기화
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="table-responsive">
+                                            <table id="tableApplications"
+                                                   class="table table-bordered text-center align-middle">
+                                                <thead class="table-light">
+                                                <tr>
+                                                    <th scope="col" style="width: 2.5rem">
+                                                        <input type="checkbox" id="inputCheckboxCheckAll">
+                                                    </th>
+                                                    <th scope="col" style="width: 7rem">입사신청번호</th>
+                                                    <th scope="col" style="width: 5rem">운영년도</th>
+                                                    <th scope="col" style="width: 5rem">운영구간</th>
+                                                    <th scope="col" style="width: 7rem">모집일정명</th>
+                                                    <th scope="col" style="width: 5rem">희망인실</th>
+                                                    <th scope="col" style="width: 5rem">성적배점</th>
+                                                    <th scope="col" style="width: 5rem">거리배점</th>
+                                                    <th scope="col" style="width: 5rem">지원상태</th>
+                                                    <th scope="col" style="width: 5rem">접수서류</th>
+                                                    <th scope="col" style="width: 7rem">신청일</th>
+                                                </tr>
+                                                </thead>
+                                                <tbody></tbody>
+                                            </table>
+                                        </div>
+                                        <nav aria-label="Page navigation" class="d-flex justify-content-center mt-3">
+                                            <ul class="pagination" id="paginationContainer">
+                                            </ul>
+                                        </nav>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
-
-                        <nav aria-label="Page navigation" class="d-flex justify-content-center mt-3">
-                            <ul class="pagination" id="paginationContainer">
-                            </ul>
-                        </nav>
-
                     </div>
                 </div>
 
@@ -421,24 +460,24 @@
                 </div>
                 <div class="modal-body">
                     <div class="row">
-                        <div class="col-4">
+                        <div class="col-4 d-flex justify-content-center align-items-center">
                             <img src="/residence/manage/images/no_image.jpg"
                                  alt="증명사진"
-                                 style="width: 150px; height: 200px; object-fit: cover"
+                                 style="width: 150px; height: 200px; object-fit: cover; border: 1px solid #dee2e6;"
                             />
                         </div>
 
-                        <div class="col">
+                        <div class="col-8">
                             <div class="row mb-2">
                                 <div class="col">
-                                    <label>이름</label>
+                                    <label class="form-label fw-bold">이름</label>
                                     <input type="text"
                                            class="inputName form-control"
                                            disabled
                                     />
                                 </div>
                                 <div class="col">
-                                    <label>학번</label>
+                                    <label class="form-label fw-bold">학번</label>
                                     <input type="text"
                                            class="inputStudentNo form-control"
                                            disabled
@@ -447,14 +486,14 @@
                             </div>
                             <div class="row mb-2">
                                 <div class="col">
-                                    <label>주전공</label>
+                                    <label class="form-label fw-bold">주전공</label>
                                     <input type="text"
                                            class="inputMajorName form-control"
                                            disabled
                                     />
                                 </div>
                                 <div class="col">
-                                    <label>부전공</label>
+                                    <label class="form-label fw-bold">부전공</label>
                                     <input type="text"
                                            class="inputSubMajorName form-control"
                                            disabled
@@ -463,14 +502,14 @@
                             </div>
                             <div class="row mb-2">
                                 <div class="col">
-                                    <label>학년</label>
+                                    <label class="form-label fw-bold">학년</label>
                                     <input type="text"
                                            class="inputGrade form-control"
                                            disabled
                                     />
                                 </div>
                                 <div class="col">
-                                    <label>생년월일</label>
+                                    <label class="form-label fw-bold">생년월일</label>
                                     <input type="text"
                                            class="inputBirth form-control"
                                            disabled
@@ -479,30 +518,30 @@
                             </div>
                             <div class="row mb-2">
                                 <div class="col">
-                                    <label>성별</label>
+                                    <label class="form-label fw-bold">성별</label>
                                     <input type="text"
                                            class="inputGender form-control"
                                            disabled
                                     />
                                 </div>
                                 <div class="col">
-                                    <label>이메일</label>
+                                    <label class="form-label fw-bold">이메일</label>
                                     <input type="email"
                                            class="inputEmail form-control"
                                            disabled
                                     />
                                 </div>
                             </div>
-                            <div class="row">
+                            <div class="row mb-2">
                                 <div class="col">
-                                    <label>전화번호</label>
+                                    <label class="form-label fw-bold">전화번호</label>
                                     <input type="text"
                                            class="inputPhone form-control"
                                            disabled
                                     />
                                 </div>
                                 <div class="col">
-                                    <label>현 거주지</label>
+                                    <label class="form-label fw-bold">현 거주지</label>
                                     <input type="text"
                                            class="inputAddress form-control"
                                            disabled
@@ -511,10 +550,11 @@
                             </div>
                             <div class="row">
                                 <div class="col">
-                                    <label>요청사항</label>
+                                    <label class="form-label fw-bold">요청사항</label>
                                     <textarea type="text"
                                               class="textareaRequirement form-control"
                                               style="resize: none"
+                                              rows="3"
                                               disabled></textarea>
                                 </div>
                             </div>

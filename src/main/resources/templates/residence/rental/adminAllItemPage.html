@@ -11,14 +11,52 @@
     <style>
         #categoryTabs .nav-link {
             border-radius: 0;
-            color: #333;
+            color: #6d6d6d;
         }
         #categoryTabs .nav-link.active {
-            border-bottom: 2px solid #002e74;
-            color: #002e74;
+            /*border-bottom: 2px solid #000000;*/
+            color: #000000;
+            font-weight: 900;
             background-color: transparent;
         }
-        /*위에 카테고리*/
+        /* 테이블 셀 내용이 넘치더라도 줄 바꿈 없이 고정되도록 */
+            table {
+                table-layout: fixed !important;
+            }
+
+            th, td {
+                overflow: hidden;           /* 넘치는 콘텐츠는 숨김 */
+                text-overflow: ellipsis;   /* 넘칠 경우 ... 표시 */
+                white-space: nowrap;       /* 줄 바꿈 방지 */
+                height: 60px;              /* 고정 높이 */
+                min-height: 60px;
+            }
+
+            /* 버튼이나 내부 요소들도 크기 고정 */
+            button.btn {
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                max-width: 100%;
+            }
+
+            /* 템플릿 내부 tr도 동일하게 고정 크기 적용 */
+            .itemListWrapper {
+                height: 60px;
+                min-height: 60px;
+            }
+            th, td {
+                vertical-align: middle !important;  /* 세로 가운데 정렬 */
+                text-align: center;                 /* 가로 가운데 정렬 */
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+        /* 표 고정!!!!! */
+        .btn-square {
+            border-radius: 0 !important;
+        }
+
     </style>
     <script>
         let selectedCategory = "전체";
@@ -40,7 +78,22 @@
                     // '전체' 항목을 맨 앞에 수동 추가 (혹은 백엔드에서 포함되었으면 생략 가능)
                     const allTab = document.createElement("li");
                     allTab.className = "nav-item";
-                    allTab.innerHTML = `<button class="nav-link active" onclick="handleCategoryFilter('전체', this)">전체</button>`;
+                    // 기존 내용 비우기
+                    allTab.textContent = '';
+
+                    // 버튼 요소 생성
+                    const btn = document.createElement('button');
+                    btn.classList.add('nav-link', 'active');
+                    btn.textContent = '전체';
+
+                    // 클릭 이벤트 직접 연결
+                    btn.addEventListener('click', function() {
+                    handleCategoryFilter('전체', this);
+                    });
+
+                    // allTab에 버튼 추가
+                    allTab.appendChild(btn);
+
                     categoryTabs.appendChild(allTab);
 
                     // 나머지 카테고리 동적으로 추가
@@ -48,7 +101,21 @@
                         if (category === "전체") return;  // 이미 추가했으므로 건너뜀
                         const li = document.createElement("li");
                         li.className = "nav-item";
-                        li.innerHTML = `<button class="nav-link" onclick="handleCategoryFilter('${category.id}', this)">${category.name}</button>`
+                        // li 내부 초기화
+                        li.textContent = '';
+
+                        // 버튼 생성
+                        const btn = document.createElement('button');
+                        btn.classList.add('nav-link');
+                        btn.textContent = category.name;
+
+                        // 클릭 이벤트 연결
+                        btn.addEventListener('click', function() {
+                        handleCategoryFilter(category.id, this);
+                        });
+
+                        // li에 버튼 추가
+                        li.appendChild(btn);
                         categoryTabs.appendChild(li);
                     });
                 });
@@ -107,15 +174,46 @@
                         clone.classList.remove("d-none");
                         clone.removeAttribute("id");
 
-                        clone.querySelector(".number").textContent = index + 1;
-                        clone.querySelector(".name").textContent = item.itemDto.name;
-                        clone.querySelector(".detailCate").textContent = item.detailCate;
-                        clone.querySelector(".bigCate").textContent = item.bigCate;
-                        clone.querySelector(".limitHours").textContent = item.itemDto.usageLimitHours + "시간";
-                        clone.querySelector(".point").textContent = item.itemDto.requiredPoint;
-                        clone.querySelector(".quantity").textContent = item.itemCount + "개";
+                        // 아이템 ID 저장
+                        clone.setAttribute("data-id", item.itemDto.id);
+
+                        // 클릭 시 상세 페이지 이동
+                        clone.addEventListener("click", (e) => {
+                            // 버튼 클릭했을 경우는 무시
+                            if (e.target.closest("button")) return;
+
+                            const itemId = clone.getAttribute("data-id");
+                            window.location.href = `/residence/student/rental/detailedItemPage?itemId=${itemId}`;
+                        });
+
+                        // 각 셀 요소들을 한 번씩만 찾기
+                        const numberCell     = clone.querySelector(".number");
+                        const nameCell       = clone.querySelector(".name");
+                        const detailCateCell = clone.querySelector(".detailCate");
+                        const bigCateCell    = clone.querySelector(".bigCate");
+                        const limitHoursCell = clone.querySelector(".limitHours");
+                        const pointCell      = clone.querySelector(".point");
+                        const quantityCell   = clone.querySelector(".quantity");
+                        const createdAtCell  = clone.querySelector(".createdAt");
+
+                        // 값 채우기
+                        numberCell.textContent     = index + 1;
+                        nameCell.textContent       = item.itemDto.name;
+                        detailCateCell.textContent = item.detailCate;
+                        bigCateCell.textContent    = item.bigCate;
+                        limitHoursCell.textContent = item.itemDto.usageLimitHours + "시간";
+                        pointCell.textContent      = item.itemDto.requiredPoint;
+                        quantityCell.textContent   = item.itemCount + "개";
+                        
+                        // 재고 수량이 적을 경우 스타일 강조
+                        if (item.itemCount < 3) {
+                            quantityCell.style.color = "#d94a4a";
+                            quantityCell.style.fontWeight = "bold";
+                        }
+
+                        // 생성일 날짜 포맷
                         const createdAt = new Date(item.itemDto.createdAt);
-                        clone.querySelector(".createdAt").textContent = createdAt.toLocaleDateString("ko-KR");
+                        createdAtCell.textContent = createdAt.toLocaleDateString("ko-KR");
 
                         const btn = clone.querySelector("button");
                         btn.onclick = () => toggleDetailRow(clone, item.itemDto.id, item.itemDto.name);
@@ -141,7 +239,8 @@
                 } else {
                     slideUp(nextRow);
                     btn.textContent = "상세보기";
-                    btn.style.backgroundColor = ""; // 원래 색으로 (css 초기화)
+                    btn.style.backgroundColor = "#eef6ff"; // 원래 색으로 (css 초기화)
+                    tr.style.backgroundColor = "#ffffff";  // row 색도 원래대로 초기화
                 }
                 return;
             }
@@ -155,64 +254,6 @@
                     btn.textContent = "접기";
                     btn.style.backgroundColor = "#ddd";
                 });
-        }
-        
-
-        function insertDetailRow(tr, json) {
-            const detailTemplate = document.getElementById('detailTemplate');
-            const detailClone = detailTemplate.content.firstElementChild.cloneNode(true);
-            detailClone.classList.add('detailRow');
-            detailClone.style.display = 'none';  // slideDown 애니메이션 위해서 숨김 처리
-            detailClone.style.overflow = 'hidden';
-
-            let itemRowsHtml = "";
-            if (Array.isArray(json)) {
-                json.forEach(subItem => {
-                    let actionCellContent = '';
-                    if (subItem.status === "대여 가능") {
-                        actionCellContent  = `<button class="btn btn-sm btn-danger" onclick="deleteItem(${subItem.id})">삭제하기</button>`;
-                    } else if (subItem.status === "대여 신청") {
-                        actionCellContent  = `<button class="btn btn-sm btn-primary" onclick="approveRental(${subItem.id})">대여승인</button>`;
-                    } else if (subItem.status === "대여 중") {
-                        actionCellContent  = `대여 중`;
-                    } else if (subItem.status === "반납 신청") {
-                        actionCellContent  = `<button class="btn btn-sm btn-success" onclick="approveReturn(${subItem.id})">반납승인</button>`;
-                    }
-
-                    itemRowsHtml += `
-                        <tr>
-                            <td>${subItem.id}</td>
-                            <td>${subItem.name}</td>
-                            <td>${subItem.status}</td>
-                            <td>기록 내용 (필요시 동적 생성)</td>
-                            <td>${actionCellContent}</td>
-                        </tr>
-                    `;
-                });
-            } else {
-                itemRowsHtml = "<tr><td colspan='5'>데이터가 없습니다.</td></tr>";  // 컬럼 수 5개로 맞춤
-            }
-
-            detailClone.querySelector('.detailContent').innerHTML = `
-                <strong class="mb-3 d-block">상세 물품 관리</strong>
-                <table class="table table-bordered text-center align-middle">
-                    <thead class="table-light">
-                        <tr>
-                            <th>물품 번호</th>
-                            <th>물품명</th>
-                            <th>상태</th>
-                            <th>기록</th>
-                            <th>관리</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        ${itemRowsHtml}
-                    </tbody>
-                </table>
-            `;
-
-            tr.parentNode.insertBefore(detailClone, tr.nextSibling);
-            slideDown(detailClone);
         }
 
         function deleteItem(itemId){
@@ -281,10 +322,178 @@
             element.addEventListener('transitionend', onTransitionEnd);
         }
 
+        function insertDetailRow(tr, json) {
+            const detailTemplate = document.getElementById('detailTemplate');
+            const detailClone = detailTemplate.content.firstElementChild.cloneNode(true);
+
+            detailClone.classList.remove('d-none');
+            detailClone.classList.add('detailRow');
+            detailClone.style.display = 'none';  // slideDown 위해 숨김 처리
+            detailClone.style.overflow = 'hidden';
+
+            const tbody = detailClone.querySelector('.detailBody');
+
+            if (Array.isArray(json) && json.length > 0) {
+                json.forEach(subItem => {
+                    const trRow = document.createElement('tr');
+
+                    // 물품 번호
+                    const tdId = document.createElement('td');
+                    tdId.textContent = subItem.itemDto.id;
+                    trRow.appendChild(tdId);
+
+                    // 물품명
+                    const tdName = document.createElement('td');
+                    tdName.textContent = subItem.itemDto.name;
+                    trRow.appendChild(tdName);
+
+                    // 상태
+                    const tdStatus = document.createElement('td');
+                    tdStatus.textContent = subItem.itemDto.status;
+                    trRow.appendChild(tdStatus);
+
+                    // 기록
+                    const tdRecord = document.createElement('td');
+                    if(subItem.rentalRecord === "noRecord"){
+                        tdRecord.textContent   = "대여 내역이 없습니다.";
+                        tdRecord.style.color = 'gray';
+                    }else{
+                        if(subItem.itemDto.status === '대여 신청'  || subItem.itemDto.status === '대여 중'){
+                            const date = new Date(subItem.rentalRecord);
+                            const yyyy = date.getFullYear();
+                            const mm = String(date.getMonth() + 1).padStart(2, '0');
+                            const dd = String(date.getDate()).padStart(2, '0');
+                            const hh = String(date.getHours()).padStart(2, '0');
+                            const min = String(date.getMinutes()).padStart(2, '0');
+
+                            if(subItem.itemDto.status === '대여 신청'){
+                                tdRecord.textContent = `${yyyy}-${mm}-${dd} ${hh}:${min}`;
+                                tdRecord.style.color = '#3b6ea5';  // 파랑
+                                tdRecord.style.fontWeight = 'bold';
+                            }else if(subItem.itemDto.status === '대여 중'){
+                                tdRecord.textContent = `${yyyy}-${mm}-${dd} ${hh}:${min}`+'~';
+                                tdRecord.style.color = '#3ca57b';
+                                tdRecord.style.fontWeight = 'bold';  // 초록
+                            }
+                        }else if(subItem.itemDto.status === '대여 가능'){
+                            const rentalDate = new Date(subItem.rentalRecord);
+                            const recordDate = new Date(subItem.returnRecord);
+                            // 날짜 포맷 함수
+                            function formatDate(date) {
+                                const mm = String(date.getMonth() + 1).padStart(2, '0');
+                                const dd = String(date.getDate()).padStart(2, '0');
+                                const hh = String(date.getHours()).padStart(2, '0');
+                                const min = String(date.getMinutes()).padStart(2, '0');
+                                return `${mm}-${dd} ${hh}:${min}`;
+                            }
+
+                            // 텍스트 설정
+                            tdRecord.textContent = `${formatDate(rentalDate)} ~ ${formatDate(returnDate)}`;
+                            tdRecord.style.color = '#3b6ea5';
+                            tdRecord.style.fontWeight = 'bold';
+                        }else if(subItem.itemDto.status === '수리 중'){
+                                const date = new Date(subItem.damageRecord);
+                                const yyyy = date.getFullYear();
+                                const mm = String(date.getMonth() + 1).padStart(2, '0');
+                                const dd = String(date.getDate()).padStart(2, '0');
+                                const hh = String(date.getHours()).padStart(2, '0');
+                                const min = String(date.getMinutes()).padStart(2, '0');
+                                tdRecord.textContent = `${yyyy}-${mm}-${dd} ${hh}:${min}`+'~';
+                                tdRecord.style.color = '#3ca57b';
+                                tdRecord.style.fontWeight = 'bold';  // 초록
+                        }
+                    }
+                    trRow.appendChild(tdRecord);
+
+                    // 관리
+                    const tdAction = document.createElement('td');
+                    if (subItem.itemDto.status === "대여 가능") {
+                        const btn = document.createElement('button');
+                        btn.className = 'btn btn-sm';
+                        btn.style.backgroundColor = '#d94a4a';
+                        btn.style.color = '#ffffff';
+                        btn.textContent = '삭제하기';
+                        btn.classList.add('btn-square');
+                        btn.addEventListener('click', () => deleteItem(subItem.id));
+                        tdAction.appendChild(btn);
+                    } else if (subItem.itemDto.status === "대여 신청") {
+                        const btn = document.createElement('button');
+                        btn.className = 'btn btn-sm';
+                        btn.textContent = '대여승인';
+                        btn.style.backgroundColor = '#3b6ea5';
+                        btn.style.color = '#ffffff';
+                        btn.classList.add('btn-square');
+                        btn.addEventListener('click', () => approveRental(subItem.id));
+                        tdAction.appendChild(btn);
+                    } else if (subItem.itemDto.status === "대여 중") {
+                        const btn = document.createElement('button');
+                        btn.className = 'btn btn-sm';
+                        btn.textContent = '반납처리';
+                        btn.style.backgroundColor = '#3ca57b';
+                        btn.style.color = '#ffffff';
+                        btn.classList.add('btn-square');
+                        btn.addEventListener('click', () => returnItem(subItem.id));
+                        tdAction.appendChild(btn);
+                    } else if (subItem.itemDto.status === "수리 중") {
+                        const btn = document.createElement('button');
+                        btn.className = 'btn btn-sm';
+                        btn.textContent = '수리 완료';
+                        btn.style.backgroundColor = '#3ca57b';
+                        btn.style.color = '#ffffff';
+                        btn.classList.add('btn-square');
+                        btn.addEventListener('click', () => repairDone(subItem.id));
+                        tdAction.appendChild(btn);
+                    }
+                    trRow.appendChild(tdAction);
+
+                    tbody.appendChild(trRow);
+                });
+            } else {
+                const trRow = document.createElement('tr');
+                const td = document.createElement('td');
+                td.setAttribute('colspan', '5');
+                td.classList.add('text-center');
+                td.textContent = '데이터가 없습니다.';
+                trRow.appendChild(td);
+                tbody.appendChild(trRow);
+            }
+
+            // tr 다음에 detailClone 삽입
+            tr.parentNode.insertBefore(detailClone, tr.nextSibling);
+
+            // 슬라이드 다운 애니메이션
+            slideDown(detailClone);
+        }
+
     </script>
 
 </head>
 <body>
+<!--상세보기 표 템플릿-->
+<template id="detailTemplate">
+    <tr class="detailRow d-none">
+        <td colspan="100%">
+            <div class="detailContent">
+                <strong class="mb-3 d-block text-start">개별 물품 관리</strong>
+                <table class="table table-bordered text-center align-middle custom-table-width">
+                    <thead class="table-light">
+                        <tr>
+                            <th style="width:10%">물품 번호</th>
+                            <th style="width:40%">물품명</th>
+                            <th style="width:10%">상태</th>
+                            <th style="width:30%">기록</th>
+                            <th style="width:10%">관리</th>
+                        </tr>
+                    </thead>
+                    <tbody class="detailBody">
+                        <!-- JS에서 이 부분에만 행 추가 -->
+                    </tbody>
+                </table>
+            </div>
+        </td>
+    </tr>
+</template>
+
 <!-- 전체 레이아웃 -->
 <div class="container-fluid d-flex flex-column min-vh-100 p-0" style="width: 1440px;">
     <!-- Navbar -->
@@ -331,44 +540,41 @@
                 <div class="col-auto">
                     <div class="form-check form-switch">
                     <input class="form-check-input" type="checkbox" id="availableOnlyToggle" onchange="handleRequestFilter(this)">
-                    <label class="form-check-label" for="availableOnlyToggle">승인 대기 중인 물품</label>
+                    <label class="form-check-label fw-bold" for="availableOnlyToggle">승인 대기 중인 물품</label>
                     </div>
                 </div>
             </div>
-            <div class="table-responsive py-3">
+            <div class="table-responsive py-2">
                 <div class="table-responsive rounded shadow-sm bg-white p-3">
-                    <table class="table table-bordered table-hover table-striped align-middle text-center mb-0" style="table-layout: fixed;">
-                        <thead class="table-dark">
-                            <tr>
-                                <th colspan="9" class="text-center fs-5">📋 등록 물품 목록</th>
-                            </tr>
+                        <table class="table table-bordered table-hover table-striped align-middle text-center mb-0" style="table-layout: fixed; width: 100%;">
+                            <thead class="table-light">
                             <tr>
                                 <th style="width: 5%;">No</th>
-                                <th style="width: 15%;">물품명</th>
+                                <th style="width: 28%;">물품명</th>
                                 <th style="width: 10%;">중분류</th>
                                 <th style="width: 10%;">대분류</th>
-                                <th style="width: 12%;">이용 제한</th>
-                                <th style="width: 12%;">대여 포인트</th>
-                                <th style="width: 10%;">재고</th>
+                                <th style="width: 8%;">이용 제한</th>
+                                <th style="width: 8%;">포인트</th>
+                                <th style="width: 8%;">재고</th>
                                 <th style="width: 13%;">등록일</th>
-                                <th style="width: 13%;">관리</th>
+                                <th style="width: 10%;">관리</th>
                             </tr>
                         </thead>
                         <tbody id="itemListBox">
                             <!-- 여기 아이템들이 렌더링됩니다 -->
                         </tbody>
                         <template id="itemTemplete">
-                            <tr class="itemListWrapper">
-                                <td class="number">001</td>
-                                <td class="name">전자레인지</td>
-                                <td class="detailCate">가전제품</td>
-                                <td class="bigCate">주방</td>
-                                <td class="limitHours">2시간</td>
-                                <td class="point">50</td>
-                                <td class="quantity">3개</td>
-                                <td class="createdAt">2025-06-11</td>
+                            <tr class="itemListWrapper" data-id="">
+                                <td class="number"></td>
+                                <td class="name"></td>
+                                <td class="detailCate"></td>
+                                <td class="bigCate"></td>
+                                <td class="limitHours"></td>
+                                <td class="point"></td>
+                                <td class="quantity"></td>
+                                <td class="createdAt"></td>
                                 <td>
-                                    <button class="btn btn-dark">
+                                    <button class="btn btn-sm" style="border-radius: 0%; background-color: #eef6ff;">
                                         상세보기
                                     </button>
                                 </td>

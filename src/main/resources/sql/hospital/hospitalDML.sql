@@ -26,6 +26,25 @@ insert into hosp_res_time (doc_id, date, time)
 values (1, '2025-06-18', '11:00');
 
 
+insert into hosp_res_time (doc_id, date, time)
+values (1, '2025-06-23', '10:00');
+insert into hosp_res_time (doc_id, date, time)
+values (1, '2025-06-23', '11:00');
+insert into hosp_res_time (doc_id, date, time)
+values (1, '2025-06-24', '10:00');
+insert into hosp_res_time (doc_id, date, time)
+values (1, '2025-06-24', '11:00');
+insert into hosp_res_time (doc_id, date, time)
+values (1, '2025-06-25', '10:00');
+insert into hosp_res_time (doc_id, date, time)
+values (1, '2025-06-25', '11:00');
+insert into hosp_res_time (doc_id, date, time)
+values (1, '2025-06-26', '10:00');
+insert into hosp_res_time (doc_id, date, time)
+values (1, '2025-06-26', '11:00');
+
+
+
 insert into hosp_res (std_id, time_id, comment)
 values (2, 1, '아파1');
 insert into hosp_res (std_id, time_id, comment)
@@ -37,6 +56,21 @@ insert into hosp_res (std_id, time_id, comment)
 values (3, 3, '아파3');
 insert into hosp_res (std_id, time_id, comment)
 values (3, 7, '아파4');
+
+
+
+insert into hosp_res (std_id, time_id, comment)
+values (2, 11, '아파24');
+insert into hosp_res (std_id, time_id, comment)
+values (2, 12, '아파23');
+insert into hosp_res (std_id, time_id, comment)
+values (2, 13, '아파23');
+insert into hosp_res (std_id, time_id, comment)
+values (2, 14, '아파23');
+insert into hosp_res (std_id, time_id, comment)
+values (2, 15, '아파23');
+insert into hosp_res (std_id, time_id, comment)
+values (2, 16, '아파23');
 
 insert into hosp_reg (std_id, doc_id, comment)
 values (3, 1, '아파5');

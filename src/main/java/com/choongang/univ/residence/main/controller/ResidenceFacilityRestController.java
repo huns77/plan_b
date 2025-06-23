@@ -7,6 +7,7 @@ import com.choongang.univ.residence.main.service.ResidenceFacilityServiceImpl;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -23,18 +24,23 @@ public class ResidenceFacilityRestController {
     public Map<String, Object> getBuildings(
             @RequestParam(value = "page", required = false, defaultValue = "1") int page) {
         List<ResidenceBuildingDto> buildings = facilityService.getBuildings(page);
+        int totalPages = facilityService.countBuildings();
 
-        return Map.of("result", buildings);
+        return Map.of("result", Map.of(
+                "items", buildings,
+                "totalPages", Math.ceil(totalPages / (double) ResidenceFacilityServiceImpl.PAGE_COUNT)
+        ));
     }
 
     @PostMapping("building")
     public Map<String, Object> postBuilding(
             HttpSession session,
-            @RequestBody ResidenceBuildingDto request) {
+            @RequestPart("request") ResidenceBuildingDto request,
+            @RequestPart("uploadFiles") List<MultipartFile> uploadFiles) {
         AdministrationDto administrationDto = (AdministrationDto) session.getAttribute("adminLoginInfo");
 
         request.setAdministratorId(administrationDto.getId());
-        facilityService.addBuilding(request);
+        facilityService.addBuilding(request, uploadFiles);
 
         return Map.of();
     }

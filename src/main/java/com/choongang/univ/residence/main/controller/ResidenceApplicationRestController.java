@@ -25,8 +25,11 @@ public class ResidenceApplicationRestController {
     public Map<String, Object> getSchedules(
             @RequestParam(value = "page", required = false, defaultValue = "1") int page) {
         List<ResidenceApplicationScheduleDto> applicationSchedules = applicationService.getApplicationSchedules(page);
+        int totalPages = applicationService.countApplicationSchedule();
 
-        return Map.of("result", applicationSchedules);
+        return Map.of("result", Map.of(
+                "items", applicationSchedules,
+                "totalPages", Math.ceil(totalPages / (double) ResidenceApplicationServiceImpl.PAGE_COUNT)));
     }
 
     @PostMapping("schedule")
@@ -49,10 +52,15 @@ public class ResidenceApplicationRestController {
     }
 
     @GetMapping("roomRecruits")
-    public Map<String, Object> getRoomRecruits() {
-        List<Map<String, Object>> applicationRooms = applicationService.getRoomRecruits();
+    public Map<String, Object> getRoomRecruits(
+            @RequestParam(value = "page", required = false, defaultValue = "1") int page) {
+        List<Map<String, Object>> applicationRooms = applicationService.getRoomRecruits(page);
+        int totalPages = applicationService.countRoomRecruit();
 
-        return Map.of("result", applicationRooms);
+        return Map.of("result", Map.of(
+                "items", applicationRooms,
+                "totalPages", Math.ceil(totalPages / (double) ResidenceApplicationServiceImpl.PAGE_COUNT)
+        ));
     }
 
     @PostMapping("roomRecruit")
@@ -73,8 +81,6 @@ public class ResidenceApplicationRestController {
     public Map<String, Object> getApplications(
             @ModelAttribute ResidenceApplicationSearchDto request,
             @RequestParam(value = "page", required = false, defaultValue = "1") int page) {
-
-        log.info(request.toString());
 
         List<ResidenceApplicationSearchDto> applications = applicationService.getApplications(request, page);
         int totalPages = applicationService.countApplications(request);

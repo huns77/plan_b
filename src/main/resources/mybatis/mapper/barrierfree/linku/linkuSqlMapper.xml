@@ -228,7 +228,14 @@
                 </choose>
             </if>
         </where>
-        ORDER BY id DESC
+        <choose>
+            <when test="sort == 'oldest'">
+                ORDER BY id ASC
+            </when>
+            <otherwise>
+                ORDER BY id DESC
+            </otherwise>
+        </choose>
         LIMIT #{offset}, #{pageSize}
     </select>
 
@@ -357,6 +364,57 @@
     <select id="findCategoryById" resultType="com.choongang.univ.barrierfree.linku.dto.LinkuCategoryDto">
       SELECT * FROM bf_linku_category 
       WHERE id = #{id}
+    </select>
+
+    <!-- 사진과 메타정보(제목, 닉네임, 좋아요수) 포함 -->
+    <select id="getFileArticleWithMetaByPaging" parameterType="map" resultType="map">
+        SELECT 
+            f.id AS fileId,
+            f.linku_images AS linkuImages,
+            f.created_at AS createdAt,
+            a.title AS title,
+            s.nickname AS nickname,
+            IFNULL(l.like_count, 0) AS likeCount
+        FROM bf_linku_file_article f
+        JOIN bf_linku_article a ON f.article_id = a.id
+        JOIN bf_student_linku_nickname s ON a.linku_student_id = s.ds_student_id
+        LEFT JOIN (
+            SELECT article_id, COUNT(*) AS like_count
+            FROM bf_linku_like
+            GROUP BY article_id
+        ) l ON a.id = l.article_id
+        <choose>
+            <when test="sort == 'oldest'">
+                ORDER BY f.id ASC
+            </when>
+            <otherwise>
+                ORDER BY f.id DESC
+            </otherwise>
+        </choose>
+        LIMIT #{offset}, #{pageSize}
+    </select>
+
+    <!--특정 아이디 나의 찜 페이징-->
+    <select id="findLikedArticlesByStudentIdPaging" parameterType="map" resultType="com.choongang.univ.barrierfree.linku.dto.LinkuArticleDto">
+        SELECT a.* FROM bf_linku_article a
+        JOIN bf_linku_like l ON a.id = l.article_id
+        WHERE l.linku_student_id = #{studentId}
+                <choose>
+            <when test="sort == 'oldest'">
+                ORDER BY a.id ASC
+            </when>
+            <otherwise>
+                ORDER BY a.id DESC
+            </otherwise>
+        </choose>
+        LIMIT #{offset}, #{pageSize}
+    </select>
+
+    <!--특정 아이디 좋아요 수-->
+    <select id="getTotalLikedArticlesCountByStudentId" parameterType="int" resultType="int">
+        SELECT COUNT(*)
+        FROM bf_linku_like
+        WHERE linku_student_id = #{studentId}
     </select>
 
 

@@ -30,13 +30,15 @@
         r.reserve_date AS reserveDate,
         r.reserve_time AS reserveTime,
         r.is_cancel AS isCancel,
-        r.cancel_date AS cancelDate
+        r.cancel_date AS cancelDate,
+        r.register_date AS registerDate
         FROM job_lecture_reserve r
         JOIN student s ON r.student_id = s.id
         JOIN job_room rm ON r.room_id = rm.id
         JOIN job_building b ON rm.building_id = b.id
         JOIN job_college c ON b.college_id = c.id   
-        WHERE rm.is_deleted = 'N'        
+        WHERE rm.is_deleted = 'N'  
+        AND r.reserve_date >= CURDATE()       
         ORDER BY r.reserve_date DESC, r.reserve_time DESC
     </select>
     <select id="getReservationStudentInfo">
@@ -55,7 +57,7 @@
             s.grade AS grade,
         r.human_count ,
         r.cancel_request_date AS cancelRequestDate,            
-
+            rm.img_link AS imgLink,
             r.room_id AS roomId,
             rm.name AS roomName,
             rm.building_id AS buildingId,
@@ -79,5 +81,169 @@
         )
         AND r.is_cancel = 'N'   
         ORDER BY r.reserve_date ASC, r.reserve_time ASC
+    </select>  
+    <select id="getDepartmentNameById" parameterType="int" resultType="String">
+        SELECT name
+        FROM department
+        WHERE id = #{id}
+    </select>
+    <select id="getReservationInfoByParams" >
+        SELECT
+            r.id AS id,
+            r.student_id AS studentId,
+            s.name AS studentName,
+            s.major AS major,
+            s.student_no AS studentNo,
+            s.birth AS birth,
+            s.email AS email,
+            s.phone AS phone,
+            s.id_photo_loc AS idPhotoLoc,
+            s.entrance_year AS entranceYear,
+            s.status AS status,
+            s.grade AS grade,
+            r.human_count,
+            r.cancel_request_date AS cancelRequestDate,
+            r.cancel_date AS cancelDate,
+            r.room_id AS roomId,
+            r.register_date AS registerDate,
+            rm.name AS roomName,
+            rm.building_id AS buildingId,
+            rm.img_link AS imgLink,
+            rm.facility_fee AS facilityFee,
+            b.name AS buildingName,
+            b.college_id AS collegeId,
+            c.name AS collegeName,
+            r.reserve_date AS reserveDate,
+            r.reserve_time AS reserveTime,
+            r.is_cancel AS isCancel
+        FROM job_lecture_reserve r
+        JOIN student s ON r.student_id = s.id
+        JOIN job_room rm ON r.room_id = rm.id
+        JOIN job_building b ON rm.building_id = b.id
+        JOIN job_college c ON b.college_id = c.id
+        WHERE r.is_cancel = 'N'
+        AND r.student_id = #{studentId}
+        AND r.room_id = #{roomId}
+        AND r.reserve_date = #{reserveDate}
+        ORDER BY r.reserve_time ASC
+        LIMIT 1        
+    </select> 
+    <select id="getNearestReservation">
+        SELECT
+            r.id AS id,
+            r.student_id AS studentId,
+            s.name AS studentName,
+            s.major AS major,
+            s.student_no AS studentNo,
+            s.birth AS birth,
+            s.email AS email,
+            s.phone AS phone,
+            s.id_photo_loc AS idPhotoLoc,
+            s.entrance_year AS entranceYear,
+            s.status AS status,
+            s.grade AS grade,
+            r.human_count,
+            r.cancel_request_date AS cancelRequestDate,
+            r.cancel_date AS cancelDate,
+            r.room_id AS roomId,
+            r.register_date AS registerDate,
+            rm.name AS roomName,
+            rm.building_id AS buildingId,
+            rm.img_link AS imgLink,
+            rm.facility_fee AS facilityFee,
+            b.name AS buildingName,
+            b.college_id AS collegeId,
+            c.name AS collegeName,
+            r.reserve_date AS reserveDate,
+            r.reserve_time AS reserveTime,
+            r.is_cancel AS isCancel
+        FROM job_lecture_reserve r
+        JOIN student s ON r.student_id = s.id
+        JOIN job_room rm ON r.room_id = rm.id
+        JOIN job_building b ON rm.building_id = b.id
+        JOIN job_college c ON b.college_id = c.id
+        WHERE r.is_cancel = 'N'
+        AND r.reserve_date > CURDATE()
+        AND r.student_id = #{studentId}
+        ORDER BY r.reserve_date ASC, r.reserve_time ASC
+        LIMIT 1
+    </select>
+    <select id="getReservedDatesForStudent">
+        SELECT DISTINCT r.reserve_date
+        FROM job_lecture_reserve r
+        WHERE r.student_id = #{studentId}
+        AND r.is_cancel = 'N'
+        ORDER BY r.reserve_date ASC
     </select>    
+    <select id="getReservationInfoByDate">
+    SELECT
+        r.id AS id,
+        r.student_id AS studentId,
+        s.name AS studentName,
+        s.major AS major,
+        s.student_no AS studentNo,
+        s.birth AS birth,
+        s.email AS email,
+        s.phone AS phone,
+        s.id_photo_loc AS idPhotoLoc,
+        s.entrance_year AS entranceYear,
+        s.status AS status,
+        s.grade AS grade,
+        r.human_count,
+        r.cancel_request_date AS cancelRequestDate,
+        r.cancel_date AS cancelDate,
+        r.room_id AS roomId,
+        r.register_date AS registerDate,
+        rm.name AS roomName,
+        rm.building_id AS buildingId,
+        rm.img_link AS imgLink,
+        rm.facility_fee AS facilityFee,
+        b.name AS buildingName,
+        b.college_id AS collegeId,
+        c.name AS collegeName,
+        r.reserve_date AS reserveDate,
+        r.reserve_time AS reserveTime
+    FROM job_lecture_reserve r
+    JOIN student s ON r.student_id = s.id
+    JOIN job_room rm ON r.room_id = rm.id
+    JOIN job_building b ON rm.building_id = b.id
+    JOIN job_college c ON b.college_id = c.id
+    WHERE r.is_cancel = 'N'
+        AND r.student_id = #{studentId}
+        AND r.reserve_date = #{reserveDate}
+    ORDER BY r.reserve_date ASC
+    </select>    
+    <select id="getStudentInfoByStudentId">
+        SELECT 
+        s.*, 
+        d.name AS depart_name
+        FROM student s
+        JOIN department d ON s.major = d.id
+        WHERE s.id = #{studentId}    
+    </select>
+    <select id="getReservationFullInfo">
+    SELECT
+        r.id AS id,
+        r.student_id AS studentId,
+        r.human_count,
+        r.cancel_request_date AS cancelRequestDate,
+        r.cancel_date AS cancelDate,
+        r.room_id AS roomId,
+        r.register_date AS registerDate,
+        rm.name AS roomName,
+        rm.building_id AS buildingId,
+        rm.img_link AS imgLink,
+        rm.facility_fee AS facilityFee,
+        b.name AS buildingName,
+        b.college_id AS collegeId,
+        c.name AS collegeName,
+        r.reserve_date AS reserveDate,
+        r.reserve_time AS reserveTime
+    FROM job_lecture_reserve r    
+    JOIN job_room rm ON r.room_id = rm.id
+    JOIN job_building b ON rm.building_id = b.id
+    JOIN job_college c ON b.college_id = c.id
+    WHERE r.id = #{id}         
+    ORDER BY r.reserve_date ASC    
+    </select>
 </mapper>

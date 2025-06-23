@@ -9,11 +9,16 @@
         insert into residence_building (administrator_id, name, address, ground_floors, basement_floors)
         values (#{administratorId}, #{name}, #{address}, #{groundFloors}, #{basementFloors})
     </insert>
-    
+
     <insert id="createBuildingImage">
         insert into residence_building_image (building_id, image_loc)
         values (#{buildingId}, #{imageLoc})
     </insert>
+
+    <select id="countBuildings">
+        select count(*)
+        from residence_building
+    </select>
 
     <select id="findAllBuilding">
         select *
@@ -46,5 +51,17 @@
         <if test="gender != null and gender != ''">
             and gender = #{gender}
         </if>
+    </select>
+
+    <insert id="createSpace">
+    <selectKey keyProperty="id" resultType="int" order="AFTER">
+            select max(id) from residence_space
+        </selectKey>
+        insert into residence_space (name, location, content)
+        values (#{name}, #{location}, #{content})
+    </insert>
+
+    <select id="findAllSpaces">
+        select * from residence_space
     </select>
 </mapper>

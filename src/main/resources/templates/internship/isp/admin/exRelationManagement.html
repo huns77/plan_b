@@ -31,35 +31,6 @@
             color: white; */
         }
 
-        /* 아코디언 버튼에 경계선 제거 */
-        .accordion-button {
-            border: none !important;
-            box-shadow: none !important;
-            /* background-color: rgb(17, 18, 90);
-            color: white; */
-        }
-
-        /* .accordion-button.collapsed::after,
-        .accordion-button:not(.collapsed)::after {
-            filter: brightness(0) invert(1);
-            흰색 아이콘
-        } */
-
-        .accordion-item,
-        .accordion-collapse,
-        .accordion-body,
-        .accordion {
-            border: none !important;
-            box-shadow: none !important;
-            outline: none !important;
-        }
-
-        /* 아코디언 선택 시 색상빼기 */
-        .accordion-button:not(.collapsed) {
-            background-color: #ffffff !important;
-            color: inherit; /* 글자색 유지 */
-        }
-
         /* 해당 페이지 들어가면 글자 강조 */
         .active-menu {
             color: #0d6efd !important;
@@ -124,107 +95,132 @@
             padding-left: 0;
         }
 
+        /* tobbar밑줄 */
+        #borderBottom{
+            width: 100vw !important; 
+            left: 0 !important;
+        }
 
+        /* 브래드크럼 */
+        .custom-breadcrumb {
+            background-color: transparent;
+            padding: 0.5rem 0;
+            margin-bottom: 1rem;
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: #6c757d;
+        }
 
+        .custom-breadcrumb .breadcrumb-item + .breadcrumb-item::before {
+            content: ">";
+            color: #adb5bd;
+            padding: 0 0.5rem;
+        }
+
+        .custom-breadcrumb .breadcrumb-item a {
+            text-decoration: none;
+            color: #0d6efd;
+        }
+
+        .custom-breadcrumb .breadcrumb-item.active {
+            color: #6c757d;
+        }
     </style>
-
-    <script>
-        window.addEventListener('scroll', function () {
-            const button = document.querySelector('.top-button');
-
-            if (!button) return;
-
-            const scrollBottom = window.scrollY + window.innerHeight;
-            const documentHeight = document.documentElement.scrollHeight;
-            const footerHeight = 76.4; // ← 정확히 고정된 푸터 높이(px)
-
-            const distanceToBottom = documentHeight - scrollBottom;
-
-            if (distanceToBottom <= footerHeight) {
-                // 푸터가 보이면 → 버튼을 푸터 위로 올림
-                const extra = footerHeight - distanceToBottom;
-                button.style.bottom = `${20 + extra}px`;
-            } else {
-                // 푸터가 보이지 않으면 → 기본 위치 유지
-                button.style.bottom = '20px';
-            }
-        });
-    </script>
-
-
-
-
-
-
 
 </head>
 <body class="min-vh-100 d-flex flex-column" id="top">
+<main class="flex-grow-1 wrapper">
+    <div class="container-fluid flex-grow-1 p-0">
+        <!-- 상단 네비게이션 -->
 
-<div class="container-fluid flex-grow-1 p-0">
-    <!-- 상단바 -->
-    <div class="row gx-0">
-        <div class="col-12">
-            <div th:replace="~{internship/common/adminTopbar::adminTopbar}"></div>
-        </div>
-    </div>
-
-    <!-- 본문 영역 + 사이드바 -->
-    <main  class="flex-grow-1 wrapper">
-        <div class="row gx-0" style="min-height: 100%;">
+        <div th:replace="~{internship/common/adminTopbar::adminTopbar}"></div>
+        <div id="borderBottom" style="position: fixed; top: 10vh; width: 100vw; border-bottom: 1px solid #e0e0e0; z-index: 999;"></div>
+            
+        <div class="row" style="width: 1440px;">
             <!-- 사이드바 -->
-            <div class="col-2 p-0 d-flex flex-column sideNavi" style="overflow-y: auto; position: sticky; top: 84.24px;">
-		        <div th:replace="~{internship/common/adminTopNaviTest(page='exRelationManagement')}"></div>
+            <div class="col-2  p-0 d-flex flex-column sideNavi" style="position: sticky; top: 10vh;">
+                <div th:replace="~{internship/common/adminSideNavi(page='exRelationManagement')}"></div>
             </div>
 
             <!-- 본문 -->
             <div class="col content">
                 <div class="row">
-                    <div class="col mx-4">
+                    <div class="col m-4">
+                        <!-- 브레드크럼 -->
+                        <nav aria-label="breadcrumb">
+                            <ol class="breadcrumb custom-breadcrumb">
+                                <li class="breadcrumb-item">
+                                <a href="/admin/internship"><i class="bi bi-house-door-fill me-1"></i>홈</a>
+                                </li>
+                                <li class="breadcrumb-item active" aria-current="page">기관별 관리</li>
+                            </ol>
+                        </nav>
+                        
                         <!-- 제목 -->
                         <div class="row">
                             <div class="col mb-4 d-flex align-items-center">
-                                <span style="display: inline-block; width: 4px; height: 35px; background-color: #0d6efd; margin-right: 10px;"></span>
-                                <span style="font-size: xx-large;">기관별 관리</span>
+                                <!-- <span style="display: inline-block; width: 4px; height: 35px; background-color: #0d6efd; margin-right: 10px;"></span> -->
+                                <span style="font-size: xx-large; color: #002453; font-weight: bold;">기관별 관리</span>
                                 <!-- <hr> -->
                             </div>
                         </div>
-                        <!-- 내용. row부터잡기 -->
-                    <div class="row">
-                        <div class="col">
-                            <table class="table table-hover text-center align-middle">
-                                <thead class="table-dark">
-                                <tr>
-                                    <th scope="col">No</th>
-                                    <th scope="col">기관명</th>
-                                    <th scope="col">대표자명</th>
-                                    <th scope="col">연락처</th>
-                                    <th scope="col">이메일</th>
-                                    <th scope="col">주소</th>
-                                    <!-- <th scope="col">상태</th> -->
-                                    <th scope="col">관리</th>
-                                </tr>
-                                </thead>
-                                <tbody th:each="list : ${exRelationInfoList}">
-                                <tr>
-                                    <td th:text="${list.id}">1</td>
-                                    <td th:text="${list.exRelationName}"></td>
-                                    <td th:text="${list.ceoName}"></td>
-                                    <td th:text="${list.phone}"></td>
-                                    <td th:text="${list.email}"></td>
-                                    <td th:text="${list.address}"></td>
-                                    <!-- <td th:text="${list.state}"></td> -->
-                                    <td>
-                                        <a th:href="|/internship/isp/admin/detailExRelationAct?exRelationId=${list.exRelationId}|" class="btn btn-sm btn-outline-secondary" style="text-decoration: none; border-radius: 0;">
-                                            상세보기
-                                        </a>
-                                        <!-- <button class="btn btn-sm btn-outline-danger">삭제</button> -->
-                                    </td>
-                                </tr>
-                                <!-- 추가 데이터들... -->
-                                </tbody>
-                            </table>
+                        <div class="row mb-4">
+                            <div class="col">
+                                <div class="d-flex align-items-center p-3 rounded-2 shadow-sm" style="background-color: #f8f9fc;">
+                                    <div class="row">
+                                        <div class="col-auto d-flex align-items-center">
+                                            <i class="bi bi-info-circle-fill me-3" style="font-size: 1.3rem; color: #000000;"></i>
+                                        </div>
+                                        <div class="col">
+                                            <p style="font-size: 0.95rem; color: #495057;" class="m-0">
+                                                해당 페이지에서는 기관목록들을 확인할 수 있습니다.
+                                            </p>
+                                            <p style="font-size: 0.95rem; color: #495057;" class="m-0">
+                                                상세보기를 통하여 각 기관의 정보, 작성된 모집글, 신청 학생 현황들을 관리하세요.
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
-                    </div>
+                        
+                        <!-- 내용. row부터잡기 -->
+                        <div class="row">
+                            <div class="col">
+                                <table class="table table-hover text-center align-middle">
+                                    <thead class="table-dark">
+                                    <tr>
+                                        <th scope="col">No</th>
+                                        <th scope="col">기관명</th>
+                                        <th scope="col">대표자명</th>
+                                        <th scope="col">연락처</th>
+                                        <th scope="col">이메일</th>
+                                        <th scope="col">주소</th>
+                                        <!-- <th scope="col">상태</th> -->
+                                        <th scope="col">관리</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody th:each="list : ${exRelationInfoList}">
+                                    <tr>
+                                        <td th:text="${list.id}">1</td>
+                                        <td th:text="${list.exRelationName}"></td>
+                                        <td th:text="${list.ceoName}"></td>
+                                        <td th:text="${list.phone}"></td>
+                                        <td th:text="${list.email}"></td>
+                                        <td th:text="${list.address}"></td>
+                                        <!-- <td th:text="${list.state}"></td> -->
+                                        <td>
+                                            <a th:href="|/internship/isp/admin/detailExRelationAct?exRelationId=${list.exRelationId}|" class="btn btn-sm btn-outline-secondary" style="text-decoration: none; border-radius: 0;">
+                                                상세보기
+                                            </a>
+                                            <!-- <button class="btn btn-sm btn-outline-danger">삭제</button> -->
+                                        </td>
+                                    </tr>
+                                    <!-- 추가 데이터들... -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
 
                         
                     </div>

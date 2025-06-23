@@ -90,7 +90,7 @@ public class InternshipCounselStudentService {
             Map<String,Object> map = new HashMap<>();
             InternshipCounselTimeDto timeDto = internshipCounselAdministratorMapper.findCounselTimeByCounselTimeId(e.getCounselTimeId());
             StudentDto studentDto = internshipCounselStudentMapper.findStudentDtoByStudentId(e.getStudentId());
-            double studentEnrollSemester = internshipCounselStudentMapper.findGpa(studentDto.getId());
+            Double studentEnrollSemester = internshipCounselStudentMapper.findGpa(studentDto.getId());
             InternshipCounselPlaceDto internshipChoiceCounselPlaceDto = internshipCounselAdministratorMapper.findCounselPlaceByCounselId(e.getId());
             map.put("counsel", e);
             map.put("time",timeDto);
@@ -110,5 +110,15 @@ public class InternshipCounselStudentService {
     public void registerReviewService(InternshipCounselReviewDto internshipCounselReviewDto){
         internshipCounselStudentMapper.registerReview(internshipCounselReviewDto);
     }
+
+    public Map<String,Object> selectCounselService(int counselId){
+        Map<String,Object> datalist = new HashMap<>();
+        InternshipCounselDto internshipCounselDto = internshipCounselStudentMapper.selectCounsel(counselId);
+        InternshipCounselTimeDto internshipCounselTimeDto = internshipCounselAdministratorMapper.findCounselTimeByCounselTimeId(internshipCounselDto.getCounselTimeId());
+        datalist.put("time", internshipCounselTimeDto);
+        datalist.put("counsel",internshipCounselDto);
+        return datalist;
+
+    };
 
 }

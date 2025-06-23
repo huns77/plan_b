@@ -10,6 +10,13 @@
           integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
     <link rel="stylesheet" th:href="@{/lifeedu/edu/css/adminCss.css}" />
 
+    <style>
+        #lecturerTable tbody tr:hover {
+            background-color: #f8f9fa;
+            cursor: pointer;
+        }
+    </style>
+
 </head>
 <body>
 
@@ -25,10 +32,13 @@
 
             <div class="col-md-10 col-lg-10">
                 <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h3>강사 관리</h3>
-                    <button id="btnOpenRegisterLecturer" class="btn btn-outline-dark mb-3">
-                        <i class="bi bi-person-plus"></i> 강사 등록
-                    </button>
+                    <h3>강사 목록</h3>
+                    <div class="d-flex align-items-center mb-3">
+                        <input type="text" id="lecturerSearchInput" class="form-control" style="width: 200px; height: 38px;" placeholder="이름 검색" />
+                        <button id="btnOpenRegisterLecturer" class="btn btn-outline-dark ms-2" style="height: 38px;">
+                            <i class="bi bi-person-plus"></i> 강사 등록
+                        </button>
+                    </div>
                 </div>
 
                 <table class="table table-bordered" id="lecturerTable">
@@ -43,6 +53,29 @@
                     </thead>
                     <tbody></tbody>
                 </table>
+
+                <!-- 페이징 영역 -->
+                <nav>
+                    <ul class="pagination justify-content-center" id="lecturerPagination"></ul>
+                </nav>
+            </div>
+        </div>
+    </div>
+
+    <!-- 강사 상세정보 모달 -->
+    <div class="modal fade" id="lecturerDetailModal" tabindex="-1" aria-labelledby="lecturerDetailModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">강사 상세 정보</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
+                </div>
+                <div class="modal-body">
+                    <p><strong>ID:</strong> <span id="detailLecturerId"></span></p>
+                    <p><strong>이름:</strong> <span id="detailLecturerName"></span></p>
+                    <p><strong>성별:</strong> <span id="detailLecturerGender"></span></p>
+                    <p><strong>등록일:</strong> <span id="detailLecturerCreated"></span></p>
+                </div>
             </div>
         </div>
     </div>
@@ -89,124 +122,186 @@
             crossorigin="anonymous"></script>
 
     <script>
-        $(document).ready(function () {
-            const registerModal = new bootstrap.Modal(document.getElementById('registerLecturerModal'));
+    $(document).ready(function () {
+        const registerModal = new bootstrap.Modal(document.getElementById('registerLecturerModal'));
+        const detailModal = new bootstrap.Modal(document.getElementById('lecturerDetailModal'));
 
-            // 모달 열기 버튼
-            $('#btnOpenRegisterLecturer').on('click', function () {
-                $('#lecturerRegisterForm')[0].reset();
-                $('#lecturerId').val('');
-                $('#registerLecturerModal .modal-title').text('강사 등록');
-                $('#lecturerRegisterForm button[type="submit"]').text('등록');
+        let allLecturers = [];
+        let filteredLecturers = [];
+        let currentPage = 1;
+        const pageSize = 10;
+
+        const lecturerTableBody = $('#lecturerTable tbody');
+
+        // 목록 불러오기
+        function loadLecturerList() {
+            $.get('/api/exRelation/lifeEduStudent/admin/getAllLecturerList', function (data) {
+                allLecturers = data;
+                filteredLecturers = data;
+                currentPage = 1;
+                renderLecturerTable();
+                renderPagination();
+            }).fail(function () {
+                alert('강사 목록을 불러오는 데 실패했습니다.');
+            });
+        }
+
+        // 테이블 렌더링
+        function renderLecturerTable() {
+            lecturerTableBody.empty();
+            const start = (currentPage - 1) * pageSize;
+            const end = start + pageSize;
+            const pageLecturers = filteredLecturers.slice(start, end);
+
+            if (pageLecturers.length === 0) {
+                lecturerTableBody.append('<tr><td colspan="5" class="text-center">등록된 강사가 없습니다.</td></tr>');
+                return;
+            }
+
+            pageLecturers.forEach(function (lecturer) {
+                const row = `
+                    <tr data-id="${lecturer.id}">
+                        <td>${lecturer.id}</td>
+                        <td>${lecturer.name}</td>
+                        <td>${lecturer.gender === 'M' ? '남' : '여'}</td>
+                        <td>${lecturer.createdAt ? lecturer.createdAt.split('T')[0] : '-'}</td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-primary btn-edit me-2">수정</button>
+                            <button class="btn btn-sm btn-outline-danger btn-delete">삭제</button>
+                        </td>
+                    </tr>`;
+                lecturerTableBody.append(row);
+            });
+        }
+
+        // 페이징 렌더링
+        function renderPagination() {
+            const totalPages = Math.ceil(filteredLecturers.length / pageSize);
+            const pagination = $('#lecturerPagination');
+            pagination.empty();
+
+            if (totalPages === 0) return;
+
+            for (let i = 1; i <= totalPages; i++) {
+                pagination.append(`
+                    <li class="page-item ${i === currentPage ? 'active' : ''}">
+                        <button class="page-link">${i}</button>
+                    </li>
+                `);
+            }
+        }
+
+        // 페이지 이동
+        $('#lecturerPagination').on('click', '.page-link', function () {
+            currentPage = parseInt($(this).text());
+            renderLecturerTable();
+            renderPagination();
+        });
+
+        // 검색
+        $('#lecturerSearchInput').on('input', function () {
+            const keyword = $(this).val().toLowerCase();
+            filteredLecturers = allLecturers.filter(l =>
+                l.name.toLowerCase().includes(keyword)
+            );
+            currentPage = 1;
+            renderLecturerTable();
+            renderPagination();
+        });
+
+        // 등록 모달 열기
+        $('#btnOpenRegisterLecturer').on('click', function () {
+            $('#lecturerRegisterForm')[0].reset();
+            $('#lecturerId').val('');
+            $('#registerLecturerModal .modal-title').text('강사 등록');
+            $('#lecturerRegisterForm button[type="submit"]').text('등록');
+            registerModal.show();
+        });
+
+        // 등록/수정 처리
+        $('#lecturerRegisterForm').on('submit', function (e) {
+            e.preventDefault();
+
+            const id = $('#lecturerId').val();
+            const formData = {
+                id: id,
+                name: $('#name').val(),
+                gender: $('input[name="gender"]:checked').val()
+            };
+            const isEdit = !!id;
+
+            $.ajax({
+                url: isEdit
+                    ? '/api/exRelation/lifeEduStudent/admin/updateLecturerProcess'
+                    : '/api/exRelation/lifeEduStudent/admin/registerLecturerProcess',
+                method: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(formData),
+                success: function (res) {
+                    alert(isEdit
+                        ? '강사 정보가 수정되었습니다.'
+                        : `강사가 등록되었습니다.\n계정명: ${res}\n비밀번호: 1111`);
+                    registerModal.hide();
+                    loadLecturerList();
+                },
+                error: function () {
+                    alert(isEdit ? '수정 실패' : '등록 실패');
+                }
+            });
+        });
+
+        // 상세 보기
+        $('#lecturerTable').on('click', 'tr', function (e) {
+            if ($(e.target).closest('button').length > 0 || $(e.target).is('i')) return;
+
+            const id = $(this).data('id');
+            $.get('/api/exRelation/lifeEduStudent/admin/getLecturerById', { id }, function (lecturer) {
+                $('#detailLecturerId').text(lecturer.id);
+                $('#detailLecturerName').text(lecturer.name);
+                $('#detailLecturerGender').text(lecturer.gender === 'M' ? '남성' : '여성');
+                $('#detailLecturerCreated').text(lecturer.createdAt ? lecturer.createdAt.split('T')[0] : '-');
+                detailModal.show();
+            });
+        });
+
+        // 수정
+        $('#lecturerTable').on('click', '.btn-edit', function () {
+            const id = $(this).closest('tr').data('id');
+            $.get('/api/exRelation/lifeEduStudent/admin/getLecturerById', { id }, function (lecturer) {
+                $('#lecturerId').val(lecturer.id);
+                $('#name').val(lecturer.name);
+                $('#genderMale').prop('checked', lecturer.gender === 'M');
+                $('#genderFemale').prop('checked', lecturer.gender === 'F');
+                $('#registerLecturerModal .modal-title').text('강사 수정');
+                $('#lecturerRegisterForm button[type="submit"]').text('수정');
                 registerModal.show();
             });
+        });
 
-            // 강사 등록/수정 처리
-            $('#lecturerRegisterForm').on('submit', function (e) {
-                e.preventDefault();
-
-                const id = $('#lecturerId').val();
-                const formData = {
-                    id: id,
-                    name: $('#name').val(),
-                    gender: $('input[name="gender"]:checked').val()
-                };
-                const isEdit = !!id;
-
+        // 삭제
+        $('#lecturerTable').on('click', '.btn-delete', function () {
+            const id = $(this).closest('tr').data('id');
+            if (confirm('정말 삭제하시겠습니까?')) {
                 $.ajax({
-                    url: isEdit
-                        ? '/api/exRelation/lifeEduStudent/admin/updateLecturerProcess'
-                        : '/api/exRelation/lifeEduStudent/admin/registerLecturerProcess',
+                    url: '/api/exRelation/lifeEduStudent/admin/deleteLecturer',
                     method: 'POST',
                     contentType: 'application/json',
-                    data: JSON.stringify(formData),
-                    success: function (res) {
-                        alert(isEdit
-                            ? '강사 정보가 수정되었습니다.'
-                            : `강사가 등록되었습니다.\n계정명: ${res}\n비밀번호: 1111`);
-                        registerModal.hide();
+                    data: JSON.stringify({ id }),
+                    success: function () {
+                        alert('삭제되었습니다.');
                         loadLecturerList();
                     },
                     error: function () {
-                        alert(isEdit ? '수정 실패' : '등록 실패');
-                    }
-                });
-            });
-
-            // 강사 목록 불러오기
-            function loadLecturerList() {
-                $.ajax({
-                    url: '/api/exRelation/lifeEduStudent/admin/getAllLecturerList',
-                    method: 'GET',
-                    success: function (lecturers) {
-                        const tbody = $('#lecturerTable tbody');
-                        tbody.empty();
-
-                        if (lecturers.length === 0) {
-                            tbody.append('<tr><td colspan="5" class="text-center">등록된 강사가 없습니다.</td></tr>');
-                            return;
-                        }
-
-                        lecturers.forEach(function (lecturer) {
-                            const row = `
-                                <tr data-id="${lecturer.id}">
-                                    <td>${lecturer.id}</td>
-                                    <td>${lecturer.name}</td>
-                                    <td>${lecturer.gender === 'M' ? '남' : '여'}</td>
-                                    <td>${lecturer.createdAt ? lecturer.createdAt.split('T')[0] : '-'}</td>
-                                    <td>
-                                        <button class="btn btn-sm btn-outline-primary btn-edit me-2">수정</button>
-                                        <button class="btn btn-sm btn-outline-danger btn-delete">삭제</button>
-                                    </td>
-                                </tr>
-                            `;
-                            tbody.append(row);
-                        });
-                    },
-                    error: function () {
-                        alert('강사 목록 조회에 실패했습니다.');
+                        alert('삭제 실패');
                     }
                 });
             }
+        });
 
-            // 수정 버튼 클릭
-            $('#lecturerTable').on('click', '.btn-edit', function () {
-                const id = $(this).closest('tr').data('id');
-                $.get('/api/exRelation/lifeEduStudent/admin/getLecturerById', { id }, function (lecturer) {
-                    $('#lecturerId').val(lecturer.id);
-                    $('#name').val(lecturer.name);
-                    $('#genderMale').prop('checked', lecturer.gender === 'M');
-                    $('#genderFemale').prop('checked', lecturer.gender === 'F');
-                    $('#registerLecturerModal .modal-title').text('강사 수정');
-                    $('#lecturerRegisterForm button[type="submit"]').text('수정');
-                    registerModal.show();
-                });
-            });
-
-            // 삭제 버튼 클릭
-            $('#lecturerTable').on('click', '.btn-delete', function () {
-                const id = $(this).closest('tr').data('id');
-                if (confirm('정말 삭제하시겠습니까?')) {
-                    $.ajax({
-                        url: '/api/exRelation/lifeEduStudent/admin/deleteLecturer',
-                        method: 'POST',
-                        contentType: 'application/json',
-                        data: JSON.stringify({ id }),
-                        success: function () {
-                            alert('삭제되었습니다.');
-                            loadLecturerList();
-                        },
-                        error: function () {
-                            alert('삭제 실패');
-                        }
-                    });
-                }
-            });
-
-            // 페이지 로드 시 목록 자동 조회
-            loadLecturerList();
-        }); 
+        // 최초 로드
+        loadLecturerList();
+    });
     </script>
 
-</body>
-</html>
+    </body>
+    </html>

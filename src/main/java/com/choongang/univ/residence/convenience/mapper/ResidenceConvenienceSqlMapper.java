@@ -59,4 +59,5 @@ public interface ResidenceConvenienceSqlMapper {
 
     public void updateConvenience(ResidenceConvenienceDto dto);
 
+    public int getReviewCountByConvenienceId(int id);
 }

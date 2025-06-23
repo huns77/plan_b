@@ -53,7 +53,7 @@ public class InternshipCounselAdministratorController{
 
        
        
-        if(now.getDayOfMonth()< 25 ){
+        if(now.getDayOfMonth()< 5 ){
             
             startDate = now.plusMonths(1).withDayOfMonth(1);
             endDate = now.plusMonths(1).with(TemporalAdjusters.lastDayOfMonth());

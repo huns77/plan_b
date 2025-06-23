@@ -56,17 +56,7 @@ public class InternalBoardController {
         
         return "internship/group/internal/groupMainPage";
 }
-    // 그룹 게시판
-    @RequestMapping("groupArticlePage")
-    public String groupArticle(@RequestParam("groupId") int groupId,Model model) {
-        List<Map<String,Object>> groupArticleList = internalBoardServiceImpl.getGroupArticleList(groupId);
-        int totalArticleCount = groupArticleList.size();
-        model.addAttribute("groupArticleList", groupArticleList);
-        model.addAttribute("totalArticleCount", totalArticleCount);
-        model.addAttribute("groupId", groupId);
-        return "internship/group/internal/groupArticlePage";
-    }
-    
+        
     // 그룹 게시글 쓰기
     @RequestMapping("writeGroupArticlePage")
     public String writeGroupArticlePage(@RequestParam("groupId") int groupId, Model model) {
@@ -87,7 +77,7 @@ public class InternalBoardController {
         params.setStudentId(sessionStudentDto.getId());
         internalBoardServiceImpl.writeGroupArticle(params);
 
-        return "redirect:/internship/group/internal/groupArticlePage?groupId=" + params.getGroupId();
+        return "redirect:/internship/group/internal/groupMainPage?groupId=" + params.getGroupId();
     }
 
     //그룸 게시글 열람
@@ -132,7 +122,7 @@ public class InternalBoardController {
     @RequestMapping("updateGroupArticleProcess")
     public String updateGroupArticleProcess(@ModelAttribute GroupPrivateBoardDto params) {
         internalBoardServiceImpl.updateGroupArticle(params);
-        return "redirect:/internship/group/internal/groupArticlePage?groupId=" + params.getGroupId();
+        return "redirect:/internship/group/internal/groupMainPage?groupId=" + params.getGroupId();
     }
 
 }

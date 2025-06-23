@@ -9,7 +9,7 @@
     <link rel="stylesheet" href="/residence/manage/css/common.css">
 
     <script src="//t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
-    <script src="/residence/manage/js/temp.js"></script>
+    <script src="/residence/manage/js/common.js"></script>
     <script>
         let floorRoomCounts = [];
 
@@ -102,6 +102,10 @@
                 return;
             }
 
+            if (!confirm("정말로 등록하시겠습니까?")) {
+                return;
+            }
+
             const inputName = document.getElementById("inputName");
             const inputAddress = document.getElementById("inputAddress");
             const inputGroundFloors = document.getElementById("inputGroundFloors");
@@ -116,10 +120,17 @@
                 floorRoomCounts: floorRoomCounts
             };
 
+            const formData = new FormData();
+
+            formData.append("request", new Blob([JSON.stringify(param)], {type: "application/json"}));
+
+            for (const file of inputFiles.files) {
+                formData.append("uploadFiles", file);
+            }
+
             fetch("/api/residence/manage/building", {
                 method: "post",
-                headers: {"Content-Type": "application/json"},
-                body: JSON.stringify(param)
+                body: formData
             })
                 .then(response => {
                     if (!response.ok) {
@@ -141,7 +152,7 @@
                     alert("등록 되었습니다.");
                 })
                 .catch(error => {
-                    alert(`등록 중 오류가 발생하였습니다: ${error.message}`);
+                    alert(error.message);
                 });
         }
 
@@ -174,17 +185,14 @@
 <body>
     <div class="container-fluid d-flex flex-column min-vh-100" style="width: 1440px">
 
-        <!-- 헤더 -->
         <div th:replace="~{residence/manage/common/header::residenceAdminHeader}"></div>
 
         <div class="row">
-            <!-- 사이드 메뉴 -->
             <div th:replace="~{residence/manage/common/sidebar::residenceAdminSidebar}"></div>
 
-            <!-- 본문 -->
             <div class="col custom-container">
 
-                <div class="row mt-3">
+                <div class="row my-3">
                     <div class="col">
 
                         <div class="row">
@@ -193,70 +201,94 @@
                             </div>
                         </div>
 
-                        <div class="row align-items-center mt-3">
-                            <div class="col">
-                                <label class="form-label fw-bold " for="inputName">기숙사명</label>
-                                <input class="form-control rounded-0" id="inputName" type="text"
-                                       placeholder="기숙사명을 입력하세요"/>
-                            </div>
-                            <div class="col">
-                                <label class="form-label fw-bold" for="inputAddress">주소</label>
-                                <input class="form-control rounded-0" id="inputAddress" type="text"
-                                       style="cursor: pointer;"
-                                       placeholder="주소를 입력하세요" readonly/>
-                            </div>
-                        </div>
-
-                        <div class="row align-items-center mt-3">
-                            <div class="col">
-                                <label class="form-label fw-bold">지상층
-                                    <span class="small custom-text-emphasis">*최대 10층</span>
-                                </label>
-                                <input class="form-control rounded-0" id="inputGroundFloors" type="number" min="0"
-                                       max="10"
-                                       placeholder="지상층을 입력하세요"/>
-                            </div>
-                            <div class="col">
-                                <label class="form-label fw-bold">지하층
-                                    <span class="small custom-text-emphasis">*최대 10층</span>
-                                </label>
-                                <input class="form-control rounded-0" id="inputBasementFloors" type="number" min="0"
-                                       max="10"
-                                       placeholder="지하층을 입력하세요"/>
-                            </div>
-                        </div>
+                        <hr>
 
                         <div class="row mt-3">
-                            <div class="col">
-                                <label class="form-label fw-bold">지상층 방
-                                    <span class="small custom-text-emphasis">*최대 10개</span>
-                                </label>
+                            <div class="col-12">
+                                <div class="card">
+                                    <div class="card-header fw-bold">기숙사 기본 정보</div>
+                                    <div class="card-body">
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <label class="form-label fw-bold" for="inputName">기숙사명</label>
+                                                <input class="form-control" id="inputName" type="text"
+                                                       placeholder="기숙사명을 입력하세요"/>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label fw-bold" for="inputAddress">주소</label>
+                                                <input class="form-control" id="inputAddress" type="text"
+                                                       style="cursor: pointer;"
+                                                       placeholder="주소를 입력하세요" readonly/>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
-
-                        <div class="row">
-                            <div class="col-6">
-                                <div class="border p-3 overflow-y-auto" id="divFloorRoomList"
-                                     style="min-height: 10rem; max-height: 10rem"></div>
+                        <div class="row mt-4">
+                            <div class="col-12">
+                                <div class="card">
+                                    <div class="card-header fw-bold">층수 정보</div>
+                                    <div class="card-body">
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <label class="form-label fw-bold">지상층
+                                                    <span class="small custom-text-emphasis">*최대 10층</span>
+                                                </label>
+                                                <input class="form-control" id="inputGroundFloors" type="number" min="0"
+                                                       max="10"
+                                                       placeholder="지상층을 입력하세요"/>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label fw-bold">지하층
+                                                    <span class="small custom-text-emphasis">*최대 10층</span>
+                                                </label>
+                                                <input class="form-control" id="inputBasementFloors" type="number"
+                                                       min="0"
+                                                       max="10"
+                                                       placeholder="지하층을 입력하세요"/>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
-
-                        <div class="row mt-3">
-                            <div class="col-6">
-                                <label class="form-label fw-bold">기숙사 사진 </label>
-                                <input class="form-control rounded-0" id="inputFiles" type="file"
-                                       placeholder="지상층을 입력하세요"/>
+                        <div class="row mt-4">
+                            <div class="col-12">
+                                <div class="card">
+                                    <div class="card-header fw-bold">층별 객실 수 설정</div>
+                                    <div class="card-body">
+                                        <label class="form-label fw-bold">지상층 객실 수
+                                            <span class="small custom-text-emphasis">*층당 최대 10개</span>
+                                        </label>
+                                        <div class="border p-3 overflow-y-auto" id="divFloorRoomList"
+                                             style="min-height: 10rem; max-height: 10rem"></div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
+                        <div class="row mt-4">
+                            <div class="col-12">
+                                <div class="card">
+                                    <div class="card-header fw-bold">기숙사 사진</div>
+                                    <div class="card-body">
+                                        <label class="form-label fw-bold">기숙사 사진 </label>
+                                        <input class="form-control" id="inputFiles" type="file" multiple/>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <hr>
 
                         <div class="row mt-3">
                             <div class="col text-end">
                                 <p class="fw-bold small mb-2 text-danger">
-                                    *기숙사 정보는 등록하시면 수정이 어렵습니다. 등록전 내용을 다시 한번 확인해 주세요.
+                                    *기숙사 정보는 등록하시면 수정이 어렵습니다. 등록 전 내용을 다시 한번 확인해 주세요.
                                 </p>
-                                <button type="button" class="btn btn-primary custom-bg-primary border-0 rounded-0"
+                                <button type="button"
+                                        class="btn btn-primary fw-bold"
                                         id="btnAssignBuilding">
-                                    등록
+                                    <i class="bi bi-file-earmark-plus me-2"></i>기숙사 등록
                                 </button>
                             </div>
                         </div>
@@ -270,14 +302,13 @@
     </div>
 
     <div id="template" class="d-none">
-        <!-- 층별 방 설정 -->
         <div class="divFloorRoom row mb-2 align-items-center">
             <div class="col">
                 <span class="spanFloorNumber fw-bold"></span>
             </div>
-            <div class="col">
+            <div class="col-2">
                 <input type="number"
-                       class="inputFloorRoomCount form-control rounded-0"
+                       class="inputFloorRoomCount form-control"
                        value="0"
                        min="0"
                        max="10"/>
