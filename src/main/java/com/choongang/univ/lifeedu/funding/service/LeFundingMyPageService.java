@@ -38,20 +38,50 @@ public class LeFundingMyPageService {
             map.put("funding", funding);
             map.put("participantCount", participantCount);
             map.put("studentName", leStudentDto != null ? leStudentDto.getName() : "이름없음");
-             String category = funding.getCategory();
-             String categoryLabel;
-    switch (category) {
-        case "CURRICULUM":
-            categoryLabel = "교육"; break;
-        case "WELFARE":
-            categoryLabel = "복지/편의시설"; break;
-        case "SUPPORT":
-            categoryLabel = "장비/물품지원"; break;
-        case "ETC":
-            categoryLabel = "기타"; break;
-        default:
-            categoryLabel = "기타"; break;
-    }
+            String category = funding.getCategory();
+            String categoryLabel;
+            switch (category) {
+                case "CURRICULUM":
+                    categoryLabel = "교육";
+                    break;
+                case "WELFARE":
+                    categoryLabel = "복지/편의시설";
+                    break;
+                case "SUPPORT":
+                    categoryLabel = "장비/물품지원";
+                    break;
+                case "ETC":
+                    categoryLabel = "기타";
+                    break;
+                default:
+                    categoryLabel = "기타";
+                    break;
+            }
+            String status = funding.getStatus();
+            String statusLabel;
+
+            switch (status) {
+                case "SUBMITTED":
+                    statusLabel = "제출됨";
+                    break;
+                case "APPROVED":
+                    statusLabel = "승인됨";
+                    break;
+                case "REJECTED":
+                    statusLabel = "반려됨";
+                    break;
+                case "OPENED":
+                    statusLabel = "오픈됨";
+                    break;
+                case "CLOSED":
+                    statusLabel = "마감됨";
+                    break;
+                default:
+                    statusLabel = "알 수 없음";
+                    break;
+            }
+
+            map.put("statusLabel", statusLabel);
             map.put("categoryLabel", categoryLabel);
             resultList.add(map);
         }
@@ -70,20 +100,50 @@ public class LeFundingMyPageService {
             map.put("funding", funding);
             map.put("participantCount", participantCount);
             map.put("studentName", leStudentDto != null ? leStudentDto.getName() : "이름없음");
-             String category = funding.getCategory();
-             String categoryLabel;
-    switch (category) {
-        case "CURRICULUM":
-            categoryLabel = "교육"; break;
-        case "WELFARE":
-            categoryLabel = "복지/편의시설"; break;
-        case "SUPPORT":
-            categoryLabel = "장비/물품지원"; break;
-        case "ETC":
-            categoryLabel = "기타"; break;
-        default:
-            categoryLabel = "기타"; break;
-    }
+            String category = funding.getCategory();
+            String categoryLabel;
+            switch (category) {
+                case "CURRICULUM":
+                    categoryLabel = "교육";
+                    break;
+                case "WELFARE":
+                    categoryLabel = "복지/편의시설";
+                    break;
+                case "SUPPORT":
+                    categoryLabel = "장비/물품지원";
+                    break;
+                case "ETC":
+                    categoryLabel = "기타";
+                    break;
+                default:
+                    categoryLabel = "기타";
+                    break;
+            }
+            String status = funding.getStatus();
+            String statusLabel;
+
+            switch (status) {
+                case "SUBMITTED":
+                    statusLabel = "제출됨";
+                    break;
+                case "APPROVED":
+                    statusLabel = "승인됨";
+                    break;
+                case "REJECTED":
+                    statusLabel = "반려됨";
+                    break;
+                case "OPENED":
+                    statusLabel = "오픈됨";
+                    break;
+                case "CLOSED":
+                    statusLabel = "마감됨";
+                    break;
+                default:
+                    statusLabel = "알 수 없음";
+                    break;
+            }
+
+            map.put("statusLabel", statusLabel);
             map.put("categoryLabel", categoryLabel);
             resultList.add(map);
         }

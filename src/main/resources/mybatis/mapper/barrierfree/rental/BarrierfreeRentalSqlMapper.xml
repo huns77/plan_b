@@ -406,5 +406,32 @@
         )
     </insert>
 
+    <select id="findAllRentalList" resultType="map">
+    SELECT 
+        r.rental_id AS rental_id,
+        s.name AS student_name,
+        s.student_no AS student_number,
+        r.start_date AS rental_start_date,
+        r.returned_at AS returned_at,
+        dt.disabled_name AS disability_type,
+        ec.category_name AS equipment_category,
+        e.equipment_id AS equipment_id,
+        CASE 
+            WHEN pr.rental_id IS NOT NULL THEN 'restricted'
+            ELSE 'none'
+        END AS penalty_status
+    FROM bf_rental_rental_record r
+    JOIN bf_rental_equipment e ON r.equipment_id = e.equipment_id
+    JOIN bf_rental_equipment_category ec ON e.category_id = ec.category_id 
+    JOIN bf_rental_disabled_type dt ON dt.disabled_id = ec.disabled_id
+    JOIN bf_register_disability_student ds ON ds.id = r.disability_student_id
+    JOIN student s ON s.id = ds.find_std_id
+    JOIN department d ON d.id = s.major
+    LEFT JOIN bf_rental_penalty_record pr ON pr.rental_id = r.rental_id
+    ORDER BY r.rental_id DESC
+
+    </select>
+
+
 
 </mapper>
