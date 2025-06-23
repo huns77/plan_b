@@ -112,6 +112,7 @@
     // 초기 index는 서버에서 렌더링한 항목 수 기준으로 설정 (렌더링된 row 수)
     let languageIndex = document.querySelectorAll('#language-container .row').length;
     let certIndex = document.querySelectorAll('#cert-container .row').length;
+    let completeModalInstance = null;
 
     function addLanguageRow() {
         const container = document.getElementById('language-container');
@@ -179,7 +180,8 @@
         const row = button.closest('.row');
         if (row) {
             row.querySelectorAll('input, select').forEach(el => {
-                el.removeAttribute('name');  // 서버 전송 제거
+                el.removeAttribute('name');
+                el.removeAttribute('required');
             });
             row.style.display = 'none'; // UI에서도 제거
         }
@@ -211,12 +213,13 @@
             }
         }
 
-        alert("신청서 저장이 완료되었습니다.");
-        return true;
+        const completeModal = document.getElementById("completeModal");
+        const modal = bootstrap.Modal.getOrCreateInstance(completeModal);
+        modal.show();
+
+        return false;
     }
 
-    // 저장 버튼은 validateForm()과 함께 사용됨
-    // <form onsubmit="return validateForm()">
 </script>
 
 
@@ -503,10 +506,12 @@
                                                 </div>
                                             </div>
 
-                                            <!-- 저장버튼 -->
+                                            <!-- 저장버튼 onclick="formComplete()" -->
                                             <div class="row">
                                                 <div class="col mt-5 text-center" style="margin-bottom: 7em;">
-                                                    <button class="btn" onclick="formComplete()" style="color: white; background-color: #002c87; border-radius: 0;">
+                                                    <button class="btn" 
+                                                    onclick="formComplete()"
+                                                    style="color: white; background-color: #002c87; border-radius: 0;">
                                                         신청서 저장
                                                     </button>
                                                 </div>
@@ -545,6 +550,28 @@
         </div>
     </main>
 
+</div>
+
+<!-- ✅ 처리 완료 모달 (공통) -->
+<div class="modal fade" id="completeModal" tabindex="-1" aria-labelledby="completeModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius: 0">
+            <div class="modal-header" style="border-bottom: none">
+                <h5 class="modal-title" id="completeModalLabel">알림</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center">
+                요청이 정상적으로 처리되었습니다.
+            </div>
+            <div class="modal-footer justify-content-center" style="border: none">
+                <!-- onclick="window.location.href='/internship/isp/admin/approvalRequests'" -->
+                <button type="button" class="btn" data-bs-dismiss="modal" style="border-radius: 0; background-color: #002453; color: white;"
+                    onclick="document.querySelector('form').submit()">
+                    확인
+                </button>
+            </div>
+        </div>
+    </div>
 </div>
 
 <!-- 하단버튼 푸터 안가리게 -->
