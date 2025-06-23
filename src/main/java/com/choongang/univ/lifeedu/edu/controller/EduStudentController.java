@@ -59,10 +59,13 @@ public class EduStudentController {
         Model model
         ) {
             LeStudentDto sessionLeStudentDto = (LeStudentDto)session.getAttribute("leStudentLoginInfo");
+        System.out.println("sessionLeStudentDto = " + sessionLeStudentDto);
             if (sessionLeStudentDto == null)
             {
                 return "redirect:/portal/exRelationLoginPage?redirectUrl=/exRelation/lifeEduStudent/education";
+//                redirectUrl=/internship/isp/student/internshipApplication
             }
+        System.out.println("sessionLeStudentDto = " + sessionLeStudentDto);
             model.addAttribute("sessionLeStudentDto", sessionLeStudentDto);
 
             // LeStudentDto leStudentLoginInfo = (LeStudentDto)session.getAttribute("leStudentLoginInfo");
@@ -71,7 +74,7 @@ public class EduStudentController {
             model.addAttribute("enrollmentCountData", enrollmentCountData);
             // model.addAttribute("leStudentLoginInfo", leStudentLoginInfo);
 
-        return "lifeedu/edu/student/mainPage"; 
+        return "/lifeedu/edu/student/mainPage";
     }
 
 

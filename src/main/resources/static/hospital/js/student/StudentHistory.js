@@ -7,13 +7,12 @@ const renderReservation = function () {
         .then(response => response.json())
         .then(list => {
 
+            console.log(list.length);
+
             if (list.length > 0) {
 
                 const emptyReservationRow = document.getElementById('emptyReservationRow');
                 emptyReservationRow.classList.add('d-none');
-
-                const reservationCancelBtn = document.getElementById('reservationCancelBtn');
-                reservationCancelBtn.classList.remove('d-none');
 
                 const existReservationRow = document.getElementById('existReservationRow');
                 existReservationRow.classList.remove('d-none');
@@ -22,17 +21,16 @@ const renderReservation = function () {
                 colReservationListBox.innerHTML = '';
 
                 for (let res of list) {
-                    const rowEachReservation = document.querySelector('#template .rowEachReservation').cloneNode(true);
-
+                    const rowEachReservation     = document.querySelector('#template .rowEachReservation').cloneNode(true);
 
                     const stdName = rowEachReservation.querySelector('.stdName');
                     stdName.innerText = res['name'];
 
                     const stdNo = rowEachReservation.querySelector('.stdNo');
-                    stdNo.innerText = res[''];
+                    stdNo.innerText = res['studentNo'];
 
                     const docName = rowEachReservation.querySelector('.docName');
-                    docName.innerText = res['hospResTimeDetailDto']['hospDocDto'];
+                    docName.innerText = res['hospResTimeDetailDto']['hospDocDto']['name'];
 
                     const resDate = rowEachReservation.querySelector('.resDate');
                     resDate.innerText = res['hospResTimeDetailDto']['date'];
@@ -42,6 +40,13 @@ const renderReservation = function () {
 
                     const resComment = rowEachReservation.querySelector('.resComment');
                     resComment.innerText = res['comment'];
+
+                    const reservationCancelBtn = rowEachReservation.querySelector('.reservationCancelBtn');
+                    reservationCancelBtn.onclick = () => {
+                        cancelReservation(res['id'])
+                    };
+
+                    colReservationListBox.appendChild(rowEachReservation);
                 }
             } else {
                 const emptyReservationRow = document.getElementById('emptyReservationRow');
@@ -49,11 +54,21 @@ const renderReservation = function () {
 
                 const existReservationRow = document.getElementById('existReservationRow');
                 existReservationRow.classList.add('d-none');
-                const reservationCancelBtn = document.getElementById('reservationCancelBtn');
-                reservationCancelBtn.classList.add('d-none');
+
             }
 
         });
+};
+
+const cancelReservation = function (id) {
+    // console.log(id);
+
+    fetch(`/api/hosp/std/cancelReservation?id=${id}`)
+        .then(response => response.json())
+        .then(json => {
+            location.reload();
+        });
+
 };
 
 
