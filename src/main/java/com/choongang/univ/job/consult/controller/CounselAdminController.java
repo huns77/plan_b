@@ -6,6 +6,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.autoconfigure.kafka.KafkaProperties.Admin;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -31,13 +32,18 @@ public class CounselAdminController {
     private AdminConsultService adminConsultService;
 
     @RequestMapping("consultList")
-    public String consultList(Model model){
-        List<AdminConsultListDto> consultList = adminConsultService.getAllconsultListForAdmin();
-        model.addAttribute("consultList", consultList);
-        System.out.println("consultList size : " + consultList.size());
-        for (AdminConsultListDto dto : consultList) {
-            System.out.println(dto);
-        }
+    public String consultList(@RequestParam(value = "startDate", required = false) String startDate,
+                              @RequestParam(value = "endDate", required = false) String endDate,
+                              @RequestParam(value = "keyword", required = false) String keyword,
+                              @RequestParam(value = "status", required = false) List<String> status,
+                            Model model){
+        List<AdminConsultListDto> consultList;
+        // List<AdminConsultListDto> consultList = adminConsultService.getAllconsultListForAdmin();
+        // model.addAttribute("consultList", consultList);
+        // System.out.println("consultList size : " + consultList.size());
+        // for (AdminConsultListDto dto : consultList) {
+        //     System.out.println(dto);
+        // }
         return "job/consult/admin/consultList";
     }
 
