@@ -108,12 +108,26 @@ public class EduStudentController {
         return "lifeedu/edu/student/classroom";
     }
 
+    // @RequestMapping("education/management")
+    // public String management(
+    //     HttpSession session,
+    //     Model model,
+    //     @RequestParam("studentId") int studentId) {
+    //         LeStudentDto sessionLeStudentDto = (LeStudentDto)session.getAttribute("leStudentLoginInfo");
+    //         model.addAttribute("sessionLeStudentDto", sessionLeStudentDto);
+
+    //     return "lifeedu/edu/student/management";
+    // }
+
     @RequestMapping("education/management")
     public String management(
         HttpSession session,
-        Model model,
-        @RequestParam("studentId") int studentId) {
+        Model model) {
             LeStudentDto sessionLeStudentDto = (LeStudentDto)session.getAttribute("leStudentLoginInfo");
+            if (sessionLeStudentDto == null)
+            {
+                return "redirect:/portal/exRelationLoginPage?redirectUrl=/exRelation/lifeEduStudent/education/management";
+            }
             model.addAttribute("sessionLeStudentDto", sessionLeStudentDto);
 
         return "lifeedu/edu/student/management";
@@ -143,6 +157,9 @@ public class EduStudentController {
         @RequestParam("studentId") int studentId
     ) {
         Map<String, Object> getExamData = leEduStudentService.getExamLectureData(examId);
+
+        LeStudentDto sessionLeStudentDto = (LeStudentDto)session.getAttribute("leStudentLoginInfo");
+        model.addAttribute("sessionLeStudentDto", sessionLeStudentDto);
 
         model.addAttribute("getExamData", getExamData);
         return "lifeedu/edu/student/examPage";
