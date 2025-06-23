@@ -22,6 +22,10 @@ public class ResidenceApplicationServiceImpl {
         applicationMapper.createApplicationSchedule(applicationSchedule);
     }
 
+    public int countApplicationSchedule() {
+        return applicationMapper.countApplicationSchedule();
+    }
+
     public List<ResidenceApplicationScheduleDto> getApplicationSchedules(int page) {
         return applicationMapper.findAllApplicationSchedule((page - 1) * PAGE_COUNT, PAGE_COUNT);
     }
@@ -38,8 +42,12 @@ public class ResidenceApplicationServiceImpl {
         applicationMapper.createRoomRecruit(applicationRoom);
     }
 
-    public List<Map<String, Object>> getRoomRecruits() {
-        return applicationMapper.findAllRoomRecruits();
+    public int countRoomRecruit() {
+        return applicationMapper.countRoomRecruit();
+    }
+
+    public List<Map<String, Object>> getRoomRecruits(int page) {
+        return applicationMapper.findAllRoomRecruits((page - 1) * PAGE_COUNT, PAGE_COUNT);
     }
 
     public int deleteRoomRecruit(int id) {

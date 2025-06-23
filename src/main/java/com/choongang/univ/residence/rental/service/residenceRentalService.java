@@ -1,6 +1,7 @@
 package com.choongang.univ.residence.rental.service;
 
 import java.sql.Timestamp;
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -148,9 +149,53 @@ public class residenceRentalService {
             Integer roomNumber = row.get("room_number") != null ? (Integer) row.get("room_number") : 0;
             String phone = row.get("student_phone") != null ? (String) row.get("student_phone") : "전화번호 없음";
             int applyId = (int)row.get("apply_id");
+            int itemLimitHours = (int)row.get("item_limit_hours");
+            String remainingTimeStr;
 
             Map<String, Object> map = new HashMap<>();
-            map.put("appliedAt", appliedAtStr);
+
+            if (appliedAtTs == null) {
+                remainingTimeStr = "날짜 없음";
+            } else {
+                // 1. 신청 시간
+                LocalDateTime appliedAt = appliedAtTs.toLocalDateTime();
+
+                // 2. 마감 시간 = 신청 시간 + 제한 시간
+                LocalDateTime deadline = appliedAt.plusHours(itemLimitHours);
+
+                // 3. 현재 시간
+                LocalDateTime now = LocalDateTime.now();
+
+                // 4. 시간 차이 계산
+                Duration duration = Duration.between(now, deadline);
+                long diffMinutes = duration.toMinutes();
+                long absMinutes = Math.abs(diffMinutes);
+
+                // 5. 출력 문자열 결정
+                long days = absMinutes / (60 * 24);
+                long hours = (absMinutes % (60 * 24)) / 60;
+                long minutes = absMinutes % 60;
+
+                if (diffMinutes > 0) {
+                    // 남은 시간
+                    if (days > 0) {
+                        remainingTimeStr = String.format("%d일 %02d:%02d", days, hours, minutes);
+                    } else {
+                        remainingTimeStr = String.format("%02d:%02d", hours, minutes);
+                    }
+                    map.put("remainingTime", "ok");
+                    map.put("appliedAt", remainingTimeStr);
+                } else if (diffMinutes < 0) {
+                    // 초과 시간
+                    if (days > 0) {
+                        remainingTimeStr = String.format("%d일 %02d:%02d 초과", days, hours, minutes);
+                    } else {
+                        remainingTimeStr = String.format("%02d:%02d 초과", hours, minutes);
+                    }
+                    map.put("remainingTime", "over");
+                    map.put("appliedAt", remainingTimeStr);
+                }
+
             map.put("itemId", itemId);
             map.put("itemName", itemName);
             map.put("studentName", studentName);
@@ -161,9 +206,16 @@ public class residenceRentalService {
             map.put("applyId", applyId);
 
             newResult.add(map);
-        }
+        }}
         return newResult;
     }
+
+    // 반납 처리
+    public void returnItemAndUpdateStatusToAvailable(int applyId){
+        residenceRentalMapper.addReturnTable(applyId);
+        residenceRentalMapper.updateStatusToAvailableByapplyId(applyId);
+    }
+
     // 수리중 리스트
     public List<Map<String, Object>> findRepairItemList(){
         List<Map<String, Object>> result = residenceRentalMapper.findRepairItemList();

@@ -15,6 +15,8 @@ public interface ResidenceApplicationMapper {
 
     public void createApplicationSchedule(ResidenceApplicationScheduleDto applicationSchedule);
 
+    public int countApplicationSchedule();
+
     public List<ResidenceApplicationScheduleDto> findAllApplicationSchedule(
             @Param("index") int index,
             @Param("limit") int limit);
@@ -25,7 +27,11 @@ public interface ResidenceApplicationMapper {
 
     public void createRoomRecruit(ResidenceRoomRecruitDto applicationRoom);
 
-    public List<Map<String, Object>> findAllRoomRecruits();
+    public int countRoomRecruit();
+
+    public List<Map<String, Object>> findAllRoomRecruits(
+            @Param("index") int index,
+            @Param("limit") int limit);
 
     public int deleteRoomRecruitById(int id);
 

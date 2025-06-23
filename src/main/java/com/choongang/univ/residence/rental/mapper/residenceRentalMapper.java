@@ -110,9 +110,9 @@ public interface residenceRentalMapper {
 
     // 대여중
     public void updateStatusToRentalByItemId(int id);
-    public void updateStatusToAvailableByapplyId(@Param("id") int id);
+    public void updateStatusToAvailableByapplyId(int id);
     // 반납
-    public void addReturnTable(@Param("rentalApplyId")int rentalApplyId);
+    public void addReturnTable(int applyId);
 
     // 수리중 넘기기
     public void updateStatusToFixingByApplyId(int id);
