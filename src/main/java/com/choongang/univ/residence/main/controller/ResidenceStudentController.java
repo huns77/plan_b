@@ -50,7 +50,7 @@ public class ResidenceStudentController {
         return "residence/student/residenceStudentMyPage";
     }
 
-    
+        
     @RequestMapping("residenceStudentReadBuildingPage")
     public String residenceStudentReadBuildingPage(Model model, @RequestParam("id") int buildingId) {
         List<ResidenceBuildingDto> buildingList = residenceStudentService.getBuildings();

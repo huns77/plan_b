@@ -58,10 +58,19 @@ insert into hosp_res (std_id, time_id, comment)
 values (3, 7, '아파4');
 
 
+
 insert into hosp_res (std_id, time_id, comment)
-values (1, 9, '아파23');
+values (2, 11, '아파24');
 insert into hosp_res (std_id, time_id, comment)
-values (4, 11, '아파24');
+values (2, 12, '아파23');
+insert into hosp_res (std_id, time_id, comment)
+values (2, 13, '아파23');
+insert into hosp_res (std_id, time_id, comment)
+values (2, 14, '아파23');
+insert into hosp_res (std_id, time_id, comment)
+values (2, 15, '아파23');
+insert into hosp_res (std_id, time_id, comment)
+values (2, 16, '아파23');
 
 insert into hosp_reg (std_id, doc_id, comment)
 values (3, 1, '아파5');
