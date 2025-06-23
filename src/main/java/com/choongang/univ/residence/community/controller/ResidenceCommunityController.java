@@ -590,14 +590,26 @@ public class ResidenceCommunityController {
             previousResidenceCommunityArticleOf1stBoardDto = residenceCommunityService.getPreviousArticleOn1stBoardByArticleId(articleId);
             model.addAttribute("previousResidenceCommunityArticleOf1stBoardDto", previousResidenceCommunityArticleOf1stBoardDto); // Dto
 
+            Map<String, Object> infosAboutPreviousArticleOn1stBoard = new HashMap<>();
+            infosAboutPreviousArticleOn1stBoard = residenceCommunityService.getWriterAndArticleInfosAboutPreviousArticleOn1stBoardByArticleId(articleId);
+            model.addAttribute("infosAboutPreviousArticleOn1stBoard", infosAboutPreviousArticleOn1stBoard); // Map --- Dto
+
             ResidenceCommunityArticleOf1stBoardDto nextResidenceCommunityArticleOf1stBoardDto =
             new ResidenceCommunityArticleOf1stBoardDto();
             nextResidenceCommunityArticleOf1stBoardDto = residenceCommunityService.getNextArticleOn1stBoardByArticleId(articleId);
             model.addAttribute("nextResidenceCommunityArticleOf1stBoardDto", nextResidenceCommunityArticleOf1stBoardDto); // Dto
 
+            Map<String, Object> infosAboutNextArticleOn1stBoard = new HashMap<>();
+            infosAboutNextArticleOn1stBoard = residenceCommunityService.getWriterAndArticleInfosAboutNextArticleOn1stBoardByArticleId(articleId);
+            model.addAttribute("infosAboutNextArticleOn1stBoard", infosAboutNextArticleOn1stBoard); // Map --- Dto
+
             List<ResidenceCommunityCommentOf1stBoardDto> residenceCommunityCommentOf1stBoardDtoList =
             residenceCommunityService.get1stBoardCommentListOnArticle(articleId);
             model.addAttribute("residenceCommunityCommentOf1stBoardDtoList", residenceCommunityCommentOf1stBoardDtoList); // Dto + List
+
+            List<Map<String, Object>> infosAboutCommentsOn1stBoardList = new ArrayList<>();
+            infosAboutCommentsOn1stBoardList = residenceCommunityService.get1stBoardCommentInfoAndWriterInfoListOnArticle(articleId);
+            model.addAttribute("infosAboutCommentsOn1stBoardList", infosAboutCommentsOn1stBoardList); // List --- Map --- Dto
 
 
         } else if (boardId == 2) {
@@ -617,15 +629,27 @@ public class ResidenceCommunityController {
             new ResidenceCommunityArticleOf2ndBoardDto();
             previousResidenceCommunityArticleOf2ndBoardDto = residenceCommunityService.getPreviousArticleOn2ndBoardByArticleId(articleId);
             model.addAttribute("previousResidenceCommunityArticleOf2ndBoardDto", previousResidenceCommunityArticleOf2ndBoardDto); // Dto
+            
+            Map<String, Object> infosAboutPreviousArticleOn2ndBoard = new HashMap<>();
+            infosAboutPreviousArticleOn2ndBoard = residenceCommunityService.getWriterAndArticleInfosAboutPreviousArticleOn2ndBoardByArticleId(articleId);
+            model.addAttribute("infosAboutPreviousArticleOn2ndBoard", infosAboutPreviousArticleOn2ndBoard); // Map --- Dto
 
             ResidenceCommunityArticleOf2ndBoardDto nextResidenceCommunityArticleOf2ndBoardDto =
             new ResidenceCommunityArticleOf2ndBoardDto();
             nextResidenceCommunityArticleOf2ndBoardDto = residenceCommunityService.getNextArticleOn2ndBoardByArticleId(articleId);
             model.addAttribute("nextResidenceCommunityArticleOf2ndBoardDto", nextResidenceCommunityArticleOf2ndBoardDto); // Dto
 
+            Map<String, Object> infosAboutNextArticleOn2ndBoard = new HashMap<>();
+            infosAboutNextArticleOn2ndBoard = residenceCommunityService.getWriterAndArticleInfosAboutNextArticleOn2ndBoardByArticleId(articleId);
+            model.addAttribute("infosAboutNextArticleOn2ndBoard", infosAboutNextArticleOn2ndBoard); // Map --- Dto
+
             List<ResidenceCommunityCommentOf2ndBoardDto> residenceCommunityCommentOf2ndBoardDtoList =
             residenceCommunityService.get2ndBoardCommentListOnArticle(articleId);
             model.addAttribute("residenceCommunityCommentOf2ndBoardDtoList", residenceCommunityCommentOf2ndBoardDtoList); // Dto + List
+
+            List<Map<String, Object>> infosAboutCommentsOn2ndBoardList = new ArrayList<>();
+            infosAboutCommentsOn2ndBoardList = residenceCommunityService.get2ndBoardCommentInfoAndWriterInfoListOnArticle(articleId);
+            model.addAttribute("infosAboutCommentsOn2ndBoardList", infosAboutCommentsOn2ndBoardList); // List --- Map --- Dto
 
         } else if (boardId == 3) {
 
@@ -645,14 +669,29 @@ public class ResidenceCommunityController {
             previousResidenceCommunityArticleOf3rdBoardDto = residenceCommunityService.getPreviousArticleOn3rdBoardByArticleId(articleId);
             model.addAttribute("previousResidenceCommunityArticleOf3rdBoardDto", previousResidenceCommunityArticleOf3rdBoardDto); // Dto
 
+            Map<String, Object> infosAboutPreviousArticleOn3rdBoard = new HashMap<>();
+            infosAboutPreviousArticleOn3rdBoard = residenceCommunityService.getWriterAndArticleInfosAboutPreviousArticleOn3rdBoardByArticleId(articleId);
+            model.addAttribute("infosAboutPreviousArticleOn3rdBoard", infosAboutPreviousArticleOn3rdBoard); // Map --- Dto
+
+
             ResidenceCommunityArticleOf3rdBoardDto nextResidenceCommunityArticleOf3rdBoardDto =
             new ResidenceCommunityArticleOf3rdBoardDto();
             nextResidenceCommunityArticleOf3rdBoardDto = residenceCommunityService.getNextArticleOn3rdBoardByArticleId(articleId);
             model.addAttribute("nextResidenceCommunityArticleOf3rdBoardDto", nextResidenceCommunityArticleOf3rdBoardDto); // Dto
 
+            Map<String, Object> infosAboutNextArticleOn3rdBoard = new HashMap<>();
+            infosAboutNextArticleOn3rdBoard = residenceCommunityService.getWriterAndArticleInfosAboutNextArticleOn3rdBoardByArticleId(articleId);
+            model.addAttribute("infosAboutNextArticleOn3rdBoard", infosAboutNextArticleOn3rdBoard); // Map --- Dto
+
+
             List<ResidenceCommunityCommentOf3rdBoardDto> residenceCommunityCommentOf3rdBoardDtoList =
             residenceCommunityService.get3rdBoardCommentListOnArticle(articleId);
             model.addAttribute("residenceCommunityCommentOf3rdBoardDtoList", residenceCommunityCommentOf3rdBoardDtoList); // Dto + List
+
+
+            List<Map<String, Object>> infosAboutCommentsOn3rdBoardList = new ArrayList<>();
+            infosAboutCommentsOn3rdBoardList = residenceCommunityService.get3rdBoardCommentInfoAndWriterInfoListOnArticle(articleId);
+            model.addAttribute("infosAboutCommentsOn3rdBoardList", infosAboutCommentsOn3rdBoardList); // List --- Map --- Dto
 
         }
 

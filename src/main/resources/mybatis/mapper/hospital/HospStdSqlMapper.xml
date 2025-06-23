@@ -82,5 +82,117 @@
         ORDER BY t.date, t.time
     </select>
 
+
+    <!-- 1. Doc 매핑 -->
+    <resultMap id="studentReservationDocResultMap"
+               type="com.choongang.univ.hospital.dto.HospDocDto">
+        <id property="id" column="doc_id"/>
+        <result property="name" column="doc_name"/>
+        <result property="registrationNo" column="doc_registration_no"/>
+        <result property="gender" column="doc_gender"/>
+        <result property="birth" column="doc_birth"/>
+        <result property="comment" column="doc_comment"/>
+        <result property="specialty" column="doc_specialty"/>
+        <result property="phone" column="doc_phone"/>
+        <result property="room" column="doc_room"/>
+        <result property="createdAt" column="doc_created_at"/>
+    </resultMap>
+
+    <!-- 2. Reservation Time 매핑 -->
+    <resultMap id="studentReservationTimeResultMap"
+               type="com.choongang.univ.hospital.dto.HospResTimeDetailDto">
+        <id property="id" column="time_id"/>
+        <result property="docId" column="doc_id"/>
+        <result property="date" column="res_date"/>
+        <result property="time" column="res_time"/>
+        <result property="createdAt" column="time_created_at"/>
+
+        <!-- Time → Doc (1:1) -->
+        <association property="hospDocDto"
+                     resultMap="studentReservationDocResultMap"
+                     column="doc_id"/>
+    </resultMap>
+
+    <!-- 3. Reservation + Student 매핑 -->
+    <resultMap id="studentReservationResultMap"
+               type="com.choongang.univ.hospital.dto.HospResWithStudentDto">
+        <id property="id" column="res_id"/>
+        <result property="stdId" column="std_id"/>
+        <result property="timeId" column="res_time_id"/>
+        <result property="comment" column="res_comment"/>
+        <result property="createdAt" column="res_created_at"/>
+
+        <result property="studentNo" column="student_no"/>
+        <result property="name" column="student_name"/>
+        <result property="registrationId" column="registration_id"/>
+        <result property="birth" column="birth"/>
+        <result property="gender" column="gender"/>
+        <result property="email" column="email"/>
+        <result property="phone" column="phone"/>
+        <result property="address" column="address"/>
+        <result property="idPhotoLoc" column="id_photo_loc"/>
+        <result property="status" column="status"/>
+        <result property="grade" column="grade"/>
+
+        <!-- Reservation → Time (1:1) -->
+        <association property="hospResTimeDetailDto"
+                     resultMap="studentReservationTimeResultMap"
+                     column="res_time_id"/>
+    </resultMap>
+
+    <!-- 4. 조회 쿼리 -->
+    <select id="selectStudentReservation"
+            resultMap="studentReservationResultMap">
+        SELECT r.id                AS res_id,
+               r.std_id            AS std_id,
+               r.time_id           AS res_time_id,
+               r.comment           AS res_comment,
+               r.created_at        AS res_created_at,
+
+               std.student_no      AS student_no,
+               std.name            AS student_name,
+               std.registration_id AS registration_id,
+               std.birth           AS birth,
+               std.gender          AS gender,
+               std.email           AS email,
+               std.phone           AS phone,
+               std.address         AS address,
+               std.id_photo_loc    AS id_photo_loc,
+               std.status          AS status,
+               std.grade           AS grade,
+
+               t.id                AS time_id,
+               t.doc_id            AS doc_id,
+               t.date              AS res_date,
+               t.time              AS res_time,
+               t.created_at        AS time_created_at,
+
+               doc.id              AS doc_id,
+               doc.name            AS doc_name,
+               doc.registration_no AS doc_registration_no,
+               doc.gender          AS doc_gender,
+               doc.birth           AS doc_birth,
+               doc.comment         AS doc_comment,
+               doc.specialty       AS doc_specialty,
+               doc.phone           AS doc_phone,
+               doc.room            AS doc_room,
+               doc.created_at      AS doc_created_at
+
+        FROM hosp_res r
+                 INNER JOIN student std ON r.std_id = std.id
+                 LEFT JOIN hosp_res_time t ON r.time_id = t.id
+                 LEFT JOIN hosp_doc doc ON t.doc_id = doc.id
+        WHERE t.date >= CURDATE() and t.time &lt; CURTIME()
+          and std.id = #{id}
+        ORDER BY t.date and t.time;
+
+    </select>
+
+    <delete id="deleteStudentReservation">
+        delete
+        from hosp_res
+        where id = #{id};
+    </delete>
+
 </mapper>
 

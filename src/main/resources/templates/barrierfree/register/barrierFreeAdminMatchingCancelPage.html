@@ -80,11 +80,6 @@
   pointer-events: none;
 }
 
-  /* tbody의 모든 행과 셀에만 높이 48px 적용 */
-  #cancel-tbody tr,
-  #cancel-tbody td {
-    height: 48px;
-  }
     </style>
 
         <!-- <!— session 확인용: 인터셉터 설정전 임시 스니펫 —> -->
@@ -329,23 +324,55 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   // --- 페이징 UI 렌더링 (숫자 버튼만) ---
-  function renderCancelPagination(totalPages, currentPage) {
-    const pagination = document.getElementById("cancelPagination");
-    pagination.innerHTML = "";
+function renderCancelPagination(totalPages, currentPage) {
+  const pagination = document.getElementById("cancelPagination");
+  pagination.innerHTML = "";
 
-    for (let i = 1; i <= totalPages; i++) {
-      const li = document.createElement("li");
-      li.className = `page-item ${i === currentPage ? "active" : ""}`;
-      li.innerHTML = `<button class="page-link">${i}</button>`;
-      li.addEventListener("click", e => {
-        e.preventDefault();
-        if (i !== currentPage) {
-          loadCancelList(i);
-        }
-      });
-      pagination.appendChild(li);
-    }
+  if (totalPages === 0) return;
+
+  const maxVisiblePages = 5;
+  const currentBlock = Math.floor((currentPage - 1) / maxVisiblePages);
+  const startPage = currentBlock * maxVisiblePages + 1;
+  const endPage = Math.min(startPage + maxVisiblePages - 1, totalPages);
+
+  // 이전 버튼 (1페이지씩 이동)
+  const prevLi = document.createElement("li");
+  prevLi.className = "page-item" + (currentPage === 1 ? " disabled" : "");
+  prevLi.innerHTML = `<button class="page-link" aria-label="Previous">&laquo;</button>`;
+  if (currentPage > 1) {
+    prevLi.addEventListener("click", e => {
+      e.preventDefault();
+      loadCancelList(currentPage - 1);
+    });
   }
+  pagination.appendChild(prevLi);
+
+  // 페이지 번호 버튼들 (5개씩)
+  for (let i = startPage; i <= endPage; i++) {
+    const li = document.createElement("li");
+    li.className = `page-item ${i === currentPage ? "active" : ""}`;
+    li.innerHTML = `<button class="page-link">${i}</button>`;
+    li.addEventListener("click", e => {
+      e.preventDefault();
+      if (i !== currentPage) {
+        loadCancelList(i);
+      }
+    });
+    pagination.appendChild(li);
+  }
+
+  // 다음 버튼 (1페이지씩 이동)
+  const nextLi = document.createElement("li");
+  nextLi.className = "page-item" + (currentPage === totalPages ? " disabled" : "");
+  nextLi.innerHTML = `<button class="page-link" aria-label="Next">&raquo;</button>`;
+  if (currentPage < totalPages) {
+    nextLi.addEventListener("click", e => {
+      e.preventDefault();
+      loadCancelList(currentPage + 1);
+    });
+  }
+  pagination.appendChild(nextLi);
+}
 
   // --- 초기 로드 ---
   loadCancelList(cancelCurrentPage);

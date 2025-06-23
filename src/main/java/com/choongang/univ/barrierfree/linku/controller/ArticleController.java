@@ -229,6 +229,4 @@ public class ArticleController {
         return "barrierFree/linku/linkuIntroPage";
     }
 
-    
-
 }

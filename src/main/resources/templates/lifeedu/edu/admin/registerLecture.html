@@ -77,38 +77,6 @@
                     <ul class="pagination justify-content-center" id="lecturePagination"></ul>
                 </nav>
 
-                <!-- 분반 및 시간 -->
-                <div>
-                    <h5>분반 목록</h5>
-                    <table class="table table-bordered" id="sectionTable">
-                        <thead class="table-light">
-                            <tr>
-                                <th>분반명</th>
-                                <th>최대 수강 인원</th>
-                                <th>시작일</th>
-                                <th>종료일</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <!-- 분반 데이터 -->
-                        </tbody>
-                    </table>
-
-                    <h5>분반 시간 정보</h5>
-                    <table class="table table-bordered time-table" id="timeTable">
-                        <thead class="table-light">
-                            <tr>
-                                <th>요일</th>
-                                <th>시작 시간</th>
-                                <th>종료 시간</th>
-                                <th>강의실</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <!-- 시간 데이터 -->
-                        </tbody>
-                    </table>
-                </div>
             </div>
 
             <!-- 강의 등록 모달 -->
@@ -184,6 +152,43 @@
                             <button id="lectureSubmitBtn"  type="submit" class="btn btn-primary">등록하기</button>
                         </div>
                     </form>
+                </div>
+                </div>
+            </div>
+            </div>
+
+            <!-- 상세정보 모달 -->
+            <div class="modal fade" id="lectureDetailModal" tabindex="-1" aria-labelledby="lectureDetailModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-xl modal-dialog-scrollable">
+                <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="lectureDetailModalLabel">강의 상세 정보</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
+                </div>
+                <div class="modal-body">
+                    
+                    <h5>기본 정보</h5>
+                    <p><strong>제목:</strong> <span id="detailTitle"></span></p>
+                    <p><strong>강사:</strong> <span id="detailLecturer"></span></p>
+                    <p><strong>등록일:</strong> <span id="detailCreated"></span></p>
+
+                    <hr>
+
+                    <h5>분반 및 시간표</h5>
+                    <table class="table table-bordered">
+                    <thead class="table-light">
+                        <tr>
+                        <th>분반 정보 및 시간표</th>
+                        </tr>
+                    </thead>
+                    <tbody id="detailSectionBody">
+                        <!-- JS로 분반 + 시간표 들어감 -->
+                    </tbody>
+                    </table>
+
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">닫기</button>
                 </div>
                 </div>
             </div>
@@ -369,12 +374,107 @@
                 });
 
                 // 강의 선택
-                $('#lectureTable').on('click', 'tr.pointer', function() {
-                    $('#lectureTable tr').removeClass('section-selected');
-                    $(this).addClass('section-selected');
+                $('#lectureTable').on('click', 'tr.pointer', function (e) {
+
+                    if ($(e.target).closest('button').length > 0 || $(e.target).is('i')) {
+                        return;
+                    }
+
                     const selectedLectureId = $(this).data('id');
-                    loadSections(selectedLectureId);
-                    $('#timeTable tbody').empty();
+                    const lecture = allLectures.find(l => l.id === selectedLectureId);
+
+                    if (!lecture) {
+                        alert('강의 정보를 찾을 수 없습니다.');
+                        return;
+                    }
+
+                    $('#detailTitle').text(lecture.title);
+                    $('#detailLecturer').text(lecturerMap[lecture.lecturerId] || lecture.lecturerId);
+                    $('#detailCreated').text(lecture.createdAt ? new Date(lecture.createdAt).toLocaleDateString() : '-');
+
+                    const sectionBody = $('#detailSectionBody');
+                    sectionBody.empty();
+
+                    $.ajax({
+                        url: `/api/exRelation/lifeEduStudent/admin/getAllLectureSectionListByLectureId?lectureId=${selectedLectureId}`,
+                        method: 'GET',
+                        success: function (sections) {
+                            if (sections.length === 0) {
+                                sectionBody.append('<tr><td class="text-center">분반 정보 없음</td></tr>');
+                                return;
+                            }
+
+                            sections.forEach(sec => {
+                                const sectionRow = `
+                                    <tr class="table-primary">
+                                        <td>
+                                            <strong>[${sec.classification}]</strong> 최대인원: ${sec.maxEnrollment}명 | ${sec.startDate} ~ ${sec.endDate}
+                                        </td>
+                                    </tr>
+                                `;
+                                sectionBody.append(sectionRow);
+
+                                const timeRow = $(`
+                                    <tr>
+                                        <td>
+                                            <table class="table table-sm table-bordered mb-2">
+                                                <thead>
+                                                    <tr>
+                                                        <th>요일</th>
+                                                        <th>시작 시간</th>
+                                                        <th>종료 시간</th>
+                                                        <th>강의실</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody class="time-body">
+                                                    <tr><td colspan="4" class="text-center">시간 정보 불러오는 중...</td></tr>
+                                                </tbody>
+                                            </table>
+                                        </td>
+                                    </tr>
+                                `);
+                                sectionBody.append(timeRow);
+
+                                const timeBody = timeRow.find('.time-body');
+
+                                $.ajax({
+                                    url: `/api/exRelation/lifeEduStudent/admin/getLectureTimeListBySectionId?sectionId=${sec.id}`,
+                                    method: 'GET',
+                                    success: function (times) {
+                                        timeBody.empty();
+                                        if (times.length === 0) {
+                                            timeBody.append('<tr><td colspan="4" class="text-center">시간 정보 없음</td></tr>');
+                                        } else {
+                                            const dayMap = {
+                                                'MON': '월', 'TUE': '화', 'WED': '수', 'THU': '목',
+                                                'FRI': '금', 'SAT': '토', 'SUN': '일'
+                                            };
+
+                                            times.forEach(time => {
+                                                const koreanDay = dayMap[time.dayOfWeek] || time.dayOfWeek;
+                                                const row = `
+                                                    <tr>
+                                                        <td>${koreanDay}</td>
+                                                        <td>${time.startTime}</td>
+                                                        <td>${time.endTime}</td>
+                                                        <td>${time.classroomId}</td>
+                                                    </tr>
+                                                `;
+                                                timeBody.append(row);
+                                            });
+                                        }
+                                    },
+                                    error: () => {
+                                        timeBody.empty().append('<tr><td colspan="4" class="text-center">시간 정보를 불러오지 못했습니다.</td></tr>');
+                                    }
+                                });
+                            });
+                        },
+                        error: () => alert('분반 정보를 불러오지 못했습니다.')
+                    });
+
+                    const detailModal = new bootstrap.Modal(document.getElementById('lectureDetailModal'));
+                    detailModal.show();
                 });
 
                 // 분반 선택
