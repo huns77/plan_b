@@ -39,4 +39,13 @@ public class HospStdRestController {
         // 로그인 정보가 있으면 200 + 본인 정보
         return ResponseEntity.ok(login);
     }
+
+    @GetMapping("/reservationCheck")
+    public List<HospResDetailDto> reservationCheck(
+            HttpSession session
+    ) {
+        StudentDto studentDto = (StudentDto) session.getAttribute("studentLoginInfo");
+
+        return hospStdService.getStudentReservation(studentDto.getId());
+    }
 }

@@ -7,65 +7,9 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
           integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
 
-    <!-- FullCalendar CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.6/main.min.css" rel="stylesheet"/>
+    <title>studentHistory</title>
 
-    <title>studentReservation</title>
-
-
-    <!-- Flatpickr CSS -->
-    <link
-            rel="stylesheet"
-            href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css"
-    />
-    <!-- Flatpickr 테마 (선택사항) -->
-    <link
-            rel="stylesheet"
-            href="https://cdn.jsdelivr.net/npm/flatpickr/dist/themes/material_green.css"
-    />
-
-    <!-- Flatpickr JS + 한국어 로케일 -->
-    <script src="https://cdn.jsdelivr.net/npm/flatpickr" defer></script>
-    <script
-            src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/ko.js"
-            defer
-    ></script>
-
-    <!-- 기존 Bootstrap, 여러분 스크립트는 그대로 defer -->
-    <script
-            src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
-            defer
-    ></script>
-    <script src="/hospital/js/student/StudentReservation.js" defer></script>
-
-    <style>
-
-        /* calendar 컨테이너 자체에 붙는 flatpickr-input 요소 (placeholder 용) 숨기기 */
-        #calendar.flatpickr-input {
-            display: none !important;
-        }
-
-        /* 달력이 바로 위로 붙도록 마진 정리 */
-        .flatpickr-calendar.inline {
-            margin-top: 0 !important;
-        }
-
-
-        /* (선택 사항) 밑줄 제거 */
-        .flatpickr-calendar.inline .flatpickr-weekday,
-        .flatpickr-calendar.inline .flatpickr-day {
-            text-decoration: none !important;
-        }
-
-
-        /* 예약 불가 버튼 */
-        .btn-unavailable {
-            cursor: not-allowed;
-            opacity: 0.6;
-            pointer-events: none; /* 클릭 차단 */
-        }
-
-    </style>
+    <script src="/hospital/js/student/StudentHistory.js"></script>
 
 </head>
 <body>
@@ -84,6 +28,49 @@
 
         <div class="col">
 
+            <div class="row mt-5"></div>
+
+            <div class="row">
+                <div class="col">
+                    예약 진료
+                </div>
+                <div class="col"></div>
+                <div id="reservationCancelBtn" class="col-auto">
+                    예약 취소
+                </div>
+                <div class="col-1"></div>
+            </div>
+
+            <div id="emptyReservationRow" class="row mt-3 d-none">
+                <div class="col text-center">
+                    예약된 진료가 없습니다
+                </div>
+                <div class="col-1"></div>
+            </div>
+
+            <div id="existReservationRow" class="row mt-3">
+                <div id="colReservationListBox" class="col">
+
+
+                </div>
+                <div class="col-1"></div>
+            </div>
+
+            <div class="row mt-5"></div>
+
+            <div class="row">
+                <div class="col">
+                    진료 기록
+                </div>
+                <div class="col-1"></div>
+            </div>
+            <div class="row mt-3">
+                <div class="col">
+
+                </div>
+                <div class="col-1"></div>
+            </div>
+
 
         </div>
 
@@ -96,21 +83,15 @@
     <div class="modal fade" id="modalForStdReservation" tabindex="-1" aria-labelledby="modalForStdReservationLabel" aria-hidden="true">
         <div class="modal-dialog">
             <div class="modal-content">
-                <!-- 헤더 -->
+
                 <div class="modal-header">
-                    <h5 class="modal-title" id="modalForStdReservationLabel">예약 확인</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
+
                 </div>
-                <!-- 바디: 날짜/시간, 증상 입력 -->
+
                 <div class="modal-body">
-                    <p>예약 날짜: <strong id="modalDate"></strong></p>
-                    <p>예약 시간: <strong id="modalTime"></strong></p>
-                    <div class="mb-3">
-                        <label for="modalSymptom" class="form-label">증상</label>
-                        <textarea id="modalSymptom" class="form-control" rows="3" placeholder="증상을 간단히 입력하세요"></textarea>
-                    </div>
+
                 </div>
-                <!-- 푸터 -->
+
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">취소</button>
                     <button type="button" class="btn btn-primary" id="modalConfirm">확인</button>
@@ -121,6 +102,48 @@
 
 </div>
 
+<div id="template">
+
+    <div class="rowEachReservation row">
+        <div class="col">
+            <div class="row">
+                <div class="col">
+                    이름 :
+                </div>
+                <div class="stdName col"></div>
+                <div class="col">
+                    학번 :
+                </div>
+                <div class="stdNo col"></div>
+                <div class="col">
+                    담당의사 :
+                </div>
+                <div class="docName col"></div>
+            </div>
+
+            <div class="row mt-2">
+                <div class="col">
+                    예약 날짜 :
+                </div>
+                <div class="resDate col"></div>
+                <div class="col">
+                    예약 시간 :
+                </div>
+                <div class="resTime col"></div>
+            </div>
+
+            <div class="row mt-2">
+                <div class="col">
+                    증상 :
+                </div>
+                <div class="resComment col"></div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"></script>
 
 </body>
 </html>
