@@ -18,6 +18,7 @@ import com.choongang.univ.job.idea.dto.AdminNoticeDto;
 import com.choongang.univ.job.idea.dto.CategoryItemDto;
 import com.choongang.univ.job.idea.dto.IdeaCommentDto;
 import com.choongang.univ.job.idea.dto.IdeaDto;
+import com.choongang.univ.job.idea.dto.IdeaParticipationDto;
 import com.choongang.univ.job.idea.dto.LikeDto;
 import com.choongang.univ.job.idea.service.CategoryServiceImpl;
 import com.choongang.univ.job.idea.service.IdeaServiceImpl;
@@ -204,7 +205,26 @@ public class IdeaItemController {
         ideaService.toggleIdeaLike(likeDto);
         // ✅ 다시 상세페이지로 돌아가기 (좋아요 수 갱신 확인용)
         return "redirect:/job/idea/ideaDetailPage?ideaId=" + likeDto.getIdeaId();
-}
+    }
+    
+    @RequestMapping("participation")
+    public String participation(HttpSession session,@RequestParam("ideaId")int ideaId,IdeaParticipationDto ideaParticipationDto) {
+        StudentDto studentDto = (StudentDto) session.getAttribute("studentLoginInfo");
+        if(studentDto == null) {
+            return "로그인페이지몰라??"; //로그인페이지로
+        }
+        // 2️⃣ 참여 요청 정보를 담을 DTO 생성
+        // → 어떤 아이디어에 누가 참여했는지를 담아야 하니까 두 가지 세팅함
+        ideaParticipationDto.setIdeaId(ideaId);  // 어떤 아이디어에 참여할지
+        ideaParticipationDto.setStudentId(studentDto.getId()); // 누가 참여하는지 (로그인한 학생)
+
+
+        ideaService.applyIdeaParticipation(ideaParticipationDto);
+
+        return "redirect:/job/idea/ideaDetailPage?ideaId=" + ideaId;
+    }
+
+
 }
 
 

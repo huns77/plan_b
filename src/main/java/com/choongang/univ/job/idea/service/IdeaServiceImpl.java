@@ -24,6 +24,7 @@ import com.choongang.univ.job.idea.dto.AdminNoticeDto;
 import com.choongang.univ.job.idea.dto.CategoryItemDto;
 import com.choongang.univ.job.idea.dto.IdeaCommentDto;
 import com.choongang.univ.job.idea.dto.IdeaDto;
+import com.choongang.univ.job.idea.dto.IdeaParticipationDto;
 import com.choongang.univ.job.idea.dto.LikeDto;
 import com.choongang.univ.job.idea.mapper.IdeaCategoryMapper;
 import com.choongang.univ.job.idea.mapper.IdeaMapper;
@@ -117,6 +118,10 @@ public class IdeaServiceImpl {
     }
     public List<IdeaDto> selectPopularIdeas() {
         return ideaMapper.selectPopularIdeas();
+    }
+
+    public void applyIdeaParticipation(IdeaParticipationDto ideaId) {
+        ideaMapper.insertIdeaParticipation(ideaId);
     }
 
     
