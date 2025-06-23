@@ -26,4 +26,5 @@ public interface InternshipCounselStudentMapper {
  public List<InternshipCounselDto>findCounselByAdminId(int administratorId);
  public void registerReview(InternshipCounselReviewDto internshipCounselReviewDto);
  public InternshipCounselReviewDto findCounselReviewByCounselId(int counselId);
+ public InternshipCounselDto selectCounsel(int counselId);
 }
