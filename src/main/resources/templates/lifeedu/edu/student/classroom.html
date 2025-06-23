@@ -103,8 +103,8 @@
 
     <script>
         const urlParam = new URL(window.location.href).searchParams;
-        // const studentId = urlParam.get("studentId");
-        const studentId = [[${sessionLeStudentDto.id}]];
+        const studentId = urlParam.get("studentId");
+        // const studentId = [[${sessionLeStudentDto.id}]];
         const enrollmentId = urlParam.get("enrollmentId");
         let lectureSectionId = null;
 
@@ -291,8 +291,12 @@
 
         // 설문
         function showEvaluationList() {
+            console.log("showEvaluationList() 호출됨");
+            document.getElementById("evaluationAvailable").classList.add("d-none");
             // document.getElementById("evaluationEvaluationContainer").classList.remove("d-none");
             document.getElementById("evaluationEvaluationContainer").style.display = "block";
+            // document.getElementById("evaluationList").classList.remove("d-none");
+            document.getElementById("evaluationList").style.display = "block";
 
             fetch(`/api/exRelation/lifeEduStudent/getLectureEvaluationQuestion?enrollmentId=${enrollmentId}`)
                 .then(response => response.json())
@@ -585,10 +589,11 @@
             document.getElementById("scoreExamContainer").classList.add("d-none");
             document.getElementById("noArticleMessage").classList.add("d-none");
             document.getElementById("noAssignmentMessage").classList.add("d-none");
-            document.getElementById("evaluationCompleted").style.display = "none";
-            document.getElementById("noEvaluationMessage").style.display = "none";
+            document.getElementById("evaluationCompleted").classList.add("d-none");
+            document.getElementById("noEvaluationMessage").classList.add("d-none");
             document.getElementById("noScoreMessage").classList.add("d-none");
             document.getElementById("noExamMessage").classList.add("d-none"); 
+            document.getElementById("evaluationAvailable").classList.add("d-none");
 
             showAttendanceList();
         }
@@ -609,14 +614,20 @@
             document.getElementById("noArticleMessage").classList.add("d-none");
             document.getElementById("noAssignmentMessage").classList.add("d-none");
             document.getElementById("noAttendanceMessage").classList.add("d-none");
-            document.getElementById("evaluationCompleted").style.display = "none";
             document.getElementById("noScoreMessage").classList.add("d-none");
             document.getElementById("noExamMessage").classList.add("d-none"); 
 
             // 메시지 초기화
-            document.getElementById("evaluationList").innerHTML = "";
-            document.getElementById("noEvaluationMessage").innerHTML = "";
-            document.getElementById("evaluationCompleted").innerHTML = "";
+            // document.getElementById("evaluationList").innerHTML = "";
+            // document.getElementById("noEvaluationMessage").innerHTML = "";
+            // document.getElementById("evaluationCompleted").innerHTML = "";
+
+            // 보여주기 전 전체 숨기기만 함 (내용은 지우지 않음)
+            document.getElementById("evaluationCompleted").classList.add("d-none");
+            document.getElementById("noEvaluationMessage").classList.add("d-none");
+            document.getElementById("evaluationList").style.display = "none";
+            document.getElementById("evaluationList").innerHTML = ""; // 이건 동적 생성 영역이니 OK
+
 
             fetch(`/api/exRelation/lifeEduStudent/getLectureEvaluation?studentId=${studentId}&enrollmentId=${enrollmentId}`)
                 .then(response => response.json())
@@ -624,15 +635,17 @@
                     const evaluationAnswerCheck = json.evaluationAnswerCheck;
                     const evaluationQuestionCheck = json.evaluationQuestionCheck;
 
+                    console.log("evaluationAnswerCheck:", evaluationAnswerCheck);
+                    console.log("evaluationQuestionCheck:", evaluationQuestionCheck);
+
                     if (evaluationAnswerCheck === true) {
-                        document.getElementById("evaluationCompleted").style.display = "block";
-                        document.getElementById("evaluationCompleted").innerHTML = `<div class="text-center">설문을 완료했습니다.</div>`;
+                        document.getElementById("evaluationCompleted").classList.remove("d-none");
                     } else if (evaluationQuestionCheck === true) {
-                        document.getElementById("evaluationList").style.display = "block";
-                        document.getElementById("evaluationList").innerHTML = `<div class="text-center">설문이 있습니다. <button class="btn btn-primary" onclick="showEvaluationList()">설문 시작</button></div>`;
+                        // document.getElementById("evaluationList").style.display = "block";
+                        document.getElementById("evaluationAvailable").classList.remove("d-none");
+                        // document.getElementById("evaluationList").innerHTML = `<div class="text-center">설문이 있습니다. <button class="btn btn-primary" onclick="showEvaluationList()">설문 시작</button></div>`;
                     } else {
-                        document.getElementById("noEvaluationMessage").style.display = "block";
-                        document.getElementById("noEvaluationMessage").innerHTML = `<div class="text-center">설문이 없습니다.</div>`;
+                        document.getElementById("noEvaluationMessage").classList.remove("d-none");
                     }
                 });
         }
@@ -652,10 +665,11 @@
             document.getElementById("noArticleMessage").classList.add("d-none");
             document.getElementById("noAssignmentMessage").classList.add("d-none");
             document.getElementById("noAttendanceMessage").classList.add("d-none");
-            document.getElementById("evaluationCompleted").style.display = "none";
-            document.getElementById("noEvaluationMessage").style.display = "none";
+            document.getElementById("evaluationCompleted").classList.add("d-none");
+            document.getElementById("noEvaluationMessage").classList.add("d-none");
             document.getElementById("noScoreMessage").classList.add("d-none");
-            document.getElementById("noExamMessage").classList.remove("d-none"); 
+            document.getElementById("noExamMessage").classList.remove("d-none");
+            document.getElementById("evaluationAvailable").classList.add("d-none"); 
 
             showExamList();
         }
@@ -674,22 +688,23 @@
             document.getElementById("scoreExamContainer").classList.add("d-none");
             document.getElementById("noArticleMessage").classList.add("d-none");
             document.getElementById("noAttendanceMessage").classList.add("d-none");
-            document.getElementById("evaluationCompleted").style.display = "none";
-            document.getElementById("noEvaluationMessage").style.display = "none";
+            // document.getElementById("evaluationCompleted").style.display = "none";
+            document.getElementById("evaluationCompleted").classList.add("d-none");
+            // document.getElementById("noEvaluationMessage").style.display = "none";
+            document.getElementById("noEvaluationMessage").classList.add("d-none");
             document.getElementById("noScoreMessage").classList.add("d-none");
             document.getElementById("noExamMessage").classList.add("d-none"); 
+            document.getElementById("evaluationAvailable").classList.add("d-none");
 
             showAssignmentList();
         }
 
         // 선택 바에서 성적 클릭
         function clickScore() {
-            // document.getElementById("scoreAssignmentList").style.display = "block";
-            // document.getElementById("scoreExamList").style.display = "block";
+            document.getElementById("scoreAssignmentList").style.display = "block";
+            document.getElementById("scoreExamList").style.display = "block";
             document.getElementById("scoreAssignmentContainer").classList.remove("d-none");
-            // document.getElementById("scoreAssignmentContainer").style.display = "";
             document.getElementById("scoreExamContainer").classList.remove("d-none");
-            // document.getElementById("scoreExamContainer").style.display = "";
             document.getElementById("assignmentList").style.display = "none";
             document.getElementById("examList").style.display = "none";
             document.getElementById("evaluationList").style.display = "none";
@@ -697,12 +712,13 @@
             document.getElementById("attendanceListContainer").classList.add("d-none");
             document.getElementById("articleListContainer").classList.add("d-none");
             document.getElementById("noAttendanceMessage").classList.add("d-none");
-            document.getElementById("evaluationCompleted").style.display = "none";
-            document.getElementById("noEvaluationMessage").style.display = "none";
+            document.getElementById("evaluationCompleted").classList.add("d-none");
+            document.getElementById("noEvaluationMessage").classList.add("d-none");
             document.getElementById("noArticleMessage").classList.add("d-none");
             document.getElementById("noAssignmentMessage").classList.add("d-none");
-            document.getElementById("noExamMessage").classList.add("d-none"); 
-
+            document.getElementById("noExamMessage").classList.add("d-none");
+            document.getElementById("evaluationAvailable").classList.add("d-none");
+            
             // 성적 제목 먼저 숨김
             document.getElementById("scoreAssignmentName").classList.add("d-none");
             document.getElementById("scoreExamName").classList.add("d-none");
@@ -747,7 +763,6 @@
                     document.getElementById("scoreExamContainer").classList.remove("d-none");
                     document.getElementById("scoreExamName").classList.remove("d-none");
 
-
                     examJson.forEach(scoreExamData => {
                         const wrapper = document.querySelector("#templete42 .scoreExamWrapper").cloneNode(true);
 
@@ -762,6 +777,8 @@
                 // 아무 성적도 없을 경우 안내 문구 표시
                 if (!hasScore) {
                     document.getElementById("noScoreMessage").classList.remove("d-none");
+                    document.getElementById("scoreAssignmentContainer").classList.add("d-none");
+                    document.getElementById("scoreExamContainer").classList.add("d-none");
                 }
             });
         }
@@ -781,10 +798,11 @@
             document.getElementById("scoreExamContainer").classList.add("d-none");
             document.getElementById("noAssignmentMessage").classList.add("d-none");
             document.getElementById("noAttendanceMessage").classList.add("d-none");
-            document.getElementById("evaluationCompleted").style.display = "none";
-            document.getElementById("noEvaluationMessage").style.display = "none";
+            document.getElementById("evaluationCompleted").classList.add("d-none");
+            document.getElementById("noEvaluationMessage").classList.add("d-none");
             document.getElementById("noScoreMessage").classList.add("d-none");
-            document.getElementById("noExamMessage").classList.add("d-none"); 
+            document.getElementById("noExamMessage").classList.add("d-none");
+            document.getElementById("evaluationAvailable").classList.add("d-none");
 
             showArticleList();
         }
@@ -884,9 +902,24 @@
                         </div>
                     </div>
 
+                    <!-- 시험 없을 때 -->
                     <div class="row d-none" id="noExamMessage">
-                        <div class="col text-center text-muted">
-                            시험이 없습니다.
+                        <div class="col text-center text-muted py-5">
+                            <div class="row">
+                                <div class="col">
+                                    <i class="bi bi-chat-left-dots fs-1 mb-3 text-secondary"></i>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col">
+                                    <span class="fw-semibold">아직 시험 정보가 등록되지 않았습니다.</span>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col">
+                                    <span class="small">입력이 완료되면 자동으로 표시됩니다.</span>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
@@ -924,14 +957,29 @@
                         </div>
                     </div>
 
+                    <!-- 과제 없을 때 -->
                     <div class="row d-none" id="noAssignmentMessage">
-                        <div class="col text-center text-muted">
-                            과제가 없습니다.
+                        <div class="col text-center text-muted py-5">
+                            <div class="row">
+                                <div class="col">
+                                    <i class="bi bi-chat-left-dots fs-1 mb-3 text-secondary"></i>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col">
+                                    <span class="fw-semibold">아직 과제 정보가 등록되지 않았습니다.</span>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col">
+                                    <span class="small">입력이 완료되면 자동으로 표시됩니다.</span>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
                     <!-- 설문 -->
-                    <div class="row d-none">
+                    <div class="row">
                         <div class="col">
                             <div class="row">
                                 <div class="col mb-3" id="evaluationList"></div>
@@ -952,7 +1000,6 @@
                                             <div class="row mb-3">
                                                 <div class="col">
                                                     <textarea class="form-control" rows="7" placeholder="의견을 자유롭게 작성해 주세요." id="evaluationTextArea"></textarea>
-                                                    <!-- <input type="text" class="form-control" style="height: 10em;"> -->
                                                 </div>
                                             </div>
 
@@ -962,7 +1009,7 @@
                                     </div>
 
                                     <!-- 제출 버튼 -->
-                                    <div class="row mt-3">
+                                    <div class="row my-3">
                                         <div class="col text-end">
                                             <button class="btn btn-primary px-4" onclick="submitEvaluation()">제출</button>
                                         </div>
@@ -1018,19 +1065,68 @@
                     </div>
 
                     <!-- 설문 완료 메시지 -->
-                    <div class="row">
-                        <div class="col">
-                            <div id="evaluationCompleted" style="display: none;"></div>
+                    <div class="row d-none" id="evaluationCompleted">
+                        <div class="col text-center text-muted py-5">
+                            <div class="row">
+                                <div class="col">
+                                    <i class="bi bi-chat-left-dots fs-1 mb-3 text-secondary"></i>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col">
+                                    <span class="fw-semibold">설문이 정상적으로 제출되었습니다.</span>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col">
+                                    <span class="small">의견을 보내주셔서 감사합니다.</span>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
                     <!-- 설문 없음 메시지 -->
-                    <div class="row">
-                        <div class="col">
-                            <div id="noEvaluationMessage" style="display: none;"></div>
+                    <div class="row d-none" id="noEvaluationMessage">
+                        <div class="col text-center text-muted py-5">
+                            <div class="row">
+                                <div class="col">
+                                    <i class="bi bi-chat-left-dots fs-1 mb-3 text-secondary"></i>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col">
+                                    <span class="fw-semibold">아직 설문 정보가 등록되지 않았습니다.</span>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col">
+                                    <span class="small">설문이 등록되면 자동으로 표시됩니다.</span>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
+                    <!-- 설문 시작 -->
+                    <div class="row d-none" id="evaluationAvailable">
+                        <div class="col text-center text-muted py-5">
+                            <div class="row">
+                                <div class="col">
+                                    <i class="bi bi-chat-left-dots fs-1 mb-3 text-secondary"></i>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col">
+                                    <span class="fw-semibold">설문이 준비되었습니다.</span>
+                                </div>
+                            </div>
+                            <div class="row mt-3">
+                                <div class="col">
+                                    <!-- <span class="small"></span> -->
+                                     <button class="btn btn-primary" onclick="showEvaluationList()">설문 시작</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
 
                     <!-- 출결 -->
                     <div class="row mt-2 d-none" id="attendanceListContainer">
@@ -1054,8 +1150,22 @@
 
                     <!-- 출결 없음 안내 -->
                     <div class="row d-none" id="noAttendanceMessage">
-                        <div class="col text-center text-muted">
-                            출결 정보가 없습니다.
+                        <div class="col text-center text-muted py-5">
+                            <div class="row">
+                                <div class="col">
+                                    <i class="bi bi-chat-left-dots fs-1 mb-3 text-secondary"></i>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col">
+                                    <span class="fw-semibold">아직 출결 정보가 등록되지 않았습니다.</span>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col">
+                                    <span class="small">입력이 완료되면 자동으로 표시됩니다.</span>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
@@ -1102,7 +1212,6 @@
                                 <div class="col" id="scoreExamList"></div>
                             </div>
                         </div>
-                        
                     </div>
 
                     <div id="templete42" class="d-none">
@@ -1127,10 +1236,23 @@
                         </div>
                     </div>
 
-                    <!-- 성적 없음 안내 -->
                     <div class="row d-none" id="noScoreMessage">
-                        <div class="col text-center text-muted">
-                            성적이 없습니다.
+                        <div class="col text-center text-muted py-5">
+                            <div class="row">
+                                <div class="col">
+                                    <i class="bi bi-chat-left-dots fs-1 mb-3 text-secondary"></i>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col">
+                                    <span class="fw-semibold">아직 성적이 등록되지 않았습니다.</span>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col">
+                                    <span class="small">담당자가 성적을 입력하면 여기에서 확인하실 수 있어요.</span>
+                                </div>
+                            </div>
                         </div>
                     </div>
 

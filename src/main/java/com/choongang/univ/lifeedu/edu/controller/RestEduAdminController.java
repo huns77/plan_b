@@ -54,9 +54,9 @@ public class RestEduAdminController {
     }
     
     @PostMapping("registerLecturerProcess")
-    public void registerLecturerProcess(@RequestBody LeLecturerDto leLecturerDto) {
-        leEduAdminServiceImpl.registerLecturer(leLecturerDto);
-        return;
+    public ResponseEntity<String> registerLecturerProcess(@RequestBody LeLecturerDto leLecturerDto) {
+        String lecturerAccountName = leEduAdminServiceImpl.registerLecturer(leLecturerDto);
+        return ResponseEntity.ok(lecturerAccountName);
     }
     
     @PostMapping("registerLectureProcess")

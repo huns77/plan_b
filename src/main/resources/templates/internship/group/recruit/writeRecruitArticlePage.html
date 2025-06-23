@@ -123,6 +123,41 @@
         }
     </style>    
 
+        <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const today = new Date().toISOString().split('T')[0];
+            const startInput = document.getElementById('practiceStart');
+            const endInput = document.getElementById('practiceEnd');
+
+            // 오늘 이전 날짜 선택 불가
+            startInput.setAttribute('min', today);
+            endInput.setAttribute('min', today);
+
+            // 시작일 변경 시 종료일 최소값 업데이트
+            startInput.addEventListener('change', function () {
+                const startDate = this.value;
+                endInput.setAttribute('min', startDate);
+
+                if (endInput.value && endInput.value < startDate) {
+                    alert('종료일은 시작일보다 빠를 수 없습니다.');
+                    endInput.value = '';
+                }
+            });
+
+            // 종료일 유효성 검사
+            endInput.addEventListener('change', function () {
+                const startDate = startInput.value;
+                const endDate = this.value;
+
+                if (startDate && endDate < startDate) {
+                    alert('종료일은 시작일보다 빠를 수 없습니다.');
+                    this.value = '';
+                }
+            });
+        });
+    </script>
+
+
 </head>
 <body class="min-vh-100 d-flex flex-column" id="top">
 
