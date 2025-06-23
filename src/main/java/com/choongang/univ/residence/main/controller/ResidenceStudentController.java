@@ -50,6 +50,7 @@ public class ResidenceStudentController {
         return "residence/student/residenceStudentMyPage";
     }
 
+        
     @RequestMapping("residenceStudentReadBuildingPage")
     public String residenceStudentReadBuildingPage(Model model, @RequestParam("id") int buildingId) {
         List<ResidenceBuildingDto> buildingList = residenceStudentService.getBuildings();
@@ -161,29 +162,17 @@ public class ResidenceStudentController {
 
     @RequestMapping("residenceStudentReadSpacePage")
     public String residenceStudentReadSpacePage(Model model) {
-        List<ResidenceSpaceDto> spaceList = residenceStudentService.getSpaces();
 
-        // 더미뭐시기
-        ResidenceSpaceDto Dummy = new ResidenceSpaceDto();
-        Dummy.setContent("우하하");
-        Dummy.setId(0);
-        Dummy.setName("신전떡볶이");
-        Dummy.setLocation("뽀로로 1층");
+    List<ResidenceSpaceDto> spaceList = facilityService.findAllSpaces();
 
-        spaceList.add(Dummy);
-
-        ResidenceSpaceDto Dummy2 = new ResidenceSpaceDto();
-        Dummy2.setContent("떡보끼");
-        Dummy2.setId(0);
-        Dummy2.setName("죠스떡볶이");
-        Dummy2.setLocation("바나나관 1층");
-
-        spaceList.add(Dummy2);
-
-        
-        model.addAttribute("spaceList", spaceList);
-        return "residence/student/residenceStudentReadSpacePage";
+    for (ResidenceSpaceDto space : spaceList) {
+        int id = space.getId(); 
+        space.setImagePath("/residence/student/space" + id + ".jpg");
     }
+
+    model.addAttribute("spaceList", spaceList); 
+    return "residence/student/residenceStudentReadSpacePage";
+}
 
 
     @RequestMapping("residenceStudentReadArticlePage")

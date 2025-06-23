@@ -8,6 +8,7 @@ import com.choongang.univ.residence.main.dto.ResidenceRoomDto;
 import com.choongang.univ.residence.main.dto.ResidenceStudentDto;
 import com.choongang.univ.residence.rental.dto.rentalApplyDTO;
 import com.choongang.univ.residence.rental.dto.residenceDamagedItemDTO;
+import com.choongang.univ.residence.rental.dto.residenceLostItemDTO;
 import com.choongang.univ.residence.rental.dto.residenceRentalItemCategoryDTO;
 import com.choongang.univ.residence.rental.dto.residenceRentalItemDTO;
 import com.choongang.univ.residence.rental.dto.residenceRentalItemDetailedCategoryDTO;
@@ -110,9 +111,14 @@ public interface residenceRentalMapper {
 
     // 대여중
     public void updateStatusToRentalByItemId(int id);
-    public void updateStatusToAvailableByapplyId(@Param("id") int id);
+    public void updateStatusToAvailableByapplyId(int id);
     // 반납
-    public void addReturnTable(@Param("rentalApplyId")int rentalApplyId);
+    public void addReturnTable(int applyId);
+
+    // 최근 수리 내역
+    public residenceDamagedItemDTO findLastRepairAtByApplyId(int applyId);
+    // 최근 분실 내역
+    public residenceLostItemDTO findLastLostAtByRentalId(int rentalId);
 
     // 수리중 넘기기
     public void updateStatusToFixingByApplyId(int id);

@@ -114,7 +114,7 @@ public class InternshipCounselStudentRestController {
         
          for(InternshipCounselTimeDto e : internshipCounselTimeList){
             if(now.isBefore(e.getCounselDate())){
-                System.out.println("전체 리스트: " + e.getCounselDate() + " " + e.getCounselTime());
+                
                 list.add(e);
                 // System.out.println("d" +list.get(0));
             }

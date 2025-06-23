@@ -38,17 +38,32 @@ public class consultServiceImpl {
     private consultSqlMapper consultSqlMapper;
 
     // 상담사 등록
+    // public void registerCounselor(
+    // CounselorDto counselorDto,
+    // EducationDto educationDto,
+    // ExperienceDto experienceDto) {
+    // consultSqlMapper.createCounselor(counselorDto);
+    // // System.out.println(counselorDto.getId());
+    // educationDto.setCounselorId(counselorDto.getId());
+    // experienceDto.setCounselorId(counselorDto.getId());
+
+    // consultSqlMapper.createdCounselorEdu(educationDto);
+    // consultSqlMapper.createCounselorExp(experienceDto);
+    // }
+
     public void registerCounselor(
             CounselorDto counselorDto,
             EducationDto educationDto,
-            ExperienceDto experienceDto) {
-        consultSqlMapper.createCounselor(counselorDto);
-        // System.out.println(counselorDto.getId());
-        educationDto.setCounselorId(counselorDto.getId());
-        experienceDto.setCounselorId(counselorDto.getId());
+            List<ExperienceDto> experienceList) {
 
+        consultSqlMapper.createCounselor(counselorDto);
+        educationDto.setCounselorId(counselorDto.getId());
         consultSqlMapper.createdCounselorEdu(educationDto);
-        consultSqlMapper.createCounselorExp(experienceDto);
+
+        for (ExperienceDto experienceDto : experienceList) {
+            experienceDto.setCounselorId(counselorDto.getId());
+            consultSqlMapper.createCounselorExp(experienceDto);
+        }
     }
 
     // 상담사 전문분야관련
@@ -118,20 +133,23 @@ public class consultServiceImpl {
     public Map<String, Object> getCounselor(int id) {
         Map<String, Object> map = new HashMap<>();
         CounselorDto counselorDto = consultSqlMapper.choseCounselor(id);
-        ExperienceDto experienceDto = consultSqlMapper.findCounselorExperience(id);
+        // ExperienceDto experienceDto = consultSqlMapper.findCounselorExperience(id);
+        List<ExperienceDto> experienceList = consultSqlMapper.findCounselorExperience(id); // ✅
         EducationDto educationDto = consultSqlMapper.findCounselorEdu(id);
-        CounselorTypeDto counselorTypeDto = consultSqlMapper.findTypeById(id);
+        // CounselorTypeDto counselorTypeDto = consultSqlMapper.findTypeById(id);
+        CounselorTypeDto counselorTypeDto = consultSqlMapper.findTypeById(counselorDto.getCounselorTypeId());
 
         map.put("counselorDto", counselorDto);
-        map.put("experienceDto", experienceDto);
+        // map.put("experienceDto", experienceDto);
+        map.put("experienceList", experienceList); // ✅
         map.put("educationDto", educationDto);
         map.put("counselorTypeDto", counselorTypeDto);
 
         return map;
     }
 
-    //상담사 수정
-    public void updateCounselorById(CounselorDto counselorDto){
+    // 상담사 수정
+    public void updateCounselorById(CounselorDto counselorDto) {
         consultSqlMapper.updateCounselor(counselorDto);
     }
 
@@ -233,17 +251,19 @@ public class consultServiceImpl {
         return dataList;
     }
 
-    //관리자 전체 에약 리스트
-    public List<Map<String,Object>> getAllReservations(){
+    // 관리자 전체 에약 리스트
+    public List<Map<String, Object>> getAllReservations() {
         return consultSqlMapper.findReservationAll();
     }
-    public List<Map<String,Object>> getReservationsByCounselor(int counselorId){
+
+    public List<Map<String, Object>> getReservationsByCounselor(int counselorId) {
         return consultSqlMapper.findReservationByCounselor(counselorId);
     }
 
     public int updateReservationStatus(int reservationId, String reservationStatus) {
         return consultSqlMapper.updateReservationStatus(reservationId, reservationStatus);
     }
+
     public List<Map<String, Object>> getReservationStatusList() {
         return consultSqlMapper.getReservationStatusList();
     }
@@ -255,6 +275,7 @@ public class consultServiceImpl {
     public List<Map<String, Object>> getReviewsByCounselor(int counselorId) {
         return consultSqlMapper.findReviewsByCounselor(counselorId);
     }
+
     public int deleteReview(int id) {
         return consultSqlMapper.deleteReview(id);
     }

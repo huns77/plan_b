@@ -163,4 +163,23 @@ public interface JobProgramAdminMapper {
 
     // 회차 삭제
     public int deleteLecturePlanByDailyLectureId(int dailyLectureId);
+
+
+
+
+    // 7.[관리자] 전체 후기 목록 관리
+    public List<Map<String, Object>> findAllProgramReviewList();
+
+
+    // 8.[관리자] 프로그램별 후기 목록
+    public List<Map<String, Object>> findReviewListByProgramId(int programId);
+
+
+
+
+    // AJAX 후기 숨김 보임 처리
+    public int updateReviewHidden(@Param("reviewId") Integer reviewId, @Param("isVisible") String isVisible);
+
+
+
 }
