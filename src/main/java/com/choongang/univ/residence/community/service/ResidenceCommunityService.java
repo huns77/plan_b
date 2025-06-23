@@ -10,9 +10,6 @@ import org.springframework.stereotype.Service;
 
 import com.choongang.univ.residence.community.dto.ResidenceCommunityAllArticleLogDto;
 import com.choongang.univ.residence.community.dto.ResidenceCommunityAllCommentOnArticleLogDto;
-import com.choongang.univ.residence.community.dto.ResidenceCommunityArticleIdAndUserNicknameOn1stBoardDto;
-import com.choongang.univ.residence.community.dto.ResidenceCommunityArticleIdAndUserNicknameOn2ndBoardDto;
-import com.choongang.univ.residence.community.dto.ResidenceCommunityArticleIdAndUserNicknameOn3rdBoardDto;
 import com.choongang.univ.residence.community.dto.ResidenceCommunityArticleOf1stBoardDto;
 import com.choongang.univ.residence.community.dto.ResidenceCommunityArticleOf2ndBoardDto;
 import com.choongang.univ.residence.community.dto.ResidenceCommunityArticleOf3rdBoardDto;
@@ -148,8 +145,6 @@ public class ResidenceCommunityService {
             infoListOn1stCard.add(map);
 
         }
-
-        log.info(infoListOn1stCard.toString());
 
         return infoListOn1stCard;
 
@@ -410,11 +405,18 @@ public class ResidenceCommunityService {
 
         Map<String, Object> infosAboutPreviousArticleOn1stBoard = new HashMap<>();
 
-        ResidenceCommunityArticleOf1stBoardDto residenceCommunityArticleOf1stBoardDto =  residenceCommunitySqlMapper.getPreviousArticleOn1stBoardByArticleId(articleId);
-        ResidenceCommunityUserDto residenceCommunityUserDto =  residenceCommunitySqlMapper.findUserInformationByUserId(residenceCommunityArticleOf1stBoardDto.getResidenceCommunityUserId());
+        ResidenceCommunityArticleOf1stBoardDto previousResidenceCommunityArticleOf1stBoardDto =  residenceCommunitySqlMapper.getPreviousArticleOn1stBoardByArticleId(articleId);
 
-        infosAboutPreviousArticleOn1stBoard.put("residenceCommunityArticleOf1stBoardDto", residenceCommunityArticleOf1stBoardDto);
-        infosAboutPreviousArticleOn1stBoard.put("residenceCommunityUserDto", residenceCommunityUserDto);
+        infosAboutPreviousArticleOn1stBoard.put("previousResidenceCommunityArticleOf1stBoardDto", previousResidenceCommunityArticleOf1stBoardDto);
+
+        if (previousResidenceCommunityArticleOf1stBoardDto != null) {
+
+            ResidenceCommunityUserDto residenceCommunityUserDto = 
+            residenceCommunitySqlMapper.findUserInformationByUserId(previousResidenceCommunityArticleOf1stBoardDto.getResidenceCommunityUserId());
+
+            infosAboutPreviousArticleOn1stBoard.put("residenceCommunityUserDto", residenceCommunityUserDto);
+
+        } 
 
         return infosAboutPreviousArticleOn1stBoard;
 
@@ -428,15 +430,24 @@ public class ResidenceCommunityService {
 
     public Map<String, Object> getWriterAndArticleInfosAboutNextArticleOn1stBoardByArticleId(int articleId) {
 
-        Map<String, Object> infosAboutPreviousArticleOn1stBoard = new HashMap<>();
+        Map<String, Object> infosAboutNextArticleOn1stBoard = new HashMap<>();
 
-        ResidenceCommunityArticleOf1stBoardDto residenceCommunityArticleOf1stBoardDto =  residenceCommunitySqlMapper.getNextArticleOn1stBoardByArticleId(articleId);
-        ResidenceCommunityUserDto residenceCommunityUserDto =  residenceCommunitySqlMapper.findUserInformationByUserId(residenceCommunityArticleOf1stBoardDto.getResidenceCommunityUserId());
+        ResidenceCommunityArticleOf1stBoardDto nextResidenceCommunityArticleOf1stBoardDto = residenceCommunitySqlMapper.getNextArticleOn1stBoardByArticleId(articleId);
 
-        infosAboutPreviousArticleOn1stBoard.put("residenceCommunityArticleOf1stBoardDto", residenceCommunityArticleOf1stBoardDto);
-        infosAboutPreviousArticleOn1stBoard.put("residenceCommunityUserDto", residenceCommunityUserDto);
+        System.out.println("testNull = " + nextResidenceCommunityArticleOf1stBoardDto);
 
-        return infosAboutPreviousArticleOn1stBoard;
+        infosAboutNextArticleOn1stBoard.put("nextResidenceCommunityArticleOf1stBoardDto", nextResidenceCommunityArticleOf1stBoardDto);
+
+        if (nextResidenceCommunityArticleOf1stBoardDto != null) {
+
+            ResidenceCommunityUserDto residenceCommunityUserDto = 
+            residenceCommunitySqlMapper.findUserInformationByUserId(nextResidenceCommunityArticleOf1stBoardDto.getResidenceCommunityUserId());
+
+            infosAboutNextArticleOn1stBoard.put("residenceCommunityUserDto", residenceCommunityUserDto);
+
+        } 
+
+        return infosAboutNextArticleOn1stBoard;
 
     }
 
@@ -450,11 +461,18 @@ public class ResidenceCommunityService {
 
         Map<String, Object> infosAboutPreviousArticleOn2ndBoard = new HashMap<>();
 
-        ResidenceCommunityArticleOf2ndBoardDto residenceCommunityArticleOf2ndBoardDto =  residenceCommunitySqlMapper.getPreviousArticleOn2ndBoardByArticleId(articleId);
-        ResidenceCommunityUserDto residenceCommunityUserDto =  residenceCommunitySqlMapper.findUserInformationByUserId(residenceCommunityArticleOf2ndBoardDto.getResidenceCommunityUserId());
+        ResidenceCommunityArticleOf2ndBoardDto previousResidenceCommunityArticleOf2ndBoardDto =  residenceCommunitySqlMapper.getPreviousArticleOn2ndBoardByArticleId(articleId);
 
-        infosAboutPreviousArticleOn2ndBoard.put("residenceCommunityArticleOf2ndBoardDto", residenceCommunityArticleOf2ndBoardDto);
-        infosAboutPreviousArticleOn2ndBoard.put("residenceCommunityUserDto", residenceCommunityUserDto);
+        infosAboutPreviousArticleOn2ndBoard.put("previousResidenceCommunityArticleOf2ndBoardDto", previousResidenceCommunityArticleOf2ndBoardDto);
+
+        if (previousResidenceCommunityArticleOf2ndBoardDto != null) {
+
+            ResidenceCommunityUserDto residenceCommunityUserDto = 
+            residenceCommunitySqlMapper.findUserInformationByUserId(previousResidenceCommunityArticleOf2ndBoardDto.getResidenceCommunityUserId());
+
+            infosAboutPreviousArticleOn2ndBoard.put("residenceCommunityUserDto", residenceCommunityUserDto);
+
+        } 
 
         return infosAboutPreviousArticleOn2ndBoard;
 
@@ -468,15 +486,22 @@ public class ResidenceCommunityService {
 
     public Map<String, Object> getWriterAndArticleInfosAboutNextArticleOn2ndBoardByArticleId(int articleId) {
 
-        Map<String, Object> infosAboutPreviousArticleOn2ndBoard = new HashMap<>();
+        Map<String, Object> infosAboutNextArticleOn2ndBoard = new HashMap<>();
 
-        ResidenceCommunityArticleOf2ndBoardDto residenceCommunityArticleOf2ndBoardDto =  residenceCommunitySqlMapper.getNextArticleOn2ndBoardByArticleId(articleId);
-        ResidenceCommunityUserDto residenceCommunityUserDto =  residenceCommunitySqlMapper.findUserInformationByUserId(residenceCommunityArticleOf2ndBoardDto.getResidenceCommunityUserId());
+        ResidenceCommunityArticleOf2ndBoardDto nextResidenceCommunityArticleOf2ndBoardDto = residenceCommunitySqlMapper.getNextArticleOn2ndBoardByArticleId(articleId);
 
-        infosAboutPreviousArticleOn2ndBoard.put("residenceCommunityArticleOf2ndBoardDto", residenceCommunityArticleOf2ndBoardDto);
-        infosAboutPreviousArticleOn2ndBoard.put("residenceCommunityUserDto", residenceCommunityUserDto);
+        infosAboutNextArticleOn2ndBoard.put("nextResidenceCommunityArticleOf2ndBoardDto", nextResidenceCommunityArticleOf2ndBoardDto);
 
-        return infosAboutPreviousArticleOn2ndBoard;
+        if (nextResidenceCommunityArticleOf2ndBoardDto != null) {
+
+            ResidenceCommunityUserDto residenceCommunityUserDto = 
+            residenceCommunitySqlMapper.findUserInformationByUserId(nextResidenceCommunityArticleOf2ndBoardDto.getResidenceCommunityUserId());
+
+            infosAboutNextArticleOn2ndBoard.put("residenceCommunityUserDto", residenceCommunityUserDto);
+
+        } 
+
+        return infosAboutNextArticleOn2ndBoard;
 
     }
 
@@ -490,11 +515,18 @@ public class ResidenceCommunityService {
 
         Map<String, Object> infosAboutPreviousArticleOn3rdBoard = new HashMap<>();
 
-        ResidenceCommunityArticleOf3rdBoardDto residenceCommunityArticleOf3rdBoardDto =  residenceCommunitySqlMapper.getPreviousArticleOn3rdBoardByArticleId(articleId);
-        ResidenceCommunityUserDto residenceCommunityUserDto =  residenceCommunitySqlMapper.findUserInformationByUserId(residenceCommunityArticleOf3rdBoardDto.getResidenceCommunityUserId());
+        ResidenceCommunityArticleOf3rdBoardDto previousResidenceCommunityArticleOf3rdBoardDto =  residenceCommunitySqlMapper.getPreviousArticleOn3rdBoardByArticleId(articleId);
 
-        infosAboutPreviousArticleOn3rdBoard.put("residenceCommunityArticleOf3rdBoardDto", residenceCommunityArticleOf3rdBoardDto);
-        infosAboutPreviousArticleOn3rdBoard.put("residenceCommunityUserDto", residenceCommunityUserDto);
+        infosAboutPreviousArticleOn3rdBoard.put("previousResidenceCommunityArticleOf3rdBoardDto", previousResidenceCommunityArticleOf3rdBoardDto);
+
+        if (previousResidenceCommunityArticleOf3rdBoardDto != null) {
+
+            ResidenceCommunityUserDto residenceCommunityUserDto = 
+            residenceCommunitySqlMapper.findUserInformationByUserId(previousResidenceCommunityArticleOf3rdBoardDto.getResidenceCommunityUserId());
+
+            infosAboutPreviousArticleOn3rdBoard.put("residenceCommunityUserDto", residenceCommunityUserDto);
+
+        } 
 
         return infosAboutPreviousArticleOn3rdBoard;
 
@@ -508,15 +540,22 @@ public class ResidenceCommunityService {
     
     public Map<String, Object> getWriterAndArticleInfosAboutNextArticleOn3rdBoardByArticleId(int articleId) {
 
-        Map<String, Object> infosAboutPreviousArticleOn3rdBoard = new HashMap<>();
+        Map<String, Object> infosAboutNextArticleOn3rdBoard = new HashMap<>();
 
-        ResidenceCommunityArticleOf3rdBoardDto residenceCommunityArticleOf3rdBoardDto =  residenceCommunitySqlMapper.getNextArticleOn3rdBoardByArticleId(articleId);
-        ResidenceCommunityUserDto residenceCommunityUserDto =  residenceCommunitySqlMapper.findUserInformationByUserId(residenceCommunityArticleOf3rdBoardDto.getResidenceCommunityUserId());
+        ResidenceCommunityArticleOf3rdBoardDto nextResidenceCommunityArticleOf3rdBoardDto = residenceCommunitySqlMapper.getNextArticleOn3rdBoardByArticleId(articleId);
 
-        infosAboutPreviousArticleOn3rdBoard.put("residenceCommunityArticleOf3rdBoardDto", residenceCommunityArticleOf3rdBoardDto);
-        infosAboutPreviousArticleOn3rdBoard.put("residenceCommunityUserDto", residenceCommunityUserDto);
+        infosAboutNextArticleOn3rdBoard.put("nextResidenceCommunityArticleOf3rdBoardDto", nextResidenceCommunityArticleOf3rdBoardDto);
 
-        return infosAboutPreviousArticleOn3rdBoard;
+        if (nextResidenceCommunityArticleOf3rdBoardDto != null) {
+
+            ResidenceCommunityUserDto residenceCommunityUserDto = 
+            residenceCommunitySqlMapper.findUserInformationByUserId(nextResidenceCommunityArticleOf3rdBoardDto.getResidenceCommunityUserId());
+
+            infosAboutNextArticleOn3rdBoard.put("residenceCommunityUserDto", residenceCommunityUserDto);
+
+        } 
+
+        return infosAboutNextArticleOn3rdBoard;
 
     }
 
