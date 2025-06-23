@@ -64,14 +64,17 @@ public class JobProgramStudentController {
         Map<String, Object> program = jobProgramStudentService.getProgramDetailByProgramId(programId); // 프로그램 정보
         List<String> detailImages = jobProgramStudentService.getProgramDetailImagesByProgramId(programId); // 상세 이미지
 
-        if (program == null) {
-            model.addAttribute("errorMessage", "해당 프로그램 정보를 찾을 수 없습니다.");
-            return "job/program/student/showStudentProgramListPage"; // 또는 오류 페이지
+        // 후기 3개 가져오기
+        List<Map<String, Object>> recentReviews = jobProgramStudentService.getRecentVisibleReviewListByProgramId(programId, 3);
+        
+        // 추천 프로그램 3개 가져오기
+        Integer categoryId = (Integer) program.get("categoryId");
+        if (categoryId != null) {
+            List<Map<String, Object>> recommendedPrograms =
+                jobProgramStudentService.getRecommendedProgramListByCategoryId(programId, categoryId);
+            model.addAttribute("recommendedPrograms", recommendedPrograms); // 추천 프로그램 목록
         }
 
-        // 학과 및 학년명 세팅
-        // String departmentNames = program.get("departmentNames") != null ? program.get("departmentNames").toString() : "";
-        // String gradeLevelNames = program.get("gradeLevels") != null ? program.get("gradeLevels").toString() : "";
 
 
         // 2. 시간 포맷 처리 (오전/오후 h:mm)
@@ -110,6 +113,9 @@ public class JobProgramStudentController {
         // model.addAttribute("departmentNames", departmentNames);
         // model.addAttribute("gradeLevelNames", gradeLevelNames);
         model.addAttribute("isAppliedToProgram", isAppliedToProgram); // 프로그램 신청여부
+        model.addAttribute("recentReviews", recentReviews); // 후기 목록
+
+
 
 
         return "job/program/student/showStudentProgramDetailPage";
@@ -212,6 +218,14 @@ public class JobProgramStudentController {
     
         return "redirect:/job/program/student/showStudentMyApplicationList?reviewSaved=true";
     }
+
+
+
+
+
+
+
+
 
 
 }
