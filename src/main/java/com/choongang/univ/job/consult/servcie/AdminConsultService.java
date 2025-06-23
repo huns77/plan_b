@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 
 import com.choongang.univ.job.consult.dto.AdminConsultListDto;
 import com.choongang.univ.job.consult.dto.CounselJournalDto;
+import com.choongang.univ.job.consult.dto.CounselJournalListDto;
 import com.choongang.univ.job.consult.dto.CounselProcessDto;
 import com.choongang.univ.job.consult.dto.CounselRequestSaveDto;
 import com.choongang.univ.job.consult.dto.recommendLinkCategoryDto;
@@ -127,5 +128,14 @@ public class AdminConsultService {
     //검색용
     public List<AdminConsultListDto> searchConsultList(String startDate, String endDate, String keyword, List<String> status){
         return adminConsultMapper.searchConsultList(startDate, endDate, keyword, status);
+    }
+
+    //검색일지
+    public List<CounselJournalListDto> getJournalListByFilter(Integer counselTypeId){
+        if (counselTypeId == null || counselTypeId == 0){
+            return adminConsultMapper.getAllJournalList();
+        }else{
+            return adminConsultMapper.getJournalListByType(counselTypeId);
+        }
     }
 }

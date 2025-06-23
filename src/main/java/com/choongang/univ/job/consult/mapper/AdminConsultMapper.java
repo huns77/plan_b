@@ -8,6 +8,7 @@ import org.apache.ibatis.annotations.Param;
 
 import com.choongang.univ.job.consult.dto.AdminConsultListDto;
 import com.choongang.univ.job.consult.dto.CounselJournalDto;
+import com.choongang.univ.job.consult.dto.CounselJournalListDto;
 import com.choongang.univ.job.consult.dto.CounselProcessDto;
 import com.choongang.univ.job.consult.dto.CounselRequestSaveDto;
 import com.choongang.univ.job.consult.dto.recommendLinkCategoryDto;
@@ -71,4 +72,11 @@ public interface AdminConsultMapper {
         @Param("keyword") String keyword,
         @Param("status") List<String> status
     );
+
+    //상담일지
+    public List<CounselJournalListDto> getAllJournalList();
+
+    //필터조회
+    public List<CounselJournalListDto> getJournalListByType(@Param("counselTypeId") int counselTypeId);
+
 }
