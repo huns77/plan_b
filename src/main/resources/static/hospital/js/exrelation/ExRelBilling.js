@@ -40,7 +40,7 @@ const personalSequence = function (date) {
                 colPersonalSequenceListBox.style.textAlign = 'center';
                 colPersonalSequenceListBox.innerText = " 없습니다";
                 colPaymentCompleteAmount.innerText = '0원';
-                spanTotalReservationCount.innerText = receiptList.length;
+                    spanTotalReservationCount.innerText = receiptList.length;
                 return;
             }
 

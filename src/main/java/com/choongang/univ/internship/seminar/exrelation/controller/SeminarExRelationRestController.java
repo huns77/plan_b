@@ -23,6 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.choongang.univ.internship.isp.dto.InternshipExRelationDto;
+import com.choongang.univ.internship.seminar.admin.service.SeminarAdminServiceImpl;
 import com.choongang.univ.internship.seminar.admin.service.SeminarRoomImageServiceImpl;
 import com.choongang.univ.internship.seminar.dto.InternshipCategoryDto;
 import com.choongang.univ.internship.seminar.dto.InternshipSeminarDeleteDto;
@@ -52,7 +53,8 @@ public class SeminarExRelationRestController {
     @Autowired
     private SeminarRoomImageServiceImpl seminarRoomImageServiceImpl;
 
-
+    @Autowired
+    private SeminarAdminServiceImpl seminarAdminServiceImpl;
     @PostMapping("updateSeminar")
     public Map<String, Object> addSeminar(
         @RequestPart("data") InternshipSeminarTempDto dto,
@@ -291,6 +293,27 @@ public class SeminarExRelationRestController {
         Map<String,Object> map = new HashMap<>();
         List<SeminarReivewWithSeminarDto> list = seminarExRelationServiceImpl.findReviewListByAgencyId(exRelationDto.getId());
         map.put("reviewList",list);
+        return map;
+    }
+    @GetMapping("getAllRequestList")
+    public Map<String,Object> getAllRequestList(HttpSession session){
+        ExRelationDto exRelationDto = (ExRelationDto) session.getAttribute("exRelationLoginInfo");
+        Map<String, Object> map = new HashMap<>();
+
+        if (exRelationDto == null) {
+            map.put("result", "loginFail");
+            return map;
+        }
+        
+        List<Map<String,Object>> list = seminarExRelationServiceImpl.getAllRequestList(exRelationDto.getId());
+        map.put("reviewList", list);
+        return map;
+    }
+    @GetMapping("/getSeminarComparison")
+        public Map<String, Object> getSeminarComparison(@RequestParam("tempId") int tempId) {
+        Map<String, Object> map = new HashMap<>();
+        Map<String, Object> comparison = seminarAdminServiceImpl.selectSeminarComparison(tempId);
+        map.put("comparison", comparison);
         return map;
     }
 }

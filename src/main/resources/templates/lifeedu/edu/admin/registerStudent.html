@@ -20,6 +20,11 @@
         .box-height {
             height: 38px;
         }
+
+        #studentTable tbody tr:hover {
+            background-color: #f8f9fa;
+            cursor: pointer;
+        }
         
     </style>
 </head>
@@ -38,9 +43,12 @@
             <div class="col-md-10 col-lg-10">
                 <div class="d-flex justify-content-between align-items-center mb-3">
                     <h3>학생 목록</h3>
-                    <button id="btnOpenRegister" class="btn btn-outline-dark">
-                        <i class="bi bi-person-plus"></i> 학생 등록
-                    </button>
+                    <div class="d-flex align-items-center">
+                        <input type="text" id="studentSearchInput" class="form-control me-2" style="width: 200px;" placeholder="이름 검색">
+                        <button id="btnOpenRegister" class="btn btn-outline-dark">
+                            <i class="bi bi-person-plus"></i> 학생 등록
+                        </button>
+                    </div>
                 </div>
 
                 <table class="table table-bordered" id="studentTable">
@@ -55,9 +63,15 @@
                     </thead>
                     <tbody></tbody>
                 </table>
+
+                <!-- 페이징 영역 -->
+                <nav>
+                    <ul class="pagination justify-content-center" id="studentPagination"></ul>
+                </nav>
+
             </div>
 
-        <!-- 등록/수정 모달 -->
+            <!-- 등록/수정 모달 -->
             <div class="modal fade" id="registerStudentModal" tabindex="-1" aria-labelledby="registerStudentModalLabel" aria-hidden="true">
                 <div class="modal-dialog modal-lg modal-dialog-centered">
                     <div class="modal-content">
@@ -108,38 +122,102 @@
                 </div>
             </div>
 
+            <!-- 학생 상세 모달 -->
+            <div class="modal fade" id="studentDetailModal" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">학생 상세정보</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
+                        </div>
+                        <div class="modal-body">
+                            <p><strong>이름:</strong> <span id="detailName"></span></p>
+                            <p><strong>성별:</strong> <span id="detailGender"></span></p>
+                            <p><strong>전화번호:</strong> <span id="detailPhone"></span></p>
+                            <p><strong>주소:</strong> <span id="detailAddress"></span></p>
+                            <p><strong>생년월일:</strong> <span id="detailBirth"></span></p>
+                            <p><strong>이메일:</strong> <span id="detailEmail"></span></p>
+                            <p><strong>등록일:</strong> <span id="detailCreated"></span></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <script>
             $(document).ready(function () {
                 const studentTableBody = $('#studentTable tbody');
                 const registerModal = new bootstrap.Modal($('#registerStudentModal')[0]);
+                const searchInput = $('#studentSearchInput');
+                const pagination = $('#studentPagination');
+
+                let allStudents = [];
+                let filteredStudents = [];
+                let currentPage = 1;
+                const pageSize = 15;
 
                 function loadStudentList() {
                     $.get('/api/exRelation/lifeEduStudent/admin/getAllStudentList', function (data) {
-                        studentTableBody.empty();
-                        if (data.length === 0) {
-                            studentTableBody.append('<tr><td colspan="5" class="text-center">학생 데이터가 없습니다.</td></tr>');
-                            return;
-                        }
-
-                        data.forEach(function (student) {
-                            let genderText = student.gender === 'M' ? '남성' : '여성';
-                            let createdAt = student.createdAt ? new Date(student.createdAt).toLocaleDateString() : '-';
-
-                            let row = `<tr data-id="${student.id}">
-                                <td>${student.id}</td>
-                                <td>${student.name}</td>
-                                <td>${genderText}</td>
-                                <td>${createdAt}</td>
-                                <td>
-                                    <button class="btn btn-sm btn-outline-primary btn-edit me-2">수정</button>
-                                    <button class="btn btn-sm btn-outline-danger btn-delete">삭제</button>
-                                </td>
-                            </tr>`;
-                            studentTableBody.append(row);
-                        });
+                        allStudents = data;
+                        applySearchAndRender();
                     }).fail(function () {
                         alert('학생 목록을 불러오는 데 실패했습니다.');
                     });
+                }
+
+                function applySearchAndRender() {
+                    const keyword = searchInput.val().toLowerCase().trim();
+                    filteredStudents = allStudents.filter(s => s.name.toLowerCase().includes(keyword));
+                    currentPage = 1;
+                    renderStudentTable();
+                    renderPagination();
+                }
+
+                function renderStudentTable() {
+                    studentTableBody.empty();
+
+                    const start = (currentPage - 1) * pageSize;
+                    const end = start + pageSize;
+                    const pageStudents = filteredStudents.slice(start, end);
+
+                    if (pageStudents.length === 0) {
+                        studentTableBody.append('<tr><td colspan="5" class="text-center">데이터가 없습니다.</td></tr>');
+                        return;
+                    }
+
+                    pageStudents.forEach(function (student) {
+                        let genderText = student.gender === 'M' ? '남성' : '여성';
+                        let createdAt = student.createdAt ? new Date(student.createdAt).toLocaleDateString() : '-';
+
+                        let row = `<tr data-id="${student.id}">
+                            <td>${student.id}</td>
+                            <td>${student.name}</td>
+                            <td>${genderText}</td>
+                            <td>${createdAt}</td>
+                            <td>
+                                <button class="btn btn-sm btn-outline-primary btn-edit me-2">수정</button>
+                                <button class="btn btn-sm btn-outline-danger btn-delete">삭제</button>
+                            </td>
+                        </tr>`;
+                        studentTableBody.append(row);
+                    });
+                }
+
+                function renderPagination() {
+                    pagination.empty();
+                    const totalPage = Math.ceil(filteredStudents.length / pageSize);
+                    if (totalPage <= 1) return;
+
+                    for (let i = 1; i <= totalPage; i++) {
+                        const active = (i === currentPage) ? 'active' : '';
+                        const pageBtn = $(`<li class="page-item ${active}"><a class="page-link" href="#">${i}</a></li>`);
+                        pageBtn.click(function (e) {
+                            e.preventDefault();
+                            currentPage = i;
+                            renderStudentTable();
+                            renderPagination();
+                        });
+                        pagination.append(pageBtn);
+                    }
                 }
 
                 $('#btnOpenRegister').on('click', function () {
@@ -184,6 +262,31 @@
                     }
                 });
 
+                const detailModal = new bootstrap.Modal($('#studentDetailModal')[0]);
+
+                studentTableBody.on('click', 'tr', function (e) {
+                    // 수정/삭제 버튼 눌렀을 때는 무시
+                    if ($(e.target).closest('button').length > 0 || $(e.target).is('i')) {
+                        return;
+                    }
+
+                    const id = $(this).data('id');
+
+                    $.get('/api/exRelation/lifeEduStudent/admin/getStudentById', { id }, function (student) {
+                        $('#detailName').text(student.name);
+                        $('#detailGender').text(student.gender === 'M' ? '남성' : '여성');
+                        $('#detailPhone').text(student.phone);
+                        $('#detailAddress').text(student.address);
+                        $('#detailBirth').text(student.birth);
+                        $('#detailEmail').text(student.email);
+                        $('#detailCreated').text(student.createdAt ? new Date(student.createdAt).toLocaleDateString() : '-');
+
+                        detailModal.show();
+                    }).fail(function () {
+                        alert('학생 정보를 불러오지 못했습니다.');
+                    });
+                });
+
                 $('#studentRegisterForm').on('submit', function (e) {
                     e.preventDefault();
                     const formData = {
@@ -212,6 +315,8 @@
                         }
                     });
                 });
+
+                searchInput.on('input', applySearchAndRender);
 
                 loadStudentList();
             });

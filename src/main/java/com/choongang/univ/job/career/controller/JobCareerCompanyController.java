@@ -13,6 +13,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.choongang.univ.barrierfree.linku.controller.AdminController;
 import com.choongang.univ.job.career.dto.JobCareerApplicationDto;
@@ -22,6 +23,7 @@ import com.choongang.univ.job.career.dto.JobCareerMajorWorkCategoryDto;
 import com.choongang.univ.job.career.dto.JobCareerMiddleWorkCategoryDto;
 import com.choongang.univ.job.career.dto.JobCareerRecruitmentPostingDto;
 import com.choongang.univ.job.career.dto.JobCareerRecruitmentWorkCategoryDto;
+import com.choongang.univ.job.career.dto.JobCareerRegionMajorCategoryDto;
 import com.choongang.univ.job.career.dto.JobCareerResumeDto;
 import com.choongang.univ.job.career.service.JobCareerCompanyServiceImpl;
 import com.choongang.univ.job.career.service.JobCareerStudentServiceImpl;
@@ -64,7 +66,7 @@ public class JobCareerCompanyController {
             return "redirect:/job/career/company/companyMainPage";
         } else {
             System.out.println("로그인안됨");
-            return "/job/career/company/companyLoginFail";
+            return "job/career/company/companyLoginFail";
         }
     }
 
@@ -80,13 +82,30 @@ public class JobCareerCompanyController {
     }
 
     @RequestMapping("companyRegisterRecruitment")
-    public String companyRegisterRecruitment(Model model) {
+    public String companyRegisterRecruitment(
+        HttpSession session,
+        Model model
+    ) {
+        ExRelationDto exRelationDto = (ExRelationDto) session.getAttribute("exRelationLoginInfo");
+        if (exRelationDto == null) {
+            return "redirect:/job/career/company/companyLoginPage"; // 로그인 페이지로 리디렉션
+        }
+        // System.out.println(exRelationDto);
+
+        // currentMenu 값 설정 (이 문자열이 사이드바에서 비교 기준)
+        model.addAttribute("currentMenu", "companyRegisterRecruitment");
+
+
+        model.addAttribute("addressData", jobCareerCompanyService.findCompanyAllAddress(exRelationDto.getId()));
         // 모집 직무 대분류
         List<JobCareerMajorWorkCategoryDto> jobCareerMajorWorkCategoryList = jobCareerCompanyService.findAllJobCareerMajorWorkCategory();
+        // 근무 지역 대분류
+        List<JobCareerRegionMajorCategoryDto> jobCareerMajorRegionCategoryList = jobCareerCompanyService.findAllJobCareerRegionMajorCategory();
         // 근무 형태 분류
         List<JobCareerEmploymentTypeDto> jobCareerEmploymentTypeList = jobCareerCompanyService.findAllEmploymentType();
 
         model.addAttribute("jobCareerMajorWorkCategoryList", jobCareerMajorWorkCategoryList);
+        model.addAttribute("jobCareerMajorRegionCategoryList", jobCareerMajorRegionCategoryList);
         model.addAttribute("jobCareerEmploymentTypeList", jobCareerEmploymentTypeList);
 
         return "job/career/company/companyRegisterRecruitment";
@@ -97,7 +116,10 @@ public class JobCareerCompanyController {
         // 채용 공고 등록
         @ModelAttribute JobCareerRecruitmentPostingDto params,
         @RequestParam("middleWorkCategoryId") int middleWorkCategoryId,
-        @ModelAttribute("exRelationLoginInfo") ExRelationDto exRelationLoginInfo
+        @ModelAttribute("exRelationLoginInfo") ExRelationDto exRelationLoginInfo,
+        @RequestParam("basicAddress") String basicAddress,
+        @RequestParam(value = "detailAddress", required = false) String detailAddress,
+        @RequestParam(value = "imageLink", required = false) MultipartFile imageLink
     ) {
         // System.out.println(params);
         // System.out.println(middleWorkCategoryId);
@@ -106,10 +128,39 @@ public class JobCareerCompanyController {
         JobCareerExternalCompanyDto jobCareerExternalCompanyDto = jobCareerCompanyService.findExternalCompanyByRelationId(exRelationLoginInfo.getId());
         // 채용 공고에 기업 아이디 넣기
         params.setExternalCompanyId(jobCareerExternalCompanyDto.getId());
+
+        if(imageLink != null) {
+            // 증명사진 업로드
+            System.out.println("getName " + imageLink.getName());
+            System.out.println("getOriginalFilename " + imageLink.getOriginalFilename());
+            System.out.println("getContentType " + imageLink.getContentType());
+            System.out.println("getSize " + imageLink.getSize());
+
+            try{
+                // 데이터가 채워진 경우
+                Map<String,Object> fileData = jobCareerCompanyService.saveImage(imageLink.getBytes(), imageLink.getOriginalFilename());
+                // ArticleImageDto articleImageDto = jobCareerStudentService.saveImage(resumeFile.getBytes(), resumeFile.getOriginalFilename());
+                // articleImageDtoList.add(articleImageDto);
+                // System.out.println(fileData);
+                params.setLink((String)fileData.get("imageLink"));
+                params.setOriginalFilename((String)fileData.get("originalImagename"));
+                // System.out.println(jobCareerResumeDto);
+            } catch(Exception e) {
+                e.printStackTrace();
+            }
+        }
+
         // 일단 채용 공고 먼저 등록하기
         JobCareerRecruitmentWorkCategoryDto JobCareerRecruitmentWorkCategoryDto = new JobCareerRecruitmentWorkCategoryDto();
         JobCareerRecruitmentWorkCategoryDto.setMiddleWorkCategoryId(middleWorkCategoryId);
+
+        String fullAddress = jobCareerCompanyService.mergeAddress(basicAddress, detailAddress);
+        params.setAddress(fullAddress);
+
+        System.out.println(params);
+
         jobCareerCompanyService.registerRecruitment(JobCareerRecruitmentWorkCategoryDto, params);
+
         // 이거 채용 공고 목록으로 리다이렉트
         return "redirect:/job/career/company/recruitmentListPage";
     }
@@ -117,15 +168,24 @@ public class JobCareerCompanyController {
     @RequestMapping("recruitmentListPage")
     public String recruitmentListPage(
         // 채용 공고 목록
-        @ModelAttribute("exRelationLoginInfo") ExRelationDto exRelationLoginInfo,
-        Model model
+        HttpSession session,
+        Model model,
+        @RequestParam(value = "searchOption", required = false) String searchOption,
+        @RequestParam(value = "searchWord", required = false) String searchWord
     ) {
+        ExRelationDto exRelationDto = (ExRelationDto) session.getAttribute("exRelationLoginInfo");
+        if (exRelationDto == null) {
+            return "redirect:/job/career/company/companyLoginPage"; // 로그인 페이지로 리디렉션
+        }
         // 먼저 로그인한 외부 관계자의 외부 기업 정보 가져오기
-        JobCareerExternalCompanyDto jobCareerExternalCompanyDto = jobCareerCompanyService.findExternalCompanyByRelationId(exRelationLoginInfo.getId());
+        JobCareerExternalCompanyDto jobCareerExternalCompanyDto = jobCareerCompanyService.findExternalCompanyByRelationId(exRelationDto.getId());
         //
-        List<Map<String,Object>> recruitmentPostingList = jobCareerCompanyService.findAllExternalRecruitmentPostingByCompanyId(jobCareerExternalCompanyDto.getId());
+        List<Map<String,Object>> recruitmentPostingList = jobCareerCompanyService.findAllExternalRecruitmentPostingByCompanyId(jobCareerExternalCompanyDto.getId(), searchOption, searchWord);
         // 오늘 날짜 가져오기
         LocalDate today = LocalDate.now();
+
+        // currentMenu 값 설정 (이 문자열이 사이드바에서 비교 기준)
+        model.addAttribute("currentMenu", "recruitmentListPage");
 
         for(Map<String,Object> post : recruitmentPostingList) {
             // 해당 공고에 대한 지원인원 수 찾기
@@ -163,7 +223,7 @@ public class JobCareerCompanyController {
 
         }
         model.addAttribute("recruitmentPostingList", recruitmentPostingList);
-        // System.out.println(recruitmentPostingList);
+        System.out.println(recruitmentPostingList);
         return "job/career/company/recruitmentListPage";
     }
 
@@ -173,6 +233,8 @@ public class JobCareerCompanyController {
         Map<String,Object> recruitmentDetailData = jobCareerCompanyService.findRecruitmentPostingById(recruitmentId);
         model.addAttribute("recruitmentDetailData", recruitmentDetailData);
         System.out.println(recruitmentDetailData);
+        // currentMenu 값 설정 (이 문자열이 사이드바에서 비교 기준)
+        model.addAttribute("currentMenu", "recruitmentDetailPage");
         // 이거 채용 공고 상세 내용 페이지로
         return "job/career/company/recruitmentDetailPage";
     }

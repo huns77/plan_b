@@ -23,12 +23,13 @@
         });
 
         const urlParam = new URL(window.location.href).searchParams;
-        const studentId = urlParam.get("studentId");
+        // const studentId = urlParam.get("studentId");
+        const studentId = [[${sessionLeStudentDto.id}]];
         const assignmentId = urlParam.get("assignmentId");
         let enrollmentId = null;
 
         function getEnrollmentData() {
-            fetch(`/api/exRelation/lifeEduStudent/getEnrollmentDataByAssignmentId?assignmentId=${assignmentId}`)
+            fetch(`/api/exRelation/lifeEduStudent/getEnrollmentDataByAssignmentId?assignmentId=${assignmentId}&studentId=${studentId}`)
             .then(response => response.json())
             .then(json => {
                 enrollmentId = json.id;
@@ -58,17 +59,24 @@
             fetch("/api/exRelation/lifeEduStudent/submitAssignment", {
                 method: "POST",
                 headers: {
-                    "Content-Type": "application/x-www-form-urlencoded" // "multipart/form-data" "application/json"
+                    "Content-Type": "application/x-www-form-urlencoded"
                 },
                 body: `assignmentId=${assignmentId}&studentId=${studentId}&answer=${assignmentAnswer}`
-            }).then(response => response.json())
-            .then(json => {
-                
             })
-            ;
-            const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('submitAssignmentCompleted'));
-            modal.show();
+            .then(response => {
+                if (response.ok) {
+                    const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('submitAssignmentCompleted'));
+                    modal.show();
+                } else {
+                    alert("제출에 실패했습니다.");
+                }
+            })
+            .catch(error => {
+                console.error("에러 발생:", error);
+                alert("네트워크 오류가 발생했습니다.");
+            });
         }
+
 
         function returnClassroomPage() {
             location.href=`/exRelation/lifeEduStudent/education/classroom?enrollmentId=${enrollmentId}&studentId=${studentId}`;

@@ -32,40 +32,139 @@
             <div class="col">
                 <!-- 내부에 코드 작성 -->
                 <!-- row 잡았는데 이상하면 mx-auto쓰세요 -->
-
-                <h1>관리자용 상담 신청 내역</h1>
-                <div th:if="${#lists.isEmpty(consultList)}">
-                <p>상담 내역이 없습니다.</p>
+                <div class="row ms-5  mt-5">
+                    <div class="col">
+                    <h2>상담 신청 목록 관리</h2>
+                    </div>
                 </div>
-                <p>여기에 상담 목록이 출력될 예정입니다.</p>
-                <table>
-                    <thead>
-                        <tr>
-                            <th>번호</th>
-                            <th>이름</th>
-                            <th>학번</th>
-                            <th>날짜</th>
-                            <th>시간</th>
-                            <th>유형</th>
-                            <th>상태</th>
-                            <th>관리</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <!-- <span th:text="${consultList}"></span> -->
-                        <tr th:each="consult : ${consultList}">
-                            <td th:text="${consult.id}"></td>
-                            <td th:text="${consult.studentName}"></td>
-                            <td th:text="${consult.studentNo}"></td>
-                            <td th:text="${consult.createdAt}"></td>
-                            <td th:text="${consult.typeName}"></td>
-                            <td th:text="${consult.counselState}"></td>
-                            <td>
-                                <a th:href="@{'/job/consult/admin/consultDetail'(id=${consult.id})}" class="btn btn-sm btn-outline-primary">상세보기</a>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
+                <div class="container ms-5  my-5">
+                    <div class="p-4 rounded-4 shadow-sm border bg-light">
+                        <div class="d-flex justify-content-center gap-4">
+                            
+                            <!-- 신청 현황 -->
+                            <div class="d-flex flex-column justify-content-center align-items-center px-5 py-4 rounded-4 shadow-sm border"
+                                style="background-color: hsl(226, 100%, 18%); color: white; font-weight: bold; min-width: 180px;">
+                                <div>신청 현황</div>
+                                <div style="font-size: 1.5rem;">4건</div>
+                            </div>
+                            
+                            <!-- 요금 현황 -->
+                            <div class="d-flex flex-column justify-content-center align-items-center px-5 py-4 rounded-4 shadow-sm border"
+                                style="background-color: white; font-weight: bold; min-width: 180px;">
+                                <div>뭘 넣어야</div>
+                                <div style="color: hsl(226, 100%, 18%); font-size: 1.5rem;">8건</div>
+                            </div>
+                            
+                            <!-- 통계 -->
+                            <div class="d-flex flex-column justify-content-center align-items-center px-5 py-4 rounded-4 shadow-sm border"
+                                style="background-color: white; font-weight: bold; min-width: 180px;">
+                                <div>할까</div>
+                                <div style="color: hsl(226, 100%, 18%); font-size: 1.5rem;">8건</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="container ms-5  my-4 p-4 border rounded-4 shadow-sm bg-light">
+                    <form class="row g-3 align-items-end justify-content-center" th:action="@{/job/consult/admin/consultList}" method="get">
+    <!-- 페이지 수 (추후에 페이징 할 때 쓰면 됨) -->
+                <div class="col-auto">
+                    <label class="form-label">페이지 수</label>
+                    <select class="form-select form-select-sm" style="width:80px;" name="pageSize">
+                        <option>10</option>
+                        <option>20</option>
+                        <option>30</option>
+                    </select>
+                </div>
+
+                <!-- 상담 신청일 -->
+                <div class="col-auto">
+                    <label class="form-label">상담 신청일</label>
+                    <div class="d-flex">
+                        <input type="date" class="form-control form-control-sm" name="startDate">
+                        <span class="mx-1">~</span>
+                        <input type="date" class="form-control form-control-sm" name="endDate">
+                    </div>
+                </div>
+
+                <!-- 검색 -->
+                <div class="col-auto">
+                    <label class="form-label">검색</label>
+                    <div class="input-group input-group-sm">
+                        <select class="form-select" name="searchType">
+                            <option value="name">이름</option>
+                        </select>
+                        <input type="text" class="form-control" name="keyword">
+                        <button type="submit" class="btn btn-dark">검색</button>
+                    </div>
+                </div>
+
+                <!-- 상담 구분 -->
+                <div class="col-auto">
+                    <label class="form-label">상담 구분</label><br>
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="checkbox" name="status" value="승인" id="승인">
+                        <label class="form-check-label" for="승인">승인</label>
+                    </div>
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="checkbox" name="status" value="반려" id="반려">
+                        <label class="form-check-label" for="반려">반려</label>
+                    </div>
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="checkbox" name="status" value="대기" id="대기">
+                        <label class="form-check-label" for="대기">대기</label>
+                    </div>
+                </div>
+            </form>
+
+
+            <div class="container my-5">
+                
+                <div class="p-4 rounded-4 shadow-sm border bg-light">
+
+                    <h4 class="mt-1 fw-bold" style="text-align: center;">상담 신청 관리</h4>
+                    <br>
+                    <table class="table text-center align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>번호</th>
+                                <th>이름</th>
+                                <th>학번</th>
+                                <th>상담 신청일</th>
+                                <th>유형</th>
+                                <th>상태</th>
+                                <th>관리</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <div style="text-align: center;" th:if="${#lists.isEmpty(consultList)}">
+                                <p>상담 내역이 없습니다.</p>
+                            </div>
+                            <tr th:each="consult : ${consultList}">
+                                <td th:text="${consult.id}"></td>
+                                <td th:text="${consult.studentName}"></td>
+                                <td th:text="${consult.studentNo}"></td>
+                                <td th:text="${consult.createdAt}"></td>
+                                <td th:text="${consult.typeName}"></td>
+                                <td>
+                                <th:block th:switch="${consult.counselState}">
+                                    <span th:case="'완료'" class="badge rounded-pill bg-warning" th:text="${consult.counselState}"></span>
+                                    <span th:case="'대기'" class="badge rounded-pill bg-success" th:text="${consult.counselState}"></span>
+                                    <span th:case="'반려'" class="badge rounded-pill bg-danger" th:text="${consult.counselState}"></span>
+                                    <span th:case="'승인'" class="badge rounded-pill bg-primary" th:text="${consult.counselState}"></span>
+                                    <span th:case="*" class="badge rounded-pill bg-secondary" th:text="${consult.counselState}"></span>
+                                </th:block>
+                                </td>
+                                <td>
+                                    <a th:href="@{'/job/consult/admin/consultDetail'(id=${consult.id})}" 
+                                    class="btn btn-sm btn-outline-primary">상세보기</a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+    </div>
+</div>
             
             </div>
         </div>

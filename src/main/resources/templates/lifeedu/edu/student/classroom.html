@@ -103,7 +103,8 @@
 
     <script>
         const urlParam = new URL(window.location.href).searchParams;
-        const studentId = urlParam.get("studentId");
+        // const studentId = urlParam.get("studentId");
+        const studentId = [[${sessionLeStudentDto.id}]];
         const enrollmentId = urlParam.get("enrollmentId");
         let lectureSectionId = null;
 
@@ -173,7 +174,37 @@
                             examEndDate.innerText = endFormattedDate;
 
                             const examButton = examWrapper.querySelector(".examButton");
-                            examButton.setAttribute("onclick", `showDetailExamPage(${examData.id})`);
+
+                            fetch(`/api/exRelation/lifeEduStudent/lectureExamStatus?examId=${examData.id}&studentId=${studentId}`)
+                                .then(response => response.json())
+                                .then(json => {
+                                    const examStatus = json.status;  // 'SUBMITTED', 'AVAILABLE', 'EXPIRED', 'NO_QUESTION'
+                                    const examButton = examWrapper.querySelector(".examButton");
+
+                                    if (examStatus === "SUBMITTED") {
+                                        examButton.innerText = "제출 완료";
+                                        examButton.disabled = true;
+                                        // examButton.classList.add("btn-secondary");
+                                    } else if (examStatus === "AVAILABLE") {
+                                        examButton.innerText = "시험 응시";
+                                        examButton.disabled = false;
+                                        examButton.setAttribute("onclick", `showDetailExamPage(${examData.id})`);
+                                    } else if (examStatus === "EXPIRED") {
+                                        examButton.innerText = "응시 마감";
+                                        examButton.disabled = true;
+                                        // examButton.classList.add("btn-danger");  // 원하는 스타일로 바꿔도 됨
+                                    } else if (examStatus === "NO_QUESTION") {
+                                        examButton.innerText = "문제 없음";
+                                        examButton.disabled = true;
+                                        // examButton.classList.add("btn-warning");
+                                    } else {
+                                        examButton.innerText = "오류";
+                                        examButton.disabled = true;
+                                        // examButton.classList.add("btn-dark");
+                                    }
+                            });
+
+
 
                             examList.appendChild(examWrapper);
                         }
@@ -221,7 +252,30 @@
                             assignmentEndDate.innerText = endFormattedDate;
 
                             const assignmentButton = assignmentWrapper.querySelector(".assignmentButton");
-                            assignmentButton.setAttribute("onclick", `showDetailAssignmentPage(${assignmentData.id})`);
+
+                            fetch(`/api/exRelation/lifeEduStudent/lectureAssignmentStatus?assignmentId=${assignmentData.id}&studentId=${studentId}`)
+                                .then(response => response.json())
+                                .then(json => {
+                                    const status = json.status; // "SUBMITTED", "AVAILABLE", "EXPIRED", "NO_QUESTION"
+
+                                    if (status === "SUBMITTED") {
+                                    assignmentButton.innerText = "제출 완료";
+                                    assignmentButton.disabled = true;
+                                    assignmentButton.classList.add("btn-secondary");
+                                    } else if (status === "AVAILABLE") {
+                                    assignmentButton.innerText = "과제 응시";
+                                    assignmentButton.disabled = false;
+                                    assignmentButton.setAttribute("onclick", `showDetailAssignmentPage(${assignmentData.id})`);
+                                    } else if (status === "EXPIRED") {
+                                    assignmentButton.innerText = "응시 마감";
+                                    assignmentButton.disabled = true;
+                                    assignmentButton.classList.add("btn-danger");
+                                    } else if (status === "NO_QUESTION") {
+                                    assignmentButton.innerText = "과제 없음";
+                                    assignmentButton.disabled = true;
+                                    assignmentButton.classList.add("btn-warning");
+                                    }
+                            });
 
                             assignmentList.appendChild(assignmentWrapper);
                         }
@@ -248,9 +302,8 @@
                     const contentContainer = document.getElementById("evaluationEvaluationContainer");
                     const textIdElement = document.getElementById("evaluationTextId");
 
-                    console.log("textIdElement:", textIdElement);
-                    console.log("textIdElement.value:", textIdElement?.value);
-
+                    // console.log("textIdElement:", textIdElement);
+                    // console.log("textIdElement.value:", textIdElement?.value);
 
                     evaluationList.innerHTML = "";
 
@@ -411,9 +464,6 @@
                 });
         }
 
-
-
-
         // 시:분 형식으로 포맷 (ex: "13:00:00" → "13:00")
         function formatTime(timeStr) {
             if (!timeStr || timeStr === "00:00:00") {
@@ -421,7 +471,6 @@
             }
             return timeStr.slice(0, 5); // "HH:mm:ss" → "HH:mm"
         }
-
 
         // 과목의 성적 중 과제 부분
         function showScoreAssignmentList() {
@@ -795,7 +844,7 @@
                     </div>
 
                     <!-- 시험 -->
-                    <div class="row mt-2">
+                    <div class="row mt-4">
                         <div class="col" id="examList">
 
                         </div>
@@ -810,16 +859,19 @@
                                             <div class="col">
                                                 <div class="row">
                                                     <div class="col examTitle"></div>
-                                                    <div class="col-auto examStartDate"></div>
-                                                    <div class="col-auto">~</div>
-                                                    <div class="col-auto examEndDate"></div>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col-auto pe-0"><i class="bi bi-calendar"></i></div>
+                                                    <div class="col-auto pe-1 examStartDate"></div>
+                                                    <div class="col-auto px-0">~</div>
+                                                    <div class="col-auto ps-1 examEndDate"></div>
                                                 </div>
                                                 <!-- <div class="row">
                                                     <div class="col lecturerName"></div>
                                                 </div> -->
                                             </div>
                                             <div class="col-auto text-end d-flex align-items-center">
-                                                <span class="examButton">시험</span>
+                                                <span class="examButton"></span>
                                             </div>
                                         </div>
                                     </div>
@@ -828,14 +880,14 @@
                         </div>
                     </div>
 
-                    <div class="row mt-2 d-none" id="noExamMessage">
+                    <div class="row d-none" id="noExamMessage">
                         <div class="col text-center text-muted">
                             시험이 없습니다.
                         </div>
                     </div>
 
                     <!-- 과제 -->
-                    <div class="row mt-2">
+                    <div class="row">
                         <div class="col" id="assignmentList">
 
                         </div>
@@ -850,9 +902,12 @@
                                             <div class="col">
                                                 <div class="row">
                                                     <div class="col assignmentTitle"></div>
-                                                    <div class="col-auto assignmentStartDate"></div>
-                                                    <div class="col-auto">~</div>
-                                                    <div class="col-auto assignmentEndDate"></div>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col-auto pe-0"><i class="bi bi-calendar"></i></div>
+                                                    <div class="col-auto pe-1 assignmentStartDate"></div>
+                                                    <div class="col-auto px-0">~</div>
+                                                    <div class="col-auto ps-1 assignmentEndDate"></div>
                                                 </div>
                                             </div>
                                             <div class="col-auto text-end d-flex align-items-center">
@@ -865,14 +920,14 @@
                         </div>
                     </div>
 
-                    <div class="row mt-2 d-none" id="noAssignmentMessage">
+                    <div class="row d-none" id="noAssignmentMessage">
                         <div class="col text-center text-muted">
                             과제가 없습니다.
                         </div>
                     </div>
 
                     <!-- 설문 -->
-                    <div class="row mt-2">
+                    <div class="row">
                         <div class="col">
                             <div class="row">
                                 <div class="col" id="evaluationList"></div>
@@ -940,14 +995,14 @@
                     </div>
 
                     <!-- 설문 완료 메시지 -->
-                    <div class="row mt-2">
+                    <div class="row">
                         <div class="col">
                             <div id="evaluationCompleted" style="display: none;"></div>
                         </div>
                     </div>
 
                     <!-- 설문 없음 메시지 -->
-                    <div class="row mt-2">
+                    <div class="row">
                         <div class="col">
                             <div id="noEvaluationMessage" style="display: none;"></div>
                         </div>
@@ -960,11 +1015,11 @@
                             <table class="notice-table">
                                 <thead class="table-light">
                                     <tr>
-                                        <th>차시</th>
-                                        <th>날짜</th>
-                                        <th>요일</th>
+                                        <th style="width: 10%;">차시</th>
+                                        <th style="width: 25%;">날짜</th>
+                                        <th style="width: 10%;">요일</th>
                                         <!-- <th>시간</th> -->
-                                        <th>출결 상태</th>
+                                        <th style="width: 15%;">출결 상태</th>
                                     </tr>
                                 </thead>
                                 <tbody id="attendanceListBody">
@@ -975,17 +1030,17 @@
                     </div>
 
                     <!-- 출결 없음 안내 -->
-                    <div class="row mt-2 d-none" id="noAttendanceMessage">
+                    <div class="row d-none" id="noAttendanceMessage">
                         <div class="col text-center text-muted">
                             출결 정보가 없습니다.
                         </div>
                     </div>
 
                     <!-- 성적 중 과제 -->
-                    <div class="row mt-2">
+                    <div class="row">
                         <div class="col">
-                            <div class="row">
-                                <div class="col" id="scoreAssignmentName">과제</div>
+                            <div class="row mt-3 mb-2">
+                                <div class="col fw-bold fs-4 ps-0" id="scoreAssignmentName">과제 점수</div>
                             </div>
                             <div class="row">
                                 <div class="col" id="scoreAssignmentList"></div>
@@ -998,13 +1053,24 @@
                             <div class="col">
                                 <div class="row scoreAssignmentDataRow mt-2">
                                     <div class="col">
-                                        <div class="row rounded-1 border py-2" style="border-color: #bebebe;">
+                                        <!-- <div class="row rounded-1 border py-2" style="border-color: #bebebe;">
                                             <div class="col">
                                                 <div class="row">
-                                                    <div class="col scoreAssignmentTitle"></div>
-                                                    <div class="col-auto scoreAssignmentMyScore"></div>
-                                                    <div class="col-auto">/</div>
-                                                    <div class="col-auto scoreAssignmentTotalScore"></div>
+                                                    <div class="col fw-medium text-dark scoreAssignmentTitle"></div>
+                                                    <div class="col-auto pe-1 scoreAssignmentMyScore"></div>
+                                                    <div class="col-auto px-0">/</div>
+                                                    <div class="col-auto ps-1 scoreAssignmentTotalScore"></div>
+                                                </div>
+                                            </div>
+                                        </div> -->
+
+                                        <div class="row card mb-2 shadow-sm">
+                                            <div class="col">
+                                                <div class="row card-body d-flex justify-content-between align-items-center">
+                                                    <div class="col fw-medium text-dark scoreAssignmentTitle"></div>
+                                                    <div class="col-auto pe-1 scoreAssignmentMyScore"></div>
+                                                    <div class="col-auto px-0">/</div>
+                                                    <div class="col-auto ps-1 scoreAssignmentTotalScore"></div>
                                                 </div>
                                             </div>
                                         </div>
@@ -1015,10 +1081,10 @@
                     </div>
 
                     <!-- 성적 중 시험 -->
-                    <div class="row mt-2">
+                    <div class="row">
                         <div class="col">
-                            <div class="row">
-                                <div class="col" id="scoreExamName">시험</div>
+                            <div class="row mt-3 mb-2">
+                                <div class="col fw-bold fs-4 ps-0" id="scoreExamName">시험 점수</div>
                             </div>
                             <div class="row">
                                 <div class="col" id="scoreExamList"></div>
@@ -1032,13 +1098,23 @@
                             <div class="col">
                                 <div class="row scoreExamDataRow mt-2">
                                     <div class="col">
-                                        <div class="row rounded-1 border py-2" style="border-color: #bebebe;">
+                                        <!-- <div class="row rounded-1 border py-2" style="border-color: #bebebe;">
                                             <div class="col">
                                                 <div class="row">
-                                                    <div class="col scoreExamTitle"></div>
-                                                    <div class="col-auto scoreExamMyScore"></div>
-                                                    <div class="col-auto">/</div>
-                                                    <div class="col-auto scoreExamTotalScore"></div>
+                                                    <div class="col fw-medium text-dark scoreExamTitle"></div>
+                                                    <div class="col-auto pe-1 scoreExamMyScore"></div>
+                                                    <div class="col-auto px-0">/</div>
+                                                    <div class="col-auto ps-1 scoreExamTotalScore"></div>
+                                                </div>
+                                            </div>
+                                        </div> -->
+                                        <div class="row row card mb-2 shadow-sm">
+                                            <div class="col">
+                                                <div class="row card-body d-flex justify-content-between align-items-center">
+                                                    <div class="col fw-medium text-dark scoreExamTitle"></div>
+                                                    <div class="col-auto pe-1 scoreExamMyScore"></div>
+                                                    <div class="col-auto px-0">/</div>
+                                                    <div class="col-auto ps-1 scoreExamTotalScore"></div>
                                                 </div>
                                             </div>
                                         </div>
@@ -1049,7 +1125,7 @@
                     </div>
 
                     <!-- 성적 없음 안내 -->
-                    <div class="row mt-2 d-none" id="noScoreMessage">
+                    <div class="row d-none" id="noScoreMessage">
                         <div class="col text-center text-muted">
                             성적이 없습니다.
                         </div>
@@ -1057,7 +1133,7 @@
 
 
                     <!-- 게시판 -->
-                    <div class="row mt-2 d-none" id="articleListContainer">
+                    <div class="row d-none" id="articleListContainer">
                         <!-- <div class="col-1"></div> -->
                         <div class="col px-0">
                             <table class="notice-table">
@@ -1079,7 +1155,7 @@
                         </div>
                         <!-- <div class="col-1"></div> -->
                     </div>
-                    <div class="row mt-2 d-none" id="noArticleMessage">
+                    <div class="row d-none" id="noArticleMessage">
                         <div class="col text-center text-muted">
                             게시글 내용이 없습니다.
                         </div>
@@ -1088,7 +1164,7 @@
 
 
                 </div>
-                <div class="col-2"></div>
+                <div class="col-3"></div>
             </div>
             
         </div>
@@ -1135,6 +1211,24 @@
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-primary" data-bs-dismiss="modal">확인</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 시험 제출 마감 모달 -->
+<div class="modal fade" id="examCant" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="staticBackdropLabel">시험 응시 마감</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        시험 응시 기간이 지났습니다.
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" onclick="returnClassroomPage()">확인</button>
       </div>
     </div>
   </div>

@@ -13,6 +13,7 @@ public class HospDxDto {
     private String medication;
     private String temp;
     private String exam;
+    private String treatEx;
     private String judge;
     private String dx;
     private String followPlan;

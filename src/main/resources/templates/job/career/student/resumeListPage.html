@@ -8,8 +8,9 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link href="https://cdn.jsdelivr.net/npm/spoqa-han-sans@2.1.2/css/SpoqaHanSansNeo.css" rel="stylesheet">
     <link rel="stylesheet" th:href="@{/job/public/css/job.css}" />
+    <link rel="stylesheet" th:href="@{/job/career/css/jobCareer.css}" />
 
-    <title>취창업센터</title>
+    <title>취업창업센터 이력서 목록</title>
 
     <style>
         /* 다른 센터랑 위화감 들어서 폰트 부분은 일단 주석 처리 */
@@ -87,6 +88,35 @@
             border-color: #dee2e6 !important;
         }
 
+        .custom-quote {
+            position: relative;
+            font-style: italic;
+            text-align: center;
+            font-size: 1.5rem;
+            margin: 3rem 0;
+            padding-bottom: 2.5rem;
+        }
+
+        .custom-quote::before,
+        .custom-quote::after {
+            font-family: Arial, sans-serif;
+            font-size: 2rem;
+            color: #ccc;
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .custom-quote::before {
+            content: "“";
+            top: -1.5rem;
+        }
+
+        .custom-quote::after {
+            content: "”";
+            bottom: 0;
+        }
+
     </style>
 
     <script>
@@ -103,8 +133,9 @@
             bootstrap.Modal.getOrCreateInstance(document.querySelector("#completeResumeDeleteModal")).show();
         }
 
-
-        completeResumeDeleteModal
+        function moveUpdatePage(resumeId) {
+            location.href = "/job/career/student/resumeUpdatePage?resumeId=" + resumeId;
+        }
 
         function reloadPage() {
             location.reload();
@@ -155,7 +186,7 @@
                         <div class="row mb-3">
                             <!-- <div class="col-2"></div> -->
                             <div class="col">
-                                <div class="row border fade-in" th:if="${jobCareerResumeDtoList.size() == 0}" style="border-top: 2px solid black !important;">
+                                <div class="row border" th:if="${jobCareerResumeDtoList.size() == 0}" style="border-top: 2px solid black !important;">
                                     <div class="col p-5">
                                         <div class="row mb-2 align-items-center">
                                             <div class="col text-center">
@@ -219,7 +250,7 @@
                                                 <!-- 테이블 내용(반복) -->
                                                 <div class="row border-bottom border-start border-end resumeListRow" th:each="jobCareerResumeDto, iterStat : ${jobCareerResumeDtoList}">
                                                     <div class="col-6 border-end p-2 d-flex flex-column justify-content-center">
-                                                        <span th:text="${jobCareerResumeDto.title}"></span>
+                                                        <span th:text="${jobCareerResumeDto.title}" th:onclick="'moveUpdatePage(' + ${jobCareerResumeDto.id} + ')'"></span>
                                                     </div>
                                                     <div class="col border-end py-2 text-center d-flex flex-column justify-content-center">
                                                         <!-- 포맷팅된 등록일 표시 -->
@@ -263,8 +294,18 @@
                                     </div>
                                 </div>
 
+                                <!-- <div class="row mt-3">
+                                    <div class="col rounded">
+                                        <blockquote class="custom-quote">
+                                            <span>좋은 이력서는 경력의 나열이 아니라, 내가 왜 이 직무에 적합한 사람인지 설득하는 글입니다.</span>
+                                        </blockquote>
+                                    </div>
+                                </div> -->
 
-                                <div class="row mt-4 mx-auto">
+
+
+
+                                <div class="row mt-3 mx-auto">
                                     <div class="col  rounded tip-box">
 
                                         <!-- 이력서 작성 팁 -->
@@ -294,7 +335,7 @@
                                         </div>
 
                                         <!-- 면접관 시선을 끄는 팁 -->
-                                        <div class="row mx-auto">
+                                        <div class="row">
                                             <div class="col">
                                                 <div class="row mt-3">
                                                     <div class="col " style="background-color: #fafafa;">

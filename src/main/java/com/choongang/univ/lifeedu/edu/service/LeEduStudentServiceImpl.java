@@ -2,6 +2,7 @@ package com.choongang.univ.lifeedu.edu.service;
 
 import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.TextStyle;
 import java.util.ArrayList;
@@ -54,11 +55,48 @@ public class LeEduStudentServiceImpl {
             LeLecturerDto leLecturerDto = leEduStudentSqlMapper.findLecturerById(leLectureDto.getLecturerId());
             List<LeLectureTimeDto> leLectureTimeList = leEduStudentSqlMapper.findLectureTimeByLectureSectionId(leLectureSectionDto.getId());
 
+            List<Map<String, Object>> leLectureTime = new ArrayList<>();
+
+            for(LeLectureTimeDto leLectureTimeDto : leLectureTimeList) {
+                Map<String, Object> map1 = new HashMap<>();
+
+                if(leLectureTimeDto.getDayOfWeek().equals("MON")) {
+                    map1.put("day", "월");
+                }
+                else if(leLectureTimeDto.getDayOfWeek().equals("TUE")) {
+                    map1.put("day", "화");
+                }
+                else if(leLectureTimeDto.getDayOfWeek().equals("WED")) {
+                    map1.put("day", "수");
+                }
+                else if(leLectureTimeDto.getDayOfWeek().equals("THU")) {
+                    map1.put("day", "목");
+                }
+                else if(leLectureTimeDto.getDayOfWeek().equals("FRI")) {
+                    map1.put("day", "금");
+                }
+                else if(leLectureTimeDto.getDayOfWeek().equals("SAT")) {
+                    map1.put("day", "토");
+                }
+                else if(leLectureTimeDto.getDayOfWeek().equals("SUN")) {
+                    map1.put("day", "일");
+                }
+
+                map1.put("classroomId", leLectureTimeDto.getClassroomId());
+                map1.put("startTime", leLectureTimeDto.getStartTime());
+                map1.put("endTime", leLectureTimeDto.getEndTime());
+
+                leLectureTime.add(map1);
+            }
+
+            map.put("leLectureTime", leLectureTime);
+
             map.put("leEnrollmentDto", leEnrollmentDto);
             map.put("leLectureSectionDto", leLectureSectionDto);
             map.put("leLectureDto", leLectureDto);
             map.put("leLecturerDto", leLecturerDto);
-            map.put("leLectureTimeList", leLectureTimeList);
+            // map.put("leLectureTimeList", leLectureTimeList);
+            
 
             dataList.add(map);
         }
@@ -80,6 +118,42 @@ public class LeEduStudentServiceImpl {
             LeLecturerDto leLecturerDto = leEduStudentSqlMapper.findLecturerById(leLectureDto.getLecturerId());
             LePaymentDto lePaymentDto = leEduStudentSqlMapper.findPaymentByEnrollmentId(leEnrollmentDto.getId());
             List<LeLectureTimeDto> leLectureTimeList = leEduStudentSqlMapper.findLectureTimeByLectureSectionId(leLectureSectionDto.getId());
+
+            List<Map<String, Object>> leLectureTime = new ArrayList<>();
+
+            for(LeLectureTimeDto leLectureTimeDto : leLectureTimeList) {
+                Map<String, Object> map1 = new HashMap<>();
+
+                if(leLectureTimeDto.getDayOfWeek().equals("MON")) {
+                    map1.put("day", "월");
+                }
+                else if(leLectureTimeDto.getDayOfWeek().equals("TUE")) {
+                    map1.put("day", "화");
+                }
+                else if(leLectureTimeDto.getDayOfWeek().equals("WED")) {
+                    map1.put("day", "수");
+                }
+                else if(leLectureTimeDto.getDayOfWeek().equals("THU")) {
+                    map1.put("day", "목");
+                }
+                else if(leLectureTimeDto.getDayOfWeek().equals("FRI")) {
+                    map1.put("day", "금");
+                }
+                else if(leLectureTimeDto.getDayOfWeek().equals("SAT")) {
+                    map1.put("day", "토");
+                }
+                else if(leLectureTimeDto.getDayOfWeek().equals("SUN")) {
+                    map1.put("day", "일");
+                }
+
+                map1.put("classroomId", leLectureTimeDto.getClassroomId());
+                map1.put("startTime", leLectureTimeDto.getStartTime());
+                map1.put("endTime", leLectureTimeDto.getEndTime());
+
+                leLectureTime.add(map1);
+            }
+
+            map.put("leLectureTime", leLectureTime);
 
             map.put("leEnrollmentDto", leEnrollmentDto);
             map.put("leLectureSectionDto", leLectureSectionDto);
@@ -107,6 +181,42 @@ public class LeEduStudentServiceImpl {
             LeLectureDto leLectureDto = leEduStudentSqlMapper.findLectureById(leLectureSectionDto.getLectureId());
             LeLecturerDto leLecturerDto = leEduStudentSqlMapper.findLecturerById(leLectureDto.getLecturerId());
             List<LeLectureTimeDto> leLectureTimeList = leEduStudentSqlMapper.findLectureTimeByLectureSectionId(leLectureSectionDto.getId());
+
+            List<Map<String, Object>> leLectureTime = new ArrayList<>();
+
+            for(LeLectureTimeDto leLectureTimeDto : leLectureTimeList) {
+                Map<String, Object> map1 = new HashMap<>();
+
+                if(leLectureTimeDto.getDayOfWeek().equals("MON")) {
+                    map1.put("day", "월");
+                }
+                else if(leLectureTimeDto.getDayOfWeek().equals("TUE")) {
+                    map1.put("day", "화");
+                }
+                else if(leLectureTimeDto.getDayOfWeek().equals("WED")) {
+                    map1.put("day", "수");
+                }
+                else if(leLectureTimeDto.getDayOfWeek().equals("THU")) {
+                    map1.put("day", "목");
+                }
+                else if(leLectureTimeDto.getDayOfWeek().equals("FRI")) {
+                    map1.put("day", "금");
+                }
+                else if(leLectureTimeDto.getDayOfWeek().equals("SAT")) {
+                    map1.put("day", "토");
+                }
+                else if(leLectureTimeDto.getDayOfWeek().equals("SUN")) {
+                    map1.put("day", "일");
+                }
+
+                map1.put("classroomId", leLectureTimeDto.getClassroomId());
+                map1.put("startTime", leLectureTimeDto.getStartTime());
+                map1.put("endTime", leLectureTimeDto.getEndTime());
+
+                leLectureTime.add(map1);
+            }
+
+            map.put("leLectureTime", leLectureTime);
 
             map.put("leEnrollmentDto", leEnrollmentDto);
             map.put("leLectureSectionDto", leLectureSectionDto);
@@ -171,6 +281,42 @@ public class LeEduStudentServiceImpl {
                 lecturePeopleCount = false;
             }
             map.put("lecturePeopleCount", lecturePeopleCount);
+
+            List<Map<String, Object>> leLectureTime = new ArrayList<>();
+
+            for(LeLectureTimeDto leLectureTimeDto : leLectureTimeList) {
+                Map<String, Object> map1 = new HashMap<>();
+
+                if(leLectureTimeDto.getDayOfWeek().equals("MON")) {
+                    map1.put("day", "월");
+                }
+                else if(leLectureTimeDto.getDayOfWeek().equals("TUE")) {
+                    map1.put("day", "화");
+                }
+                else if(leLectureTimeDto.getDayOfWeek().equals("WED")) {
+                    map1.put("day", "수");
+                }
+                else if(leLectureTimeDto.getDayOfWeek().equals("THU")) {
+                    map1.put("day", "목");
+                }
+                else if(leLectureTimeDto.getDayOfWeek().equals("FRI")) {
+                    map1.put("day", "금");
+                }
+                else if(leLectureTimeDto.getDayOfWeek().equals("SAT")) {
+                    map1.put("day", "토");
+                }
+                else if(leLectureTimeDto.getDayOfWeek().equals("SUN")) {
+                    map1.put("day", "일");
+                }
+
+                map1.put("classroomId", leLectureTimeDto.getClassroomId());
+                map1.put("startTime", leLectureTimeDto.getStartTime());
+                map1.put("endTime", leLectureTimeDto.getEndTime());
+
+                leLectureTime.add(map1);
+            }
+
+            map.put("leLectureTime", leLectureTime);
 
             map.put("leLectureSectionDto", leLectureSectionDto);
             map.put("leLectureDto", leLectureDto);
@@ -369,6 +515,15 @@ public class LeEduStudentServiceImpl {
         LeLectureDto leLectureDto = leEduStudentSqlMapper.findLectureById(leLectureSectionDto.getLectureId());
         LeLecturerDto leLecturerDto = leEduStudentSqlMapper.findLecturerById(leLectureDto.getLecturerId());
 
+        LeRefundDto leRefundDto = leEduStudentSqlMapper.findRefundByPaymentId(paymentId);
+
+        if(leRefundDto != null) {
+            map.put("leRefundDto", leRefundDto);
+        }
+        else {
+            map.put("leRefundDto", null);
+        }
+
         map.put("lePaymentDto", lePaymentDto);
         map.put("leEnrollmentDto", leEnrollmentDto);
         map.put("leLectureSectionDto", leLectureSectionDto);
@@ -410,9 +565,52 @@ public class LeEduStudentServiceImpl {
         leEduStudentSqlMapper.insertExamAnswer(list);
     }
 
+    // 시험 상태들 확인
+    public Map<String, Object> getExamStatus(int examId, int studentId) {
+        Map<String, Object> map = new HashMap<>();
+
+        // 시험 정보 조회 (end_time 포함)
+        LeExamDto exam = leEduStudentSqlMapper.findExamById(examId);
+        if (exam == null) {
+            map.put("status", "NOT_FOUND");
+            return map;
+        }
+
+        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime endTime = exam.getEndTime();  // LocalDateTime으로 매핑돼 있어야 함
+
+        // 문제 존재 여부
+        int questionExists = leEduStudentSqlMapper.findExamQuestionExists(examId);
+        map.put("hasQuestion", questionExists > 0);
+        map.put("endTime", endTime);
+
+        // 문제 없으면 바로 리턴
+        if (questionExists == 0) {
+            map.put("status", "NO_QUESTION");
+            return map;
+        }
+
+        // 제출 여부
+        List<LeAnswerSubmissionDto> submissionList = leEduStudentSqlMapper.findExamQuestionSubmitCheck(examId, studentId);
+        boolean isSubmitted = submissionList != null && !submissionList.isEmpty();
+        map.put("isSubmitted", isSubmitted);
+
+        // 상태 판단
+        if (isSubmitted) {
+            map.put("status", "SUBMITTED");
+        } else if (endTime.isBefore(now)) {
+            map.put("status", "EXPIRED");
+        } else {
+            map.put("status", "AVAILABLE");
+        }
+
+        return map;
+    }
+
+
     // 시험 id로 수강 정보 가져오기
-    public LeEnrollmentDto getEnrollmentDataByExamId(int examId) {
-        return leEduStudentSqlMapper.findEnrollmentByExamId(examId);
+    public LeEnrollmentDto getEnrollmentDataByExamId(int examId, int studentId) {
+        return leEduStudentSqlMapper.findEnrollmentByExamId(examId, studentId);
     }
 
     // 과목 별 과제 목록 가져오기
@@ -442,9 +640,52 @@ public class LeEduStudentServiceImpl {
         leEduStudentSqlMapper.insertAssignmentAnswer(leAssignmentSubmissionDto);
     }
 
+    // 분반에서 과제 상태들 확인
+    public Map<String, Object> getAssignmentStatus(int studentId, int assignmentId) {
+        Map<String, Object> map = new HashMap<>();
+
+        // 과제 전체 정보 조회
+        LeAssignmentDto assignment = leEduStudentSqlMapper.findAssignmentById(assignmentId);
+        if (assignment == null) {
+            map.put("status", "NOT_FOUND");
+            return map;
+        }
+
+        // 마감시간 및 설명 확인
+        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime endTime = assignment.getEndTime();
+        String description = assignment.getDescription();
+
+        map.put("endTime", endTime);
+        map.put("hasQuestion", description != null && !description.trim().isEmpty());
+
+        // 설명이 없으면 상태는 'NO_QUESTION'
+        if (description == null || description.trim().isEmpty()) {
+            map.put("status", "NO_QUESTION");
+            return map;
+        }
+
+        // 제출 여부 확인
+        List<LeAssignmentSubmissionDto> submissionList = leEduStudentSqlMapper.findAssignmentSubmitCheck(assignmentId, studentId);
+        boolean isSubmitted = submissionList != null && !submissionList.isEmpty();
+        map.put("isSubmitted", isSubmitted);
+
+        // 상태 결정
+        if (isSubmitted) {
+            map.put("status", "SUBMITTED");
+        } else if (endTime.isBefore(now)) {
+            map.put("status", "EXPIRED");
+        } else {
+            map.put("status", "AVAILABLE");
+        }
+
+        return map;
+    }
+
+
     // 시험 id로 수강 정보 가져오기
-    public LeEnrollmentDto getEnrollmentDataByAssignmentId(int assignmentId) {
-        return leEduStudentSqlMapper.findEnrollmentByAssignmentId(assignmentId);
+    public LeEnrollmentDto getEnrollmentDataByAssignmentId(int assignmentId, int studentId) {
+        return leEduStudentSqlMapper.findEnrollmentByAssignmentId(assignmentId, studentId);
     }
 
     // 강의 id로 해당 설문 리스트 가져오기
@@ -462,71 +703,7 @@ public class LeEduStudentServiceImpl {
         leEduStudentSqlMapper.insertLectureEvaluationAnswers(list);
     }
 
-    // 요일 문자열 "월", "화" 등을 정수로 변환 (1~7)
-    // private int getDayIndexKor(String kor) {
-    //     switch (kor) {
-    //         case "월": return 1;
-    //         case "화": return 2;
-    //         case "수": return 3;
-    //         case "목": return 4;
-    //         case "금": return 5;
-    //         case "토": return 6;
-    //         case "일": return 7;
-    //         default: throw new IllegalArgumentException("잘못된 요일: " + kor);
-    //     }
-    // }
-
-    // java.time.DayOfWeek → 1~7 정수로
-    // private int getDayIndex(DayOfWeek dayOfWeek) {
-    //     return dayOfWeek.getValue(); // 월:1, ..., 일:7
-    // }
-
-    // 강의에 대한 출결 리스트
-    // public List<Map<String, Object>> getAttendenceList(int enrollmentId) {
-    //     List<Map<String, Object>> result = new ArrayList<>();
-
-    //     List<LeAttendenceDto> attendList = leEduStudentSqlMapper.findAttendenceByEnrollmentId(enrollmentId);
-    //     LeEnrollmentDto enrollment = leEduStudentSqlMapper.findEnrollmentById(enrollmentId);
-    //     LeLectureSectionDto section = leEduStudentSqlMapper.findLectureSectionById(enrollment.getLectureSectionId());
-    //     List<LeLectureTimeDto> timeList = leEduStudentSqlMapper.findLectureTimeByLectureSectionId(section.getId());
-
-    //     if (timeList.isEmpty()) return result;
-
-    //     LocalDate startDate = section.getStartDate();
-
-    //     for (LeAttendenceDto att : attendList) {
-    //         int sessionNo = att.getSessionNo();
-
-    //         // 시간표는 주차별 반복되므로 (차시 - 1) % n 개로 매칭
-    //         LeLectureTimeDto time = timeList.get((sessionNo - 1) % timeList.size());
-
-    //         // 요일 문자열 그대로 사용 (월, 화, ...)
-    //         String dayKor = time.getDayOfWeek();
-
-    //         // 요일을 기준으로 해당 주차의 수업 날짜 계산
-    //         int baseWeek = (sessionNo - 1) / timeList.size();
-    //         int startDay = getDayIndex(startDate.getDayOfWeek());  // ex. MON → 1
-    //         int lectureDay = getDayIndexKor(dayKor);                // ex. "월" → 1
-
-    //         int daysOffset = (lectureDay - startDay + 7) % 7;
-    //         LocalDate firstLectureDate = startDate.plusDays(daysOffset);
-    //         LocalDate sessionDate = firstLectureDate.plusWeeks(baseWeek);
-
-    //         Map<String, Object> map = new HashMap<>();
-    //         map.put("sessionNo", sessionNo);
-    //         map.put("date", sessionDate.toString());
-    //         map.put("dayOfWeek", dayKor);  // 그대로 월, 화, 수
-    //         map.put("startTime", time.getStartTime());
-    //         map.put("endTime", time.getEndTime());
-    //         map.put("status", att.getStatus());
-
-    //         result.add(map);
-    //     }
-
-    //     return result;
-    // }
-
-    // 강의에 대한 과제 점수 리스트
+    // 강의에 대한 과제 점수 리스트 - 성적
     public List<Map<String, Object>> getScoreAssignmentList(int studentId, int lectureSectionId) {
         List<Map<String, Object>> dataList = new ArrayList<>();
 
@@ -536,6 +713,10 @@ public class LeEduStudentServiceImpl {
             Map<String, Object> map = new HashMap<>();
 
             LeAssignmentSubmissionDto leAssignmentSubmissionDto = leEduStudentSqlMapper.findAssignmentSubmissionByAssignmentIdAndStudentId(studentId, leAssignmentDto.getId());
+
+            if(leAssignmentSubmissionDto.getReceivedScore() == null) {
+                continue;
+            }
 
             map.put("leAssignmentSubmissionDto", leAssignmentSubmissionDto);
             map.put("leAssignmentDto", leAssignmentDto);
@@ -551,50 +732,118 @@ public class LeEduStudentServiceImpl {
         return leEduStudentSqlMapper.findLectureSectionDataByEnrollmentId(enrollmentId);
     }
     
-    // 강의에 대한 시험 점수 리스트
-    public List<Map<String, Object>> getScoreExamList(int studentId, int lectureSectionId) {
-        List<Map<String, Object>> dataList = new ArrayList<>();
+    // 강의에 대한 시험 점수 리스트 - 성적
+    // public List<Map<String, Object>> getScoreExamList(int studentId, int lectureSectionId) {
+    //     List<Map<String, Object>> dataList = new ArrayList<>();
 
-        List<LeExamDto> leExamList = leEduStudentSqlMapper.findExamScoreList(lectureSectionId);
+    //     List<LeExamDto> leExamList = leEduStudentSqlMapper.findExamScoreList(lectureSectionId);
 
-        for(LeExamDto leExamDto : leExamList) {
-            Map<String, Object> map1 = new HashMap<>();
+    //     for(LeExamDto leExamDto : leExamList) {
+    //         Map<String, Object> map1 = new HashMap<>();
 
-            List<LeQuestionDto> leQuestionList = leEduStudentSqlMapper.findQuestionByExamId(leExamDto.getId());
+    //         List<LeQuestionDto> leQuestionList = leEduStudentSqlMapper.findQuestionByExamId(leExamDto.getId());
 
-            List<Map<String, Object>> examQuestionData = new ArrayList<>();
+    //         if(leQuestionList == null || leQuestionList.isEmpty()) {
+    //             continue;
+    //         }
 
-            int totalScore = 0;
-            int receivedScore = 0;
+    //         List<Map<String, Object>> examQuestionData = new ArrayList<>();
 
-            for(LeQuestionDto leQuestionDto : leQuestionList) {
-                Map<String, Object> map2 = new HashMap<>();
+    //         int totalScore = 0;
+    //         int receivedScore = 0;
 
-                LeAnswerSubmissionDto leAnswerSubmissionDto = leEduStudentSqlMapper.findExamSubmissionByQuestionIdAndStudentId(studentId, leQuestionDto.getId());
+    //         for(LeQuestionDto leQuestionDto : leQuestionList) {
+    //             Map<String, Object> map2 = new HashMap<>();
 
-                totalScore += leQuestionDto.getScore();
+    //             LeAnswerSubmissionDto leAnswerSubmissionDto = leEduStudentSqlMapper.findExamSubmissionByQuestionIdAndStudentId(studentId, leQuestionDto.getId());
 
-                // 정답 비교 및 점수 계산
-                if (leQuestionDto.getAnswer().equals(leAnswerSubmissionDto.getAnswer())) {
-                    receivedScore += leQuestionDto.getScore();
-                }
+    //             if(leAnswerSubmissionDto == null) {
+    //                 continue;
+    //             }
 
-                map2.put("leQuestionDto", leQuestionDto);
-                map2.put("leAnswerSubmissionDto", leAnswerSubmissionDto);
+    //             totalScore += leQuestionDto.getScore();
 
-                examQuestionData.add(map2);
-            }
+    //             // 정답 비교 및 점수 계산
+    //             if (leQuestionDto.getAnswer().equals(leAnswerSubmissionDto.getAnswer())) {
+    //                 receivedScore += leQuestionDto.getScore();
+    //             }
 
-            map1.put("examQuestionData", examQuestionData);
-            map1.put("leExamDto", leExamDto);
-            map1.put("totalScore", totalScore);
-            map1.put("receivedScore", receivedScore);
+    //             map2.put("leQuestionDto", leQuestionDto);
+    //             map2.put("leAnswerSubmissionDto", leAnswerSubmissionDto);
 
-            dataList.add(map1);
+    //             examQuestionData.add(map2);
+    //         }
+
+    //         map1.put("examQuestionData", examQuestionData);
+    //         map1.put("leExamDto", leExamDto);
+    //         map1.put("totalScore", totalScore);
+    //         map1.put("receivedScore", receivedScore);
+
+    //         dataList.add(map1);
+    //     }
+
+    //     return dataList;
+    // }
+
+public List<Map<String, Object>> getScoreExamList(int studentId, int lectureSectionId) {
+    List<Map<String, Object>> dataList = new ArrayList<>();
+
+    List<LeExamDto> leExamList = leEduStudentSqlMapper.findExamScoreList(lectureSectionId);
+
+    for (LeExamDto leExamDto : leExamList) {
+        List<LeQuestionDto> leQuestionList = leEduStudentSqlMapper.findQuestionByExamId(leExamDto.getId());
+
+        // ❗ 질문이 아예 없으면 포함하지 않음
+        if (leQuestionList == null || leQuestionList.isEmpty()) {
+            continue;
         }
 
-        return dataList;
+        List<Map<String, Object>> examQuestionData = new ArrayList<>();
+
+        int totalScore = 0;
+        int receivedScore = 0;
+        boolean hasAnySubmission = false;
+
+        for (LeQuestionDto leQuestionDto : leQuestionList) {
+            Map<String, Object> map2 = new HashMap<>();
+
+            // ✅ 시험 총점은 무조건 누적
+            totalScore += leQuestionDto.getScore();
+
+            LeAnswerSubmissionDto leAnswerSubmissionDto =
+                leEduStudentSqlMapper.findExamSubmissionByQuestionIdAndStudentId(studentId, leQuestionDto.getId());
+
+            if (leAnswerSubmissionDto != null && leAnswerSubmissionDto.getAnswer() != null) {
+                hasAnySubmission = true;
+
+                if (leQuestionDto.getAnswer() != null &&
+                    leQuestionDto.getAnswer().equals(leAnswerSubmissionDto.getAnswer())) {
+                    receivedScore += leQuestionDto.getScore();
+                }
+            }
+
+            map2.put("leQuestionDto", leQuestionDto);
+            map2.put("leAnswerSubmissionDto", leAnswerSubmissionDto);
+            examQuestionData.add(map2);
+        }
+
+        // ❗ 하나라도 제출한 게 없다면 리스트에 포함하지 않음
+        if (!hasAnySubmission) {
+            continue;
+        }
+
+        Map<String, Object> map1 = new HashMap<>();
+        map1.put("examQuestionData", examQuestionData);
+        map1.put("leExamDto", leExamDto);
+        map1.put("totalScore", totalScore);
+        map1.put("receivedScore", receivedScore);
+
+        dataList.add(map1);
     }
+
+    return dataList;
+}
+
 
     // 분반별로 게시글 찾기
     public List<LeLectureArticleDto> getLectureArticleList(int enrollmentId) {

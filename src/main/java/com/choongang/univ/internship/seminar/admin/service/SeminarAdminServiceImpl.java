@@ -52,7 +52,9 @@ public class SeminarAdminServiceImpl {
     public List<Map<String,Object>> updateApprovalList(){
         return seminarAdminSqlMapper.updateApprovalList();
     }
-
+    public List<Map<String,Object>> deleteApprovalList(){
+        return seminarAdminSqlMapper.deleteApprovalList();
+    }
     public Map<String,Object> selectSeminarComparison(int tempId){
         return seminarAdminSqlMapper.selectSeminarComparison(tempId);
     }
@@ -70,4 +72,13 @@ public class SeminarAdminServiceImpl {
         seminarAdminSqlMapper.updateStatusChange(tempId, rejectReason);
     }
 
+    @Transactional
+    public void approveDeleteSeminar(int seminarId){
+        seminarAdminSqlMapper.updateDeleteStatus(seminarId); //삭제요청 승인처리
+        seminarAdminSqlMapper.updateSeminarStatusToDelete(seminarId); //세미나 상태 삭제로 변경
+    }
+    //삭제 요청 반려
+    public void updateSeminarStatusCancel(int seminarId, String rejectReason){
+        seminarAdminSqlMapper.updateSeminarStatusCancel(seminarId, rejectReason);
+    }
 }

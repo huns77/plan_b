@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import com.choongang.univ.job.reserve.dto.JobBuildingDto;
 import com.choongang.univ.job.reserve.dto.JobReservationViewDto;
 import com.choongang.univ.job.reserve.dto.JobRoomDto;
+import com.choongang.univ.job.reserve.dto.JobStudentInfoDto;
 import com.choongang.univ.job.reserve.mapper.JobReserveSqlMapper;
 import com.choongang.univ.job.reserve.mapper.JobReserveStudentInfoSqlMapper;
 import com.choongang.univ.portal.dto.StudentDto;
@@ -74,13 +75,36 @@ public class JobReserveStdServiceImpl {
     }
 
     // 학생의 강의실 예약정보 가져오기
-public JobReservationViewDto getReservationInfo(int studentId, int roomId, LocalDate date) {
-    JobReservationViewDto param = new JobReservationViewDto();
-    param.setStudentId(studentId);
-    param.setRoomId(roomId);
-    param.setReserveDate(date);
+    public JobReservationViewDto getReservationInfo(int studentId, int roomId, LocalDate date) {
+        JobReservationViewDto param = new JobReservationViewDto();
+        param.setStudentId(studentId);
+        param.setRoomId(roomId);
+        param.setReserveDate(date);
 
-    return jobReserveStudentInfoSqlMapper.getReservationInfoByParams(param);
-}
+        return jobReserveStudentInfoSqlMapper.getReservationInfoByParams(param);
+    }
 
+    // 학생의 마이페이지 예약정보 가져오기
+    public JobReservationViewDto getNearestReservation(int studentId){
+        return jobReserveStudentInfoSqlMapper.getNearestReservation(studentId);
+    }
+
+    // 학생의 예약일자 조회
+    public List<LocalDate> getReservedDatesForStudentService(int studentId){
+        return jobReserveStudentInfoSqlMapper.getReservedDatesForStudent(studentId);
+    }
+
+    // 학생의 특정 날짜에 대한 예약 기록 조회
+    public List<JobReservationViewDto> getReservationInfoByDateServoce(int studentId, LocalDate reserveDate){
+        return jobReserveStudentInfoSqlMapper.getReservationInfoByDate(studentId, reserveDate);
+    }
+
+    // 학생 정보
+    public JobStudentInfoDto getStudentInfoService(int id){
+        return jobReserveStudentInfoSqlMapper.getStudentInfoByStudentId(id);
+    }
+
+    public JobReservationViewDto getReservation(int id){
+        return jobReserveStudentInfoSqlMapper.getReservationFullInfo(id);
+    }
 }
