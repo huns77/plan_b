@@ -15,6 +15,8 @@ public interface ResidenceApplicationMapper {
 
     public void createApplicationSchedule(ResidenceApplicationScheduleDto applicationSchedule);
 
+    public int countApplicationSchedule();
+
     public List<ResidenceApplicationScheduleDto> findAllApplicationSchedule(
             @Param("index") int index,
             @Param("limit") int limit);

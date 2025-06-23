@@ -14,36 +14,152 @@
 
     <script src="/residence/manage/js/common.js"></script>
     <script>
-        function getSchedules() {
-            return fetch("/api/residence/manage/schedules", {
+        const urlParm = new URL(window.location.href).searchParams;
+        let currentPage = parseInt(urlParm.get("page") ?? "1");
+        let totalPages = 1;
+
+        function fetchAndRenderSchedules() {
+            const params = new URLSearchParams({
+                page: currentPage
+            }).toString();
+
+            fetch(`/api/residence/manage/schedules?${params}`, {
                 method: "get"
-            }).then(res => res.json())
-                .then(json => json.result);
+            }).then(response => {
+                if (!response.ok) {
+                    return response.json().then(error => {
+                        throw new Error(error);
+                    });
+                }
+                return response.json();
+            }).then(json => {
+                totalPages = Math.max(1, json.result.totalPages);
+                renderSchedules(json.result.items);
+                renderPagination();
+            }).catch(error => {
+                console.log(error);
+            });
         }
 
         function renderSchedules(list) {
             const tbody = document.querySelector("#tableScheduleList tbody");
+            const templateScheduleRow = document.querySelector("#template .trSchedule");
+            const templateNoDataRow = document.querySelector("#template .trNoData"); // 데이터 없음 템플릿 추가
             tbody.innerHTML = "";
 
-            list.forEach(schedule => {
-                const tr = document.querySelector("#template .trSchedule").cloneNode(true);
+            if (list.length === 0) {
+                const tr = templateNoDataRow.cloneNode(true);
+                const colspan = templateScheduleRow.children.length;
 
-                tr.querySelector(".inputCheckboxSchedule").value = schedule.id;
-
-                tr.querySelector(".tdYear").innerText = schedule.year;
-                tr.querySelector(".tdTerm").innerText = schedule.term;
-                tr.querySelector(".tdName").innerText = schedule.name;
-                tr.querySelector(".tdApplicationDate").innerText = `${formatDate(schedule.applicationStartDate)} ~ ${formatDate(schedule.applicationEndDate)}`;
-                tr.querySelector(".tdCancelDate").innerText = `${formatDate(schedule.cancelStayStartDate)} ~ ${formatDate(schedule.cancelStayEndDate)}`;
-                tr.querySelector(".tdApplicationResultDate").innerText = `${formatDate(schedule.applicationResultStartDate)} ~ ${formatDate(schedule.applicationResultEndDate)}`;
-                tr.querySelector(".tdAssignmentResultDate").innerText = `${formatDate(schedule.assignmentResultStartDate)} ~ ${formatDate(schedule.assignmentResultEndDate)}`;
-                tr.querySelector(".tdStayDate").innerText = `${formatDate(schedule.stayStartDate)} ~ ${formatDate(schedule.stayEndDate)}`;
-
+                tr.querySelector(".tdText").setAttribute("colspan", colspan);
+                tr.querySelector(".tdText").textContent = "데이터가 없습니다.";
 
                 tbody.appendChild(tr);
-            });
+            } else {
+                list.forEach(schedule => {
+                    const tr = templateScheduleRow.cloneNode(true);
 
+                    tr.querySelector(".inputCheckboxSchedule").value = schedule.id;
+
+                    tr.querySelector(".tdYear").innerText = schedule.year;
+                    tr.querySelector(".tdTerm").innerText = schedule.term;
+                    tr.querySelector(".tdName").innerText = schedule.name;
+                    tr.querySelector(".tdApplicationDate").innerText = `${formatDate(schedule.applicationStartDate)} ~ ${formatDate(schedule.applicationEndDate)}`;
+                    tr.querySelector(".tdCancelDate").innerText = `${formatDate(schedule.cancelStayStartDate)} ~ ${formatDate(schedule.cancelStayEndDate)}`;
+                    tr.querySelector(".tdApplicationResultDate").innerText = `${formatDate(schedule.applicationResultStartDate)} ~ ${formatDate(schedule.applicationResultEndDate)}`;
+                    tr.querySelector(".tdAssignmentResultDate").innerText = `${formatDate(schedule.assignmentResultStartDate)} ~ ${formatDate(schedule.assignmentResultEndDate)}`;
+                    tr.querySelector(".tdStayDate").innerText = `${formatDate(schedule.stayStartDate)} ~ ${formatDate(schedule.stayEndDate)}`;
+
+                    tbody.appendChild(tr);
+                });
+            }
             updateCheckAllCheckboxState();
+        }
+
+        function renderPagination() {
+            const paginationContainer = document.getElementById("paginationContainer");
+            const paginationTemplateLi = document.querySelector("#paginationTemplate .page-item");
+            const paginationTemplateSpan = document.querySelector("#paginationTemplate .page-link-icon");
+            paginationContainer.innerHTML = "";
+
+            // Previous 버튼
+            const prevLi = paginationTemplateLi.cloneNode(true);
+            const prevLink = prevLi.querySelector(".page-link");
+
+            const prevSpan = paginationTemplateSpan.cloneNode(true);
+            prevSpan.textContent = "<";
+            prevLink.appendChild(prevSpan);
+
+            if (currentPage === 1) {
+                prevLi.classList.add("disabled");
+            } else {
+                prevLi.classList.remove("disabled");
+                prevLink.addEventListener("click", (e) => {
+                    e.preventDefault();
+                    currentPage--;
+                    fetchAndRenderSchedules();
+                });
+            }
+            paginationContainer.appendChild(prevLi);
+
+            const maxPagesToShow = 5;
+            let startPage;
+            let endPage;
+
+            // 총 페이지 수가 maxPagesToShow보다 작거나 같으면 모든 페이지를 표시
+            if (totalPages <= maxPagesToShow) {
+                startPage = 1;
+                endPage = totalPages;
+            } else {
+                // 현재 페이지를 중심으로 maxPagesToShow 개수만큼 표시
+                startPage = Math.max(1, currentPage - Math.floor(maxPagesToShow / 2));
+                endPage = Math.min(totalPages, startPage + maxPagesToShow - 1);
+
+                // endPage가 totalPages에 미치지 못하면 startPage 조정 (앞부분이 잘릴 경우)
+                if (endPage - startPage + 1 < maxPagesToShow) {
+                    startPage = Math.max(1, totalPages - maxPagesToShow + 1);
+                }
+            }
+
+            for (let i = startPage; i <= endPage; i++) {
+                const li = paginationTemplateLi.cloneNode(true);
+                const link = li.querySelector(".page-link");
+                link.textContent = i;
+
+                if (i === currentPage) {
+                    li.classList.add("active");
+                    link.setAttribute("aria-current", "page");
+                } else {
+                    li.classList.remove("active");
+                }
+
+                link.addEventListener("click", (e) => {
+                    e.preventDefault();
+                    currentPage = i;
+                    fetchAndRenderSchedules();
+                });
+                paginationContainer.appendChild(li);
+            }
+
+            // Next 버튼
+            const nextLi = paginationTemplateLi.cloneNode(true);
+            const nextLink = nextLi.querySelector(".page-link");
+
+            const nextSpan = paginationTemplateSpan.cloneNode(true);
+            nextSpan.textContent = ">";
+            nextLink.appendChild(nextSpan);
+
+            if (currentPage === totalPages) {
+                nextLi.classList.add("disabled");
+            } else {
+                nextLi.classList.remove("disabled");
+                nextLink.addEventListener("click", (e) => {
+                    e.preventDefault();
+                    currentPage++;
+                    fetchAndRenderSchedules();
+                });
+            }
+            paginationContainer.appendChild(nextLi);
         }
 
         function updateCheckAllCheckboxState() {
@@ -100,9 +216,7 @@
                 body: JSON.stringify(param)
             }).then((res) => res.json())
                 .then((json) => {
-                    getSchedules().then(scheduleList => {
-                        renderSchedules(scheduleList);
-                    });
+                    fetchAndRenderSchedules();
 
                     inputYear.value = "";
                     selectTerm.selectedIndex = 0;
@@ -125,6 +239,16 @@
             const schedules = document.querySelectorAll("#tableScheduleList .inputCheckboxSchedule:checked");
             const scheduleIds = [...schedules].map(checkbox => checkbox.value);
 
+            if (scheduleIds.length === 0) {
+                alert("삭제할 항목을 선택해주세요.");
+                return;
+            }
+
+            const confirmDelete = confirm("선택된 일정을 삭제하시겠습니까?");
+            if (!confirmDelete) {
+                return;
+            }
+
             const deletePromises = scheduleIds.map(id =>
                 fetch(`/api/residence/manage/schedule/${id}`, {
                     method: "delete"
@@ -134,9 +258,7 @@
             // 모든 Promise가 완료될 때까지 대기
             await Promise.all(deletePromises);
 
-            getSchedules().then(scheduleList => {
-                renderSchedules(scheduleList);
-            });
+            fetchAndRenderSchedules();
         }
 
         window.addEventListener("DOMContentLoaded", () => {
@@ -148,24 +270,20 @@
                 locale: "ko"
             });
 
-            getSchedules().then(scheduleList => {
-                renderSchedules(scheduleList);
-            });
+            // 페이지 로드 시 초기 데이터 및 페이지네이션 로드
+            fetchAndRenderSchedules();
 
             const buttonDeleteSchedule = document.getElementById("buttonDeleteSchedule");
-
             buttonDeleteSchedule.addEventListener("click", () => {
                 deleteSchedules();
             });
 
             const buttonSaveSchedule = document.getElementById("buttonSaveSchedule");
-
             buttonSaveSchedule.addEventListener("click", () => {
                 saveSchedule();
             });
 
             const inputCheckboxCheckAll = document.getElementById("inputCheckboxCheckAll");
-
             inputCheckboxCheckAll.addEventListener("change", (e) => {
                 const schedules = document.querySelectorAll("#tableScheduleList .inputCheckboxSchedule");
                 schedules.forEach(sc => sc.checked = e.target.checked);
@@ -321,21 +439,26 @@
                                                    class="table table-bordered align-middle text-center">
                                                 <thead class="table-light">
                                                 <tr>
-                                                    <th scope="col" style="width: 2.5rem"><input type="checkbox" id="inputCheckboxCheckAll"/>
+                                                    <th scope="col" style="width: 2.5rem">
+                                                        <input type="checkbox" id="inputCheckboxCheckAll"/>
                                                     </th>
-                                                    <th scope="col">운영년도</th>
-                                                    <th scope="col">운영학기</th>
-                                                    <th scope="col">일정명칭</th>
-                                                    <th scope="col">입사신청기간</th>
-                                                    <th scope="col">입사취소신청기간</th>
-                                                    <th scope="col">선발결과조회기간</th>
-                                                    <th scope="col">호실배정결과조회기간</th>
-                                                    <th scope="col">거주기간</th>
+                                                    <th scope="col" style="width: 5rem">운영년도</th>
+                                                    <th scope="col" style="width: 7.5rem">운영학기</th>
+                                                    <th scope="col" style="width: 7.5rem">일정명칭</th>
+                                                    <th scope="col" style="width: 15rem">입사신청기간</th>
+                                                    <th scope="col" style="width: 15rem">입사취소신청기간</th>
+                                                    <th scope="col" style="width: 15rem">선발결과조회기간</th>
+                                                    <th scope="col" style="width: 15rem">호실배정결과조회기간</th>
+                                                    <th scope="col" style="width: 15rem">거주기간</th>
                                                 </tr>
                                                 </thead>
                                                 <tbody></tbody>
                                             </table>
                                         </div>
+                                        <nav aria-label="Page navigation" class="d-flex justify-content-center mt-3">
+                                            <ul class="pagination" id="paginationContainer">
+                                            </ul>
+                                        </nav>
                                     </div>
                                 </div>
                             </div>
@@ -361,7 +484,17 @@
                 <td class="tdAssignmentResultDate">2024.02.20 ~ 2024.02.25</td>
                 <td class="tdStayDate">2024.01.01 ~ 2024.01.31</td>
             </tr>
+            <tr class="trNoData">
+                <td class="tdText text-center"></td>
+            </tr>
         </table>
+    </div>
+
+    <div id="paginationTemplate" class="d-none">
+        <ul>
+            <li class="page-item"><a class="page-link" href="#"></a></li>
+        </ul>
+        <span class="page-link-icon" aria-hidden="true"></span>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
