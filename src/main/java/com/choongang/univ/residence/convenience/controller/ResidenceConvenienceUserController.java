@@ -38,11 +38,15 @@ public class ResidenceConvenienceUserController {
         return "residence/convenience/residenceConvenienceUserPage1";
     }
 
-    @RequestMapping("residenceConvenienceUserPage2")
-    public String residenceConvenienceUserPage2(@RequestParam("cateId") int cateId, Model model) {
-        model.addAttribute("cateId", cateId);
-        return "residence/convenience/residenceConvenienceUserPage2";
-    }
+        @RequestMapping("residenceConvenienceUserPage2")
+        public String residenceConvenienceUserPage2(
+        @RequestParam(value = "cateId", defaultValue = "1") int cateId,
+        Model model) {
+
+            model.addAttribute("cateId", cateId);
+            return "residence/convenience/residenceConvenienceUserPage2";
+        }
+
 
 
     @ResponseBody

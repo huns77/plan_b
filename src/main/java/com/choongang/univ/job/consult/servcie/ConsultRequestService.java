@@ -4,6 +4,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.checkerframework.checker.units.qual.g;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.kafka.KafkaProperties.Admin;
 import org.springframework.stereotype.Service;
@@ -33,7 +34,6 @@ public class ConsultRequestService {
     public List<Map<String, Object>> getReservationsByStudentId(int studentId){
         List<Map<String, Object>> resultList = new ArrayList<>();
         List<CounselRequestSaveDto> requests = jobConsultSqlMapper.findByStudentId(studentId);
-
         for (CounselRequestSaveDto request : requests){
             Map<String, Object> map = new HashMap<>();
 
@@ -56,16 +56,29 @@ public class ConsultRequestService {
         return resultList;
     }
 
+    //학생상세조회.. 고도화하다가 혈압올라 쓰러지겟다ㅋㅋ
+    public List<Map<String, Object>> getReservationsByStudentId(int studentId, Integer counselTypeId){
+        List<Map<String, Object>> fullList = getReservationsByStudentId(studentId);
+        
+        if (counselTypeId == null) {
+            return fullList;
+        }
+        
+        List<Map<String, Object>> filteredList = fullList.stream()
+            .filter(map -> {
+                CounselRequestSaveDto request = (CounselRequestSaveDto) map.get("request");
+                return request.getCounselTypeId() == counselTypeId;
+            })
+            .toList();
+            
+        return filteredList;
+    }
+
     public void insertStudentFeedback(StudentFeedbackDto studentFeedbackDto){
         jobConsultSqlMapper.studentFeedbackSubmit(studentFeedbackDto);
     }
 
     public List<JobCounselorDto> gettAllCounselors(){
         return jobConsultSqlMapper.selectAllCounselors();
-    }
-
-    //상담 카테고리별 조회
-    public List<Map<String, Object>> getReservationsByStudentId(int studentId, Integer counselTypeId){
-        return jobConsultSqlMapper.findReservationsByStudentIdAndType(studentId, counselTypeId);
     }
 }
