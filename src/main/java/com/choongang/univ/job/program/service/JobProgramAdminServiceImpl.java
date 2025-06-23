@@ -349,4 +349,28 @@ public class JobProgramAdminServiceImpl {
 
 
 
+
+
+
+
+
+    // 7.[관리자] 전체 후기 목록 관리
+    public List<Map<String, Object>> getAllProgramReviewList() {
+        return jobProgramAdminMapper.findAllProgramReviewList();
+    }
+
+    // 8.[관리자] 프로그램별 후기 목록
+    public List<Map<String, Object>> getReviewListByProgramId(int programId) {
+        return jobProgramAdminMapper.findReviewListByProgramId(programId);
+    }
+
+
+    // AJAX 후기 숨김 보임 처리
+    public boolean toggleReviewHidden(Integer reviewId, String isVisible) {
+        return jobProgramAdminMapper.updateReviewHidden(reviewId, isVisible) > 0;
+    }
+
+
+
+    
 }
