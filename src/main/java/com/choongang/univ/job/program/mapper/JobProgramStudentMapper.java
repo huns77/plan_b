@@ -74,4 +74,21 @@ public interface JobProgramStudentMapper {
 
     // 리뷰 저장
     public void registerReview(JobProgramReviewDto jobProgramReviewDto);
+
+
+
+    // 후기 미리보기 목록 출력
+    public List<Map<String, Object>> findRecentVisibleReviewListByProgramId(@Param("programId") int programId, @Param("limit") int limit);
+
+
+    // AJAX 후기 더보기 버튼 누르면 뜨는 후기 전체 목록 모달
+    public List<Map<String, Object>> getVisibleReviewListInfo(@Param("programId") int programId);
+
+
+    // 추천 프로그램 3개 가져오기
+    public List<Map<String, Object>> findRandomProgramListByCategoryId(@Param("excludeId") int currentProgramId,
+                                                                @Param("categoryId") int categoryId);
+
+
+
 }

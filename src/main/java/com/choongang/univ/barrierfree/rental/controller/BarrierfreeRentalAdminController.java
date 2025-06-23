@@ -163,6 +163,13 @@ public class BarrierfreeRentalAdminController {
         List<Map<String, Object>> penaltyList = barrierfreeRentalService.getPenaltyList();
         model.addAttribute("penaltyList", penaltyList);
 
+        // 대여 기록
+        List<Map<String, Object>> rentalList = barrierfreeRentalService.getRentalList();
+        model.addAttribute("rentalList", rentalList);
+
+
+
+
         return "barrierfree/rental/admin/rentalHistory";
     }
 
