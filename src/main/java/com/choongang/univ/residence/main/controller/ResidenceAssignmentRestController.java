@@ -1,5 +1,6 @@
 package com.choongang.univ.residence.main.controller;
 
+import com.choongang.univ.residence.main.dto.search.ResidenceRoomAssignmentSearchDto;
 import com.choongang.univ.residence.main.service.ResidenceAssignmentServiceImpl;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -22,13 +23,14 @@ public class ResidenceAssignmentRestController {
 
     @GetMapping("roomAssignments")
     public Map<String, Object> getRoomAssignments(
-            @RequestParam(value = "year", required = false, defaultValue = "0") int year,
-            @RequestParam(value = "term", required = false) String term,
-            @RequestParam(value = "scheduleId", required = false, defaultValue = "0") int scheduleId,
-            @RequestParam(value = "roomTypeId", required = false, defaultValue = "0") int roomTypeId,
+            @ModelAttribute ResidenceRoomAssignmentSearchDto request,
             @RequestParam(value = "page", required = false, defaultValue = "1") int page) {
-        List<Map<String, Object>> assignments = assignmentService.getRoomAssignments(year, term, scheduleId, roomTypeId, page);
+        List<ResidenceRoomAssignmentSearchDto> assignments = assignmentService.getRoomAssignments(request, page);
+        int totalPages = assignmentService.countRoomAssignments();
 
-        return Map.of("result", assignments);
+        return Map.of("result", Map.of(
+                "items", assignments,
+                "totalPages", Math.ceil(totalPages / (double) ResidenceAssignmentServiceImpl.PAGE_COUNT)
+        ));
     }
 }

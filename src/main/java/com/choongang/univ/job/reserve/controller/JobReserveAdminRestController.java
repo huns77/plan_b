@@ -5,16 +5,21 @@ import java.util.List;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.choongang.univ.job.reserve.dto.JobBuildingDto;
 import com.choongang.univ.job.reserve.dto.JobReservationViewDto;
 import com.choongang.univ.job.reserve.dto.JobRoomDto;
+import com.choongang.univ.job.reserve.dto.JobRoomFullDto;
 import com.choongang.univ.job.reserve.service.JobReserveAdminServiceImpl;
 import com.choongang.univ.job.reserve.service.JobReserveStdServiceImpl;
 
@@ -59,6 +64,34 @@ public class JobReserveAdminRestController {
         return list; 
     }
 
+    // 전체 강의실 정보 (FullDto) + 페이징
+    // @GetMapping("getRoomFullList")
+    // public Map<String, Object> getRoomFullList(
+    //         @RequestParam(defaultValue = "1") int page,
+    //         @RequestParam(defaultValue = "12") int size
+    // ) {
+    //     List<JobRoomFullDto> allRooms = jobReserveAdminService.getRoomFullDtoList();
+    //     int total = allRooms.size();
+
+    //     int start = (page - 1) * size;
+    //     int end = Math.min(start + size, total);
+    //     List<JobRoomFullDto> pagedRooms = allRooms.subList(start, end);
+
+    //     Map<String, Object> result = new HashMap<>();
+    //     result.put("list", pagedRooms);
+    //     result.put("total", total);
+    //     return result;
+    // }   
+    @GetMapping("getRoomFullList")
+    public Map<String, Object> getRoomFullList() {
+        List<JobRoomFullDto> allRooms = jobReserveAdminService.getRoomFullDtoList();
+
+        Map<String, Object> result = new HashMap<>();
+        result.put("list", allRooms);
+        result.put("total", allRooms.size());
+        System.out.println("리스트 크기: " + (allRooms != null ? allRooms.size() : "null"));
+        return result;
+    }     
 
     // 기본 listRendering
     @RequestMapping("getList")
@@ -91,8 +124,21 @@ public class JobReserveAdminRestController {
 
     @PostMapping("cancelPlease")
     public Map<String,Object> cancelPlease(@RequestBody Map<String, Object> data){
+        int reservationId = Integer.parseInt(String.valueOf(data.get("id")));
         // 예약id 받아오고
+        jobReserveAdminService.cancelReservationService(reservationId);
+        // 받아온 id 기반 service의 cancelReservationService 로 작동시키기
+        Map<String,Object> map = new HashMap<>();
+        map.put("result", "success");
 
+        return map;
+    }
+
+    @PostMapping("cancelApprove")
+    public Map<String,Object> cancelApprove(@RequestBody Map<String, Object> data){
+        int reservationId = Integer.parseInt(String.valueOf(data.get("id")));
+        // 예약id 받아오고
+        jobReserveAdminService.cancelReservationGrantService(reservationId);
         // 받아온 id 기반 service의 cancelReservationService 로 작동시키기
         Map<String,Object> map = new HashMap<>();
         map.put("result", "success");
@@ -102,11 +148,25 @@ public class JobReserveAdminRestController {
 
 
 
-    // 예약자의 정보가져오기 
+    // 예약자의 전체리스트 가져오기 
     @GetMapping("getReserverInfo") 
     public List<JobReservationViewDto> getReserverInfo(){                
         List<JobReservationViewDto> viewList = jobReserveStdService.getViewInfo();                
         return viewList;
     }
+
+ 
+
+
+
+    @DeleteMapping("delete/{roomId}")
+    @ResponseBody
+    public ResponseEntity<?> deleteRoom(@PathVariable("roomId") int roomId) {
+        jobReserveAdminService.deleteRoomWithCascade(roomId);
+        return ResponseEntity.ok().build();
+    }    
+
+
+    //
 }    
 

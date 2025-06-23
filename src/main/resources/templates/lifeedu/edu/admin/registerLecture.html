@@ -30,6 +30,8 @@
         let isEditMode = false;
         let editingLectureId = null;
         let lectureRegisterModal;
+        let existingSectionIds = [];
+        let existingTimeIds = {};
     </script>
 
 
@@ -48,7 +50,7 @@
 
                 <!-- 검색 및 등록 버튼 -->
                 <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h4>강의 목록</h4>
+                    <h3>강의 목록</h3>
                     <div class="d-flex align-items-center mb-3">
                         <input type="text" id="lectureSearchInput" class="form-control" style="width: 200px; height: 38px;" placeholder="강의명/강사명 검색" />
                         <button class="btn btn-outline-dark ms-2" id="btnOpenLectureRegister" style="height: 38px;">
@@ -333,10 +335,21 @@
                                 return;
                             }
 
+                            const dayMap = {
+                                'MON': '월',
+                                'TUE': '화',
+                                'WED': '수',
+                                'THU': '목',
+                                'FRI': '금',
+                                'SAT': '토',
+                                'SUN': '일'
+                            };
+
                             data.forEach(time => {
+                                const koreanDay = dayMap[time.dayOfWeek] || time.dayOfWeek;
                                 const row = $(`
                                     <tr>
-                                        <td>${time.dayOfWeek}</td>
+                                        <td>${koreanDay}</td>
                                         <td>${time.startTime}</td>
                                         <td>${time.endTime}</td>
                                         <td>${time.classroomId}</td>
@@ -442,13 +455,13 @@
                             <label class="form-label">요일</label>
                             <select name="sections[${sectionIndex}].times[${timeIndex}].dayOfWeek" class="form-select" required>
                                 <option value="">선택</option>
-                                <option value="월">월</option>
-                                <option value="화">화</option>
-                                <option value="수">수</option>
-                                <option value="목">목</option>
-                                <option value="금">금</option>
-                                <option value="토">토</option>
-                                <option value="일">일</option>
+                                <option value="MON">월</option>
+                                <option value="TUE">화</option>
+                                <option value="WED">수</option>
+                                <option value="THU">목</option>
+                                <option value="FRI">금</option>
+                                <option value="SAT">토</option>
+                                <option value="SUN">일</option>
                             </select>
                         </div>
                         <div class="col-md-3">
@@ -541,7 +554,6 @@
                     e.preventDefault();
                     const form = $(this);
 
-                    // 1) 강의 정보 JSON 생성
                     const lectureData = {
                         title: form.find('[name=title]').val() || form.find('#lectureTitle').val(),
                         lecturerId: form.find('[name=lecturerId]').val() || form.find('#lecturerSelect').val(),
@@ -571,7 +583,10 @@
                         data: JSON.stringify(lectureData),
                         success: function(savedLecture) {
                             const lectureId = isEditMode ? editingLectureId : savedLecture.id;
+
                             const sections = [];
+                            const currentSectionIds = [];
+                            const currentTimeIds = {};
 
                             $('#sectionsWrapper .section-block').each(function(i, elem) {
                                 const $elem = $(elem);
@@ -585,10 +600,67 @@
                                     times: []
                                 };
                                 const sectionId = $elem.data('section-id');
-                                if (sectionId) section.id = sectionId;
+                                if (sectionId) {
+                                    section.id = sectionId;
+                                    currentSectionIds.push(sectionId);
+                                }
                                 sections.push(section);
+
+                                const times = [];
+                                currentTimeIds[sectionId] = [];
+
+                                $elem.find('.time-block').each(function(j, tElem) {
+                                    const $t = $(tElem);
+                                    const time = {
+                                        lectureSectionId: sectionId,
+                                        dayOfWeek: $t.find(`[name="sections[${i}].times[${j}].dayOfWeek"]`).val(),
+                                        startTime: $t.find(`[name="sections[${i}].times[${j}].startTime"]`).val(),
+                                        endTime: $t.find(`[name="sections[${i}].times[${j}].endTime"]`).val(),
+                                        classroomId: $t.find(`[name="sections[${i}].times[${j}].classroomId"]`).val()
+                                    };
+                                    const timeId = $t.data('time-id');
+                                    if (timeId) {
+                                        time.id = timeId;
+                                        currentTimeIds[sectionId].push(timeId);
+                                    }
+                                    times.push(time);
+                                });
+
+                                section.times = times;
                             });
 
+                            // 삭제할 분반 처리
+                            const sectionsToDelete = existingSectionIds.filter(id => !currentSectionIds.includes(id));
+                            sectionsToDelete.forEach(sectionId => {
+                                $.ajax({
+                                    url: `/api/exRelation/lifeEduStudent/admin/deleteLectureSection?id=${sectionId}`,
+                                    method: 'DELETE',
+                                    success: () => console.log(`분반 ${sectionId} 삭제 완료`),
+                                    error: err => alert(`분반 삭제 실패: ${err.responseText}`)
+                                });
+                            });
+
+                            // 삭제할 시간 처리
+                            const timesToDelete = [];
+                            for (const sectionId in existingTimeIds) {
+                                const currentIds = currentTimeIds[sectionId] || [];
+                                existingTimeIds[sectionId].forEach(timeId => {
+                                    if (!currentIds.includes(timeId)) {
+                                        timesToDelete.push(timeId);
+                                    }
+                                });
+                            }
+
+                            timesToDelete.forEach(timeId => {
+                                $.ajax({
+                                    url: `/api/exRelation/lifeEduStudent/admin/deleteLectureTime?id=${timeId}`,
+                                    method: 'DELETE',
+                                    success: () => console.log(`시간 ${timeId} 삭제 완료`),
+                                    error: err => alert(`시간 삭제 실패: ${err.responseText}`)
+                                });
+                            });
+
+                            // 분반 및 시간 저장
                             function saveSectionAndTimes(index) {
                                 if (index >= sections.length) {
                                     alert(isEditMode ? '강의 수정 완료' : '강의 등록 성공');
@@ -613,21 +685,7 @@
                                     data: JSON.stringify(section),
                                     success: function(savedSection) {
                                         const sectionId = section.id || savedSection.id;
-                                        const times = [];
-
-                                        $sectionElem.find('.time-block').each(function(j, tElem) {
-                                            const $t = $(tElem);
-                                            const time = {
-                                                lectureSectionId: sectionId,
-                                                dayOfWeek: $t.find(`[name="sections[${index}].times[${j}].dayOfWeek"]`).val(),
-                                                startTime: $t.find(`[name="sections[${index}].times[${j}].startTime"]`).val(),
-                                                endTime: $t.find(`[name="sections[${index}].times[${j}].endTime"]`).val(),
-                                                classroomId: $t.find(`[name="sections[${index}].times[${j}].classroomId"]`).val()
-                                            };
-                                            const timeId = $t.data('time-id');
-                                            if (timeId) time.id = timeId;
-                                            times.push(time);
-                                        });
+                                        const times = section.times;
 
                                         function saveTime(index2) {
                                             if (index2 >= times.length) {
@@ -636,6 +694,7 @@
                                             }
 
                                             const t = times[index2];
+                                            t.lectureSectionId = sectionId;
                                             const url = t.id
                                                 ? '/api/exRelation/lifeEduStudent/admin/updateLectureTime'
                                                 : '/api/exRelation/lifeEduStudent/admin/registerLectureTimeProcess';
@@ -706,6 +765,9 @@
                         url: `/api/exRelation/lifeEduStudent/admin/getAllLectureSectionListByLectureId?lectureId=${lectureId}`,
                         method: 'GET',
                         success: function (sections) {
+                            existingSectionIds = [];
+                            existingTimeIds = {};
+
                             let loadedSections = 0;
 
                             if (sections.length === 0) {
@@ -714,6 +776,9 @@
                             }
 
                             sections.forEach((sec, secIdx) => {
+                                existingSectionIds.push(sec.id);
+                                existingTimeIds[sec.id] = [];
+
                                 sectionsWrapper.append(createSectionInput(secIdx));
                                 const block = sectionsWrapper.find('.section-block').last();
 
@@ -732,6 +797,8 @@
                                     method: 'GET',
                                     success: function (times) {
                                         times.forEach((time, timeIdx) => {
+                                            existingTimeIds[sec.id].push(time.id);
+
                                             timeList.append(createTimeInput(secIdx, timeIdx));
                                             const timeBlock = timeList.find('.time-block').last();
 
@@ -739,7 +806,10 @@
                                             timeBlock.find(`input[name="sections[${secIdx}].times[${timeIdx}].startTime"]`).val(time.startTime);
                                             timeBlock.find(`input[name="sections[${secIdx}].times[${timeIdx}].endTime"]`).val(time.endTime);
                                             timeBlock.find(`input[name="sections[${secIdx}].times[${timeIdx}].classroomId"]`).val(time.classroomId);
+
+                                            timeBlock.data('time-id', time.id);
                                         });
+
                                         loadedSections++;
                                         if (loadedSections === sections.length) {
                                             lectureRegisterModal.show();

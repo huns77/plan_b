@@ -17,7 +17,9 @@ import org.springframework.stereotype.Service;
 
 import com.choongang.univ.job.reserve.dto.JobBuildingDto;
 import com.choongang.univ.job.reserve.dto.JobLectureReserveDto;
+import com.choongang.univ.job.reserve.dto.JobReservationViewDto;
 import com.choongang.univ.job.reserve.dto.JobRoomDto;
+import com.choongang.univ.job.reserve.dto.ReservationCheckDto;
 import com.choongang.univ.job.reserve.mapper.JobReserveSqlMapper;
 
 
@@ -85,5 +87,8 @@ public class JobReserveServiceImpl {
         return jobReserveSqlMapper.getImgLink(roomId);
     }
   
+    public boolean hasUserReservation(ReservationCheckDto dto) {
+    return jobReserveSqlMapper.countReservationByUser(dto) > 0;
+}
 
 }

@@ -68,10 +68,14 @@ public interface LeEduStudentSqlMapper {
     // 시험 id로 질문 정보 찾기
     public List<LeQuestionDto> findQuestionByExamId(int examId);
 
+    // 학생 id와 질문 id로 정보 확인
     public LeAnswerSubmissionDto findExamSubmissionByQuestionIdAndStudentId(
         @Param("studentId") int studentId, 
         @Param("questionId") int questionId
     );
+
+    // 납부 id로 환부 정보 찾기
+    public LeRefundDto findRefundByPaymentId(int paymentId);
 
     //////////////
 
@@ -139,13 +143,17 @@ public interface LeEduStudentSqlMapper {
     public List<LeAssignmentDto> findLectureAssignmenList(int enrollmentId);
 
     // 시험 id로 해당 수강 정보 가져오기
-    public LeEnrollmentDto findEnrollmentByExamId(int examId);
+    public LeEnrollmentDto findEnrollmentByExamId(
+        @Param("examId") int examId,
+        @Param("studentId") int studentId);
 
     // 과제 제출
     public void insertAssignmentAnswer(LeAssignmentSubmissionDto leAssignmentSubmissionDto);
 
     // 과제 id로 해당 수강 정보 가져오기
-    public LeEnrollmentDto findEnrollmentByAssignmentId(int assignmentId);
+    public LeEnrollmentDto findEnrollmentByAssignmentId(
+        @Param("assignmentId") int assignmentId,
+        @Param("studentId") int studentId);
 
     // 강의 id로 해당 설문 리스트 가져오기
     public List<LeLectureEvaluationQuestionDto> findLectureEvaluationQuestionByEnrollmentId(int enrollmentId);
@@ -183,18 +191,38 @@ public interface LeEduStudentSqlMapper {
     );
 
     // 강의 설문했는지 확인
-    public List<LeLectureEvaluationAnswerDto> findLectureEvaluationCheck(
+    public int findLectureEvaluationAnswerCheck(
         @Param("studentId") int studentId,
         @Param("enrollmentId") int enrollmentId
     );
 
+    // 강의 설문 질문있는지 확인
+    public int findLectureEvaluationQuestionCheck(int enrollmentId);
+
     // 강의 출결 점수들 확인
-    public List<LeAttendenceDto> findLectureAttnedenceCheck(
-        @Param("studentId") int studentId,
-        @Param("enrollmentId") int enrollmentId
-    );
+    public List<LeAttendenceDto> findLectureAttnedenceCheck(int enrollmentId);
+
+    // 강의 출결 언제까지 했는지
+    public int findLectureAttendenceCount(int enrollmentId);
 
     // 강의 신청한 사람 수 확인
     public int findLectureAppliedCount(int lectureSectionId);
 
+    // 강의 시간 찾는 쿼리 - 수강 id로
+    public List<LeLectureTimeDto> findLectureTimeByEnrollmentId(int enrollmentId);
+
+    // 분반에서 시험 제출했는지 확인
+    public List<LeAnswerSubmissionDto> findExamQuestionSubmitCheck(
+        @Param("examId") int examId,
+        @Param("studentId") int studentId
+    );
+
+    // 분반에서 시험 질문 있는지 확인
+    public int findExamQuestionExists(int examId);
+
+    // 분반에서 과제 제출했는지 확인
+    public List<LeAssignmentSubmissionDto> findAssignmentSubmitCheck (
+        @Param("assignmentId") int assignmentId,
+        @Param("studentId") int studentId
+    );
 }

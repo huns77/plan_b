@@ -179,9 +179,9 @@ public class LeEduInstructorServiceImpl {
             // 1. 저장된 출석 점수 계산
             for (LeAttendenceDto dto : attendences) {
                 switch (dto.getStatus()) {
-                    case "출석": presentScore += 1; break;
-                    case "지각":
-                    case "조퇴": presentScore += 0.5; break;
+                    case "PRESENT": presentScore += 1; break;
+                    case "LATE":
+                    case "LEAVE": presentScore += 0.5; break;
                     default: break;
                 }
             }

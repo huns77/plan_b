@@ -62,8 +62,14 @@ public interface SeminarAdminSqlMapper {
 
     public void updateTempStatus(@Param("tempId")int tempId);
     
-
     public void updateStatusChange(@Param("tempId")int tempId,@Param("rejectReason")String rejectReason);
+
+    public List<Map<String,Object>> deleteApprovalList();
+
+    public void updateDeleteStatus(int seminarId);
+    public void updateSeminarStatusToDelete(int seminarId);
+
+    public void updateSeminarStatusCancel(@Param("seminarId")int seminarId, @Param("rejectReason")String rejectReason);
 }
 
 

@@ -48,6 +48,43 @@
         color: white !important;
         font-weight: bold;
     }
+
+    /* gpt가 도와준 페이징 */
+.pagination .page-link {
+  color: #20284B;
+  background-color: #f8f9fa;
+  border: 1px solid #20284B;
+  border-radius: 0.375rem; /* 부드러운 둥근 모서리 */
+  margin: 0 0.2rem;
+  padding: 0.4rem 0.75rem; /* 세로 패딩 조금 줄임 */
+  transition: background-color 0.3s, color 0.3s;
+  font-weight: 500;
+}
+
+.pagination .page-link:hover {
+  background-color: #20284B;
+  color: white;
+  text-decoration: none;
+}
+
+.pagination .page-item.active .page-link {
+  background-color: #20284B;
+  border-color: #20284B;
+  color: white;
+  font-weight: 700;
+}
+
+.pagination .page-item.disabled .page-link {
+  color: #6c757d;
+  background-color: #e9ecef;
+  pointer-events: none;
+}
+
+  /* tbody의 모든 행과 셀에만 높이 48px 적용 */
+  #cancel-tbody tr,
+  #cancel-tbody td {
+    height: 48px;
+  }
     </style>
 
         <!-- <!— session 확인용: 인터셉터 설정전 임시 스니펫 —> -->
@@ -80,73 +117,61 @@
             </div>
 
             <!-- Main content -->
-            <div class="col-10 p-4">
-                <div class="row">
-                    <div class="col">
-                        <!-- 여기에 소제목 작성 -->
-                        <h3 class="mb-1 fw-bold">매칭 취소 리스트</h3>
-                    </div>
-                </div>
+<div class="col-10 p-4">
+  <div class="row">
+    <div class="col">
+      <!-- 소제목 -->
+      <h3 class="mb-1 fw-bold d-flex align-items-center">
+        <i class="bi bi-x-circle-fill me-2 fs-4" style="color:#dc3545;"></i>매칭 취소 리스트
+      </h3>
+    </div>
+  </div>
 
-                <div class="container-fluid mt-3 " style="min-width: 960px;">
-                    <div class="row">
-                        <div class="col-12">
-                        <table class="table table-bordered" style="table-layout: fixed; width: 100%;">
-                            <colgroup>
-                            <col style="width: 50px;">   <!-- 번호 -->
-                            <col style="width: 150px">   <!-- 활동 학기-->
-                            <col style="width: 150px;">  <!-- 장애학생 -->
-                            <col style="width: 150px;">  <!-- 도우미 -->
-                            <col style="width: 150px;">  <!-- 요일 및 시간 확인 -->
-                            <col style="width: 120px;">  <!-- 사유보기 -->
-                            </colgroup>
-                            <thead class="custom-dark">
-                            <tr>
-                                <th scope="col" class="text-center"></th>
-                                <th scope="col" class="text-center">활동 학기</th>
-                                <th scope="col" class="text-center">장애학생</th>
-                                <th scope="col" class="text-center">도우미</th>
-                                <th scope="col" class="text-center">요일 및 시간 확인</th>
-                                <th scope="col" class="text-center">사유보기</th>
-                            </tr>
-                            </thead>
-                            <tbody>
-                                <tr th:if="${#lists.isEmpty(cancelList)}">
-                                    <td class="text-center" colspan="6">리스트가 비어있습니다</td>
-                                </tr>
-                                <tr th:each="cc, iterStat : ${cancelList}">
-                                    <td class="text-center" th:text="${iterStat.index + 1}">1</td>
-                                    <td class="text-center" th:text="${cc.year + ' - ' + cc.semester}">XXXX - X</td>
-                                    <td class="text-center">
-                                        <a th:href="@{'/barrierFree/register/barrierFreeAdminDsDetailPage'(id=${cc.ds_id})}"
-                                            th:text="${cc.ds_name}"
-                                            class="text-decoration-none text-black">이름없음</a>
-                                    </td>
-                                    <td class="text-center">
-                                        <a th:href="@{'/barrierFree/register/barrierFreeAdminHelperDetailPage'(id=${cc.hs_id})}"
-                                            th:text="${cc.hs_name}"
-                                            class="text-decoration-none text-black">이름없음</a>
-                                    </td>
-                                    <td class="text-center">
-                                        <button 
-                                        class="btn btn-info btn-sm rounded-0 matching-info-btn"
-                                        th:data-id="${cc.matching_id}">
-                                        요일 및 시간 확인
-                                        </button>
-                                    </td>
-                                    <td class="text-center">
-                                        <button class="btn btn-secondary btn-sm rounded-0 cancel-info-btn"
-                                        th:data-matching-id="${cc.matching_id}">
-                                            사유보기
-                                        </button>
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
-                        </div>
-                    </div>
-                </div>
-            </div>
+  <div class="row g-4 mt-2">
+    <div class="col-12">
+      <div class="bg-white border rounded-4 shadow-sm p-3">
+        <table class="table table-bordered table-hover align-middle text-center table-sm text-nowrap mb-0" style="table-layout: fixed; width: 100%;">
+          <colgroup>
+            <col style="width: 50px;">
+            <col style="width: 120px">
+            <col style="width: 150px;">
+            <col style="width: 150px;">
+            <col style="width: 180px;">
+            <col style="width: 120px;">
+          </colgroup>
+          <thead class="table-light">
+            <tr>
+              <th scope="col" class="text-center">#</th>
+              <th scope="col" class="text-center">활동 학기</th>
+              <th scope="col" class="text-center">장애학생</th>
+              <th scope="col" class="text-center">도우미</th>
+              <th scope="col" class="text-center">요일 및 시간 확인</th>
+              <th scope="col" class="text-center">사유보기</th>
+            </tr>
+          </thead>
+          <tbody id="cancel-tbody">
+            <!-- Ajax로 채워질 영역 -->
+          </tbody>
+        </table>
+
+        <nav>
+          <ul class="pagination justify-content-center mt-3" id="cancelPagination"></ul>
+        </nav>
+
+      </div>
+    </div>
+  </div>
+  <div class="row mt-3">
+    <div class="col-3">
+      <a href="/barrierFree/register/barrierFreeAdminMatchingDetailPage"
+        class="btn w-100 text-white"
+        style="background-color: #20284B; border: none;">
+        <i class="bi bi-arrow-left me-2"></i> 현재 매칭 페이지로
+      </a>
+    </div>
+  </div>
+</div>
+            <!-- 메인 컨텐츠 -->
         </div>
     </div>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
@@ -188,71 +213,144 @@
     </div>
     </div>
 
-    <script>
-    document.addEventListener("DOMContentLoaded", function () {
-    const modal = new bootstrap.Modal(document.getElementById('matchingInfoModal'));
+   <script>
+document.addEventListener("DOMContentLoaded", function () {
+  // --- 모달 인스턴스 미리 생성 ---
+  const matchingInfoModal = new bootstrap.Modal(document.getElementById('matchingInfoModal'));
+  const cancelInfoModal = new bootstrap.Modal(document.getElementById('cancelInfoModal'));
 
-    document.querySelectorAll(".matching-info-btn").forEach(button => {
-        button.addEventListener("click", function () {
-        const matchingId = this.dataset.id;
+  // 요일 변환 함수
+  function convertDay(dayNum) {
+    const days = {1:"월", 2:"화", 3:"수", 4:"목", 5:"금", 6:"토", 7:"일"};
+    return days[dayNum] || dayNum;
+  }
 
-        fetch(`/api/barrierFree/register/matchingInfoModal?id=${matchingId}`)
-            .then(response => response.json())
-            .then(data => {
-            if (data.length > 0) {
-                const info = data[0];
-                document.getElementById("dsName").textContent = info.ds_name;
-                document.getElementById("hsName").textContent = info.hs_name;
+  // --- 이벤트 위임: cancel-tbody에 클릭 이벤트 ---
+  const cancelTbody = document.getElementById("cancel-tbody");
+  cancelTbody.addEventListener("click", function(e) {
+    const target = e.target;
 
-                const timeList = data.map(item => {
-                    return `<div><strong>${convertDay(item.day_of_week)}</strong> ${item.start_time} ~ ${item.end_time}</div>`;
-                }).join("");
+    // 요일 및 시간 확인 버튼 클릭 시
+    if (target.classList.contains("matching-info-btn")) {
+      const matchingId = target.dataset.id;
 
-                document.getElementById("timeList").innerHTML = timeList;
-
-                const uniqueDays = [...new Set(data.map(item => item.day_of_week))];
-                document.getElementById("workDayCount").textContent = uniqueDays.length;
-            }
-            modal.show();
-            });
-        });
-    });
-
-    function convertDay(dayNum) {
-        const days = {
-        1: "월",
-        2: "화",
-        3: "수",
-        4: "목",
-        5: "금",
-        6: "토",
-        7: "일"
-        };
-        return days[dayNum] || dayNum;
-    }
-    });
-
-    const cancelModal = new bootstrap.Modal(document.getElementById('cancelInfoModal'));
-
-    document.querySelectorAll(".cancel-info-btn").forEach(button => {
-    button.addEventListener("click", () => {
-        const matchingId = button.dataset.matchingId;
-
-        fetch(`/api/barrierFree/register/cancelInfoModal?matchingId=${matchingId}`)
+      fetch(`/api/barrierFree/register/matchingInfoModal?id=${matchingId}`)
         .then(res => res.json())
         .then(data => {
-            document.getElementById("cancelDsName").textContent = data.ds_name;
-            document.getElementById("cancelDsNum").textContent = data.ds_num;
-            document.getElementById("cancelHsName").textContent = data.hs_name;
-            document.getElementById("cancelHsNum").textContent = data.hs_num;
-            document.getElementById("cancelContent").textContent = data.content;
+          if (data.length > 0) {
+            const info = data[0];
+            document.getElementById("dsName").textContent = info.ds_name;
+            document.getElementById("hsName").textContent = info.hs_name;
 
-            cancelModal.show();
-        });
-    });
-    });
+            const timeList = data.map(item => 
+              `<div><strong>${convertDay(item.day_of_week)}</strong> ${item.start_time} ~ ${item.end_time}</div>`
+            ).join("");
 
-    </script>
+            document.getElementById("timeList").innerHTML = timeList;
+
+            const uniqueDays = [...new Set(data.map(item => item.day_of_week))];
+            document.getElementById("workDayCount").textContent = uniqueDays.length;
+          }
+          matchingInfoModal.show();
+        })
+        .catch(err => console.error("요일 및 시간 모달 로딩 실패:", err));
+    }
+
+    // 사유보기 버튼 클릭 시
+    else if (target.classList.contains("cancel-info-btn")) {
+      const matchingId = target.dataset.matchingId;
+
+      fetch(`/api/barrierFree/register/cancelInfoModal?matchingId=${matchingId}`)
+        .then(res => res.json())
+        .then(data => {
+          document.getElementById("cancelDsName").textContent = data.ds_name;
+          document.getElementById("cancelDsNum").textContent = data.ds_num;
+          document.getElementById("cancelHsName").textContent = data.hs_name;
+          document.getElementById("cancelHsNum").textContent = data.hs_num;
+          document.getElementById("cancelContent").textContent = data.content;
+
+          cancelInfoModal.show();
+        })
+        .catch(err => console.error("사유보기 모달 로딩 실패:", err));
+    }
+  });
+
+  // --- 페이징 및 테이블 로드 변수 ---
+  const cancelPageSize = 10;
+  let cancelCurrentPage = 1;
+
+  // --- 리스트 로드 함수 ---
+  function loadCancelList(page) {
+    fetch(`/api/barrierFree/register/pagedMatchingCancel?page=${page}&size=${cancelPageSize}`)
+      .then(res => res.json())
+      .then(data => {
+        renderCancelTable(data.list, page);
+        renderCancelPagination(data.totalPages, page);
+        cancelCurrentPage = page;
+      })
+      .catch(err => {
+        console.error("매칭 취소 리스트 로딩 실패:", err);
+        alert("매칭 취소 리스트를 불러오는 중 오류가 발생했습니다.");
+      });
+  }
+
+  // --- 테이블 렌더링 ---
+  function renderCancelTable(list, page) {
+    const tbody = document.getElementById("cancel-tbody");
+    tbody.innerHTML = "";
+
+    if (!list || list.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="6" class="text-center">리스트가 비어있습니다</td></tr>`;
+      return;
+    }
+
+    list.forEach((cc, idx) => {
+      const tr = document.createElement("tr");
+
+      tr.innerHTML = `
+        <td>${idx + 1 + (page - 1) * cancelPageSize}</td>
+        <td>${cc.year} - ${cc.semester}</td>
+        <td>
+          <a href="/barrierFree/register/barrierFreeAdminDsDetailPage?id=${cc.ds_id}" class="text-decoration-none fw-semibold text-dark">${cc.ds_name}</a>
+        </td>
+        <td>
+          <a href="/barrierFree/register/barrierFreeAdminHelperDetailPage?id=${cc.hs_id}" class="text-decoration-none fw-semibold text-dark">${cc.hs_name}</a>
+        </td>
+        <td>
+          <button class="btn btn-outline-primary btn-sm matching-info-btn" data-id="${cc.matching_id}">요일 및 시간 확인</button>
+        </td>
+        <td>
+          <button class="btn btn-outline-secondary btn-sm cancel-info-btn" data-matching-id="${cc.matching_id}">사유보기</button>
+        </td>
+      `;
+
+      tbody.appendChild(tr);
+    });
+  }
+
+  // --- 페이징 UI 렌더링 (숫자 버튼만) ---
+  function renderCancelPagination(totalPages, currentPage) {
+    const pagination = document.getElementById("cancelPagination");
+    pagination.innerHTML = "";
+
+    for (let i = 1; i <= totalPages; i++) {
+      const li = document.createElement("li");
+      li.className = `page-item ${i === currentPage ? "active" : ""}`;
+      li.innerHTML = `<button class="page-link">${i}</button>`;
+      li.addEventListener("click", e => {
+        e.preventDefault();
+        if (i !== currentPage) {
+          loadCancelList(i);
+        }
+      });
+      pagination.appendChild(li);
+    }
+  }
+
+  // --- 초기 로드 ---
+  loadCancelList(cancelCurrentPage);
+});
+</script>
 
 </body>
 

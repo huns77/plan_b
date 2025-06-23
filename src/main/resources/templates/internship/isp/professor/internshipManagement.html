@@ -10,7 +10,6 @@
     <title>internshipProfPage</title>
 
     <style>
-
         html, body {
             height: 100%;
         }
@@ -32,38 +31,9 @@
             color: white; */
         }
 
-        /* 아코디언 버튼에 경계선 제거 */
-        .accordion-button {
-            border: none !important;
-            box-shadow: none !important;
-            /* background-color: rgb(17, 18, 90);
-            color: white; */
-        }
-
-        /* .accordion-button.collapsed::after,
-        .accordion-button:not(.collapsed)::after {
-            filter: brightness(0) invert(1);
-            흰색 아이콘
-        } */
-
-        .accordion-item,
-        .accordion-collapse,
-        .accordion-body,
-        .accordion {
-            border: none !important;
-            box-shadow: none !important;
-            outline: none !important;
-        }
-
-        /* 아코디언 선택 시 색상빼기 */
-        .accordion-button:not(.collapsed) {
-            background-color: #ffffff !important;
-            color: inherit; /* 글자색 유지 */
-        }
-
         /* 해당 페이지 들어가면 글자 강조 */
         .active-menu {
-            color: #0d6efd !important;
+            color: #D7E3FF !important;
             font-weight: bold;
         }
 
@@ -100,7 +70,7 @@
         /* 길이조절 */
         .sideNavi{
             width: 16em;
-            height: 100vh;
+            /* height: 100vh; */
         }
 
         .content{
@@ -112,7 +82,6 @@
         .wrapper {
             min-width: 1440px;
             margin: 0 auto;
-            padding-top: 5em;
         }
 
         .row {
@@ -124,12 +93,18 @@
             padding-right: 0;
             padding-left: 0;
         }
-        .top-nav-fixed {
-            position: fixed;
-            top: 0;
-            z-index: 1030;
-            width: 1440px;
+
+        /* topbar 밑줄 */
+        #borderBottom{
+            width: 100vw !important; 
+            left: 0 !important;
         }
+
+        /* 이 페이지에서만 적용 */
+        .state-finished { background-color: gray; color: white; border-radius: 5px; padding: 0.3rem; size: 0.8rem;}
+        .state-upcoming { background-color: rgb(255, 123, 0); color: white; border-radius: 5px; padding: 0.3rem; size: 0.8rem;}
+        .state-ongoing { background-color: green; color: white; border-radius: 5px; padding: 0.3rem; size: 0.8rem;}
+        .state-waiting { background-color: rgb(255, 255, 255); color: #1A3A87; border-radius: 5px; padding: 0.3rem; size: 0.8rem; border: #1A3A87 1px solid;}
 
     </style>
 
@@ -196,30 +171,33 @@
 </head>
 
 <body class="min-vh-100 d-flex flex-column" id="top">
-<div class="container-fluid flex-grow-1 p-0">
+<main class="flex-grow-1 wrapper">
+    <div class="container-fluid flex-grow-1 p-0">
+        <!-- 상단 네비게이션 -->
 
-    <main class="flex-grow-1 wrapper">
-        <!-- 상단바 -->
-        <div class="row gx-0">
-            <div class="col-12 p-0 top-nav-fixed" style="position: fixed; background-color: white;">
-                <div th:replace="~{common/professorTopbar::professorTopbar}"></div>
-            </div>
-        </div>
-        <!-- 본문 영역 + 사이드바 -->
-        <div class="row gx-0" style="min-height: 100%;">
+        <div th:replace="~{internship/common/professorTopbar::professorTopbar}"></div>
+        <div id="borderBottom" style="position: fixed; top: 10vh; width: 100vw; border-bottom: 1px solid #e0e0e0; z-index: 999;"></div>
 
+        <div class="row" style="width: 1440px;">
             <!-- 사이드바 -->
-            <div class="col-2 p-0 d-flex flex-column sideNavi" style="overflow-y: auto; position: sticky; top: 61.59px;">
+            <div class="col-2  p-0 d-flex flex-column sideNavi" style="position: sticky; top: 10vh; background-color: #1A3A87;">
                 <div th:replace="~{internship/common/profSideNavi(page='internshipManagement')}"></div>
             </div>
             <!-- 본문 -->
-            <div class="col content m-3">
+            <div class="col content m-4">
                 <div class="row">
                     <div class="col">
                         <div class="row">
                             <div class="col mb-4">
-                                <span style="font-size: xx-large;">현장실습관리</span>
-                                <hr>
+                                <span style="font-size: xx-large; color: #1A3A87;" class="fw-bold">현장실습관리</span>
+                                <!-- <hr> -->
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col">
+                                <p class="m-0">지도교수로 배정된 현장실습 목록을 확인할 수 있습니다.</p>
+                                <p class="m-0">실습별 제목, 기간, 기관명 등의 정보를 확인할 수 있으며, 선발이 완료된 학생을 조회할 수 있습니다.</p>
+                                <p>각 실습의 진행 상태와 학생 신청 현황도 함께 확인 가능합니다.</p>
                             </div>
                         </div>
                         <div class="row">
@@ -247,10 +225,19 @@
                                         </td>
                                         <td th:text="${recruit.get('internshipExRelationDto').exRelationName}"></td>
                                         <td th:text="${recruit.get('ispRecruitDto').state}"></td>
-                                        <td th:text="${recruit.get('ispRecruitDto').progress}"></td>
+                                        <td>
+                                            <span th:text="${recruit.get('ispRecruitDto').progress}"
+                                                th:classappend="
+                                                    ${recruit.get('ispRecruitDto').progress} == '실습종료' ? 'state-finished' :
+                                                    (${recruit.get('ispRecruitDto').progress} == '실습예정' ? 'state-upcoming' :
+                                                    (${recruit.get('ispRecruitDto').progress} == '진행중' ? 'state-ongoing' :
+                                                    (${recruit.get('ispRecruitDto').progress} == '승인대기'? 'state-waiting' :
+                                                     '')))">
+                                            </span>
+                                        </td>
                                         <td>
                                             <a href="#">
-                                                <button class="btn btn-primary btn-sm"
+                                                <button class="btn btn-primary btn-sm" style="border-radius: 0;"
                                                         th:onclick="'checkStudentList(' + ${recruit.get('ispRecruitDto').id} + ')'">확인</button>
                                             </a>
                                         </td>
@@ -262,12 +249,15 @@
                     </div>
                 </div>
             </div>
-
         </div>
-
-    </main>
-</div>
-
+    </div>
+    <!-- 푸터 -->
+    <div class="row gx-0">
+        <div class="col-12" style="z-index: 990;">
+            <div id="footer" th:replace="~{common/studentFooter::studentFooter}"></div>
+        </div>
+    </div>
+</main>
 <!-- 오프캔버스 -->
 <div class="offcanvas offcanvas-end" style="width: 30%;" tabindex="-1" id="studentListCanvas" aria-labelledby="studentListLabel">
     <div class="offcanvas-header">

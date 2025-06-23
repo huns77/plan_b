@@ -16,6 +16,8 @@ public class JobCareerResumeDto {
     private String email;
     private String address;
     private String gender;
+    private String imageLink;
+    private String originalImagename;
     private String motivation;
     private String personality;
     private String skill;
@@ -25,7 +27,8 @@ public class JobCareerResumeDto {
     private String workExperience;
     private String careerPlan;
     private String etcComments;
-    private String link;
+    private String fileLink;
+    private String originalFilename;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 

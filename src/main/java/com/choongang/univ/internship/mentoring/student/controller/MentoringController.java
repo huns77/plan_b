@@ -36,13 +36,13 @@ public class MentoringController {
         StudentDto sessionStudentDto = (StudentDto) session.getAttribute("studentLoginInfo");
 
         if (sessionStudentDto == null) {
-            return "portal/auth/login/studentLoginPage";  // 로그인 안 되어 있으면 로그인 페이지로
+            return "redirect:/portal/studentLoginPage?redirectUrl=/internship/mentoring/student/findMentorListPage";  // 로그인 안 되어 있으면 로그인 페이지로
         }
 
         InternshipMentoringInfoDto infoDto = mentoringService.findMentoringInfoByStudentId(sessionStudentDto.getId());
 
         if (infoDto == null) {
-            return "redirect:/internship/mentoring/student/writeMentoringInfoPage"; // 추가정보 없으면 작성 페이지로
+            return "redirect:/internship/mentoring/student/writeMentoringInfoPage?redirectUrl=/internship/mentoring/findMentorListPage"; // 추가정보 없으면 작성 페이지로
         }
 
         List<Map<String,Object>> dataList = mentoringService.getMentorArticleList(session);
@@ -213,8 +213,9 @@ public class MentoringController {
         StudentDto sessionStudentDto = (StudentDto)session.getAttribute("studentLoginInfo");
         
             if (sessionStudentDto == null) {
-                return "portal/auth/login/studentLoginPage"; 
+                return "redirect:/portal/studentLoginPage?redirectUrl=/internship/mentoring/student/myMentoringPage";  // 로그인 안 되어 있으면 로그인 페이지로
             }
+
         model.addAttribute("studentInfo", sessionStudentDto);
 
         InternshipMentoringInfoDto aaa = mentoringService.getMentoringInfoByStudentId(sessionStudentDto.getId());

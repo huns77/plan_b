@@ -10,7 +10,6 @@
     <title>internshipExRelationPage</title>
 
     <style>
-
         html, body {
             height: 100%;
         }
@@ -32,38 +31,9 @@
             color: white; */
         }
 
-        /* 아코디언 버튼에 경계선 제거 */
-        .accordion-button {
-            border: none !important;
-            box-shadow: none !important;
-            /* background-color: rgb(17, 18, 90);
-            color: white; */
-        }
-
-        /* .accordion-button.collapsed::after,
-        .accordion-button:not(.collapsed)::after {
-            filter: brightness(0) invert(1); 
-            흰색 아이콘
-        } */
-
-        .accordion-item,
-        .accordion-collapse,
-        .accordion-body,
-        .accordion {
-            border: none !important;
-            box-shadow: none !important;
-            outline: none !important;
-        }
-
-        /* 아코디언 선택 시 색상빼기 */
-        .accordion-button:not(.collapsed) {
-            background-color: #ffffff !important;
-            color: inherit; /* 글자색 유지 */
-        }
-
         /* 해당 페이지 들어가면 글자 강조 */
         .active-menu {
-            color: #0d6efd !important;
+            color: #f0f8ff !important;
             font-weight: bold;
         }
 
@@ -100,7 +70,7 @@
         /* 길이조절 */
         .sideNavi{
             width: 16em;
-            height: 100vh;
+            /* height: 100vh; */
         }
 
         .content{
@@ -112,7 +82,6 @@
         .wrapper {
             min-width: 1440px;
             margin: 0 auto;
-            padding-top: 61.59px;
         }
 
         .row {
@@ -124,15 +93,10 @@
             padding-right: 0;
             padding-left: 0;
         }
-        .top-nav-fixed {
-            position: fixed;
-            top: 0;
-            z-index: 1030;
-        }
 
-        /* 핵심 hover 조건 유지 */
-        .nav-wrapper:hover .bottom-menu {
-            max-height: 300px;
+        #borderBottom{
+            width: 100vw !important; 
+            left: 0 !important;
         }
         .addButtons:hover {
             background-color: rgb(235, 88, 88);
@@ -145,26 +109,21 @@
 
 </head>
 <body class="min-vh-100 d-flex flex-column" id="top">
-
-    <div class="container-fluid  flex-grow-1 p-0">
-        <!-- 컨테이너 시작 -->
+<main class="flex-grow-1 wrapper">
+    <div class="container-fluid flex-grow-1 p-0">
         <!-- 상단 네비게이션 -->
-        <main class="flex-grow-1 wrapper">
-            <!-- 상단 네비게이션 -->
+
+        <div th:replace="~{internship/common/exRelationTopNavi::exRelationTopNavi}"></div>
+        <div id="borderBottom" style="position: fixed; top: 10vh; width: 100vw; border-bottom: 1px solid #e0e0e0; z-index: 999;"></div>
+
             <div class="row" style="width: 1440px;">
-                <div class="col-12 p-0 top-nav-fixed" style="position: fixed;">
-                    <div th:replace="~{internship/common/exRelationTopNavi::exRelationTopNavi}"></div>
-                </div>
-            </div>
-            <div class="row gx-0" style="min-height: 100%; width: 1440px;">
                 <!-- 사이드바 -->
-                <div class="col-2 p-0 d-flex flex-column sideNavi" style="overflow-y: auto; position: sticky; top: 61.59px;">
-                    <div th:replace="~{internship/common/exRelationSideNavi(page='seminarList')}"></div>
+                <div class="col-2  p-0 d-flex flex-column sideNavi" style="position: sticky; top: 10vh; background-color: #002453;">
+                    <div th:replace="~{internship/common/exRelationSideNavi2(page='seminarList')}"></div>
                 </div>
-                <div class="col content m-4 mt-5">
-                    <!-- 본문시작 여기서부터 써주세용(row부터 잡기) -->
-                    <!-- 제목 영역 -->
-                    <div class="row align-items-center mb-3">
+                <div class="col content m-4">
+                <!-- 본문시작 여기서부터 써주세용(row부터 잡기) -->
+<div class="row align-items-center mb-3 mt-4">
                         <div class="col mb-2">
                             <h2 class="fw-bold mb-2"><i class="bi bi-journal-plus me-2"></i>세미나 목록 및 등록</h2>
                             <p class="text-muted mt-1 mb-4 fs-6">
@@ -172,11 +131,11 @@
                             </p>
                         </div>
                         <div class="col-auto p-0">
-                            <a href="/internship/seminar/exrelation/seminarRegister"
+                            <button onclick="addSeminar()"
                             class="btn fw-bold"
                             style="border-radius: 4px; background-color: #002453; color: white;">
                                 <i class="bi bi-plus-circle me-1"></i>  세미나 등록
-                            </a>
+                            </button>
                         </div>
                     </div>
 
@@ -233,9 +192,10 @@
                     </div>
                 </div>
             </div>
-        </main>
-        <!-- 컨테이너 끝 -->
     </div>
+    <!-- 컨테이너 끝 -->
+</main>
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js"></script>
 
 <!-- 세미나 상세 모달 -->
 <div class="modal fade" id="seminarDetailModal" tabindex="-1" aria-hidden="true">
@@ -248,18 +208,19 @@
             <div class="modal-body">
                 <div class="row g-4">
                     <!-- 왼쪽: 포스터 이미지 -->
-                    <div class="col-md-4 text-center">
+                    <div class="col-md-4 d-flex justify-content-center align-items-center px-5" style="height: 300px;">
                         <img id="modalImage" src="/internship/manage/images/defaultImg.png"
-                            class="img-fluid rounded shadow-sm border" alt="세미나 포스터"
+                            class="img-fluid rounded shadow-sm border"
+                            alt="세미나 포스터"
                             style="max-height: 300px; object-fit: cover;">
                     </div>
 
                     <!-- 오른쪽: 세부 정보 -->
-                    <div class="col-md-8">
-                        <p><h5 class="text-primary">제목</h5> <span id="modalTitle" class="fw-bold"></span></p>
-                        <p><h5 class="text-primary">모집 기간</h5> <span id="modalRecruitPeriod" class="fw-bold"></span></p>
-                        <p><h5 class="text-primary">진행 일정</h5> <span id="modalSchedule" class="fw-bold"></span></p>
-                        <p><h5 class="text-primary">담당자</h5> <span id="modalManager" class="fw-bold"></span></p>
+                    <div class="col-md-8 ">
+                        <p><h5 class="text-primary">세미나명</h5><i class="bi bi-easel me-2"></i> <span id="modalTitle" class="fw-bold"></span></p>
+                        <p><h5 class="text-primary">신청 기간</h5><i class="bi bi-calendar-check me-2"></i> <span id="modalRecruitPeriod" class="fw-bold"></span></p>
+                        <p><h5 class="text-primary">진행 일정</h5> <i class="bi bi-clock me-2"></i><span id="modalSchedule" class="fw-bold"></span></p>
+                        <p><h5 class="text-primary">담당자</h5><i class="bi bi-person-lines-fill me-2"></i> <span id="modalManager" class="fw-bold"></span></p>
                     </div>
                 </div>
                 <hr class="my-3">
@@ -271,14 +232,30 @@
         </div>
     </div>
 </div>
+<div class="modal fade" id="deleteModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">삭제요청</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <p style="color: red;">정말로 삭제요청 하시겠습니까?</p>
+        <p> 삭제 사유 </p>
+        <textarea class="w-100" id="deleteMemo" style="height: 100px;" placeholder="삭제 사유를 적어주세요."></textarea>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-danger" id="deletechecking">삭제요청</button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">취소</button>
+      </div>
+    </div>
+  </div>
+</div>
 
-
-
-    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
         integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
         crossorigin="anonymous"></script>
-    <script>
+            <script>
         function formatSeminarDateTime(startDateStr, endDateStr) {
             if (!startDateStr || !endDateStr) return "";
 
@@ -293,6 +270,7 @@
 
             return `${month}/${day} (${weekday}) ${startTime} ~ ${endTime}`;
         }
+        
         function loadSeminarList() {
             fetch("/api/seminarExRelation/seminarList")
             .then(res => res.json())
@@ -301,8 +279,9 @@
                 tbody.innerHTML = ""; // 기존 데이터 지우기
 
                 data.forEach(seminar => {
+                    let buttons = "";
                     const tr = document.createElement("tr");
-                    console.log(seminar.applicationCount);
+                    console.log(seminar);
                     // 세미나 일정 문자열 포맷
                     const formattedDateTime = formatSeminarDateTime(seminar.startDate, seminar.endDate);
                     let statusClass = "text-secondary"; // 기본
@@ -316,8 +295,8 @@
                         case "승인거절":
                             statusClass = "text-danger";
                             break;
-                        case "삭제":
-                            statusClass = "text-secondary";
+                        case "삭제요청":
+                            statusClass = "text-danger";
                             break;
                         case "세미나 진행중":
                             statusClass = "text-info text-dark";
@@ -325,6 +304,15 @@
                         case "종료된 세미나":
                             statusClass = "text-secondary";
                             break;
+                    }
+                    if(!seminar.deleteStatus || seminar.deleteStatus === "반려"){
+                        buttons = `
+                            <button class="btn btn-sm btn-outline-warning"style="min-width:75px; " onclick="updateSeminarInfo(${seminar.id})">수정</button>
+                            <button class="btn btn-sm btn-outline-danger"style="min-width:75px" onclick="deleteSeminarIfo(${seminar.id})">삭제요청</button>
+                            `;
+                    }
+                    else if(seminar.deleteStatus === "삭제대기"){
+                        buttons = `<button class="btn btn-sm btn-outline-secondary"style="min-width:155px" onclick="cancelDelete(${seminar.id})">삭제요청취소</button>`;
                     }
                     tr.innerHTML = `
                         <td style="cursor: pointer;max-width: 200px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"
@@ -335,17 +323,67 @@
                         <td>${seminar.roomName ?? '미정'}</td>
                         <td>${seminar.applicationCount ?? 0} / ${seminar.capacity}</td>
                         <td class="fw-bolder" ><span style="min-width:100px; height: 25px;  text-align: center; line-height: 15px;" class="${statusClass}">${seminar.status}</span></td>
-                        <td >
-                            <button class="btn btn-sm btn-outline-warning"style="min-width:75px" onclick="updateSeminarInfo(${seminar.id})">수정</button>
-                            <button class="btn btn-sm btn-outline-danger"style="min-width:75px" >삭제요청</button>
-                        </td>
+                        <td>${buttons}</td>
                     `;
                     tbody.appendChild(tr);
                 });
             });
         }
+        function cancelDelete(id){
+            fetch(`/api/seminarExRelation/cancelDelete?seminarId=${id}`)
+                .then(res => res.json())
+                .then(json => {
+                    if(json.result === 'fail'){
+                        alert("잘못된 입력 값");
+                    }
+                    if(json.result === 'success'){
+                        alert("삭제요청이 취소 되었습니다.");
+                        location.reload();
+                    }
+                })
+        }
+        function addSeminar(){
+            fetch("/api/seminarExRelation/goToSeminarRegisterPage")
+                .then(res => res.json())
+                .then(json => {
+                    console.log(json);
+                    if(json.result === 'notAgency'){
+                        alert("기관정보 입력이 필요합니다! 기관정보 입력페이지로이동합니다.");
+                        location.href="/internship/isp/exrelation/registerInfoPage";
+                    }
+                    if(json.result === 'success'){
+                        location.href="/internship/seminar/exrelation/seminarRegister";
+                    }
+                })
+        }
+        function deleteSeminarIfo(id){
+            console.log(id);
+            const deleteModal = new bootstrap.Modal(document.getElementById("deleteModal"));
+            deleteModal.show();
+
+            document.getElementById("deletechecking").addEventListener("click", ()=>{
+                const deleteMemo = document.getElementById("deleteMemo").value;
+                console.log(deleteMemo);
+                fetch("/api/seminarExRelation/deleteCheckProcess", {
+                    method :'POST',
+                    headers : {"Content-Type" : "application/json"},
+                    body :JSON.stringify({memo : deleteMemo, seminarId : id})
+                })
+                .then(res => res.json())
+                .then(json => {
+                    if(json.result === 'fail'){
+                        alert("모든 정보를 입력해주세요.");
+                    }
+                    if(json.result === 'success'){
+                        alert("삭제요청되었습니다.");
+                        deleteModal.hide();
+                        loadSeminarList();
+                    }
+                })
+            })
+        }
         function updateSeminarInfo(id){
-            sessionStorage.setItem("seminarId", id);
+            sessionStorage.setItem("seminarId",id);
             location.href="/internship/seminar/exrelation/seminarUpdate";
         }
         function openSeminarDetailModal(id){
@@ -364,7 +402,7 @@
                     document.getElementById("modalRecruitPeriod").textContent =
                     `${formatDate(seminar.recruitStartDate)} ~ ${formatDate(seminar.recruitEndDate)}`;
                     document.getElementById("modalSchedule").textContent =
-                    `${formatDate(seminar.startDate)} ~ ${formatDate(seminar.endDate)}`;
+                    `${formatDates(seminar.startDate,seminar.endDate)}`;
                     document.getElementById("modalManager").textContent =
                     `${seminar.managerName || "-"} / ${seminar.managerEmail || "-"}`;
                     document.getElementById("modalImage").src = seminar.image || "/internship/manage/images/defaultImg.png";
@@ -376,9 +414,26 @@
             const date = new Date(str);
             return `${date.getFullYear()}-${(date.getMonth() + 1).toString().padStart(2, "0")}-${date.getDate().toString().padStart(2, "0")}`;
         }
+        function formatDates(startDateStr, endDateStr) {
+            if (!startDateStr || !endDateStr) return "";
+
+            const start = new Date(startDateStr);
+            const weekdays = ["일", "월", "화", "수", "목", "금", "토"];
+            const weekday = weekdays[start.getDay()];
+
+            const year = start.getFullYear();
+            const month = String(start.getMonth() + 1).padStart(2, '0');
+            const day = String(start.getDate()).padStart(2, '0');
+
+            const startTime = startDateStr.split("T")[1]?.slice(0, 5);
+            const endTime = endDateStr.split("T")[1]?.slice(0, 5);
+
+            return `${year}년 ${month}/${day} (${weekday}) ${startTime} ~ ${endTime}`;
+        }
         document.addEventListener("DOMContentLoaded", () => {
             loadSeminarList();
         })
     </script>
 </body>
 </html>
+

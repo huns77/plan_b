@@ -124,6 +124,57 @@
         padding-left: 0;
         }
 
+        /* 이 페이지만 적용 */
+        .pagination .page-link {
+            border: none;
+            margin: 0 6px;
+            padding: 6px 12px;
+            font-size: 1rem;
+            color: #212529;
+            background-color: transparent;
+            transition: all 0.2s ease-in-out;
+            text-decoration: none;
+            outline: none;
+            box-shadow: none;
+        }
+
+        .pagination .page-link:hover {
+            background-color: #f1f3f5;
+            color: #212529;
+            text-decoration: underline;
+        }
+
+        .pagination .page-item.active .page-link {
+            font-weight: bold;
+            /* font-size: 1.15rem; */
+            color: #212529;
+            text-decoration: underline;
+            border: none;
+            background-color: transparent;
+        }
+
+        .pagination .page-item.disabled .page-link {
+            color: #ced4da;
+            pointer-events: none;
+            background-color: transparent;
+        }
+
+        .pagination .page-link:focus,
+        .pagination .page-link:active {
+            color: #212529 !important; /* 클릭 시에도 검정색 유지 */
+            background-color: #e9ecef; /* 클릭 배경 (선택) */
+            outline: none !important;
+            box-shadow: none !important;
+            text-decoration: underline;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            box-shadow: none;
+            text-shadow: none;
+        }
+
+
         
     </style>
 
@@ -270,7 +321,7 @@
                     <!-- 본문 내용 -->
                     <!-- 제목 -->
                     <div class="col mx-4">
-                        <div class="row mb-4">
+                        <div class="row mb-5">
                             <!-- <div class="col mb-4">
                                 <span style="font-size: xx-large; font-weight: bold;">현장실습 신청</span>
                             </div> -->
@@ -317,12 +368,24 @@
 
 
 
-                        <!--  -->
-                        <div class="row">
-                            <div class="col ms-2">
-                                <h5 style="font-weight: bold;"><i class="bi bi-card-text"></i> 등록된 현장실습 모집 리스트</h5>
+                        <!-- 상단제목 -->
+                        <form th:action="@{/internship/isp/student/internshipApplication}" method="get" class="row my-4">
+                            <div class="col-auto align-items-end d-flex" style="padding-left: 0.6rem;">
+                                <span style="font-weight: bold; font-size: 1.5em;"><i class="bi bi-card-text"></i> 등록된 현장실습 모집 리스트</span>
                             </div>
-                        </div>
+                            <!-- 검색 -->
+                            <div class="col d-flex ms-5 me-2" style="border: #0d6efd 2px solid; border-radius: 15rem;">
+                                <i class="bi bi-search ms-2" style="font-size: x-large; color: #0d6efd;"></i>
+                                <select name="searchOption" class="form-select" style="border: 0; width: 8rem;">
+                                    <option value="title" th:selected="${#strings.equals(param.searchOption, 'title')}">실습명</option>
+                                    <option value="description" th:selected="${#strings.equals(param.searchOption, 'description')}">내용</option>
+                                    <option value="exRelationName" th:selected="${#strings.equals(param.searchOption, 'exRelationName')}">기업명</option>
+                                </select>
+                                <input name="searchWord" type="text" style="border: none" placeholder="검색할 내용을 입력하세요" 
+                                class="w-100 me-3 form-control" th:value="${param.searchWord}">
+                            </div>
+
+                        </form>
 
 
                         <!-- 내용 -->
@@ -341,13 +404,26 @@
                                     </thead>
                                     <tbody>
                                         <tr th:each="info, iterStat : ${information}">
-                                            <td th:text="${information.size() - iterStat.index}"></td>
-                                            <td th:text="${info[ispRecruitDto].title}"></td>
-                                            <td th:text="${info[ispRecruitDto].startDate}"></td>
-                                            <td th:text="${info[exRelationDto].exRelationName}"></td>
+                                            <!-- <td th:text="${information.size() - iterStat.index}"></td> -->
+                                            <td th:text="${info[ispRecruitDto].id}"></td>
+                                            <td>
+                                                <a th:href="|/internship/isp/student/detailInternshipInfo?id=${info[ispRecruitDto].id}|" style="text-decoration: none;">
+                                                    <span th:text="${info[ispRecruitDto].title}"></span>
+                                                </a>
+                                            </td>
+                                            <td>
+                                                <a th:href="|/internship/isp/student/detailInternshipInfo?id=${info[ispRecruitDto].id}|" style="text-decoration: none;">
+                                                    <span th:text="${info[ispRecruitDto].startDate}"></span>
+                                                </a>
+                                            </td>
+                                            <td>
+                                                <a th:href="|/internship/isp/student/detailInternshipInfo?id=${info[ispRecruitDto].id}|" style="text-decoration: none;">
+                                                    <span th:text="${info[exRelationDto].exRelationName}"></span>
+                                                </a>
+                                            </td>
                                             <td>
                                                 <a th:href="|/internship/isp/student/detailInternshipInfo?id=${info[ispRecruitDto].id}|">
-                                                    <button class="btn btn-primary btn-sm" style="border-radius: 0;">상세보기</button>
+                                                    <button class="btn btn-outline-primary btn-sm" style="border-radius: 0; border: 0;">상세보기</button>
                                                 </a>
                                             </td>
                                             <td>
@@ -358,15 +434,35 @@
                                 </table>
                             </div>
                         </div>
+                        <div class="row">
+                            <div class="col mt-5">
+                                <nav aria-label="페이지 네비게이션">
+                                    <ul class="pagination justify-content-center my-4">
+                                        <li class="page-item">
+                                            <a class="page-link" th:href="|/internship/isp/student/internshipApplication?page=${startPage-1}|" tabindex="-1"
+                                            th:classappend="${startPage le 1} ? 'disabled'">
+                                                <i class="bi bi-chevron-double-left"></i>
+                                            </a>
+                                        </li>
+                                        <li class="page-item" th:each="i : ${#numbers.sequence(startPage, endPage)}"
+                                            th:classappend="${currentPage == i} ? 'active'">
+                                            <a class="page-link" th:href="|/internship/isp/student/internshipApplication?page=${i}${searchQuery}|"
+                                            th:text="${i}"></a>
+                                        </li>
+                                        <li class="page-item">
+                                            <a class="page-link" th:href="|/internship/isp/student/internshipApplication?page=${endPage+1}|"
+                                            th:classappend="${endPage ge lastPage} ? 'disabled'">
+                                                <i class="bi bi-chevron-double-right"></i>
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </nav>
+
+
+                            </div>
+                        </div>
                     </div>
-
-
                 </div>
-
-                <!-- 밑공간 여백 -->
-<!--                <div class="row">-->
-<!--                    <div class="col" style="margin-bottom: 10em;"></div>-->
-<!--                </div>-->
             </div>
         </div>
         <!-- 하단 올라가기 버튼 -->

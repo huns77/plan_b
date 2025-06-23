@@ -92,7 +92,7 @@ public class ExRelationController {
         }
 
         InternshipExRelationDto internshipExRelationDto = exRelationService.getMyExRelationInfo(exRelationDto.getId());
-        model.addAttribute("exRelationInfo", internshipExRelationDto);
+        model.addAttribute("internshipExRelationDto", internshipExRelationDto);
         model.addAttribute("exRelationLoginInfo", exRelationDto);
 
         return "internship/isp/exrelation/myInfoPage";
@@ -126,12 +126,8 @@ public class ExRelationController {
         @RequestParam("recruitId") int recruitId
         ){
 
-
         List<Map<String, Object>> recruitList = internshipService.getRecruitDtoAndStudentList(recruitId);
         model.addAttribute("recruitList", recruitList);
-
-
-
 
         return "internship/isp/exrelation/detailInternshipInfo";
     }

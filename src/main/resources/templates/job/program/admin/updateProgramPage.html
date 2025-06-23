@@ -72,6 +72,11 @@
         .font-2 {
             font-size: 2rem;
         }
+
+        img.img-fluid.rounded.border {
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            object-fit: cover;
+        }
     </style>
 </head>
 <body>
@@ -148,7 +153,7 @@
                                     </div>
                                     <div class="form-check">
                                         <input class="form-check-input" type="radio" name="categoryId" id="category6" value="6" th:checked="${programDto.categoryId == 6}">
-                                        <label class="form-check-label" for="category6">기타</label>
+                                        <label class="form-check-label" for="category6">창업</label>
                                     </div>
                                 </div>
                             </div>
@@ -201,21 +206,6 @@
                             </div>
                         </div>
                         
-                        <div class="row mt-6">
-                            <div class="col-12 fw-bold" style="font-size: 1.5rem; margin-top: 3rem;">
-                                <span>세부 강의 계획</span>
-                            </div>
-                        </div>
-                        
-                        <div id="sessionsContainer" class="mb-4">
-                        </div>
-                        
-                        <div class="row mb-4">
-                            <div class="col-12 d-flex justify-content-end gap-2">
-                                <button type="button" id="addSessionBtn" class="btn btn-secondary">회차 추가</button>
-                                <button type="button" id="removeSessionBtn" class="btn btn-outline-secondary">회차 삭제</button>
-                            </div>
-                        </div>
                         
                         <div class="row mt-6">
                             <div class="col-12 fw-bold" style="font-size: 1.5rem; margin-top: 3rem;">
@@ -335,42 +325,90 @@
                             </div>
                         </div>
 
-                        <!-- 세부 회차 출력용 -->
-                        <div th:each="session, iterStat : ${programDto.lecturePlans}">
-                            <div class="row g-2 mb-2">
-                                <div class="col-md-2">
-                                    <label class="form-label">회차</label>
-                                    <input type="text" class="form-control" name="lecturePlans[__${iterStat.index}__].order" th:value="${session.order}" />
-                                </div>
-                                <div class="col-md-5">
-                                    <label class="form-label">강의 제목</label>
-                                    <input type="text" class="form-control" name="lecturePlans[__${iterStat.index}__].title" th:value="${session.title}" />
-                                </div>
-                                <div class="col-md-5">
-                                    <label class="form-label">강의 날짜</label>
-                                    <input type="date" class="form-control" name="lecturePlans[__${iterStat.index}__].date" th:value="${session.date}" />
-                                </div>
-                            </div>
+                        
+                        <!-- 이미지 미리보기 및 업로드 섹션 -->
+                        <div class="row mt-5">
+                        <div class="col-12 fw-bold mb-3" style="font-size: 1.5rem;">
+                            <span>이미지 미리보기 및 업로드</span>
                         </div>
-                        
-                        <div class="row mt-6">
-                            <div class="col-12 fw-bold" style="font-size: 1.5rem; margin-top: 3rem;">
-                                <span>이미지 업로드</span>
-                            </div>
                         </div>
-                        
-                        <div class="row mb-4">
-                            <div class="col-md-6">
-                                <label class="form-label fw-bold">대표 이미지</label>
-                                <input type="file" class="form-control" name="thumbnail">
+
+                        <!-- 대표 이미지 -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">대표 이미지</label>
+                            <div id="thumbnailList" class="d-flex gap-3 flex-wrap border p-3 rounded align-items-center" style="min-height: 150px;">
+
+                                <!-- 등록된 이미지 없을 때 -->
+                                <div th:if="${programDto.thumbnailPath == null}" class="text-center w-100">
+                                    <div id="noThumbnailMsg" class="text-muted mb-2">등록된 이미지가 없습니다.</div>
+                                    <button type="button" class="btn btn-outline-primary" onclick="document.getElementById('thumbnailUploader').click();">
+                                        파일 추가하기
+                                    </button>
+                                </div>
+
+                                <!-- 등록된 이미지 있을 때 -->
+                                <div th:if="${programDto.thumbnailPath != null}" class="d-flex flex-column align-items-center">
+                                    <div class="position-relative mb-2" style="width: 140px;">
+                                        <img th:src="@{${programDto.thumbnailPath}}" class="rounded border"
+                                            style="width: 100%; height: 140px; object-fit: cover;">
+                                        <button type="button" class="btn-close delete-thumbnail-btn"
+                                                style="position: absolute; top: 5px; right: 5px; background-color: rgba(0,0,0,0.6); filter: invert(1);"></button>
+                                        <input type="hidden" name="existingThumbnailPath" th:value="${programDto.thumbnailPath}">
+                                    </div>
+                                </div>
                             </div>
-                            <div class="col-md-6">
-                                <label class="form-label fw-bold">상세 이미지</label>
-                                <input type="file" class="form-control" name="detailImageFiles" multiple>
-                            </div>
+
+                            <!-- ✅ 항상 보이는 버튼 -->
+                            <button type="button" class="btn btn-outline-primary btn-sm mt-2" onclick="document.getElementById('thumbnailUploader').click();">
+                                파일 변경하기
+                            </button>
+
+                            <input type="file" id="thumbnailUploader" name="thumbnail" class="d-none form-control mt-2" accept="image/*">
                         </div>
-                        
-                        
+
+
+
+                        <!-- ✅ 상세 이미지 -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">상세 이미지</label>
+                            <div id="detailImageList" class="d-flex gap-3 flex-wrap border p-3 rounded align-items-center justify-content-start" style="min-height: 150px;">
+
+                                <!-- 등록된 이미지 없을 때 -->
+                                <div th:if="${#lists.isEmpty(detailImageList)}" class="text-center w-100">
+                                    <div id="noDetailImageMsg" class="text-muted mb-2">등록된 이미지가 없습니다.</div>
+                                    <button type="button" class="btn btn-outline-primary" onclick="document.getElementById('detailImageUploader').click();">
+                                        파일 추가하기
+                                    </button>
+                                </div>
+
+                                <!-- 기존 상세 이미지 목록 -->
+                                <div th:each="img : ${detailImageList}" class="position-relative" style="width: 140px;">
+                                    <img th:src="@{${img.detailImagePath}}" class="img-fluid rounded border"
+                                        style="width: 100%; height: 140px; object-fit: cover;">
+                                    <button type="button" class="btn-close delete-detail-btn"
+                                            th:data-id="${img.detailImageId}"
+                                            style="position: absolute; top: 5px; right: 5px; background-color: rgba(0,0,0,0.6); filter: invert(1);"></button>
+                                    <input type="hidden" name="existingDetailImageIds" th:value="${img.detailImageId}">
+                                </div>
+                            </div>
+
+                            <!-- ✅ 항상 보이는 추가 버튼 (이미지가 하나라도 있을 때만 노출) -->
+                            <div th:if="${not #lists.isEmpty(detailImageList)}" class="mt-2">
+                                <button type="button" class="btn btn-outline-primary btn-sm" onclick="document.getElementById('detailImageUploader').click();">
+                                    파일 추가하기
+                                </button>
+                            </div>
+
+                            <input type="file" id="detailImageUploader" name="detailImageFiles" class="d-none form-control mt-2" accept="image/*" multiple>
+                        </div>
+
+
+
+                        <!-- 삭제된 이미지 id 저장용 -->
+                        <div id="deletedDetailImageContainer"></div>
+
+
+                                                
                         <div class="row mt-6">
                             <div class="col-12 fw-bold" style="font-size: 1.5rem; margin-top: 3rem;">
                                 <span>담당자 정보</span>
@@ -432,6 +470,151 @@
     integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
     crossorigin="anonymous">
     </script>
+
+    <!-- 삭제할 이미지 ID를 JS로 수집해서 form에 추가 -->
+    <script>
+        // 대표 이미지 미리보기
+        document.getElementById('thumbnailUploader').addEventListener('change', function (e) {
+        const file = e.target.files[0];
+        const list = document.getElementById('thumbnailList');
+        const msg = document.getElementById('noThumbnailMsg');
+        if (msg) msg.remove();
+        list.innerHTML = ''; // 기존 대표 이미지 제거
+
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function () {
+            const imgBox = document.createElement('div');
+            imgBox.className = 'position-relative';
+            imgBox.style.width = '140px';
+
+            const img = document.createElement('img');
+            img.src = reader.result;
+            img.className = 'img-fluid rounded border';
+            img.style = 'width: 100%; height: 140px; object-fit: cover;';
+
+            const closeBtn = document.createElement('button');
+            closeBtn.type = 'button';
+            closeBtn.className = 'btn-close';
+            closeBtn.style = 'position: absolute; top: 5px; right: 5px; background-color: rgba(0,0,0,0.6); filter: invert(1);';
+            closeBtn.onclick = () => imgBox.remove();
+
+            imgBox.appendChild(img);
+            imgBox.appendChild(closeBtn);
+            list.appendChild(imgBox);
+            };
+            reader.readAsDataURL(file);
+        }
+        });
+
+        // 상세 이미지 미리보기
+        document.getElementById('detailImageUploader').addEventListener('change', function (e) {
+        const files = e.target.files;
+        const list = document.getElementById('detailImageList');
+        const msg = document.getElementById('noDetailImageMsg');
+        if (msg) msg.remove();
+
+        Array.from(files).forEach(file => {
+            const reader = new FileReader();
+            reader.onload = function () {
+            const imgBox = document.createElement('div');
+            imgBox.className = 'position-relative';
+            imgBox.style.width = '140px';
+
+            const img = document.createElement('img');
+            img.src = reader.result;
+            img.className = 'img-fluid rounded border';
+            img.style = 'width: 100%; height: 140px; object-fit: cover;';
+
+            const closeBtn = document.createElement('button');
+            closeBtn.type = 'button';
+            closeBtn.className = 'btn-close';
+            closeBtn.style = 'position: absolute; top: 5px; right: 5px; background-color: rgba(0,0,0,0.6); filter: invert(1);';
+            closeBtn.onclick = () => imgBox.remove();
+
+            imgBox.appendChild(img);
+            imgBox.appendChild(closeBtn);
+            list.appendChild(imgBox);
+            };
+            reader.readAsDataURL(file);
+        });
+        });
+    </script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            // 기존 상세 이미지 삭제 버튼
+            document.querySelectorAll(".delete-detail-btn").forEach(function (btn) {
+                btn.addEventListener("click", function () {
+                    const imgId = this.getAttribute("data-id");
+
+                    // 삭제된 ID를 hidden input으로 저장
+                    const container = document.getElementById("deletedDetailImageContainer");
+                    const hidden = document.createElement("input");
+                    hidden.type = "hidden";
+                    hidden.name = "deletedDetailImageIds";
+                    hidden.value = imgId;
+                    container.appendChild(hidden);
+
+                    // 이미지 박스 제거
+                    this.closest(".position-relative").remove();
+
+                    // 이미지 없으면 안내문구 + 파일 추가 버튼 다시 표시
+                    const detailList = document.getElementById("detailImageList");
+                    const remainingImages = detailList.querySelectorAll(".position-relative");
+
+                    if (remainingImages.length === 0) {
+                    const emptyBlock = document.createElement("div");
+                    emptyBlock.className = "text-center w-100";
+
+                    const msg = document.createElement("div");
+                    msg.id = "noDetailImageMsg";
+                    msg.className = "text-muted mb-2";
+                    msg.textContent = "등록된 이미지가 없습니다.";
+
+                    const btn = document.createElement("button");
+                    btn.type = "button";
+                    btn.className = "btn btn-outline-primary";
+                    btn.textContent = "파일 추가하기";
+                    btn.onclick = () => document.getElementById("detailImageUploader").click();
+
+                    emptyBlock.appendChild(msg);
+                    emptyBlock.appendChild(btn);
+
+                    detailList.appendChild(emptyBlock);
+                    }
+                });
+            });
+
+            // 대표 이미지가 모두 삭제된 경우 처리
+            const thumbnailDeleteBtn = document.querySelector(".delete-thumbnail-btn");
+            if (thumbnailDeleteBtn) {
+            thumbnailDeleteBtn.addEventListener("click", function () {
+                const container = document.getElementById("thumbnailList");
+
+                const emptyBlock = document.createElement("div");
+                emptyBlock.className = "text-center w-100";
+
+                const msg = document.createElement("div");
+                msg.id = "noThumbnailMsg";
+                msg.className = "text-muted mb-2";
+                msg.textContent = "등록된 이미지가 없습니다.";
+
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "btn btn-outline-primary";
+                btn.textContent = "파일 추가하기";
+                btn.onclick = () => document.getElementById("thumbnailUploader").click();
+
+                emptyBlock.appendChild(msg);
+                emptyBlock.appendChild(btn);
+                container.innerHTML = '';
+                container.appendChild(emptyBlock);
+            });
+            }
+        });
+    </script>
+
 
     
 
@@ -520,7 +703,7 @@
     </script>
 
     <!-- ✅ 관리자 세션 체크 스니펫 -->
-    <script>
+    <!-- <script>
         window.addEventListener("DOMContentLoaded", () => {
             fetch("/api/portal/auth/adminSessionCheck")
                 .then(res => res.json())
@@ -535,7 +718,7 @@
                     console.error("세션 체크 중 오류:", err);
                 });
         });
-    </script>
+    </script> -->
 
 
 

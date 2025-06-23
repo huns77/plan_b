@@ -31,38 +31,9 @@
             color: white; */
         }
 
-        /* 아코디언 버튼에 경계선 제거 */
-        .accordion-button {
-            border: none !important;
-            box-shadow: none !important;
-            /* background-color: rgb(17, 18, 90);
-            color: white; */
-        }
-
-        /* .accordion-button.collapsed::after,
-        .accordion-button:not(.collapsed)::after {
-            filter: brightness(0) invert(1); 
-            흰색 아이콘
-        } */
-
-        .accordion-item,
-        .accordion-collapse,
-        .accordion-body,
-        .accordion {
-            border: none !important;
-            box-shadow: none !important;
-            outline: none !important;
-        }
-
-        /* 아코디언 선택 시 색상빼기 */
-        .accordion-button:not(.collapsed) {
-            background-color: #ffffff !important;
-            color: inherit; /* 글자색 유지 */
-        }
-
         /* 해당 페이지 들어가면 글자 강조 */
         .active-menu {
-            color: #0d6efd !important;
+            color: #f0f8ff !important;
             font-weight: bold;
         }
 
@@ -111,7 +82,6 @@
         .wrapper {
             min-width: 1440px;
             margin: 0 auto;
-            padding-top: 61.59px;
         }
 
         .row {
@@ -123,127 +93,129 @@
             padding-right: 0;
             padding-left: 0;
         }
-        .top-nav-fixed {
-            position: fixed;
-            top: 0;
-            z-index: 1030;
+        #borderBottom{
+            width: 100vw !important; 
+            left: 0 !important;
         }
 
     </style>
 
 </head>
 <body class="min-vh-100 d-flex flex-column" id="top">
-
+<main class="flex-grow-1 wrapper">
     <div class="container-fluid flex-grow-1 p-0">
-        <main class="flex-grow-1 wrapper">
-            <!-- 상단 네비게이션 -->
-            <div class="row" style="width: 1440px;">
-                <div class="col-12 p-0 top-nav-fixed" style="position: fixed;">
-                    <div th:replace="~{internship/common/exRelationTopNavi::exRelationTopNavi}"></div>
-                </div>
+        <!-- 상단 네비게이션 -->
+
+        <div th:replace="~{internship/common/exRelationTopNavi::exRelationTopNavi}"></div>
+        <div id="borderBottom" style="position: fixed; top: 10vh; width: 100vw; border-bottom: 1px solid #e0e0e0; z-index: 999;"></div>
+        <div class="row" style="width: 1440px;">
+            <!-- 사이드바 -->
+            <div class="col-2  p-0 d-flex flex-column sideNavi" style="position: sticky; top: 10vh; background-color: #002453;">
+                <div th:replace="~{internship/common/exRelationSideNavi2(page='internshipFeedback')}"></div>
             </div>
-
-            <div class="row gx-0" style="width: 1440px;">
-                <!-- 사이드바 -->
-                <div class="col-2 p-0 d-flex flex-column sideNavi" style="overflow-y: auto; position: sticky; top: 61.59px;">
-                    <div th:replace="~{internship/common/exRelationSideNavi(page='internshipFeedback')}"></div>
+            <!-- 본문 -->
+            <div class="col content m-4">
+                <!-- 제목 -->
+                <div class="row">
+                    <div class="col mb-4">
+                        <span style="font-size: xx-large; color: #002453; font-weight: bold;">만족도 결과</span>
+                        <!-- <hr> -->
+                    </div>
                 </div>
-                <!-- 본문 -->
-                <div class="col content m-4">
-                    <!-- 제목 -->
-                    <div class="row">
-                        <div class="col mb-4">
-                            <span style="font-size: xx-large;">만족도 결과</span>
-                            <hr>
+                <!-- 필터 -->
+                <div class="row mb-4">
+                    <div class="col-auto p-0">
+                        <span>실습종료년도</span>
+                    </div>
+                    <div class="col-3">
+                        <div class="mb-3">
+                            <select id="yearSelect" class="form-select" onchange="filterByYear()">
+                                <option value="">-- 연도 선택 --</option>
+                                <option value="2025">2025</option>
+                                <option value="2024">2024</option>
+                                <option value="2023">2023</option>
+                                <option value="2022">2022</option>
+                            </select>
                         </div>
                     </div>
-                    <!-- 필터 -->
-                    <div class="row mb-4">
-                        <div class="col-2 text-end">
-                            <span>실습종료년도</span>
-                        </div>
-                        <div class="col-3">
-                            <div class="mb-3">
-                                <select id="yearSelect" class="form-select" onchange="filterByYear()">
-                                    <option value="">-- 연도 선택 --</option>
-                                    <option value="2025">2025</option>
-                                    <option value="2024">2024</option>
-                                    <option value="2023">2023</option>
-                                    <option value="2022">2022</option>
-                                </select>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- 테이블 -->
-                    <div class="row">
-    <!--                    <div class="col-1"></div>-->
-                        <div class="col">
-                            <table class="table text-center">
-                                <thead class="text-center">
-                                    <tr>
-                                        <th width="5%">No.</th>
-                                        <th width="20%">실습명</th>
-                                        <th width="25%">실습기간</th>
-                                        <th>신청/모집</th>
-                                        <!-- <th width="10%">모집인원</th> -->
-                                        <th>지도교수명</th>
-                                        <!-- <th>비고</th> -->
-                                        <!-- <th>진행상황</th> -->
-                                        <th width="10%">점수 평균</th>
-                                        <th>정보확인</th>
-                                    </tr>
-                                </thead>
-                                <tbody class="text-center" th:each="recruit : ${recruitList}">
-                                    <tr class="my-2">
-                                        <td th:text="${recruit.ispRecruitDto.id}"></td>
-                                        <td th:text="${recruit.ispRecruitDto.title}"></td>
-                                        <td>
-                                            <span th:text="${recruit.ispRecruitDto.startDate}"></span>
-                                            <span> ~ </span>
-                                            <span th:text="${recruit.ispRecruitDto.endDate}"></span>
-                                        </td>
-                                        <td>
-                                            <span th:text="${recruit.internCount}"></span>
-                                            <span>/</span>
-                                            <span th:text="${recruit.ispRecruitDto.recruitCount}"></span>
-                                            <span>명</span>
-                                        </td>
-                                        <!-- <td th:text="${recruit.ispRecruitDto.recruitCount}"></td> -->
-                                        <td th:text="${recruit.ispRecruitDto.professorId != 0 ? recruit.professorDto.name : '미지정'}"></td>
-                                        <!-- <td th:text="${recruit.ispRecruitDto.state == '반려' ? recruit.ispRecruitDto.comment : '-'}"></td> -->
-                                        <!-- 차후에 조건 달아서 넘겨야함 까먹지뫄 -->
-                                        <!-- <td th:text="${recruit.ispRecruitDto.progress}"></td> -->
-                                        <td th:if="${recruit.evaluationCheck}">
-                                            <span th:text="${recruit.scoreAvg}"></span>
-                                            <span>명</span>
-                                        </td>
-                                        <td th:unless="${recruit.evaluationCheck}">
-                                            <span>-</span>
-                                        </td>
-                                        <td>
-                                            <a th:href="|/internship/isp/exrelation/detailInternshipInfo?recruitId=${recruit.ispRecruitDto.id}|" style="color: inherit; text-decoration: none;">
-                                                <button class="btn btn-primary btn-sm">
-                                                    상세보기
-                                                </button>
-                                            </a>
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-
                 </div>
+
+                <!-- 테이블 -->
+                <div class="row">
+<!--                    <div class="col-1"></div>-->
+                    <div class="col">
+                        <table class="table text-center">
+                            <thead class="text-center">
+                                <tr>
+                                    <th width="5%">No.</th>
+                                    <th width="20%">실습명</th>
+                                    <th width="25%">실습기간</th>
+                                    <th>신청/모집</th>
+                                    <!-- <th width="10%">모집인원</th> -->
+                                    <th>지도교수명</th>
+                                    <!-- <th>비고</th> -->
+                                    <!-- <th>진행상황</th> -->
+                                    <th width="10%">점수 평균</th>
+                                    <th>정보확인</th>
+                                </tr>
+                            </thead>
+                            <tbody class="text-center">
+                                <tr class="my-2" th:each="recruit : ${recruitList}">
+                                    <td th:text="${recruit.ispRecruitDto.id}"></td>
+                                    <td th:text="${recruit.ispRecruitDto.title}"></td>
+                                    <td>
+                                        <span th:text="${recruit.ispRecruitDto.startDate}"></span>
+                                        <span> ~ </span>
+                                        <span th:text="${recruit.ispRecruitDto.endDate}"></span>
+                                    </td>
+                                    <td>
+                                        <span th:text="${recruit.internCount}"></span>
+                                        <span>/</span>
+                                        <span th:text="${recruit.ispRecruitDto.recruitCount}"></span>
+                                        <span>명</span>
+                                    </td>
+                                    <!-- <td th:text="${recruit.ispRecruitDto.recruitCount}"></td> -->
+                                    <td th:text="${recruit.ispRecruitDto.professorId != 0 ? recruit.professorDto.name : '미지정'}"></td>
+                                    <!-- <td th:text="${recruit.ispRecruitDto.state == '반려' ? recruit.ispRecruitDto.comment : '-'}"></td> -->
+                                    <!-- 차후에 조건 달아서 넘겨야함 까먹지뫄 -->
+                                    <!-- <td th:text="${recruit.ispRecruitDto.progress}"></td> -->
+                                    <td th:if="${recruit.evaluationCheck}">
+                                        <span th:text="${recruit.scoreAvg}"></span>
+                                        <span>명</span>
+                                    </td>
+                                    <td th:unless="${recruit.evaluationCheck}">
+                                        <span>-</span>
+                                    </td>
+                                    <td>
+                                        <a th:href="|/internship/isp/exrelation/detailInternshipInfo?recruitId=${recruit.ispRecruitDto.id}|" style="color: inherit; text-decoration: none;">
+                                            <button class="btn btn-sm" style="border-radius: 0; background-color: #002453; color: white;">
+                                                상세보기
+                                            </button>
+                                        </a>
+                                    </td>
+                                </tr>
+                                <tr th:if="${recruitList.size() == 0}">
+                                    <td colspan="7" class="text-center text-muted">
+                                        <span>등록된 현장실습이 존재하지 않습니다.</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
             </div>
-        </main>
-
-
-
-
-
-        <!-- 컨테이너 끝 -->
+        </div>
     </div>
+
+    <!-- 푸터 -->
+    <div class="row gx-0">
+        <div class="col-12" style="z-index: 990;">
+            <div id="footer" th:replace="~{common/studentFooter::studentFooter}"></div>
+        </div>
+    </div>
+</main>
+
     <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js"></script>
 
 

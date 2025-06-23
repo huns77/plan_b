@@ -16,6 +16,7 @@ import com.choongang.univ.job.reserve.dto.JobBuildingDto;
 import com.choongang.univ.job.reserve.dto.JobCollegeDto;
 import com.choongang.univ.job.reserve.dto.JobLectureReserveDto;
 import com.choongang.univ.job.reserve.dto.JobRoomDto;
+import com.choongang.univ.job.reserve.dto.JobRoomFullDto;
 import com.choongang.univ.job.reserve.dto.JobRoomImageDto;
 import com.choongang.univ.job.reserve.mapper.JobResereveAdminSqlMapper;
 
@@ -107,15 +108,19 @@ public class JobReserveAdminServiceImpl {
         }
 
         @Transactional
-        public void deleteRoomWithCascade(int roomId) {
+        public int deleteRoomWithCascade(int roomId) {
             int updated = jobResereveAdminSqlMapper.softDeleteRoom(roomId);
             if (updated == 0) {
                 throw new RuntimeException("❌ 강의실이 존재하지 않거나 이미 삭제됨");
             }
-
-            int canceled = jobResereveAdminSqlMapper.cancelReservationsByRoomId(roomId);
-            System.out.println("✅ 취소된 예약 수: " + canceled);
+        
+            return jobResereveAdminSqlMapper.cancelReservationsByRoomId(roomId);
         }        
+
+        // 강의실 리스트 (모든정보)
+        public List<JobRoomFullDto> getRoomFullDtoList(){
+            return jobResereveAdminSqlMapper.getRoomFullList();
+        }
 
         /*  예약 관련  */
         
@@ -124,10 +129,15 @@ public class JobReserveAdminServiceImpl {
             return jobResereveAdminSqlMapper.selectAllReservation();
         }
 
-        // 예약 취소
+        // 예약 취소 요청 - 강의실예약번호
         public void cancelReservationService(int id){
             jobResereveAdminSqlMapper.cancelReservation(id);
         }
 
+        // 예약 취소 확정 - 강의실 예약번호
+        public void cancelReservationGrantService(int id){
+            jobResereveAdminSqlMapper.cancelReservationGrant(id);
+        }
+        
 
 }
