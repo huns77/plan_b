@@ -31,7 +31,7 @@ public interface ResidenceFacilityMapper {
 
     public void createSpace(ResidenceSpaceDto space);
 
-    public List<ResidenceSpaceDto> findAllspaces();
+    public List<ResidenceSpaceDto> findAllSpaces();
 
     public ResidenceSpaceDto findSpaceById(int id);
 
