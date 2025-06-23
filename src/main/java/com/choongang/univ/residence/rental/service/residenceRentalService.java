@@ -18,6 +18,7 @@ import com.choongang.univ.residence.main.dto.ResidenceRoomDto;
 import com.choongang.univ.residence.main.dto.ResidenceStudentDto;
 import com.choongang.univ.residence.rental.dto.rentalApplyDTO;
 import com.choongang.univ.residence.rental.dto.residenceDamagedItemDTO;
+import com.choongang.univ.residence.rental.dto.residenceLostItemDTO;
 import com.choongang.univ.residence.rental.dto.residenceRentalItemCategoryDTO;
 import com.choongang.univ.residence.rental.dto.residenceRentalItemDTO;
 import com.choongang.univ.residence.rental.dto.residenceRentalItemDetailedCategoryDTO;
@@ -368,6 +369,15 @@ public class residenceRentalService {
             newResult.add(map);
         }
         return newResult;
+    }
+
+    // 수리 내역
+    public residenceDamagedItemDTO getLastRepairAtByApplyId(int id){
+        return residenceRentalMapper.findLastRepairAtByApplyId(id);
+    }
+    // 분실 내역
+    public residenceLostItemDTO getLastLostAtByRentalId(int id){
+        return residenceRentalMapper.findLastLostAtByRentalId(id);
     }
 
     public void deleteItem(int id){
