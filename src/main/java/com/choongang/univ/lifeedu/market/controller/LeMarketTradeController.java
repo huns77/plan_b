@@ -36,12 +36,15 @@ public class LeMarketTradeController {
     public String tradeMainPage(HttpSession session, Model model) {
        
         List<Map<String, Object>> articleList = articleService.getArticleList();
-        
+        model.addAttribute("articleList", articleList);
+
+
         ExRelationDto exRelationDto = (ExRelationDto)session.getAttribute("exRelationLoginInfo");
         LeStudentDto leStudentDto = (LeStudentDto) session.getAttribute("leStudentLoginInfo");
 
-        model.addAttribute("articleList", articleList);
-        model.addAttribute("leStudentDto", leStudentDto);
+        if(leStudentDto!=null){
+            model.addAttribute("sessionLeStudentDto", leStudentDto);
+        }
 
         return "lifeedu/market/tradeMainPage";
     }
@@ -54,7 +57,9 @@ public class LeMarketTradeController {
         model.addAttribute("articleData", articleData);
 
         LeStudentDto sessionLeStudentDto = (LeStudentDto)session.getAttribute("leStudentLoginInfo");
-        model.addAttribute("sessionLeStudentDto", sessionLeStudentDto);
+        if(sessionLeStudentDto != null){
+            model.addAttribute("sessionLeStudentDto", sessionLeStudentDto);
+        }
 
         return "lifeedu/market/readTradePage";
 
@@ -80,8 +85,11 @@ public class LeMarketTradeController {
 //        }catch(Exception e){
 //            e.printStackTrace();
 //        }
-        LeStudentDto sessionLeStudentDto = (LeStudentDto)session.getAttribute("leStudentLoginInfo");
-        params.setStudentId(sessionLeStudentDto.getId());
+        LeStudentDto leStudentDto = (LeStudentDto)session.getAttribute("leStudentLoginInfo");
+        if(leStudentDto!=null){
+            model.addAttribute("sessionLeStudentDto", leStudentDto);
+        }
+        params.setStudentId(leStudentDto.getId());
 
         leMarketTradeArticleService.createArticle(params);
 //        model.addAttribute("sessionLeStudentDto", sessionLeStudentDto);
