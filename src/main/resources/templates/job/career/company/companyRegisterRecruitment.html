@@ -64,6 +64,20 @@
     </style>
     <script src="//t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
     <script>
+
+
+
+
+
+
+        function showWarning(msg) {
+            const modalText = document.querySelector(".modalCheckWarningText");
+            modalText.innerText = msg;
+            bootstrap.Modal.getOrCreateInstance(document.querySelector('#checkWarningModal')).show();
+        }
+
+
+
         function renderMiddleworkCategoryOptions() {
             console.log("asedr");
             // 1차 산업군 값...
@@ -291,6 +305,87 @@
             fileDisplay.addEventListener("click", function () {
                 fileInput.click();  // 텍스트 인풋 클릭 시 파일 선택창 열기
             });
+
+            const form = document.querySelector("form");
+            form.onsubmit = function (e) {
+                e.preventDefault(); // 한 번만 호출
+
+                const title = form.querySelector("input[name='title']").value.trim();
+                const middleWorkCategoryId = form.querySelector("select[name='middleWorkCategoryId']").value.trim();
+                const applyDeadline = form.querySelector("input[name='applyDeadline']").value.trim();
+                const recruitCount = form.querySelector("input[name='recruitCount']").value.trim();
+                const regionMiddleCategoryId = form.querySelector("select[name='regionMiddleCategoryId']").value.trim();
+                const basicAddress = form.querySelector("input[name='basicAddress']").value.trim();
+                const employmentTypeId = form.querySelector("select[name='employmentTypeId']").value.trim();
+                const workStartTime = form.querySelector("input[name='workStartTime']").value.trim();
+                const workEndTime = form.querySelector("input[name='workEndTime']").value.trim();
+                const salaryType = form.querySelector("select[name='salaryType']").value.trim();
+                const imageLink = form.querySelector("input[name='imageLink']");
+                const file = imageLink && imageLink.files.length > 0 ? imageLink.files[0] : null; // 파일이 없을 경우 null 처리
+
+                // 파일 용량 검사
+                if (file && file.size > 20 * 1024 * 1024) {
+                    showWarning("첨부파일은 20MB 이내로 업로드해주세요.");
+                    return;
+                }
+
+                if (!title) {
+                    showWarning("공고 제목을 입력해 주세요");
+                    return;
+                }
+
+                if (!middleWorkCategoryId) {
+                    showWarning("직무 분류를 선택해 주세요");
+                    return;
+                }
+
+                if (!applyDeadline) {
+                    showWarning("접수 마감일을 선택해 주세요");
+                    return;
+                }
+
+                if (!recruitCount) {
+                    showWarning("모집 인원을 입력해 주세요.");
+                    return;
+                } else if (isNaN(recruitCount) || parseInt(recruitCount) <= 0) {
+                    // 숫자이며 0보다 큰지 추가 검증
+                    showWarning("모집 인원은 1 이상의 숫자로 입력해 주세요.");
+                    return;
+                }
+
+                if (!regionMiddleCategoryId) {
+                    showWarning("근무 지역을 선택해 주세요");
+                    return;
+                }
+
+                if (!basicAddress) {
+                    showWarning("주소를 입력해 주세요");
+                    return;
+                }
+
+                if (!employmentTypeId) {
+                    showWarning("고용형태를 선택해 주세요");
+                    return;
+                }
+
+                if (!workStartTime) {
+                    showWarning("근무 시작 시간을 선택해 주세요");
+                    return;
+                }
+
+                if (!workEndTime) {
+                    showWarning("근무 종료 시간을 선택해 주세요");
+                    return;
+                }
+
+                if (!salaryType) {
+                    showWarning("급여 형태를 선택해 주세요");
+                    return;
+                }
+
+                // 여기까지 다 통과하면 수동으로 전송
+                this.submit();
+            };
 
         });
 
