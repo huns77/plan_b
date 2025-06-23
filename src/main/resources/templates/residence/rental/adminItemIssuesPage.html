@@ -8,6 +8,40 @@
           integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
 
     <title>adminRentalMainPage</title>
+    <style>
+        th {
+            white-space: nowrap;
+        }
+        .text-truncate-cell {
+            display: inline-block;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 100%; /* 또는 px 단위로 제한 */
+        }
+        .text-truncate {
+            display: block;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        /*버튼 크기 맞추기*/
+        .my-btn {
+            width: 82.97px;  /* 원하는 고정 너비 */
+            height: 32px;
+            font-size: 0.85rem;
+            padding: 0;
+            border-radius: 0 !important;
+            white-space: nowrap;
+
+            /* 텍스트, 아이콘 중앙 정렬 */
+            display: flex !important;
+            justify-content: center !important;  /* 수평 중앙 */
+            align-items: center !important;      /* 수직 중앙 */
+            text-align: center;                   /* 텍스트 정렬 */
+            gap: 0.25rem !important;
+        }
+    </style>
     <script>
         let pendingApproveApplyId = null;
         document.addEventListener("DOMContentLoaded", () => {
@@ -52,7 +86,6 @@
                         clone.querySelector(".buildingName").textContent = item.buildingName;
                         clone.querySelector(".roomNumber").textContent = item.roomNumber;
                         clone.querySelector(".phone").textContent = item.phone;
-                        clone.querySelector(".damageContent").textContent = item.damageContent;
 
                         const btn = clone.querySelector(".approve-btn");
                         btn.addEventListener("click", () => {
@@ -203,24 +236,36 @@
         </div>
         <div class="col p-4 ms-auto" style="max-width: calc(100% - 250px);">
             <div class="table-responsive rounded shadow-sm bg-white p-3">
-                <table class="table table-bordered table-hover table-striped align-middle text-center mb-0">
-                    <thead class="table-dark">
+                <table class="table table-bordered table-hover table-striped align-middle text-center mb-0" style="table-layout: fixed; width: 100%;">
+                    <colgroup>
+                        <col style="width:4%">
+                        <col style="width:17%">
+                        <col style="width:99.88px">
+                        <col style="width:5%">
+                        <col style="width:15%">
+                        <col style="width:7%">
+                        <col style="width:7%">
+                        <col style="width:7%">
+                        <col style="width:7%">
+                        <col style="width:13%">
+                        <col style="width:99.88px">
+                    </colgroup>
+                    <thead class="table-light">
                         <tr>
-                            <th colspan="13" class="text-center fs-5">📋 수리 물품 목록</th>
+                            <th colspan="11" class="text-center fs-5">🔧 수리 물품</th>
                         </tr>
-                        <tr>
-                            <th rowspan="1" scope="col">No</th>
+                        <tr class="align-middle">
+                            <th rowspan="2" scope="col">No</th>
                             <th colspan="2" scope="col">파손 정보</th>
                             <th colspan="2" scope="col">물품 정보</th>
                             <th colspan="5" scope="col">관련 학생 정보</th>
                             <th rowspan="2" scope="col">관리</th>
                         </tr>
                         <tr>
-                            <th scope="col"></th>
                             <th scope="col">날짜</th>
                             <th scope="col">내용</th>
-                            <th scope="col">물품 번호</th>
-                            <th scope="col">물품명</th>
+                            <th scope="col">번호</th>
+                            <th scope="col">품명</th>
                             <th scope="col">이름</th>
                             <th scope="col">학번</th>
                             <th scope="col">건물명</th>
@@ -232,28 +277,35 @@
                         <!-- JavaScript에서 렌더링 -->
                     </tbody>
                     <template id="repairItemTemplete">
-                        <tr class="repairItemListWrapper bg-light">
-                            <td class="number fw-bold"></td>
+                        <tr class="repairItemListWrapper bg-light" data-id="">
+                            <td class="px-1"><span class="number text-truncate w-100 fw-bold"></span></td>
 
                             <!-- 파손 정보 -->
-                            <td class="appliedAt"></td>
-                            <td class="damageContent text-start"></td>
+                            <td class="px-1"><span class="appliedAt text-truncate w-100"></span></td>
+
+                            <td>
+                                <button class="btn btn-sm repairContentBtn my-btn text-truncate"
+                                    style="background-color: #e6e6e6; color: rgb(0, 0, 0); border-radius: 0;">
+                                내용 보기
+                                </button>
+                            </td>
 
                             <!-- 물품 정보 -->
-                            <td class="itemId text-secondary"></td>
-                            <td class="itemName fw-semibold text-primary"></td>
+                            <td class="px-1"><span class="itemId fw-semibold text-truncate w-100" style="color: #002f6c;"></span></td>
+                            <td class="px-1"><span class="itemName text-truncate w-100"></span></td>
 
                             <!-- 학생 정보 -->
-                            <td class="studentName"></td>
-                            <td class="studentNumber text-muted"></td>
-                            <td class="buildingName"></td>
-                            <td class="roomNumber"></td>
-                            <td class="phone"></td>
+                            <td class="px-1"><span class="studentName text-truncate w-100"></span></td>
+                            <td class="px-1"><span class="studentNumber text-muted text-truncate w-100"></span></td>
+                            <td class="px-1"><span class="buildingName text-truncate w-100"></span></td>
+                            <td class="px-1"><span class="roomNumber text-truncate w-100"></span></td>
+                            <td class="px-1"><span class="phone text-truncate w-100"></span></td>
 
                             <!-- 관리 버튼 -->
                             <td>
-                                <button class="btn btn-sm approve-btn btn-primary d-flex align-items-center justify-content-center gap-1">
-                                    <i class="bi bi-check2-circle"></i> 수리 완료
+                                <button class="btn my-btn approve-btn text-truncate"
+                                        style="background-color: #00a500; color: white; border-radius: 0;">
+                                    수리 완료
                                 </button>
                             </td>
                         </tr>
@@ -261,10 +313,22 @@
                 </table>
             </div>
             <div class="table-responsive rounded shadow-sm bg-white p-3">
-                <table class="table table-bordered table-hover table-striped align-middle text-center mb-0">
+                <table class="table table-bordered table-hover table-striped align-middle text-center mb-0" style="table-layout: fixed; width: 100%;">
+                    <colgroup>
+                        <col style="width:4%">
+                        <col style="width:16%">
+                        <col style="width:8%">
+                        <col style="width:23%">
+                        <col style="width:8%">
+                        <col style="width:7%">
+                        <col style="width:7%">
+                        <col style="width:7%">
+                        <col style="width:13%">
+                        <col style="width:99.88px">
+                    </colgroup>
                     <thead class="table-light">
                         <tr>
-                            <th colspan="10" class="text-center fs-5">📋 분실 물품 목록</th>
+                            <th colspan="10" class="text-center fs-5">🔍 분실 물품</th>
                         </tr>
                         <tr class="align-middle">
                             <th scope="col">No</th>
@@ -284,17 +348,18 @@
                     </tbody>
                     <template id="lostItemTemplete">
                         <tr class="lostItemListWrapper bg-light">
-                            <td class="number fw-bold"></td>
-                            <td class="lostAt"></td>
-                            <td class="itemId text-secondary"></td>
-                            <td class="itemName fw-semibold text-primary"></td>
-                            <td class="studentName"></td>
-                            <td class="studentNumber text-muted"></td>
-                            <td class="buildingName"></td>
-                            <td class="roomNumber"></td>
-                            <td class="phone"></td>
+                            <td><span class="number fw-bold text-truncate w-100"></span></td>
+                            <td><span class="lostAt text-truncate w-100"></span></td>
+                            <td><span class="itemId fw-semibold text-truncate w-100"></span></td>
+                            <td><span class="itemName text-truncate w-100"></span></td>
+                            <td><span class="studentName text-truncate w-100"></span></td>
+                            <td><span class="studentNumber text-muted text-truncate w-100"></span></td>
+                            <td><span class="buildingName text-truncate w-100"></span></td>
+                            <td><span class="roomNumber text-truncate w-100"></span></td>
+                            <td><span class="phone text-truncate w-100"></span></td>
                             <td>
-                                <button class="btn btn-sm delete-btn btn-danger d-flex align-items-center justify-content-center gap-1">
+                                <button class="btn my-btn delete-btn text-truncate"
+                                        style="background-color: rgb(226, 0, 0); color: white; border-radius: 0;">
                                     삭제
                                 </button>
                             </td>
