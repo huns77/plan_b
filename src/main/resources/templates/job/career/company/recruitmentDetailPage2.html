@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
+            integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/spoqa-han-sans@2.1.2/css/SpoqaHanSansNeo.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/job/public/css/job.css}" />
+    <link rel="stylesheet" th:href="@{/job/career/css/jobCareer.css}" />
+
+    <title>채용 공고 상세 조회</title>
+
+    <style>
+        /* 다른 센터랑 위화감 들어서 폰트 부분은 일단 주석 처리 */
+        /* body {
+            font-family: 'Spoqa Han Sans Neo', 'sans-serif';
+        } */
+
+        .bg-my-gray {
+            background-color: #cecece;
+        }
+
+
+        .font-4-5 {
+            font-size: 4.5rem;
+        }
+
+        .font-1-5 {
+            font-size: 1.5rem;
+        }
+
+        .font-2 {
+            font-size: 2rem;
+        }
+
+
+
+    </style>
+    <script>
+        function goBack() {
+            window.history.back();
+        }
+
+        function renderRecruitmentDetailPage(recruitmentId) {
+            fetch(`/api/job/career/company/findRecruitmentDetailById?recruitmentId=${recruitmentId}`)
+                .then(response => response.json())
+                .then(json => {
+                    // console.log(json);
+                    // console.log(json.title);
+
+
+
+                    // document.querySelector(".recruitmentIdSpan").innerText = json.id;
+                    // document.querySelector(".recruitmentTitleSpan").innerText = json.title;
+                    // document.querySelector(".recruitmentDeadlineSpan").innerText = json.apply_deadline;
+                    // document.querySelector(".recruitmentJobCategorySpan").innerText = json.jobCategory;
+                    // document.querySelector(".recruitmentRecruitCountSpan").innerText = json.recruit_count;
+                    // document.querySelector(".recruitmentDeadlineSpan").innerText = json.apply_deadline;
+                    // document.querySelector(".recruitmentJobCategorySpan").innerText = json.jobCategory;
+                    // document.querySelector(".recruitmentRecruitCountSpan").innerText = json.recruit_count;
+
+
+                    // let addressText = json.address;
+                    // if (addressText.includes("detailAddrIdentifier")) {
+                    //     const parts = addressText.split("detailAddrIdentifier");
+                    //     const main = parts[0].trim();
+                    //     const detail = parts[1].replace(/[()]/g, "").trim(); // 괄호 제거
+                    //     addressText = `${main} ${detail}`; // 괄호 없이 띄어쓰기
+                    // }
+
+                    // document.querySelector(".recruitmentAddressSpan").innerText = addressText;
+
+
+
+
+
+
+                });
+        }
+
+
+
+
+
+
+
+        function openRecruitmentUpdateModal(recruitId) {
+            // 수정 ㅇㅋ? 모달
+            bootstrap.Modal.getOrCreateInstance(document.querySelector('#staticBackdrop')).show();
+        }
+
+        function moveRecruitmentUpdatePage(recruitId) {
+            bootstrap.Modal.getOrCreateInstance(document.querySelector('#staticBackdrop')).hide();
+            // 확인 누르면 또 새로운거 작동하고 거기서 링크로 이동하기
+            window.location.href = "/job/career/company/recruitmentUpdatePage?recruitmentId=" + recruitId;
+        }
+
+
+        function openRecruitmentRemoveModal(recruitId) {
+            // 삭제 ㅇㅋ? 모달
+            bootstrap.Modal.getOrCreateInstance(document.querySelector('#staticBackdrop2')).show();
+        }
+
+        function moveRecruitmentDeleteProcess(recruitId) {
+            // 확인 누르면 또 새로운거 작동하고 거기서 삭제 프로세스로 이동하기
+            bootstrap.Modal.getOrCreateInstance(document.querySelector('#staticBackdrop2')).hide();
+            window.location.href = "/job/career/company/deleteRecruitmentProcess?recruitmentId=" + recruitId;
+        }
+
+
+        function openRecruitmentEndModal(recruitId) {
+            // 마감 ㅇㅋ? 모달
+            bootstrap.Modal.getOrCreateInstance(document.querySelector('#staticBackdrop3')).show();
+        }
+
+        function moveRecruitmentEndProcess(recruitId) {
+            // 확인 누르면 또 새로운거 작동하고 거기서 마감 프로세스로 이동하기
+            bootstrap.Modal.getOrCreateInstance(document.querySelector('#staticBackdrop3')).hide();
+            window.location.href = "/job/career/company/endRecruitmentProcess?recruitmentId=" + recruitId;
+
+        }
+
+
+        document.addEventListener("DOMContentLoaded", function () {
+            const urlParams = new URLSearchParams(window.location.search);
+            const recruitmentId = urlParams.get('recruitmentId');
+            renderRecruitmentDetailPage(recruitmentId);
+
+        });
+
+
+
+    </script>
+</head>
+<body>
+
+    <!-- 이거는 센터 관리자 액터쪽 기본 코드 -->
+    <div class="container-fluid d-flex flex-column min-vh-100" style="width: 1440px; margin: 0 auto;">
+        <!-- 센터 관리자 액터쪽 상단 네비게이션 -->
+        <div th:replace="~{job/career/common/externalCompanyTopNavi::externalCompanyTopNavi}"></div>
+
+        <div class="row">
+            <div class="col-2 sideBar px-0">
+                <div th:replace="~{job/career/common/externalCompanySideBar::jobCompanySideBar}"></div>
+            </div>
+            <div class="col-10 p-4 pt-3">
+
+                <div class="row mb-1">
+                    <div class="col">
+                        <span class="font-0-8 page-category-gray d-flex align-items-center gap-2">
+                            <span>채용 공고 관리</span>
+                            <span>&gt;</span>
+                            <span>채용 공고 관리</span>
+                            <span>&gt;</span>
+                            <i class="bi bi-file-earmark-text"></i><span>채용 공고 상세</span>
+                        </span>
+                    </div>
+                </div>
+
+
+                <div class="row mb-3 d-flex align-items-center">
+                    <div class="col">
+                        <span class="fw-bold font-2">채용 공고 상세</span>
+                    </div>
+                </div>
+
+                <!-- 채용 공고 목록 -->
+                <div class="row">
+                    <div class="col ps-4">
+
+                        <div class="row">
+                            <div class="col-2 bg-my-gray p-2 border border-dark border-bottom-0 border-end-0">
+                                <span class="fw-bold">공고번호</span>
+                            </div>
+                            <div class="col p-2 border border-dark border-bottom-0 ">
+                                <span class="recruitmentIdSpan"></span>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-2 bg-my-gray p-2 border border-dark border-bottom-0 border-end-0">
+                                <span class="fw-bold">공고제목</span>
+                            </div>
+                            <div class="col p-2 border border-dark border-bottom-0">
+                                <span class="recruitmentTitleSpan"></span>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-2 bg-my-gray p-2 border border-dark border-bottom-0 border-end-0">
+                                <span class="fw-bold">접수마감일</span>
+                            </div>
+                            <div class="col p-2 border border-dark border-bottom-0">
+                                <span class="recruitmentDeadlineSpan"></span>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-2 bg-my-gray p-2 border border-dark border-bottom-0 border-end-0">
+                                <span class="fw-bold">모집직무</span>
+                            </div>
+                            <div class="col p-2 border border-dark border-bottom-0 border-end-0">
+                                <span class="recruitmentJobCategorySpan"></span>
+                            </div>
+                            <div class="col-2 bg-my-gray p-2 border border-dark border-bottom-0 border-end-0">
+                                <span class="fw-bold">모집인원</span>
+                            </div>
+                            <div class="col p-2 border border-dark border-bottom-0">
+                                <span class="recruitmentRecruitCountSpan"></span>
+                            </div>
+                        </div>
+
+                        <div class="row"></div>
+
+                        <div class="row">
+                            <div class="col-2 bg-my-gray p-2 border border-dark border-bottom-0 border-end-0">
+                                <span class="fw-bold">근무지주소</span>
+                            </div>
+                            <div class="col p-2 border border-dark border-bottom-0">
+                                <span class="recruitmentAddressSpan"></span>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-2 bg-my-gray p-2 border border-dark border-bottom-0 border-end-0">
+                                <span class="fw-bold">지원자격</span>
+                            </div>
+                            <div class="col p-2 border border-dark border-bottom-0">
+                                <span class="recruitmentQualificationSpan"></span>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-2 bg-my-gray p-2 border border-dark border-bottom-0 border-end-0">
+                                <span class="fw-bold">주요업무</span>
+                            </div>
+                            <div class="col p-2 border border-dark border-bottom-0">
+                                <span class="recruitmentJobDescriptionSpan"></span>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-2 bg-my-gray p-2 border border-dark border-bottom-0 border-end-0">
+                                <span class="fw-bold">우대사항</span>
+                            </div>
+                            <div class="col p-2 border border-dark border-bottom-0">
+                                <span class="recruitmentPreferenceSpan"></span>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-2 bg-my-gray p-2 border border-dark border-bottom-0 border-end-0">
+                                <span class="fw-bold">근무형태</span>
+                            </div>
+                            <div class="col p-2 border border-dark border-bottom-0">
+                                <span class="recruitmentEmploymentTypeNameSpan"></span>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-2 bg-my-gray p-2 border border-dark border-bottom-0 border-end-0">
+                                <span class="fw-bold">주당 근무일수</span>
+                            </div>
+                            <div class="col p-2 border border-dark border-bottom-0 border-end-0">
+                                <span class="recruitmentWeeklyWorkDaysSpan"></span>
+                            </div>
+                            <div class="col-2 bg-my-gray p-2 border border-dark border-bottom-0 border-end-0">
+                                <span class="fw-bold">근무시간</span>
+                            </div>
+                            <div class="col p-2 border border-dark border-bottom-0">
+                                <span class="recruitmentWorkTimeSpan"></span>
+                            </div>
+                        </div>
+
+                        <div class="row"></div>
+
+                        <div class="row">
+                            <div class="col-2 bg-my-gray p-2 border border-dark border-bottom-0 border-end-0">
+                                <span class="fw-bold">급여조건</span>
+                            </div>
+                            <div class="col p-2 border border-dark border-bottom-0">
+                                <span class="recruitmentSalaryInfoSpan"></span>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-2 bg-my-gray p-2 border border-dark border-bottom-0 border-end-0">
+                                <span class="fw-bold">복리후생</span>
+                            </div>
+                            <div class="col p-2 border border-dark border-bottom-0">
+                                <span class="recruitmentBenefitSpan"></span>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-2 bg-my-gray p-2 border border-dark border-end-0">
+                                <span class="fw-bold">세부 이미지</span>
+                            </div>
+                            <div class="col p-2 border border-dark">
+                                <img class="recruitmentImg">
+                            </div>
+                        </div>
+
+
+                    </div>
+                </div>
+
+                <div class="row mt-4 mb-3">
+                    <div class="col">
+                    </div>
+                    <div class="col">
+                        <div class="row justify-content-center">
+                            <div class="col-auto d-grid pe-0" th:if="${recruitmentDetailData.applicationCount <= 0 && recruitmentDetailData.is_end != 'Y'}">
+                                <!-- <button class="btn btn-outline-secondary updateRecruitmentBtn" th:href="|/job/career/company/recruitmentUpdatePage?recruitmentId=${recruitmentDetailData.id}|" style="border-radius: 0;" th:onclick="|moveRecruitmentUpdatePage(${recruitmentDetailData.id})|">수정</button> -->
+                                <button class="btn btn-outline-secondary updateRecruitmentBtn" style="border-radius: 0;" th:onclick="|openRecruitmentUpdateModal(${recruitmentDetailData.id})|">수정</button>
+                            </div>
+                            <div class="col-auto d-grid" th:if="${recruitmentDetailData.applicationCount <= 0}">
+                                <!-- <a class="btn btn-outline-danger deleteRecruitmentBtn" th:href="|/job/career/company/deleteRecruitmentProcess?recruitmentId=${recruitmentDetailData.id}|" style="border-radius: 0;">삭제</a> -->
+                                <a class="btn btn-outline-danger deleteRecruitmentBtn"  style="border-radius: 0;" th:onclick="|openRecruitmentRemoveModal(${recruitmentDetailData.id})|">삭제</a>
+                            </div>
+                            <div class="col-auto d-grid ps-0" th:if="${recruitmentDetailData.is_end != 'Y'}">
+                                <!-- <a class="btn btn-dark endRecruitmentBtn" th:href="|/job/career/company/endRecruitmentProcess?recruitmentId=${recruitmentDetailData.id}|" style="border-radius: 0;">마감</a> -->
+                                <a class="btn btn-dark endRecruitmentBtn"  th:onclick="|openRecruitmentEndModal(${recruitmentDetailData.id})|" style="border-radius: 0;">마감</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col">
+                    </div>
+                </div>
+
+
+            </div>
+        </div>
+
+
+        <div class="row">
+            <div class="col-12">
+                <div th:replace="~{common/studentFooter::studentFooter}"></div>
+            </div>
+        </div>
+
+    </div>
+
+
+
+
+
+    <!-- 모달 -->
+    <!-- 채용 공고 수정 확인 체크 -->
+    <div class="modal fade" id="staticBackdrop" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h1 class="modal-title fs-5" id="staticBackdropLabel">채용 공고 수정</h1>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body py-4">
+                    <div class="row">
+                        <div class="col text-center pb-3">
+                            <i class="bi bi-exclamation-circle centerModalCheckWarningIcon font-4-5 text-warning"></i>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col text-center">
+                            <span>채용 공고를 수정하시겠습니까?</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 text-center">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">취소</button>
+                    <button type="button" class="btn btn-warning recruitmentUpdateBtn" th:onclick="|moveRecruitmentUpdatePage(${recruitmentDetailData.id})|">수정</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 채용 공고 삭제 확인 체크 -->
+    <div class="modal fade" id="staticBackdrop2" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel2" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h1 class="modal-title fs-5" id="staticBackdropLabel2">채용 공고 삭제</h1>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body py-4">
+                    <div class="row">
+                        <div class="col text-center pb-3">
+                            <i class="bi bi-x-circle centerModalCheckDeleteIcon font-4-5 text-danger"></i>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col text-center">
+                            <span>삭제를 누르시면 해당 채용 공고가 완전히 삭제되어 목록에서도 사라집니다.<br>
+                            정말로 삭제하시겠습니까?</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 text-center">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">취소</button>
+                    <button type="button" class="btn btn-danger recruitmentDeleteBtn" th:onclick="|moveRecruitmentDeleteProcess(${recruitmentDetailData.id})|">삭제</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- 채용 공고 삭제 확인 체크 -->
+    <div class="modal fade" id="staticBackdrop3" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel3" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h1 class="modal-title fs-5" id="staticBackdropLabel3">채용 공고 마감</h1>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body py-4">
+                    <div class="row">
+                        <div class="col text-center pb-3">
+                            <i class="bi bi-exclamation-circle centerModalCheckEndIcon font-4-5 text-danger"></i>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col text-center">
+                            <span>마감을 누르시면 해당 채용 공고가 마감 처리됩니다.
+                                <br> 이후 해당 공고에 대해 구직자들의 지원이 불가능해집니다.
+                                <br>
+                                정말로 삭제하시겠습니까?</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 text-center">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">취소</button>
+                    <button type="button" class="btn btn-danger recruitmentEndBtn" th:onclick="|moveRecruitmentEndProcess(${recruitmentDetailData.id})|">마감</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
+            crossorigin="anonymous"></script>
+    <script th:src="@{/job/career/js/jobCareerCompany.js}"></script>
+</body>
+</html>

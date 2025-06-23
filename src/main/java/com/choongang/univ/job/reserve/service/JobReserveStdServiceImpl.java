@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import com.choongang.univ.job.reserve.dto.JobBuildingDto;
 import com.choongang.univ.job.reserve.dto.JobReservationViewDto;
 import com.choongang.univ.job.reserve.dto.JobRoomDto;
+import com.choongang.univ.job.reserve.dto.JobStudentInfoDto;
 import com.choongang.univ.job.reserve.mapper.JobReserveSqlMapper;
 import com.choongang.univ.job.reserve.mapper.JobReserveStudentInfoSqlMapper;
 import com.choongang.univ.portal.dto.StudentDto;
@@ -98,4 +99,12 @@ public class JobReserveStdServiceImpl {
         return jobReserveStudentInfoSqlMapper.getReservationInfoByDate(studentId, reserveDate);
     }
 
+    // 학생 정보
+    public JobStudentInfoDto getStudentInfoService(int id){
+        return jobReserveStudentInfoSqlMapper.getStudentInfoByStudentId(id);
+    }
+
+    public JobReservationViewDto getReservation(int id){
+        return jobReserveStudentInfoSqlMapper.getReservationFullInfo(id);
+    }
 }

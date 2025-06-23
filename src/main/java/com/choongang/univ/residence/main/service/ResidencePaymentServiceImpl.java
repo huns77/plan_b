@@ -44,5 +44,8 @@ public class ResidencePaymentServiceImpl {
 
         // 학생 등록
         assignmentMapper.createResidenceStudent(payment.getId());
+
+        // 입실일자 퇴실일자 업데이트
+        assignmentMapper.updateRoomAssignmentDate(payment.getId());
     }
 }

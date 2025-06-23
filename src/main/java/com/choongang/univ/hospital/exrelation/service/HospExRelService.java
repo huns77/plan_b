@@ -22,4 +22,8 @@ public interface HospExRelService {
     void enteringPt(int ptId);
     void waitingPt(int ptId);
     void printRx(HospRxDto hospRxDto);
+
+    List<HospDiseaseDto> getDiseaseList();
+    List<HospMedicineDto> getMedicineList();
+
 }

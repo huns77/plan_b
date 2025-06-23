@@ -2,10 +2,14 @@ package com.choongang.univ.hospital.exrelation.controller;
 
 import com.choongang.univ.hospital.dto.*;
 import com.choongang.univ.hospital.exrelation.service.HospExRelService;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -19,6 +23,7 @@ import java.util.Map;
 public class HospExRelRestController {
 
     private final HospExRelService hospExRelService;
+    private final ObjectMapper objectMapper;
 
     @GetMapping("/waitingAndTreatPTList")
     public List<HospPtWithStudentDto> showWaitingAndTreatPTList() {
@@ -126,5 +131,80 @@ public class HospExRelRestController {
         return Map.of();
     }
 
+    @GetMapping("/disease")
+    public List<HospDiseaseDto> diseaseList() {
+        return hospExRelService.getDiseaseList();
+    }
+
+    @GetMapping("/medicine")
+    public List<HospMedicineDto> medicineList() {
+        return hospExRelService.getMedicineList();
+    }
+
+    @PostMapping(
+            path = "/submitChart",
+            consumes = MediaType.MULTIPART_FORM_DATA_VALUE
+    )
+    public Map<Object, Object> submitChart(
+            @RequestParam Long ptId,
+            @RequestParam String symptom,
+            @RequestParam String treatEx,
+            @RequestParam String history,
+            @RequestParam String medicine,
+            @RequestParam String exam,
+            @RequestParam String judge,
+            @RequestParam String dx,
+            @RequestParam String followPlan,
+            @RequestParam String guide,
+            @RequestParam String comment,
+            @RequestParam String diagnoses,      // JSON 으로 직렬화된 문자열
+            @RequestParam String prescriptions,  // JSON 으로 직렬화된 문자열
+            @RequestPart(value = "photos", required = false) List<MultipartFile> photos
+    ) throws Exception {
+        // 1) JSON 파싱
+        List<HospDiseaseDto> hospDiseaseDtoList = objectMapper.readValue(
+                diagnoses, new TypeReference<List<HospDiseaseDto>>() {
+                }
+        );
+        for (HospDiseaseDto di : hospDiseaseDtoList) {
+            System.out.println("di = " + di);
+        }
+
+        List<HospRxMeRequestDto> hospRxMeRequestDtoList = objectMapper.readValue(
+                prescriptions, new TypeReference<List<HospRxMeRequestDto>>() {
+                }
+        );
+        for (HospRxMeRequestDto rx : hospRxMeRequestDtoList) {
+            System.out.println("rx = " + rx);
+        }
+
+        // 2) 전체 요청 DTO에 세팅
+        HospChartRequestDto dto = new HospChartRequestDto();
+        dto.setPtId(ptId);
+        dto.setSymptom(symptom);
+        dto.setTreatEx(treatEx);
+        dto.setHistory(history);
+        dto.setMedicine(medicine);
+        dto.setExam(exam);
+        dto.setJudge(judge);
+        dto.setDx(dx);
+        dto.setFollowPlan(followPlan);
+        dto.setGuide(guide);
+        dto.setComment(comment);
+        dto.setHospDiseaseDtoList(hospDiseaseDtoList);
+        dto.setHospRxMeRequestDtoList(hospRxMeRequestDtoList);
+
+        System.out.println("dto = " + dto);
+
+        for (MultipartFile mu : photos) {
+            System.out.println("mu = " + mu);
+        }
+
+        // 3) 서비스 호출 (DB 저장, 파일 처리 등)
+//        chartService.saveChart(dto, photos);
+
+//        return ResponseEntity.ok().body(Map.of("success", true));
+        return Map.of();
+    }
 
 }

@@ -62,4 +62,13 @@ public interface AdminConsultMapper {
 
     //업데이트필요한상담
     public int countEmptyJournals();
+
+
+    //관리자내역조회
+    public List<AdminConsultListDto> searchConsultList(
+        @Param("startDate") String startDate,
+        @Param("endDate") String endDate,
+        @Param("keyword") String keyword,
+        @Param("status") List<String> status
+    );
 }
