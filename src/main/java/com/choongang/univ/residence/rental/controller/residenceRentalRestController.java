@@ -72,9 +72,12 @@ public class residenceRentalRestController {
         }
 
         for(residenceRentalItemDTO i : itemList){
-            residenceRentalItemDTO waitApproveItemDto = residenceRentalService.getItemDtoWhereWaitForApproveByItemId(i.getId());
+            List<residenceRentalItemDTO> waitApproveDtoList = residenceRentalService.getItemDtoWhereWaitForApproveByItemId(i.getId());
         
-            if (onlyAvailable && waitApproveItemDto==null) continue;
+            if (onlyAvailable && waitApproveDtoList==null){continue;}
+            else if(onlyAvailable && waitApproveDtoList!=null){
+                // @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@ 여기부터!!!!!!!!
+            }
 
             residenceRentalItemCategoryDTO bigCateDto = residenceRentalService.getCategoryByDetailedCateId(i.getDetailedCategoryId());
             Map<String, Object> map = new HashMap<>();
@@ -84,6 +87,7 @@ public class residenceRentalRestController {
             int itemCount = residenceRentalService.getRegisterCountByItemName(i.getName());
             map.put("itemCount", itemCount);
             map.put("itemDto", i);
+            map.put("waitApproveDtoList", waitApproveDtoList);
 
             list.add(map);
         }
