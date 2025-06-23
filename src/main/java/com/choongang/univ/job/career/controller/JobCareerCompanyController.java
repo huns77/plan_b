@@ -24,6 +24,7 @@ import com.choongang.univ.job.career.dto.JobCareerMiddleWorkCategoryDto;
 import com.choongang.univ.job.career.dto.JobCareerRecruitmentPostingDto;
 import com.choongang.univ.job.career.dto.JobCareerRecruitmentWorkCategoryDto;
 import com.choongang.univ.job.career.dto.JobCareerRegionMajorCategoryDto;
+import com.choongang.univ.job.career.dto.JobCareerRegionMiddleCategoryDto;
 import com.choongang.univ.job.career.dto.JobCareerResumeDto;
 import com.choongang.univ.job.career.service.JobCareerCompanyServiceImpl;
 import com.choongang.univ.job.career.service.JobCareerStudentServiceImpl;
@@ -157,7 +158,7 @@ public class JobCareerCompanyController {
         String fullAddress = jobCareerCompanyService.mergeAddress(basicAddress, detailAddress);
         params.setAddress(fullAddress);
 
-        System.out.println(params);
+        // System.out.println(params);
 
         jobCareerCompanyService.registerRecruitment(JobCareerRecruitmentWorkCategoryDto, params);
 
@@ -223,7 +224,7 @@ public class JobCareerCompanyController {
 
         }
         model.addAttribute("recruitmentPostingList", recruitmentPostingList);
-        System.out.println(recruitmentPostingList);
+        // System.out.println(recruitmentPostingList);
         return "job/career/company/recruitmentListPage";
     }
 
@@ -232,7 +233,7 @@ public class JobCareerCompanyController {
     public String recruitmentDetailPage(Model model, @RequestParam("recruitmentId") int recruitmentId) {
         Map<String,Object> recruitmentDetailData = jobCareerCompanyService.findRecruitmentPostingById(recruitmentId);
         model.addAttribute("recruitmentDetailData", recruitmentDetailData);
-        System.out.println(recruitmentDetailData);
+        // System.out.println(recruitmentDetailData);
         // currentMenu 값 설정 (이 문자열이 사이드바에서 비교 기준)
         model.addAttribute("currentMenu", "recruitmentDetailPage");
         // 이거 채용 공고 상세 내용 페이지로
@@ -259,13 +260,27 @@ public class JobCareerCompanyController {
         // 모집 직무 대분류
         List<JobCareerMajorWorkCategoryDto> jobCareerMajorWorkCategoryList = jobCareerCompanyService.findAllJobCareerMajorWorkCategory();
         model.addAttribute("jobCareerMajorWorkCategoryList", jobCareerMajorWorkCategoryList);
+
+        // 근무 지역 중분류로 가서 해당하는 대분류값 가져오기
+        JobCareerRegionMiddleCategoryDto selectedMiddleRegionCategoryDto = jobCareerCompanyService.findWorkMiddleRegionCategoryById((Integer)recruitmentDetailData.get("region_middle_category_id"));
+        model.addAttribute("selectedMiddleRegionCategoryDto", selectedMiddleRegionCategoryDto);
+        // 근무 지역 대분류 리스트
+        List<JobCareerRegionMajorCategoryDto> jobCareerMajorRegionCategoryList = jobCareerCompanyService.findAllJobCareerRegionMajorCategory();
+        model.addAttribute("jobCareerMajorRegionCategoryList", jobCareerMajorRegionCategoryList);
+        // 선택한 근무 지역 대분류
+        JobCareerRegionMajorCategoryDto selectedJobCareerMajorRegionCategory = jobCareerCompanyService.findWorkMajorRegionCategoryById(selectedMiddleRegionCategoryDto.getRegionMajorCategoryId());
+        model.addAttribute("selectedJobCareerMajorRegionCategory", selectedJobCareerMajorRegionCategory);
+        // 다시 근무지역 대분류에 의한 중분류 찾기
+        List<JobCareerRegionMiddleCategoryDto> middleRegionCategoryList = jobCareerCompanyService.findRegionMiddleCategoryByMajorCategoryId(selectedJobCareerMajorRegionCategory.getId());
+        model.addAttribute("middleRegionCategoryList", middleRegionCategoryList);
+
         // 근무 형태 분류
         List<JobCareerEmploymentTypeDto> jobCareerEmploymentTypeList = jobCareerCompanyService.findAllEmploymentType();
         model.addAttribute("jobCareerEmploymentTypeList", jobCareerEmploymentTypeList);
         // 산업 대분류랑 근무형태랑 등록 폼에 있던 거 다 가져와야 함...
         List<JobCareerMiddleWorkCategoryDto> allMiddleCategoryList = jobCareerCompanyService.findWorkMiddleCategoryByMajorCategoryId(selectedMajorCategoryDto.getId());
         model.addAttribute("allMiddleCategoryList", allMiddleCategoryList);
-        // System.out.println(model);
+        // System.out.println("수정페이지 모델 " + model);
         return "job/career/company/recruitmentUpdatePage";
     }
 
@@ -273,14 +288,44 @@ public class JobCareerCompanyController {
     public String updateRecruitmentProcess(
         @RequestParam("recruitmentId") int recruitmentId,
         @RequestParam("middleWorkCategoryId") int middleWorkCategoryId,
-        @ModelAttribute JobCareerRecruitmentPostingDto params
+        @ModelAttribute JobCareerRecruitmentPostingDto params,
+        @RequestParam("basicAddress") String basicAddress,
+        @RequestParam(value = "detailAddress", required = false) String detailAddress,
+        @RequestParam(value = "imageLink", required = false) MultipartFile imageLink
     ) {
         // System.out.println(recruitmentId);
         // System.out.println(middleWorkCategoryId);
         params.setId(recruitmentId);
         // System.out.println(params);
+        if(imageLink != null) {
+            // 증명사진 업로드
+            System.out.println("getName " + imageLink.getName());
+            System.out.println("getOriginalFilename " + imageLink.getOriginalFilename());
+            System.out.println("getContentType " + imageLink.getContentType());
+            System.out.println("getSize " + imageLink.getSize());
+
+            try{
+                // 데이터가 채워진 경우
+                String originalFileName = jobCareerCompanyService.findImageNameByRecruitmentId(recruitmentId);
+                if(originalFileName == null || !originalFileName.equals(imageLink.getOriginalFilename())) {
+                    Map<String,Object> fileData = jobCareerCompanyService.saveImage(imageLink.getBytes(), imageLink.getOriginalFilename());
+                    // ArticleImageDto articleImageDto = jobCareerStudentService.saveImage(resumeFile.getBytes(), resumeFile.getOriginalFilename());
+                    // articleImageDtoList.add(articleImageDto);
+                    // System.out.println(fileData);
+                    params.setLink((String)fileData.get("imageLink"));
+                    params.setOriginalFilename((String)fileData.get("originalImagename"));
+                }
+                // System.out.println(jobCareerResumeDto);
+            } catch(Exception e) {
+                e.printStackTrace();
+            }
+        }
+
+        String fullAddress = jobCareerCompanyService.mergeAddress(basicAddress, detailAddress);
+        params.setAddress(fullAddress);
         jobCareerCompanyService.updateRecruitment(params);
         jobCareerCompanyService.deleteRecruitmentWorkCategoryById(params.getId());
+        // System.out.println(params);
         JobCareerRecruitmentWorkCategoryDto workCategoryDto = new JobCareerRecruitmentWorkCategoryDto();
         workCategoryDto.setRecruitmentId(params.getId());
         workCategoryDto.setMiddleWorkCategoryId(middleWorkCategoryId);

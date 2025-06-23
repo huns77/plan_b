@@ -46,13 +46,23 @@ public class JobCareerCompanyServiceImpl {
         return jobCareerCompanyMapper.findAllJobCareerRegionMajorCategory();
     }
 
-    public List<JobCareerRegionMiddleCategoryDto> findRegionMiddleCategoryByMajorCategoryId(int majorCategoryId) {
-        return jobCareerCompanyMapper.findRegionMiddleCategoryByMajorCategoryId(majorCategoryId);
+    public List<JobCareerRegionMiddleCategoryDto> findRegionMiddleCategoryByMajorCategoryId(int regionMajorCategoryId) {
+        return jobCareerCompanyMapper.findRegionMiddleCategoryByMajorCategoryId(regionMajorCategoryId);
     }
 
     public List<JobCareerEmploymentTypeDto> findAllEmploymentType() {
         return jobCareerCompanyMapper.findAllEmploymentType();
     }
+
+    public JobCareerRegionMiddleCategoryDto findWorkMiddleRegionCategoryById(int middleCategoryId) {
+        return jobCareerCompanyMapper.findWorkMiddleRegionCategoryById(middleCategoryId);
+    }
+
+    public JobCareerRegionMajorCategoryDto findWorkMajorRegionCategoryById(int majorCategoryId) {
+        return jobCareerCompanyMapper.findWorkMajorRegionCategoryById(majorCategoryId);
+    }
+
+
 
     // 외부 기업 가입값 가져오기
     public JobCareerExternalCompanyDto findExternalCompanyByRelationId(int relationId) {
@@ -73,6 +83,11 @@ public class JobCareerCompanyServiceImpl {
             return basic;
         }
         return basic + "detailAddrIdentifier" + detail;
+    }
+
+    // 공고 이미지 이름
+    public String findImageNameByRecruitmentId(int recruitmentId) {
+        return jobCareerCompanyMapper.findImageNameByRecruitmentId(recruitmentId);
     }
 
     // 공고의 직무 분류 번호 넣기
@@ -112,14 +127,25 @@ public class JobCareerCompanyServiceImpl {
 
 
         // 주소값 처리
-        String address = map.get("address").toString();
-        if (address.contains("detailAddrIdentifier(")) {
-            int idx = address.indexOf("detailAddrIdentifier(");
-            String before = address.substring(0, idx).trim();
-            String after = address.substring(idx).trim();
-            address = before + " " + after;
+        Object addressObj = map.get("address");
+
+        if (addressObj == null) {
+            map.put("basicAddress", "");
+            map.put("detailAddress", "");
+        } else {
+            String address = addressObj.toString();
+
+            if (address.contains("detailAddrIdentifier")) {
+                int idx = address.indexOf("detailAddrIdentifier");
+                String before = address.substring(0, idx).trim(); // 기본 주소
+                String after = address.substring(idx + "detailAddrIdentifier".length()).trim(); // 상세 주소
+                map.put("basicAddress", before);
+                map.put("detailAddress", after);
+            } else {
+                map.put("basicAddress", address);   // 전체 주소를 기본 주소로
+                map.put("detailAddress", "");       // 상세 주소는 비움
+            }
         }
-        map.put("address", address);
 
         // 모집 직무 대분류, 소분류 조합 필요
         String majorCateName = map.get("major_cate_name").toString();
@@ -171,6 +197,7 @@ public class JobCareerCompanyServiceImpl {
     }
 
     public void updateRecruitment(JobCareerRecruitmentPostingDto recruitmentPostingDto) {
+        // System.out.println("여기가 업데이트 데이터 " + recruitmentPostingDto);
         jobCareerCompanyMapper.updateRecruitment(recruitmentPostingDto);
     }
 
