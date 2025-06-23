@@ -121,7 +121,7 @@ public class JobReserveAdminRestController {
     }
 
     /* 예약취소 관련 로직 */ 
-
+    // 학생의 예약취소
     @PostMapping("cancelPlease")
     public Map<String,Object> cancelPlease(@RequestBody Map<String, Object> data){
         int reservationId = Integer.parseInt(String.valueOf(data.get("id")));
@@ -133,7 +133,7 @@ public class JobReserveAdminRestController {
 
         return map;
     }
-
+    // 관리자의 예약 승인
     @PostMapping("cancelApprove")
     public Map<String,Object> cancelApprove(@RequestBody Map<String, Object> data){
         int reservationId = Integer.parseInt(String.valueOf(data.get("id")));

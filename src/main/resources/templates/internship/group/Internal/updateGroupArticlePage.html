@@ -15,7 +15,7 @@
         }
 
         .container-fluid {
-            /* min-height: 100vh; */
+            /*min-height: 100vh;*/
             display: flex;
             flex-direction: column;
         }
@@ -31,42 +31,12 @@
             color: white; */
         }
 
-        /* 아코디언 버튼에 경계선 제거 */
-        .accordion-button {
-            border: none !important;
-            box-shadow: none !important;
-            /* background-color: rgb(17, 18, 90);
-            color: white; */
-        }
-
-        /* .accordion-button.collapsed::after,
-        .accordion-button:not(.collapsed)::after {
-            filter: brightness(0) invert(1);
-            흰색 아이콘
-        } */
-
-        .accordion-item,
-        .accordion-collapse,
-        .accordion-body,
-        .accordion {
-            border: none !important;
-            box-shadow: none !important;
-            outline: none !important;
-        }
-
-        /* 아코디언 선택 시 색상빼기 */
-        .accordion-button:not(.collapsed) {
-            background-color: #ffffff !important;
-            color: inherit; /* 글자색 유지 */
-        }
-
         /* 해당 페이지 들어가면 글자 강조 */
         .active-menu {
             color: #0d6efd !important;
             font-weight: bold;
         }
 
-        /* a태그 */
         a {
             color: inherit;
         }
@@ -78,7 +48,7 @@
         .top-button {
             position: fixed;
             bottom: 20px;       /* 아래 여백 */
-            right: calc((100vw - 1440px) / 2 + 20px);       /* 오른쪽 여백 */
+            right: calc((100vw - 1440px) / 2 + 20px);        /* 오른쪽 여백 */
             width: 48px;
             height: 48px;
             background-color: #ffffff;
@@ -91,16 +61,19 @@
             text-decoration: none;
             box-shadow: 0 2px 6px rgba(0,0,0,0.3);
             z-index: 1000;
-            /*transition: transform 0.2s ease-in-out;*/
         }
 
         .top-button:hover {
             background-color: #ffffff;
         }
 
+        /* 길이조절 */
         .sideNavi{
             width: 16em;
-            height: 100vh;
+            height: calc(100vh - 60px);
+            position: sticky;
+            z-index: 0 !important; 
+            top: 10vh;
         }
 
         .content{
@@ -124,7 +97,14 @@
             padding-left: 0;
         }
 
+        #studentTopbar {
+            position: relative;
+            }
 
+        hr{
+            opacity: 1 !important;
+            color: #d4d4d4;
+        }
 
     </style>
 
@@ -141,63 +121,29 @@
             background-color: #002453 !important;
             color: #fff !important;
         }
-    </style>
-   
-
-    <script>
-        window.addEventListener('scroll', function () {
-            const button = document.querySelector('.top-button');
-
-            if (!button) return;
-
-            const scrollBottom = window.scrollY + window.innerHeight;
-            const documentHeight = document.documentElement.scrollHeight;
-            const footerHeight = 76.4; // ← 정확히 고정된 푸터 높이(px)
-
-            const distanceToBottom = documentHeight - scrollBottom;
-
-            if (distanceToBottom <= footerHeight) {
-                // 푸터가 보이면 → 버튼을 푸터 위로 올림
-                const extra = footerHeight - distanceToBottom;
-                button.style.bottom = `${20 + extra}px`;
-            } else {
-                // 푸터가 보이지 않으면 → 기본 위치 유지
-                button.style.bottom = '20px';
-            }
-        });
-    </script>
-
+    </style>    
 
 </head>
 <body class="min-vh-100 d-flex flex-column" id="top">
 
 <div class="container-fluid flex-grow-1 p-0">
     <!-- 상단바 -->
-    <div class="row gx-0">
-        <div class="col-12">
-            <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
-        </div>
-    </div>
+    <div th:replace="~{common/studentTopbar::studentTopbar}" id="studentTopbar"></div>
+
 
     <!-- 본문 영역 + 사이드바 -->
     <main  class="flex-grow-1 wrapper">
-        <div class="row gx-0" style="min-height: 100%;">
+        <div class="row" style="min-height: 100%;">
             <!-- 사이드바 -->
-            <div class="col-2 p-0 d-flex flex-column sideNavi" style="overflow-y: auto; position: sticky; top: 84.24px;">
-                <div th:replace="~{internship/common/studentSideNavi(page='groupListPage')}"></div>
+            <div class="col-2 p-0 d-flex flex-column sideNavi">
+                <div th:replace="~{internship/common/studentSideNavi2(page='groupListPage')}"></div>
             </div>
 
             <!-- 본문 -->
             <div class="col content">
-                <div class="row">
-                    <div class="col mx-4">
-                        <!-- 제목 -->
-                        <div class="row">
-                            <div class="col mb-4">
-                                <span style="font-size: xx-large;">나의 그룹</span>
-                                <hr>
-                            </div>
-                        </div>
+                
+
+                <!-- 사이드바 page='gradeCheck' 부분 본인 현재 페이지 이름으로(네비랑 같은이름으로) -->
                         <!--여기부터-->
                         <div class="container my-5">
                                 <div class="mx-auto bg-white" style="max-width:1000px; border:2px solid #002060; border-radius:8px; box-sizing:border-box; padding:40px 44px;">
@@ -232,8 +178,9 @@
                     </div>
 
                         <!--여기까지-->
-                    </div>
-                </div>
+
+
+
             </div>
         </div>
         <!-- 하단 올라가기 버튼 -->
@@ -246,7 +193,7 @@
         </div>
         <!-- 푸터 -->
         <div class="row gx-0">
-            <div class="col-12">
+            <div class="col-12" style="z-index: 990;">
                 <div id="footer" th:replace="~{common/studentFooter::studentFooter}"></div>
             </div>
         </div>
@@ -256,6 +203,30 @@
 
 
 </div>
+
+<!-- 하단버튼 푸터 안가리게 -->
+<script>
+    window.addEventListener('scroll', function () {
+        const button = document.querySelector('.top-button');
+
+        if (!button) return;
+
+        const scrollBottom = window.scrollY + window.innerHeight;
+        const documentHeight = document.documentElement.scrollHeight;
+        const footerHeight = 76.4; // ← 정확히 고정된 푸터 높이(px)
+
+        const distanceToBottom = documentHeight - scrollBottom;
+
+        if (distanceToBottom <= footerHeight) {
+            // 푸터가 보이면 → 버튼을 푸터 위로 올림
+            const extra = footerHeight - distanceToBottom;
+            button.style.bottom = `${20 + extra}px`;
+        } else {
+            // 푸터가 보이지 않으면 → 기본 위치 유지
+            button.style.bottom = '20px';
+        }
+    });
+</script>
 
 
 
