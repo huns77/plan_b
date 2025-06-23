@@ -107,7 +107,7 @@ public class ResidenceFacilityServiceImpl {
     }
 
     public List<ResidenceSpaceDto> findAllSpaces(){
-        return facilityMapper.findAllspaces();
+        return facilityMapper.findAllSpaces();
     }
 
     public ResidenceSpaceDto findSpaceById(int id){
