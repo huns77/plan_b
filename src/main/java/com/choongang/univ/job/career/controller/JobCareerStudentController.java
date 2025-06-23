@@ -15,6 +15,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.choongang.univ.job.career.dto.JobCareerApplicationDto;
 import com.choongang.univ.job.career.dto.JobCareerEmploymentTypeDto;
@@ -45,6 +46,8 @@ public class JobCareerStudentController {
             // return "redirect:/portal/studentLoginPage";
             return "redirect:/portal/studentLoginPage?redirectUrl=/job/career/student/resumeRegiserPage";
         }
+        model.addAttribute("studentDto", studentDto);
+
         // 로그인에서 학생 정보 받아와서 학생의 학적 정보 다 가져오기..
         // System.out.println("resumeRegiserPage studentLoginInfo " + studentDto);
 
@@ -77,7 +80,9 @@ public class JobCareerStudentController {
         HttpSession session,
         @ModelAttribute JobCareerResumeDto jobCareerResumeDto,
         @RequestParam("basicAddress") String basicAddress,
-        @RequestParam(value = "detailAddress", required = false) String detailAddress
+        @RequestParam(value = "detailAddress", required = false) String detailAddress,
+        @RequestParam(value = "resumeFile", required = false) MultipartFile resumeFile,
+        @RequestParam(value = "photoInput", required = false) MultipartFile photoInput
     ) {
         StudentDto studentDto = (StudentDto) session.getAttribute("studentLoginInfo");
 
@@ -85,11 +90,51 @@ public class JobCareerStudentController {
             return "redirect:/portal/studentLoginPage?redirectUrl=/job/career/student/resumeRegiserPage";
         }
 
-        // System.out.println(basicAddress);
-        // System.out.println("detailAddress " + detailAddress);
+        if(resumeFile != null) {
+            // 파일 업로드
+            System.out.println("getName " + resumeFile.getName());
+            System.out.println("getOriginalFilename " + resumeFile.getOriginalFilename());
+            System.out.println("getContentType " + resumeFile.getContentType());
+            System.out.println("getSize " + resumeFile.getSize());
+
+            try{
+                // 데이터가 채워진 경우
+                Map<String,Object> fileData = jobCareerStudentService.saveFile(resumeFile.getBytes(), resumeFile.getOriginalFilename());
+                // ArticleImageDto articleImageDto = jobCareerStudentService.saveImage(resumeFile.getBytes(), resumeFile.getOriginalFilename());
+                // articleImageDtoList.add(articleImageDto);
+                // System.out.println(fileData);
+                jobCareerResumeDto.setFileLink((String)fileData.get("location"));
+                jobCareerResumeDto.setOriginalFilename((String)fileData.get("originalFilename"));
+                System.out.println(jobCareerResumeDto);
+            } catch(Exception e) {
+                e.printStackTrace();
+            }
+
+        }
+
+        if(photoInput != null) {
+            // 증명사진 업로드
+            System.out.println("getName " + photoInput.getName());
+            System.out.println("getOriginalFilename " + photoInput.getOriginalFilename());
+            System.out.println("getContentType " + photoInput.getContentType());
+            System.out.println("getSize " + photoInput.getSize());
+
+            try{
+                // 데이터가 채워진 경우
+                Map<String,Object> fileData = jobCareerStudentService.saveImage(photoInput.getBytes(), photoInput.getOriginalFilename());
+                // ArticleImageDto articleImageDto = jobCareerStudentService.saveImage(resumeFile.getBytes(), resumeFile.getOriginalFilename());
+                // articleImageDtoList.add(articleImageDto);
+                // System.out.println(fileData);
+                jobCareerResumeDto.setImageLink((String)fileData.get("imageLink"));
+                jobCareerResumeDto.setOriginalImagename((String)fileData.get("originalImagename"));
+                // System.out.println(jobCareerResumeDto);
+            } catch(Exception e) {
+                e.printStackTrace();
+            }
+
+        }
 
         String fullAddress = jobCareerStudentService.mergeAddress(basicAddress, detailAddress);
-        // System.out.println("fullAddress " + fullAddress);
 
         jobCareerResumeDto.setStudentId(studentDto.getId());
         jobCareerResumeDto.setAddress(fullAddress);
@@ -245,8 +290,8 @@ public class JobCareerStudentController {
     ) {
         // 회사이름, 공고 제목, 공고 직무 대분류, 주당 근무 일수, 고용형태, 공고 등록일, 마감일... 지원하기버튼(공고 번호 필요)
         List<Map<String,Object>> recruitmentList = jobCareerStudentService.findAllRecruitment();
-        System.out.println(recruitmentList);
         model.addAttribute("recruitmentList", recruitmentList);
+        System.out.println(model);
         return "job/career/student/recruitmentListPage";
     }
 
