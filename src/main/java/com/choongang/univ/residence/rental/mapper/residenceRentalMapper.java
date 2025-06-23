@@ -131,7 +131,7 @@ public interface residenceRentalMapper {
 
     //신청중인애들
     public List<residenceRentalItemDTO> findRentalItemDtoListWhereWaitForApprove();
-    public residenceRentalItemDTO findItemDtoWhereWaitForApproveByItemId(int id);
+    public List<residenceRentalItemDTO> findItemDtoWhereWaitForApproveByItemId(int id);
 
     // 학생번호로 기숙사생 번호 찾기
     public ResidenceStudentDto findResidenceStudentIdByStId(int studentId);
