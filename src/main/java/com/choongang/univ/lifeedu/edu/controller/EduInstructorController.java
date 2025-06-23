@@ -170,4 +170,10 @@ public class EduInstructorController {
         model.addAttribute("lecturerId", leLecturerDto.getId());
         return "lifeedu/edu/instructor/oldLecturePage";
     }
+
+    @GetMapping("/logout")
+    public String logout(HttpSession session) {
+        session.invalidate();
+        return "redirect:/portal/exRelationLoginPage";
+    }
 }

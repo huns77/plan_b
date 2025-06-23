@@ -13,6 +13,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.choongang.univ.residence.rental.dto.rentalApplyDTO;
 import com.choongang.univ.residence.rental.dto.residenceDamagedItemDTO;
+import com.choongang.univ.residence.rental.dto.residenceLostItemDTO;
 import com.choongang.univ.residence.rental.dto.residenceRentalItemCategoryDTO;
 import com.choongang.univ.residence.rental.dto.residenceRentalItemDTO;
 import com.choongang.univ.residence.rental.dto.residenceRentalItemDetailedCategoryDTO;
@@ -101,6 +102,21 @@ public class residenceRentalRestController {
                 LocalDateTime rentalRecord = rentalApplyDTO.getCreatedAt();
                 DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
                 residenceReturnRentalItemDto returnDto = residenceRentalService.getLastReturnAtByApplyId(rentalApplyDTO.getId());
+
+                // 마지막 수리 기록
+                residenceDamagedItemDTO damagedItemDTO = residenceRentalService.getLastRepairAtByApplyId(rentalApplyDTO.getId());
+                if(damagedItemDTO != null){
+                    LocalDateTime damageRecord = damagedItemDTO.getCreatedAt();
+                    map.put("damageRecord", damageRecord.format(formatter));
+                }
+
+                // 분실 기록
+                residenceLostItemDTO lostItemDTO = residenceRentalService.getLastLostAtByRentalId(rentalApplyDTO.getId());
+                if(lostItemDTO != null){
+                    LocalDateTime lostRecord = lostItemDTO.getCreatedAt();
+                    map.put("lostRecord", lostRecord.format(formatter));
+                }
+
                 if(returnDto != null){
                     LocalDateTime returnRecord = returnDto.getCreatedAt();
                     map.put("returnRecord", returnRecord.format(formatter));
