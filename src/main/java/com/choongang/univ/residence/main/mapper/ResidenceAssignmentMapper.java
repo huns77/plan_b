@@ -16,6 +16,8 @@ public interface ResidenceAssignmentMapper {
 
     public List<ResidenceRoomAssignmentSearchDto> findAllRoomAssignments(ResidenceRoomAssignmentSearchDto searchDto);
 
+    public int updateRoomAssignmentDate(int paymentHistoryId);
+
     public int deleteRoomAssignment(int applicationId);
 
     public void createResidenceStudent(int paymentHistoryId);
