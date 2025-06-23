@@ -64,6 +64,9 @@ public class ResidenceConvenienceService {
             Map<String, Object> map = new HashMap<>();
             int id = dto.getId();
 
+            int reviewCount = repo.getReviewCountByConvenienceId(id);
+            
+            map.put("reviewCount", reviewCount);
             map.put("id", id);
             map.put("name", dto.getName());
             map.put("address", dto.getAddress());
