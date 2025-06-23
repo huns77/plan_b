@@ -412,4 +412,56 @@
 
 
 
+
+    <!-- 7.[관리자] 전체 후기 목록 관리 -->
+    <select id="findAllProgramReviewList" resultType="map">
+        SELECT DISTINCT
+            jp.program_id AS programId,
+            jp.program_title AS programTitle,
+            jp.run_start_date AS runStartDate,
+            jp.run_end_date AS runEndDate
+        FROM job_program jp
+        LEFT JOIN job_program_review jpr ON jp.program_id = jpr.program_id
+        GROUP BY jp.program_id
+        ORDER BY jp.program_id DESC
+    </select>
+
+
+
+
+    <!-- 8.[관리자] 프로그램별 후기 목록 -->
+    <select id="findReviewListByProgramId" resultType="map" parameterType="int">
+        SELECT
+            jpr.review_id AS reviewId,
+            jpr.program_id AS programId,
+            jpr.apply_id AS applyId,
+            jpr.student_id AS studentId,
+            jpr.rating,
+            jpr.review_content AS content,
+            jpr.is_visible AS isVisible,
+            jpr.created_at AS createdAt,
+            jp.program_title AS programTitle,
+            s.name AS writerName,
+            s.student_no AS studentNo
+        FROM job_program_review jpr
+        JOIN job_program jp ON jpr.program_id = jp.program_id
+        JOIN student s ON jpr.student_id = s.id
+        WHERE jpr.program_id = #{programId}
+        ORDER BY jpr.created_at DESC
+    </select>
+
+
+
+
+
+
+    <!-- AJAX 후기 숨김 보임 처리 -->
+    <update id="updateReviewHidden">
+        UPDATE job_program_review
+        SET is_visible = #{isVisible }
+        WHERE review_id = #{reviewId}
+    </update>
+
+
+
 </mapper>
