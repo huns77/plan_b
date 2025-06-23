@@ -25,6 +25,8 @@ public class ResidenceApplicationSearchDto {
     private Integer distanceScore;
     private LocalDateTime createdAt;
 
+    private String isAssigned;
+
     Integer index;
     Integer limit;
 }

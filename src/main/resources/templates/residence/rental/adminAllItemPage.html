@@ -352,12 +352,26 @@
                     tdStatus.textContent = subItem.itemDto.status;
                     trRow.appendChild(tdStatus);
 
+                    // 이용 시간
+                    const limitHours = subItem.itemDto.usageLimitHours;
+
                     // 기록
                     const tdRecord = document.createElement('td');
                     if(subItem.rentalRecord === "noRecord"){
                         tdRecord.textContent   = "대여 내역이 없습니다.";
                         tdRecord.style.color = 'gray';
                     }else{
+                        // 대여 중일때 남은 or 초과된 시간
+                        const rentalDate = new Date(subItem.rentalRecord);
+                        const yyyy = rentalDate.getFullYear();
+                        const mm = String(rentalDate.getMonth() + 1).padStart(2, '0');
+                        const dd = String(rentalDate.getDate()).padStart(2, '0');
+                        const hh = String(rentalDate.getHours()).padStart(2, '0');
+                        const min = String(rentalDate.getMinutes()).padStart(2, '0');
+
+                        const baseTimeStr = `${yyyy}-${mm}-${dd} ${hh}:${min}`;
+                        // 대여 중일때 남은 or 초과된 시간
+
                         if(subItem.itemDto.status === '대여 신청'  || subItem.itemDto.status === '대여 중'){
                             const date = new Date(subItem.rentalRecord);
                             const yyyy = date.getFullYear();
@@ -371,9 +385,33 @@
                                 tdRecord.style.color = '#3b6ea5';  // 파랑
                                 tdRecord.style.fontWeight = 'bold';
                             }else if(subItem.itemDto.status === '대여 중'){
-                                tdRecord.textContent = `${yyyy}-${mm}-${dd} ${hh}:${min}`+'~';
-                                tdRecord.style.color = '#3ca57b';
-                                tdRecord.style.fontWeight = 'bold';  // 초록
+                                // 현재 시간과 대여 시작 시간 비교
+        const now = new Date();
+        const usageLimitMs = limitHours * 60 * 60 * 1000;
+        const endTime = new Date(rentalDate.getTime() + usageLimitMs);
+        const diffMs = endTime - now;
+
+        let infoStr = "";
+
+        if (diffMs < 0) {
+            // 초과된 시간 계산
+            const overMs = now - endTime;
+            const overHours = Math.floor(overMs / (1000 * 60 * 60));
+            const overMins = Math.floor((overMs % (1000 * 60 * 60)) / (1000 * 60));
+
+            infoStr = ` (초과된 시간 +1일 ${String(overHours).padStart(2, '0')}:${String(overMins).padStart(2, '0')})`;
+            tdRecord.style.color = 'red';
+        } else {
+            // 남은 시간 계산
+            const remainHours = Math.floor(diffMs / (1000 * 60 * 60));
+            const remainMins = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
+
+            infoStr = ` (남은 시간 - ${String(remainHours).padStart(2, '0')}:${String(remainMins).padStart(2, '0')})`;
+            tdRecord.style.color = '#3b6ea5'; // 파랑
+        }
+
+        tdRecord.textContent = baseTimeStr + ' ~' + infoStr;
+        tdRecord.style.fontWeight = 'bold';
                             }
                         }else if(subItem.itemDto.status === '대여 가능'){
                             const rentalDate = new Date(subItem.rentalRecord);
@@ -429,7 +467,7 @@
                         const btn = document.createElement('button');
                         btn.className = 'btn btn-sm';
                         btn.textContent = '반납처리';
-                        btn.style.backgroundColor = '#3ca57b';
+                        btn.style.backgroundColor = '#3b6ea5'; //파랑
                         btn.style.color = '#ffffff';
                         btn.classList.add('btn-square');
                         btn.addEventListener('click', () => returnItem(subItem.id));
