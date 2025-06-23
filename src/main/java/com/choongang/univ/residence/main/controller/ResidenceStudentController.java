@@ -180,7 +180,7 @@ public class ResidenceStudentController {
 
         spaceList.add(Dummy2);
 
-
+        
         model.addAttribute("spaceList", spaceList);
         return "residence/student/residenceStudentReadSpacePage";
     }

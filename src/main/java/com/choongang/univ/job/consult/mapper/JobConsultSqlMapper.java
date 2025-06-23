@@ -32,4 +32,7 @@ public interface JobConsultSqlMapper {
     //상담신청내역 카테고리별조회
     public List<Map<String, Object>> findReservationsByStudentIdAndType(@Param("studentId") int studentId,
                                                                         @Param("counselTypeId") int counselTypeId);
+
+    //시간 완료
+    public void updateCounselStateToComplete(@Param("id") int id);
 }
