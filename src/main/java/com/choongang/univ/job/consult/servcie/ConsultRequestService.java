@@ -4,7 +4,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.autoconfigure.kafka.KafkaProperties.Admin;
 import org.springframework.stereotype.Service;
 
 import com.choongang.univ.job.consult.dto.CounselProcessDto;
@@ -33,6 +32,11 @@ public class ConsultRequestService {
         List<Map<String, Object>> resultList = new ArrayList<>();
         List<CounselRequestSaveDto> requests = jobConsultSqlMapper.findByStudentId(studentId);
         for (CounselRequestSaveDto request : requests){
+            if("대기".equals(request.getCounselState())
+            && request.getCounselDate().isBefore(java.time.LocalDate.now())){
+                request.setCounselState("완료");
+                jobConsultSqlMapper.updateCounselStateToComplete(request.getId());
+            }
             Map<String, Object> map = new HashMap<>();
 
             CounselProcessDto process = adminConsultMapper.findLatestProcessByRequestId(request.getId());

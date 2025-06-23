@@ -10,9 +10,11 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
+import java.util.Map;
 
 @Slf4j
 @RestController
@@ -46,6 +48,14 @@ public class HospStdRestController {
     ) {
         StudentDto studentDto = (StudentDto) session.getAttribute("studentLoginInfo");
 
-        return hospStdService.getStudentReservation(studentDto.getId());
+        return hospStdService.getStudentReservation(2);
+    }
+
+    @RequestMapping("/cancelReservation")
+    public Map<String, Object> cancelReservation(
+            @RequestParam("id") int id
+    ) {
+        hospStdService.removeStudentReservation(id);
+        return Map.of("result", "success");
     }
 }

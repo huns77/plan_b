@@ -56,7 +56,7 @@
     }
 
     .custom-marker {
-      background-color: #258fff;
+      background-color: #409afa;
       color: white;
       padding: 4px 8px;
       border-radius: 4px;
@@ -67,6 +67,16 @@
       max-width: 160px;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+
+    .custom-marker.active {
+      background-color: #2287f4; /* 예: 노란색 */
+      color: white;
+      font-size: 15px;
+      font-weight: 900;
+      box-shadow: 0 0 6px rgba(0,0,0,0.2);
+      transform: scale(1.1);
+      z-index: 9999;
     }
 
     #categoryHeader h5 {
@@ -148,34 +158,38 @@
   </template>
 
   <template id="detailTemplate">
-    <div class="container-fluid">
-      <div class="row">
-        <div class="col-10 offset-1 py-4" id="detailContent">
-          <button class="btn btn-outline-secondary mb-4" onclick="goBackToMain()">← 뒤로가기</button>
+  <div class="container-fluid">
+    <div class="row" style="padding-top: 20px; background-color: #f0f0f3;">
+      <div class="col" style="background-color: #f0f0f3;"></div>
 
-          <!-- 상단 이미지 2개 -->
-          <div class="row mb-4" id="topImageContainer"></div>
+      <div class="col-8 py-4 bg-white rounded-4 shadow-sm" id="detailContent" style="padding: 30px;">
+        <button class="btn btn-outline-secondary mb-4" onclick="goBackToMain()">← 목록으로</button>
 
-          <!-- 시설 정보 -->
-          <h3 class="detail-name">시설명</h3>
-          <p class="detail-address text-muted">주소</p>
-          <p class="detail-tel">전화</p>
-          <p class="detail-hour">운영시간</p>
-          <p class="detail-way">길찾기 설명</p>
+        <!-- 상단 이미지 2개 -->
+        <div class="row mb-3" id="topImageContainer"></div>
 
-          <!-- 하단 사진 -->
-          <h5 class="fw-bold my-4 photo-title">사진 제목</h5>
-          <div class="row" id="bottomImageContainer"></div>
+        <!-- 시설 정보 -->
+        <h2 class="detail-name" style="font-weight: 550;">시설명</h3>
+        <p class="detail-address text-muted">주소</p>
+        <p class="detail-tel"><i class="bi bi-journal"></i></p>
+        <p class="detail-hour">운영시간</p>
+        <p class="detail-way mb-5">길찾기 설명</p>
 
-          <!-- 리뷰 -->
-          <h5 class="fw-bold mt-5">리뷰</h5>
-          <div id="reviewFormContainer"></div>
-          <div id="reviewListContainer"></div>
+        <!-- 하단 사진 -->
+        <h4 class="fw-bold my-4 mt-5 photo-title">사진 제목</h4>
+        <div class="row g-2" id="bottomImageContainer"></div>
 
-        </div>
+        <!-- 리뷰 -->
+        <h4 class="fw-bold mt-5 mb-3">방문자 리뷰</h4>
+        <div id="reviewFormContainer"></div>
+        <div id="reviewListContainer"></div>
       </div>
+
+      <div class="col" style="background-color: #f0f0f3;"></div>
     </div>
-  </template>
+  </div>
+</template>
+
 
   <template id="mapTemplate">
     <div id="map" style="height: 800px;"></div>
@@ -197,7 +211,7 @@
                   <span class="custom-badge" onclick="selectCategory(3, this)">편의점</span>
 
                   <div class="ms-auto">
-                    <span class="custom-badge d-inline-flex align-items-center">
+                    <span id="sortToggleBtn" class="custom-badge d-inline-flex align-items-center" onclick="toggleSortOrder()">
                       <i class="bi bi-sliders me-1"></i> 정렬기준
                     </span>
                   </div>
@@ -234,12 +248,9 @@
       </div>
     </div>
   </div>
+  <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
   <div class="container-fluid d-flex flex-column min-vh-100 p-0">
-    <div class="row gx-0">
-      <div class="col-12">
-        <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
-      </div>
-    </div>
+    
     <div class="row mt-3 gx-0 flex-grow-1" style="width: 1440px; margin: 0 auto;">
       <!-- Sidebar -->
       <div class="col-auto">
@@ -262,7 +273,7 @@
                   <span class="custom-badge" onclick="selectCategory(3, this)">편의점</span>
 
                   <div class="ms-auto">
-                    <span class="custom-badge d-inline-flex align-items-center">
+                    <span id="sortToggleBtn" class="custom-badge d-inline-flex align-items-center" onclick="toggleSortOrder()">
                       <i class="bi bi-sliders me-1"></i> 정렬기준
                     </span>
                   </div>
@@ -308,6 +319,27 @@
 
     let dormitoryMarker = null;
 
+    let currentCateId = 1;
+    let currentSortType = 'rate'; // 'rate' or 'comment'
+    let cachedDataList = []; // 최근 가져온 데이터 캐시
+
+    
+    function toggleSortOrder() {
+      const btn = document.getElementById("sortToggleBtn");
+
+      // 토글
+      if (currentSortType === 'rate') {
+        currentSortType = 'comment';
+        btn.innerHTML = '<i class="bi bi-sliders me-1"></i> 댓글수 순';
+      } else {
+        currentSortType = 'rate';
+        btn.innerHTML = '<i class="bi bi-sliders me-1"></i> 평점 높은순';
+      }
+
+      // 캐시된 데이터를 기준으로 정렬 및 재렌더링
+      sortAndRender(cachedDataList);
+    }
+
     function initMap() {
       map = new kakao.maps.Map(document.getElementById('map'), {
         center: new kakao.maps.LatLng(37.5665, 126.9780), // 중심 좌표
@@ -317,15 +349,31 @@
 
 
     function showCategoryDetail(cateId) {
+      currentCateId = cateId; // 현재 카테고리 저장
+
       fetch(`/residence/convenience/getByCategory?cateId=${cateId}`)
         .then(res => res.json())
         .then(dataList => {
+          cachedDataList = dataList; // 캐시
           clearMarkers();
           renderCategoryHeader(cateId, dataList.length);
-          renderList(dataList);
-          renderMarkers(dataList);
+          sortAndRender(dataList); // 정렬 적용해서 렌더링
         });
     }
+
+    function sortAndRender(dataList) {
+      const sortedList = [...dataList];
+
+      if (currentSortType === 'rate') {
+        sortedList.sort((a, b) => (b.avgRate || 0) - (a.avgRate || 0));
+      } else if (currentSortType === 'comment') {
+        sortedList.sort((a, b) => (b.reviewCount || 0) - (a.reviewCount || 0));
+      }
+
+      renderList(sortedList);
+      renderMarkers(sortedList);
+    }
+
 
     function clearMarkers() {
       markers.forEach(marker => marker.setMap(null));
@@ -365,77 +413,84 @@
 
 
     function renderList(dataList) {
-      const container = document.getElementById("facilityCards");
-      container.innerHTML = "";
+  const container = document.getElementById("facilityCards");
+  container.innerHTML = "";
 
-      const template = document.getElementById("facilityTemplate");
+  const template = document.getElementById("facilityTemplate");
 
-      dataList.forEach(item => {
-        const clone = template.content.cloneNode(true);
-        const card = clone.querySelector(".facility-card");
-        card.onclick = () => loadDetail(item.id);
+  dataList.forEach(item => {
+    const clone = template.content.cloneNode(true);
+    const card = clone.querySelector(".facility-card");
+    card.onclick = () => loadDetail(item.id);
 
-        // 이름
-        clone.querySelector(".facility-name").textContent = item.name;
+    // 이름
+    clone.querySelector(".facility-name").textContent = item.name;
 
-        // 평점
-        const rateEl = clone.querySelector(".facility-rate");
-        if (item.avgRate && item.avgRate > 0) {
-          rateEl.textContent = `⭐${item.avgRate.toFixed(1)}`;
-          rateEl.classList.remove("text-muted");
-        } else {
-          rateEl.textContent = "평점 없음";
-          rateEl.classList.add("text-muted");
-        }
-
-        // 이미지 삽입
-        const imageRow = clone.querySelector(".facility-images");
-        (item.images || []).slice(0, 3).forEach(link => {
-          const col = document.createElement("div");
-          col.className = "col-4 px-1";
-          const img = document.createElement("img");
-          img.src = link;
-          img.className = "w-100";
-          img.style.height = "140px";
-          img.style.aspectRatio = "1 / 1";
-          img.style.objectFit = "cover";
-          img.style.borderRadius = "10px";
-          col.appendChild(img);
-          imageRow.appendChild(col);
-        });
-
-        // 리뷰
-        const reviewEl = clone.querySelector(".facility-review");
-
-        const reviewContent = item.latestReview && item.latestReview.content
-          ? item.latestReview.content
-          : "리뷰 없음";
-
-        // HTML 따옴표로 감싸기
-        reviewEl.innerHTML = `&ldquo;${reviewContent}&rdquo;`;
-
-        
-        container.appendChild(clone);
-      });
+    // 평점
+    const rateEl = clone.querySelector(".facility-rate");
+    if (item.avgRate && item.avgRate > 0) {
+      rateEl.textContent = `⭐${item.avgRate.toFixed(1)}`;
+      rateEl.classList.remove("text-muted");
+    } else {
+      rateEl.textContent = "평점 없음";
+      rateEl.classList.add("text-muted");
     }
 
-    window.addEventListener("DOMContentLoaded", () => {
-  const urlParams = new URLSearchParams(window.location.search);
-  const id = urlParams.get("id");
-  const cateId = urlParams.get("cateId");
+    // 이미지
+    const imageRow = clone.querySelector(".facility-images");
+    (item.images || []).slice(0, 3).forEach(link => {
+      const col = document.createElement("div");
+      col.className = "col-4 px-1";
+      const img = document.createElement("img");
+      img.src = link;
+      img.className = "w-100";
+      img.style.height = "140px";
+      img.style.aspectRatio = "1 / 1";
+      img.style.objectFit = "cover";
+      img.style.borderRadius = "10px";
+      col.appendChild(img);
+      imageRow.appendChild(col);
+    });
 
-  if (id) {
-    loadDetail(id); // 상세보기 로딩
-  }
+    // 리뷰 + 댓글 수 함께 표시
+    const reviewEl = clone.querySelector(".facility-review");
+    const reviewContent = item.latestReview?.content || "리뷰 없음";
 
-  document.getElementById("backBtn").addEventListener("click", () => {
-    showCategoryDetail(cateId); // 리스트 & 맵 다시 표시
+    // 댓글 수가 있으면 표시
+    const reviewCount = item.reviewCount ?? 0;
+
+    reviewEl.innerHTML = `&ldquo;${reviewContent}&rdquo;`;
+
+    container.appendChild(clone);
   });
-});
+}
+
+
+    window.addEventListener("DOMContentLoaded", () => {
+      const urlParams = new URLSearchParams(window.location.search);
+      const id = urlParams.get("id");
+      const cateId = urlParams.get("cateId");
+
+      if (id) {
+        loadDetail(id); // 상세보기 로딩
+      } else if (cateId) {
+        showCategoryDetail(cateId); // 리스트 렌더링
+      } else {
+        showCategoryDetail(initialCateId); // 기본값으로 렌더링
+      }
+
+      const backBtn = document.getElementById("backBtn");
+      if (backBtn) {
+        backBtn.addEventListener("click", () => {
+          showCategoryDetail(cateId || initialCateId);
+        });
+      }
+    });
 
 
 
 
+    let selectedOverlay = null;
 
     function renderMarkers(dataList) {
       if (dataList.length > 0) {
@@ -461,11 +516,21 @@
 
         // ✅ 마커 클릭 시 해당 아이템을 리스트 맨 위로
         content.style.cursor = "pointer";
-        content.onclick = () => {
-          scrollToTopItem(item);
-        };
-      });
-    }
+    content.onclick = () => {
+      // 1. 기존 선택 마커 스타일 제거
+      if (selectedOverlay) {
+        selectedOverlay.classList.remove("active");
+      }
+
+      // 2. 현재 마커 스타일 강조
+      content.classList.add("active");
+      selectedOverlay = content;
+
+      // 3. 왼쪽 리스트 스크롤 반응
+      scrollToTopItem(item);
+    };
+  });
+}
 
     function addDormMarker() {
       const coords = new kakao.maps.LatLng(37.4996226505542, 127.030514705517);
@@ -538,10 +603,10 @@
           const topImageContainer = document.getElementById("topImageContainer");
           images.slice(0, 2).forEach(link => {
             const col = document.createElement("div");
-            col.className = "col-6";
+            col.className = "col-6 p-0";
             const img = document.createElement("img");
             img.src = link;
-            img.className = "w-100 rounded mb-3";
+            img.className = "w-100 mb-3";
             img.style.height = "300px";
             img.style.objectFit = "cover";
             img.style.cursor = "pointer";
@@ -553,16 +618,15 @@
           // 텍스트 정보들
           wrapper.querySelector(".detail-name").textContent = data.name;
           wrapper.querySelector(".detail-address").textContent = data.address || "주소 정보 없음";
-          wrapper.querySelector(".detail-tel").innerHTML = `<strong>전화:</strong> ${data.tel || '정보 없음'}`;
-          wrapper.querySelector(".detail-hour").innerHTML = `<strong>운영시간:</strong> ${data.operatingHour || '정보 없음'}`;
-          wrapper.querySelector(".detail-way").textContent = data.wayDescription || '';
-
+          wrapper.querySelector(".detail-tel").innerHTML = `<i class="bi bi-journal" style="font-weight: bold;"></i> ${data.tel || '정보 없음'}`;
+          wrapper.querySelector(".detail-hour").innerHTML = `<i class="bi bi-clock" style="font-weight: bold;"></i> ${data.operatingHour || '정보 없음'}`;
+          wrapper.querySelector(".detail-way").innerHTML = `<i class="bi bi-geo-alt" style="font-weight: bold;"></i> ${data.wayDescription || '정보 없음'}`;
           // 하단 사진
           const bottomImageContainer = document.getElementById("bottomImageContainer");
-          wrapper.querySelector(".photo-title").textContent = `${data.name}의 사진`;
+          wrapper.querySelector(".photo-title").innerHTML = `<span style="color: #258fff;">${data.name}</span>의 사진`;
           images.slice(0, 4).forEach(link => {
             const col = document.createElement("div");
-            col.className = "col-6 mb-3";
+            col.className = "col-6 mb-0";
             const img = document.createElement("img");
             img.src = link;
             img.className = "w-100 rounded";
@@ -578,9 +642,9 @@
           const reviewFormContainer = document.getElementById("reviewFormContainer");
           if (isLoggedIn) {
             reviewFormContainer.innerHTML = `
-          <form action="/residence/convenience/writeReview" method="post" enctype="multipart/form-data">
+          <form action="/residence/convenience/writeReview" method="post" enctype="multipart/form-data" style="border: 1px solid #ccc; border-radius: 12px; padding: 20px;">
             <input type="hidden" name="convenienceId" value="${data.id}" />
-            <div class="mb-2">
+            <div class="mb-2 ms-1 me-1">
               <label class="form-label">평점</label>
               <select name="rate" class="form-select w-auto d-inline-block">
                 <option value="5">⭐️⭐️⭐️⭐️⭐️</option>
@@ -590,13 +654,16 @@
                 <option value="1">⭐️</option>
               </select>
             </div>
-            <div class="mb-2">
+            <div class="mb-2 ms-1 me-1">
               <textarea name="content" rows="3" class="form-control" placeholder="리뷰 내용을 작성해주세요"></textarea>
             </div>
-            <div class="mb-2">
-              <input type="file" name="reviewFiles" multiple class="form-control" />
+            <div class="mb-3 ms-1 me-1">
+              <p>이미지는 4장까지 선택가능 합니다</p>
+              <input type="file" name="reviewFiles" multiple class="form-control"/>
             </div>
-            <button type="submit" class="btn btn-primary">리뷰 작성</button>
+            <div class="text-end me-1 mb-2">
+              <button type="submit" class="custom-square-btn">리뷰 작성</button>
+            </div>
           </form>`;
           }
 
@@ -608,9 +675,10 @@
 
             const stars = '⭐'.repeat(r.rate);
             const pictures = (r.pictureList || []).map(pic => `
-          <div class="col-6 col-md-3 mb-2">
-            <img src="${pic}" class="img-fluid rounded" style="cursor:pointer;" onclick="showImageModal('${pic}')" />
-          </div>`).join('');
+  <div class="col-6 col-md-3 mb-2">
+    <img src="${pic}" class="img-fluid rounded" style="height: 180px; object-fit: cover; width: 100%; cursor:pointer;" onclick="showImageModal('${pic}')" />
+  </div>`).join('');
+
 
             div.innerHTML = `
           <div class="d-flex justify-content-between align-items-center">
@@ -618,8 +686,8 @@
             <div>${stars}</div>
           </div>
           <div class="text-muted mb-2">${r.createdAt}</div>
-          <p>${r.content}</p>
-          <div class="row mb-3">${pictures}</div>
+          <div class="row mb-1">${pictures}</div>
+          <p class="mb-2" style="font-size: 1rem; font-weight: 500;">${r.content}</p>
         `;
             reviewListContainer.appendChild(div);
           });

@@ -258,6 +258,18 @@
   transition: none;
 }
 
+.custom-select {
+        appearance: none;             /* 기본 화살표 제거 */
+        -webkit-appearance: none;
+        -moz-appearance: none;
+        background-image: url("https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/icons/caret-down-fill.svg");
+        background-repeat: no-repeat;
+        background-position: right 1rem center; /* 오른쪽 정렬 */
+        background-size: 1em;
+        padding-right: 2rem;         /* 오른쪽 공간 확보 */
+        }
+
+
  
     </style>
 
@@ -281,7 +293,13 @@
     });
 
     
-
+    // function searchCounsel(){
+    //   const findCategory = document.getElementById("findCategory");
+    //   const findProcess = document.getElementById("findProcess");
+    //   const findStartTime = document.getElementById("findStartTime");
+    //   const findEndTime = document.getElementById("findEndTime");
+      
+    // }
     
     function renderCounsel() {
       fetch("/api/internship/counsel/student/findCounselByStudentIdProcess") //여기서 학생의 상담예약 데이터가져오기
@@ -330,7 +348,7 @@
             tmpl.querySelector(".counselId").value = d.counsel.id;
 
             // 수정 버튼에 this 전달
-            tmpl.querySelector(".updateBtn").addEventListener("click", (e) => updateCounsel(e.currentTarget)); //버튼이 속한 아코디언 안의 모든 정보를 끌어올 수 있다는 소리
+            tmpl.querySelector(".updateBtn").addEventListener("click", (e) => {window.location.href = `/internship/counsel/student/updateCounselPage?counselId=${d.counsel.id}`;  }); 
             tmpl.querySelector(".cancelBtn").addEventListener("click", (e) => cancelCounsel(e.currentTarget));
             tmpl.querySelector(".closeBtn").addEventListener("click", (e) => closeCounsel(e.currentTarget));
 
@@ -548,11 +566,9 @@
 
 <div class="container-fluid flex-grow-1 p-0">
     <!-- 상단바 -->
-    <div class="row gx-0">
-        <div class="col-12">
+    
             <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
-        </div>
-    </div>
+    
 
     <!-- 본문 영역 + 사이드바 -->
     <main  class="flex-grow-1 wrapper">
@@ -577,55 +593,73 @@
                         <div class="row px-5">
                             
                             <div class="col">
-                                <div class="row  pb-2">
-                                    <div class=" pb-1 col-auto d-flex justify-content-center align-items-center">
-                                        상담 구분 : 
-                                    </div>
-                                    <div class="col-4 d-grid d-flex justify-content-center align-items-center">
-                                        <select class="form-control">
-                                            <option>현장실습</option>
-                                            <option>단체실습</option>
-                                            <option>세미나</option>
-                                            <option>멘토링</option>
-                                        </select>
-                                    </div>
-                                    <div  class="pb-1 col-auto d-flex justify-content-center align-items-center">
-                                        상담상태 :
-                                    </div>
-                                    <div class="col-4 d-grid d-flex justify-content-center align-items-center">
-                                        <select class="form-control">
-                                            <option>대기</option>
-                                            <option>확정</option>
-                                            <option>완료</option>
-                                            <option>취소</option>
-                                        </select>
-                                    </div>
-                                </div>
-
-                                <div class="row pb-2">
-                                    <div class="pb-1 pb-2 col-auto d-flex justify-content-center align-items-center">상담 날짜 : </div>
-                                    <div class="col-4">
-                                        <input type="date" class="form-control" id="startDate">
-                                    </div>
-                                    <div class=" pb-2 col-auto d-flex justify-content-center align-items-center col-auto">
-                                        ~
-                                    </div> 
-                                    <div class="col-4 pb-2">
-                                        <input type="date" class="form-control" id="endDate">
-                                    </div>
-                                </div>
-                                <div class="row pb-4">
-                                    <div class="col-10  pe-5"> </div>
-                                    <div class="col d-grid">
-                                        <button class=" btn btn-primary" style="border: none;  background-color: rgb(17, 18, 90);">조회하기</button>
-                                    </div>
-                                </div>
+                              <div class="row  pb-4">
+                                <div class="col py-3 px-2 ">
                                     
-                                            
-                                <!-- (검색/필터 영역은 생략) -->
+                                  <div class="row   ">
+                                    <div class="col">
+                                      <div class="row ">
+                                        <div class=" pb-1 col-auto  d-flex justify-content-center align-items-center">
+                                          카테고리 : 
+                                        </div>
+                                        <div class="col-3 d-grid ">
+                                            <select id="findCategory" class="form-control custom-select" >
+                                                <option>전체</option>
+                                                <option>현장실습</option>
+                                                <option>단체실습</option>
+                                                <option>세미나</option>
+                                                <option>멘토링</option>
+                                            </select>
+                                        </div>
+                                    
+                                        
+                                        <div class="col-auto p-0" style="width: 2em;"> </div>
+                                        
+                                        <div  class="pb-1 col-auto d-flex justify-content-center align-items-center">
+                                          상담상태 :
+                                        </div>
+                                    
+                                        <div class="col-3 d-grid" >
+                                          <select id="findProcess" class="form-control custom-select">
+                                              <option>전체</option>
+                                              <option>상담대기</option>
+                                              <option>상담확정</option>
+                                              <option>상담완료</option>
+                                              <option>상담취소</option>
+                                          </select>
+                                        </div>
+                                   
+                                      </div>
+                                    </div>
+                                  </div>
+    
+                                  <div class="row pt-2">
+                                    <div class="col-auto d-flex justify-content-center align-items-center">
+                                      상담날짜 : 
+                                    </div>
+                                    <div class="col-4 pt-1">
+                                      <input id="findStartTime" type="datetime-local" class="form-control">
+                                    </div>
+                                    <div class="col-auto pt-2">
+                                      ~
+                                    </div>
+                                    <div class="col-4 pt-1">
+                                      <input id="findEndTime" type="datetime-local" class="form-control">
+                                    </div>
+                                    <div class="col-auto" style="width: 1em;"></div>
+                                    <div class="col  d-grid  text-end">
+                                      <button onclick="searchCounsel()" class=" btn btn-primary" style="border: none;  background-color: rgb(17, 18, 90);">조회하기</button>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                                  
+                                   
+                                    
                                 
-                                <!-- <hr style="color: rgb(17, 18, 90)" class="mb-0"> -->
-                                <div class="row p-0  py-2 m-0  fw-bold " style="background-color: #1d1d1d; color: white;  ">
+                                
+                              <!-- <hr style="color: rgb(17, 18, 90)" class="mb-0"> -->
+                              <div class="row p-0  py-2 m-0  fw-bold " style="background-color: #1d1d1d; color: white;  ">
                                     <div class="col">
                                         <div class="row px-2">
                                             <div class="name col-2 d-flex justify-content-center align-items-center">이름</div>
@@ -740,7 +774,7 @@
                   <div class="col">
                     <div class="row">
                       <div class="col-auto pe-0">상담 구분 :</div>
-                        <div class="col-4 counselCategory"> </div>
+                        <div class="col-4 counselCategory "> </div>
                     </div>
                   </div>
                   

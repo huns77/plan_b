@@ -1,17 +1,21 @@
 package com.choongang.univ.job.consult.controller;
 
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.autoconfigure.kafka.KafkaProperties.Admin;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
 
 import com.choongang.univ.job.consult.dto.AdminConsultListDto;
 import com.choongang.univ.job.consult.dto.CounselJournalDto;
@@ -31,13 +35,28 @@ public class CounselAdminController {
     private AdminConsultService adminConsultService;
 
     @RequestMapping("consultList")
-    public String consultList(Model model){
-        List<AdminConsultListDto> consultList = adminConsultService.getAllconsultListForAdmin();
-        model.addAttribute("consultList", consultList);
-        System.out.println("consultList size : " + consultList.size());
-        for (AdminConsultListDto dto : consultList) {
-            System.out.println(dto);
+    public String consultList(@RequestParam(value = "startDate", required = false) String startDate,
+                              @RequestParam(value = "endDate", required = false) String endDate,
+                              @RequestParam(value = "keyword", required = false) String keyword,
+                              @RequestParam(value = "status", required = false) List<String> status,
+                            Model model){
+        List<AdminConsultListDto> consultList;
+        if((startDate == null || startDate.isEmpty()) &&
+        (endDate == null || endDate.isEmpty()) &&
+        (keyword == null || keyword.isEmpty()) &&
+        (status == null || status.isEmpty())){
+            consultList = adminConsultService.getAllconsultListForAdmin();
+        }else{
+            consultList = adminConsultService.searchConsultList(startDate, endDate, keyword, status);
         }
+        model.addAttribute("consultList", consultList);
+        // List<AdminConsultListDto> consultList;
+        // List<AdminConsultListDto> consultList = adminConsultService.getAllconsultListForAdmin();
+        // model.addAttribute("consultList", consultList);
+        // System.out.println("consultList size : " + consultList.size());
+        // for (AdminConsultListDto dto : consultList) {
+        //     System.out.println(dto);
+        // }
         return "job/consult/admin/consultList";
     }
 
@@ -179,4 +198,16 @@ public class CounselAdminController {
     public String counselorList(){
         return "job/consult/admin/counselorList";
     }
+
+    @RequestMapping("consultListAjax")
+    @ResponseBody
+    public List<AdminConsultListDto> consultListAjax(
+        @RequestParam(value = "status", required = false) String statusString){
+        List<String> statusList = null;
+        if(statusString != null && !statusString.isEmpty()){
+            statusList = Arrays.asList(statusString.split(","));
+        }
+        return adminConsultService.searchConsultList(null, null, null, statusList);
+    }
+    
 }
