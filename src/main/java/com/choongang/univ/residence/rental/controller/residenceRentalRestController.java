@@ -190,6 +190,16 @@ public class residenceRentalRestController {
         return residenceRentalService.getRequestReturnItemList();
     }
 
+    // 물품 반납 처리
+    @RequestMapping("returnItemAndSetStatusToAvailable")
+    public Map<String, Object> returnItemAndSetStatusToAvailable(@RequestParam("applyId")int applyId
+        ){
+        residenceRentalService.returnItemAndUpdateStatusToAvailable(applyId);
+        Map<String, Object> map = new HashMap<>();
+        map.put("result", "success");
+        return map;
+    }
+
     // 물품 삭제
     @RequestMapping("deleteItem")
     public Map<String, Object> deleteItem(@RequestParam("itemId")int itemId){
