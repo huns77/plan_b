@@ -75,11 +75,7 @@
   pointer-events: none;
 }
 
-  /* tbody의 모든 행과 셀에만 높이 48px 적용 */
-  #matching-tbody tr,
-  #matching-tbody td {
-    height: 48px;
-  }
+
 
     </style>
 
@@ -169,7 +165,7 @@
   <div class="row mt-4">
     <div class="col"></div>
     <div class="col-3 text-end">
-      <a href="/barrierFree/register/barrierFreeAdminMatchingCancelPage" class="btn btn-outline-danger w-100">
+      <a href="/barrierFree/register/barrierFreeAdminMatchingCancelPage" class="btn btn-outline-warning w-100">
         매칭 취소 리스트 보기
       </a>
     </div>
@@ -279,24 +275,61 @@
     });
   }
 
-  // 페이징 렌더링
-  function renderPagination(totalPages, currentPage) {
-    const pagination = document.getElementById('matchingPagination');
-    pagination.innerHTML = '';
+function renderPagination(totalPages, currentPage) {
+  const pagination = document.getElementById('matchingPagination');
+  pagination.innerHTML = '';
 
-    for (let i = 1; i <= totalPages; i++) {
-      const li = document.createElement('li');
-      li.className = 'page-item ' + (i === currentPage ? 'active' : '');
-      li.innerHTML = `<a class="page-link" href="#">${i}</a>`;
-      li.addEventListener('click', (e) => {
-        e.preventDefault();
-        if (i !== currentPage) {
-          loadMatchingList(i);
-        }
-      });
-      pagination.appendChild(li);
-    }
+  if (totalPages === 0) return;
+
+  const maxVisiblePages = 5;
+  const currentBlock = Math.floor((currentPage - 1) / maxVisiblePages);
+  const startPage = currentBlock * maxVisiblePages + 1;
+  const endPage = Math.min(startPage + maxVisiblePages - 1, totalPages);
+
+  // ← 이전 버튼 (1페이지씩 이동)
+  const prevLi = document.createElement('li');
+  prevLi.className = 'page-item' + (currentPage === 1 ? ' disabled' : '');
+  prevLi.innerHTML = `
+    <a class="page-link" href="#" aria-label="Previous">
+      <span aria-hidden="true">&laquo;</span>
+    </a>`;
+  if (currentPage > 1) {
+    prevLi.addEventListener('click', (e) => {
+      e.preventDefault();
+      loadMatchingList(currentPage - 1);
+    });
   }
+  pagination.appendChild(prevLi);
+
+  // 페이지 번호 버튼들
+  for (let i = startPage; i <= endPage; i++) {
+    const li = document.createElement('li');
+    li.className = 'page-item' + (i === currentPage ? ' active' : '');
+    li.innerHTML = `<a class="page-link" href="#">${i}</a>`;
+    li.addEventListener('click', (e) => {
+      e.preventDefault();
+      if (i !== currentPage) {
+        loadMatchingList(i);
+      }
+    });
+    pagination.appendChild(li);
+  }
+
+  // → 다음 버튼 (1페이지씩 이동)
+  const nextLi = document.createElement('li');
+  nextLi.className = 'page-item' + (currentPage === totalPages ? ' disabled' : '');
+  nextLi.innerHTML = `
+    <a class="page-link" href="#" aria-label="Next">
+      <span aria-hidden="true">&raquo;</span>
+    </a>`;
+  if (currentPage < totalPages) {
+    nextLi.addEventListener('click', (e) => {
+      e.preventDefault();
+      loadMatchingList(currentPage + 1);
+    });
+  }
+  pagination.appendChild(nextLi);
+}
 
   // 공통 이벤트 바인딩
   document.addEventListener("click", function (e) {

@@ -211,4 +211,33 @@
         FROM counsel_journal
         WHERE counsel_summary IS NULL OR TRIM(counsel_summary) = ''; 
     </select>
+
+    <select id="searchConsultList" resultType="com.choongang.univ.job.consult.dto.AdminConsultListDto">
+        SELECT cr.id,
+            s.name AS studentName,
+            s.student_no,
+            cr.created_at,
+            ct.name AS typeName,
+            cr.counsel_state
+        FROM counsel_request cr
+        JOIN student s ON cr.student_id = s.id
+        JOIN counsel_type ct ON cr.counsel_type_id = ct.id
+        WHERE 1=1
+        <if test="startDate != null and startDate != ''">
+            AND cr.created_at &gt;= #{startDate}
+        </if>
+        <if test="endDate != null and endDate != ''">
+            AND cr.created_at &lt;= #{endDate}
+        </if>
+        <if test="keyword != null and keyword != ''">
+            AND s.name LIKE CONCAT('%', #{keyword}, '%')
+        </if>
+        <if test="status != null and status.size() > 0">
+            AND cr.counsel_state IN
+            <foreach collection="status" item="st" open="(" separator="," close=")">
+                #{st}
+            </foreach>
+        </if>
+        ORDER BY cr.created_at DESC
+    </select>
 </mapper>
