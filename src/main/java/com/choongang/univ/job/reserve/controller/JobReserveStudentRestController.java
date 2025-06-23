@@ -3,19 +3,24 @@ package com.choongang.univ.job.reserve.controller;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.choongang.univ.job.reserve.dto.JobLectureReserveDto;
 import com.choongang.univ.job.reserve.dto.JobReservationViewDto;
+import com.choongang.univ.job.reserve.dto.JobStudentInfoDto;
 import com.choongang.univ.job.reserve.dto.ReservationCheckDto;
 import com.choongang.univ.job.reserve.service.JobReserveServiceImpl;
 import com.choongang.univ.job.reserve.service.JobReserveStdServiceImpl;
@@ -119,6 +124,24 @@ public class JobReserveStudentRestController {
     public List<LocalDate> getReservedDates(HttpSession session){
         StudentDto studentDto = (StudentDto) session.getAttribute("studentLoginInfo");
         return jobReserveStdService.getReservedDatesForStudentService(studentDto.getId());
+    }
+
+    @GetMapping("studentDetail")
+    public Map<String, Object> studentDetail(@RequestParam("reserveId") int reserveId){
+
+
+        JobReservationViewDto reservation = jobReserveStdService.getReservation(reserveId);
+        if (reservation == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "예약 정보를 찾을 수 없습니다.");
+        }        
+        JobStudentInfoDto studentDto =  jobReserveStdService.getStudentInfoService(reservation.getStudentId());
+
+        Map<String,Object> map = new HashMap<>();
+        System.out.println(studentDto);
+        System.out.println(reservation);
+        map.put("studentDto", studentDto);
+        map.put("reservation",reservation);
+        return map;
     }
 
 }

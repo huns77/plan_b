@@ -25,8 +25,11 @@ public class ResidenceApplicationRestController {
     public Map<String, Object> getSchedules(
             @RequestParam(value = "page", required = false, defaultValue = "1") int page) {
         List<ResidenceApplicationScheduleDto> applicationSchedules = applicationService.getApplicationSchedules(page);
+        int totalPages = applicationService.countApplicationSchedule();
 
-        return Map.of("result", applicationSchedules);
+        return Map.of("result", Map.of(
+                "items", applicationSchedules,
+                "totalPages", Math.ceil(totalPages / (double) ResidenceApplicationServiceImpl.PAGE_COUNT)));
     }
 
     @PostMapping("schedule")
