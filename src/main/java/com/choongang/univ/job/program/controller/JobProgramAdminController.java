@@ -12,6 +12,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
@@ -357,6 +358,38 @@ public class JobProgramAdminController {
         return "redirect:/job/program/admin/showProgramListPage";
     }
 
+
+
+
+
+
+
+
+
+    // 7.[관리자] 전체 후기 목록 관리
+    @RequestMapping("adminAllProgramReviewListPage")
+    public String adminAllProgramReviewListPage(Model model) {
+        List<Map<String, Object>> programList = jobProgramAdminService.getAllProgramReviewList();
+        model.addAttribute("programList", programList);
+        return "job/program/admin/adminAllProgramReviewListPage";
+    }
+
+
+
+    
+    // 8.[관리자] 프로그램별 후기 관리 페이지
+    @RequestMapping("adminReviewListByProgramIdPage")
+    public String adminReviewListByProgramIdPage(@PathVariable("programId") int programId, Model model) {
+        List<Map<String, Object>> reviewList = jobProgramAdminService.getReviewListByProgramId(programId);
+        int reviewCount = reviewList.size();
+
+        model.addAttribute("reviewList", reviewList);
+        model.addAttribute("reviewCount", reviewCount);
+        model.addAttribute("programId", programId);
+
+        return "job/program/admin/adminReviewListByProgramIdPage";
+    }
+    
 }
 
 
