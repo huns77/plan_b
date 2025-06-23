@@ -27,12 +27,14 @@ public class consultStudentServiceImpl {
     public Map<String, Object> getCounselor(int id) {
         Map<String, Object> map = new HashMap<>();
         CounselorDto counselorDto = consultSqlMapper.choseCounselor(id);
-        ExperienceDto experienceDto = consultSqlMapper.findCounselorExperience(id);
+        // ExperienceDto experienceDto = consultSqlMapper.findCounselorExperience(id);
+        List<ExperienceDto> experienceList = consultSqlMapper.findCounselorExperience(id); // ✅
         EducationDto educationDto = consultSqlMapper.findCounselorEdu(id);
         CounselorTypeDto counselorTypeDto = consultSqlMapper.findTypeById(id);
 
         map.put("counselorDto", counselorDto);
-        map.put("experienceDto", experienceDto);
+        // map.put("experienceDto", experienceDto);
+        map.put("experienceList", experienceList); // ✅
         map.put("educationDto", educationDto);
         map.put("counselorTypeDto", counselorTypeDto);
 
@@ -70,6 +72,10 @@ public class consultStudentServiceImpl {
         return consultSqlMapper.findScheduleAndDateById(counselorId, date);
     }
 
+    public List<Integer> getReservedScheduleIdsByCounselorAndDate(int counselorId, LocalDate date) {
+        return consultSqlMapper.findReservedScheduleIds(counselorId, date);
+    }
+
     // 상담사 이름만
     public List<CounselorDto> getNameList() {
         return consultSqlMapper.selectName();
@@ -80,12 +86,29 @@ public class consultStudentServiceImpl {
         consultSqlMapper.reservationRegisterById(reservationDto);
     }
 
+    // public List<Map<String, Object>> getReservationListByStudentId(int
+    // registerDisabilityStudentId) {
+    // return consultSqlMapper.reservationListById(registerDisabilityStudentId);
+    // }
     public List<Map<String, Object>> getReservationListByStudentId(int registerDisabilityStudentId) {
-        return consultSqlMapper.reservationListById(registerDisabilityStudentId);
+        List<Map<String, Object>> reservationList = consultSqlMapper.reservationListById(registerDisabilityStudentId);
+
+        for (Map<String, Object> reservation : reservationList) {
+            Integer reservationId = (Integer) reservation.get("id"); // DTO 기준 예약 PK 필드명 'id'
+            boolean hasReview = reviewExistsByReservationId(reservationId);
+            reservation.put("hasReview", hasReview);
+        }
+
+        return reservationList;
     }
 
-    //리뷰
-    public void registerReivew(ReviewDto reviewDto){
+    // 리뷰
+    public void registerReivew(ReviewDto reviewDto) {
         consultSqlMapper.createReivew(reviewDto);
     }
+
+    public boolean reviewExistsByReservationId(int reservationId) {
+        return consultSqlMapper.existsByReservationId(reservationId);
+    }
+
 }
