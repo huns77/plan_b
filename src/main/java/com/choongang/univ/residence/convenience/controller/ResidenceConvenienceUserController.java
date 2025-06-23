@@ -32,7 +32,8 @@ public class ResidenceConvenienceUserController {
 
     @RequestMapping("residenceConvenienceUserPage1")
     public String residenceConvenienceUserPage1(Model model) {
-        //List<Map<String,Object>> listMap = 
+        int cateId = 1;
+        
         List<Map<String,Object>> lm = service.findAll();
         model.addAttribute("dataList", lm);
         return "residence/convenience/residenceConvenienceUserPage1";

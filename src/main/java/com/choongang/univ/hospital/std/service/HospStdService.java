@@ -9,4 +9,6 @@ public interface HospStdService {
     List<HospResDetailDto> getReservationListForStudent();
 
     List<HospResDetailDto> getStudentReservation(int id);
+
+    void removeStudentReservation(int id);
 }
