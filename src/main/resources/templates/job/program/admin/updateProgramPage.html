@@ -1,471 +1,429 @@
-<!-- 등록 & 수정 통합 폼 -->
 <!DOCTYPE html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
-          integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <link href="https://cdn.jsdelivr.net/npm/spoqa-han-sans@2.1.2/css/SpoqaHanSansNeo.css" rel="stylesheet">
-    <link rel="stylesheet" th:href="@{/job/public/css/job.css}" />
-
-    <title>취창업센터</title>
-    <style>
-        /* body {
-            font-family: 'Spoqa Han Sans Neo', 'sans-serif';
-        } */
-
-        /* 인풋 박스 커스텀 */
-        .form-control,
-        .form-select,
-        .input-group-text {
-            border-radius: 0.4rem; /* Apply border-radius to all form controls */
-        }
-
-        .form-label {
-            min-width: 80px; /* Adjust as needed for alignment */
-            margin-right: 10px;
-            text-align: left; /* Align label text to the right for better visual flow with input */
-            white-space: nowrap; /* Prevent label from wrapping */
-        }
-
-        /* For sections where label and input should be on the same line */
-        .form-group-inline {
-            display: flex;
-            align-items: center;
-            margin-bottom: 1rem; /* Add some space between inline groups */
-        }
-
-        .form-group-inline .form-control {
-            flex-grow: 1; /* Allow input to take remaining space */
-        }
-
-        /* Adjustments for radio/checkbox labels to be inline with input */
-        .form-check.form-check-inline .form-check-label {
-            margin-left: 5px;
-            margin-right: 1rem;
-        }
-
-        /* Specific adjustments for date/time inputs to be inline with labels */
-        .date-time-group .col-md-6,
-        .contact-info-group .col-md-4 {
-            display: flex;
-            align-items: center;
-            margin-bottom: 1rem;
-        }
-        .date-time-group .col-md-6 .form-label,
-        .contact-info-group .col-md-4 .form-label {
-             margin-bottom: 0; /* Remove default margin-bottom from labels in inline groups */
-        }
-
-         /* Specific style for the category radio buttons to ensure wrapping */
-        .category-group .form-check {
-            margin-right: 1rem; /* Space between radio buttons */
-            margin-bottom: 0.5rem; /* Space for wrapping */
-        }
-
-        .semi-title {
-            margin-right: 20rem;
-        }
-
-        .font-2 {
-            font-size: 2rem;
-        }
-
-        img.img-fluid.rounded.border {
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-            object-fit: cover;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>프로그램 수정</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" th:href="@{/job/public/css/job.css}" />
+  <style>
+    body {
+      background-color: #f5f6fa;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+    }
+    .section-box {
+      background: white;
+      border-radius: 1rem;
+      padding: 2rem;
+      margin-bottom: 2rem;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.03);
+    }
+    .section-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+    }
+    label.form-label {
+      font-weight: 600;
+    }
+  </style>
 </head>
 <body>
-    <!-- 센터 관리자 액터쪽 기본 코드 -->
-    <div class="container-fluid d-flex flex-column min-vh-100">
+  <div class="container-fluid d-flex flex-column min-vh-100">
+    <!-- Topbar -->
+    <div th:replace="~{job/admin/common/jobAdminTopNavi::jobAdminTopNavi}"></div>
 
-        <!-- Topbar -->
-        <div th:replace="~{job/admin/common/jobAdminTopNavi::jobAdminTopNavi}"></div>
+    <div class="row mx-auto" style="width: 1440px;">
+      <!-- Sidebar -->
+      <div th:replace="~{job/admin/common/jobAdminSideBar::jobAdminSideBar}"></div>
 
-        <!-- Body -->
-        <div class="row mx-auto" style="width: 1440px;">
-            <div th:replace="~{job/admin/common/jobAdminSideBar::jobAdminSideBar}"></div>                         
+      <div class="col mt-4 ps-4 content">
+
+        <!-- 페이지 경로 및 타이틀 -->
+        <div class="row mb-4 text-end">
+          <div class="col text-secondary fw-semibold" style="font-size: 0.9em;">
+            취업 지원 프로그램 &gt; 프로그램 수정
+          </div>
+        </div>
+
+        <div class="row mb-2">
             <div class="col">
-                <!-- 내부에 코드 작성 -->
-                <!-- row 잡았는데 이상하면 mx-auto쓰세요 -->
-                
-                <!-- 본문 -->
-                <div class="col mt-4 ps-4 content">
-                    
-                    <!-- 페이지 경로 -->
-                    <div class="row mb-4 text-end">
-                        <div class="col text-secondary fw-semibold" style="font-size: 0.9em;">
-                            취업 지원 프로그램 &gt; 프로그램 수정
+              <span class="fw-bold" style="font-size: 2rem;">프로그램 수정</span>
+            </div>
+        </div>
+        <div class="row mb-4">
+            <div class="col">
+              <span class="text-muted" style="font-size: 0.8em;">기존 프로그램 정보를 수정합니다</span>
+            </div>
+        </div>
+
+        <!-- 프로그램 수정 폼 (등록 폼과 동일 레이아웃) -->
+        <form th:action="@{/job/program/admin/updateProgramProcess}" method="post" enctype="multipart/form-data">
+          <input type="hidden" name="programId" th:value="${programDto.programId}" />
+
+          <!-- 프로그램 정보 -->
+          <div class="section-box">
+            <div class="section-title">프로그램 정보</div>
+            <div class="mb-3">
+              <label class="form-label">프로그램 제목</label>
+              <input type="text" class="form-control" name="programTitle" th:value="${programDto.programTitle}" placeholder="프로그램 제목을 입력하세요">
+            </div>
+            <!-- 날짜, 시각, 카테고리 등 등록폼과 동일하게 구성 -->
+          </div>
+
+          <!-- 모집 대상 -->
+          <div class="section-box">
+            <div class="section-title">모집 대상</div>
+
+                <div class="col-md-12 mb-3 form-group-inline">
+                    <label class="form-label fw-bold">카테고리</label>
+                    <div class="d-flex flex-wrap gap-3 category-group">
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="categoryId" id="category1" value="1" th:checked="${programDto.categoryId == 1}">
+                            <label class="form-check-label" for="category1">공기업</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="categoryId" id="category2" value="2" th:checked="${programDto.categoryId == 2}">
+                            <label class="form-check-label" for="category2">사기업</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="categoryId" id="category3" value="3" th:checked="${programDto.categoryId == 3}">
+                            <label class="form-check-label" for="category3">자격증</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="categoryId" id="category4" value="4" th:checked="${programDto.categoryId == 4}">
+                            <label class="form-check-label" for="category4">어학</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="categoryId" id="category5" value="5" th:checked="${programDto.categoryId == 5}">
+                            <label class="form-check-label" for="category5">채용</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="categoryId" id="category6" value="6" th:checked="${programDto.categoryId == 6}">
+                            <label class="form-check-label" for="category6">창업</label>
                         </div>
                     </div>
-                    
-                    <!-- 페이지 제목 -->
-                    <div class="row mb-2">
-                        <div class="col">
-                            <span class="fw-bold font-2">프로그램 수정</span>
-                        </div>
-                    </div>
-                    
-                    
-                    <!-- 페이지 설명 -->
-                    <div class="row mb-4">
-                        <div class="col">
-                            <span class="text-muted" style="font-size: 0.8em;">프로그램을 수정합니다.</span>
-                        </div>
-                    </div>
-                    
-                    <!-- 등록 폼 -->
-                    <form th:action="@{/job/program/admin/updateProgramProcess}" method="post" enctype="multipart/form-data">
-                        <input type="hidden" name="programId" th:value="${programDto.programId}" />                
-                        <div class="row mt-4">
-                            <div class="col-12 fw-bold" style="font-size: 1.5rem; margin-top: 3rem;">
-                                <span>프로그램 등록</span>
-                            </div>
-                        </div>
-                        
-                        <div class="row mt-6">
-                            <div class="col-md-12 mb-3 form-group-inline">
-                                <label class="form-label fw-bold">카테고리</label>
-                                <div class="d-flex flex-wrap gap-3 category-group">
-                                    <div class="form-check">
-                                        <input class="form-check-input" type="radio" name="categoryId" id="category1" value="1" th:checked="${programDto.categoryId == 1}">
-                                        <label class="form-check-label" for="category1">공기업</label>
-                                    </div>
-                                    <div class="form-check">
-                                        <input class="form-check-input" type="radio" name="categoryId" id="category2" value="2" th:checked="${programDto.categoryId == 2}">
-                                        <label class="form-check-label" for="category2">사기업</label>
-                                    </div>
-                                    <div class="form-check">
-                                        <input class="form-check-input" type="radio" name="categoryId" id="category3" value="3" th:checked="${programDto.categoryId == 3}">
-                                        <label class="form-check-label" for="category3">자격증</label>
-                                    </div>
-                                    <div class="form-check">
-                                        <input class="form-check-input" type="radio" name="categoryId" id="category4" value="4" th:checked="${programDto.categoryId == 4}">
-                                        <label class="form-check-label" for="category4">어학</label>
-                                    </div>
-                                    <div class="form-check">
-                                        <input class="form-check-input" type="radio" name="categoryId" id="category5" value="5" th:checked="${programDto.categoryId == 5}">
-                                        <label class="form-check-label" for="category5">채용</label>
-                                    </div>
-                                    <div class="form-check">
-                                        <input class="form-check-input" type="radio" name="categoryId" id="category6" value="6" th:checked="${programDto.categoryId == 6}">
-                                        <label class="form-check-label" for="category6">창업</label>
-                                    </div>
-                                </div>
-                            </div>
-                            
-                            <div class="col-md-12 mb-3">
-                                <div class="form-group-inline">
-                                    <label class="form-label fw-bold">프로그램 제목</label>
-                                    <input type="text" class="form-control" name="programTitle" th:value="${programDto.programTitle}" />                        
-                                </div>
-                            </div>
-                            
-                            <div class="row date-time-group">
-                                <div class="col-md-6">
-                                    <label class="form-label fw-bold">접수 시작일</label>
-                                    <input type="date" class="form-control" name="applyStartDate" th:value="${programDto.applyStartDate}" />
-                                </div>
-                                <div class="col-md-6">
-                                    <label class="form-label fw-bold">접수 마감일</label>
-                                    <input type="date" class="form-control" name="applyEndDate" th:value="${programDto.applyEndDate}" />
-                                </div>
-                            </div>
-                            
-                            <div class="row date-time-group">
-                                <div class="col-md-6">
-                                    <label class="form-label fw-bold">진행 시작일</label>
-                                    <input type="date" class="form-control" name="runStartDate" th:value="${programDto.runStartDate}">
-                                </div>
-                                <div class="col-md-6">
-                                    <label class="form-label fw-bold">진행 종료일</label>
-                                    <input type="date" class="form-control" name="runEndDate" th:value="${programDto.runEndDate}">
-                                </div>
-                            </div>
-                            
-                            <div class="row date-time-group">
-                                <div class="col-md-6">
-                                    <label class="form-label fw-bold">진행 시작 시각</label>
-                                    <input type="time" class="form-control" name="beginsAt" th:value="${programDto.beginsAt}">
-                                </div>
-                                <div class="col-md-6">
-                                    <label class="form-label fw-bold">진행 종료 시각</label>
-                                    <input type="time" class="form-control" name="endsAt" th:value="${programDto.endsAt}">
-                                </div>
-                            </div>
-                            
-                            <div class="col-md-12 mb-4">
-                                <div class="form-group-inline">
-                                    <label class="form-label fw-bold">진행 장소</label>
-                                    <input type="text" class="form-control" name="runLocation" th:value="${programDto.runLocation}">
-                                </div>
-                            </div>
-                        </div>
-                        
-                        
-                        <div class="row mt-6">
-                            <div class="col-12 fw-bold" style="font-size: 1.5rem; margin-top: 3rem;">
-                                <span>모집 대상</span>
-                            </div>
-                        </div>
-                        
-                        <div class="row mb-4 align-items-center">
-                            <div class="col-md-12 mb-2">
-                                <label class="form-label fw-bold">모집 학과</label>
-                            </div>
-                            
-                            <div class="col-md-auto">
-                                <div class="form-check form-check-inline">
-                                    <input class="form-check-input department-radio" type="radio" name="isDepartmentUnlimited" id="departmentUnlimited" value="Y"
-                                        th:checked="${programDto.isDepartmentUnlimited == 'Y'}">
-                                    <label class="form-check-label" for="departmentUnlimited">학과 무관</label>
-                                </div>
-                                <div class="form-check form-check-inline">
-                                    <input class="form-check-input department-radio" type="radio" name="isDepartmentUnlimited" id="departmentLimited" value="N"
-                                        th:checked="${programDto.isDepartmentUnlimited == 'N'}">
-                                    <label class="form-check-label" for="departmentLimited">학과 선택</label>
-                                </div>
-                            </div>
-                            
-                            <div class="col-md-8">
-                                <div class="dropdown" id="departmentDropdownContainer">
-                                    <button class="btn btn-outline-secondary dropdown-toggle" type="button" id="departmentDropdownButton" data-bs-toggle="dropdown" aria-expanded="false">
-                                        학과 선택
-                                    </button>
-                                    <!-- 모집 학과 바인딩 -->
-                                    <ul class="dropdown-menu" aria-labelledby="departmentDropdownButton" style="max-height: 250px; overflow-y: auto;">
-                                        <li th:each="department : ${departmentList}">
-                                            <div class="form-check px-5" th:if="${department != null}">
-                                                <input class="form-check-input department-checkbox" type="checkbox"
-                                                    th:id="'dept-' + ${department.id}"
-                                                    th:name="departmentIds"
-                                                    th:value="${department.id}"
-                                                    th:checked="${programDto.departmentIds != null and department.id != null and #lists.contains(programDto.departmentIds, department.id)}" />
-                                                <label class="form-check-label" th:for="'dept-' + ${department.id}" th:text="${department.name}">학과명</label>
-                                            </div>
-                                        </li>
-                                    </ul>
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <div class="row mb-4 align-items-center">
-                            <div class="col-md-12 mb-2">
-                                <label class="form-label fw-bold">모집 학년</label>
-                            </div>
-                            <div class="col-md-auto">
-                                <div class="form-check form-check-inline">
-                                    <input class="form-check-input grade-radio" type="radio" name="isGradeUnlimited" id="gradeUnlimited" value="Y"
-                                        th:checked="${programDto.isGradeUnlimited == 'Y'}">
-                                    <label class="form-check-label" for="gradeUnlimited">학년 무관</label>
-                                </div>
-                                <div class="form-check form-check-inline">
-                                    <input class="form-check-input grade-radio" type="radio" name="isGradeUnlimited" id="gradeLimited" value="N"
-                                        th:checked="${programDto.isGradeUnlimited == 'N'}">
-                                    <label class="form-check-label" for="gradeLimited">학년 선택</label>
-                                </div>
-                            </div>
-                            <div class="col-md-auto" id="gradeCheckboxesContainer">
-                                <div class="form-check form-check-inline">
-                                    <!-- 모집 학년 바인딩 -->
-                                    <input class="form-check-input grade-checkbox" type="checkbox" name="gradeCodes" value="1"
-                                        th:checked="${programDto.gradeCodes instanceof T(java.util.List) and #lists.contains(programDto.gradeCodes, 1)}" />
-                                    <label class="form-check-label" for="grade1">1학년</label>
-                                </div>
-                                <div class="form-check form-check-inline">
-                                    <input class="form-check-input grade-checkbox" type="checkbox" name="gradeCodes" value="2"
-                                        th:checked="${programDto.gradeCodes instanceof T(java.util.List) and #lists.contains(programDto.gradeCodes, 2)}" />
-                                    <label class="form-check-label" for="grade2">2학년</label>
-                                </div>
-                                <div class="form-check form-check-inline">
-                                    <input class="form-check-input grade-checkbox" type="checkbox" name="gradeCodes" value="3"
-                                        th:checked="${programDto.gradeCodes instanceof T(java.util.List) and #lists.contains(programDto.gradeCodes, 3)}" />
-                                    <label class="form-check-label" for="grade3">3학년</label>
-                                </div>
-                                <div class="form-check form-check-inline">
-                                    <input class="form-check-input grade-checkbox" type="checkbox" name="gradeCodes" value="4"
-                                        th:checked="${programDto.gradeCodes instanceof T(java.util.List) and #lists.contains(programDto.gradeCodes, 4)}" />
-                                    <label class="form-check-label" for="grade4">4학년</label>
-                                </div>
-                                <div class="form-check form-check-inline">
-                                    <input class="form-check-input grade-checkbox" type="checkbox" name="gradeCodes" value="5"
-                                        th:checked="${programDto.gradeCodes instanceof T(java.util.List) and #lists.contains(programDto.gradeCodes, 5)}" />
-                                    <label class="form-check-label" for="grade5">졸업생</label>
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <div class="row mb-4 align-items-center">
-                            <div class="col-md-12 mb-2">
-                                <label class="form-label fw-bold">모집 정원</label>
-                            </div>
-                            <!-- 라디오: 무제한 / 제한 있음 -->
-                            <div class="col-md-auto">
-                                <div class="form-check form-check-inline">
-                                    <input class="form-check-input capacity-radio" type="radio" name="isCapacityUnlimited" id="capacityUnlimited" value="Y"
-                                        th:checked="${programDto.recruitLimitCount <= 0}">
-                                    <label class="form-check-label" for="capacityUnlimited">무제한</label>
-                                </div>
-                                <div class="form-check form-check-inline">
-                                    <input class="form-check-input capacity-radio" type="radio" name="isCapacityUnlimited" id="capacityLimited" value="N"
-                                        th:checked="${programDto.recruitLimitCount > 0}">
-                                    <label class="form-check-label" for="capacityLimited">정원 제한</label>
-                                </div>
-                            </div>
-
-                            <!-- 정원 입력 -->
-                            <div class="mb-3">
-                                <label class="form-label fw-bold">모집 정원</label>
-                                <input type="number" name="recruitLimitCount" class="form-control"
-                                    th:value="${programDto.recruitLimitCount}" />
-                            </div>
-                        </div>
-
-                        
-                        <!-- 이미지 미리보기 및 업로드 섹션 -->
-                        <div class="row mt-5">
-                        <div class="col-12 fw-bold mb-3" style="font-size: 1.5rem;">
-                            <span>이미지 미리보기 및 업로드</span>
-                        </div>
-                        </div>
-
-                        <!-- 대표 이미지 -->
-                        <div class="mb-4">
-                            <label class="form-label fw-bold">대표 이미지</label>
-                            <div id="thumbnailList" class="d-flex gap-3 flex-wrap border p-3 rounded align-items-center" style="min-height: 150px;">
-
-                                <!-- 등록된 이미지 없을 때 -->
-                                <div th:if="${programDto.thumbnailPath == null}" class="text-center w-100">
-                                    <div id="noThumbnailMsg" class="text-muted mb-2">등록된 이미지가 없습니다.</div>
-                                    <button type="button" class="btn btn-outline-primary" onclick="document.getElementById('thumbnailUploader').click();">
-                                        파일 추가하기
-                                    </button>
-                                </div>
-
-                                <!-- 등록된 이미지 있을 때 -->
-                                <div th:if="${programDto.thumbnailPath != null}" class="d-flex flex-column align-items-center">
-                                    <div class="position-relative mb-2" style="width: 140px;">
-                                        <img th:src="@{${programDto.thumbnailPath}}" class="rounded border"
-                                            style="width: 100%; height: 140px; object-fit: cover;">
-                                        <button type="button" class="btn-close delete-thumbnail-btn"
-                                                style="position: absolute; top: 5px; right: 5px; background-color: rgba(0,0,0,0.6); filter: invert(1);"></button>
-                                        <input type="hidden" name="existingThumbnailPath" th:value="${programDto.thumbnailPath}">
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- ✅ 항상 보이는 버튼 -->
-                            <button type="button" class="btn btn-outline-primary btn-sm mt-2" onclick="document.getElementById('thumbnailUploader').click();">
-                                파일 변경하기
-                            </button>
-
-                            <input type="file" id="thumbnailUploader" name="thumbnail" class="d-none form-control mt-2" accept="image/*">
-                        </div>
-
-
-
-                        <!-- ✅ 상세 이미지 -->
-                        <div class="mb-4">
-                            <label class="form-label fw-bold">상세 이미지</label>
-                            <div id="detailImageList" class="d-flex gap-3 flex-wrap border p-3 rounded align-items-center justify-content-start" style="min-height: 150px;">
-
-                                <!-- 등록된 이미지 없을 때 -->
-                                <div th:if="${#lists.isEmpty(detailImageList)}" class="text-center w-100">
-                                    <div id="noDetailImageMsg" class="text-muted mb-2">등록된 이미지가 없습니다.</div>
-                                    <button type="button" class="btn btn-outline-primary" onclick="document.getElementById('detailImageUploader').click();">
-                                        파일 추가하기
-                                    </button>
-                                </div>
-
-                                <!-- 기존 상세 이미지 목록 -->
-                                <div th:each="img : ${detailImageList}" class="position-relative" style="width: 140px;">
-                                    <img th:src="@{${img.detailImagePath}}" class="img-fluid rounded border"
-                                        style="width: 100%; height: 140px; object-fit: cover;">
-                                    <button type="button" class="btn-close delete-detail-btn"
-                                            th:data-id="${img.detailImageId}"
-                                            style="position: absolute; top: 5px; right: 5px; background-color: rgba(0,0,0,0.6); filter: invert(1);"></button>
-                                    <input type="hidden" name="existingDetailImageIds" th:value="${img.detailImageId}">
-                                </div>
-                            </div>
-
-                            <!-- ✅ 항상 보이는 추가 버튼 (이미지가 하나라도 있을 때만 노출) -->
-                            <div th:if="${not #lists.isEmpty(detailImageList)}" class="mt-2">
-                                <button type="button" class="btn btn-outline-primary btn-sm" onclick="document.getElementById('detailImageUploader').click();">
-                                    파일 추가하기
-                                </button>
-                            </div>
-
-                            <input type="file" id="detailImageUploader" name="detailImageFiles" class="d-none form-control mt-2" accept="image/*" multiple>
-                        </div>
-
-
-
-                        <!-- 삭제된 이미지 id 저장용 -->
-                        <div id="deletedDetailImageContainer"></div>
-
-
-                                                
-                        <div class="row mt-6">
-                            <div class="col-12 fw-bold" style="font-size: 1.5rem; margin-top: 3rem;">
-                                <span>담당자 정보</span>
-                            </div>
-                        </div>
-                        
-                        <div class="row mb-4 contact-info-group">
-                            <div class="col-md-4">
-                                <label class="form-label">담당자 이름</label>
-                                <input type="text" class="form-control" name="contactName" th:value="${programDto.contactName}">
-                            </div>
-                            <div class="col-md-4">
-                                <label class="form-label">이메일</label>
-                                <input type="email" class="form-control" name="contactEmail" th:value="${programDto.contactEmail}">
-                            </div>
-                            <div class="col-md-4">
-                                <label class="form-label">연락처</label>
-                                <input type="text" class="form-control" name="contactPhone" th:value="${programDto.contactPhone}">
-                            </div>
-                        </div>
-                        
-                        <div class="row mt-6">
-                            <div class="col-12 fw-bold" style="font-size: 1.5rem; margin-top: 3rem;">
-                                <span>중요글 여부</span>
-                            </div>
-                        </div>
-                        
-                        <div class="row mb-4">
-                            <div class="col">
-                                <label class="form-label">중요글 여부</label><br>
-                                <div class="form-check form-check-inline">
-                                    <input class="form-check-input" type="radio" name="isHighlight" value="Y"
-                                        th:checked="${programDto.isHighlight == 'Y'}">
-                                    <label class="form-check-label">중요글 등록</label>
-                                </div>
-                                
-                                <div class="form-check form-check-inline">
-                                    <input class="form-check-input" type="radio" name="isHighlight" value="N"
-                                        th:checked="${programDto.isHighlight == 'N'}">
-                                    <label class="form-check-label">중요글 등록 안함</label>
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <div class="row my-5">
-                            <div class="col text-end">
-                                <button type="submit" class="btn btn-primary">수정</button>
-                            </div>
-                        </div>
-                    </form>
-                    
                 </div>
-            </div> <!-- code col -->
-        </div> <!-- Body -->
-    </div> <!-- container -->
+                
+
+                <div class="col-md-12 mb-3">
+                    <div class="form-group-inline">
+                        <label class="form-label fw-bold">프로그램 제목</label>
+                        <input type="text" class="form-control" name="programTitle" th:value="${programDto.programTitle}" />                        
+                    </div>
+                </div>
+                
+                <div class="row date-time-group">
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">접수 시작일</label>
+                        <input type="date" class="form-control" name="applyStartDate" th:value="${programDto.applyStartDate}" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">접수 마감일</label>
+                        <input type="date" class="form-control" name="applyEndDate" th:value="${programDto.applyEndDate}" />
+                    </div>
+                </div>
+                
+                <div class="row date-time-group">
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">진행 시작일</label>
+                        <input type="date" class="form-control" name="runStartDate" th:value="${programDto.runStartDate}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">진행 종료일</label>
+                        <input type="date" class="form-control" name="runEndDate" th:value="${programDto.runEndDate}">
+                    </div>
+                </div>
+                
+                <div class="row date-time-group">
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">진행 시작 시각</label>
+                        <input type="time" class="form-control" name="beginsAt" th:value="${programDto.beginsAt}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">진행 종료 시각</label>
+                        <input type="time" class="form-control" name="endsAt" th:value="${programDto.endsAt}">
+                    </div>
+                </div>
+                
+                <div class="col-md-12 mb-4">
+                    <div class="form-group-inline">
+                        <label class="form-label fw-bold">진행 장소</label>
+                        <input type="text" class="form-control" name="runLocation" th:value="${programDto.runLocation}">
+                    </div>
+                </div>
+            </div>
+
+
+
+
+        <div class="section-box">
+            <div class="section-title">모집 대상</div>
+
+                <div class="row mt-6">
+                    <div class="col-12 fw-bold" style="font-size: 1.5rem; margin-top: 3rem;">
+                        <span>모집 대상</span>
+                    </div>
+                </div>
+                
+                <div class="row mb-4 align-items-center">
+                    <div class="col-md-12 mb-2">
+                        <label class="form-label fw-bold">모집 학과</label>
+                    </div>
+                    
+                    <div class="col-md-auto">
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input department-radio" type="radio" name="isDepartmentUnlimited" id="departmentUnlimited" value="Y"
+                                th:checked="${programDto.isDepartmentUnlimited == 'Y'}">
+                            <label class="form-check-label" for="departmentUnlimited">학과 무관</label>
+                        </div>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input department-radio" type="radio" name="isDepartmentUnlimited" id="departmentLimited" value="N"
+                                th:checked="${programDto.isDepartmentUnlimited == 'N'}">
+                            <label class="form-check-label" for="departmentLimited">학과 선택</label>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-8">
+                        <div class="dropdown" id="departmentDropdownContainer">
+                            <button class="btn btn-outline-secondary dropdown-toggle" type="button" id="departmentDropdownButton" data-bs-toggle="dropdown" aria-expanded="false">
+                                학과 선택
+                            </button>
+                            <!-- 모집 학과 바인딩 -->
+                            <ul class="dropdown-menu" aria-labelledby="departmentDropdownButton" style="max-height: 250px; overflow-y: auto;">
+                                <li th:each="department : ${departmentList}">
+                                    <div class="form-check px-5" th:if="${department != null}">
+                                        <input class="form-check-input department-checkbox" type="checkbox"
+                                            th:id="'dept-' + ${department.id}"
+                                            th:name="departmentIds"
+                                            th:value="${department.id}"
+                                            th:checked="${programDto.departmentIds != null and department.id != null and #lists.contains(programDto.departmentIds, department.id)}" />
+                                        <label class="form-check-label" th:for="'dept-' + ${department.id}" th:text="${department.name}">학과명</label>
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row mb-4 align-items-center">
+                    <div class="col-md-12 mb-2">
+                        <label class="form-label fw-bold">모집 학년</label>
+                    </div>
+                    <div class="col-md-auto">
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input grade-radio" type="radio" name="isGradeUnlimited" id="gradeUnlimited" value="Y"
+                                th:checked="${programDto.isGradeUnlimited == 'Y'}">
+                            <label class="form-check-label" for="gradeUnlimited">학년 무관</label>
+                        </div>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input grade-radio" type="radio" name="isGradeUnlimited" id="gradeLimited" value="N"
+                                th:checked="${programDto.isGradeUnlimited == 'N'}">
+                            <label class="form-check-label" for="gradeLimited">학년 선택</label>
+                        </div>
+                    </div>
+                    <div class="col-md-auto" id="gradeCheckboxesContainer">
+                        <div class="form-check form-check-inline">
+                            <!-- 모집 학년 바인딩 -->
+                            <input class="form-check-input grade-checkbox" type="checkbox" name="gradeCodes" value="1"
+                                th:checked="${programDto.gradeCodes instanceof T(java.util.List) and #lists.contains(programDto.gradeCodes, 1)}" />
+                            <label class="form-check-label" for="grade1">1학년</label>
+                        </div>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input grade-checkbox" type="checkbox" name="gradeCodes" value="2"
+                                th:checked="${programDto.gradeCodes instanceof T(java.util.List) and #lists.contains(programDto.gradeCodes, 2)}" />
+                            <label class="form-check-label" for="grade2">2학년</label>
+                        </div>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input grade-checkbox" type="checkbox" name="gradeCodes" value="3"
+                                th:checked="${programDto.gradeCodes instanceof T(java.util.List) and #lists.contains(programDto.gradeCodes, 3)}" />
+                            <label class="form-check-label" for="grade3">3학년</label>
+                        </div>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input grade-checkbox" type="checkbox" name="gradeCodes" value="4"
+                                th:checked="${programDto.gradeCodes instanceof T(java.util.List) and #lists.contains(programDto.gradeCodes, 4)}" />
+                            <label class="form-check-label" for="grade4">4학년</label>
+                        </div>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input grade-checkbox" type="checkbox" name="gradeCodes" value="5"
+                                th:checked="${programDto.gradeCodes instanceof T(java.util.List) and #lists.contains(programDto.gradeCodes, 5)}" />
+                            <label class="form-check-label" for="grade5">졸업생</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row mb-4 align-items-center">
+                    <div class="col-md-12 mb-2">
+                        <label class="form-label fw-bold">모집 인원</label>
+                    </div>
+                    <div class="col-md-auto">
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input capacity-radio" type="radio" name="isCapacityUnlimited" id="capacityUnlimited" value="Y" 
+                                    th:checked="${programDto.recruitLimitCount <= 0}">
+                            <label class="form-check-label" for="capacityUnlimited">무제한</label>
+                        </div>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input capacity-radio" type="radio" name="isCapacityUnlimited" id="capacityLimited" value="N"
+                                    th:checked="${programDto.recruitLimitCount > 0}">
+                            <label class="form-check-label" for="capacityLimited">제한 인원</label>
+                        </div>
+                    </div>
+                    <div class="col-md-8">
+                        <input type="number" class="form-control" name="recruitLimitCount" min="1" placeholder="제한 인원을 입력하세요"
+                                th:value="${programDto.recruitLimitCount}">
+                    </div>
+                </div>
+                
+        </div>
+
+
+        <!-- 이미지 미리보기 및 업로드 섹션 -->
+        <div class="section-box">
+            <div class="section-title">이미지 업로드</div>
+
+                <!-- 대표 이미지 -->
+                <div class="mb-4">
+                    <label class="form-label fw-bold">대표 이미지</label>
+                    <div id="thumbnailList" class="d-flex gap-3 flex-wrap border p-3 rounded align-items-center" style="min-height: 150px;">
+
+                        <!-- 등록된 이미지 없을 때 -->
+                        <div th:if="${programDto.thumbnailPath == null}" class="text-center w-100">
+                            <div id="noThumbnailMsg" class="text-muted mb-2">등록된 이미지가 없습니다.</div>
+                            <button type="button" class="btn btn-outline-primary" onclick="document.getElementById('thumbnailUploader').click();">
+                                파일 추가하기
+                            </button>
+                        </div>
+
+                        <!-- 등록된 이미지 있을 때 -->
+                        <div th:if="${programDto.thumbnailPath != null}" class="d-flex flex-column align-items-center">
+                            <div class="position-relative mb-2" style="width: 140px;">
+                                <img th:src="@{${programDto.thumbnailPath}}" class="rounded border"
+                                    style="width: 100%; height: 140px; object-fit: cover;">
+                                <button type="button" class="btn-close delete-thumbnail-btn"
+                                        style="position: absolute; top: 5px; right: 5px; background-color: rgba(0,0,0,0.6); filter: invert(1);"></button>
+                                <input type="hidden" name="existingThumbnailPath" th:value="${programDto.thumbnailPath}">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 항상 보이는 버튼 -->
+                    <button type="button" class="btn btn-outline-primary btn-sm mt-2" onclick="document.getElementById('thumbnailUploader').click();">
+                        파일 변경하기
+                    </button>
+
+                    <input type="file" id="thumbnailUploader" name="thumbnail" class="d-none form-control mt-2" accept="image/*">
+                </div>
+
+
+
+                <!-- 상세 이미지 -->
+                <div class="mb-4">
+                    <label class="form-label fw-bold">상세 이미지</label>
+                    <div id="detailImageList" class="d-flex gap-3 flex-wrap border p-3 rounded align-items-center justify-content-start" style="min-height: 150px;">
+
+                        <!-- 등록된 이미지 없을 때 -->
+                        <div th:if="${#lists.isEmpty(detailImageList)}" class="text-center w-100">
+                            <div id="noDetailImageMsg" class="text-muted mb-2">등록된 이미지가 없습니다.</div>
+                            <button type="button" class="btn btn-outline-primary" onclick="document.getElementById('detailImageUploader').click();">
+                                파일 추가하기
+                            </button>
+                        </div>
+
+                        <!-- 기존 상세 이미지 목록 -->
+                        <div th:each="img : ${detailImageList}" class="position-relative" style="width: 140px;">
+                            <img th:src="@{${img.detailImagePath}}" class="img-fluid rounded border"
+                                style="width: 100%; height: 140px; object-fit: cover;">
+                            <button type="button" class="btn-close delete-detail-btn"
+                                    th:data-id="${img.detailImageId}"
+                                    style="position: absolute; top: 5px; right: 5px; background-color: rgba(0,0,0,0.6); filter: invert(1);"></button>
+                            <input type="hidden" name="existingDetailImageIds" th:value="${img.detailImageId}">
+                        </div>
+                    </div>
+
+                    <!-- 항상 보이는 추가 버튼 (이미지가 하나라도 있을 때만 노출) -->
+                    <div th:if="${not #lists.isEmpty(detailImageList)}" class="mt-2">
+                        <button type="button" class="btn btn-outline-primary btn-sm" onclick="document.getElementById('detailImageUploader').click();">
+                            파일 추가하기
+                        </button>
+                    </div>
+
+                    <input type="file" id="detailImageUploader" name="detailImageFiles" class="d-none form-control mt-2" accept="image/*" multiple>
+                </div>
+
+
+
+                <!-- 삭제된 이미지 id 저장용 -->
+                <div id="deletedDetailImageContainer"></div>
         
-    <!-- Bootstrap JS -->
+        </div>
+
+
+
+        
+        <!-- 담당자 정보 -->
+        <div class="section-box">
+            <div class="section-title">담당자 정보</div>
+
+            <div class="row mb-4 contact-info-group">
+                    <div class="col-md-4">
+                        <label class="form-label">담당자 이름</label>
+                        <input type="text" class="form-control" name="contactName" th:value="${programDto.contactName}">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">이메일</label>
+                        <input type="email" class="form-control" name="contactEmail" th:value="${programDto.contactEmail}">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">연락처</label>
+                        <input type="text" class="form-control" name="contactPhone" th:value="${programDto.contactPhone}">
+                    </div>
+                </div>
+                
+            </div>
+            
+            <!-- 중요글 여부 -->
+            <div class="section-box">
+                <div class="section-title">중요글 여부</div>
+                
+                <div class="row mb-4">
+                    <div class="col">
+                        <label class="form-label">중요글 여부</label><br>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" name="isHighlight" value="Y"
+                            th:checked="${programDto.isHighlight == 'Y'}">
+                            <label class="form-check-label">중요글 등록</label>
+                        </div>
+                        
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" name="isHighlight" value="N"
+                            th:checked="${programDto.isHighlight == 'N'}">
+                            <label class="form-check-label">중요글 등록 안함</label>
+                        </div>
+                    </div>
+                </div>
+                
+                
+            </div>
+            
+            <!-- 제출 버튼 -->
+            <div class="row my-5">
+                <div class="col text-end">
+                    <button type="submit" class="btn btn-primary">수정</button>
+                </div>
+            </div>
+        </form>
+        
+    </div>
+    
+    </div>
+
+    </div>
+  </div>
+
+
+
+<!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
     integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
     crossorigin="anonymous">
@@ -719,7 +677,6 @@
                 });
         });
     </script> -->
-
 
 
 </body>
