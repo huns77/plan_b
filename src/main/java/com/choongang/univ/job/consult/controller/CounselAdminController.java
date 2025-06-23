@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 
 import com.choongang.univ.job.consult.dto.AdminConsultListDto;
 import com.choongang.univ.job.consult.dto.CounselJournalDto;
+import com.choongang.univ.job.consult.dto.CounselJournalListDto;
 import com.choongang.univ.job.consult.dto.CounselProcessDto;
 import com.choongang.univ.job.consult.dto.CounselRequestSaveDto;
 import com.choongang.univ.job.consult.dto.recommendLinkCategoryDto;
@@ -210,4 +211,12 @@ public class CounselAdminController {
         return adminConsultService.searchConsultList(null, null, null, statusList);
     }
     
+    //검색기능
+    @RequestMapping("journalListAjax")
+    @ResponseBody
+    public List<CounselJournalListDto> journalListAjax(
+        @RequestParam(value = "counselTypeId", required = false) Integer counselTypeId){
+            System.out.println(adminConsultService.getJournalListByFilter(counselTypeId));
+            return adminConsultService.getJournalListByFilter(counselTypeId);
+        } 
 }
