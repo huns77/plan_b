@@ -125,13 +125,13 @@ public class CounselRequestController {
             reservations = consultRequestService.getReservationsByStudentId(student.getId(), counselTypeId);
         }
 
-        //테스트용으로 첫 번째 상담 상태 '완료' 바꾸기
+        // 테스트용으로 첫 번째 상담 상태 '완료' 바꾸기
         // if (!reservations.isEmpty()) {
-        //     Map<String , Object> first = reservations.get(0);
-        //     first.put("request.counselState", "완료");
+        //      Map<String , Object> first = reservations.get(0);
+        //      first.put("request.counselState", "완료");
         // }
         model.addAttribute("reservations", reservations);
-
+        model.addAttribute("counselTypeId", counselTypeId);
         return "job/consult/consultReservationList";
     }
 
