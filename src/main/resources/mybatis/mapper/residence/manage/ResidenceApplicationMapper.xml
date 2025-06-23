@@ -107,11 +107,13 @@
         ra.gpa_score as gpaScore,
         ra.distance,
         ra.distance_score as distanceScore,
-        ra.created_at as createdAt
+        ra.created_at as createdAt,
+        if(rra.application_id is not null, 'Y', 'N') as isAssigned
         from residence_application ra
         inner join residence_room_recruit rrr on ra.room_recruit_id = rrr.id
         inner join residence_room_type rrt on rrr.room_type_id = rrt.id
         inner join residence_application_schedule ras on rrr.application_schedule_id = ras.id
+        left join residence_room_assignment rra on ra.id = rra.application_id
         <where>
             <if test="scheduleYear != null">
                 and ras.year = #{scheduleYear}
