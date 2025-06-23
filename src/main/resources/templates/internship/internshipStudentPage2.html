@@ -1,133 +1,416 @@
 <!DOCTYPE html>
 <html lang="kr" xmlns:th="http://www.thymeleaf.org">
 <head>
-  <meta charset="UTF-8">
+    <meta charset="UTF-8">
 
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
-        integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
 
-  <title>internshipStudentPage</title>
+    <title>internshipStudentPage</title>
 
-  <style>
-    body {
-      margin: 0;
-    }
+    <style>
+        html, body {
+            height: 100%;
+        }
 
-    .accordion-button {
-      border: none !important;
-      box-shadow: none !important;
-      background-color: rgb(17, 18, 90);
-      color: white;
-    }
+        .container-fluid {
+            /*min-height: 100vh;*/
+            display: flex;
+            flex-direction: column;
+        }
 
-    .accordion-item,
-    .accordion-collapse,
-    .accordion-body,
-    .accordion,
-    .accordion-button:focus {
-      border: none !important;
-      box-shadow: none !important;
-      outline: none !important;
-    }
+        .row.flex-grow-1 {
+            flex-grow: 1;
+        }
 
-    .accordion-button.collapsed::after,
-    .accordion-button:not(.collapsed)::after {
-      filter: brightness(0) invert(1);
-    }
+        #sidebar {
+            min-height: 100vh; /* 기본 높이 보장 */
+            height: 100%;
+            /* background-color: rgb(0, 36, 83);
+            color: white; */
+        }
 
-    .clickBox:hover {
-      border: white 1px solid;
-      box-shadow: 0 0 10px rgba(255, 255, 255, 0.6);
-    }
+        /* 해당 페이지 들어가면 글자 강조 */
+        .active-menu {
+            color: #0d6efd !important;
+            font-weight: bold;
+        }
 
-    .clickBox {
-      padding: 1em 2em;
-      background-color: #00000048;
-      border: rgba(255, 255, 255, 0.692) 1px solid;
-      transition: border 0.3s ease, box-shadow 0.3s ease;
-    }
+        a {
+            color: inherit;
+        }
 
-    .content {
-      max-width: 1440px;
-      width: 100%;
-      margin: 0 auto;
-    }
+        html {
+            scroll-behavior: smooth;
+        }
 
-    .row {
-      margin-right: 0;
-      margin-left: 0;
-    }
+        .top-button {
+            position: fixed;
+            bottom: 20px;       /* 아래 여백 */
+            right: calc((100vw - 1440px) / 2 + 20px);        /* 오른쪽 여백 */
+            width: 48px;
+            height: 48px;
+            background-color: #ffffff;
+            color: white;
+            text-align: center;
+            line-height: 48px;
+            border-radius: 50%;
+            font-size: 24px;
+            font-weight: bold;
+            text-decoration: none;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+            z-index: 1000;
+        }
 
-    .col {
-      padding-right: 0;
-      padding-left: 0;
-    }
-  </style>
+        .top-button:hover {
+            background-color: #ffffff;
+        }
+
+        /* 길이조절 */
+        .sideNavi{
+            width: 16em;
+            height: calc(100vh - 60px);
+            position: sticky;
+            z-index: 0 !important; 
+            top: 10vh;
+        }
+
+        .content{
+            width: calc(1440px - 16em);
+            /* 가운데 정렬 */
+            margin: 0 auto;
+        }
+
+        .wrapper {
+            min-width: 1440px;
+            margin: 0 auto;
+        }
+
+        .row {
+            margin-right: 0;
+            margin-left: 0;
+        }
+
+        .col {
+            padding-right: 0;
+            padding-left: 0;
+        }
+
+        #studentTopbar {
+            position: relative;
+            }
+
+        hr{
+            opacity: 1 !important;
+            color: #d4d4d4;
+        }
+
+        /* 이 페이지만 적용 */
+        .anchor-section {
+            scroll-margin-top: 10vh;
+        }
+
+        .section-nav {
+            transition: all 0.2s ease-in-out;
+        }
+
+        .section-nav:hover {
+            font-weight: bold;
+            /* text-decoration: underline; */
+            background-color: #d1e0ffa4;
+        }
+
+
+    </style>
+
+    <script>
+    document.addEventListener("DOMContentLoaded", function () {
+    // 연도 불러오기
+    fetch("/api/internship/isp/student/yearList")
+        .then(res => res.json())
+        .then(data => {
+        const select = document.getElementById("yearSelect");
+        data.forEach(year => {
+            const option = document.createElement("option");
+            option.value = year;
+            option.textContent = `${year}년`;
+            select.appendChild(option);
+        });
+        });
+
+    // 연도 변경 시 Ajax 요청으로 테이블 갱신
+    document.getElementById("yearSelect").addEventListener("change", function () {
+        const selectedYear = this.value;
+        fetch(`/api/internship/isp/student/getYearList?year=${selectedYear}`)
+        .then(res => res.json())
+        .then(data => {
+            const gradeList = data.result; // ← 여기서 .result 사용
+            const tbody = document.querySelector("table tbody");
+            tbody.innerHTML = "";
+
+            // 년도 필터의 버그를 위함... ... ... 
+            if (!gradeList || gradeList.length === 0) {
+                const emptyRow = document.createElement("tr");
+                emptyRow.innerHTML = `
+                    <td colspan="7" class="text-center text-muted">
+                        <div>해당 년도에 종료된 현장실습이 없습니다.</div>
+                        <a href="/internship/isp/student/internshipApplication" style="font-size: small; color: #0d6efd">
+                            실습 신청하러 가기<i class="bi bi-arrow-up-right"></i>
+                        </a>
+                    </td>`;
+                tbody.appendChild(emptyRow);
+                return; // 👈 여기서 바로 리턴해야 forEach로 넘어가지 않음
+            }
+            // 여기까지 버그를 위한 내용...
+
+            gradeList.forEach((grade, index) => {
+            const row = document.createElement("tr");
+            row.innerHTML = `
+                <td>${index + 1}</td>
+                <td>${grade.ispRecruitDto.title}</td>
+                <td>${grade.internshipExRelationDto.exRelationName}</td>
+                <td>${grade.ispRecruitDto.startDate} ~ ${grade.ispRecruitDto.endDate}</td>
+                <td>${grade.professorDto.name}</td>
+                <td>${grade.ispProfessorStudentScoreDto.grade}</td>
+            `;
+            tbody.appendChild(row);
+            });
+        })
+        .catch(err => console.error("연도별 성적 조회 실패", err));
+    });
+    });
+    </script>
+
+
+
+
+
+
 </head>
-<body class="d-flex flex-column min-vh-100" style="overflow-x: hidden;">
+<body class="min-vh-100 d-flex flex-column" id="top">
 
-  <!-- ✅ 상단바 -->
-  <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
+<div class="container-fluid flex-grow-1 p-0">
+    <!-- 상단바 -->
+    <div th:replace="~{common/studentTopbar::studentTopbar}" id="studentTopbar"></div>
 
-  <!-- ✅ 본문 (배경 이미지 적용 영역) -->
-  <main class="flex-grow-1 d-flex align-items-center justify-content-center"
-        style="background-image: url('https://images.unsplash.com/photo-1571573750055-39cfc5545c23?q=80&w=1974&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D');
-               background-size: cover;
-               background-position: center;
-               background-repeat: no-repeat;
-               ">
 
-    <div class="container content">
-      <div class="row">
-        <div class="col-5 fw-bold px-0" style="padding-top: 30vh; font-size: 5em;">
-          <span style="color: white; text-shadow: 2px 2px 4px #00000080;">현장실습센터</span>
+    <!-- 본문 영역 + 사이드바 -->
+    <main  class="flex-grow-1 wrapper">
+        <div class="row" style="min-height: 100%;">
+            <!-- 사이드바 -->
+            <div class="col-2 p-0 d-flex flex-column sideNavi">
+                <div th:replace="~{internship/common/studentSideNavi2(page='home')}"></div>
+            </div>
+
+            <!-- 본문 -->
+            <div class="col content">
+                <div class="row">
+                    <!-- 본문 내용 -->
+                    <!-- 제목 -->
+                     
+                    <div class="col mx-4">
+                        <div class="row">
+                            <div class="col mb-4">
+                                <span style="font-size: xx-large; font-weight: bold; color: #002c87;">현장실습 센터</span>
+                                <!-- <hr> -->
+                            </div>
+                        </div>
+
+                        <!-- 본문 -->
+                        <div class="row">
+                            <div class="col" style="color: #002c87;">
+                                <hr style="background-color: #002c87; height: 3px; border: none; margin: 0;">
+                                <div class="row">
+                                    <div class="col text-center p-3 section-nav">
+                                        <a href="#section-internship" style="text-decoration: none; color: inherit;">현장실습</a>
+                                    </div>
+                                    <div class="col text-center p-3 section-nav">
+                                        <a href="#section-group" style="text-decoration: none; color: inherit;">단체현장실습</a>
+                                    </div>
+                                    <div class="col text-center p-3 section-nav">
+                                        <a href="#section-seminar" style="text-decoration: none; color: inherit;">세미나 활동</a>
+                                    </div>
+                                    <div class="col text-center p-3 section-nav">
+                                        <a href="#section-mentoring" style="text-decoration: none; color: inherit;">멘토링 프로그램</a>
+                                    </div>
+                                    <div class="col text-center p-3 section-nav">
+                                        <a href="#section-counseling" style="text-decoration: none; color: inherit;">상담지원</a>
+                                    </div>
+                                </div>
+                                <hr style="background-color: #002c87; height: 3px; border: none; margin: 0;">
+                            </div>
+                        </div>
+
+                        <!-- 원문 -->
+                        <div class="row">
+                            <div class="col">
+                                <!-- 현장실습 -->
+                                <div class="row">
+                                    <div class="col p-3 m-5 anchor-section" style="background-color: #fff4eb;" id="section-internship">
+                                        <div class="row">
+                                            <div class="col mb-3">
+                                                <span style="color: #002c87; font-size: 1.5em; font-weight: bold;">현장실습</span>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col">
+                                                <p>현장실습은 학생들이 전공과 연계된 다양한 실무 경험을 통해 학문과 산업 현장을 연결하고, 졸업 후 진로에 대한 명확한 방향성을 갖추도록 돕는 핵심 프로그램입니다. 우리 학교의 현장실습센터에서는 이러한 실습 기회를 보다 효과적으로 안내하고 관리하기 위해 다양한 서비스를 제공합니다.</p>
+                                                <p>학생은 이 시스템을 통해 <span class="fw-bold">실습기관들이 등록한 실습모집 공고를 확인</span>하고, 관심 있는 모집글에 직접 신청할 수 있습니다. 신청 과정에서는 <span class="fw-bold">자신의 이력과 계획을 담은 신청서를 작성하고, 필요 시 수정 또는 재확인</span>할 수 있는 기능이 제공되어, 보다 체계적인 지원이 가능하도록 돕습니다.</p>
+                                                <p>실습이 종료된 이후에는, 실습 과정에서의 활동 내용과 성과에 따라 지도교수의 평가가 학점으로 반영되며, 학생은 이를 시스템 내에서 직접 조회하고 확인할 수 있습니다. 이러한 과정을 통해 현장실습은 단순한 외부 활동을 넘어 교육과 진로 설계의 중요한 축으로 기능하게 됩니다.</p>
+                                                <p>현장실습센터는 학생들이 안정적이고 의미 있는 실습 경험을 할 수 있도록 실습기관과의 연계를 강화하고, 행정적 지원과 정보 제공을 지속적으로 개선하고 있습니다. 실습을 통해 미래를 준비하고 싶은 학생이라면, 이 시스템을 통해 스스로의 역량을 확장할 수 있는 첫걸음을 내딛어보시기 바랍니다.</p>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col">
+                                                <a href="/internship/isp/student/internshipApplication" style="text-decoration: none;">
+                                                    <span style="border: #0042c5 1px solid; color: #0042c5; padding: 0.3rem;" class="me-2">현장실습 신청하러 가기
+                                                    <i class="bi bi-box-arrow-up-right" style="color: #0042c5;"></i>
+                                                    </span>
+                                                </a>
+                                                <a href="/internship/isp/student/registerApplication" style="text-decoration: none;">
+                                                    <span style="border: #0042c5 1px solid; color: #0042c5; padding: 0.3rem;">신청서 작성하러 가기
+                                                    <i class="bi bi-box-arrow-up-right" style="color: #0042c5;"></i>
+                                                    </span>
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- 단체현장실습 -->
+                                <div class="row">
+                                    <div class="col p-3 mb-5 ms-5 me-5" style="background-color: #ecf4ff;" id="section-group">
+                                        <div class="row">
+                                            <div class="col mb-3">
+                                                <span style="color: #002c87; font-size: 1.5em; font-weight: bold;">단체현장실습</span>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col">
+                                                <span>단체현장실습입니다.</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- 세미나 활동 -->
+                                <div class="row">
+                                    <div class="col p-3 mb-5 ms-5 me-5" style="background-color: #eff8ed;" id="section-seminar">
+                                        <div class="row">
+                                            <div class="col mb-3">
+                                                <span style="color: #002c87; font-size: 1.5em; font-weight: bold;">세미나 활동</span>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col">
+                                                <span>세미나 활동입니다.</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- 멘토링 프로그램 -->
+                                <div class="row">
+                                    <div class="col p-3 mb-5 ms-5 me-5" style="background-color: #f0edff;" id="section-mentoring">
+                                        <div class="row">
+                                            <div class="col mb-3">
+                                                <span style="color: #002c87; font-size: 1.5em; font-weight: bold;">멘토링 프로그램</span>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col">
+                                                <span>멘토링 프로그램입니다.</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- 상담지원 -->
+                                <div class="row">
+                                    <div class="col p-3 mb-5 ms-5 me-5" style="background-color: #fff3f9;" id="section-counseling">
+                                        <div class="row">
+                                            <div class="col mb-3">
+                                                <span style="color: #002c87; font-size: 1.5em; font-weight: bold;">상담지원</span>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col">
+                                                <span>진로 방향에 대해 고민되고, 어떤 실습이 나에게 맞을지 모르겠다면 상담을 통해 함께 찾아보세요.<br>
+                                                    현장실습, 세미나, 멘토링, 단체실습 등 다양한 프로그램 중 진로와 역량에 맞는 최적의 경로를 함께 설계해드립니다.<br>
+                                                    <br>
+                                                    혼자 준비하는 것보다, 함께 준비하면 더 빠르고 정확하게 나아갈 수 있습니다.<br>
+                                                    맞춤형 상담을 통해 실습 방향은 물론 이후의 진로 준비까지 체계적으로 지원받을 수 있습니다.</span>
+                                            </div>
+                                        </div>
+                                        <div class="row pt-3">
+                                            <div class="col">
+                                                <a href="/internship/counsel/student/consultationRequestPage" style="text-decoration: none;">
+                                                    <span style="border: #0042c5 1px solid; color: #0042c5; padding: 0.3rem;">상담 신청하러 가기
+                                                    <i class="bi bi-box-arrow-up-right" style="color: #0042c5;"></i>
+                                                    </span>
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
-        <div class="col">
-          <a href="/internship/isp/student/internshipApplication" style="color: inherit; text-decoration: none;">
-            <div class="row mb-3">
-              <div class="col-8 me-4 clickBox ms-auto d-flex justify-content-between align-items-end">
-                <span style="color: white; font-size: 2em">현장실습</span>
-                <span class="fw-bold ms-auto" style="color: white;">바로가기 <i class="bi bi-chevron-right"></i></span>
-              </div>
+
+        <!-- 하단 올라가기 버튼 -->
+        <div class="row">
+            <div class="col">
+                <a href="#top" class="top-button" style="color: inherit; text-decoration: none;">
+                    <i class="bi bi-chevron-up" style="color: #a3a3a3;"></i>
+                </a>
             </div>
-          </a>
-          <div class="row mb-3">
-            <div class="col-8 me-4 clickBox ms-auto d-flex justify-content-between align-items-end">
-              <span style="color: white; font-size: 2em">단체현장실습</span>
-              <span class="fw-bold mb-0" style="color: white;">바로가기 <i class="bi bi-chevron-right"></i></span>
-            </div>
-          </div>
-          <div class="row mb-3">
-            <div class="col-8 me-4 clickBox ms-auto d-flex justify-content-between align-items-end">
-              <span style="color: white; font-size: 2em">세미나 활동</span>
-              <span class="fw-bold mb-0" style="color: white;">바로가기 <i class="bi bi-chevron-right"></i></span>
-            </div>
-          </div>
-          <div class="row mb-3">
-            <div class="col-8 me-4 clickBox ms-auto d-flex justify-content-between align-items-end">
-              <span style="color: white; font-size: 2em">멘토링 프로그램</span>
-              <span class="fw-bold mb-0" style="color: white;">바로가기 <i class="bi bi-chevron-right"></i></span>
-            </div>
-          </div>
-          <div class="row mb-3">
-            <div class="col-8 me-4 clickBox ms-auto d-flex justify-content-between align-items-end">
-              <span style="color: white; font-size: 2em">상담지원</span>
-              <span class="fw-bold mb-0" style="color: white;">바로가기 <i class="bi bi-chevron-right"></i></span>
-            </div>
-          </div>
         </div>
-      </div>
-    </div>
-  </main>
+        <!-- 푸터 -->
+        <div class="row gx-0">
+            <div class="col-12" style="z-index: 990;">
+                <div id="footer" th:replace="~{common/studentFooter::studentFooter}"></div>
+            </div>
+        </div>
 
-  <!-- ✅ 푸터 -->
-  <footer class="mt-auto">
-    <div th:replace="~{common/studentFooter::studentFooter}"></div>
-  </footer>
+    </main>
 
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
-          integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
-          crossorigin="anonymous"></script>
+
+
+</div>
+
+<!-- 하단버튼 푸터 안가리게 -->
+<script>
+    window.addEventListener('scroll', function () {
+        const button = document.querySelector('.top-button');
+
+        if (!button) return;
+
+        const scrollBottom = window.scrollY + window.innerHeight;
+        const documentHeight = document.documentElement.scrollHeight;
+        const footerHeight = 76.4; // ← 정확히 고정된 푸터 높이(px)
+
+        const distanceToBottom = documentHeight - scrollBottom;
+
+        if (distanceToBottom <= footerHeight) {
+            // 푸터가 보이면 → 버튼을 푸터 위로 올림
+            const extra = footerHeight - distanceToBottom;
+            button.style.bottom = `${20 + extra}px`;
+        } else {
+            // 푸터가 보이지 않으면 → 기본 위치 유지
+            button.style.bottom = '20px';
+        }
+    });
+</script>
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
+        crossorigin="anonymous"></script>
+
 </body>
 </html>

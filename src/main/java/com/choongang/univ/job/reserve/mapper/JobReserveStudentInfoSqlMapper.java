@@ -44,6 +44,6 @@ public interface JobReserveStudentInfoSqlMapper {
     // 학생 학과 정보조회
     public JobStudentInfoDto getStudentInfoByStudentId(int studentId);
 
-    // 예약 id기반 학생 정보 조회
+    // 예약 id기반 학생 정보 조회 - 취소 
     public JobReservationViewDto getReservationFullInfo(int id);
 }

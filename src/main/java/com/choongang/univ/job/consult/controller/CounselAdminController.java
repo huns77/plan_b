@@ -1,5 +1,7 @@
 package com.choongang.univ.job.consult.controller;
 
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -13,6 +15,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
 
 import com.choongang.univ.job.consult.dto.AdminConsultListDto;
 import com.choongang.univ.job.consult.dto.CounselJournalDto;
@@ -195,4 +198,16 @@ public class CounselAdminController {
     public String counselorList(){
         return "job/consult/admin/counselorList";
     }
+
+    @RequestMapping("consultListAjax")
+    @ResponseBody
+    public List<AdminConsultListDto> consultListAjax(
+        @RequestParam(value = "status", required = false) String statusString){
+        List<String> statusList = null;
+        if(statusString != null && !statusString.isEmpty()){
+            statusList = Arrays.asList(statusString.split(","));
+        }
+        return adminConsultService.searchConsultList(null, null, null, statusList);
+    }
+    
 }
