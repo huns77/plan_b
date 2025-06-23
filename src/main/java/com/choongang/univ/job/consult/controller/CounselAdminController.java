@@ -37,7 +37,7 @@ public class CounselAdminController {
                               @RequestParam(value = "keyword", required = false) String keyword,
                               @RequestParam(value = "status", required = false) List<String> status,
                             Model model){
-        List<AdminConsultListDto> consultList;
+        // List<AdminConsultListDto> consultList;
         // List<AdminConsultListDto> consultList = adminConsultService.getAllconsultListForAdmin();
         // model.addAttribute("consultList", consultList);
         // System.out.println("consultList size : " + consultList.size());
