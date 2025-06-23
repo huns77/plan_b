@@ -208,22 +208,22 @@ function loadRoomList() {
             const status = document.getElementById("statusFilter").value;
 
             const query = new URLSearchParams({ collegeId, buildingId, roomId, status }).toString();
-
-            fetch(`/api/job/reserve/admin/selectList?${query}`)
+            // selectList에서 변경
+            fetch(`/api/job/reserve/admin/getFilterRoomList?${query}`)
                 .then(res => res.json())
                 .then(data => {
                     filteredData = data;
                     filteredCurrentPage = 1;
                     renderFilteredRoomList();  // 추가
-                    renderFilteredPagination();  // 추가
+                    // renderFilteredPagination();  // 추가 
                 });
         }        
 
 
         function renderFilteredRoomList() {
-            const start = (filteredCurrentPage - 1) * filteredPageSize;
-            const end = start + filteredPageSize;
-            const pageData = filteredData.slice(start, end);
+            // const start = (filteredCurrentPage - 1) * filteredPageSize;
+            // const end = start + filteredPageSize;
+            // const pageData = filteredData.slice(start, end);
 
             const container = document.getElementById("roomListContainer");
             container.innerHTML = "";
@@ -235,25 +235,45 @@ function loadRoomList() {
 
             pageData.forEach((room, index) => {
                 const html = `
-                    <div class="row text-center py-2 border-bottom mx-auto">
-                        <div class="col-1">${start + index + 1}</div>
-                        <div class="col-2">${room.buildingName}</div>
-                        <div class="col-2">${room.name}</div>                        
-                        <div class="col-2">${room.statusName}</div>
-                        <div class="col-2">${room.capacity}</div>
-                        <div class="col-2">${room.room_floor}</div>
-                        <div class="col-1">
-                            <a href="#" class="btn btn-sm no-radius" style="background-color: #4a5a87; border: 1px solid #3c4a6b; color: #ffffff;" onclick="checkAndGo(event, ${room.id})">예약</a>
-                        </div>
+                <div class="card shadow-sm border-0 h-100" onclick="checkAndGo(event, ${room.id})" style="cursor: pointer;">
+                    <img class="img-fluid" src="/uploadFiles/${room.imgLink || '/img/default.png'}"
+                        alt="강의실 이미지"
+                        style="border-radius: 0.5rem 0.5rem 0 0; width: 100%; aspect-ratio: 3/1.47; object-fit: cover;" />
+                    <div class="p-3 text-start">
+                        <h5 class="mb-1">${room.name || ''}</h5>
+                        <p class="text-muted mb-1">${room.collegeName || '기타'}-${room.buildingName || ''}</p>                        
+                        <p class="small mb-1"><strong>유형:</strong> ${room.status || '기타'}</p>
+                        <p class="small mb-0"><strong>수용인원:</strong> ${room.capacity || 'N/A'}명</p>
+                        <a href="#" class="btn search w-100 py-2 mt-3"
+                            onclick="checkAndGo(event, ${room.id}); event.stopPropagation();">
+                            예약하기
+                        </a>
                     </div>
+                </div>
                 `;
+
+
+
                 container.insertAdjacentHTML("beforeend", html);
             });}        
 
-// ✅ 4. DOMContentLoaded 시 초기화 + 연도 이동 + 월 탭 클릭 연결
-window.addEventListener("DOMContentLoaded", () => {
+                    // <div class="row text-center py-2 border-bottom mx-auto">
+                    //     <div class="col-1">${start + index + 1}</div>
+                    //     <div class="col-2">${room.buildingName}</div>
+                    //     <div class="col-2">${room.name}</div>                        
+                    //     <div class="col-2">${room.statusName}</div>
+                    //     <div class="col-2">${room.capacity}</div>
+                    //     <div class="col-2">${room.room_floor}</div>
+                    //     <div class="col-1">
+                    //         <a href="#" class="btn btn-sm no-radius" style="background-color: #4a5a87; border: 1px solid #3c4a6b; color: #ffffff;" onclick="checkAndGo(event, ${room.id})">예약</a>
+                    //     </div>
+                    // </div>
 
-  loadRoomList();
+
+    // ✅ 4. DOMContentLoaded 시 초기화 + 연도 이동 + 월 탭 클릭 연결
+    window.addEventListener("DOMContentLoaded", () => {
+
+        loadRoomList();
 
         // 🔹 셀렉트 박스 연동 (단과대 → 건물 → 강의실)
         const collegeFilter = document.getElementById("collegeFilter");
@@ -290,11 +310,11 @@ window.addEventListener("DOMContentLoaded", () => {
         });
 
 
-  // 카테고리 설정 함수
-  initCascadingSelectBox("collegeFilter", "buildingFilter", "roomFilter");
+        // 카테고리 설정 함수
+        initCascadingSelectBox("collegeFilter", "buildingFilter", "roomFilter");
 
 
-});
+    });
 
 
 
