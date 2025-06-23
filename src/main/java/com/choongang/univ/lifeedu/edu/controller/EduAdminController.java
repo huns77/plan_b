@@ -57,4 +57,10 @@ public class EduAdminController {
         return "lifeedu/edu/admin/manageRefund";
     }
 
+    @GetMapping("/logout")
+    public String logout(HttpSession session) {
+        session.invalidate();
+        return "redirect:/portal/adminLoginPage";
+    }
+
 }
