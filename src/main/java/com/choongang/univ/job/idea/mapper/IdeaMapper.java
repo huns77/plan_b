@@ -9,6 +9,7 @@ import com.choongang.univ.job.idea.dto.AdminNoticeDto;
 import com.choongang.univ.job.idea.dto.CategoryItemDto;
 import com.choongang.univ.job.idea.dto.IdeaCommentDto;
 import com.choongang.univ.job.idea.dto.IdeaDto;
+import com.choongang.univ.job.idea.dto.IdeaParticipationDto;
 import com.choongang.univ.job.idea.dto.LikeDto;
 
 @Mapper
@@ -23,13 +24,6 @@ public interface IdeaMapper {
     
     // 조회수 증가
     public int incrementViewCount(int ideaId);
-
-    
-    
-
-
-
-
 
     // 댓글작성
     public int insertIdeaComment(IdeaCommentDto ideaCommentDto);
@@ -62,6 +56,9 @@ public interface IdeaMapper {
     public int countIdeaLike(int ideaId);
     // 좋아요 눌렀는지 확인 (중복 방지용)
     public boolean isLikedIdea(LikeDto likeDto);
+
+    // 아아디어 참여 
+    public void insertIdeaParticipation(IdeaParticipationDto ideaParticipationDto);
 
     
 

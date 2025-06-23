@@ -66,7 +66,9 @@
         admin_reject_reason,       <!-- 반려 사유 -->
         view_count,                <!-- 조회수 -->
         created_at,                <!-- 생성일자 -->
-        updated_at                 <!-- 수정일자 -->
+        updated_at,                 <!-- 수정일자 -->
+         <!-- 좋아요 수 서브쿼리 추가 -->
+        (SELECT COUNT(*) FROM idea_like WHERE idea_id = idea_item.idea_id) AS like_count
     FROM idea_item
     WHERE admin_approval_status = '승인'   <!-- 승인된 아이디어만 조회 -->
     ORDER BY created_at DESC   
@@ -214,16 +216,19 @@
     )
 </select>
 
-<!-- 진행중 아이디어 뽑아오기, 승인, 날짜로 걸러 -->
-<!-- <select id="selectActiveIdeas" resultType="com.choongang.univ.job.idea.dto.IdeaDto">
-    SELECT * FROM idea_item
-    WHERE admin_approval_status = '승인'
-    AND start_date IS NOT NULL
-      AND end_date IS NOT NULL
-      AND start_date <= NOW()
-      AND end_date >= NOW()
-    ORDER BY start_date ASC
-</select> -->
+<!-- 참여신청 insert -->
+    <insert id="insertIdeaParticipation" parameterType="com.choongang.univ.job.idea.dto.IdeaParticipationDto">
+        INSERT INTO idea_participation (
+            idea_id,
+            student_id,
+            applied_at
+        ) VALUES (
+            #{ideaId},
+            #{studentId},
+            NOW()
+        )
+    </insert>
+
 
 
 

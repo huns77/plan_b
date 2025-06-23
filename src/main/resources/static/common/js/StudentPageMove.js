@@ -1,5 +1,5 @@
 window.addEventListener("DOMContentLoaded", () => {
-    // studentUnivBtnAction();
+    studentUnivBtnAction();
 
     studentLoginBtnAction();
     centerBtnAction();
@@ -101,12 +101,12 @@ const studentLogoutAction = function () {
     };
 };
 //
-// const studentUnivBtnAction = function () {
-//     const univBtn = document.getElementById('univBtn');
-//     univBtn.onclick = () => {
-//         location.href = '/';
-//         studentSessionCheck();
-//     };
-//
-// };
+const studentUnivBtnAction = function () {
+    const univBtn = document.getElementById('univBtn');
+    univBtn.onclick = () => {
+        location.href = '/';
+        studentSessionCheck();
+    };
+
+};
 

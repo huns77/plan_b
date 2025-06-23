@@ -95,7 +95,7 @@
                 and ras.id = #{scheduleId}
             </if>
             <if test="buildingId != null">
-                and rb.id = ${buildingId}
+                and rb.id = #{buildingId}
             </if>
             <if test="roomTypeId != null">
                 and rrt.id = #{roomTypeId}
@@ -104,6 +104,18 @@
         order by ra.id
         limit #{index}, #{limit}
     </select>
+
+    <!-- 납부 시점에 입실날짜 퇴실날짜 수정 -->
+    <update id="updateRoomAssignmentDate">
+        update residence_room_assignment as rra
+            inner join residence_application as ra on rra.application_id = ra.id
+            inner join residence_room_recruit as rrr on ra.room_recruit_id = rrr.id
+            inner join residence_application_schedule as ras on rrr.application_schedule_id = ras.id
+            inner join residence_payment_history as rph on ra.id = rph.application_id
+        set rra.check_in = ras.stay_start_date,
+            rra.check_out = ras.stay_end_date
+        where rph.id = #{paymentHistoryId}
+    </update>
 
     <!-- 입사취소나 기숙사비 미납시 방배정 취소 + 납부 내역도 제거 -->
     <delete id="deleteRoomAssignment">
