@@ -191,6 +191,18 @@ public class BarrierfreeRegisterController {
             return "redirect:/portal/studentLoginPage?redirectUrl=/barrierFree/register/barrierFreeAskHelperPage";
         }
 
+        SemesterDto nextSemester = barrierfreeRegisterService.getNextSemester();
+
+        int existingWeekCount = barrierfreeRegisterService.countWeekSchedules(nextSemester.getId());
+
+        if (existingWeekCount > 0) {
+            System.out.println("이미 해당 학기의 주차가 등록되어 있습니다.");
+        } else {
+            // 주차가 등록되어 있지 않으면 새로 등록
+            barrierfreeRegisterService.registerAllWeekSchedules(nextSemester.getId());
+            System.out.println("주차 등록 완료");
+        }
+
         return "barrierFree/register/barrierFreeAskHelperPage";
 
     }
@@ -243,6 +255,18 @@ public class BarrierfreeRegisterController {
 
         } else {
             return "redirect:/portal/studentLoginPage?redirectUrl=/barrierFree/register/barrierFreeRegisterHelperPage";
+        }
+
+        SemesterDto nextSemester = barrierfreeRegisterService.getNextSemester();
+
+        int existingWeekCount = barrierfreeRegisterService.countWeekSchedules(nextSemester.getId());
+
+        if (existingWeekCount > 0) {
+            System.out.println("이미 해당 학기의 주차가 등록되어 있습니다.");
+        } else {
+            // 주차가 등록되어 있지 않으면 새로 등록
+            barrierfreeRegisterService.registerAllWeekSchedules(nextSemester.getId());
+            System.out.println("주차 등록 완료");
         }
 
         return "barrierFree/register/barrierFreeRegisterHelperPage";
