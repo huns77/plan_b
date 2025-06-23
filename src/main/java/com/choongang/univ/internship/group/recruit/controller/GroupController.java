@@ -39,13 +39,18 @@ public class GroupController {
 
     @RequestMapping("recruitArticlePage")
     public String recruitArticlePage(
-        @RequestParam(defaultValue = "1") int page,        // 현재 페이지 번호
-        @RequestParam(defaultValue = "10") int pageSize,   // 한 페이지당 게시글 수
+    @RequestParam(name = "page", defaultValue = "1") int page,
+    @RequestParam(name = "pageSize", defaultValue = "10") int pageSize,   
         Model model
     ) {
+
+        if (page < 1) page = 1;
+        if (pageSize < 1) pageSize = 10;        
+
         int totalArticleCount = groupService.getTotalCount();    // 전체 글 수
         int totalPage = (int) Math.ceil((double)totalArticleCount / pageSize);
         int offset = (page - 1) * pageSize;
+        if (offset < 0) offset = 0;        
 
         List<Map<String,Object>> recruitArticleList = groupService.getRecruitArticleListPaging(offset, pageSize);
 
