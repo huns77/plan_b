@@ -3,6 +3,7 @@ package com.choongang.univ.residence.main.controller;
 import com.choongang.univ.residence.main.dto.ResidenceApplicationScheduleDto;
 import com.choongang.univ.residence.main.dto.ResidenceBuildingDto;
 import com.choongang.univ.residence.main.dto.ResidenceRoomTypeDto;
+import com.choongang.univ.residence.main.dto.ResidenceSpaceDto;
 import com.choongang.univ.residence.main.service.ResidenceApplicationServiceImpl;
 import com.choongang.univ.residence.main.service.ResidenceFacilityServiceImpl;
 
@@ -11,6 +12,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
@@ -164,4 +166,11 @@ public class ResidenceManageController {
         model.addAttribute("currentUri", request.getRequestURI());
         return "residence/manage/spacePage";
     }
+    @RequestMapping("/writeSpaceProcess")
+    public String writeSpaceProcess(@ModelAttribute ResidenceSpaceDto residenceSpaceDto){
+        facilityService.createSpace(residenceSpaceDto);
+        return "redirect:/admin/residence/manage/spaces";
+    }
+
+    
 }   
