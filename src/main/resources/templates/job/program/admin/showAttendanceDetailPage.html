@@ -1,86 +1,275 @@
 <!DOCTYPE html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link rel="stylesheet" th:href="@{/job/public/css/job.css}" />
   <title>출석 관리</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+      background-color: #f6f7f9;
+      color: #212529;
+    }
+
+    .page-title {
+      font-size: 1.5rem;
+      font-weight: 600;
+    }
+
+    .card-style {
+      background: white;
+      border-radius: 1rem;
+      padding: 2rem;
+      box-shadow: 0 0.5rem 1.2rem rgba(0, 0, 0, 0.05);
+      margin-bottom: 2rem;
+    }
+
+    .table-style th {
+      background-color: #f9fafb;
+      font-weight: 600;
+      font-size: 0.9em;
+      text-align: center;
+    }
+
+    .table-style td {
+      vertical-align: middle;
+      text-align: center;
+      font-size: 0.9em;
+      background-color: white;
+    }
+
+    .attendance-status-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      justify-content: center;
+    }
+
+    .attendance-option {
+      display: inline-block;
+      padding: 0.45em 1em;
+      border-radius: 1.5em;
+      font-weight: 500;
+      font-size: 0.85em;
+      background-color: #f1f3f5;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.2s;
+      color: #495057;
+      user-select: none;
+    }
+
+    .attendance-option input[type="radio"] {
+      display: none;
+    }
+
+    .attendance-option.attend.selected { background-color: #e7f1ff; border-color: #0d6efd; color: #0d6efd; }
+    .attendance-option.absent.selected { background-color: #ffe3e3; border-color: #dc3545; color: #dc3545; }
+    .attendance-option.late.selected { background-color: #fff3cd; border-color: #fd7e14; color: #fd7e14; }
+    .attendance-option.excused.selected { background-color: #d3f9d8; border-color: #198754; color: #198754; }
+
+    .btn-save {
+      border-radius: 0.6rem;
+      padding: 0.6em 2em;
+      font-weight: 600;
+      font-size: 0.95em;
+    }
+
+    .custom-toast-wrapper {
+      position: fixed;
+      top: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 1055;
+    }
+
+    .custom-toast {
+      background-color: #ffffff;
+      color: #333;
+      padding: 1rem 2rem;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+      font-size: 1rem;
+      font-weight: 500;
+      text-align: center;
+      opacity: 0;
+      animation: fadeinout 3s ease-in-out;
+    }
+
+    @keyframes fadeinout {
+      0%   { opacity: 0; }
+      10%  { opacity: 1; }
+      90%  { opacity: 1; }
+      100% { opacity: 0; }
+    }
+  </style>
 </head>
 <body>
-<div class="container-fluid d-flex flex-column min-vh-100">
-
-  <!-- 상단 네비게이션 유지 -->
+<div class="container d-flex flex-column min-vh-100">
   <div th:replace="~{job/admin/common/jobAdminTopNavi::jobAdminTopNavi}"></div>
-
   <div class="row mx-auto" style="width: 1440px;">
-    <!-- 사이드바 유지 -->
     <div th:replace="~{job/admin/common/jobAdminSideBar::jobAdminSideBar}"></div>
+    <div class="col">
+      <div class="col mt-4 ps-4 content">
+        <div class="card-style">
+          <div class="mb-4">
+            <div class="page-title">출석 관리</div>
+            <p class="text-muted">해당 프로그램 참가자의 날짜별 출석 여부를 체크할 수 있습니다.</p>
+          </div>
 
-    <!-- 본문 -->
-    <div class="col mt-4 ps-4">
-        <div class="row mb-4 text-end">
-            <div class="col text-secondary fw-semibold" style="font-size: 0.9em;">
-            취업 지원 프로그램 &gt; 출석 관리
+          <div class="card-style mb-4">
+            <div class="page-title">프로그램 정보</div>
+            <p><strong>제목:</strong> <span th:text="${program.programTitle}">제목</span></p>
+            <p><strong>진행 기간:</strong> <span th:text="${program.runStartDate}">시작</span> ~ <span th:text="${program.runEndDate}">종료</span></p>
+            <p><strong>진행 장소:</strong> <span th:text="${program.runLocation}">장소</span></p>
+          </div>
+
+          <div class="row mb-4 align-items-end">
+            <div class="col-md-9">
+              <form method="get" th:action="@{/job/program/admin/showAttendanceDetailPage}">
+                <input type="hidden" name="programId" th:value="${program.programId}" />
+                <label for="dailyLectureSelect" class="form-label fw-bold">회차 선택</label>
+                <select id="dailyLectureSelect" class="form-select" name="dailyLectureId" onchange="this.form.submit()">
+                  <option disabled th:selected="${dailyLectureId == null}">회차를 선택하세요</option>
+                  <option th:each="lecture : ${lectureList}"
+                          th:value="${lecture.dailyLectureId}"
+                          th:text="${lecture.attendanceDate + ' (' + lecture.lectureTitle + ')'}"
+                          th:selected="${lecture.dailyLectureId == dailyLectureId}">
+                  </option>
+                </select>
+              </form>
             </div>
+            <div class="col-md-3">
+              <label for="statusFilter" class="form-label fw-bold">출석 상태 선택</label>
+              <select id="statusFilter" class="form-select" style="min-width: 200px;">
+                <option value="ALL">전체 보기</option>
+                <option value="P">출석</option>
+                <option value="A">결석</option>
+                <option value="L">지각</option>
+                <option value="E">공결</option>
+              </select>
+            </div>
+          </div>
+
+          <form method="post" th:action="@{/job/program/admin/saveAttendance}">
+            <input type="hidden" name="programId" th:value="${program.programId}" />
+            <input type="hidden" name="dailyLectureId" th:value="${dailyLectureId}" />
+
+            <div class="table-responsive">
+              <table class="table table-style">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>이름</th>
+                    <th>학번</th>
+                    <th>학과</th>
+                    <th>학년</th>
+                    <th>출석 상태</th>
+                    <th>비고</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  <tr th:each="student, iterStat : ${applicantList}">
+                    <!-- studentId (hidden input) -->
+                    <input type="hidden" th:name="'studentIds[' + ${iterStat.index} + ']'" th:value="${student['studentId']}" />
+
+                    <td th:text="${iterStat.count}"></td>
+                    <td th:text="${student['studentName']}"></td>
+                    <td th:text="${student['studentNo']}"></td>
+                    <td th:text="${student['departmentName']}"></td>
+                    <td th:text="${student['grade'] + '학년'}"></td>
+
+                    <!-- 출석 상태 (라디오 그룹) -->
+                    <td>
+                      <div class="attendance-status-group" th:with="status=${student['attendanceStatus']}">
+                        <label class="attendance-option attend" th:classappend="${status == 'P'} ? ' selected'" onclick="selectStatus(this)">
+                          <input type="radio" th:name="'attendanceStatuses[' + ${iterStat.index} + ']'" value="P" th:checked="${status == 'P'}"> 출석
+                        </label>
+                        <label class="attendance-option absent" th:classappend="${status == 'A'} ? ' selected'" onclick="selectStatus(this)">
+                          <input type="radio" th:name="'attendanceStatuses[' + ${iterStat.index} + ']'" value="A" th:checked="${status == 'A'}"> 결석
+                        </label>
+                        <label class="attendance-option late" th:classappend="${status == 'L'} ? ' selected'" onclick="selectStatus(this)">
+                          <input type="radio" th:name="'attendanceStatuses[' + ${iterStat.index} + ']'" value="L" th:checked="${status == 'L'}"> 지각
+                        </label>
+                        <label class="attendance-option excused" th:classappend="${status == 'E'} ? ' selected'" onclick="selectStatus(this)">
+                          <input type="radio" th:name="'attendanceStatuses[' + ${iterStat.index} + ']'" value="E" th:checked="${status == 'E'}"> 공결
+                        </label>
+                      </div>
+                    </td>
+
+                    <!-- 비고 입력란 -->
+                    <td>
+                    <input type="text" class="form-control"
+                          th:name="'attendanceNotes[' + ${iterStat.index} + ']'"
+                          th:value="${student['attendanceNote']}" />
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="text-end mt-4">
+              <button type="submit" class="btn btn-primary btn-save" id="saveAttendanceBtn" disabled>
+                출석 저장
+              </button>
+            </div>
+          </form>
+
         </div>
-
-        <div class="row mb-3">
-        <div class="col">
-            <h4 class="fw-bold">출석 관리</h4>
-            <p class="text-muted" style="font-size: 0.9em;">해당 프로그램 참가자의 날짜별 출석 여부를 체크할 수 있습니다.</p>
-        </div>
-        </div>
-
-        <!-- 상단 프로그램 정보 -->
-        <div class="mb-4 border rounded p-3 bg-light">
-            <p><strong>제목:</strong> <span th:text="${program.programTitle}"></span></p>
-            <p><strong>접수 기간:</strong> <span th:text="${program.applyStartDate}"></span> ~ <span th:text="${program.applyEndDate}"></span></p>
-            <p><strong>진행 기간:</strong> <span th:text="${program.runStartDate}"></span> ~ <span th:text="${program.runEndDate}"></span></p>
-            <p><strong>진행 장소:</strong> <span th:text="${program.runLocation}"></span></p>
-            <p><strong>신청 인원:</strong> <span th:text="${program.applicantCount}"></span>명</p>
-            <p><strong>모집 정원:</strong> <span th:text="${program.recruitLimitCount}"></span>명</p>
-        </div>
-
-        <table class="table table-bordered align-middle text-center">
-          <thead class="table-light">
-            <tr>
-              <th>번호</th>
-              <th>이름</th>
-              <th>학번</th>
-              <th>학과</th>
-              <th>학년</th>
-              <th>연락처</th>
-              <th>이메일</th>
-              <th>신청일시</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr th:each="student, iterStat : ${applicantList}">
-              <td th:text="${iterStat.count}">1</td>
-              <td th:text="${student.studentName}">진윤수</td>
-              <td th:text="${student.studentNo}">2020123456</td>
-              <td th:text="${student.departmentName}">경영학과</td>
-              <td th:text="${student.grade + '학년'}">3학년</td>
-              <td th:text="${student.phone}">010-0000-0000</td>
-              <td th:text="${student.email}">yun@example.com</td>
-              <td th:text="${#dates.format(student.createdAt, 'yyyy-MM-dd HH:mm')}">2025-06-19 10:00</td>
-            </tr>
-          </tbody>
-        </table>
-
-        <div class="text-end mt-3 d-flex justify-content-between">
-          <!-- 목록으로 돌아가기 버튼 -->
-          <a th:href="@{/job/program/admin/showAttendanceListPage}" class="btn btn-outline-secondary">
-            출석 관리 목록으로 돌아가기
-          </a>
-
-          <button class="btn btn-success" type="submit">저장</button>
-        </div>
-
-      </form>
+      </div>
     </div>
   </div>
 </div>
+
+<div class="custom-toast-wrapper" th:if="${saveSuccess}">
+  <div class="custom-toast">
+    출석 정보가 저장되었습니다.
+  </div>
+</div>
+
+<script>
+  window.addEventListener('DOMContentLoaded', function () {
+    const lectureSelect = document.getElementById('dailyLectureSelect');
+    const saveBtn = document.getElementById('saveAttendanceBtn');
+    const dailyLectureIdHiddenInput = document.querySelector("input[name='dailyLectureId']");
+    if (dailyLectureIdHiddenInput && dailyLectureIdHiddenInput.value) {
+      saveBtn.disabled = false;
+    }
+
+    if (lectureSelect) {
+      lectureSelect.addEventListener('change', function () {
+        saveBtn.disabled = !lectureSelect.value;
+      });
+    }
+
+    document.getElementById('statusFilter').addEventListener('change', function () {
+      const selectedStatus = this.value;
+      const rows = document.querySelectorAll("tbody tr");
+      rows.forEach(row => {
+        const selectedRadio = row.querySelector("input[type='radio']:checked");
+        const status = selectedRadio ? selectedRadio.value : '';
+        row.style.display = (selectedStatus === 'ALL' || status === selectedStatus) ? '' : 'none';
+      });
+    });
+  });
+
+  function selectStatus(label) {
+    const group = label.closest('.attendance-status-group');
+    const options = group.querySelectorAll('.attendance-option');
+    options.forEach(opt => opt.classList.remove('selected'));
+    label.classList.add('selected');
+    document.getElementById('saveAttendanceBtn').disabled = false;
+  }
+
+  document.querySelector("form[method='post']").addEventListener("submit", function (e) {
+    const dailyLectureInput = document.querySelector("input[name='dailyLectureId']");
+    if (!dailyLectureInput || !dailyLectureInput.value) {
+      alert("회차를 선택해주세요.");
+      e.preventDefault();
+    }
+  });
+</script>
 </body>
 </html>

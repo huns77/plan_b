@@ -64,5 +64,8 @@ public class ConsultRequestService {
         return jobConsultSqlMapper.selectAllCounselors();
     }
 
-    
+    //상담 카테고리별 조회
+    public List<Map<String, Object>> getReservationsByStudentId(int studentId, Integer counselTypeId){
+        return jobConsultSqlMapper.findReservationsByStudentIdAndType(studentId, counselTypeId);
+    }
 }

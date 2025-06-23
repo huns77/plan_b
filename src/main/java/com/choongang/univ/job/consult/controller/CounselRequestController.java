@@ -102,10 +102,14 @@ public class CounselRequestController {
         return "job/consult/consultRequestComplete";
     }
 
+    //상담신청내역은 여기에서..
     @RequestMapping("consultReservationList")
-    public String consultReservationList(@ModelAttribute CounselRequestSaveDto dto,
+    public String consultReservationList(@RequestParam(value = "counselTypeId", required = false) Integer counselTypeId,
+                                        @ModelAttribute CounselRequestSaveDto dto,
                                         HttpSession session,
                                         Model model){
+
+        //로그인..
         StudentDto student = (StudentDto) session.getAttribute("studentLoginInfo");
         if(student == null){
             return "redirect:/portal/studentLoginPage";
@@ -120,8 +124,11 @@ public class CounselRequestController {
             CounselRequestSaveDto saveDto = (CounselRequestSaveDto) first.get("request");
             saveDto.setCounselState("완료");
         }
-        
-        
+        if(counselTypeId == null){
+            reservations = consultRequestService.getReservationsByStudentId(student.getId());
+        }else{
+            reservations = consultRequestService.getReservationsByStudentId(student.getId(), counselTypeId);
+        }
         model.addAttribute("reservations", reservations);
 
         return "job/consult/consultReservationList";
@@ -155,6 +162,18 @@ public class CounselRequestController {
     @RequestMapping("selfTest")
     public String selfTest(){
         return "job/consult/selfTest";
+    }
+
+    @RequestMapping("mindPostIt")
+    public String mindPostIt(){
+        return "job/consult/mindPostIt";
+    }
+
+
+    //ui 확인용..
+    @RequestMapping("ex")
+    public String ex(){
+        return "job/consult/ex";
     }
     
 }

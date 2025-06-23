@@ -8,9 +8,12 @@ import org.apache.ibatis.annotations.Mapper;
 
 import com.choongang.univ.internship.isp.dto.InternshipExRelationDto;
 import com.choongang.univ.internship.seminar.dto.InternshipCategoryDto;
+import com.choongang.univ.internship.seminar.dto.InternshipDeleteDto;
+import com.choongang.univ.internship.seminar.dto.InternshipSeminarDeleteDto;
 import com.choongang.univ.internship.seminar.dto.InternshipSeminarDto;
 import com.choongang.univ.internship.seminar.dto.InternshipSeminarTempDto;
 import com.choongang.univ.internship.seminar.dto.InternshipSeminarUpdateDto;
+import com.choongang.univ.internship.seminar.dto.SeminarReivewWithSeminarDto;
 
 @Mapper
 public interface SeminarSqlMapper {
@@ -41,5 +44,15 @@ public interface SeminarSqlMapper {
     public InternshipSeminarDto selectById(int id);
 
     public InternshipExRelationDto selectByAgencyId(int agencyId);
+
+    public void updateStatusToDelete(int seminarId);
+
+    public void addDeleteTable(InternshipSeminarDeleteDto InternshipSeminarDeleteDto);
+
+    public void cancelDelete(String seminarId);
+
+    public List<SeminarReivewWithSeminarDto> findReviewListByAgencyId(int agencyId);
+
+    public List<Map<String,Object>> getAllRequestList(int agencyId);
 
 }

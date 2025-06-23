@@ -11,6 +11,7 @@ public class JobCareerRecruitmentPostingDto {
     private int id;
     private int externalCompanyId;
     private int employmentTypeId;
+    private int regionMiddleCategoryId;
     private String title;
     private LocalDate applyDeadline;
     private int recruitCount;
@@ -24,7 +25,9 @@ public class JobCareerRecruitmentPostingDto {
     private String salaryType;
     private int salary;
     private String benefit;
+    private String etcInfo;
     private String link;
+    private String originalFilename;
     private String isEnd;
     private int readCount;
     private LocalDateTime createdAt;

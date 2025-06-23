@@ -44,10 +44,11 @@ public interface SeminarStudentSqlMapper {
 
     // 검색 필터
     public List<Map<String,Object>> selectSeminarListWithFilter(
-        @Param("offset") int offset, @Param("limit")int limit, @Param("category")String category, @Param("keyword")String keyword);
+        @Param("offset") int offset, @Param("limit")int limit, @Param("category")String category, @Param("keyword")String keyword, @Param("status")String status);
 
-    public int countSeminarListWithFilter(@Param("category") String category, @Param("keyword") String keyword);
+    public int countSeminarListWithFilter(@Param("category") String category, @Param("keyword") String keyword, @Param("status")String status);
 
+    public List<Map<String,Object>> findSeminarHistory(int id);
 
 
 }

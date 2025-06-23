@@ -26,6 +26,11 @@ public class ExRelationServiceImpl {
         exRelationSqlMapper.updateMyExRelationInfoByExRelationId(internshipExRelationDto);
     }
 
+    // 정보입력했는지 확인
+    public int confirmMyInfo(int exRelationId){
+        return exRelationSqlMapper.confirmMyInfoByExRelationId(exRelationId);
+    }
+
     
 
 

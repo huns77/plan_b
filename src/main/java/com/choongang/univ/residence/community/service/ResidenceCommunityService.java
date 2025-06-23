@@ -193,15 +193,15 @@ public class ResidenceCommunityService {
     }
 
     public List<Map<String, Object>> getWriterInfoAndArticleInfoAboutArticleOn1stBoard
-    (String searchOption, String searchWord, int startingPointOfArticleId, int articleCountForPage) {
+    (String searchOption, String searchWord, int currentPage, int articleCountForPage) {
 
         List<Map<String, Object>> infoListOn1stBoard = new ArrayList<>();
 
         List<ResidenceCommunityArticleOf1stBoardDto> residenceCommunityArticleOf1stBoardDtoList = 
         residenceCommunitySqlMapper.get1stBoardArticleListForPage
-        (searchOption, searchWord, startingPointOfArticleId, articleCountForPage);
+        (searchOption, searchWord, (currentPage - 1) * articleCountForPage, articleCountForPage);
 
-        for(ResidenceCommunityArticleOf1stBoardDto residenceCommunityArticleOf1stBoardDto : residenceCommunityArticleOf1stBoardDtoList) {
+        for (ResidenceCommunityArticleOf1stBoardDto residenceCommunityArticleOf1stBoardDto : residenceCommunityArticleOf1stBoardDtoList) {
 
             Map<String, Object> map = new HashMap<>();
             ResidenceCommunityUserDto residenceCommunityUserDto = 
@@ -217,15 +217,15 @@ public class ResidenceCommunityService {
     }
 
     public List<Map<String, Object>> getWriterInfoAndArticleInfoAboutArticleOn2ndBoard
-    (String searchOption, String searchWord, int startingPointOfArticleId, int articleCountForPage) {
+    (String searchOption, String searchWord, int currentPage, int articleCountForPage) {
 
         List<Map<String, Object>> infoListOn2ndBoard = new ArrayList<>();
 
         List<ResidenceCommunityArticleOf2ndBoardDto> residenceCommunityArticleOf2ndBoardDtoList = 
         residenceCommunitySqlMapper.get2ndBoardArticleListForPage
-        (searchOption, searchWord, startingPointOfArticleId, articleCountForPage);
+        (searchOption, searchWord, (currentPage - 1) * articleCountForPage, articleCountForPage);
 
-        for(ResidenceCommunityArticleOf2ndBoardDto residenceCommunityArticleOf2ndBoardDto : residenceCommunityArticleOf2ndBoardDtoList) {
+        for (ResidenceCommunityArticleOf2ndBoardDto residenceCommunityArticleOf2ndBoardDto : residenceCommunityArticleOf2ndBoardDtoList) {
 
             Map<String, Object> map = new HashMap<>();
             ResidenceCommunityUserDto residenceCommunityUserDto = 
@@ -241,15 +241,15 @@ public class ResidenceCommunityService {
     }
 
     public List<Map<String, Object>> getWriterInfoAndArticleInfoAboutArticleOn3rdBoard
-    (String searchOption, String searchWord, int startingPointOfArticleId, int articleCountForPage) {
+    (String searchOption, String searchWord, int currentPage, int articleCountForPage) {
 
         List<Map<String, Object>> infoListOn3rdBoard = new ArrayList<>();
 
         List<ResidenceCommunityArticleOf3rdBoardDto> residenceCommunityArticleOf3rdBoardDtoList = 
         residenceCommunitySqlMapper.get3rdBoardArticleListForPage
-        (searchOption, searchWord, startingPointOfArticleId, articleCountForPage);
+        (searchOption, searchWord, (currentPage - 1) * articleCountForPage, articleCountForPage);
 
-        for(ResidenceCommunityArticleOf3rdBoardDto residenceCommunityArticleOf3rdBoardDto : residenceCommunityArticleOf3rdBoardDtoList) {
+        for (ResidenceCommunityArticleOf3rdBoardDto residenceCommunityArticleOf3rdBoardDto : residenceCommunityArticleOf3rdBoardDtoList) {
 
             Map<String, Object> map = new HashMap<>();
             ResidenceCommunityUserDto residenceCommunityUserDto = 
@@ -327,10 +327,50 @@ public class ResidenceCommunityService {
         return residenceCommunitySqlMapper.getArticleFrom1stBoardByArticleId(articleId);
 
     }
+   
+    public Map<String, Object> getWriterInfoAndArticleInfoFrom1stBoardByArticleId(int articleId) {
+
+        Map<String, Object> infosAboutArticleOn1stBoard = new HashMap<>();
+
+        ResidenceCommunityArticleOf1stBoardDto residenceCommunityArticleOf1stBoardDto = residenceCommunitySqlMapper.getArticleFrom1stBoardByArticleId(articleId);
+        ResidenceCommunityUserDto residenceCommunityUserDto = residenceCommunitySqlMapper.findUserInformationByUserId(residenceCommunityArticleOf1stBoardDto.getResidenceCommunityUserId());
+
+        infosAboutArticleOn1stBoard.put("residenceCommunityArticleOf1stBoardDto", residenceCommunityArticleOf1stBoardDto);
+        infosAboutArticleOn1stBoard.put("residenceCommunityUserDto", residenceCommunityUserDto);
+
+        return infosAboutArticleOn1stBoard;
+
+    }
+
+    public int totalCommentCountForArticleOn1stBoard(int articleId) {
+
+        return residenceCommunitySqlMapper.totalCommentCountForArticleOn1stBoard(articleId);
+
+    }
 
     public ResidenceCommunityArticleOf2ndBoardDto getArticleFrom2ndBoardByArticleId(int articleId) {
 
         return residenceCommunitySqlMapper.getArticleFrom2ndBoardByArticleId(articleId);
+
+    }
+
+    public Map<String, Object> getWriterInfoAndArticleInfoFrom2ndBoardByArticleId(int articleId) {
+
+        Map<String, Object> infosAboutArticleOn2ndBoard = new HashMap<>();
+
+        ResidenceCommunityArticleOf2ndBoardDto residenceCommunityArticleOf2ndBoardDto = residenceCommunitySqlMapper.getArticleFrom2ndBoardByArticleId(articleId);
+        ResidenceCommunityUserDto residenceCommunityUserDto = residenceCommunitySqlMapper.findUserInformationByUserId(residenceCommunityArticleOf2ndBoardDto.getResidenceCommunityUserId());
+
+        infosAboutArticleOn2ndBoard.put("residenceCommunityArticleOf2ndBoardDto", residenceCommunityArticleOf2ndBoardDto);
+        infosAboutArticleOn2ndBoard.put("residenceCommunityUserDto", residenceCommunityUserDto);
+
+        return infosAboutArticleOn2ndBoard;
+
+    }
+
+    public int totalCommentCountForArticleOn2ndBoard(int articleId) {
+
+        return residenceCommunitySqlMapper.totalCommentCountForArticleOn2ndBoard(articleId);
 
     }
 
@@ -340,9 +380,43 @@ public class ResidenceCommunityService {
 
     }
 
+    public Map<String, Object> getWriterInfoAndArticleInfoFrom3rdBoardByArticleId(int articleId) {
+
+        Map<String, Object> infosAboutArticleOn3rdBoard = new HashMap<>();
+
+        ResidenceCommunityArticleOf3rdBoardDto residenceCommunityArticleOf3rdBoardDto = residenceCommunitySqlMapper.getArticleFrom3rdBoardByArticleId(articleId);
+        ResidenceCommunityUserDto residenceCommunityUserDto = residenceCommunitySqlMapper.findUserInformationByUserId(residenceCommunityArticleOf3rdBoardDto.getResidenceCommunityUserId());
+
+        infosAboutArticleOn3rdBoard.put("residenceCommunityArticleOf3rdBoardDto", residenceCommunityArticleOf3rdBoardDto);
+        infosAboutArticleOn3rdBoard.put("residenceCommunityUserDto", residenceCommunityUserDto);
+
+        return infosAboutArticleOn3rdBoard;
+
+    }
+
+    public int totalCommentCountForArticleOn3rdBoard(int articleId) {
+
+        return residenceCommunitySqlMapper.totalCommentCountForArticleOn3rdBoard(articleId);
+
+    }
+
     public ResidenceCommunityArticleOf1stBoardDto getPreviousArticleOn1stBoardByArticleId(int articleId) {
 
         return residenceCommunitySqlMapper.getPreviousArticleOn1stBoardByArticleId(articleId);
+
+    }
+
+    public Map<String, Object> getWriterAndArticleInfosAboutPreviousArticleOn1stBoardByArticleId(int articleId) {
+
+        Map<String, Object> infosAboutPreviousArticleOn1stBoard = new HashMap<>();
+
+        ResidenceCommunityArticleOf1stBoardDto residenceCommunityArticleOf1stBoardDto =  residenceCommunitySqlMapper.getPreviousArticleOn1stBoardByArticleId(articleId);
+        ResidenceCommunityUserDto residenceCommunityUserDto =  residenceCommunitySqlMapper.findUserInformationByUserId(residenceCommunityArticleOf1stBoardDto.getResidenceCommunityUserId());
+
+        infosAboutPreviousArticleOn1stBoard.put("residenceCommunityArticleOf1stBoardDto", residenceCommunityArticleOf1stBoardDto);
+        infosAboutPreviousArticleOn1stBoard.put("residenceCommunityUserDto", residenceCommunityUserDto);
+
+        return infosAboutPreviousArticleOn1stBoard;
 
     }
 
@@ -352,9 +426,37 @@ public class ResidenceCommunityService {
 
     }
 
+    public Map<String, Object> getWriterAndArticleInfosAboutNextArticleOn1stBoardByArticleId(int articleId) {
+
+        Map<String, Object> infosAboutPreviousArticleOn1stBoard = new HashMap<>();
+
+        ResidenceCommunityArticleOf1stBoardDto residenceCommunityArticleOf1stBoardDto =  residenceCommunitySqlMapper.getNextArticleOn1stBoardByArticleId(articleId);
+        ResidenceCommunityUserDto residenceCommunityUserDto =  residenceCommunitySqlMapper.findUserInformationByUserId(residenceCommunityArticleOf1stBoardDto.getResidenceCommunityUserId());
+
+        infosAboutPreviousArticleOn1stBoard.put("residenceCommunityArticleOf1stBoardDto", residenceCommunityArticleOf1stBoardDto);
+        infosAboutPreviousArticleOn1stBoard.put("residenceCommunityUserDto", residenceCommunityUserDto);
+
+        return infosAboutPreviousArticleOn1stBoard;
+
+    }
+
     public ResidenceCommunityArticleOf2ndBoardDto getPreviousArticleOn2ndBoardByArticleId(int articleId) {
 
         return residenceCommunitySqlMapper.getPreviousArticleOn2ndBoardByArticleId(articleId);
+
+    }
+
+    public Map<String, Object> getWriterAndArticleInfosAboutPreviousArticleOn2ndBoardByArticleId(int articleId) {
+
+        Map<String, Object> infosAboutPreviousArticleOn2ndBoard = new HashMap<>();
+
+        ResidenceCommunityArticleOf2ndBoardDto residenceCommunityArticleOf2ndBoardDto =  residenceCommunitySqlMapper.getPreviousArticleOn2ndBoardByArticleId(articleId);
+        ResidenceCommunityUserDto residenceCommunityUserDto =  residenceCommunitySqlMapper.findUserInformationByUserId(residenceCommunityArticleOf2ndBoardDto.getResidenceCommunityUserId());
+
+        infosAboutPreviousArticleOn2ndBoard.put("residenceCommunityArticleOf2ndBoardDto", residenceCommunityArticleOf2ndBoardDto);
+        infosAboutPreviousArticleOn2ndBoard.put("residenceCommunityUserDto", residenceCommunityUserDto);
+
+        return infosAboutPreviousArticleOn2ndBoard;
 
     }
 
@@ -364,15 +466,57 @@ public class ResidenceCommunityService {
 
     }
 
+    public Map<String, Object> getWriterAndArticleInfosAboutNextArticleOn2ndBoardByArticleId(int articleId) {
+
+        Map<String, Object> infosAboutPreviousArticleOn2ndBoard = new HashMap<>();
+
+        ResidenceCommunityArticleOf2ndBoardDto residenceCommunityArticleOf2ndBoardDto =  residenceCommunitySqlMapper.getNextArticleOn2ndBoardByArticleId(articleId);
+        ResidenceCommunityUserDto residenceCommunityUserDto =  residenceCommunitySqlMapper.findUserInformationByUserId(residenceCommunityArticleOf2ndBoardDto.getResidenceCommunityUserId());
+
+        infosAboutPreviousArticleOn2ndBoard.put("residenceCommunityArticleOf2ndBoardDto", residenceCommunityArticleOf2ndBoardDto);
+        infosAboutPreviousArticleOn2ndBoard.put("residenceCommunityUserDto", residenceCommunityUserDto);
+
+        return infosAboutPreviousArticleOn2ndBoard;
+
+    }
+
     public ResidenceCommunityArticleOf3rdBoardDto getPreviousArticleOn3rdBoardByArticleId(int articleId) {
 
         return residenceCommunitySqlMapper.getPreviousArticleOn3rdBoardByArticleId(articleId);
 
     }
 
+    public Map<String, Object> getWriterAndArticleInfosAboutPreviousArticleOn3rdBoardByArticleId(int articleId) {
+
+        Map<String, Object> infosAboutPreviousArticleOn3rdBoard = new HashMap<>();
+
+        ResidenceCommunityArticleOf3rdBoardDto residenceCommunityArticleOf3rdBoardDto =  residenceCommunitySqlMapper.getPreviousArticleOn3rdBoardByArticleId(articleId);
+        ResidenceCommunityUserDto residenceCommunityUserDto =  residenceCommunitySqlMapper.findUserInformationByUserId(residenceCommunityArticleOf3rdBoardDto.getResidenceCommunityUserId());
+
+        infosAboutPreviousArticleOn3rdBoard.put("residenceCommunityArticleOf3rdBoardDto", residenceCommunityArticleOf3rdBoardDto);
+        infosAboutPreviousArticleOn3rdBoard.put("residenceCommunityUserDto", residenceCommunityUserDto);
+
+        return infosAboutPreviousArticleOn3rdBoard;
+
+    }
+
     public ResidenceCommunityArticleOf3rdBoardDto getNextArticleOn3rdBoardByArticleId(int articleId) {
 
         return residenceCommunitySqlMapper.getNextArticleOn3rdBoardByArticleId(articleId);
+
+    }
+    
+    public Map<String, Object> getWriterAndArticleInfosAboutNextArticleOn3rdBoardByArticleId(int articleId) {
+
+        Map<String, Object> infosAboutPreviousArticleOn3rdBoard = new HashMap<>();
+
+        ResidenceCommunityArticleOf3rdBoardDto residenceCommunityArticleOf3rdBoardDto =  residenceCommunitySqlMapper.getNextArticleOn3rdBoardByArticleId(articleId);
+        ResidenceCommunityUserDto residenceCommunityUserDto =  residenceCommunitySqlMapper.findUserInformationByUserId(residenceCommunityArticleOf3rdBoardDto.getResidenceCommunityUserId());
+
+        infosAboutPreviousArticleOn3rdBoard.put("residenceCommunityArticleOf3rdBoardDto", residenceCommunityArticleOf3rdBoardDto);
+        infosAboutPreviousArticleOn3rdBoard.put("residenceCommunityUserDto", residenceCommunityUserDto);
+
+        return infosAboutPreviousArticleOn3rdBoard;
 
     }
 
@@ -479,15 +623,78 @@ public class ResidenceCommunityService {
 
     }
 
+    public List<Map<String, Object>> get1stBoardCommentInfoAndWriterInfoListOnArticle(int articleId) {
+
+        List<Map<String, Object>> infosAboutCommentListOn1stBoard = new ArrayList<>();
+
+        List<ResidenceCommunityCommentOf1stBoardDto> ResidenceCommunityCommentOf1stBoardDtoList = residenceCommunitySqlMapper.get1stBoardCommentListOnArticle(articleId);
+
+        for (ResidenceCommunityCommentOf1stBoardDto residenceCommunityCommentOf1stBoardDto : ResidenceCommunityCommentOf1stBoardDtoList) {
+
+            Map<String, Object> map = new HashMap<>();
+            ResidenceCommunityUserDto residenceCommunityUserDto = 
+            residenceCommunitySqlMapper.findUserInformationByUserId(residenceCommunityCommentOf1stBoardDto.getResidenceCommunityUserId());
+            map.put("residenceCommunityCommentOf1stBoardDto", residenceCommunityCommentOf1stBoardDto);
+            map.put("residenceCommunityUserDto", residenceCommunityUserDto);
+            infosAboutCommentListOn1stBoard.add(map);
+
+        }
+
+        return infosAboutCommentListOn1stBoard;
+
+    }
+
     public List<ResidenceCommunityCommentOf2ndBoardDto> get2ndBoardCommentListOnArticle(int articleId) {
 
         return residenceCommunitySqlMapper.get2ndBoardCommentListOnArticle(articleId);
 
     }
 
+    public List<Map<String, Object>> get2ndBoardCommentInfoAndWriterInfoListOnArticle(int articleId) {
+
+        List<Map<String, Object>> infosAboutCommentListOn2ndBoard = new ArrayList<>();
+
+        List<ResidenceCommunityCommentOf2ndBoardDto> ResidenceCommunityCommentOf2ndBoardDtoList = residenceCommunitySqlMapper.get2ndBoardCommentListOnArticle(articleId);
+
+        for (ResidenceCommunityCommentOf2ndBoardDto residenceCommunityCommentOf2ndBoardDto : ResidenceCommunityCommentOf2ndBoardDtoList) {
+
+            Map<String, Object> map = new HashMap<>();
+            ResidenceCommunityUserDto residenceCommunityUserDto = 
+            residenceCommunitySqlMapper.findUserInformationByUserId(residenceCommunityCommentOf2ndBoardDto.getResidenceCommunityUserId());
+            map.put("residenceCommunityCommentOf2ndBoardDto", residenceCommunityCommentOf2ndBoardDto);
+            map.put("residenceCommunityUserDto", residenceCommunityUserDto);
+            infosAboutCommentListOn2ndBoard.add(map);
+
+        }
+
+        return infosAboutCommentListOn2ndBoard;
+
+    }
+
     public List<ResidenceCommunityCommentOf3rdBoardDto> get3rdBoardCommentListOnArticle(int articleId) {
 
         return residenceCommunitySqlMapper.get3rdBoardCommentListOnArticle(articleId);
+
+    }
+
+    public List<Map<String, Object>> get3rdBoardCommentInfoAndWriterInfoListOnArticle(int articleId) {
+
+        List<Map<String, Object>> infosAboutCommentListOn3rdBoard = new ArrayList<>();
+
+        List<ResidenceCommunityCommentOf3rdBoardDto> ResidenceCommunityCommentOf3rdBoardDtoList = residenceCommunitySqlMapper.get3rdBoardCommentListOnArticle(articleId);
+
+        for (ResidenceCommunityCommentOf3rdBoardDto residenceCommunityCommentOf3rdBoardDto : ResidenceCommunityCommentOf3rdBoardDtoList) {
+
+            Map<String, Object> map = new HashMap<>();
+            ResidenceCommunityUserDto residenceCommunityUserDto = 
+            residenceCommunitySqlMapper.findUserInformationByUserId(residenceCommunityCommentOf3rdBoardDto.getResidenceCommunityUserId());
+            map.put("residenceCommunityCommentOf3rdBoardDto", residenceCommunityCommentOf3rdBoardDto);
+            map.put("residenceCommunityUserDto", residenceCommunityUserDto);
+            infosAboutCommentListOn3rdBoard.add(map);
+
+        }
+
+        return infosAboutCommentListOn3rdBoard;
 
     }
 

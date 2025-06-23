@@ -29,7 +29,7 @@ public interface ResidenceApplicationMapper {
 
     public int deleteRoomRecruitById(int id);
 
-    public int countApplications();
+    public int countApplications(ResidenceApplicationSearchDto searchDto);
 
     public List<ResidenceApplicationSearchDto> findAllApplications(ResidenceApplicationSearchDto searchDto);
 

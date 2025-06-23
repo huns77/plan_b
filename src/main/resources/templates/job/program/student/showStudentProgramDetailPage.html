@@ -13,94 +13,185 @@
     <div class="row mx-auto" style="width: 1440px;">
         <div th:replace="~{job/common/jobStudentSideBar::jobStudentSideBar}"></div>
 
-        <div class="col py-5 px-4">
-            <h4 class="fw-bold text-center mb-4" th:text="${program['programTitle']}">프로그램 상세 보기</h4>
+        <div class="col mt-4" style="padding-left: 4rem;">
+            <div class="row mb-4 text-end">
+                <div class="col text-secondary fw-semibold" style="font-size: 0.9em;">
+                    <a th:href="@{/job/program/student/showStudentProgramListPage}"
+                        class="text-decoration-none text-primary fw-semibold">
+                        취업 지원 프로그램
+                    </a>
+                    &gt; 프로그램 상세 정보
+                </div>
 
-            <div class="bg-light p-4 rounded">
-                <h5 class="fw-bold mb-4 d-block">프로그램 정보</h5>
-                <div class="row g-4">
+            </div>
+
+            <div class="row mb-3">
+                <div class="col">
+                    <h2 class="fw-bold">프로그램 상세 보기</h2>
+                    <p class="text-muted" style="font-size: 0.9em; margin-top: 1.3rem;">상세한 프로그램 정보를 확인하고 신청할 수 있습니다</p>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm p-4 mb-4">
+                <h5 class="fw-bold mb-4">프로그램 정보</h5>
+                <div class="row g-4 align-items-start">
+                    <!-- 포스터 이미지 -->
                     <div class="col-md-4">
-                        <img th:src="@{|${program['thumbnailPath']}|}" class="img-fluid rounded" alt="대표 썸네일 이미지">
+                        <img th:src="@{|${program['thumbnailPath']}|}" class="img-fluid rounded border" style="height: 500px;" alt="대표 썸네일 이미지">
                     </div>
 
+                    <!-- 프로그램 정보 + 모집 대상 -->
                     <div class="col-md-8">
-                        <table class="table table-borderless">
-                            <tbody>
-                                <tr><th>카테고리</th><td><span class="badge bg-success" th:text="${program['categoryName']}"></span></td></tr>
-                                <tr><th>제목</th><td th:text="${program['programTitle']}"></td></tr>
-                                <tr><th>접수 기간</th><td th:text="|${program['applyStartDate']} ~ ${program['applyEndDate']}|"></td></tr>
-                                <tr><th>진행 기간</th><td th:text="|${program['runStartDate']} ~ ${program['runEndDate']}|"></td></tr>
-                                <tr><th>진행 시간</th><td th:text="|${program['formattedBeginsAt']} ~ ${program['formattedEndsAt']}|">오전 11:00 ~ 오후 12:00</td></tr>
-                                <tr><th>장소</th><td th:text="${program['runLocation']}"></td></tr>
-                            </tbody>
-                        </table>
+                    <table class="table table-borderless mb-4">
+                        <tbody>
+                            <tr><th class="text-muted" style="width: 30%;">카테고리</th><td><span class="badge bg-success" th:text="${program['categoryName']}"></span></td></tr>
+                            <tr><th class="text-muted">제목</th><td th:text="${program['programTitle']}"></td></tr>
+                            <tr><th class="text-muted">접수 기간</th><td th:text="|${program['applyStartDate']} ~ ${program['applyEndDate']}|"></td></tr>
+                            <tr><th class="text-muted">진행 기간</th><td th:text="|${program['runStartDate']} ~ ${program['runEndDate']}|"></td></tr>
+                            <tr><th class="text-muted">진행 시간</th><td th:text="|${program['formattedBeginsAt']} ~ ${program['formattedEndsAt']}|"></td></tr>
+                            <tr><th class="text-muted">장소</th><td th:text="${program['runLocation']}"></td></tr>
+                        </tbody>
+                    </table>
 
-                        <h6 class="fw-bold mt-4">모집 대상</h6>
-                        <table class="table table-borderless">
-                            <tbody>
-                                <tr><th>모집 학과</th><td th:text="${program['isDepartmentUnlimited'] == 'Y' ? '무관' : program['departmentNames']}"></td></tr>
-                                <tr><th>모집 학년</th><td th:text="${program['isGradeUnlimited'] == 'Y' ? '무관' : program['gradeLevels']}"></td></tr>
-                                <tr><th>신청 인원 현황</th><td th:text="${program['currentApplicantCount']} + ' / ' + ${program['recruitLimitCount']}">0 / 30명</td></tr>
-                            </tbody>
-                        </table>
+                    <!-- 모집 대상 (세련된 카드 스타일) -->
+                    <div class="bg-white p-4 rounded shadow-sm" style="border-radius: 1.2rem;">
+                    <h5 class="fw-bold mb-4">모집 대상</h5>
+                        <div class="row gy-4">
 
-                        <!-- 신청 버튼 -->
-                        <div class="mt-3">
-                            <p th:if="${errorMessage != null}" class="text-danger fw-bold" th:text="${errorMessage}"></p>
+                            <!-- 모집 학과 -->
+                            <div class="col-12 d-flex align-items-start">
+                            <div class="me-3">
+                                <i class="bi bi-building text-primary fs-3"></i>
+                            </div>
+                            <div>
+                                <div class="fw-semibold text-dark mb-1">모집 학과</div>
+                                <div class="text-muted small" th:text="${program['isDepartmentUnlimited'] == 'Y' ? '무관' : program['departmentNames']}">
+                                학과 정보
+                                </div>
+                            </div>
+                            </div>
 
-                            <!-- 신청 완료 상태 -->
-                            <button class="btn btn-secondary"
-                                    disabled
-                                    th:if="${loginUser != null and isAppliedToProgram}">
-                                신청 완료
-                            </button>
+                            <!-- 모집 학년 -->
+                            <div class="col-12 d-flex align-items-start">
+                            <div class="me-3">
+                                <i class="bi bi-mortarboard text-success fs-3"></i>
+                            </div>
+                            <div>
+                                <div class="fw-semibold text-dark mb-1">모집 학년</div>
+                                <div class="text-muted small" th:text="${program['isGradeUnlimited'] == 'Y' ? '무관' : program['gradeLevels']}">
+                                학년 정보
+                                </div>
+                            </div>
+                            </div>
 
-                            <!-- 신청 가능 상태 -->
-                            <button class="btn btn-success"
-                                    onclick="openApplyModal()"
-                                    th:if="${loginUser != null and !isAppliedToProgram and program['currentApplicantCount'] < program['recruitLimitCount']}">
-                                신청하기
-                            </button>
+                            <!-- 신청 인원 -->
+                            <div class="col-12 d-flex align-items-start">
+                            <div class="me-3">
+                                <i class="bi bi-people text-warning fs-3"></i>
+                            </div>
+                                <div>
+                                    <div class="fw-semibold text-dark mb-1">신청 인원</div>
+                                    <div class="text-muted small" th:text="${program['currentApplicantCount']} + ' / ' + ${program['recruitLimitCount']}">
+                                    인원 수
+                                    </div>
+                                </div>
+                            </div>
 
-                            <!-- 정원 마감 -->
-                            <button class="btn btn-secondary"
-                                    disabled
-                                    th:if="${loginUser != null and !isAppliedToProgram and program['currentApplicantCount'] >= program['recruitLimitCount']}">
-                                정원 마감
-                            </button>
-
-                            <!-- 로그인 안 한 경우 -->
-                            <button class="btn btn-secondary"
-                                    disabled
-                                    th:unless="${loginUser != null}">
-                                로그인이 필요합니다
-                            </button>
-
-                        </div>                        
-                        <p th:text="${loginUser}">[로그인 유저가 여기에 표시되어야 함 이거 추후에 삭제해라 미래의 윤수야!!!!!]</p>
-                    </div>
-                </div>
-
-                <div class="mt-5">
-                    <h5 class="fw-bold mb-3">상세 설명</h5>
-                    <p th:text="${program['detailText']}">여기에 상세 설명이 들어갑니다.</p>
-                </div>
-
-                <div class="mt-4">
-                    <h5 class="fw-bold mb-3">상세 이미지</h5>
-                    <div class="row g-4">
-                        <div class="col-12" th:each="img : ${detailImages}">
-                            <img th:src="@{${img}}" class="img-fluid w-100 rounded" alt="상세 이미지">
                         </div>
                     </div>
 
 
-                    <!-- 목록으로 돌아가기 버튼 -->
-                    <div class="mt-4 text-end">
-                    <a href="/job/program/student/showStudentProgramListPage" class="btn btn-outline-secondary">
-                        <i class="bi bi-arrow-left"></i> 목록으로 돌아가기
-                    </a>
+                    <!-- 신청하기 -->
+                    <div class="text-end mt-3">
+                        <button class="btn btn-secondary me-2"
+                                disabled
+                                th:if="${loginUser != null and isAppliedToProgram}">
+                            신청 완료
+                        </button>
+
+                        <button class="btn btn-success me-2"
+                                onclick="openApplyModal()"
+                                th:if="${loginUser != null and !isAppliedToProgram and program['currentApplicantCount'] < program['recruitLimitCount']}">
+                            신청하기
+                        </button>
+
+                        <button class="btn btn-outline-secondary"
+                                disabled
+                                th:if="${loginUser != null and !isAppliedToProgram and program['currentApplicantCount'] >= program['recruitLimitCount']}">
+                            정원 마감
+                        </button>
+
+                        <button class="btn btn-outline-secondary"
+                                disabled
+                                th:unless="${loginUser != null}">
+                            로그인이 필요합니다
+                        </button>
                     </div>
+
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- 상세 설명 & 상세 이미지 -->
+            <div class="card border-0 shadow-sm p-4 mb-4">
+                <h5 class="fw-bold mb-3">상세 설명</h5>
+                <p class="text-muted" th:text="${program['detailText']}">여기에 상세 설명이 들어갑니다.</p>
+            </div>
+
+            <div class="card border-0 shadow-sm p-4 mb-4">
+                <h5 class="fw-bold mb-3">상세 이미지</h5>
+                <div class="row g-3">
+                    <div class="col-md-6" th:each="img : ${detailImages}">
+                    <img th:src="@{${img}}" class="img-fluid rounded border" alt="상세 이미지">
+                    </div>
+                </div>
+            </div>
+
+            <div class="row text-end mt-3" style="margin-bottom: 4rem;">
+                <!-- 목록으로 돌아가기 버튼 -->
+                <div class="col">
+                    <div class="text-start">
+                        <a href="/job/program/student/showStudentProgramListPage" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left"></i> 목록으로 돌아가기
+                        </a>
+                    </div>
+                </div>
+
+                <!-- 신청하기 -->
+                <div class="col">
+                    <button class="btn btn-secondary"
+                            disabled
+                            th:if="${loginUser != null and isAppliedToProgram}">
+                        신청 완료
+                    </button>
+    
+                    <button class="btn btn-success me-2"
+                            onclick="openApplyModal()"
+                            th:if="${loginUser != null and !isAppliedToProgram and program['currentApplicantCount'] < program['recruitLimitCount']}">
+                        신청하기
+                    </button>
+    
+                    <button class="btn btn-outline-secondary"
+                            disabled
+                            th:if="${loginUser != null and !isAppliedToProgram and program['currentApplicantCount'] >= program['recruitLimitCount']}">
+                        정원 마감
+                    </button>
+    
+                    <button class="btn btn-outline-secondary"
+                            disabled
+                            th:unless="${loginUser != null}">
+                        로그인이 필요합니다
+                    </button>
+                </div>
+                
+
+            </div>
+            
+                      
+        </div>
+
+
 
                 </div>
             </div>
@@ -130,12 +221,13 @@
 
 
     <!-- 신청 모달 -->
-    <div class="modal fade" id="applyModal" tabindex="-1" aria-labelledby="applyModalLabel" aria-hidden="true">
+    <div class="modal fade" id="applyModal" tabindex="-1" aria-labelledby="applyModalLabel" aria-hidden="true"
+        th:with="program=${program}">
         <div class="modal-dialog modal-xl modal-dialog-centered">
             <div class="modal-content">
                 <form action="/job/program/student/applyToProgramProcess" method="post">
                     <div class="modal-header">
-                        <h5 class="modal-title fw-bold" id="applyModalLabel">프로그램 신청</h5>
+                        <h3 class="modal-title fw-bold" id="applyModalLabel">프로그램 신청</h3>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
                     </div>
                     <div class="modal-body">
@@ -157,34 +249,44 @@
                                         <tr><th>시간</th><td th:text="|${program.formattedBeginsAt} ~ ${program.formattedEndsAt}|"></td></tr>
                                         <tr><th>장소</th><td th:text="${program.runLocation}"></td></tr>
                                         <tr><th>모집 대상</th><td>
-                                            <span th:text="${program['isDepartmentUnlimited'] == 'Y' ? '전체 학과' : program['departmentNames']}"></span>
-                                            <span th:text="${program['isGradeUnlimited'] == 'Y' ? '전체 학년' : program['gradeLevels']}"></span>
+                                            <span th:if="${program['isDepartmentUnlimited'] == 'Y'}">전체 학과</span>
+                                            <span th:unless="${program['isDepartmentUnlimited'] == 'Y'}" th:text="${program['departmentNames']}">학과 없음</span>
+
+                                            &nbsp;/&nbsp;
+
+                                            <span th:if="${program['isGradeUnlimited'] == 'Y'}">전체 학년</span>
+                                            <span th:unless="${program['isGradeUnlimited'] == 'Y'}" th:text="${program['gradeLevels']}">학년 없음</span>
                                         </td></tr>
+
                                     </tbody>
                                 </table>
                             </div>
                         </div>
                         <div class="border rounded bg-light p-3 mb-4">
-                            <h6 class="fw-bold">이용 안내</h6>
+                            <h5 class="fw-bold">이용 안내</h5>
                             <p class="small mb-0 text-muted" style="line-height: 1.6;">
-                                프로그램 신청은 1인 1회만 가능합니다.<br>
-                                신청 후 취소는 불가능하며, 추후 허위 신청 시 불이익을 받을 수 있습니다.<br>
-                                <span style="color: #009255; font-weight: bold;">"전체 일수의 80% 이상"</span>을 출석해야 프로그램 수료로 인정됩니다.<br>
-                                지원자가 많은 경우 또는 자격조건이 있는 경우 해당 자격보유 여부에 대한 심사과정이 있습니다.<br>
-                                최종적으로 선정이 되면 본 시스템의 이메일을 통하여 결과를 안내해드립니다. 수시로 이메일을 확인하시기 바랍니다.<br>
-                                본 행사와 관련한 문의사항은 <strong>취업팀</strong>으로 연락주시면 상세하게 안내해드리겠습니다.
+                                <p>
+                                    프로그램 신청은 1인 1회만 가능합니다.<br>
+                                    신청 후 취소는 불가능하며, 추후 허위 신청 시 불이익을 받을 수 있습니다.
+                                </p>
+                                <p>
+                                    <span style="color: #009255; font-weight: bold;">"전체 일수의 80% 이상"</span>을 출석해야 프로그램 수료로 인정됩니다.<br>
+                                    지원자가 많은 경우 또는 자격조건이 있는 경우 해당 자격보유 여부에 대한 심사과정이 있습니다.<br>
+                                    최종적으로 선정이 되면 본 시스템의 이메일을 통하여 결과를 안내해드립니다. 수시로 이메일을 확인하시기 바랍니다.<br>
+                                    본 행사와 관련한 문의사항은 <strong>취업팀</strong>으로 연락주시면 상세하게 안내해드리겠습니다.
+                                </p>
                             </p>
                         </div>
                         <div class="border rounded p-3 mb-4">
-                            <h6 class="fw-bold mb-3">개인 정보 입력</h6>
+                            <h5 class="fw-bold mb-3">개인 정보 입력</h5>
                             <div class="row g-2">
                                 <div class="col-md-6">
                                     <label class="form-label">학번</label>
-                                    <input type="text" class="form-control" name="studentNumber" value="2019101604" readonly>
+                                    <input type="text" class="form-control" name="studentNo" placeholder="ex. 2019101604">
                                 </div>
                                 <div class="col-md-6">
                                     <label class="form-label">성명</label>
-                                    <input type="text" class="form-control" name="studentName" value="홍길동">
+                                    <input type="text" class="form-control" name="studentName" placeholder="ex. 홍길동">
                                 </div>
                                 <div class="col-md-6">
                                     <label class="form-label">연락처</label>
@@ -197,8 +299,8 @@
                             </div>
                         </div>
                         <div class="border rounded p-3">
-                            <h6 class="fw-bold mb-2">개인정보 수집 및 이용 동의</h6>
-                            <div class="form-check">
+                            <h5 class="fw-bold mb-2">개인정보 수집 및 이용 동의</h5>
+                            <div class="form-check" style="margin-top: 1.5rem;">
                                 <input class="form-check-input" type="checkbox" id="agree" name="agreedToPrivacy" required>
                                 <label class="form-check-label small text-muted" for="agree">
                                     본인은 위 정보를 프로그램 신청 목적으로 수집·이용하는 것에 동의합니다.

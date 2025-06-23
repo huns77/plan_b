@@ -37,14 +37,32 @@ public class InternalController {
     }
 
     @RequestMapping("groupMainPage")
-    public String groupMainPage(@RequestParam ("groupId") int groupId, Model model,HttpSession session) {
+    public String groupMainPage(
+        @RequestParam("groupId") int groupId,
+        @RequestParam(defaultValue = "1") int page,
+        @RequestParam(defaultValue = "10") int pageSize,
+        Model model,
+        HttpSession session
+    ) {
+        // 그룹 기본 정보, 멤버 정보
         Map<String,Object> groupInfo = internalServiceImpl.getGroupInfo(groupId);
         List<Map<String,Object>> memberList = internalServiceImpl.getGroupMemberList(groupId);
-        List<Map<String,Object>> latestArticleList = internalServiceImpl.getLatestArticleByGroupId(groupId);
+
+        // 게시글 페이징 처리
+        int totalArticleCount = internalBoardServiceImpl.getGroupArticleCount(groupId);
+        int totalPage = (int) Math.ceil((double) totalArticleCount / pageSize);
+        int offset = (page - 1) * pageSize;
+
+        List<Map<String, Object>> groupArticleList = internalBoardServiceImpl.getGroupArticleListPaging(groupId, offset, pageSize);
 
         model.addAttribute("groupInfo", groupInfo);
         model.addAttribute("memberList", memberList);
-        model.addAttribute("latestArticleList", latestArticleList);
+        model.addAttribute("groupArticleList", groupArticleList);
+        model.addAttribute("totalArticleCount", totalArticleCount);
+        model.addAttribute("currentPage", page);
+        model.addAttribute("totalPage", totalPage);
+        model.addAttribute("pageSize", pageSize);
+        model.addAttribute("groupId", groupId);
 
         return "internship/group/internal/groupMainPage";
     }

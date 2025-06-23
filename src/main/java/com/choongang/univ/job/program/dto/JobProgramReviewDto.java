@@ -7,6 +7,7 @@ import lombok.Data;
 @Data
 public class JobProgramReviewDto {
     private int reviewId;
+    private int programId;
     private int applyId;
     private int studentId;
     private int rating;
