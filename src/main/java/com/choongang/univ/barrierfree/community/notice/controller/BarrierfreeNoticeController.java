@@ -38,6 +38,11 @@ public class BarrierfreeNoticeController {
         int pageSize = 10;
         int offset = (page - 1) * pageSize;
 
+        // null 문제 해결용
+        if (searchWord == null || searchWord.trim().isEmpty()) {
+            searchWord = null;
+        }
+
         // 상단 고정 게시글 가져오기
         List<Map<String, Object>> topNotices = noticeService.getTopNotices();
 
@@ -105,7 +110,7 @@ public class BarrierfreeNoticeController {
         model.addAttribute("noticeData", noticeData);
         model.addAttribute("prevNotice", prevNotice);
         model.addAttribute("nextNotice", nextNotice);
- 
+
         model.addAttribute("attachmentList", attachmentList);
 
         return "barrierfree/community/notice/readNotice";

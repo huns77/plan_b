@@ -125,7 +125,7 @@ public class AdminConsultService {
     }
 
     //검색용
-    // public List<AdminConsultListDto> searchConsultList(String startDate, String endDate, String keyword, List<String> status){
-    //     return adminConsultMapper.searchConsultList(startDate, endDate, keyword, status);
-    // }
+    public List<AdminConsultListDto> searchConsultList(String startDate, String endDate, String keyword, List<String> status){
+        return adminConsultMapper.searchConsultList(startDate, endDate, keyword, status);
+    }
 }
