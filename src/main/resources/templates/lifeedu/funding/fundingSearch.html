@@ -12,8 +12,50 @@
       integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7"
       crossorigin="anonymous"
     />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      .funding-card {
+        height: 100%;
+        border: none;
+        border-radius: 10px;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        padding-bottom: 10px;
+        margin-bottom: 10px;
+      }
+      .funding-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+      }
+      .funding-thumbnail {
+        aspect-ratio: 4 / 3;
+        width: 100%;
+        object-fit: cover;
+        border-top-left-radius: 10px;
+        border-top-right-radius: 10px;
+      }
+      .card-body {
+        padding: 16px;
+      }
+      .funding-percent {
+        color: #20c997;
+        font-weight: 700;
+      }
+      .funding-supporter-count {
+        font-weight: 600;
+        color: #6c757d;
+      }
+    </style>
+
     <title>Funding Search</title>
     <style>
+      body {
+        font-family: "Noto Sans KR", sans-serif;
+      }
       .section-subtitle {
         font-size: 18px;
         color: #010218;
@@ -40,13 +82,13 @@
 
       <div class="row gx-0" style="width: 1440px; margin: 0 auto">
         <!-- Sidebar -->
-         <div class="col-2 p-0 d-flex flex-column sideNavi">
+        <div class="col-2 p-0 d-flex flex-column sideNavi">
           <div
             th:replace="~{lifeedu/common/studentSidebar::studentSidebar}"
           ></div>
         </div>
 
-         <div class="col">
+        <div class="col">
           <!-- Banner -->
           <div
             class="w-100 d-flex align-items-center justify-content-between"
@@ -92,13 +134,6 @@
                 />
               </a>
               <!-- 최우측: 알림 아이콘 -->
-              <a href="/mypage/notifications" class="me-4">
-                <img
-                  src="/lifeedu/funding/images/alarm_icon.png"
-                  alt="알림 아이콘"
-                  style="height: 32px"
-                />
-              </a>
             </div>
           </div>
           <!-- 검색창 -->
@@ -123,44 +158,49 @@
                   style="max-height: 100%; height: 36px"
                 />
               </button>
-              </div>
-              <div class ="row mt-1 mb-1"></div>
-              <!-- 카테고리 드롭다운 -->
-              <div class="col-auto">
-                <select class="form-select" name="category">
-                  <option value="">카테고리 : 전체</option>
-                  <option value="교육">교육</option>
-                  <option value="복지/편의시설">복지/편의시설</option>
-                  <option value="장비/물품지원">장비/물품지원</option>
-                  <option value="기타">기타</option>
-                </select>
-              </div>
+            </div>
+            <div class="row mt-1 mb-1"></div>
+            <!-- 카테고리 드롭다운 -->
+            <div class="col-auto me-1">
+              <select class="form-select" name="category">
+                <option value="">카테고리 : 전체</option>
+                <option value="교육">교육</option>
+                <option value="복지/편의시설">복지/편의시설</option>
+                <option value="장비/물품지원">장비/물품지원</option>
+                <option value="기타">기타</option>
+              </select>
+            </div>
 
-              <!-- 펀딩 상태 드롭다운 -->
-              <div class="col-auto">
-                <select class="form-select" name="status">
-                  <option value="">펀딩 상태 : 전체</option>
-                  <option value="오픈예정">오픈예정</option>
-                  <option value="진행중">진행중</option>
-                  <option value="종료">종료</option>
-                </select>
-              </div>
+            <!-- 펀딩 상태 드롭다운 -->
+            <div class="col-auto me-1">
+              <select class="form-select" name="status">
+                <option value="">펀딩 상태 : 전체</option>
+                <option value="오픈예정">오픈예정</option>
+                <option value="진행중">진행중</option>
+                <option value="종료">종료</option>
+              </select>
+            </div>
 
-              <!-- 정렬 상태 드롭다운 -->
-              <div class="col-auto">
-                <select class="form-select" name="sort">
-                  <option value="latest">정렬 상태 : 최신순</option>
-                  <option value="popular">인기순</option>
-                  <option value="oldest">과거순</option>
-                </select>
-              </div>
-            
+            <!-- 정렬 상태 드롭다운 -->
+            <div class="col-auto me-1">
+              <select class="form-select" name="sort">
+                <option value="latest">정렬 상태 : 최신순</option>
+                <option value="popular">인기순</option>
+                <option value="oldest">과거순</option>
+              </select>
+            </div>
+        
           </form>
           <!-- 본문 내용 작성 시작 -->
 
-          <div class="row gx-4">
-               <div class="col ps-4">
-              <p class="section-subtitle" th:text="'검색 결과 총 ' + (${fundingList} != null ? ${#lists.size(fundingList)} : 0) + '건'">검색 결과 총 0건</p>
+          <div class="row gx-4 mb-3">
+            <div class="col ps-4">
+              <p
+                class="section-subtitle"
+                th:text="'검색 결과 총 ' + (${fundingList} != null ? ${#lists.size(fundingList)} : 0) + '건'"
+              >
+                검색 결과 총 0건
+              </p>
             </div>
           </div>
           <!-- 검색 결과 없음 메시지 및 펀딩 만들기 유도 -->
@@ -189,15 +229,15 @@
           </div>
           <!-- 검색 결과 카드 실제 데이터로 동적 배치 -->
           <div class="row gx-4 px-4">
-            <div class="col-md-4 mb-4" th:each="map : ${fundingList}">
+            <div class="col-md-4 mb-4 d-flex justify-content-center" th:each="map : ${fundingList}">
               <a
                 th:href="@{'/lifeedu/funding/detail/' + ${map.funding.id}}"
                 class="text-decoration-none text-dark"
               >
-                <div class="card h-100 border-0">
+                <div class="card funding-card">
                   <img
                     th:src="${map.funding.thumbnailUrl}"
-                    class="card-img-top rounded"
+                    class="card-img-top rounded funding-thumbnail"
                     alt="펀딩 썸네일"
                   />
                   <div class="card-body">
@@ -205,28 +245,26 @@
                       펀딩 제목
                     </p>
                     <div class="d-flex justify-content-between mb-2">
-                      <span
-                        class="text-muted mb-2"
-                        th:text="${map.funding.category}"
-                        >카테고리</span
-                      >
-                      <span class="text-muted mb-2" th:text="${map.studentName}"
-                        >제안자</span
-                      >
+                      <span class="text-muted mb-2" th:text="${map.categoryLabel}">
+                        카테고리
+                      </span>
+                      <span class="text-muted mb-2" th:text="${map.studentName}">
+                        제안자
+                      </span>
                     </div>
-                    <div
-                      class="d-flex justify-content-between align-items-center"
-                    >
+                    <div class="d-flex justify-content-between align-items-center">
                       <span
-                        class="text-success fw-bold"
+                        class="funding-percent"
                         th:text="${map.funding.goalCount == 0 ? '0%' : (map.participantCount * 100 / map.funding.goalCount) + '%'}"
-                        >0%</span
                       >
+                        0%
+                      </span>
                       <span
-                        class="fw-semibold"
-                        th:text="'지지 ' + ${map.participantCount} + '/' + ${map.funding.goalCount} + '명'"
-                        >지지 55/70명</span
+                        class="funding-supporter-count"
+                        th:text="'참여 현황 ' + ${map.participantCount} + '/' + ${map.funding.goalCount} + '명'"
                       >
+                        지지 55/70명
+                      </span>
                     </div>
                   </div>
                 </div>

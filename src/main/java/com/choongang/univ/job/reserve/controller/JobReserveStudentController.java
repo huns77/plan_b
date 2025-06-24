@@ -19,6 +19,7 @@ import com.choongang.univ.job.reserve.service.JobReserveServiceImpl;
 import com.choongang.univ.job.reserve.service.JobReserveStdServiceImpl;
 import com.choongang.univ.portal.dto.StudentDto;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import lombok.extern.slf4j.Slf4j;
 
@@ -38,15 +39,17 @@ public class JobReserveStudentController {
 
     // 예약 신청 소개 페이지
     @RequestMapping("reserveIntro")
-    public String reserveIntro(){
+    public String reserveIntro(Model model){
+        model.addAttribute("currentMenu", "reserveIntro");
         return "job/reserve/student/reserveIntro";
     }
 
     // 예약 신청 홈
     @RequestMapping("reserveMainPage")
-    public String reserveMainPage(Model model){
+    public String reserveMainPage(Model model,HttpServletRequest request){
         List<JobCollegeDto>collegeList = jobReserveAdminService.getAllColleges();
         model.addAttribute("collegeList", collegeList);
+        model.addAttribute("currentMenu", "reserveMainPage");
         
         return "job/reserve/student/reserveMainPage";
     }
@@ -55,6 +58,7 @@ public class JobReserveStudentController {
     @RequestMapping("reservePage")
     public String reservePage(@RequestParam("roomId") int roomId,Model model,HttpSession session){
         JobRoomDto jobRoomDto = jobReserveService.getRoomDtoService(roomId);
+        model.addAttribute("currentMenu", "reserveMainPage");
         if (jobRoomDto == null) {
             // 1. 로그 남기기
             log.warn("❌ 존재하지 않는 roomId 요청: {}", roomId);
@@ -106,6 +110,7 @@ public class JobReserveStudentController {
         jobReserveStdService.getReservationInfo(studentId, roomId, reserveDate);
 
     // 모델에 추가
+    model.addAttribute("currentMenu", "reserveMainPage");
     model.addAttribute("reservationInfoList", reservationInfoList);
     model.addAttribute("date", date);
     model.addAttribute("timeList", timeList);
@@ -118,7 +123,9 @@ public class JobReserveStudentController {
     }
 
     @RequestMapping("myPage")
-    public String myPage(HttpSession session){
+    public String myPage(HttpSession session,Model model){
+        model.addAttribute("currentMenu", "myPage");
+
         StudentDto dto = (StudentDto) session.getAttribute("studentLoginInfo");
         if(dto != null){
             return "job/reserve/student/myPage";

@@ -47,11 +47,13 @@ public class InternshipCounselStudentRestController {
     @RequestMapping("registerCounselProcess")
     public Map<String,Object> registerCounselProcess(HttpSession session,@RequestParam("counselCategory") String counselCategory, @RequestParam("counselTimeId") Integer counselTimeId , @RequestParam("content") String content){
         InternshipCounselDto internshipCounselDto = new InternshipCounselDto();
+        StudentDto studentDto = (StudentDto)session.getAttribute("studentLoginInfo");
+        internshipCounselDto.setStudentId(studentDto.getId());
+        
         internshipCounselDto.setContent(content);
         internshipCounselDto.setCounselCategory(counselCategory);
         internshipCounselDto.setCounselTimeId(counselTimeId);
-        StudentDto studentDto = (StudentDto)session.getAttribute("studentLoginInfo");
-        internshipCounselDto.setStudentId(studentDto.getId());
+        
         // internshipCounselDto.setStudentId(1);
         internshipCounselStudentService.registerCounselService(internshipCounselDto);
         Map<String,Object> map = new HashMap<>();
@@ -130,6 +132,17 @@ public class InternshipCounselStudentRestController {
         
         return dataList;
     }
+
+
+    @RequestMapping("searchProcess")
+    public List<Map<String,Object>> searchProcess(HttpSession session, @RequestParam("findCategory") String findCategory, @RequestParam("findProcess") String findProcess,
+    @RequestParam("findStartTime")LocalDateTime findStartTime,@RequestParam("findEndTime") LocalDateTime findEndTime) {
+        StudentDto studentDto = (StudentDto)session.getAttribute("studentLoginInfo");
+        int studentId = studentDto.getId();
+        List<Map<String,Object>> datalList = internshipCounselStudentService.searchService(findCategory,findProcess,findStartTime,findEndTime,studentId);
+        return datalList;
+    }
+    
     
     
 }

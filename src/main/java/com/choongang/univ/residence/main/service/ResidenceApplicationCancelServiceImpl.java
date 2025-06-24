@@ -1,6 +1,7 @@
 package com.choongang.univ.residence.main.service;
 
 import com.choongang.univ.residence.main.dto.ResidenceApplicationCancelDto;
+import com.choongang.univ.residence.main.dto.ResidenceApplicationDto;
 import com.choongang.univ.residence.main.dto.search.ResidenceApplicationCancelSearchDto;
 import com.choongang.univ.residence.main.mapper.ResidenceApplicationCancelMapper;
 import com.choongang.univ.residence.main.mapper.ResidenceApplicationMapper;
@@ -53,10 +54,15 @@ public class ResidenceApplicationCancelServiceImpl {
         paymentMapper.deletePaymentHistoryByApplicationId(applicationId);
         assignmentMapper.deleteRoomAssignment(applicationId);
 
-        // TODO: 입사신청 내역 삭제를 어떻게 처리할지?
-        // 입사신청 내역은 실제로 삭제하지 않아야 문제가 안생김 (조인 불가능)
-        // manageSqlMapper.deleteApplicationById(applicationId);
-
+        // 입사 취소 상태 업데이트
         applicationCancelMapper.updateApplicationCancel(cancel);
+
+        // 입사신청 업데이트
+        applicationMapper.updateApplication(
+                ResidenceApplicationDto.builder()
+                        .id(applicationId)
+                        .applicationStatus("서류미확인")
+                        .applicationPassed("신청")
+                        .build());
     }
 }

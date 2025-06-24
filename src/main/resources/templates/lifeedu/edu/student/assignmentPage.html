@@ -6,10 +6,15 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
           integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&display=swap" rel="stylesheet">
 
     <title>lifeEduStudentExRelationPage</title>
 
     <style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+        }
+
         .no-style-list {
             list-style: none;   /* 점 제거 */
             margin: 0;          /* 필요 시 마진도 제거 */
@@ -53,15 +58,48 @@
             ;
         }
 
-        function submitAssignment() {
-            const assignmentAnswer = document.getElementById("assignmentAnswer").value;
+        // function submitAssignment() {
+        //     const assignmentAnswer = document.getElementById("assignmentAnswer").value;
 
+        //     fetch("/api/exRelation/lifeEduStudent/submitAssignment", {
+        //         method: "POST",
+        //         headers: {
+        //             "Content-Type": "application/x-www-form-urlencoded"
+        //         },
+        //         body: `assignmentId=${assignmentId}&studentId=${studentId}&answer=${assignmentAnswer}`
+        //     })
+        //     .then(response => {
+        //         if (response.ok) {
+        //             const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('submitAssignmentCompleted'));
+        //             modal.show();
+        //         } else {
+        //             alert("제출에 실패했습니다.");
+        //         }
+        //     })
+        //     .catch(error => {
+        //         console.error("에러 발생:", error);
+        //         alert("네트워크 오류가 발생했습니다.");
+        //     });
+        // }
+
+        function submitAssignment() {
+            const assignmentAnswerElement = document.getElementById("assignmentAnswer");
+            const assignmentAnswer = assignmentAnswerElement.value.trim();
+
+            // 👉 답안이 비어 있으면 안내 모달 띄우고 종료
+            if (!assignmentAnswer) {
+                const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('assignmentValidationModal'));
+                modal.show();
+                return;
+            }
+
+            // 정상 제출 처리
             fetch("/api/exRelation/lifeEduStudent/submitAssignment", {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/x-www-form-urlencoded"
                 },
-                body: `assignmentId=${assignmentId}&studentId=${studentId}&answer=${assignmentAnswer}`
+                body: `assignmentId=${assignmentId}&studentId=${studentId}&answer=${encodeURIComponent(assignmentAnswer)}`
             })
             .then(response => {
                 if (response.ok) {
@@ -189,7 +227,10 @@
                                     <!-- ✅ 답안 입력 -->
                                     <div class="row mt-3">
                                         <div class="col px-0">
-                                            <input type="text" class="form-control" style="height: 15em;">
+                                            <!-- <input type="text" class="form-control" style="height: 15em;" id="assignmentAnswer"> -->
+                                            <!-- <textarea rows="8" style="border-color: #bebebe;" id="assignmentAnswer"></textarea> -->
+                                            <textarea id="assignmentAnswer" class="form-control" rows="8"
+                                                placeholder="답안을 입력해 주세요." style="resize: none; min-height: 12em;"></textarea>
                                         </div>
                                     </div>
 
@@ -228,7 +269,7 @@
 
 
 <!-- 과제 제출하는 모달 -->
-<div class="modal fade" id="submitAssignmentCompleted" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+<!-- <div class="modal fade" id="submitAssignmentCompleted" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
       <div class="modal-header">
@@ -240,6 +281,72 @@
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-primary" onclick="returnClassroomPage()">확인</button>
+      </div>
+    </div>
+  </div>
+</div> -->
+
+<!-- 과제 제출 완료 모달 -->
+<div class="modal fade" id="submitAssignmentCompleted" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="submitAssignmentCompletedLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg rounded-4">
+      <div class="modal-header bg-light border-0">
+        <h5 class="modal-title fw-semibold" id="submitAssignmentCompletedLabel">과제 제출 완료</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
+      </div>
+      <div class="modal-body text-center py-4">
+        <div class="row">
+            <div class="col">
+                <i class="bi bi-check-circle-fill text-primary fs-1 mb-3"></i>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col">
+                <div class="fw-semibold fs-6 text-dark">과제 제출이 완료되었습니다.</div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col">
+                <div class="text-muted small mt-2">확인을 클릭하면 해당 강의의 홈으로 돌아갑니다.</div>
+            </div>
+        </div>
+      </div>
+      <div class="modal-footer border-0 justify-content-center">
+        <button type="button" class="btn btn-primary px-4" onclick="returnClassroomPage()">확인</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- 과제 미응답 안내 모달 -->
+<div class="modal fade" id="assignmentValidationModal" tabindex="-1" aria-labelledby="assignmentValidationModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <!-- <h5 class="modal-title" id="assignmentValidationModalLabel">과제 응시 안내</h5> -->
+          <h5 class="modal-title fw-semibold" id="assignmentValidationModalLabel"></h5>과제 응시 안내</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
+      </div>
+      <div class="modal-body text-center py-4">
+        <div class="row">
+            <div class="col">
+                <i class="bi bi-exclamation-circle text-primary fs-1 mb-3"></i>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col">
+                <div class="fw-semibold fs-6 text-dark">과제 답안을 작성하지 않았습니다.</div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col">
+                <div class="text-muted small mt-2">답안을 입력한 후 제출해 주세요.</div>
+            </div>
+        </div>
+      </div>
+      <div class="modal-footer border-0 justify-content-center">
+        <button type="button" class="btn btn-primary px-4" data-bs-dismiss="modal">확인</button>
       </div>
     </div>
   </div>
