@@ -326,6 +326,24 @@
                     renderItemTable();
                 });
         }
+        function approveRental(applyId) {
+            if (!confirm("대여 신청을 승인하시겠습니까?")) return;
+
+            fetch(`/api/residence/rental/approveRental?applyId=${applyId}`)
+                .then(response => response.json())
+                .then(json => { 
+                    if(json.result === "success"){
+                        alert("대여 승인 처리가 완료되었습니다.");
+                        location.reload();
+                    } else {
+                        alert("알 수 없는 오류가 발생하였습니다.");
+                    }
+                })
+                .catch(err => {
+                    console.error(err);
+                    alert("서버와의 통신 중 오류가 발생했습니다.");
+                });
+        }
 
         function slideDown(element) {
             element.style.display = 'table-row';
@@ -531,7 +549,7 @@
                         btn.style.color = '#ffffff';
                         btn.textContent = '삭제하기';
                         btn.classList.add('btn-square');
-                        btn.addEventListener('click', () => deleteItem(subItem.id));
+                        btn.addEventListener('click', () => deleteItem(subItem.itemDto.id));
                         tdAction.appendChild(btn);
                     } else if (subItem.itemDto.status === "대여 신청") {
                         const btn = document.createElement('button');
@@ -540,7 +558,7 @@
                         btn.style.backgroundColor = '#3b6ea5';
                         btn.style.color = '#ffffff';
                         btn.classList.add('btn-square');
-                        btn.addEventListener('click', () => approveRental(subItem.id));
+                        btn.addEventListener('click', () => approveRental(subItem.itemDto.id));
                         tdAction.appendChild(btn);
                     } else if (subItem.itemDto.status === "대여 중") {
                         const btn = document.createElement('button');
@@ -549,7 +567,7 @@
                         btn.style.backgroundColor = '#244568'; //남색
                         btn.style.color = '#ffffff';
                         btn.classList.add('btn-square');
-                        btn.addEventListener('click', () => returnItem(subItem.id));
+                        btn.addEventListener('click', () => returnItem(subItem.itemDto.id));
                         tdAction.appendChild(btn);
                     } else if (subItem.itemDto.status === "수리 중") {
                         const btn = document.createElement('button');
@@ -558,7 +576,7 @@
                         btn.style.backgroundColor = '#3ca57b';
                         btn.style.color = '#ffffff';
                         btn.classList.add('btn-square');
-                        btn.addEventListener('click', () => repairDone(subItem.id));
+                        btn.addEventListener('click', () => repairDone(subItem.itemDto.id));
                         tdAction.appendChild(btn);
                     }
                     trRow.appendChild(tdAction);
@@ -629,10 +647,10 @@
                 <div class="mb-4">
                     <ul class="nav flex-column">
                         <li class="nav-item">
-                            <a href="/residence/rental/adminAllItemPage" style="color: black;" class="nav-link ps-3">물품 목록</a>
+                            <a href="/residence/rental/adminRegisterItemPage" style="color: black;" class="nav-link ps-3">물품 등록</a>
                         </li>
                         <li class="nav-item">
-                            <a href="/residence/rental/adminRegisterItemPage" style="color: black;" class="nav-link ps-3">물품 등록</a>
+                            <a href="/residence/rental/adminAllItemPage" style="color: black;" class="nav-link ps-3">물품 목록</a>
                         </li>
                         <li class="nav-item">
                             <a href="/residence/rental/adminApproveRequestPage" style="color: black;" class="nav-link ps-3">승인 요청 관리</a>

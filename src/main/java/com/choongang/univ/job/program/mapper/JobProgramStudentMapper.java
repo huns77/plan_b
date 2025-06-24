@@ -32,7 +32,8 @@ public interface JobProgramStudentMapper {
 
     // 1. [학생] 전체 프로그램 목록 조회 (접수 + 카테고리 필터 + 신청인원 진행바 추가?)
     public List<Map<String, Object>> findProgramListByFilter(@Param("applyStatus") List<String> applyStatus,
-                                                    @Param("category") String category);
+                                                    @Param("category") String category,
+                                                    @Param("studentId") Integer studentId);
 
 
 
@@ -97,5 +98,18 @@ public interface JobProgramStudentMapper {
     // 신청 인원 / 정원 진행바
     public List<JobProgramDto> findAllProgramListWithApplicantCount();
 
+
+
+
+
+    // 스크랩
+    // 스크랩 추가
+    void insertScrap(@Param("programId") int programId, @Param("studentId") int studentId);
+    
+    // 스크랩 제거
+    void deleteScrap(@Param("programId") int programId, @Param("studentId") int studentId);
+    
+    // 스크랩 여부
+    int countMyScrap(@Param("programId") int programId, @Param("studentId") int studentId);
 
 }

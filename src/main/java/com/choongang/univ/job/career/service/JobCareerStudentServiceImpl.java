@@ -240,7 +240,7 @@ public class JobCareerStudentServiceImpl {
                 // 직무 대분류 > 중분류 조합
                 String major = (String) map.get("major_cate_name");
                 String middle = (String) map.get("middle_cate_name");
-                map.put("job_category_full_name", major +  " > " + middle );
+                map.put("job_category_full_name", major +  "  >  " + middle );
 
                 // 근무 지역
                 String majorRegionName = (String) map.get("major_region_name");
@@ -256,6 +256,22 @@ public class JobCareerStudentServiceImpl {
                     fullRegionName += middleRegionName;
                 }
                 map.put("full_region_name", fullRegionName);
+
+                // 급여 조건
+                String salaryType = (String) map.get("salary_type");
+                Object salaryObj = map.get("salary"); // int형일 수도 있고 null일 수도 있어서 Object로 받음
+
+                String salaryDisplay;
+
+                if ("연봉".equals(salaryType) || "월급".equals(salaryType)) {
+                    salaryDisplay = salaryType + " " + salaryObj;
+                } else {
+                    // 예: "회사 내규에 따름", "면접 후 결정"
+                    salaryDisplay = salaryType;
+                }
+
+                // 새로운 키로 저장
+                map.put("salary_display", salaryDisplay);
 
             }
         }

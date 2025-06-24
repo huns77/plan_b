@@ -158,6 +158,8 @@ CREATE TABLE residence_payment_history
     application_id INT,
     paid           VARCHAR(1) DEFAULT 'N' CHECK (paid in ('Y', 'N')),
     paid_at        DATETIME,
+    tid            VARCHAR(200),
+    amount         INT,
 
     UNIQUE (application_id)
 );

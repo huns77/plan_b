@@ -26,11 +26,13 @@ public class LeNoticeService {
         List<Map<String, Object>> dataList = new ArrayList<>();
 
         List<LeNoticeDto> leNoticeDtoList = leNoticeMapper.findAll();
+
         for(LeNoticeDto leNoticeDto : leNoticeDtoList) {
             Map<String, Object> map = new HashMap<>();
             AdministrationDto administrationDto = leNoticeMapper.findAdminById(leNoticeDto.getAdminId());
-            map.put("LeNoticeDto", leNoticeDto);
-            map.put("AdministroateDto", leNoticeDtoList);
+            map.put("leNoticeDto", leNoticeDto);
+            map.put("administrationDto", administrationDto);
+            dataList.add(map);
         }
         return dataList;
     }

@@ -80,23 +80,24 @@
         inner join residence_room_recruit rrr on ra.room_recruit_id = rrr.id
         inner join residence_room_type rrt on rrr.room_type_id = rrt.id
         inner join residence_application_schedule ras on rrr.application_schedule_id = ras.id
-        <where>
-            <if test="scheduleYear != null">
-                and ras.year = #{scheduleYear}
-            </if>
-            <if test="scheduleTerm != null and scheduleTerm != ''">
-                and ras.term = #{scheduleTerm}
-            </if>
-            <if test="scheduleId != null">
-                and ras.id = #{scheduleId}
-            </if>
-            <if test="roomTypeId != null">
-                and rrr.room_type_id = #{roomTypeId}
-            </if>
-            <if test="applicationStatus != null and applicationStatus != ''">
-                and ra.application_status = #{applicationStatus}
-            </if>
-        </where>
+        left join residence_room_assignment rra on ra.id = rra.application_id
+        left join residence_application_cancel rac on ra.id = rac.application_id
+        where rac.application_id is null -- 취소 신청이 없는 경우만
+        <if test="scheduleYear != null">
+            and ras.year = #{scheduleYear}
+        </if>
+        <if test="scheduleTerm != null and scheduleTerm != ''">
+            and ras.term = #{scheduleTerm}
+        </if>
+        <if test="scheduleId != null">
+            and ras.id = #{scheduleId}
+        </if>
+        <if test="roomTypeId != null">
+            and rrr.room_type_id = #{roomTypeId}
+        </if>
+        <if test="applicationStatus != null and applicationStatus != ''">
+            and ra.application_status = #{applicationStatus}
+        </if>
     </select>
 
     <select id="findAllApplications">
@@ -119,23 +120,23 @@
         inner join residence_room_type rrt on rrr.room_type_id = rrt.id
         inner join residence_application_schedule ras on rrr.application_schedule_id = ras.id
         left join residence_room_assignment rra on ra.id = rra.application_id
-        <where>
-            <if test="scheduleYear != null">
-                and ras.year = #{scheduleYear}
-            </if>
-            <if test="scheduleTerm != null and scheduleTerm != ''">
-                and ras.term = #{scheduleTerm}
-            </if>
-            <if test="scheduleId != null">
-                and ras.id = #{scheduleId}
-            </if>
-            <if test="roomTypeId != null">
-                and rrr.room_type_id = #{roomTypeId}
-            </if>
-            <if test="applicationStatus != null and applicationStatus != ''">
-                and ra.application_status = #{applicationStatus}
-            </if>
-        </where>
+        left join residence_application_cancel rac on ra.id = rac.application_id
+        where rac.application_id is null -- 취소 신청이 없는 경우만
+        <if test="scheduleYear != null">
+            and ras.year = #{scheduleYear}
+        </if>
+        <if test="scheduleTerm != null and scheduleTerm != ''">
+            and ras.term = #{scheduleTerm}
+        </if>
+        <if test="scheduleId != null">
+            and ras.id = #{scheduleId}
+        </if>
+        <if test="roomTypeId != null">
+            and rrr.room_type_id = #{roomTypeId}
+        </if>
+        <if test="applicationStatus != null and applicationStatus != ''">
+            and ra.application_status = #{applicationStatus}
+        </if>
         order by ra.id
         limit #{index}, #{limit}
     </select>
