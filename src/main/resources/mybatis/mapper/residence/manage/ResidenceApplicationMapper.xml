@@ -57,7 +57,10 @@
     <select id="findAllRoomRecruits">
         select rrr.*,
                ras.name as applicationScheduleName,
-               concat(rrt.capacity, '인실 (', rrt.gender, ')') as roomTypeName
+               concat(rrt.capacity, '인실 (', rrt.gender, ')') as roomTypeName,
+               if(exists (select 1
+                          from residence_application ra
+                          where ra.room_recruit_id = rrr.id), 'Y', 'N') as hasApplications
         from residence_room_recruit rrr
              inner join residence_application_schedule ras on rrr.application_schedule_id = ras.id
              inner join residence_room_type rrt on rrr.room_type_id = rrt.id
