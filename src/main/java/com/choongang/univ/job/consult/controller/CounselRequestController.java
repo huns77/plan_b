@@ -6,7 +6,6 @@ import java.time.LocalTime;
 import java.util.List;
 import java.util.Map;
 
-import org.apache.ibatis.javassist.tools.framedump;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -14,9 +13,9 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import com.choongang.univ.barrierfree.linku.controller.AdminController;
-import com.choongang.univ.job.consult.dto.AdminConsultListDto;
 import com.choongang.univ.job.consult.dto.CounselRequestSaveDto;
 import com.choongang.univ.job.consult.dto.JobCounselorDto;
+import com.choongang.univ.job.consult.dto.PagingResultDto;
 import com.choongang.univ.job.consult.dto.StudentFeedbackDto;
 import com.choongang.univ.job.consult.servcie.AdminConsultService;
 import com.choongang.univ.job.consult.servcie.ConsultRequestService;
@@ -103,7 +102,8 @@ public class CounselRequestController {
     }
 
     @RequestMapping("consultRequestComplete")
-    public String consultRequestComplete(){
+    public String consultRequestComplete(Model model){
+        model.addAttribute("currentMenu", "consultRequestComplete");
         return "job/consult/consultRequestComplete";
     }
 
@@ -122,7 +122,7 @@ public class CounselRequestController {
             return "redirect:/portal/studentLoginPage";
         }
         model.addAttribute("student", student);
-
+        model.addAttribute("currentMenu", "consultReservationList");
 
         //위에 아이디 기준으로 상담내역 조회하는 메서드 호출 ㄱㄱ <- 얘는예전거..
         // List<Map<String, Object>> reservations = consultRequestService.getReservationsByStudentId(student.getId());
@@ -134,9 +134,10 @@ public class CounselRequestController {
         //     reservations = consultRequestService.getReservationsByStudentId(student.getId(), counselTypeId);
         // }
 
-        List<Map<String, Object>> reservations = 
+        PagingResultDto result = 
             consultRequestService.getReservaionsByStudentIdWithFilterAndPaging(student.getId(), counselTypeId, feedbackFilter, page, size);
-        model.addAttribute("reservations", reservations);
+        model.addAttribute("reservations", result.getReservations());
+        model.addAttribute("totalPages", result.getTotalPages());
         model.addAttribute("counselTypeId", counselTypeId);
         model.addAttribute("feedbackFilter", feedbackFilter);
         model.addAttribute("currentPage", page);
