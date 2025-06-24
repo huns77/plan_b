@@ -17,8 +17,8 @@ public class CategoryServiceImpl {
     private IdeaCategoryMapper ideaCategoryMapper;
 
     // 카테고리 
-    public List<CategoryItemDto> categoryItemDtosList() {
-    // System.out.println(ideaCategoryMapper.categoryItems());
+    public List<CategoryItemDto> categoryItems() {
+
         return ideaCategoryMapper.categoryItems();
     }
 }

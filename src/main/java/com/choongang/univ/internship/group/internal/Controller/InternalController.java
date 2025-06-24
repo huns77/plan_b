@@ -29,7 +29,7 @@ public class InternalController {
     public String groupListPage(HttpSession session,Model model) {
         StudentDto loginUser = (StudentDto) session.getAttribute("studentLoginInfo"); 
         if (loginUser == null) {
-            return "redirect:/portal/studentLoginPage"; // 로그인 안됐으면 로그인 페이지로
+            return "redirect:/portal/studentLoginPage?redirectUrl=/internship/isp/student/internshipApplication"; // 로그인 안됐으면 로그인 페이지로
         }
         int studentId = loginUser.getId();
         model.addAttribute("groupList", internalServiceImpl.getMyGroups(studentId));
