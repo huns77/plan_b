@@ -24,7 +24,7 @@ public interface JobCareerCompanyMapper {
     public List<JobCareerMajorWorkCategoryDto> findAllJobCareerMajorWorkCategory();
     public List<JobCareerMiddleWorkCategoryDto> findJobCareerMiddleWorkCategoryByMajorCategoryId(int majorCategoryId);
     public List<JobCareerRegionMajorCategoryDto> findAllJobCareerRegionMajorCategory();
-    public List<JobCareerRegionMiddleCategoryDto> findRegionMiddleCategoryByMajorCategoryId(int majorCategoryId);
+    public List<JobCareerRegionMiddleCategoryDto> findRegionMiddleCategoryByMajorCategoryId(int regionMajorCategoryId);
     public List<JobCareerEmploymentTypeDto> findAllEmploymentType();
     public JobCareerRecruitmentWorkCategoryDto findRecruitmentWorkCategory(int recruitmentId);
     public JobCareerMiddleWorkCategoryDto findWorkMiddleCategoryById(int middleCategoryId);
@@ -47,6 +47,12 @@ public interface JobCareerCompanyMapper {
     public Map<String,Object> findRecruitmentPostingById(int recruitmentId);
     // 특정 공고에 지원한 사람 수 찾기
     public int findApplicationCountByRecruitmentId(int recruitmentId);
+    // 특정 공고 파일 원본 이름 찾기
+    public String findImageNameByRecruitmentId(int recruitmentId);
+    // 근무지역 중분류 하나만
+    public JobCareerRegionMiddleCategoryDto findWorkMiddleRegionCategoryById(int middleCategoryId);
+    // 근무지역 대분류
+    public JobCareerRegionMajorCategoryDto findWorkMajorRegionCategoryById(int majorCategoryId);
 
     public void deleteRecruitmentById(int recruitmentId);
     // 공고가 선택한 카테고리도 지우기

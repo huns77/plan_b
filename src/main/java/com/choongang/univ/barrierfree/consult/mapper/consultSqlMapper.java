@@ -1,6 +1,7 @@
 package com.choongang.univ.barrierfree.consult.mapper;
 
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.List;
 import java.util.Map;
 
@@ -48,6 +49,10 @@ public interface consultSqlMapper {
     // 시간 등록
     public void createSingle(RealScheduleDto RealScheduleDto);
     public void createRepeat(RepeatScheduleDto repeatScheduleDto);
+    // 단일 일정 중복 확인
+    public int isScheduleDuplicated(@Param("counselorId") int counselorId,
+                            @Param("date") LocalDate date,
+                            @Param("startTime") LocalTime startTime);
 
     //상담사 일정 보여주기 학생 & 관리자
     public List<RealScheduleDto> findScheduleById(int counselorId);

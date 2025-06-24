@@ -130,6 +130,9 @@
                         clone.querySelector(".buildingName").textContent = item.buildingName;
                         clone.querySelector(".roomNumber").textContent = item.roomNumber;
                         clone.querySelector(".phone").textContent = item.phone;
+                        const modalBtn = clone.querySelector("repairContentBtn");
+                        modalBtn.setAttribute("onclick", `showModal(${item.id})`);
+                        
 
                         const btn = clone.querySelector(".delete-btn");
                         btn.addEventListener("click", () => {
@@ -163,8 +166,6 @@
         }
 
         function approveRepair(applyId) {
-            if (!confirm("물품 수리가 완료되었습니까나리?")) return;
-
              // 모달 내 입력값 가져오기
             const repairCost = document.getElementById("repairCost").value.trim();
             const repairDetail = document.getElementById("repairDetail").value.trim();
@@ -182,7 +183,7 @@
                 .then(response => response.json())
                 .then(json => { 
                     if(json.result === "success"){
-                        alert("수리가 완료되었습니다.");
+                        alert("수리 완료! 이제 해당 물품의 대여가 가능합니다.");
                         location.reload();
                     } else {
                         alert("알 수 없는 오류가 발생하였습니다.");
@@ -192,6 +193,14 @@
                     console.error(err);
                     alert("서버와의 통신 중 오류가 발생했습니다.");
                 });
+        }
+
+        function showModal(itemId){
+            fetch(`/api/residence/rental/detailRepairInfo?itemId=${itemId}`) 
+                .then(response => response.json())
+                .then(json =>{ 
+                    
+                })
         }
 
     </script>
@@ -285,7 +294,7 @@
 
                             <td>
                                 <button class="btn btn-sm repairContentBtn my-btn text-truncate"
-                                    style="background-color: #e6e6e6; color: rgb(0, 0, 0); border-radius: 0;">
+                                    style="background-color: #e6e6e6; color: rgb(0, 0, 0); border-radius: 0;" onclick="showModal()">
                                 내용 보기
                                 </button>
                             </td>
