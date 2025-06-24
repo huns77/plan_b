@@ -53,7 +53,7 @@ public interface MentoringSqlMapper {
     public void sendingRequestToMentoringArticle(InternshipMentoringMatchingDto internshipMentoringMatchingDto);
 
     // 해당 매칭요청 취소(삭제)
-    public void cancelMatchingRequest(InternshipMentoringMatchingDto internshipMentoringMatchingDto);
+    public void cancleMatchingRequest(InternshipMentoringMatchingDto internshipMentoringMatchingDto);
 
     // 멘토링 정보로 매칭DTO들 가져오기 
     public List<InternshipMentoringMatchingDto> findMentoringMatchingByInfoId(int mentoringInfoId);
