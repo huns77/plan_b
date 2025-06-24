@@ -73,7 +73,7 @@
         ORDER BY jp.run_start_date ASC
     </select> -->
 
-
+    <!-- 1. [학생] 전체 프로그램 목록 조회 (접수 + 카테고리 필터 + 신청인원 진행바 추가?) -->
     <select id="findProgramListByFilter" resultType="map">
         SELECT 
             jp.program_id AS programId,
@@ -81,6 +81,12 @@
             jp.run_start_date AS runStartDate,
             jp.run_end_date AS runEndDate,
             jp.thumbnail_path AS thumbnailPath,
+            jp.recruit_limit_count AS recruitLimitCount,
+            (
+                SELECT COUNT(*)
+                FROM job_program_apply jpa
+                WHERE jpa.program_id = jp.program_id
+            ) AS applicantCount,                
             jpc.category_name AS categoryName,
             CASE
                 WHEN NOW() &lt; jp.apply_start_date THEN '접수예정'
@@ -90,14 +96,15 @@
         FROM job_program jp
         LEFT JOIN job_program_category jpc ON jp.category_id = jpc.category_id
         WHERE 1=1
-        <if test="statusList != null and statusList.size() > 0">
+
+        <if test="applyStatus != null and applyStatus.size() > 0">
             AND (
                 (NOW() &lt; jp.apply_start_date AND '접수예정' IN 
-                    <foreach item="status" collection="statusList" open="(" separator="," close=")">#{status}</foreach>)
+                    <foreach item="status" collection="applyStatus" open="(" separator="," close=")">#{status}</foreach>)
                 OR (NOW() BETWEEN jp.apply_start_date AND jp.apply_end_date AND '접수중' IN 
-                    <foreach item="status" collection="statusList" open="(" separator="," close=")">#{status}</foreach>)
+                    <foreach item="status" collection="applyStatus" open="(" separator="," close=")">#{status}</foreach>)
                 OR (NOW() &gt; jp.apply_end_date AND '접수마감' IN 
-                    <foreach item="status" collection="statusList" open="(" separator="," close=")">#{status}</foreach>)
+                    <foreach item="status" collection="applyStatus" open="(" separator="," close=")">#{status}</foreach>)
             )
         </if>
 
@@ -111,11 +118,13 @@
 
 
 
+
     <!-- 2. [학생] 프로그램 상세 조회 -->
     <!-- 프로그램 상세 정보 단건 -->
     <select id="findProgramDetailByProgramId" parameterType="int" resultType="map">
         SELECT 
             jp.program_id AS programId,
+            jp.category_id AS categoryId,
             jp.program_title AS programTitle,
             jp.apply_start_date AS applyStartDate,
             jp.apply_end_date AS applyEndDate,
@@ -268,8 +277,65 @@
 
 
 
+    <!-- 후기 미리보기 목록 출력 -->
+    <select id="findRecentVisibleReviewListByProgramId" resultType="map">
+        SELECT jpr.review_id, jpr.review_content, jpr.rating, jpr.created_at,
+            DATE_FORMAT(jpr.created_at, '%Y.%m.%d') AS formattedDate,
+            s.name AS writerName
+        FROM job_program_review jpr
+        JOIN student s ON jpr.student_id = s.id
+        WHERE jpr.program_id = #{programId}
+        AND jpr.is_visible = 'Y'
+        ORDER BY jpr.created_at DESC
+        LIMIT #{limit}
+    </select>
 
 
+    <!-- AJAX 후기 더보기 버튼 누르면 뜨는 후기 전체 목록 모달 -->
+    <select id="getVisibleReviewListInfo" resultType="map">
+        SELECT jpr.review_id, jpr.review_content, jpr.rating, jpr.created_at,
+            DATE_FORMAT(jpr.created_at, '%Y.%m.%d') AS formattedDate,
+            s.name AS writerName
+        FROM job_program_review jpr
+        JOIN student s ON jpr.student_id = s.id
+        WHERE jpr.program_id = #{programId}
+        AND jpr.is_visible = 'Y'
+        ORDER BY jpr.created_at DESC
+    </select>
+
+
+
+    <!-- 추천 프로그램 3개 가져오기 -->
+    <select id="findRandomProgramListByCategoryId" resultType="map">
+        SELECT 
+            jp.program_id AS programId,
+            jp.program_title AS programTitle,
+            jp.thumbnail_path AS thumbnailPath,
+            jp.run_start_date AS runStartDate,
+            jp.run_end_date AS runEndDate
+        FROM job_program jp
+        WHERE jp.category_id = #{categoryId}
+        AND jp.program_id != #{excludeId}
+        ORDER BY RAND()
+        LIMIT 3
+    </select>
+
+
+
+    <!-- 신청 인원 / 정원 진행바 -->
+    <select id="findAllProgramListWithApplicantCount" resultType="com.choongang.univ.job.program.dto.JobProgramDto">
+        SELECT
+            jp.program_id,
+            jp.program_title AS programTitle,
+            jp.recruit_limit_count AS recruitLimitCount,
+            (
+                SELECT COUNT(*)
+                FROM job_program_apply jpa
+                WHERE jpa.program_id = jp.program_id
+            ) AS applicant_count
+        FROM job_program jp
+        ORDER BY jp.created_at DESC
+    </select>
 
 
 

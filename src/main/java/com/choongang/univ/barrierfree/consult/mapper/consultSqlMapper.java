@@ -1,6 +1,7 @@
 package com.choongang.univ.barrierfree.consult.mapper;
 
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.List;
 import java.util.Map;
 
@@ -38,7 +39,8 @@ public interface consultSqlMapper {
 
     public CounselorDto choseCounselor(int id); //상담사 id값 가져오기
 
-    public ExperienceDto findCounselorExperience(int id);
+    // public ExperienceDto findCounselorExperience(int id);
+    public List<ExperienceDto> findCounselorExperience(int id);
 
     public EducationDto findCounselorEdu(int id);
 
@@ -47,11 +49,18 @@ public interface consultSqlMapper {
     // 시간 등록
     public void createSingle(RealScheduleDto RealScheduleDto);
     public void createRepeat(RepeatScheduleDto repeatScheduleDto);
+    // 단일 일정 중복 확인
+    public int isScheduleDuplicated(@Param("counselorId") int counselorId,
+                            @Param("date") LocalDate date,
+                            @Param("startTime") LocalTime startTime);
 
     //상담사 일정 보여주기 학생 & 관리자
     public List<RealScheduleDto> findScheduleById(int counselorId);
     public List<RealScheduleDto> findAllSchedules();
     public List<RealScheduleDto> findScheduleAndDateById(@Param("counselorId") int counselorId, @Param("date") LocalDate date);
+    public List<Integer> findReservedScheduleIds(
+        @Param("counselorId")int counselorId, @Param("date")LocalDate date);
+
 
     //예약 등록
     public void reservationRegisterById(ReservationDto reservationDto);
@@ -66,6 +75,7 @@ public interface consultSqlMapper {
     //리뷰관련
     public void createReivew(ReviewDto reviewDto);
     public List<Map<String, Object>> findAllReviews();
+    public boolean existsByReservationId(int reservationId);
 
     public List<Map<String, Object>> findReviewsByCounselor(@Param("counselorId") int counselorId);
     //리뷰삭제

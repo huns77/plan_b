@@ -65,7 +65,9 @@
             <!-- Main content -->
             <!-- 대여내역 테이블 스타일 통일 + 후기 버튼 처리 -->
             <div class="col-10 p-4">
-                <h4 class="mt-4 mb-3 fw-bold">나의 상담 현황</h4>
+                <h4 class="mt-4 mb-2 fw-bold border-bottom pb-2">🗓️ 나의 상담 현황</h4>
+                <p class="text-muted mb-4">예정된 상담 일정입니다. 상담 시간 전에 꼭 확인해주세요.</p>
+
                 <table class="table text-center align-middle" style="border: 1px solid #dee2e6;">
                     <thead style="background-color: #002375;">
                         <tr>
@@ -77,22 +79,26 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <!-- 반복문 돌리기th:if="${item.status != '상담 완료'}" -->
+                        <!-- 예정된 상담 -->
                         <tr th:each="item : ${reservationList}"
                             th:if="${item.reservation_status_name != '상담완료' and item.reservation_status_name != '취소'}">
-                            <td th:text="${item['counselor_name']}">상담사 이름</td>
-                            <td th:text="${item['counselor_type_name']}">상담 분야</td>
-                            <td th:text="${item['schedule_date']}">2025-06-20</td>
-                            <td th:text="${item['start_time']} + ' ~ ' + ${item['end_time']}">10:00 ~ 11:00</td>
-                            <td th:text="${item['reservation_status_name']}">예약 상태</td>
+                            <td th:text="${item.counselor_name}">상담사 이름</td>
+                            <td th:text="${item.counselor_type_name}">상담 분야</td>
+                            <td th:text="${item.schedule_date}">2025-06-20</td>
+                            <td th:text="${item.start_time + ' ~ ' + item.end_time}">10:00 ~ 11:00</td>
+                            <td th:text="${item.reservation_status_name}">예약 상태</td>
                         </tr>
-                        <!-- <tr th:if="${#lists.select(reservationList, i -> i.status != '상담 완료').isEmpty()}">
-                            <td colspan="5" class="text-muted">예정된 상담이 없습니다.</td>
-                        </tr> -->
+
+                        <!-- 빈 상태 메시지 -->
+                        <tr th:if="${#lists.isEmpty(reservationList)}">
+                            <td colspan="5" class="text-muted">📭 예정된 상담이 없습니다. 상담을 예약해보세요!</td>
+                        </tr>
                     </tbody>
                 </table>
 
-                <h4 class="mt-5 mb-3 fw-bold">과거 이용 내역</h4>
+                <h4 class="mt-5 mb-2 fw-bold border-bottom pb-2">📚 과거 이용 내역</h4>
+                <p class="text-muted mb-4">완료된 상담 및 취소/노쇼 내역입니다. 상담이 완료되었다면 후기를 남겨주세요.</p>
+
                 <table class="table text-center align-middle" style="border: 1px solid #dee2e6;">
                     <thead style="background-color: #002f9e;">
                         <tr>
@@ -105,24 +111,24 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <!-- 넣기 -->
                         <tr th:each="item : ${reservationList}">
-                            <th:block th:if="${item['reservation_status_name'] == '상담완료' || 
-                      item['reservation_status_name'] == '취소' || 
-                      item['reservation_status_name'] == '노쇼'}">
-                                <td th:text="${item['counselor_name']}">상담사 이름</td>
-                                <td th:text="${item['counselor_type_name']}">상담 분야</td>
-                                <td th:text="${item['schedule_date']}">2025-06-20</td>
-                                <td th:text="${item['start_time'] + ' ~ ' + item['end_time']}">10:00 ~ 11:00</td>
-                                <td th:text="${item['reservation_status_name']}">예약 상태</td>
-
-                                <!-- ✅ 이 <td> 안에 버튼 또는 '-' 출력 -->
+                            <th:block
+                                th:if="${item.reservation_status_name == '상담완료' or item.reservation_status_name == '취소' or item.reservation_status_name == '노쇼'}">
+                                <td th:text="${item.counselor_name}">상담사 이름</td>
+                                <td th:text="${item.counselor_type_name}">상담 분야</td>
+                                <td th:text="${item.schedule_date}">2025-06-20</td>
+                                <td th:text="${item.start_time + ' ~ ' + item.end_time}">10:00 ~ 11:00</td>
+                                <td th:text="${item.reservation_status_name}">예약 상태</td>
                                 <td>
-                                    <button type="button" class="btn btn-sm btn-primary reviewModalBtn"
-                                        th:data-id="${item['id']}" th:if="${item['reservation_status_name'] == '상담완료'}">
+                                    <button type="button" class="btn btn-sm reviewModalBtn" th:data-id="${item.id}"
+                                        th:if="${item.reservation_status_name == '상담완료' and !item.hasReview}">
                                         후기 작성
                                     </button>
-                                    <span th:if="${item['reservation_status_name'] != '상담완료'}">-</span>
+                                    <button type="button" class="btn btn-sm btn-secondary" disabled
+                                        th:if="${item.reservation_status_name == '상담완료' and item.hasReview}">
+                                        작성 완료
+                                    </button>
+                                    <span th:if="${item.reservation_status_name != '상담완료'}" class="text-muted">-</span>
                                 </td>
                             </th:block>
                         </tr>

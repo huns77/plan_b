@@ -32,7 +32,8 @@ public class RestJobCareerCompanyController {
     }
 
     @RequestMapping("getMiddleRegionCategoryList")
-    public List<JobCareerRegionMiddleCategoryDto> findJobCareerMiddleRegionCategoryByMajorCategoryId(@RequestParam("regionCategoryId") int regionCategoryId) {
+    public List<JobCareerRegionMiddleCategoryDto> findJobCareerMiddleRegionCategoryByMajorCategoryId(@RequestParam("regionCategoryId") int regionCategoryId
+    ) {
         List<JobCareerRegionMiddleCategoryDto> middleRegionCategoryList = jobCareerCompanyService.findRegionMiddleCategoryByMajorCategoryId(regionCategoryId);
         // System.out.println(middleRegionCategoryList);
         return middleRegionCategoryList;
@@ -116,6 +117,7 @@ public class RestJobCareerCompanyController {
         }
 
         Map<String,Object> recruitmentDetailData = jobCareerCompanyService.findRecruitmentPostingById(recruitmentId);
+        System.out.println(recruitmentDetailData);
         return recruitmentDetailData;
     }
 

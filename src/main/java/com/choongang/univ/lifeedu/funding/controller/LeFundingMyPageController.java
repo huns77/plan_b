@@ -24,12 +24,12 @@ public class LeFundingMyPageController {
 
     @RequestMapping("myPageMain")
     public String myPageMain(HttpSession session, Model model ){
-        ExRelationDto exRelationDto = (ExRelationDto) session.getAttribute("exRelationLoginInfo");
-        if (exRelationDto == null) {
-            return "portal/auth/login/exRelationLoginPage";
+        LeStudentDto sessionLeStudentDto = (LeStudentDto)session.getAttribute("leStudentLoginInfo");
+        if (sessionLeStudentDto == null) {
+            return "redirect:/portal/exRelationLoginPage?redirectUrl=/exRelation/lifeEduStudent/myPageMain";
         } 
         
-        int relationId = exRelationDto.getId();
+        int relationId = sessionLeStudentDto.getId();
 
         LeStudentDto studentInfo = leFundingMyPageService.getStudentByRelationId(relationId);
 

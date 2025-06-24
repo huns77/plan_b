@@ -29,10 +29,10 @@
 
     <!-- 상담사 리스트 -->
    <select id="findAllCounselor">
-        select * 
-        from bf_counselor bc 
-            inner join bf_education be on bc.id = be.counselor_id
-            inner join bf_experience be2 on be2.counselor_id = bc.id
+        SELECT DISTINCT bc.* 
+    FROM bf_counselor bc 
+    INNER JOIN bf_education be ON bc.id = be.counselor_id
+    INNER JOIN bf_experience be2 ON be2.counselor_id = bc.id
    </select>
    <select id="selectName">
         select id, name,phone from bf_counselor
@@ -60,6 +60,16 @@
         INSERT INTO bf_repeat (counselor_id, mon, tue, wed, thu, fri, start_date, end_date, start_time, end_time)
         VALUES (#{counselorId}, #{mon}, #{tue}, #{wed}, #{thu}, #{fri}, #{startDate},#{endDate}, #{startTime},#{endTime});
     </insert>
+    <!-- 단일일정 등록 중복방지 -->
+    <select id="isScheduleDuplicated" resultType="int">
+        SELECT COUNT(*) 
+        FROM bf_schedule
+        WHERE counselor_id = #{counselorId}
+        AND date = #{date}
+        AND start_time = #{startTime}
+    </select>
+
+
 
     <!-- 상세 경력 보기 -->
     <select id="findCounselorExperience">

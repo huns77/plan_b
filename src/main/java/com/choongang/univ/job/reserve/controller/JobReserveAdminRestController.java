@@ -46,7 +46,7 @@ public class JobReserveAdminRestController {
         return jobReserveAdminService.getRoomsByBuildingService(buildingId);
     }
 
-
+    // 리스트 가져오는 용도 ( 검색필터 사용시)
     @RequestMapping("selectList")
     public List<Map<String,Object>>  selectList(
         @RequestParam(value="collegeId", required = false) String collegeId,
@@ -63,25 +63,31 @@ public class JobReserveAdminRestController {
         List<Map<String,Object>> list= jobReserveAdminService.getFilteredRooms(params);
         return list; 
     }
+    
+// jobReserveAdminSErviceIMpl   getFilterimgRooms
+    @GetMapping("getFilterRoomList")
+    public Map<String,Object> getFilterRoomList(
+        @RequestParam(value="collegeId", required = false) String collegeId,
+        @RequestParam(value ="buildingId",  required = false) String buildingId,
+        @RequestParam(value = "roomId", required = false) String roomId,
+        @RequestParam(value = "status", required = false) String status        
+    ) {
+        Map<String, Object> params = new HashMap<>();
+        if (collegeId != null && !collegeId.isEmpty()) params.put("collegeId", collegeId);
+        if (buildingId != null && !buildingId.isEmpty()) params.put("buildingId", buildingId);
+        if (roomId != null && !roomId.isEmpty()) params.put("roomId", roomId);
+        if (status != null && !status.isEmpty()) params.put("status", status);
+        List<JobRoomFullDto> list = jobReserveAdminService.getFilterimgRooms(params);
+        
+        Map<String, Object> result = new HashMap<>();
+        result.put("list", list);
+        result.put("result", "success");
 
-    // 전체 강의실 정보 (FullDto) + 페이징
-    // @GetMapping("getRoomFullList")
-    // public Map<String, Object> getRoomFullList(
-    //         @RequestParam(defaultValue = "1") int page,
-    //         @RequestParam(defaultValue = "12") int size
-    // ) {
-    //     List<JobRoomFullDto> allRooms = jobReserveAdminService.getRoomFullDtoList();
-    //     int total = allRooms.size();
+        return result;
 
-    //     int start = (page - 1) * size;
-    //     int end = Math.min(start + size, total);
-    //     List<JobRoomFullDto> pagedRooms = allRooms.subList(start, end);
+    }
 
-    //     Map<String, Object> result = new HashMap<>();
-    //     result.put("list", pagedRooms);
-    //     result.put("total", total);
-    //     return result;
-    // }   
+  
     @GetMapping("getRoomFullList")
     public Map<String, Object> getRoomFullList() {
         List<JobRoomFullDto> allRooms = jobReserveAdminService.getRoomFullDtoList();
@@ -121,7 +127,7 @@ public class JobReserveAdminRestController {
     }
 
     /* 예약취소 관련 로직 */ 
-
+    // 학생의 예약취소
     @PostMapping("cancelPlease")
     public Map<String,Object> cancelPlease(@RequestBody Map<String, Object> data){
         int reservationId = Integer.parseInt(String.valueOf(data.get("id")));
@@ -133,7 +139,7 @@ public class JobReserveAdminRestController {
 
         return map;
     }
-
+    // 관리자의 예약 승인
     @PostMapping("cancelApprove")
     public Map<String,Object> cancelApprove(@RequestBody Map<String, Object> data){
         int reservationId = Integer.parseInt(String.valueOf(data.get("id")));

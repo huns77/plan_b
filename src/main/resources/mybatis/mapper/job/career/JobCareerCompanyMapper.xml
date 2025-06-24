@@ -20,7 +20,7 @@
     </select>
 
     <select id="findRegionMiddleCategoryByMajorCategoryId">
-        SELECT * FROM job_career_region_middle_category WHERE region_major_category_id = #{majorCategoryId}
+        SELECT * FROM job_career_region_middle_category WHERE region_major_category_id = #{regionMajorCategoryId}
     </select>
 
     <select id="findAllEmploymentType">
@@ -80,9 +80,11 @@
         )
     </insert>
 
-    <update id="updateRecruitment">
-        UPDATE job_career_recruitment_posting SET
+    <!-- <update id="updateRecruitment">
+        UPDATE job_career_recruitment_posting
+        SET
             employment_type_id = #{employmentTypeId},
+            region_middle_category_id = #{regionMiddleCategoryId},
             title = #{title},
             apply_deadline = #{applyDeadline},
             recruit_count = #{recruitCount},
@@ -96,8 +98,40 @@
             salary_type = #{salaryType},
             salary = #{salary},
             benefit = #{benefit},
-            link = #{link}
+            etc_info = #{etcInfo},
+            link = #{link},
+            original_filename = #{originalFilename}
         WHERE id = #{id};
+    </update> -->
+
+    <update id="updateRecruitment">
+        UPDATE job_career_recruitment_posting
+        <set>
+            employment_type_id = #{employmentTypeId},
+            region_middle_category_id = #{regionMiddleCategoryId},
+            title = #{title},
+            apply_deadline = #{applyDeadline},
+            recruit_count = #{recruitCount},
+            job_description = #{jobDescription},
+            address = #{address},
+            qualification = #{qualification},
+            preference = #{preference},
+            weekly_work_days = #{weeklyWorkDays},
+            work_start_time = #{workStartTime},
+            work_end_time = #{workEndTime},
+            salary_type = #{salaryType},
+            salary = #{salary},
+            benefit = #{benefit},
+            etc_info = #{etcInfo},
+
+            <if test="link != null">
+                link = #{link},
+            </if>
+            <if test="originalFilename != null">
+                original_filename = #{originalFilename},
+            </if>
+        </set>
+        WHERE id = #{id}
     </update>
 
     <insert id="registerRecruitmentWorkCategory">
@@ -208,6 +242,21 @@
         INNER JOIN job_career_employment_type jcet ON jcrp.employment_type_id = jcet.id
         WHERE jcrp.id = #{recruitmentId}
     </select>
+
+    <select id="findImageNameByRecruitmentId" resultType="String">
+        SELECT jcrp.original_filename FROM job_career_recruitment_posting jcrp
+        WHERE jcrp.id = #{recruitmentId}
+    </select>
+
+
+    <select id="findWorkMiddleRegionCategoryById">
+        SELECT * FROM job_career_region_middle_category WHERE id = #{middleCategoryId}
+    </select>
+
+    <select id="findWorkMajorRegionCategoryById">
+        SELECT * FROM job_career_region_major_category WHERE id = #{majorCategoryId}
+    </select>
+
 
     <select id="findApplicationCountByRecruitmentId" resultType="int">
         SELECT COUNT(*) AS application_count FROM job_career_application WHERE recruitment_id = #{recruitmentId}

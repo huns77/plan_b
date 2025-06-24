@@ -37,7 +37,8 @@ public class CounselRequestController {
     private AdminConsultService adminConsultService;
 
     @RequestMapping("consultRequest")
-    public String consultRequest(){
+    public String consultRequest(Model model){
+        model.addAttribute("currentMenu", "consultRequest");
         return "job/consult/consultRequest";
     }
 

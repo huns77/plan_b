@@ -8,6 +8,7 @@ import org.apache.ibatis.annotations.Param;
 
 import com.choongang.univ.job.consult.dto.AdminConsultListDto;
 import com.choongang.univ.job.consult.dto.CounselJournalDto;
+import com.choongang.univ.job.consult.dto.CounselJournalListDto;
 import com.choongang.univ.job.consult.dto.CounselProcessDto;
 import com.choongang.univ.job.consult.dto.CounselRequestSaveDto;
 import com.choongang.univ.job.consult.dto.recommendLinkCategoryDto;
@@ -66,6 +67,25 @@ public interface AdminConsultMapper {
 
     //관리자내역조회
     public List<AdminConsultListDto> searchConsultList(
+        @Param("startDate") String startDate,
+        @Param("endDate") String endDate,
+        @Param("keyword") String keyword,
+        @Param("status") List<String> status,
+        @Param("size") int size,
+        @Param("offset") int offset
+    );
+
+    //상담일지
+    public List<CounselJournalListDto> getAllJournalList();
+
+    //필터조회
+    public List<CounselJournalListDto> getJournalListByType(@Param("counselTypeId") int counselTypeId);
+
+    //페이징
+    public List<AdminConsultListDto> getConsultListByState(String state);
+
+    //페이징이 뭐가 진~~짜냐고~~~~~~ ㅠㅠㅠㅠㅠㅠㅠㅠㅠㅠㅠㅠㅠㅠㅠㅠㅠㅠㅠㅠㅠㅠㅠㅠㅠㅠㅠㅠㅠㅠㅠㅠ
+    public int searchConsultListCount(
         @Param("startDate") String startDate,
         @Param("endDate") String endDate,
         @Param("keyword") String keyword,

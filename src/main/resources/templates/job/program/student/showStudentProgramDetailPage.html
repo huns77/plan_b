@@ -1,3 +1,5 @@
+<!-- 프로그램 상세 페이지 (디자인 보완 + 안내 요소 포함) -->
+<!DOCTYPE html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
@@ -6,6 +8,146 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" th:href="@{/job/public/css/job.css}" />
     <title>프로그램 상세</title>
+    <style>
+        body {
+            background-color: #f8f9fa;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+        }
+        .section-title {
+            font-weight: 600;
+            font-size: 1.15rem;
+            margin-bottom: 0.75rem;
+        }
+        .custom-box {
+            background-color: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+        }
+        .dot-list {
+            list-style: none;
+            padding-left: 0;
+        }
+        .dot-list li {
+            position: relative;
+            padding-left: 1rem;
+            margin-bottom: 0.5rem;
+        }
+        .dot-list li::before {
+            content: '';
+            position: absolute;
+            top: 0.5em;
+            left: 0;
+            width: 6px;
+            height: 6px;
+            background-color: #0d6efd;
+            border-radius: 50%;
+        }
+        .btn-dark {
+            background-color: #1e1e1e;
+            border: none;
+        }
+        .btn-dark:hover {
+            background-color: #000000;
+        }
+        .icon-circle {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background-color: #f1f3f5;
+            font-size: 1.2rem;
+        }
+        
+        .info-card-row {
+            display: flex;
+            gap: 1.5rem;
+            margin-bottom: 2.5rem;
+            justify-content: space-between;
+        }
+
+        .info-card {
+            flex: 1;
+            border: 1px solid #e0e0e0;
+            border-radius: 0.5rem; /* 라운드 축소 */
+            padding: 2.5rem 1rem;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            height: 240px;
+            box-shadow: none; /* 배경 강조 제거 */
+            background-color: #ffffff; /* 흰 배경 제거 */
+        }
+
+        .info-card-icon {
+            font-size: 2rem;
+            color: #0d6efd;
+            margin-bottom: 1rem;
+        }
+
+        .info-card-title {
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .info-card-desc {
+            font-size: 0.95rem;
+            color: #6c757d;
+        }
+
+        /* 추천 프로그램 스타일 */
+        .related-programs {
+            margin-top: 4rem;
+        }
+        .related-programs h5 {
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+        }
+        .related-program-card {
+            border-radius: 1rem;
+            overflow: hidden;
+            background-color: #fff;
+            box-shadow: 0 1px 6px rgba(0,0,0,0.05);
+            transition: transform 0.2s;
+        }
+        .related-program-card:hover {
+            transform: translateY(-3px);
+        }
+        .related-program-card img {
+            width: 100%;
+            height: 500px;
+            object-fit: cover;
+        }
+        .related-program-card .title {
+            padding: 1rem;
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: #212529;
+            text-align: center;
+        }
+
+        .thumbnail-wrapper {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .thumbnail-wrapper .overlay {
+            background-color: rgba(0, 0, 0, 0.65);
+            opacity: 0;
+            transition: opacity 0.3s ease-in-out;
+            z-index: 2;
+        }
+
+        .thumbnail-wrapper:hover .overlay {
+            opacity: 1;
+        }
+    </style>
 </head>
 <body>
 <div class="container-fluid d-flex flex-column min-vh-100" style="padding:0;">
@@ -13,125 +155,121 @@
     <div class="row mx-auto" style="width: 1440px;">
         <div th:replace="~{job/common/jobStudentSideBar::jobStudentSideBar}"></div>
 
-        <div class="col mt-4" style="padding-left: 4rem;">
-            <div class="row mb-4 text-end">
-                <div class="col text-secondary fw-semibold" style="font-size: 0.9em;">
-                    <a th:href="@{/job/program/student/showStudentProgramListPage}"
-                        class="text-decoration-none text-primary fw-semibold">
-                        취업 지원 프로그램
-                    </a>
-                    &gt; 프로그램 상세 정보
-                </div>
-
-            </div>
-
-            <div class="row mb-3">
-                <div class="col">
-                    <h2 class="fw-bold">프로그램 상세 보기</h2>
-                    <p class="text-muted" style="font-size: 0.9em; margin-top: 1.3rem;">상세한 프로그램 정보를 확인하고 신청할 수 있습니다</p>
+        <!-- 본문 영역 -->
+        <div class="col mt-4 px-4">
+            <!-- 안내 배너 -->
+            <div class="custom-box text-dark">
+                <div class="section-title">안내</div>
+                <div class="text-muted">
+                    본 프로그램은 <strong>취업에 실질적인 도움</strong>이 되는 주제로 구성되어 있으며,
+                    <strong>참여자 후기</strong>를 통해 만족도를 확인할 수 있습니다. 신청은 선착순으로 마감되오니 빠르게 확인해주세요!
                 </div>
             </div>
 
-            <div class="card border-0 shadow-sm p-4 mb-4">
-                <h5 class="fw-bold mb-4">프로그램 정보</h5>
-                <div class="row g-4 align-items-start">
-                    <!-- 포스터 이미지 -->
-                    <div class="col-md-4">
-                        <img th:src="@{|${program['thumbnailPath']}|}" class="img-fluid rounded border" style="height: 500px;" alt="대표 썸네일 이미지">
-                    </div>
+            <!-- 핵심 정보 영역 -->
+            <div class="row g-4 align-items-start mb-4">
+                <!-- 포스터 이미지 -->
+                <div class="col-md-4">
+                    <img th:src="@{|${program['thumbnailPath']}|}" class="img-fluid rounded border" style="height: 500px; object-fit: cover;" alt="대표 썸네일 이미지">
+                </div>
 
-                    <!-- 프로그램 정보 + 모집 대상 -->
-                    <div class="col-md-8">
-                    <table class="table table-borderless mb-4">
-                        <tbody>
-                            <tr><th class="text-muted" style="width: 30%;">카테고리</th><td><span class="badge bg-success" th:text="${program['categoryName']}"></span></td></tr>
-                            <tr><th class="text-muted">제목</th><td th:text="${program['programTitle']}"></td></tr>
-                            <tr><th class="text-muted">접수 기간</th><td th:text="|${program['applyStartDate']} ~ ${program['applyEndDate']}|"></td></tr>
-                            <tr><th class="text-muted">진행 기간</th><td th:text="|${program['runStartDate']} ~ ${program['runEndDate']}|"></td></tr>
-                            <tr><th class="text-muted">진행 시간</th><td th:text="|${program['formattedBeginsAt']} ~ ${program['formattedEndsAt']}|"></td></tr>
-                            <tr><th class="text-muted">장소</th><td th:text="${program['runLocation']}"></td></tr>
-                        </tbody>
-                    </table>
+                <!-- 프로그램 정보 + 모집 대상 -->
+                <div class="col-md-8">
+                    
+                    <div class="bg-white p-4 rounded shadow-sm mb-4">
+                        <h5 class="fw-bold mb-4">프로그램 정보</h5>
+                        <div class="row gy-3">
 
-                    <!-- 모집 대상 (세련된 카드 스타일) -->
-                    <div class="bg-white p-4 rounded shadow-sm" style="border-radius: 1.2rem;">
-                    <h5 class="fw-bold mb-4">모집 대상</h5>
-                        <div class="row gy-4">
-
-                            <!-- 모집 학과 -->
-                            <div class="col-12 d-flex align-items-start">
-                            <div class="me-3">
-                                <i class="bi bi-building text-primary fs-3"></i>
-                            </div>
-                            <div>
-                                <div class="fw-semibold text-dark mb-1">모집 학과</div>
-                                <div class="text-muted small" th:text="${program['isDepartmentUnlimited'] == 'Y' ? '무관' : program['departmentNames']}">
-                                학과 정보
-                                </div>
-                            </div>
-                            </div>
-
-                            <!-- 모집 학년 -->
-                            <div class="col-12 d-flex align-items-start">
-                            <div class="me-3">
-                                <i class="bi bi-mortarboard text-success fs-3"></i>
-                            </div>
-                            <div>
-                                <div class="fw-semibold text-dark mb-1">모집 학년</div>
-                                <div class="text-muted small" th:text="${program['isGradeUnlimited'] == 'Y' ? '무관' : program['gradeLevels']}">
-                                학년 정보
-                                </div>
-                            </div>
-                            </div>
-
-                            <!-- 신청 인원 -->
-                            <div class="col-12 d-flex align-items-start">
-                            <div class="me-3">
-                                <i class="bi bi-people text-warning fs-3"></i>
-                            </div>
-                                <div>
-                                    <div class="fw-semibold text-dark mb-1">신청 인원</div>
-                                    <div class="text-muted small" th:text="${program['currentApplicantCount']} + ' / ' + ${program['recruitLimitCount']}">
-                                    인원 수
-                                    </div>
-                                </div>
-                            </div>
-
+                            <table class="table table-borderless mb-4">
+                                <tbody>
+                                <tr><th class="text-muted" style="width: 30%;">카테고리</th><td><span class="badge bg-success" th:text="${program['categoryName']}"></span></td></tr>
+                                <tr><th class="text-muted">제목</th><td th:text="${program['programTitle']}"></td></tr>
+                                <tr><th class="text-muted">접수 기간</th><td th:text="|${program['applyStartDate']} ~ ${program['applyEndDate']}|"></td></tr>
+                                <tr><th class="text-muted">진행 기간</th><td th:text="|${program['runStartDate']} ~ ${program['runEndDate']}|"></td></tr>
+                                <tr><th class="text-muted">진행 시간</th><td th:text="|${program['formattedBeginsAt']} ~ ${program['formattedEndsAt']}|"></td></tr>
+                                <tr><th class="text-muted">장소</th><td th:text="${program['runLocation']}"></td></tr>
+                                </tbody>
+                            </table>
+                            
                         </div>
                     </div>
 
-
-                    <!-- 신청하기 -->
-                    <div class="text-end mt-3">
-                        <button class="btn btn-secondary me-2"
-                                disabled
-                                th:if="${loginUser != null and isAppliedToProgram}">
-                            신청 완료
-                        </button>
-
-                        <button class="btn btn-success me-2"
-                                onclick="openApplyModal()"
-                                th:if="${loginUser != null and !isAppliedToProgram and program['currentApplicantCount'] < program['recruitLimitCount']}">
-                            신청하기
-                        </button>
-
-                        <button class="btn btn-outline-secondary"
-                                disabled
-                                th:if="${loginUser != null and !isAppliedToProgram and program['currentApplicantCount'] >= program['recruitLimitCount']}">
-                            정원 마감
-                        </button>
-
-                        <button class="btn btn-outline-secondary"
-                                disabled
-                                th:unless="${loginUser != null}">
-                            로그인이 필요합니다
-                        </button>
-                    </div>
-
-
+                    <div class="bg-white p-4 rounded shadow-sm">
+                        <h5 class="fw-bold mb-4">모집 대상</h5>
+                        <div class="row gy-3">
+                            <div class="col-12 d-flex align-items-start">
+                                <div class="icon-circle me-3"><i class="bi bi-layers"></i></div>
+                                <div>
+                                    <div class="text-muted small fw-semibold">모집 학과</div>
+                                    <div class="text-dark" th:text="${program['isDepartmentUnlimited'] == 'Y' ? '무관' : program['departmentNames']}"></div>
+                                </div>
+                            </div>
+                            <div class="col-12 d-flex align-items-start">
+                                <div class="icon-circle me-3"><i class="bi bi-person-badge"></i></div>
+                                <div>
+                                    <div class="text-muted small fw-semibold">모집 학년</div>
+                                    <div class="text-dark" th:text="${program['isGradeUnlimited'] == 'Y' ? '무관' : program['gradeLevels']}"></div>
+                                </div>
+                            </div>
+                            <div class="col-12 d-flex align-items-start">
+                                <div class="icon-circle me-3"><i class="bi bi-people"></i></div>
+                                <div>
+                                    <div class="text-muted small fw-semibold">신청 인원</div>
+                                    <div class="text-dark" th:text="${program['currentApplicantCount']} + ' / ' + ${program['recruitLimitCount']}"></div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
+
+            <!-- 혜택/추천/유의사항 카드 3개 가로 정렬 -->
+            <div class="info-card-row">
+                <div class="info-card">
+                    <div class="info-card-icon"><i class="bi bi-gift"></i></div>
+                    <div class="info-card-title">참여 혜택</div>
+                    <div class="info-card-desc">수료증 발급, 기프티콘 제공, 커리어 상담, 수료 후 연계 기회 제공 등</div>
+                </div>
+                <div class="info-card">
+                    <div class="info-card-icon"><i class="bi bi-stars"></i></div>
+                    <div class="info-card-title">추천 대상</div>
+                    <div class="info-card-desc">실무 경험, 포트폴리오, 네트워킹이 필요한 대학생 및 취업 준비생</div>
+                </div>
+                <div class="info-card">
+                    <div class="info-card-icon"><i class="bi bi-info-circle"></i></div>
+                    <div class="info-card-title">신청 유의사항</div>
+                    <div class="info-card-desc">1인 1회 신청만 가능하며, 신청 후 취소 및 변경이 제한됩니다</div>
+                </div>
+            </div>
+
+
+            <!-- 신청하기 -->
+            <div class="text-end mt-3">
+                <button class="btn btn-secondary me-2"
+                        disabled
+                        th:if="${loginUser != null and isAppliedToProgram}">
+                    신청 완료
+                </button>
+
+                <button class="btn btn-success me-2"
+                        onclick="openApplyModal()"
+                        th:if="${loginUser != null and !isAppliedToProgram and program['currentApplicantCount'] < program['recruitLimitCount']}">
+                    신청하기
+                </button>
+
+                <button class="btn btn-outline-secondary"
+                        disabled
+                        th:if="${loginUser != null and !isAppliedToProgram and program['currentApplicantCount'] >= program['recruitLimitCount']}">
+                    정원 마감
+                </button>
+                
+                <button class="btn btn-outline-secondary mb-5"
+                        disabled
+                        th:unless="${loginUser != null}">
+                    로그인이 필요합니다
+                </button>
+            </div>
+            
 
             <!-- 상세 설명 & 상세 이미지 -->
             <div class="card border-0 shadow-sm p-4 mb-4">
@@ -147,6 +285,76 @@
                     </div>
                 </div>
             </div>
+
+
+
+            <!-- 후기 카드 섹션 -->
+            <div class="card border-0 shadow-sm p-4 mb-4">
+                <h5 class="fw-bold mb-4">참여자 후기</h5>
+                
+                <div th:if="${#lists.isEmpty(recentReviews)}" class="text-muted small">
+                    아직 작성된 후기가 없습니다.
+                </div>
+
+                <div class="row row-cols-1 row-cols-md-3 g-4" th:unless="${#lists.isEmpty(recentReviews)}">
+                    <div class="col" th:each="review : ${recentReviews}">
+                        <div class="card h-100 border rounded shadow-sm">
+                            <div class="card-body">
+                                <h6 class="card-title fw-semibold mb-2">
+                                    <span th:text="${#strings.repeat('⭐', review.rating)}">★★★★★</span>
+                                </h6>
+                                <p class="card-text text-muted small" th:text="${#strings.abbreviate(review.review_content, 60)}"></p>
+                            </div>
+                            <div class="card-footer bg-white border-0 text-end small text-muted">
+                                <span th:text="${review.writerName}">홍길동</span>
+                                &middot;
+                                <span th:text="${review.formattedDate}">2025.06.23</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-end mt-4">
+                    <button class="btn btn-outline-secondary btn-sm"
+                            th:onclick="|openReviewModal(${program.programId})|">
+                        후기 전체보기
+                    </button>
+                </div>
+
+            </div>
+
+                
+            <!-- 추천 프로그램 섹션 -->
+            <div class="card border-0 shadow-sm p-4 mb-5">
+                <h5 class="fw-bold mb-4 text-center">이 프로그램과 비슷한 프로그램 추천</h5>
+
+                <div class="row row-cols-1 row-cols-md-3 g-4 justify-content-center">
+                    <div class="col" th:each="program : ${recommendedPrograms}">
+                        <a th:href="@{'/job/program/student/showStudentProgramDetailPage?programId=' + ${program['programId']}}"
+                        class="text-decoration-none text-dark d-flex flex-column align-items-center">
+
+                            <!-- 썸네일 + 오버레이 -->
+                            <div class="thumbnail-wrapper position-relative rounded-4 shadow-sm overflow-hidden"
+                                style="width: 200px; height: 260px;">
+                                <img th:src="@{${program['thumbnailPath']}}" alt="추천 썸네일"
+                                    class="w-100 h-100" style="object-fit: cover;">
+
+                                <!-- 오버레이 내용 -->
+                                <div class="overlay position-absolute top-0 start-0 w-100 h-100 d-flex flex-column justify-content-end text-white text-center px-2 pb-3">
+                                    <div class="text-white" style="font-size: 0.75rem;" th:text="${program['formattedRunDate']}">
+                                        2025.06.16 ~ 2025.06.20
+                                    </div>
+                                    <div class="fw-bold mt-1" style="font-size: 0.9rem;" th:text="${program['programTitle']}">
+                                        프로그램 제목
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+
 
             <div class="row text-end mt-3" style="margin-bottom: 4rem;">
                 <!-- 목록으로 돌아가기 버튼 -->
@@ -319,6 +527,67 @@
                 </div>
             </div>
         </div>
+        <!-- 신청 모달 끝 -->
+
+
+
+        <!-- 후기 전체 모달 -->
+        <div class="modal fade" id="reviewModal" tabindex="-1" aria-labelledby="reviewModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title fw-bold" id="reviewModalLabel">전체 후기</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div id="reviewListContainer" class="list-group small">
+                        <!-- 후기 항목들이 여기에 들어감 -->
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">닫기</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+
+
+        <!-- 후기 모달 열기 & 후기 목록 동적 로딩 -->
+        <script>
+        function openReviewModal(programId) {
+            fetch(`/api/job/program/student/getReviewListByProgramId?programId=${programId}`)
+            .then(res => res.json())
+            .then(data => {
+                const container = document.getElementById("reviewListContainer");
+                container.innerHTML = "";
+
+                if (data.length === 0) {
+                container.innerHTML = '<div class="text-muted text-center py-3">작성된 후기가 없습니다.</div>';
+                } else {
+                data.forEach(r => {
+                    const stars = '⭐'.repeat(r.rating || 0);
+                    const html = `
+                    <div class="list-group-item">
+                        <div class="d-flex justify-content-between mb-1">
+                        <span class="fw-semibold">${r.writerName}</span>
+                        <small class="text-muted">${new Date(r.created_at).toLocaleDateString()}</small>
+                        </div>
+                        <div class="mb-1 text-warning">${stars}</div>
+                        <div class="text-muted">${r.review_content}</div>
+                    </div>
+                    `;
+                    container.innerHTML += html;
+                });
+                }
+
+                const modal = new bootstrap.Modal(document.getElementById("reviewModal"));
+                modal.show();
+            });
+        }
+        </script>
+
 
 </body>
 </html>

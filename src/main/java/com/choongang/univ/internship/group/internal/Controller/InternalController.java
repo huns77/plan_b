@@ -29,7 +29,7 @@ public class InternalController {
     public String groupListPage(HttpSession session,Model model) {
         StudentDto loginUser = (StudentDto) session.getAttribute("studentLoginInfo"); 
         if (loginUser == null) {
-            return "redirect:/portal/studentLoginPage"; // 로그인 안됐으면 로그인 페이지로
+            return "redirect:/portal/studentLoginPage?redirectUrl=/internship/isp/student/internshipApplication"; // 로그인 안됐으면 로그인 페이지로
         }
         int studentId = loginUser.getId();
         model.addAttribute("groupList", internalServiceImpl.getMyGroups(studentId));
@@ -39,11 +39,15 @@ public class InternalController {
     @RequestMapping("groupMainPage")
     public String groupMainPage(
         @RequestParam("groupId") int groupId,
-        @RequestParam(defaultValue = "1") int page,
-        @RequestParam(defaultValue = "10") int pageSize,
+        @RequestParam(name = "page", defaultValue = "1") int page,
+        @RequestParam(name = "pageSize", defaultValue = "10") int pageSize,  
         Model model,
         HttpSession session
     ) {
+
+        if (page < 1) page = 1;
+        if (pageSize < 1) pageSize = 10;
+
         // 그룹 기본 정보, 멤버 정보
         Map<String,Object> groupInfo = internalServiceImpl.getGroupInfo(groupId);
         List<Map<String,Object>> memberList = internalServiceImpl.getGroupMemberList(groupId);
@@ -52,6 +56,8 @@ public class InternalController {
         int totalArticleCount = internalBoardServiceImpl.getGroupArticleCount(groupId);
         int totalPage = (int) Math.ceil((double) totalArticleCount / pageSize);
         int offset = (page - 1) * pageSize;
+
+        if (offset < 0) offset = 0;
 
         List<Map<String, Object>> groupArticleList = internalBoardServiceImpl.getGroupArticleListPaging(groupId, offset, pageSize);
 
