@@ -70,7 +70,9 @@ public interface AdminConsultMapper {
         @Param("startDate") String startDate,
         @Param("endDate") String endDate,
         @Param("keyword") String keyword,
-        @Param("status") List<String> status
+        @Param("status") List<String> status,
+        @Param("size") int size,
+        @Param("offset") int offset
     );
 
     //상담일지
@@ -79,4 +81,14 @@ public interface AdminConsultMapper {
     //필터조회
     public List<CounselJournalListDto> getJournalListByType(@Param("counselTypeId") int counselTypeId);
 
+    //페이징
+    public List<AdminConsultListDto> getConsultListByState(String state);
+
+    //페이징이 뭐가 진~~짜냐고~~~~~~ ㅠㅠㅠㅠㅠㅠㅠㅠㅠㅠㅠㅠㅠㅠㅠㅠㅠㅠㅠㅠㅠㅠㅠㅠㅠㅠㅠㅠㅠㅠㅠㅠ
+    public int searchConsultListCount(
+        @Param("startDate") String startDate,
+        @Param("endDate") String endDate,
+        @Param("keyword") String keyword,
+        @Param("status") List<String> status
+    );
 }
