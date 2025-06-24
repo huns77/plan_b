@@ -41,6 +41,7 @@ public class JobCareerStudentController {
         Model model
     ) {
         StudentDto studentDto = (StudentDto) session.getAttribute("studentLoginInfo");
+        model.addAttribute("currentMenu", "resumeRegiserPage");
 
         if(studentDto == null) {
             // return "redirect:/portal/studentLoginPage";
@@ -154,6 +155,7 @@ public class JobCareerStudentController {
         if(studentDto == null) {
             return "redirect:/portal/studentLoginPage?redirectUrl=/job/career/student/resumeListPage";
         }
+        model.addAttribute("currentMenu", "resumeListPage");
 
         // System.out.println("resumeListPage studentDto " + studentDto);
         // 해당 학생의 이력서 목록 불러오기... 제목, 등록일, 최종수정일만 있으면 됨...
@@ -291,6 +293,7 @@ public class JobCareerStudentController {
         // 회사이름, 공고 제목, 공고 직무 대분류, 주당 근무 일수, 고용형태, 공고 등록일, 마감일... 지원하기버튼(공고 번호 필요)
         List<Map<String,Object>> recruitmentList = jobCareerStudentService.findAllRecruitment();
         model.addAttribute("recruitmentList", recruitmentList);
+        model.addAttribute("currentMenu", "recruitmentListPage");
         System.out.println(model);
         return "job/career/student/recruitmentListPage";
     }
@@ -408,7 +411,7 @@ public class JobCareerStudentController {
         Map<String,Object> gradeAvg =  jobCareerStudentService.findStudentGradeAVG(studentDto.getId());
         model.addAttribute("gradeAvg", gradeAvg.get("avg_grade"));
 
-        // System.out.println(model);
+        System.out.println(model);
 
         return "job/career/student/studentApplictionDetailPage";
     }
@@ -426,6 +429,7 @@ public class JobCareerStudentController {
 
         // System.out.println(applicationList);
         model.addAttribute("applicationList", applicationList);
+        model.addAttribute("currentMenu", "studentApplicationListPage");
 
         return "job/career/student/studentApplicationListPage";
     }
