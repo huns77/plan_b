@@ -62,28 +62,6 @@ public class GroupController {
 
         return "internship/group/recruit/recruitArticlePage";
     }
-    
-    //모집글 작성 페이지
-    @RequestMapping("writeRecruitArticlePage")
-    public String writeRecruitArticlePage(Model model) {
-        List<PracticeCategoryDto> practiceCategoryList = practiceCategoryService.getAllCategory();
-        model.addAttribute("practiceCategoryList", practiceCategoryList);
-        return "internship/group/recruit/writeRecruitArticlePage";
-    }
-
-    // 모집글 등록중...
-    @RequestMapping("writeRecruitArticleProcess")
-    public String writeRecruitArticleProcess(HttpSession session, @ModelAttribute GroupDto params) {
-        StudentDto sessionStudentDto = (StudentDto)session.getAttribute("studentLoginInfo");
-        if(sessionStudentDto == null) {
-            return "redirect:/portal/studentLoginPage";
-        }
-        params.setCreatedAt(LocalDateTime.now());
-        params.setStudentId(sessionStudentDto.getId());
-        groupService.writeRecruitArticle(params);
-        
-        return "redirect:/internship/group/recruit/recruitArticlePage";
-    }
 
     //모집글 열람 페이지
     @RequestMapping("readRecruitArticlePage")
@@ -162,7 +140,29 @@ public class GroupController {
         model.addAttribute("recruitArticleData", recruitArticleData);
         model.addAttribute("commentList", commentList);
         return "internship/group/recruit/readRecruitArticlePage";
+    }    
+    
+    //모집글 작성 페이지
+    @RequestMapping("writeRecruitArticlePage")
+    public String writeRecruitArticlePage(Model model) {
+        List<PracticeCategoryDto> practiceCategoryList = practiceCategoryService.getAllCategory();
+        model.addAttribute("practiceCategoryList", practiceCategoryList);
+        return "internship/group/recruit/writeRecruitArticlePage";
     }
+
+    // 모집글 등록중...
+    @RequestMapping("writeRecruitArticleProcess")
+    public String writeRecruitArticleProcess(HttpSession session, @ModelAttribute GroupDto params) {
+        StudentDto sessionStudentDto = (StudentDto)session.getAttribute("studentLoginInfo");
+        if(sessionStudentDto == null) {
+            return "redirect:/portal/studentLoginPage?redirectUrl=/internship/isp/student/internshipApplication";
+        }
+        params.setCreatedAt(LocalDateTime.now());
+        params.setStudentId(sessionStudentDto.getId());
+        groupService.writeRecruitArticle(params);
+        
+        return "redirect:/internship/group/recruit/recruitArticlePage";
+    }                                                                                                                                                                                                                                                                                                               
 
     //모집글 삭제하자
     @PostMapping("deleteRecruitArticleProcess")
