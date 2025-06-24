@@ -1,9 +1,11 @@
 package com.choongang.univ.residence.main.dto;
 
+import lombok.Builder;
 import lombok.Data;
 
 import java.time.LocalDateTime;
 
+@Builder
 @Data
 public class ResidenceApplicationDto {
     private int id;
@@ -13,7 +15,6 @@ public class ResidenceApplicationDto {
     private String requirement;
     private String applicationStatus;
     private String applicationPassed;
-    private String applicationCanceled;
     private double gpa;
     private int gpaScore;
     private double distance;

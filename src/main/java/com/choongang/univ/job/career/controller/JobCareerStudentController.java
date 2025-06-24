@@ -294,7 +294,7 @@ public class JobCareerStudentController {
         List<Map<String,Object>> recruitmentList = jobCareerStudentService.findAllRecruitment();
         model.addAttribute("recruitmentList", recruitmentList);
         model.addAttribute("currentMenu", "recruitmentListPage");
-        System.out.println(model);
+        // System.out.println(model);
         return "job/career/student/recruitmentListPage";
     }
 
@@ -341,7 +341,7 @@ public class JobCareerStudentController {
         }
 
         // 현재 연도에서 설립 연도를 빼서 몇 년차인지 계산
-        yearsInBusiness = currentYear - foundedYearInt;
+        yearsInBusiness = currentYear - foundedYearInt + 1;
         model.addAttribute("yearsInBusiness", yearsInBusiness);
 
         // System.out.println(model);

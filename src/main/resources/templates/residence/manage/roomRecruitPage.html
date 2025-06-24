@@ -61,7 +61,15 @@
             } else {
                 list.forEach(item => {
                     const tr = templateRoomRecruitsRow.cloneNode(true);
-                    tr.querySelector(".inputCheckboxRoomRecruits").value = item.id;
+
+                    // 입사신청이 접수된 방 모집정보 삭제 불가능하게 처리
+                    const checkbox = tr.querySelector(".inputCheckboxRoomRecruits");
+
+                    if (item.hasApplications === "Y") {
+                        checkbox.disabled = true;
+                    } else {
+                        checkbox.value = item.id;
+                    }
 
                     tr.querySelector(".tdId").innerText = item.id;
                     tr.querySelector(".tdSchedule").innerText = item.applicationScheduleName;
@@ -164,7 +172,7 @@
 
         function updateCheckAllCheckboxState() {
             const checkAll = document.getElementById("inputCheckboxCheckAll");
-            const checkboxes = document.querySelectorAll("#tableRoomRecruits .inputCheckboxRoomRecruits");
+            const checkboxes = document.querySelectorAll("#tableRoomRecruits .inputCheckboxRoomRecruits:not(:disabled)");
 
             if (checkboxes.length === 0) {
                 checkAll.checked = false;
@@ -176,7 +184,7 @@
             const anyChecked = [...checkboxes].some(cb => cb.checked);
 
             checkAll.checked = allChecked;
-            checkAll.indeterminate = !allChecked && anyChecked;
+            checkAll.indeterminate = anyChecked && !allChecked;
         }
 
         function validateApplicationRoomForm() {
@@ -258,7 +266,7 @@
         }
 
         async function deleteApplicationRoomList() {
-            const checked = document.querySelectorAll("#tableRoomRecruits .inputCheckboxRoomRecruits:checked");
+            const checked = document.querySelectorAll("#tableRoomRecruits .inputCheckboxRoomRecruits:checked:not(:disabled)");
             const ids = [...checked].map(el => el.value);
 
             if (ids.length === 0) {
@@ -320,7 +328,7 @@
             });
 
             document.getElementById("inputCheckboxCheckAll").addEventListener("change", (e) => {
-                const checkboxes = document.querySelectorAll("#tableRoomRecruits .inputCheckboxRoomRecruits");
+                const checkboxes = document.querySelectorAll("#tableRoomRecruits .inputCheckboxRoomRecruits:not(:disabled)");
                 checkboxes.forEach(cb => cb.checked = e.target.checked);
                 updateCheckAllCheckboxState();
             });

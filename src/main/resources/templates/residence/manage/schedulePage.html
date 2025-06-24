@@ -59,7 +59,13 @@
                 list.forEach(schedule => {
                     const tr = templateScheduleRow.cloneNode(true);
 
-                    tr.querySelector(".inputCheckboxSchedule").value = schedule.id;
+                    // 모집정보가 등록된 일정은 수정 불가능하게 처리
+                    const checkbox = tr.querySelector(".inputCheckboxSchedule");
+                    if (schedule.hasInfo === "Y") {
+                        checkbox.disabled = true;
+                    } else {
+                        checkbox.value = schedule.id;
+                    }
 
                     tr.querySelector(".tdYear").innerText = schedule.year;
                     tr.querySelector(".tdTerm").innerText = schedule.term;
@@ -164,20 +170,21 @@
 
         function updateCheckAllCheckboxState() {
             const inputCheckboxCheckAll = document.getElementById("inputCheckboxCheckAll");
-            const schedules = document.querySelectorAll("#tableScheduleList .inputCheckboxSchedule");
+            const checkboxes = document.querySelectorAll("#tableScheduleList .inputCheckboxSchedule:not(:disabled)");
 
-            if (schedules.length === 0) {
+            if (checkboxes.length === 0) {
                 inputCheckboxCheckAll.checked = false;
                 inputCheckboxCheckAll.indeterminate = false;
                 return;
             }
 
-            const allChecked = [...schedules].every(s => s.checked);
-            const anyChecked = [...schedules].some(s => s.checked);
+            const allChecked = [...checkboxes].every(cb => cb.checked);
+            const anyChecked = [...checkboxes].some(cb => cb.checked);
 
             inputCheckboxCheckAll.checked = allChecked;
             inputCheckboxCheckAll.indeterminate = anyChecked && !allChecked;
         }
+
 
         function validateScheduleForm() {
             const inputYear = document.getElementById("inputYear");
@@ -328,7 +335,7 @@
 
         // TODO: 비동기에서 동기로 변경해야함 (네트워크 이슈)
         async function deleteSchedules() {
-            const schedules = document.querySelectorAll("#tableScheduleList .inputCheckboxSchedule:checked");
+            const schedules = document.querySelectorAll("#tableScheduleList .inputCheckboxSchedule:checked:not(:disabled)");
             const scheduleIds = [...schedules].map(checkbox => checkbox.value);
 
             if (scheduleIds.length === 0) {
@@ -385,8 +392,8 @@
 
             const inputCheckboxCheckAll = document.getElementById("inputCheckboxCheckAll");
             inputCheckboxCheckAll.addEventListener("change", (e) => {
-                const schedules = document.querySelectorAll("#tableScheduleList .inputCheckboxSchedule");
-                schedules.forEach(sc => sc.checked = e.target.checked);
+                const checkboxes = document.querySelectorAll("#tableScheduleList .inputCheckboxSchedule:not(:disabled)");
+                checkboxes.forEach(cb => cb.checked = e.target.checked);
                 updateCheckAllCheckboxState();
             });
 
