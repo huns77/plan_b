@@ -16,6 +16,62 @@
       font-family: 'Noto Sans KR', sans-serif;
       overflow-x: hidden;
     }
+
+    .pagination .page-link {
+      border: none;
+    }
+
+    /* 검색 조건, 검색창 포커스 시 아무 스타일 변화 없음 */
+
+    .form-select {
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      box-shadow: none;
+      height: 40px;
+      /* 검색창과 높이 통일 */
+      font-size: 14px;
+      background-color: #fff;
+      padding: 6px 10px;
+    }
+
+    /* 포커스 제거 */
+    .form-select:focus {
+      outline: none;
+      box-shadow: none;
+      border: 1px solid #ccc;
+    }
+
+    .search-input:focus {
+      outline: none;
+      box-shadow: none;
+      border: none;
+    }
+
+    .search-wrapper {
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      overflow: hidden;
+      width: 260px;
+      background-color: #fff;
+      height: 40px;
+    }
+
+    .search-input {
+      border: none;
+      outline: none;
+      flex-grow: 1;
+      font-size: 14px;
+      padding: 6px 8px;
+      background-color: transparent;
+    }
+
+    .search-btn {
+      border: none;
+      background: none;
+      color: #002f6c;
+      padding: 6px 10px;
+      font-size: 18px;
+    }
   </style>
 
 </head>
@@ -36,53 +92,88 @@
       </div>
 
       <!-- 메인위치!! -->
-      <div class="col mt-4 ms-4 me-4">
-        <div class="col mt-4 ms-4 me-4">
-          <h2 class="mt-4 mb-3">문의 및 건의</h2>
+      <div class="col mx-5 my-4 border border-2 rounded-0 border-light-subtle shadow-sm">
+        <div class="px-4 pt-4 pb-5">
 
-          <!-- 총 게시물 수 -->
-          <div class="text-muted small my-2">
-            총 게시물 개수: <span th:text="${totalCount}"></span>건
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="fw-bold mb-0">문의 및 건의</h2>
+          </div>
+          <!-- 총 게시물 수 + 검색 영역 같은 줄 -->
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <!-- 총 게시물 수 -->
+            <p class="text-muted small mb-0 mt-2">
+              Total <span th:text="${totalCount}">0</span>건
+            </p>
+
+            <!-- 검색 영역 -->
+            <form class="d-flex align-items-center gap-2" th:action="@{/barrierFree/feedback}" method="get">
+
+              <!-- 검색 조건 -->
+              <select class="form-select" name="searchOption" style="width: 100px;">
+                <option value="title_content" th:selected="${searchOption == 'title_content'}">전체</option>
+                <option value="title" th:selected="${searchOption == 'title'}">제목</option>
+                <option value="content" th:selected="${searchOption == 'content'}">내용</option>
+              </select>
+
+              <!-- 검색창 -->
+              <div class="search-wrapper d-flex align-items-center">
+                <input th:value="${param.searchWord}" name="searchWord" type="text" class="search-input"
+                  placeholder="검색어를 입력해 주세요.">
+                <button type="submit" class="btn search-btn">
+                  <i class="bi bi-search"></i>
+                </button>
+              </div>
+            </form>
+
+
           </div>
 
           <!-- 테이블 -->
-          <table class="table table-hover">
-            <thead>
+          <table class="table table-hover align-middle text-center">
+            <thead class="border-top border-bottom">
               <tr>
-                <th scope="col">글번호</th>
-                <th scope="col">구분</th>
-                <th scope="col">제목</th>
-                <th scope="col">작성일</th>
+                <th class="col-1 text-white" style="background-color: #003458;">글번호</th>
+                <th class="col-2 text-white" style="background-color: #003458;">구분</th>
+                <th class="text-center text-white" style="background-color: #003458;">제목</th>
+                <th class="col-2 text-white" style="background-color: #003458;">작성일</th>
+                <th class="col-1 text-white" style="background-color: #003458;">답변여부</th>
               </tr>
             </thead>
             <tbody class="table-group-divider">
+              <!-- 게시글 -->
               <tr th:each="feedbackData : ${feedbackList}">
-                <td th:text="${feedbackData.feedbackDto.id}"></td>
+                <td th:text="${feedbackData.feedbackDto.id}" style="background-color: #ffffffe8;"></td>
+
                 <td
-                  th:text="${feedbackData.feedbackDto.categoryId == 1 ? '문의' : (feedbackData.feedbackDto.categoryId == 2 ? '건의' : '기타')}">
+                  th:text="${feedbackData.feedbackDto.categoryId == 1 ? '문의' : (feedbackData.feedbackDto.categoryId == 2 ? '건의' : '기타')}"
+                  style="background-color: #ffffffe8;">
                 </td>
-                <td>
-                  <!-- 비밀글일 경우 제목을 링크가 아닌 그냥 텍스트로 표시 -->
-                  <span th:if="${feedbackData.isOwnPost}">
-                    <a th:href="@{|/barrierFree/readFeedback?id=${feedbackData.feedbackDto.id}|}"
-                      th:text="${feedbackData.feedbackDto.title}" th:title="${feedbackData.feedbackDto.title}"></a>
-                  </span>
-                  <!-- 비밀글일 경우 텍스트만 표시 -->
-                  <span th:if="${!feedbackData.isOwnPost}">
-                    비밀글 입니다.
-                  </span>
+
+                <td class="text-start text-truncate" style="max-width: 500px; background-color: #ffffffe8;">
+                  <a th:href="@{|/barrierFree/readFeedback?id=${feedbackData.feedbackDto.id}|}"
+                    th:text="${feedbackData.feedbackDto.title}" class="text-decoration-none text-dark"></a>
                 </td>
-                <td th:text="${#temporals.format(feedbackData.feedbackDto.createdAt, 'yyyy-MM-dd')}">
+
+                <td th:text="${#temporals.format(feedbackData.feedbackDto.createdAt, 'yyyy-MM-dd')}"
+                  style="background-color: #ffffffe8;">
                 </td>
               </tr>
+
+              <!-- 검색 결과 없음 -->
+              <tr th:if="${#lists.isEmpty(feedbackList)}">
+                <td colspan="6" class="text-center text-muted py-4">
+                  등록된 내용이 없습니다.
+                </td>
+              </tr>
+
+
+
             </tbody>
           </table>
-
           <!-- 글쓰기 버튼 -->
           <div class="text-end mb-2" th:if="${session.studentLoginInfo != null}">
             <a class="btn btn-primary" href="/barrierFree/writeFeedback">글쓰기</a>
           </div>
-
           <!-- 페이지네이션 -->
           <div class="d-flex justify-content-center my-3">
             <nav aria-label="Page navigation">
