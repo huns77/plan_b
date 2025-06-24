@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="kr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
+
+    <title>lifeEduStudentExRelationPage</title>
+
+    <style>
+        .no-style-list {
+            list-style: none;   /* 점 제거 */
+            margin: 0;          /* 필요 시 마진도 제거 */
+        }
+
+        .menu-tab {
+            padding: 12px 16px;
+            font-weight: bold;
+            cursor: pointer;
+            color: #555;
+            position: relative;
+            }
+
+        .menu-tab.selected {
+            color: #007bff;
+            border-bottom: 3px solid #007bff;
+        }
+
+    </style>
+
+    <script>
+        window.addEventListener("DOMContentLoaded", () => {
+            document.getElementById("lectureUnpaidList").style.display = "block";
+            document.getElementById("lecturePaidList").style.display = "none";
+            document.getElementById("lectureRefundList").style.display = "none";
+
+            showUnpaidList();
+        });
+        
+        const urlParam = new URL(window.location.href).searchParams;
+        // const studentId = urlParam.get("studentId");
+        const studentId = '[[${sessionLeStudentDto.id}]]';
+
+        function setSelectedTab(tabId) {
+            const tabs = document.querySelectorAll('.menu-tab');
+            tabs.forEach(tab => tab.classList.remove('selected'));
+
+            const selectedTab = document.getElementById(tabId);
+            if (selectedTab) {
+                selectedTab.classList.add('selected');
+            }
+        }
+
+
+        // 미납 내역 리스트
+        function showUnpaidList() {
+            fetch(`/api/exRelation/lifeEduStudent/getUnpaidList?studentId=${studentId}`)
+                .then(response => response.json())
+                .then(json => {
+                    const lectureUnpaidList = document.getElementById("lectureUnpaidList");
+                    lectureUnpaidList.innerHTML = "";
+
+                    // console.log(json);
+
+                    for(lectureUnpaidData of json) {
+                        const lectureUnpaidWrapper = document.querySelector("#templete1 .lectureUnpaidWrapper").cloneNode(true);
+
+                        const lectureName = lectureUnpaidWrapper.querySelector(".lectureName");
+                        lectureName.innerText = lectureUnpaidData.leLectureDto.title;
+
+                        const lectureSectionClass = lectureUnpaidWrapper.querySelector(".lectureSectionClass");
+                        lectureSectionClass.innerText = lectureUnpaidData.leLectureSectionDto.classification;
+
+                        const lectureSectionId = lectureUnpaidWrapper.querySelector(".lectureSectionId");
+                        lectureSectionId.innerText = lectureUnpaidData.leLectureSectionDto.id;
+
+                        const lecturerName = lectureUnpaidWrapper.querySelector(".lecturerName");
+                        lecturerName.innerText = lectureUnpaidData.leLecturerDto.name;
+
+                        const lecturerSectionStartDate = lectureUnpaidWrapper.querySelector(".lecturerSectionStartDate");
+                        const StartDateCreatedAt = new Date(lectureUnpaidData.leLectureSectionDto.startDate);
+
+                        const startFormattedDate = `${String(StartDateCreatedAt.getFullYear()).slice(2)}.${String(StartDateCreatedAt.getMonth() + 1)
+                            .padStart(2, '0')}.${String(StartDateCreatedAt.getDate()).padStart(2, '0')}`;
+                            
+                        lecturerSectionStartDate.innerText = startFormattedDate;
+
+                        const lecturerSectionEndDate = lectureUnpaidWrapper.querySelector(".lecturerSectionEndDate");
+                        const EndDateCreatedAt = new Date(lectureUnpaidData.leLectureSectionDto.endDate);
+
+                        const endFormattedDate = `${String(EndDateCreatedAt.getFullYear()).slice(2)}.${String(EndDateCreatedAt.getMonth() + 1)
+                            .padStart(2, '0')}.${String(EndDateCreatedAt.getDate()).padStart(2, '0')}`;
+                        lecturerSectionEndDate.innerText = endFormattedDate;
+
+
+                        // 고지서 출력
+                        const printBillButton = lectureUnpaidWrapper.querySelector(".printBillButton");
+                        // productDeleteButton.classList.remove("d-none");
+                        printBillButton.setAttribute("onclick", `showBillDetail(${lectureUnpaidData.lePaymentDto.id})`);
+                        
+                        lectureUnpaidList.appendChild(lectureUnpaidWrapper);
+                    }
+                })
+            ;
+        }
+
+        function showBillDetail(id) {
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('refundModal'));
+            
+            fetch(`/api/exRelation/lifeEduStudent/showBillDetail?paymentId=${id}`)
+                .then(response => response.json())
+                .then(json => {
+                    const lePaymentDto = json.lePaymentDto;
+                    const leLectureDto = json.leLectureDto;
+
+                    const bankName = document.getElementById("bankName");
+                    bankName.innerText = lePaymentDto.bankName;
+
+                    const bankAccount = document.getElementById("bankAccount");
+                    bankAccount.innerText = lePaymentDto.bankAccount;
+
+                    const lectureMoney = document.getElementById("lectureMoney");
+                    lectureMoney.innerText = leLectureDto.tuitionFee.toLocaleString();
+
+                    // 모달 띄우기
+                    const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('billModal'));
+                    modal.show();
+                })
+            ;
+        }
+
+        // 완납 내역 리스트
+        function showPaidList() {
+            fetch(`/api/exRelation/lifeEduStudent/getPaidList?studentId=${studentId}`)
+                .then(response => response.json())
+                .then(json => {
+                    const lecturePaidList = document.getElementById("lecturePaidList");
+                    lecturePaidList.innerHTML = "";
+
+                    for(lecturePaidData of json) {
+                        const lecturePaidWrapper = document.querySelector("#templete2 .lecturePaidWrapper").cloneNode(true);
+
+                        const lectureName = lecturePaidWrapper.querySelector(".lectureName");
+                        lectureName.innerText = lecturePaidData.leLectureDto.title;
+
+                        const lectureSectionClass = lecturePaidWrapper.querySelector(".lectureSectionClass");
+                        lectureSectionClass.innerText = lecturePaidData.leLectureSectionDto.classification;
+
+                        const lectureSectionId = lecturePaidWrapper.querySelector(".lectureSectionId");
+                        lectureSectionId.innerText = lecturePaidData.leLectureSectionDto.id;
+
+                        const lecturerName = lecturePaidWrapper.querySelector(".lecturerName");
+                        lecturerName.innerText = lecturePaidData.leLecturerDto.name;
+
+                        const lecturerSectionStartDate = lecturePaidWrapper.querySelector(".lecturerSectionStartDate");
+                        const StartDateCreatedAt = new Date(lecturePaidData.leLectureSectionDto.startDate);
+
+                        const startFormattedDate = `${String(StartDateCreatedAt.getFullYear()).slice(2)}.${String(StartDateCreatedAt.getMonth() + 1)
+                            .padStart(2, '0')}.${String(StartDateCreatedAt.getDate()).padStart(2, '0')}`;
+                            
+                        lecturerSectionStartDate.innerText = startFormattedDate;
+
+                        const lecturerSectionEndDate = lecturePaidWrapper.querySelector(".lecturerSectionEndDate");
+                        const EndDateCreatedAt = new Date(lecturePaidData.leLectureSectionDto.endDate);
+
+                        const endFormattedDate = `${String(EndDateCreatedAt.getFullYear()).slice(2)}.${String(EndDateCreatedAt.getMonth() + 1)
+                            .padStart(2, '0')}.${String(EndDateCreatedAt.getDate()).padStart(2, '0')}`;
+                        lecturerSectionEndDate.innerText = endFormattedDate;
+
+                        // 환불 신청
+                        const printRefundButton = lecturePaidWrapper.querySelector(".printRefundButton");
+                        // productDeleteButton.classList.remove("d-none");
+                        printRefundButton.setAttribute("onclick", `showRefundInfo(${lecturePaidData.lePaymentDto.id})`);
+                        
+                        lecturePaidList.appendChild(lecturePaidWrapper);
+                    }
+                })
+            ;
+        }
+
+        function showRefundInfo(id) {
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('billModal'));
+
+            fetch(`/api/exRelation/lifeEduStudent/showRefundInfo?paymentId=${id}`)
+                .then(response => response.json())
+                .then(json => {
+                    const paymentId = document.getElementById("paymentId");
+                    paymentId.value = id;
+
+                    const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('refundModal'));
+
+                    modal.show();
+                })
+            ;
+        }
+
+        function clickLectureRefund() {
+            const paymentId = document.getElementById("paymentId").value;
+            const refundModal = bootstrap.Modal.getOrCreateInstance(document.getElementById('refundModal'));
+            refundModal.hide();
+
+            location.href=`/exRelation/lifeEduStudent/education/refundLecturePage?paymentId=${paymentId}&studentId=${studentId}`;
+        }
+
+        // 환불 내역 리스트
+        function showRefundList() {
+            fetch(`/api/exRelation/lifeEduStudent/getRefundList?studentId=${studentId}`)
+                .then(response => response.json())
+                .then(json => {
+                    console.log(json);
+
+                    const lectureRefundList = document.getElementById("lectureRefundList");
+                    lectureRefundList.innerHTML = "";
+
+                    for(lectureRefundData of json) {
+                        const lectureRefundWrapper = document.querySelector("#templete3 .lectureRefundWrapper").cloneNode(true);
+
+                        const lectureName = lectureRefundWrapper.querySelector(".lectureName");
+                        lectureName.innerText = lectureRefundData.leLectureDto.title;
+
+                        const lectureSectionClass = lectureRefundWrapper.querySelector(".lectureSectionClass");
+                        lectureSectionClass.innerText = lectureRefundData.leLectureSectionDto.classification;
+
+                        const lectureSectionId = lectureRefundWrapper.querySelector(".lectureSectionId");
+                        lectureSectionId.innerText = lectureRefundData.leLectureSectionDto.id;
+
+                        const lecturerName = lectureRefundWrapper.querySelector(".lecturerName");
+                        lecturerName.innerText = lectureRefundData.leLecturerDto.name;
+
+                        const lecturerSectionStartDate = lectureRefundWrapper.querySelector(".lecturerSectionStartDate");
+                        const StartDateCreatedAt = new Date(lectureRefundData.leLectureSectionDto.startDate);
+
+                        const startFormattedDate = `${String(StartDateCreatedAt.getFullYear()).slice(2)}.${String(StartDateCreatedAt.getMonth() + 1)
+                            .padStart(2, '0')}.${String(StartDateCreatedAt.getDate()).padStart(2, '0')}`;
+                            
+                        lecturerSectionStartDate.innerText = startFormattedDate;
+
+                        const lecturerSectionEndDate = lectureRefundWrapper.querySelector(".lecturerSectionEndDate");
+                        const EndDateCreatedAt = new Date(lectureRefundData.leLectureSectionDto.endDate);
+
+                        const endFormattedDate = `${String(EndDateCreatedAt.getFullYear()).slice(2)}.${String(EndDateCreatedAt.getMonth() + 1)
+                            .padStart(2, '0')}.${String(EndDateCreatedAt.getDate()).padStart(2, '0')}`;
+                        lecturerSectionEndDate.innerText = endFormattedDate;
+
+                        const lectureRefundStatus = lectureRefundWrapper.querySelector(".lectureRefundStatus");
+                        const status = lectureRefundData.leRefundDto.status;
+                        let statusText = '';
+
+                        switch (status) {
+                            case 'REQUESTED':
+                                statusText = '환불 대기';
+                                break;
+                            case 'APPROVED':
+                                statusText = '환불 완료';
+                                break;
+                            default:
+                                statusText = '상태 미정';
+                        }
+
+                        lectureRefundStatus.innerText = statusText;
+
+                        
+                        // 환불 신청
+                        // const printRefundButton = lecturePaidWrapper.querySelector(".printRefundButton");
+                        // productDeleteButton.classList.remove("d-none");
+                        // printRefundButton.setAttribute("onclick", `showRefundInfo(${lecturePaidData.lePaymentDto.id})`);
+                        
+                        lectureRefundList.appendChild(lectureRefundWrapper);
+                    }
+                })
+            ;
+        }
+
+        function clickUnpaidList() {
+            // 보여줄 목록
+            document.getElementById("lectureUnpaidList").style.display = "block";
+
+            // 감출 목록
+            document.getElementById("lecturePaidList").style.display = "none";
+            document.getElementById("lectureRefundList").style.display = "none";
+
+
+            showUnpaidList();
+            setSelectedTab("tabUnPaid");
+        }
+
+        function clickPaidList() {
+            // 보여줄 목록
+            document.getElementById("lecturePaidList").style.display = "block";
+
+            // 감출 목록
+            document.getElementById("lectureUnpaidList").style.display = "none";
+            document.getElementById("lectureRefundList").style.display = "none";
+
+            showPaidList();
+            setSelectedTab("tabPaid");
+        }
+
+        function clickRefundList() {
+            // 보여줄 목록
+            document.getElementById("lectureRefundList").style.display = "block";
+            document.getElementById("lectureUnpaidList").style.display = "none";
+
+            // 감출 목록
+            document.getElementById("lecturePaidList").style.display = "none";
+            
+
+            showRefundList();
+            setSelectedTab("tabRefund");
+        }
+
+
+    </script>
+
+</head>
+
+<body>
+
+<div class="container-fluid d-flex flex-column min-vh-100" style="width: 1440px; margin: 0 auto;">
+
+    <!-- Topbar -->
+    <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
+
+    <!-- Body -->
+    <div class="row"> 
+        <div class="col-2 p-0 d-flex flex-column sideNavi">
+            <div th:replace="~{lifeedu/common/studentSidebar::studentSidebar}"></div>
+        </div>
+
+        <div class="col">
+            <div class="row">
+                <div class="col-1">
+                    <input type="hidden" id="studentData" th:data-student-id="${sessionLeStudentDto.id}">
+                </div>
+                <div class="col">
+                    <div class="row mt-3 text-center">
+                        <div class="col menu-tab selected" id="tabUnPaid" onclick="clickUnpaidList()">
+                            미납 내역
+                        </div>
+                        <div class="col menu-tab" id="tabPaid" onclick="clickPaidList()">
+                            수납 내역
+                        </div>
+                        <div class="col menu-tab" id="tabRefund" onclick="clickRefundList()">
+                            환불 내역
+                        </div>
+                    </div>
+
+                    <div class="row mt-4">
+                        <div class="col" id="lectureUnpaidList">
+
+                        </div>
+                    </div>
+
+                    <div id="templete1" class="d-none">
+                        <div class="row lectureUnpaidWrapper">
+                            <div class="col">
+                                <div class="row lectureUnpaidDataRow mt-2">
+                                    <div class="col">
+                                        <div class="row rounded-1 border py-2" style="border-color: #bebebe;">
+                                            <div class="col">
+                                                <div class="row">
+                                                    <div class="col-auto fw-bold lectureName"></div>
+                                                    (<div class="col-auto lectureSectionClass fw-bold px-1"></div>)
+                                                    (<div class="col-auto px-1 lectureSectionId"></div>)
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col-auto pe-0"><i class="bi bi-calendar"></i></div>
+                                                    <div class="col-auto pe-1 lecturerSectionStartDate"></div>
+                                                    <div class="col-auto px-0">~</div>
+                                                    <div class="col-auto ps-1 lecturerSectionEndDate"></div>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col-auto pe-2 lecturerName"></div>강사
+                                                </div>
+                                            </div>
+                                            <div class="col-auto text-end d-flex align-items-center">
+                                                <span class="printBillButton">고지서 출력</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col" id="lecturePaidList">
+
+                        </div>
+                    </div>
+
+                    <div id="templete2" class="d-none">
+                        <div class="row lecturePaidWrapper">
+                            <div class="col">
+                                <div class="row lecturePaidDataRow mt-2">
+                                    <div class="col">
+                                        <div class="row rounded-1 border py-2" style="border-color: #bebebe;">
+                                            <div class="col">
+                                                <div class="row">
+                                                    <div class="col-auto fw-bold lectureName"></div>
+                                                    (<div class="col-auto lectureSectionClass fw-bold px-1"></div>)
+                                                    (<div class="col-auto px-1 lectureSectionId"></div>)
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col-auto pe-0"><i class="bi bi-calendar"></i></div>
+                                                    <div class="col-auto pe-1 lecturerSectionStartDate"></div>
+                                                    <div class="col-auto px-0">~</div>
+                                                    <div class="col-auto ps-1 lecturerSectionEndDate"></div>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col-auto pe-2 lecturerName"></div>강사
+                                                </div>
+                                            </div>
+                                            <div class="col-auto text-end d-flex align-items-center">
+                                                <span class="printRefundButton">환불 신청</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col" id="lectureRefundList">
+
+                        </div>
+                    </div>
+
+                    <div id="templete3" class="d-none">
+                        <div class="row lectureRefundWrapper">
+                            <div class="col">
+                                <div class="row lectureRefundDataRow mt-2">
+                                    <div class="col">
+                                        <div class="row rounded-1 border py-2" style="border-color: #bebebe;">
+                                            <div class="col">
+                                                <div class="row">
+                                                    <div class="col-auto fw-bold lectureName"></div>
+                                                    (<div class="col-auto lectureSectionClass fw-bold px-1"></div>)
+                                                    (<div class="col-auto px-1 lectureSectionId"></div>)
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col-auto pe-0"><i class="bi bi-calendar"></i></div>
+                                                    <div class="col-auto pe-1 lecturerSectionStartDate"></div>
+                                                    <div class="col-auto px-0">~</div>
+                                                    <div class="col-auto ps-1 lecturerSectionEndDate"></div>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col-auto pe-2 lecturerName"></div>강사
+                                                </div>
+                                            </div>
+                                            <div class="col-auto text-end d-flex align-items-center lectureRefundStatus">
+                                                <!-- <span class="printBillButton">고지서 출력</span> -->
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+                <div class="col-1"></div>
+            </div>
+            
+        </div>
+
+
+
+
+
+
+
+
+
+    </div>
+
+
+    <!-- Footer -->
+    <div th:replace="~{common/studentFooter::studentFooter}"></div>
+</div>
+
+
+
+
+<!-- 수납 내역에 대한 환불 -->
+<div class="modal fade" id="refundModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="exampleModalLabel">환불</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row">
+            <div class="col">
+                환불하시겠습니까?
+            </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">취소</button>
+        <button type="button" class="btn btn-primary" onclick="clickLectureRefund()">환불</button>
+        <input type="hidden" id="paymentId">
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- 납부 대기에 대한 고지서 출력 -->
+<div class="modal fade" id="billModal" tabindex="-1" aria-labelledby="billModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="billModalLabel">고지서 출력</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row">
+            <div class="col">
+                <table style="width: 100%; border-collapse: collapse; text-align: center;" class="table table-bordered text-center align-middle mb-2">
+                    <tr>
+                        <th>은행명</th>
+                        <th>계좌번호</th>
+                        <th>금액</th>
+                    </tr>
+                    <tr>
+                        <td id="bankName"></td>
+                        <td id="bankAccount"></td>
+                        <td id="lectureMoney"></td>
+                    </tr>
+
+                </table>
+            </div>
+        </div>
+        <div class="row mt-2">
+            <div class="col">
+                <span class="text-muted small fst-italic">※ 위 금액은 강의 등록금 고지서 기준입니다.</span>
+            </div>
+        </div>
+      <div class="modal-footer">
+        <!-- <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">취소</button> -->
+        <button type="button" class="btn btn-primary" data-bs-dismiss="modal">확인</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
+        crossorigin="anonymous"></script>
+</body>
+</html>
+
