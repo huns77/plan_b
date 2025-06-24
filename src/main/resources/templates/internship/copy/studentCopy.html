@@ -6,43 +6,18 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
           integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
-
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&display=swap" rel="stylesheet">
     <title>internshipStudentPage</title>
 
     <style>
-        html, body {
-            height: 100%;
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            overflow-x: hidden;
         }
 
-        .container-fluid {
-            /*min-height: 100vh;*/
-            display: flex;
-            flex-direction: column;
-        }
-
-        .row.flex-grow-1 {
-            flex-grow: 1;
-        }
-
-        #sidebar {
-            min-height: 100vh; /* 기본 높이 보장 */
-            height: 100%;
-            /* background-color: rgb(0, 36, 83);
-            color: white; */
-        }
-
-        /* 해당 페이지 들어가면 글자 강조 */
         .active-menu {
-            color: #0d6efd !important;
+            color: #3495ac !important;
             font-weight: bold;
-        }
-
-        a {
-            color: inherit;
-        }
-
-        html {
-            scroll-behavior: smooth;
         }
 
         .top-button {
@@ -67,106 +42,109 @@
             background-color: #ffffff;
         }
 
-        /* 길이조절 */
-        .sideNavi{
-            width: 16em;
-            height: calc(100vh - 60px);
-            position: sticky;
-            z-index: 0 !important; 
-            top: 10vh;
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
         }
 
-        .content{
-            width: calc(1440px - 16em);
-            /* 가운데 정렬 */
-            margin: 0 auto;
+        /* 이 페이지만 적용 */
+        .anchor-section {
+            scroll-margin-top: 10vh;
         }
 
-        .wrapper {
-            min-width: 1440px;
-            margin: 0 auto;
+        .section-nav {
+            transition: all 0.2s ease-in-out;
         }
 
-        .row {
-            margin-right: 0;
-            margin-left: 0;
-        }
-
-        .col {
-            padding-right: 0;
-            padding-left: 0;
-        }
-
-        #studentTopbar {
-            position: relative;
-            }
-
-        hr{
-            opacity: 1 !important;
-            color: #d4d4d4;
+        .section-nav:hover {
+            font-weight: bold;
+            /* text-decoration: underline; */
+            background-color: #d1e0ffa4;
         }
 
     </style>
+    
+    <script>
+        // 스피너
+        document.addEventListener("DOMContentLoaded", function () {
+            const spinner = document.getElementById("page-loading-spinner");
+
+            if (!spinner) return;
+
+            // 링크 클릭 시
+            document.querySelectorAll("a[href]").forEach(function (link) {
+                if (link.target === "_blank") return;
+
+                link.addEventListener("click", function (e) {
+                    const href = link.getAttribute("href");
+
+                    if (
+                        !href ||
+                        href.startsWith("#") ||
+                        href.startsWith("javascript:") ||
+                        e.ctrlKey || e.metaKey || e.button !== 0
+                    ) return;
+
+                    spinner.classList.remove("d-none");
+                });
+            });
+
+            // 폼 제출 시
+            document.querySelectorAll("form").forEach(function (form) {
+                form.addEventListener("submit", function () {
+                    spinner.classList.remove("d-none");
+                });
+            });
+        });
+
+        window.addEventListener("pageshow", function (event) {
+            // 페이지가 bfcache에서 복원될 경우에도 스피너 숨김
+            const spinner = document.getElementById("page-loading-spinner");
+            if (spinner) spinner.classList.add("d-none");
+        });
+    </script>
 
 </head>
-<body class="min-vh-100 d-flex flex-column" id="top">
-
-<div class="container-fluid flex-grow-1 p-0">
-    <!-- 상단바 -->
-    <div th:replace="~{common/studentTopbar::studentTopbar}" id="studentTopbar"></div>
+<body>
 
 
-    <!-- 본문 영역 + 사이드바 -->
-    <main  class="flex-grow-1 wrapper">
-        <div class="row" style="min-height: 100%;">
-            <!-- 사이드바 -->
-            <div class="col-2 p-0 d-flex flex-column sideNavi">
-                <div th:replace="~{internship/common/studentSideNavi2(page='gradeCheck')}"></div>
-            </div>
+<!-- Topbar -->
+<div th:replace="~{common/studentTopbar::studentTopbar}" ></div>
 
-            <!-- 본문 -->
-            <div class="col content">
-                
-
-                <!-- 사이드바 page='gradeCheck' 부분 본인 현재 페이지 이름으로(네비랑 같은이름으로) -->
+<!-- <div class="container-fluid d-flex flex-column min-vh-100" style="width: 1440px; margin: 0 auto;"> -->
+<div class="container-fluid d-flex flex-column" style="width: 1440px; margin: 0 auto;">
 
 
+    <img src="/common/img/visual.png"  />
 
-
-
-
-
-
-
-
-
-
-
-
-
-            </div>
+    <!-- Body -->
+    <div class="row">
+        <div class="col border-3 border-end" style="min-width: 16rem; max-width: 16rem ">
+            <!-- 사이드바 위치 -->
+            <div th:replace="~{internship/common/studentSideNavi(page='home')}"></div>
         </div>
-        <!-- 하단 올라가기 버튼 -->
-        <div class="row">
-            <div class="col">
-                <a href="#top" class="top-button" style="color: inherit; text-decoration: none;">
-                    <i class="bi bi-chevron-up" style="color: #a3a3a3;"></i>
-                </a>
-            </div>
-        </div>
-        <!-- 푸터 -->
-        <div class="row gx-0">
-            <div class="col-12" style="z-index: 990;">
-                <div id="footer" th:replace="~{common/studentFooter::studentFooter}"></div>
-            </div>
+        <div class="col">
+            <!-- 본문 위치 -->
+
+
+
         </div>
 
-    </main>
-
+    </div>
 
 
 </div>
+<!-- 하단 올라가기 버튼 -->
+<div class="row">
+    <div class="col">
+        <a href="#top" class="top-button" style="color: inherit; text-decoration: none;">
+            <i class="bi bi-chevron-up" style="color: #a3a3a3;"></i>
+        </a>
+    </div>
+</div>
 
+<!-- Footer -->
+<div th:replace="~{common/studentFooter::studentFooter}" style=" background: #e9ecef;"></div>
 <!-- 하단버튼 푸터 안가리게 -->
 <script>
     window.addEventListener('scroll', function () {
@@ -190,12 +168,7 @@
         }
     });
 </script>
-
-
-
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
-        integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
-        crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"></script>
 
 </body>
 </html>
