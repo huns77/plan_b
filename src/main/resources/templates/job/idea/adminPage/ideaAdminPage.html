@@ -70,15 +70,44 @@
                                     <td th:text="${idea.studentName}">작성자</td>
                                     <td th:text="${idea.adminApprovalStatus}">상태</td>
                                     <td>
-                                        <form th:action="@{/job/idea/admin/adminApproveIdea}" method="post" style="display:inline-block;">
-                                            <input type="hidden" name="ideaId" th:value="${idea.ideaId}" />
-                                            <button type="submit" class="btn btn-success btn-sm">승인</button>
-                                        </form>
-                                        <form th:action="@{/job/idea/admin/adminRejectIdea}" method="get" style="display:inline-block; margin-left:5px;">
-                                            <input type="hidden" name="ideaId" th:value="${idea.ideaId}" />
-                                            <input type="text" name="rejectReason" placeholder="사유" class="form-control form-control-sm d-inline" style="width:150px;" />
-                                            <button type="submit" class="btn btn-danger btn-sm mt-1">반려</button>
-                                        </form>
+                                        <!-- ✅ 상태: 대기 -->
+                                        <th:block th:if="${idea.adminApprovalStatus == '대기'}">
+                                            <form th:action="@{/job/idea/admin/adminApproveIdea}" method="post" style="display:inline-block;">
+                                                <input type="hidden" name="ideaId" th:value="${idea.ideaId}" />
+                                                <button type="submit" class="btn btn-success btn-sm">승인</button>
+                                            </form>
+                                    
+                                            <form th:action="@{/job/idea/admin/adminRejectIdea}" method="get" style="display:inline-block; margin-left:5px;">
+                                                <input type="hidden" name="ideaId" th:value="${idea.ideaId}" />
+                                                <input type="text" name="rejectReason" placeholder="사유" class="form-control form-control-sm d-inline" style="width:150px;" />
+                                                <button type="submit" class="btn btn-danger btn-sm mt-1">반려</button>
+                                            </form>
+                                        </th:block>
+                                    
+                                        <!-- ✅ 상태: 승인 -->
+                                        <th:block th:if="${idea.adminApprovalStatus == '승인'}">
+                                            <span class="text-success fw-bold">✅ 승인됨</span>
+                                    
+                                            <form th:action="@{/job/idea/admin/adminRejectIdea}" method="get" style="display:inline-block; margin-left:10px;">
+                                                <input type="hidden" name="ideaId" th:value="${idea.ideaId}" />
+                                                <input type="text" name="rejectReason" placeholder="사유" class="form-control form-control-sm d-inline" style="width:150px;" />
+                                                <button type="submit" class="btn btn-danger btn-sm mt-1">반려</button>
+                                            </form>
+                                        </th:block>
+                                    
+                                        <!-- ✅ 상태: 반려 -->
+                                        <th:block th:if="${idea.adminApprovalStatus == '반려'}">
+                                            <form th:action="@{/job/idea/admin/adminApproveIdea}" method="post" style="display:inline-block;">
+                                                <input type="hidden" name="ideaId" th:value="${idea.ideaId}" />
+                                                <button type="submit" class="btn btn-success btn-sm">재승인</button>
+                                            </form>
+                                    
+                                            <form th:action="@{/job/idea/admin/adminRejectIdea}" method="get" style="display:inline-block; margin-left:5px;">
+                                                <input type="hidden" name="ideaId" th:value="${idea.ideaId}" />
+                                                <input type="text" name="rejectReason" th:value="${idea.adminRejectReason}" placeholder="사유" class="form-control form-control-sm d-inline" style="width:150px;" />
+                                                <button type="submit" class="btn btn-danger btn-sm mt-1">반려 수정</button>
+                                            </form>
+                                        </th:block>
                                     </td>
                                 </tr>
                             </tbody>
