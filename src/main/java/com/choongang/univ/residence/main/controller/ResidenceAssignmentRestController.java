@@ -30,7 +30,7 @@ public class ResidenceAssignmentRestController {
 
         return Map.of("result", Map.of(
                 "items", assignments,
-                "totalPages", Math.ceil(totalPages / (double) ResidenceAssignmentServiceImpl.PAGE_COUNT)
+                "totalPages", (int) Math.ceil(totalPages / (double) ResidenceAssignmentServiceImpl.PAGE_COUNT)
         ));
     }
 }

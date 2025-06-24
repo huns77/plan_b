@@ -18,6 +18,8 @@ public class ResidenceConvenienceDto {
     private String operatingHour;
     private String thumbnail;
     private LocalDateTime createdAt;
+
+
 }
 
 

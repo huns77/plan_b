@@ -54,6 +54,9 @@ public class BarrierfreeNoticeManagement {
         }
 
         int pageSize = 10;
+        if (page < 1) {
+            page = 1;
+        }
         int offset = (page - 1) * pageSize;
 
         // 상단 고정 게시글 가져오기
@@ -90,6 +93,9 @@ public class BarrierfreeNoticeManagement {
         int lastPage = (int) Math.ceil(totalCount / 10.0);
 
         int startPage = ((page - 1) / 5) * 5 + 1;
+        if (startPage < 1) {
+            startPage = 1;
+        }
         int endPage = startPage + 4;
         if (endPage > lastPage)
             endPage = lastPage;

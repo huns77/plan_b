@@ -47,7 +47,6 @@
                                 <th>설명</th>
                                 <th>기간</th>
                                 <th>점수</th>
-                                <th>파일</th>
                                 <th>관리</th>
                             </tr>
                             </thead>
@@ -94,8 +93,8 @@
                                     <input type="number" class="form-control" id="score" required>
                                 </div>
                                 <div class="mb-3">
-                                    <label class="form-label">파일 주소</label>
-                                    <input type="text" class="form-control" id="fileAddress">
+                                    <label class="form-label">정답</label>
+                                    <textarea class="form-control" id="answer" required></textarea>
                                 </div>
                             </div>
                             <div class="modal-footer">
@@ -124,7 +123,7 @@
                         startTime: formatDateTime(document.getElementById('startTime').value),
                         endTime: formatDateTime(document.getElementById('endTime').value),
                         score: parseInt(document.getElementById('score').value),
-                        fileAddress: document.getElementById('fileAddress').value
+                        answer: document.getElementById('answer').value
                     };
 
                     const url = id ? '/api/exRelation/lifeEduStudent/instructor/updateAssignment' : '/api/exRelation/lifeEduStudent/instructor/registerAssignment';
@@ -155,9 +154,6 @@
                         const tbody = document.getElementById('assignmentTableBody');
                         tbody.innerHTML = '';
                         res.data.forEach(a => {
-                            const fileCell = a.fileAddress
-                                ? `<a href="${a.fileAddress}" target="_blank" class="btn btn-sm btn-outline-secondary">보기</a>`
-                                : `<span style="color: gray;">-</span>`;
 
                             const truncatedDescription = truncate(a.description);
 
@@ -167,7 +163,6 @@
                                     <td title="${a.description}">${truncatedDescription}</td>
                                     <td>${formatDateTimeReadable(a.startTime)} ~ ${formatDateTimeReadable(a.endTime)}</td>
                                     <td>${a.score}</td>
-                                    <td>${fileCell}</td>
                                     <td class="p-1">
                                         <div class="d-flex gap-2">
                                             <button class="btn btn-sm btn-outline-warning flex-fill" onclick='editAssignment(${JSON.stringify(a)})'>수정</button>
@@ -189,7 +184,7 @@
                     document.getElementById('startTime').value = a.startTime?.slice(0, 16);
                     document.getElementById('endTime').value = a.endTime?.slice(0, 16);
                     document.getElementById('score').value = a.score;
-                    document.getElementById('fileAddress').value = a.fileAddress;
+                    document.getElementById('answer').value = a.answer || '';
 
                     const modal = new bootstrap.Modal(document.getElementById('assignmentModal'));
                     modal.show();
