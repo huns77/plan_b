@@ -2,7 +2,9 @@
 <html lang="kr" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-
+    <!-- 글자 -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&display=swap" rel="stylesheet">
+    
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
           integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
@@ -12,10 +14,11 @@
     <style>
         html, body {
             height: 100%;
+            font-family: 'Noto Sans KR', sans-serif;
         }
 
         .container-fluid {
-            /* min-height: 100vh; */
+            /*min-height: 100vh;*/
             display: flex;
             flex-direction: column;
         }
@@ -31,42 +34,12 @@
             color: white; */
         }
 
-        /* 아코디언 버튼에 경계선 제거 */
-        .accordion-button {
-            border: none !important;
-            box-shadow: none !important;
-            /* background-color: rgb(17, 18, 90);
-            color: white; */
-        }
-
-        /* .accordion-button.collapsed::after,
-        .accordion-button:not(.collapsed)::after {
-            filter: brightness(0) invert(1);
-            흰색 아이콘
-        } */
-
-        .accordion-item,
-        .accordion-collapse,
-        .accordion-body,
-        .accordion {
-            border: none !important;
-            box-shadow: none !important;
-            outline: none !important;
-        }
-
-        /* 아코디언 선택 시 색상빼기 */
-        .accordion-button:not(.collapsed) {
-            background-color: #ffffff !important;
-            color: inherit; /* 글자색 유지 */
-        }
-
         /* 해당 페이지 들어가면 글자 강조 */
         .active-menu {
-            color: #0d6efd !important;
+            color: #3495ac !important;
             font-weight: bold;
         }
 
-        /* a태그 */
         a {
             color: inherit;
         }
@@ -78,7 +51,7 @@
         .top-button {
             position: fixed;
             bottom: 20px;       /* 아래 여백 */
-            right: 20px;        /* 오른쪽 여백 */
+            right: calc((100vw - 1440px) / 2 + 20px);        /* 오른쪽 여백 */
             width: 48px;
             height: 48px;
             background-color: #ffffff;
@@ -97,9 +70,13 @@
             background-color: #ffffff;
         }
 
+        /* 길이조절 */
         .sideNavi{
             width: 16em;
-            height: 100vh;
+            height: calc(100vh - 60px);
+            position: sticky;
+            z-index: 0 !important; 
+            top: 10vh;
         }
 
         .content{
@@ -123,82 +100,330 @@
             padding-left: 0;
         }
 
+        #studentTopbar {
+            position: relative;
+            }
 
+        hr{
+            opacity: 1 !important;
+            color: #d4d4d4;
+        }
+
+        /* 아래로는 해당 페이지만 적용 */
+        .btn-outline-dark.custom-text {
+            color: #6c7277;
+        }
+
+        .btn-outline-dark.custom-text:hover {
+            background-color: black;
+            color: #fff !important;
+        }
+
+        .hover-card {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .hover-card:hover {
+            transform: scale(1);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.068);
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
 
     </style>
 
+    <script>
+        // 스피너
+        document.addEventListener("DOMContentLoaded", function () {
+            const spinner = document.getElementById("page-loading-spinner");
 
+            if (!spinner) return;
 
+            // 링크 클릭 시
+            document.querySelectorAll("a[href]").forEach(function (link) {
+                if (link.target === "_blank") return;
 
+                link.addEventListener("click", function (e) {
+                    const href = link.getAttribute("href");
 
+                    if (
+                        !href ||
+                        href.startsWith("#") ||
+                        href.startsWith("javascript:") ||
+                        e.ctrlKey || e.metaKey || e.button !== 0
+                    ) return;
 
+                    spinner.classList.remove("d-none");
+                });
+            });
+
+            // 폼 제출 시
+            document.querySelectorAll("form").forEach(function (form) {
+                form.addEventListener("submit", function () {
+                    spinner.classList.remove("d-none");
+                });
+            });
+        });
+
+        window.addEventListener("pageshow", function (event) {
+            // 페이지가 bfcache에서 복원될 경우에도 스피너 숨김
+            const spinner = document.getElementById("page-loading-spinner");
+            if (spinner) spinner.classList.add("d-none");
+        });
+    </script>
+    
 </head>
 <body class="min-vh-100 d-flex flex-column" id="top">
 
 <div class="container-fluid flex-grow-1 p-0">
     <!-- 상단바 -->
-    <div class="row gx-0">
-        <div class="col-12">
-            <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
-        </div>
-    </div>
+
+
+    <div th:replace="~{common/studentTopbar::studentTopbar}" id="studentTopbar"></div>
+
 
     <!-- 본문 영역 + 사이드바 -->
-    <main  class="flex-grow-1 wrapper">
-        <div class="row gx-0" style="min-height: 100%;">
+    <main class="flex-grow-1 wrapper">
+        <div class="row" style="min-height: 100%;">
             <!-- 사이드바 -->
-            <div class="col-2 p-0 d-flex flex-column sideNavi" style="overflow-y: auto;">
-                <div th:replace="~{internship/common/studentSideNavi(page='myInternshipStatus')}"></div>
+            <div class="col-auto p-0 d-flex flex-column sideNavi">
+                <div th:replace="~{internship/common/studentSideNavi2(page='applicationManagement')}"></div>
             </div>
 
             <!-- 본문 -->
-            <div class="col-10 content">
+            <div class="col content">
                 <!-- 본문 위쪽 여백 -->
                 <div class="row">
-                    <div class="col my-4"></div>
-                </div>
-                <div class="row">
-                    <!-- 본문 내용 -->
-                    <!-- 제목 -->
-                    <div class="col-1"></div>
-                    <div class="col-10">
+                    <div class="col mx-4 my-4">
+
+                        <!-- 본문 내용 -->
+                        <!-- 제목 -->
                         <div class="row">
-                            <div class="col mb-4">
-                                <span style="font-size: xx-large;">현장실습 신청</span>
-                                <hr>
+                            <div class="col mb-4 mt-auto position-relative">
+                                <span style="font-size: xx-large; font-weight: bold; color: #002c87;">
+                                    나의 신청서
+                                </span>
+                                <a href="/internship/isp/student/registerApplication" style="color: inherit; text-decoration: none;">
+                                    <button class="btn btn-sm mb-2" style="border-radius: 0; background-color: #002c87; color: white;">
+                                        <i class="bi bi-plus"></i>
+                                        신청서 작성
+                                    </button>
+                                </a>
+                                <!-- <hr> -->
                             </div>
                         </div>
 
-                        <!-- 내용 -->
+                        <!-- 내용 (row부터) -->
+                         <!-- 신청서가 없을 경우 -->
+                        <div class="row" th:if="${applicationList.isEmpty()}">
+                            <div class="col-12">
+                                <a href="/internship/isp/student/registerApplication" style="color: inherit; text-decoration: none;">
+                                    <div class="card border-0 text-center py-5 hover-card" style="background-color: #ecf5ff;">
+                                        <div class="card-body">
+                                            <i class="bi bi-folder-x" style="font-size: 2.5rem; color: #6c7277;"></i>
+                                                    <div class="fw-semibold fs-5" style="color: #3382cc;">아직 신청서가 없어요!</div>
+                                            <div class="text-muted mt-1" style="font-size: 0.95rem;">지금 바로 첫 번째 신청서를 작성해보세요 :)</div>
+                                        </div>
+                                    </div>                                    
+                                </a>
+                            </div>
+                        </div>
+
+                        <!-- 신청서가 있을 경우 -->
+                        <!-- 건수 -->
+                        <div th:unless="${applicationList.isEmpty()}">
+                            <div class="row mx-3">
+                                <div class="col">
+                                    <span style="color: #6c7277;">작성된 신청서 총 </span>
+                                    <span th:text="${applicationCount}" class="fw-bold"></span><span class="p-0" style="color: #6c7277;">건</span>
+                                </div>
+                            </div>
+                            <hr class="my-0 mx-3">
+                            <div class="row mx-3" th:unless="${applicationList.isEmpty()}">
+                                <div class="col">
+                                    <div class="row p-1" style="background-color: #f3f3f3;">
+                                        <div class="col-9 text-center" style="font-size: 0.9rem; color: #6c7277;">신청서 제목</div>
+                                        <div class="col-3 text-center" style="font-size: 0.9rem; padding-left: 5rem; color: #6c7277;">신청서 관리</div>
+                                    </div>
+                                    <hr class="mt-0">
+                                    <div class="row">
+                                        <div class="col-12 px-0" style="border-radius: 15px;" th:each="list : ${applicationList}">
+                                            <div class="row px-2 align-items-center">
+                                                <div class="col-6">
+                                                    <div class="row align-items-end">
+                                                        <div class="col-auto ps-0">
+                                                            <span style="font-size: 1.25rem; font-weight: bold;" th:text="${list.title}"></span>
+                                                            <span class="badge" style="color: white; background-color: #3495ac">
+                                                                <i class="bi bi-send-fill me-1"></i>
+                                                                <strong th:text="${applyCount[list.id]}"></strong>건 신청
+                                                            </span>
+                                                        </div>
+
+                                                        <div class="col mt-auto">
+                                                            <span class="text-muted" style="font-size: small;" th:text="${#temporals.format(list.createdAt, 'yyyy-MM-dd')}"></span>
+                                                        </div>
+
+                                                    </div>
+                                                    <div class="row">
+                                                        <div class="col">
+                                                            <a th:href="|/internship/isp/student/detailStudentApplicationInfo?studentApplicationId=${list.id}|" class="text-decoration-none small fw-semibold"
+                                                            data-bs-target="#applicationModal"
+                                                            th:attr="data-id=${list.id}"
+                                                            style="color: #002c87;">
+                                                                자세히 보기
+                                                                <i class="bi bi-chevron-right" style="font-size: 0.8rem;"></i>
+                                                            </a>
+                                                            
+                                                        </div>
+                                                    </div>
+                                                    <!-- <div class="row">
+                                                        <div class="col">
+                                                            <span><i class="bi bi-send-fill me-1"></i>해당 신청서로 </span>
+                                                            <span th:text="${applyCount[list.id]}" style="color: #0d6efd; font-weight: bold;"></span>
+                                                            <span>건 신청했어요.</span>
+                                                        </div>
+                                                    </div> -->
+
+
+                                                </div>
+                                                <!-- <div class="col-6 mt-auto pb-4 pe-4 text-end">
+                                                    <span class="text-end">작성일</span>
+                                                    <span th:text="${#temporals.format(list.createdAt, 'yyyy.MM.dd')}"></span>
+                                                </div> -->
+                                                <div class="col-auto ms-auto pe-0">
+                                                    <div class="row">
+                                                        <div class="col">
+                                                            <a th:href="|/internship/isp/student/updateApplication?id=${list.id}|" style="color: inherit; text-decoration: none;">
+                                                                <button class="btn btn-outline-dark custom-text border-0 text-secondary" style="border-radius: 0;">수정하기</button>
+                                                            </a>
+                                                        </div>
+                                                        <div class="col">
+                                                            <button class="btn btn-outline-danger border-0" style="border-radius: 0;" th:onclick="'deleteApplication(' + ${list.id} + ')'">삭제하기</button>
+                                                        </div>
+                                                    </div>
+                                                    
+                                                <!-- </div>
+                                                <div class="col-auto pe-0"> -->
+                                                    
+                                                </div>
+                                            </div>
+                                            <!-- <div class="row mt-2">
+                                                <div class="col" style="border-radius: 5px; background-color: #f1f8ff;">
+
+                                                    <div class="row">
+                                                        <div class="col-auto">
+                                                            <div class=" d-inline-block px-3 m-0" style="border-radius: 10px; font-size: 0.95rem;">
+                                                                <i class="bi bi-send-fill me-1"></i>
+                                                                해당 신청서로 
+                                                                <strong th:text="${applyCount[list.id]}"></strong>건 신청했어요.
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
+                                                </div>
+                                            </div> -->
+
+                                            <hr style="position: relative; z-index: 999; top: 0;">
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
 
                     </div>
-
-                    <!-- 오른쪽 여백 -->
-                    <div class="col-1">
-                        <a href="#top" class="top-button" style="color: inherit; text-decoration: none;">
-                            <i class="bi bi-chevron-up" style="color: #a3a3a3;"></i>
-                        </a>
-                    </div>
-                </div>
-
-                <!-- 밑공간 여백 -->
-                <div class="row">
-                    <div class="col" style="margin-bottom: 10em;"></div>
                 </div>
             </div>
         </div>
+
+        <!-- 하단 올라가기 버튼 -->
+        <div class="row">
+            <div class="col">
+                <a href="#top" class="top-button" style="color: inherit; text-decoration: none;">
+                    <i class="bi bi-chevron-up" style="color: #a3a3a3;"></i>
+                </a>
+            </div>
+        </div>
+        
         <!-- 푸터 -->
         <div class="row gx-0">
-            <div class="col-12">
+            <div class="col-12" style="z-index: 990;">
                 <div id="footer" th:replace="~{common/studentFooter::studentFooter}"></div>
             </div>
         </div>
-
     </main>
 
-
-
 </div>
+<!-- 컨테이너 끝 -->
+
+
+
+
+<!-- 신청서 정보 모달 -->
+<div class="modal fade" id="applicationModal" tabindex="-1" aria-labelledby="applicationModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable modal-lg">
+        <div class="modal-content" style="border-radius: 0">
+        <div class="modal-header" style="border-bottom: none">
+            <h5 class="modal-title" id="applicationModalLabel">학생 신청서</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
+        </div>
+        <div class="modal-body" id="applicationModalBody">
+            
+        </div>
+        <div class="modal-footer justify-content-center" style="border: none">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">닫기</button>
+        </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- Confirm Modal -->
+<div class="modal fade" id="customDeleteConfirmModal" tabindex="-1" aria-labelledby="customDeleteConfirmModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content" style="border-radius: 0">
+      <div class="modal-header" style="border-bottom: none">
+        <h5 class="modal-title" id="customDeleteConfirmModalLabel">알림</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
+      </div>
+      <div class="modal-body text-center p-0" id="customConfirmMessage">
+        <i class="bi bi-exclamation-circle text-danger" style="font-size: 3em;"></i>
+        <p class="m-0">신청서를 삭제하시겠습니까?</p>
+        <p>삭제한 신청서는 되돌릴 수 없습니다.</p>
+      </div>
+      <div class="modal-footer justify-content-center" style="border: none">
+        <button type="button" class="btn btn-secondary" id="customConfirmCancel" data-bs-dismiss="modal" style="border-radius: 0;">닫기</button>
+        <button type="button" class="btn btn-danger" id="customConfirmOk" style="border-radius: 0;">삭제</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 처리 완료 모달 (공통) -->
+<div class="modal fade" id="completeModal" tabindex="-1" aria-labelledby="completeModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius: 0">
+            <div class="modal-header" style="border-bottom: none">
+                <h5 class="modal-title" id="completeModalLabel">알림</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center p-0">
+                <i class="bi bi-check-lg" style="color: #3cb131; font-size: 3em;"></i>
+                <p>요청이 정상적으로 처리되었습니다.</p>
+            </div>
+            <div class="modal-footer justify-content-center" style="border: none">
+                <button type="button" class="btn btn-primary" data-bs-dismiss="modal" style="border-radius: 0;"
+                        onclick="window.location.href='/internship/isp/student/applicationManagement'">확인</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
 
 
 
@@ -206,5 +431,154 @@
         integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
         crossorigin="anonymous"></script>
 
+<script>
+
+function detailStudentApplication(event){
+    const button = event.currentTarget;
+    const studentApplicationId = button.getAttribute("data-id");
+
+    fetch(`/api/internship/isp/student/detailStudentApplicationInfo?studentApplicationId=${studentApplicationId}`)
+        .then(response => response.json())
+        .then(data => {
+            const result = data.result;
+
+            // 예시: 첫 번째 데이터만 사용한다고 가정
+            const info = result[0];
+
+            // 모달 내용 삽입
+            document.getElementById("applicationModalBody").innerHTML = `
+                <p><strong>신청서 제목:</strong> ${info.studentApplicationDto.title}</p>
+                <p><strong>자기소개:</strong> ${info.studentApplicationDto.selfIntro}</p>
+                <p><strong>지원동기:</strong> ${info.studentApplicationDto.reason}</p>
+                <!-- 필요한 항목 추가 -->
+            `;
+            
+            const modal = new bootstrap.Modal(document.getElementById("applicationModal"));
+            modal.show();
+        })
+        .catch(error => {
+            console.error("신청서 불러오기 오류:", error);
+            alert("신청서 정보를 불러오는 데 실패했습니다.");
+        });
+}
+
+
+document.addEventListener('DOMContentLoaded', function () {
+    const applicationModal = document.getElementById('applicationModal');
+    applicationModal.addEventListener('show.bs.modal', function (event) {
+        const button = event.relatedTarget;
+        const title = button.getAttribute('data-title');
+        const count = button.getAttribute('data-count');
+
+        applicationModal.querySelector('#modal-title').textContent = title;
+        applicationModal.querySelector('#modal-count').textContent = count;
+    });
+});
+
+    window.addEventListener('scroll', function () {
+        const button = document.querySelector('.top-button');
+
+        if (!button) return;
+
+        const scrollBottom = window.scrollY + window.innerHeight;
+        const documentHeight = document.documentElement.scrollHeight;
+        const footerHeight = 76.4; // ← 정확히 고정된 푸터 높이(px)
+
+        const distanceToBottom = documentHeight - scrollBottom;
+
+        if (distanceToBottom <= footerHeight) {
+            // 푸터가 보이면 → 버튼을 푸터 위로 올림
+            const extra = footerHeight - distanceToBottom;
+            button.style.bottom = `${20 + extra}px`;
+        } else {
+            // 푸터가 보이지 않으면 → 기본 위치 유지
+            button.style.bottom = '20px';
+        }
+    });
+
+
+    // 신청서 삭제
+    let targetApplicationId = null;
+
+    function deleteApplication(id){
+        targetApplicationId = id;
+        // 모달 띄우기
+        const modalElement = document.getElementById('customDeleteConfirmModal');
+        const modal = new bootstrap.Modal(modalElement);
+        modal.show();
+
+        // 확인 버튼 리스너 설정 (기존 리스너 제거 후 등록)
+        const okBtn = document.getElementById('customConfirmOk');
+        // 새 버튼 교체
+        const newBtn = okBtn.cloneNode(true);
+        // 기존 버튼을 새버튼으로 교체
+        okBtn.parentNode.replaceChild(newBtn, okBtn);
+
+        newBtn.addEventListener('click', () => {
+
+            newBtn.blur(); // 포커스 제거
+
+            // 모달 닫기
+            const instance = bootstrap.Modal.getInstance(modalElement);
+            instance.hide();
+
+            fetch(`/api/internship/isp/student/deleteApplication?studentApplicationId=${targetApplicationId}`, {
+                method: 'DELETE'
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.result === "success") {
+                    // 삭제 완료 모달 띄우기
+                    const completeModal = new bootstrap.Modal(document.getElementById('completeModal'));
+                    completeModal.show();
+                } else {
+                    alert("삭제에 실패했습니다.");
+                }
+            }).catch(err => {
+                console.error(err);
+                alert("서버 오류가 발생했습니다.");
+            });
+        });
+    }
+
+</script>
+
+<!-- 스피너 -->
+<div id="page-loading-spinner" class="d-none"
+     style="
+        position: fixed;
+        top: 0; left: 0;
+        width: 100vw;
+        height: 100vh;
+        background-color: rgba(0, 0, 0, 0.4);
+        z-index: 2000;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+     ">
+    <div style="
+        background: white;
+        padding: 2rem 2.5rem;
+        border-radius: 1.25rem;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+        min-width: 220px;
+        text-align: center;
+     ">
+        <!-- ✨ fancy spinner -->
+        <div style="
+            margin: 0 auto 1rem;
+            width: 48px;
+            height: 48px;
+            border: 6px solid #e0e0e0;
+            border-top: 6px solid #0d6efd;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        "></div>
+
+        <div style="font-weight: 500; font-size: 1rem; color: #333;">
+            로딩 중입니다...
+        </div>
+    </div>
+</div>
 </body>
 </html>
