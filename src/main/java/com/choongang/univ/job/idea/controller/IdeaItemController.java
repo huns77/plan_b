@@ -81,7 +81,6 @@ public class IdeaItemController {
         // 📌 카테고리 리스트 불러오기
         List<CategoryItemDto> categoryList = categoryService.categoryItems();
         model.addAttribute("categoryList", categoryList);
-
         
 
 
