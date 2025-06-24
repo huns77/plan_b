@@ -21,6 +21,9 @@ import com.choongang.univ.residence.rental.dto.residenceReturnRentalItemDto;
 import com.choongang.univ.residence.rental.service.RentalFileService;
 import com.choongang.univ.residence.rental.service.residenceRentalService;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @RestController
 @RequestMapping("api/residence/rental")
 public class residenceRentalRestController {
@@ -266,8 +269,24 @@ public class residenceRentalRestController {
     }
 
     // 수리 내용 @@@@@@@@@@@@@@@@@@@@
-    // @RequestMapping("detailRepairInfo")
-    // public residenceDamagedItemDTO detailRepairInfo(@RequestParam("itemId")int itemId){
-    //     return rentalFileService.getDetailRepairDtoByItemId
-    // }
+    @RequestMapping("detailRepairInfo")
+    public residenceDamagedItemDTO detailRepairInfo(@RequestParam("itemId")int itemId){
+        int applyId = residenceRentalService.getRecentApplyIdByItemId(itemId);
+        residenceDamagedItemDTO damagedItemDTO = residenceRentalService.getDamagedItemDtoByApplyId(applyId);
+        
+        return damagedItemDTO;
+    }
+
+    // 카테고리 중복 확인
+    @RequestMapping("existSameCategory")
+    public Map<String, Object> existSameCategory(@RequestParam("middleCategoryInput")String middleCategoryInput){
+        System.out.println(middleCategoryInput);
+        Map<String, Object> map = new HashMap<>();
+        if(residenceRentalService.existSameMiddleCate(middleCategoryInput)){
+            map.put("result", "exist");
+        }else{
+            map.put("result", "can");
+        }
+        return map;
+    }
 }
