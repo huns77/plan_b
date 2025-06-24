@@ -9,7 +9,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.choongang.univ.lifeedu.edu.dto.LeStudentDto;
+import com.choongang.univ.lifeedu.funding.dto.LeFundingCommentDto;
 import com.choongang.univ.lifeedu.funding.dto.LeFundingDto;
+import com.choongang.univ.lifeedu.funding.mapper.LeFundingCommentMapper;
 import com.choongang.univ.lifeedu.funding.mapper.LeFundingMapper;
 import com.choongang.univ.lifeedu.funding.mapper.LeFundingMyPageMapper;
 
@@ -20,6 +22,8 @@ public class LeFundingMyPageService {
     private LeFundingMyPageMapper leFundingMyPageMapper;
     @Autowired
     private LeFundingMapper leFundingMapper;
+    @Autowired
+    private LeFundingCommentMapper leFundingCommentMapper;
 
     // 🔍 학생 기본 정보 조회 (relationId 사용)
     public LeStudentDto getStudentByRelationId(int relationId) {
@@ -151,27 +155,28 @@ public class LeFundingMyPageService {
         return resultList;
     }
 
-    // 내가 작성한 펀딩 댓글
-    public List<Map<String, Object>> getMyFundingComments(int relationId) {
-        List<Map<String, Object>> resultList = new ArrayList<>();
-        List<Map<String, Object>> dataList = leFundingMyPageMapper.selectMyFundingComments(relationId);
-        for (Map<String, Object> item : dataList) {
-            Map<String, Object> map = new HashMap<>(item);
-            resultList.add(map);
-        }
-        return resultList;
-    }
+    // // 내가 작성한 펀딩 댓글
+    // public List<Map<String, Object>> getMyFundingComments(int relationId) {
+    //     List<Map<String, Object>> resultList = new ArrayList<>();
+    //     List<LeFundingCommentDto> commentList = leFundingCommentMapper.selectMyFundingComments(relationId);
+    //     for (LeFundingCommentDto comment : commentList) {
+    //         Map<String, Object> map = new HashMap<>();
+    //         map.put(null, dataList)
+            
+    //     }
+    //     return resultList;
+    // }
 
-    // 내가 작성한 Q&A (
-    public List<Map<String, Object>> getMyFundingQna(int relationId) {
-        List<Map<String, Object>> resultList = new ArrayList<>();
-        List<Map<String, Object>> dataList = leFundingMyPageMapper.selectMyFundingQna(relationId);
-        for (Map<String, Object> item : dataList) {
-            Map<String, Object> map = new HashMap<>(item);
-            resultList.add(map);
-        }
-        return resultList;
-    }
+    // // 내가 작성한 Q&A (
+    // public List<Map<String, Object>> getMyFundingQna(int relationId) {
+    //     List<Map<String, Object>> resultList = new ArrayList<>();
+    //     List<Map<String, Object>> dataList = leFundingMyPageMapper.selectMyFundingQna(relationId);
+    //     for (Map<String, Object> item : dataList) {
+    //         Map<String, Object> map = new HashMap<>(item);
+    //         resultList.add(map);
+    //     }
+    //     return resultList;
+    // }
 
     // 🔍 알림 신청한 펀딩
     // public List<Map<String, Object>> getSubscribedFundingList(int studentId) {
