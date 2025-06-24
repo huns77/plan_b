@@ -51,7 +51,7 @@ public class JobCareerCompanyController {
 
     @RequestMapping("companyLoginPage")
     public String companyLoginPage() {
-        return "job/career/company/companyLoginPage";
+        return "/portal/exRelationLoginPage";
     }
 
     @RequestMapping("companyLoginProcess")
@@ -74,7 +74,7 @@ public class JobCareerCompanyController {
     @RequestMapping("logoutProcess")
     public String logoutProcess(HttpSession session) {
         session.invalidate();
-        return "redirect:/job/career/company/companyLoginPage";
+        return "redirect:/portal/exRelationLoginPage";
     }
 
     @RequestMapping("companyMainPage")
@@ -89,7 +89,7 @@ public class JobCareerCompanyController {
     ) {
         ExRelationDto exRelationDto = (ExRelationDto) session.getAttribute("exRelationLoginInfo");
         if (exRelationDto == null) {
-            return "redirect:/job/career/company/companyLoginPage"; // 로그인 페이지로 리디렉션
+            return "redirect:/portal/exRelationLoginPage"; // 로그인 페이지로 리디렉션
         }
         // System.out.println(exRelationDto);
 
@@ -176,7 +176,7 @@ public class JobCareerCompanyController {
     ) {
         ExRelationDto exRelationDto = (ExRelationDto) session.getAttribute("exRelationLoginInfo");
         if (exRelationDto == null) {
-            return "redirect:/job/career/company/companyLoginPage"; // 로그인 페이지로 리디렉션
+            return "redirect:/portal/exRelationLoginPage"; // 로그인 페이지로 리디렉션
         }
         // 먼저 로그인한 외부 관계자의 외부 기업 정보 가져오기
         JobCareerExternalCompanyDto jobCareerExternalCompanyDto = jobCareerCompanyService.findExternalCompanyByRelationId(exRelationDto.getId());
@@ -231,6 +231,7 @@ public class JobCareerCompanyController {
     // 채용 공고 상세 조회
     @RequestMapping("recruitmentDetailPage")
     public String recruitmentDetailPage(Model model, @RequestParam("recruitmentId") int recruitmentId) {
+        // currentMenu 값 설정 (이 문자열이 사이드바에서 비교 기준)
         Map<String,Object> recruitmentDetailData = jobCareerCompanyService.findRecruitmentPostingById(recruitmentId);
         model.addAttribute("recruitmentDetailData", recruitmentDetailData);
         // System.out.println(recruitmentDetailData);
@@ -243,6 +244,9 @@ public class JobCareerCompanyController {
     // 공고 수정 페이지
     @RequestMapping("recruitmentUpdatePage")
     public String recruitmentUpdatePage(Model model, @RequestParam("recruitmentId") int recruitmentId) {
+
+        // currentMenu 값 설정 (이 문자열이 사이드바에서 비교 기준)
+        model.addAttribute("currentMenu", "recruitmentUpdatePage");
         Map<String,Object> recruitmentDetailData = jobCareerCompanyService.findRecruitmentPostingById(recruitmentId);
         model.addAttribute("recruitmentDetailData", recruitmentDetailData);
         // recruitmentDetailData 여기 들은 중분류에 해당하는 대분류의 중분류 값을 불러와야함;;;;
@@ -353,10 +357,12 @@ public class JobCareerCompanyController {
         @ModelAttribute("exRelationLoginInfo") ExRelationDto exRelationLoginInfo,
         HttpSession session
     ) {
+        // currentMenu 값 설정 (이 문자열이 사이드바에서 비교 기준)
+        model.addAttribute("currentMenu", "companyApplicationListPage");
 
         ExRelationDto exRelationDto = (ExRelationDto) session.getAttribute("exRelationLoginInfo");
         if (exRelationDto == null) {
-            return "redirect:/job/career/company/companyLoginPage"; // 로그인 페이지로 리디렉션
+            return "redirect:/portal/exRelationLoginPage"; // 로그인 페이지로 리디렉션
         }
 
         // 테이블 = 지원 번호, 지원자 성명, 공고 제목, 생년월일, 접수일자, 희망연봉, 지원직무, 열람여부, 지원상태

@@ -65,8 +65,27 @@ public class JobReserveAdminRestController {
     }
     
 // jobReserveAdminSErviceIMpl   getFilterimgRooms
-    // @GetMapping("getFilterRoomList")
-    // public Map<String,Object> 
+    @GetMapping("getFilterRoomList")
+    public Map<String,Object> getFilterRoomList(
+        @RequestParam(value="collegeId", required = false) String collegeId,
+        @RequestParam(value ="buildingId",  required = false) String buildingId,
+        @RequestParam(value = "roomId", required = false) String roomId,
+        @RequestParam(value = "status", required = false) String status        
+    ) {
+        Map<String, Object> params = new HashMap<>();
+        if (collegeId != null && !collegeId.isEmpty()) params.put("collegeId", collegeId);
+        if (buildingId != null && !buildingId.isEmpty()) params.put("buildingId", buildingId);
+        if (roomId != null && !roomId.isEmpty()) params.put("roomId", roomId);
+        if (status != null && !status.isEmpty()) params.put("status", status);
+        List<JobRoomFullDto> list = jobReserveAdminService.getFilterimgRooms(params);
+        
+        Map<String, Object> result = new HashMap<>();
+        result.put("list", list);
+        result.put("result", "success");
+
+        return result;
+
+    }
 
   
     @GetMapping("getRoomFullList")
