@@ -11,6 +11,5 @@ public class LeLectureArticleDto {
     private String type;
     private String title;
     private String content;
-    private String materialAddress;
     private LocalDateTime createdAt;
 }
