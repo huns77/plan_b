@@ -139,24 +139,36 @@ public class ResidenceStudentController {
         ResidenceRoomTypeDto room3 = roomTypeList.get(4);
         ResidenceRoomTypeDto room4 = roomTypeList.get(5);
 
+        
 
         // Room 2
         String content2 = room2.getRoomContent();
         String size2 = room2.getRoomSize();
+        String pyeong1 = String.format("%.1f", Double.parseDouble(size2) / 3.30579);
         model.addAttribute("content2", content2);
         model.addAttribute("size2", size2);
+        model.addAttribute("pyeong1", pyeong1);
+
 
         // Room 3
         String content3 = room3.getRoomContent();
         String size3 = room3.getRoomSize();
+        String pyeong2 = String.format("%.1f", Double.parseDouble(size2) / 3.30579);
+
         model.addAttribute("content3", content3);
         model.addAttribute("size3", size3);
+        model.addAttribute("pyeong2", pyeong2);
+
 
         // Room 4
         String content4 = room4.getRoomContent();
         String size4 = room4.getRoomSize();
+        String pyeong3 = String.format("%.1f", Double.parseDouble(size3) / 3.30579);
+
         model.addAttribute("content4", content4);
         model.addAttribute("size4", size4);
+        model.addAttribute("pyeong3", pyeong3);
+
         return "residence/student/residenceStudentReadRoomPage";
     }
 
