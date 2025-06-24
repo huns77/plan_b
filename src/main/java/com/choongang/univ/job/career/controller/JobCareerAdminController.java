@@ -49,8 +49,8 @@ public class JobCareerAdminController {
         @RequestParam(value = "uploadFiles", required = false) MultipartFile uploadFiles
     ) {
         // params.setAdministratorId(admin.getId());
-        // System.out.println(params);
-        System.out.println(uploadFiles);
+        System.out.println("어드민 컨트롤러 fullAddress " + params);
+        System.out.println("어드민 컨트롤러 fullAddress " + uploadFiles);
 
         try{
             if(uploadFiles != null) {
@@ -66,7 +66,8 @@ public class JobCareerAdminController {
             e.printStackTrace();
         }
 
-        String fullAddress = jobCareerAdminService.mergeAddress(basicAddress, detailAddress);;
+        String fullAddress = jobCareerAdminService.mergeAddress(basicAddress, detailAddress);
+        System.out.println("어드민 컨트롤러 fullAddress " + fullAddress);
         params.setAddress(fullAddress);
 
         // System.out.println(params);
