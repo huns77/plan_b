@@ -36,52 +36,56 @@ public class LeNoticeController {
 
     @RequestMapping("writeNoticePage")
     public String writeNoticePage() {
-        
+
         return "lifeedu/notice/admin/writeNoticePage";
     }
 
-//     @RequestMapping("writeNoticeProcess")
-//     public String writeNoticeProcess(HttpSession session, @ModelAttribute LeNoticeDto params) {
+    @RequestMapping("writeNoticeProcess")
+    public String writeNoticeProcess(HttpSession session, @ModelAttribute LeNoticeDto params) {
 
-//         AdministrationDto sessionAdministrationDto = (AdministrationDto)session.getAttribute("sessionAdministrationInfo");
-//         params.setAdminId(sessionAdministrationDto.getId());
+        AdministrationDto sessionAdministrationDto = (AdministrationDto)session.getAttribute("adminLoginInfo");
+        params.setAdminId(sessionAdministrationDto.getId());
 
-//         leNoticeService.writeNotice(params);
+        leNoticeService.writeNotice(params);
 
-//         return "redirect:/mainPage";
-//     }
+        return "redirect:/lifeEdu/admin/NoticeMainPage";
+    }
 
-//     @RequestMapping("readNoticePage")
-//     public String readNoticePage(Model model, @RequestParam("id") int id) {
+    @RequestMapping("ReadNoticePage")
+    public String ReadNoticePage(Model model, @RequestParam("id") int id) {
 
-//         leNoticeService.deleteNotice(id);
+        Map<String, Object> leNoticeData = leNoticeService.getNotice(id);
+        model.addAttribute("leNoticeData", leNoticeData);
 
-//         return "redirect:/mainPage";
-//     }
+        return "lifeedu/notice/admin/ReadNoticePage";
+    }
 
-//     @RequestMapping()
-//     public String deleteNoticeProcess(@RequestParam("id") int id) {
+    @RequestMapping("deleteNoticeProcess")
+    public String deleteNoticeProcess(@RequestParam("id") int id) {
 
-//         leNoticeService.deleteNotice(id);
+        leNoticeService.deleteNotice(id);
 
-//         return "redirect:/mainPage";
-//     }
+        return "redirect:/lifeEdu/admin/NoticeMainPage";
+    }
 
-//     @RequestMapping("updateNoticePage")
-//     public String updateNoticeById(Model model, @RequestParam("id") int id) {
+    @RequestMapping("updateNoticePage")
+    public String updateNoticeById(Model model, @RequestParam("id") int id) {
 
-//         Map<String, Object> noticeData = leNoticeService.getNotice(id);
-//         model.addAttribute("noticeData", noticeData);
+        Map<String, Object> leNoticeData = leNoticeService.getNotice(id);
+        model.addAttribute("leNoticeData", leNoticeData);
 
-//         return "/updateNoticePage";
-//     }
+        return "lifeedu/notice/admin/updateNoticePage";
+    }
 
-//     @RequestMapping("updateNoticeProcess")
-//     public String updateNoticeProcess(@ModelAttribute LeNoticeDto params) {
+    @RequestMapping("updateNoticeProcess")
+    public String updateNoticeProcess(HttpSession session, @ModelAttribute LeNoticeDto params) {
 
-//         leNoticeService.updateNotice(params);
+        AdministrationDto sessionAdministrationDto = (AdministrationDto)session.getAttribute("adminLoginInfo");
+        params.setAdminId(sessionAdministrationDto.getId());
 
-//         return "redirect:/readNoticePage?id=" + params.getAdminId(); 
-//     }
+        leNoticeService.updateNotice(params);
+
+        return "redirect:/lifeEdu/admin/ReadNoticePage?id=" + params.getId();
+    }
 
 }
