@@ -3,11 +3,10 @@ package com.choongang.univ.barrierfree.register.service;
 import java.io.File;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -32,6 +31,7 @@ import com.choongang.univ.portal.dto.SemesterDto;
 public class BarrierfreeRegisterServiceImpl {
 
     private final BarrierfreeFeedbackServiceImpl barrierfreeFeedbackServiceImpl;
+
 
     @Autowired
     private BarrierfreeRegisterSqlMapper barrierfreeRegisterSqlMapper;
@@ -278,6 +278,18 @@ public class BarrierfreeRegisterServiceImpl {
         barrierfreeRegisterSqlMapper.changeHelperStatusBySemesterId(semesterId);
     }
 
+    // 기초 정보 등록을 위한 2개 코드
+    public int countInfo() {
+        return barrierfreeRegisterSqlMapper.countType() + barrierfreeRegisterSqlMapper.countLevel();
+    }
+
+    public void insertInfo(){
+        barrierfreeRegisterSqlMapper.insertDefaultLevels();
+        barrierfreeRegisterSqlMapper.insertDefaultTypes();
+    }
+
+
+
 
 
     // 주차 등록을 위한 gpt와의 협업
@@ -320,6 +332,129 @@ public class BarrierfreeRegisterServiceImpl {
     public int getMatchingIdByStdId(int findStdId){
         return barrierfreeRegisterSqlMapper.findMatchingIdByStdId(findStdId);
     }
+
+    // 페이징용 장애학생 전체
+    public Map<String, Object> getPagedDisabilityStudents(int page, int size, String keyword) {
+        int offset = (page - 1) * size;
+        List<Map<String, Object>> list = barrierfreeRegisterSqlMapper.forDsPageMapPaging(offset, size, keyword);
+        int total = barrierfreeRegisterSqlMapper.forDsTotalCount(keyword);
+        int totalPages = (int) Math.ceil((double) total / size);
+
+        Map<String, Object> result = new HashMap<>();
+        result.put("list", list);
+        result.put("totalPages", totalPages);
+        result.put("page", page);
+        return result;
+    }
+
+
+    // 매칭리스트 - 장애학생용 페이징
+    public Map<String, Object> getPagedDsMathing(int page, int size) {
+        int offset = (page - 1) * size;
+        List<Map<String, Object>> list = barrierfreeRegisterSqlMapper.forDsMatchingPaging(size, offset);
+        int total = barrierfreeRegisterSqlMapper.forDsMatchingTotalCount();
+        int totalPages = (int) Math.ceil((double) total / size);
+
+        Map<String, Object> result = new HashMap<>();
+        result.put("list", list);
+        result.put("totalPages", totalPages);
+        result.put("currentPage", page);
+        result.put("pageSize", size);
+        result.put("totalCount", total);
+
+        return result;
+    }
+
+    // 매칭리스트 - 도우미학생용 페이징
+    public Map<String, Object> getPagedHelperMatching(int page, int size) {
+        int offset = (page - 1) * size;
+        List<Map<String, Object>> list = barrierfreeRegisterSqlMapper.forHelperMatchingPaging(size, offset);
+        int total = barrierfreeRegisterSqlMapper.forHelperMatchingTotalCount();
+        int totalPages = (int) Math.ceil((double) total / size);
+
+        Map<String, Object> result = new HashMap<>();
+        result.put("list", list);
+        result.put("totalPages", totalPages);
+        result.put("currentPage", page);
+        result.put("pageSize", size);
+        result.put("totalCount", total);
+
+        return result;
+    }
+
+    // 현재 활동중인 매칭 - 페이징
+        public Map<String, Object> getPagedNowMatching(int page, int size) {
+        int offset = (page - 1) * size;
+        List<Map<String, Object>> list = barrierfreeRegisterSqlMapper.findMatchingListPaged(size, offset);
+        int total = barrierfreeRegisterSqlMapper.countMatchingList();
+        int totalPages = (int) Math.ceil((double) total / size);
+
+        Map<String, Object> result = new HashMap<>();
+        result.put("list", list);
+        result.put("totalPages", totalPages);
+        result.put("currentPage", page);
+        result.put("pageSize", size);
+        result.put("totalCount", total);
+
+        return result;
+    }
+
+    // 매칭 취소 리스트 - 페이징
+    public Map<String, Object> getPagedMatchingCancel(int page, int size) {
+        int offset = (page - 1) * size;
+        List<Map<String, Object>> list = barrierfreeRegisterSqlMapper.findMatchingCancelListPaged(size, offset);
+        int total = barrierfreeRegisterSqlMapper.findMatchingCancelListCount();
+        int totalPages = (int) Math.ceil((double) total / size);
+
+        Map<String, Object> result = new HashMap<>();
+        result.put("list", list);
+        result.put("totalPages", totalPages);
+        result.put("currentPage", page);
+        result.put("pageSize", size);
+        result.put("totalCount", total);
+
+        return result;
+    }
+
+    // 도우미 전체 명단 - 페이징
+        public Map<String, Object> getPagedNowHelper(int page, int size) {
+        int offset = (page - 1) * size;
+        List<Map<String, Object>> list = barrierfreeRegisterSqlMapper.findNowHelperListPaged(size, offset);
+        int total = barrierfreeRegisterSqlMapper.findNowHelperListCount();
+        int totalPages = (int) Math.ceil((double) total / size);
+
+        Map<String, Object> result = new HashMap<>();
+        result.put("list", list);
+        result.put("totalPages", totalPages);
+        result.put("currentPage", page);
+        result.put("pageSize", size);
+        result.put("totalCount", total);
+
+        return result;
+    }
+
+    // 도우미 블랙 명단 - 페이징
+        public Map<String, Object> getPagedBlckList(int page, int size) {
+        int offset = (page - 1) * size;
+        List<Map<String, Object>> list = barrierfreeRegisterSqlMapper.findBlackHelperListPaged(size, offset);
+        int total = barrierfreeRegisterSqlMapper.findBlackHelperListCount();
+        int totalPages = (int) Math.ceil((double) total / size);
+
+        Map<String, Object> result = new HashMap<>();
+        result.put("list", list);
+        result.put("totalPages", totalPages);
+        result.put("currentPage", page);
+        result.put("pageSize", size);
+        result.put("totalCount", total);
+
+        return result;
+    }
+
+
+    //     public List<Map<String, Object>> findNowHelperListPaged(@Param("size") int size, @Param("offset") int offset);
+
+    // public int findNowHelperListCount();
+
 
 
 

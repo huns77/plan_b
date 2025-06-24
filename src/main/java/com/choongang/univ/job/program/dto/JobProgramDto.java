@@ -29,8 +29,10 @@ public class JobProgramDto {
     private String runLocation;
     private String isDepartmentUnlimited;
     private String isGradeUnlimited;
-    private int applicantCount;
-    private int recruitLimitCount;
+
+    private int applicantCount; // 신청 인원
+    private int recruitLimitCount; // 정원
+
     private String isHighlight;
     private int programViewCount;
     private String thumbnailPath;
@@ -46,6 +48,5 @@ public class JobProgramDto {
 
     private Integer dailyLectureId;
 
-    private List<MultipartFile> detailImageFiles; // 상세 이미지 파일 업로드용(파일 잠시 담아두는 용도)
-    private List<JobProgramDetailImageDto> detailImageList; // 상세 이미지 실제 DB 저장용
+    private boolean isScrapped; // 스크랩
 }

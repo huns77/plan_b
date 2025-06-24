@@ -1,15 +1,22 @@
 package com.choongang.univ.job.career.service;
 
+import java.io.ByteArrayInputStream;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
 import java.sql.Date;
 import java.sql.Timestamp;
+import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
 import com.choongang.univ.job.career.dto.JobCareerRecruitmentPostingDto;
@@ -17,10 +24,16 @@ import com.choongang.univ.job.career.dto.JobCareerResumeDto;
 import com.choongang.univ.job.career.mapper.JobCareerStudentMapper;
 import com.choongang.univ.portal.dto.StudentDto;
 
+import net.coobird.thumbnailator.Thumbnails;
+
 @Service
 public class JobCareerStudentServiceImpl {
     @Autowired
     private JobCareerStudentMapper jobCareerStudentMapper;
+
+    @Autowired
+    @Qualifier("fileRootPath")
+    private String fileRootPath;
 
     public void registerResume(JobCareerResumeDto jobCareerResumeDto) {
         System.out.println(jobCareerResumeDto);
@@ -118,6 +131,8 @@ public class JobCareerStudentServiceImpl {
             } else if ("N".equals(isRead)) {
                 application.put("is_read", "미열람");
             }
+            System.out.println(application.get("major_region_name"));
+
 
             // 공고 진행상태 (apply_deadline 비교)
             Object applyDeadline = application.get("apply_deadline");
@@ -154,6 +169,23 @@ public class JobCareerStudentServiceImpl {
                     }
                 }
             }
+
+            // 공고 근무 지역
+            String majorRegionName = (String) application.get("major_region_name");
+            String middleRegionName = (String) application.get("middle_region_name");
+
+            String fullRegionName = "";
+            if (majorRegionName != null && !majorRegionName.isEmpty()) {
+                fullRegionName += majorRegionName;
+            }
+            if (middleRegionName != null && !middleRegionName.isEmpty()) {
+                if (!fullRegionName.isEmpty()) {
+                    fullRegionName += " "; // 이미 광역 지역명이 있으면 공백 추가
+                }
+                fullRegionName += middleRegionName;
+            }
+            application.put("full_region_name", fullRegionName);
+
 
             // 서류합격여부 (is_resume_pass)
             String applyResult = (String) application.get("apply_result");
@@ -208,7 +240,39 @@ public class JobCareerStudentServiceImpl {
                 // 직무 대분류 > 중분류 조합
                 String major = (String) map.get("major_cate_name");
                 String middle = (String) map.get("middle_cate_name");
-                map.put("job_category_full_name", major +  " > " + middle );
+                map.put("job_category_full_name", major +  "  >  " + middle );
+
+                // 근무 지역
+                String majorRegionName = (String) map.get("major_region_name");
+                String middleRegionName = (String) map.get("middle_region_name");
+                String fullRegionName = "";
+                if (majorRegionName != null && !majorRegionName.isEmpty()) {
+                    fullRegionName += majorRegionName;
+                }
+                if (middleRegionName != null && !middleRegionName.isEmpty()) {
+                    if (!fullRegionName.isEmpty()) {
+                        fullRegionName += " "; // 이미 광역 지역명이 있으면 공백 추가
+                    }
+                    fullRegionName += middleRegionName;
+                }
+                map.put("full_region_name", fullRegionName);
+
+                // 급여 조건
+                String salaryType = (String) map.get("salary_type");
+                Object salaryObj = map.get("salary"); // int형일 수도 있고 null일 수도 있어서 Object로 받음
+
+                String salaryDisplay;
+
+                if ("연봉".equals(salaryType) || "월급".equals(salaryType)) {
+                    salaryDisplay = salaryType + " " + salaryObj;
+                } else {
+                    // 예: "회사 내규에 따름", "면접 후 결정"
+                    salaryDisplay = salaryType;
+                }
+
+                // 새로운 키로 저장
+                map.put("salary_display", salaryDisplay);
+
             }
         }
         // System.out.println(list);
@@ -274,9 +338,105 @@ public class JobCareerStudentServiceImpl {
     public List<Map<String,Object>> findApplyPassDataByStudentId(int studentId) {
         return jobCareerStudentMapper.findApplyPassDataByStudentId(studentId);
     }
+
     public void updateApplication(int applicationId) {
         jobCareerStudentMapper.updateApplication(applicationId);
     }
+
+    // 주소 결합 메서드
+    public String mergeAddress(String basic, String detail) {
+        if (detail == null || detail.trim().isEmpty()) {
+            return basic;
+        }
+        return basic + "detailAddrIdentifier" + detail;
+    }
+
+
+    public void deleteResume(int companyId) {
+        jobCareerStudentMapper.deleteResume(companyId);
+    }
+
+
+    public Map<String,Object> saveFile(byte[] buffer, String originalFileName) {
+        String uploadRootPath = "c:/uploadFiles/";
+
+        String uuid = UUID.randomUUID().toString();
+        long currentTime = System.currentTimeMillis();
+
+        String filename = uuid + "_" + currentTime;
+
+        String ext = originalFileName.substring(originalFileName.lastIndexOf("."));
+        filename += ext;
+
+        SimpleDateFormat simpleDateFormat = new SimpleDateFormat("yyyy/MM/dd/");
+        String todayPath = simpleDateFormat.format(new java.util.Date());
+
+        File fileTodayPath = new File(uploadRootPath + todayPath);
+
+        if(!fileTodayPath.exists()) {
+            fileTodayPath.mkdirs();
+        }
+
+        // 저장하는 코드
+        File saveFile = new File(uploadRootPath + todayPath + filename);
+
+        try (FileOutputStream fos = new FileOutputStream(saveFile)) {
+            fos.write(buffer);
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+
+
+        Map<String, Object> resultMap = new HashMap<>();
+        resultMap.put("originalFilename", originalFileName);
+        resultMap.put("location", todayPath + filename);
+
+        return resultMap;
+
+    }
+
+    // 증명사진 저장
+    public Map<String,Object> saveImage(byte[] buffer, String originalImagename) {
+        String uploadRootPath = "c:/uploadFiles/";
+
+        String uuid = UUID.randomUUID().toString();
+        long currentTime = System.currentTimeMillis();
+
+        String filename = uuid + "_" + currentTime;
+
+        String ext = originalImagename.substring(originalImagename.lastIndexOf("."));
+        filename += ext;
+
+        SimpleDateFormat simpleDateFormat = new SimpleDateFormat("yyyy/MM/dd/");
+        String todayPath = simpleDateFormat.format(new java.util.Date());
+
+        File fileTodayPath = new File(uploadRootPath + todayPath);
+
+        if(!fileTodayPath.exists()) {
+            fileTodayPath.mkdirs();
+        }
+
+        ByteArrayInputStream inputStream = new ByteArrayInputStream(buffer);
+        try {
+            // System.out.println(originalFileName);
+            Thumbnails.of(inputStream)
+                .scale(1.0)
+                .toFile(uploadRootPath + todayPath + filename);
+        } catch(Exception e) {
+            e.printStackTrace();
+        }
+
+        Map<String, Object> resultMap = new HashMap<>();
+        resultMap.put("originalImagename", originalImagename);
+        resultMap.put("imageLink", todayPath + filename);
+
+
+        return resultMap;
+
+
+    }
+
+
 
 
 

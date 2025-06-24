@@ -11,6 +11,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
@@ -24,7 +25,9 @@ import com.choongang.univ.lifeedu.edu.service.LeEduInstructorServiceImpl;
 import com.choongang.univ.portal.dto.ExRelationDto;
 
 import jakarta.servlet.http.HttpSession;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 @Controller
 @RequestMapping("exRelation/lifeEduStudent/instructor")
 public class EduInstructorController {
@@ -46,6 +49,14 @@ public class EduInstructorController {
         model.addAttribute("studentCount", leEduInstructorServiceImpl.getStudentCountBySectionId(sectionId));
     }
 
+    @ModelAttribute
+    public void addAdminInfoToModel(Model model, HttpSession session) {
+        LeLecturerDto lecturer = (LeLecturerDto)session.getAttribute("leLecturerLoginInfo");
+        if (lecturer != null) {
+            model.addAttribute("lecturerName", lecturer.getName());
+        }
+    }
+
     @RequestMapping("myLecturePage")
     public String myLecturePage(HttpSession session, Model model) {
         ExRelationDto exRelationDto = (ExRelationDto)session.getAttribute("exRelationLoginInfo");
@@ -53,6 +64,10 @@ public class EduInstructorController {
             return "redirect:/portal/exRelationLoginPage";
         }
         LeLecturerDto leLecturerDto = leEduInstructorServiceImpl.getLecturerByExRelationId(exRelationDto.getId());
+        if (leLecturerDto == null) {
+            log.warn("세션에 로그인된 강사 정보가 없습니다.");
+            return "redirect:/portal/exRelationLoginPage";
+        }
         model.addAttribute("lecturerId", leLecturerDto.getId());
         return "lifeedu/edu/instructor/myLecturePage";
     }
@@ -67,13 +82,13 @@ public class EduInstructorController {
 
     private DayOfWeek convertToDayOfWeek(String dayKor) {
         return switch (dayKor) {
-            case "월" -> DayOfWeek.MONDAY;
-            case "화" -> DayOfWeek.TUESDAY;
-            case "수" -> DayOfWeek.WEDNESDAY;
-            case "목" -> DayOfWeek.THURSDAY;
-            case "금" -> DayOfWeek.FRIDAY;
-            case "토" -> DayOfWeek.SATURDAY;
-            case "일" -> DayOfWeek.SUNDAY;
+            case "MON" -> DayOfWeek.MONDAY;
+            case "TUE" -> DayOfWeek.TUESDAY;
+            case "WED" -> DayOfWeek.WEDNESDAY;
+            case "THU" -> DayOfWeek.THURSDAY;
+            case "FRI" -> DayOfWeek.FRIDAY;
+            case "SAT" -> DayOfWeek.SATURDAY;
+            case "SUN" -> DayOfWeek.SUNDAY;
             default -> DayOfWeek.MONDAY;
         };
     }
@@ -160,5 +175,11 @@ public class EduInstructorController {
         LeLecturerDto leLecturerDto = leEduInstructorServiceImpl.getLecturerByExRelationId(exRelationDto.getId());
         model.addAttribute("lecturerId", leLecturerDto.getId());
         return "lifeedu/edu/instructor/oldLecturePage";
+    }
+
+    @GetMapping("/logout")
+    public String logout(HttpSession session) {
+        session.invalidate();
+        return "redirect:/portal/exRelationLoginPage";
     }
 }

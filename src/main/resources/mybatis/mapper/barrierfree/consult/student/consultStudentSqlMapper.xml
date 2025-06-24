@@ -39,6 +39,23 @@
         INSERT INTO bf_counselor_review (reservation_id, counselor_rating, content)
         VALUES (#{reservationId}, #{counselorRating}, #{content})
     </insert>
+    <!-- 리뷰 확인용 -->
+    <select id="existsByReservationId" parameterType="int" resultType="boolean">
+        SELECT EXISTS (
+            SELECT 1
+            FROM bf_counselor_review
+            WHERE reservation_id = #{reservationId}
+        )
+    </select>
+
+    <select id="findReservedScheduleIds" resultType="int">
+        SELECT s.id
+        FROM bf_schedule s
+        JOIN bf_reservation r ON s.id = r.schedule_id
+        WHERE s.counselor_id = #{counselorId}
+        AND s.date = #{date}
+    </select>
+
 </mapper>
 
 

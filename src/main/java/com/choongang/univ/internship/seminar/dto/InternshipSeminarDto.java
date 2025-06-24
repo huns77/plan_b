@@ -36,4 +36,6 @@ public class InternshipSeminarDto {
     private String categoryName;
     // 신청 수
     private Integer applicationCount;
+    // delete상태
+    private String deleteStatus;
 }

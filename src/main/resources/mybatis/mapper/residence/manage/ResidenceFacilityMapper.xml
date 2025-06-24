@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.choongang.univ.residence.main.mapper.ResidenceFacilityMapper">
+    <insert id="createBuilding">
+        <selectKey keyProperty="id" resultType="int" order="AFTER">
+            select max(id) from residence_building
+        </selectKey>
+        insert into residence_building (administrator_id, name, address, ground_floors, basement_floors)
+        values (#{administratorId}, #{name}, #{address}, #{groundFloors}, #{basementFloors})
+    </insert>
+
+    <insert id="createBuildingImage">
+        insert into residence_building_image (building_id, image_loc)
+        values (#{buildingId}, #{imageLoc})
+    </insert>
+
+    <select id="countBuildings">
+        select count(*)
+        from residence_building
+    </select>
+
+    <resultMap id="buildingWithImagesResultMap" type="com.choongang.univ.residence.main.dto.ResidenceBuildingDto">
+        <id property="id" column="id"/>
+        <result property="administratorId" column="administrator_id"/>
+        <result property="name" column="name"/>
+        <result property="address" column="address"/>
+        <result property="groundFloors" column="ground_floors"/>
+        <result property="basementFloors" column="basement_floors"/>
+        <result property="createdAt" column="created_at"/>
+
+        <collection property="images" ofType="com.choongang.univ.residence.main.dto.ResidenceBuildingImageDto"
+                    select="findBuildingImagesByBuildingId" column="id"/>
+    </resultMap>
+
+    <select id="findBuildingImagesByBuildingId">
+        select *
+        from residence_building_image
+        where building_id = #{id}
+    </select>
+
+    <select id="findAllBuilding" resultMap="buildingWithImagesResultMap">
+        select *
+        from residence_building
+        limit #{index}, #{limit}
+    </select>
+
+    <insert id="createRoom">
+        insert into residence_room (building_id, number, floors)
+        values (#{buildingId}, #{number}, #{floors})
+    </insert>
+
+    <update id="updateRoomType">
+        update residence_room
+        set room_type_id = #{roomTypeId}
+        where id = #{id}
+    </update>
+
+    <select id="findAllRoomByBuildingId">
+        select rr.*, rrt.gender, rrt.capacity
+        from residence_room rr
+             inner join residence_room_type rrt on rr.room_type_id = rrt.id
+        where building_id = #{buildingId}
+    </select>
+
+    <select id="findAllRoomType">
+        select *
+        from residence_room_type
+        where capacity != 0
+        <if test="gender != null and gender != ''">
+            and gender = #{gender}
+        </if>
+    </select>
+
+    <insert id="createSpace">
+        <selectKey keyProperty="id" resultType="int" order="AFTER">
+            select max(id) from residence_space
+        </selectKey>
+        insert into residence_space (name, location, content)
+        values (#{name}, #{location}, #{content})
+    </insert>
+
+    <select id="findAllSpaces">
+        select *
+        from residence_space
+    </select>
+</mapper>

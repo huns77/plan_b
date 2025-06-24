@@ -37,36 +37,30 @@ public class GroupController {
     private RecruitCommentServiceImpl recruitCommentServiceImpl;
  
 
-    //단체실습 모집글 페이지
     @RequestMapping("recruitArticlePage")
-    public String createRecruitArticle(Model model) {
-        List<Map<String,Object>> recruitArticleList = groupService.getRecruitArticleList();
-        int totalArticleCount = recruitArticleList.size();
+    public String recruitArticlePage(
+    @RequestParam(name = "page", defaultValue = "1") int page,
+    @RequestParam(name = "pageSize", defaultValue = "10") int pageSize,   
+        Model model
+    ) {
+
+        if (page < 1) page = 1;
+        if (pageSize < 1) pageSize = 10;        
+
+        int totalArticleCount = groupService.getTotalCount();    // 전체 글 수
+        int totalPage = (int) Math.ceil((double)totalArticleCount / pageSize);
+        int offset = (page - 1) * pageSize;
+        if (offset < 0) offset = 0;        
+
+        List<Map<String,Object>> recruitArticleList = groupService.getRecruitArticleListPaging(offset, pageSize);
+
         model.addAttribute("recruitArticleList", recruitArticleList);
         model.addAttribute("totalArticleCount", totalArticleCount);
-        return "internship/group/recruit/recruitArticlePage";
-    }
-    
-    //모집글 작성 페이지
-    @RequestMapping("writeRecruitArticlePage")
-    public String writeRecruitArticlePage(Model model) {
-        List<PracticeCategoryDto> practiceCategoryList = practiceCategoryService.getAllCategory();
-        model.addAttribute("practiceCategoryList", practiceCategoryList);
-        return "internship/group/recruit/writeRecruitArticlePage";
-    }
+        model.addAttribute("currentPage", page);
+        model.addAttribute("totalPage", totalPage);
+        model.addAttribute("pageSize", pageSize);
 
-    // 모집글 등록중...
-    @RequestMapping("writeRecruitArticleProcess")
-    public String writeRecruitArticleProcess(HttpSession session, @ModelAttribute GroupDto params) {
-        StudentDto sessionStudentDto = (StudentDto)session.getAttribute("studentLoginInfo");
-        if(sessionStudentDto == null) {
-            return "redirect:/portal/studentLoginPage";
-        }
-        params.setCreatedAt(LocalDateTime.now());
-        params.setStudentId(sessionStudentDto.getId());
-        groupService.writeRecruitArticle(params);
-        
-        return "redirect:/internship/group/recruit/recruitArticlePage";
+        return "internship/group/recruit/recruitArticlePage";
     }
 
     //모집글 열람 페이지
@@ -146,7 +140,29 @@ public class GroupController {
         model.addAttribute("recruitArticleData", recruitArticleData);
         model.addAttribute("commentList", commentList);
         return "internship/group/recruit/readRecruitArticlePage";
+    }    
+    
+    //모집글 작성 페이지
+    @RequestMapping("writeRecruitArticlePage")
+    public String writeRecruitArticlePage(Model model) {
+        List<PracticeCategoryDto> practiceCategoryList = practiceCategoryService.getAllCategory();
+        model.addAttribute("practiceCategoryList", practiceCategoryList);
+        return "internship/group/recruit/writeRecruitArticlePage";
     }
+
+    // 모집글 등록중...
+    @RequestMapping("writeRecruitArticleProcess")
+    public String writeRecruitArticleProcess(HttpSession session, @ModelAttribute GroupDto params) {
+        StudentDto sessionStudentDto = (StudentDto)session.getAttribute("studentLoginInfo");
+        if(sessionStudentDto == null) {
+            return "redirect:/portal/studentLoginPage?redirectUrl=/internship/isp/student/internshipApplication";
+        }
+        params.setCreatedAt(LocalDateTime.now());
+        params.setStudentId(sessionStudentDto.getId());
+        groupService.writeRecruitArticle(params);
+        
+        return "redirect:/internship/group/recruit/recruitArticlePage";
+    }                                                                                                                                                                                                                                                                                                               
 
     //모집글 삭제하자
     @PostMapping("deleteRecruitArticleProcess")

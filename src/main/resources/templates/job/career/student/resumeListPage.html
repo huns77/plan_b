@@ -7,19 +7,16 @@
             integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link href="https://cdn.jsdelivr.net/npm/spoqa-han-sans@2.1.2/css/SpoqaHanSansNeo.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&display=swap" rel="stylesheet">
     <link rel="stylesheet" th:href="@{/job/public/css/job.css}" />
+    <link rel="stylesheet" th:href="@{/job/career/css/jobCareer.css}" />
 
-    <title>취창업센터</title>
+    <title>취업창업센터 이력서 목록</title>
 
     <style>
-        /* 다른 센터랑 위화감 들어서 폰트 부분은 일단 주석 처리 */
-        /* body {
-            font-family: 'Spoqa Han Sans Neo', 'sans-serif';
-        } */
-
-
         body {
             overflow-x: hidden;
+            font-family: 'Noto Sans KR', sans-serif;
         }
 
         .bg-my-gray {
@@ -51,6 +48,9 @@
             border-radius: 0.5rem;
         }
 
+        .page-category-gray {
+            color: #959595;
+        }
 
         .fade-in {
             animation: fadeIn 1s ease-in;
@@ -84,7 +84,64 @@
             border-color: #dee2e6 !important;
         }
 
+        .custom-quote {
+            position: relative;
+            font-style: italic;
+            text-align: center;
+            font-size: 1.5rem;
+            margin: 3rem 0;
+            padding-bottom: 2.5rem;
+        }
+
+        .custom-quote::before,
+        .custom-quote::after {
+            font-family: Arial, sans-serif;
+            font-size: 2rem;
+            color: #ccc;
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .custom-quote::before {
+            content: "“";
+            top: -1.5rem;
+        }
+
+        .custom-quote::after {
+            content: "”";
+            bottom: 0;
+        }
+
     </style>
+
+    <script>
+        function goBack() {
+            window.history.back();
+        }
+
+        function openDeleteResumeCheckModal(resumeId) {
+            // resumeDeleteOkBtn 버튼에 온클릭 함수 걸고 모달 띄우기
+            const resumeDeleteOkBtn = document.querySelector(".resumeDeleteOkBtn");
+            resumeDeleteOkBtn.setAttribute("onclick", `deleteResume(${resumeId})`);
+            bootstrap.Modal.getOrCreateInstance(document.querySelector("#resumeDeleteCheckModal")).show();
+        }
+
+
+        function deleteResume(resumeId) {
+            resumeDeleteOkBtn.setAttribute("onclick", `deleteResume(${resumeId})`);
+            bootstrap.Modal.getOrCreateInstance(document.querySelector("#completeResumeDeleteModal")).show();
+        }
+
+        function moveUpdatePage(resumeId) {
+            location.href = "/job/career/student/resumeUpdatePage?resumeId=" + resumeId;
+        }
+
+        function reloadPage() {
+            location.reload();
+        }
+
+    </script>
 </head>
 <body>
     <!-- 이거는 학생 액터쪽 기본 코드 -->
@@ -97,29 +154,42 @@
         <div class="row mx-auto" style="width: 1440px;">
             <div th:replace="~{job/common/jobStudentSideBar::jobStudentSideBar}"></div>
         <!-- </div> -->
+            <div class="col ms-1 mt-3">
 
-            <div class="col">
+                <div class="row mx-auto mb-2">
+                    <div class="col">
+                        <span class="font-0-8 page-category-gray d-flex align-items-center gap-2">
+                            <span>구직관리</span>
+                            <span>&gt;</span>
+                            <i class="bi bi-file-earmark-text"></i><span>이력서 관리</span>
+                        </span>
+                    </div>
+                </div>
 
                 <!-- 이력서 관리 페이지 -->
                 <div class="row mx-auto mb-4">
                     <div class="col">
                         <span class="font-2 fw-bold">이력서 관리</span>
                     </div>
-                    <div class="col p-3 pb-0 px-0 text-end" th:unless="${jobCareerResumeDtoList.size() == 0}">
-                        <a href="/job/career/student/resumeRegiserPage" class="btn btn-primary rounded-0">등록</a>
-                    </div>
                 </div>
 
                 <!-- 이력서 목록 -->
                 <div class="row mx-auto">
                     <div class="col">
-
+                        <div class="row">
+                            <div class="col pb-3 text-start">
+                                <a class="btn rounded-0 back-page-btn" onclick="goBack()">이전</a>
+                            </div>
+                            <div class="col pb-3 text-end" th:unless="${jobCareerResumeDtoList.size() == 0}">
+                                <a href="/job/career/student/resumeRegiserPage" class="btn btn-primary rounded-0">등록</a>
+                            </div>
+                        </div>
 
                         <!-- 이력서 쓴 게 없을 때 -->
                         <div class="row mb-3">
                             <!-- <div class="col-2"></div> -->
                             <div class="col">
-                                <div class="row border fade-in" th:if="${jobCareerResumeDtoList.size() == 0}" style="border-top: 2px solid black !important;">
+                                <div class="row border" th:if="${jobCareerResumeDtoList.size() == 0}" style="border-top: 2px solid black !important;">
                                     <div class="col p-5">
                                         <div class="row mb-2 align-items-center">
                                             <div class="col text-center">
@@ -183,7 +253,7 @@
                                                 <!-- 테이블 내용(반복) -->
                                                 <div class="row border-bottom border-start border-end resumeListRow" th:each="jobCareerResumeDto, iterStat : ${jobCareerResumeDtoList}">
                                                     <div class="col-6 border-end p-2 d-flex flex-column justify-content-center">
-                                                        <span th:text="${jobCareerResumeDto.title}"></span>
+                                                        <span th:text="${jobCareerResumeDto.title}" th:onclick="'moveUpdatePage(' + ${jobCareerResumeDto.id} + ')'"></span>
                                                     </div>
                                                     <div class="col border-end py-2 text-center d-flex flex-column justify-content-center">
                                                         <!-- 포맷팅된 등록일 표시 -->
@@ -195,23 +265,21 @@
                                                     </div>
                                                     <div class="col-2 py-2 align-content-center d-flex flex-column justify-content-center">
                                                         <div class="row">
-                                                            <div class="col pe-0 text-end" th:if="${applyCountList[iterStat.index].applyCount == 0}">
-                                                                <!-- <span th:text="${applyCountList[iterStat.index].applyCount}"></span> -->
-                                                                <a th:href="|/job/career/student/resumeUpdatePage?resumeId=${jobCareerResumeDto.id}|"
-                                                                   class="btn btnborder rounded-0 font-0-8 fw-bold gray-btn-border">수정</a>
-                                                                <!-- 아래 코드 혹시 몰라서 일단 냅둠 -->
-                                                                <!-- <a th:if="${applyCountList[iterStat.index].applyCount == 0}"
-                                                                   th:href="|/job/career/student/resumeUpdatePage?resumeId=${jobCareerResumeDto.id}|"
-                                                                   class="btn btnborder rounded-0 font-0-8 fw-bold gray-btn-border">수정</a> -->
-                                                            </div>
-                                                            <div class="col text-center" th:unless="${applyCountList[iterStat.index].applyCount == 0}">
+                                                            <div class="col pe-0 text-end">
                                                                 <a th:href="|/job/career/student/resumeUpdatePage?resumeId=${jobCareerResumeDto.id}|"
                                                                    class="btn btnborder rounded-0 font-0-8 fw-bold gray-btn-border">수정</a>
                                                             </div>
                                                             <div class="col ps-2" th:if="${applyCountList[iterStat.index].applyCount == 0}">
                                                                 <a th:if="${applyCountList[iterStat.index].applyCount == 0}"
-                                                                    href="#"
+                                                                    th:href="|/job/career/student/resumeDeleteProcess?resumeId=${jobCareerResumeDto.id}|"
+                                                                    th:onclick="'openDeleteResumeCheckModal(' + ${jobCareerResumeDto.id} + ')'"
                                                                     class="btn btnborder text-danger rounded-0 font-0-8 fw-bold gray-btn-border">삭제</a>
+                                                            </div>
+                                                            <div class="col ps-2" th:unless="${applyCountList[iterStat.index].applyCount == 0}">
+                                                                <a th:unless="${applyCountList[iterStat.index].applyCount == 0}"
+                                                                    href="#"
+                                                                    class="btn btnborder text-danger rounded-0 font-0-8 fw-bold gray-btn-border"
+                                                                    style="visibility: hidden;">삭제</a>
                                                             </div>
 
                                                         </div>
@@ -229,8 +297,18 @@
                                     </div>
                                 </div>
 
+                                <!-- <div class="row mt-3">
+                                    <div class="col rounded">
+                                        <blockquote class="custom-quote">
+                                            <span>좋은 이력서는 경력의 나열이 아니라, 내가 왜 이 직무에 적합한 사람인지 설득하는 글입니다.</span>
+                                        </blockquote>
+                                    </div>
+                                </div> -->
 
-                                <div class="row mt-4 mx-auto">
+
+
+
+                                <div class="row mt-3 mx-auto">
                                     <div class="col  rounded tip-box">
 
                                         <!-- 이력서 작성 팁 -->
@@ -260,7 +338,7 @@
                                         </div>
 
                                         <!-- 면접관 시선을 끄는 팁 -->
-                                        <div class="row mx-auto">
+                                        <div class="row">
                                             <div class="col">
                                                 <div class="row mt-3">
                                                     <div class="col " style="background-color: #fafafa;">
@@ -335,6 +413,83 @@
         <!-- Footer -->
         <div th:replace="~{common/studentFooter::studentFooter}"></div>
     </div>
+
+    <!-- 모달 -->
+    <!-- 이력서 삭제 버튼 눌렀을 때 모달 -->
+    <div class="modal fade" id="resumeDeleteCheckModal" tabindex="-1" aria-labelledby="staticBackdropLabel" data-bs-keyboard="false" aria-hidden="true" data-bs-backdrop="static">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-3 shadow-lg">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fs-5 text-center w-100 fw-bold fw-bold" id="staticBackdropLabel">이력서 삭제 확인</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body text-center py-5 pb-2">
+                    <div class="row mb-3">
+                        <div class="col">
+                            <i class="bi bi-exclamation-circle text-warning" style="font-size: 4rem;"></i>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col">
+                            <div class="row">
+                                <div class="col">
+                                    <i class="bi bi-exclamation-circle text-warning" style="font-size: 4rem;"></i>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col">
+                                    <span>정말로 '</span>
+                                    <span class="resumeDeleteCheckTitleSpan"></span>
+                                    <span class="">
+                                        ' 이력서를 삭제하시겠습니까? 확인 버튼을 누르시면 해당 이력서의 정보가 모두 삭제되며 이후 해당 이력서로 이력서 지원 및 열람이 불가능해집니다.
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer justify-content-center border-0 pt-0 pb-4">
+                    <button type="button" class="btn btn-primary rounded-0 px-4 py-2 fw-bold resumeDeleteOkBtn">
+                        확인
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary rounded-0 px-4 py-2 fw-bold" data-bs-dismiss="modal">
+                        취소
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 서류 합격 처리 완료 모달 -->
+    <div class="modal fade" id="completeResumeDeleteModal" tabindex="-1" aria-labelledby="staticBackdropLabel2" data-bs-keyboard="false" aria-hidden="true" data-bs-backdrop="static">
+        <div class="modal-dialog modal-dialog-centered letter-spacing-0-8">
+            <div class="modal-content rounded-0">
+            <div class="modal-header d-none"></div>
+
+            <div class="modal-body border-0 py-5 px-4 text-center">
+
+                <!-- 아이콘 -->
+                <div class="mb-3">
+                    <i class="bi centerModalBodyCheckIcon bi-check-circle text-success font-4-5"></i>
+                </div>
+
+                <!-- 메시지 본문 -->
+                <div class="mb-2 row">
+                    <div class="col">
+                        <span class="fw-semibold mb-3 font-1-5 mb-3">이력서 삭제 완료</span>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <p class="mb-1"><span class="fw-bold"></span>상기 공고에 대한 <span class="fw-bold"></span> 지원자의 서류 합격 처리가 완료되었습니다.</p>
+                </div>
+
+                <!-- 닫기 버튼 -->
+                <button type="button" class="btn btn-secondary mt-2 px-3 rounded-0" data-bs-dismiss="modal" onclick="reloadPage()">닫기</button>
+            </div>
+        </div>
+    </div>
+
+
 
 
 

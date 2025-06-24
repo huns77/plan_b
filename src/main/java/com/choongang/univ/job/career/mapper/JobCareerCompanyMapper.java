@@ -13,6 +13,8 @@ import com.choongang.univ.job.career.dto.JobCareerMajorWorkCategoryDto;
 import com.choongang.univ.job.career.dto.JobCareerMiddleWorkCategoryDto;
 import com.choongang.univ.job.career.dto.JobCareerRecruitmentPostingDto;
 import com.choongang.univ.job.career.dto.JobCareerRecruitmentWorkCategoryDto;
+import com.choongang.univ.job.career.dto.JobCareerRegionMajorCategoryDto;
+import com.choongang.univ.job.career.dto.JobCareerRegionMiddleCategoryDto;
 import com.choongang.univ.portal.dto.ExRelationDto;
 
 @Mapper
@@ -21,6 +23,8 @@ public interface JobCareerCompanyMapper {
     public ExRelationDto findCompanyByAccountNameAndPassword(@Param("accountName") String accountName, @Param("password") String password);
     public List<JobCareerMajorWorkCategoryDto> findAllJobCareerMajorWorkCategory();
     public List<JobCareerMiddleWorkCategoryDto> findJobCareerMiddleWorkCategoryByMajorCategoryId(int majorCategoryId);
+    public List<JobCareerRegionMajorCategoryDto> findAllJobCareerRegionMajorCategory();
+    public List<JobCareerRegionMiddleCategoryDto> findRegionMiddleCategoryByMajorCategoryId(int regionMajorCategoryId);
     public List<JobCareerEmploymentTypeDto> findAllEmploymentType();
     public JobCareerRecruitmentWorkCategoryDto findRecruitmentWorkCategory(int recruitmentId);
     public JobCareerMiddleWorkCategoryDto findWorkMiddleCategoryById(int middleCategoryId);
@@ -36,12 +40,19 @@ public interface JobCareerCompanyMapper {
 
     public JobCareerExternalCompanyDto findExternalCompanyByRelationId(int relationId);
     // 특정회사 마감 안 된 공고 전체
-
-    public List<Map<String,Object>> findAllExternalRecruitmentPostingByCompanyId(int companyId);
+    // public List<Map<String,Object>> findAllExternalRecruitmentPostingByCompanyId(int companyId);
+    public List<Map<String,Object>> findAllExternalRecruitmentPostingByCompanyId(
+        @Param("externalCompanyId") int companyId, @Param("searchOption") String searchOption, @Param("searchWord") String searchWord);
     // 특정 공고 상세 조회
     public Map<String,Object> findRecruitmentPostingById(int recruitmentId);
     // 특정 공고에 지원한 사람 수 찾기
     public int findApplicationCountByRecruitmentId(int recruitmentId);
+    // 특정 공고 파일 원본 이름 찾기
+    public String findImageNameByRecruitmentId(int recruitmentId);
+    // 근무지역 중분류 하나만
+    public JobCareerRegionMiddleCategoryDto findWorkMiddleRegionCategoryById(int middleCategoryId);
+    // 근무지역 대분류
+    public JobCareerRegionMajorCategoryDto findWorkMajorRegionCategoryById(int majorCategoryId);
 
     public void deleteRecruitmentById(int recruitmentId);
     // 공고가 선택한 카테고리도 지우기
@@ -63,6 +74,9 @@ public interface JobCareerCompanyMapper {
     public void updateApplyIsReadById(int applicationId);
     // 지원결과 서류합격으로 변경
     public void updateApplyResulttNotPassById(int applicationId);
+    // 회사 주소 받아오기(페이지 자체 만들기 전에 지도 먼저 만들어서 따로 만드는 거)
+    public String findCompanyAddress(int companyId);
+    public String findCompanyAddressByRelationId(int companyId);
 
 
 }

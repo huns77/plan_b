@@ -2,7 +2,11 @@
 <html lang="kr" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-
+    <!-- 글자 -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&display=swap" rel="stylesheet">
+    <!-- 글자 -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&display=swap" rel="stylesheet">
+    <script src="//t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
           integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
@@ -12,6 +16,7 @@
     <style>
         html, body {
             height: 100%;
+            font-family: 'Noto Sans KR', sans-serif;
         }
 
         .container-fluid {
@@ -31,38 +36,9 @@
             color: white; */
         }
 
-        /* 아코디언 버튼에 경계선 제거 */
-        .accordion-button {
-            border: none !important;
-            box-shadow: none !important;
-            /* background-color: rgb(17, 18, 90);
-            color: white; */
-        }
-
-        /* .accordion-button.collapsed::after,
-        .accordion-button:not(.collapsed)::after {
-            filter: brightness(0) invert(1); 
-            흰색 아이콘
-        } */
-
-        .accordion-item,
-        .accordion-collapse,
-        .accordion-body,
-        .accordion {
-            border: none !important;
-            box-shadow: none !important;
-            outline: none !important;
-        }
-
-        /* 아코디언 선택 시 색상빼기 */
-        .accordion-button:not(.collapsed) {
-            background-color: #ffffff !important;
-            color: inherit; /* 글자색 유지 */
-        }
-
         /* 해당 페이지 들어가면 글자 강조 */
         .active-menu {
-            color: #0d6efd !important;
+            color: #f0f8ff !important;
             font-weight: bold;
         }
 
@@ -111,7 +87,6 @@
         .wrapper {
             min-width: 1440px;
             margin: 0 auto;
-            padding-top: 61.59px;
         }
 
         .row {
@@ -123,10 +98,15 @@
             padding-right: 0;
             padding-left: 0;
         }
-        .top-nav-fixed {
-            position: fixed;
-            top: 0;
-            z-index: 1030;
+
+        #borderBottom{
+            width: 100vw !important; 
+            left: 0 !important;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
         }
 
     </style>
@@ -142,176 +122,286 @@
                 // 01012345678 → 010-1234-5678
                 return phoneNumber.replace(/(\d{3})(\d{4})(\d{4})/, "$1-$2-$3");
             } else if (phoneNumber.length === 10) {
-                // 0111234567 → 011-123-4567
-                return phoneNumber.replace(/(\d{3})(\d{3,4})(\d{4})/, "$1-$2-$3");
+                if (phoneNumber.startsWith("02")) {
+                    // 서울번호 0212345678 → 02-1234-5678
+                    return phoneNumber.replace(/(\d{2})(\d{4})(\d{4})/, "$1-$2-$3");
+                } else {
+                    // 0311234567, 0701234567 등 → 031-123-4567 또는 070-1234-5678
+                    return phoneNumber.replace(/(\d{3})(\d{3,4})(\d{4})/, "$1-$2-$3");
+                }
+            } else if (phoneNumber.length === 8) {
+                // 대표번호 15881111 → 1588-1111
+                return phoneNumber.replace(/(\d{4})(\d{4})/, "$1-$2");
             } else {
-                return phoneNumber; // 길이가 안 맞으면 그대로 반환
+                return phoneNumber; // 그대로 반환
             }
         }
 
-        window.addEventListener("DOMContentLoaded", () => {
-            //하이픈
-            const input = document.getElementById("phoneInput");
+        // 주소입력
+        function sample6_execDaumPostcode() {
+            new daum.Postcode({
+                oncomplete: function(data) {
+                    // 팝업에서 검색결과 항목을 클릭했을때 실행할 코드를 작성하는 부분.
 
-            input.addEventListener("input", function () {
-                let value = input.value.replace(/\D/g, "").slice(0, 11); // 숫자만, 11자리 제한
-                if (value.length >= 11) {
-                    input.value = value.replace(/(\d{3})(\d{4})(\d{4})/, "$1-$2-$3");
-                } else if (value.length >= 7) {
-                    input.value = value.replace(/(\d{3})(\d{3,4})/, "$1-$2");
-                } else if (value.length >= 4) {
-                    input.value = value.replace(/(\d{3})(\d{1,3})/, "$1-$2");
-                } else {
-                    input.value = value;
+                    // 각 주소의 노출 규칙에 따라 주소를 조합한다.
+                    // 내려오는 변수가 값이 없는 경우엔 공백('')값을 가지므로, 이를 참고하여 분기 한다.
+                    var addr = ''; // 주소 변수
+                    var extraAddr = ''; // 참고항목 변수
+
+                    //사용자가 선택한 주소 타입에 따라 해당 주소 값을 가져온다.
+                    if (data.userSelectedType === 'R') { // 사용자가 도로명 주소를 선택했을 경우
+                        addr = data.roadAddress;
+                    } else { // 사용자가 지번 주소를 선택했을 경우(J)
+                        addr = data.jibunAddress;
+                    }
+
+                    // 우편번호와 주소 정보를 해당 필드에 넣는다.
+                    // document.getElementById('sample6_postcode').value = data.zonecode;
+                    document.getElementById("sample6_address").value = addr;
+                    // 상세주소 입력 가능하게 변경
+                    document.getElementById("sample6_detailAddress").disabled = false;
+                    // 커서를 상세주소 필드로 이동한다.
+                    document.getElementById("sample6_detailAddress").focus();
                 }
+            }).open();
+        }
+
+        // 주소 합치기
+        function updateFullAddress() {
+            const basic = document.getElementById("sample6_address").value;
+            const detail = document.getElementById("sample6_detailAddress").value;
+            document.getElementById("fullAddress").value = basic + ' ' + detail;
+        }
+
+        // 스피너
+        document.addEventListener("DOMContentLoaded", function () {
+            const spinner = document.getElementById("page-loading-spinner");
+
+            if (!spinner) return;
+
+            // 링크 클릭 시
+            document.querySelectorAll("a[href]").forEach(function (link) {
+                if (link.target === "_blank") return;
+
+                link.addEventListener("click", function (e) {
+                    const href = link.getAttribute("href");
+
+                    if (
+                        !href ||
+                        href.startsWith("#") ||
+                        href.startsWith("javascript:") ||
+                        e.ctrlKey || e.metaKey || e.button !== 0
+                    ) return;
+
+                    spinner.classList.remove("d-none");
+                });
+            });
+
+            // 폼 제출 시
+            document.querySelectorAll("form").forEach(function (form) {
+                form.addEventListener("submit", function () {
+                    spinner.classList.remove("d-none");
+                });
             });
         });
 
+        window.addEventListener("pageshow", function (event) {
+            // 페이지가 bfcache에서 복원될 경우에도 스피너 숨김
+            const spinner = document.getElementById("page-loading-spinner");
+            if (spinner) spinner.classList.add("d-none");
+        });
     </script>
 
 </head>
 <body class="min-vh-100 d-flex flex-column" id="top">
-
+<main class="flex-grow-1 wrapper">
     <div class="container-fluid flex-grow-1 p-0">
-        <!-- 컨테이너 시작 -->
+        <!-- 상단 네비게이션 -->
 
-        <main class="flex-grow-1 wrapper">
-            <!-- 상단 네비게이션 -->
-            <div class="row" style="width: 1440px;">
-                <div class="col-12 p-0 top-nav-fixed" style="position: fixed;">
-                    <div th:replace="~{internship/common/exRelationTopNavi::exRelationTopNavi}"></div>
-                </div>
+        <div th:replace="~{internship/common/exRelationTopNavi::exRelationTopNavi}"></div>
+        <div id="borderBottom" style="position: fixed; top: 10vh; width: 100vw; border-bottom: 1px solid #e0e0e0; z-index: 999;"></div>
+
+        <div class="row" style="width: 1440px;">
+            <!-- 사이드바 -->
+            <div class="col-2  p-0 d-flex flex-column sideNavi" style="position: sticky; top: 10vh; background-color: #002453;">
+                <div th:replace="~{internship/common/exRelationSideNavi2(page='registerInfoPage')}"></div>
             </div>
-            <div class="row" style="width: 1440px;">
-                <!-- 사이드바 -->
-                <div class="col-2 p-0 d-flex flex-column sideNavi" style="overflow-y: auto; position: sticky; top: 61.59px;">
-                    <div th:replace="~{internship/common/exRelationSideNavi(page='registerInfoPage')}"></div>
-                </div>
-                <div class="col content m-4">
-                    <!-- 본문시작 여기서부터 써주세용(row부터 잡기) -->
-                    <!-- 제목 -->
-                    <form action="/internship/isp/exrelation/updateInfoProcess" method="post" enctype="multipart/form-data">
-                        <div class="row">
-                            <div class="col mb-4">
-                                <span style="font-size: xx-large;">기관정보 수정</span>
-                                <hr>
-                            </div>
+            <div class="col content m-4">
+                <!-- 본문시작 여기서부터 써주세용(row부터 잡기) -->
+                <!-- 제목 -->
+                <form action="/internship/isp/exrelation/updateInfoProcess" method="post" enctype="multipart/form-data" onsubmit="updateFullAddress()">
+                    <div class="row">
+                        <div class="col mb-4">
+                            <span onclick="window.location.href=document.referrer" style="cursor: pointer;" id="backButton" class="me-2"><i class="bi bi-chevron-left" style="font-size: x-large;"></i></span>
+                            <span style="font-size: xx-large; color: #002453; font-weight: bold;">기관정보 수정</span>
+                            <!-- <hr> -->
                         </div>
-                        <!-- 내용 하나하나 -->
-                        <!-- 첫번째 줄 -->
-                        <div class="row mb-4">
-                            <div class="col-2 text-end" style="padding-right: 2em;">
-                                <span>기관명</span>
-                            </div>
-                            <div class="col-3">
-                                <input type="text" class="form-control w-100" name="exRelationName" th:value="${exRelationInfo.exRelationName}">
-                            </div>
-
-                            <!-- 여백 -->
-                            <div class="col-1"></div>
-
-                            <div class="col-2 text-end" style="padding-right: 2.75em;">
-                                <span>대표명</span>
-                            </div>
-                            <div class="col-3">
-                                <input type="text" class="form-control w-100" name="ceoName" th:value="${exRelationInfo.ceoName}">
-                            </div>
+                    </div>
+                    <!-- 내용 하나하나 -->
+                    <!-- 첫번째 줄 -->
+                    <div class="row mb-4">
+                        <div class="col-2 text-end" style="padding-right: 2em;">
+                            <span>기관명</span>
+                        </div>
+                        <div class="col-3">
+                            <input type="text" class="form-control w-100" name="exRelationName" th:value="${exRelationInfo.exRelationName}">
                         </div>
 
-                        <!-- 두번째 -->
-                        <div class="row mb-4">
-                            <div class="col-2 text-end" style="padding-right: 2em;">
-                                <span>연락처</span>
-                            </div>
-                            <div class="col-3">
-                                <input id="phoneInput" type="text" class="form-control w-100" name="phone" placeholder="'-'는 빼고 입력해주세요." th:value="${exRelationInfo.phone}">
-                            </div>
+                        <div class="col-2 text-end" style="padding-right: 2.75em;">
+                            <span>대표명</span>
+                        </div>
+                        <div class="col-3">
+                            <input type="text" class="form-control w-100" name="ceoName" th:value="${exRelationInfo.ceoName}">
+                        </div>
+                    </div>
 
-                            <!-- 여백 -->
-                            <div class="col-1"></div>
-
-                            <div class="col-2 text-end" style="padding-right: 2.75em;">
-                                <span>이메일</span>
-                            </div>
-                            <div class="col-3">
-                                <input type="text" class="form-control w-100" name="email" th:value="${exRelationInfo.email}">
-                            </div>
+                    <!-- 두번째 -->
+                    <div class="row mb-4">
+                        <div class="col-2 text-end" style="padding-right: 2em;">
+                            <span>연락처</span>
+                        </div>
+                        <div class="col-3">
+                            <input id="phoneInput" type="text" class="form-control w-100" name="phone" placeholder="'-'는 빼고 입력해주세요." th:value="${exRelationInfo.phone}">
                         </div>
 
-                        <!-- 세번째 -->
-                        <div class="row mb-4">
-                            <div class="col-2 text-end" style="padding-right: 2.82em;">
-                                <span>업태</span>
-                            </div>
-                            <div class="col-3">
-                                <input type="text" class="form-control w-100" name="businessType" th:value="${exRelationInfo.businessType}">
-                            </div>
+                        <div class="col-2 text-end" style="padding-right: 2.75em;">
+                            <span>이메일</span>
+                        </div>
+                        <div class="col-3">
+                            <input type="text" class="form-control w-100" name="email" th:value="${exRelationInfo.email}">
+                        </div>
+                    </div>
 
-                            <!-- 여백 -->
-                            <div class="col-1"></div>
-
-                            <div class="col-2 text-end" style="padding-right: 2.75em;">
-                                <span>소재지</span>
-                            </div>
-                            <div class="col-3">
-                                <input type="text" class="form-control w-100" name="address" th:value="${exRelationInfo.address}">
-                            </div>
+                    <!-- 세번째 -->
+                    <div class="row mb-4">
+                        <div class="col-2 text-end" style="padding-right: 2.82em;">
+                            <span>업태</span>
+                        </div>
+                        <div class="col-3">
+                            <input type="text" class="form-control w-100" name="businessType" th:value="${exRelationInfo.businessType}">
                         </div>
 
-                        <!-- 네번째 -->
-                        <div class="row mb-4">
-                            <div class="col-2 text-end">
-                                <span>기업 규모</span>
-                            </div>
-                            <div class="col-3">
-                                <input type="text" class="form-control w-100" name="businessSize" th:value="${exRelationInfo.businessSize}">
-                            </div>
+                        <div class="col-2 text-end" style="padding-right: 1.63em;">
+                            <span>종업원 수</span>
+                        </div>
+                        <div class="col-3">
+                            <input type="text" class="form-control w-100" name="people" placeholder="숫자만 입력하세요." th:value="${exRelationInfo.people}">
+                        </div>
+                    </div>
 
-                            <!-- 여백 -->
-                            <div class="col-1"></div>
-
-                            <div class="col-2 text-end" style="padding-right: 1.63em;">
-                                <span>종업원 수</span>
-                            </div>
-                            <div class="col-3">
-                                <input type="text" class="form-control w-100" name="people" placeholder="숫자만 입력하세요." th:value="${exRelationInfo.people}">
-                            </div>
+                    <!-- 네번째 -->
+                    <div class="row mb-4">
+                        <div class="col-2 text-end">
+                            <span>기업 규모</span>
+                        </div>
+                        <div class="col-3">
+                            <input type="text" class="form-control w-100" name="businessSize" th:value="${exRelationInfo.businessSize}">
                         </div>
 
-                        <!-- 다섯번째 -->
-                        <div class="row mb-4">
-                            <div class="col-2 text-end">
-                                <span>기관 로고</span>
-                            </div>
-                            <div class="col-9">
-                                <input type="file" class="form-control w-100" name="logoImageFile">
-                            </div>
-                            <div class="col-1"></div>
+                        <div class="col-2 text-end" style="padding-right: 2.75em;">
+                            <span>소재지</span>
+                        </div>
+                        <div class="col-3">
+                            <input type="text" class="form-control w-100" name="basicAddress" id="sample6_address" placeholder="주소를 검색해주세요" onclick="sample6_execDaumPostcode()">
+                        </div>                        
+                    </div>
+
+                    <!-- 다섯번째 -->
+                    <div class="row mb-4">
+                        <div class="col-2 text-end">
+                            <span>기관 로고</span>
+                        </div>
+                        <div class="col-3">
+                            <input type="file" class="form-control w-100" name="logoImageFile" accept="image/*">
                         </div>
 
-                        <!-- 저장버튼 -->
-                        <div class="row my-5">
-                            <div class="col text-center" style="margin-top: 5em; margin-bottom: 6em;">
-                                <button class="btn" style="background-color: #002453; width: 13%;">
-                                    <span style="color: white;">수정완료</span>
-                                </button>
-                            </div>
-                            <div class="col-1"></div>
+                        <div class="col-3" style="margin-left: 11.8rem;">
+                            <input type="text" class="form-control w-100" name="detailAddress" id="sample6_detailAddress" placeholder="상세 주소를 입력해주세요">
                         </div>
-                        <input type="hidden" name="exRelationId" th:value="${exRelationLoginInfo.id}">
-                    </form>
-                </div>
+                        <input type="hidden" name="address" id="fullAddress">
+                    </div>
+
+                    <!-- 저장버튼 -->
+                    <div class="row my-5">
+                        <div class="col text-center" style="margin-top: 5em; margin-bottom: 6em;">
+                            <button class="btn" style="background-color: #002453; width: 13%; border-radius: 0;">
+                                <span style="color: white;">수정완료</span>
+                            </button>
+                        </div>
+                        <div class="col-1"></div>
+                    </div>
+                    <input type="hidden" name="exRelationId" th:value="${exRelationLoginInfo.id}">
+                </form>
             </div>
-        </main>
-
-
-        <!-- 컨테이너 끝 -->
+        </div>
     </div>
-    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js"></script>
+
+    <!-- 푸터 -->
+    <div class="row gx-0">
+        <div class="col-12" style="z-index: 990;">
+            <div id="footer" th:replace="~{common/studentFooter::studentFooter}"></div>
+        </div>
+    </div>
+</main>
+
+<script>
+    // 뒤로가기 버튼
+    document.addEventListener("DOMContentLoaded", function () {
+        const backBtn = document.getElementById("backButton");
+
+        backBtn.addEventListener("click", function () {
+            if (document.referrer && document.referrer !== window.location.href) {
+                window.location.href = document.referrer;
+            } else {
+                // 만약 이전 페이지 정보가 없을 경우, 기본 경로로 이동 (예: 실습 목록 페이지)
+                window.location.href = "/internship/isp/exrelation/myInternshipStatus";
+            }
+        });
+    });
+</script>
 
 
+
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
         integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
         crossorigin="anonymous"></script>
+<!-- 스피너 -->
+<div id="page-loading-spinner" class="d-none"
+     style="
+        position: fixed;
+        top: 0; left: 0;
+        width: 100vw;
+        height: 100vh;
+        background-color: rgba(0, 0, 0, 0.4);
+        z-index: 2000;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+     ">
+    <div style="
+        background: white;
+        padding: 2rem 2.5rem;
+        border-radius: 1.25rem;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+        min-width: 220px;
+        text-align: center;
+     ">
+        <!-- ✨ fancy spinner -->
+        <div style="
+            margin: 0 auto 1rem;
+            width: 48px;
+            height: 48px;
+            border: 6px solid #e0e0e0;
+            border-top: 6px solid #0d6efd;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        "></div>
+
+        <div style="font-weight: 500; font-size: 1rem; color: #333;">
+            로딩 중입니다...
+        </div>
+    </div>
+</div>
 </body>
 </html>

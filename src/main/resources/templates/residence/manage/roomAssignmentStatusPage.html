@@ -2,144 +2,379 @@
 <html lang="kr" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet">
     <title>관리자 페이지</title>
-    <script src="/residence/manage/js/temp.js"></script>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/residence/manage/css/common.css">
+
+    <script src="/residence/manage/js/common.js"></script>
     <script>
-        function getAssignments() {
-            const year = document.getElementById("selectYear").value;
-            const term = document.getElementById("selectTerm").value;
-            const scheduleId = document.getElementById("selectSchedule").value;
+        const urlParm = new URL(window.location.href).searchParams;
+        let currentPage = parseInt(urlParm.get("page") ?? "1");
+        let totalPages = 1;
+
+        function getSearchParams() {
+            const studentName = document.getElementById("inputStudentName").value;
+            const studentGender = document.getElementById("selectStudentGender").value;
+            const studentBirth = document.getElementById("inputStudentBirth").value;
+            const studentPhone = document.getElementById("inputStudentPhone").value;
+            const scheduleYear = document.getElementById("selectScheduleYear").value;
+            const scheduleTerm = document.getElementById("selectScheduleTerm").value;
+            const scheduleId = document.getElementById("selectScheduleName").value;
+            const buildingId = document.getElementById("selectBuildingName").value;
             const roomTypeId = document.getElementById("selectRoomType").value;
 
-            const params = new URLSearchParams({
-                year: year,
-                term: term,
+            return new URLSearchParams({
+                studentName: studentName,
+                studentGender: studentGender,
+                studentBirth: studentBirth,
+                studentPhone: studentPhone,
+                scheduleYear: scheduleYear,
+                scheduleTerm: scheduleTerm,
                 scheduleId: scheduleId,
-                roomTypeId: roomTypeId
-            }).toString();
-
-            return fetch(`/api/residence/manage/roomAssignments?${params}`, {
-                method: "get"
-            }).then(res => res.json())
-                .then(json => json.result);
+                buildingId: buildingId,
+                roomTypeId: roomTypeId,
+                page: currentPage
+            });
         }
 
-        function renderAssignments(list) {
+        function fetchAndRenderAssignments() {
+            const params = getSearchParams();
+
+            fetch(`/api/residence/manage/roomAssignments?${params}`, {
+                method: "get"
+            }).then(response => {
+                if (!response.ok) {
+                    return response.json().then(error => {
+                        throw new Error(error);
+                    });
+                }
+                return response.json();
+            }).then(json => {
+                totalPages = Math.max(1, json.result.totalPages);
+                renderAssignments(json.result.items);
+                renderPagination();
+            }).catch(error => {
+                console.log(error);
+            });
+        }
+
+        function renderAssignments(assignmentList) {
             const tbody = document.querySelector("#tableApplications tbody");
+            const templateRow = document.querySelector("#template .trAssignment");
             tbody.innerHTML = "";
 
-            list.forEach(item => {
-                const tr = document.querySelector("#template .trApplication").cloneNode(true);
+            if (assignmentList.length === 0) {
+                const tr = document.querySelector("#template .trNoData").cloneNode(true);
+                const colspan = templateRow.children.length;
 
-                tr.querySelector(".tdId").innerText = item.id;
-                tr.querySelector(".tdYear").innerText = item.year;
-                tr.querySelector(".tdTerm").innerText = item.term;
-                tr.querySelector(".tdScheduleName").innerText = item.scheduleName;
-                tr.querySelector(".tdStudentName").innerText = item.studentName;
-                tr.querySelector(".tdRoomTypeName").innerText = item.roomTypeName;
-                tr.querySelector(".tdCreatedAt").innerText = formatDate(item.createdAt);
+                tr.querySelector(".tdText").setAttribute("colspan", colspan);
+                tr.querySelector(".tdText").textContent = "데이터가 없습니다.";
 
                 tbody.appendChild(tr);
-            });
+            } else {
+                assignmentList.forEach(item => {
+                    const tr = templateRow.cloneNode(true);
+
+                    tr.querySelector(".tdAssignmentId").textContent = item.id;
+                    tr.querySelector(".tdStudentName").textContent = item.studentName;
+                    tr.querySelector(".tdStudentGender").textContent = item.studentGender;
+                    tr.querySelector(".tdStudentBirth").textContent = item.studentBirth;
+                    tr.querySelector(".tdStudentPhone").textContent = item.studentPhone;
+                    tr.querySelector(".tdScheduleYear").textContent = item.scheduleYear;
+                    tr.querySelector(".tdScheduleTerm").textContent = item.scheduleTerm;
+                    tr.querySelector(".tdScheduleName").textContent = item.scheduleName;
+                    tr.querySelector(".tdBuildingName").textContent = item.buildingName;
+                    tr.querySelector(".tdRoomNumber").textContent = item.roomNumber;
+                    tr.querySelector(".tdRoomTypeName").textContent = item.roomTypeName;
+                    tr.querySelector(".tdCreatedAt").textContent = item.createdAt ? formatDate(item.createdAt) : "-";
+
+                    tbody.appendChild(tr);
+                });
+            }
+        }
+
+        function renderPagination() {
+            const paginationContainer = document.getElementById("paginationContainer");
+            const paginationTemplateLi = document.querySelector("#paginationTemplate .page-item");
+            const paginationTemplateSpan = document.querySelector("#paginationTemplate .page-link-icon");
+            paginationContainer.innerHTML = "";
+
+            const prevLi = paginationTemplateLi.cloneNode(true);
+            const prevLink = prevLi.querySelector(".page-link");
+            const prevSpan = paginationTemplateSpan.cloneNode(true);
+            prevSpan.textContent = "<";
+            prevLink.appendChild(prevSpan);
+
+            if (currentPage === 1) {
+                prevLi.classList.add("disabled");
+            } else {
+                prevLi.classList.remove("disabled");
+                prevLink.addEventListener("click", (e) => {
+                    e.preventDefault();
+                    currentPage--;
+                    fetchAndRenderAssignments();
+                });
+            }
+            paginationContainer.appendChild(prevLi);
+
+            // 페이지 번호 계산 (현재 페이지를 중심으로 최대 5개 표시)
+            const maxPagesToShow = 5; // 표시할 최대 페이지 수
+            let startPage;
+            let endPage;
+
+            // 총 페이지 수가 maxPagesToShow보다 작거나 같으면 모든 페이지를 표시
+            if (totalPages <= maxPagesToShow) {
+                startPage = 1;
+                endPage = totalPages;
+            } else {
+                // 현재 페이지를 중심으로 maxPagesToShow 개수만큼 표시
+                startPage = Math.max(1, currentPage - Math.floor(maxPagesToShow / 2));
+                endPage = Math.min(totalPages, startPage + maxPagesToShow - 1);
+
+                // endPage가 totalPages에 미치지 못하면 startPage 조정 (앞부분이 잘릴 경우)
+                if (endPage - startPage + 1 < maxPagesToShow) {
+                    startPage = Math.max(1, totalPages - maxPagesToShow + 1);
+                }
+            }
+
+            for (let i = startPage; i <= endPage; i++) {
+                const li = paginationTemplateLi.cloneNode(true);
+                const link = li.querySelector(".page-link");
+                link.textContent = i;
+
+                if (i === currentPage) {
+                    li.classList.add("active");
+                    link.setAttribute("aria-current", "page");
+                } else {
+                    li.classList.remove("active");
+                }
+
+                link.addEventListener("click", (e) => {
+                    e.preventDefault();
+                    currentPage = i;
+                    fetchAndRenderAssignments();
+                });
+                paginationContainer.appendChild(li);
+            }
+
+            const nextLi = paginationTemplateLi.cloneNode(true);
+            const nextLink = nextLi.querySelector(".page-link");
+            const nextSpan = paginationTemplateSpan.cloneNode(true);
+            nextSpan.textContent = ">";
+            nextLink.appendChild(nextSpan);
+
+            if (currentPage === totalPages) {
+                nextLi.classList.add("disabled");
+            } else {
+                nextLi.classList.remove("disabled");
+                nextLink.addEventListener("click", (e) => {
+                    e.preventDefault();
+                    currentPage++;
+                    fetchAndRenderAssignments();
+                });
+            }
+            paginationContainer.appendChild(nextLi);
         }
 
         window.addEventListener("DOMContentLoaded", () => {
-            getAssignments().then((list) => {
-                renderAssignments(list);
+            fetchAndRenderAssignments();
+
+            document.addEventListener("change", (e) => {
+                if (e.target.matches("#selectStudentGender, #selectScheduleYear, #selectScheduleTerm, #selectScheduleName, #selectBuildingName, #selectRoomType")) {
+                    currentPage = 1;
+                    fetchAndRenderAssignments();
+                }
             });
 
-            document.addEventListener("change", (event) => {
-                if (event.target.matches("#selectYear, #selectTerm, #selectSchedule, #selectRoomType")) {
-                    getAssignments().then((list) => {
-                        renderAssignments(list);
-                    });
+            document.addEventListener("input", (e) => {
+                if (e.target.matches("#inputStudentName, #inputStudentBirth, #inputStudentPhone")) {
+                    currentPage = 1;
+                    fetchAndRenderAssignments();
                 }
             });
         });
     </script>
 </head>
-<body class="vh-100 d-flex flex-column">
-    <div th:replace="~{residence/manage/common/header::residenceAdminHeader}"></div>
+<body>
 
-    <div class="container-fluid flex-grow-1 overflow-hidden">
-        <div class="row h-100 flex-nowrap">
+    <div class="container-fluid d-flex flex-column min-vh-100" style="width: 1440px">
+
+        <div th:replace="~{residence/manage/common/header::residenceAdminHeader}"></div>
+
+        <div class="row">
             <div th:replace="~{residence/manage/common/sidebar::residenceAdminSidebar}"></div>
 
-            <main class="col py-3 h-100 overflow-auto">
-                <div class="container-fluid" style="width: 1440px">
-                    <div class="row mb-3">
-                        <div class="col-auto">운영년도:</div>
-                        <div class="col-auto">
-                            <select id="selectYear">
-                                <option value="">전체</option>
-                                <option th:each="year : ${years}"
-                                        th:text="${year}"></option>
-                            </select>
-                        </div>
-                        <div class="col-auto">운영구간:</div>
-                        <div class="col-auto">
-                            <select id="selectTerm">
-                                <option value="">전체</option>
-                                <option>1학기</option>
-                                <option>2학기</option>
-                                <option>계절학기(여름)</option>
-                                <option>계절학기(겨울)</option>
-                            </select>
-                        </div>
-                        <div class="col-auto">모집일정명:</div>
-                        <div class="col-auto">
-                            <select id="selectSchedule">
-                                <option value="">전체</option>
-                                <option th:each="schedule : ${schedules}" th:text="${schedule.name}"
-                                        th:value="${schedule.id}"></option>
-                            </select>
-                        </div>
-                        <div class="col-auto">희망인실:</div>
-                        <div class="col-auto">
-                            <select id="selectRoomType">
-                                <option value="">전체</option>
-                                <option th:each="roomType : ${roomTypes}" th:value="${roomType.id}"
-                                        th:text="|${roomType.capacity}인실 (${roomType.gender})|"></option>
-                            </select>
-                        </div>
-                    </div>
+            <div class="col custom-container">
 
-                    <div class="table-responsive">
-                        <table id="tableApplications"
-                               class="table table-bordered table-hover text-center align-middle">
-                            <thead class="table-light">
-                            <tr>
-                                <th>입사신청번호</th>
-                                <th>운영년도</th>
-                                <th>운영구간</th>
-                                <th>모집일정명</th>
-                                <th>이름</th>
-                                <th>희망인실</th>
-                                <th>신청일</th>
-                            </tr>
-                            </thead>
-                            <tbody></tbody>
-                        </table>
+                <div class="row">
+                    <div class="col">
+
+                        <div class="row mt-3">
+                            <div class="col">
+                                <span class="fs-5 fw-bold border-start border-2 ps-2">방 배정 현황</span>
+                            </div>
+                        </div>
+
+                        <hr>
+
+                        <div class="row mt-3">
+                            <div class="col-12">
+                                <div class="card">
+                                    <div class="card-header fw-bold">검색 조건</div>
+                                    <div class="card-body">
+                                        <div class="row mb-2">
+                                            <div class="col">
+                                                <label class="form-label fw-bold" for="selectScheduleYear">운영년도</label>
+                                                <select class="form-select" id="selectScheduleYear">
+                                                    <option value="">전체</option>
+                                                    <option th:each="year : ${years}"
+                                                            th:text="${year}"></option>
+                                                </select>
+                                            </div>
+                                            <div class="col">
+                                                <label class="form-label fw-bold" for="selectScheduleTerm">운영구간</label>
+                                                <select class="form-select" id="selectScheduleTerm">
+                                                    <option value="">전체</option>
+                                                    <option>1학기</option>
+                                                    <option>2학기</option>
+                                                    <option>계절학기(여름)</option>
+                                                    <option>계절학기(겨울)</option>
+                                                </select>
+                                            </div>
+                                            <div class="col">
+                                                <label class="form-label fw-bold" for="selectScheduleName">모집일정명</label>
+                                                <select class="form-select" id="selectScheduleName">
+                                                    <option value="">전체</option>
+                                                    <option th:each="schedule : ${schedules}" th:text="${schedule.name}"
+                                                            th:value="${schedule.id}"></option>
+                                                </select>
+                                            </div>
+                                        </div>
+
+                                        <div class="row mb-2">
+                                            <div class="col">
+                                                <label class="form-label fw-bold" for="selectBuildingName">건물명</label>
+                                                <select class="form-select" id="selectBuildingName">
+                                                    <option value="">전체</option>
+                                                    <option th:each="building : ${buildings}" th:text="${building.name}"
+                                                            th:value="${building.id}"></option>
+                                                </select>
+                                            </div>
+                                            <div class="col">
+                                                <label class="form-label fw-bold" for="selectRoomType">방종류</label>
+                                                <select class="form-select" id="selectRoomType">
+                                                    <option value="">전체</option>
+                                                    <option th:each="roomType : ${roomTypes}" th:value="${roomType.id}"
+                                                            th:text="|${roomType.capacity}인실 (${roomType.gender})|"></option>
+                                                </select>
+                                            </div>
+                                        </div>
+
+                                        <div class="row">
+                                            <div class="col">
+                                                <label class="form-label fw-bold" for="inputStudentName">이름</label>
+                                                <input type="text" id="inputStudentName" class="form-control"
+                                                       placeholder="이름 입력">
+                                            </div>
+                                            <div class="col">
+                                                <label class="form-label fw-bold" for="selectStudentGender">성별</label>
+                                                <select class="form-select" id="selectStudentGender">
+                                                    <option value="">전체</option>
+                                                    <option>M</option>
+                                                    <option>F</option>
+                                                </select>
+                                            </div>
+                                            <div class="col">
+                                                <label class="form-label fw-bold" for="inputStudentBirth">생년월일</label>
+                                                <input type="text" id="inputStudentBirth" class="form-control"
+                                                       placeholder="YYYYMMDD"
+                                                       maxlength="8">
+                                            </div>
+                                            <div class="col">
+                                                <label class="form-label fw-bold" for="inputStudentPhone">전화번호</label>
+                                                <input type="text" id="inputStudentPhone" class="form-control"
+                                                       placeholder="전화번호 입력">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <hr>
+
+                        <div class="row mt-3">
+                            <div class="col-12">
+                                <div class="card">
+                                    <div class="card-header fw-bold">호실 배정 목록</div>
+                                    <div class="card-body">
+                                        <div class="table-responsive">
+                                            <table id="tableApplications"
+                                                   class="table table-bordered text-center align-middle">
+                                                <thead class="table-light">
+                                                <tr>
+                                                    <th scope="col" style="width: 5rem">배정번호</th>
+                                                    <th scope="col" style="width: 5rem">이름</th>
+                                                    <th scope="col" style="width: 5rem">성별</th>
+                                                    <th scope="col" style="width: 7rem">생년월일</th>
+                                                    <th scope="col" style="width: 9rem">전화번호</th>
+                                                    <th scope="col" style="width: 5rem">운영년도</th>
+                                                    <th scope="col" style="width: 5rem">운영구간</th>
+                                                    <th scope="col" style="width: 7rem">모집일정명</th>
+                                                    <th scope="col" style="width: 7rem">건물명</th>
+                                                    <th scope="col" style="width: 5rem">방번호</th>
+                                                    <th scope="col" style="width: 7rem">방종류</th>
+                                                    <th scope="col" style="width: 7rem">배정일</th>
+                                                </tr>
+                                                </thead>
+                                                <tbody></tbody>
+                                            </table>
+                                        </div>
+
+                                        <nav aria-label="Page navigation" class="d-flex justify-content-center mt-3">
+                                            <ul class="pagination" id="paginationContainer">
+                                            </ul>
+                                        </nav>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
-            </main>
+
+            </div>
+
         </div>
     </div>
 
     <div id="template" class="d-none">
         <table>
-            <tr class="trApplication">
-                <td class="tdId"></td>
-                <td class="tdYear"></td>
-                <td class="tdTerm"></td>
-                <td class="tdScheduleName"></td>
+            <tr class="trAssignment">
+                <td class="tdAssignmentId"></td>
                 <td class="tdStudentName"></td>
+                <td class="tdStudentGender"></td>
+                <td class="tdStudentBirth"></td>
+                <td class="tdStudentPhone"></td>
+                <td class="tdScheduleYear"></td>
+                <td class="tdScheduleTerm"></td>
+                <td class="tdScheduleName"></td>
+                <td class="tdBuildingName"></td>
+                <td class="tdRoomNumber"></td>
                 <td class="tdRoomTypeName"></td>
                 <td class="tdCreatedAt"></td>
             </tr>
+            <tr class="trNoData">
+                <td class="tdText text-center"></td>
+            </tr>
         </table>
+    </div>
+
+    <div id="paginationTemplate" class="d-none">
+        <ul>
+            <li class="page-item"><a class="page-link" href="#"></a></li>
+        </ul>
+        <span class="page-link-icon" aria-hidden="true"></span>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"></script>

@@ -2,6 +2,8 @@
 <html lang="kr" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
+    <!-- 글자 -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
@@ -12,6 +14,7 @@
     <style>
         html, body {
             height: 100%;
+            font-family: 'Noto Sans KR', sans-serif;
         }
 
         .container-fluid {
@@ -24,16 +27,9 @@
             flex-grow: 1;
         }
 
-        #sidebar {
-            min-height: 100vh; /* 기본 높이 보장 */
-            height: 100%;
-            /* background-color: rgb(0, 36, 83);
-            color: white; */
-        }
-
         /* 해당 페이지 들어가면 글자 강조 */
         .active-menu {
-            color: #0d6efd !important;
+            color: #3495ac !important;
             font-weight: bold;
         }
 
@@ -106,6 +102,11 @@
             color: #d4d4d4;
         }
 
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
     </style>
 
     <script>
@@ -157,7 +158,6 @@
                 <td>${grade.ispRecruitDto.startDate} ~ ${grade.ispRecruitDto.endDate}</td>
                 <td>${grade.professorDto.name}</td>
                 <td>${grade.ispProfessorStudentScoreDto.grade}</td>
-                <td>-</td>
             `;
             tbody.appendChild(row);
             });
@@ -165,12 +165,46 @@
         .catch(err => console.error("연도별 성적 조회 실패", err));
     });
     });
+
+        // 스피너
+        document.addEventListener("DOMContentLoaded", function () {
+            const spinner = document.getElementById("page-loading-spinner");
+
+            if (!spinner) return;
+
+            // 링크 클릭 시
+            document.querySelectorAll("a[href]").forEach(function (link) {
+                if (link.target === "_blank") return;
+
+                link.addEventListener("click", function (e) {
+                    const href = link.getAttribute("href");
+
+                    if (
+                        !href ||
+                        href.startsWith("#") ||
+                        href.startsWith("javascript:") ||
+                        e.ctrlKey || e.metaKey || e.button !== 0
+                    ) return;
+
+                    spinner.classList.remove("d-none");
+                });
+            });
+
+            // 폼 제출 시
+            document.querySelectorAll("form").forEach(function (form) {
+                form.addEventListener("submit", function () {
+                    spinner.classList.remove("d-none");
+                });
+            });
+        });
+
+        window.addEventListener("pageshow", function (event) {
+            // 페이지가 bfcache에서 복원될 경우에도 스피너 숨김
+            const spinner = document.getElementById("page-loading-spinner");
+            if (spinner) spinner.classList.add("d-none");
+        });
+
     </script>
-
-
-
-
-
 
 </head>
 <body class="min-vh-100 d-flex flex-column" id="top">
@@ -196,8 +230,8 @@
                      
                     <div class="col mx-4">
                         <div class="row">
-                            <div class="col mb-4">
-                                <span style="font-size: xx-large; font-weight: bold;">성적 조회</span>
+                            <div class="col my-4">
+                                <span style="font-size: xx-large; font-weight: bold; color: #002c87;">성적 조회</span>
                                 <!-- <hr> -->
                             </div>
                         </div>
@@ -210,10 +244,10 @@
                             <div class="col-auto pe-0" style="display: inline; font-size: small">
                                 <p class="m-0"><i class="bi bi-dot"></i>실습종료된 목록들을 확인할 수 있습니다.</p>
                                 <p class="m-0"><i class="bi bi-dot"></i>성적을 조회하기 위해서는
-                                    <a href="/internship/isp/student/myInternshipStatus" style="color: #0d6efd">
-                                        <span class="p-0">만족도 평가</span>
-                                    </a>
-                                    <span class="p-0">가 선행되어야 합니다.</span>
+                                    <a href="/internship/isp/student/myInternshipStatus" style="color: #0d6efd"><!--
+                                        --><span class="p-0">만족도 평가</span><!--
+                                    --></a><!--
+                                    --><span class="p-0">가 선행되어야 합니다.</span>
                                 </p>
                                 <p class="m-0"><i class="bi bi-dot"></i>기타 문의사항은 T.02-561-1911로 연락 바랍니다.</p>
                             </div>
@@ -241,7 +275,7 @@
                                             <th scope="col">실습기간</th>
                                             <th scope="col" width="10%">지도교수명</th>
                                             <th scope="col" width="5%">학점</th>
-                                            <th scope="col">비고</th>
+                                            <!-- <th scope="col">비고</th> -->
                                             
                                             <!-- 비고란은 만족도평가를 완료했는지 보여주기 -->
                                         </tr>
@@ -258,7 +292,7 @@
                                             </td>
                                             <td th:text="${grade.professorDto.name}"></td>
                                             <td th:text="${grade.ispProfessorStudentScoreDto == null ? '-' : grade.ispProfessorStudentScoreDto.grade}"></td>
-                                            <td>-</td>
+                                            <!-- <td>-</td> -->
                                         </tr>
                                         <tr th:if="${gradeInfo.size() == 0}">
                                             <td colspan="7" class="text-center text-muted">
@@ -329,5 +363,42 @@
         integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
         crossorigin="anonymous"></script>
 
+<!-- 스피너 -->
+<div id="page-loading-spinner" class="d-none"
+     style="
+        position: fixed;
+        top: 0; left: 0;
+        width: 100vw;
+        height: 100vh;
+        background-color: rgba(0, 0, 0, 0.4);
+        z-index: 2000;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+     ">
+    <div style="
+        background: white;
+        padding: 2rem 2.5rem;
+        border-radius: 1.25rem;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+        min-width: 220px;
+        text-align: center;
+     ">
+        <!-- ✨ fancy spinner -->
+        <div style="
+            margin: 0 auto 1rem;
+            width: 48px;
+            height: 48px;
+            border: 6px solid #e0e0e0;
+            border-top: 6px solid #0d6efd;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        "></div>
+
+        <div style="font-weight: 500; font-size: 1rem; color: #333;">
+            로딩 중입니다...
+        </div>
+    </div>
+</div>
 </body>
 </html>

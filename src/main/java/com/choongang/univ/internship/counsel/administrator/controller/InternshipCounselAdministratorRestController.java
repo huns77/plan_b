@@ -1,6 +1,7 @@
 package com.choongang.univ.internship.counsel.administrator.controller;
 
 import java.io.File;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -23,6 +24,7 @@ import com.choongang.univ.internship.counsel.dto.InternshipCounselPlaceImageDto;
 import com.choongang.univ.internship.counsel.dto.InternshipCounselReportDto;
 import com.choongang.univ.internship.counsel.dto.InternshipCounselReviewDto;
 import com.choongang.univ.internship.counsel.dto.InternshipCounselScheduleDto;
+import com.choongang.univ.internship.counsel.dto.InternshipCounselTimeDto;
 import com.choongang.univ.internship.counsel.student.service.InternshipCounselStudentService;
 import com.choongang.univ.internship.seminar.dto.InternshipSeminarRoomDto;
 import com.choongang.univ.portal.dto.AdministrationDto;
@@ -47,8 +49,15 @@ public class InternshipCounselAdministratorRestController {
 
     @RequestMapping("findCounselScheduleByAdministratorIdProcess")
     public List<InternshipCounselScheduleDto> findCounselScheduleByAdministratorIdProcess(HttpSession session) {
+        LocalDate now = LocalDate.now();
+        LocalDate startDate;
+        if(now.getDayOfMonth()< 5){
+            startDate = now.plusMonths(1).withDayOfMonth(1);
+        }else{
+            startDate = now.plusMonths(2).withDayOfMonth(1);
+        }
         AdministrationDto administrationDto = (AdministrationDto)session.getAttribute("adminLoginInfo");
-        List<InternshipCounselScheduleDto> administratorList = administratorService.findAdministratorScheduleByAdministratorIdService(administrationDto.getId());
+        List<InternshipCounselScheduleDto> administratorList = administratorService.findAdministratorScheduleByAdministratorIdService(startDate,administrationDto.getId());
         // List<InternshipCounselScheduleDto> administratorList = administratorService.findAdministratorScheduleByAdministratorIdService(3);
         return administratorList;
     }
@@ -288,6 +297,8 @@ public Map<String, Object> registerChoicePlaceProcess(@RequestParam("counselId")
        List<InternshipCounselReportDto> dataList = administratorService.allReportService();
         return dataList;
     }
+    
+    
     
     
 

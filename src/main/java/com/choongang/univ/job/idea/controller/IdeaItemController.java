@@ -18,7 +18,9 @@ import com.choongang.univ.job.idea.dto.AdminNoticeDto;
 import com.choongang.univ.job.idea.dto.CategoryItemDto;
 import com.choongang.univ.job.idea.dto.IdeaCommentDto;
 import com.choongang.univ.job.idea.dto.IdeaDto;
+import com.choongang.univ.job.idea.dto.IdeaParticipationDto;
 import com.choongang.univ.job.idea.dto.LikeDto;
+import com.choongang.univ.job.idea.service.AdminNoticeServiceImpl;
 import com.choongang.univ.job.idea.service.CategoryServiceImpl;
 import com.choongang.univ.job.idea.service.IdeaServiceImpl;
 import com.choongang.univ.portal.dto.StudentDto;
@@ -36,9 +38,53 @@ public class IdeaItemController {
     private IdeaServiceImpl ideaService;
     @Autowired 
     private CategoryServiceImpl categoryService;
+    @Autowired
+    private AdminNoticeServiceImpl adminNoticeService;
+
+
+    @RequestMapping("ideamainPage2")
+    public String ideaMainPage2(Model model) {
+        //진행중 아이디어 출력하기
+        List<IdeaDto> activeIdeaDtos = ideaService.selectActiveIdeas();
+        model.addAttribute("activeIdeaList", activeIdeaDtos);
+        // 인기 출력하기
+        List<IdeaDto> popularIdeaList = ideaService.selectPopularIdeas();
+        model.addAttribute("popularIdeaList", popularIdeaList);
+        // 예정 출력하기
+        List<IdeaDto> upcommingIdeas = ideaService.selectUpcomingIdeas();
+        model.addAttribute("upcommingIdeas", upcommingIdeas);
+        // 공지사항 리스트
+        List<AdminNoticeDto> noticeList = adminNoticeService.selectNoticeList();
+        model.addAttribute("noticeList", noticeList);
+        // 📌 카테고리 리스트 불러오기
+        List<CategoryItemDto> categoryList = categoryService.categoryItems();
+        model.addAttribute("categoryList", categoryList);
+
+        
+        return "job/idea/ideamainPage2";
+    }
+
     
     @RequestMapping("ideaMainPage")
-    public String ideaMainPage() {
+    public String ideaMainPage(Model model) {
+        //진행중 아이디어 출력하기
+        List<IdeaDto> activeIdeaDtos = ideaService.selectActiveIdeas();
+        model.addAttribute("activeIdeaList", activeIdeaDtos);
+        // 인기 출력하기
+        List<IdeaDto> popularIdeaList = ideaService.selectPopularIdeas();
+        model.addAttribute("popularIdeaList", popularIdeaList);
+        // 예정 출력하기
+        List<IdeaDto> upcommingIdeas = ideaService.selectUpcomingIdeas();
+        model.addAttribute("upcommingIdeas", upcommingIdeas);
+
+        model.addAttribute("currentMenu", "ideaMainPage");
+        // 📌 카테고리 리스트 불러오기
+        List<CategoryItemDto> categoryList = categoryService.categoryItems();
+        model.addAttribute("categoryList", categoryList);
+
+        
+
+
         return "job/idea/ideaMainPage";
     }
 
@@ -51,8 +97,8 @@ public class IdeaItemController {
         if (studentDto == null) {
             return "redirect:/"; // 로그인 페이지
         }
-        // 3. 카테고리 목록 조회해서 model에 담기
-        List<CategoryItemDto> categoryItemDtoList = categoryService.categoryItemDtosList();
+        // 3. 카테고리 목록 조회해~서 model에 담기
+        List<CategoryItemDto> categoryItemDtoList = categoryService.categoryItems();
         model.addAttribute("categoryItemDtoList", categoryItemDtoList);
         // 4. 아이디어 등록 페이지로 이동
         return "job/idea/ideaInsertPage";
@@ -80,7 +126,7 @@ public class IdeaItemController {
             try {
                 file.transferTo(new File(savePath));
                 // DB에 저장할 경로는 웹 브라우저용 경로
-                ideaDto.setMainImageUrl("/uploads/student/" + fileName);
+                ideaDto.setMainImageUrl("/uploadFiles/student/" + fileName);
             } catch (Exception e) {
                 e.printStackTrace();
                 model.addAttribute("errorMessage", "파일 업로드 중 오류가 발생했습니다.");
@@ -113,7 +159,8 @@ public class IdeaItemController {
 
     // 3) 세션에서 로그인한 학생 정보 가져오기
     StudentDto studentDto = (StudentDto) session.getAttribute("studentLoginInfo");
-
+    System.out.println(studentDto);
+    System.out.println(ideaId);
     // 4) 좋아요 수 조회 (총 몇 명이 눌렀는지)
     int likeCount = ideaService.getIdeaLikeCount(ideaId);
     model.addAttribute("likeCount", likeCount); // ❤️ 좋아요 수 전달
@@ -146,7 +193,7 @@ public class IdeaItemController {
     public String ideaComment(HttpSession session,@ModelAttribute IdeaCommentDto ideaCommentDto) {
         StudentDto studentDto = (StudentDto)session.getAttribute("studentLoginInfo");
         if(studentDto == null) {
-            return "redirect:/portal/studentLoginPage?redirectUrl=/job/idea/ideaDetailPage?ideaId=" + ideaCommentDto.getIdeaId(); // 로그인페이지로 설정하기 아직 안함
+            return "redirect:/portal/studentLoginPage?redirectUrl=/job/idea/ideaInsertPage?ideaId=" + ideaCommentDto.getIdeaId(); // 로그인페이지로 설정하기 아직 안함
         }
         ideaCommentDto.setStudentId(studentDto.getId()); // 커멘트dto에 학생정보 담음
         ideaService.insertIdeaComment(ideaCommentDto);
@@ -180,14 +227,37 @@ public class IdeaItemController {
     @RequestMapping("likeIdea") // ✅ 좋아요 버튼 누르면 이 메서드 실행됨
     public String likeIdea(HttpSession session,@ModelAttribute LikeDto likeDto) {
         // ✅ 로그인한 학생 정보 세션에서 가져오기
-        StudentDto studentDto = (StudentDto) session.getAttribute("sessionLoginInfo");
+        StudentDto studentDto = (StudentDto) session.getAttribute("studentLoginInfo");
+        // ✅ 로그인 안 되어 있으면 로그인 페이지로 리다이렉트
+        if (studentDto == null) {
+        return "redirect:/portal/studentLoginPage?redirectUrl=/job/idea/ideaDetailPage?ideaId=" + likeDto.getIdeaId();
+    }
         // ✅ DTO에 현재 로그인한 학생의 ID 넣어줌 (누가 눌렀는지 기록)
         likeDto.setStudentId(studentDto.getId());
         // ✅ 좋아요 토글 처리 (이미 눌렀으면 삭제, 안 눌렀으면 추가)
         ideaService.toggleIdeaLike(likeDto);
         // ✅ 다시 상세페이지로 돌아가기 (좋아요 수 갱신 확인용)
         return "redirect:/job/idea/ideaDetailPage?ideaId=" + likeDto.getIdeaId();
-}
+    }
+    
+    @RequestMapping("participation")
+    public String participation(HttpSession session,@RequestParam("ideaId")int ideaId,IdeaParticipationDto ideaParticipationDto) {
+        StudentDto studentDto = (StudentDto) session.getAttribute("studentLoginInfo");
+        if(studentDto == null) {
+            return "로그인페이지몰라??"; //로그인페이지로
+        }
+        // 2️⃣ 참여 요청 정보를 담을 DTO 생성
+        // → 어떤 아이디어에 누가 참여했는지를 담아야 하니까 두 가지 세팅함
+        ideaParticipationDto.setIdeaId(ideaId);  // 어떤 아이디어에 참여할지
+        ideaParticipationDto.setStudentId(studentDto.getId()); // 누가 참여하는지 (로그인한 학생)
+
+
+        ideaService.applyIdeaParticipation(ideaParticipationDto);
+
+        return "redirect:/job/idea/ideaDetailPage?ideaId=" + ideaId;
+    }
+
+
 }
 
 

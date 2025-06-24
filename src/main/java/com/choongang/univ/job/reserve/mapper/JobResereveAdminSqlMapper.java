@@ -9,6 +9,7 @@ import com.choongang.univ.job.reserve.dto.JobBuildingDto;
 import com.choongang.univ.job.reserve.dto.JobCollegeDto;
 import com.choongang.univ.job.reserve.dto.JobLectureReserveDto;
 import com.choongang.univ.job.reserve.dto.JobRoomDto;
+import com.choongang.univ.job.reserve.dto.JobRoomFullDto;
 import com.choongang.univ.job.reserve.dto.JobRoomImageDto;
 
 @Mapper
@@ -54,14 +55,29 @@ public interface JobResereveAdminSqlMapper {
     // 강의실정보 수정
     public void updateRoomDto(JobRoomDto jobRoomDto);
 
+    // room 삭제(상태변경)
+    public int softDeleteRoom(int roomId);
+
+    // 해당 강의실 예약 자동취소
+    public int cancelReservationsByRoomId(int roomId);
+
+
     /* 예약 관련 */ 
     
     // 예약자 전체조회
     public List<JobLectureReserveDto> selectAllReservation();
 
-    // 예약 취소 - 예약번호로
+    // 예약 취소 요청: 학생의 승인대기 - 예약번호로
     public void cancelReservation(int id);
 
+    // 예약 취소 확정 - 예약번호로
+    public void cancelReservationGrant(int id);
+
+    // 예약 강의실 정보
+    public List<JobRoomFullDto> getRoomFullList();
+
+    // 예약 강의실 필터 정보
+    public List<JobRoomFullDto> getRoomFilterFullList(Map<String, Object> params);
 }
 
 

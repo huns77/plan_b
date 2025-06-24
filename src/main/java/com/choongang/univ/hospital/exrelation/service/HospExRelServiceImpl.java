@@ -17,20 +17,20 @@ public class HospExRelServiceImpl implements  HospExRelService{
 
     private final HospExRelSqlMapper hospExRelSqlMapper;
 
-    @Override
-    public List<HospPtDto> getWaitingPTList() {
-        return hospExRelSqlMapper.selectWaitingHospPTList();
-    }
+//    @Override
+//    public List<HospPtDto> getWaitingPTList() {
+//        return hospExRelSqlMapper.selectWaitingHospPTList();
+//    }
 
     @Override
     public List<HospPtWithStudentDto> getWaitingAndTreatHospPtStudentList() {
         return hospExRelSqlMapper.selectWaitingAndTreatHospPTStudentList();
     }
 
-    @Override
-    public List<HospPtWithStudentDto> getWaitingHospPtStudentList() {
-        return hospExRelSqlMapper.selectWaitingHospPTStudentList();
-    }
+//    @Override
+//    public List<HospPtWithStudentDto> getWaitingHospPtStudentList() {
+//        return hospExRelSqlMapper.selectWaitingHospPTStudentList();
+//    }
 
     @Override
     public List<HospPtDetailDto> getPersonalChart(int stdId) {
@@ -102,4 +102,20 @@ public class HospExRelServiceImpl implements  HospExRelService{
     public void waitingPt(int ptId) {
         hospExRelSqlMapper.updatePtWaiting(ptId);
     }
+
+    @Override
+    public void printRx(HospRxDto hospRxDto) {
+        hospExRelSqlMapper.updateRxPrint(hospRxDto);
+    }
+
+    @Override
+    public List<HospDiseaseDto> getDiseaseList() {
+        return hospExRelSqlMapper.selectDiseaseList();
+    }
+
+    @Override
+    public List<HospMedicineDto> getMedicineList() {
+        return hospExRelSqlMapper.selectMedicineList();
+    }
+
 }

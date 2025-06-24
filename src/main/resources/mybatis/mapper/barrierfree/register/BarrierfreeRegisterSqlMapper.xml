@@ -79,6 +79,38 @@
     ORDER BY brds.id DESC
     </select>
 
+<select id="forDsPageMapPaging" resultType="map">
+    SELECT 
+        brds.id AS ds_id,
+        brds.file_link,
+        brds.find_std_id,
+        s.id AS student_id,
+        s.name,
+        s.student_no,
+        s.phone,
+        brds.par_phone
+    FROM bf_register_disability_student brds
+    INNER JOIN student s ON s.id = brds.find_std_id
+    <where>
+        <if test="keyword != null and keyword != ''">
+            AND s.name LIKE CONCAT('%', #{keyword}, '%')
+        </if>
+    </where>
+    ORDER BY brds.id DESC
+    LIMIT #{size} OFFSET #{offset}
+</select>
+
+<select id="forDsTotalCount" resultType="int">
+    SELECT COUNT(*)
+    FROM bf_register_disability_student brds
+    INNER JOIN student s ON s.id = brds.find_std_id
+    <where>
+        <if test="keyword != null and keyword != ''">
+            AND s.name LIKE CONCAT('%', #{keyword}, '%')
+        </if>
+    </where>
+</select>
+
     <select id="forDsInfoModalMap" resultType="map" parameterType="int">
         SELECT brds.id AS ds_id,
             s.name,
@@ -173,6 +205,34 @@
         ORDER BY brah.id DESC
     </select>
 
+    <select id="forDsMatchingPaging" resultType="map" parameterType="map">
+        SELECT brah.id,
+            brah.ds_id, 
+            s1.name, 
+            s1.student_no, 
+            brah.file_link, 
+            brah.semester_id, 
+            s2.`year`, 
+            s2.semester,
+            brah.current_status
+        FROM bf_register_ask_helper brah
+        INNER JOIN bf_register_disability_student brds ON brds.id = brah.ds_id
+        INNER JOIN student s1 ON s1.id = brds.find_std_id
+        INNER JOIN semester s2 ON s2.id = brah.semester_id
+        WHERE brah.current_status = 'X'
+        ORDER BY brah.id DESC
+        LIMIT #{size} OFFSET #{offset}
+    </select>
+
+    <select id="forDsMatchingTotalCount" resultType="int">
+        SELECT COUNT(*)
+        FROM bf_register_ask_helper brah
+        INNER JOIN bf_register_disability_student brds ON brds.id = brah.ds_id
+        INNER JOIN student s1 ON s1.id = brds.find_std_id
+        INNER JOIN semester s2 ON s2.id = brah.semester_id
+        WHERE brah.current_status = 'X'
+    </select>
+
     <select id="forHelperMatching" resultType="map">
         SELECT brhs.id, 
             s1.name, 
@@ -187,6 +247,31 @@
         INNER JOIN semester s2 ON s2.id = brhs.semester_id
         WHERE brhs.helper_status = '활동 대기중'
         ORDER BY brhs.id DESC
+    </select>
+
+    <select id="forHelperMatchingPaging" resultType="map" parameterType="map">
+        SELECT brhs.id, 
+            s1.name, 
+            s1.student_no, 
+            brhs.file_link, 
+            brhs.semester_id, 
+            s2.`year`, 
+            s2.semester,
+            brhs.helper_status
+        FROM bf_register_helper_student brhs
+        INNER JOIN student s1 ON s1.id = brhs.find_std_id
+        INNER JOIN semester s2 ON s2.id = brhs.semester_id
+        WHERE brhs.helper_status = '활동 대기중'
+        ORDER BY brhs.id DESC
+        LIMIT #{size} OFFSET #{offset}
+    </select>
+
+    <select id="forHelperMatchingTotalCount" resultType="int">
+        SELECT COUNT(*)
+        FROM bf_register_helper_student brhs
+        INNER JOIN student s1 ON s1.id = brhs.find_std_id
+        INNER JOIN semester s2 ON s2.id = brhs.semester_id
+        WHERE brhs.helper_status = '활동 대기중'
     </select>
 
     <insert id="createHelperMatching" useGeneratedKeys="true" keyProperty="id">
@@ -248,6 +333,36 @@
     ORDER BY matching_id DESC
     </select>
 
+    <select id="findMatchingListPaged" resultType="map">
+    SELECT brhm.id AS matching_id,
+           s1.name AS ds_name,
+           s2.name AS hs_name,
+           s1.student_no AS ds_num,
+           s2.student_no AS hs_num,
+           brds.id AS ds_id,
+           brhs.id AS hs_id
+    FROM bf_register_helper_matching brhm
+    INNER JOIN bf_register_ask_helper brah ON brhm.ds_request_id = brah.id
+    INNER JOIN bf_register_helper_student brhs ON brhm.helper_id = brhs.id
+    INNER JOIN bf_register_disability_student brds ON brds.id = brah.ds_id
+    INNER JOIN student s1 ON brds.find_std_id = s1.id
+    INNER JOIN student s2 ON brhs.find_std_id = s2.id
+    WHERE matching_status = '현재 활동 O'
+    ORDER BY matching_id DESC
+    LIMIT #{size} OFFSET #{offset}
+    </select>
+
+    <select id="countMatchingList" resultType="int">
+        SELECT COUNT(*)
+        FROM bf_register_helper_matching brhm
+        INNER JOIN bf_register_ask_helper brah ON brhm.ds_request_id = brah.id
+        INNER JOIN bf_register_helper_student brhs ON brhm.helper_id = brhs.id
+        INNER JOIN bf_register_disability_student brds ON brds.id = brah.ds_id
+        INNER JOIN student s1 ON brds.find_std_id = s1.id
+        INNER JOIN student s2 ON brhs.find_std_id = s2.id
+        WHERE matching_status = '현재 활동 O'
+    </select>
+
     <select id="findMatchingDetailById" parameterType="int" resultType="map">
         SELECT 
             brhm.id AS matching_id,
@@ -301,6 +416,40 @@
     INNER JOIN student s2 ON brhs.find_std_id = s2.id
     INNER JOIN semester s3 ON brhm.semester_id = s3.id
     ORDER BY cancel_id DESC
+    </select>
+
+    <select id="findMatchingCancelListPaged" resultType="map">
+    SELECT 
+        brmc.id AS cancel_id,
+        brhm.id AS matching_id,
+        s1.name AS ds_name,
+        s2.name AS hs_name,
+        s3.year,
+        s3.semester,
+        brds.id AS ds_id,
+        brhs.id AS hs_id
+    FROM bf_register_matching_cancel brmc
+    INNER JOIN bf_register_helper_matching brhm ON brmc.matching_id = brhm.id
+    INNER JOIN bf_register_ask_helper brah ON brhm.ds_request_id = brah.id
+    INNER JOIN bf_register_helper_student brhs ON brhm.helper_id = brhs.id
+    INNER JOIN bf_register_disability_student brds ON brds.id = brah.ds_id
+    INNER JOIN student s1 ON brds.find_std_id = s1.id
+    INNER JOIN student s2 ON brhs.find_std_id = s2.id
+    INNER JOIN semester s3 ON brhm.semester_id = s3.id
+    ORDER BY cancel_id DESC
+    LIMIT #{size} OFFSET #{offset}
+    </select>
+
+    <select id="findMatchingCancelListCount" resultType="int">
+    SELECT COUNT(*) 
+    FROM bf_register_matching_cancel brmc
+    INNER JOIN bf_register_helper_matching brhm ON brmc.matching_id = brhm.id
+    INNER JOIN bf_register_ask_helper brah ON brhm.ds_request_id = brah.id
+    INNER JOIN bf_register_helper_student brhs ON brhm.helper_id = brhs.id
+    INNER JOIN bf_register_disability_student brds ON brds.id = brah.ds_id
+    INNER JOIN student s1 ON brds.find_std_id = s1.id
+    INNER JOIN student s2 ON brhs.find_std_id = s2.id
+    INNER JOIN semester s3 ON brhm.semester_id = s3.id
     </select>
 
     <select id="forCancelModalMap" resultType="map">
@@ -426,6 +575,28 @@
     WHERE helper_status = '활동 정지'
     </select>
 
+    <select id="findBlackHelperListPaged" resultType="map">
+    SELECT 
+        brhs.id,
+        s.name AS std_name,
+        s.student_no,
+        d.name AS major_name,
+        s.phone
+    FROM bf_register_helper_student brhs 
+    INNER JOIN student s ON brhs.find_std_id = s.id
+    INNER JOIN department d ON s.major = d.id
+    WHERE brhs.helper_status = '활동 정지'
+    ORDER BY brhs.id DESC
+    LIMIT #{size} OFFSET #{offset}
+    </select>
+
+    <!-- 블랙리스트 도우미 전체 개수 -->
+    <select id="findBlackHelperListCount" resultType="int">
+    SELECT COUNT(*)
+    FROM bf_register_helper_student brhs
+    WHERE brhs.helper_status = '활동 정지'
+    </select>
+
     <select id = "nowHelperList" resultType="map">
     SELECT 
     brhs.id,
@@ -438,6 +609,28 @@
     INNER JOIN department d ON s.major = d.id
     WHERE helper_status = '현재 활동중'
     </select>
+
+    <select id="findNowHelperListPaged" parameterType="map" resultType="map">
+    SELECT 
+        brhs.id,
+        s.name AS std_name,
+        s.student_no,
+        d.name AS major_name,
+        s.phone
+    FROM bf_register_helper_student brhs
+    INNER JOIN student s ON brhs.find_std_id = s.id
+    INNER JOIN department d ON s.major = d.id
+    WHERE brhs.helper_status = '현재 활동중'
+    ORDER BY brhs.id
+    LIMIT #{size} OFFSET #{offset}
+    </select>
+
+    <select id="findNowHelperListCount" resultType="int">
+    SELECT COUNT(*) 
+    FROM bf_register_helper_student brhs
+    WHERE brhs.helper_status = '현재 활동중'
+    </select>
+
 
     <insert id="insertWeekSchedule" parameterType="com.choongang.univ.barrierfree.register.dto.BfRegisterWeekScheduleDto">
     INSERT INTO bf_register_week_schedule (semester_id, week_num, start_date, end_date)
@@ -525,7 +718,25 @@
         AND brhs.semester_id = #{semesterId}
     </update>
 
+    <select id="countType" resultType="int">
+        SELECT COUNT(*) FROM bf_register_disability_type
+    </select>
 
+    <insert id="insertDefaultTypes">
+        INSERT INTO bf_register_disability_type (disability_name)
+        VALUES 
+        ('시각'), ('청각'), ('지체'), ('정신'), ('지적'), ('언어')
+    </insert>
+
+    <select id="countLevel" resultType="int">
+        SELECT COUNT(*) FROM bf_register_disability_level
+    </select>
+
+    <insert id="insertDefaultLevels">
+        INSERT INTO bf_register_disability_level (ds_level_name)
+        VALUES 
+        ('경증'), ('중증')
+    </insert>
 
 
         

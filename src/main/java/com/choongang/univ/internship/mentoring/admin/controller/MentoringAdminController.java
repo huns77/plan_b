@@ -7,7 +7,9 @@ import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import com.choongang.univ.internship.mentoring.dto.InternshipMentoringMatchingDto;
 import com.choongang.univ.internship.mentoring.student.service.MentoringService;
@@ -61,6 +63,25 @@ public class MentoringAdminController {
         model.addAttribute("dataList", dataList);
 
         return "internship/mentoring/admin/findMenteeListPageForAdmin";
+    }
+
+    
+    // 멘티구해요 - 특정 글 삭제 
+    @RequestMapping("cancleMatchingRequestInFindMentee")
+    public String cancleMatchingRequestInFindMentee(@ModelAttribute InternshipMentoringMatchingDto params) {
+
+        mentoringService.cancleMatchingRequest(params);
+
+        return "redirect:/internship/mentoring/student/findMenteeListPageForAdmin";
+    }
+
+    // 멘토구해요 - 특정 글 삭제 
+    @RequestMapping("cancleMatchingRequestInFindMentor")
+    public String cancleMatchingRequestInFindMentor(@ModelAttribute InternshipMentoringMatchingDto params) {
+
+        mentoringService.cancleMatchingRequest(params);
+
+        return "redirect:/internship/mentoring/student/findMentorListPageForAdmin";
     }
 
 }

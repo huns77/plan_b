@@ -2,6 +2,8 @@
 <html lang="kr" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
+    <!-- 글자 -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
@@ -12,6 +14,7 @@
     <style>
         html, body {
             height: 100%;
+            font-family: 'Noto Sans KR', sans-serif;
         }
 
         .container-fluid {
@@ -62,7 +65,7 @@
 
         /* 해당 페이지 들어가면 글자 강조 */
         .active-menu {
-            color: #0d6efd !important;
+            color: #f0f8ff !important;
             font-weight: bold;
         }
 
@@ -111,7 +114,6 @@
         .wrapper {
             min-width: 1440px;
             margin: 0 auto;
-            padding-top: 61.59px;
         }
 
         .row {
@@ -123,45 +125,91 @@
             padding-right: 0;
             padding-left: 0;
         }
-        .top-nav-fixed {
-            position: fixed;
-            top: 0;
-            z-index: 1030;
+
+        #borderBottom{
+            width: 100vw !important; 
+            left: 0 !important;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
         }
 
     </style>
 
+    <script>
+        // 스피너
+        document.addEventListener("DOMContentLoaded", function () {
+            const spinner = document.getElementById("page-loading-spinner");
+
+            if (!spinner) return;
+
+            // 링크 클릭 시
+            document.querySelectorAll("a[href]").forEach(function (link) {
+                if (link.target === "_blank") return;
+
+                link.addEventListener("click", function (e) {
+                    const href = link.getAttribute("href");
+
+                    if (
+                        !href ||
+                        href.startsWith("#") ||
+                        href.startsWith("javascript:") ||
+                        e.ctrlKey || e.metaKey || e.button !== 0
+                    ) return;
+
+                    spinner.classList.remove("d-none");
+                });
+            });
+
+            // 폼 제출 시
+            document.querySelectorAll("form").forEach(function (form) {
+                form.addEventListener("submit", function () {
+                    spinner.classList.remove("d-none");
+                });
+            });
+        });
+
+        window.addEventListener("pageshow", function (event) {
+            // 페이지가 bfcache에서 복원될 경우에도 스피너 숨김
+            const spinner = document.getElementById("page-loading-spinner");
+            if (spinner) spinner.classList.add("d-none");
+        });
+    </script>
+
+
 </head>
 <body class="min-vh-100 d-flex flex-column" id="top">
-
+<main class="flex-grow-1 wrapper">
     <div class="container-fluid flex-grow-1 p-0">
-        <!-- 컨테이너 시작 -->
+        <!-- 상단 네비게이션 -->
 
-        <main class="flex-grow-1 wrapper">
-            <!-- 상단 네비게이션 -->
-            <div class="row" style="width: 1440px;">
-                <div class="col-12 p-0 top-nav-fixed" style="position: fixed;">
-                    <div th:replace="~{internship/common/exRelationTopNavi::exRelationTopNavi}"></div>
-                </div>
-            </div>
+        <div th:replace="~{internship/common/exRelationTopNavi::exRelationTopNavi}"></div>
+        <div id="borderBottom" style="position: fixed; top: 10vh; width: 100vw; border-bottom: 1px solid #e0e0e0; z-index: 999;"></div>
             <div class="row" style="width: 1440px;">
                 <!-- 사이드바 -->
-                <div class="col-2 p-0 d-flex flex-column sideNavi" style="overflow-y: auto; position: sticky; top: 61.59px;">
-                    <div th:replace="~{internship/common/exRelationSideNavi(page='internshipManagement')}"></div>
+                <div class="col-2  p-0 d-flex flex-column sideNavi" style="position: sticky; top: 10vh; background-color: #002453;">
+                    <div th:replace="~{internship/common/exRelationSideNavi2(page='internshipManagement')}"></div>
                 </div>
                 <div class="col content m-4">
                     <!-- 본문시작 여기서부터 써주세용(row부터 잡기) -->
                     <!-- 제목 -->
                     <div class="row">
                         <div class="col mb-4">
-                            <span style="font-size: xx-large;">실습현황 보기</span>
-                            <hr>
+                            <span style="font-size: xx-large; color: #002453; font-weight: bold;">실습현황 보기</span>
+                            <a href="#" onclick="confirmInfoAndNavigate('/internship/isp/exrelation/internshipRegister', this)" th:attr="data-exrelation-id=${exRelationLoginInfo.id}" style="text-decoration: none;">
+                                <span style="border: #002453 1px solid; color: #002453; padding: 0.3rem;" class="ms-2">현장실습 모집하러 가기
+                                <i class="bi bi-box-arrow-up-right" style="color: #002453;"></i>
+                                </span>
+                            </a>
+                            <!-- <hr> -->
                         </div>
                     </div>
                     <!-- 내용 하나하나 -->
                     <!-- 첫번째 줄 -->
                     <div class="row mb-4">
-                        <div class="col-2 text-end">
+                        <div class="col-auto p-0">
                             <span>실습종료년도</span>
                         </div>
                         <div class="col-3">
@@ -195,47 +243,54 @@
                                     <th>상세확인</th>
                                     </tr>
                                 </thead>
-                                <tbody class="text-center" th:each="recruit : ${recruitList}">
-                                    <tr class="my-2">
-                                    <td th:text="${recruit.ispRecruitDto.id}"></td>
-                                    <td th:text="${recruit.ispRecruitDto.title}"></td>
-                                    <td>
-                                        <span th:text="${recruit.ispRecruitDto.startDate}"></span>
-                                        <span> ~ </span>
-                                        <span th:text="${recruit.ispRecruitDto.endDate}"></span>
-                                    </td>
-                                    <td th:text="${recruit.ispRecruitDto.state}"></td>
-                                    <td>
-                                        <span th:text="${recruit.applyCount}"></span>
-                                        <span>/</span>
-                                        <span th:text="${recruit.ispRecruitDto.recruitCount}"></span>
-                                        <span>명</span>
-                                    </td>
-                                    <td th:text="${recruit.ispRecruitDto.professorId != 0 ? recruit.professorDto.name : '미지정'}"></td>
-                                    <td th:text="${recruit.ispRecruitDto.state == '반려' ? recruit.ispRecruitDto.comment : '-'}">
-                                        <!-- <span th:text="${recruit.comment}"></span> -->
-                                    </td>
-                                    <!-- 차후에 조건 달아서 넘겨야함 까먹지뫄 -->
-                                    <td th:text="${recruit.ispRecruitDto.progress}"></td>
-                                    <td class="btnHover" style="cursor: pointer;">
-                                        <a th:href="|/internship/isp/exrelation/detailInternshipInfo?recruitId=${recruit.ispRecruitDto.id}|" style="text-decoration: none; color: inherit;">
-                                            <button class="btn btn-primary btn-sm">상세보기</button>
-                                        </a>
-                                    </td>
+                                <tbody class="text-center">
+                                    <tr class="my-2" th:each="recruit : ${recruitList}">
+                                        <td th:text="${recruit.ispRecruitDto.id}"></td>
+                                        <td th:text="${recruit.ispRecruitDto.title}"></td>
+                                        <td>
+                                            <span th:text="${recruit.ispRecruitDto.startDate}"></span>
+                                            <span> ~ </span>
+                                            <span th:text="${recruit.ispRecruitDto.endDate}"></span>
+                                        </td>
+                                        <td th:text="${recruit.ispRecruitDto.state}"></td>
+                                        <td>
+                                            <span th:text="${recruit.applyCount}"></span>
+                                            <span>/</span>
+                                            <span th:text="${recruit.ispRecruitDto.recruitCount}"></span>
+                                            <span>명</span>
+                                        </td>
+                                        <td th:text="${recruit.ispRecruitDto.professorId != 0 ? recruit.professorDto.name : '미지정'}"></td>
+                                        <td th:text="${recruit.ispRecruitDto.state == '반려' ? recruit.ispRecruitDto.comment : '-'}">
+                                            <!-- <span th:text="${recruit.comment}"></span> -->
+                                        </td>
+                                        <td th:text="${recruit.ispRecruitDto.progress}"></td>
+                                        <td class="btnHover" style="cursor: pointer;">
+                                            <a th:href="|/internship/isp/exrelation/detailInternshipInfo?recruitId=${recruit.ispRecruitDto.id}|" style="text-decoration: none; color: inherit;">
+                                                <button class="btn btn-sm" style="border-radius: 0; background-color: #002453; color: white;">
+                                                    상세보기
+                                                </button>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    <tr th:if="${recruitList.size() == 0}">
+                                        <td colspan="9" class="text-center text-muted">
+                                            <span>등록된 현장실습이 존재하지 않습니다.</span>
+                                        </td>
                                     </tr>
                                 </tbody>
                             </table>
                         </div>
-    <!--                    <div class="col-1"></div>-->
                     </div>
-
-
-
-
-
-
                 </div>
             </div>
+        </div>
+        
+        <!-- 푸터 -->
+        <div class="row gx-0">
+            <div class="col-12" style="z-index: 990;">
+                <div id="footer" th:replace="~{common/studentFooter::studentFooter}"></div>
+            </div>
+        </div>
         </main>
 
 
@@ -245,11 +300,47 @@
 
         <!-- 컨테이너 끝 -->
     </div>
-    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js"></script>
-
-
+<div th:replace="~{internship/common/exRelationInfoModal::exRelationInfoModal}"></div>
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
         integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
         crossorigin="anonymous"></script>
+<!-- 스피너 -->
+<div id="page-loading-spinner" class="d-none"
+     style="
+        position: fixed;
+        top: 0; left: 0;
+        width: 100vw;
+        height: 100vh;
+        background-color: rgba(0, 0, 0, 0.4);
+        z-index: 2000;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+     ">
+    <div style="
+        background: white;
+        padding: 2rem 2.5rem;
+        border-radius: 1.25rem;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+        min-width: 220px;
+        text-align: center;
+     ">
+        <!-- ✨ fancy spinner -->
+        <div style="
+            margin: 0 auto 1rem;
+            width: 48px;
+            height: 48px;
+            border: 6px solid #e0e0e0;
+            border-top: 6px solid #0d6efd;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        "></div>
+
+        <div style="font-weight: 500; font-size: 1rem; color: #333;">
+            로딩 중입니다...
+        </div>
+    </div>
+</div>
 </body>
 </html>

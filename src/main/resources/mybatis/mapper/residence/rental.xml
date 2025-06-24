@@ -80,9 +80,38 @@
         where id = #{id}
     </select>
 
+<!--언제가 마지막 대여-->
+    <select id="findLastRentalAtByItemId">
+        select * from residence_rental_apply
+        where item_id =#{itemId}
+        order by created_at desc
+        limit 1
+    </select>
+<!--수리 내역-->
+    <select id="findLastRepairAtByApplyId">
+        select * from residence_damaged_item
+        where apply_id = #{applyId}
+        order by created_at desc
+        limit 1
+    </select>
+<!--분실 내역-->
+    <select id="findLastLostAtByRentalId">
+        select * from residence_rental_lost_item
+        where rental_id = #{rentalId}
+        order by created_at desc
+        limit 1
+    </select>
+
+<!--마지막 반납-->
+    <select id="findLastReturnAtByApplyId">
+        select * from residence_return_rental_item
+        where apply_id = #{applyId}
+    </select>
+
     <select id="findRegisterCountByItemName">
         select count(*) from residence_rental_item where name = #{name}
     </select>
+
 <!--디테일 물품 보여주기-->
     <select id="findRentalItemDtoByItemId">
         SELECT * FROM residence_rental_item rri
@@ -187,6 +216,19 @@
         select * from student where id = #{id};
     </select>
 
+<!--분실물 dto itemId로 최근꺼 하나 가져오기-->
+    <select id="findRecentApplyIdByItemId">
+        select rra.id from residence_rental_item rri
+        inner join residence_rental_apply rra on rri.id = rra.item_id
+        where rri.id = #{id}
+        order by rra.created_at desc
+        limit 1
+    </select>
+    <select id="findDamagedItemDtoByApplyId">
+        select * from residence_damaged_item
+        where apply_id = #{applyId}
+    </select>
+
 <!--기숙사 학생 뒤에 붙일 것 *****  order by rs.created_at desc limit 1  ***** -->
 <!--학생id로 방정보 불러오기-->
     <select id="findRoomDtoByStudentId"> 
@@ -197,12 +239,36 @@
     </select>
 
 <!--즐찾한 아이템 가져오기-->
-    <select id="findMyBookmarkItemByStIdLimit"> <!--4개만-->
-        SELECT rri.* from residence_rental_item rri inner join residence_my_pick_rental_item rmpri on rmpri.item_id = rri.id
+    <select id="findMyBookmarkItemByStIdLimit" resultType="map"> <!--4개만-->
+        select 
+        rri.name as item_name,
+        rri.id as item_id,
+        rri.required_point as point,
+        rri.usage_limit_hours as limit_hours,
+        rridc.name as detail_cate,
+        rric.name as big_cate,
+        (select count(*) from residence_rental_item sub
+        where sub.name = rri.name and  sub.status ='대여 가능') as available_count
+        from residence_rental_item rri 
+        inner join residence_rental_item_detailed_category rridc on rridc.id = rri.detailed_category_id
+        inner join residence_rental_item_category rric on rric.id = rridc.category_id
+        inner join residence_my_pick_rental_item rmpri on rmpri.item_id = rri.id
         where rmpri.student_id = #{studentId} ORDER BY rmpri.created_at DESC limit 4
     </select>
     <select id="findMyBookmarkItemByStId"> <!--전부-->
-        SELECT rri.* from residence_rental_item rri inner join residence_my_pick_rental_item rmpri on rmpri.item_id = rri.id
+        select 
+        rri.name as item_name,
+        rri.id as item_id,
+        rri.required_point as point,
+        rri.usage_limit_hours as limit_hours,
+        rridc.name as detail_cate,
+        rric.name as big_cate,
+        (select count(*) from residence_rental_item sub
+        where sub.name = rri.name and  sub.status ='대여 가능') as available_count
+        from residence_rental_item rri 
+        inner join residence_rental_item_detailed_category rridc on rridc.id = rri.detailed_category_id
+        inner join residence_rental_item_category rric on rric.id = rridc.category_id
+        inner join residence_my_pick_rental_item rmpri on rmpri.item_id = rri.id
         where rmpri.student_id = #{studentId} ORDER BY rmpri.created_at DESC
     </select>
 
@@ -212,18 +278,26 @@
 
 <!--학생 대여중 테이블-->
     <select id="findStudentRentalItemByResiStudentId" resultType="map">
-        select 
-        rri.name as item_name,
-        rri.usage_limit_hours as limit_hours,
-        rri.required_point as point,
-        rri.status as status,
-        rri.id as item_id,
-        rra.created_at as applied_at,
-        rra.id as apply_id
-        from residence_rental_apply rra 
-        inner join residence_rental_item rri on rri.id = rra.item_id
-        where rra.residence_student_id = #{residenceStudentId}
-        and rri.status != '대여 가능';
+        SELECT 
+            rri.name AS item_name,
+            rri.usage_limit_hours AS limit_hours,
+            rri.required_point AS point,
+            rri.status AS status,
+            rri.id AS item_id,
+            rra.created_at AS applied_at,
+            rra.id AS apply_id,
+            (
+                SELECT img_link
+                FROM residence_rental_item_image
+                WHERE item_id = rri.id
+                ORDER BY id ASC
+                LIMIT 1
+            ) AS img_link
+        FROM residence_rental_apply rra
+        INNER JOIN residence_rental_item rri ON rri.id = rra.item_id
+        WHERE rra.residence_student_id = #{residenceStudentId}
+        AND rri.status != '대여 가능'
+        ORDER BY rra.created_at DESC;
     </select>
 
     <!--반납 신청-->
@@ -274,7 +348,8 @@
         rb.name as building_name,
         rr.number as room_number,
         s.phone as student_phone,
-        rra.id as apply_id
+        rra.id as apply_id,
+        rri.usage_limit_hours as item_limit_hours
         from residence_rental_apply rra
         inner join residence_student rs on rra.residence_student_id = rs.id
         inner join residence_rental_item rri on rri.id = rra.item_id
@@ -283,7 +358,7 @@
         inner join residence_building rb on rb.id = rr.building_id
         inner join residence_application ra on ra.id = rra2.application_id
         inner join student s on s.id = rs.student_id
-        where rri.status = '반납 신청'
+        where rri.status = '대여 중'
         order BY rra.created_at ASC
     </select>
 <!--수리 중 테이블-->
@@ -346,14 +421,14 @@
         where rra.id = #{id}
     </update>
     <insert id="addReturnTable">
-        insert into residence_return_rental_item(rental_apply_id) values(#{rentalApplyId})
+        insert into residence_return_rental_item(apply_id) values(#{applyId})
     </insert>
 
 <!--대여 목록 전체 보기-->
     <select id="findAllRentalTable">
         SELECT *
         FROM residence_rental_apply rra
-        LEFT JOIN residence_return_rental_item rrri ON rrri.rental_apply_id = rra.id
+        LEFT JOIN residence_return_rental_item rrri ON rrri.apply_id = rra.id
         LEFT JOIN residence_rental_lost_item rrli ON rrli.rental_id = rra.id
         LEFT JOIN residence_damaged_item rdi ON rdi.apply_id = rra.id;
     </select>
@@ -381,7 +456,7 @@
         inner join residence_room_assignment rra2 on rra2.id = rs.room_assignment_id
         inner join residence_room rr on rr.id = rra2.room_id
         inner join residence_building rb on rb.id = rr.building_id 
-        LEFT JOIN residence_return_rental_item rrri ON rrri.rental_apply_id = rra.id
+        LEFT JOIN residence_return_rental_item rrri ON rrri.apply_id = rra.id
         LEFT JOIN residence_rental_lost_item rrli ON rrli.rental_id = rra.id
         LEFT JOIN residence_damaged_item rdi ON rdi.apply_id = rra.id
         order by rra.created_at DESC 
@@ -392,6 +467,54 @@
         delete FROM residence_rental_item 
         where id = #{id}
     </delete>
+
+<!--이름으로 이미지 불러오기-->
+    <select id="findImgLinkListByItemId"> <!--전체 이미지 리스트-->
+        select img_link from residence_rental_item_image rrii
+        where item_id = #{itemId}
+    </select>
+    <select id="findSameItemIdByItemName">
+        select id from residence_rental_item
+        where name = #{name}
+        limit 1
+    </select>
+    <select id="findImgLinkByItemIdOne"> <!--대표이미지만-->
+        select img_link from residence_rental_item_image rrii
+        where item_id = #{itemId}
+        limit 1
+    </select>
+    <select id="findSameNameIdByItemId">
+        SELECT id 
+        FROM residence_rental_item AS outer_item
+        WHERE outer_item.name = (
+            SELECT inner_item.name
+            FROM residence_rental_item AS inner_item
+            WHERE inner_item.id = #{id}
+        )
+        LIMIT 1;
+    </select>
+
+<!--물품 삭제시 id 넘기기-->
+    <select id="findItemCountByItemId">
+        select count(*) from residence_rental_item_image 
+        where item_id = #{itemId}
+    </select>
+    <update id="updateImagesItemIdWhenDeleteItem">
+        UPDATE residence_rental_item_image
+        SET item_id = #{itemId} + 1
+        WHERE item_id = #{itemId}
+    </update>
+    <select id="findItemImageExistByItemId">
+        select item_id from residence_rental_item_image
+        where item_id =#{itemId}
+        limit 1
+    </select>
+
+<!--중복 카테고리 확인-->
+    <select id="countExistSameMiddleCategory">
+        select count(*) from residence_rental_item_detailed_category
+        where name = #{name}
+    </select>
 
     <!--신청 취소-->
     <delete id="cancleRentalByApplyId">
@@ -436,7 +559,8 @@
     </insert>
     <update id="updateDamagedInfo">
         update residence_damaged_item
-        set repair_price = #{repairPrice} and repair_memo = #{repairMemo}
+        set repair_price = #{repairPrice}, 
+            repair_memo = #{repairMemo}
         where apply_id = #{applyId}
     </update>
     <update id="updateStatusToFixingByApplyId">

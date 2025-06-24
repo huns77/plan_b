@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.choongang.univ.residence.main.mapper.ResidenceApplicationCancelMapper">
+    <select id="countAllApplicationCancels">
+        select count(*)
+        from residence_application_cancel rac
+        inner join residence_application ra on rac.application_id = ra.id
+        inner join student s on ra.student_id = s.id
+        inner join residence_room_recruit rrr on ra.room_recruit_id = rrr.id
+        inner join residence_application_schedule ras on rrr.application_schedule_id = ras.id
+        inner join residence_room_type rrt on rrr.room_type_id = rrt.id
+        <where>
+            <if test="status != null and status != ''">
+                and rac.status = #{status}
+            </if>
+            <if test="year != null">
+                and ras.year = #{year}
+            </if>
+            <if test="term != null and term != ''">
+                and ras.term = #{term}
+            </if>
+            <if test="roomTypeId != null">
+                and rrt.id = #{roomTypeId}
+            </if>
+            <if test="scheduleId != null">
+                and ras.id = #{scheduleId}
+            </if>
+            <if test="studentName != null and studentName != ''">
+                and s.name like concat('%', #{studentName}, '%')
+            </if>
+            <if test="gender != null and gender != ''">
+                and s.gender = #{gender}
+            </if>
+            <if test="phone != null and phone != ''">
+                and s.phone like concat('%', #{phone}, '%')
+            </if>
+            <if test="birth != null and birth != ''">
+                and date_format(s.birth, '%Y%m%d') like concat('%', #{birth}, '%')
+            </if>
+            <if test="createdAt != null">
+                and rac.created_at = #{createdAt}
+            </if>
+        </where>
+    </select>
+
+    <select id="findAllApplicationCancels">
+        select rac.id,
+        s.name as studentName,
+        s.gender,
+        s.birth,
+        s.phone,
+        concat(rrt.capacity, '인실 (', rrt.gender, ')') as roomTypeName,
+        rac.status,
+        ras.year,
+        ras.term,
+        ras.name scheduleName,
+        rac.created_at as createdAt
+        from residence_application_cancel rac
+        inner join residence_application ra on rac.application_id = ra.id
+        inner join student s on ra.student_id = s.id
+        inner join residence_room_recruit rrr on ra.room_recruit_id = rrr.id
+        inner join residence_application_schedule ras on rrr.application_schedule_id = ras.id
+        inner join residence_room_type rrt on rrr.room_type_id = rrt.id
+        <where>
+            <if test="status != null and status != ''">
+                and rac.status = #{status}
+            </if>
+            <if test="year != null">
+                and ras.year = #{year}
+            </if>
+            <if test="term != null and term != ''">
+                and ras.term = #{term}
+            </if>
+            <if test="roomTypeId != null">
+                and rrt.id = #{roomTypeId}
+            </if>
+            <if test="scheduleId != null">
+                and ras.id = #{scheduleId}
+            </if>
+            <if test="studentName != null and studentName != ''">
+                and s.name like concat('%', #{studentName}, '%')
+            </if>
+            <if test="gender != null and gender != ''">
+                and s.gender = #{gender}
+            </if>
+            <if test="phone != null and phone != ''">
+                and s.phone like concat('%', #{phone}, '%')
+            </if>
+            <if test="birth != null and birth != ''">
+                and date_format(s.birth, '%Y%m%d') like concat('%', #{birth}, '%')
+            </if>
+        </where>
+        limit #{index}, #{limit}
+    </select>
+
+    <update id="updateApplicationCancel">
+        update residence_application_cancel
+        set status = #{status}
+        where id = #{id}
+    </update>
+</mapper>

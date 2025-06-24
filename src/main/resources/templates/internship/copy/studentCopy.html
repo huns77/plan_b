@@ -6,96 +6,187 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
           integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
-
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&display=swap" rel="stylesheet">
     <title>internshipStudentPage</title>
 
     <style>
-
-        /* 아코디언 버튼에 경계선 제거 */
-        .accordion-button {
-            border: none !important;   /* 버튼의 테두리 없애기 */
-            box-shadow: none !important; /* 그림자 없애기 */
-            background-color: rgb(17, 18, 90); /* 배경색 */
-            color: white;       /* 글자색 하얀색 */
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            overflow-x: hidden;
         }
 
-        /* 아코디언 아이템의 경계선 제거 */
-        .accordion-item {
-            border: none !important;  /* 아코디언 항목의 테두리 없애기 */
+        .active-menu {
+            color: #3495ac !important;
+            font-weight: bold;
         }
 
-        /* 아코디언 펼쳐졌을 때 경계선 및 여백 제거 */
-        .accordion-collapse {
-            margin: 0 !important;  /* 여백 없애기 */
-            padding: 0 !important; /* 패딩 없애기 */
-            border: none !important; /* 경계선 없애기 */
+        .top-button {
+            position: fixed;
+            bottom: 20px;       /* 아래 여백 */
+            right: calc((100vw - 1440px) / 2 + 20px);        /* 오른쪽 여백 */
+            width: 48px;
+            height: 48px;
+            background-color: #ffffff;
+            color: white;
+            text-align: center;
+            line-height: 48px;
+            border-radius: 50%;
+            font-size: 24px;
+            font-weight: bold;
+            text-decoration: none;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+            z-index: 1000;
         }
 
-        /* 아코디언의 내용 영역 경계선 없애기 */
-        .accordion-body {
-            border: none !important; /* 내용 영역 경계선 없애기 */
+        .top-button:hover {
+            background-color: #ffffff;
         }
 
-        /* 모든 아코디언 항목에 대해 여백, 경계선 강제 제거 */
-        .accordion, .accordion-item, .accordion-collapse {
-            border: none !important;  /* 모든 아코디언 항목에서 경계선 없애기 */
-            box-shadow: none !important; /* 모든 항목에서 그림자 없애기 */
-            outline: none !important;   /* outline 제거 */
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
         }
 
-        .accordion-button.collapsed::after {
-            filter: brightness(0) invert(1); /* 접혀 있을 때 흰색 */
+        /* 이 페이지만 적용 */
+        .anchor-section {
+            scroll-margin-top: 10vh;
         }
 
-        .accordion-button:not(.collapsed)::after {
-            filter: brightness(0) invert(1); /* 펼쳐졌을 때도 흰색 */
+        .section-nav {
+            transition: all 0.2s ease-in-out;
+        }
+
+        .section-nav:hover {
+            font-weight: bold;
+            /* text-decoration: underline; */
+            background-color: #d1e0ffa4;
         }
 
     </style>
+    
+    <script>
+        // 스피너
+        document.addEventListener("DOMContentLoaded", function () {
+            const spinner = document.getElementById("page-loading-spinner");
+
+            if (!spinner) return;
+
+            // 링크 클릭 시
+            document.querySelectorAll("a[href]").forEach(function (link) {
+                if (link.target === "_blank") return;
+
+                link.addEventListener("click", function (e) {
+                    const href = link.getAttribute("href");
+
+                    if (
+                        !href ||
+                        href.startsWith("#") ||
+                        href.startsWith("javascript:") ||
+                        e.ctrlKey || e.metaKey || e.button !== 0
+                    ) return;
+
+                    spinner.classList.remove("d-none");
+                });
+            });
+
+            // 폼 제출 시
+            document.querySelectorAll("form").forEach(function (form) {
+                form.addEventListener("submit", function () {
+                    spinner.classList.remove("d-none");
+                });
+            });
+        });
+
+        window.addEventListener("pageshow", function (event) {
+            // 페이지가 bfcache에서 복원될 경우에도 스피너 숨김
+            const spinner = document.getElementById("page-loading-spinner");
+            if (spinner) spinner.classList.add("d-none");
+        });
+    </script>
 
 </head>
 <body>
 
-<div class="container-fluid d-flex flex-column min-vh-100" style="padding:0;">
-    <div class="row gx-0">
-        <div class="col-12">
-            <!-- topbar 사용 -->
-            <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
+
+<!-- Topbar -->
+<div th:replace="~{common/studentTopbar::studentTopbar}" ></div>
+
+<!-- <div class="container-fluid d-flex flex-column min-vh-100" style="width: 1440px; margin: 0 auto;"> -->
+<div class="container-fluid d-flex flex-column" style="width: 1440px; margin: 0 auto;">
+
+
+    <img src="/common/img/visual.png"  />
+
+    <!-- Body -->
+    <div class="row">
+        <div class="col border-3 border-end" style="min-width: 16rem; max-width: 16rem ">
+            <!-- 사이드바 위치 -->
+            <div th:replace="~{internship/common/studentSideNavi(page='home')}"></div>
         </div>
-    </div>
-    <!-- 사이드 네비게이션 -->
-    <div class="row gx-0">
-        <div class="col-2 p-0">
-            <div th:replace="~{internship/common/studentSideNavi::studentSideNavi}"></div>
-        </div>
-        <div class="col p-0">
-            <!-- 여백용 -->
-            <div class="row gx-0">
-                <div class="col my-4 p-0"></div>
-            </div>
-            <!-- 본문시작 여기서부터 써주세용(row부터 잡기) -->
+        <div class="col">
+            <!-- 본문 위치 -->
             <div class="row">
-                <div class="col">
-                    <span>dsfdsfsd </span>
-                </div>
+                <!-- 본문 내용 -->
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
             </div>
-            <div class="row gx-0">
-                <div class="col-12">
-                    <!-- footer 사용 -->
-                    <div th:replace="~{common/studentFooter::studentFooter}"></div>
-                </div>
-            </div>
+
 
         </div>
-    </div>
 
+    </div>
 
 
 </div>
+<!-- 하단 올라가기 버튼 -->
+<div class="row">
+    <div class="col">
+        <a href="#top" class="top-button" style="color: inherit; text-decoration: none;">
+            <i class="bi bi-chevron-up" style="color: #a3a3a3;"></i>
+        </a>
+    </div>
+</div>
 
+<!-- Footer -->
+<div th:replace="~{common/studentFooter::studentFooter}" style=" background: #e9ecef;"></div>
+<!-- 하단버튼 푸터 안가리게 -->
+<script>
+    window.addEventListener('scroll', function () {
+        const button = document.querySelector('.top-button');
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
-        integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
-        crossorigin="anonymous"></script>
+        if (!button) return;
+
+        const scrollBottom = window.scrollY + window.innerHeight;
+        const documentHeight = document.documentElement.scrollHeight;
+        const footerHeight = 76.4; // ← 정확히 고정된 푸터 높이(px)
+
+        const distanceToBottom = documentHeight - scrollBottom;
+
+        if (distanceToBottom <= footerHeight) {
+            // 푸터가 보이면 → 버튼을 푸터 위로 올림
+            const extra = footerHeight - distanceToBottom;
+            button.style.bottom = `${20 + extra}px`;
+        } else {
+            // 푸터가 보이지 않으면 → 기본 위치 유지
+            button.style.bottom = '20px';
+        }
+    });
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"></script>
+
 </body>
 </html>

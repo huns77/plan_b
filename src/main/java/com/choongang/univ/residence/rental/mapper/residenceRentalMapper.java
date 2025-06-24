@@ -6,11 +6,14 @@ import org.apache.ibatis.annotations.Param;
 import com.choongang.univ.portal.dto.StudentDto;
 import com.choongang.univ.residence.main.dto.ResidenceRoomDto;
 import com.choongang.univ.residence.main.dto.ResidenceStudentDto;
+import com.choongang.univ.residence.rental.dto.rentalApplyDTO;
 import com.choongang.univ.residence.rental.dto.residenceDamagedItemDTO;
+import com.choongang.univ.residence.rental.dto.residenceLostItemDTO;
 import com.choongang.univ.residence.rental.dto.residenceRentalItemCategoryDTO;
 import com.choongang.univ.residence.rental.dto.residenceRentalItemDTO;
 import com.choongang.univ.residence.rental.dto.residenceRentalItemDetailedCategoryDTO;
 import com.choongang.univ.residence.rental.dto.residenceRentalItemImageDTO;
+import com.choongang.univ.residence.rental.dto.residenceReturnRentalItemDto;
 
 @Mapper
 public interface residenceRentalMapper {
@@ -43,6 +46,11 @@ public interface residenceRentalMapper {
     // 대여중 몇개?
     public int countInUseRentalItemByStudentId(int id);
     public int countAllRentalItemByStudentId(int id);
+
+    // 언제 마지막 대여?
+    public rentalApplyDTO findLastRentalAtByItemId(int itemId);
+    // 반납은 그럼?
+    public residenceReturnRentalItemDto findLastReturnAtByApplyId(int applyId);
 
     // 물품 목록 전체 불러오기
     public List<residenceRentalItemDTO> showAllItemList();
@@ -103,9 +111,14 @@ public interface residenceRentalMapper {
 
     // 대여중
     public void updateStatusToRentalByItemId(int id);
-    public void updateStatusToAvailableByapplyId(@Param("id") int id);
+    public void updateStatusToAvailableByapplyId(int id);
     // 반납
-    public void addReturnTable(@Param("rentalApplyId")int rentalApplyId);
+    public void addReturnTable(int applyId);
+
+    // 최근 수리 내역
+    public residenceDamagedItemDTO findLastRepairAtByApplyId(int applyId);
+    // 최근 분실 내역
+    public residenceLostItemDTO findLastLostAtByRentalId(int rentalId);
 
     // 수리중 넘기기
     public void updateStatusToFixingByApplyId(int id);
@@ -116,9 +129,13 @@ public interface residenceRentalMapper {
     // 물품 삭제
     public void deleteItemByItemId(int id);
 
+    //분실물 dto itemId로 최근꺼 하나 가져오기
+    public int findRecentApplyIdByItemId(int id);
+    public residenceDamagedItemDTO findDamagedItemDtoByApplyId(int applyId);
+
     //신청중인애들
     public List<residenceRentalItemDTO> findRentalItemDtoListWhereWaitForApprove();
-    public residenceRentalItemDTO findItemDtoWhereWaitForApproveByItemId(int id);
+    public List<residenceRentalItemDTO> findItemDtoWhereWaitForApproveByItemId(int id);
 
     // 학생번호로 기숙사생 번호 찾기
     public ResidenceStudentDto findResidenceStudentIdByStId(int studentId);
@@ -130,8 +147,8 @@ public interface residenceRentalMapper {
     public ResidenceRoomDto findRoomDtoByStudentId(int id);
 
     //즐찾 가져오기
-    public List<residenceRentalItemDTO> findMyBookmarkItemByStIdLimit(int studentId);  // 4개만
-    public List<residenceRentalItemDTO> findMyBookmarkItemByStId(int studentId);  // 전부
+    public List<Map<String, Object>> findMyBookmarkItemByStIdLimit(int studentId);  // 4개만
+    public List<Map<String, Object>> findMyBookmarkItemByStId(int studentId);  // 전부
 
     public void updateStatusToApplyReturnByApplyId(int id);
 
@@ -146,5 +163,18 @@ public interface residenceRentalMapper {
     // 대여 가능 물픔 번호
     public int findRentalAvailableItemIdByItemIdForUpdate(int id);
 
+    // 이름으로 이미지 불러오기
+    public List<String> findImgLinkListByItemId(int itemId); // 전체
+    public String findImgLinkByItemIdOne(int itemId); // 대표
+    public int findSameItemIdByItemName(String name);
+    public int findSameNameIdByItemId(int id);
 
+
+    //물품 삭제시 id 넘기기
+    public int findItemCountByItemId(int itemId);
+    public void updateImagesItemIdWhenDeleteItem(int itemId);
+    public Integer findItemImageExistByItemId(int itemId);
+
+    // 중복 카테고리 있는지
+    public int countExistSameMiddleCategory(String name);
 }

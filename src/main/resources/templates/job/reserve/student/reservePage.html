@@ -8,7 +8,8 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link href="https://cdn.jsdelivr.net/npm/spoqa-han-sans@2.1.2/css/SpoqaHanSansNeo.css" rel="stylesheet">
     <link rel="stylesheet" th:href="@{/job/public/css/job.css}" />
-
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&display=swap" rel="stylesheet">    
+    <link rel="stylesheet" href="/job/common/css/std.css">
     <title>취창업센터</title>
 
   <style>
@@ -18,6 +19,7 @@
 }    */
     body {
   overflow-x: hidden;
+  font-family: 'Noto Sans KR', sans-serif;  
 }
 .sticky-box {
   position: sticky;
@@ -41,7 +43,7 @@
 /* 시간 */
 .time-slot.selected {
   background-color: #007bff;
-  color: white;
+  color: white ;
   border-color: #007bff;
 }
 
@@ -148,8 +150,61 @@
 #monthYear{
       font-weight: bold;
 }
+/* 우선순위 추가 */
+#calendarDates .day.selected {
+  color: #fff !important;
+  background-color: #4066cd !important;
+  font-weight: bold;
+}
+
   </style>
 <script>
+
+// function checkUserReservation(date, roomId) {
+//   fetch("/api/job/reserve/student/hasReservation", {
+//     method: "POST",
+//     headers: {
+//       "Content-Type": "application/json"
+//     },
+//     body: JSON.stringify({ date, roomId })
+//   })
+//   .then(res => res.json())
+//   .then(result => {
+//     if (result.exists) {
+//       alert("❗ 이미 해당 날짜에 예약이 존재합니다.");
+//       // 필요시 여기서 예약 버튼 비활성화 등 처리
+//     }
+//   })
+//   .catch(error => {
+//     console.error("중복 예약 확인 실패:", error);
+//   });
+// }
+// function checkUserReservation(date, roomId) {
+//   return fetch("/api/job/reserve/student/hasReservation", {
+//     method: "POST",
+//     headers: {
+//       "Content-Type": "application/json"
+//     },
+//     body: JSON.stringify({ date, roomId })
+//   })
+//   .then(res => res.json())
+//   .then(result => {
+//     return result.exists;
+//   })
+//   .catch(error => {
+//     console.error("중복 예약 확인 실패:", error);
+//     return false; // 실패 시 그냥 통과시켜버리는 기본값
+//   });
+// }
+function checkUserReservation(date, roomId) {
+  return fetch("/api/job/reserve/student/hasReservation", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ date, roomId })
+  })
+  .then(res => res.json())               // 🔥 이거 추가해야 JSON 파싱됨
+  .then(result => result.exists);        // 🔥 Boolean만 반환
+}
 
   function renderMap(latitude, longitude) {
   const container = document.getElementById('map'); // 지도를 표시할 div
@@ -202,6 +257,47 @@ function kakao() {
 }
 
 
+// function showReservationModal() {
+//   if (!selectedDateStr) {
+//     alert("날짜를 선택해주세요.");
+//     return;
+//   }
+
+//   const selectedTimes = [...document.querySelectorAll(".time-slot.selected")]
+//     .map(slot => slot.dataset.time);
+
+//   if (selectedTimes.length === 0) {
+//     alert("시간을 선택해주세요.");
+//     return;
+//   }
+// checkUserReservation(selectedDateStr, roomId).then(exists => {
+//   if (exists) {
+//     alert("이미 예약이 존재합니다.");
+//     return;
+//   }
+// });
+  
+//     // ✅ 여기서 수량을 반영해야 함!!!
+//   const qtyInput = document.querySelector(".qty-input");
+//   if (qtyInput) {
+//     validateQty(qtyInput);  // 🔥 이거 빠져서 반영이 안 됨
+//   }
+
+//   // 모달에 날짜/시간 정보 삽입
+//   document.getElementById("modalDate").textContent = selectedDateStr;
+
+//   const modalTimesList = document.getElementById("modalTimes");
+//   modalTimesList.innerHTML = "";  // 초기화
+//   selectedTimes.forEach(time => {
+//     const li = document.createElement("li");
+//     li.textContent = time;
+//     modalTimesList.appendChild(li);
+//   });
+
+//   // 부트스트랩 모달 띄우기
+//   const modal = new bootstrap.Modal(document.getElementById("confirmModal"));
+//   modal.show();
+// }
 function showReservationModal() {
   if (!selectedDateStr) {
     alert("날짜를 선택해주세요.");
@@ -216,23 +312,77 @@ function showReservationModal() {
     return;
   }
 
-  // 모달에 날짜/시간 정보 삽입
-  document.getElementById("modalDate").textContent = selectedDateStr;
+  checkUserReservation(selectedDateStr, roomId).then(exists => {
+    if (exists) {
+      alert("해당 날짜에 대해 예약이 존재합니다.");
+      return;
+    }
 
-  const modalTimesList = document.getElementById("modalTimes");
-  modalTimesList.innerHTML = "";  // 초기화
-  selectedTimes.forEach(time => {
-    const li = document.createElement("li");
-    li.textContent = time;
-    modalTimesList.appendChild(li);
+    // 🔽 여기에 모달 관련 로직을 전부 넣는다
+
+    // ✅ 수량 반영
+    const qtyInput = document.querySelector(".qty-input");
+    if (qtyInput) {
+      validateQty(qtyInput);
+    }
+
+    // 날짜, 시간 렌더링
+    document.getElementById("modalDate").textContent = selectedDateStr;
+
+    const modalTimesList = document.getElementById("modalTimes");
+    modalTimesList.innerHTML = "";
+    selectedTimes.forEach(time => {
+      const li = document.createElement("li");
+      li.textContent = time;
+      modalTimesList.appendChild(li);
+    });
+
+    // 🔥 모달은 여기서만 실행돼야 함
+    const modal = new bootstrap.Modal(document.getElementById("confirmModal"));
+    modal.show();
+  })
+  .catch(err => {
+    console.error("예약 확인 중 오류:", err);
+    alert("예약 정보를 확인하는 중 오류가 발생했습니다.");
   });
-
-  // 부트스트랩 모달 띄우기
-  const modal = new bootstrap.Modal(document.getElementById("confirmModal"));
-  modal.show();
 }
-// #2
 
+// 오늘이 아니면 무시 - 오늘 지난시각 처리
+// function disablePastTimeSlotsIfToday() {
+//   if (!selectedDateStr) return;
+
+//   const now = new Date();
+//   const selectedDate = new Date(selectedDateStr);
+
+//   // 오늘이 아니면 종료 (포맷 상관없이 비교)
+//   if (
+//     selectedDate.getFullYear() !== now.getFullYear() ||
+//     selectedDate.getMonth() !== now.getMonth() ||
+//     selectedDate.getDate() !== now.getDate()
+//   ) {
+//     return;
+//   }
+
+//   const currentHour = now.getHours();
+//   const currentMinute = now.getMinutes();
+
+//   document.querySelectorAll(".time-slot").forEach(slot => {
+//     const slotTime = slot.dataset.time; // 예: "14:30"
+//     const [hour, minute] = slotTime.split(":").map(Number);
+
+//     const isPast = hour < currentHour || (hour === currentHour && minute <= currentMinute);
+//     if (isPast) {
+//       slot.classList.add("disabled");
+//       slot.classList.remove("selected");
+//       slot.style.pointerEvents = "none";
+//       slot.style.opacity = "0.5";
+//     } else {
+//       slot.classList.remove("disabled");
+//       slot.style.pointerEvents = "auto";
+//       slot.style.opacity = "1";
+//     }
+//   });
+// }
 
 
   // 원본
@@ -297,32 +447,7 @@ for (let i = 0; i < firstDay; i++) {
         prevButton.style.pointerEvents = "auto";
     }    
         }
-      // 6/18 6:40 추가
-      let isCalendarVisible = true;
-      // 6/18 6:40 추가
-      function toggleCalendarVisibility() {
-        const calendarEl = document.querySelector(".calendar");
-        const iconEl = document.getElementById("toggleCalendar");
-        const selectDateEl = document.getElementById("selectDate");
 
-        if (isCalendarVisible) {
-          calendarEl.classList.add("d-none");
-          selectDateEl.classList.remove("d-none");
-          iconEl.classList.remove("bi-chevron-up");
-          iconEl.classList.add("bi-chevron-down");
-        } else {
-          calendarEl.classList.remove("d-none");
-          selectDateEl.classList.add("d-none");
-          iconEl.classList.remove("bi-chevron-down");
-          iconEl.classList.add("bi-chevron-up");
-        }
-
-        isCalendarVisible = !isCalendarVisible;
-      }
-
-
-
-          // 이전달 다음달 날짜 클릭시 이동
       function attachDateClickEvent(dateCell, monthYearEl, calendarDatesEl) {
         dateCell.addEventListener("click", () => {
           const prevSelected = document.querySelector(".day.selected");
@@ -340,24 +465,8 @@ for (let i = 0; i < firstDay; i++) {
             //  최신추가
             selectedDateStr = selectedDate.toISOString().split("T")[0];  // 전역 저장
 
-            //6/18:6:40
-            // 선택 날짜 표시
-            document.getElementById("selectDate").textContent = `선택한 날짜: ${selectedDateStr}`;
-            document.getElementById("selectDate").classList.remove("d-none");
-
-            // 달력 닫기
-            // document.querySelector(".calendar").classList.add("d-none");
-            // document.getElementById("toggleCalendar").textContent = "날짜 다시 선택";
-            // isCalendarVisible = false;
-            // 달력 닫기
-            document.querySelector(".calendar").classList.add("d-none");
-            const iconEl = document.getElementById("toggleCalendar");  // ✅ i 태그
-            iconEl.classList.remove("bi-chevron-up");
-            iconEl.classList.add("bi-chevron-down");
-            isCalendarVisible = false;
-
-
-
+            //  시간 선택 섹션 보이기
+            document.getElementById("timeSelectionSection").classList.remove("d-none");
 
             // fetch로 서버 전송
             fetch("/api/job/reserve/student/clickedDate", {
@@ -374,14 +483,15 @@ for (let i = 0; i < firstDay; i++) {
             .then(data => {
               console.log("서버 응답:", data);
               renderReservedTimes(data); // 받은 시간으로 화면 반영
-
+              checkUserReservation(selectedDateStr, roomId);
+              // disablePastTimeSlotsIfToday();
             })
             .catch(error => {
               console.error("에러 발생:", error);
             });
           })
       }
-          
+      
       const urlParam = new URL(window.location.href).searchParams;
       const roomId = urlParam.get("roomId");
                   // 시간 렌더링
@@ -426,56 +536,121 @@ for (let i = 0; i < firstDay; i++) {
 
                   newSlot.classList.toggle("selected");
                   console.log("선택한 시간:", time);
+                  updateTotalFeeDisplay();
                 });              
             }
           });
         }     
         
-      //  예약 정보 전달
-    function submitReservation() {
-      if (!selectedDateStr) {
-        alert("날짜를 선택해주세요.");
+    //   //  예약 정보 전달
+    // function submitReservation() {
+    //   if (!selectedDateStr) {
+    //     alert("날짜를 선택해주세요.");
+    //     return;
+    //   }
+
+    //   const selectedTimes = [...document.querySelectorAll(".time-slot.selected")]
+    //     .map(slot => slot.dataset.time);
+
+    //   if (selectedTimes.length === 0) {
+    //     alert("시간을 선택해주세요.");
+        
+    //   }
+    //   const qty = parseInt(document.querySelector(".qty-input")?.value || "1");
+    //   const payload = {
+    //     date: selectedDateStr,
+    //     times: selectedTimes,
+    //     roomId : roomId,
+    //     qty: qty  
+    //   };
+          
+
+    //   fetch("/api/job/reserve/student/submit", {
+    //     method: "POST",
+    //     headers: { "Content-Type": "application/json" },
+    //     // body: JSON.stringify({
+    //     //   date: selectedDateStr,
+    //     //   times: selectedTimes,
+    //     //   roomId: roomId
+    //     // })
+    //     body: JSON.stringify(payload)
+    //   })
+    //   .then(res => res.json())
+    //   .then(data => {
+    //     // alert("예약 완료!");
+    //     console.log("예약 응답:", data);            
+    //   })
+    //   .catch(error => {
+    //     console.error("예약 실패:", error);
+    //     alert("예약 중 오류가 발생했습니다.");
+    //   });
+    // }              
+function submitReservation() {
+  if (!selectedDateStr) {
+    alert("날짜를 선택해주세요.");
+    return;
+  }
+
+  const selectedTimes = [...document.querySelectorAll(".time-slot.selected")]
+    .map(slot => slot.dataset.time);
+
+  if (selectedTimes.length === 0) {
+    alert("시간을 선택해주세요.");
+    return;
+  }
+
+  const qty = parseInt(document.querySelector(".qty-input")?.value || "1");
+  const payload = {
+    date: selectedDateStr,
+    times: selectedTimes,
+    roomId: roomId,
+    qty: qty
+  };
+
+  // ✅ 예약 중복 확인 먼저
+  checkUserReservation(payload.date, payload.roomId)
+    .then(exists => {
+      if (exists) {
+        alert("❗ 이미 해당 날짜에 예약이 존재합니다.");
         return;
       }
 
-      const selectedTimes = [...document.querySelectorAll(".time-slot.selected")]
-        .map(slot => slot.dataset.time);
-
-      if (selectedTimes.length === 0) {
-        alert("시간을 선택해주세요.");
-        
-      }
-
-      const payload = {
-        date: selectedDateStr,
-        times: selectedTimes,
-        roomId : roomId
-      };
-          
-
-      fetch("/api/job/reserve/student/submit", {
+      // ✅ 예약이 없을 때만 서버로 전송
+      return fetch("/api/job/reserve/student/submit", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        // body: JSON.stringify({
-        //   date: selectedDateStr,
-        //   times: selectedTimes,
-        //   roomId: roomId
-        // })
         body: JSON.stringify(payload)
-      })
-      .then(res => res.json())
-      .then(data => {
-        // alert("예약 완료!");
-        console.log("예약 응답:", data);            
-      })
-      .catch(error => {
-        console.error("예약 실패:", error);
-        alert("예약 중 오류가 발생했습니다.");
       });
-    }              
+    })
+    .then(res => {
+      // ✅ 위에서 예약 중복이면 null 이라서 처리 필요
+      if (!res) return;
+      return res.json();
+    })
+    .then(data => {
+      if (!data) return; // 중복이면 아무것도 안함
+      console.log("예약 응답:", data);
+    // ✅ 예약 성공 후 결제 완료 페이지로 이동
+    const params = new URLSearchParams({
+      roomId: roomId,
+      date: selectedDateStr,
+      times: selectedTimes.join(",")
+    });
+    window.location.href = "/job/reserve/student/paymentCompletePage?" + params.toString();      
+      // 예약 성공 시 모달2 띄우거나 알림 등 추가
+    })
+    .catch(error => {
+      console.error("예약 실패:", error);
+      alert("예약 중 오류가 발생했습니다.");
+    });
+}
 
-
-      window.addEventListener("DOMContentLoaded", () => {
+  window.addEventListener("DOMContentLoaded", () => {
+          const qtyInput = document.querySelector(".qty-input");
+  if (qtyInput) {
+    validateQty(qtyInput); // 💡 모달 열기 전에 수량 텍스트 반영
+  }
+    
          kakao(); // 실제로 호출되도록!
         const monthYearEl = document.getElementById("monthYear");
         const calendarDatesEl = document.getElementById("calendarDates");
@@ -500,8 +675,7 @@ for (let i = 0; i < firstDay; i++) {
           renderCalendar(currentYear, currentMonth, monthYearEl, calendarDatesEl);
         });
 
-        // 예약 정보 전달 - 원본 9:50
-        // document.getElementById("submitReservation").addEventListener("click", submitReservation);
+// 예약 정보 전달
 // 외부 버튼은 모달만 띄우고
 document.getElementById("submitReservation").addEventListener("click", showReservationModal);
 
@@ -515,55 +689,112 @@ document.getElementById("confirmReservation").addEventListener("click", () => {
   confirmModal.hide();
 
   // 3. 모달2 바로 띄움 (성공 여부 상관없이)
-  const resultModal = new bootstrap.Modal(document.getElementById("resultModal"));
-  resultModal.show();
+  // const resultModal = new bootstrap.Modal(document.getElementById("resultModal"));
+  // resultModal.show();
 });
 
+  // 달력 토글버튼 주석.. ㅠㅠ
+  // const toggleRow = document.getElementById("calendarToggleRow");
+  // toggleRow.addEventListener("click", toggleCalendarVisibility);
 
-  const toggleRow = document.getElementById("calendarToggleRow");
-toggleRow.addEventListener("click", toggleCalendarVisibility);
 
-  // const toggleIcon = document.getElementById("toggleCalendar");
-  
-  // toggleIcon.removeEventListener("click", toggleCalendarVisibility); // 혹시 이전에 걸려 있었다면 제거
-  // toggleIcon.addEventListener("click", toggleCalendarVisibility);   // 새로 등록
   document.getElementById("submitReservation").addEventListener("click", showReservationModal);
 
   // 예약 확인버튼 클릭시 
-  document.getElementById("goToReservationPage").addEventListener("click", () => {
-  window.location.href = "/job/reserve/student/myPage";
-});
+//   document.getElementById("goToReservationPage").addEventListener("click", () => {
+//   window.location.href = "/job/reserve/student/myPage";
+// });
  
+function validateQty(input) {
+  let value = parseInt(input.value);
+  const maxQty = parseInt(document.getElementById("maxQty")?.value || "1");
 
+  if (isNaN(value) || value < 1) {
+    alert("최소 신청인원은 1명입니다.");
+    value = 1;
+  } else if (value > maxQty) {
+    alert(`최대 신청인원은 ${maxQty}명입니다.`);
+    value = maxQty;
+  }
+
+  input.value = value;
+
+  // ✅ 모달에 있는 모든 modalQty에 값 반영
+  document.querySelectorAll(".modalQty").forEach(el => {
+    el.textContent = value;
+  });
+}
+
+  window.validateQty = validateQty; // ⬅️ 바깥에서도 인식되도록
+
+  function changeQty(button, delta) {
+    const input = button.closest(".quantity-selector").querySelector(".qty-input");
+    let value = parseInt(input.value);
+  
+    const pickWrapper = button.closest(".pickWrapper");
+    const maxQty = parseInt(document.getElementById("maxQty").value) || Infinity;
+    const priceElement = pickWrapper ? pickWrapper.querySelector(".pickPrice") : null;
+    const unitPrice = priceElement ? parseInt(priceElement.dataset.unitPrice) : 0;
+
+    if (isNaN(value)) value = 1;
+    value += delta;
+
+    if (value < 1) {
+      alert("예약 신청인원은 1명부터 입니다.");
+      value = 1;
+    } else if (value > maxQty) {
+      alert("최대 신청인원은 " + maxQty + " 명입니다.");
+      value = maxQty;
+    }
+
+    input.value = value;
+
+    if (priceElement) {
+      priceElement.innerText = `${unitPrice * value}원`;
+    }
+
+    if (typeof updateSummaryUI === "function") {
+      updateSummaryUI();
+    }
+  }
+
+  window.changeQty = changeQty; // ⬅️ 버튼 onclick에서도 접근 가능하게
 
       });
+// 전역 변수 선언
+let timeCount = 0;
 
+function updateTotalFeeDisplay() {
+  const unitFee = parseInt(document.getElementById("facilityFee").dataset.fee);
+  const selectedTimes = [...document.querySelectorAll(".time-slot.selected")];
+    timeCount = selectedTimes.length;
+document.querySelector("#timeCount").textContent = timeCount+"시간";
+  const total = unitFee * timeCount;
 
+  const formatted = total.toLocaleString("ko-KR");  // 쉼표 포함 포맷
+  // document.getElementById("totalFee").textContent = `${formatted}원`;
+  document.querySelectorAll(".totalFee").forEach(span => {
+  span.textContent = `${formatted}원`;
+});
+}
 </script>
 
 </head>
 <body>
-    <!-- 이거는 학생 액터쪽 기본 코드 -->
-    <div class="container-fluid d-flex flex-column min-vh-100" style="padding:0;">
+    <div class="container-fluid d-flex flex-column" style="width: 1440px; margin: 0 auto;">
+        <div  th:replace="~{common/studentTopbar::studentTopbar}"></div>
 
-        <!-- Topbar -->
-        <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
-
-        <!-- Body -->
-        <div class="row mx-auto" style="width: 1440px;">
-
-            <!-- 사이드바 , col-2 -->
-            <div th:replace="~{job/common/jobStudentSideBar::jobStudentSideBar}"></div>
-            <div class="col">
+            <div class="row">
+                        <div class="col border-3 border-end" style="min-width: 16rem; max-width: 16rem ">
+                            <!-- 사이드바 위치 -->
+                            <div class="sideNavi" th:replace="~{job/common/jobImpliSide::kkk}"style="color: #3495ac; position: sticky;"></div>
+                        </div>                   
+                <div class="col mt-2"> 
                 <!-- 내부에 코드 작성 -->
 
-                        <div class="container py-4">
-                        <!-- 타이틀 -->
-                        <div class="row mx-auto">
-                            <div class="col">
-                                <span class="fw-bold fs-1">강의실예약</span>
-                            </div>
-                        </div>
+                        <div class="row mx-auto mb-2">
+                            <div class="col fw-bold fs-2 border-bottom pb-2 mb-3">&nbsp;<span class="vr me-2" style="width: 0.27rem;"></span><span style="font-size: larger;color: #253453;">강의실 예약</span></div>
+                        </div>                    
                         <!-- 이미지 -->
                         <div class="row mx-auto mt-3">
                             <div class="col px-1">
@@ -652,14 +883,7 @@ toggleRow.addEventListener("click", toggleCalendarVisibility);
                                 <div class="card sticky-box shadow-sm">
                                     <div class="card-body">
                                         <div class="row">
-                                            <div class="col ">                                                
-
-                                                <div id="calendarToggleRow" class="d-flex justify-content-between align-items-center py-0" style="cursor: pointer;">
-                                                  <i id="toggleCalendar" class="bi bi-chevron-up  ms-auto " style="font-size: 1.2rem;"></i>
-                                                </div>
-
-                                                <!-- 7:37 추가 -->
-                                                 
+                                            <div class="col ">                                                                                               
                                                     <div class="calendar" id="calendarContainer">
                                                             <!-- 헤더더 -->
                                                             <div class="calendar-header justify-content-center mb-2">                                                                                                                            
@@ -684,7 +908,7 @@ toggleRow.addEventListener("click", toggleCalendarVisibility);
                                         </div>
                                         <div class="row">
                                             <div class="col">
-                                                <div class="mb-2 d-none" id="selectDate">예약한 날짜</div>
+                                              <div id="timeSelectionSection" class="d-none">
                                                 <div class="time-grid">
                                                 <div class="time-slot" data-time="09:00">09:00-10:00</div>
                                                 <div class="time-slot" data-time="10:00">10:00-11:00</div>
@@ -696,21 +920,64 @@ toggleRow.addEventListener("click", toggleCalendarVisibility);
                                                 <div class="time-slot" data-time="16:00">16:00-17:00</div>
                                                 <div class="time-slot" data-time="17:00">17:00-18:00</div>                            
                                                 <div class="time-slot" data-time="18:00">18:00-19:00</div>   
-                                                </div>
+                                                </div>                                                
+                                              </div>
                                             </div>                                                                                         
                                         </div>   
                                         <div class="row">
                                           <div class="col">
-                                            <span class="fs-6" style="color:#ccc">최대 3시간까지 예약이 가능합니다</span>
+                                            <span class="fs-6" style="color:#999999">일 최대 3시간까지 예약이 가능합니다</span>
                                           </div>
-                                        </div>                                                                              
-                                        <h5 class="card-title">2,000,000원~</h5>
+                                        </div>                                                                          
+                                        <!-- <div class="row">
+                                          <div class="col">
+                                            <span  class="fs-6" style="color:#999999">기타 문의사항은 창업지원단로 유선 연락바랍니다.</span>
+                                          </div>
+                                        </div>     -->
+                                        
 
                                         <div class="row">
                                             <div class="col">
-                                                신청인원
-                                            </div>
-                                        </div>
+                                                
+                                                <div class="row pb-2" style="border-bottom: solid 0.07em; border-color: #ccc; margin-bottom: 0.5em;">
+                                                  <div class="col-3">
+                                                    신청인원
+                                                  </div>
+                                                  <!-- 수량조절버튼 -->
+                                                  <div class="col-4">
+                                                    <div class="row">
+                                                      <div class="col">
+                                                          <div class="input-group quantity-selector" style="width: 6em;">
+                                                              <button type="button" class="btn btn-outline-secondary btn-sm" onclick="changeQty(this, -1)">−</button>
+                                                              <input type="text" class="form-control form-control-sm text-center qty-input" value="1" oninput="validateQty(this)">
+                                                              <button type="button" class="btn btn-outline-secondary btn-sm" onclick="changeQty(this, 1)">+</button>
+                                                          </div>
+                                                      </div>
+                                                    </div>
+                                                  </div>                                                          
+                                                  <div class="card-title">
+                                                    <div class="row">
+                                                      <div class="col-3">
+                                                        대여료
+                                                      </div>
+                                                      <div class="col">
+                                                        <span th:text="${#numbers.formatInteger(jobRoomDto.facilityFee, 3, 'COMMA')} + '원'"></span>                                                                                                    
+                                                      </div>
+                                                    </div>
+                                                    <div class="row">
+                                                      <div class="col-3">
+                                                        결제금액
+                                                      </div>
+                                                      <div class="col">
+                                                        <!-- <span id="facilityFee" data-fee="10000" style="display:none;"></span> -->
+                                                         <span id="facilityFee" th:attr="data-fee=${jobRoomDto.facilityFee}" style="display:none;"></span>                                                        
+                                                          <span class="totalFee"th:text="${#numbers.formatInteger(jobRoomDto.facilityFee, 3, 'COMMA')} + '원'">0원</span>
+                                                      </div>
+                                                    </div>
+                                                  </div>
+                                                </div>               
+                                                 
+                                                </div>
                                         <!-- 모달 띄우고 거기서 정보를 보내야함 -->
                                         <button class="btn btn-primary w-100" id="submitReservation">예약하기</button>
                                     </div>
@@ -723,37 +990,124 @@ toggleRow.addEventListener("click", toggleCalendarVisibility);
 
                         </div>
 
-
-            </div>
-            
-
         </div>
 
         <!-- 모달 -->
-         <!-- 예약 확인 모달 -->
 <div class="modal fade" id="confirmModal" tabindex="-1" aria-labelledby="confirmModalLabel" aria-hidden="true">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="confirmModalLabel">예약 확인</h5>
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content border-0 shadow rounded-3">
+
+      <!-- Header -->
+      <div class="modal-header bg-white border-bottom">
+        <h5 class="modal-title fw-bold" id="confirmModalLabel">예약 확인 및 결제</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
       </div>
+
+      <!-- Body -->
       <div class="modal-body">
-        <p><strong>선택한 날짜:</strong> <span id="modalDate"></span></p>
-        <p><strong>선택한 시간:</strong></p>
-        <ul id="modalTimes"></ul>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">취소</button>
+
+        <!-- 날짜 및 시간 -->
+        <div class="mb-3">
+          <h6 class="fw-bold mb-2">강의실 예약 정보</h6>
+          <p class="mb-1"><strong>선택한 날짜:</strong> <span id="modalDate"></span></p>
+          <p class="mb-1"><strong>선택한 시간:</strong> <span id="modalTimes" class="ms-2"></span></p>
+          <p class="mb-1"><strong>강의실:</strong> <span th:text="${jobRoomDto.name}"></span></p>
+          <p><strong>예약 인원:</strong> <span class="modalQty">1</span>명</p>
+        </div>
+
+<div class="mb-3">
+  <h6 class="fw-bold mb-2">예약자 정보</h6>
+
+  <div class="mb-1">
+    <span class="fw-semibold me-2">이름</span>
+    <span th:text="${session.studentLoginInfo.name}">홍길동</span>
+  </div>
+
+  <div class="mb-1">
+    <span class="fw-semibold me-2">전화 번호</span>
+    <span th:text="${session.studentLoginInfo.phone}">010-1234-5678</span>
+  </div>
+
+  <div>
+    <span class="fw-semibold me-2">학과</span>
+    <span th:text="${departName}">컴퓨터공학과</span>
+  </div>
+</div>
+
+<!-- 3. 결제 수단 -->
+<div class="row mt-4 mb-2">
+  <div class="col fw-bold">결제 수단</div>
+</div>
+<div class="row row-cols-5 g-2 mb-3">
+  <div class="col"><button class="btn btn-warning w-100">카카오페이</button></div>
+  <div class="col"><button class="btn btn-primary w-100">토스페이</button></div>
+  <div class="col"><button class="btn btn-outline-secondary w-100">신용/체크 카드</button></div>
+  <div class="col"><button class="btn btn-outline-danger w-100">PAYCO</button></div>
+  <div class="col"><button class="btn btn-outline-dark w-100">N페이</button></div>
+</div>
+
+<div class="mb-3">
+
+  <!-- 기본 대여료, 숨김 (JS 연산용) -->
+  <strong id="modalPrice"
+          th:attr="data-unit-price=${jobRoomDto.facilityFee}"
+          th:text="|${jobRoomDto.facilityFee}원|"
+          style="display: none;">
+    10000원
+  </strong>
+
+<!-- 4. 할인 및 결제 정보 -->
+<div class="row mb-2">
+  <div class="col-3 fw-bold">할인 및 결제 정보</div>
+  <div class="col text-end">
+    <span id="computedFee" th:text="${#numbers.formatInteger(jobRoomDto.facilityFee, 3, 'COMMA')} + '원'">1000000원</span>
+    <span>×</span>
+    <span id="timeCount">3시간</span>
+    <span>=</span>
+    <span class="totalFee fw-bold text-danger">3,000,000원</span>
+  </div>
+</div>
+<div class="row mb-1">
+  <div class="col d-flex justify-content-between"><span>할인 금액</span><span>0원</span></div>
+</div>
+<div class="row mb-1">
+  <div class="col d-flex justify-content-between"><span>쿠폰</span><span>0원</span></div>
+</div>
+
+  <hr class="my-2">
+
+  <!-- 총 결제 금액 -->
+  <div class="d-flex justify-content-between fw-bold">
+    <span>총 결제 금액</span>
+    <span class="totalFee" th:text="|${jobRoomDto.facilityFee}원|">0원</span>
+  </div>
+</div>
+<!-- 6. 약관 동의 -->
+<div class="row mt-4">
+  <div class="col">
+    <div class="form-check small"><input class="form-check-input" type="checkbox" id="agree1"><label class="form-check-label" for="agree1">이용 규칙 및 환불 규정 동의 (필수)</label></div>
+    <div class="form-check small"><input class="form-check-input" type="checkbox" id="agree2"><label class="form-check-label" for="agree2">개인정보 수집 및 이용 동의 (필수)</label></div>
+    <div class="form-check small"><input class="form-check-input" type="checkbox" id="agree3"><label class="form-check-label" for="agree3">개인정보 제3자 제공 동의 (필수)</label></div>
+    <div class="form-check small"><input class="form-check-input" type="checkbox" id="agree4"><label class="form-check-label" for="agree4">만 14세 이상 확인 (필수)</label></div>
+  </div>
+</div>
+
+      <!-- Footer -->
+      <div class="modal-footer justify-content-between">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">취소</button>
         <button type="button" class="btn btn-primary" id="confirmReservation">예약 확정</button>
       </div>
+
     </div>
   </div>
 </div>
 
+
+
+
 <!-- #2 모달 -->
  <!-- 예약 완료 결과 모달 -->
-<div class="modal fade" id="resultModal" tabindex="-1" aria-labelledby="resultModalLabel" aria-hidden="true">
+<!-- <div class="modal fade" id="resultModal" tabindex="-1" aria-labelledby="resultModalLabel" aria-hidden="true">
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
@@ -768,8 +1122,8 @@ toggleRow.addEventListener("click", toggleCalendarVisibility);
       </div>
     </div>
   </div>
-</div>
-
+</div> -->
+<input type="hidden" id="maxQty" th:value="${jobRoomDto.capacity}">
 
         <!-- Footer -->
         <div th:replace="~{common/studentFooter::studentFooter}"></div>

@@ -26,6 +26,25 @@ insert into hosp_res_time (doc_id, date, time)
 values (1, '2025-06-18', '11:00');
 
 
+insert into hosp_res_time (doc_id, date, time)
+values (1, '2025-06-23', '10:00');
+insert into hosp_res_time (doc_id, date, time)
+values (1, '2025-06-23', '11:00');
+insert into hosp_res_time (doc_id, date, time)
+values (1, '2025-06-24', '10:00');
+insert into hosp_res_time (doc_id, date, time)
+values (1, '2025-06-24', '11:00');
+insert into hosp_res_time (doc_id, date, time)
+values (1, '2025-06-25', '10:00');
+insert into hosp_res_time (doc_id, date, time)
+values (1, '2025-06-25', '11:00');
+insert into hosp_res_time (doc_id, date, time)
+values (1, '2025-06-26', '10:00');
+insert into hosp_res_time (doc_id, date, time)
+values (1, '2025-06-26', '11:00');
+
+
+
 insert into hosp_res (std_id, time_id, comment)
 values (2, 1, '아파1');
 insert into hosp_res (std_id, time_id, comment)
@@ -37,6 +56,21 @@ insert into hosp_res (std_id, time_id, comment)
 values (3, 3, '아파3');
 insert into hosp_res (std_id, time_id, comment)
 values (3, 7, '아파4');
+
+
+
+insert into hosp_res (std_id, time_id, comment)
+values (2, 11, '아파24');
+insert into hosp_res (std_id, time_id, comment)
+values (2, 12, '아파23');
+insert into hosp_res (std_id, time_id, comment)
+values (2, 13, '아파23');
+insert into hosp_res (std_id, time_id, comment)
+values (2, 14, '아파23');
+insert into hosp_res (std_id, time_id, comment)
+values (2, 15, '아파23');
+insert into hosp_res (std_id, time_id, comment)
+values (2, 16, '아파23');
 
 insert into hosp_reg (std_id, doc_id, comment)
 values (3, 1, '아파5');
@@ -91,6 +125,22 @@ values (4, '배아파2', '과민성 대장 증후군2', '중급병원', '일반 
 insert into hosp_dx (pt_id, symptom, history, treat_ex, medication, temp, exam, judge, dx, follow_plan, guide, comment)
 values (5, '배아파3', '과민성 대장 증후군3', '보건소','일반 지사제3', '37.43', '청진기 진찰3', '과민성 대장 증후군으로 인한 장염3', '장염3', '약 다먹고도 아프면 다시 내원3', '약 드세요3', '기타는 기타5');
 
+insert into hosp_dx_img (dx_id, path, name)
+values (1, '1path', '1name');
+insert into hosp_dx_img (dx_id, path, name)
+values (1, '1-1path', '1-1name');
+
+insert into hosp_dx_img (dx_id, path, name)
+values (2, '2path', '2name');
+insert into hosp_dx_img (dx_id, path, name)
+values (2, '2-1path', '2-1name');
+insert into hosp_dx_img (dx_id, path, name)
+values (3, '3path', '3name');
+
+insert into hosp_dx_img (dx_id, path, name)
+values (4, '4path', '4name');
+insert into hosp_dx_img (dx_id, path, name)
+values (4, '4-1path', '4-2path');
 
 insert into hosp_receipt (dx_id, amount)
 values (1, 20000);

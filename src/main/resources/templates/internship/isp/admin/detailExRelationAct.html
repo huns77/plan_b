@@ -2,6 +2,8 @@
 <html lang="kr" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
+    <!-- 글자 -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
@@ -12,6 +14,7 @@
     <style>
         html, body {
             height: 100%;
+            font-family: 'Noto Sans KR', sans-serif;
         }
 
         .container-fluid {
@@ -29,35 +32,6 @@
             height: 100%;
             /* background-color: rgb(0, 36, 83);
             color: white; */
-        }
-
-        /* 아코디언 버튼에 경계선 제거 */
-        .accordion-button {
-            border: none !important;
-            box-shadow: none !important;
-            /* background-color: rgb(17, 18, 90);
-            color: white; */
-        }
-
-        /* .accordion-button.collapsed::after,
-        .accordion-button:not(.collapsed)::after {
-            filter: brightness(0) invert(1);
-            흰색 아이콘
-        } */
-
-        .accordion-item,
-        .accordion-collapse,
-        .accordion-body,
-        .accordion {
-            border: none !important;
-            box-shadow: none !important;
-            outline: none !important;
-        }
-
-        /* 아코디언 선택 시 색상빼기 */
-        .accordion-button:not(.collapsed) {
-            background-color: #ffffff !important;
-            color: inherit; /* 글자색 유지 */
         }
 
         /* 해당 페이지 들어가면 글자 강조 */
@@ -100,7 +74,7 @@
 
         .sideNavi{
             width: 16em;
-            height: 100vh;
+            /* height: 100vh; */
         }
 
         .content{
@@ -124,6 +98,41 @@
             padding-left: 0;
         }
 
+        /* 이 페이지만 적용 */
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* 브레드크럼 */
+        .custom-breadcrumb {
+            background-color: transparent;
+            padding: 0.5rem 0;
+            margin-bottom: 1.5rem;
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: #6c757d;
+        }
+
+        .custom-breadcrumb .breadcrumb-item + .breadcrumb-item::before {
+            content: ">";
+            color: #adb5bd;
+            padding: 0 0.5rem;
+        }
+
+        .custom-breadcrumb .breadcrumb-item a {
+            text-decoration: none;
+            color: #0d6efd;
+            transition: color 0.2s;
+        }
+
+        .custom-breadcrumb .breadcrumb-item a:hover {
+            color: #0a58ca;
+        }
+
+        .custom-breadcrumb .breadcrumb-item.active {
+            color: #6c757d;
+        }
 
 
     </style>
@@ -259,11 +268,11 @@
                     const table = document.createElement('table');
                     table.className = 'table table-bordered';
                     table.innerHTML = `
-                <tr><th>제목</th><td>${dto.title}</td></tr>
-                <tr><th>자기소개</th><td>${dto.information}</td></tr>
-                <tr><th>지원동기</th><td>${dto.motivation}</td></tr>
-                <tr><th>성격</th><td>${dto.personality}</td></tr>
-            `;
+                        <tr><th>제목</th><td>${dto.title}</td></tr>
+                        <tr><th>자기소개</th><td>${dto.information}</td></tr>
+                        <tr><th>지원동기</th><td>${dto.motivation}</td></tr>
+                        <tr><th>성격</th><td>${dto.personality}</td></tr>
+                    `;
                     body.appendChild(table);
 
                     // hidden attribute로 버튼에 ID 저장
@@ -281,6 +290,43 @@
                 });
         }
 
+        // 스피너
+        document.addEventListener("DOMContentLoaded", function () {
+            const spinner = document.getElementById("page-loading-spinner");
+
+            if (!spinner) return;
+
+            // 링크 클릭 시
+            document.querySelectorAll("a[href]").forEach(function (link) {
+                if (link.target === "_blank") return;
+
+                link.addEventListener("click", function (e) {
+                    const href = link.getAttribute("href");
+
+                    if (
+                        !href ||
+                        href.startsWith("#") ||
+                        href.startsWith("javascript:") ||
+                        e.ctrlKey || e.metaKey || e.button !== 0
+                    ) return;
+
+                    spinner.classList.remove("d-none");
+                });
+            });
+
+            // 폼 제출 시
+            document.querySelectorAll("form").forEach(function (form) {
+                form.addEventListener("submit", function () {
+                    spinner.classList.remove("d-none");
+                });
+            });
+        });
+
+        window.addEventListener("pageshow", function (event) {
+            // 페이지가 bfcache에서 복원될 경우에도 스피너 숨김
+            const spinner = document.getElementById("page-loading-spinner");
+            if (spinner) spinner.classList.add("d-none");
+        });
 
     </script>
 
@@ -292,226 +338,237 @@
 
 </head>
 <body class="min-vh-100 d-flex flex-column" id="top">
+<!-- 상단 네비게이션 -->
+<div th:replace="~{internship/common/adminTopbar::adminTopbar}"></div>
+<main class="flex-grow-1 wrapper">
+    <div class="container-fluid flex-grow-1 p-0">
 
-<div class="container-fluid flex-grow-1 p-0">
-    <!-- 상단바 -->
-    <div class="row gx-0">
-        <div class="col-12">
-            <div th:replace="~{internship/common/adminTopbar::adminTopbar}"></div>
-        </div>
-    </div>
-
-    <!-- 본문 영역 + 사이드바 -->
-    <main  class="flex-grow-1 wrapper">
-        <div class="row gx-0" style="min-height: 100%;">
+        <div class="row" style="width: 1440px;">
             <!-- 사이드바 -->
-            <div class="col-2 p-0 d-flex flex-column sideNavi" style="overflow-y: auto; position: sticky;">
-		        <div th:replace="~{internship/common/adminTopNaviTest(page='exRelationManagement')}"></div>
+            <div class="col-2 sideNavi">
+                <div style="position: sticky; top: 5rem;">
+                    <div th:replace="~{internship/common/adminSideNavi(page='exRelationManagement')}"></div>
+                </div>
             </div>
 
             <!-- 본문 -->
-            <div class="col content">
+            <div class="col content " style="margin-top: 5rem;">
                 <div class="row">
-                    <div class="col mx-4">
+                    <div class="col m-4">
+                        <!-- 브레드크럼 -->
+                        <nav aria-label="breadcrumb">
+                            <ol class="breadcrumb custom-breadcrumb">
+                                <li class="breadcrumb-item">
+                                    <a href="/admin/internship">
+                                        <i class="bi bi-house-door-fill me-1"></i>홈
+                                    </a>
+                                </li>
+                                <li class="breadcrumb-item">
+                                    <a href="/internship/isp/admin/exRelationManagement">기관별 관리</a>
+                                </li>
+                                <li class="breadcrumb-item active" aria-current="page">기관 정보</li>
+                            </ol>
+                        </nav>
+
                         <!-- 제목 -->
                         <div class="row">
                             <div class="col mb-4 d-flex align-items-center">
-                                <span style="display: inline-block; width: 4px; height: 35px; background-color: #0d6efd; margin-right: 10px;"></span>
-                                <span style="font-size: xx-large;">기관 정보</span>
+                                <span onclick="window.location.href=document.referrer" style="cursor: pointer;" id="backButton" class="me-2"><i class="bi bi-chevron-left" style="font-size: x-large;"></i></span>
+                                <span style="font-size: xx-large; color: #002453; font-weight: bold;">기관 정보</span>
                                 <hr>
                             </div>
                         </div>
 
                         <!-- 내용. row부터잡기 -->
-
-                                <!-- 기업정보 -->
-                                <div class="row" style="border-top: 1px solid black; border-bottom: 1px solid black;"
-                                    th:each="info : ${exRelationInfo}">
-                                    <div class="col-4" style="border-right: 1px solid black;">
-                                        <span>로고 이미지</span>
+                        <!-- 기관정보 -->
+                        <div class="row" th:each="info : ${exRelationInfo}">
+                            <div class="col">
+                                <div class="row align-items-end">
+                                    <div class="col-3">
+                                        <img th:src="|/uploadFiles/${info.logoImage}|" style="width: 100%; height: 100%; object-fit: fill;">
                                     </div>
-                                    <div class="col-4" style="border-right: 1px solid black;">
-                                        <!-- 왼쪽라인 -->
+                                    <div class="col">
                                         <div class="row">
-                                            <div class="col-5 text-center" style="background-color: #ccc;">
-                                                <span>기업명</span>
-                                            </div>
-                                            <div class="col-7">
-                                                <span th:text="${info.exRelationName}"></span>
+                                            <div class="col">
+                                                <span th:text="${info.exRelationName}" style="font-size: 2rem;"></span>
                                             </div>
                                         </div>
-
                                         <div class="row">
-                                            <div class="col-5 text-center" style="background-color: #ccc;">
-                                                <span>연락처</span>
-                                            </div>
-                                            <div class="col-7">
-                                                <span th:text="${info.phone}"></span>
-                                            </div>
-                                        </div>
-
-                                        <div class="row">
-                                            <div class="col-5 text-center" style="background-color: #ccc;">
-                                                <span>소재지</span>
-                                            </div>
-                                            <div class="col-7">
-                                                <span th:text="${info.address}"></span>
-                                            </div>
-                                        </div>
-
-                                        <div class="row">
-                                            <div class="col-5 text-center" style="background-color: #ccc;">
-                                                <span>기업규모</span>
-                                            </div>
-                                            <div class="col-7">
-                                                <span th:text="${info.businessSize}"></span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-4">
-                                        <!-- 오른쪽라인 -->
-                                        <div class="row">
-                                            <div class="col-5 text-center" style="background-color: #ccc;">
-                                                <span>대표명</span>
-                                            </div>
-                                            <div class="col-7">
-                                                <span th:text="${info.ceoName}"></span>
-                                            </div>
-                                        </div>
-
-                                        <div class="row">
-                                            <div class="col-5 text-center" style="background-color: #ccc;">
-                                                <span>이메일</span>
-                                            </div>
-                                            <div class="col-7">
-                                                <span th:text="${info.email}"></span>
-                                            </div>
-                                        </div>
-
-                                        <div class="row">
-                                            <div class="col-5 text-center" style="background-color: #ccc;">
-                                                <span>업태</span>
-                                            </div>
-                                            <div class="col-7">
+                                            <div class="col">
                                                 <span th:text="${info.businessType}"></span>
                                             </div>
                                         </div>
+                                    </div>
+                                    <!-- <div class="col text-end me-3">
+                                        <button class="btn btn-primary" style="border-radius: 0;" onclick="applyRecruit(this)" th:data-recruit-id="${ispRecruitDto.id}">신청하러 가기</button>
+                                    </div> -->
+                                </div>
 
-                                        <div class="row">
-                                            <div class="col-5 text-center" style="background-color: #ccc;">
-                                                <span>종업원 수</span>
-                                            </div>
-                                            <div class="col-7">
-                                                <span th:text="${info.people}"></span>
-                                            </div>
-                                        </div>
+                                <!-- 기관정보 -->
+                                <div class="row mt-5 ms-3">
+                                    <div class="col mb-2 d-flex align-items-center">
+                                        <span style="display: inline-block; width: 4px; height: 1.7rem; background-color: #969696; margin-right: 10px;" class="me-1"></span>
+                                        <span style="font-size: 1.5rem;">기관정보</span>
                                     </div>
                                 </div>
 
-                                <!-- 현장실습모집글 목록 -->
-                                <div class="row" style="margin-top: 3em;">
-                                    <div class="col mb-4 d-flex align-items-center">
-                                        <span style="display: inline-block; width: 4px; height: 35px; background-color: #0d6efd; margin-right: 10px;"></span>
-                                        <span style="font-size: xx-large;">등록된 현장실습</span>
+                                <!-- 지금 새로 짜는 코드 -->
+                                <div class="row mt-2 mx-3" style="border-top: #000000 2px solid;">
+                                    <div class="col-3 text-center py-3" style="background-color: #FAFAFA; border-right: #969696 1px solid;">
+                                        <span>업태</span>
+                                    </div>
+                                    <div class="col-3 px-2 py-3" style="border-right: #969696 1px solid;">
+                                        <span th:text="${info.businessType}"></span>
+                                    </div>
+                                    <div class="col-3 text-center py-3" style="background-color: #FAFAFA; border-right: #969696 1px solid;">
+                                        <span>사원수</span>
+                                    </div>
+                                    <div class="col-3 px-2 py-3">
+                                        <span th:text="${#numbers.formatInteger(info.people, 1, 'COMMA')}"></span>
+                                        <span>명</span>
                                     </div>
                                 </div>
-
-                                <div class="row">
-                                    <div class="col">
-                                        <table class="table table-hover text-center align-middle" style="font-size: smaller;">
-                                            <thead class="table-dark">
-                                            <tr>
-                                                <th scope="col">No</th>
-                                                <th scope="col">실습명</th>
-                                                <th scope="col">모집전공</th>
-                                                <th scope="col">모집인원</th>
-                                                <th scope="col">실습기간</th>
-                                                <th scope="col">실습시간</th>
-                                                <th scope="col">담당자 이름</th>
-                                                <th scope="col">연락처</th>
-                                                <th scope="col">이메일</th>
-                                                <th scope="col">상태</th>
-                                            </tr>
-                                            </thead>
-                                            <tbody th:each="list : ${recruitList}">
-                                            <tr onclick="showStudentList(this)" th:data-recruit-id="${list.id}">
-                                                <td th:text="${list.id}"></td>
-                                                <td th:text="${list.title}"></td>
-                                                <td th:text="${list.major}"></td>
-                                                <td th:text="${list.recruitCount}"></td>
-                                                <td>
-                                                    <span th:text="${list.startDate}"></span>
-                                                    <span> ~ </span>
-                                                    <span th:text="${list.endDate}"></span>
-                                                </td>
-                                                <td>
-                                                    <span th:text="${list.startTime}"></span>
-                                                    <span> ~ </span>
-                                                    <span th:text="${list.endTime}"></span>
-                                                </td>
-                                                <td th:text="${list.managerName}"></td>
-                                                <td th:text="${list.managerPhone}"></td>
-                                                <td th:text="${list.managerEmail}"></td>
-                                                <td th:if="${list.state == '승인대기'}">
-                                                    <a href="#" th:text="${list.state}" style="color: inherit; text-decoration: none;"></a>
-                                                </td>
-                                                <td th:if="${list.state != '승인대기'}" th:text="${list.state}"></td>
-                                            </tr>
-                                            <!-- 추가 데이터들... -->
-                                            </tbody>
-                                        </table>
+                                <div class="row mx-3" style="border-top: #969696 1px solid;">
+                                    <div class="col-3 py-3 text-center" style="background-color: #FAFAFA; border-right: #969696 1px solid;">
+                                        <span>기업규모</span>
+                                    </div>
+                                    <div class="col-3 px-2 py-3" style="border-right: #969696 1px solid;">
+                                        <span th:text="${info.businessSize}"></span>
+                                    </div>
+                                    <div class="col-3 text-center py-3" style="background-color: #FAFAFA; border-right: #969696 1px solid;">
+                                        <span>연락처</span>
+                                    </div>
+                                    <div class="col-3 px-2 py-3">
+                                        <span th:text="${info.phone}"></span>
                                     </div>
                                 </div>
-
-
-                                <!-- 신청한 학생 현황 -->
-                                <div class="row" style="margin-top: 3em;">
-                                    <div class="col mb-4 d-flex align-items-center">
-                                        <span style="display: inline-block; width: 4px; height: 35px; background-color: #0d6efd; margin-right: 10px;"></span>
-                                        <span style="font-size: xx-large;">신청한 학생 현황</span>
-                                        <hr>
+                                <div class="row mx-3" style="border-top: #969696 1px solid;">
+                                    <div class="col-3 text-center py-3" style="background-color: #FAFAFA; border-right: #969696 1px solid;">
+                                        <span>대표명</span>
+                                    </div>
+                                    <div class="col-3 px-2 py-3" style="border-right: #969696 1px solid;">
+                                        <span th:text="${info.ceoName}"></span>
+                                    </div>
+                                    <div class="col-3 text-center py-3" style="background-color: #FAFAFA; border-right: #969696 1px solid;">
+                                        <span>이메일</span>
+                                    </div>
+                                    <div class="col-3 px-2 py-3">
+                                        <span th:text="${info.email}"></span>
                                     </div>
                                 </div>
-                                <div class="row">
-                                    <div class="col">
-                                        <span><i class="bi bi-dot"></i>상단의 </span>
-                                        <span class="fw-bold">등록된 현장실습</span>
-                                        <span>목록에서 클릭하여 확인할 수 있습니다.</span>
+                                <div class="row mx-3 g-0" style="border-top: #969696 1px solid; border-bottom: #000000 2px solid;">
+                                    <div class="col-3 text-center py-3" style="background-color: #FAFAFA; border-right: #969696 1px solid;">
+                                        <span>소재지</span>
+                                    </div>
+                                    <div class="col px-2 py-3">
+                                        <span th:text="${info.address}"></span>
                                     </div>
                                 </div>
-
-                                <div class="row">
-                                    <div class="col">
-                                        <table class="table table-hover text-center align-middle" style="font-size: smaller;">
-                                            <thead class="table-dark">
-                                            <tr>
-                                                <th scope="col">No</th>
-                                                <th scope="col">이름</th>
-                                                <th scope="col">학번</th>
-                                                <th scope="col">학년</th>
-                                                <th scope="col">전공</th>
-                                                <th scope="col">연락처</th>
-                                                <th scope="col">이메일</th>
-                                                <th scope="col">신청서 보기</th>
-                                            </tr>
-                                            </thead>
-                                            <tbody id="studentListBody">
-                                                <tr class="defultComment">
-                                                    <td colspan="8" class="text-center text-muted">
-                                                        <div>현장실습을 클릭 해주세요</div>
-                                                    </td>
-                                                </tr>
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                </div>
-
                             </div>
                         </div>
-                        
+
+                        <!-- 현장실습모집글 목록 -->
+                        <div class="row" style="margin-top: 3em;">
+                            <div class="col mb-4 d-flex align-items-center">
+                                <span style="display: inline-block; width: 4px; height: 35px; background-color: #0d6efd; margin-right: 10px;"></span>
+                                <span style="font-size: xx-large;">등록된 현장실습</span>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col">
+                                <table class="table table-hover text-center align-middle" style="font-size: smaller;">
+                                    <thead class="table-dark">
+                                    <tr>
+                                        <th scope="col">No</th>
+                                        <th scope="col">실습명</th>
+                                        <th scope="col">모집전공</th>
+                                        <th scope="col">모집인원</th>
+                                        <th scope="col">실습기간</th>
+                                        <th scope="col">실습시간</th>
+                                        <th scope="col">담당자 이름</th>
+                                        <th scope="col">연락처</th>
+                                        <th scope="col">이메일</th>
+                                        <th scope="col">상태</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody th:each="list : ${recruitList}">
+                                    <tr onclick="showStudentList(this)" th:data-recruit-id="${list.id}">
+                                        <td th:text="${list.id}"></td>
+                                        <td th:text="${list.title}"></td>
+                                        <td th:text="${list.major}"></td>
+                                        <td th:text="${list.recruitCount}"></td>
+                                        <td>
+                                            <span th:text="${list.startDate}"></span>
+                                            <span> ~ </span>
+                                            <span th:text="${list.endDate}"></span>
+                                        </td>
+                                        <td>
+                                            <span th:text="${list.startTime}"></span>
+                                            <span> ~ </span>
+                                            <span th:text="${list.endTime}"></span>
+                                        </td>
+                                        <td th:text="${list.managerName}"></td>
+                                        <td th:text="${list.managerPhone}"></td>
+                                        <td th:text="${list.managerEmail}"></td>
+                                        <td th:if="${list.state == '승인대기'}">
+                                            <a href="#" th:text="${list.state}" style="color: inherit; text-decoration: none;"></a>
+                                        </td>
+                                        <td th:if="${list.state != '승인대기'}" th:text="${list.state}"></td>
+                                    </tr>
+                                    <!-- 추가 데이터들... -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
 
 
+                        <!-- 신청한 학생 현황 -->
+                        <div class="row" style="margin-top: 3em;">
+                            <div class="col mb-4 d-flex align-items-center">
+                                <span style="display: inline-block; width: 4px; height: 35px; background-color: #0d6efd; margin-right: 10px;"></span>
+                                <span style="font-size: xx-large;">신청한 학생 현황</span>
+                                <hr>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col">
+                                <span><i class="bi bi-dot"></i>상단의 </span>
+                                <span class="fw-bold">등록된 현장실습</span>
+                                <span>목록에서 클릭하여 확인할 수 있습니다.</span>
+                            </div>
+                            <div class="col d-none">
+                                <span>신청한 학생이 존재하지 않습니다.</span>
+                            </div>
+                        </div>
 
+                        <div class="row">
+                            <div class="col" style="margin-bottom: 15rem;">
+                                <table class="table table-hover text-center align-middle" style="font-size: smaller;">
+                                    <thead class="table-dark">
+                                    <tr>
+                                        <th scope="col">No</th>
+                                        <th scope="col">이름</th>
+                                        <th scope="col">학번</th>
+                                        <th scope="col">학년</th>
+                                        <th scope="col">전공</th>
+                                        <th scope="col">연락처</th>
+                                        <th scope="col">이메일</th>
+                                        <th scope="col">신청서 보기</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody id="studentListBody">
+                                        <tr class="defultComment">
+                                            <td colspan="8" class="text-center text-muted">
+                                                <div>현장실습을 클릭 해주세요</div>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
         <!-- 하단 올라가기 버튼 -->
@@ -522,7 +579,8 @@
                 </a>
             </div>
         </div>
-    </main>
+    </div>
+</main>
 
 
 
@@ -568,6 +626,42 @@
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
         integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
         crossorigin="anonymous"></script>
+<!-- 스피너 -->
+<div id="page-loading-spinner" class="d-none"
+     style="
+        position: fixed;
+        top: 0; left: 0;
+        width: 100vw;
+        height: 100vh;
+        background-color: rgba(0, 0, 0, 0.4);
+        z-index: 2000;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+     ">
+    <div style="
+        background: white;
+        padding: 2rem 2.5rem;
+        border-radius: 1.25rem;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+        min-width: 220px;
+        text-align: center;
+     ">
+        <!-- ✨ fancy spinner -->
+        <div style="
+            margin: 0 auto 1rem;
+            width: 48px;
+            height: 48px;
+            border: 6px solid #e0e0e0;
+            border-top: 6px solid #0d6efd;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        "></div>
 
+        <div style="font-weight: 500; font-size: 1rem; color: #333;">
+            로딩 중입니다...
+        </div>
+    </div>
+</div>
 </body>
 </html>

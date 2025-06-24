@@ -7,22 +7,17 @@
             integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link href="https://cdn.jsdelivr.net/npm/spoqa-han-sans@2.1.2/css/SpoqaHanSansNeo.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&display=swap" rel="stylesheet">
     <link rel="stylesheet" th:href="@{/job/public/css/job.css}" />
+    <link rel="stylesheet" th:href="@{/job/career/css/jobCareer.css}" />
 
     <title>취창업센터</title>
 
     <style>
-        /* 다른 센터랑 위화감 들어서 폰트 부분은 일단 주석 처리 */
-        /* body {
-            font-family: 'Spoqa Han Sans Neo', 'sans-serif';
-        } */
-
-        /* .content {
-            font-family: 'Spoqa Han Sans Neo', 'sans-serif';
-        } */
 
         body {
             overflow-x: hidden;
+            font-family: 'Noto Sans KR', sans-serif;
         }
 
         .font-0-7 {
@@ -164,6 +159,30 @@
             cursor: pointer;
         }
 
+        .resumeCheckbox {
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #bebebe; /* 테두리 색 변경 */
+            border-radius: 3px;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .resumeCheckbox:checked {
+            background-color: #007bff;
+        }
+
+        /* .resumeCheckbox:checked::after {
+            color: white;
+            position: absolute;
+            left: 3px;
+            top: -1px;
+            font-size: 16px;
+        } */
+
 
     </style>
     <script>
@@ -189,48 +208,64 @@
                         // 로그인으로 이동
                         location.href = "/portal/studentLoginPage";
                     } else {
-                        // 아 근데 이거 이력서 값이 없으면 걍 다른 창 만드는 것도 있어야 함.. 등록하기로 가는 거... -> 이미 처리하고 온거라 괜찮
+                        // 아 근데 이거 이력서 값이 없으면 걍 다른 창 만드는 것도 있어야 함.. 등록하기로 가는 거... -> 이미 처리하고 온거라 괜찮 -> ??? 없는데??
                         currentRecruitmentId = recruitmentId;
-
-                        // 아래는 이력서가 있을 때임
-                        const resumeListDiv = document.querySelector("#applyResumeListModal .resumeListDiv");
-                        resumeListDiv.innerText = "";
-
-                        document.querySelector(".companyNameSpan").innerText = json.recruitmentDetailData.company_name;
-                        document.querySelector(".companyWorkCategorySpan").innerText = json.recruitmentDetailData.jobCategory;
-                        document.querySelector("#applyResumeListModal .recruitmentTitleSpan").innerText = json.recruitmentDetailData.title;
+                        const resumeCount = json.resumeCount;
+                        console.log(json.resumeCount);
+                        if(resumeCount <= 0) {
+                            // 이력서가 없을 때
+                            // console.log("등록 이력서가 없어");
+                            bootstrap.Modal.getOrCreateInstance(document.querySelector("#resumeNotExistModal")).show();
 
 
-                        for (const resumeDto of resumeList) {
-                            const resumeWrapperRow = document.querySelector("#resumeRowTemplate .resumeWrapperRow").cloneNode(true);
-                            let title = resumeDto.title;
-                            if (title.length > 18) {
-                                title = title.substring(0, 18) + "...";
+
+                        } else {
+
+                            // 아래는 이력서가 있을 때임
+                            const resumeListDiv = document.querySelector("#applyResumeListModal .resumeListDiv");
+                            resumeListDiv.innerText = "";
+
+                            document.querySelector(".companyNameSpan").innerText = json.recruitmentDetailData.company_name;
+                            document.querySelector(".companyWorkCategorySpan").innerText = json.recruitmentDetailData.jobCategory;
+                            document.querySelector("#applyResumeListModal .recruitmentTitleSpan").innerText = json.recruitmentDetailData.title;
+
+                            for (const resumeDto of resumeList) {
+                                const resumeWrapperRow = document.querySelector("#resumeRowTemplate .resumeWrapperRow").cloneNode(true);
+                                let title = resumeDto.title;
+                                if (title.length > 18) {
+                                    title = title.substring(0, 18) + "...";
+                                }
+                                resumeWrapperRow.querySelector(".resumeTitleSpan").innerText = title;
+
+                                let dateString = resumeDto.updatedAt ? resumeDto.updatedAt : resumeDto.createdAt;
+                                const formattedDate = dateString.replace("T", " ").slice(0, 16);
+                                resumeWrapperRow.querySelector(".recruitmentLastUpdateDateSpan").innerText = "최종수정일 : " + formattedDate;
+
+                                const resumeUpdateBtn = resumeWrapperRow.querySelector("a");
+                                resumeUpdateBtn.setAttribute("onclick", `openResumeUpdateCheck(${resumeDto.id})`);
+                                resumeUpdateBtn.classList.add("resumeUpdateBtn");
+
+                                const resumeSelectRadioBtn = resumeWrapperRow.querySelector("input");
+                                resumeSelectRadioBtn.setAttribute("type", "radio");
+                                resumeSelectRadioBtn.classList.add("resumeSelectRadioBtn");
+                                resumeSelectRadioBtn.setAttribute("name", "resumeRadioGroup");
+                                resumeSelectRadioBtn.setAttribute("value", resumeDto.id);
+                                resumeSelectRadioBtn.setAttribute("onclick", `changeApplyModalContent(${resumeDto.id}, ${recruitmentId})`);
+
+                                resumeWrapperRow.addEventListener("click", function () {
+                                    resumeSelectRadioBtn.checked = true;
+                                    resumeSelectRadioBtn.click(); // 없으면 changeApplyModalContent 호출 안 됨
+                                });
+
+                                resumeListDiv.appendChild(resumeWrapperRow);
                             }
-                            resumeWrapperRow.querySelector(".resumeTitleSpan").innerText = title;
 
-                            let dateString = resumeDto.updatedAt ? resumeDto.updatedAt : resumeDto.createdAt;
-                            const formattedDate = dateString.replace("T", " ").slice(0, 16);
-                            resumeWrapperRow.querySelector(".recruitmentLastUpdateDateSpan").innerText = "최종수정일 : " + formattedDate;
-
-                            const resumeUpdateBtn = resumeWrapperRow.querySelector("a");
-                            resumeUpdateBtn.setAttribute("onclick", `openResumeUpdateCheck(${resumeDto.id})`);
-                            resumeUpdateBtn.classList.add("resumeUpdateBtn");
-
-                            const resumeSelectRadioBtn = resumeWrapperRow.querySelector("input");
-                            resumeSelectRadioBtn.setAttribute("type", "radio");
-                            resumeSelectRadioBtn.classList.add("resumeSelectRadioBtn");
-                            resumeSelectRadioBtn.setAttribute("name", "resumeRadioGroup");
-                            resumeSelectRadioBtn.setAttribute("value", resumeDto.id);
-                            resumeSelectRadioBtn.setAttribute("onclick", `changeApplyModalContent(${resumeDto.id}, ${recruitmentId})`);
-
-                            resumeListDiv.appendChild(resumeWrapperRow);
+                            // 지원 버튼 onclick에 recruitmentId 반영
+                            const applyBtn = document.querySelector("#applyResumeListModal .applyBtn");
+                            applyBtn.onclick = handleApplyClick;
+                            bootstrap.Modal.getOrCreateInstance(document.querySelector("#applyResumeListModal")).show();
                         }
 
-                        // 지원 버튼 onclick에 recruitmentId 반영
-                        const applyBtn = document.querySelector("#applyResumeListModal .applyBtn");
-                        applyBtn.onclick = handleApplyClick;
-                        bootstrap.Modal.getOrCreateInstance(document.querySelector("#applyResumeListModal")).show();
                     }
                 });
 
@@ -351,6 +386,26 @@
         //     bootstrap.Modal.getOrCreateInstance(document.querySelector("#applyResumeListModal")).show();
         // });
 
+        document.addEventListener("DOMContentLoaded", function () {
+            const resumeListDiv = document.querySelector("#applyResumeListModal .resumeListDiv");
+
+            resumeListDiv.addEventListener("click", function (event) {
+                const wrapper = event.target.closest(".resumeWrapperRow");
+
+                // wrapper 내부에서 클릭된 요소가 checkbox나 a태그일 경우 무시
+                if (
+                    wrapper &&
+                    !event.target.closest("input[type='checkbox']") &&
+                    !event.target.closest("a")
+                ) {
+                    const checkbox = wrapper.querySelector("input[type='checkbox']");
+                    if (checkbox) {
+                        checkbox.checked = !checkbox.checked;
+                    }
+                }
+            });
+        });
+
 
 
     </script>
@@ -367,8 +422,17 @@
             <!-- <div class="col-2 sideBar"> -->
             <div th:replace="~{job/common/jobStudentSideBar::jobStudentSideBar}" style="width: 15rem;"></div>
             <!-- </div> -->
-            <div class="col">
-            <!-- <div class="col mb-4 pe-4 textBody" style="width: calc(1440px-15rem-24px) !important;"> -->
+            <div class="col mb-4 ms-1 mt-3">
+                <!-- <div class="col mb-4 pe-4 textBody" style="width: calc(1440px-15rem-24px) !important;"> -->
+                <div class="row mx-auto mb-2">
+                    <div class="col">
+                        <span class="font-0-8 page-category-gray d-flex align-items-center gap-2">
+                            <span>구직관리</span>
+                            <span>&gt;</span>
+                            <i class="bi bi-briefcase"></i><span>채용 공고</span>
+                        </span>
+                    </div>
+                </div>
 
                 <!-- 채용 공고 목록 제목 -->
                 <div class="row mx-auto mb-4">
@@ -421,7 +485,7 @@
 
 
                         <div class="row border recruitmentTable" style="border-top: 2px solid black !important;">
-                            <div class="col" th:if="${recruitmentList}">
+                            <div class="col" th:if="${recruitmentList != null and #lists.isEmpty(recruitmentList) == false}">
                                 <!-- 반복 부분 -->
                                 <div class="row border-bottom recruitmentEachRow"  th:each="recruitment : ${recruitmentList}">
                                     <div class="col-2 border-end p-3" th:onclick="'moveCompanyInfoPage('+ ${recruitment.external_company_id} +')'">
@@ -434,17 +498,25 @@
                                                 <span class="fw-bold font-1-1" th:text="${recruitment.title}"></span>
                                             </div>
                                         </div>
-                                        <div class="row font-0-7-5 color-666">
-                                            <div class="col-auto">
-                                                <span class=""  th:text="${recruitment.job_category_full_name}"></span>
-                                            </div>
-                                            <div class="col-auto">
+                                        <div class="row font-0-7-5 color-666 mb-1">
+                                            <div class="col-auto pe-2">
                                                 <span class=""
-                                                    th:text="${'주' + recruitment.weekly_work_days + '일 ' + #strings.substring(recruitment.work_start_time, 0, 5) + ' ~ ' + #strings.substring(recruitment.work_end_time, 0, 5)}">
+                                                    th:text="${'주' + recruitment.weekly_work_days + '일  ' + #strings.substring(recruitment.work_start_time, 0, 5) + ' ~ ' + #strings.substring(recruitment.work_end_time, 0, 5)}">
                                                 </span>
                                             </div>
-                                            <div class="col-auto">
+                                            <div class="col-auto pe-2">
                                                 <span class="" th:text="${recruitment.empl_type_name}"></span>
+                                            </div>
+                                            <div class="col-auto pe-2">
+                                                <span class=""  th:text="${recruitment.full_region_name}"></span>
+                                            </div>
+                                            <div class="col-auto">
+                                                <span class=""  th:text="${recruitment.salary_display}"></span>
+                                            </div>
+                                        </div>
+                                        <div class="row font-0-7-5 color-666">
+                                            <div class="col-auto pe-2">
+                                                <span class=""  th:text="${recruitment.job_category_full_name}"></span>
                                             </div>
                                         </div>
                                     </div>
@@ -476,11 +548,12 @@
 
                             </div>
 
-
-                            <div class="col" th:unless="${recruitmentList}">
-                                <div class="row">
-                                    <div class="col">
-                                        <span>등록된 공고가 없습니다.</span>
+                            <div class="col" th:unless="${recruitmentList != null and #lists.isEmpty(recruitmentList) == false}">
+                                <div class="row py-5">
+                                    <div class="col text-center text-muted">
+                                        <i class="bi bi-folder-x fs-1 mb-4 text-secondary"></i>
+                                        <h4 class=" fw-bold mb-2">등록된 채용공고가 없습니다.</h4>
+                                        <p class="mb-3 font-my-gray font-0-9">조건을 변경하거나 나중에 다시 확인해 주세요.</p>
                                     </div>
                                 </div>
                             </div>
@@ -509,29 +582,29 @@
                     <span class="modal-title fw-bold font-1-1" id="staticBackdropLabel">지원하기</span>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
-                <div class="modal-body">
+                <div class="modal-body pb-2">
                     <div class="row">
                         <div class="col">
 
-                            <div class="row p-3 pt-2 pb-0">
+                            <div class="row p-2 pt-2 pb-0">
                                 <div class="col ps-4">
                                     <span class="companyNameSpan fw-bold font-0-9">회사 이름</span>
                                 </div>
                             </div>
-                            <div class="row p-3 py-2 pb-0">
+                            <div class="row p-2 py-2 pb-0">
                                 <div class="col ps-4">
                                     <span class="companyWorkCategorySpan">직무대분류 > 직무소분류</span>
                                 </div>
                             </div>
-                            <div class="row p-3 py-2">
+                            <div class="row p-2 py-2">
                                 <div class="col ps-4">
                                     <span class="recruitmentTitleSpan fw-bold">채용 공고 제목</span>
                                 </div>
                             </div>
 
-                            <div class="row p-3 py-2 ">
-                                <div class="col ps-4">
-                                    <div class="row border">
+                            <div class="row p-2 py-2 ">
+                                <div class="col px-4">
+                                    <div class="row" style="border: solid 1px #bebebe;">
                                         <div class="col">
 
                                             <div class="row">
@@ -540,7 +613,7 @@
                                                 </div>
                                             </div>
 
-                                            <div class="row border-top">
+                                            <div class="row" style="border-top: solid 1px #bebebe;">
                                                 <div class="col resumeListDiv py-2 ps-4 pe-3">
                                                     <!-- 여기가 이력서 리스트가 들어갈 곳 -->
                                                     <!-- resumeRowTemplate에 들어감 -->
@@ -560,7 +633,7 @@
 
 
                 </div>
-                <div class="modal-footer border-top-0 justify-content-center pt-0">
+                <div class="modal-footer border-top-0 justify-content-center pt-0 pb-3">
                     <button type="button" class="btn btn-primary rounded-0 fw-bold applyBtn">지원</button>
                     <button type="button" class="btn border rounded-0 fw-bold" data-bs-dismiss="modal">취소</button>
                 </div>
@@ -742,7 +815,7 @@
     <div id="resumeRowTemplate" class="d-none">
         <div class="row d-flex align-items-center resumeWrapperRow textBody">
             <div class="col-auto">
-                <input type="checkbox" class="form-check-input resumeCheckbox">
+                <input type="checkbox" class="form-check-input  resumeCheckbox">
             </div>
             <div class="col">
                 <div class="row">
@@ -758,6 +831,39 @@
             </div>
             <div class="col-auto text-end p-3">
                 <a class="btn btn-secondary rounded-0 resumeUpdateBtn font-0-8 fw-bold">수정</a>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- 등록 이력서가 없을 때 뜰 거 -->
+    <div class="modal fade" id="resumeNotExistModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel6" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered textBody">
+            <div class="modal-content rounded-0">
+                <div class="modal-header">
+                    <span class="modal-title fw-bold font-1-1" id="staticBackdropLabel6">이력서 등록 안내</span>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col text-center">
+                            <p class="mb-3 font-1-1">
+                                <strong>현재 등록된 이력서가 없어 해당 공고에 지원할 수 없습니다.</strong><br>
+                                아래 버튼을 눌러 이력서를 등록해 주세요.
+                            </p>
+                            <p class="mb-1 small text-muted">
+                                한 번 등록한 이력서로 다양한 채용 공고에 빠르게 지원할 수 있습니다.<br>
+                                <span class="">성공적인 취업의 시작을 응원합니다.</span>
+                            </p>
+                        </div>
+                    </div>
+
+
+                </div>
+                <div class="modal-footer border-top-0 justify-content-center pt-0 mb-3">
+                    <a href="/job/career/student/resumeRegiserPage" class="btn btn-primary rounded-0 px-4" id="goResumeRegisterBtn">이력서 등록하러 가기</a>
+                    <!-- <button type="button" class="btn border rounded-0 fw-bold" data-bs-dismiss="modal">닫기</button> -->
+                </div>
             </div>
         </div>
     </div>

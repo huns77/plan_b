@@ -2,6 +2,8 @@
 <html lang="kr" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
+    <!-- 글자 -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
@@ -12,6 +14,7 @@
     <style>
         html, body {
             height: 100%;
+            font-family: 'Noto Sans KR', sans-serif;
         }
 
         .container-fluid {
@@ -31,38 +34,9 @@
             color: white; */
         }
 
-        /* 아코디언 버튼에 경계선 제거 */
-        .accordion-button {
-            border: none !important;
-            box-shadow: none !important;
-            /* background-color: rgb(17, 18, 90);
-            color: white; */
-        }
-
-        /* .accordion-button.collapsed::after,
-        .accordion-button:not(.collapsed)::after {
-            filter: brightness(0) invert(1); 
-            흰색 아이콘
-        } */
-
-        .accordion-item,
-        .accordion-collapse,
-        .accordion-body,
-        .accordion {
-            border: none !important;
-            box-shadow: none !important;
-            outline: none !important;
-        }
-
-        /* 아코디언 선택 시 색상빼기 */
-        .accordion-button:not(.collapsed) {
-            background-color: #ffffff !important;
-            color: inherit; /* 글자색 유지 */
-        }
-
         /* 해당 페이지 들어가면 글자 강조 */
         .active-menu {
-            color: #0d6efd !important;
+            color: #f0f8ff !important;
             font-weight: bold;
         }
 
@@ -111,7 +85,6 @@
         .wrapper {
             min-width: 1440px;
             margin: 0 auto;
-            padding-top: 61.59px;
         }
 
         .row {
@@ -123,10 +96,15 @@
             padding-right: 0;
             padding-left: 0;
         }
-        .top-nav-fixed {
-            position: fixed;
-            top: 0;
-            z-index: 1030;
+
+        #borderBottom{
+            width: 100vw !important; 
+            left: 0 !important;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
         }
 
     </style>
@@ -167,171 +145,233 @@
             });
         });
 
+        // 스피너
+        document.addEventListener("DOMContentLoaded", function () {
+            const spinner = document.getElementById("page-loading-spinner");
+
+            if (!spinner) return;
+
+            // 링크 클릭 시
+            document.querySelectorAll("a[href]").forEach(function (link) {
+                if (link.target === "_blank") return;
+
+                link.addEventListener("click", function (e) {
+                    const href = link.getAttribute("href");
+
+                    if (
+                        !href ||
+                        href.startsWith("#") ||
+                        href.startsWith("javascript:") ||
+                        e.ctrlKey || e.metaKey || e.button !== 0
+                    ) return;
+
+                    spinner.classList.remove("d-none");
+                });
+            });
+
+            // 폼 제출 시
+            document.querySelectorAll("form").forEach(function (form) {
+                form.addEventListener("submit", function () {
+                    spinner.classList.remove("d-none");
+                });
+            });
+        });
+
+        window.addEventListener("pageshow", function (event) {
+            // 페이지가 bfcache에서 복원될 경우에도 스피너 숨김
+            const spinner = document.getElementById("page-loading-spinner");
+            if (spinner) spinner.classList.add("d-none");
+        });
+
     </script>
 
 
 </head>
 <body class="min-vh-100 d-flex flex-column" id="top">
-
+<main class="flex-grow-1 wrapper">
     <div class="container-fluid flex-grow-1 p-0">
-        <!-- 컨테이너 시작 -->
+        <!-- 상단 네비게이션 -->
 
-        <main class="flex-grow-1 wrapper">
-            <!-- 상단 네비게이션 -->
-            <div class="row" style="width: 1440px;">
-                <div class="col-12 p-0 top-nav-fixed" style="position: fixed;">
-                    <div th:replace="~{internship/common/exRelationTopNavi::exRelationTopNavi}"></div>
-                </div>
+        <div th:replace="~{internship/common/exRelationTopNavi::exRelationTopNavi}"></div>
+        <div id="borderBottom" style="position: fixed; top: 10vh; width: 100vw; border-bottom: 1px solid #e0e0e0; z-index: 999;"></div>
+
+        <div class="row" style="width: 1440px;">
+            <!-- 사이드바 -->
+            <div class="col-2  p-0 d-flex flex-column sideNavi" style="position: sticky; top: 10vh; background-color: #002453;">
+                <div th:replace="~{internship/common/exRelationSideNavi2(page='internshipRegister')}"></div>
             </div>
-            
-            <div class="row gx-0" style="width: 1440px;">
-                <!-- 사이드바 -->
-                <div class="col-2 p-0 d-flex flex-column sideNavi" style="overflow-y: auto; position: sticky; top: 61.59px;">
-                    <div th:replace="~{internship/common/exRelationSideNavi(page='internshipRegister')}"></div>
+            <div class="col content m-4">
+                <div class="row">
+                    <div class="col mb-4">
+                        <span style="font-size: xx-large; color: #002453; font-weight: bold;">현장실습 수정</span>
+                        <!-- <hr> -->
+                    </div>
                 </div>
-                <div class="col content m-4">
-                    <div class="row">
-                        <div class="col mb-4">
-                            <span style="font-size: xx-large;">현장실습 수정</span>
-                            <hr>
+                <!-- 가운데 정렬을 위함 -->
+                <div class="d-flex justify-content-center">
+                    <!-- 내용 하나하나 -->
+                    <form action="/internship/isp/exrelation/internshipUpdateProcess" method="post" style="width:1000px">
+                        <!-- 첫번째 줄 -->
+                        <div class="row mb-4">
+                            <div class="col-2 text-end" style="padding-right: 5em;">
+                                <span>과정명</span>
+                            </div>
+                            <div class="col-3">
+                                <input th:value="${ispRecruitDto.title}" type="text" class="form-control w-100" name="title">
+                            </div>
+
+                            <div class="col-2 text-end" style="padding-right: 4.8em; margin-left: 5.2em;">
+                                <span>담당자명</span>
+                            </div>
+                            <div class="col-3">
+                                <input th:value="${ispRecruitDto.managerName}" type="text" class="form-control w-100" name="managerName">
+                            </div>
+
                         </div>
-                    </div>
-                    <!-- 가운데 정렬을 위함 -->
-                    <div class="d-flex justify-content-center">
-                        <!-- 내용 하나하나 -->
-                        <form action="/internship/isp/exrelation/internshipUpdateProcess" method="post" style="width:1000px">
-                            <!-- 첫번째 줄 -->
-                            <div class="row mb-4">
-                                <div class="col-2 text-end" style="padding-right: 5em;">
-                                    <span>과정명</span>
-                                </div>
-                                <div class="col-3">
-                                    <input th:value="${ispRecruitDto.title}" type="text" class="form-control w-100" name="title">
-                                </div>
 
-                                <div class="col-2 text-end" style="padding-right: 4.8em; margin-left: 5.2em;">
-                                    <span>담당자명</span>
-                                </div>
-                                <div class="col-3">
-                                    <input th:value="${ispRecruitDto.managerName}" type="text" class="form-control w-100" name="managerName">
-                                </div>
-
+                        <!-- 두번째 -->
+                        <div class="row mb-4">
+                            <div class="col-2 text-end" style="padding-right: 2em;">
+                                <span>담당자 연락처</span>
+                            </div>
+                            <div class="col-3">
+                                <input th:value="${ispRecruitDto.managerPhone}" type="text" class="form-control w-100" name="managerPhone"
+                                placeholder="'-'는 빼고 입력해주세요." id="phoneInput">
                             </div>
 
-                            <!-- 두번째 -->
-                            <div class="row mb-4">
-                                <div class="col-2 text-end" style="padding-right: 2em;">
-                                    <span>담당자 연락처</span>
-                                </div>
-                                <div class="col-3">
-                                    <input th:value="${ispRecruitDto.managerPhone}" type="text" class="form-control w-100" name="managerPhone"
-                                    placeholder="'-'는 빼고 입력해주세요." id="phoneInput">
-                                </div>
 
+                            <div class="col-2 text-end" style="padding-right: 2.75em; margin-left: 5.2em;">
+                                <span>담당자 이메일</span>
+                            </div>
+                            <div class="col-3">
+                                <input th:value="${ispRecruitDto.managerEmail}" type="text" class="form-control w-100" name="managerEmail">
+                            </div>
+                        </div>
 
-                                <div class="col-2 text-end" style="padding-right: 2.75em; margin-left: 5.2em;">
-                                    <span>담당자 이메일</span>
-                                </div>
-                                <div class="col-3">
-                                    <input th:value="${ispRecruitDto.managerEmail}" type="text" class="form-control w-100" name="managerEmail">
-                                </div>
+                        <!-- 세번째 -->
+                        <div class="row mb-4">
+                            <div class="col-2 text-end" style="padding-right: 4em;">
+                                <span>모집전공</span>
+                            </div>
+                            <div class="col-3">
+                                <input th:value="${ispRecruitDto.major}" type="text" class="form-control w-100" name="major">
                             </div>
 
-                            <!-- 세번째 -->
-                            <div class="row mb-4">
-                                <div class="col-2 text-end" style="padding-right: 4em;">
-                                    <span>모집전공</span>
-                                </div>
-                                <div class="col-3">
-                                    <input th:value="${ispRecruitDto.major}" type="text" class="form-control w-100" name="major">
-                                </div>
+                            <div class="col-2 text-end" style="padding-right: 2.75em; margin-left: 5.2em;">
+                                <span>모집학생 인원</span>
+                            </div>
+                            <div class="col-3">
+                                <input th:value="${ispRecruitDto.recruitCount}" type="text" class="form-control w-100" name="recruitCount" placeholder="숫자만 입력하세요.">
+                            </div>
+                        </div>
 
-                                <div class="col-2 text-end" style="padding-right: 2.75em; margin-left: 5.2em;">
-                                    <span>모집학생 인원</span>
-                                </div>
-                                <div class="col-3">
-                                    <input th:value="${ispRecruitDto.recruitCount}" type="text" class="form-control w-100" name="recruitCount" placeholder="숫자만 입력하세요.">
-                                </div>
+                        <!-- 네번째 -->
+                        <div class="row mb-4">
+                            <div class="col-2 text-end" style="padding-right: 2.9em;">
+                                <span>실습 시작일</span>
+                            </div>
+                            <div class="col-3">
+                                <input th:value="${ispRecruitDto.startDate}" type="date" class="form-control w-100" name="startDate">
                             </div>
 
-                            <!-- 네번째 -->
-                            <div class="row mb-4">
-                                <div class="col-2 text-end" style="padding-right: 2.9em;">
-                                    <span>실습 시작일</span>
-                                </div>
-                                <div class="col-3">
-                                    <input th:value="${ispRecruitDto.startDate}" type="date" class="form-control w-100" name="startDate">
-                                </div>
+                            <div class="col-2 text-end" style="padding-right: 3.7em; margin-left: 5.2em;">
+                                <span>실습 종료일</span>
+                            </div>
+                            <div class="col-3">
+                                <input th:value="${ispRecruitDto.endDate}" type="date" class="form-control w-100" name="endDate">
+                            </div>
+                        </div>
 
-                                <div class="col-2 text-end" style="padding-right: 3.7em; margin-left: 5.2em;">
-                                    <span>실습 종료일</span>
-                                </div>
-                                <div class="col-3">
-                                    <input th:value="${ispRecruitDto.endDate}" type="date" class="form-control w-100" name="endDate">
-                                </div>
+                        <!-- 다섯번째 -->
+                        <div class="row mb-4">
+                            <div class="col-2 text-end" style="padding-right: 3.78em;">
+                                <span>시작 시간</span>
+                            </div>
+                            <div class="col-3">
+                                <input th:value="${ispRecruitDto.startTime}" type="time" class="form-control w-100" name="startTime">
                             </div>
 
-                            <!-- 다섯번째 -->
-                            <div class="row mb-4">
-                                <div class="col-2 text-end" style="padding-right: 3.78em;">
-                                    <span>시작 시간</span>
-                                </div>
-                                <div class="col-3">
-                                    <input th:value="${ispRecruitDto.startTime}" type="time" class="form-control w-100" name="startTime">
-                                </div>
-
-                                <div class="col-2 text-end" style="padding-right: 4.55em; margin-left: 5.2em;">
-                                    <span>종료 시간</span>
-                                </div>
-                                <div class="col-3">
-                                    <input th:value="${ispRecruitDto.endTime}" type="time" class="form-control w-100" name="endTime">
-                                </div>
+                            <div class="col-2 text-end" style="padding-right: 4.55em; margin-left: 5.2em;">
+                                <span>종료 시간</span>
                             </div>
-
-                            <!-- 여섯번째 -->
-                            <div class="row mb-4">
-                                <div class="col-2 text-end" style="padding-right: 2.2em;">
-                                    <span>상세모집요강</span>
-                                </div>
-                                <div class="col-9">
-                                    <textarea th:text="${ispRecruitDto.description}" class="form-control w-100" name="description"></textarea>
-                                </div>
-                                <!-- <hr class="my-3 px-1"> -->
+                            <div class="col-3">
+                                <input th:value="${ispRecruitDto.endTime}" type="time" class="form-control w-100" name="endTime">
                             </div>
+                        </div>
 
-                            <!-- 저장버튼 -->
-                            <div class="row my-5">
-                                <div class="col text-center">
-                                    <button class="btn" style="background-color: #002453; width: 13%;">
-                                        <span style="color: white;">저장</span>
-                                    </button>
-                                </div>
+                        <!-- 여섯번째 -->
+                        <div class="row mb-4">
+                            <div class="col-2 text-end" style="padding-right: 2.2em;">
+                                <span>상세모집요강</span>
                             </div>
-                            <input type="hidden" name="id" th:value="${ispRecruitDto.id}">
-                        </form>
-                    </div>
+                            <div class="col-9">
+                                <textarea th:text="${ispRecruitDto.description}" class="form-control w-100" name="description"></textarea>
+                            </div>
+                            <!-- <hr class="my-3 px-1"> -->
+                        </div>
 
-
-
-
-
-
-
+                        <!-- 저장버튼 -->
+                        <div class="row my-5">
+                            <div class="col text-center">
+                                <button class="btn" style="background-color: #002453; width: 13%;">
+                                    <span style="color: white;">저장</span>
+                                </button>
+                            </div>
+                        </div>
+                        <input type="hidden" name="id" th:value="${ispRecruitDto.id}">
+                    </form>
                 </div>
             </div>
-
-        </main>
-
-
-
-
-        <!-- 컨테이너 끝 -->
+        </div>
     </div>
-    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js"></script>
-
-
+    
+    <!-- 푸터 -->
+    <div class="row gx-0">
+        <div class="col-12" style="z-index: 990;">
+            <div id="footer" th:replace="~{common/studentFooter::studentFooter}"></div>
+        </div>
+    </div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
         integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
         crossorigin="anonymous"></script>
+<!-- 스피너 -->
+<div id="page-loading-spinner" class="d-none"
+     style="
+        position: fixed;
+        top: 0; left: 0;
+        width: 100vw;
+        height: 100vh;
+        background-color: rgba(0, 0, 0, 0.4);
+        z-index: 2000;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+     ">
+    <div style="
+        background: white;
+        padding: 2rem 2.5rem;
+        border-radius: 1.25rem;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+        min-width: 220px;
+        text-align: center;
+     ">
+        <!-- ✨ fancy spinner -->
+        <div style="
+            margin: 0 auto 1rem;
+            width: 48px;
+            height: 48px;
+            border: 6px solid #e0e0e0;
+            border-top: 6px solid #0d6efd;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        "></div>
+
+        <div style="font-weight: 500; font-size: 1rem; color: #333;">
+            로딩 중입니다...
+        </div>
+    </div>
+</div>
 </body>
 </html>

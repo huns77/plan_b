@@ -61,7 +61,7 @@ public class BarrierfreeRentalController {
 
 
         if (studentDto == null) {
-            return "redirect:/portal/studentLoginPage";
+            return "redirect:/portal/studentLoginPage?redirectUrl=/barrierFree/categoryDetail";
         }
 
         List<Map<String, Object>> equipmentList = barrierfreeRentalService.findByCategoryId(categoryId);
@@ -79,7 +79,7 @@ public class BarrierfreeRentalController {
 
 
         if (studentDto == null) {
-            return "redirect:/portal/studentLoginPage";
+            return "redirect:/portal/studentLoginPage?redirectUrl=/barrierFree/detailAndRequest";
             
         }
 
@@ -100,7 +100,7 @@ public class BarrierfreeRentalController {
 
 
         if (studentDto == null) {
-            return "redirect:/portal/studentLoginPage";
+            return "redirect:/portal/studentLoginPage?redirectUrl=/barrierFree/categoryDetail";
         }
 
         int studentId = studentDto.getId();
@@ -122,7 +122,7 @@ public class BarrierfreeRentalController {
 
 
         if (studentDto == null) {
-            return "redirect:/portal/studentLoginPage";
+            return "redirect:/portal/studentLoginPage?redirectUrl=/barrierFree/myRental";
         }
 
         // 일반적인 학생 등록번호
@@ -152,7 +152,7 @@ public class BarrierfreeRentalController {
 
 
         if (studentDto == null) {
-            return "redirect:/portal/studentLoginPage";
+            return "redirect:/portal/studentLoginPage?redirectUrl=/barrierFree/myRental";
         }
 
 
@@ -160,7 +160,18 @@ public class BarrierfreeRentalController {
         // 여기서 플래시 속성으로 성공 메시지 전달
         redirectAttributes.addFlashAttribute("reviewSuccess", true);
 
-        return "redirect:/barrierFree/myRental";
+        return "redirect:/barrierFree/myRental?redirectUrl=/barrierFree/categoryDetail";
     }
+
+    @RequestMapping("/testUI")
+    public String showTestUI() {
+        return "barrierFree/rental/testUI";
+    }
+
+        @RequestMapping("/testUI2")
+    public String showTestUI2() {
+        return "barrierFree/rental/testUI2";
+    }
+
 
 }

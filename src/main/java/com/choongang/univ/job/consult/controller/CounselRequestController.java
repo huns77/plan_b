@@ -6,13 +6,14 @@ import java.time.LocalTime;
 import java.util.List;
 import java.util.Map;
 
+import org.apache.ibatis.javassist.tools.framedump;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-
+import com.choongang.univ.barrierfree.linku.controller.AdminController;
 import com.choongang.univ.job.consult.dto.AdminConsultListDto;
 import com.choongang.univ.job.consult.dto.CounselRequestSaveDto;
 import com.choongang.univ.job.consult.dto.JobCounselorDto;
@@ -27,17 +28,21 @@ import jakarta.servlet.http.HttpSession;
 @RequestMapping("job/consult")
 public class CounselRequestController {
 
+    private final AdminController adminController;
+
     private final ConsultRequestService consultRequestService;
 
-    CounselRequestController(ConsultRequestService consultRequestService) {
+    CounselRequestController(ConsultRequestService consultRequestService, AdminController adminController) {
         this.consultRequestService = consultRequestService;
+        this.adminController = adminController;
     }
 
     @Autowired
     private AdminConsultService adminConsultService;
 
     @RequestMapping("consultRequest")
-    public String consultRequest(){
+    public String consultRequest(Model model){
+        model.addAttribute("currentMenu", "consultRequest");
         return "job/consult/consultRequest";
     }
 
@@ -102,27 +107,40 @@ public class CounselRequestController {
         return "job/consult/consultRequestComplete";
     }
 
+    //상담신청내역은 여기에서..
     @RequestMapping("consultReservationList")
-    public String consultReservationList(@ModelAttribute CounselRequestSaveDto dto,
+    public String consultReservationList(@RequestParam(value = "counselTypeId", required = false) Integer counselTypeId,
+                                        @RequestParam(value = "feedbackFilter", required = false, defaultValue = "ALL") String feedbackFilter,
+                                        @RequestParam(value = "page", required = false, defaultValue = "1") int page,
+                                        @RequestParam(value = "size", required = false, defaultValue = "10") int size,
                                         HttpSession session,
                                         Model model){
+
+        //로그인..
         StudentDto student = (StudentDto) session.getAttribute("studentLoginInfo");
         if(student == null){
             return "redirect:/portal/studentLoginPage";
         }
         model.addAttribute("student", student);
-        //위에 아이디 기준으로 상담내역 조회하는 메서드 호출 ㄱㄱ
-        List<Map<String, Object>> reservations = consultRequestService.getReservationsByStudentId(student.getId());
+
+
+        //위에 아이디 기준으로 상담내역 조회하는 메서드 호출 ㄱㄱ <- 얘는예전거..
+        // List<Map<String, Object>> reservations = consultRequestService.getReservationsByStudentId(student.getId());
         
-        //테스트용으로 첫 번째 상담 상태 '완료' 바꾸기
-        if(!reservations.isEmpty()){
-            Map<String , Object> first = reservations.get(0);
-            CounselRequestSaveDto saveDto = (CounselRequestSaveDto) first.get("request");
-            saveDto.setCounselState("완료");
-        }
-        
-        
+        //카테고리별조회 //필터망하면얘로되돌리자..
+        // if(counselTypeId == null){
+        //     reservations = consultRequestService.getReservationsByStudentId(student.getId());
+        // }else{
+        //     reservations = consultRequestService.getReservationsByStudentId(student.getId(), counselTypeId);
+        // }
+
+        List<Map<String, Object>> reservations = 
+            consultRequestService.getReservaionsByStudentIdWithFilterAndPaging(student.getId(), counselTypeId, feedbackFilter, page, size);
         model.addAttribute("reservations", reservations);
+        model.addAttribute("counselTypeId", counselTypeId);
+        model.addAttribute("feedbackFilter", feedbackFilter);
+        model.addAttribute("currentPage", page);
+        model.addAttribute("pageSize", size);
 
         return "job/consult/consultReservationList";
     }
@@ -155,6 +173,18 @@ public class CounselRequestController {
     @RequestMapping("selfTest")
     public String selfTest(){
         return "job/consult/selfTest";
+    }
+
+    @RequestMapping("mindPostIt")
+    public String mindPostIt(){
+        return "job/consult/mindPostIt";
+    }
+
+
+    //ui 확인용..
+    @RequestMapping("ex")
+    public String ex(){
+        return "job/consult/ex";
     }
     
 }

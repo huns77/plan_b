@@ -1,7 +1,12 @@
 package com.choongang.univ.job.career.service;
 
+import java.io.ByteArrayInputStream;
+import java.io.File;
+import java.text.SimpleDateFormat;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -13,8 +18,12 @@ import com.choongang.univ.job.career.dto.JobCareerMajorWorkCategoryDto;
 import com.choongang.univ.job.career.dto.JobCareerMiddleWorkCategoryDto;
 import com.choongang.univ.job.career.dto.JobCareerRecruitmentPostingDto;
 import com.choongang.univ.job.career.dto.JobCareerRecruitmentWorkCategoryDto;
+import com.choongang.univ.job.career.dto.JobCareerRegionMajorCategoryDto;
+import com.choongang.univ.job.career.dto.JobCareerRegionMiddleCategoryDto;
 import com.choongang.univ.job.career.mapper.JobCareerCompanyMapper;
 import com.choongang.univ.portal.dto.ExRelationDto;
+
+import net.coobird.thumbnailator.Thumbnails;
 
 @Service
 public class JobCareerCompanyServiceImpl {
@@ -33,9 +42,27 @@ public class JobCareerCompanyServiceImpl {
         return jobCareerCompanyMapper.findJobCareerMiddleWorkCategoryByMajorCategoryId(majorCategoryId);
     }
 
+    public List<JobCareerRegionMajorCategoryDto> findAllJobCareerRegionMajorCategory() {
+        return jobCareerCompanyMapper.findAllJobCareerRegionMajorCategory();
+    }
+
+    public List<JobCareerRegionMiddleCategoryDto> findRegionMiddleCategoryByMajorCategoryId(int regionMajorCategoryId) {
+        return jobCareerCompanyMapper.findRegionMiddleCategoryByMajorCategoryId(regionMajorCategoryId);
+    }
+
     public List<JobCareerEmploymentTypeDto> findAllEmploymentType() {
         return jobCareerCompanyMapper.findAllEmploymentType();
     }
+
+    public JobCareerRegionMiddleCategoryDto findWorkMiddleRegionCategoryById(int middleCategoryId) {
+        return jobCareerCompanyMapper.findWorkMiddleRegionCategoryById(middleCategoryId);
+    }
+
+    public JobCareerRegionMajorCategoryDto findWorkMajorRegionCategoryById(int majorCategoryId) {
+        return jobCareerCompanyMapper.findWorkMajorRegionCategoryById(majorCategoryId);
+    }
+
+
 
     // 외부 기업 가입값 가져오기
     public JobCareerExternalCompanyDto findExternalCompanyByRelationId(int relationId) {
@@ -50,19 +77,37 @@ public class JobCareerCompanyServiceImpl {
 
     }
 
+    // 주소 결합 메서드
+    public String mergeAddress(String basic, String detail) {
+        if (detail == null || detail.trim().isEmpty()) {
+            return basic;
+        }
+        return basic + "detailAddrIdentifier" + detail;
+    }
+
+    // 공고 이미지 이름
+    public String findImageNameByRecruitmentId(int recruitmentId) {
+        return jobCareerCompanyMapper.findImageNameByRecruitmentId(recruitmentId);
+    }
+
     // 공고의 직무 분류 번호 넣기
     public void registerRecruitmentWorkCategory(JobCareerRecruitmentWorkCategoryDto JobCareerRecruitmentWorkCategoryDto) {
         jobCareerCompanyMapper.registerRecruitmentWorkCategory(JobCareerRecruitmentWorkCategoryDto);
     }
 
     // 특정회사의 공고들 모두 가져오기
-    public List<Map<String,Object>> findAllExternalRecruitmentPostingByCompanyId(int companyId) {
-        return jobCareerCompanyMapper.findAllExternalRecruitmentPostingByCompanyId(companyId);
+    // public List<Map<String,Object>> findAllExternalRecruitmentPostingByCompanyId(int companyId) {
+    //     return jobCareerCompanyMapper.findAllExternalRecruitmentPostingByCompanyId(companyId);
+    // }
+
+    public List<Map<String,Object>> findAllExternalRecruitmentPostingByCompanyId(int companyId, String searchOption, String searchWord) {
+        return jobCareerCompanyMapper.findAllExternalRecruitmentPostingByCompanyId(companyId, searchOption, searchWord);
     }
 
     // 특정 공고 상세
     public Map<String,Object> findRecruitmentPostingById(int recruitmentId){
         Map<String, Object> map = jobCareerCompanyMapper.findRecruitmentPostingById(recruitmentId);
+        System.out.println(map);
         // 여기서 급여 조건 처리 필요
         String salaryType = map.get("salary_type").toString();
         Object salaryObj = map.get("salary");
@@ -80,6 +125,28 @@ public class JobCareerCompanyServiceImpl {
         }
         map.put("salaryInfo", salaryInfo);
 
+
+        // 주소값 처리
+        Object addressObj = map.get("address");
+
+        if (addressObj == null) {
+            map.put("basicAddress", "");
+            map.put("detailAddress", "");
+        } else {
+            String address = addressObj.toString();
+
+            if (address.contains("detailAddrIdentifier")) {
+                int idx = address.indexOf("detailAddrIdentifier");
+                String before = address.substring(0, idx).trim(); // 기본 주소
+                String after = address.substring(idx + "detailAddrIdentifier".length()).trim(); // 상세 주소
+                map.put("basicAddress", before);
+                map.put("detailAddress", after);
+            } else {
+                map.put("basicAddress", address);   // 전체 주소를 기본 주소로
+                map.put("detailAddress", "");       // 상세 주소는 비움
+            }
+        }
+
         // 모집 직무 대분류, 소분류 조합 필요
         String majorCateName = map.get("major_cate_name").toString();
         String middleCateName = map.get("middle_cate_name").toString();
@@ -91,6 +158,8 @@ public class JobCareerCompanyServiceImpl {
         // 채용에 대한 지원자 수 확인
         int applicationCount = jobCareerCompanyMapper.findApplicationCountByRecruitmentId(recruitmentId);
         map.put("applicationCount", applicationCount);
+
+
 
         return map;
     }
@@ -128,6 +197,7 @@ public class JobCareerCompanyServiceImpl {
     }
 
     public void updateRecruitment(JobCareerRecruitmentPostingDto recruitmentPostingDto) {
+        // System.out.println("여기가 업데이트 데이터 " + recruitmentPostingDto);
         jobCareerCompanyMapper.updateRecruitment(recruitmentPostingDto);
     }
 
@@ -160,4 +230,80 @@ public class JobCareerCompanyServiceImpl {
     public void updateApplyResulttNotPassById(int applicationId) {
         jobCareerCompanyMapper.updateApplyResulttNotPassById(applicationId);
     }
+
+    // 회사 주소 받아오기(페이지 자체 만들기 전에 지도 먼저 만들어서 따로 만드는 거)
+    public String findCompanyAddress(int companyId) {
+        String originalAddress = jobCareerCompanyMapper.findCompanyAddress(companyId);
+        if (originalAddress == null || originalAddress.trim().isEmpty()) {
+            return "";
+        }
+
+        if (originalAddress.contains(",")) {
+            return originalAddress.split(",")[0].trim();
+        }
+
+        return originalAddress.trim();
+    }
+
+    // 회사 모든 주소 받아오기(페이지 자체 만들기 전에 지도 먼저 만들어서 따로 만드는 거)
+    public Map<String,Object> findCompanyAllAddress(int companyId) {
+        Map<String, Object> map = new HashMap<>();
+        String originalAddress = jobCareerCompanyMapper.findCompanyAddressByRelationId(companyId);
+        if (originalAddress == null || originalAddress.trim().isEmpty()) {
+            map.put("address", "");
+        } else {
+            if (originalAddress.contains("detailAddrIdentifier")) {
+                map.put("address", originalAddress.split("detailAddrIdentifier")[0].trim());
+                map.put("detailAddress", originalAddress.split("detailAddrIdentifier")[1].trim());
+            } else {
+                map.put("address", originalAddress);
+                map.put("detailAddress", "");
+            }
+        }
+        System.out.println("주소맵 " + map);
+
+        // return originalAddress.trim();
+        return map;
+    }
+
+    // 채용 공고 사진 업로드
+    public Map<String,Object> saveImage(byte[] buffer, String originalImagename) {
+        String uploadRootPath = "c:/uploadFiles/";
+
+        String uuid = UUID.randomUUID().toString();
+        long currentTime = System.currentTimeMillis();
+
+        String filename = uuid + "_" + currentTime;
+
+        String ext = originalImagename.substring(originalImagename.lastIndexOf("."));
+        filename += ext;
+
+        SimpleDateFormat simpleDateFormat = new SimpleDateFormat("yyyy/MM/dd/");
+        String todayPath = simpleDateFormat.format(new java.util.Date());
+
+        File fileTodayPath = new File(uploadRootPath + todayPath);
+
+        if(!fileTodayPath.exists()) {
+            fileTodayPath.mkdirs();
+        }
+
+        ByteArrayInputStream inputStream = new ByteArrayInputStream(buffer);
+        try {
+            // System.out.println(originalFileName);
+            Thumbnails.of(inputStream)
+                .scale(1.0)
+                .toFile(uploadRootPath + todayPath + filename);
+        } catch(Exception e) {
+            e.printStackTrace();
+        }
+
+        Map<String, Object> resultMap = new HashMap<>();
+        resultMap.put("originalImagename", originalImagename);
+        resultMap.put("imageLink", todayPath + filename);
+
+
+        return resultMap;
+    }
+
+
 }

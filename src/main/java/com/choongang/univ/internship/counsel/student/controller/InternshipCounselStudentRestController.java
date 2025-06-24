@@ -1,5 +1,9 @@
 package com.choongang.univ.internship.counsel.student.controller;
 
+import java.sql.Date;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -43,11 +47,13 @@ public class InternshipCounselStudentRestController {
     @RequestMapping("registerCounselProcess")
     public Map<String,Object> registerCounselProcess(HttpSession session,@RequestParam("counselCategory") String counselCategory, @RequestParam("counselTimeId") Integer counselTimeId , @RequestParam("content") String content){
         InternshipCounselDto internshipCounselDto = new InternshipCounselDto();
+        StudentDto studentDto = (StudentDto)session.getAttribute("studentLoginInfo");
+        internshipCounselDto.setStudentId(studentDto.getId());
+        
         internshipCounselDto.setContent(content);
         internshipCounselDto.setCounselCategory(counselCategory);
         internshipCounselDto.setCounselTimeId(counselTimeId);
-        StudentDto studentDto = (StudentDto)session.getAttribute("studentLoginInfo");
-        internshipCounselDto.setStudentId(studentDto.getId());
+        
         // internshipCounselDto.setStudentId(1);
         internshipCounselStudentService.registerCounselService(internshipCounselDto);
         Map<String,Object> map = new HashMap<>();
@@ -101,5 +107,42 @@ public class InternshipCounselStudentRestController {
         map.put("result", "sucess");
         return map;
     }
+
+    @RequestMapping("availablefirstTimeProcess")
+    public InternshipCounselTimeDto availablefirstTimeProcess() {
+        List<InternshipCounselTimeDto> internshipCounselTimeList = internshipCounselAdministratorService.availableAllTimeService();
+        List<InternshipCounselTimeDto> list = new ArrayList<>();
+        LocalDate now = LocalDate.now();
+        
+         for(InternshipCounselTimeDto e : internshipCounselTimeList){
+            if(now.isBefore(e.getCounselDate())){
+                
+                list.add(e);
+                // System.out.println("d" +list.get(0));
+            }
+         }
+        InternshipCounselTimeDto availableFristTime = list.get(0);
+        return availableFristTime; 
+        
+    }
+
+    @RequestMapping("selectCounselProcess")
+    public Map<String,Object> selectCounselProcess(@RequestParam("counselId") int counselId) {
+        Map<String,Object> dataList = internshipCounselStudentService.selectCounselService(counselId);
+        
+        return dataList;
+    }
+
+
+    @RequestMapping("searchProcess")
+    public List<Map<String,Object>> searchProcess(HttpSession session, @RequestParam("findCategory") String findCategory, @RequestParam("findProcess") String findProcess,
+    @RequestParam("findStartTime")LocalDateTime findStartTime,@RequestParam("findEndTime") LocalDateTime findEndTime) {
+        StudentDto studentDto = (StudentDto)session.getAttribute("studentLoginInfo");
+        int studentId = studentDto.getId();
+        List<Map<String,Object>> datalList = internshipCounselStudentService.searchService(findCategory,findProcess,findStartTime,findEndTime,studentId);
+        return datalList;
+    }
+    
+    
     
 }

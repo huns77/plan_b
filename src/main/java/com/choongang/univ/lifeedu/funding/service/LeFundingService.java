@@ -68,6 +68,31 @@ public class LeFundingService {
                     categoryLabel = "기타";
                     break;
             }
+            String status = funding.getStatus();
+            String statusLabel;
+
+            switch (status) {
+                case "SUBMITTED":
+                    statusLabel = "제출됨";
+                    break;
+                case "APPROVED":
+                    statusLabel = "승인됨";
+                    break;
+                case "REJECTED":
+                    statusLabel = "반려됨";
+                    break;
+                case "OPENED":
+                    statusLabel = "오픈됨";
+                    break;
+                case "CLOSED":
+                    statusLabel = "마감됨";
+                    break;
+                default:
+                    statusLabel = "알 수 없음";
+                    break;
+            }
+
+            map.put("statusLabel", statusLabel);
             map.put("categoryLabel", categoryLabel);
             resultList.add(map);
         }
@@ -105,6 +130,31 @@ public class LeFundingService {
                     categoryLabel = "기타";
                     break;
             }
+            String status = funding.getStatus();
+            String statusLabel;
+
+            switch (status) {
+                case "SUBMITTED":
+                    statusLabel = "제출됨";
+                    break;
+                case "APPROVED":
+                    statusLabel = "승인됨";
+                    break;
+                case "REJECTED":
+                    statusLabel = "반려됨";
+                    break;
+                case "OPENED":
+                    statusLabel = "오픈됨";
+                    break;
+                case "CLOSED":
+                    statusLabel = "마감됨";
+                    break;
+                default:
+                    statusLabel = "알 수 없음";
+                    break;
+            }
+
+            map.put("statusLabel", statusLabel);
             map.put("categoryLabel", categoryLabel);
             resultList.add(map);
         }
@@ -142,6 +192,31 @@ public class LeFundingService {
                     categoryLabel = "기타";
                     break;
             }
+            String status = funding.getStatus();
+            String statusLabel;
+
+            switch (status) {
+                case "SUBMITTED":
+                    statusLabel = "제출됨";
+                    break;
+                case "APPROVED":
+                    statusLabel = "승인됨";
+                    break;
+                case "REJECTED":
+                    statusLabel = "반려됨";
+                    break;
+                case "OPENED":
+                    statusLabel = "오픈됨";
+                    break;
+                case "CLOSED":
+                    statusLabel = "마감됨";
+                    break;
+                default:
+                    statusLabel = "알 수 없음";
+                    break;
+            }
+
+            map.put("statusLabel", statusLabel);
             map.put("categoryLabel", categoryLabel);
             resultList.add(map);
         }
@@ -184,6 +259,31 @@ public class LeFundingService {
                     categoryLabel = "기타";
                     break;
             }
+            String status = funding.getStatus();
+            String statusLabel;
+
+            switch (status) {
+                case "SUBMITTED":
+                    statusLabel = "제출됨";
+                    break;
+                case "APPROVED":
+                    statusLabel = "승인됨";
+                    break;
+                case "REJECTED":
+                    statusLabel = "반려됨";
+                    break;
+                case "OPENED":
+                    statusLabel = "오픈됨";
+                    break;
+                case "CLOSED":
+                    statusLabel = "마감됨";
+                    break;
+                default:
+                    statusLabel = "알 수 없음";
+                    break;
+            }
+
+            map.put("statusLabel", statusLabel);
             map.put("categoryLabel", categoryLabel);
             resultList.add(map);
         }
@@ -290,5 +390,5 @@ public class LeFundingService {
     public List<LeFundingImageDto> getFundingImagesByFundingId(int fundingId) {
         return leFundingImageMapper.selectFundingImagesByFundingId(fundingId);
     }
-    
+
 }

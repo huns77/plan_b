@@ -1,8 +1,10 @@
 package com.choongang.univ.internship.counsel.student.mapper;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 
 import com.choongang.univ.internship.counsel.dto.InternshipCounselChangeReasonDto;
 import com.choongang.univ.internship.counsel.dto.InternshipCounselDto;
@@ -21,9 +23,11 @@ public interface InternshipCounselStudentMapper {
  public void cancelCounsel(int counselId);
  public List<InternshipCounselDto> findWaitCounselByAdministratorId(int administratorId);
  public List<InternshipCounselDto> findSuccessCounselByAdministratorId(int administratorId);
- public double findGpa(int studentId);
+ public Double findGpa(int studentId);
  public List<StudentDto> findallStudent();
  public List<InternshipCounselDto>findCounselByAdminId(int administratorId);
  public void registerReview(InternshipCounselReviewDto internshipCounselReviewDto);
  public InternshipCounselReviewDto findCounselReviewByCounselId(int counselId);
+ public InternshipCounselDto selectCounsel(int counselId);
+ public List<InternshipCounselDto> searchCounselByStudentId(@Param("studentId") int studentId,@Param("counselCategory") String counselCategory,@Param("process")String process,@Param("startTime")LocalDateTime startTime,@Param("endTime")LocalDateTime endTime);
 }

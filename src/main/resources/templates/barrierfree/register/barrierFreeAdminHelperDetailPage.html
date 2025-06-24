@@ -9,12 +9,17 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
         integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
     <title>barrierFreeAdminPage</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&display=swap" rel="stylesheet">
+
+<style>
+  body {
+    font-family: 'Noto Sans KR', sans-serif;
+  }
+</style>
+
 
     <style>
-        thead.custom-dark th {
-        background-color: black;
-        color: white;
-        }
+
         .side-menu {
             width: 100%;
             padding-left: 10px;
@@ -47,6 +52,18 @@
             font-weight: bold;
         }
 
+        .outline-custom-btn {
+  color: #1c2d5a;
+  border: 1px solid #1c2d5a;
+  background-color: transparent;
+  transition: all 0.2s ease-in-out;
+}
+
+.outline-custom-btn:hover {
+  background-color: #1c2d5a;
+  color: white;
+}
+
     </style>
 
         <!-- <!— session 확인용: 인터셉터 설정전 임시 스니펫 —> -->
@@ -78,136 +95,133 @@
             </div>
 
             <!-- Main content -->
-            <div class="col-10 p-4">
-                <div class="row">
-                    <div class="col">
-                        <!-- 여기에 소제목 작성 -->
-                        <h3 class="mb-1 fw-bold">도우미 상세정보</h3>
-                    </div>
-                </div>
+<div class="col-10 p-4" style="background-color: #eef1f9;">
+  <div class="border rounded-4 p-4 shadow-sm bg-white">
+  <div class="row">
+    <div class="col fw-bold fs-3">
+      도우미 상세정보
+    </div>
+  </div>
+  <div class="row mt-3">
+    <div class="col-4">
+      <table class="table table-bordered" style="max-width: 450px; margin: auto;">
+        <tbody>
+          <tr>
+            <td colspan="2" style="padding: 0; text-align: center;">
+              <img th:src="@{'/uploadFiles/std/' + ${helperInfo.student_no} + '/' + ${helperInfo.id_photo_loc}}"
+                   alt="증명사진"
+                   style="width: 260px; height: 260px; object-fit: cover;" />
+            </td>
+          </tr>
+          <tr>
+            <th style="width: 100px; font-weight: bold; vertical-align: middle;">이름</th>
+            <td th:text="${helperInfo.std_name}" style="vertical-align: middle; padding-left: 10px;"></td>
+          </tr>
+          <tr>
+            <th style="font-weight: bold; vertical-align: middle;">학번</th>
+            <td th:text="${helperInfo.student_no}" style="vertical-align: middle; padding-left: 10px;"></td>
+          </tr>
+          <tr>
+            <th style="font-weight: bold; vertical-align: middle;">학과</th>
+            <td th:text="${helperInfo.major_name}" style="vertical-align: middle; padding-left: 10px;"></td>
+          </tr>
+          <tr>
+            <th style="font-weight: bold; vertical-align: middle;">전화번호</th>
+            <td th:text="${helperInfo.phone}" style="vertical-align: middle; padding-left: 10px;"></td>
+          </tr>
+          <tr>
+            <th style="font-weight: bold; vertical-align: middle;">활동 상태</th>
+            <td th:text="${helperInfo.helper_status}" 
+                th:classappend="${helperInfo.helper_status == '활동 정지'} ? 'text-danger' : 
+                                (${helperInfo.helper_status == '현재 활동중'} ? 'text-primary' : '')"
+                style="vertical-align: middle; padding-left: 10px;">
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="row mt-4">
+        <div class="col">
+          <a href="/barrierFree/register/barrierFreeAdminAllHelperPage" 
+            class="btn btn-outline-secondary">
+            현재 도우미 명단 페이지로
+          </a>
+        </div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="row">
+        <div class="col">
+          <h4 class="fw-semibold mb-3">
+            <i class="bi bi-play-circle-fill me-2"></i>현재 활동내역
+          </h4>
+          <table class="table text-center align-middle" style="border: 1px solid #dee2e6;">
+            <thead class="custom-dark">
+              <tr>
+                <th>학기</th>
+                <th>장애학생</th>
+                <th>요일 및 시간 확인</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:if="${nowInfo == null}">
+                <td colspan="3">현재 활동중이지 않습니다</td>
+              </tr>
+              <tr th:if="${nowInfo != null}">
+                <td th:text="${nowInfo.year + ' - ' + nowInfo.semester}">XXXX - X</td>
+                <td th:text="${nowInfo.name}">이름없음</td>
+                <td>
+                 <button class="btn btn-sm matching-info-btn outline-custom-btn" th:data-id="${nowInfo.matching_id}">
+  확인
+</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
 
-                <div class="row mt-5" style="height: 240px; align-items: center; display: flex;">
-                    <div class="col-auto">
-                        <img th:src="@{'/uploadFiles/std/' + ${helperInfo.student_no} + '/' + ${helperInfo.id_photo_loc}}"
-                        alt="증사"
-                        style="width: 180px; height: 240px; object-fit: cover; border: 1px solid #ccc;" />
-                    </div>
-                    <div class="col-3" style="height: 240px; display: flex; align-items: center;">
-                        <table class="table table-bordered m-0" style="height: 100%;">
-                            <tbody>
-                                <tr>
-                                    <th scope="row" class="bg-light">이름</th>
-                                    <td th:text="${helperInfo.std_name}"></td>
-                                </tr>
-                                <tr>
-                                    <th scope="row" class="bg-light">학번</th>
-                                    <td th:text="${helperInfo.student_no}"></td>
-                                </tr>
-                                <tr>
-                                    <th scope="row" class="bg-light">학과</th>
-                                    <td th:text="${helperInfo.major_name}"></td>
-                                </tr>
-                                <tr>
-                                    <th scope="row" class="bg-light">전화번호</th>
-                                    <td th:text="${helperInfo.phone}"></td>
-                                </tr>
-                                <tr>
-                                    <th scope="row" class="bg-light">활동 상태</th>
-                                    <td th:text="${helperInfo.helper_status}"
-                                        th:classappend="${helperInfo.helper_status == '활동 정지'} ? 'text-danger' : ''">
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-                <div class="row mt-5">
-                    <div class="col">
-                        <span class="fw-bold fs-4">현재 활동내역</span>
-                        <table class="table table-bordered mt-3">
-                            <colgroup>   <!-- 번호 -->
-                            <col style="width: 150px;">  <!-- 학기 -->
-                            <col style="width: 150px;">  <!-- 장애학생 -->
-                            <col style="width: 150px;">  <!-- 요일 및 시간 --> 
-                            </colgroup>
-                            <thead class="custom-dark">
-                            <tr>
-                                <th scope="col" class="text-center">학기</th>
-                                <th scope="col" class="text-center">장애학생</th>
-                                <th scope="col" class="text-center">요일 및 시간 확인</th>
-                            </tr>
-                            </thead>
-                            <tbody>
-                                <tbody>
-                                <tr th:if="${nowInfo == null}">
-                                    <td class="text-center" colspan="3">현재 활동중이지 않습니다</td>
-                                </tr>
-                                <tr th:if="${nowInfo != null}">
-                                    <td class="text-center" th:text="${nowInfo.year + ' - ' + nowInfo.semester}">XXXX - X</td>
-                                    <td class="text-center" th:text="${nowInfo.name}">이름없음</td>
-                                    <td class="text-center">
-                                    <button class="btn btn-info btn-sm rounded-0 matching-info-btn" th:data-id="${nowInfo.matching_id}">
-                                        요일 및 시간 확인
-                                    </button>
-                                    </td>
-                                </tr>
-                                </tbody>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-                <div class="row mt-5">
-                    <div class="col">
-                        <span class="fw-bold fs-4">과거 활동내역</span>
-                        <table class="table table-bordered mt-3">
-                            <colgroup>
-                                <col style="width: 50px;">
-                                <col style="width: 150px;">
-                                <col style="width: 150px;">
-                                <col style="width: 200px;">
-                                <col style="width: 150px;">
-                            </colgroup>
-                            <thead class="custom-dark">
-                                <tr>
-                                <th class="text-center"></th>
-                                <th class="text-center">학기</th>
-                                <th class="text-center">장애학생</th>
-                                <th class="text-center">요일 및 시간 확인</th>
-                                <th class="text-center">후기 보기</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr th:if="${#lists.isEmpty(beforeList)}">
-                                <td class="text-center" th:colspan="5">과거 활동 내역이 없습니다</td>
-                                </tr>
-                                <tr th:each="bf, iterStat : ${beforeList}">
-                                <td class="text-center" th:text="${iterStat.index + 1}">1</td>
-                                <td class="text-center" th:text="${bf.year + ' - ' + bf.semester}">XXXX - X</td>
-                                <td class="text-center" th:text="${bf.name}">1</td>
-                                <td class="text-center">
-                                    <button class="btn btn-info btn-sm rounded-0 matching-info-btn" th:data-id="${bf.matching_id}">
-                                        요일 및 시간 확인
-                                    </button>
-                                </td>
-                                    <td class="text-center">
-                                        <span th:if="${bf.status_detail == '중도 취소'}">중도 취소로 인한 후기 없음</span>
-
-                                        <th:block th:if="${bf.status_detail != '중도 취소'}">
-                                            <button th:if="${bf.reviewExist}" class="btn btn-secondary btn-sm rounded-0 btn-review-view"
-                                                    th:data-id="${bf.matching_id}">
-                                                후기 보기
-                                            </button>
-                                            <span th:if="${!bf.reviewExist}">
-                                                후기가 없습니다
-                                            </span>
-                                        </th:block>
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
+      <h4 class="fw-semibold mb-3 mt-4">
+        <i class="bi bi-clock-history me-2"></i>과거 활동내역
+      </h4>
+      <table class="table text-center align-middle" style="border: 1px solid #dee2e6;">
+        <thead class="custom-dark">
+          <tr>
+            <th>#</th>
+            <th>학기</th>
+            <th>장애학생</th>
+            <th>요일 및 시간 확인</th>
+            <th>후기 보기</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:if="${#lists.isEmpty(beforeList)}">
+            <td colspan="5">과거 활동 내역이 없습니다</td>
+          </tr>
+          <tr th:each="bf, iterStat : ${beforeList}">
+            <td th:text="${iterStat.index + 1}">1</td>
+            <td th:text="${bf.year + ' - ' + bf.semester}">XXXX - X</td>
+            <td th:text="${bf.name}">1</td>
+            <td>
+<button class="btn btn-sm matching-info-btn outline-custom-btn" th:data-id="${bf.matching_id}">
+  확인
+</button>
+            </td>
+            <td>
+              <span th:if="${bf.status_detail == '중도 취소'}">중도 취소로 인한 후기 없음</span>
+              <th:block th:if="${bf.status_detail != '중도 취소'}">
+                <button th:if="${bf.reviewExist}" class="btn btn-outline-secondary btn-sm matching-after-btn"
+                        th:data-id="${bf.matching_id}">후기 보기</button>
+                <span th:if="${!bf.reviewExist}">후기가 없습니다</span>
+              </th:block>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+            <!-- 메인 컨텐츠 -->
+        </div>
         </div>
     </div>
 

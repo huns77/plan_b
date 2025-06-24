@@ -46,5 +46,21 @@ public class EduAdminController {
     public String registerLectureEvaluation() {
         return "lifeedu/edu/admin/registerLectureEvaluation";
     }
+    
+    @RequestMapping("managePayment")
+    public String managePayment() {
+        return "lifeedu/edu/admin/managePayment";
+    }
+
+    @RequestMapping("manageRefund")
+    public String manageRefund() {
+        return "lifeedu/edu/admin/manageRefund";
+    }
+
+    @GetMapping("/logout")
+    public String logout(HttpSession session) {
+        session.invalidate();
+        return "redirect:/portal/adminLoginPage";
+    }
 
 }

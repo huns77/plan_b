@@ -41,10 +41,11 @@ public class InternalBoardServiceImpl {
         internalBoardSqlMapper.createGroupArticle(groupPrivateBoardDto);
     }
 
-    //그룹 게시글 리스트 가져오자
-    public List<Map<String,Object>>getGroupArticleList(int groupId) {
+    // 페이징된 게시글 리스트 반환
+    public List<Map<String,Object>> getGroupArticleListPaging(int groupId, int offset, int pageSize) {
         List<Map<String,Object>> groupArticleList = new ArrayList<>();
-         List<GroupPrivateBoardDto> groupPrivateBoardList = internalBoardSqlMapper.findArticleByGroupId(groupId);
+        // 페이징 쿼리로 변경해야 함!
+        List<GroupPrivateBoardDto> groupPrivateBoardList = internalBoardSqlMapper.findPagingByGroupId(groupId, offset, pageSize);
 
         for(GroupPrivateBoardDto groupPrivateBoardDto: groupPrivateBoardList) {
             Map<String,Object> map = new HashMap<>();
@@ -57,7 +58,11 @@ public class InternalBoardServiceImpl {
             groupArticleList.add(map);
         }
         return groupArticleList;
-        
+    }
+
+    // 전체 게시글 개수 반환
+    public int getGroupArticleCount(int groupId) {
+        return internalBoardSqlMapper.countArticleByGroupId(groupId);
     }
     
     //그룹 게시글 가져오자
