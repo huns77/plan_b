@@ -76,7 +76,7 @@ public class GroupController {
     public String writeRecruitArticleProcess(HttpSession session, @ModelAttribute GroupDto params) {
         StudentDto sessionStudentDto = (StudentDto)session.getAttribute("studentLoginInfo");
         if(sessionStudentDto == null) {
-            return "redirect:/portal/studentLoginPage";
+            return "redirect:/portal/studentLoginPage?redirectUrl=/internship/isp/student/internshipApplication";
         }
         params.setCreatedAt(LocalDateTime.now());
         params.setStudentId(sessionStudentDto.getId());
