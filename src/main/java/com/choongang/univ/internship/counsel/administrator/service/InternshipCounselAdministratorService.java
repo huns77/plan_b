@@ -53,8 +53,8 @@ public class InternshipCounselAdministratorService {
     administratorMapper.resisterCounselSchedule(internshipCounselScheduleDto);
   }
 
-  public List<InternshipCounselScheduleDto> findAdministratorScheduleByAdministratorIdService(int administratorId){
-   List<InternshipCounselScheduleDto> CounselSchedulList = administratorMapper.findAdministratorScheduleByAdministratorId(administratorId);
+  public List<InternshipCounselScheduleDto> findAdministratorScheduleByAdministratorIdService(LocalDate startDate,int administratorId){
+   List<InternshipCounselScheduleDto> CounselSchedulList = administratorMapper.findAdministratorScheduleByAdministratorId(administratorId,startDate);
    return CounselSchedulList;
   }
 
