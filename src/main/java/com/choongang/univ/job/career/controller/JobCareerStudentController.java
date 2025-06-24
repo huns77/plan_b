@@ -425,10 +425,12 @@ public class JobCareerStudentController {
         if (studentDto == null) {
             return "redirect:/portal/studentLoginPage?redirectUrl=/job/career/student/studentApplicationListPage"; // 로그인 페이지로 리디렉션
         }
-        List<Map<String,Object>> applicationList = jobCareerStudentService.findApplicationByStudentId(studentDto.getId());
 
+        List<Map<String,Object>> applicationList = jobCareerStudentService.findApplicationByStudentId(studentDto.getId());
         // System.out.println(applicationList);
         model.addAttribute("applicationList", applicationList);
+
+
         model.addAttribute("currentMenu", "studentApplicationListPage");
 
         return "job/career/student/studentApplicationListPage";
