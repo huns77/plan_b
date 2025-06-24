@@ -4,6 +4,7 @@ import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.IOException;
 import java.text.SimpleDateFormat;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -15,6 +16,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.choongang.univ.portal.dto.AdministrationDto;
+import com.choongang.univ.residence.convenience.dto.ResidenceConvenienceArticleCommentDto;
+import com.choongang.univ.residence.convenience.dto.ResidenceConvenienceArticleDto;
 import com.choongang.univ.residence.convenience.dto.ResidenceConvenienceDto;
 import com.choongang.univ.residence.convenience.dto.ResidenceConveniencePictureDto;
 import com.choongang.univ.residence.convenience.dto.ResidenceConvenienceReviewDto;
@@ -164,4 +167,72 @@ public class ResidenceConvenienceService {
         repo.updateConvenience(dto);
     }
 
+    public void writeArticle(ResidenceConvenienceArticleDto articleDto) {
+        repo.insertArticle(articleDto);
+    }
+
+
+    public List<ResidenceConvenienceArticleDto> getAllArticles() {
+        return repo.selectAllArticles();
+    }
+
+    public Map<String, Object> getArticleDetail(int articleId) {
+        Map<String, Object> result = new HashMap<>();
+        ResidenceConvenienceArticleDto article = repo.findById(articleId); // Mapper 필요
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+        article.setFormattedCreatedAt(article.getCreatedAt().format(formatter));
+        List<ResidenceConvenienceArticleCommentDto> comments = repo.findCommentsByArticleId(articleId); // Mapper 필요
+        DateTimeFormatter formatter2 = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+        for (ResidenceConvenienceArticleCommentDto comment : comments) {
+            String studentName = repo.getNameById(comment.getStuId()); // 학생 이름 조회
+            comment.setStudentName(studentName);
+            comment.setFormattedCreatedAt(comment.getCreatedAt().format(formatter2));
+        }
+        result.put("article", article);
+        result.put("comments", comments);
+        return result;
+    }
+
+    public void writeComment(int articleId, int studentId, String content) {
+        ResidenceConvenienceArticleCommentDto comment = new ResidenceConvenienceArticleCommentDto();
+        comment.setArtiId(articleId);
+        comment.setStuId(studentId);
+        comment.setContent(content);
+        repo.insertComment(comment); // Mapper에 메서드 추가 필요
+    }
+
+    public List<ResidenceConvenienceArticleDto> getArticlesByAdminId(int adminId) {
+        List<ResidenceConvenienceArticleDto> list = repo.findArticlesByAdminId(adminId);
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+
+        for (ResidenceConvenienceArticleDto dto : list) {
+            dto.setFormattedCreatedAt(dto.getCreatedAt().format(formatter));
+        }
+    return list;
+    }
+
+    public List<ResidenceConvenienceArticleDto> getArticlesByPage(int offset, int limit) {
+        return repo.selectArticlesByPage(offset, limit);
+    }
+
+    public int getTotalArticleCount() {
+        return repo.countArticles();
+    }
+
+    public List<ResidenceConvenienceArticleDto> searchArticles(String type, String keyword, int offset, int size) {
+        return repo.searchArticles(type, keyword, offset, size);
+    }
+
+    public int countSearchArticles(String type, String keyword) {
+        return repo.countSearchArticles(type, keyword);
+    }
+
+    public String getAdminNameById(int id){
+        return repo.getAdminNameById(id);
+    }
+
+    public double getAVG(int id){
+        Double avgRate = repo.getAverageRateByConvenienceId(id);
+        return avgRate;
+    }
 }
