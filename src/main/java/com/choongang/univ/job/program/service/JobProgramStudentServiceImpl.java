@@ -55,8 +55,8 @@ public class JobProgramStudentServiceImpl {
 
 
     // 1. [학생] 전체 프로그램 목록 조회 (접수 + 카테고리 필터 + 신청인원 진행바 추가?)
-    public List<Map<String, Object>> getProgramListByFilter(List<String> applyStatusList, String category) {
-        return jobProgramStudentMapper.findProgramListByFilter(applyStatusList, category);
+    public List<Map<String, Object>> getProgramListByFilter(List<String> applyStatusList, String category, Integer studentId) {
+        return jobProgramStudentMapper.findProgramListByFilter(applyStatusList, category, studentId);
     }
 
 
@@ -296,6 +296,30 @@ public class JobProgramStudentServiceImpl {
         return jobProgramStudentMapper.findAllProgramListWithApplicantCount();
     }
 
+
+
+
+
+
+    // 스크랩
+    // 스크랩 추가
+    public void scrap(int programId, int studentId) {
+        jobProgramStudentMapper.insertScrap(programId, studentId);
+    }
+
+    // 스크랩 제거
+    public void unscrap(int programId, int studentId) {
+        jobProgramStudentMapper.deleteScrap(programId, studentId);
+    }
+
+    // 스크랩 여부
+    public boolean isMyScrap(int programId, int studentId) {
+        return jobProgramStudentMapper.countMyScrap(programId, studentId) > 0;
+    }
+
+
+
+    // 로그인한 학생 기준으로 스크랩 여부 기억해서 전달해주기
 
 
 }
