@@ -23,44 +23,38 @@ public class LeFundingNewsService {
     private LeFundingMapper leFundingMapper;
 
     // 새소식 등록
-    public void addNews(LeFundingNewsDto newsDto) {
-        leFundingNewsMapper.insertNews(newsDto);
+    public void addNews(LeFundingNewsDto leFundingNewsDtoNewsDto) {
+        leFundingNewsMapper.insertNews(leFundingNewsDtoNewsDto);
     }
 
     // 특정 펀딩의 새소식 목록 조회
     public List<Map<String, Object>> getNewsListByFundingId(int fundingId) {
         List<Map<String, Object>> dataList = new ArrayList<>();
+
+        // ✅ 공통 펀딩 및 학생 정보 한 번만 조회
+        LeFundingDto fundingDto = leFundingMapper.selectFundingDetailById(fundingId);
+        LeStudentDto studentDto = leFundingMapper.findUserById(fundingDto.getStudentId());
+
+        // ✅ 새소식 목록 가져오기
         List<LeFundingNewsDto> leFundingNewsList = leFundingNewsMapper.selectNewsListByFundingId(fundingId);
 
-        for(LeFundingNewsDto leFundingNewsDto : leFundingNewsList){
+        for (LeFundingNewsDto leFundingNewsDto : leFundingNewsList) {
             Map<String, Object> map = new HashMap<>();
-              // 1. 펀딩 ID로 펀딩 가져오기
-            LeFundingDto fundingDto = leFundingMapper.selectFundingDetailById(leFundingNewsDto.getFundingId());
-        
-            // 2. 펀딩에 연결된 학생 정보 가져오기
-            LeStudentDto studentDto = leFundingMapper.findUserById(fundingDto.getStudentId());
-
-            // 3. Map 구성
             map.put("leFundingNewsDto", leFundingNewsDto);
             map.put("studentDto", studentDto);
             dataList.add(map);
         }
 
         return dataList;
-}
-
-    // 특정 새소식 상세 조회
-    public LeFundingNewsDto getNewsById(int newsId) {
-        return leFundingNewsMapper.selectNewsById(newsId);
     }
 
     // 새소식 수정
-    public void updateNews(LeFundingNewsDto newsDto) {
-        leFundingNewsMapper.updateNews(newsDto);
+    public void updateNews(LeFundingNewsDto leFundingNewsDto) {
+        leFundingNewsMapper.updateNews(leFundingNewsDto);
     }
 
     // 새소식 삭제
-    public void deleteNewsById(int newsId) {
-        leFundingNewsMapper.deleteNewsById(newsId);
+    public void deleteNewsById(int id) {
+        leFundingNewsMapper.deleteNewsById(id);
     }
 }

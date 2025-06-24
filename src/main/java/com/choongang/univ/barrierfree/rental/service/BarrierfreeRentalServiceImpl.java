@@ -216,6 +216,10 @@ public class BarrierfreeRentalServiceImpl {
         barrierfreeRentalSqlMapper.insertPenaltyRecord(dto);
     }
 
+    // 관리자 - 대여 기록 전체 가져오기
+    public List<Map<String, Object>> getRentalList() {
+        return barrierfreeRentalSqlMapper.findAllRentalList();
+    }
 
 
 }

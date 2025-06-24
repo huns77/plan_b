@@ -35,6 +35,7 @@ public class LeFundingQnaService {
             map.put("question", leFundingQnaDto.getQuestion());
             map.put("answer", leFundingQnaDto.getAnswer());
             map.put("createdAt", leFundingQnaDto.getCreatedAt());
+            map.put("isAnswerDeleted", leFundingQnaDto.isAnswerDeleted());
              // LeFundingMapper 통해 studentName 가져오기
             LeStudentDto student = leFundingMapper.findUserById(leFundingQnaDto.getStudentId());
             map.put("studentName", student != null ? student.getName() : "알 수 없음");

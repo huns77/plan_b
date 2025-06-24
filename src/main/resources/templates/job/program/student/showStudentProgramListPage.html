@@ -145,7 +145,7 @@
 
             <!-- 카드 1줄 4개, 포스터 비율 유지 -->
             <div class="row g-4 mt-4" th:if="${programList != null}">
-                <div class="col-12 col-md-6 col-lg-3" th:each="program : ${programList}">
+                <div class="col-12 col-md-6 col-lg-3 mb-5" th:each="program : ${programList}">
                     <a th:href="@{'/job/program/student/showStudentProgramDetailPage?programId=' + ${program['programId']}}"
                         style="text-decoration: none; color: inherit;">
                         <div class="card h-100 border-0 bg-transparent">
@@ -153,8 +153,8 @@
                             <div class="thumbnail-wrapper position-relative rounded-4 shadow-sm overflow-hidden" style="height: 400px;">
                                 <img th:src="@{${program['thumbnailPath']}}" class="w-100 h-100" style="object-fit: cover;">
 
-                                    <!-- ✅ 오버레이 내용 -->
-                                    <div class="overlay position-absolute top-0 start-0 w-100 h-100 d-flex flex-column justify-content-center align-items-center text-white text-center px-2">
+                                <!-- ✅ 오버레이 내용 -->
+                                <div class="overlay position-absolute top-0 start-0 w-100 h-100 d-flex flex-column justify-content-center align-items-center text-white text-center px-2">
                                     <div class="fw-bold" style="font-size: 1.1rem;" th:text="${program['programTitle']}">제목</div>
                                     <div style="font-size: 0.9rem;" th:text="|${#dates.format(program['runStartDate'], 'yyyy.MM.dd')} ~ ${#dates.format(program['runEndDate'], 'yyyy.MM.dd')}|">
                                         2025.05.28 ~ 06.30
@@ -173,6 +173,31 @@
                                     2025.07.08 ~ 2025.07.18
                                 </div>
                             </div>
+
+
+
+                            <!-- 진행률 계산 및 색상 결정 -->
+                            <div th:with="recruitLimit=${program.recruitLimitCount},
+                                        applicantCount=${program.applicantCount},
+                                        rate=${recruitLimit == 0 ? 0 : applicantCount * 100 / recruitLimit},
+                                        barClass=${recruitLimit == 0 ? 'bg-secondary' : (rate >= 90 ? 'bg-danger' : (rate >= 70 ? 'bg-warning' : 'bg-success'))}">
+                                
+                                <small>
+                                    신청 인원: <span th:text="${applicantCount}"></span> / <span th:text="${recruitLimit}"></span>
+                                </small>
+
+                                <div class="progress mt-1" style="height: 8px;">
+                                    <div class="progress-bar"
+                                        role="progressbar"
+                                        th:style="'width: ' + ${rate} + '%'"
+                                        th:classappend="${barClass}">
+                                    </div>
+                                </div>
+                            </div>
+
+
+
+
 
 
                         </div>
