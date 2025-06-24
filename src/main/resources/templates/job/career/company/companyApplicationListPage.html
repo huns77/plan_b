@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link href="https://cdn.jsdelivr.net/npm/spoqa-han-sans@2.1.2/css/SpoqaHanSansNeo.css" rel="stylesheet">
     <link rel="stylesheet" th:href="@{/job/public/css/job.css}" />
+    <link rel="stylesheet" th:href="@{/job/career/css/jobCareer.css}" />
     <title>취창업센터</title>
     <style>
 
@@ -30,13 +31,18 @@
             font-size: 2rem;
         }
 
+
+        .title-box {
+            background-color: #f7f7f7;
+        }
+
         /* Sticky header */
-        .sticky-header {
+        /* .sticky-header {
             position: sticky;
             top: 0;
             background-color: #fff;
             z-index: 1;
-        }
+        } */
 
         .scrollable-container {
             overflow-x: auto;
@@ -71,6 +77,11 @@
 
     </style>
     <script>
+
+        function goBack() {
+            window.history.back();
+        }
+
         function moveApplicationDetailPage(applicationId){
             console.log(applicationId);
             fetch(`/api/job/career/company/changeApplicationIsRead?applicationId=${applicationId}`)
@@ -99,11 +110,12 @@
                     </div>
                 </div>
 
-                <div class="row mb-4">
-                    <div class="col">
+                <div class="row mt-4 w-100 mx-auto mb-3">
+                    <div class="col text-start ps-0">
+                        <a class="btn rounded-0 back-page-btn" onclick="goBack()">이전</a>
+                    </div>
+                    <div class="col text-end pe-0">
                         <div class="row">
-                            <div class="col"></div>
-                            <div class="col"></div>
                             <div class="col"></div>
                             <div class="col"></div>
                             <div class="col"></div>
@@ -124,41 +136,41 @@
                 <!-- <div class="row"> -->
                     <div class="col">
 
-                        <div class="row gx-0 pb-3 border-bottom border-dark sticky-header table-header-width">
-                            <div class="col-1 text-center px-0" style="max-width: 80px;">
+                        <div class="row gx-0 border-bottom table-header-width title-box" style="border-top: 2px solid #a3a3a3;">
+                            <div class="col-1 py-2 text-center px-0 title-box " style="max-width: 80px;">
                                 <span class="fw-bold">번호</span>
                             </div>
-                            <div class="col text-center">
+                            <div class="col py-2 title-box text-center">
                                 <span class="fw-bold">지원자성명</span>
                             </div>
-                            <div class="col text-center" style="min-width: 200px;">
+                            <div class="col py-2 title-box text-center" style="min-width: 200px;">
                                 <span class="fw-bold">공고 제목</span>
                             </div>
-                            <div class="col text-center">
+                            <div class="col py-2 title-box text-center">
                                 <span class="fw-bold">생년월일</span>
                             </div>
-                            <div class="col text-center">
+                            <div class="col py-2 title-box text-center">
                                 <span class="fw-bold">지원일자</span>
                             </div>
-                            <div class="col text-center">
+                            <div class="col py-2 title-box text-center">
                                 <span class="fw-bold">공고연봉</span>
                             </div>
-                            <div class="col text-center">
+                            <div class="col py-2 title-box text-center">
                                 <span class="fw-bold">지원직무</span>
                             </div>
-                            <div class="col text-center">
+                            <div class="col py-2 title-box text-center">
                                 <span class="fw-bold">열람여부</span>
                             </div>
-                            <div class="col text-center">
+                            <div class="col py-2 title-box text-center">
                                 <span class="fw-bold">지원상태</span>
                             </div>
-                            <div class="col text-center" style="max-width: 50px;">
+                            <div class="col py-2 title-box text-center" style="max-width: 50px;">
                                 <span class="fw-bold">조회</span>
                             </div>
                         </div>
 
 
-                        <div class="scrollable-row" th:if="${dataList}">
+                        <div class="scrollable-row" th:if="${dataList != null and !#lists.isEmpty(dataList)}">
                             <div class="row gx-0 py-2 align-items-center border-bottom table-content-wrapper" th:each="data : ${dataList}">
                                 <div class="col-1 text-center px-0" style="max-width: 80px;">
                                     <span class="text-overflow" th:text="${data.id}"></span>
@@ -196,10 +208,11 @@
                             <!-- 반복될 부분 추가 가능 -->
                         </div>
 
-                        <div class="scrollable-row" th:unless="${dataList}">
-                            <div class="row gx-0 py-2 align-items-center border-bottom table-content-wrapper" th:each="data : ${dataList}">
-                                <div class="col-1 text-center px-0">
-                                    <span>회사에 지원한 지원자가 없습니다.</span>
+                        <div class="scrollable-row border border-top-0 w-100" th:if="${dataList == null or #lists.isEmpty(dataList)}">
+                            <div class="row gx-0 py-2 align-items-center table-content-wrapper w-100">
+                                <div class="col text-center p-5">
+                                    <span>아직 등록된 채용 공고가 없거나, 현재 지원자가 없습니다.</span><br>
+                                    <span>궁금한 점이 있으시다면 언제든지 센터 담당자에게 문의해주세요.<br>귀사의 성공적인 채용을 항상 응원합니다.</span>
                                 </div>
                             </div>
                         </div>

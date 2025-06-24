@@ -9,6 +9,25 @@
 
     <title>adminRentalMainPage</title>
     <style>
+        .pagination-btn {
+            border: none;
+            background: none;
+            color: black;
+            padding: 6px 12px;
+            margin: 0 2px;
+            font-weight: bold;
+            border-radius: 0;
+            cursor: pointer;
+        }
+
+        .pagination-btn.active {
+            background-color: black;
+            color: white;
+        }
+
+        .pagination-btn:hover:not(.active) {
+            text-decoration: underline;
+        }
         #categoryTabs .nav-link {
             border-radius: 0;
             color: #6d6d6d;
@@ -61,6 +80,7 @@
     <script>
         let selectedCategory = "전체";
         let onlyAvailable = false;
+        let currentPage = 1;
 
         window.addEventListener("DOMContentLoaded", () => {
             loadCategoryTabs();  // 카테고리 탭 로드
@@ -145,19 +165,25 @@
             });
         }
 
-        function renderItemTable({onlyAvailable = false, categoryId = null } = {}){
+        function renderItemTable({onlyAvailable = false, categoryId = null, page = 1  } = {}){
             let url = `/api/residence/rental/renderItemListInAdminMain`;
 
             const params = new URLSearchParams();
             if (onlyAvailable) params.append("onlyAvailable", "true");
             if (categoryId !== null) params.append("categoryId", categoryId);
+            
+            params.append("page", page);  // 페이지 추가
+            params.append("size", 10);    // 페이지당 항목 수
+            
             if (params.toString()) url += "?" + params.toString();
-
+            
             fetch(url)
                 .then(response => response.json())
                 .then(json =>{ 
                     const itemListBox = document.getElementById("itemListBox");
                     itemListBox.innerHTML = "";
+
+                    const { items, totalCount } = json;
 
                     if (json.length === 0) {
                         itemListBox.innerHTML = `
@@ -220,7 +246,36 @@
                         
                         itemListBox.appendChild(clone);
                     });
+                    // ✅ 페이지 버튼 생성
+                    renderPagination(totalCount, 10, page, (newPage) => {
+                        renderItemTable({
+                            onlyAvailable,
+                            categoryId,
+                            page: newPage
+                        });
+                    });
                 })
+        }
+
+        function renderPagination(totalItems, itemsPerPage, currentPage, onPageClick) {
+            const totalPages = Math.ceil(totalItems / itemsPerPage);
+            const container = document.getElementById("paginationContainer");
+            container.innerHTML = "";
+
+            for (let i = 1; i <= totalPages; i++) {
+                const btn = document.createElement("button");
+                btn.textContent = i;
+                btn.style.borderRadius = "0"; // 각진 버튼
+                btn.style.margin = "0 3px";
+                btn.style.padding = "6px 12px";
+                btn.style.border = "none";
+                btn.style.backgroundColor = i === currentPage ? "black" : "transparent";
+                btn.style.color = i === currentPage ? "white" : "black";
+                btn.style.cursor = "pointer";
+
+                btn.addEventListener("click", () => onPageClick(i));
+                container.appendChild(btn);
+            }
         }
 
         const detailDataCache = new Map();  // 상세 데이터 캐시
@@ -384,6 +439,8 @@
                                 tdRecord.textContent = `${yyyy}-${mm}-${dd} ${hh}:${min}`;
                                 tdRecord.style.color = '#3b6ea5';  // 파랑
                                 tdRecord.style.fontWeight = 'bold';
+                                tdStatus.style.color = '#3b6ea5';  // 파랑
+                                tdStatus.style.fontWeight = 'bold';
                             }else if(subItem.itemDto.status === '대여 중'){
                                 // 현재 시간과 대여 시작 시간 비교
                                 const now = new Date();
@@ -407,13 +464,18 @@
                                         infoStr = ` (+${String(overHours).padStart(2, '0')}:${String(overMins).padStart(2, '0')})`;
                                     }
                                     tdRecord.style.color = '#d94a4a';
+                                    tdStatus.style.color = '#d94a4a';
+                                    tdStatus.style.fontWeight = 'bold';
+                                    tdStatus.innerText = '연체';
                                 } else {
                                     // 남은 시간 계산
                                     const remainHours = Math.floor(diffMs / (1000 * 60 * 60));
                                     const remainMins = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
 
                                     infoStr = ` (-${String(remainHours).padStart(2, '0')}:${String(remainMins).padStart(2, '0')})`;
-                                    tdRecord.style.color = '#3b6ea5'; // 파랑
+                                    tdRecord.style.color = '#244568'; // 남색
+                                    tdStatus.style.color = '#244568'; // 남색
+                                    tdStatus.style.fontWeight = 'bold'; // 남색
                                 }
 
                                 tdRecord.textContent = baseTimeStr + ' ~' + infoStr;
@@ -444,6 +506,8 @@
                                 tdRecord.textContent = `${yyyy}-${mm}-${dd} ${hh}:${min}`+'~';
                                 tdRecord.style.color = '#3ca57b';
                                 tdRecord.style.fontWeight = 'bold';  // 초록
+                                tdStatus.style.color = '#3ca57b';
+                                tdStatus.style.fontWeight = 'bold';  // 초록
                         }else if(subItem.itemDto.status === '분실'){
                                 const date = new Date(subItem.lostRecord);
                                 const yyyy = date.getFullYear();
@@ -453,6 +517,7 @@
                                 const min = String(date.getMinutes()).padStart(2, '0');
                                 tdRecord.textContent = `${yyyy}-${mm}-${dd} ${hh}:${min}`;
                                 tdRecord.style.color = '#d94a4a';
+                                tdStatus.style.color = '#d94a4a';
                         }
                     }
                     trRow.appendChild(tdRecord);
@@ -481,7 +546,7 @@
                         const btn = document.createElement('button');
                         btn.className = 'btn btn-sm';
                         btn.textContent = '반납처리';
-                        btn.style.backgroundColor = '#3b6ea5'; //파랑
+                        btn.style.backgroundColor = '#244568'; //남색
                         btn.style.color = '#ffffff';
                         btn.classList.add('btn-square');
                         btn.addEventListener('click', () => returnItem(subItem.id));
@@ -526,14 +591,14 @@
     <tr class="detailRow d-none">
         <td colspan="100%">
             <div class="detailContent">
-                <strong class="mb-3 d-block text-start">개별 물품 관리</strong>
+                <strong class="d-block text-start" style="margin-bottom: 8px;">개별 물품 관리</strong>
                 <table class="table table-bordered text-center align-middle custom-table-width">
                     <thead class="table-light">
                         <tr>
                             <th style="width:8%">물품 번호</th>
                             <th style="width:37%">물품명</th>
                             <th style="width:10%">상태</th>
-                            <th style="width:35%">기록</th>
+                            <th style="width:35%">최근 기록</th>
                             <th style="width:10%">관리</th>
                         </tr>
                     </thead>
@@ -590,9 +655,8 @@
                     </div>
                 </div>
                 <div class="col-auto">
-                    <div class="form-check form-switch">
-                    <input class="form-check-input" type="checkbox" id="availableOnlyToggle" onchange="handleRequestFilter(this)">
-                    <label class="form-check-label fw-bold" for="availableOnlyToggle">승인 대기 중인 물품</label>
+                    <div class="mt-3 text-center" id="paginationContainer">
+                    <!-- JS에서 페이지 버튼 생성됨 -->
                     </div>
                 </div>
             </div>
