@@ -9,16 +9,23 @@
     <link rel="stylesheet" th:href="@{/job/public/css/job.css}" />
     <title>취창업센터</title>
     <style>
-         body {
+    body {
         background-color: #fdfcfa;
         font-family: 'Spoqa Han Sans Neo', sans-serif;
+        overflow-x: hidden;
     }
 
-    .section-title, .emoji-title {
+    .section-title{
         font-size: 1.5rem;
         font-weight: 700;
         margin-bottom: 1rem;
     }
+    .emoji-title {
+    font-size: 1.2rem;       /* 기존보다 약간 작게 */
+    font-weight: 600;
+    margin-bottom: 0.5rem;   /* 간격 줄이기 */
+    margin-top: 1rem;        /* 섹션 간 위 간격 */
+}
 
     .idea-card {
         border-radius: 20px;
@@ -88,6 +95,20 @@
     .btn {
         font-size: 0.95rem;
     }
+    .category-scroll-container {
+    overflow-x: auto;
+    white-space: nowrap;
+    padding: 1rem 0 1rem 0.5rem;
+    }
+
+    .category-scroll-container::-webkit-scrollbar {
+        height: 6px;
+    }
+
+    .category-scroll-container::-webkit-scrollbar-thumb {
+        background-color: #ccc;
+        border-radius: 4px;
+    }
     </style>
 </head>
 <body>
@@ -102,134 +123,227 @@
 
             <!-- Content Area -->
             <div class="col">
-                <div class="row py-4">
-                    <div class="col-8"></div>
-                    <!-- 상단 버튼 -->
-                    <div class="col py-4">
-                      <div class="row d-flex justify-content-end mb-3">
-                        <div class="col text-end">
-                            <a href="/job/idea/ideaInsertPage" class="btn btn-primary me-2">✍️ 아이디어 등록</a>
-                        </div>
-                        <div class="col">
-                            <a href="/job/idea/ideaListPage" class="btn btn-outline-secondary">📋 전체 아이디어 보기</a>
-                        </div>
-                      </div>
-                    </div>
-                    <!-- 모집 중인 아이디어 -->
-                    <div class="row mb-5">
-                        <div class="d-flex justify-content-between align-items-center mb-3">
-                            <div class="emoji-title">🔥 모집 중인 아이디어</div>
-                            <a href="/job/idea/ideaListPage" class="btn btn-outline-primary btn-sm">더보기</a>
-                        </div>
-                        <div class="row row-cols-1 row-cols-md-4 g-4 mt-2">
-                          <div class="col" th:each="idea, iterStat : ${activeIdeaList}" th:if="${iterStat.index < 4}">
-                            <div class="idea-card">
-                            <a th:href="@{|/job/idea/ideaDetailPage?ideaId=${idea.ideaId}|}">
-                              <img th:src="@{${idea.mainImageUrl}}" class="idea-img" alt="대표 이미지">
-                            </a>
-                              <div class="idea-info">
-                                <h6>
-                                    <a th:href="@{|/job/idea/ideaDetailPage?ideaId=${idea.ideaId}|}" class="text-dark text-decoration-none" th:text="${idea.title}">
-                                        아이디어 제목
-                                    </a>
-                                </h6>
-                                <small class="text-muted d-block" th:text="${idea.ideaPurpose}">간단 설명</small>
-                      
-                                <div class="idea-stats">
-                                  <span><i class="bi bi-heart-fill text-danger"></i> <span th:text="${idea.likeCount}">27</span></span>
-                                  <span th:if="${idea.dDay == 0}" class="text-danger">오늘 마감</span>
-                                  <span th:if="${idea.dDay < 0}" class="text-muted">D+<span th:text="${-idea.dDay}">2</span></span>
-                                  <span th:if="${idea.dDay > 0}" class="text-primary">D-<span th:text="${idea.dDay}">7</span></span>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    
-                    <!-- 인기 & 오픈 예정 -->
-                    <div class="col-md-6">
-                        <div class="emoji-title">🏆 인기 아이디어</div>
-                        <div class="row row-cols-1 row-cols-md-2 g-4 mt-2">
-                          <div class="col" th:each="idea : ${popularIdeaList}">
-                            <div class="idea-card">
-                                <a th:href="@{|/job/idea/ideaDetailPage?ideaId=${idea.ideaId}|}">
-                                    <img th:src="@{${idea.mainImageUrl}}" class="idea-img" alt="인기 이미지">
-                                  </a>
-                      
-                              <div class="idea-info">
-                                <h6>
-                                    <a th:href="@{|/job/idea/ideaDetailPage?ideaId=${idea.ideaId}|}" class="text-dark text-decoration-none" th:text="${idea.title}">인기 제목</a>
-                                  </h6>
-                                <div class="idea-stats">
-                                  <span><i class="bi bi-heart-fill text-danger"></i> <span th:text="${idea.likeCount}">27</span></span>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
 
-                      <div class="col-md-6">
-                        <div class="emoji-title">⏳ 오픈 예정 아이디어</div>
-                        <div class="row row-cols-1 row-cols-md-2 g-4 mt-2">
-                          <div class="col" th:each="idea : ${upcommingIdeas}">
-                            <div class="idea-card">
-                                <a th:href="@{|/job/idea/ideaDetailPage?ideaId=${idea.ideaId}|}">
-                                    <img th:src="@{${idea.mainImageUrl}}" class="idea-img" alt="예정 이미지">
-                                  </a>
-                      
-                              <div class="idea-info">
-                                <h6>
-                                    <a th:href="@{|/job/idea/ideaDetailPage?ideaId=${idea.ideaId}|}" class="text-dark text-decoration-none" th:text="${idea.title}">예정 제목</a>
-                                  </h6>
-                                <div class="idea-stats">
-                                  <span><i class="bi bi-heart-fill text-danger"></i> <span th:text="${idea.likeCount}">27</span></span>
-                                  <span class="text-muted">시작일: <span th:text="${idea.startDate}">2025-07-01</span></span>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-
-                    <!-- 카테고리 & 공지사항 -->
-                    <div class="row g-4 mb-5">
-                        <div class="col-md-6">
-                            <div class="emoji-title">🔍 카테고리별 탐색</div>
-                            <div class="category-box mt-2">
-                                <ul class="mb-0" th:each="category : ${categoryItemDto}">
-                                    <li th:text="${category.categoryName}">카테고리</li>
-                                </ul>
-                            </div>
-                        </div>
-
-                        <div class="col-md-6">
-                            <div class="emoji-title">📢 최근 공지사항</div>
-                            <div class="notice-box mt-2">
-                                <ul class="mb-0 list-unstyled" th:each="notice : ${noticeList}">
-                                    <li class="d-flex justify-content-between">
-                                        <span th:text="${notice.title}">공지제목</span>
-                                        <small th:text="${#temporals.format(notice.createdAt, 'yyyy-MM-dd')}">날짜</small>
-                                    </li>
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
-
-                </div> 
-                <div class="row">
+                <div class="row mx-auto mb-2">
                     <div class="col">
-                        안녕ㅇㄹㅎㅁㅇㄹㅎ
+                        <span class="font-0-8 page-category-gray d-flex align-items-center gap-2">
+                            <span>아이디어캠퍼스랩</span>
+                            <span>&gt;</span>
+                            <i class="bi bi-file-earmark-text"></i><span>메인</span>
+                        </span>
                     </div>
                 </div>
-            </div> <!-- /.col -->
-        </div> <!-- /.row -->
 
-        <!-- Footer -->
-        <div th:replace="~{common/studentFooter::studentFooter}"></div>
-    </div>
+                <!-- 제목 + 버튼 한 줄에 정렬 -->
+              <div class="row mx-auto mb-3">
+                <div class="col d-flex justify-content-between align-items-center">
+                  <!-- 왼쪽: 제목 -->
+                  <span class="font-2 fw-bold">아이디어캠퍼스랩 메인</span>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"></script>
-</body>
-</html>
+                  <!-- 오른쪽: 버튼들 -->
+                  <div class="d-flex gap-2">
+                    <a href="/job/idea/ideaInsertPage" class="btn btn-primary btn-sm">✍️ 아이디어 등록</a>
+                    <a href="/job/idea/ideaListPage" class="btn btn-outline-secondary btn-sm">전체 아이디어 보기</a>
+                    <a href="/job/idea/ideaListPage" class="btn btn-outline-primary btn-sm">더보기</a>
+                  </div>
+                </div>
+              </div>
+
+
+                <div class="row mx-auto mb-2">
+                    <div class="col">
+
+                        <!-- 여기부터 코드 시작-->
+                        <!-- 전체 화면 -->
+                        <div class="row">
+                            <!-- 전체화면을 2개의 col로 나누기 -->
+                            <div class="col-8">
+                                <!-- 왼쪽 큰 다단에는 큰 row 영역이 3개 -->
+                                <div class="row mb-4">
+                                    <div class="col-12">
+                                      <div class="rounded shadow-sm text-center d-flex align-items-center justify-content-center"
+                                      style="height: 220px;  /* 👈 기존보다 크게 */
+                                             background-image: url('/job/idea/image/image2.png');
+                                             background-size: cover;
+                                             background-position: center;
+                                             background-repeat: no-repeat;
+                                             margin-bottom: 20px;">
+                                   <h3 class="fw-bold">캠퍼스랩에 당신의 아이디어를 등록해보세요!</h3>
+                                 </div>
+                                    </div>
+                                  </div>
+
+                                <!-- 여기가 디자인, IT, 푸드, 등등 아이콘 나올 행 부분  -->
+                                <div class="category-scroll-container mb-4">
+                                  <div class="d-flex gap-4" style="width: max-content;">
+                                    <div class="text-center" th:each="category : ${categoryList}">
+                                      <img th:src="${category.imageUrl}" alt="카테고리 이미지"
+                                           style="width: 50px; height: 50px; object-fit: contain;">
+                                      <div class="mt-2 fw-bold" style="font-size: 0.9rem;" th:text="${category.categoryName}">카테고리명</div>
+                                    </div>
+                                  </div>
+                                </div>
+
+                                <!-- 왼쪽 하단의 아이디어 리스트 부분 -->
+                                <div class="row">
+                                    <div class="col">
+                                        <!-- 아이디어 리스트의 제목 부분 -->
+                                        <div class="row">
+                                            <div class="col">
+                                                <h5>모집 중인 아이디어</h5>
+                                            </div>
+                                        </div>
+
+                                        <!--  아이디어 리스트의 게시글 하나 레이아웃 -->
+                                        <div class="row">
+                                            <div class="col mx-2" th:each="idea, iterStat : ${activeIdeaList}" th:if="${iterStat.index < 4}">
+                                                <!-- 사진 부분 -->
+                                                <div class="row">
+                                                    
+                                                    <div class="idea-card">
+                                                        <a th:href="@{|/job/idea/ideaDetailPage?ideaId=${idea.ideaId}|}">
+                                                          <img th:src="@{${idea.mainImageUrl}}" class="idea-img" alt="대표 이미지"> 
+                                                        </a>
+                                                          <div class="idea-info">
+                                                            <h6>
+                                                                <a th:href="@{|/job/idea/ideaDetailPage?ideaId=${idea.ideaId}|}" class="text-dark text-decoration-none" th:text="${idea.title}">
+                                                                    아이디어 제목
+                                                                </a>
+                                                            </h6>
+                                                            <small class="text-muted d-block" th:text="${idea.ideaPurpose}">간단 설명</small>
+                            
+                                                            <div class="idea-stats">
+                                                              <span><i class="bi bi-heart-fill text-danger"></i> <span th:text="${idea.likeCount}">27</span></span>
+                                                              <span th:if="${idea.dDay == 0}" class="text-danger">오늘 마감</span>
+                                                              <span th:if="${idea.dDay < 0}" class="text-muted">D+<span th:text="${-idea.dDay}">2</span></span>
+                                                              <span th:if="${idea.dDay > 0}" class="text-primary">D-<span th:text="${idea.dDay}">7</span></span>
+                                                            </div>
+                                                          </div>
+                                                        </div>
+                                                </div>
+
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+                            <!-- 전체화면을 2개의 col로 나누기 -->
+                                <div class="col">
+                                    <!-- 🏆 인기 아이디어 -->
+                                    <!-- 🏆 인기 아이디어 -->
+                                <div class="row">
+                                    <div class="col-12">
+                                    <div class="emoji-title mt-1"> 인기 아이디어</div>
+                                
+                                    <div class="row row-cols-1 g-3 mt-1">
+                                        <div class="col" th:each="idea, stat : ${popularIdeaList}" th:if="${stat.index < 2}">
+                                        <div class="d-flex border rounded shadow-sm p-1 align-items-center">
+                                            <!-- 왼쪽 이미지 -->
+                                            <div style="flex: 0 0 40%;">
+                                            <a th:href="@{|/job/idea/ideaDetailPage?ideaId=${idea.ideaId}|}">
+                                                <img th:src="@{${idea.mainImageUrl}}" alt="인기 이미지"
+                                                    class="img-fluid rounded" style="max-height: 80px; object-fit: cover; width: 100%;">
+                                            </a>
+                                            </div>
+                                
+                                            <!-- 오른쪽 내용 -->
+                                            <div style="flex: 1; padding-left: 1rem;">
+                                            <h6 class="mb-1">
+                                                <a th:href="@{|/job/idea/ideaDetailPage?ideaId=${idea.ideaId}|}"
+                                                class="text-dark text-decoration-none" th:text="${idea.title}">제목</a>
+                                            </h6>
+                                            <small class="text-muted d-block" th:text="${idea.ideaPurpose}">간단 설명</small>
+                                            <div class="idea-stats">
+                                                <span>
+                                                <i class="bi bi-heart-fill text-danger"></i>
+                                                <span th:text="${idea.likeCount}">0</span>
+                                                </span>
+                                            </div>
+                                            </div>
+                                        </div>
+                                        </div> <!-- /.col -->
+                                    </div>
+                                    </div>
+                                </div>
+
+                                    <!-- ⏳ 오픈 예정 아이디어 -->
+                                    <!-- ⏳ 오픈 예정 아이디어 -->
+                                <div class="row mt-4">
+                                    <div class="col">
+                                      <div class="emoji-title mt-1">오픈 예정 아이디어</div>
+                                  
+                                      <div class="row row-cols-1 g-3 mt-2">
+                                        <div class="col" th:each="idea, stat : ${upcommingIdeas}" th:if="${stat.index < 2}">
+                                          <div class="d-flex border rounded shadow-sm p-2 align-items-center">
+                                            
+                                  <!-- 왼쪽 이미지 -->
+                                  <div style="flex: 0 0 40%;">
+                                    <a th:href="@{|/job/idea/ideaDetailPage?ideaId=${idea.ideaId}|}">
+                                      <img th:src="@{${idea.mainImageUrl}}" alt="예정 이미지"
+                                          class="img-fluid rounded" style="max-height: 80px; object-fit: cover; width: 100%;">
+                                    </a>
+                                  </div>
+                        
+                                  <!-- 오른쪽 내용 -->
+                                  <div style="flex: 1; padding-left: 1rem;">
+                                    <h6 class="mb-1">
+                                      <a th:href="@{|/job/idea/ideaDetailPage?ideaId=${idea.ideaId}|}"
+                                        class="text-dark text-decoration-none" th:text="${idea.title}">제목</a>
+                                    </h6>
+                                    <div class="idea-stats">
+                                      <span>
+                                        <i class="bi bi-heart-fill text-danger"></i>
+                                        <span th:text="${idea.likeCount}">0</span>
+                                      </span>
+                                      <span class="text-muted ms-2">
+                                        시작일: <span th:text="${idea.startDate}">2025-07-01</span>
+                                      </span>
+                                    </div>
+                                  </div>
+                        
+                                </div>
+                              </div> <!-- /.col -->
+                            </div> <!-- /.row -->
+                          </div> <!-- /.col -->
+                        </div> <!-- /.row -->
+
+                                <!-- 공지사항 -->
+                                <!-- 공지사항 제목 -->
+                          <h5 class="fw-bold mt-4 mb-3"> 공지사항</h5>
+
+                          <!-- 공지사항 테이블 시작 -->
+                          <table class="table table-hover align-middle">
+                              <thead class="table-light">
+                                  <tr>
+                                      <th style="width: 60%;">제목</th>
+                                      <th style="width: 20%;">작성일</th>
+                                      <th style="width: 20%;">상세</th>
+                                  </tr>
+                              </thead>
+                              <tbody>
+                                  <tr th:each="notice : ${noticeList}">
+                                      <td th:text="${notice.title}">공지 제목</td>
+                                      <td th:text="${#temporals.format(notice.createdAt, 'yyyy-MM-dd')}">2025-06-24</td>
+                                      <td>
+                                          <a th:href="@{/job/notice/detail(noticeId=${notice.id})}" class="btn btn-outline-secondary btn-sm">
+                                              자세히 보기
+                                          </a>
+                                      </td>
+                                  </tr>
+                              </tbody>
+                          </table>
+                            </div>
+                        </div>
+
+
+
+
+
+
+
+
+
+
+                    </div>
+                </div>
