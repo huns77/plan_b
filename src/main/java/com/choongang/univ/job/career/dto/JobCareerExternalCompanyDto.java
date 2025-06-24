@@ -16,6 +16,8 @@ public class JobCareerExternalCompanyDto {
     private String address;
     private String content;
     private int foundedYear;
+    private int personCount;
+    private String majorBusiness;
     private String link;
     private String managerName;
     private String managerPhone;
