@@ -45,22 +45,9 @@ public class LeFundingController {
     @Autowired
     private LeFundingMyPageService leFundingMyPageService;
 
-    @RequestMapping("/funding")
-    public String redirectToMain() {
-        return "redirect:/exRelation/lifeEduStudent/funding/fundingMain";
-    }
-
     // 0. 메인 페이지 - 최근, 인기, 오픈예정 모두 포함 (경로: /funding/fundingMain)
     @RequestMapping("/funding/fundingMain")
     public String showFundingMain(Model model, HttpSession session) {
-        ExRelationDto exRelationDto = (ExRelationDto) session.getAttribute("exRelationLoginInfo");
-        if (exRelationDto == null) {
-            return "portal/auth/login/exRelationLoginPage"; // 로그인 안 되어 있으면 로그인 페이지로 이동
-        }
-
-        int relationId = exRelationDto.getId();
-        LeStudentDto studentInfo = leFundingMyPageService.getStudentByRelationId(relationId);
-        model.addAttribute("sessionLeStudentDto", studentInfo); // ✔ sidebar에서 사용하는 변수로 등록
 
         List<Map<String, Object>> recentList = leFundingService.getRecentFundingList();
         List<Map<String, Object>> popularList = leFundingService.getTop3PopularFunding();
@@ -152,23 +139,20 @@ public class LeFundingController {
         return "lifeedu/funding/fundingSearch";
     }
 
-
     // 펀딩 제안 폼 보여주기
     @GetMapping("/funding/fundingProposalForm")
     public String showFundingProposalForm(HttpSession session, Model model) {
-        ExRelationDto exRelationDto = (ExRelationDto) session.getAttribute("exRelationLoginInfo");
-
-        if (exRelationDto == null) {
-            return "portal/auth/login/exRelationLoginPage";
+        LeStudentDto sessionLeStudentDto = (LeStudentDto) session.getAttribute("leStudentLoginInfo");
+        if (sessionLeStudentDto == null) {
+            return "redirect:/portal/exRelationLoginPage?redirectUrl=/exRelation/lifeEduStudent/funding/fundingProposalForm";
         }
 
-        int studentId = exRelationDto.getId();
+        int studentId = sessionLeStudentDto.getId();
         LeFundingDto dto = new LeFundingDto();
         dto.setStudentId(studentId);
 
         LeStudentDto studentDto = leFundingMyPageService.getStudentByRelationId(studentId);
         String studentName = studentDto.getName();
-    
 
         model.addAttribute("studentName", studentName);
         model.addAttribute("leFundingDto", dto);
@@ -183,12 +167,13 @@ public class LeFundingController {
             @RequestParam(value = "images", required = false) List<MultipartFile> images,
             HttpSession session) {
 
-        ExRelationDto exRelationDto = (ExRelationDto) session.getAttribute("exRelationLoginInfo");
-        if (exRelationDto != null) {
-            leFundingDto.setStudentId(exRelationDto.getId());
-        } else {
-            return "portal/auth/login/exRelationLoginPage";
+        LeStudentDto sessionLeStudentDto = (LeStudentDto) session.getAttribute("leStudentLoginInfo");
+        if (sessionLeStudentDto == null) {
+            return "redirect:/portal/exRelationLoginPage?redirectUrl=/exRelation/lifeEduStudent/funding/fundingProposalForm";
         }
+
+        // null이 아니니까 이제 안전하게 getId() 사용 가능
+        leFundingDto.setStudentId(sessionLeStudentDto.getId());
 
         leFundingDto.setStatus("APPROVED");
         leFundingDto.setCreatedAt(LocalDateTime.now());
@@ -203,7 +188,7 @@ public class LeFundingController {
     public String toggleFundingParticipation(@RequestParam("fundingId") int fundingId, HttpSession session) {
         ExRelationDto loginInfo = (ExRelationDto) session.getAttribute("exRelationLoginInfo");
         if (loginInfo == null) {
-            return "portal/auth/login/exRelationLoginPage";
+            return "redirect:/portal/exRelationLoginPage?redirectUrl=/exRelation/lifeEduStudent/funding/detail/" + fundingId;
         }
 
         int studentId = loginInfo.getId();
