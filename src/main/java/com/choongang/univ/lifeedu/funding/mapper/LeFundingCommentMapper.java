@@ -23,4 +23,7 @@ public interface LeFundingCommentMapper {
 
     // 5. 특정 댓글 단건 조회 (수정용 내용 불러오기)
     public LeFundingCommentDto selectFundingCommentById(@Param("id") int id);
+
+    // 6. 마이페이지용 댓글 조회
+    public List<LeFundingCommentDto> selectMyFundingComments(@Param("relationId") int relationId);
 }
