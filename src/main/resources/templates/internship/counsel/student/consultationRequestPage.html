@@ -561,8 +561,9 @@ select.form-control:focus {
         function registerCounsel(){
             const counselCategory = document.getElementById("counselCategory").value;
             const counselTimeId = document.getElementById("counselTimeId").value;
-            const agree = document.getElementById("agree");
             const content1 =document.getElementById("content1").value;
+
+
             
             fetch("/api/internship/counsel/student/registerCounselProcess",{
                 method:"POST",
@@ -572,10 +573,25 @@ select.form-control:focus {
                 body: `counselCategory=${counselCategory}&counselTimeId=${counselTimeId}&content=${content1}`
                 }).then(response =>response.json())
                 .then(json=>{
+                    if(json){}
                     location.href = "/internship/counsel/student/applicationStatusPage";
             });
             
 
+        }
+
+        function agreeSelect(){
+            const counselCategory = document.getElementById("counselCategory").value;
+            const counselTimeId = document.getElementById("counselTimeId").value;
+            const content1 =document.getElementById("content1").value;
+            if(counselTimeId == ""){
+                const notime = new bootstrap.Modal(document.getElementById('notime'));
+                notime.show();
+            }else{
+                const AgereeRegister = new bootstrap.Modal(document.getElementById('AgereeRegister'));
+                AgereeRegister.show();
+            }
+            
         }
        
         
@@ -876,7 +892,7 @@ select.form-control:focus {
                                                 </div> 
                                             </div>  
                                             <div class="col-3 d-grid text-end g-0 pt-2">
-                                                <div onclick="registerCounsel()" class="btn btn-primary py-3" style="border: none; background-color: rgb(17, 18, 90); ">신청하기</div>
+                                                <div onclick="agreeSelect()" class="btn btn-primary py-3" style="border: none; background-color: rgb(17, 18, 90); ">신청하기</div>
                                             </div>
                                             <!-- <div class="col-auto" style="width: 3.5em;"></div> -->
                                         </div>
@@ -939,6 +955,35 @@ select.form-control:focus {
                 <div id="footer" th:replace="~{common/studentFooter::studentFooter}"></div>
             </div>
         </div>
+
+        <div class="modal fade" id="AgereeRegister" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+              <div class="modal-content ">
+                
+                <div class="modal-body">
+                  상담을 신청하겠습니까?
+                </div>
+                <div class="modal-footer">
+                  <button onclick="registerCounsel()" type="button" class="btn btn-primary">신청</button>
+                  <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">취소</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="modal fade" id="notime" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+              <div class="modal-content ">
+                
+                <div class="modal-body">
+                 상담시간을 선택해주세요
+                </div>
+                <div class="modal-footer">
+                  <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">닫기</button>
+                </div>
+              </div>
+            </div>
+          </div>
 
     </main>
 

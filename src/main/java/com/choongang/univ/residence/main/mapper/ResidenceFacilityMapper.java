@@ -18,6 +18,8 @@ public interface ResidenceFacilityMapper {
 
     public void createBuildingImage(ResidenceBuildingImageDto buildingImage);
 
+    public List<ResidenceBuildingImageDto> findBuildingImagesByBuildingId();
+
     public int countBuildings();
 
     public List<ResidenceBuildingDto> findAllBuilding(

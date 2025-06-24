@@ -129,6 +129,10 @@ public interface residenceRentalMapper {
     // 물품 삭제
     public void deleteItemByItemId(int id);
 
+    //분실물 dto itemId로 최근꺼 하나 가져오기
+    public int findRecentApplyIdByItemId(int id);
+    public residenceDamagedItemDTO findDamagedItemDtoByApplyId(int applyId);
+
     //신청중인애들
     public List<residenceRentalItemDTO> findRentalItemDtoListWhereWaitForApprove();
     public List<residenceRentalItemDTO> findItemDtoWhereWaitForApproveByItemId(int id);
@@ -159,5 +163,18 @@ public interface residenceRentalMapper {
     // 대여 가능 물픔 번호
     public int findRentalAvailableItemIdByItemIdForUpdate(int id);
 
+    // 이름으로 이미지 불러오기
+    public List<String> findImgLinkListByItemId(int itemId); // 전체
+    public String findImgLinkByItemIdOne(int itemId); // 대표
+    public int findSameItemIdByItemName(String name);
+    public int findSameNameIdByItemId(int id);
 
+
+    //물품 삭제시 id 넘기기
+    public int findItemCountByItemId(int itemId);
+    public void updateImagesItemIdWhenDeleteItem(int itemId);
+    public Integer findItemImageExistByItemId(int itemId);
+
+    // 중복 카테고리 있는지
+    public int countExistSameMiddleCategory(String name);
 }

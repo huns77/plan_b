@@ -23,7 +23,7 @@ public interface InternshipCounselAdministratorMapper {
 
 public void resisterCounselSchedule(InternshipCounselScheduleDto internshipCounselScheduleDto);
 
-public List<InternshipCounselScheduleDto> findAdministratorScheduleByAdministratorId(int administratorId);
+public List<InternshipCounselScheduleDto> findAdministratorScheduleByAdministratorId(@Param("administratorId")int administratorId,@Param("startDate") LocalDate startDate);
 
 public void deleteCounselSchedule(@Param("administratorId") int administratorId,@Param("startDate") LocalDate startDate);
 

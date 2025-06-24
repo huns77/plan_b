@@ -38,10 +38,11 @@ function setupFlatpickr() {
         minDate:   "today",
         defaultDate: "today",
         onReady:   (_, dateStr)   => openTimeSection(dateStr),
-        onChange:  (_, dateStr)   => {
-            if (dateStr === lastSelectedDate) hideTimeSection();
-            else                                  openTimeSection(dateStr);
-        }
+        // onChange:  (_, dateStr)   => {
+        //     if (dateStr === lastSelectedDate) hideTimeSection();
+        //     else                                  openTimeSection(dateStr);
+        // }
+        onChange:  (_, dateStr)   => openTimeSection(dateStr)
     });
 }
 
@@ -157,16 +158,17 @@ async function onModalConfirm() {
             headers: {'Content-Type':'application/json'},
             body:    JSON.stringify(payload)
         });
-        if (res.status===401) {
-            const cur = window.location.pathname + window.location.search;
-            return window.location.href = `/portal/studentLoginPage?redirectUrl=${encodeURIComponent(cur)}`;
-        }
-        if (!res.ok) throw new Error(res.status);
+        // if (res.status===401) {
+        //     const cur = window.location.pathname + window.location.search;
+        //     return window.location.href = `/portal/studentLoginPage?redirectUrl=${encodeURIComponent(cur)}`;
+        // }
+        // if (!res.ok) throw new Error(res.status);
 
         bootstrap.Modal.getInstance(
             document.getElementById("modalForStdReservation")
         ).hide();
         alert("예약이 완료되었습니다!");
+        location.reload();
     } catch(e) {
         console.error(e);
         alert("예약 중 오류가 발생했습니다.");
