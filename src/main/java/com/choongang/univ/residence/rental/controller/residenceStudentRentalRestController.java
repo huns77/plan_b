@@ -121,8 +121,12 @@ public class residenceStudentRentalRestController {
             itemInfo.put("login", "fail");
         }
 
+        String img = residenceRentalService.findImageOne(itemId);
+        itemInfo.put("imgLink", img);
+
         return itemInfo;
     }
+
     @RequestMapping("imageInfo")
     public List<String> imageInfo(@RequestParam("itemId")int itemId){
         return residenceRentalService.getImgsByitemId(itemId);

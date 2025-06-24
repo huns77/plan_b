@@ -47,4 +47,6 @@ public class JobProgramDto {
     private List<JobProgramDailyLecturePlanDto> lecturePlans;
 
     private Integer dailyLectureId;
+
+    private boolean isScrapped; // 스크랩
 }

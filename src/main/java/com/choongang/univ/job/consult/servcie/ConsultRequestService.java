@@ -83,4 +83,39 @@ public class ConsultRequestService {
     public List<JobCounselorDto> gettAllCounselors(){
         return jobConsultSqlMapper.selectAllCounselors();
     }
+
+    public List<Map<String, Object>> getReservaionsByStudentIdWithFilterAndPaging(int studentId, 
+                                                                                Integer counselTypeId, 
+                                                                                String feedbackFilter,
+                                                                                int page,
+                                                                                int size){
+        List<Map<String, Object>> fullList = getReservationsByStudentId(studentId);
+
+        //카테고리
+        if (counselTypeId != null) {
+            fullList = fullList.stream()
+                .filter(map -> ((CounselRequestSaveDto) map.get("request")).getCounselTypeId() == counselTypeId)
+                .toList();
+        }
+        //피드백
+        if (feedbackFilter != null && !feedbackFilter.equals("ALL")){
+            if(feedbackFilter.equals("NEED")){
+                fullList = fullList.stream()
+                        .filter(map -> !(boolean) map.get("hasFeedback"))
+                        .toList();
+            }else if(feedbackFilter.equals("DONE")){
+                fullList = fullList.stream()
+                .filter(map -> (boolean) map.get("hasFeedback"))
+                .toList();
+            }
+        }
+        
+        //페이징
+        int total = fullList.size();
+        int fromIndex = Math.min((page - 1) * size, total);
+        int toIndex = Math.min(fromIndex + size, total);
+        List<Map<String, Object>> pageList = fullList.subList(fromIndex, toIndex);
+        
+        return fullList;
+    }
 }

@@ -7,7 +7,9 @@ import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import com.choongang.univ.internship.mentoring.dto.InternshipMentoringMatchingDto;
 import com.choongang.univ.internship.mentoring.student.service.MentoringService;
@@ -64,34 +66,22 @@ public class MentoringAdminController {
     }
 
     
-    // 멘토구해요 - 특정 글 삭제 
-    @RequestMapping("cancelMatchingRequestInFindMentee")
-    public String cancelMatchingRequestInFindMentee(HttpSession session, Model model) {
+    // 멘티구해요 - 특정 글 삭제 
+    @RequestMapping("cancleMatchingRequestInFindMentee")
+    public String cancleMatchingRequestInFindMentee(@ModelAttribute InternshipMentoringMatchingDto params) {
 
-        AdministrationDto adminSession = (AdministrationDto) session.getAttribute("adminLoginInfo");
-        if (adminSession == null) {
-            return "redirect:/portal/adminLoginPage";
-        }
+        mentoringService.cancleMatchingRequest(params);
 
-        List<Map<String,Object>> dataList = mentoringService.getMenteeArticleListForAdmin();
-        model.addAttribute("dataList", dataList);
-
-        return "internship/mentoring/admin/findMenteeListPageForAdmin";
+        return "redirect:/internship/mentoring/student/findMenteeListPageForAdmin";
     }
 
     // 멘토구해요 - 특정 글 삭제 
-    @RequestMapping("cancelMatchingRequestInFindMentor")
-    public String cancelMatchingRequestInFindMentor(HttpSession session, Model model) {
+    @RequestMapping("cancleMatchingRequestInFindMentor")
+    public String cancleMatchingRequestInFindMentor(@ModelAttribute InternshipMentoringMatchingDto params) {
 
-        AdministrationDto adminSession = (AdministrationDto) session.getAttribute("adminLoginInfo");
-        if (adminSession == null) {
-            return "redirect:/portal/adminLoginPage";
-        }
+        mentoringService.cancleMatchingRequest(params);
 
-        List<Map<String,Object>> dataList = mentoringService.getMenteeArticleListForAdmin();
-        model.addAttribute("dataList", dataList);
-
-        return "internship/mentoring/admin/findMenteeListPageForAdmin";
+        return "redirect:/internship/mentoring/student/findMentorListPageForAdmin";
     }
 
 }
