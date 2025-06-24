@@ -110,6 +110,14 @@
             });
         });
     });
+
+
+    window.addEventListener("pageshow", function(event) {
+        // bfcache에서 복원되면 강제로 새로고침
+        if (event.persisted || (window.performance && performance.navigation.type === 2)) {
+        location.reload();
+        }
+    });
     </script>
 
 
@@ -260,11 +268,20 @@
                     <a th:href="@{'/job/program/student/showStudentProgramDetailPage?programId=' + ${program['programId']}}"
                         style="text-decoration: none; color: inherit;">
                         <div class="card h-100 border-0 bg-transparent">
-                            <!-- ✅ 썸네일 + 오버레이 -->
+                            <!-- 썸네일 + 오버레이 -->
                             <div class="thumbnail-wrapper position-relative rounded-4 shadow-sm overflow-hidden" style="height: 400px;">
+                                
+                                <!-- 중요 뱃지 -->
+                                <div class="position-absolute top-0 start-0 bg-danger text-white px-2 py-1 fw-bold rounded-bottom-end"
+                                    style="z-index: 10; font-size: 0.75rem;"
+                                    th:if="${program['isHighlight'] == 'Y'}">
+                                    중요
+                                </div>
+                                
+                                <!-- 썸네일 이미지 -->
                                 <img th:src="@{${program['thumbnailPath']}}" class="w-100 h-100" style="object-fit: cover;">
 
-                                <!-- ✅ 오버레이 내용 -->
+                                <!-- 오버레이 내용 -->
                                 <div class="overlay position-absolute top-0 start-0 w-100 h-100 d-flex flex-column justify-content-center align-items-center text-white text-center px-2">
                                     <div class="fw-bold" style="font-size: 1.1rem;" th:text="${program['programTitle']}">제목</div>
                                     <div style="font-size: 0.9rem;" th:text="|${#dates.format(program['runStartDate'], 'yyyy.MM.dd')} ~ ${#dates.format(program['runEndDate'], 'yyyy.MM.dd')}|">
