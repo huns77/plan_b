@@ -47,11 +47,13 @@ public class InternshipCounselStudentRestController {
     @RequestMapping("registerCounselProcess")
     public Map<String,Object> registerCounselProcess(HttpSession session,@RequestParam("counselCategory") String counselCategory, @RequestParam("counselTimeId") Integer counselTimeId , @RequestParam("content") String content){
         InternshipCounselDto internshipCounselDto = new InternshipCounselDto();
+        StudentDto studentDto = (StudentDto)session.getAttribute("studentLoginInfo");
+        internshipCounselDto.setStudentId(studentDto.getId());
+        
         internshipCounselDto.setContent(content);
         internshipCounselDto.setCounselCategory(counselCategory);
         internshipCounselDto.setCounselTimeId(counselTimeId);
-        StudentDto studentDto = (StudentDto)session.getAttribute("studentLoginInfo");
-        internshipCounselDto.setStudentId(studentDto.getId());
+        
         // internshipCounselDto.setStudentId(1);
         internshipCounselStudentService.registerCounselService(internshipCounselDto);
         Map<String,Object> map = new HashMap<>();

@@ -20,7 +20,26 @@
         from residence_building
     </select>
 
-    <select id="findAllBuilding">
+    <resultMap id="buildingWithImagesResultMap" type="com.choongang.univ.residence.main.dto.ResidenceBuildingDto">
+        <id property="id" column="id"/>
+        <result property="administratorId" column="administrator_id"/>
+        <result property="name" column="name"/>
+        <result property="address" column="address"/>
+        <result property="groundFloors" column="ground_floors"/>
+        <result property="basementFloors" column="basement_floors"/>
+        <result property="createdAt" column="created_at"/>
+
+        <collection property="images" ofType="com.choongang.univ.residence.main.dto.ResidenceBuildingImageDto"
+                    select="findBuildingImagesByBuildingId" column="id"/>
+    </resultMap>
+
+    <select id="findBuildingImagesByBuildingId">
+        select *
+        from residence_building_image
+        where building_id = #{id}
+    </select>
+
+    <select id="findAllBuilding" resultMap="buildingWithImagesResultMap">
         select *
         from residence_building
         limit #{index}, #{limit}
@@ -54,7 +73,7 @@
     </select>
 
     <insert id="createSpace">
-    <selectKey keyProperty="id" resultType="int" order="AFTER">
+        <selectKey keyProperty="id" resultType="int" order="AFTER">
             select max(id) from residence_space
         </selectKey>
         insert into residence_space (name, location, content)
@@ -62,6 +81,7 @@
     </insert>
 
     <select id="findAllSpaces">
-        select * from residence_space
+        select *
+        from residence_space
     </select>
 </mapper>
