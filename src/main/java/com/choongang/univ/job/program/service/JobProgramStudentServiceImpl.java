@@ -319,7 +319,12 @@ public class JobProgramStudentServiceImpl {
 
 
 
-    // 로그인한 학생 기준으로 스크랩 여부 기억해서 전달해주기
+    
+    // 조회수
+    public void increaseProgramViewCount(int programId) {
+        jobProgramStudentMapper.increaseProgramViewCount(programId);
+    }
+
 
 
 }
