@@ -77,7 +77,13 @@
                 cancelApplicationList.forEach(item => {
                     const tr = templateRow.cloneNode(true);
 
-                    tr.querySelector(".inputCheckbox").value = item.id;
+                    const checkbox = tr.querySelector(".inputCheckbox");
+                    if (item.status === "승인") {
+                        checkbox.disabled = true;
+                    } else {
+                        checkbox.value = item.id;
+                    }
+
                     tr.querySelector(".tdId").textContent = item.id;
                     tr.querySelector(".tdStatus").textContent = item.status;
                     switch (item.status) {
@@ -196,7 +202,7 @@
 
         function updateCheckAllCheckboxState() {
             const checkAll = document.getElementById("inputCheckboxCheckAll");
-            const checkboxes = document.querySelectorAll("#tableApplicationCancel .inputCheckbox");
+            const checkboxes = document.querySelectorAll("#tableApplicationCancel .inputCheckbox:not(:disabled)");
 
             if (checkboxes.length === 0) {
                 checkAll.checked = false;
@@ -208,7 +214,7 @@
             const anyChecked = [...checkboxes].some(cb => cb.checked);
 
             checkAll.checked = allChecked;
-            checkAll.indeterminate = !allChecked && anyChecked;
+            checkAll.indeterminate = anyChecked && !allChecked;
         }
 
         function processApplicationCancels(cancels) {
@@ -246,7 +252,7 @@
             });
 
             document.getElementById("buttonApplicationCancel").addEventListener("click", () => {
-                const cancelCheckboxes = document.querySelectorAll("#tableApplicationCancel .inputCheckbox:checked");
+                const cancelCheckboxes = document.querySelectorAll("#tableApplicationCancel .inputCheckbox:checked:not(:disabled)");
                 const cancels = [...cancelCheckboxes].map(checkbox => {
                     return {
                         id: checkbox.value,
@@ -259,11 +265,15 @@
                     return;
                 }
 
+                if (!confirm("선택된 입사 취소 항목을 승인 처리하시겠습니까?")) {
+                    return;
+                }
+
                 processApplicationCancels(cancels);
             });
 
             document.getElementById("inputCheckboxCheckAll").addEventListener("change", (e) => {
-                const checkboxes = document.querySelectorAll("#tableApplicationCancel .inputCheckbox");
+                const checkboxes = document.querySelectorAll("#tableApplicationCancel .inputCheckbox:not(:disabled)");
                 checkboxes.forEach(cb => cb.checked = e.target.checked);
                 updateCheckAllCheckboxState();
             });
