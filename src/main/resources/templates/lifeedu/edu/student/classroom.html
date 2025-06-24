@@ -6,10 +6,15 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
           integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&display=swap" rel="stylesheet">
 
     <title>lifeEduStudentExRelationPage</title>
 
     <style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+        }
+
         .no-style-list {
             list-style: none;   /* 점 제거 */
             margin: 0;          /* 필요 시 마진도 제거 */
@@ -336,12 +341,17 @@
         function submitEvaluation() {
             const evaluationWrappers = document.querySelectorAll("#evaluationList .evaluationWrapper");
             const answerList = [];
+            let hasMissingScore = false;
 
             for (const wrapper of evaluationWrappers) {
                 const questionId = wrapper.querySelector(".lectureEvaluationQuestionId").value;
                 const selectedRadio = wrapper.querySelector(`input[name="evaluation_${questionId}"]:checked`);
 
                 const scoreValue = selectedRadio ? Number(selectedRadio.value) : null;
+
+                if (scoreValue === null) {
+                    hasMissingScore = true;
+                }
 
                 answerList.push({
                     lectureEvaluationQuestionId: Number(questionId),
@@ -351,17 +361,52 @@
                 });
             }
 
-            const opinion = document.querySelector("#evaluationContentContainer textarea").value.trim();
-            const textQuestionId = document.getElementById("evaluationTextId").value;
+            const opinionTextarea = document.getElementById("evaluationTextArea");
+            const textQuestionIdInput = document.getElementById("evaluationTextId");
 
-            if (opinion && textQuestionId) {
-                answerList.push({
-                    lectureEvaluationQuestionId: Number(textQuestionId),
-                    enrollmentId: Number(enrollmentId),
-                    score: null,
-                    content: opinion
-                });
+            let hasOpinionMissing = false;
+            if (opinionTextarea && textQuestionIdInput) {
+                const opinion = opinionTextarea.value.trim();
+                const textQuestionId = textQuestionIdInput.value;
+
+                if (!opinion) {
+                    hasOpinionMissing = true;
+                } else {
+                    answerList.push({
+                        lectureEvaluationQuestionId: Number(textQuestionId),
+                        enrollmentId: Number(enrollmentId),
+                        score: null,
+                        content: opinion
+                    });
+                }
+
+                if (hasMissingScore || hasOpinionMissing) {
+                    const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('evaluationValidationModal'));
+                    modal.show();
+                    return;
+                }
+
+                // if (opinion) {
+                //     answerList.push({
+                //         lectureEvaluationQuestionId: Number(textQuestionId),
+                //         enrollmentId: Number(enrollmentId),
+                //         score: null,
+                //         content: opinion
+                //     });
+                // }
             }
+
+            // const opinion = document.querySelector("#evaluationTextArea textarea").value.trim();
+            // const textQuestionId = document.getElementById("evaluationTextId").value;
+
+            // if (opinion && textQuestionId) {
+            //     answerList.push({
+            //         lectureEvaluationQuestionId: Number(textQuestionId),
+            //         enrollmentId: Number(enrollmentId),
+            //         score: null,
+            //         content: opinion
+            //     });
+            // }
 
             fetch("/api/exRelation/lifeEduStudent/submitEvaluation", {
                 method: "POST",
@@ -688,9 +733,7 @@
             document.getElementById("scoreExamContainer").classList.add("d-none");
             document.getElementById("noArticleMessage").classList.add("d-none");
             document.getElementById("noAttendanceMessage").classList.add("d-none");
-            // document.getElementById("evaluationCompleted").style.display = "none";
             document.getElementById("evaluationCompleted").classList.add("d-none");
-            // document.getElementById("noEvaluationMessage").style.display = "none";
             document.getElementById("noEvaluationMessage").classList.add("d-none");
             document.getElementById("noScoreMessage").classList.add("d-none");
             document.getElementById("noExamMessage").classList.add("d-none"); 
@@ -999,7 +1042,7 @@
                                             <!-- 텍스트 입력창 -->
                                             <div class="row mb-3">
                                                 <div class="col">
-                                                    <textarea class="form-control" rows="7" placeholder="의견을 자유롭게 작성해 주세요." id="evaluationTextArea"></textarea>
+                                                    <textarea class="form-control" rows="7" placeholder="의견을 자유롭게 작성해 주세요." id="evaluationTextArea" style="resize: none;"></textarea>
                                                 </div>
                                             </div>
 
@@ -1317,8 +1360,8 @@
     <div th:replace="~{common/studentFooter::studentFooter}"></div>
 </div>
 
-<!-- 시험 제출하는 모달 -->
-<div class="modal fade" id="submitEvaluationCompleted" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+<!-- 설문 제출하는 모달 -->
+<!-- <div class="modal fade" id="submitEvaluationCompleted" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
       <div class="modal-header">
@@ -1333,7 +1376,28 @@
       </div>
     </div>
   </div>
+</div> -->
+
+<!-- 설문 제출 완료 모달 -->
+<div class="modal fade" id="submitEvaluationCompleted" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="submitEvaluationCompletedLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow rounded-4">
+      <div class="modal-header bg-light border-0">
+        <h5 class="modal-title fw-semibold" id="submitEvaluationCompletedLabel">설문 제출 완료</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
+      </div>
+      <div class="modal-body text-center py-4">
+        <i class="bi bi-check-circle-fill text-primary fs-1 mb-3"></i>
+        <div class="fw-semibold fs-5 text-dark">설문 제출이 완료되었습니다.</div>
+        <div class="text-muted mt-2">소중한 의견 감사합니다!</div>
+      </div>
+      <div class="modal-footer border-0 justify-content-center">
+        <button type="button" class="btn btn-primary px-4" onclick="returnClassroomPage()">확인</button>
+      </div>
+    </div>
+  </div>
 </div>
+
 
 <!-- 공지사항에서 내용 보는 모달 -->
 <div class="modal fade" id="readDetailArticle" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
@@ -1372,6 +1436,28 @@
     </div>
   </div>
 </div>
+
+<!-- 설문 미응답 안내 모달 -->
+<div class="modal fade" id="evaluationValidationModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow rounded-4">
+      <div class="modal-header bg-light border-0">
+        <h5 class="modal-title fw-semibold">설문 응답 안내</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
+      </div>
+      <div class="modal-body text-center py-4">
+        <i class="bi bi-exclamation-circle text-danger fs-1 mb-3"></i>
+        <div class="fw-semibold fs-6 text-dark">설문에 응답하지 않은 항목이 있습니다.</div>
+        <div class="text-muted small mt-2">객관식과 주관식 항목을 모두 입력해 주세요.</div>
+      </div>
+      <div class="modal-footer border-0 justify-content-center">
+        <button type="button" class="btn btn-primary px-4" data-bs-dismiss="modal">확인</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
         integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
