@@ -133,7 +133,30 @@
             font-size: 0.8rem;
             border-radius: 0.5rem;
         }
+        /* 탭 밑줄 강조 */
+        .custom-tab .nav-link {
+        border: none;
+        border-bottom: 2px solid transparent;
+        color: #6c757d;
+        }
+        .custom-tab .nav-link.active {
+        border-bottom: 3px solid #0d6efd;
+        font-weight: bold;
+        background-color: transparent;
+        }
 
+        /* 전체 박스 테두리 스타일 */
+        .table-box {
+        border: 1px solid #dee2e6;
+        border-radius: 0.5rem;
+        padding: 1rem;
+        }
+
+        /* 테이블 내부 줄 크기 */
+        .table th, .table td {
+        font-size: 0.9rem;
+        vertical-align: middle;
+        }
     </style>
 
     <script>
@@ -198,50 +221,44 @@
                     <div class="col m-4">
                         <!-- row부터 잡기 사이드바에 page=''이거 본인 페이지명!!!! -->
                         <div class="container my-5">
-                            <div class="row">
-                                <div class="col mx-3">
-                                    <h3 class="mb-4"><i class="bi bi-journal-check"></i>세미나 등록 승인 목록</h3>
-                                </div>
-                                <div class="row">
-                                    <div class="col">
-                                        <div class="row border-bottom">
-                                            <div class="col-auto p-3 border rounded-top">
-                                                <button class="nav-link active navs" onclick="activateTab('approval')" id="tab-approval">승인 대기</button>
-                                            </div>
-                                            <div class="col-auto p-3 border rounded-top">
-                                                <button class="nav-link navs" onclick="activateTab('approved')" id="tab-approved">승인 완료</button>
-                                            </div>
-                                        </div>
-                                        <div class="row mt-3 w-25">
-                                            <div class="col">
-                                                <input type="text" class="form-control">
-                                            </div>
-                                        </div>
-                                        <div class="row">
-                                            <div class="col">
-                                                <div class=" rounded shadow-sm bg-white pb-1 pt-3">
-                                                    <table class="table  align-middle text-center">
-                                                        <thead class="table-primary ">
-                                                            <tr>
-                                                                <th style="width: 16%;">세미나명</th>
-                                                                <th style="width: 10%;">기관명</th>
-                                                                <th style="width: 14%;">시작일</th>
-                                                                <th style="width: 12%">장소</th>
-                                                                <th style="width: 8%">모집인원</th>
-                                                                <th style="width: 20%;">요청시간</th>
-                                                                <th style="width: 13%;">상태</th>
-                                                                <th style="width: 6%;">관리</th>
-                                                            </tr>
-                                                        </thead>
-                                                        <tbody id="seminarListBody"></tbody>
-                                                    </table>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
+                        <!-- 제목 -->
+                        <h3 class="fw-bold mb-4"><i class="bi bi-journal-check"></i> 세미나 등록 승인 목록</h3>
+
+                        <ul class="nav nav-tabs custom-tab border-bottom-0">
+                            <li class="nav-item">
+                            <button class="nav-link active" id="tab-approval" onclick="activateTab('approval')">승인 대기</button>
+                            </li>
+                            <li class="nav-item">
+                            <button class="nav-link" id="tab-approved" onclick="activateTab('approved')">승인 완료</button>
+                            </li>
+                        </ul>
+
+                            <div class="border rounded-bottom shadow-sm px-3 pb-3 pt-2">
+                                <div class="fw-semibold text-muted my-4 fs-5">현재 세미나 목록</div>
+                                <table class="table align-middle text-center table-bordered mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th style="width: 20%;">세미나명</th>
+                                        <th style="width: 10%;">기관명</th>
+                                        <th style="width: 12%;">시작일</th>
+                                        <th style="width: 14%;">장소</th>
+                                        <th style="width: 8%;">모집인원</th>
+                                        <th style="width: 20%;">요청시간</th>
+                                        <th style="width: 8%;">상태</th>
+                                        <th style="width: 6%;">처리</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="seminarListBody">
+                                    <!-- JS에서 동적 렌더링 -->
+                                </tbody>
+                                </table>
                             </div>
                         </div>
+
+
+
+
+
 
 
                         
@@ -437,25 +454,25 @@
                         const date = seminar.startDate?.split("T")[0] ?? "";
                         const startTime = seminar.startDate?.split("T")[1]?.slice(0,5) ?? "";
                         const endTime = seminar.endDate?.split("T")[1]?.slice(0,5) ?? "";
-                        let statusClass = "bg-secondary"; // 기본
+                        let statusClass = "text-secondary"; // 기본
                         switch (seminar.status) {
                             case "승인대기":
-                                statusClass = "bg-secondary";
+                                statusClass = "text-secondary";
                                 break;
                             case "접수중":
-                                statusClass = "bg-success";
+                                statusClass = "text-success";
                                 break;
                             case "승인거절":
-                                statusClass = "bg-danger";
+                                statusClass = "text-danger";
                                 break;
                             case "삭제":
-                                statusClass = "bg-secondary";
+                                statusClass = "text-secondary";
                                 break;
                             case "세미나 진행중":
-                                statusClass = "bg-info text-dark";
+                                statusClass = "text-info";
                                 break;
                             case "종료됨":
-                                statusClass = "bg-dark";
+                                statusClass = "text-dark";
                                 break;
                         }
                         tr.innerHTML = `
@@ -468,7 +485,7 @@
                             <td><span>${seminar.roomName}</span></td>
                             <td>${seminar.capacity} 명</td>
                             <td>${formatted}</td>
-                            <td><span class="badge ${statusClass} badge-status">${seminar.status}</span></td>
+                            <td><span class="${statusClass} fs-6">${seminar.status}</span></td>
                             <td>
                                 <div class="dropdown" data-bs-display="static">
                                     <button class="btn btn-sm btn-outline-secondary dropdown-toggle w-100" type="button" data-bs-toggle="dropdown" aria-expanded="false">상태</button>
@@ -503,25 +520,25 @@
                         const tr = document.createElement("tr");
                         console.log(seminar);
                         // 세미나 일정 문자열 포맷
-                        let statusClass = "bg-secondary"; // 기본
+                        let statusClass = "text-secondary"; // 기본
                         switch (seminar.status) {
                             case "승인대기":
-                                statusClass = "bg-secondary";
+                                statusClass = "text-secondary";
                                 break;
                             case "접수중":
-                                statusClass = "bg-success";
+                                statusClass = "text-success";
                                 break;
                             case "승인거절":
-                                statusClass = "bg-danger";
+                                statusClass = "text-danger";
                                 break;
                             case "삭제":
-                                statusClass = "bg-secondary";
+                                statusClass = "text-secondary";
                                 break;
                             case "세미나 진행중":
-                                statusClass = "bg-info text-dark";
+                                statusClass = "text-info";
                                 break;
                             case "종료된 세미나":
-                                statusClass = "bg-dark";
+                                statusClass = "text-dark";
                                 break;
                         }
                         const date = seminar.startDate?.split("T")[0] ?? "";
@@ -538,7 +555,7 @@
                             <td><span>${seminar.roomName}</span></td>
                             <td>${seminar.capacity} 명</td>
                             <td>${formatted}</td>
-                            <td><span class="badge ${statusClass} badge-status">${seminar.status}</span></td>
+                            <td><span class=" ${statusClass} fs-6">${seminar.status}</span></td>
                             <td>
                                 <div class="dropdown" data-bs-display="static">
                                     <button class="btn btn-sm btn-outline-secondary dropdown-toggle w-100" type="button" data-bs-toggle="dropdown" aria-expanded="false">상태</button>
