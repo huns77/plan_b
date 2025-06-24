@@ -352,7 +352,7 @@ public class MentoringController {
         int mentoringInfoId = aaa.getId(); // 로그인한 사람의 멘토링 추가정보ID 
 
         params.setMentoringInfoId(mentoringInfoId);
-        mentoringService.cancelMatchingRequest(params); // 신청 테이블에 내 멘토링 정보ID와 해당글ID로 행 만들기 
+        mentoringService.cancleMatchingRequest(params); // 신청 테이블에 내 멘토링 정보ID와 해당글ID로 행 만들기 
 
         return "redirect:/internship/mentoring/student/findMenteeListPage";
     }
@@ -369,7 +369,7 @@ public class MentoringController {
         int mentoringInfoId = aaa.getId(); // 로그인한 사람의 멘토링 추가정보ID 
 
         params.setMentoringInfoId(mentoringInfoId);
-        mentoringService.cancelMatchingRequest(params); // 신청 테이블에 내 멘토링 정보ID와 해당글ID로 행 만들기 
+        mentoringService.cancleMatchingRequest(params); // 신청 테이블에 내 멘토링 정보ID와 해당글ID로 행 만들기 
 
         return "redirect:/internship/mentoring/student/findMentorListPage";
     }

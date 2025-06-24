@@ -8,7 +8,6 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.autoconfigure.kafka.KafkaProperties.Admin;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -20,14 +19,9 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import com.choongang.univ.job.consult.dto.AdminConsultListDto;
 import com.choongang.univ.job.consult.dto.CounselJournalDto;
 import com.choongang.univ.job.consult.dto.CounselJournalListDto;
-import com.choongang.univ.job.consult.dto.CounselProcessDto;
 import com.choongang.univ.job.consult.dto.CounselRequestSaveDto;
 import com.choongang.univ.job.consult.dto.recommendLinkCategoryDto;
 import com.choongang.univ.job.consult.servcie.AdminConsultService;
-import com.choongang.univ.portal.dto.ExRelationDto;
-
-import jakarta.servlet.http.HttpSession;
-
 @Controller
 @RequestMapping("job/consult/admin")
 public class CounselAdminController {

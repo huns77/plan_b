@@ -8,6 +8,14 @@
           integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
 
     <title>internshipStudentPage</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&display=swap" rel="stylesheet">
+
+<style>
+  body {
+    font-family: 'Noto Sans KR', sans-serif;
+  }
+</style>
+
 
     <style>
         html, body {
@@ -31,42 +39,11 @@
             color: white; */
         }
 
-        /* 아코디언 버튼에 경계선 제거 */
-        /* .accordion-button {
-            border: none !important;
-            box-shadow: none !important; */
-            /* background-color: rgb(17, 18, 90);
-            color: white; */
-        /* } */
-
-        /* .accordion-button.collapsed::after,
-        .accordion-button:not(.collapsed)::after {
-            filter: brightness(0) invert(1);
-            흰색 아이콘
-        } */
-
-        /* .accordion-item,
-        .accordion-collapse,
-        .accordion-body,
-        .accordion {
-            border: none !important;
-            box-shadow: none !important;
-            outline: none !important;
-        } */
-
-        /* 아코디언 선택 시 색상빼기 */
-        /* .accordion-button:not(.collapsed) {
-            background-color: #ffffff !important;
-            color: inherit; /* 글자색 유지 */
-        /* } */ 
-
-        /* 해당 페이지 들어가면 글자 강조 */
-        /* .active-menu {
-            color: #0d6efd !important;
+        .active-menu {
+            color: #3495ac !important;
             font-weight: bold;
-        } */
-
-        /* a태그 */
+        }
+        
         a {
             color: inherit;
         }
@@ -75,10 +52,11 @@
             scroll-behavior: smooth;
         }
 
+       
         .top-button {
             position: fixed;
             bottom: 20px;       /* 아래 여백 */
-            right: calc((100vw - 1440px) / 2 + 20px);       /* 오른쪽 여백 */
+            right: calc((100vw - 1440px) / 2 + 20px);        /* 오른쪽 여백 */
             width: 48px;
             height: 48px;
             background-color: #ffffff;
@@ -91,7 +69,6 @@
             text-decoration: none;
             box-shadow: 0 2px 6px rgba(0,0,0,0.3);
             z-index: 1000;
-            /*transition: transform 0.2s ease-in-out;*/
         }
 
         .top-button:hover {
@@ -100,7 +77,10 @@
 
         .sideNavi{
             width: 16em;
-            height: 100vh;
+            height: calc(100vh - 60px);
+            position: sticky;
+            z-index: 0 !important; 
+            top: 10vh;
         }
 
         .content{
@@ -124,6 +104,15 @@
             padding-left: 0;
         }
 
+        #studentTopbar {
+            position: relative;
+            }
+
+        hr{
+            opacity: 1 !important;
+            color: #d4d4d4;
+        }
+
 
 
     </style>
@@ -140,10 +129,7 @@
         padding-right: 2rem;         /* 오른쪽 공간 확보 */
         }
 
-    
-
-        
-
+  
     </style>
 
 <style>
@@ -575,8 +561,9 @@ select.form-control:focus {
         function registerCounsel(){
             const counselCategory = document.getElementById("counselCategory").value;
             const counselTimeId = document.getElementById("counselTimeId").value;
-            const agree = document.getElementById("agree");
             const content1 =document.getElementById("content1").value;
+
+
             
             fetch("/api/internship/counsel/student/registerCounselProcess",{
                 method:"POST",
@@ -586,10 +573,25 @@ select.form-control:focus {
                 body: `counselCategory=${counselCategory}&counselTimeId=${counselTimeId}&content=${content1}`
                 }).then(response =>response.json())
                 .then(json=>{
+                    if(json){}
                     location.href = "/internship/counsel/student/applicationStatusPage";
             });
             
 
+        }
+
+        function agreeSelect(){
+            const counselCategory = document.getElementById("counselCategory").value;
+            const counselTimeId = document.getElementById("counselTimeId").value;
+            const content1 =document.getElementById("content1").value;
+            if(counselTimeId == ""){
+                const notime = new bootstrap.Modal(document.getElementById('notime'));
+                notime.show();
+            }else{
+                const AgereeRegister = new bootstrap.Modal(document.getElementById('AgereeRegister'));
+                AgereeRegister.show();
+            }
+            
         }
        
         
@@ -652,9 +654,9 @@ select.form-control:focus {
     
     <!-- 본문 영역 + 사이드바 -->
     <main  class="flex-grow-1 wrapper">
-        <div class="row gx-0" style="min-height: 100%;">
+        <div class="row" style="min-height: 100%;">
             <!-- 사이드바 -->
-            <div class="col-2 p-0 d-flex flex-column sideNavi" style="overflow-y: auto; position: sticky; top: 84.24px;">
+            <div class="col-2 p-0 d-flex flex-column sideNavi">
                 <div th:replace="~{internship/common/studentSideNavi2(page='consultationRequestPage')}"></div>
             </div>
 
@@ -890,7 +892,7 @@ select.form-control:focus {
                                                 </div> 
                                             </div>  
                                             <div class="col-3 d-grid text-end g-0 pt-2">
-                                                <div onclick="registerCounsel()" class="btn btn-primary py-3" style="border: none; background-color: rgb(17, 18, 90); ">신청하기</div>
+                                                <div onclick="agreeSelect()" class="btn btn-primary py-3" style="border: none; background-color: rgb(17, 18, 90); ">신청하기</div>
                                             </div>
                                             <!-- <div class="col-auto" style="width: 3.5em;"></div> -->
                                         </div>
@@ -954,11 +956,63 @@ select.form-control:focus {
             </div>
         </div>
 
+        <div class="modal fade" id="AgereeRegister" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+              <div class="modal-content ">
+                
+                <div class="modal-body">
+                  상담을 신청하겠습니까?
+                </div>
+                <div class="modal-footer">
+                  <button onclick="registerCounsel()" type="button" class="btn btn-primary">신청</button>
+                  <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">취소</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="modal fade" id="notime" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+              <div class="modal-content ">
+                
+                <div class="modal-body">
+                 상담시간을 선택해주세요
+                </div>
+                <div class="modal-footer">
+                  <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">닫기</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
     </main>
 
 
 
 </div>
+
+<script>
+    window.addEventListener('scroll', function () {
+        const button = document.querySelector('.top-button');
+
+        if (!button) return;
+
+        const scrollBottom = window.scrollY + window.innerHeight;
+        const documentHeight = document.documentElement.scrollHeight;
+        const footerHeight = 76.4; // ← 정확히 고정된 푸터 높이(px)
+
+        const distanceToBottom = documentHeight - scrollBottom;
+
+        if (distanceToBottom <= footerHeight) {
+            // 푸터가 보이면 → 버튼을 푸터 위로 올림
+            const extra = footerHeight - distanceToBottom;
+            button.style.bottom = `${20 + extra}px`;
+        } else {
+            // 푸터가 보이지 않으면 → 기본 위치 유지
+            button.style.bottom = '20px';
+        }
+    });
+</script>
 
 
 

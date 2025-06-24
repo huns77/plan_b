@@ -26,7 +26,8 @@ public class ResidenceApplicationSearchDto {
     private LocalDateTime createdAt;
 
     private String isAssigned;
+    private String isCanceled;
 
-    Integer index;
-    Integer limit;
+    private Integer index;
+    private Integer limit;
 }

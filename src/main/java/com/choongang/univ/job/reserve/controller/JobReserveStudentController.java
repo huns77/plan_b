@@ -58,6 +58,7 @@ public class JobReserveStudentController {
     @RequestMapping("reservePage")
     public String reservePage(@RequestParam("roomId") int roomId,Model model,HttpSession session){
         JobRoomDto jobRoomDto = jobReserveService.getRoomDtoService(roomId);
+        model.addAttribute("currentMenu", "reserveMainPage");
         if (jobRoomDto == null) {
             // 1. 로그 남기기
             log.warn("❌ 존재하지 않는 roomId 요청: {}", roomId);
@@ -109,6 +110,7 @@ public class JobReserveStudentController {
         jobReserveStdService.getReservationInfo(studentId, roomId, reserveDate);
 
     // 모델에 추가
+    model.addAttribute("currentMenu", "reserveMainPage");
     model.addAttribute("reservationInfoList", reservationInfoList);
     model.addAttribute("date", date);
     model.addAttribute("timeList", timeList);
