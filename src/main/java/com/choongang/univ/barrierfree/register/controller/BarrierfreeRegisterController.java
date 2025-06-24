@@ -539,6 +539,11 @@ public class BarrierfreeRegisterController {
         return "barrierFree/register/barrierFreeHelperInfoPage";
     }
 
+    @RequestMapping("copyCopyRoomRoom")
+    public String copyCopyRoomRoom(){
+        return "barrierFree/register/copyCopyRoomRoom";
+    }
+
 // @RequestMapping("barrierFreeAdminRegisterWeekSchedulePage")
 // public String barrierFreeAdminRegisterWeekSchedulePage(Model model) {
 //     SemesterDto nextSemester = barrierfreeRegisterService.getNextSemester();
