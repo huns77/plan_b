@@ -16,4 +16,10 @@ public class JobTestController {
 
         return  "job/reserve/test/mainmainTest";
     }
+
+    @RequestMapping("3333")
+    public String test3(){
+
+        return  "job/copy/jobStudentCopyReal";
+    }
 }
