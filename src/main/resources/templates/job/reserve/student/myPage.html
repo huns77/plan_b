@@ -8,10 +8,15 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link href="https://cdn.jsdelivr.net/npm/spoqa-han-sans@2.1.2/css/SpoqaHanSansNeo.css" rel="stylesheet">
     <link rel="stylesheet" th:href="@{/job/public/css/job.css}" />
-
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/job/common/css/std.css"> 
     <title>취창업센터</title>
 
     <style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            overflow-x: hidden;
+        }      
 .sticky-box {
   position: sticky;
   top: 6.25rem; /* 100px */
@@ -41,7 +46,8 @@
 .calendar-grid {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  gap: 1vw;
+  gap: 0.7vw;
+  
 }
 
 .day {
@@ -133,12 +139,13 @@
   margin: 0 0 0.5rem 0;
 }
 .reserve-dot {
-  width: 6px;
-  height: 6px;
+  width: 0.375rem;         /* 6px */
+  height: 0.375rem;        /* 6px */
   background-color: #007bff;
   border-radius: 50%;
-  margin: 2px auto 0;
+  margin: 0.125rem auto 0; /* 2px */
 }
+
     </style>
 
 <script>
@@ -213,6 +220,8 @@ for (let date = 1; date <= lastDate; date++) {
     dateCell.style.gridColumnStart = firstDay + 1;
     }
     calendarDatesEl.appendChild(dateCell);
+
+    
     }
 
 
@@ -476,11 +485,13 @@ if (currentMonthTab) {
   document.getElementById("prevYear").addEventListener("click", () => {
     currentYear--;
     renderCalendar(currentYear, currentMonth, monthYearEl, calendarDatesEl);
+    fetchReservedDates();
   });
 
   document.getElementById("nextYear").addEventListener("click", () => {
     currentYear++;
     renderCalendar(currentYear, currentMonth, monthYearEl, calendarDatesEl);
+    fetchReservedDates();
   });
 
   document.querySelectorAll(".month-tab").forEach(tab => {
@@ -599,65 +610,69 @@ document.querySelector(".text-primary").addEventListener("click", (e) => {
 </script>  
 </head>
 <body>
-    <!-- 이거는 학생 액터쪽 기본 코드 -->
-    <div class="container-fluid d-flex flex-column min-vh-100" style="padding:0;">
-
+    <div class="container-fluid d-flex flex-column" style="width: 1440px; margin: 0 auto;">
         <!-- Topbar -->
         <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
+				
+        <img src="/common/img/visual.png" />
 
-        <!-- Body -->
-        <div class="row mx-auto" style="width: 1440px;">
 
-            <!-- 사이드바 , col-2 -->
-            <div th:replace="~{job/common/jobStudentSideBar::jobStudentSideBar}"></div>
-            <div class="col py-2">
+            <div class="row">
+                        <div class="col border-3 border-end" style="min-width: 16rem; max-width: 16rem ">
+                            <!-- 사이드바 위치 -->
+                            <div class="sideNavi" th:replace="~{job/common/jobImpliSide::kkk}"style="color: #3495ac; position: sticky;"></div>
+                        </div>                   
+				                <div class="col mt-2">    
                 <!-- 내부에 코드 작성 -->
                 <div class="row">
                     <div class="col">
+
+
+
                         <div class="row mx-auto mb-2">
                             <div class="col fw-bold fs-2 border-bottom pb-2 mb-3">&nbsp;<span class="vr me-2" style="width: 0.27rem;"></span><span style="font-size: larger;color: #253453;">강의실 예약정보</span></div>
                         </div>          
 
-<!-- 전체 카드 영역 -->
-<div class="p-4 rounded-4 border bg-white shadow-sm" style="max-width: 860px; margin: auto;">
+                        <!-- 전체 카드 영역 -->
+                        <div class="p-4 rounded-4 border bg-white shadow-sm" style="max-width: 860px; margin: auto;">
 
-  <!-- 상단 라벨 -->
-  <div class="d-flex justify-content-between align-items-center mb-3">
-    <div class="fw-bold text-dark">2025-06-23 (일)</div>
-    <a href="#" class="text-primary fw-semibold text-decoration-none small">예약목록 &gt;</a>
-  </div>
+                          <!-- 상단 라벨 -->
+                          <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div class="fw-bold text-dark">2025-06-23 (일)</div>
+                            <a href="#" class="text-primary fw-semibold text-decoration-none small">예약목록 &gt;</a>
+                          </div>
 
-  <!-- 내부 콘텐츠 박스 -->
-  <div class="d-flex align-items-center gap-4 p-3 rounded-3 border bg-light">
+                          <!-- 내부 콘텐츠 박스 -->
+                          <div class="d-flex align-items-center gap-4 p-3 rounded-3 border bg-light">
 
-    <!-- 좌측 이미지 -->
-    <div class="flex-shrink-0">
-      <img id="roomImg" th:src="@{|/uploadFiles/${imgDto}|}" class="rounded-3 border"
-           style="width: 160px; height: 120px; object-fit: cover;" alt="강의실 사진">
-    </div>
+                            <!-- 좌측 이미지 -->
+                            <div class="flex-shrink-0">
+                              <img id="roomImg" th:src="@{|/uploadFiles/${imgDto}|}" class="rounded-3 border"
+                                  style="width: 160px; height: 120px; object-fit: cover;" alt="강의실 사진">
+                            </div>
 
-    <!-- 우측 정보 -->
-    <div class="flex-grow-1 small text-body d-flex flex-column gap-1 ps-1">
-      <div><strong class="me-2">강의실명:</strong><span id="roomName">스카이라운지 -2</span></div>
-      <div><strong class="me-2">결제일시:</strong><span id="registerDate">2025-06-21 10:25:58</span></div>
-      <div><strong class="me-2">예약시간:</strong><span id="reserveTime">15:00:00</span></div>
-      <div><strong class="me-2">예약자:</strong><span id="studentName">진준형</span></div>
-      <div><strong class="me-2">예약인원:</strong><span id="humanCount">0명</span></div>
-      <div>
-        <strong class="me-2">결제금액:</strong>
-        <span id="facilityFee">1000000</span>원 ×
-        <span id="timeCount">1</span>시간 =
-        <strong id="totalFee" class="text-primary">1000000</strong>원
-      </div>
-    </div>
-  </div>
+                            <!-- 우측 정보 -->
+                            <div class="flex-grow-1 small text-body d-flex flex-column gap-1 ps-1">
+                              <div><strong class="me-2">강의실명:</strong><span id="roomName">스카이라운지 -2</span></div>
+                              <div><strong class="me-2">결제일시:</strong><span id="registerDate">2025-06-21 10:25:58</span></div>
+                              <div><strong class="me-2">예약시간:</strong><span id="reserveTime">15:00:00</span></div>
+                              <div><strong class="me-2">예약자:</strong><span id="studentName">진준형</span></div>
+                              <div><strong class="me-2">예약인원:</strong><span id="humanCount">0명</span></div>
+                              <div>
+                                <strong class="me-2">결제금액:</strong>
+                                <span id="facilityFee">1000000</span>원 ×
+                                <span id="timeCount">1</span>시간 =
+                                <strong id="totalFee" class="text-primary">1000000</strong>원
+                              </div>
+                            </div>
+                          </div>
 
-  <!-- 버튼 -->
-  <div class="d-flex gap-2 mt-3">
-    <button class="btn btn-outline-secondary btn-sm w-50">상세 보기</button>
-    <button class="btn btn-outline-primary btn-sm w-50">이용 정보</button>
-  </div>
-</div>
+                          <!-- 버튼 -->
+                          <div class="d-flex gap-2 mt-3">
+                            <button class="btn btn-outline-secondary btn-sm w-50">상세 보기</button>
+                            <button class="btn btn-outline-primary btn-sm w-50">이용 정보</button>
+                          </div>
+                        </div>
 
                         <!-- 예약 정보 표시 영역 (row-col 구조) -->
                         <div id="reservationInfoBox" class="container bg-light border rounded py-3 d-none mt-3">
@@ -686,6 +701,8 @@ document.querySelector(".text-primary").addEventListener("click", (e) => {
                             </div>
                           </div>
                         </div>                        
+                               
+                        
                         <div class="row mx-auto mb-2 mt-4">
                             <div class="col fw-bold fs-2 border-bottom pb-2 mb-2">&nbsp;<span class="vr me-2" style="width: 0.27rem;"></span><span style="font-size: larger;color: #253453;">나의 이용내역</span></div>
                         </div>             
@@ -708,18 +725,18 @@ document.querySelector(".text-primary").addEventListener("click", (e) => {
                                       </div>
                                           <!-- 월 선택 그리드 -->
                                           <div class="row mx-auto" id="monthTabs">
-                                              <div class="col month-tab" data-month="0">1</div>
-                                              <div class="col month-tab" data-month="1">2</div>
-                                              <div class="col month-tab" data-month="2">3</div>
-                                              <div class="col month-tab" data-month="3">4</div>
-                                              <div class="col month-tab" data-month="4">5</div>
-                                              <div class="col month-tab" data-month="5">6</div>
-                                              <div class="col month-tab" data-month="6">7</div>
-                                              <div class="col month-tab" data-month="7">8</div>
-                                              <div class="col month-tab" data-month="8">9</div>
-                                              <div class="col month-tab" data-month="9">10</div>
-                                              <div class="col month-tab" data-month="10">11</div>
-                                              <div class="col month-tab" data-month="11">12</div>
+                                              <div class="col month-tab fw-bold" data-month="0">Jan</div>
+                                              <div class="col month-tab fw-bold" data-month="1">Feb</div>
+                                              <div class="col month-tab fw-bold" data-month="2">Mar</div>
+                                              <div class="col month-tab fw-bold" data-month="3">Apr</div>
+                                              <div class="col month-tab fw-bold" data-month="4">May</div>
+                                              <div class="col month-tab fw-bold" data-month="5">Jun</div>
+                                              <div class="col month-tab fw-bold" data-month="6">Jul</div>
+                                              <div class="col month-tab fw-bold" data-month="7">Aug</div>
+                                              <div class="col month-tab fw-bold" data-month="8">Sep</div>
+                                              <div class="col month-tab fw-bold" data-month="9">Oct</div>
+                                              <div class="col month-tab fw-bold" data-month="10">Nov</div>
+                                              <div class="col month-tab fw-bold" data-month="11">Dec</div>
                                           </div>
                                       <!-- 선 추가 (연도 아래) -->
                                       <div class="row gx-0 my-0 py-0">
@@ -727,44 +744,63 @@ document.querySelector(".text-primary").addEventListener("click", (e) => {
                                           <hr class="month-dividerbottom m-0 p-0">
                                       </div>                                    
 
-                                      <div class="row" >
-                                          <!-- 날짜 -->
-                                          
-                                              <div class="col">
-                                                  <div class="text-center my-2">
-                                                    <span id="monthOnly" class="fs-2 fw-bold text-dark"></span>
+                                        <div class="row" >
+                                            <!-- 날짜 -->
+                                            
+                                                <div class="col-5">
+                                                    <div class="text-center my-2">
+                                                      <span id="monthOnly" class="fs-2 fw-bold text-dark"></span>
+                                                    </div>
+                                                    <div class="calendar">
+                                                        <!-- fortest -->
+
+                                                            <!-- 헤더 -->
+                                                        <!-- 클릭없을시 현재 날짜 기준 해당월 -->
+                                                        <!-- 클릭시 해당 월 -->
+                                                            <!-- 요일 -->
+                                                            <div class="calendar-grid" id="calendarWeekdays">
+                                                                <div class="weekday">SUN</div>
+                                                                <div class="weekday">MON</div>
+                                                                <div class="weekday">TUE</div>
+                                                                <div class="weekday">WEB</div>
+                                                                <div class="weekday">THU</div>
+                                                                <div class="weekday">FRI</div>
+                                                                <div class="weekday">SAT</div>
+                                                            </div>
+                                                            <!-- 날짜 -->
+                                                            <div class="calendar-grid" id="calendarDates"></div>
+                                                    </div>
+
+
+                                                </div>
+                                                <!--  날짜옆 내 예약조회 -->
+                                                <div class="col-7">
+                                                  <div class="row">
+                                                    <div class="col mt-4">
+                                                      주요 운영 알림
+  나무위키:편집지침/등재 기준에서 기타 인터넷 콘텐츠의 평균 시청자 대상 모호성 해소 관련 규정이 개정되었습니다. 이 규정은 소급 적용 됩니다. 변경 내용 보기
+  나무위키:편집지침/등재 기준에서 부고 기사로 인한 인물 등재 제한 관련 규정이 개정되었습니다. 이 규정은 소급 적용 됩니다. 변경 내용 보기
+  나무위키:편집지침/특정 분야/문화예술에서 음원 순위 관련 규정이 개정되었습니다. 이 규정은 소급 적용 됩니다. 변경 내용 보기
+  나무위키:기본방침/이용자 관리 방침에서 "편집 요약 불량" 중 제재 언급 관련 규정이 개정되었습니다. 변경 내용 보기
+  나무위키:편집지침/특수 문서에서 단독 문서와 표제어가 동일한 분류 생성 기준 관련 규정이 개정되었습니다. 변경 내용 보기
+  나무위키:기본방침/이용자 관리 방침에서 나무위키:프로젝트에서의 사용자 문서로의 링크 허용 범위 재명시 관련 규정이 개정되었습니다. 변경 내용 보기
+  나무위키:편집지침/표제어에서 서양 왕족 문서 관련 규정이 개정되었습니다. 변경 내용 보기
+  나무위키:편집지침/특정 분야/창작물에서 VOCALOID 등 음성 합성 엔진 관련 문서 관련 규정이 개정되었습니다. 변경 내용 보기
+  나무위키:기본방침/이용자 관리 방침에서 토론 태도 불량 관련 규정이 개정되었습니다. 변경 내용 보기
+  나무위키:편집지침/특정 분야/창작물에서 서로 다른 작품의 등장인물 간의 비교 서술 제한 관련 규정이 개정되었습니다. 변경 내용 보기
+
+                                                    </div>
+                                                    </div>
                                                   </div>
-                                                  <div class="calendar">
-                                                      <!-- fortest -->
-
-                                                          <!-- 헤더 -->
-                                                      <!-- 클릭없을시 현재 날짜 기준 해당월 -->
-                                                      <!-- 클릭시 해당 월 -->
-                                                          <!-- 요일 -->
-                                                          <div class="calendar-grid" id="calendarWeekdays">
-                                                              <div class="weekday">SUN</div>
-                                                              <div class="weekday">MON</div>
-                                                              <div class="weekday">TUE</div>
-                                                              <div class="weekday">WEB</div>
-                                                              <div class="weekday">THU</div>
-                                                              <div class="weekday">FRI</div>
-                                                              <div class="weekday">SAT</div>
-                                                          </div>
-                                                          <!-- 날짜 -->
-                                                          <div class="calendar-grid" id="calendarDates"></div>
-                                                  </div>
-
-
-                                              </div>
-
+                                        </div>
                                       </div>                                
                                   </div>                            
                           </div>
-                        </div>                                                                        
+                        </div>                            
 
 
 
-                    </div>
+                </div>
 
                 </div>
 

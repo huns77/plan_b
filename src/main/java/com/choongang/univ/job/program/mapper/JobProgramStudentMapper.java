@@ -8,6 +8,7 @@ import org.apache.ibatis.annotations.Param;
 
 import com.choongang.univ.job.program.dto.JobProgramApplicationDto;
 import com.choongang.univ.job.program.dto.JobProgramApplyDto;
+import com.choongang.univ.job.program.dto.JobProgramDto;
 import com.choongang.univ.job.program.dto.JobProgramReviewDto;
 import com.choongang.univ.job.program.dto.LoginStudentDto;
 
@@ -29,8 +30,10 @@ public interface JobProgramStudentMapper {
     // public List<Map<String, Object>> findProgramListByCategory(@Param("category") String category);
 
 
-    public List<Map<String, Object>> findProgramListByFilter(@Param("statusList") List<String> statusList,
-                                                    @Param("category") String category);
+    // 1. [학생] 전체 프로그램 목록 조회 (접수 + 카테고리 필터 + 신청인원 진행바 추가?)
+    public List<Map<String, Object>> findProgramListByFilter(@Param("applyStatus") List<String> applyStatus,
+                                                    @Param("category") String category,
+                                                    @Param("studentId") Integer studentId);
 
 
 
@@ -74,4 +77,45 @@ public interface JobProgramStudentMapper {
 
     // 리뷰 저장
     public void registerReview(JobProgramReviewDto jobProgramReviewDto);
+
+
+
+    // 후기 미리보기 목록 출력
+    public List<Map<String, Object>> findRecentVisibleReviewListByProgramId(@Param("programId") int programId, @Param("limit") int limit);
+
+
+    // AJAX 후기 더보기 버튼 누르면 뜨는 후기 전체 목록 모달
+    public List<Map<String, Object>> getVisibleReviewListInfo(@Param("programId") int programId);
+
+
+    // 추천 프로그램 3개 가져오기
+    public List<Map<String, Object>> findRandomProgramListByCategoryId(@Param("excludeId") int currentProgramId,
+                                                                @Param("categoryId") int categoryId);
+
+
+
+
+    // 신청 인원 / 정원 진행바
+    public List<JobProgramDto> findAllProgramListWithApplicantCount();
+
+
+
+
+
+    // 스크랩
+    // 스크랩 추가
+    public void insertScrap(@Param("programId") int programId, @Param("studentId") int studentId);
+    
+    // 스크랩 제거
+    public void deleteScrap(@Param("programId") int programId, @Param("studentId") int studentId);
+    
+    // 스크랩 여부
+    public int countMyScrap(@Param("programId") int programId, @Param("studentId") int studentId);
+
+
+
+    // 조회수
+    public void increaseProgramViewCount(@Param("programId") int programId);
+
+
 }

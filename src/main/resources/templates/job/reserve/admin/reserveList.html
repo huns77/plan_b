@@ -66,116 +66,131 @@
     font-weight: bold;
   }    
     </style>
-<script>
+<script>  
+      function hideReserveModal() {
+        reserveModal.hide();
+      }
 
-  
-function hideReserveModal() {
-  reserveModal.hide();
-}
-function bindDetailButton(button, reserveId) {
-  button.addEventListener("click", () => {
-    if (!reserveId) {
-      alert("유효하지 않은 예약입니다.");
-      return;
-    }
+      function bindDetailButton(button, reserveId) {
+        button.addEventListener("click", () => {
+          if (!reserveId) {
+            alert("유효하지 않은 예약입니다.");
+            return;
+          }
+          
+          
+          
+          // 초기화
+          const modalEls = {
+            name: document.getElementById("modalStudentName"),
+            no: document.getElementById("modalStudentNo"),
+            dept: document.getElementById("modalStudentDept"),
+            grade: document.getElementById("modalStudentGrade"),
+            email: document.getElementById("modalStudentEmail"),
+            college: document.getElementById("modalCollegeName"),
+            building: document.getElementById("modalBuildingName"),
+            room: document.getElementById("modalRoomName"),
+            date: document.getElementById("modalReserveDate"),
+            time: document.getElementById("modalReserveTime"),
+            count: document.getElementById("modalHumanCount")
+          };
 
-    // 초기화
-    const modalEls = {
-      name: document.getElementById("modalStudentName"),
-      no: document.getElementById("modalStudentNo"),
-      dept: document.getElementById("modalStudentDept"),
-      grade: document.getElementById("modalStudentGrade"),
-      email: document.getElementById("modalStudentEmail"),
-      college: document.getElementById("modalCollegeName"),
-      building: document.getElementById("modalBuildingName"),
-      room: document.getElementById("modalRoomName"),
-      date: document.getElementById("modalReserveDate"),
-      time: document.getElementById("modalReserveTime"),
-      count: document.getElementById("modalHumanCount")
-    };
+          for (const el of Object.values(modalEls)) {
+            el.textContent = "-";
+          }
+          modalEls.name.textContent = "로딩 중...";
 
-    for (const el of Object.values(modalEls)) {
-      el.textContent = "-";
-    }
-    modalEls.name.textContent = "로딩 중...";
+          // fetch 시작
+          fetch(`/api/job/reserve/student/studentDetail?reserveId=${reserveId}`)
+            .then(res => {
+              if (!res.ok) throw new Error(`HTTP 오류: ${res.status}`);
+              return res.json();
+            })
+            .then(data => {
+              const student = data.studentDto;
+              const reserve = data.reservation;
 
-    // fetch 시작
-    fetch(`/api/job/reserve/student/studentDetail?reserveId=${reserveId}`)
-      .then(res => {
-        if (!res.ok) throw new Error(`HTTP 오류: ${res.status}`);
-        return res.json();
-      })
-      .then(data => {
-        const student = data.studentDto;
-        const reserve = data.reservation;
+              modalEls.name.textContent = student.name ?? "-";
+              modalEls.no.textContent = student.studentNo ?? "-";
+              modalEls.dept.textContent = student.departName ?? "-";
+              modalEls.grade.textContent = student.grade ?? "-";
+              modalEls.email.textContent = student.email ?? "-";
 
-        modalEls.name.textContent = student.name ?? "-";
-        modalEls.no.textContent = student.studentNo ?? "-";
-        modalEls.dept.textContent = student.departName ?? "-";
-        modalEls.grade.textContent = student.grade ?? "-";
-        modalEls.email.textContent = student.email ?? "-";
-
-        modalEls.college.textContent = reserve.collegeName ?? "-";
-        modalEls.building.textContent = reserve.buildingName ?? "-";
-        modalEls.room.textContent = reserve.roomName ?? "-";
-        modalEls.date.textContent = reserve.reserveDate ?? "-";
-        modalEls.time.textContent = reserve.reserveTime ?? "-";
-        modalEls.count.textContent = reserve.humanCount ?? "-";
-
-        // ✅ 여기서만 show!
-        reserveModal.show();
-      })
-      .catch(err => {
-        alert("상세 정보를 불러오는 데 실패했습니다.");
-        console.error(err);
-        modalEls.name.textContent = "불러오기 실패";
-      });
-  });
-}
-
-function bindCancelDetailButton(button, reserveId) {
-  button.addEventListener("click", () => {
-    cancelDetailModal.show();
-    fetch(`/api/job/reserve/admin/cancelPleasex?reserveId=${reserveId}`)
-      .then(res => res.json())
-      .then(data => {
-        console.log("다시 렌더링 시작");
-        const student = data.studentDto;
-        const reserve = data.reservation;
-
-        document.getElementById("cancelModalStudentName").textContent = student.name ?? "-";
-        document.getElementById("cancelModalStudentEmail").textContent = student.email ?? "-";
-        document.getElementById("cancelModalDate").textContent = reserve.cancelDate?.split("T")[0] ?? "-";
-        // 생략...
-      });
-  });
-}
+              modalEls.college.textContent = reserve.collegeName ?? "-";
+              modalEls.building.textContent = reserve.buildingName ?? "-";
+              modalEls.room.textContent = reserve.roomName ?? "-";
+              modalEls.date.textContent = reserve.reserveDate ?? "-";
+              modalEls.time.textContent = reserve.reserveTime ?? "-";
+              modalEls.count.textContent = reserve.humanCount ?? "-";
+              reserveModal.show();
+        // // ✅ 상태가 'N'(확정)일 때만 모달 표시
+        // if (reserve.isCancel === "N") {
+          
+        // }
+            })
+            .catch(err => {
+              alert("상세 정보를 불러오는 데 실패했습니다.");
+              console.error(err);
+              modalEls.name.textContent = "불러오기 실패";
+            });
+        });
+      }
 
 
+
+
+// function initTabSwitching(tabContainerSelector, paneSelector, onTabChange) {
+//   const tabButtons = document.querySelectorAll(`${tabContainerSelector} .nav-link`);
+//   const tabContents = document.querySelectorAll(paneSelector);
+
+//   tabButtons.forEach(btn => {
+//     btn.addEventListener("click", () => {
+//       tabButtons.forEach(b => b.classList.remove("active"));
+//       tabContents.forEach(c => c.classList.add("d-none"));
+
+//       btn.classList.add("active");
+//       const targetId = btn.dataset.target;
+//       const targetPane = document.getElementById(targetId);
+//       targetPane?.classList.remove("d-none");
+
+//       if (typeof onTabChange === "function") {
+//         onTabChange(targetId);
+//       }
+//     });
+//   });
+
+//   // 초기 탭 수동 호출
+//   const defaultActive = document.querySelector(`${tabContainerSelector} .nav-link.active`);
+//   defaultActive?.click();
+// }
+// 수정 0624
 function initTabSwitching(tabContainerSelector, paneSelector, onTabChange) {
-  const tabButtons = document.querySelectorAll(`${tabContainerSelector} .nav-link`);
+  const tabContainer = document.querySelector(tabContainerSelector);
   const tabContents = document.querySelectorAll(paneSelector);
 
-  tabButtons.forEach(btn => {
-    btn.addEventListener("click", () => {
-      tabButtons.forEach(b => b.classList.remove("active"));
-      tabContents.forEach(c => c.classList.add("d-none"));
+  tabContainer.addEventListener("click", (e) => {
+    const btn = e.target.closest(".nav-link");
+    if (!btn || !tabContainer.contains(btn)) return;
 
-      btn.classList.add("active");
-      const targetId = btn.dataset.target;
-      const targetPane = document.getElementById(targetId);
-      targetPane?.classList.remove("d-none");
+    // 탭 활성화
+    tabContainer.querySelectorAll(".nav-link").forEach(b => b.classList.remove("active"));
+    tabContents.forEach(c => c.classList.add("d-none"));
 
-      if (typeof onTabChange === "function") {
-        onTabChange(targetId);
-      }
-    });
+    btn.classList.add("active");
+    const targetId = btn.dataset.target;
+    const targetPane = document.getElementById(targetId);
+    targetPane?.classList.remove("d-none");
+
+    if (typeof onTabChange === "function") {
+      onTabChange(targetId);
+    }
   });
 
-  // 초기 탭 수동 호출
-  const defaultActive = document.querySelector(`${tabContainerSelector} .nav-link.active`);
-  defaultActive?.click();
+  // ✅ 초기 탭 자동 선택 실행
+  const defaultActive = tabContainer.querySelector(".nav-link.active");
+  defaultActive?.click();  // ← 여전히 잘 작동함
 }
+
 
 
 function fetchReservationViewList(statusType) {
@@ -320,16 +335,20 @@ function renderConfirmedOnly(list) {
       // 0623- 2:48
       bindCancelDoneDetailButton(detailBtn, reserve.id); // ✅ 이 함수만 호출
 
-      bindDetailButton(detailBtn, reserve.id);
+      bindDetailButton(detailBtn, reserve.id); // 주석시 모달이 작동안함
+//       if (reserve.isCancel === "N") {
+//   bindDetailButton(detailBtn, reserve.id); // 이 함수 내부에서 show() 함
+// }
       actionBox.appendChild(detailBtn);
 
       container.appendChild(clone);
     });
   }
+
+//   
 function showCancelDoneModal() {
   cancelDetailModal.show();
 }
-
 function hideCancelDoneModal() {
   cancelDetailModal.hide();
 }
@@ -342,33 +361,33 @@ function bindCancelDoneDetailButton(button, reserveId) {
 }
   // 
 
-// ✅ 승인 버튼 바인딩
-function bindApproveButton(button, reserveId) {
-  button.addEventListener("click", () => {
-    if (!confirm("정말로 이 예약을 취소 승인하시겠습니까?")) return;
-
-    fetch("/api/job/reserve/admin/cancelApprove", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id: reserveId })
-    })
-      .then(res => res.json())
-      .then(result => {
-        if (result.result === "success") {
-          alert("취소가 승인되었습니다.");
-          fetchReservationViewList("R"); // ✅ 상태 R만 다시 조회
-          fetchReservationViewList("N"); // ✅ 상태 R만 다시 조회
-          fetchReservationViewList("Y"); // ✅ 상태 R만 다시 조회
-        } else {
-          alert("취소 승인 실패");
-        }
-      })
-      .catch(err => {
-        console.error("취소 승인 요청 실패:", err);
-        alert("오류 발생");
+    // 취소버튼 - **
+    function bindApproveButton(button, reserveId) {
+      button.addEventListener("click", () => {
+        // if (!confirm("정말로 이 예약을 취소 승인하시겠습니까?")) return;
+        showCancelModal();
+        fetch("/api/job/reserve/admin/cancelApprove", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id: reserveId })
+        })
+          .then(res => res.json())
+          .then(result => {
+            if (result.result === "success") {
+              alert("취소가 승인되었습니다.");
+              fetchReservationViewList("R"); // ✅ 상태 R만 다시 조회
+              fetchReservationViewList("N"); // ✅ 상태 R만 다시 조회
+              fetchReservationViewList("Y"); // ✅ 상태 R만 다시 조회
+            } else {
+              alert("취소 승인 실패");
+            }
+          })
+          .catch(err => {
+            console.error("취소 승인 요청 실패:", err);
+            alert("오류 발생");
+          });
       });
-  });
-}
+    }
 
 function bindCancelButton(button, reserveId) {
   button.addEventListener("click", () => {
@@ -395,6 +414,7 @@ function initModal() {
 
 window.addEventListener("DOMContentLoaded", () => {
   initTabSwitching("#customTabs", ".tab-pane", (tabId) => {
+    // tab-pane은 d-none
     if (tabId === "status1") fetchReservationViewList("R");
     if (tabId === "status2") fetchReservationViewList("Y");
     if (tabId === "status3") fetchReservationViewList("N");
@@ -404,11 +424,12 @@ window.addEventListener("DOMContentLoaded", () => {
 </script>    
 </head>
 <body>
+  <div th:replace="~{job/admin/common/jobAdminTopNavi::jobAdminTopNavi}"></div>
     <!-- 이거는 학생 액터쪽 기본 코드 -->
     <div class="container-fluid d-flex flex-column min-vh-100" style="padding:0;">
 
         <!-- Topbar -->
-        <div th:replace="~{job/admin/common/jobAdminTopNavi::jobAdminTopNavi}"></div>
+        
 
         <!-- Body -->
         <div class="row mx-auto" style="width: 1440px;">
@@ -506,23 +527,10 @@ window.addEventListener("DOMContentLoaded", () => {
     </div>
 
 
-<!-- 모달 (부트스트랩) -->
-<div class="modal fade" id="cancelModal" tabindex="-1">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-body">
-        정말 예약을 취소하시겠습니까?
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">닫기</button>
-        <button type="button" class="btn btn-danger" id="confirmCancelBtn">취소 확정</button>
-      </div>
-    </div>
-  </div>
-</div>
+
 <!-- 예약 상세 모달 -->
 <div class="modal fade" id="reserveDetailModal" tabindex="-1">
-  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable  modal-dialog-centered">
     <div class="modal-content no-radius">
       <div class="modal-header">
         <h5 class="modal-title">예약자 상세 정보</h5>
@@ -585,8 +593,27 @@ window.addEventListener("DOMContentLoaded", () => {
     </div>
   </div>
 </div>
+
+<!-- 모달 (부트스트랩) -->
+<div class="modal fade" id="cancelModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content no-radius">
+      <div class="modal-header">
+        <h5 class="modal-title">예약자 상세 정보</h5>
+        <button type="button" class="btn-close" onclick="hideCancelDoneModal()"></button>
+      </div>    
+      <div class="modal-body">
+        정말 예약을 취소하시겠습니까?
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">닫기</button>
+        <button type="button" class="btn btn-danger" id="confirmCancelBtn">취소 확정</button>
+      </div>
+    </div>
+  </div>
+</div>
 <!-- 예약 취소 처리 상세 모달 -->
-<div class="modal fade" id="cancelDetailModal" tabindex="-1">
+<!-- <div class="modal fade" id="cancelModal" tabindex="-1">
   <div class="modal-dialog modal-lg modal-dialog-scrollable">
     <div class="modal-content no-radius">
       <div class="modal-header">
@@ -594,9 +621,9 @@ window.addEventListener("DOMContentLoaded", () => {
         <button type="button" class="btn-close" onclick="cancelModal()"></button>
       </div>
       <div class="modal-body" style="background-color: #f5f5f5;">
-        <div class="container">
+        <div class="container"> -->
           <!-- 여기에 취소 관련 정보 채워 넣기 -->
-          <div class="row mb-2">
+          <!-- <div class="row mb-2">
             <div class="col-3 fw-bold">이름</div>
             <div class="col-9 readonly-cell" id="cancelModalStudentName">-</div>
           </div>
@@ -607,13 +634,13 @@ window.addEventListener("DOMContentLoaded", () => {
           <div class="row mb-2">
             <div class="col-3 fw-bold">취소일</div>
             <div class="col-9 readonly-cell" id="cancelModalDate">-</div>
-          </div>
+          </div> -->
           <!-- 필요 시 더 추가 -->
-        </div>
+        <!-- </div>
       </div>
     </div>
   </div>
-</div>
+</div> -->
 
 <!-- 취소 완료 상세 모달 -->
 <div class="modal fade" id="cancelDoneDetailModal" tabindex="-1">

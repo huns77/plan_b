@@ -11,5 +11,6 @@ public class BarrierfreeFeedbackDto {
     private int categoryId;
     private String title;
     private String content;
+    private int isSecret;
     private LocalDateTime createdAt;
 }

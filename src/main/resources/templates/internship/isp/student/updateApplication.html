@@ -1,7 +1,9 @@
 <!DOCTYPE html>
-<html lang="kr" xmlns:th="http://www.thymeleaf.org">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
+    <!-- 글자 -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
@@ -12,6 +14,7 @@
     <style>
         html, body {
             height: 100%;
+            font-family: 'Noto Sans KR', sans-serif;
         }
 
         .container-fluid {
@@ -33,7 +36,7 @@
 
         /* 해당 페이지 들어가면 글자 강조 */
         .active-menu {
-            color: #0d6efd !important;
+            color: #3495ac !important;
             font-weight: bold;
         }
 
@@ -105,6 +108,12 @@
             opacity: 1 !important;
             color: #d4d4d4;
         }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
 
     </style>
 
@@ -220,6 +229,44 @@
         return false;
     }
 
+    // 스피너
+    document.addEventListener("DOMContentLoaded", function () {
+        const spinner = document.getElementById("page-loading-spinner");
+
+        if (!spinner) return;
+
+        // 링크 클릭 시
+        document.querySelectorAll("a[href]").forEach(function (link) {
+            if (link.target === "_blank") return;
+
+            link.addEventListener("click", function (e) {
+                const href = link.getAttribute("href");
+
+                if (
+                    !href ||
+                    href.startsWith("#") ||
+                    href.startsWith("javascript:") ||
+                    e.ctrlKey || e.metaKey || e.button !== 0
+                ) return;
+
+                spinner.classList.remove("d-none");
+            });
+        });
+
+        // 폼 제출 시
+        document.querySelectorAll("form").forEach(function (form) {
+            form.addEventListener("submit", function () {
+                spinner.classList.remove("d-none");
+            });
+        });
+    });
+
+    window.addEventListener("pageshow", function (event) {
+        // 페이지가 bfcache에서 복원될 경우에도 스피너 숨김
+        const spinner = document.getElementById("page-loading-spinner");
+        if (spinner) spinner.classList.add("d-none");
+    });
+
 </script>
 
 
@@ -251,11 +298,11 @@
                         <!-- 본문 내용 -->
                         <!-- 제목 -->
                         <div class="row">
-                            <div class="col mb-4">
-                                <span style="font-size: xx-large; font-weight: bold;">신청서 수정</span>
+                            <div class="col my-4">
+                                <span style="font-size: xx-large; font-weight: bold; color: #002c87;">신청서 수정</span>
                                 <!-- <hr> -->
                             </div>
-                            <div class="col-auto ms-auto d-flex" style="font-size: xx-large; font-weight: bold; cursor: pointer;">
+                            <div class="col-auto ms-auto d-flex my-4" style="font-size: xx-large; font-weight: bold; cursor: pointer;">
                                 <a href="/internship/isp/student/applicationManagement"><i class="bi bi-x-lg"></i></a>
                             </div>
                         </div>
@@ -272,7 +319,7 @@
                                 <!-- 신청서 내용(form 시작) -->
                                 <form action="/internship/isp/student/updateStudentApplicationProcess" method="post" onsubmit="return validateForm()">
                                     <div class="row">
-                                        <div class="col" th:each="info : ${studentApplicationData}">
+                                        <div class="col m-3" th:each="info : ${studentApplicationData}">
                                             <div class="row">
                                                 <div class="col mt-3">
                                                     <h4>신청서 제목</h4>
@@ -291,7 +338,7 @@
                                             </div>
 
                                             <div class="row">
-                                                <div class="col mb-5">
+                                                <div class="col mb-5 mx-3">
                                                     <div class="row">
                                                         <div class="col-auto p-2" style="border: #cfcfcf 1px solid;">
                                                             <img th:src="|/uploadFiles/std/${studentDto.studentNo}/${studentDto.idPhotoLoc}|" class="img-fluid" style="object-fit: contain; height: 15rem;">
@@ -602,5 +649,42 @@
         integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
         crossorigin="anonymous"></script>
 
+<!-- 스피너 -->
+<div id="page-loading-spinner" class="d-none"
+     style="
+        position: fixed;
+        top: 0; left: 0;
+        width: 100vw;
+        height: 100vh;
+        background-color: rgba(0, 0, 0, 0.4);
+        z-index: 2000;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+     ">
+    <div style="
+        background: white;
+        padding: 2rem 2.5rem;
+        border-radius: 1.25rem;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+        min-width: 220px;
+        text-align: center;
+     ">
+        <!-- ✨ fancy spinner -->
+        <div style="
+            margin: 0 auto 1rem;
+            width: 48px;
+            height: 48px;
+            border: 6px solid #e0e0e0;
+            border-top: 6px solid #0d6efd;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        "></div>
+
+        <div style="font-weight: 500; font-size: 1rem; color: #333;">
+            로딩 중입니다...
+        </div>
+    </div>
+</div>
 </body>
 </html>

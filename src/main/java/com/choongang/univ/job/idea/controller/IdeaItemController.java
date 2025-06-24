@@ -20,6 +20,7 @@ import com.choongang.univ.job.idea.dto.IdeaCommentDto;
 import com.choongang.univ.job.idea.dto.IdeaDto;
 import com.choongang.univ.job.idea.dto.IdeaParticipationDto;
 import com.choongang.univ.job.idea.dto.LikeDto;
+import com.choongang.univ.job.idea.service.AdminNoticeServiceImpl;
 import com.choongang.univ.job.idea.service.CategoryServiceImpl;
 import com.choongang.univ.job.idea.service.IdeaServiceImpl;
 import com.choongang.univ.portal.dto.StudentDto;
@@ -37,6 +38,32 @@ public class IdeaItemController {
     private IdeaServiceImpl ideaService;
     @Autowired 
     private CategoryServiceImpl categoryService;
+    @Autowired
+    private AdminNoticeServiceImpl adminNoticeService;
+
+
+    @RequestMapping("ideamainPage2")
+    public String ideaMainPage2(Model model) {
+        //진행중 아이디어 출력하기
+        List<IdeaDto> activeIdeaDtos = ideaService.selectActiveIdeas();
+        model.addAttribute("activeIdeaList", activeIdeaDtos);
+        // 인기 출력하기
+        List<IdeaDto> popularIdeaList = ideaService.selectPopularIdeas();
+        model.addAttribute("popularIdeaList", popularIdeaList);
+        // 예정 출력하기
+        List<IdeaDto> upcommingIdeas = ideaService.selectUpcomingIdeas();
+        model.addAttribute("upcommingIdeas", upcommingIdeas);
+        // 공지사항 리스트
+        List<AdminNoticeDto> noticeList = adminNoticeService.selectNoticeList();
+        model.addAttribute("noticeList", noticeList);
+        // 📌 카테고리 리스트 불러오기
+        List<CategoryItemDto> categoryList = categoryService.categoryItems();
+        model.addAttribute("categoryList", categoryList);
+
+        
+        return "job/idea/ideamainPage2";
+    }
+
     
     @RequestMapping("ideaMainPage")
     public String ideaMainPage(Model model) {
@@ -50,6 +77,11 @@ public class IdeaItemController {
         List<IdeaDto> upcommingIdeas = ideaService.selectUpcomingIdeas();
         model.addAttribute("upcommingIdeas", upcommingIdeas);
 
+        model.addAttribute("currentMenu", "ideaMainPage");
+        // 📌 카테고리 리스트 불러오기
+        List<CategoryItemDto> categoryList = categoryService.categoryItems();
+        model.addAttribute("categoryList", categoryList);
+        
 
 
         return "job/idea/ideaMainPage";
@@ -65,7 +97,7 @@ public class IdeaItemController {
             return "redirect:/"; // 로그인 페이지
         }
         // 3. 카테고리 목록 조회해~서 model에 담기
-        List<CategoryItemDto> categoryItemDtoList = categoryService.categoryItemDtosList();
+        List<CategoryItemDto> categoryItemDtoList = categoryService.categoryItems();
         model.addAttribute("categoryItemDtoList", categoryItemDtoList);
         // 4. 아이디어 등록 페이지로 이동
         return "job/idea/ideaInsertPage";

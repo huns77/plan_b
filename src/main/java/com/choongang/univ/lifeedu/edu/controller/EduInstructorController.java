@@ -25,7 +25,9 @@ import com.choongang.univ.lifeedu.edu.service.LeEduInstructorServiceImpl;
 import com.choongang.univ.portal.dto.ExRelationDto;
 
 import jakarta.servlet.http.HttpSession;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 @Controller
 @RequestMapping("exRelation/lifeEduStudent/instructor")
 public class EduInstructorController {
@@ -62,6 +64,10 @@ public class EduInstructorController {
             return "redirect:/portal/exRelationLoginPage";
         }
         LeLecturerDto leLecturerDto = leEduInstructorServiceImpl.getLecturerByExRelationId(exRelationDto.getId());
+        if (leLecturerDto == null) {
+            log.warn("세션에 로그인된 강사 정보가 없습니다.");
+            return "redirect:/portal/exRelationLoginPage";
+        }
         model.addAttribute("lecturerId", leLecturerDto.getId());
         return "lifeedu/edu/instructor/myLecturePage";
     }
@@ -169,5 +175,11 @@ public class EduInstructorController {
         LeLecturerDto leLecturerDto = leEduInstructorServiceImpl.getLecturerByExRelationId(exRelationDto.getId());
         model.addAttribute("lecturerId", leLecturerDto.getId());
         return "lifeedu/edu/instructor/oldLecturePage";
+    }
+
+    @GetMapping("/logout")
+    public String logout(HttpSession session) {
+        session.invalidate();
+        return "redirect:/portal/exRelationLoginPage";
     }
 }

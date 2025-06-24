@@ -18,6 +18,7 @@ import com.choongang.univ.residence.main.dto.ResidenceRoomDto;
 import com.choongang.univ.residence.main.dto.ResidenceStudentDto;
 import com.choongang.univ.residence.rental.dto.rentalApplyDTO;
 import com.choongang.univ.residence.rental.dto.residenceDamagedItemDTO;
+import com.choongang.univ.residence.rental.dto.residenceLostItemDTO;
 import com.choongang.univ.residence.rental.dto.residenceRentalItemCategoryDTO;
 import com.choongang.univ.residence.rental.dto.residenceRentalItemDTO;
 import com.choongang.univ.residence.rental.dto.residenceRentalItemDetailedCategoryDTO;
@@ -88,8 +89,16 @@ public class residenceRentalService {
     public List<residenceRentalItemDTO> getRentalItemDtoListWhereWaitForApprove(){
         return residenceRentalMapper.findRentalItemDtoListWhereWaitForApprove();
     }
-    public residenceRentalItemDTO getItemDtoWhereWaitForApproveByItemId(int id){
+    public List<residenceRentalItemDTO> getItemDtoWhereWaitForApproveByItemId(int id){
         return residenceRentalMapper.findItemDtoWhereWaitForApproveByItemId(id);
+    }
+
+    //분실물 dto itemId로 최근꺼 하나 가져오기
+    public int getRecentApplyIdByItemId(int id){
+        return residenceRentalMapper.findRecentApplyIdByItemId(id);
+    }
+    public residenceDamagedItemDTO getDamagedItemDtoByApplyId(int applyId){
+        return residenceRentalMapper.findDamagedItemDtoByApplyId(applyId);
     }
 
     // 요청 리스트
@@ -370,7 +379,28 @@ public class residenceRentalService {
         return newResult;
     }
 
+    // 수리 내역
+    public residenceDamagedItemDTO getLastRepairAtByApplyId(int id){
+        return residenceRentalMapper.findLastRepairAtByApplyId(id);
+    }
+    // 분실 내역
+    public residenceLostItemDTO getLastLostAtByRentalId(int id){
+        return residenceRentalMapper.findLastLostAtByRentalId(id);
+    }
+
+    // 카테고리 중복 확인
+    public boolean existSameMiddleCate(String name){
+        return residenceRentalMapper.countExistSameMiddleCategory(name)>0;
+    }
+
     public void deleteItem(int id){
+        int itemCount = residenceRentalMapper.findItemCountByItemId(id);
+        if(itemCount>1){
+            Integer imageExist = residenceRentalMapper.findItemImageExistByItemId(id);
+            if(imageExist != null){
+                residenceRentalMapper.updateImagesItemIdWhenDeleteItem(id);
+            }
+        }
         residenceRentalMapper.deleteItemByItemId(id);
     }
 
@@ -449,7 +479,15 @@ public class residenceRentalService {
     }
 
     public List<String> getImgsByitemId(int itemId){
-        return residenceRentalMapper.findImgsByitemId(itemId);
+        int sameItemId = residenceRentalMapper.findSameNameIdByItemId(itemId);
+        List<String> imgList = residenceRentalMapper.findImgLinkListByItemId(sameItemId);
+        return imgList;
+    }
+
+    // 대표 이미지 찾기
+    public String findImageOne(int itemId){
+        int sameId = residenceRentalMapper.findSameNameIdByItemId(itemId);
+        return residenceRentalMapper.findImgLinkByItemIdOne(sameId);
     }
 
     // 대여물품 즐찾 여부
@@ -584,7 +622,10 @@ public class residenceRentalService {
             int itemId = (int) rentalItem.get("item_id");
             int applyId = (int) rentalItem.get("apply_id");
             String status = (String) rentalItem.get("status");
-            String imgLink = (String) rentalItem.get("img_link");
+
+            int sameItemId = residenceRentalMapper.findSameItemIdByItemName(itemName);
+            String imgLink = residenceRentalMapper.findImgLinkByItemIdOne(sameItemId);
+            System.out.println(imgLink);
             
             // ✅ Timestamp -> LocalDateTime으로 변환
             Timestamp ts = (Timestamp) rentalItem.get("applied_at");

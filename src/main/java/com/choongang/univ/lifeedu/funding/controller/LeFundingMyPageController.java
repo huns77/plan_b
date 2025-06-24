@@ -24,26 +24,26 @@ public class LeFundingMyPageController {
 
     @RequestMapping("myPageMain")
     public String myPageMain(HttpSession session, Model model ){
-        ExRelationDto exRelationDto = (ExRelationDto) session.getAttribute("exRelationLoginInfo");
-        if (exRelationDto == null) {
-            return "portal/auth/login/exRelationLoginPage";
+        LeStudentDto sessionLeStudentDto = (LeStudentDto)session.getAttribute("leStudentLoginInfo");
+        if (sessionLeStudentDto == null) {
+            return "redirect:/portal/exRelationLoginPage?redirectUrl=/exRelation/lifeEduStudent/myPageMain";
         } 
         
-        int relationId = exRelationDto.getId();
+        int relationId = sessionLeStudentDto.getId();
 
         LeStudentDto studentInfo = leFundingMyPageService.getStudentByRelationId(relationId);
 
         List<Map<String, Object>> myProposalList = leFundingMyPageService.getFundingListByRelationId(relationId);
         List<Map<String, Object>> myParticipatedList = leFundingMyPageService.getParticipatedFundingList(relationId);
-        List<Map<String, Object>> myComments = leFundingMyPageService.getMyFundingComments(relationId);
-        List<Map<String, Object>> myQna = leFundingMyPageService.getMyFundingQna(relationId);
+        // List<Map<String, Object>> myComments = leFundingMyPageService.getMyFundingComments(relationId);
+        // List<Map<String, Object>> myQna = leFundingMyPageService.getMyFundingQna(relationId);
     
         model.addAttribute("sessionLeStudentDto", studentInfo);  // ✔ sidebar에서 사용하는 변수로 등록
         model.addAttribute("studentInfo", studentInfo);
         model.addAttribute("myProposalList", myProposalList);
         model.addAttribute("myParticipatedList", myParticipatedList);
-        model.addAttribute("myComments", myComments);
-        model.addAttribute("myQna", myQna);
+        // model.addAttribute("myComments", myComments);
+        // model.addAttribute("myQna", myQna);
 
         return "lifeedu/funding/myPage/myPageMain";
         

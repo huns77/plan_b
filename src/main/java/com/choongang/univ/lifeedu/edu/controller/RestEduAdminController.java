@@ -2,7 +2,9 @@ package com.choongang.univ.lifeedu.edu.controller;
 
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.choongang.univ.lifeedu.edu.dto.LeLectureDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLectureEvaluationQuestionDto;
@@ -12,13 +14,23 @@ import com.choongang.univ.lifeedu.edu.dto.LeLecturerDto;
 import com.choongang.univ.lifeedu.edu.dto.LeStudentDto;
 import com.choongang.univ.lifeedu.edu.service.LeEduAdminServiceImpl;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.Resource;
+import org.springframework.core.io.UrlResource;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -54,14 +66,38 @@ public class RestEduAdminController {
     }
     
     @PostMapping("registerLecturerProcess")
-    public void registerLecturerProcess(@RequestBody LeLecturerDto leLecturerDto) {
-        leEduAdminServiceImpl.registerLecturer(leLecturerDto);
-        return;
+    public ResponseEntity<String> registerLecturerProcess(@RequestBody LeLecturerDto leLecturerDto) {
+        String lecturerAccountName = leEduAdminServiceImpl.registerLecturer(leLecturerDto);
+        return ResponseEntity.ok(lecturerAccountName);
     }
     
-    @PostMapping("registerLectureProcess")
-    public ResponseEntity<LeLectureDto> registerLectureProcess(@RequestBody LeLectureDto leLectureDto) {
-        LeLectureDto savedLecture = leEduAdminServiceImpl.registerLecture(leLectureDto);
+    @PostMapping(
+    value = "registerLectureProcess",
+    consumes = MediaType.MULTIPART_FORM_DATA_VALUE
+    )
+    public ResponseEntity<LeLectureDto> registerLectureProcess(
+        @ModelAttribute LeLectureDto dto,
+        @RequestPart(value = "syllabusFile", required = false) MultipartFile syllabusFile
+    ) throws IOException {
+        if (syllabusFile != null && !syllabusFile.isEmpty()) {
+
+            String uploadDir = "C:/Users/user/lifeedu/uploads/syllabus/";
+            String filename = UUID.randomUUID() + "_" + syllabusFile.getOriginalFilename();
+            Path uploadPath = Paths.get(uploadDir);
+
+            // 경로 없으면 생성
+            if (!Files.exists(uploadPath)) {
+                Files.createDirectories(uploadPath);
+            }
+
+            Path filePath = uploadPath.resolve(filename);
+            syllabusFile.transferTo(filePath.toFile());
+
+            // 저장된 파일 경로를 DTO에 세팅
+            dto.setSyllabusAddress(filePath.toString());
+        }
+
+        LeLectureDto savedLecture = leEduAdminServiceImpl.registerLecture(dto);
         return ResponseEntity.ok(savedLecture);
     }
 
@@ -159,9 +195,29 @@ public class RestEduAdminController {
         return leEduAdminServiceImpl.getLectureById(id);
     }
 
-    @PutMapping("updateLecture")
-    public void updateLecture(@RequestBody LeLectureDto leLectureDto) {
+    @PostMapping(
+        value = "updateLecture",
+        consumes = MediaType.MULTIPART_FORM_DATA_VALUE
+    )
+    public ResponseEntity<Void> updateLecture(
+        @ModelAttribute LeLectureDto leLectureDto,
+        @RequestPart(value = "syllabusFile", required = false) MultipartFile syllabusFile
+    ) throws IOException {
+        if (syllabusFile != null && !syllabusFile.isEmpty()) {
+            String uploadDir = "C:/Users/user/lifeedu/uploads/syllabus/";
+            String filename = UUID.randomUUID() + "_" + syllabusFile.getOriginalFilename();
+            Path uploadPath = Paths.get(uploadDir);
+            if (!Files.exists(uploadPath)) {
+                Files.createDirectories(uploadPath);
+            }
+            Path filePath = uploadPath.resolve(filename);
+            syllabusFile.transferTo(filePath.toFile());
+
+            leLectureDto.setSyllabusAddress(filePath.toString());
+        }
+
         leEduAdminServiceImpl.updateLecture(leLectureDto);
+        return ResponseEntity.ok().build();
     }
 
     @DeleteMapping("deleteLecture")
@@ -222,5 +278,24 @@ public class RestEduAdminController {
     @PutMapping("updateRefund")
     public void updateRefund(int refundId) {
         leEduAdminServiceImpl.updateRefund(refundId);
+    }
+
+    @GetMapping("viewFile")
+    public ResponseEntity<Resource> viewFile(@RequestParam String path) throws IOException {
+        Path filePath = Paths.get(path);
+        if (!Files.exists(filePath)) {
+            return ResponseEntity.notFound().build();
+        }
+
+        Resource resource = new UrlResource(filePath.toUri());
+        String contentType = Files.probeContentType(filePath);
+        if (contentType == null) {
+            contentType = "application/octet-stream";
+        }
+
+        return ResponseEntity.ok()
+            .contentType(MediaType.parseMediaType(contentType))
+            .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + filePath.getFileName().toString() + "\"")
+            .body(resource);
     }
 }

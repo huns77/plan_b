@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="kr" xmlns:th="http://www.thymeleaf.org">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
 
 <head>
     <meta charset="UTF-8">
@@ -43,6 +43,17 @@
             font-weight: bold;
         }
 
+
+        .custom-alert {
+            background-color: #f3f6fb;
+            border-left: 5px solid rgb(24, 40, 78);
+            padding: 16px 20px;
+            border-radius: 8px;
+            color: #1a1f36;
+            margin-bottom: 24px;
+        }
+
+
         .side-menu {
             width: 100%;
             padding-left: 10px;
@@ -80,15 +91,18 @@
         function showSingleForm() {
             document.getElementById("singleForm").style.display = "block";
             document.getElementById("repeatForm").style.display = "none";
+            document.getElementById("singleBtn").classList.add("active");
+            document.getElementById("repeatBtn").classList.remove("active");
         }
 
         function showRepeatForm() {
             document.getElementById("singleForm").style.display = "none";
             document.getElementById("repeatForm").style.display = "block";
+            document.getElementById("singleBtn").classList.remove("active");
+            document.getElementById("repeatBtn").classList.add("active");
         }
 
         window.addEventListener('DOMContentLoaded', function () {
-            // 날짜 범위 설정
             const dateInput = document.getElementById('dateInput');
             const startDateInput = document.getElementById('startDateInput');
             const endDateInput = document.getElementById('endDateInput');
@@ -118,10 +132,11 @@
                 endDateInput.setAttribute('max', maxDate);
             }
 
-            // 처음 로드 시 단일 폼만 표시
+            // 초기 상태
             showSingleForm();
         });
     </script>
+
 </head>
 
 <body>
@@ -130,7 +145,7 @@
         <div th:replace="~{barrierfree/common/new_admin_top::topNavi}"></div>
 
         <!-- Body -->
-        <div class="row gx-0">
+        <div class="row gx-0" style="background-color: rgb(238, 241, 249);">
             <!-- Sidebar -->
             <div class="col-2">
                 <div th:replace="~{barrierfree/common/new_admin_side::sideNavi}"></div>
@@ -139,15 +154,24 @@
             <!-- Main content -->
             <div class="col-10 p-4">
                 <h3 class="mb-3 fw-bold">상담사 일정 등록</h3>
-
-                <div class="btn-toggle-group">
-                    <button class="btn btn-outline-warning" onclick="showSingleForm()">단일 일정 등록</button>
-                    <button class="btn btn-outline-secondary" onclick="showRepeatForm()">반복 일정 등록</button>
+                <!-- alert 메시지 영역 -->
+                <div th:if="${error}" class="alert alert-danger" role="alert" style="margin-bottom: 20px;">
+                    <i class="bi bi-exclamation-triangle-fill"></i> <span th:text="${error}"></span>
                 </div>
 
-                <div class="card-body mb-4">
-                    📣 상담 일정은 한달 전에 미리 등록해야 하며 매달 21일까지 등록해 주세요.<br>
-                    예: 6월 상담 일정은 5월 1일 ~ 5월 21일 사이에 등록
+                <div th:if="${success}" class="alert alert-success" role="alert" style="margin-bottom: 20px;">
+                    <i class="bi bi-check-circle-fill"></i> <span th:text="${success}"></span>
+                </div>
+                <div class="custom-alert">
+                    <strong>안내:</strong> 상담 일정은 <strong>다음 달의 일정을 이번 달 21일까지</strong> 등록해야 합니다.<br>
+                    예: <code>6월 일정 등록 ➝ 5월 1일 ~ 21일 사이</code>
+                </div>
+
+                <div class="btn-toggle-group mb-3">
+                    <button id="singleBtn" class="btn btn-outline-warning active" onclick="showSingleForm()">단일 일정
+                        등록</button>
+                    <button id="repeatBtn" class="btn btn-outline-secondary" onclick="showRepeatForm()">반복 일정
+                        등록</button>
                 </div>
 
                 <!-- 단일 일정 등록 폼 -->
@@ -161,7 +185,7 @@
                         </select>
                     </div>
                     <div class="mb-3">
-                        <label for="dateInput" class="form-label">날짜</label>
+                        <label for="dateInput" class="form-label">상담 날짜</label>
                         <input type="date" id="dateInput" class="form-control" name="date" required>
                     </div>
                     <div class="mb-3">
@@ -238,19 +262,35 @@
                         </select>
                     </div>
                     <div class="mb-3">
-                        <label class="form-label d-block">반복 요일</label>
-                        <div class="form-check form-check-inline"><input class="form-check-input" type="checkbox" name="mon" value="true" id="mon"><label class="form-check-label" for="mon">월</label></div>
-                        <div class="form-check form-check-inline"><input class="form-check-input" type="checkbox" name="tue" value="true" id="tue"><label class="form-check-label" for="tue">화</label></div>
-                        <div class="form-check form-check-inline"><input class="form-check-input" type="checkbox" name="wed" value="true" id="wed"><label class="form-check-label" for="wed">수</label></div>
-                        <div class="form-check form-check-inline"><input class="form-check-input" type="checkbox" name="thu" value="true" id="thu"><label class="form-check-label" for="thu">목</label></div>
-                        <div class="form-check form-check-inline"><input class="form-check-input" type="checkbox" name="fri" value="true" id="fri"><label class="form-check-label" for="fri">금</label></div>
+                        <label class="form-label">반복 요일 선택</label><br>
+                        <div class="form-check form-check-inline"><input class="form-check-input" type="checkbox"
+                                name="mon" value="true" id="mon"><label class="form-check-label" for="mon">월</label>
+                        </div>
+                        <div class="form-check form-check-inline"><input class="form-check-input" type="checkbox"
+                                name="tue" value="true" id="tue"><label class="form-check-label" for="tue">화</label>
+                        </div>
+                        <div class="form-check form-check-inline"><input class="form-check-input" type="checkbox"
+                                name="wed" value="true" id="wed"><label class="form-check-label" for="wed">수</label>
+                        </div>
+                        <div class="form-check form-check-inline"><input class="form-check-input" type="checkbox"
+                                name="thu" value="true" id="thu"><label class="form-check-label" for="thu">목</label>
+                        </div>
+                        <div class="form-check form-check-inline"><input class="form-check-input" type="checkbox"
+                                name="fri" value="true" id="fri"><label class="form-check-label" for="fri">금</label>
+                        </div>
                     </div>
                     <button type="submit" class="btn btn-secondary w-100">반복 일정 등록</button>
                 </form>
-
             </div>
+
         </div>
     </div>
+    <script th:inline="javascript">
+        var alertMessage = /*[[${alertMessage}]]*/ null;
+        if (alertMessage != null && alertMessage !== '') {
+            alert(alertMessage);
+        }
+    </script>
 </body>
 
 </html>

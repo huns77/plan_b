@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="kr" xmlns:th="http://www.thymeleaf.org">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <title>관리자 페이지</title>
@@ -77,7 +77,13 @@
                 cancelApplicationList.forEach(item => {
                     const tr = templateRow.cloneNode(true);
 
-                    tr.querySelector(".inputCheckbox").value = item.id;
+                    const checkbox = tr.querySelector(".inputCheckbox");
+                    if (item.status === "승인") {
+                        checkbox.disabled = true;
+                    } else {
+                        checkbox.value = item.id;
+                    }
+
                     tr.querySelector(".tdId").textContent = item.id;
                     tr.querySelector(".tdStatus").textContent = item.status;
                     switch (item.status) {
@@ -196,7 +202,7 @@
 
         function updateCheckAllCheckboxState() {
             const checkAll = document.getElementById("inputCheckboxCheckAll");
-            const checkboxes = document.querySelectorAll("#tableApplicationCancel .inputCheckbox");
+            const checkboxes = document.querySelectorAll("#tableApplicationCancel .inputCheckbox:not(:disabled)");
 
             if (checkboxes.length === 0) {
                 checkAll.checked = false;
@@ -208,7 +214,7 @@
             const anyChecked = [...checkboxes].some(cb => cb.checked);
 
             checkAll.checked = allChecked;
-            checkAll.indeterminate = !allChecked && anyChecked;
+            checkAll.indeterminate = anyChecked && !allChecked;
         }
 
         function processApplicationCancels(cancels) {
@@ -246,7 +252,7 @@
             });
 
             document.getElementById("buttonApplicationCancel").addEventListener("click", () => {
-                const cancelCheckboxes = document.querySelectorAll("#tableApplicationCancel .inputCheckbox:checked");
+                const cancelCheckboxes = document.querySelectorAll("#tableApplicationCancel .inputCheckbox:checked:not(:disabled)");
                 const cancels = [...cancelCheckboxes].map(checkbox => {
                     return {
                         id: checkbox.value,
@@ -259,11 +265,15 @@
                     return;
                 }
 
+                if (!confirm("선택된 입사 취소 항목을 승인 처리하시겠습니까?")) {
+                    return;
+                }
+
                 processApplicationCancels(cancels);
             });
 
             document.getElementById("inputCheckboxCheckAll").addEventListener("change", (e) => {
-                const checkboxes = document.querySelectorAll("#tableApplicationCancel .inputCheckbox");
+                const checkboxes = document.querySelectorAll("#tableApplicationCancel .inputCheckbox:not(:disabled)");
                 checkboxes.forEach(cb => cb.checked = e.target.checked);
                 updateCheckAllCheckboxState();
             });
@@ -309,7 +319,7 @@
                                     <div class="card-header fw-bold">검색 조건</div>
                                     <div class="card-body">
                                         <div class="row mb-2">
-                                            <div class="col-md-3">
+                                            <div class="col">
                                                 <label class="form-label fw-bold" for="selectYear">운영년도</label>
                                                 <select class="form-select" id="selectYear">
                                                     <option value="">전체</option>
@@ -317,7 +327,7 @@
                                                             th:text="${year}"></option>
                                                 </select>
                                             </div>
-                                            <div class="col-md-3">
+                                            <div class="col">
                                                 <label class="form-label fw-bold" for="selectTerm">운영구간</label>
                                                 <select class="form-select" id="selectTerm">
                                                     <option value="">전체</option>
@@ -327,7 +337,7 @@
                                                     <option>계절학기(겨울)</option>
                                                 </select>
                                             </div>
-                                            <div class="col-md-3">
+                                            <div class="col">
                                                 <label class="form-label fw-bold" for="selectSchedule">모집일정명</label>
                                                 <select class="form-select" id="selectSchedule">
                                                     <option value="">전체</option>
@@ -335,7 +345,7 @@
                                                             th:value="${schedule.id}"></option>
                                                 </select>
                                             </div>
-                                            <div class="col-md-3">
+                                            <div class="col">
                                                 <label class="form-label fw-bold" for="selectRoomType">희망인실</label>
                                                 <select class="form-select" id="selectRoomType">
                                                     <option value="">전체</option>
@@ -346,7 +356,7 @@
                                         </div>
 
                                         <div class="row">
-                                            <div class="col-md-2">
+                                            <div class="col-2">
                                                 <label class="form-label fw-bold" for="selectStatus">상태</label>
                                                 <select class="form-select" id="selectStatus">
                                                     <option value="">전체</option>
@@ -354,12 +364,12 @@
                                                     <option>승인</option>
                                                 </select>
                                             </div>
-                                            <div class="col-md-2">
+                                            <div class="col-2">
                                                 <label class="form-label fw-bold" for="inputStudentName">이름</label>
                                                 <input type="text" id="inputStudentName" class="form-control"
                                                        placeholder="이름 입력">
                                             </div>
-                                            <div class="col-md-2">
+                                            <div class="col-2">
                                                 <label class="form-label fw-bold" for="selectGender">성별</label>
                                                 <select class="form-select" id="selectGender">
                                                     <option value="">전체</option>
@@ -367,12 +377,12 @@
                                                     <option>F</option>
                                                 </select>
                                             </div>
-                                            <div class="col-md-3">
+                                            <div class="col-3">
                                                 <label class="form-label fw-bold" for="inputPhone">전화번호</label>
                                                 <input type="text" id="inputPhone" class="form-control"
                                                        placeholder="전화번호 입력">
                                             </div>
-                                            <div class="col-md-3">
+                                            <div class="col-3">
                                                 <label class="form-label fw-bold" for="inputBirth">생년월일</label>
                                                 <input type="text" id="inputBirth" class="form-control"
                                                        placeholder="YYYYMMDD"
@@ -389,7 +399,9 @@
                             <div class="col-12">
                                 <div class="card">
                                     <div class="card-header fw-bold d-flex justify-content-between align-items-center">
-                                        <span>입사취소 목록</span>
+                                        <span>입사취소 목록
+                                            <span class="small custom-text-emphasis">*입사취소된 항목은 수정이 불가능합니다.</span>
+                                        </span>
                                         <div class="d-flex gap-2">
                                             <button id="buttonApplicationCancel" class="btn btn-outline-primary btn-sm">
                                                 <i class="bi bi-check-circle me-2"></i>입사취소 처리
@@ -407,15 +419,15 @@
                                                     </th>
                                                     <th scope="col" style="width: 7rem">입사취소번호</th>
                                                     <th scope="col" style="width: 5rem">상태</th>
-                                                    <th scope="col">운영년도</th>
-                                                    <th scope="col">운영구간</th>
-                                                    <th scope="col">모집일정명</th>
+                                                    <th scope="col" style="width: 5rem">운영년도</th>
+                                                    <th scope="col" style="width: 5rem">운영구간</th>
+                                                    <th scope="col" style="width: 7rem">모집일정명</th>
                                                     <th scope="col">이름</th>
                                                     <th scope="col">성별</th>
                                                     <th scope="col">희망인실</th>
                                                     <th scope="col" style="width: 9rem">전화번호</th>
                                                     <th scope="col" style="width: 7.5rem">생년월일</th>
-                                                    <th scope="col" style="width: 7.5rem">입사취소신청일</th>
+                                                    <th scope="col" style="width: 8rem">입사취소신청일</th>
                                                 </tr>
                                                 </thead>
                                                 <tbody></tbody>

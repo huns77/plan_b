@@ -72,7 +72,7 @@ public class InternalBoardController {
     public String writeGroupArticleProcess(HttpSession session,@ModelAttribute GroupPrivateBoardDto params) {
         StudentDto sessionStudentDto = (StudentDto)session.getAttribute("studentLoginInfo");
          if(sessionStudentDto == null) {
-            return "redirect:/portal/studentLoginPage";
+            return "redirect:/portal/studentLoginPage?redirectUrl=/internship/isp/student/internshipApplication";
         }       
         params.setStudentId(sessionStudentDto.getId());
         internalBoardServiceImpl.writeGroupArticle(params);

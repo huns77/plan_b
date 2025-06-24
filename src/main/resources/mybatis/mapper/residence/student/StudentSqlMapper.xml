@@ -80,16 +80,18 @@
 
     <!-- 납부 내역이 없어야 취소 가능 -->
     <select id="findAllCancelableApplicationsByStudentId">
-        select
-            ra.id,
-            ras.name as applicationScheduleName,
-            concat(rrt.capacity, '인실 (', rrt.gender, ')') as roomTypeName
+        select ra.id,
+               ras.name as applicationScheduleName,
+               concat(rrt.capacity, '인실 (', rrt.gender, ')') as roomTypeName
         from residence_application ra
              inner join residence_room_recruit rrr on rrr.id = ra.room_recruit_id
              inner join residence_application_schedule ras on rrr.application_schedule_id = ras.id
              inner join residence_room_type rrt on rrr.room_type_id = rrt.id
              inner join residence_payment_history rph on ra.id = rph.application_id
-        where student_id = #{studentId} and rph.paid = 'N';
+             left join residence_application_cancel rac on ra.id = rac.application_id
+        where student_id = #{studentId}
+          and rph.paid = 'N'
+          and rac.application_id IS NULL; -- 이미 취소 신청된 내역은 제외
     </select>
 
     <insert id="createApplicationCancel">
@@ -115,7 +117,7 @@
              inner join residence_building rb on rb.id = rr.building_id
              inner join residence_room_type rrt on rrt.id = rr.room_type_id
              inner join residence_payment_history rph on ra.id = rph.application_id
-        where s.id = #{studentId} and now() between ras.application_result_start_date and ras.application_result_end_date
+        where s.id = #{studentId}
         order by ra.id desc
         limit 1
     </select>

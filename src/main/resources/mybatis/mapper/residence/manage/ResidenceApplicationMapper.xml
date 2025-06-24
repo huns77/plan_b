@@ -23,8 +23,12 @@
     </select>
 
     <select id="findAllApplicationSchedule">
-        select *
-        from residence_application_schedule
+        select ras.*,
+               if(exists (select 1
+                          from residence_room_recruit rrr
+                          where rrr.application_schedule_id = ras.id), 'Y', 'N') as hasInfo
+        from residence_application_schedule ras
+        order by ras.year
         limit #{index}, #{limit}
     </select>
 
@@ -55,7 +59,10 @@
     <select id="findAllRoomRecruits">
         select rrr.*,
                ras.name as applicationScheduleName,
-               concat(rrt.capacity, '인실 (', rrt.gender, ')') as roomTypeName
+               concat(rrt.capacity, '인실 (', rrt.gender, ')') as roomTypeName,
+               if(exists (select 1
+                          from residence_application ra
+                          where ra.room_recruit_id = rrr.id), 'Y', 'N') as hasApplications
         from residence_room_recruit rrr
              inner join residence_application_schedule ras on rrr.application_schedule_id = ras.id
              inner join residence_room_type rrt on rrr.room_type_id = rrt.id
@@ -75,23 +82,24 @@
         inner join residence_room_recruit rrr on ra.room_recruit_id = rrr.id
         inner join residence_room_type rrt on rrr.room_type_id = rrt.id
         inner join residence_application_schedule ras on rrr.application_schedule_id = ras.id
-        <where>
-            <if test="scheduleYear != null">
-                and ras.year = #{scheduleYear}
-            </if>
-            <if test="scheduleTerm != null and scheduleTerm != ''">
-                and ras.term = #{scheduleTerm}
-            </if>
-            <if test="scheduleId != null">
-                and ras.id = #{scheduleId}
-            </if>
-            <if test="roomTypeId != null">
-                and rrr.room_type_id = #{roomTypeId}
-            </if>
-            <if test="applicationStatus != null and applicationStatus != ''">
-                and ra.application_status = #{applicationStatus}
-            </if>
-        </where>
+        left join residence_room_assignment rra on ra.id = rra.application_id
+        left join residence_application_cancel rac on ra.id = rac.application_id
+        where rac.application_id is null -- 취소 신청이 없는 경우만
+        <if test="scheduleYear != null">
+            and ras.year = #{scheduleYear}
+        </if>
+        <if test="scheduleTerm != null and scheduleTerm != ''">
+            and ras.term = #{scheduleTerm}
+        </if>
+        <if test="scheduleId != null">
+            and ras.id = #{scheduleId}
+        </if>
+        <if test="roomTypeId != null">
+            and rrr.room_type_id = #{roomTypeId}
+        </if>
+        <if test="applicationStatus != null and applicationStatus != ''">
+            and ra.application_status = #{applicationStatus}
+        </if>
     </select>
 
     <select id="findAllApplications">
@@ -107,28 +115,30 @@
         ra.gpa_score as gpaScore,
         ra.distance,
         ra.distance_score as distanceScore,
-        ra.created_at as createdAt
+        ra.created_at as createdAt,
+        if(rra.application_id is not null, 'Y', 'N') as isAssigned
         from residence_application ra
         inner join residence_room_recruit rrr on ra.room_recruit_id = rrr.id
         inner join residence_room_type rrt on rrr.room_type_id = rrt.id
         inner join residence_application_schedule ras on rrr.application_schedule_id = ras.id
-        <where>
-            <if test="scheduleYear != null">
-                and ras.year = #{scheduleYear}
-            </if>
-            <if test="scheduleTerm != null and scheduleTerm != ''">
-                and ras.term = #{scheduleTerm}
-            </if>
-            <if test="scheduleId != null">
-                and ras.id = #{scheduleId}
-            </if>
-            <if test="roomTypeId != null">
-                and rrr.room_type_id = #{roomTypeId}
-            </if>
-            <if test="applicationStatus != null and applicationStatus != ''">
-                and ra.application_status = #{applicationStatus}
-            </if>
-        </where>
+        left join residence_room_assignment rra on ra.id = rra.application_id
+        left join residence_application_cancel rac on ra.id = rac.application_id
+        where rac.application_id is null -- 취소 신청이 없는 경우만
+        <if test="scheduleYear != null">
+            and ras.year = #{scheduleYear}
+        </if>
+        <if test="scheduleTerm != null and scheduleTerm != ''">
+            and ras.term = #{scheduleTerm}
+        </if>
+        <if test="scheduleId != null">
+            and ras.id = #{scheduleId}
+        </if>
+        <if test="roomTypeId != null">
+            and rrr.room_type_id = #{roomTypeId}
+        </if>
+        <if test="applicationStatus != null and applicationStatus != ''">
+            and ra.application_status = #{applicationStatus}
+        </if>
         order by ra.id
         limit #{index}, #{limit}
     </select>
@@ -159,7 +169,7 @@
     <update id="updateApplication">
         update residence_application
         <set>
-            <if test="roomRecruitId != 0">
+            <if test="roomRecruitId != null">
                 room_recruit_id = #{roomRecruitId},
             </if>
             <if test="address != null">
@@ -174,16 +184,16 @@
             <if test="applicationPassed != null and applicationPassed != ''">
                 application_passed = #{applicationPassed},
             </if>
-            <if test="gpa != 0">
+            <if test="gpa != null">
                 gpa = #{gpa},
             </if>
-            <if test="gpaScore != 0">
+            <if test="gpaScore != null">
                 gpa_score = #{gpaScore},
             </if>
-            <if test="distance != 0">
+            <if test="distance != null">
                 distance = #{distance},
             </if>
-            <if test="distanceScore != 0">
+            <if test="distanceScore != null">
                 distance_score = #{distanceScore},
             </if>
         </set>

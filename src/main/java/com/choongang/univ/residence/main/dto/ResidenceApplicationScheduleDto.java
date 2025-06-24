@@ -22,4 +22,5 @@ public class ResidenceApplicationScheduleDto {
     private LocalDateTime assignmentResultStartDate;
     private LocalDateTime assignmentResultEndDate;
     private LocalDateTime createdAt;
+    private String hasInfo; // 조회용 (DB에는 없음)
 }

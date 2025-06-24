@@ -51,13 +51,14 @@
                 <!-- 검색 및 등록 버튼 -->
                 <div class="d-flex justify-content-between align-items-center mb-3">
                     <h3>강의 목록</h3>
-                    <div class="d-flex align-items-center mb-3">
-                        <input type="text" id="lectureSearchInput" class="form-control" style="width: 200px; height: 38px;" placeholder="강의명/강사명 검색" />
-                        <button class="btn btn-outline-dark ms-2" id="btnOpenLectureRegister" style="height: 38px;">
+                    <div class="d-flex align-items-center">
+                        <input type="text" id="lectureSearchInput" class="form-control me-2" style="width: 200px; height: 38px;" placeholder="강의명/강사명 검색">
+                        <button class="btn btn-outline-dark" id="btnOpenLectureRegister" style="height: 38px; margin-top: -2px;">
                             <i class="bi bi-plus-circle"></i> 강의 등록
                         </button>
                     </div>
                 </div>
+
 
                 <table class="table table-bordered" id="lectureTable">
                     <thead class="table-light">
@@ -88,7 +89,7 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
                 </div>
                 <div class="modal-body">
-                    <form id="lectureRegisterForm">
+                    <form id="lectureRegisterForm" enctype="multipart/form-data">
                         <input type="hidden" id="lectureId" name="id" />
 
                         <!-- 강의 정보 -->
@@ -142,6 +143,15 @@
                                 </div>
                             </div>
                         </div>
+                        <div class="mb-3 row">
+                            <label class="col-sm-2 col-form-label">강의계획서 (PDF)</label>
+                            <div class="col-sm-10">
+                                <input type="file" name="syllabusFile" class="form-control" accept="application/pdf"/>
+                                <div id="syllabusFileInfo" class="mt-2" style="display:none;">
+                                    <a href="#" target="_blank" id="syllabusDownloadLink">기존 파일 보기</a>
+                                </div>
+                            </div>
+                        </div>
 
                         <hr/>
                         <h6>분반 등록</h6>
@@ -171,6 +181,10 @@
                     <p><strong>제목:</strong> <span id="detailTitle"></span></p>
                     <p><strong>강사:</strong> <span id="detailLecturer"></span></p>
                     <p><strong>등록일:</strong> <span id="detailCreated"></span></p>
+                    <p><strong>강의계획서:</strong>
+                        <a id="syllabusLink" href="#" target="_blank" style="display: none;">강의계획서 보기</a>
+                        <span id="noSyllabusText" style="color: gray;">등록된 강의계획서가 없습니다.</span>
+                    </p>
 
                     <hr>
 
@@ -392,6 +406,20 @@
                     $('#detailLecturer').text(lecturerMap[lecture.lecturerId] || lecture.lecturerId);
                     $('#detailCreated').text(lecture.createdAt ? new Date(lecture.createdAt).toLocaleDateString() : '-');
 
+                    // 강의계획서 PDF 처리
+                    if (lecture.syllabusAddress) {
+                        const encodedPath = encodeURIComponent(lecture.syllabusAddress);
+                        const fileUrl = `/api/exRelation/lifeEduStudent/admin/viewFile?path=${encodedPath}`;
+
+                        $('#syllabusLink')
+                            .attr('href', fileUrl)
+                            .show();
+                        $('#noSyllabusText').hide();
+                    } else {
+                        $('#syllabusLink').hide();
+                        $('#noSyllabusText').show();
+                    }
+
                     const sectionBody = $('#detailSectionBody');
                     sectionBody.empty();
 
@@ -564,13 +592,19 @@
                                 <option value="SUN">일</option>
                             </select>
                         </div>
-                        <div class="col-md-3">
-                            <label class="form-label">시작 시간</label>
-                            <input type="time" name="sections[${sectionIndex}].times[${timeIndex}].startTime" class="form-control" required />
-                        </div>
-                        <div class="col-md-3">
-                            <label class="form-label">종료 시간</label>
-                            <input type="time" name="sections[${sectionIndex}].times[${timeIndex}].endTime" class="form-control" required />
+                        <div class="row time-group">
+                            <div class="col-md-3">
+                                <label class="form-label">시작 시간</label>
+                                <input type="time" 
+                                    name="sections[${sectionIndex}].times[${timeIndex}].startTime" 
+                                    class="form-control start-time" required />
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">종료 시간</label>
+                                <input type="time" 
+                                    name="sections[${sectionIndex}].times[${timeIndex}].endTime" 
+                                    class="form-control end-time" required />
+                            </div>
                         </div>
                         <div class="col-md-3">
                             <label class="form-label">강의실</label>
@@ -583,6 +617,7 @@
                         </div>
                     </div>`;
                 }
+                
 
                 // 분반 추가 버튼 클릭
                 $('#btnAddSection').on('click', function() {
@@ -652,35 +687,35 @@
 
                 $('#lectureRegisterForm').on('submit', function(e) {
                     e.preventDefault();
-                    const form = $(this);
+                    const form = $(this)[0];  // DOM element
+                    const formData = new FormData(form); // 폼의 모든 input을 FormData로
 
-                    const lectureData = {
-                        title: form.find('[name=title]').val() || form.find('#lectureTitle').val(),
-                        lecturerId: form.find('[name=lecturerId]').val() || form.find('#lecturerSelect').val(),
-                        tuitionFee: form.find('[name=tuitionFee]').val(),
-                        attendenceRatio: form.find('[name=attendenceRatio]').val(),
-                        assignmentRatio: form.find('[name=assignmentRatio]').val(),
-                        examRatio: form.find('[name=examRatio]').val()
-                    };
+                    // 출석, 과제, 시험 비율 체크
+                    const attendenceRatio = Number(formData.get('attendenceRatio'));
+                    const assignmentRatio = Number(formData.get('assignmentRatio'));
+                    const examRatio = Number(formData.get('examRatio'));
+                    const totalRatio = attendenceRatio + assignmentRatio + examRatio;
 
-                    const totalRatio = Number(lectureData.attendenceRatio) + Number(lectureData.assignmentRatio) + Number(lectureData.examRatio);
                     if (totalRatio !== 100) {
                         alert('출석, 과제, 시험 비율의 합은 100이어야 합니다.');
                         return;
                     }
 
-                    const method = isEditMode ? 'PUT' : 'POST';
+                    // 수정 모드인지 판단 후 URL 결정
                     const url = isEditMode 
                         ? '/api/exRelation/lifeEduStudent/admin/updateLecture' 
                         : '/api/exRelation/lifeEduStudent/admin/registerLectureProcess';
 
-                    if (isEditMode) lectureData.id = editingLectureId;
+                    if (isEditMode) {
+                        formData.append('id', editingLectureId); // 수정 모드일 때 id 추가
+                    }
 
                     $.ajax({
-                        url,
-                        method,
-                        contentType: 'application/json',
-                        data: JSON.stringify(lectureData),
+                        url: url,
+                        method: isEditMode ? 'POST' : 'POST',
+                        data: formData,
+                        processData: false,  // jQuery가 데이터 가공 안 하도록
+                        contentType: false,  // 헤더 자동 설정
                         success: function(savedLecture) {
                             const lectureId = isEditMode ? editingLectureId : savedLecture.id;
 
@@ -850,8 +885,18 @@
                             $('input[name="assignmentRatio"]').val(lecture.assignmentRatio);
                             $('input[name="examRatio"]').val(lecture.examRatio);
 
-                            // 분반 및 시간 정보 로딩 후 모달 열기
-                            loadSectionsAndTimes(lectureId);
+                            // ⬇️ 강의계획서 표시
+                            if (lecture.syllabusAddress) {
+                                const fileName = lecture.syllabusAddress.split(/[\\/]/).pop(); // 마지막 파일명 추출
+                                $('#syllabusDownloadLink')
+                                    .attr('href', '/api/exRelation/lifeEduStudent/admin/viewFile?path=' + encodeURIComponent(lecture.syllabusAddress))
+                                    .text(fileName);
+                                $('#syllabusFileInfo').show();
+                            } else {
+                                $('#syllabusFileInfo').hide();
+                            }
+
+                            loadSectionsAndTimes(lecture.id);
                         },
                         error: () => alert('강의 정보 불러오기 실패'),
                     });

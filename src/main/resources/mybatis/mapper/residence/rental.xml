@@ -87,6 +87,20 @@
         order by created_at desc
         limit 1
     </select>
+<!--수리 내역-->
+    <select id="findLastRepairAtByApplyId">
+        select * from residence_damaged_item
+        where apply_id = #{applyId}
+        order by created_at desc
+        limit 1
+    </select>
+<!--분실 내역-->
+    <select id="findLastLostAtByRentalId">
+        select * from residence_rental_lost_item
+        where rental_id = #{rentalId}
+        order by created_at desc
+        limit 1
+    </select>
 
 <!--마지막 반납-->
     <select id="findLastReturnAtByApplyId">
@@ -200,6 +214,19 @@
 <!--마이페이지 학생 정보-->
     <select id="findStudentInfoByStudentId">
         select * from student where id = #{id};
+    </select>
+
+<!--분실물 dto itemId로 최근꺼 하나 가져오기-->
+    <select id="findRecentApplyIdByItemId">
+        select rra.id from residence_rental_item rri
+        inner join residence_rental_apply rra on rri.id = rra.item_id
+        where rri.id = #{id}
+        order by rra.created_at desc
+        limit 1
+    </select>
+    <select id="findDamagedItemDtoByApplyId">
+        select * from residence_damaged_item
+        where apply_id = #{applyId}
     </select>
 
 <!--기숙사 학생 뒤에 붙일 것 *****  order by rs.created_at desc limit 1  ***** -->
@@ -441,6 +468,54 @@
         where id = #{id}
     </delete>
 
+<!--이름으로 이미지 불러오기-->
+    <select id="findImgLinkListByItemId"> <!--전체 이미지 리스트-->
+        select img_link from residence_rental_item_image rrii
+        where item_id = #{itemId}
+    </select>
+    <select id="findSameItemIdByItemName">
+        select id from residence_rental_item
+        where name = #{name}
+        limit 1
+    </select>
+    <select id="findImgLinkByItemIdOne"> <!--대표이미지만-->
+        select img_link from residence_rental_item_image rrii
+        where item_id = #{itemId}
+        limit 1
+    </select>
+    <select id="findSameNameIdByItemId">
+        SELECT id 
+        FROM residence_rental_item AS outer_item
+        WHERE outer_item.name = (
+            SELECT inner_item.name
+            FROM residence_rental_item AS inner_item
+            WHERE inner_item.id = #{id}
+        )
+        LIMIT 1;
+    </select>
+
+<!--물품 삭제시 id 넘기기-->
+    <select id="findItemCountByItemId">
+        select count(*) from residence_rental_item_image 
+        where item_id = #{itemId}
+    </select>
+    <update id="updateImagesItemIdWhenDeleteItem">
+        UPDATE residence_rental_item_image
+        SET item_id = #{itemId} + 1
+        WHERE item_id = #{itemId}
+    </update>
+    <select id="findItemImageExistByItemId">
+        select item_id from residence_rental_item_image
+        where item_id =#{itemId}
+        limit 1
+    </select>
+
+<!--중복 카테고리 확인-->
+    <select id="countExistSameMiddleCategory">
+        select count(*) from residence_rental_item_detailed_category
+        where name = #{name}
+    </select>
+
     <!--신청 취소-->
     <delete id="cancleRentalByApplyId">
         delete FROM residence_rental_apply
@@ -484,7 +559,8 @@
     </insert>
     <update id="updateDamagedInfo">
         update residence_damaged_item
-        set repair_price = #{repairPrice} and repair_memo = #{repairMemo}
+        set repair_price = #{repairPrice}, 
+            repair_memo = #{repairMemo}
         where apply_id = #{applyId}
     </update>
     <update id="updateStatusToFixingByApplyId">
@@ -493,4 +569,9 @@
         set rri.status = '수리 중'
         where rra.id = #{id}
     </update>
+
+<!--물품 회수-->
+    <insert id="createFindItem">
+        insert into residence_find_lost_item(lost_id) values(#{lostId})
+    </insert>
 </mapper>

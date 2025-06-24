@@ -1,84 +1,33 @@
 <!DOCTYPE html>
-<html lang="kr" xmlns:th="http://www.thymeleaf.org">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
           integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
-
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&display=swap" rel="stylesheet">
     <title>internshipStudentPage</title>
 
     <style>
-        html, body {
-            height: 100%;
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            overflow-x: hidden;
         }
 
-        .container-fluid {
-            /* min-height: 100vh; */
-            display: flex;
-            flex-direction: column;
-        }
-
-        .row.flex-grow-1 {
-            flex-grow: 1;
-        }
-
-        #sidebar {
-            min-height: 100vh; /* 기본 높이 보장 */
-            height: 100%;
-            /* background-color: rgb(0, 36, 83);
-            color: white; */
-        }
-
-        /* 아코디언 버튼에 경계선 제거 */
-        .accordion-button {
-            border: none !important;
-            box-shadow: none !important;
-            /* background-color: rgb(17, 18, 90);
-            color: white; */
-        }
-
-        /* .accordion-button.collapsed::after,
-        .accordion-button:not(.collapsed)::after {
-            filter: brightness(0) invert(1);
-            흰색 아이콘
-        } */
-
-        .accordion-item,
-        .accordion-collapse,
-        .accordion-body,
-        .accordion {
-            border: none !important;
-            box-shadow: none !important;
-            outline: none !important;
-        }
-
-        /* 아코디언 선택 시 색상빼기 */
-        .accordion-button:not(.collapsed) {
-            background-color: #ffffff !important;
-            color: inherit; /* 글자색 유지 */
-        }
-
-        /* 해당 페이지 들어가면 글자 강조 */
-        .active-menu {
-            color: #0d6efd !important;
-            font-weight: bold;
-        }
-
-        /* a태그 */
         a {
             color: inherit;
         }
 
-        html {
-            scroll-behavior: smooth;
+        .active-menu {
+            color: #3495ac !important;
+            font-weight: bold;
         }
 
         .top-button {
             position: fixed;
             bottom: 20px;       /* 아래 여백 */
-            right: calc((100vw - 1440px) / 2 + 20px);       /* 오른쪽 여백 */
+            right: calc((100vw - 1440px) / 2 + 20px);        /* 오른쪽 여백 */
             width: 48px;
             height: 48px;
             background-color: #ffffff;
@@ -97,106 +46,522 @@
             background-color: #ffffff;
         }
 
-        .sideNavi{
-            width: 16em;
-            height: 100vh;
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
         }
 
-        .content{
-            width: calc(1440px - 16em);
-            /* 가운데 정렬 */
-            margin: 0 auto;
+        /* 이 페이지만 적용 */
+        /* 이 페이지만 적용 */
+        .pagination .page-link {
+            border: none;
+            margin: 0 6px;
+            padding: 6px 12px;
+            font-size: 1rem;
+            color: #212529;
+            background-color: transparent;
+            transition: all 0.2s ease-in-out;
+            text-decoration: none;
+            outline: none;
+            box-shadow: none;
         }
 
-        .wrapper {
-            min-width: 1440px;
-            margin: 0 auto;
+        .pagination .page-link:hover {
+            background-color: #f1f3f5;
+            color: #212529;
+            text-decoration: underline;
         }
 
-        .row {
-            margin-right: 0;
-            margin-left: 0;
+        .pagination .page-item.active .page-link {
+            font-weight: bold;
+            /* font-size: 1.15rem; */
+            color: #212529;
+            text-decoration: underline;
+            border: none;
+            background-color: transparent;
         }
 
-        .col {
-            padding-right: 0;
-            padding-left: 0;
+        .pagination .page-item.disabled .page-link {
+            color: #ced4da;
+            pointer-events: none;
+            background-color: transparent;
         }
 
+        .pagination .page-link:focus,
+        .pagination .page-link:active {
+            color: #212529 !important; /* 클릭 시에도 검정색 유지 */
+            background-color: #e9ecef; /* 클릭 배경 (선택) */
+            outline: none !important;
+            box-shadow: none !important;
+            text-decoration: underline;
+        }
 
+        .form-control:focus,
+        .form-select:focus {
+            box-shadow: none;
+            text-shadow: none;
+        }
 
     </style>
+    
+    <script>
+
+        let mySessionId = null;
+        let globalRecruitId = null;
+
+        // studentId 담기(로그인이든 로그아웃이든)
+        function setMySessionId(){
+            fetch("/api/internship/isp/student/mySessionId")
+            .then(response => response.json())
+            .then(json => {
+                mySessionId = json.result; // null 혹은 숫자...
+                console.log("세션 ID:", mySessionId);
+            })
+        }
+
+        // 로그아웃 시 로그인 페이지로 이동
+        function areYouLogin(){
+            if(mySessionId === 0){
+                if(confirm("로그인 후 이용가능한 서비스입니다. 로그인 페이지로 이동하시겠습니까?")){
+                    location.href="/portal/studentLoginPage";
+                }
+                return false;
+            }
+            return true;
+        }
+
+        // 신청서 확인
+        function applyRecruit(button){
+            areYouLogin();
+
+            if (mySessionId === null) {
+                alert("세션 정보를 불러오는 중입니다. 잠시 후 다시 시도해주세요.");
+                return;
+            }
+            
+            globalRecruitId = button.getAttribute('data-recruit-id');
+            console.log("신청서 확인함수 시행")
+            fetch('/api/internship/isp/student/myApplication', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: `id=${encodeURIComponent(mySessionId)}&recruitId=${encodeURIComponent(globalRecruitId)}`
+            }).then(response => response.json())
+            .then(json => {
+                if(!json.result || json.result.length === 0){
+                    console.log(json)
+                    if(confirm("등록된 신청서가 없습니다. 신청서를 등록하시겠습니까?")){
+                        location.href="/internship/isp/student/registerApplication"
+                    }
+                    return false;
+                } 
+                if(json.check != 0){
+                    alert("이미 지원한 현장실습입니다.");
+                    return;
+                }
+                else {
+                    console.log("신청서 있다")
+
+                    // Bootstrap 5 모달 띄우기
+                    const myModal = new bootstrap.Modal(document.getElementById('applicationModal'));
+                    myModal.show();
+
+                    // 모달이 뜬 뒤에 버튼 이벤트 등록
+                    setSubmitButtonListener();
+                }
+            })
+        }
+
+        function setSubmitButtonListener() {
+            const submitBtn = document.getElementById('submitApplicationBtn');
+            if (!submitBtn) {
+                console.warn("submitApplicationBtn이 아직 DOM에 없습니다.");
+                return;
+            }
+
+            submitBtn.addEventListener('click', function () {
+                const selectedRadio = document.querySelector('input[name="id"]:checked');
+                if (!selectedRadio) {
+                    alert("신청서를 선택해주세요.");
+                    return;
+                }
+
+                const studentApplicationId = selectedRadio.value;
+
+                fetch('/api/internship/isp/student/confirmApplication', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded'
+                    },
+                    body: `recruitId=${encodeURIComponent(globalRecruitId)}&studentApplicationId=${encodeURIComponent(studentApplicationId)}`
+                })
+                        .then(response => response.json())
+                    .then(data => {
+                        if (data.result === "success") {
+                            alert("신청이 완료되었습니다.");
+                            const modal = bootstrap.Modal.getInstance(document.getElementById('applicationModal'));
+                            modal.hide();
+                            location.reload();
+                        } else {
+                            console.log("globalRecruitId:", globalRecruitId);
+                            console.log("studentApplicationId:", studentApplicationId);
+                            alert("신청에 실패했습니다.");
+                        }
+                    })
+                    .catch(error => {
+                        console.error("오류:", error);
+                        alert("서버 오류가 발생했습니다.");
+                    });
+            });
+        }
 
 
+        // 윈도우
+        window.addEventListener("DOMContentLoaded", () => {
+            setMySessionId();
+        })
+        // 스피너
+        document.addEventListener("DOMContentLoaded", function () {
+            const spinner = document.getElementById("page-loading-spinner");
 
+            if (!spinner) return;
 
+            // 링크 클릭 시
+            document.querySelectorAll("a[href]").forEach(function (link) {
+                if (link.target === "_blank") return;
 
+                link.addEventListener("click", function (e) {
+                    const href = link.getAttribute("href");
+
+                    if (
+                        !href ||
+                        href.startsWith("#") ||
+                        href.startsWith("javascript:") ||
+                        e.ctrlKey || e.metaKey || e.button !== 0
+                    ) return;
+
+                    spinner.classList.remove("d-none");
+                });
+            });
+
+            // 폼 제출 시
+            document.querySelectorAll("form").forEach(function (form) {
+                form.addEventListener("submit", function () {
+                    spinner.classList.remove("d-none");
+                });
+            });
+        });
+
+        window.addEventListener("pageshow", function (event) {
+            // 페이지가 bfcache에서 복원될 경우에도 스피너 숨김
+            const spinner = document.getElementById("page-loading-spinner");
+            if (spinner) spinner.classList.add("d-none");
+        });
+    </script>
 
 </head>
-<body class="min-vh-100 d-flex flex-column" id="top">
+<body>
 
-<div class="container-fluid flex-grow-1 p-0">
-    <!-- 상단바 -->
-    <div class="row gx-0">
-        <div class="col-12">
-            <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
+
+<!-- Topbar -->
+<div th:replace="~{common/studentTopbar::studentTopbar}" ></div>
+
+<!-- <div class="container-fluid d-flex flex-column min-vh-100" style="width: 1440px; margin: 0 auto;"> -->
+<div class="container-fluid d-flex flex-column" style="width: 1440px; margin: 0 auto;">
+
+
+    <img src="/common/img/visual.png"  />
+
+    <!-- Body -->
+    <div class="row">
+        <div class="col border-3 border-end" style="min-width: 16rem; max-width: 16rem ">
+            <!-- 사이드바 위치 -->
+            <div th:replace="~{internship/common/studentSideNavi(page='internshipApplication')}"></div>
         </div>
-    </div>
-
-    <!-- 본문 영역 + 사이드바 -->
-    <main  class="flex-grow-1 wrapper">
-        <div class="row gx-0" style="min-height: 100%;">
-            <!-- 사이드바 -->
-            <div class="col-2 p-0 d-flex flex-column sideNavi" style="overflow-y: auto; position: sticky; top: 84.24px;">
-                <div th:replace="~{internship/common/studentSideNavi(page='gradeCheck')}"></div>
-            </div>
-
-            <!-- 본문 -->
-            <div class="col content">
-
-                <div class="row">
-                    <!-- 본문 내용 -->
-                    <!-- 제목 -->
-                    <div class="col mx-4">
-                        <div class="row">
-                            <div class="col mb-4">
-                                <span style="font-size: xx-large;">현장실습 신청</span>
-                                <hr>
+        <div class="col">
+            <!-- 본문 위치 -->
+            <div class="row">
+                <!-- 제목 -->
+                <div class="col mx-4">
+                    <div class="row mb-5">
+                        <!-- <div class="col mb-4">
+                            <span style="font-size: xx-large; font-weight: bold;">현장실습 신청</span>
+                        </div> -->
+                        <div class="col position-relative text-center" 
+                            style="background: url('/internship/manage/images/internship0618_1.jpg') no-repeat center center / cover; height: 300px;">
+                        
+                            <!-- 위로 올라가는 그라데이션 -->
+                            <div style="
+                                position: absolute;
+                                top: 0;
+                                left: 0;
+                                width: 100%;
+                                height: 100%;
+                                background: linear-gradient(to left, rgba(0, 0, 0, 0.747), rgba(0, 0, 0, 0));
+                                z-index: 1;">
                             </div>
+
+                            <div style="
+                                position: absolute;
+                                top: 50%;
+                                left: 50%;
+                                transform: translate(-50%, -50%);
+                                color: white;
+                                padding: 1.5rem 1rem;
+                                border-radius: 12px;
+                                line-height: 1.5;
+                                max-width: 100%;
+                                z-index: 2;
+                                width: 100%;
+                                text-align: right;
+                                padding-right: 4rem;
+                            ">
+                                <p style="font-size: 3em; font-weight: bold; text-shadow: 1px 1px 6px rgba(0, 0, 0, 0.8);">
+                                    현장실습 신청
+                                </p>
+                                <p class="m-0">미래를 향한 첫 걸음, 현장실습에서 시작됩니다</p>
+                                <p class="m-0">여러분의 성장을 위해 실무 경험과 진로 탐색을 함께 지원합니다</p>
+                            </div>
+
                         </div>
-
-                        <!-- 내용(row)부터 -->
-
-
                     </div>
 
 
+
+
+
+                    <!-- 상단제목 -->
+                    <form th:action="@{/internship/isp/student/internshipApplication}" method="get" class="row my-4">
+                        <div class="col-auto align-items-end d-flex" style="padding-left: 0.6rem;">
+                            <span style="font-weight: bold; font-size: 1.5em; color: #002c87;">
+                                <span style="border: #002d8760 2px solid;" class="me-1"></span>
+                                <!-- <i class="bi bi-card-text"></i>  -->
+                                등록된 현장실습 모집 리스트</span>
+                        </div>
+                        <!-- 검색 -->
+                        <div class="col d-flex ms-5 me-2" style="border: #002c87 2px solid; border-radius: 15rem;">
+                            <i class="bi bi-search ms-2" style="font-size: x-large; color: #002c87;"></i>
+                            <select name="searchOption" class="form-select" style="border: 0; width: 8rem;">
+                                <option value="title" th:selected="${#strings.equals(param.searchOption, 'title')}">실습명</option>
+                                <option value="description" th:selected="${#strings.equals(param.searchOption, 'description')}">내용</option>
+                                <option value="exRelationName" th:selected="${#strings.equals(param.searchOption, 'exRelationName')}">기업명</option>
+                            </select>
+                            <input name="searchWord" type="text" style="border: none" placeholder="검색할 내용을 입력하세요" 
+                            class="w-100 me-3 form-control" th:value="${param.searchWord}">
+                        </div>
+
+                    </form>
+
+
+                    <!-- 내용 -->
+                    <div class="row">
+                        <div class="col px-2">
+                            <table class="table table-bordered align-middle text-center">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th scope="col" width="5%">No.</th>
+                                        <th scope="col">현장실습명</th>
+                                        <th scope="col">시작날짜</th>
+                                        <th scope="col">기관명</th>
+                                        <th scope="col">상세보기</th>
+                                        <th scope="col">신청하기</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="info, iterStat : ${information}">
+                                        <!-- <td th:text="${information.size() - iterStat.index}"></td> -->
+                                        <td th:text="${info[ispRecruitDto].id}"></td>
+                                        <td>
+                                            <a th:href="|/internship/isp/student/detailInternshipInfo?id=${info[ispRecruitDto].id}|" style="text-decoration: none;">
+                                                <span th:text="${info[ispRecruitDto].title}"></span>
+                                            </a>
+                                        </td>
+                                        <td>
+                                            <a th:href="|/internship/isp/student/detailInternshipInfo?id=${info[ispRecruitDto].id}|" style="text-decoration: none;">
+                                                <span th:text="${info[ispRecruitDto].startDate}"></span>
+                                            </a>
+                                        </td>
+                                        <td>
+                                            <a th:href="|/internship/isp/student/detailInternshipInfo?id=${info[ispRecruitDto].id}|" style="text-decoration: none;">
+                                                <span th:text="${info[exRelationDto].exRelationName}"></span>
+                                            </a>
+                                        </td>
+                                        <td>
+                                            <a th:href="|/internship/isp/student/detailInternshipInfo?id=${info[ispRecruitDto].id}|">
+                                                <button class="btn btn-sm" style="border-radius: 0; border: 1px #002c87 solid; color: #002c87;">상세보기</button>
+                                            </a>
+                                        </td>
+                                        <td>
+                                            <button onclick="applyRecruit(this)" th:data-recruit-id="${info[ispRecruitDto].id}" class="btn btn-sm" style="border-radius: 0; background-color: #002c87; color: white;">
+                                                신청하기
+                                            </button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col mt-5">
+                            <nav aria-label="페이지 네비게이션">
+                                <ul class="pagination justify-content-center my-4">
+                                    <li class="page-item">
+                                        <a class="page-link" th:href="|/internship/isp/student/internshipApplication?page=${startPage-1}|" tabindex="-1"
+                                        th:classappend="${startPage le 1} ? 'disabled'">
+                                            <i class="bi bi-chevron-double-left"></i>
+                                        </a>
+                                    </li>
+                                    <li class="page-item" th:each="i : ${#numbers.sequence(startPage, endPage)}"
+                                        th:classappend="${currentPage == i} ? 'active'">
+                                        <a class="page-link" th:href="|/internship/isp/student/internshipApplication?page=${i}${searchQuery}|"
+                                        th:text="${i}"></a>
+                                    </li>
+                                    <li class="page-item">
+                                        <a class="page-link" th:href="|/internship/isp/student/internshipApplication?page=${endPage+1}|"
+                                        th:classappend="${endPage ge lastPage} ? 'disabled'">
+                                            <i class="bi bi-chevron-double-right"></i>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </nav>
+
+
+                        </div>
+                    </div>
                 </div>
             </div>
-        </div>
-        <!-- 하단 올라가기 버튼 -->
-        <div class="row">
-            <div class="col">
-                <a href="#top" class="top-button" style="color: inherit; text-decoration: none;">
-                    <i class="bi bi-chevron-up" style="color: #a3a3a3;"></i>
-                </a>
-            </div>
-        </div>
-        <!-- 푸터 -->
-        <div class="row gx-0">
-            <div class="col-12">
-                <div id="footer" th:replace="~{common/studentFooter::studentFooter}"></div>
-            </div>
+
+
         </div>
 
-    </main>
-
+    </div>
 
 
 </div>
+<!-- 하단 올라가기 버튼 -->
+<div class="row">
+    <div class="col">
+        <a href="#top" class="top-button" style="color: inherit; text-decoration: none;">
+            <i class="bi bi-chevron-up" style="color: #a3a3a3;"></i>
+        </a>
+    </div>
+</div>
 
-<!-- 하단버튼 푸터 안가리게 -->
+
+
+<!-- Footer -->
+<div th:replace="~{common/studentFooter::studentFooter}" style=" background: #e9ecef;"></div>
+
+<!-- 모달 시작 -->
+<div class="modal fade" id="applicationModal" tabindex="-1" aria-labelledby="applicationModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-l">
+        <div class="modal-content" style="border-radius: 0;">
+        <div class="modal-header">
+            <h5 class="modal-title" id="applicationModalLabel">신청서 확인</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
+        </div>
+        <div class="modal-body">
+
+            <!-- 모달 본문 -->
+            <div class="row">
+                <div class="col my-3">
+                    <div class="row">
+                        <div class="col">
+                            <span style="color: #a3a3a3;">총 </span>
+                            <span th:text="${applicationCount}" class="fw-bold"></span><span style="color: #a3a3a3;">건</span>
+                        </div>
+                    </div>
+                    <div class="row" th:unless="${applicationList.isEmpty()}">
+                        <hr>
+                        <div class="col-12 px-0" style="border-radius: 15px;" th:each="list : ${applicationList}">
+                            <div class="row">
+                                <div class="col-1">
+                                    <input type="radio" name="id" th:value="${list.id}">
+                                </div>
+                                <div class="col-6">
+                                    <div class="row">
+                                        <div class="col">
+                                            <div class="row">
+                                                <div class="col" style="color: #a3a3a3;">
+                                                    <span th:text="${#temporals.format(list.createdAt, 'yyyy-MM-dd HH:mm')}"></span>
+                                                    <span class="ms-2">저장</span>
+                                                </div>
+                                            </div>
+                                            <div class="row">
+                                                <div class="col">
+                                                    <h5 class="fw-bold">
+                                                        <span th:text="${list.title}"></span>
+                                                    </h5>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <hr>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col mt-3" style="color: #a3a3a3;">
+                            <p>제출한 신청서는 해당 실습기관에 제공됩니다.</p>
+                            <p>실습 종료 후에는 개인정보 보호법에 따라 신청서를 즉시 파기합니다. 신청서를 제출하실 경우 개인정보 제공에 동의한 것으로 간주됩니다.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" style="border-radius: 0;">취소</button>
+            <!-- 신청하기 버튼 -->
+            <button type="button" class="btn btn-primary" id="submitApplicationBtn" style="border-radius: 0; background-color: #002c87;">신청하기</button>
+
+        </div>
+        </div>
+    </div>
+</div>
+
+<!-- Confirm Modal -->
+<div class="modal fade" id="customConfirmModal" tabindex="-1" aria-labelledby="customConfirmModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content" style="border-radius: 0">
+      <div class="modal-header" style="border-bottom: none">
+        <h5 class="modal-title" id="customConfirmModalLabel">신청서 삭제</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
+      </div>
+      <div class="modal-body" id="customConfirmMessage">
+        신청서를 삭제하시겠습니까?
+        삭제한 신청서는 되돌릴 수 없습니다.
+      </div>
+      <div class="modal-footer justify-content-center" style="border: none">
+        <button type="button" class="btn btn-secondary" id="customConfirmCancel" data-bs-dismiss="modal" style="border: 0;">닫기</button>
+        <button type="button" class="btn btn-danger" id="customConfirmOk" style="border: 0;">삭제</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ✅ 처리 완료 모달 (공통) -->
+<div class="modal fade" id="completeModal" tabindex="-1" aria-labelledby="completeModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius: 0">
+            <div class="modal-header" style="border-bottom: none">
+                <h5 class="modal-title" id="completeModalLabel">알림</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center">
+                요청이 정상적으로 처리되었습니다.
+            </div>
+            <div class="modal-footer justify-content-center" style="border: none">
+                <button type="button" class="btn btn-primary" data-bs-dismiss="modal"
+                        onclick="window.location.href='/internship/isp/admin/approvalRequests'">확인</button>
+            </div>
+        </div>
+    </div>
+</div>
 <script>
+
+    // 하단버튼 푸터 안가리게
     window.addEventListener('scroll', function () {
         const button = document.querySelector('.top-button');
 
@@ -217,13 +582,60 @@
             button.style.bottom = '20px';
         }
     });
+
+    // 뒤로가기 버튼
+    document.addEventListener("DOMContentLoaded", function () {
+        const backBtn = document.getElementById("backButton");
+
+        backBtn.addEventListener("click", function () {
+            if (document.referrer && document.referrer !== window.location.href) {
+                window.location.href = document.referrer;
+            } else {
+                // 만약 이전 페이지 정보가 없을 경우, 기본 경로로 이동 (예: 실습 목록 페이지)
+                window.location.href = "/internship/isp/exrelation/myInternshipStatus";
+            }
+        });
+    });
+    
 </script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"></script>
 
+<!-- 스피너 -->
+<div id="page-loading-spinner" class="d-none"
+     style="
+        position: fixed;
+        top: 0; left: 0;
+        width: 100vw;
+        height: 100vh;
+        background-color: rgba(0, 0, 0, 0.4);
+        z-index: 2000;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+     ">
+    <div style="
+        background: white;
+        padding: 2rem 2.5rem;
+        border-radius: 1.25rem;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+        min-width: 220px;
+        text-align: center;
+     ">
+        <!-- ✨ fancy spinner -->
+        <div style="
+            margin: 0 auto 1rem;
+            width: 48px;
+            height: 48px;
+            border: 6px solid #e0e0e0;
+            border-top: 6px solid #0d6efd;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        "></div>
 
-
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
-        integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
-        crossorigin="anonymous"></script>
-
+        <div style="font-weight: 500; font-size: 1rem; color: #333;">
+            로딩 중입니다...
+        </div>
+    </div>
+</div>
 </body>
 </html>

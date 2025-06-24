@@ -83,6 +83,8 @@ public class JobProgramAdminController {
             jobProgramDto.setDepartmentIds(departmentIds); // 선택 학과
             jobProgramDto.setGradeCodes(gradeLevelIds); // 선택 학년
 
+            System.out.println("중요글 여부: " + jobProgramDto.getIsHighlight());
+
             // 등록 처리 (프로그램 정보 + 대표이미지 + 상세이미지)
             int programId = jobProgramAdminService.registerFullProgram(jobProgramDto, thumbnail, detailImageFiles);
 
@@ -378,7 +380,7 @@ public class JobProgramAdminController {
 
     
     // 8.[관리자] 프로그램별 후기 관리 페이지
-    @RequestMapping("adminReviewListByProgramIdPage")
+    @RequestMapping("adminReviewListByProgramIdPage/{programId}")
     public String adminReviewListByProgramIdPage(@PathVariable("programId") int programId, Model model) {
         List<Map<String, Object>> reviewList = jobProgramAdminService.getReviewListByProgramId(programId);
         int reviewCount = reviewList.size();

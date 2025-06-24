@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="kr" xmlns:th="http://www.thymeleaf.org">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
 
@@ -9,6 +9,25 @@
 
     <title>adminRentalMainPage</title>
     <style>
+        .pagination-btn {
+            border: none;
+            background: none;
+            color: black;
+            padding: 6px 12px;
+            margin: 0 2px;
+            font-weight: bold;
+            border-radius: 0;
+            cursor: pointer;
+        }
+
+        .pagination-btn.active {
+            background-color: black;
+            color: white;
+        }
+
+        .pagination-btn:hover:not(.active) {
+            text-decoration: underline;
+        }
         #categoryTabs .nav-link {
             border-radius: 0;
             color: #6d6d6d;
@@ -61,10 +80,11 @@
     <script>
         let selectedCategory = "전체";
         let onlyAvailable = false;
+        let currentPage = 1;
 
         window.addEventListener("DOMContentLoaded", () => {
-            loadCategoryTabs();  // 카테고리 탭 로드
-            renderItemTable();
+            loadCategoryTabs();
+            renderItemTable(); // 이 자체가 page=1부터 불러옴
         });
 
         // 카테고리 탭 동적 생성
@@ -145,19 +165,25 @@
             });
         }
 
-        function renderItemTable({onlyAvailable = false, categoryId = null } = {}){
+        function renderItemTable({onlyAvailable = false, categoryId = null, page = 1  } = {}){
             let url = `/api/residence/rental/renderItemListInAdminMain`;
 
             const params = new URLSearchParams();
             if (onlyAvailable) params.append("onlyAvailable", "true");
             if (categoryId !== null) params.append("categoryId", categoryId);
+            
+            params.append("page", page);  // 페이지 추가
+            params.append("size", 10);    // 페이지당 항목 수
+            
             if (params.toString()) url += "?" + params.toString();
-
+            
             fetch(url)
                 .then(response => response.json())
                 .then(json =>{ 
                     const itemListBox = document.getElementById("itemListBox");
                     itemListBox.innerHTML = "";
+
+                    const { items, totalCount } = json;
 
                     if (json.length === 0) {
                         itemListBox.innerHTML = `
@@ -220,7 +246,36 @@
                         
                         itemListBox.appendChild(clone);
                     });
+                    // ✅ 페이지 버튼 생성
+                    renderPagination(totalCount, 10, page, (newPage) => {
+                        renderItemTable({
+                            onlyAvailable,
+                            categoryId,
+                            page: newPage
+                        });
+                    });
                 })
+        }
+
+        function renderPagination(totalItems, itemsPerPage, currentPage, onPageClick) {
+            const totalPages = Math.ceil(totalItems / itemsPerPage);
+            const container = document.getElementById("paginationContainer");
+            container.innerHTML = "";
+
+            for (let i = 1; i <= totalPages; i++) {
+                const btn = document.createElement("button");
+                btn.textContent = i;
+                btn.style.borderRadius = "0"; // 각진 버튼
+                btn.style.margin = "0 3px";
+                btn.style.padding = "6px 12px";
+                btn.style.border = "none";
+                btn.style.backgroundColor = i === currentPage ? "black" : "transparent";
+                btn.style.color = i === currentPage ? "white" : "black";
+                btn.style.cursor = "pointer";
+
+                btn.addEventListener("click", () => onPageClick(i));
+                container.appendChild(btn);
+            }
         }
 
         const detailDataCache = new Map();  // 상세 데이터 캐시
@@ -255,111 +310,6 @@
                     btn.style.backgroundColor = "#ddd";
                 });
         }
-        
-
-        // function insertDetailRow(tr, json) {
-        //     const detailTemplate = document.getElementById('detailTemplate');
-        //     const detailClone = detailTemplate.content.firstElementChild.cloneNode(true);
-        //     detailClone.classList.add('detailRow');
-        //     detailClone.style.display = 'none';  // slideDown 애니메이션 위해서 숨김 처리
-        //     detailClone.style.overflow = 'hidden';
-
-        //     // detailContent 요소 선택
-        //     const detailContent = detailClone.querySelector('.detailContent');
-        //     detailContent.textContent = ''; // 기존 내용 초기화
-
-        //     // 제목 strong 생성
-        //     const strongTitle = document.createElement('strong');
-        //     strongTitle.className = 'mb-3 d-block';
-        //     strongTitle.textContent = '상세 물품 관리';
-        //     detailContent.appendChild(strongTitle);
-
-        //     // 테이블 생성
-        //     const table = document.createElement('table');
-        //     table.className = 'table table-bordered text-center align-middle';
-
-        //     // thead 생성
-        //     const thead = document.createElement('thead');
-        //     thead.className = 'table-light';
-        //     const headerRow = document.createElement('tr');
-        //     ['물품 번호', '물품명', '상태', '기록', '관리'].forEach(text => {
-        //         const th = document.createElement('th');
-        //         th.textContent = text;
-        //         headerRow.appendChild(th);
-        //     });
-        //     thead.appendChild(headerRow);
-        //     table.appendChild(thead);
-
-        //     // tbody 생성
-        //     const tbody = document.createElement('tbody');
-
-        //     if (Array.isArray(json) && json.length > 0) {
-        //         json.forEach(subItem => {
-        //             const trRow = document.createElement('tr');
-
-        //             // 물품 번호
-        //             const tdId = document.createElement('td');
-        //             tdId.textContent = subItem.id;
-        //             trRow.appendChild(tdId);
-
-        //             // 물품명
-        //             const tdName = document.createElement('td');
-        //             tdName.textContent = subItem.name;
-        //             trRow.appendChild(tdName);
-
-        //             // 상태
-        //             const tdStatus = document.createElement('td');
-        //             tdStatus.textContent = subItem.status;
-        //             trRow.appendChild(tdStatus);
-
-        //             // 기록 (필요시 동적 생성 가능)
-        //             const tdRecord = document.createElement('td');
-        //             tdRecord.textContent = '기록 내용 (필요시 동적 생성)';
-        //             trRow.appendChild(tdRecord);
-
-        //             // 관리 (버튼 또는 텍스트)
-        //             const tdAction = document.createElement('td');
-        //             if (subItem.status === "대여 가능") {
-        //                 const btn = document.createElement('button');
-        //                 btn.className = 'btn btn-sm btn-danger';
-        //                 btn.textContent = '삭제하기';
-        //                 btn.addEventListener('click', () => deleteItem(subItem.id));
-        //                 tdAction.appendChild(btn);
-        //             } else if (subItem.status === "대여 신청") {
-        //                 const btn = document.createElement('button');
-        //                 btn.className = 'btn btn-sm btn-primary';
-        //                 btn.textContent = '대여승인';
-        //                 btn.addEventListener('click', () => approveRental(subItem.id));
-        //                 tdAction.appendChild(btn);
-        //             } else if (subItem.status === "대여 중") {
-        //                 tdAction.textContent = '대여 중';
-        //             } else if (subItem.status === "반납 신청") {
-        //                 const btn = document.createElement('button');
-        //                 btn.className = 'btn btn-sm btn-success';
-        //                 btn.textContent = '반납승인';
-        //                 btn.addEventListener('click', () => approveReturn(subItem.id));
-        //                 tdAction.appendChild(btn);
-        //             }
-        //             trRow.appendChild(tdAction);
-
-        //             tbody.appendChild(trRow);
-        //         });
-        //     } else {
-        //         // 데이터 없을 때
-        //         const trRow = document.createElement('tr');
-        //         const td = document.createElement('td');
-        //         td.setAttribute('colspan', '5');
-        //         td.textContent = '데이터가 없습니다.';
-        //         trRow.appendChild(td);
-        //         tbody.appendChild(trRow);
-        //     }
-
-        //     table.appendChild(tbody);
-        //     detailContent.appendChild(table);
-
-        //     tr.parentNode.insertBefore(detailClone, tr.nextSibling);
-        //     slideDown(detailClone);
-        // }
 
         function deleteItem(itemId){
             const confirmDelete = confirm("정말 해당 물품을 삭제하시겠습니까?");
@@ -374,6 +324,24 @@
                     }
                     loadCategoryTabs();  // 카테고리 탭 로드
                     renderItemTable();
+                });
+        }
+        function approveRental(applyId) {
+            if (!confirm("대여 신청을 승인하시겠습니까?")) return;
+
+            fetch(`/api/residence/rental/approveRental?applyId=${applyId}`)
+                .then(response => response.json())
+                .then(json => { 
+                    if(json.result === "success"){
+                        alert("대여 승인 처리가 완료되었습니다.");
+                        location.reload();
+                    } else {
+                        alert("알 수 없는 오류가 발생하였습니다.");
+                    }
+                })
+                .catch(err => {
+                    console.error(err);
+                    alert("서버와의 통신 중 오류가 발생했습니다.");
                 });
         }
 
@@ -457,13 +425,27 @@
                     tdStatus.textContent = subItem.itemDto.status;
                     trRow.appendChild(tdStatus);
 
+                    // 이용 시간
+                    const limitHours = subItem.itemDto.usageLimitHours;
+
                     // 기록
                     const tdRecord = document.createElement('td');
                     if(subItem.rentalRecord === "noRecord"){
                         tdRecord.textContent   = "대여 내역이 없습니다.";
                         tdRecord.style.color = 'gray';
                     }else{
-                        if(subItem.itemDto.status === '대여 신청'){
+                        // 대여 중일때 남은 or 초과된 시간
+                        const rentalDate = new Date(subItem.rentalRecord);
+                        const yyyy = rentalDate.getFullYear();
+                        const mm = String(rentalDate.getMonth() + 1).padStart(2, '0');
+                        const dd = String(rentalDate.getDate()).padStart(2, '0');
+                        const hh = String(rentalDate.getHours()).padStart(2, '0');
+                        const min = String(rentalDate.getMinutes()).padStart(2, '0');
+
+                        const baseTimeStr = `${yyyy}-${mm}-${dd} ${hh}:${min}`;
+                        // 대여 중일때 남은 or 초과된 시간
+
+                        if(subItem.itemDto.status === '대여 신청'  || subItem.itemDto.status === '대여 중'){
                             const date = new Date(subItem.rentalRecord);
                             const yyyy = date.getFullYear();
                             const mm = String(date.getMonth() + 1).padStart(2, '0');
@@ -471,12 +453,55 @@
                             const hh = String(date.getHours()).padStart(2, '0');
                             const min = String(date.getMinutes()).padStart(2, '0');
 
-                            tdRecord.textContent = `${yyyy}-${mm}-${dd} ${hh}:${min}`;
-                            tdRecord.style.color = '#3b6ea5';
-                            tdRecord.style.fontWeight = 'bold';
+                            if(subItem.itemDto.status === '대여 신청'){
+                                tdRecord.textContent = `${yyyy}-${mm}-${dd} ${hh}:${min}`;
+                                tdRecord.style.color = '#3b6ea5';  // 파랑
+                                tdRecord.style.fontWeight = 'bold';
+                                tdStatus.style.color = '#3b6ea5';  // 파랑
+                                tdStatus.style.fontWeight = 'bold';
+                            }else if(subItem.itemDto.status === '대여 중'){
+                                // 현재 시간과 대여 시작 시간 비교
+                                const now = new Date();
+                                const usageLimitMs = limitHours * 60 * 60 * 1000;
+                                const endTime = new Date(rentalDate.getTime() + usageLimitMs);
+                                const diffMs = endTime - now;
+
+                                let infoStr = "";
+
+                                if (diffMs < 0) {
+                                    // 초과된 시간 계산
+                                    const overMs = now - endTime;
+                                    const totalOverMinutes = Math.floor(overMs / (1000 * 60));
+                                    const overDays = Math.floor(totalOverMinutes / (60 * 24));
+                                    const overHours = Math.floor((totalOverMinutes % (60 * 24)) / 60);
+                                    const overMins = totalOverMinutes % 60;
+
+                                    if (overDays > 0) {
+                                        infoStr = ` (+${overDays}일 ${String(overHours).padStart(2, '0')}:${String(overMins).padStart(2, '0')})`;
+                                    } else {
+                                        infoStr = ` (+${String(overHours).padStart(2, '0')}:${String(overMins).padStart(2, '0')})`;
+                                    }
+                                    tdRecord.style.color = '#d94a4a';
+                                    tdStatus.style.color = '#d94a4a';
+                                    tdStatus.style.fontWeight = 'bold';
+                                    tdStatus.innerText = '연체';
+                                } else {
+                                    // 남은 시간 계산
+                                    const remainHours = Math.floor(diffMs / (1000 * 60 * 60));
+                                    const remainMins = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
+
+                                    infoStr = ` (-${String(remainHours).padStart(2, '0')}:${String(remainMins).padStart(2, '0')})`;
+                                    tdRecord.style.color = '#244568'; // 남색
+                                    tdStatus.style.color = '#244568'; // 남색
+                                    tdStatus.style.fontWeight = 'bold'; // 남색
+                                }
+
+                                tdRecord.textContent = baseTimeStr + ' ~' + infoStr;
+                                tdRecord.style.fontWeight = 'bold';
+                            }
                         }else if(subItem.itemDto.status === '대여 가능'){
                             const rentalDate = new Date(subItem.rentalRecord);
-                            const recordDate = new Date(subItem.returnRecord);
+                            const returnDate = new Date(subItem.returnRecord);
                             // 날짜 포맷 함수
                             function formatDate(date) {
                                 const mm = String(date.getMonth() + 1).padStart(2, '0');
@@ -488,22 +513,43 @@
 
                             // 텍스트 설정
                             tdRecord.textContent = `${formatDate(rentalDate)} ~ ${formatDate(returnDate)}`;
-                            tdRecord.style.color = '#3b6ea5';
-                            tdRecord.style.fontWeight = 'bold';
+                            tdRecord.style.color = 'gray';
+                        }else if(subItem.itemDto.status === '수리 중'){
+                                const date = new Date(subItem.damageRecord);
+                                const yyyy = date.getFullYear();
+                                const mm = String(date.getMonth() + 1).padStart(2, '0');
+                                const dd = String(date.getDate()).padStart(2, '0');
+                                const hh = String(date.getHours()).padStart(2, '0');
+                                const min = String(date.getMinutes()).padStart(2, '0');
+                                tdRecord.textContent = `${yyyy}-${mm}-${dd} ${hh}:${min}`+'~';
+                                tdRecord.style.color = '#3ca57b';
+                                tdRecord.style.fontWeight = 'bold';  // 초록
+                                tdStatus.style.color = '#3ca57b';
+                                tdStatus.style.fontWeight = 'bold';  // 초록
+                        }else if(subItem.itemDto.status === '분실'){
+                                const date = new Date(subItem.lostRecord);
+                                const yyyy = date.getFullYear();
+                                const mm = String(date.getMonth() + 1).padStart(2, '0');
+                                const dd = String(date.getDate()).padStart(2, '0');
+                                const hh = String(date.getHours()).padStart(2, '0');
+                                const min = String(date.getMinutes()).padStart(2, '0');
+                                tdRecord.textContent = `${yyyy}-${mm}-${dd} ${hh}:${min}`;
+                                tdRecord.style.color = '#d94a4a';
+                                tdStatus.style.color = '#d94a4a';
                         }
                     }
                     trRow.appendChild(tdRecord);
 
                     // 관리
                     const tdAction = document.createElement('td');
-                    if (subItem.itemDto.status === "대여 가능") {
+                    if (subItem.itemDto.status === "대여 가능" || subItem.itemDto.status === "분실") {
                         const btn = document.createElement('button');
                         btn.className = 'btn btn-sm';
                         btn.style.backgroundColor = '#d94a4a';
                         btn.style.color = '#ffffff';
                         btn.textContent = '삭제하기';
                         btn.classList.add('btn-square');
-                        btn.addEventListener('click', () => deleteItem(subItem.id));
+                        btn.addEventListener('click', () => deleteItem(subItem.itemDto.id));
                         tdAction.appendChild(btn);
                     } else if (subItem.itemDto.status === "대여 신청") {
                         const btn = document.createElement('button');
@@ -512,16 +558,25 @@
                         btn.style.backgroundColor = '#3b6ea5';
                         btn.style.color = '#ffffff';
                         btn.classList.add('btn-square');
-                        btn.addEventListener('click', () => approveRental(subItem.id));
+                        btn.addEventListener('click', () => approveRental(subItem.itemDto.id));
                         tdAction.appendChild(btn);
                     } else if (subItem.itemDto.status === "대여 중") {
                         const btn = document.createElement('button');
                         btn.className = 'btn btn-sm';
                         btn.textContent = '반납처리';
+                        btn.style.backgroundColor = '#244568'; //남색
+                        btn.style.color = '#ffffff';
+                        btn.classList.add('btn-square');
+                        btn.addEventListener('click', () => returnItem(subItem.itemDto.id));
+                        tdAction.appendChild(btn);
+                    } else if (subItem.itemDto.status === "수리 중") {
+                        const btn = document.createElement('button');
+                        btn.className = 'btn btn-sm';
+                        btn.textContent = '수리 완료';
                         btn.style.backgroundColor = '#3ca57b';
                         btn.style.color = '#ffffff';
                         btn.classList.add('btn-square');
-                        btn.addEventListener('click', () => returnItem(subItem.id));
+                        btn.addEventListener('click', () => repairDone(subItem.itemDto.id));
                         tdAction.appendChild(btn);
                     }
                     trRow.appendChild(tdAction);
@@ -554,14 +609,14 @@
     <tr class="detailRow d-none">
         <td colspan="100%">
             <div class="detailContent">
-                <strong class="mb-3 d-block text-start">개별 물품 관리</strong>
+                <strong class="d-block text-start" style="margin-bottom: 8px;">개별 물품 관리</strong>
                 <table class="table table-bordered text-center align-middle custom-table-width">
                     <thead class="table-light">
                         <tr>
-                            <th style="width:10%">물품 번호</th>
-                            <th style="width:40%">물품명</th>
+                            <th style="width:8%">물품 번호</th>
+                            <th style="width:37%">물품명</th>
                             <th style="width:10%">상태</th>
-                            <th style="width:30%">기록</th>
+                            <th style="width:35%">최근 기록</th>
                             <th style="width:10%">관리</th>
                         </tr>
                     </thead>
@@ -592,10 +647,10 @@
                 <div class="mb-4">
                     <ul class="nav flex-column">
                         <li class="nav-item">
-                            <a href="/residence/rental/adminAllItemPage" style="color: black;" class="nav-link ps-3">물품 목록</a>
+                            <a href="/residence/rental/adminRegisterItemPage" style="color: black;" class="nav-link ps-3">물품 등록</a>
                         </li>
                         <li class="nav-item">
-                            <a href="/residence/rental/adminRegisterItemPage" style="color: black;" class="nav-link ps-3">물품 등록</a>
+                            <a href="/residence/rental/adminAllItemPage" style="color: black;" class="nav-link ps-3">물품 목록</a>
                         </li>
                         <li class="nav-item">
                             <a href="/residence/rental/adminApproveRequestPage" style="color: black;" class="nav-link ps-3">승인 요청 관리</a>
@@ -618,9 +673,8 @@
                     </div>
                 </div>
                 <div class="col-auto">
-                    <div class="form-check form-switch">
-                    <input class="form-check-input" type="checkbox" id="availableOnlyToggle" onchange="handleRequestFilter(this)">
-                    <label class="form-check-label fw-bold" for="availableOnlyToggle">승인 대기 중인 물품</label>
+                    <div class="mt-3 text-center" id="paginationContainer">
+                    <!-- JS에서 페이지 버튼 생성됨 -->
                     </div>
                 </div>
             </div>

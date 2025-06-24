@@ -9,7 +9,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.choongang.univ.lifeedu.edu.dto.LeStudentDto;
+import com.choongang.univ.lifeedu.funding.dto.LeFundingCommentDto;
 import com.choongang.univ.lifeedu.funding.dto.LeFundingDto;
+import com.choongang.univ.lifeedu.funding.mapper.LeFundingCommentMapper;
 import com.choongang.univ.lifeedu.funding.mapper.LeFundingMapper;
 import com.choongang.univ.lifeedu.funding.mapper.LeFundingMyPageMapper;
 
@@ -20,6 +22,8 @@ public class LeFundingMyPageService {
     private LeFundingMyPageMapper leFundingMyPageMapper;
     @Autowired
     private LeFundingMapper leFundingMapper;
+    @Autowired
+    private LeFundingCommentMapper leFundingCommentMapper;
 
     // 🔍 학생 기본 정보 조회 (relationId 사용)
     public LeStudentDto getStudentByRelationId(int relationId) {
@@ -38,20 +42,50 @@ public class LeFundingMyPageService {
             map.put("funding", funding);
             map.put("participantCount", participantCount);
             map.put("studentName", leStudentDto != null ? leStudentDto.getName() : "이름없음");
-             String category = funding.getCategory();
-             String categoryLabel;
-    switch (category) {
-        case "CURRICULUM":
-            categoryLabel = "교육"; break;
-        case "WELFARE":
-            categoryLabel = "복지/편의시설"; break;
-        case "SUPPORT":
-            categoryLabel = "장비/물품지원"; break;
-        case "ETC":
-            categoryLabel = "기타"; break;
-        default:
-            categoryLabel = "기타"; break;
-    }
+            String category = funding.getCategory();
+            String categoryLabel;
+            switch (category) {
+                case "CURRICULUM":
+                    categoryLabel = "교육";
+                    break;
+                case "WELFARE":
+                    categoryLabel = "복지/편의시설";
+                    break;
+                case "SUPPORT":
+                    categoryLabel = "장비/물품지원";
+                    break;
+                case "ETC":
+                    categoryLabel = "기타";
+                    break;
+                default:
+                    categoryLabel = "기타";
+                    break;
+            }
+            String status = funding.getStatus();
+            String statusLabel;
+
+            switch (status) {
+                case "SUBMITTED":
+                    statusLabel = "제출됨";
+                    break;
+                case "APPROVED":
+                    statusLabel = "승인됨";
+                    break;
+                case "REJECTED":
+                    statusLabel = "반려됨";
+                    break;
+                case "OPENED":
+                    statusLabel = "오픈됨";
+                    break;
+                case "CLOSED":
+                    statusLabel = "마감됨";
+                    break;
+                default:
+                    statusLabel = "알 수 없음";
+                    break;
+            }
+
+            map.put("statusLabel", statusLabel);
             map.put("categoryLabel", categoryLabel);
             resultList.add(map);
         }
@@ -70,20 +104,50 @@ public class LeFundingMyPageService {
             map.put("funding", funding);
             map.put("participantCount", participantCount);
             map.put("studentName", leStudentDto != null ? leStudentDto.getName() : "이름없음");
-             String category = funding.getCategory();
-             String categoryLabel;
-    switch (category) {
-        case "CURRICULUM":
-            categoryLabel = "교육"; break;
-        case "WELFARE":
-            categoryLabel = "복지/편의시설"; break;
-        case "SUPPORT":
-            categoryLabel = "장비/물품지원"; break;
-        case "ETC":
-            categoryLabel = "기타"; break;
-        default:
-            categoryLabel = "기타"; break;
-    }
+            String category = funding.getCategory();
+            String categoryLabel;
+            switch (category) {
+                case "CURRICULUM":
+                    categoryLabel = "교육";
+                    break;
+                case "WELFARE":
+                    categoryLabel = "복지/편의시설";
+                    break;
+                case "SUPPORT":
+                    categoryLabel = "장비/물품지원";
+                    break;
+                case "ETC":
+                    categoryLabel = "기타";
+                    break;
+                default:
+                    categoryLabel = "기타";
+                    break;
+            }
+            String status = funding.getStatus();
+            String statusLabel;
+
+            switch (status) {
+                case "SUBMITTED":
+                    statusLabel = "제출됨";
+                    break;
+                case "APPROVED":
+                    statusLabel = "승인됨";
+                    break;
+                case "REJECTED":
+                    statusLabel = "반려됨";
+                    break;
+                case "OPENED":
+                    statusLabel = "오픈됨";
+                    break;
+                case "CLOSED":
+                    statusLabel = "마감됨";
+                    break;
+                default:
+                    statusLabel = "알 수 없음";
+                    break;
+            }
+
+            map.put("statusLabel", statusLabel);
             map.put("categoryLabel", categoryLabel);
             resultList.add(map);
         }
@@ -91,27 +155,28 @@ public class LeFundingMyPageService {
         return resultList;
     }
 
-    // 내가 작성한 펀딩 댓글
-    public List<Map<String, Object>> getMyFundingComments(int relationId) {
-        List<Map<String, Object>> resultList = new ArrayList<>();
-        List<Map<String, Object>> dataList = leFundingMyPageMapper.selectMyFundingComments(relationId);
-        for (Map<String, Object> item : dataList) {
-            Map<String, Object> map = new HashMap<>(item);
-            resultList.add(map);
-        }
-        return resultList;
-    }
+    // // 내가 작성한 펀딩 댓글
+    // public List<Map<String, Object>> getMyFundingComments(int relationId) {
+    //     List<Map<String, Object>> resultList = new ArrayList<>();
+    //     List<LeFundingCommentDto> commentList = leFundingCommentMapper.selectMyFundingComments(relationId);
+    //     for (LeFundingCommentDto comment : commentList) {
+    //         Map<String, Object> map = new HashMap<>();
+    //         map.put(null, dataList)
+            
+    //     }
+    //     return resultList;
+    // }
 
-    // 내가 작성한 Q&A (
-    public List<Map<String, Object>> getMyFundingQna(int relationId) {
-        List<Map<String, Object>> resultList = new ArrayList<>();
-        List<Map<String, Object>> dataList = leFundingMyPageMapper.selectMyFundingQna(relationId);
-        for (Map<String, Object> item : dataList) {
-            Map<String, Object> map = new HashMap<>(item);
-            resultList.add(map);
-        }
-        return resultList;
-    }
+    // // 내가 작성한 Q&A (
+    // public List<Map<String, Object>> getMyFundingQna(int relationId) {
+    //     List<Map<String, Object>> resultList = new ArrayList<>();
+    //     List<Map<String, Object>> dataList = leFundingMyPageMapper.selectMyFundingQna(relationId);
+    //     for (Map<String, Object> item : dataList) {
+    //         Map<String, Object> map = new HashMap<>(item);
+    //         resultList.add(map);
+    //     }
+    //     return resultList;
+    // }
 
     // 🔍 알림 신청한 펀딩
     // public List<Map<String, Object>> getSubscribedFundingList(int studentId) {

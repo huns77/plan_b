@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link href="https://cdn.jsdelivr.net/npm/spoqa-han-sans@2.1.2/css/SpoqaHanSansNeo.css" rel="stylesheet">
     <link rel="stylesheet" th:href="@{/job/public/css/job.css}" />
-
+    <link rel="stylesheet" href="/job/common/css/std.css">  
     <title>취창업센터</title>
 
     <style>
@@ -16,8 +16,25 @@
         /* body {
             font-family: 'Spoqa Han Sans Neo', 'sans-serif';
         } */
-
-
+    .custom-bold-primary {
+        color: #3495ac !important;
+        font-weight: bold !important;
+    }
+    body {
+        overflow-x: hidden;
+        font-family: 'Noto Sans KR', sans-serif;
+    }      
+            /* 길이조절 */
+    .sideNavi{
+        width: 16em;
+        height: calc(100vh - 8.5vh);
+        position: sticky;
+        z-index: 0 !important; 
+        top: 8.5vh;
+    }
+    .page-category-gray {
+        color: #959595;
+    }
 
     </style>
 </head>
@@ -35,26 +52,27 @@
             <div class="col">
                 <!-- 내부에 코드 작성 -->
                 <!-- row 잡았는데 이상하면 mx-auto쓰세요 -->
-                 <div class="container mt-5">
-    <h3 class="mb-4"><i class="bi bi-journal-text"></i> 상담일지 목록</h3>
+                <!-- row 잡았는데 이상하면 mx-auto쓰세요 -->
+        <div class="container ms-2 mt-5">
+            <h3 class="mb-4"><i class="bi bi-journal-text"></i> 상담일지 목록</h3>
 
-    <!-- 상담 유형 필터 -->
-                <form class="row g-3 mb-3" method="get" action="/job/consult/admin/consultLogList">
-                    <div class="col-auto">
-                        <label for="typeFilter" class="col-form-label">상담 유형</label>
-                    </div>
-                    <div class="col-auto">
-                        <select class="form-select" name="counselTypeId" id="typeFilter">
-                            <option value="">전체</option>
-                            <option value="1">이력서 첨삭</option>
-                            <option value="2">진로 상담</option>
-                            <option value="3">취업 전략</option>
-                        </select>
-                    </div>
-                    <div class="col-auto">
-                        <button type="submit" class="btn btn-primary">적용</button>
-                    </div>
-                </form>
+               <!-- 상담 유형 필터 -->
+            <div class="row g-3 ms-2 mb-3">
+                <div class="col-auto">
+                    <label for="typeFilter" class="col-form-label">상담 유형</label>
+                </div>
+                <div class="col-auto">
+                    <select class="form-select" name="counselTypeId" id="typeFilter" onchange="filterJournal()">
+                        <option value="">전체</option>
+                        <option value="1">이력서/첨삭</option>
+                        <option value="2">진로</option>
+                        <option value="3">취업</option>
+                    </select>
+                </div>
+                <div class="col-auto">
+                    <button type="button" class="btn btn-primary" onclick="filterJournal()">적용</button>
+                </div>
+            </div>
 
                 <!-- 상담 일지 목록 테이블 -->
                 <table class="table table-bordered align-middle text-center">
@@ -65,12 +83,12 @@
                             <th>학생 이름</th>
                             <th>학번</th>
                             <th>상담 유형</th>
-                            <th>상담자 메모</th>
+                            <th>상태</th>
                             <th>작성일</th>
                             <th>상세보기</th>
                         </tr>
                     </thead>
-                    <tbody>
+                    <tbody id="journalTableBody">
                         <tr th:each="log, stat : ${consultLogs}">
                             <td th:text="${stat.count}"></td>
                             <td th:text="${log['counselDate']}"></td>
@@ -86,12 +104,11 @@
                     </tbody>
                 </table>
             </div>
-                        </div>
-            
 
+                <!--하단-->
+
+            </div>
         </div>
-
-
         <!-- 각 센터 관리자는 푸터 없음 -->
     </div>
 
@@ -100,5 +117,54 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
             integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
             crossorigin="anonymous"></script>
+    <script>
+    function filterJournal() {
+        const counselTypeId = document.getElementById("typeFilter").value;
+
+        fetch('/job/consult/admin/journalListAjax?counselTypeId=' + counselTypeId)
+        .then(response => response.json())
+        .then(data => {
+            console.log(data);
+            renderJournalTable(data);
+        });
+    }
+
+    function renderJournalTable(data) {
+        const tbody = document.getElementById("journalTableBody");
+        tbody.innerHTML = '';
+
+        if(data.length === 0){
+            const row = document.createElement('tr');
+            const cell = document.createElement('td');
+            cell.colSpan = 7;  // 컬럼 수 맞춰줘야 함
+            cell.textContent = '상담 내역이 없습니다.';
+            row.appendChild(cell);
+            tbody.appendChild(row);
+            return;
+        }
+        data.forEach((item, index) => {
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td>${index + 1}</td>
+                <td>${item.counselDate}</td>
+                <td>${item.studentName}</td>
+                <td>${item.studentNo}</td>
+                <td>${item.typeName}</td>
+                <td>${item.counselMemo == null ? '없음' : item.counselMemo}</td>
+                <td>${item.createdAt}</td>
+                <td>
+                    <a href="/job/consult/admin/logDetail?requestId=${item.id}" class="btn btn-sm btn-outline-primary">보기</a>
+                </td>
+            `;
+            tbody.appendChild(row);
+        });
+    }
+
+    // 여기 추가!
+    window.onload = function() {
+        filterJournal();
+    }
+    </script>
+        
 </body>
 </html>

@@ -6,20 +6,20 @@ import java.util.Map;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
-import com.choongang.univ.lifeedu.edu.dto.LeExRelationDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLectureDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLectureEvaluationQuestionDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLectureSectionDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLectureTimeDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLecturerDto;
 import com.choongang.univ.lifeedu.edu.dto.LeStudentDto;
+import com.choongang.univ.portal.dto.ExRelationDto;
 
 @Mapper
 public interface LeEduAdminSqlMapper {
     public List<LeStudentDto> getAllStudentList();
     public List<LeLecturerDto> getAllLecturerList();
     public void registerStudent(LeStudentDto leStudentDto);
-    public void registerExRelation(LeExRelationDto leExRelationDto);
+    public void registerExRelation(ExRelationDto exRelationDto);
     public void setExRelationAccountName(@Param("id") int id, @Param("accountName") String accountName);
     public void registerLecturer(LeLecturerDto leLecturerDto);
 

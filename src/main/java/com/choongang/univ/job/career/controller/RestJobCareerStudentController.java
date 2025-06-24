@@ -56,8 +56,10 @@ public class RestJobCareerStudentController {
             // 이력서 리스트 가져오기
             List<JobCareerResumeDto> jobCareerResumeDtoList = jobCareerStudentService.findResumeListByStudentId(studentLoginInfo.getId());
             map.put("result", jobCareerResumeDtoList);
+            map.put("resumeCount", jobCareerResumeDtoList.size());
         } else {
             map.put("result", "fail");
+            map.put("resumeCount", "fail");
         }
         return map;
     }

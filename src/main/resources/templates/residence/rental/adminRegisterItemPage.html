@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="kr" xmlns:th="http://www.thymeleaf.org">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
 
@@ -71,7 +71,17 @@
                 ghostClass: 'sortable-ghost'
             });
         });
-        function validateForm() {
+        document.addEventListener("DOMContentLoaded", () => {
+            document.getElementById("myForm").addEventListener("submit", async (e) => {
+                e.preventDefault(); // 기본 제출 막기
+                const isValid = await validateForm(); // async 함수니까 await 가능
+                if (isValid) {
+                    e.target.submit(); // 통과 시 수동 제출
+                }
+            });
+        });
+
+        async function validateForm() {
             const bigCategory = document.getElementById("bigCategory").value;
             const middleCategorySelect = document.getElementById("middleCategorySelect");
             const middleCategoryInput = document.getElementById("middleCategoryInput");
@@ -81,7 +91,7 @@
             const point = document.querySelector("input[name='point']").value.trim();
 
             // 대분류
-            if (!bigCategory) {
+            if (!bigCategory || bigCategory === "default") {
                 alert("대분류를 선택해주세요.");
                 return false;
             }
@@ -89,17 +99,31 @@
             // 중분류
             const isCustomMiddle = middleCategoryInput.parentElement.style.display !== "none";
             if (isCustomMiddle) {
-                if (middleCategoryInput.value.trim() === "") {
+                const value = middleCategoryInput.value.trim();
+                if (value === "") {
                     alert("새로운 중분류명을 입력해주세요.");
                     return false;
                 }
+
+                try {
+                    const response = await fetch(`/api/residence/rental/existSameCategory?middleCategoryInput=${encodeURIComponent(value)}`);
+                    const json = await response.json();
+                    if (json.result === "exist") {
+                        alert("동일한 카테고리가 있습니다. 기존 카테고리를 선택하거나 다른 이름을 입력해주세요.");
+                        return false;
+                    }
+                } catch (err) {
+                    alert("중분류 중복 확인 중 오류가 발생했습니다.");
+                    return false;
+                }
             } else {
-                if (!middleCategorySelect.value) {
+                if (!middleCategorySelect.value || middleCategorySelect.value === "default") {
                     alert("중분류를 선택해주세요.");
                     return false;
                 }
             }
 
+            // 나머지 검증
             if (!itemName) {
                 alert("물품명을 입력해주세요.");
                 return false;
@@ -120,7 +144,7 @@
                 return false;
             }
 
-            return true; // 통과 시 제출
+            return true; // 모두 통과 시 true 반환
         }
         function renderBigCategoryList(){
             const select = document.querySelector("#bigCategory");
@@ -205,10 +229,10 @@
                 <div class="mb-4">
                     <ul class="nav flex-column">
                         <li class="nav-item">
-                            <a href="/residence/rental/adminAllItemPage" style="color: black;" class="nav-link ps-3">물품 목록</a>
+                            <a href="/residence/rental/adminRegisterItemPage" style="color: black;" class="nav-link ps-3">물품 등록</a>
                         </li>
                         <li class="nav-item">
-                            <a href="/residence/rental/adminRegisterItemPage" style="color: black;" class="nav-link ps-3">물품 등록</a>
+                            <a href="/residence/rental/adminAllItemPage" style="color: black;" class="nav-link ps-3">물품 목록</a>
                         </li>
                         <li class="nav-item">
                             <a href="/residence/rental/adminApproveRequestPage" style="color: black;" class="nav-link ps-3">승인 요청 관리</a>
@@ -227,10 +251,10 @@
                             
         <div class="col p-4 pt-2">
             
-            <form class="row justify-content-center" action="/residence/rental/saveItemProcess" method="post" enctype="multipart/form-data" onsubmit="return validateForm()">
+            <form id="myForm" class="row justify-content-center" action="/residence/rental/saveItemProcess" method="post" enctype="multipart/form-data">
                 <div class="col-12 col-md-11">
                     <div class="row px-2 fs-3 my-4">
-                         대여 물품 등록
+                        물품 등록
                     </div>
                     <!-- 대분류 -->
                     <div class="row mb-4">
