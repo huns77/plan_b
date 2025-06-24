@@ -130,6 +130,17 @@ public class InternshipCounselStudentRestController {
         
         return dataList;
     }
+
+
+    @RequestMapping("searchProcess")
+    public List<Map<String,Object>> searchProcess(HttpSession session, @RequestParam("findCategory") String findCategory, @RequestParam("findProcess") String findProcess,
+    @RequestParam("findStartTime")LocalDateTime findStartTime,@RequestParam("findEndTime") LocalDateTime findEndTime) {
+        StudentDto studentDto = (StudentDto)session.getAttribute("studentLoginInfo");
+        int studentId = studentDto.getId();
+        List<Map<String,Object>> datalList = internshipCounselStudentService.searchService(findCategory,findProcess,findStartTime,findEndTime,studentId);
+        return datalList;
+    }
+    
     
     
 }
