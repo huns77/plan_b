@@ -70,10 +70,10 @@
     <!-- 페이지 수 (추후에 페이징 할 때 쓰면 됨) -->
                 <div class="col-auto">
                     <label class="form-label">페이지 수</label>
-                    <select class="form-select form-select-sm" style="width:80px;" name="pageSize">
-                        <option>10</option>
-                        <option>20</option>
-                        <option>30</option>
+                    <select class="form-select form-select-sm" style="width:80px;" name="pageSize" onchange="searchConsult(1)">
+                        <option value="10">10</option>
+                        <option value="50">50</option>
+                        <option value="100">100</option>
                     </select>
                 </div>
 
@@ -162,10 +162,10 @@
                             </tr>
                         </tbody>
                     </table>
-
-    </div>
-</div>
-            
+                    <div id="pagination" class="my-4"></div>
+                </div>
+            </div>
+                        
             </div>
             <!--col-->
         </div>
@@ -181,26 +181,68 @@
             crossorigin="anonymous"></script>
 
     <script>
-function searchConsult(page = 1) {
-    const size = document.querySelector('select[name="pageSize"]').value;
-    const startDate = document.querySelector('input[name="startDate"]').value;
-    const endDate = document.querySelector('input[name="endDate"]').value;
-    const keyword = document.querySelector('input[name="keyword"]').value;
+    function renderPagination(totalCount, size, currentPage) {
+        const totalPages = Math.ceil(totalCount / size);
+        const pagination = document.getElementById("pagination");
+        pagination.innerHTML = '';
 
-    const checkedStatus = [];
-    document.querySelectorAll('input[name="status"]:checked').forEach(cb => {
-        checkedStatus.push(cb.value);
-    });
-    const status = checkedStatus.join(',');
+        const nav = document.createElement('nav');
+        const ul = document.createElement('ul');
+        ul.className = 'pagination justify-content-center';
 
-    fetch(`/job/consult/admin/consultListAjax?startDate=${startDate}&endDate=${endDate}&keyword=${keyword}&status=${status}&page=${page}&size=${size}`)
-    .then(response => response.json())
-    .then(data => {
-        console.log(data);
-        renderTable(data.list);
-        renderPagination(data.totalCount, size, page);
-    });
-}
+        // 이전 버튼
+        const prevLi = document.createElement('li');
+        prevLi.className = `page-item ${currentPage === 1 ? 'disabled' : ''}`;
+        prevLi.innerHTML = `<a class="page-link" href="#">«</a>`;
+        prevLi.addEventListener('click', () => {
+            if (currentPage > 1) searchConsult(currentPage - 1);
+        });
+        ul.appendChild(prevLi);
+
+        // 페이지 번호
+        for (let i = 1; i <= totalPages; i++) {
+            const li = document.createElement('li');
+            li.className = `page-item ${currentPage === i ? 'active' : ''}`;
+            li.innerHTML = `<a class="page-link" href="#">${i}</a>`;
+            li.addEventListener('click', () => {
+                searchConsult(i);
+            });
+            ul.appendChild(li);
+        }
+
+        // 다음 버튼
+        const nextLi = document.createElement('li');
+        nextLi.className = `page-item ${currentPage === totalPages ? 'disabled' : ''}`;
+        nextLi.innerHTML = `<a class="page-link" href="#">»</a>`;
+        nextLi.addEventListener('click', () => {
+            if (currentPage < totalPages) searchConsult(currentPage + 1);
+        });
+        ul.appendChild(nextLi);
+
+        nav.appendChild(ul);
+        pagination.appendChild(nav);
+    }
+
+        function searchConsult(page = 1) {
+            const size = parseInt(document.querySelector('select[name="pageSize"]').value);
+            const startDate = document.querySelector('input[name="startDate"]').value;
+            const endDate = document.querySelector('input[name="endDate"]').value;
+            const keyword = document.querySelector('input[name="keyword"]').value;
+
+            const checkedStatus = [];
+            document.querySelectorAll('input[name="status"]:checked').forEach(cb => {
+                checkedStatus.push(cb.value);
+            });
+            const status = checkedStatus.join(',');
+
+            fetch(`/job/consult/admin/consultListAjax?startDate=${startDate}&endDate=${endDate}&keyword=${keyword}&status=${status}&page=${page}&size=${size}`)
+            .then(response => response.json())
+            .then(data => {
+                console.log(data);
+                renderTable(data.list);
+                renderPagination(data.totalCount, size, page);
+            });
+        }
 
         function renderTable(data) {
             const tbody = document.getElementById("consultTableBody");
@@ -231,6 +273,9 @@ function searchConsult(page = 1) {
         tbody.appendChild(row);
         })
         }
+        window.onload = () => {
+            searchConsult(1);
+        };
     </script>
 </body>
 </html>
