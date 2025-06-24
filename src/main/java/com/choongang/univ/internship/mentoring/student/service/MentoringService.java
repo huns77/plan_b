@@ -164,8 +164,8 @@ public class MentoringService {
     }   
 
     // 보낸 신청 취소하기 
-    public void cancelMatchingRequest(InternshipMentoringMatchingDto internshipMentoringMatchingDto){
-        mentoringSqlMapper.cancelMatchingRequest(internshipMentoringMatchingDto);
+    public void cancleMatchingRequest(InternshipMentoringMatchingDto internshipMentoringMatchingDto){
+        mentoringSqlMapper.cancleMatchingRequest(internshipMentoringMatchingDto);
     }
 
     public List<InternshipMentoringMatchingDto> findMentoringMatchingByInfoId(int id){
