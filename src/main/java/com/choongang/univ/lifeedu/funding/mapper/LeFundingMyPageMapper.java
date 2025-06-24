@@ -24,16 +24,4 @@ public interface LeFundingMyPageMapper {
     // 🔍 내가 참여한 펀딩
     public List<LeFundingDto> selectParticipatedFundingList(@Param("relationId") int relationId);
 
-    // 🔍 알림 신청한 펀딩
-    public List<LeFundingDto> selectSubscribedFundingList(@Param("relationId") int relationId);
-
-    // 🔍 알림 발송 내역
-    public List<Map<String, Object>> selectFundingAlarmLogs(@Param("relationId") int relationId);
-
-    // 🔍 내가 작성한 응원 댓글
-    public List<Map<String, Object>> selectMyFundingComments(@Param("relationId") int relationId);
-
-    // 🔍 내가 작성한 Q&A
-    public List<Map<String, Object>> selectMyFundingQna(@Param("relationId") int relationId);
-
 }
