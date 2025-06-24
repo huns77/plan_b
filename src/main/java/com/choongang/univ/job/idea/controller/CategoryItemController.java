@@ -23,7 +23,7 @@ public class CategoryItemController {
 
     @RequestMapping("select")
     public String categoryItem(Model model) {
-        List<CategoryItemDto> categoryList = categoryService.categoryItemDtosList();
+        List<CategoryItemDto> categoryList = categoryService.categoryItems();
         model.addAttribute("categoryList", categoryList);
         return "job/idea/category/categoryPage";
     }
