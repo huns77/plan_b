@@ -23,9 +23,11 @@
     </select>
 
     <select id="findAllApplicationSchedule">
-        select *
-        from residence_application_schedule
-        limit #{index}, #{limit}
+        select ras.*,
+               if(exists (select 1
+                          from residence_room_recruit rrr
+                          where rrr.application_schedule_id = ras.id), 'Y', 'N') as hasInfo
+        from residence_application_schedule ras
     </select>
 
     <select id="findAllApplicationScheduleDistinctYear">
