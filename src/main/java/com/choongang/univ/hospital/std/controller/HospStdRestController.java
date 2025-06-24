@@ -1,6 +1,8 @@
 package com.choongang.univ.hospital.std.controller;
 
+import com.choongang.univ.hospital.dto.HospPtWithStudentDto;
 import com.choongang.univ.hospital.dto.HospResDetailDto;
+import com.choongang.univ.hospital.dto.HospResRequestDto;
 import com.choongang.univ.hospital.std.service.HospStdService;
 import com.choongang.univ.portal.dto.StudentDto;
 import jakarta.servlet.http.HttpSession;
@@ -8,10 +10,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
@@ -48,7 +47,7 @@ public class HospStdRestController {
     ) {
         StudentDto studentDto = (StudentDto) session.getAttribute("studentLoginInfo");
 
-        return hospStdService.getStudentReservation(2);
+        return hospStdService.getStudentReservation(studentDto.getId());
     }
 
     @RequestMapping("/cancelReservation")
@@ -56,6 +55,28 @@ public class HospStdRestController {
             @RequestParam("id") int id
     ) {
         hospStdService.removeStudentReservation(id);
+        return Map.of("result", "success");
+    }
+
+    @GetMapping("/studentChart")
+    public List<HospPtWithStudentDto> studentChart(
+            HttpSession session
+    ) {
+        StudentDto studentDto = (StudentDto) session.getAttribute("studentLoginInfo");
+
+//        return hospStdService.getStudentChart(studentDto.getId());
+        return hospStdService.getStudentChart(studentDto.getId());
+    }
+
+    @PostMapping("/reserve")
+    public Map<String , Object> reserve(
+            HttpSession session,
+            @RequestBody HospResRequestDto hospResRequestDto
+    ) {
+        StudentDto studentDto = (StudentDto) session.getAttribute("studentLoginInfo");
+        hospResRequestDto.setStdId(studentDto.getId());
+        hospStdService.reservationStudent(hospResRequestDto);
+
         return Map.of("result", "success");
     }
 }
