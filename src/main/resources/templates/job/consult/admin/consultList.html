@@ -32,12 +32,12 @@
             <div class="col">
                 <!-- 내부에 코드 작성 -->
                 <!-- row 잡았는데 이상하면 mx-auto쓰세요 -->
-                <div class="row ms-5  mt-5">
-                    <div class="col">
-                    <h2>상담 신청 목록 관리</h2>
+                <div class="container my-5">
+                    <div class="row mt-5">
+                        <div class="col">
+                        <h2>상담 신청 목록 관리</h2>
+                        </div>
                     </div>
-                </div>
-                <div class="container ms-5  my-5">
                     <div class="p-4 rounded-4 shadow-sm border bg-light">
                         <div class="d-flex justify-content-center gap-4">
                             
@@ -65,7 +65,7 @@
                     </div>
                 </div>
 
-                <div class="container ms-5  my-4 p-4 border rounded-4 shadow-sm bg-light">
+                <div class="container my-4 p-4 border rounded-4 shadow-sm bg-light">
                     <form class="row g-3 align-items-end justify-content-center" th:action="@{/job/consult/admin/consultList}" method="get">
     <!-- 페이지 수 (추후에 페이징 할 때 쓰면 됨) -->
                 <div class="col-auto">
@@ -167,6 +167,7 @@
 </div>
             
             </div>
+            <!--col-->
         </div>
 
 
@@ -180,20 +181,26 @@
             crossorigin="anonymous"></script>
 
     <script>
-        function searchConsult() {
-            const checkedStatus = [];
-    
-            document.querySelectorAll('input[name="status"]:checked').forEach(checkbox => {
-                checkedStatus.push(checkbox.value);
-            })
-        
-            fetch('/job/consult/admin/consultListAjax?status=' + checkedStatus.join(','))
-            .then(response => response.json())
-            .then(data => {
-                console.log(data);
-                renderTable(data);
-            });
-        }
+function searchConsult(page = 1) {
+    const size = document.querySelector('select[name="pageSize"]').value;
+    const startDate = document.querySelector('input[name="startDate"]').value;
+    const endDate = document.querySelector('input[name="endDate"]').value;
+    const keyword = document.querySelector('input[name="keyword"]').value;
+
+    const checkedStatus = [];
+    document.querySelectorAll('input[name="status"]:checked').forEach(cb => {
+        checkedStatus.push(cb.value);
+    });
+    const status = checkedStatus.join(',');
+
+    fetch(`/job/consult/admin/consultListAjax?startDate=${startDate}&endDate=${endDate}&keyword=${keyword}&status=${status}&page=${page}&size=${size}`)
+    .then(response => response.json())
+    .then(data => {
+        console.log(data);
+        renderTable(data.list);
+        renderPagination(data.totalCount, size, page);
+    });
+}
 
         function renderTable(data) {
             const tbody = document.getElementById("consultTableBody");

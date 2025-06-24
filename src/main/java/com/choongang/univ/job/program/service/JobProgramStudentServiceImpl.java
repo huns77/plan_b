@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 
 import com.choongang.univ.job.program.dto.JobProgramApplicationDto;
 import com.choongang.univ.job.program.dto.JobProgramApplyDto;
+import com.choongang.univ.job.program.dto.JobProgramDto;
 import com.choongang.univ.job.program.dto.JobProgramReviewDto;
 import com.choongang.univ.job.program.dto.LoginStudentDto;
 import com.choongang.univ.job.program.mapper.JobProgramStudentMapper;
@@ -53,6 +54,7 @@ public class JobProgramStudentServiceImpl {
     // }
 
 
+    // 1. [학생] 전체 프로그램 목록 조회 (접수 + 카테고리 필터 + 신청인원 진행바 추가?)
     public List<Map<String, Object>> getProgramListByFilter(List<String> applyStatusList, String category) {
         return jobProgramStudentMapper.findProgramListByFilter(applyStatusList, category);
     }
@@ -286,6 +288,14 @@ public class JobProgramStudentServiceImpl {
     public List<Map<String, Object>> getRecommendedProgramListByCategoryId(int currentProgramId, int categoryId) {
         return jobProgramStudentMapper.findRandomProgramListByCategoryId(currentProgramId, categoryId);
     }
+
+
+
+    // 신청 인원 / 정원 진행바
+    public List<JobProgramDto> getAllProgramListWithApplicantCount() {
+        return jobProgramStudentMapper.findAllProgramListWithApplicantCount();
+    }
+
 
 
 }

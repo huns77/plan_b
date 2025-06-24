@@ -8,7 +8,6 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.autoconfigure.kafka.KafkaProperties.Admin;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -20,14 +19,9 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import com.choongang.univ.job.consult.dto.AdminConsultListDto;
 import com.choongang.univ.job.consult.dto.CounselJournalDto;
 import com.choongang.univ.job.consult.dto.CounselJournalListDto;
-import com.choongang.univ.job.consult.dto.CounselProcessDto;
 import com.choongang.univ.job.consult.dto.CounselRequestSaveDto;
 import com.choongang.univ.job.consult.dto.recommendLinkCategoryDto;
 import com.choongang.univ.job.consult.servcie.AdminConsultService;
-import com.choongang.univ.portal.dto.ExRelationDto;
-
-import jakarta.servlet.http.HttpSession;
-
 @Controller
 @RequestMapping("job/consult/admin")
 public class CounselAdminController {
@@ -202,14 +196,25 @@ public class CounselAdminController {
 
     @RequestMapping("consultListAjax")
     @ResponseBody
-    public List<AdminConsultListDto> consultListAjax(
-        @RequestParam(value = "status", required = false) String statusString){
-        List<String> statusList = null;
-        if(statusString != null && !statusString.isEmpty()){
-            statusList = Arrays.asList(statusString.split(","));
+    public Map<String, Object> consultListAjax(
+        @RequestParam(value =  "startDate", required = false) String startDate,
+        @RequestParam(value = "endDate", required = false) String endDate,
+        @RequestParam(value = "keyword", required = false) String keyword,
+        @RequestParam(value = "status", required = false) String statusString,
+        @RequestParam(value = "page", required = false, defaultValue = "1") int page,
+        @RequestParam(value = "size", required = false, defaultValue = "10") int size
+        ){
+            List<String> statusList = null;
+            if(statusString != null && !statusString.isEmpty()){
+                statusList = Arrays.asList(statusString.split(","));
+            }
+            List<AdminConsultListDto> list = adminConsultService.searchConsultList(startDate, endDate, keyword, statusList, page, size);
+            int totalCount = adminConsultService.searchCounsultListCount(startDate, endDate, keyword, statusList);
+            Map<String, Object> result = new HashMap<>();
+            result.put("list", list);
+            result.put("totalCount", totalCount);
+            return result;
         }
-        return adminConsultService.searchConsultList(null, null, null, statusList);
-    }
     
     //검색기능
     @RequestMapping("journalListAjax")
@@ -218,5 +223,12 @@ public class CounselAdminController {
         @RequestParam(value = "counselTypeId", required = false) Integer counselTypeId){
             System.out.println(adminConsultService.getJournalListByFilter(counselTypeId));
             return adminConsultService.getJournalListByFilter(counselTypeId);
-        } 
+    }
+    
+    //페이징
+    @RequestMapping("consultListPagingAjax")
+    @ResponseBody
+    public List<AdminConsultListDto> consultListPagingAjax(@RequestParam(value = "state", required = false) String state){
+        return adminConsultService.getConsultListByState(state);
+    }
 }
