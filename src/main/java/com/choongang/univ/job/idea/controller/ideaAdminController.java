@@ -21,6 +21,9 @@ public class ideaAdminController {
     private IdeaAdminServiceImpl ideaAdminService;
 
    
+
+
+
     // 아이디어 승인
     @RequestMapping("adminApproveIdea")
     public String adminApproveIdea(@RequestParam("ideaId") int ideaId) {
