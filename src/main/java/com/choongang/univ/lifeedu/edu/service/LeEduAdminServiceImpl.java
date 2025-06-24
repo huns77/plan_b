@@ -1,12 +1,12 @@
 package com.choongang.univ.lifeedu.edu.service;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import com.choongang.univ.lifeedu.edu.dto.LeExRelationDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLectureDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLectureEvaluationQuestionDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLectureSectionDto;
@@ -14,6 +14,7 @@ import com.choongang.univ.lifeedu.edu.dto.LeLectureTimeDto;
 import com.choongang.univ.lifeedu.edu.dto.LeLecturerDto;
 import com.choongang.univ.lifeedu.edu.dto.LeStudentDto;
 import com.choongang.univ.lifeedu.edu.mapper.LeEduAdminSqlMapper;
+import com.choongang.univ.portal.dto.ExRelationDto;
 
 @Service
 public class LeEduAdminServiceImpl {
@@ -27,19 +28,25 @@ public class LeEduAdminServiceImpl {
 
     public String registerStudent(LeStudentDto leStudentDto) {
 
-        LeExRelationDto leExRelationDto = new LeExRelationDto();
+        ExRelationDto exRelationDto = new ExRelationDto();
         
-        leExRelationDto.setAccountName("temp");
-        leExRelationDto.setPassword("1111");
-        leExRelationDto.setCenter("lifeEduStudent");
-        leEduAdminSqlMapper.registerExRelation(leExRelationDto);
+        exRelationDto.setAccountName("temp");
+        exRelationDto.setPassword("1111");
+        exRelationDto.setCenter("lifeEduStudent");
 
-        int relationId = leExRelationDto.getId();
-        String newAccountName = "le_s" + relationId;
+        leEduAdminSqlMapper.registerExRelation(exRelationDto);
 
-        leEduAdminSqlMapper.setExRelationAccountName(relationId, newAccountName);
+        int relationId = exRelationDto.getId();
+
         leStudentDto.setRelationId(relationId);
         leEduAdminSqlMapper.registerStudent(leStudentDto);
+
+        int studentId = leStudentDto.getId();
+        int year = LocalDate.now().getYear();
+        String formattedStudentId = String.format("%03d", studentId);
+        String newAccountName = "E" + year + "05" + formattedStudentId;
+
+        leEduAdminSqlMapper.setExRelationAccountName(relationId, newAccountName);
 
         return newAccountName;
     }
@@ -50,17 +57,20 @@ public class LeEduAdminServiceImpl {
 
     public String registerLecturer(LeLecturerDto leLecturerDto) {
 
-        LeExRelationDto leExRelationDto = new LeExRelationDto();
+        ExRelationDto exRelationDto = new ExRelationDto();
+        exRelationDto.setAccountName("temp");
+        exRelationDto.setPassword("1111");
+        exRelationDto.setCenter("lifeEduInstructor");
         
-        leExRelationDto.setAccountName("temp");
-        leExRelationDto.setPassword("1111");
-        leExRelationDto.setCenter("lifeEduInstructor");
-        leEduAdminSqlMapper.registerExRelation(leExRelationDto);
+        leEduAdminSqlMapper.registerExRelation(exRelationDto);
 
-        int relationId = leExRelationDto.getId();
-        String newAccountName = "le_l" + relationId;
+        int relationId = exRelationDto.getId();
+        int year = LocalDate.now().getYear();
+        String formattedRelationId = String.format("%03d", relationId);
+        String newAccountName = "E" + year + "06" + formattedRelationId;
 
         leEduAdminSqlMapper.setExRelationAccountName(relationId, newAccountName);
+
         leLecturerDto.setRelationId(relationId);
         leEduAdminSqlMapper.registerLecturer(leLecturerDto);
 
