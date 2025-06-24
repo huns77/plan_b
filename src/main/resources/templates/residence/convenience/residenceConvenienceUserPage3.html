@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>게시판</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&display=swap" rel="stylesheet">
+
+    <style>
+    body {
+        font-family: 'Noto Sans KR', sans-serif;
+    }
+    </style>
+</head>
+<body>
+    <!-- 상단바 -->
+    <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
+
+    <!-- 전체 레이아웃 -->
+    <div class="container-fluid d-flex flex-column min-vh-100 p-0">
+        <div class="row mt-3 gx-0 flex-grow-1" style="width: 1440px; margin: 0 auto;">
+            <!-- 좌측 사이드바 -->
+            <div class="col-auto">
+                <div th:replace="~{residence/common/studentSidebar::studentSidebar}"></div>
+            </div>
+
+            <!-- 게시판 본문 -->
+            <div class="col">
+                <div class="container mt-3">
+                    <!-- 제목 -->
+                    <div class="row">
+                        <div class="col"></div>
+                        <div class="col fs-1 mt-2 text-center">편의시설 공지 게시판</div>
+                        <div class="col"></div>
+                    </div>
+
+                    <!-- 검색창 -->
+                    <div class="row mt-2">
+                        <form th:action="@{/residence/convenience/article/list}" method="get" class="row mt-2">
+                            <div class="col-2 d-grid">
+                                <select class="form-select" name="type">
+                                <option value="title" th:selected="${type == 'title'}">제목</option>
+                                <option value="adminName" th:selected="${type == 'adminName'}">작성자</option>
+                                </select>
+                            </div>
+                            <div class="col-8 d-grid">
+                                <input class="form-control" type="text" name="keyword" placeholder="검색어를 입력하세요" th:value="${keyword}">
+                            </div>
+                            <div class="col-2 d-grid">
+                                <button class="btn btn-primary" type="submit">검색</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="row mt-3 border-bottom border-secondary-subtle border-2 pt-1 pb-1 bg-light fw-bold">
+                        <div class="col-1 text-center">글번호</div>
+                        <div class="col-6 text-center">제목</div>
+                        <div class="col-2 text-center">글쓴이</div>
+                        <div class="col-1 text-center">조회</div>
+                        <div class="col-2 text-center">날짜</div>
+                    </div>
+
+                    <!-- 게시글 목록 -->
+                    <div th:each="article, stat : ${articleList}" class="row border-bottom border-secondary-subtle border-1 pb-1 pt-1 align-items-center">
+                        <div class="col-1 text-center" th:text="${stat.count}">1</div>
+                        <div class="col-6 text-start">
+                            <a th:href="@{'/residence/convenience/article/detail?id=' + ${article.id}}"
+                            class="text-decoration-none text-dark fw-bold"
+                            th:text="${article.title}">제목</a>
+                            <span th:if="${article.newArticle}" class="badge bg-danger ms-2">NEW!</span>
+                        </div>
+                        <div class="col-2 text-center" th:text="${article.adminName}">관리자</div>
+                        <div class="col-1 text-center" th:text="${article.readCount}">0</div>
+                        <div class="col-2 text-center" th:text="${article.formattedCreatedAt}">2025-06-23</div>
+                    </div>
+
+
+                    <!-- 페이지네이션 -->
+                    <!-- 페이지네이션 -->
+                    <div class="row mt-3">
+                        <div class="col"></div>
+                        <div class="col-8">
+                            <nav>
+                                <ul class="pagination justify-content-center">
+
+                                    <!-- 이전 버튼 -->
+                                    <li class="page-item" th:classappend="${currentPage == 1} ? 'disabled'">
+                                    <a class="page-link"
+                                        th:href="@{/residence/convenience/article/list(page=${currentPage - 1}, type=${type}, keyword=${keyword})}">‹</a>
+                                    </li>
+
+                                    <!-- 페이지 번호 -->
+                                    <li class="page-item"
+                                        th:each="i : ${#numbers.sequence(1, totalPages)}"
+                                        th:classappend="${i == currentPage} ? 'active'">
+                                    <a class="page-link"
+                                        th:href="@{/residence/convenience/article/list(page=${i}, type=${type}, keyword=${keyword})}"
+                                        th:text="${i}">1</a>
+                                    </li>
+
+                                    <!-- 다음 버튼 -->
+                                    <li class="page-item" th:classappend="${currentPage == totalPages} ? 'disabled'">
+                                    <a class="page-link"
+                                        th:href="@{/residence/convenience/article/list(page=${currentPage + 1}, type=${type}, keyword=${keyword})}">›</a>
+                                    </li>
+
+
+                                </ul>
+                            </nav>
+                        </div>
+                        <div class="col-2"></div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 하단 Footer -->
+    <div class="row gx-0">
+        <div class="col-12">
+            <div th:replace="~{common/studentFooter::studentFooter}"></div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

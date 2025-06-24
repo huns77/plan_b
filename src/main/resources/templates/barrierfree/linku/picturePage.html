@@ -168,9 +168,38 @@
         }
 
         .card-img-top {
-            width: 298px;
+            width: 383px;
             height: 200px;
             object-fit: cover; /* 비율 유지하면서 잘 맞춤 */
+        }
+
+        /* 카드 디자인 업그레이드 */
+        .card {
+        border: none;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+        transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+        }
+
+        /* 이미지 비율 고정 + 둥글게 */
+        .card-img-top {
+        aspect-ratio: 4 / 3;
+        object-fit: cover;
+        border-radius: 8px 8px 0 0;
+        }
+
+        .card-title {
+        font-size: 1.1rem;
+        font-weight: bold;
+        margin-bottom: 0.5rem;
+        }
+
+        .card-text {
+        font-size: 0.9rem;
+        color: #555;
         }
 
     </style>
@@ -269,35 +298,32 @@
                         </div>
                     </div>
                         <!--사진영역-->
-                        <div class="container mt-4">
-                            <div class="row row-cols-1 row-cols-md-3 g-4">
-                              <div class="col" th:each="picture : ${pictureList}">
-                                <div class="card h-100" style="width: 300px; height: 200px;">
-                                    <a th:href="@{'/barrierFree/linku/linkuReadArticlePage?id=' + ${picture['articleId']}}">
-                                        <img th:src="@{'/upload/' + ${picture.linkuImages}}"
-                                             class="card-img-top"
-                                             alt="사진">
-                                    </a>
-                                  <div class="card-body">
-                                    <h5 class="card-title">
-                                        <a th:href="@{'/barrierFree/linku/linkuReadArticlePage?id=' + ${picture['articleId']}}"
-                                           class="my-link"
-                                           th:text="${picture.title}">제목</a>
-                                    </h5>
-                                    <p class="card-text mb-1">
-                                      작성자: <span th:text="${picture.nickname}">닉네임</span>
-                                    </p>
-                                    <p class="card-text mb-1">
-                                      좋아요: <span th:text="${picture.likeCount}">0</span>
-                                    </p>
-                                    <p class="card-text">
-                                        작성일: <span th:text="${#dates.format(picture.createdAt, 'yyyy-MM-dd')}">2025-06-17</span>
-                                      </p>
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
+                        <!-- 사진 카드 그리드 -->
+    <div class="row justify-content-center row-cols-1 row-cols-md-3 g-4">
+        <div class="col" th:each="picture : ${pictureList}">
+          <div class="card h-100">
+            <a th:href="@{'/barrierFree/linku/linkuReadArticlePage?id=' + ${picture['articleId']}}">
+              <img th:src="@{'/upload/' + ${picture.linkuImages}}" class="card-img-top" alt="사진">
+            </a>
+            <div class="card-body">
+              <h5 class="card-title">
+                <a th:href="@{'/barrierFree/linku/linkuReadArticlePage?id=' + ${picture['articleId']}}" class="text-decoration-none text-dark">
+                  <span th:text="${picture.title}">제목</span>
+                </a>
+              </h5>
+              <p class="card-text mb-1">
+                작성자: <span th:text="${picture.nickname}">닉네임</span>
+              </p>
+              <p class="card-text mb-1">
+                좋아요: <span th:text="${picture.likeCount}">0</span>
+              </p>
+              <p class="card-text">
+                작성일: <span th:text="${#dates.format(picture.createdAt, 'yyyy-MM-dd')}">2025-06-17</span>
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
                           <br>
 
                         <!-- 게시글 리스트 아래쪽에 페이지 네비게이션 추가 -->
