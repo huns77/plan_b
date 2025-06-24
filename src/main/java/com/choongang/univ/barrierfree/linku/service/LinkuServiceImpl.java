@@ -14,7 +14,6 @@ import java.util.Date;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
-import org.springframework.ui.Model;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.choongang.univ.barrierfree.linku.dto.LinkuArticleDto;
@@ -136,9 +135,12 @@ public class LinkuServiceImpl {
 
         LinkuArticleDto linkuArticleDto = linkuSqlMapper.findLinkuArticleDto(id);
         LinkuStudentDto linkuStudentDto = linkuSqlMapper.findStudentById(linkuArticleDto.getLinkuStudentId());
+        LinkuCategoryDto linkuCategoryDto = linkuSqlMapper.findCategoryById(linkuArticleDto.getCategoryId());
         map.put("linkuArticleDto", linkuArticleDto);
         map.put("linkuStudentDto", linkuStudentDto);
         map.put("fileList", fileList);
+        map.put("linkuCategoryDto", linkuCategoryDto);
+        
 
         return map;
     }
