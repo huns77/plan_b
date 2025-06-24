@@ -1,6 +1,7 @@
 package com.choongang.univ.internship.counsel.administrator.controller;
 
 import java.io.File;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -48,8 +49,15 @@ public class InternshipCounselAdministratorRestController {
 
     @RequestMapping("findCounselScheduleByAdministratorIdProcess")
     public List<InternshipCounselScheduleDto> findCounselScheduleByAdministratorIdProcess(HttpSession session) {
+        LocalDate now = LocalDate.now();
+        LocalDate startDate;
+        if(now.getDayOfMonth()< 5){
+            startDate = now.plusMonths(1).withDayOfMonth(1);
+        }else{
+            startDate = now.plusMonths(2).withDayOfMonth(1);
+        }
         AdministrationDto administrationDto = (AdministrationDto)session.getAttribute("adminLoginInfo");
-        List<InternshipCounselScheduleDto> administratorList = administratorService.findAdministratorScheduleByAdministratorIdService(administrationDto.getId());
+        List<InternshipCounselScheduleDto> administratorList = administratorService.findAdministratorScheduleByAdministratorIdService(startDate,administrationDto.getId());
         // List<InternshipCounselScheduleDto> administratorList = administratorService.findAdministratorScheduleByAdministratorIdService(3);
         return administratorList;
     }
