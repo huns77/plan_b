@@ -247,7 +247,7 @@
         function renderTable(data) {
             const tbody = document.getElementById("consultTableBody");
             tbody.innerHTML = '';
-        
+
             if (data.length === 0){
                 const row = document.createElement('tr');
                 const cell = document.createElement('td');
@@ -257,21 +257,28 @@
                 tbody.appendChild(row);
                 return;
             }
-        data.forEach(item => {
-            const row = document.createElement('tr');
 
-           row.innerHTML = `
-            <td>${item.id}</td>
-            <td>${item.studentName}</td>
-            <td>${item.studentNo}</td>
-            <td>${item.createdAt}</td>
-            <td>${item.typeName}</td>
-            <td>${item.counselState}</td>
-            <td><a href="/job/consult/admin/consultDetail?id=${item.id}" class="btn btn-sm btn-outline-primary">상세보기</a></td>
-        `;
-        
-        tbody.appendChild(row);
-        })
+            data.forEach(item => {
+                const row = document.createElement('tr');
+
+                let badgeClass = 'bg-secondary';  // 기본값
+                if (item.counselState === '승인') badgeClass = 'bg-success';
+                else if (item.counselState === '대기') badgeClass = 'bg-warning';
+                else if (item.counselState === '완료') badgeClass = 'bg-primary';
+                else if (item.counselState === '반려') badgeClass = 'bg-danger';
+
+                row.innerHTML = `
+                    <td>${item.id}</td>
+                    <td>${item.studentName}</td>
+                    <td>${item.studentNo}</td>
+                    <td>${item.createdAt}</td>
+                    <td>${item.typeName}</td>
+                    <td><span class="badge rounded-pill ${badgeClass}">${item.counselState}</span></td>
+                    <td><a href="/job/consult/admin/consultDetail?id=${item.id}" class="btn btn-sm btn-outline-primary">상세보기</a></td>
+                `;
+                
+                tbody.appendChild(row);
+            });
         }
         window.onload = () => {
             searchConsult(1);

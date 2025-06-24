@@ -54,14 +54,14 @@ public class SwitchController {
     }
     @RequestMapping("residence")
     public String residenceStudentPage() {
-        return "/residence/residenceStudentPage";
+        return "/residence/student/residenceStudentReadSpacePage";
     }
     @RequestMapping("hospital")
     public String hospitalStudentPage() {
         return "/hospital/student/studentReservation";
     }
 
-
+    
     @RequestMapping("sample")
     public String samplePage() {
         return "home";
