@@ -143,6 +143,17 @@ public class InternshipCounselStudentRestController {
         return datalList;
     }
     
+    @RequestMapping("login")
+    public Map<String,Object> login(HttpSession session) {
+        Map<String,Object> map = new HashMap<>();
+        StudentDto studentDto = (StudentDto)session.getAttribute("studentLoginInfo");
+        if(studentDto==null){
+            map.put("loginFail", "loginFail");
+        }else{map.put("loginSuccess", "loginSuccess");}
+
+        return map;
+    }
+    
     
     
 }
