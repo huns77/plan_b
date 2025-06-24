@@ -7,6 +7,8 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import com.choongang.univ.residence.convenience.dto.ResidenceConvenienceArticleCommentDto;
+import com.choongang.univ.residence.convenience.dto.ResidenceConvenienceArticleDto;
 import com.choongang.univ.residence.convenience.dto.ResidenceConvenienceDto;
 import com.choongang.univ.residence.convenience.dto.ResidenceConveniencePictureDto;
 import com.choongang.univ.residence.convenience.dto.ResidenceConvenienceReviewDto;
@@ -60,4 +62,35 @@ public interface ResidenceConvenienceSqlMapper {
     public void updateConvenience(ResidenceConvenienceDto dto);
 
     public int getReviewCountByConvenienceId(int id);
+
+    public void insertArticle(ResidenceConvenienceArticleDto dto);
+
+    public List<ResidenceConvenienceArticleDto> selectAllArticles();
+
+    public ResidenceConvenienceArticleDto findById(int id);
+
+    public List<ResidenceConvenienceArticleCommentDto> findCommentsByArticleId(int articleId);
+
+    public void insertComment(ResidenceConvenienceArticleCommentDto comment);
+
+    public String getNameById(int id);
+
+    public List<ResidenceConvenienceArticleDto> findArticlesByAdminId(@Param("adminId") int adminId);
+
+    public List<ResidenceConvenienceArticleDto> selectArticlesByPage(@Param("offset") int offset, @Param("limit") int limit);
+    
+    public int countArticles();
+
+    public List<ResidenceConvenienceArticleDto> searchArticles(
+    @Param("type") String type,
+    @Param("keyword") String keyword,
+    @Param("offset") int offset,
+    @Param("size") int size
+);
+
+
+    public int countSearchArticles(@Param("type") String type,
+                        @Param("keyword") String keyword);
+
+    public String getAdminNameById(int id);
 }
