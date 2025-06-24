@@ -13,6 +13,6 @@ public class LeAssignmentDto {
     private LocalDateTime startTime;
     private LocalDateTime endTime;
     private Integer score;
-    private String fileAddress;
+    private String answer;
     private LocalDateTime createdAt;
 }
