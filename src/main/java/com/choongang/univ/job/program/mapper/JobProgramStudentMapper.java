@@ -104,12 +104,18 @@ public interface JobProgramStudentMapper {
 
     // 스크랩
     // 스크랩 추가
-    void insertScrap(@Param("programId") int programId, @Param("studentId") int studentId);
+    public void insertScrap(@Param("programId") int programId, @Param("studentId") int studentId);
     
     // 스크랩 제거
-    void deleteScrap(@Param("programId") int programId, @Param("studentId") int studentId);
+    public void deleteScrap(@Param("programId") int programId, @Param("studentId") int studentId);
     
     // 스크랩 여부
-    int countMyScrap(@Param("programId") int programId, @Param("studentId") int studentId);
+    public int countMyScrap(@Param("programId") int programId, @Param("studentId") int studentId);
+
+
+
+    // 조회수
+    public void increaseProgramViewCount(@Param("programId") int programId);
+
 
 }
