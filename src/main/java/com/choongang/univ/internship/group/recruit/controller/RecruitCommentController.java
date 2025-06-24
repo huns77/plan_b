@@ -31,7 +31,7 @@ public class RecruitCommentController {
         StudentDto sessionStudentInfo = (StudentDto)session.getAttribute("studentLoginInfo");
         if(sessionStudentInfo == null) {
             System.out.println("[DEBUG] 세션 정보 없음! 로그인 페이지로 리다이렉트");
-            return "redirect:/internship/group/recruit/recruitArticlePage";
+            return "redirect:/portal/studentLoginPage?redirectUrl=/internship/isp/student/internshipApplication";
         }
         params.setStudentId(sessionStudentInfo.getId());
         recruitCommentServiceImpl.writeComment(params);

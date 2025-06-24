@@ -23,7 +23,7 @@ public class GroupMemberController {
 
         StudentDto studentDto = (StudentDto)session.getAttribute("studentLoginInfo");
             if(studentDto == null) {
-                return "redirect:/portal/auth/login/studentLoginPage";          }
+                return "redirect:/portal/studentLoginPage?redirectUrl=/internship/isp/student/internshipApplication";          }
             
             try {
                 groupMemberServiceImpl.joinMemberAtGroup(groupId, studentDto.getId());
