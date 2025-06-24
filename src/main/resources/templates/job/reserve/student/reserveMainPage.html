@@ -8,6 +8,8 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link href="https://cdn.jsdelivr.net/npm/spoqa-han-sans@2.1.2/css/SpoqaHanSansNeo.css" rel="stylesheet">
     <link rel="stylesheet" th:href="@{/job/public/css/job.css}" />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&display=swap" rel="stylesheet">    
+
     <title>취창업센터</title>
 
     <style>
@@ -18,6 +20,7 @@
      /* 정상 작동시 공유 */
     body {
   overflow-x: hidden;
+      font-family: 'Noto Sans KR', sans-serif;
 }      
 .border-radius{
     border-radius: 0.23rem;
@@ -201,61 +204,121 @@ function loadRoomList() {
         let filteredData = [];
         let filteredCurrentPage = 1;
         const filteredPageSize = 12;        
-        function filterRooms() {
-            const collegeId = document.getElementById("collegeFilter").value;
-            const buildingId = document.getElementById("buildingFilter").value;
-            const roomId = document.getElementById("roomFilter").value;
-            const status = document.getElementById("statusFilter").value;
+        // function filterRooms() {
+        //     const collegeId = document.getElementById("collegeFilter").value;
+        //     const buildingId = document.getElementById("buildingFilter").value;
+        //     const roomId = document.getElementById("roomFilter").value;
+        //     const status = document.getElementById("statusFilter").value;
 
-            const query = new URLSearchParams({ collegeId, buildingId, roomId, status }).toString();
-            // selectList에서 변경
-            fetch(`/api/job/reserve/admin/getFilterRoomList?${query}`)
-                .then(res => res.json())
-                .then(data => {
-                    filteredData = data;
-                    filteredCurrentPage = 1;
-                    renderFilteredRoomList();  // 추가
-                    // renderFilteredPagination();  // 추가 
-                });
-        }        
+        //     const query = new URLSearchParams({ collegeId, buildingId, roomId, status }).toString();
+        //     // selectList에서 변경
+        //     fetch(`/api/job/reserve/admin/getFilterRoomList?${query}`)
+        //         .then(res => res.json())
+        //         .then(data => {
+        //             filteredData = data;
+        //             // filteredCurrentPage = 1;
+        //             renderFilteredRoomList();  // 추가
+        //             // renderFilteredPagination();  // 추가 
+        //         });
+        // }   
+function filterRooms() {
+    const collegeId = document.getElementById("collegeFilter").value;
+    const buildingId = document.getElementById("buildingFilter").value;
+    const roomId = document.getElementById("roomFilter").value;
+    const status = document.getElementById("statusFilter").value;
 
+    const query = new URLSearchParams({ collegeId, buildingId, roomId, status }).toString();
 
-        function renderFilteredRoomList() {
-            // const start = (filteredCurrentPage - 1) * filteredPageSize;
-            // const end = start + filteredPageSize;
-            // const pageData = filteredData.slice(start, end);
+    fetch(`/api/job/reserve/admin/getFilterRoomList?${query}`)
+        .then(res => res.json())
+        .then(data => {
+            filteredData = data.list || [];  // ❗ 핵심 수정
+            renderFilteredRoomList();  // 카드형 렌더링
+        });
+}        
+        
+function renderFilteredRoomList() {
+    const pageData = filteredData;  // 페이징 없을 경우 전체 사용
 
-            const container = document.getElementById("roomListContainer");
-            container.innerHTML = "";
+    const container = document.getElementById("roomListContainer");
+    container.innerHTML = "";
 
-            if (pageData.length === 0) {
-                container.innerHTML = "<div class='row text-center py-2'><div class='col'>검색 결과가 없습니다.</div></div>";
-                return;
-            }
+    if (pageData.length === 0) {
+        container.innerHTML = "<div class='row text-center py-2'><div class='col'>검색 결과가 없습니다.</div></div>";
+        return;
+    }
 
-            pageData.forEach((room, index) => {
-                const html = `
-                <div class="card shadow-sm border-0 h-100" onclick="checkAndGo(event, ${room.id})" style="cursor: pointer;">
-                    <img class="img-fluid" src="/uploadFiles/${room.imgLink || '/img/default.png'}"
-                        alt="강의실 이미지"
-                        style="border-radius: 0.5rem 0.5rem 0 0; width: 100%; aspect-ratio: 3/1.47; object-fit: cover;" />
-                    <div class="p-3 text-start">
-                        <h5 class="mb-1">${room.name || ''}</h5>
-                        <p class="text-muted mb-1">${room.collegeName || '기타'}-${room.buildingName || ''}</p>                        
-                        <p class="small mb-1"><strong>유형:</strong> ${room.status || '기타'}</p>
-                        <p class="small mb-0"><strong>수용인원:</strong> ${room.capacity || 'N/A'}명</p>
-                        <a href="#" class="btn search w-100 py-2 mt-3"
-                            onclick="checkAndGo(event, ${room.id}); event.stopPropagation();">
-                            예약하기
-                        </a>
-                    </div>
+    const row = document.createElement("div");
+    row.className = "row gy-4";
+
+    pageData.forEach((room, index) => {
+        const col = document.createElement("div");
+        col.className = "col-4";
+
+        const html = `
+            <div class="card shadow-sm border-0 h-100" onclick="checkAndGo(event, ${room.id})" style="cursor: pointer;">
+                <img class="img-fluid" src="/uploadFiles/${room.imgLink || 'img/default.png'}"
+                    alt="강의실 이미지"
+                    style="border-radius: 0.5rem 0.5rem 0 0; width: 100%; aspect-ratio: 3/1.47; object-fit: cover;" />
+                <div class="p-3 text-start">
+                    <h5 class="mb-1">${room.name || ''}</h5>
+                    <p class="text-muted mb-1">${room.collegeName || '기타'}-${room.buildingName || ''}</p>                        
+                    <p class="small mb-1"><strong>유형:</strong> ${room.status || '기타'}</p>
+                    <p class="small mb-0"><strong>수용인원:</strong> ${room.capacity || 'N/A'}명</p>
+                    <a href="#" class="btn search w-100 py-2 mt-3"
+                        onclick="checkAndGo(event, ${room.id}); event.stopPropagation();">
+                        예약하기
+                    </a>
                 </div>
-                `;
+            </div>
+        `;
+
+        col.innerHTML = html;
+        row.appendChild(col);
+    });
+
+    container.appendChild(row);
+}
 
 
 
-                container.insertAdjacentHTML("beforeend", html);
-            });}        
+        // function renderFilteredRoomList() {
+        //     // const start = (filteredCurrentPage - 1) * filteredPageSize;
+        //     // const end = start + filteredPageSize;
+        //     // const pageData = filteredData.slice(start, end);
+
+        //     const container = document.getElementById("roomListContainer");
+        //     container.innerHTML = "";
+
+        //     if (pageData.length === 0) {
+        //         container.innerHTML = "<div class='row text-center py-2'><div class='col'>검색 결과가 없습니다.</div></div>";
+        //         return;
+        //     }
+
+        //     pageData.forEach((room, index) => {
+        //         const html = `
+        //         <div class="card shadow-sm border-0 h-100" onclick="checkAndGo(event, ${room.id})" style="cursor: pointer;">
+        //             <img class="img-fluid" src="/uploadFiles/${room.imgLink || '/img/default.png'}"
+        //                 alt="강의실 이미지"
+        //                 style="border-radius: 0.5rem 0.5rem 0 0; width: 100%; aspect-ratio: 3/1.47; object-fit: cover;" />
+        //             <div class="p-3 text-start">
+        //                 <h5 class="mb-1">${room.name || ''}</h5>
+        //                 <p class="text-muted mb-1">${room.collegeName || '기타'}-${room.buildingName || ''}</p>                        
+        //                 <p class="small mb-1"><strong>유형:</strong> ${room.status || '기타'}</p>
+        //                 <p class="small mb-0"><strong>수용인원:</strong> ${room.capacity || 'N/A'}명</p>
+        //                 <a href="#" class="btn search w-100 py-2 mt-3"
+        //                     onclick="checkAndGo(event, ${room.id}); event.stopPropagation();">
+        //                     예약하기
+        //                 </a>
+        //             </div>
+        //         </div>
+        //         `;
+
+
+
+        //         container.insertAdjacentHTML("beforeend", html);
+        //     });
+        // }        
 
                     // <div class="row text-center py-2 border-bottom mx-auto">
                     //     <div class="col-1">${start + index + 1}</div>
