@@ -126,8 +126,9 @@ public class AdminConsultService {
     }
 
     //검색용
-    public List<AdminConsultListDto> searchConsultList(String startDate, String endDate, String keyword, List<String> status){
-        return adminConsultMapper.searchConsultList(startDate, endDate, keyword, status);
+    public List<AdminConsultListDto> searchConsultList(String startDate, String endDate, String keyword, List<String> status, int page, int size){
+        int offset = (page - 1) * size;
+        return adminConsultMapper.searchConsultList(startDate, endDate, keyword, status, size, offset);
     }
 
     //검색일지
@@ -138,4 +139,21 @@ public class AdminConsultService {
             return adminConsultMapper.getJournalListByType(counselTypeId);
         }
     }
+
+    //페이징
+    public List<AdminConsultListDto> getConsultListByState(String state){
+        return adminConsultMapper.getConsultListByState(state);
+    }
+
+    //뭐가진짜그거냐고ㅠㅠ
+    public int searchCounsultListCount(String startDate, String endDate, String keyword, List<String> status){
+        return adminConsultMapper.searchConsultListCount(startDate, endDate, keyword, status);
+    }
+
+    //오버로딩
+    public List<AdminConsultListDto> searchConsultList(
+    String startDate, String endDate, String keyword, List<String> status) {
+    // 기존처럼 전체 조회는 페이징 없이 다 불러오면 됨
+    return adminConsultMapper.searchConsultList(startDate, endDate, keyword, status, 999999, 0);
+}
 }

@@ -29,8 +29,10 @@ public class JobProgramDto {
     private String runLocation;
     private String isDepartmentUnlimited;
     private String isGradeUnlimited;
-    private int applicantCount;
-    private int recruitLimitCount;
+
+    private int applicantCount; // 신청 인원
+    private int recruitLimitCount; // 정원
+
     private String isHighlight;
     private int programViewCount;
     private String thumbnailPath;

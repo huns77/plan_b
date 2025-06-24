@@ -264,4 +264,10 @@ public class residenceRentalRestController {
     public List<Map<String, Object>> renderRentalItemRecordTable(){
         return residenceRentalService.findAllRentalRecordList();
     }
+
+    // 수리 내용 @@@@@@@@@@@@@@@@@@@@
+    // @RequestMapping("detailRepairInfo")
+    // public residenceDamagedItemDTO detailRepairInfo(@RequestParam("itemId")int itemId){
+    //     return rentalFileService.getDetailRepairDtoByItemId
+    // }
 }
