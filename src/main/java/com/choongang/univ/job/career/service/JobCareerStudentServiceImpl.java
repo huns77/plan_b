@@ -131,6 +131,8 @@ public class JobCareerStudentServiceImpl {
             } else if ("N".equals(isRead)) {
                 application.put("is_read", "미열람");
             }
+            System.out.println(application.get("major_region_name"));
+
 
             // 공고 진행상태 (apply_deadline 비교)
             Object applyDeadline = application.get("apply_deadline");
@@ -167,6 +169,23 @@ public class JobCareerStudentServiceImpl {
                     }
                 }
             }
+
+            // 공고 근무 지역
+            String majorRegionName = (String) application.get("major_region_name");
+            String middleRegionName = (String) application.get("middle_region_name");
+
+            String fullRegionName = "";
+            if (majorRegionName != null && !majorRegionName.isEmpty()) {
+                fullRegionName += majorRegionName;
+            }
+            if (middleRegionName != null && !middleRegionName.isEmpty()) {
+                if (!fullRegionName.isEmpty()) {
+                    fullRegionName += " "; // 이미 광역 지역명이 있으면 공백 추가
+                }
+                fullRegionName += middleRegionName;
+            }
+            application.put("full_region_name", fullRegionName);
+
 
             // 서류합격여부 (is_resume_pass)
             String applyResult = (String) application.get("apply_result");
@@ -222,6 +241,22 @@ public class JobCareerStudentServiceImpl {
                 String major = (String) map.get("major_cate_name");
                 String middle = (String) map.get("middle_cate_name");
                 map.put("job_category_full_name", major +  " > " + middle );
+
+                // 근무 지역
+                String majorRegionName = (String) map.get("major_region_name");
+                String middleRegionName = (String) map.get("middle_region_name");
+                String fullRegionName = "";
+                if (majorRegionName != null && !majorRegionName.isEmpty()) {
+                    fullRegionName += majorRegionName;
+                }
+                if (middleRegionName != null && !middleRegionName.isEmpty()) {
+                    if (!fullRegionName.isEmpty()) {
+                        fullRegionName += " "; // 이미 광역 지역명이 있으면 공백 추가
+                    }
+                    fullRegionName += middleRegionName;
+                }
+                map.put("full_region_name", fullRegionName);
+
             }
         }
         // System.out.println(list);
