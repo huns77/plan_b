@@ -83,6 +83,7 @@
 </head>
 
 <body>
+  <div th:replace="~{common/redirectingbar::redirectingbar}" ></div>
     <div class="container-fluid p-0" style="width: 1440px; margin: 0 auto;">
         <!-- Topbar -->
         <div th:replace="~{barrierfree/common/new_admin_top::topNavi}"></div>
@@ -202,17 +203,20 @@
             <td th:text="${bf.year + ' - ' + bf.semester}">XXXX - X</td>
             <td th:text="${bf.name}">1</td>
             <td>
-<button class="btn btn-sm matching-info-btn outline-custom-btn" th:data-id="${bf.matching_id}">
-  확인
-</button>
+              <button class="btn btn-sm matching-info-btn outline-custom-btn" th:data-id="${bf.matching_id}">
+                확인
+              </button>
             </td>
             <td>
-              <span th:if="${bf.status_detail == '중도 취소'}">중도 취소로 인한 후기 없음</span>
+              <button th:if="${bf.reviewExist}" class="btn btn-outline-secondary btn-sm matching-after-btn"
+                        th:data-id="${bf.matching_id}">후기 보기</button>
+              <span th:if="${!bf.reviewExist}">후기가 없습니다</span>
+              <!-- <span th:if="${bf.status_detail == '중도 취소'}">중도 취소로 인한 후기 없음</span>
               <th:block th:if="${bf.status_detail != '중도 취소'}">
                 <button th:if="${bf.reviewExist}" class="btn btn-outline-secondary btn-sm matching-after-btn"
                         th:data-id="${bf.matching_id}">후기 보기</button>
                 <span th:if="${!bf.reviewExist}">후기가 없습니다</span>
-              </th:block>
+              </th:block> -->
             </td>
           </tr>
         </tbody>
@@ -256,8 +260,8 @@
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
       </div>
       <div class="modal-body">
-        <p><strong>작성자:</strong> <span id="reviewerName"></span></p>
-        <p><strong>내용<br></strong>
+        <p><strong>작성자</strong><br> <span id="reviewerName"></span></p>
+        <p><strong>내용</strong><br>
           <pre id="reviewContent" style="white-space: pre-wrap; font-family: inherit;"></pre>
         </p>
       </div>
@@ -307,7 +311,7 @@
     if (reviewModalElement) {
         const reviewModal = new bootstrap.Modal(reviewModalElement);
 
-        document.querySelectorAll('.btn-review-view').forEach(function(button) {
+        document.querySelectorAll('.matching-after-btn').forEach(function(button) {
             button.addEventListener('click', function() {
                 const matchingId = this.dataset.id;
 

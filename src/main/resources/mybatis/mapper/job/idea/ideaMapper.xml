@@ -116,23 +116,23 @@
     SELECT 
         *, 
         DATEDIFF(end_date, CURRENT_DATE()) AS dDay
-        FROM idea_item
-        WHERE admin_approval_status = '승인'
-        AND start_date &lt;= CURRENT_DATE()
-        AND end_date &gt;= CURRENT_DATE()
-        ORDER BY view_count DESC
-        LIMIT 2
+    FROM idea_item
+    WHERE admin_approval_status = '승인'
+      AND start_date &lt;= CURRENT_DATE()
+      AND end_date &gt;= CURRENT_DATE()
+    ORDER BY view_count DESC
 </select>
 
-<!-- ⏳ 오픈 예정 아이디어 (오늘보다 시작일이 미래) -->
+<!-- 오픈 예정 아이디어 (오늘보다 시작일이 미래) -->
 <select id="selectUpcomingIdeas" resultType="com.choongang.univ.job.idea.dto.IdeaDto">
     SELECT *
     FROM idea_item
     WHERE admin_approval_status = '승인'
       AND start_date &gt; CURRENT_DATE()
     ORDER BY start_date ASC
-    LIMIT 2
 </select>
+
+
 
 <update id="incrementViewCount">
     UPDATE idea_item
@@ -230,7 +230,57 @@
         )
     </insert>
 
-
+<!-- 내가 등록한 아이더어 전체 조회 -->
+    <select id="selectMyIdeas" resultType="com.choongang.univ.job.idea.dto.MyIdeaDto">
+        SELECT
+            idea_id,
+            student_id,
+            title,
+            admin_approval_status,
+            start_date,
+            end_date,
+            view_count,
+            main_image_url,
+            admin_reject_reason,
+            created_at,
+            (SELECT COUNT(*) FROM idea_like WHERE idea_id = ii.idea_id) AS like_count,
+            (SELECT COUNT(*) FROM idea_participation WHERE idea_id = ii.idea_id) AS participation_count
+        FROM idea_item ii
+        WHERE student_id = #{studentId}
+        ORDER BY idea_id DESC
+    </select>
+<!-- 통계용 DTO -->
+    <select id="selectMyIdeaSummary" resultType="com.choongang.univ.job.idea.dto.MyIdeaSummaryDto">
+        SELECT
+        <!-- 현재 로그인한 학생이 등록한 전체 아이디어 수-->
+        COUNT(*) AS total_count,
+        
+        <!-- 그 중 관리자 승인된 아이디어 수-->
+        COUNT(CASE WHEN admin_approval_status = '승인' THEN 1 END) AS approved_count,
+        
+        <!-- 승인 대기 상태인 아이디어 수-->
+        COUNT(CASE WHEN admin_approval_status = '대기' THEN 1 END) AS pending_count,
+        
+       <!--반려된 아이디어 수-->
+        COUNT(CASE WHEN admin_approval_status = '반려' THEN 1 END) AS rejected_count,
+        
+      <!-- 내가 등록한 아이디어들의 총 좋아요 수 합계-->
+        COALESCE(SUM((
+            SELECT COUNT(*) 
+            FROM idea_like il 
+            WHERE il.idea_id = ii.idea_id
+        )), 0) AS total_like_count,
+        
+       <!-- 내가 등록한 아이디어에 참여한 총 인원 수 합계-->
+        COALESCE(SUM((
+            SELECT COUNT(*) 
+            FROM idea_participation ip 
+            WHERE ip.idea_id = ii.idea_id
+        )), 0) AS total_participation_count
+        
+    FROM idea_item ii
+    WHERE student_id = #{studentId}
+</select>
 
 
 

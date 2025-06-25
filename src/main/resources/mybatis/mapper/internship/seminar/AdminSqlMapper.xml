@@ -104,40 +104,58 @@
         join isp_ex_relation e ON e.ex_relation_id = s.agency_id
         where d.status = '삭제대기' or d.status = '승인' or d.status = '반려';
     </select>
-    <select id="selectSeminarComparison" resultType="map">
+<select id="selectSeminarComparison" resultType="map">
     SELECT 
         s.id AS originalId,
         t.id AS tempId,
+
         s.title AS beforeTitle,
         t.title AS afterTitle,
+        
         s.description AS beforeDescription,
         t.description AS afterDescription,
+
         s.category_id AS beforeCategoryId,
         t.category_id AS afterCategoryId,
+        sc1.category_name AS beforeCategoryName,
+        sc2.category_name AS afterCategoryName,
+
         s.seminar_room_id AS beforeRoomId,
         t.seminar_room_id AS afterRoomId,
+        sr1.room_name AS beforeRoomName,
+        sr2.room_name AS afterRoomName,
+
         s.recruit_start_date AS beforeRecruitStartDate,
         t.recruit_start_date AS afterRecruitStartDate,
         s.recruit_end_date AS beforeRecruitEndDate,
         t.recruit_end_date AS afterRecruitEndDate,
+
         s.start_date AS beforeStartDate,
         t.start_date AS afterStartDate,
         s.end_date AS beforeEndDate,
         t.end_date AS afterEndDate,
+
         s.manager_name AS beforeManagerName,
         t.manager_name AS afterManagerName,
         s.manager_phone AS beforeManagerPhone,
         t.manager_phone AS afterManagerPhone,
         s.manager_email AS beforeManagerEmail,
         t.manager_email AS afterManagerEmail,
+
         s.capacity AS beforeCapacity,
         t.capacity AS afterCapacity,
+
         s.image AS beforeImage,
         t.image AS afterImage
-        FROM isp_seminar_temp t
-        JOIN isp_seminar s ON t.seminar_id = s.id
-        WHERE t.id = #{id};
-    </select>
+
+    FROM isp_seminar_temp t
+    JOIN isp_seminar s ON t.seminar_id = s.id
+    JOIN isp_seminar_category sc1 ON sc1.id = s.category_id
+    JOIN isp_seminar_category sc2 ON sc2.id = t.category_id
+    JOIN isp_seminar_room sr1 ON sr1.id = s.seminar_room_id
+    JOIN isp_seminar_room sr2 ON sr2.id = t.seminar_room_id
+    WHERE t.id = #{id}
+</select>
     <update id="updateSeminarFromTemp">
         update isp_seminar set 
             category_id = #{categoryId},

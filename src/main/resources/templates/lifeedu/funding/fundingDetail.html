@@ -27,6 +27,32 @@
           .catch((err) => alert("복사 실패: " + err));
       }
     </script>
+    <script>
+    window.addEventListener("load", function () {
+      const path = window.location.pathname;
+
+      document.querySelectorAll(".side-menu a").forEach((link) => {
+        const href = link.getAttribute("href");
+
+        // 평생 교육원 소개는 정확히 이 두 경로에만 해당
+        if (
+          href === "/exRelation/lifeEduStudent" &&
+          (path === "/exRelation/lifeEduStudent" ||
+            path === "/exRelation/lifeEduStudent/")
+        ) {
+          link.style.setProperty("color", "#3495ac", "important");
+        }
+
+        // 다른 메뉴는 prefix가 같을 때 적용
+        else if (
+          href !== "/exRelation/lifeEduStudent" &&
+          path.startsWith(href)
+        ) {
+          link.style.setProperty("color", "#3495ac", "important");
+        }
+      });
+    });
+  </script>
 
 
 
@@ -50,8 +76,6 @@
       body {
         overflow-x: hidden;
         font-family: 'Noto Sans KR', sans-serif;
-      }
-      body {
         overflow-y: scroll;
         scrollbar-width: none;
         -ms-overflow-style: none;
@@ -240,34 +264,41 @@
         color: #000;
         border-color: #f5e9cf #f5e9cf #fff;
       }
+      .active-link {
+            color: #3495ac !important;
+        }
     </style>
   </head>
   <body>
-    <div class="container-fluid d-flex flex-column min-vh-100">
-      <div class="row gx-0">
-        <div class="col-12">
-          <!-- topbar 사용 -->
-          <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
-        </div>
-      </div>
-
-      <div class="row gx-0" style="width: 1440px; margin: 0 auto">
-        <!-- sidebar -->
-        <div class="col-2 p-0 d-flex flex-column sideNavi">
+     <!-- Topbar -->
+    <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
+    <div class="container-fluid d-flex flex-column" style="width: 1440px; margin: 0 auto">
+      <img src="/common/img/visual.png" />
+      <!--Body-->
+      <div class="row">
+        <div
+          class="col border-3 border-end"
+          style="min-width: 16rem; max-width: 16rem"
+        >
+          <!-- 사이드바 위치 -->
           <div
             th:replace="~{lifeedu/common/studentSidebar::studentSidebar}"
+            style="color: #3495ac"
           ></div>
         </div>
 
         <div class="col">
-          <!-- Banner -->
-          <div
-            class="w-100 d-flex align-items-center justify-content-between"
-            style="
-              border-bottom: 1px solid #ddd;
-              background-color: rgb(251, 243, 223);
-            "
-          >
+          <!-- 본문 시작 -->
+          <div class="row">
+            <div class="col">
+              <!-- 본문 내용을 여기에 작성하세요 -->
+              <div
+                class="w-100 d-flex align-items-center justify-content-between"
+                style="
+                  border-bottom: 1px solid #ddd;
+                  background-color: rgb(251, 243, 223);
+                "
+              >
             <!-- 좌측: 로고 -->
             <div>
               <img
@@ -884,19 +915,20 @@
           </div>
         </div>
       </div>
+    </div>
+    </div>
+  
 
       <!-- 본문 내용 작성 끝 -->
-    </div>
+  </div>
 
     <!-- Bootstrap 5 JS for accordion functionality (ensure it's present) -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
-    <div class="row gx-0">
-      <div class="col-12">
-        <!-- footer 사용 -->
-        <div th:replace="~{common/studentFooter::studentFooter}"></div>
-      </div>
-    </div>
+    <div
+      th:replace="~{common/studentFooter::studentFooter}"
+      style="background: #e9ecef"
+    ></div>
 
     <div th:if="${funding == null}" class="container mt-5 text-center">
       <h3>존재하지 않는 펀딩입니다.</h3>

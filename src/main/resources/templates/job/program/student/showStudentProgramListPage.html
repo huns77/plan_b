@@ -140,9 +140,9 @@
     }
 
     .filter-chip.active-chip {
-    background-color: #212529;
+    background-color:#36b6b0;
     color: white;
-    border-color: #212529;
+    border-color:#36b6b0;
     }
 
 
@@ -172,12 +172,23 @@
     .main-title {
         color: #1B1B1B;
         font-size: 1.9rem;
+        padding-left: 0.5rem;
     }
 
     .description {
         color: #1B1B1B;
         font-size: 0.98rem;
         margin-top: 0.75rem;
+    }
+    
+    a {
+	    color: #36b6b0; /* 원하는 색상 */
+	    text-decoration: none;
+    }
+    
+    a:hover {
+	    color: #2a8f8a; /* 호버 시 색상 (선택사항) */
+	    text-decoration: underline;
     }
 
     .reset-button {
@@ -197,28 +208,39 @@
     color: #000;
     }
 
+
+
+
+
     </style>
 
 
 </head>
 <body>
-
-    <!-- common start -->
-    <div class="container-fluid d-flex flex-column" style="width: 1440px; margin: 0 auto;">
+    <!-- student common start -->
+    <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
+	    <div class="container-fluid d-flex flex-column px-0" style="width: 1440px; margin: 0 auto;">
         <!-- studentTopbar & sideNavi -->
-        <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
             <img src="/common/img/visual.png" />
             <div class="row">
                 <div class="col border-3 border-end" style="min-width: 16rem; max-width: 16rem ">
                     <div class="sideNavi" th:replace="~{job/common/jobImpliSide::kkk}"style="color: #3495ac; position: sticky;"></div>
                 </div>
                 
+
+                <!-- 본문 -->
                 <!-- current page path -->
-                <div class="col ms-1 mt-4">
-                    <div class="row mx-auto mb-2">
+                <div class="col">
+                    <div class="row mx-auto mb-2 mt-4">
                         <div class="col">
                         <span class="font-0-8 page-category-gray d-flex justify-content-end align-items-center gap-2">
-                            <span>취업 지원 프로그램</span>
+                            <a href="/job/center/jobStudentCenterIntro">
+                                <span>취업 창업 센터</span>
+                            </a>
+                            <span>&gt;</span>
+                            <a href="/job/program/student/showStudentProgramListPage">
+                                <span>취업 지원 프로그램</span>
+                            </a>
                             <span>&gt;</span>
                             <span>프로그램 목록</span>
                         </span>
@@ -228,14 +250,20 @@
                     <!-- main title & description -->
                     <div class="row mx-auto mb-4">
                         <div class="col mt-4">
-                            <span class="fw-bold main-title">이달의 프로그램</span>
-                            <p class="description">이달에 운영되는 다양한 취업 지원 프로그램을 만나보세요.</p>
+                            
+                            <div class="d-flex align-items-center gap-2">
+                                <div style="width: 4px; height: 1.7rem; background-color: #36b6b0;"></div>
+                                <span class="fw-bold main-title">프로그램 상세 보기</span>
+                            </div>
+                            <p class="description mt-2 mb-0 text-muted" style="font-size: 0.9rem;">
+                            이달에 운영되는 다양한 취업 지원 프로그램을 만나보세요.
+                            </p>
                         </div>
                     </div>
-                    <!-- common end -->
 
-
-                     
+                    <!-- student common end -->
+                    
+                    <!-- 여기 밑에부터 내용 작성 하면 됩니다 --> 
                     
                     <form method="get" action="/job/program/student/showStudentProgramListPage" id="filterForm">
                         <!-- 검색창 + 프로그램 필터 영역 -->
@@ -260,7 +288,7 @@
                                 <div class="col-auto">
                                     <!-- 진행 상태 -->
                                     <div class="mb-2 d-flex justify-content-center align-items-center gap-2 flex-wrap">
-                                        <i class="bi bi-funnel-fill text-primary"></i>
+                                        <i class="bi bi-funnel-fill" style="color: #36b6b0;"></i>
                                         <span class="fw-semibold small">진행 상태</span>
 
                                         <!-- 전체 -->
@@ -299,7 +327,7 @@
                                 <div class="col-auto">
                                     <!-- 카테고리 -->
                                     <div class="mb-2 d-flex justify-content-center align-items-center gap-2 flex-wrap">
-                                        <i class="bi bi-ui-checks text-primary"></i>
+                                        <i class="bi bi-ui-checks" style="color: #36b6b0;"></i>
                                         <span class="fw-semibold small">카테고리</span>
 
                                         <input type="hidden" name="category" id="selectedCategoryInput" />
@@ -344,20 +372,26 @@
 
                     <!-- 카드 1줄 4개, 포스터 비율 유지 -->
                     <div class="row g-4" style="margin-top: 4.3rem;" th:if="${programList != null}">
-                        <div class="col-12 col-md-6 col-lg-3 mb-4" th:each="program : ${programList}">
+                        <div class="col-12 col-md-6 col-lg-3 mb-4"
+                            th:each="program : ${programList}"
+                            th:if="${program['programId'] != null}">
                             <a th:href="@{'/job/program/student/showStudentProgramDetailPage?programId=' + ${program['programId']}}"
                             style="text-decoration: none; color: inherit;">
+
                                 <div class="card h-100 border-0 bg-transparent">
 
                                     <!-- 썸네일 + 오버레이 -->
                                     <div class="thumbnail-wrapper position-relative rounded-4 shadow-sm overflow-hidden" style="height: 300px;">
                                         <!-- 중요 뱃지 -->
-                                        <div class="position-absolute top-0 start-0 bg-danger text-white px-2 py-1 fw-bold rounded-bottom-end"
+                                        <div class="position-absolute top-0 start-0 bg-danger text-white px-3 py-2 fw-bold rounded"
                                             style="z-index: 10; font-size: 0.75rem;"
-                                            th:if="${program['isHighlight'] == 'Y'}">중요</div>
+                                            th:if="${program['isHighlight'] == 'Y'}">
+                                            중요
+                                        </div>
 
                                             <!-- 테스트용으로 직접 출력 -->
                                             
+
                                             
                                             <!-- 썸네일 이미지 -->
                                             <img th:src="@{${program['thumbnailPath']}}" class="w-100 h-100" style="object-fit: cover;">
@@ -386,7 +420,7 @@
                                                 class="scrap-btn bi"
                                                 th:classappend="${program['isScrapped']} ? ' bi-bookmark-fill' : ' bi-bookmark'"
                                                 th:attr="data-program-id=${program['programId']}"
-                                                style="background: none; border: none; font-size: 1.2rem; color: #0d6efd;">
+                                                style="background: none; border: none; font-size: 1.2rem; color: #36b6b0;">
                                         </button>
                                         </div>
                                         <!-- 기간 -->
