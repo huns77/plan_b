@@ -97,13 +97,14 @@ public class BarrierfreeFeedbackController {
     public String writeFeedbackProcess(
             HttpSession session,
             @ModelAttribute BarrierfreeFeedbackDto params,
-            @RequestParam("uploadFiles") List<MultipartFile> uploadFiles) {
+            @RequestParam("uploadFiles") List<MultipartFile> uploadFiles,
+            @RequestParam(value = "isSecret", defaultValue = "0") int isSecret) {
 
         StudentDto studentDto = (StudentDto) session.getAttribute("studentLoginInfo");
         params.setStudentId(studentDto.getId());
-
-        System.out.println(">>> 컨트롤러 진입");
-        System.out.println(">>> feedbackService is null? " + (feedbackService == null));
+        
+        System.out.println("=======================================================" + isSecret);
+        params.setIsSecret(isSecret);
 
         try {
             // 파일 저장 및 다운로드 링크 생성 포함

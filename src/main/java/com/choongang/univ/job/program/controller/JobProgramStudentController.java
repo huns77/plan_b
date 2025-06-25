@@ -69,14 +69,14 @@ public String showStudentProgramDetailPage(@RequestParam("programId") int progra
         session.setAttribute("studentLoginInfo", loginUser);
     }
 
-    Map<String, Object> program = jobProgramStudentService.getProgramDetailByProgramId(programId);
-    List<String> detailImages = jobProgramStudentService.getProgramDetailImagesByProgramId(programId);
-    List<Map<String, Object>> recentReviews = jobProgramStudentService.getRecentVisibleReviewListByProgramId(programId, 3);
+    Map<String, Object> program = jobProgramStudentService.getProgramDetailByProgramId(programId); // 프로그램 정보
+    List<String> detailImages = jobProgramStudentService.getProgramDetailImagesByProgramId(programId); // 이미지
+    List<Map<String, Object>> recentReviews = jobProgramStudentService.getRecentVisibleReviewListByProgramId(programId, 3); // 후기
     
     Integer categoryId = (Integer) program.get("categoryId");
     if (categoryId != null) {
-        List<Map<String, Object>> recommendedPrograms =
-            jobProgramStudentService.getRecommendedProgramListByCategoryId(programId, categoryId);
+        List<Map<String, Object>> recommendedPrograms = 
+            jobProgramStudentService.getRecommendedProgramListByCategoryId(programId, categoryId); // 추천 프로그램
         model.addAttribute("recommendedPrograms", recommendedPrograms);
     }
 
@@ -106,11 +106,19 @@ public String showStudentProgramDetailPage(@RequestParam("programId") int progra
         isScrapped = jobProgramStudentService.isMyScrap(programId, loginUser.getId());
     }
 
+    // 조회수 증가
+    jobProgramStudentService.increaseProgramViewCount(programId);
+    
+
     model.addAttribute("program", program);
     model.addAttribute("detailImages", detailImages);
     model.addAttribute("isAppliedToProgram", isAppliedToProgram);
     model.addAttribute("recentReviews", recentReviews);
     model.addAttribute("isScrapped", isScrapped); // 스크랩 여부
+
+    System.out.println("프로그램 상세 정보: " + program);
+
+    System.out.println("중요글 여부 (로그): " + program.get("isHighlight"));
 
 
     return "job/program/student/showStudentProgramDetailPage";

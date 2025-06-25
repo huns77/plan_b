@@ -60,6 +60,7 @@ public class JobProgramAdminController {
         
         // 2. html view에 전달
         model.addAttribute("departmentList", departmentList);
+        // model.addAttribute("currentMenu", "registerProgramPage");
 
         return "job/program/admin/registerProgramPage";
     }
@@ -82,6 +83,8 @@ public class JobProgramAdminController {
             // 바인딩 주입
             jobProgramDto.setDepartmentIds(departmentIds); // 선택 학과
             jobProgramDto.setGradeCodes(gradeLevelIds); // 선택 학년
+
+            System.out.println("중요글 여부: " + jobProgramDto.getIsHighlight());
 
             // 등록 처리 (프로그램 정보 + 대표이미지 + 상세이미지)
             int programId = jobProgramAdminService.registerFullProgram(jobProgramDto, thumbnail, detailImageFiles);

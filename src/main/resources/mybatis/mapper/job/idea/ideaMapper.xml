@@ -102,7 +102,8 @@
 <!-- 📌 모집 중인 아이디어 (오늘 날짜가 시작일 이상 AND 마감일 이하) -->
 <select id="selectActiveIdeas" resultType="com.choongang.univ.job.idea.dto.IdeaDto">
     SELECT *,
-    DATEDIFF(end_date, CURRENT_DATE()) AS dDay  <!-- ✅ 마감일까지 남은 일수 계산 -->
+    DATEDIFF(end_date, CURRENT_DATE()) AS dDay,  <!-- ✅ 마감일까지 남은 일수 계산 -->
+    (SELECT COUNT(*) FROM idea_like WHERE idea_id = idea_item.idea_id) AS like_count  <!-- ✅ 좋아요 수 포함-->
     FROM idea_item
     WHERE admin_approval_status = '승인'
       AND start_date &lt;= CURRENT_DATE()

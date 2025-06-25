@@ -87,9 +87,9 @@ public class InternshipCounselAdministratorController{
     
         }else{ //6일부터 이쪽
 
-        
             startDate = now.plusMonths(2).withDayOfMonth(1);
             endDate = now.plusMonths(2).with(TemporalAdjusters.lastDayOfMonth());
+            
             
             List<InternshipCounselScheduleDto> counselScheduleList = administratorService.findAdministratorScheduleByAdministratorIdAndStartDateService(administrationDto.getId(),startDate);
             // List<InternshipCounselScheduleDto> counselScheduleList = administratorService.findAdministratorScheduleByAdministratorIdAndStartDateService(1,startDate);

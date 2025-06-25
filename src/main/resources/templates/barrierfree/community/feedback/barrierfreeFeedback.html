@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="kr" xmlns:th="http://www.thymeleaf.org">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
 
 <head>
   <meta charset="UTF-8">
@@ -72,6 +72,15 @@
       padding: 6px 10px;
       font-size: 18px;
     }
+
+    /* 페이지네이션 활성화 색상 남색 계열로 변경 */
+    .page-item.active .page-link {
+      background-color: #004080;
+      /* 진한 남색 */
+      border-color: #004080;
+      color: #fff;
+      /* 텍스트 흰색 */
+    }
   </style>
 
 </head>
@@ -133,7 +142,7 @@
             <thead class="border-top border-bottom">
               <tr>
                 <th class="col-1 text-white" style="background-color: #003458;">글번호</th>
-                <th class="col-2 text-white" style="background-color: #003458;">구분</th>
+                <th class="col-1 text-white" style="background-color: #003458;">구분</th>
                 <th class="text-center text-white" style="background-color: #003458;">제목</th>
                 <th class="col-2 text-white" style="background-color: #003458;">작성일</th>
                 <th class="col-1 text-white" style="background-color: #003458;">답변여부</th>
@@ -150,13 +159,32 @@
                 </td>
 
                 <td class="text-start text-truncate" style="max-width: 500px; background-color: #ffffffe8;">
-                  <a th:href="@{|/barrierFree/readFeedback?id=${feedbackData.feedbackDto.id}|}"
-                    th:text="${feedbackData.feedbackDto.title}" class="text-decoration-none text-dark"></a>
+                  <!-- 공개 게시글 -->
+                  <span>
+                    <a th:if="${feedbackData.feedbackDto.isSecret == 0}"
+                      th:href="@{|/barrierFree/readFeedback?id=${feedbackData.feedbackDto.id}|}"
+                      th:text="${feedbackData.feedbackDto.title}" class="text-decoration-none text-dark"></a>
+                  </span>
+                  <!-- 비공개 게시글 -->
+                  <span>
+                    <a th:if="${feedbackData.feedbackDto.isSecret != 0 and feedbackData.isOwnPost}"
+                      th:href="@{|/barrierFree/readFeedback?id=${feedbackData.feedbackDto.id}|}"
+                      th:text="${feedbackData.feedbackDto.title}" class="text-decoration-none text-dark"></a>
+                  </span>
+                  <span th:if="${feedbackData.feedbackDto.isSecret != 0 and !feedbackData.isOwnPost}"
+                    class="text-muted fst-italic">
+                    <i class="bi bi-lock-fill me-1 text-muted"></i>비밀 글 입니다.
+                  </span>
+
                 </td>
+
 
                 <td th:text="${#temporals.format(feedbackData.feedbackDto.createdAt, 'yyyy-MM-dd')}"
                   style="background-color: #ffffffe8;">
                 </td>
+
+                <td th:text="${feedbackData.isAnswered ? '답변완료' : '미답변'}"></td>
+
               </tr>
 
               <!-- 검색 결과 없음 -->
