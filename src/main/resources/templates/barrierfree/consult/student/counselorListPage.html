@@ -82,7 +82,7 @@
 
     .counselorType {
       font-size: 1rem;
-      color: #0d6efd;
+      color: #3495ac;
       font-weight: 500;
     }
 
@@ -113,6 +113,12 @@
     .counselorDetail:hover {
       background-color: #e0e0e0;
       /* hover 시 색 변화 */
+    }
+
+    .counselorDetail:active {
+      background-color: #003366 !important;
+      color: #ffffff !important;
+      transform: scale(0.97);
     }
 
     .card-separator {
@@ -162,10 +168,31 @@
     window.addEventListener("DOMContentLoaded", () => {
       renderCounselorList();
     });
+    window.addEventListener('load', function () {
+            const path = window.location.pathname;
+
+            document.querySelectorAll('.side-menu a').forEach(link => {
+                const href = link.getAttribute('href');
+
+                // 평생 교육원 소개는 정확히 이 두 경로에만 해당
+                if (
+                    href === '/barrierFree' &&
+                    (path === '/barrierFree' || path === '/barrierFree/')
+                ) {
+                    link.style.setProperty('color', '#3495ac', 'important');
+                }
+
+                // 다른 메뉴는 prefix가 같을 때 적용
+                else if (href !== '/barrierFree' && path.startsWith(href)) {
+                    link.style.setProperty('color', '#3495ac', 'important');
+                }
+            });
+        });
   </script>
 </head>
 
 <body>
+  <div th:replace="~{common/redirectingbar::redirectingbar}" ></div>
   <!-- Topbar -->
   <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
   <div class="container-fluid d-flex flex-column px-0" style="width: 1440px; margin: 0 auto;">
@@ -229,10 +256,10 @@
             <span class="counselorSubTitle"></span>
           </div>
           <p class="counselorIntro mb-2"></p>
-          <div class="counselorType text-primary fw-semibold mb-2"></div>
+          <div class="counselorType  fw-semibold mb-2"></div>
         </div>
         <div class="ms-4">
-          <a href="#" class="btn btn-outline-primary counselorDetail">자세히 보기 →</a>
+          <a href="#" class="btn  counselorDetail">자세히 보기 →</a>
         </div>
       </div>
     </div>

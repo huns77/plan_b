@@ -1,10 +1,13 @@
 package com.choongang.univ.lifeedu.market.service;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.io.ByteArrayInputStream;
+import java.io.File;
+import java.text.SimpleDateFormat;
+import java.util.*;
 
+import com.choongang.univ.lifeedu.market.dto.LeMarketCommentDto;
+import com.choongang.univ.lifeedu.market.dto.LeMarketTradeImageDto;
+import net.coobird.thumbnailator.Thumbnails;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -24,14 +27,13 @@ public class LeMarketTradeArticleService {
     @Autowired
     private LeEduStudentSqlMapper leEduStudentSqlMapper;
 
-    // 승원님
-    // public LeStudentDto getStudent(ExRelationDto exRelationDto) {
-    //     LeStudentDto leStudentDto = leEduStudentSqlMapper.findStudentById(exRelationDto.getId());
-    //     return leStudentDto;
-    // }
-
-    public void createArticle(LeMarketTradeArticleDto leMarketTradeArticleDto){
+    public void createArticle(LeMarketTradeArticleDto leMarketTradeArticleDto, List<LeMarketTradeImageDto> leMarketTradeImageDtoList){
         leMarketTradeArticleSqlMapper.createTradeArticle(leMarketTradeArticleDto);
+
+        for(LeMarketTradeImageDto leMarketTradeImageDto:leMarketTradeImageDtoList){
+            leMarketTradeImageDto.setArticleId(leMarketTradeArticleDto.getId());
+            leMarketTradeArticleSqlMapper.createArticleImage(leMarketTradeArticleDto);
+        }
     }
 
     public List<Map<String, Object>> getArticleList(){
@@ -51,23 +53,23 @@ public class LeMarketTradeArticleService {
         return articleList;
     }
 
-    public Map<String, Object> getArticle(int id){
-        leMarketTradeArticleSqlMapper.increaseReadCount(id);
-
-        Map<String, Object> map = new HashMap<>();
-        LeMarketTradeArticleDto leMarketTradeArticleDto = leMarketTradeArticleSqlMapper.findTradeArticleById(id);
-
-        System.out.println("조회수 확인: " + leMarketTradeArticleDto.getReadCount());
-
-
-        LeStudentDto leStudentDto = leEduStudentSqlMapper.findStudentById(leMarketTradeArticleDto.getStudentId());
-
-        map.put("leMarketTradeArticleDto", leMarketTradeArticleDto);
-        map.put("leStudentDto", leStudentDto);
-        
-        return map;
-    }
-
+    // 글번호로 이미지 찾아오기
+//    public Map<String, Object> getArticle(int id){
+//        leMarketTradeArticleSqlMapper.increaseReadCount(id);
+//
+//        Map<String, Object> map = new HashMap<>();
+//        LeMarketTradeArticleDto leMarketTradeArticleDto = leMarketTradeArticleSqlMapper.findTradeArticleById(id);
+//
+//        LeStudentDto leStudentDto = leEduStudentSqlMapper.findStudentById(leMarketTradeArticleDto.getStudentId());
+//
+//        List<LeMarketTradeImageDto> leMarketTradeImageDtoList = leMarketTradeArticleSqlMapper.findAllTradeArticles();
+//
+//        map.put("leMarketTradeImageDtoList", leMarketTradeImageDtoList);
+//        map.put("leStudentDto", leStudentDto);
+//        map.put("leMarketTradeArticleDto", leMarketTradeArticleDto);
+//
+//        return map;
+//    }
 
     public void deleteArticle(int id){
         leMarketTradeArticleSqlMapper.deleteArticleById(id);
@@ -76,7 +78,88 @@ public class LeMarketTradeArticleService {
     public void updateArticle(LeMarketTradeArticleDto leMarketTradeArticleDto){
         leMarketTradeArticleSqlMapper.updateArticleById(leMarketTradeArticleDto);
     }
-    
+
+// 파일첨부
+    public LeMarketTradeImageDto saveImage(byte[] buffer, String originalFilename){
+        String uploadRootPath = "C:/uploadFiles/";
+
+        String uuid = UUID.randomUUID().toString();
+        long currentTime = System.currentTimeMillis();
+
+        String filename = uuid + "_" + currentTime;
+
+        String ext = originalFilename.substring(originalFilename.lastIndexOf("."));
+        filename += ext;
+
+        SimpleDateFormat simpleDateFormat = new SimpleDateFormat("yyyy/MM/dd/");
+        String todayPath = simpleDateFormat.format(new Date());
+
+        File fileTodayPath = new File(uploadRootPath + todayPath);
+
+        if(!fileTodayPath.exists()){
+            fileTodayPath.mkdir();
+        }
+
+        ByteArrayInputStream inputStream = new ByteArrayInputStream(buffer);
+
+        try{
+            Thumbnails.of(inputStream)
+                    .scale(1.0)
+                    .toFile("C:/uploadFiles/"+originalFilename);
+        }catch(Exception e){
+            e.printStackTrace();
+        }
+
+        LeMarketTradeImageDto leMarketTradeImageDto = new LeMarketTradeImageDto();
+        leMarketTradeImageDto.setFilePath(todayPath + filename);
+        leMarketTradeImageDto.setOriginalFilename(originalFilename);
+
+        return leMarketTradeImageDto;
+    }
+
+
+    // 댓글
+    public List<Map<String, Object>> getLeMarketCommentList(int articleId){
+        List<Map<String, Object>> dataList = new ArrayList<>();
+
+        List<LeMarketCommentDto> commentDtoList = leMarketTradeArticleSqlMapper.findCommentByArticleId(articleId);
+
+        for(LeMarketCommentDto leMarketCommentDto : commentDtoList){
+            LeStudentDto leStudentDto = leEduStudentSqlMapper.findStudentById(leMarketCommentDto.getStudentId());
+            Map<String, Object> map = new HashMap<>();
+
+            map.put("leStudentDto", leStudentDto);
+            map.put("leMarketCommentDto", leMarketCommentDto);
+            dataList.add(map);
+
+        }
+        return dataList;
+    }
+
+    public void writeComment (LeMarketCommentDto leMarketCommentDto){leMarketTradeArticleSqlMapper.writeComment(leMarketCommentDto);}
+
+    public void deleteCommentById (int id){leMarketTradeArticleSqlMapper.deleteCommentById(id);}
+
+    public void updateCommentById(LeMarketCommentDto leMarketCommentDto){leMarketTradeArticleSqlMapper.updateCommentById(leMarketCommentDto);}
+
+    public LeMarketCommentDto findCommentById(int id){return leMarketTradeArticleSqlMapper.findCommentById(id);}
+
+//    public Map<String, Object> getCommentById(int id){
+//        Map<String, Object> map = new HashMap<>();
+//        LeMarketCommentDto leMarketCommentDto = leMarketTradeArticleSqlMapper.findCommentById(id);
+//        LeStudentDto leStudentDto = leEduStudentSqlMapper.findStudentById(leMarketCommentDto.getStudentId());
+//        LeMarketTradeArticleDto leMarketTradeArticleDto = leMarketTradeArticleSqlMapper.findLeMarketArticleById(leMarketCommentDto.getArticleId());
+//
+//        map.put("leMarketTradeArticleDto", leMarketTradeArticleDto);
+//        map.put("leStudentDto", leStudent);
+//
+//        return map;
+//
+//    }
+
+
+
+
         // 최신순
         // 가격 높은순
         // 가격 낮은순

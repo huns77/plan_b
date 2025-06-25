@@ -107,12 +107,19 @@
         .btn-darkblue:hover {
             background-color: #152346;
         }
+        #reviewList {
+    padding-left: 0; /* 👈 요거 하나면 해결! */
+    list-style: none; /* 혹시 남아있을 불릿 제거 */
+}
+
 
     </style>
 
 </head>
 
 <body>
+    <div th:replace="~{common/redirectingbar::redirectingbar}" ></div>
+
     <!-- Topbar -->
     <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
 
@@ -228,7 +235,7 @@
     <div class="modal fade" id="reviewModal" tabindex="-1" aria-labelledby="reviewModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-dialog-scrollable modal-lg">
             <div class="modal-content">
-                <div class="modal-header">
+                <div class="modal-header" style="background-color: #d5dae5;">
                     <h5 class="modal-title" id="reviewModalLabel">후기 목록</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
                 </div>
@@ -236,6 +243,9 @@
                     <ul id="reviewList" class="list-group">
                         <!-- 후기들이 여기에 들어감 -->
                     </ul>
+                </div>
+                <div class="modal-footer justify-content-center">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">닫기</button>
                 </div>
             </div>
         </div>
@@ -248,27 +258,27 @@
             <form th:action="@{/barrierFree/rentalRequestProcess}" method="post">
                 <input type="hidden" name="equipmentId" id="modalEquipmentId" />
                 <div class="modal-content">
-                    <div class="modal-header">
+                    <div class="modal-header" style="background-color: #d5dae5;">
                         <h5 class="modal-title">대여 신청하기</h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                     </div>
                     <div class="modal-body">
                         <strong>[유의사항]</strong><br><br>
-                        📌 <strong>대여 기간 및 반납</strong><br>
+                        <strong>* 대여 기간 및 반납</strong><br>
                         - 대여 기간은 <u>대여일 포함 3일</u>입니다.<br>
                         - 기기 대여는 1인당 <strong>1건(1기기)</strong>으로 제한됩니다.<br>
                         - 신청 당일 센터를 방문하여 대여 물품을 수령해 주세요.<br><br>
 
-                        ⚠️ <strong>반납 지연 시 제재</strong><br>
+                        <strong>* 반납 지연 시 제재</strong><br>
                         - 연체 1회: <u>1개월</u> 대여 제한<br>
                         - 연체 2회: <u>1학기</u> 대여 제한<br>
                         - 연체 3회 이상: <u>영구 대여 제한</u><br><br>
 
-                        🚫 <strong>지원 제한 사유</strong><br>
+                        <strong>* 지원 제한 사유</strong><br>
                         - 목적 외 사용시 지원 중단 및 <u> 영구 대여 제한</u><br>
                         - 기기를 고의적으로 <u>파손</u>한 경우에도 대여가 제한될 수 있습니다.<br><br>
 
-                        💰 <strong>보증금 안내</strong><br>
+                        <strong>* 보증금 안내</strong><br>
                         - 보증금 <u>15,000원</u>은 기기 수령 시 직원에게 <u>현금</u>으로 납부해 주세요.
                     </div>
                     <div class="modal-footer justify-content-center">
@@ -305,11 +315,29 @@
                             } else {
                                 data.forEach(review => {
                                     const li = document.createElement("li");
-                                    li.className = "list-group-item";
+                                    // li.className = "list-group-item";
                                     const rawDate = new Date(review.created_at);
                                     const formattedDate = rawDate.toISOString().slice(0, 10); // 2025-06-14
 
-                                    li.innerHTML = `<strong><span style="color: #ffc107;">★</span> ${review.rate}</strong> - ${review.content}<br><small>${formattedDate}</small>`;
+
+                                    li.innerHTML = `
+                                        <div class="card review-card mb-4">
+                                            <div class="card-body d-flex flex-column justify-content-between">
+                                                <div>
+                                                    <div class="mb-2 fw-bold" style="color: #b8860b;">
+                                                        ★ ${review.rate}
+                                                    </div>
+                                                    <div style="white-space: pre-line; font-size: 0.95rem; line-height: 1.6; color: #2b2b2b;">
+                                                        ${review.content}
+                                                    </div>
+                                                </div>
+                                                <div class="mt-3 text-end text-muted" style="font-size: 0.85rem;">
+                                                    ${formattedDate}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    `;
+
                                     list.appendChild(li);
                                 });
                             }
@@ -337,6 +365,27 @@
                 };
             });
         });
+        });
+
+    window.addEventListener('load', function () {
+            const path = window.location.pathname;
+
+            document.querySelectorAll('.side-menu a').forEach(link => {
+                const href = link.getAttribute('href');
+
+                // 평생 교육원 소개는 정확히 이 두 경로에만 해당
+                if (
+                    href === '/barrierFree' &&
+                    (path === '/barrierFree' || path === '/barrierFree/')
+                ) {
+                    link.style.setProperty('color', '#3495ac', 'important');
+                }
+
+                // 다른 메뉴는 prefix가 같을 때 적용
+                else if (href !== '/barrierFree' && path.startsWith(href)) {
+                    link.style.setProperty('color', '#3495ac', 'important');
+                }
+            });
         });
     </script>
 </body>

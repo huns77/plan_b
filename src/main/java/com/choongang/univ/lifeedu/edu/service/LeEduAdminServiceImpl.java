@@ -31,7 +31,7 @@ public class LeEduAdminServiceImpl {
         ExRelationDto exRelationDto = new ExRelationDto();
         
         exRelationDto.setAccountName("temp");
-        exRelationDto.setPassword("1111");
+        exRelationDto.setPassword("12312311");
         exRelationDto.setCenter("lifeEduStudent");
 
         leEduAdminSqlMapper.registerExRelation(exRelationDto);
@@ -59,20 +59,22 @@ public class LeEduAdminServiceImpl {
 
         ExRelationDto exRelationDto = new ExRelationDto();
         exRelationDto.setAccountName("temp");
-        exRelationDto.setPassword("1111");
+        exRelationDto.setPassword("12312311");
         exRelationDto.setCenter("lifeEduInstructor");
         
         leEduAdminSqlMapper.registerExRelation(exRelationDto);
 
         int relationId = exRelationDto.getId();
+        
+        leLecturerDto.setRelationId(relationId);
+        leEduAdminSqlMapper.registerLecturer(leLecturerDto);
+        
+        int lecturerId = leLecturerDto.getId();
         int year = LocalDate.now().getYear();
-        String formattedRelationId = String.format("%03d", relationId);
+        String formattedRelationId = String.format("%03d", lecturerId);
         String newAccountName = "E" + year + "06" + formattedRelationId;
 
         leEduAdminSqlMapper.setExRelationAccountName(relationId, newAccountName);
-
-        leLecturerDto.setRelationId(relationId);
-        leEduAdminSqlMapper.registerLecturer(leLecturerDto);
 
         return newAccountName;
     }

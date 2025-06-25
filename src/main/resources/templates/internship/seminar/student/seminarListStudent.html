@@ -132,18 +132,41 @@
         /* #studentTopbar {
             position: relative;
         } */
+        .page-link.no-border {
+            border: none !important;
+            background-color: transparent;
+            color: #000;
+        }
         .page-item.active .page-link {
-            background-color: #0d6efd;
-            border-color: #0d6efd;
-            color: white;
+            background-color: white;
+            border: 1px solid black;
+            color: black;
+        }
+        .page-item.active .page-link:hover {
+            background-color: #a5a9af;
         }
         .page-item.disabled .page-link {
             color: #ccc;
             pointer-events: none;
+            border: none;
         }
-        .page-link {
-            border-radius: 6px;
-            margin: 0 2px;
+        .tab-btn {
+            font-weight: 500;
+            padding: 3px 9px;
+            cursor: pointer;
+            border: none;
+            border-bottom: 3px solid transparent;
+            background: none;
+            color: #333;
+        }
+
+        /* 상태별 active 시 색상 다르게 지정 */
+        .tab-btn.active{
+            border-bottom: 3px solid #000;
+            color: #000;
+        }
+        .tab-btn:hover {
+            border-bottom:3px solid #cccccc;
         }
     </style>
     
@@ -195,7 +218,7 @@
 <div th:replace="~{common/studentTopbar::studentTopbar}" ></div>
 
 <!-- <div class="container-fluid d-flex flex-column min-vh-100" style="width: 1440px; margin: 0 auto;"> -->
-<div class="container-fluid d-flex flex-column" style="width: 1440px; margin: 0 auto;">
+<div class="container-fluid d-flex flex-column p-0" style="width: 1440px; margin: 0 auto;">
 
 
     <img src="/common/img/visual.png"  />
@@ -245,12 +268,6 @@
                     <span class="fs-2 fw-bold">세미나 목록</span>
                 </div>
 
-                <!-- 🔹 AI 추천 버튼 (오른쪽 끝 위에) -->
-                <div class="col-auto d-flex align-items-center justify-content-end pe-4">
-                    <button class="btn btn-outline-primary" onclick="openAiModal()">
-                    <i class="bi bi-stars"></i> AI 추천
-                    </button>
-                </div>
             </div>
 
             <!-- 검색창 & 필터 -->
@@ -263,7 +280,7 @@
                 </div>
 
                 <!-- 검색창 -->
-                <div class="col-md-5 col-lg-4 pe-4">
+                <div class="col-md-5 col-lg-4">
                     <div class="input-group">
                     <input type="text" class="form-control" id="searchInput" placeholder="세미나 제목을 입력하세요" aria-label="Search">
                     <button class="btn btn-outline-secondary" onclick="applyFilter()" type="submit">
@@ -274,13 +291,17 @@
             </div>
 
             <!-- 상태 필터 버튼 -->
-            <div class="row px-5 mt-4">
-                <div class="col d-flex flex-wrap gap-2" id="statusFilter">
-                    <button class="btn btn-outline-dark active" data-status="전체">전체</button>
-                    <button class="btn btn-outline-success" data-status="접수중">접수중</button>
-                    <button class="btn btn-outline-primary" data-status="진행중">진행중</button>
-                    <button class="btn btn-outline-warning" data-status="접수마감">접수마감</button>
-                    <button class="btn btn-outline-secondary" data-status="종료됨">종료됨</button>
+            <div class="row px-5 mt-5 mb-2 border-bottom">
+                <div class="col" style="font-size: 15px;">
+                   <span>총 <span id="totalCount"></span>개의 세미나가 있습니다.</span>
+                </div>
+                <div class="col d-flex flex-wrap gap-1 justify-content-end p-0 " style="font-size: 14px;" id="statusFilter">
+                    <button class="tab-btn rounded-0 active" data-status="전체">전체</button>
+                    <button class="tab-btn rounded-0 " data-status="접수대기">접수대기</button>
+                    <button class="tab-btn rounded-0 " data-status="접수중">접수중</button>
+                    <button class="tab-btn rounded-0" data-status="진행중">진행중</button>
+                    <button class="tab-btn rounded-0" data-status="접수마감">접수마감</button>
+                    <button class="tab-btn rounded-0" data-status="종료됨">종료됨</button>
                 </div>
             </div>
             <!-- 세미나 카드 리스트-->
@@ -398,7 +419,7 @@
             const endDate = new Date(seminar.end_date);
             endDate.setHours(0,0,0,0);
             console.log(endDate);
-
+            if(now > recruitStart) return "접수대기";
             if (now >= recruitStart && now <= recruitEnd) return "접수중";
             if (now > recruitEnd && now < startDate) return "접수마감";
             if (now >= startDate && now <= endDate) return "진행중";
@@ -444,7 +465,7 @@
             currentCategory = document.getElementById("categorySelect").value;
             currentKeyword = document.getElementById("searchInput").value;
 
-            const activeBtn = document.querySelector('#statusFilter .btn.active');
+            const activeBtn = document.querySelector('#statusFilter .tab-btn.active');
             currentStatus = activeBtn ? activeBtn.dataset.status : "";
             loadSeminarList(page);
         }
@@ -480,6 +501,12 @@
         function renderSeminarList(list) {
             const container = document.getElementById("seminarCardList");
             container.innerHTML = "";
+            const counts = list.length;
+            const totalCount = document.getElementById("totalCount");
+            totalCount.innerText = counts;
+            totalCount.style.color = ("#002453");
+            totalCount.style.fontWeight = ("bold");
+            console.log(counts);
             if(list.length === 0){
                 container.innerHTML = `<p class="text-muted text-center w-100">조건에 맞는 세미나가 없습니다.</p>`
                 return;
@@ -502,8 +529,13 @@
                     statusText = "진행중";
                     break;
                 case "접수마감":
-                    statusClass = "bg-warning";
+                    statusClass = "bg-secondary";
                     statusText = "접수마감";
+                    break;
+                case "접수대기": 
+                    statusClass ="bg-warning";
+                    statusText = "접수대기"
+                    break;
                 }
                 console.log("🔍 필터중인 상태:", currentStatus, "| 세미나 상태:", status);
                 const imageSrc = seminar.image?.trim() !== "" ? seminar.image : "/images/default-seminar.png";
@@ -552,30 +584,43 @@
             container.innerHTML = "";
             const ul = document.createElement("ul");
             ul.className = "pagination d-flex justify-content-center";
-            if(total === 0){
+
+            if (total === 0) {
                 total = 1;
                 current = 1;
             }
-            const add = (page, label, disabled, active) => {
+
+            const add = (page, labelHtml, disabled, active) => {
                 const li = document.createElement("li");
                 li.className = `page-item ${disabled ? "disabled" : ""} ${active ? "active" : ""}`;
-                li.innerHTML = `<a class="page-link" href="#">${label}</a>`;
+
+                li.innerHTML = `<a class="page-link no-border" href="#">${labelHtml}</a>`;
+
                 if (!disabled && !active) {
-                li.addEventListener("click", (e) => {
-                    e.preventDefault();
-                    applyFilter(page);
-                });
+                    li.addEventListener("click", (e) => {
+                        e.preventDefault();
+                        applyFilter(page);
+                    });
                 }
+
                 ul.appendChild(li);
             };
 
-            add(current - 1, "«", current === 1, false);
+            // 왼쪽 아이콘 (이전)
+            add(current - 1, `<i class="bi bi-chevron-left"></i>`, current === 1, false);
+
+            // 숫자 페이지
             for (let i = 1; i <= total; i++) {
-                add(i, i, false, i === current);
+                add(i, `${i}`, false, i === current);
             }
-            add(current + 1, "»", current === total, false);
+
+            // 오른쪽 아이콘 (다음)
+            add(current + 1, `<i class="bi bi-chevron-right"></i>`, current === total, false);
+
             container.appendChild(ul);
-            }
+        }
+
+
 
         // 카테고리 드롭다운 렌더
         function renderCategoryOptions(categoryList) {

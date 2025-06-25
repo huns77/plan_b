@@ -13,6 +13,35 @@
             font-family: 'Noto Sans KR', sans-serif;
             overflow-x: hidden;
         }
+
+        .badge {
+            background-color: #94d2e1;
+        }
+
+        .btn-cancel-custom {
+            background-color: #4a4a4a;
+            color: white;
+            border: none;
+            border-radius: 0;
+            padding: 2px 8px;
+            font-size: 0.85rem;
+        }
+
+        .btn-cancel-custom:hover {
+            background-color: #5b5b5b;
+        }
+
+        .reviewModalBtn {
+            background-color: #3495ac;
+            color: white;
+            border-radius: 0;
+        }
+
+        .reviewModalBtn:hover {
+            background-color: #3495ac;
+            color: white;
+            border-radius: 0;
+        }
     </style>
 </head>
 
@@ -28,6 +57,23 @@
             </div>
         </div>
     </div>
+    <!-- 상담 취소 확인 모달 -->
+    <div class="modal fade" id="cancelConfirmModal" tabindex="-1" aria-labelledby="cancelConfirmModalLabel"
+        aria-hidden="true">
+        <div class="modal-dialog modal-sm modal-dialog-centered">
+            <div class="modal-content text-center p-3">
+                <div class="modal-body">
+                    <p class="mb-3">정말 상담을 취소하시겠습니까?</p>
+                    <button type="button" class="btn btn-secondary btn-sm me-2" data-bs-dismiss="modal"
+                        style="border-radius: 0;">닫기</button>
+                    <button type="button" class="btn btn-danger btn-sm" id="confirmCancelBtn"
+                        style="border-radius: 0;">취소 확정</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div th:replace="~{common/redirectingbar::redirectingbar}"></div>
     <!-- Topbar -->
     <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
     <div class="container-fluid d-flex flex-column px-0" style="width: 1440px; margin: 0 auto;">
@@ -46,17 +92,30 @@
             <!-- Main content -->
             <!-- 대여내역 테이블 스타일 통일 + 후기 버튼 처리 -->
             <div class="col">
-                <h4 class="mt-4 mb-2 fw-bold border-bottom pb-2">🗓️ 나의 상담 현황</h4>
-                <p class="text-muted mb-4">예정된 상담 일정입니다. 상담 시간 전에 꼭 확인해주세요.</p>
+                <div class="d-flex justify-content-between align-items-end mt-5 mb-2 border-bottom pb-2">
+                    <div class="d-flex align-items-center ms-2">
+                        <div>
+                            <h4 class="fw-bold mb-0">나의 상담 일정</h4>
+                            <small class="text-muted">예정된 상담 시간은 반드시 확인해주세요</small>
+                        </div>
+                    </div>
+                    <span class="badge rounded-pill text-white px-3 py-2"
+                        th:if="${reservationList.?[reservation_status_name != '상담완료' and reservation_status_name != '취소' and reservation_status_name != '노쇼'] != null 
+             and !reservationList.?[reservation_status_name != '상담완료' and reservation_status_name != '취소' and reservation_status_name != '노쇼'].isEmpty()}">
+                        ⏳ 예정된 상담 있음
+                    </span>
 
-                <table class="table text-center align-middle" style="border: 1px solid #dee2e6;">
-                    <thead style="background-color: #002375;">
+                </div>
+
+
+                <table class="table text-center align-middle" style="border: 1px  #dee2e6;">
+                    <thead>
                         <tr>
-                            <th>상담사</th>
-                            <th>상담 분야</th>
-                            <th>상담 날짜</th>
-                            <th>상담 시간</th>
-                            <th>상태</th>
+                            <th class="bg-light">상담사</th>
+                            <th class="bg-light">상담 분야</th>
+                            <th class="bg-light">상담 날짜</th>
+                            <th class="bg-light">상담 시간</th>
+                            <th class="bg-light">상태</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -67,28 +126,61 @@
                             <td th:text="${item.counselor_type_name}">상담 분야</td>
                             <td th:text="${item.schedule_date}">2025-06-20</td>
                             <td th:text="${item.start_time + ' ~ ' + item.end_time}">10:00 ~ 11:00</td>
-                            <td th:text="${item.reservation_status_name}">예약 상태</td>
+                            <td>
+                                <span th:text="${item.reservation_status_name}">예약 상태</span>
+                                <button type="button"
+                                    class="btn btn-sm btn-cancel-custom cancelReservationBtn ms-2 mb-sm-1"
+                                    th:data-id="${item.id}"
+                                    th:if="${item.reservation_status_name == '접수중' or item.reservation_status_name == '접수확인'}">
+                                    취소
+                                </button>
+                            </td>
+
+                        </tr>
+                        <!-- 빈 상태 메시지 -->
+                        <!-- <tr
+                            th:if="${#lists.isEmpty(reservationList) or !reservationList.?[reservation_status_name != '상담완료' and reservation_status_name != '취소']}">
+                            <td colspan="5" class="text-muted py-4">
+                                <i class="bi bi-calendar-x fs-4 text-secondary me-2"></i>
+                                예정된 상담 일정이 없습니다.<br>
+                                <span class="small">지금 상담을 예약해보세요!</span>
+                            </td>
+                        </tr> -->
+                        <tr
+                            th:if="${reservationList.?[reservation_status_name != '상담완료' and reservation_status_name != '취소' and reservation_status_name != '노쇼'] == null 
+                                or reservationList.?[reservation_status_name != '상담완료' and reservation_status_name != '취소' and reservation_status_name != '노쇼'].isEmpty()}">
+                            <td colspan="5" class="text-muted py-4 text-center">
+                                <i class="bi bi-calendar-x fs-4 text-secondary me-2"></i>
+                                예정된 상담 일정이 없습니다.<br>
+                                <span class="small">지금 상담을 예약해보세요!</span><br>
+                                <a href="/barrierFree/counselorListpage" class="mt-3 btn btn-secondary btn-sm"
+                                    style="border-radius: 0;">예약하러 가기</a>
+                            </td>
                         </tr>
 
-                        <!-- 빈 상태 메시지 -->
-                        <tr th:if="${#lists.isEmpty(reservationList)}">
-                            <td colspan="5" class="text-muted">📭 예정된 상담이 없습니다. 상담을 예약해보세요!</td>
-                        </tr>
+
+
                     </tbody>
                 </table>
 
-                <h4 class="mt-5 mb-2 fw-bold border-bottom pb-2">📚 과거 이용 내역</h4>
-                <p class="text-muted mb-4">완료된 상담 및 취소/노쇼 내역입니다. 상담이 완료되었다면 후기를 남겨주세요.</p>
+                <div class="d-flex justify-content-between align-items-end mt-5 mb-2 border-bottom pb-2">
+                    <div class="d-flex align-items-center ms-2">
+                        <div>
+                            <h4 class="fw-bold mb-0">과거 이용 내역</h4>
+                            <small class="text-muted">완료된 상담 및 취소/노쇼 내역입니다. 상담이 완료되었다면 후기를 남겨주세요.</small>
+                        </div>
+                    </div>
+                </div>
 
-                <table class="table text-center align-middle" style="border: 1px solid #dee2e6;">
-                    <thead style="background-color: #002f9e;">
+                <table class="table text-center align-middle" style="border: 1px  #dee2e6;">
+                    <thead>
                         <tr>
-                            <th>상담사</th>
-                            <th>상담 분야</th>
-                            <th>상담 날짜</th>
-                            <th>상담 시간</th>
-                            <th>상태</th>
-                            <th>내 후기</th>
+                            <th class="bg-light">상담사</th>
+                            <th class="bg-light">상담 분야</th>
+                            <th class="bg-light">상담 날짜</th>
+                            <th class="bg-light">상담 시간</th>
+                            <th class="bg-light">상태</th>
+                            <th class="bg-light">내 후기</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -112,6 +204,13 @@
                                     <span th:if="${item.reservation_status_name != '상담완료'}" class="text-muted">-</span>
                                 </td>
                             </th:block>
+                        </tr>
+                        <tr
+                            th:if="${reservationList.?[reservation_status_name == '상담완료' or reservation_status_name == '취소' or reservation_status_name == '노쇼'] == null or reservationList.?[reservation_status_name == '상담완료' or reservation_status_name == '취소' or reservation_status_name == '노쇼'].isEmpty()}">
+                            <td colspan="6" class="text-muted py-4 text-center">
+                                <i class="bi bi-inbox fs-4 text-secondary me-2"></i>
+                                과거 상담 내역이 없습니다.
+                            </td>
                         </tr>
                     </tbody>
                 </table>
@@ -250,6 +349,59 @@
                     console.error(error);
                 });
         }
+
+        let cancelReservationId = null;
+
+        document.addEventListener("DOMContentLoaded", function () {
+            // 기존 후기 모달 연결 이미 있음
+
+            // ✨ 취소 버튼 클릭 시 모달 열기
+            document.querySelectorAll(".cancelReservationBtn").forEach(button => {
+                button.addEventListener("click", function () {
+                    cancelReservationId = this.getAttribute("data-id");
+                    const cancelModal = new bootstrap.Modal(document.getElementById("cancelConfirmModal"));
+                    cancelModal.show();
+                });
+            });
+
+            // ✨ 모달에서 "취소 확정" 클릭 시 실제 요청
+            document.getElementById("confirmCancelBtn").addEventListener("click", function () {
+                if (!cancelReservationId) return;
+
+                fetch(`/api/disstudent/cancelReservation?id=${encodeURIComponent(cancelReservationId)}`, {
+                    method: "POST"
+                })
+                    .then(response => {
+                        if (!response.ok) throw new Error("취소 실패");
+                        location.reload(); // 성공 시 새로고침
+                    })
+                    .catch(error => {
+                        alert("상담 취소 중 오류가 발생했습니다.");
+                        console.error(error);
+                    });
+            });
+        });
+
+        window.addEventListener('load', function () {
+            const path = window.location.pathname;
+
+            document.querySelectorAll('.side-menu a').forEach(link => {
+                const href = link.getAttribute('href');
+
+                // 평생 교육원 소개는 정확히 이 두 경로에만 해당
+                if (
+                    href === '/barrierFree' &&
+                    (path === '/barrierFree' || path === '/barrierFree/')
+                ) {
+                    link.style.setProperty('color', '#3495ac', 'important');
+                }
+
+                // 다른 메뉴는 prefix가 같을 때 적용
+                else if (href !== '/barrierFree' && path.startsWith(href)) {
+                    link.style.setProperty('color', '#3495ac', 'important');
+                }
+            });
+        });
     </script>
 </body>
 

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="kr" xmlns:th="http://www.thymeleaf.org">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <!-- 글자 -->
@@ -184,16 +184,17 @@
 
 
 </head>
+<!-- 상단리모콘 -->
+<div th:replace="~{common/redirectingbar::redirectingbar}" ></div>
 <body class="min-vh-100 d-flex flex-column" id="top">
+<!-- 상단 네비게이션 -->
+<div th:replace="~{internship/common/exRelationTopNavi::exRelationTopNavi}"></div>
 <main class="flex-grow-1 wrapper">
     <div class="container-fluid flex-grow-1 p-0">
-        <!-- 상단 네비게이션 -->
 
-        <div th:replace="~{internship/common/exRelationTopNavi::exRelationTopNavi}"></div>
-        <div id="borderBottom" style="position: fixed; top: 10vh; width: 100vw; border-bottom: 1px solid #e0e0e0; z-index: 999;"></div>
         <div class="row" style="width: 1440px;">
             <!-- 사이드바 -->
-            <div class="col-2  p-0 d-flex flex-column sideNavi" style="position: sticky; top: 10vh; background-color: #002453;">
+            <div class="col-2  p-0 d-flex flex-column sideNavi" style="position: sticky; top: 5em; background-color: #002453;">
                 <div th:replace="~{internship/common/exRelationSideNavi2(page='internshipManagement')}"></div>
             </div>
             <div class="col content m-4">
@@ -403,19 +404,21 @@
                                         </tr>
                                     </thead>
                                     <tbody class="text-center">
-                                        <tr class="my-2" th:each="student : ${list.get('studentList')}">
-                                            <td th:text="${student.id}"></td>
-                                            <td th:text="${student.name}"></td>
-                                            <td th:text="${student.studentNo}"></td>
-                                            <td>전공값 넣어줘</td>
-                                            <td th:text="${student.grade}"></td>
-                                            <td th:text="${student.birth}"></td>
-                                            <td th:text="${student.phone}"></td>
-                                            <td th:text="${student.email}"></td>
+                                        <tr class="my-2" th:each="student : ${studentList}">
+                                            <td th:text="${student.studentDto.id}"></td>
+                                            <td th:text="${student.studentDto.name}"></td>
+                                            <td th:text="${student.studentDto.studentNo}"></td>
+                                            <td th:text="${student.major}"></td>
+                                            <td>
+                                                <span th:text="${student.studentDto.grade}"></span><span>학년</span>
+                                            </td>
+                                            <td th:text="${student.studentDto.birth}"></td>
+                                            <td th:text="${student.studentDto.phone}"></td>
+                                            <td th:text="${student.studentDto.email}"></td>
                                             <td>
                                                 <a href="#" class="btn btn-sm btn-outline-success open-score-canvas"
-                                                th:attr="data-student-id=${student.id}, data-recruit-id=${list.ispRecruitDto.id}"
-                                                th:id="'score-btn-' + ${student.id}"
+                                                th:attr="data-student-id=${student.studentDto.id}, data-recruit-id=${list.ispRecruitDto.id}"
+                                                th:id="'score-btn-' + ${student.studentDto.id}"
                                                 style="border-radius: 0;">
                                                 점수 입력
                                                 </a>
@@ -423,7 +426,7 @@
                                             <td>
                                                 <a href="#" class="btn btn-sm btn-outline-primary"
                                                 data-bs-toggle="modal" data-bs-target="#studentApplicationModal"
-                                                data-student-id="[[${student.id}]]"
+                                                data-student-id="[[${student.studentDto.id}]]"
                                                 style="border-radius: 0;">
                                                 확인
                                                 </a>
@@ -434,7 +437,7 @@
                                 <!-- 없다면? -->
                                 <!-- 학생이 없는 경우 -->
                                 <div class="text-center text-muted fw-bold py-3"
-                                    th:if="${list.get('studentList') == null or #lists.isEmpty(list.get('studentList'))}">
+                                    th:if="${studentList.size() == 0}">
                                     등록된 학생이 존재하지 않습니다.
                                 </div>
                             </div>

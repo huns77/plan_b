@@ -72,6 +72,10 @@ public interface consultSqlMapper {
     public List<Map<String, Object>> getReservationStatusList();
     public int updateReservationStatus(@Param("reservationId") int reservationId, @Param("reservationStatus") String reservationStatus); // ✅ 이렇게!
 
+    //예약 취소
+    public  int cancelReservation(@Param("reservationId") int reservationId);
+
+
     //리뷰관련
     public void createReivew(ReviewDto reviewDto);
     public List<Map<String, Object>> findAllReviews();
