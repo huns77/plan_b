@@ -21,6 +21,7 @@ import com.choongang.univ.job.idea.dto.IdeaCommentDto;
 import com.choongang.univ.job.idea.dto.IdeaDto;
 import com.choongang.univ.job.idea.dto.IdeaParticipationDto;
 import com.choongang.univ.job.idea.dto.LikeDto;
+import com.choongang.univ.job.idea.dto.MyIdeaDto;
 import com.choongang.univ.job.idea.service.AdminNoticeServiceImpl;
 import com.choongang.univ.job.idea.service.CategoryServiceImpl;
 import com.choongang.univ.job.idea.service.IdeaServiceImpl;
@@ -252,6 +253,20 @@ public class IdeaItemController {
         List<IdeaDto> upcomingIdeas = ideaService.selectUpcomingIdeas();
         model.addAttribute("upcomingIdeas", upcomingIdeas);
         return "job/idea/upcomingListPage";
+    }
+
+    @RequestMapping("myIdeaListPage")
+    public String selectMyIdeas(HttpSession session,Model model) {
+        StudentDto loginInfo = (StudentDto) session.getAttribute("studentLoginInfo");
+        if(loginInfo == null) {
+            return "redirect:/loginPage";
+        }
+        // 로그인한 학생의 ID를 변수에 저장
+        int studentId =  loginInfo.getId();
+        List<MyIdeaDto> myIdeas = ideaService.selectMyIdeas(studentId);
+        model.addAttribute("myIdeas", myIdeas);
+        return "jon/idea/myIdeaListPage";
+
     }
 
 }
