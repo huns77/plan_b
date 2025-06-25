@@ -102,7 +102,7 @@ public class BarrierfreeFeedbackController {
 
         StudentDto studentDto = (StudentDto) session.getAttribute("studentLoginInfo");
         params.setStudentId(studentDto.getId());
-        
+
         System.out.println("=======================================================" + isSecret);
         params.setIsSecret(isSecret);
 
@@ -124,12 +124,14 @@ public class BarrierfreeFeedbackController {
 
         BarrierfreeFeedbackDto feedback = feedbackService.getFeedback(id);
         BarrierfreeFeedbackAnswer answer = feedbackService.getAnswerByFeedbackId(id);
-        
+        StudentDto studentName = feedbackService.getStudentById(feedback.getStudentId());
+
         BarrierfreeFeedbackDto prevFeedback = feedbackService.getPrevFeedback(id);
         BarrierfreeFeedbackDto nextFeedback = feedbackService.getNextFeedback(id);
 
         model.addAttribute("feedbackData", feedback);
         model.addAttribute("answer", answer);
+        model.addAttribute("writerName", studentName != null ? studentName.getName() : "알 수 없음");
         model.addAttribute("prevFeedback", prevFeedback);
         model.addAttribute("nextFeedback", nextFeedback);
 
