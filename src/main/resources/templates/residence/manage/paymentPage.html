@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="kr" xmlns:th="http://www.thymeleaf.org">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <title>관리자 페이지</title>
@@ -77,7 +77,13 @@
                 paymentList.forEach(item => {
                     const tr = templateRow.cloneNode(true);
 
-                    tr.querySelector(".inputCheckbox").value = item.id;
+                    const checkbox = tr.querySelector(".inputCheckbox");
+                    if (item.paid === "Y") {
+                        checkbox.disabled = true;
+                    } else {
+                        checkbox.value = item.id;
+                    }
+
                     tr.querySelector(".tdId").textContent = item.id;
                     tr.querySelector(".tdPaid").textContent = item.paid;
                     switch (item.paid) {
@@ -194,7 +200,7 @@
 
         function updateCheckAllCheckboxState() {
             const checkAll = document.getElementById("inputCheckboxCheckAll");
-            const checkboxes = document.querySelectorAll("#tablePayments .inputCheckbox");
+            const checkboxes = document.querySelectorAll("#tablePayments .inputCheckbox:not(:disabled)");
 
             if (checkboxes.length === 0) {
                 checkAll.checked = false;
@@ -206,7 +212,7 @@
             const anyChecked = [...checkboxes].some(cb => cb.checked);
 
             checkAll.checked = allChecked;
-            checkAll.indeterminate = !allChecked && anyChecked;
+            checkAll.indeterminate = anyChecked && !allChecked;
         }
 
         function processPayments(paymentList) {
@@ -244,7 +250,7 @@
             });
 
             document.getElementById("buttonDoPayment").addEventListener("click", (e) => {
-                const paymentCheckBoxes = document.querySelectorAll("#tablePayments .inputCheckbox:checked");
+                const paymentCheckBoxes = document.querySelectorAll("#tablePayments .inputCheckbox:checked:not(:disabled)");
                 const payments = [...paymentCheckBoxes].map(checkbox => {
                     return {
                         id: checkbox.value,
@@ -257,11 +263,16 @@
                     return;
                 }
 
+                if (!confirm("선택된 항목을 납부 처리 하시겠습니까?")) {
+                    return;
+                }
+
+
                 processPayments(payments);
             });
 
             document.getElementById("inputCheckboxCheckAll").addEventListener("change", (e) => {
-                const checkboxes = document.querySelectorAll("#tablePayments .inputCheckbox");
+                const checkboxes = document.querySelectorAll("#tablePayments .inputCheckbox:not(:disabled)");
                 checkboxes.forEach(cb => cb.checked = e.target.checked);
                 updateCheckAllCheckboxState();
             });
@@ -387,7 +398,9 @@
                             <div class="col-12">
                                 <div class="card">
                                     <div class="card-header fw-bold d-flex justify-content-between align-items-center">
-                                        <span>납부 목록</span>
+                                        <span>납부 목록
+                                            <span class="small custom-text-emphasis">*납부처리된 항목은 수정이 불가능합니다.</span>
+                                        </span>
                                         <div class="d-flex gap-2">
                                             <button id="buttonDoPayment" class="btn btn-outline-primary btn-sm">
                                                 <i class="bi bi-cash-coin me-2"></i>납부처리

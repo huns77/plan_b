@@ -290,6 +290,13 @@ public class RestEduStudentController {
         return map;
     }
 
+    // 강의 상세 정보 확인
+    @RequestMapping("showLectureDetailInfo")
+    public Map<String, Object> showLectureDetailInfo(@RequestParam("lectureSectionId") int lectureSectionId) {
+        Map<String, Object> getLectureData = leEduStudentService.getLectureData(lectureSectionId);
+
+        return getLectureData;
+    }
     
 
 }

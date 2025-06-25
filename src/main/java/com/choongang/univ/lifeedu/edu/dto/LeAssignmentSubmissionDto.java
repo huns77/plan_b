@@ -12,6 +12,5 @@ public class LeAssignmentSubmissionDto {
     private Integer assignmentId;
     private String answer;
     private Integer receivedScore;
-    private String fileAddress;
     private LocalDateTime createdAt;
 }

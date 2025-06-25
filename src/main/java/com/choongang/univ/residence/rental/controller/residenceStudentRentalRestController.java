@@ -108,7 +108,8 @@ public class residenceStudentRentalRestController {
         if(session!=null){
             StudentDto studentDto = (StudentDto)session.getAttribute("studentLoginInfo");
             if(studentDto != null){
-                Boolean studentLikeItem = residenceRentalService.isStudentLikeItem(studentDto.getId(), itemId);
+                int sameId = residenceRentalService.getSameNameIdByItemId(itemId);
+                Boolean studentLikeItem = residenceRentalService.isStudentLikeItem(studentDto.getId(), sameId);
                 itemInfo.put("studentLikeItem", studentLikeItem);
     
                 residenceRentalItemDTO itemDto = residenceRentalService.getItemDtoByItemId(itemId);
@@ -121,8 +122,12 @@ public class residenceStudentRentalRestController {
             itemInfo.put("login", "fail");
         }
 
+        String img = residenceRentalService.findImageOne(itemId);
+        itemInfo.put("imgLink", img);
+
         return itemInfo;
     }
+
     @RequestMapping("imageInfo")
     public List<String> imageInfo(@RequestParam("itemId")int itemId){
         return residenceRentalService.getImgsByitemId(itemId);
@@ -137,7 +142,8 @@ public class residenceStudentRentalRestController {
             map.put("result", false);
         }else{
             int studentId = studentDto.getId();
-            boolean isStudentLikeItem = residenceRentalService.isStudentLikeItem(studentId, itemId);
+            int sameItemId = residenceRentalService.getSameNameIdByItemId(itemId);
+            boolean isStudentLikeItem = residenceRentalService.isStudentLikeItem(studentId, sameItemId);
             if(isStudentLikeItem){
                 map.put("result", "unlike");
                 residenceRentalService.cancleBookmark(studentId, itemId);

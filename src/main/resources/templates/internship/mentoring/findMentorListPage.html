@@ -3,92 +3,34 @@
 
 <head>
     <meta charset="UTF-8">
+
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
         integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
-
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&display=swap" rel="stylesheet">
     <title>internshipStudentPage</title>
 
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&display=swap" rel="stylesheet">
-
     <style>
-    body {
-        font-family: 'Noto Sans KR', sans-serif;
-    }
-    </style>
-
-<style>
-        html,
         body {
-            height: 100%;
-        }
-
-        .container-fluid {
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .row.flex-grow-1 {
-            flex-grow: 1;
-        }
-
-        #sidebar {
-            min-height: 100vh; /* 기본 높이 보장 */
-            height: 100%;
-            /* background-color: rgb(0, 36, 83);
-            color: white; */
-        }
-
-        /* 아코디언 버튼에 경계선 제거 */
-        .accordion-button {
-            border: none !important;
-            box-shadow: none !important;
-            z-index: 0 !important;
-            /* background-color: rgb(17, 18, 90);
-            color: white; */
-        }
-
-        /* .accordion-button.collapsed::after,
-        .accordion-button:not(.collapsed)::after {
-            filter: brightness(0) invert(1); 
-            흰색 아이콘
-        } */
-
-        .accordion-item,
-        .accordion-collapse,
-        .accordion-body,
-        .accordion {
-            border: none !important;
-            box-shadow: none !important;
-            outline: none !important;
-        }
-
-        /* 아코디언 선택 시 색상빼기 */
-        .accordion-button:not(.collapsed) {
-            background-color: #ffffff !important;
-            color: inherit; /* 글자색 유지 */
-        }
-
-
-        /* 해당 페이지 들어가면 글자 강조 */
-        .active-menu {
-            color: #3495ac !important;
-            font-weight: bold;
+            font-family: 'Noto Sans KR', sans-serif;
+            overflow-x: hidden;
         }
 
         a {
             color: inherit;
         }
 
-        html {
-            scroll-behavior: smooth;
+        .active-menu {
+            color: #3495ac !important;
+            font-weight: bold;
         }
 
         .top-button {
             position: fixed;
-            bottom: 20px;       /* 아래 여백 */
-            right: calc((100vw - 1440px) / 2 + 20px);        /* 오른쪽 여백 */
+            bottom: 20px;
+            /* 아래 여백 */
+            right: calc((100vw - 1440px) / 2 + 20px);
+            /* 오른쪽 여백 */
             width: 48px;
             height: 48px;
             background-color: #ffffff;
@@ -99,7 +41,7 @@
             font-size: 24px;
             font-weight: bold;
             text-decoration: none;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
             z-index: 1000;
         }
 
@@ -107,46 +49,32 @@
             background-color: #ffffff;
         }
 
-        /* 길이조절 */
-        .sideNavi{
-            width: 16em;
-            height: calc(100vh - 60px);
-            position: sticky;
-            z-index: 0 !important; 
-            top: 10vh;
-        }
-
-        .content{
-            width: calc(1440px - 16em);
-            /* 가운데 정렬 */
-            margin: 0 auto;
-        }
-
-        .wrapper {
-            min-width: 1440px;
-            margin: 0 auto;
-        }
-
-	    .row {
-            margin-right: 0;
-            margin-left: 0;
-        }
-
-        .col {
-            padding-right: 0;
-            padding-left: 0;
-        }
-
-        #studentTopbar {
-            position: relative;
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
             }
 
-        hr{
-            opacity: 1 !important;
-            color: #d4d4d4;
+            100% {
+                transform: rotate(360deg);
+            }
         }
 
-        .title-bar {
+        /* 이 페이지만 적용 */
+        .anchor-section {
+            scroll-margin-top: 10vh;
+        }
+
+        .section-nav {
+            transition: all 0.2s ease-in-out;
+        }
+
+        .section-nav:hover {
+            font-weight: bold;
+            /* text-decoration: underline; */
+            background-color: #d1e0ffa4;
+        }
+
+         .title-bar {
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -157,8 +85,8 @@
             background-color: #343a40;
             color: white;
             padding: 0.75rem 1rem;
-            border-top-left-radius: 0.375rem;
-            border-top-right-radius: 0.375rem;
+            border-top-left-radius: 0.15rem;
+            border-top-right-radius: 0.15rem;
         }
 
         .table-header .row>div {
@@ -229,9 +157,239 @@
             overflow: hidden;
             text-overflow: ellipsis;
         }
+
+         .accordion-item {
+        border-top: 1px solid #dee2e6 !important;
+    }
+
+    .accordion {
+        border-left: 1px solid #dee2e6;
+        border-right: 1px solid #dee2e6;
+        border-bottom: 1px solid #dee2e6;
+        border-radius: 0 0 0.25rem 0.25rem;
+    }
+        
     </style>
 
     <script>
+        // 스피너
+        document.addEventListener("DOMContentLoaded", function () {
+            const spinner = document.getElementById("page-loading-spinner");
+
+            if (!spinner) return;
+
+            // 링크 클릭 시
+            document.querySelectorAll("a[href]").forEach(function (link) {
+                if (link.target === "_blank") return;
+
+                link.addEventListener("click", function (e) {
+                    const href = link.getAttribute("href");
+
+                    if (
+                        !href ||
+                        href.startsWith("#") ||
+                        href.startsWith("javascript:") ||
+                        e.ctrlKey || e.metaKey || e.button !== 0
+                    ) return;
+
+                    spinner.classList.remove("d-none");
+                });
+            });
+
+            // 폼 제출 시
+            document.querySelectorAll("form").forEach(function (form) {
+                form.addEventListener("submit", function () {
+                    spinner.classList.remove("d-none");
+                });
+            });
+        });
+
+        window.addEventListener("pageshow", function (event) {
+            // 페이지가 bfcache에서 복원될 경우에도 스피너 숨김
+            const spinner = document.getElementById("page-loading-spinner");
+            if (spinner) spinner.classList.add("d-none");
+        });
+    </script>
+
+</head>
+
+<body>
+
+
+    <!-- Topbar -->
+    <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
+
+    <!-- <div class="container-fluid d-flex flex-column min-vh-100" style="width: 1440px; margin: 0 auto;"> -->
+    <div class="container-fluid d-flex flex-column" style="width: 1440px; margin: 0 auto;">
+
+
+        <img src="/common/img/visual.png" />
+
+        <!-- Body -->
+        <div class="row" style="min-height: 100vh;">
+            <div class="col border-3 border-end" style="min-width: 16rem; max-width: 16rem ">
+                <!-- 사이드바 위치 -->
+                <div style=" position: sticky; top: 8.5vh;">
+                    <div th:replace="~{internship/common/studentSideNavi(page='findMentorListPage')}"></div>
+                </div>
+            </div>
+            <div class="col mt-4 mx-4">
+                <!-- 본문 위치 -->
+                <div class="row mb-5">
+                    <div class="col position-relative text-center"
+                        style="background: url('/internship/manage/images/mentoring2.jpg') no-repeat center center / cover; height: 300px;">
+
+                        <!-- 위로 올라가는 그라데이션 -->
+                        <div style="
+                            position: absolute;
+                            top: 0;
+                            left: 0;
+                            width: 100%;
+                            height: 100%;
+                            background: linear-gradient(to left, rgba(169, 167, 167, 0.747), rgba(0, 0, 0, 0));
+                            z-index: 1;
+                        "></div>
+
+                                        <div style="
+                            position: absolute;
+                            top: 50%;
+                            left: 50%;
+                            transform: translate(-50%, -50%);
+                            color: white;
+                            padding: 1.5rem 1rem;
+                            border-radius: 12px;
+                            line-height: 1.5;
+                            max-width: 100%;
+                            z-index: 2;
+                            width: 100%;
+                            text-align: right;
+                            padding-right: 4rem;
+                        ">
+                            <p style="font-size: 3em; font-weight: bold; text-shadow: 1px 1px 6px rgba(0, 0, 0, 0.8);">
+                                멘 토 찾 기
+                            </p>
+                            <p class="m-0" style="text-shadow: 1px 1px 6px rgba(0, 0, 0, 0.8);">당신의 성장을 돕는 멘토를 만나보세요.</p>
+                            <p class="m-0" style="text-shadow: 1px 1px 6px rgba(0, 0, 0, 0.8);">1:1 멘토링으로 실질적인 조언과 도움을 받을 수 있습니다.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col mb-5">
+                        <div class="title-bar d-flex justify-content-between align-items-center">
+                            <h2><strong><span style="border: #252286ce 2px solid;" class="me-3"></span>등록된 멘토 구인글 목록</strong></h2>
+                            <form action="/internship/mentoring/student/writeFindMentorArticle" method="post">
+                                <button type="submit" class="btn btn-primary btnHover">글쓰기</button>
+                            </form>
+                        </div>
+
+                        <div class="table-header bg-dark text-white p-3">
+                            <div class="row text-center">
+                                <div class="col-1">No</div>
+                                <div class="col-1">이름</div>
+                                <div class="col-1">학과</div>
+                                <div class="col-5">제목</div>
+                                <div class="col-2">학습목표</div>
+                                <div class="col-2">작성일</div>
+                            </div>
+                        </div>
+
+                        <!-- 등록된 글이 없을 경우 메시지 -->
+                        <div th:if="${#lists.isEmpty(dataList)}" class="text-center text-secondary py-5">
+                            <p style="font-size: 1.1rem;">현재 등록된 글이 없습니다.</p>
+                        </div>
+
+                        <div class="accordion" id="mentorAccordion">
+                            <div th:each="data : ${dataList}" class="accordion-item border-0">
+                                <h2 class="accordion-header" th:id="'heading-' + ${data.article.id}">
+                                    <button class="accordion-button accordion-button-white collapsed" type="button"
+                                        data-bs-toggle="collapse"
+                                        th:attr="data-bs-target='#collapse-' + ${data.article.id}, aria-controls='collapse-' + ${data.article.id}">
+                                        <div class="row w-100 text-center">
+                                            <div class="col-1" th:text="${data.article.id}"></div>
+                                            <div class="col-1" th:text="${data.thisStudent.name}"></div>
+                                            <div class="col-2" th:text="${data.departmentDto.name}"></div>
+                                            <div class="col-4 ellipsis" th:text="${data.article.title}"></div>
+                                            <div class="col-2" th:text="${data.article.learningGoal}"></div>
+                                            <div class="col-1" th:text="${data.article.openingDate}"></div>
+                                        </div>
+                                    </button>
+                                </h2>
+
+                                <div class="accordion-collapse collapse" th:id="'collapse-' + ${data.article.id}"
+                                    th:attr="aria-labelledby='heading-' + ${data.article.id}"
+                                    data-bs-parent="#mentorAccordion">
+                                    <div class="accordion-body">
+                                        <div class="row">
+                                            <div class="col-md-2 text-center">
+                                                <img src="https://via.placeholder.com/100" alt="학생 사진"
+                                                    class="student-photo mb-2">
+                                            </div>
+                                            <div class="col-md-7">
+                                                <p><strong>상세 내용:</strong> <span
+                                                        th:text="${data.article.content}"></span></p>
+                                                <p><strong>멘토링 기간:</strong> <span
+                                                        th:text="${data.article.startDate}"></span> ~
+                                                    <span th:text="${data.article.endDate}"></span>
+                                                </p>
+                                                <p><strong>보유 스킬:</strong> <span th:text="${data.info.skills}"></span>
+                                                </p>
+                                                <p><strong>희망기간:</strong> <span th:text="${data.info.preferDay}"></span>
+                                                </p>
+                                            </div>
+                                            <div class="col-md-3 d-flex align-items-center justify-content-center"
+                                                th:if="${data.match == null}">
+                                                <form
+                                                    action="/internship/mentoring/student/applyMentoringProcessInFindMentor"
+                                                    method="post">
+                                                    <input type="hidden" name="mentoringId"
+                                                        th:value="${data.article.id}" />
+                                                    <button class="btn btn-primary btnHover btn-apply">신청하기</button>
+                                                </form>
+                                            </div>
+                                            <div class="col-md-3 d-flex align-items-center justify-content-center"
+                                                th:if="${data.match != null}">
+                                                <form
+                                                    action="/internship/mentoring/student/cancleMatchingRequestInFindMentor"
+                                                    method="post">
+                                                    <input type="hidden" name="mentoringId"
+                                                        th:value="${data.article.id}" />
+                                                    <button class="btn btn-danger btnHover btn-apply">신청취소</button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+
+            </div>
+
+        </div>
+
+
+    </div>
+    <!-- 하단 올라가기 버튼 -->
+    <div class="row">
+        <div class="col">
+            <a href="#top" class="top-button" style="color: inherit; text-decoration: none;">
+                <i class="bi bi-chevron-up" style="color: #a3a3a3;"></i>
+            </a>
+        </div>
+    </div>
+
+
+
+    <!-- Footer -->
+    <div th:replace="~{common/studentFooter::studentFooter}" style=" background: #e9ecef;"></div>
+
+    <script>
+
+        // 하단버튼 푸터 안가리게
         window.addEventListener('scroll', function () {
             const button = document.querySelector('.top-button');
 
@@ -252,183 +410,60 @@
                 button.style.bottom = '20px';
             }
         });
+
+        // 뒤로가기 버튼
+        document.addEventListener("DOMContentLoaded", function () {
+            const backBtn = document.getElementById("backButton");
+
+            backBtn.addEventListener("click", function () {
+                if (document.referrer && document.referrer !== window.location.href) {
+                    window.location.href = document.referrer;
+                } else {
+                    // 만약 이전 페이지 정보가 없을 경우, 기본 경로로 이동 (예: 실습 목록 페이지)
+                    window.location.href = "/internship/isp/exrelation/myInternshipStatus";
+                }
+            });
+        });
+
     </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"></script>
 
-</head>
+    <!-- 스피너 -->
+    <div id="page-loading-spinner" class="d-none" style="
+        position: fixed;
+        top: 0; left: 0;
+        width: 100vw;
+        height: 100vh;
+        background-color: rgba(0, 0, 0, 0.4);
+        z-index: 2000;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+     ">
+        <div style="
+        background: white;
+        padding: 2rem 2.5rem;
+        border-radius: 1.25rem;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+        min-width: 220px;
+        text-align: center;
+     ">
+            <!-- ✨ fancy spinner -->
+            <div style="
+            margin: 0 auto 1rem;
+            width: 48px;
+            height: 48px;
+            border: 6px solid #e0e0e0;
+            border-top: 6px solid #0d6efd;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        "></div>
 
-<body class="min-vh-100 d-flex flex-column" id="top">
-    <div class="container-fluid flex-grow-1 p-0">
-                <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
-
-        <main  class="flex-grow-1 wrapper">
-        <div class="row gx-0" style="min-height: 100%;">
-            <!-- 사이드바 -->
-            <div class="col-2 p-0 d-flex flex-column sideNavi" >
-                <div th:replace="~{internship/common/studentSideNavi2(page='findMentorListPage')}"></div>
-            </div>
-
-                <div class="col-9 p-0 content">
-                    <div class="row mb-5 mx-5">
-                            <!-- <div class="col mb-4">
-                                <span style="font-size: xx-large; font-weight: bold;">현장실습 신청</span>
-                            </div> -->
-                            <div class="col position-relative text-center" 
-                                style="background: url('/internship/manage/images/mentoring2.jpg') no-repeat center center / cover; height: 300px;">
-                            
-                                <!-- 위로 올라가는 그라데이션 -->
-                                <div style="
-                                    position: absolute;
-                                    top: 0;
-                                    left: 0;
-                                    width: 100%;
-                                    height: 100%;
-                                    background: linear-gradient(to left, rgba(0, 0, 0, 0.747), rgba(0, 0, 0, 0));
-                                    z-index: 1;">
-                                </div>
-
-                                <div style="
-                                    position: absolute;
-                                    top: 50%;
-                                    left: 50%;
-                                    transform: translate(-50%, -50%);
-                                    color: white;
-                                    padding: 1.5rem 1rem;
-                                    border-radius: 12px;
-                                    line-height: 1.5;
-                                    max-width: 100%;
-                                    z-index: 2;
-                                    width: 100%;
-                                    text-align: right;
-                                    padding-right: 4rem;
-                                ">
-                                    <p style="font-size: 3em; font-weight: bold; text-shadow: 1px 1px 6px rgba(0, 0, 0, 0.8);">
-                                        멘토 구해요
-                                    </p>
-                                    <p class="m-0">작성 예시1</p>
-                                    <p class="m-0">작성 예시2</p>
-                                </div>
-
-                            </div>
-                        </div>
-                    <div class="row">
-                        <div class="col mb-5 mx-5">
-
-                            <!-- 내용 (row부터) 참고로 사이드바 주석 풀어줘야하고 page는 현재 페이지 넣어주기  -->
-                            <div class="title-bar">
-                                <h2><strong>멘토를 찾습니다</strong></h2>
-                                <form action="/internship/mentoring/student/writeFindMentorArticle" method="post">
-                                    <button type="submit" class="btn btn-primary btnHover">글쓰기</button>
-                                </form>
-                            </div>
-
-                            <div class="table-header">
-                                <div class="row text-center">
-                                    <div class="col-1">No</div>
-                                    <div class="col-1">이름</div>
-                                    <div class="col-1">학과</div>
-                                    <div class="col-5">제목</div>
-                                    <div class="col-2">학습목표</div>
-                                    <div class="col-2">작성일</div>
-                                </div>
-                            </div>
-
-                            <!-- 멘토 구인 아코디언 -->
-                            <div class="accordion" id="mentorAccordion">
-                                <div th:each="data : ${dataList}" class="accordion-item">
-                                    <!-- 아코디언 헤더 -->
-                                    <h2 class="accordion-header" th:id="'heading-' + ${data.article.id}">
-                                        <button class="accordion-button-white accordion-button collapsed" type="button"
-                                            data-bs-toggle="collapse"
-                                            th:attr="data-bs-target='#collapse-' + ${data.article.id}, aria-controls='collapse-' + ${data.article.id}">
-                                            <div class="row">
-                                                <div class="col-1" th:text="${data.article.id}"></div>
-                                                <div class="col-1" th:text="${data.thisStudent.name}"></div>
-                                                <div class="col-2" th:text="${data.departmentDto.name}"></div>
-                                                <div class="col-4 ellipsis" th:text="${data.article.title}"></div>
-                                                <div class="col-2 " th:text="${data.article.learningGoal}"></div>
-                                                <div class="col-1" th:text="${data.article.openingDate}"></div>
-                                            </div>
-                                        </button>
-                                    </h2>
-
-                                    <!-- 아코디언 바디 -->
-                                    <div class="accordion-collapse collapse" th:id="'collapse-' + ${data.article.id}"
-                                        th:attr="aria-labelledby='heading-' + ${data.article.id}"
-                                        data-bs-parent="#mentorAccordion">
-                                        <div class="accordion-body">
-                                            <div class="row">
-                                                <div class="col-md-2 text-center">
-                                                    <img src="https://via.placeholder.com/100" alt="학생 사진"
-                                                        class="student-photo mb-2">
-                                                </div>
-                                                <div class="col-md-7">
-                                                    <p><strong>상세 내용:</strong> <span
-                                                            th:text="${data.article.content}"></span></p>
-                                                    <p><strong>멘토링 기간:</strong> <span
-                                                            th:text="${data.article.startDate}"></span> ~ <span
-                                                            th:text="${data.article.endDate}"></span></p>
-                                                    <p><strong>보유 스킬:</strong> <span
-                                                            th:text="${data.info.skills}"></span></p>
-                                                    <p><strong>희망기간:</strong> <span
-                                                            th:text="${data.info.preferDay}"></span></p>
-                                                </div>
-                                                <!-- 신청하지 않은 경우 (match가 null) -->
-                                                <div class="col-md-3 d-flex align-items-center justify-content-center"
-                                                    th:if="${data.match == null}">
-                                                    <form
-                                                        action="/internship/mentoring/student/applyMentoringProcessInFindMentor"
-                                                        method="post">
-                                                        <input type="hidden" name="mentoringId"
-                                                            th:value="${data.article.id}" />
-                                                        <button class="btn btn-primary btnHover btn-apply">신청하기</button>
-                                                    </form>
-                                                </div>
-
-                                                <!-- 이미 신청한 경우 (match가 not null) -->
-                                                <div class="col-md-3 d-flex align-items-center justify-content-center"
-                                                    th:if="${data.match != null}">
-                                                    <form
-                                                        action="/internship/mentoring/student/cancelMatchingRequestInFindMentor"
-                                                        method="post">
-                                                        <input type="hidden" name="mentoringId"
-                                                            th:value="${data.article.id}" />
-                                                        <button class="btn btn-danger btnHover btn-apply">신청취소</button>
-                                                    </form>
-                                                </div>
-
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-
-
-                            </div>
-                        </div>
-
-                        <!-- 오른쪽 여백 -->
-                            <a href="#top" class="top-button" style="color: inherit; text-decoration: none;">
-                                <i class="bi bi-chevron-up" style="color: #a3a3a3;"></i>
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 푸터 -->
-        <div class="row gx-0 mt-auto">
-            <div class="col-12">
-                <div id="footer" th:replace="~{common/studentFooter::studentFooter}"></div>
+            <div style="font-weight: 500; font-size: 1rem; color: #333;">
+                로딩 중입니다...
             </div>
         </div>
     </div>
-        </main>
-
-        
-
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
-        integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
-        crossorigin="anonymous"></script>
-
 </body>
 
 </html>

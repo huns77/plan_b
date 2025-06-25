@@ -40,9 +40,9 @@ public class InternshipCounselAdministratorController{
 
         InternshipCounselScheduleDto internshipCounselScheduleDto = new InternshipCounselScheduleDto();
         
-        // AdministrationDto administrationDto = (AdministrationDto)session.getAttribute("adminLoginInfo");
-        // internshipCounselScheduleDto.setAdministratorId(administrationDto.getId());
-        internshipCounselScheduleDto.setAdministratorId(3);
+        AdministrationDto administrationDto = (AdministrationDto)session.getAttribute("adminLoginInfo");
+        internshipCounselScheduleDto.setAdministratorId(administrationDto.getId());
+        // internshipCounselScheduleDto.setAdministratorId(3);
         
         
 
@@ -58,15 +58,15 @@ public class InternshipCounselAdministratorController{
             startDate = now.plusMonths(1).withDayOfMonth(1);
             endDate = now.plusMonths(1).with(TemporalAdjusters.lastDayOfMonth());
             
-            //List<InternshipCounselScheduleDto> counselScheduleList = administratorService.findAdministratorScheduleByAdministratorIdAndStartDateService(administrationDto.getId(),startDate);
-            List<InternshipCounselScheduleDto> counselScheduleList = administratorService.findAdministratorScheduleByAdministratorIdAndStartDateService(1,startDate);
-
+            List<InternshipCounselScheduleDto> counselScheduleList = administratorService.findAdministratorScheduleByAdministratorIdAndStartDateService(administrationDto.getId(),startDate);
+            
             
             internshipCounselScheduleDto.setStartDay(startDate);
             internshipCounselScheduleDto.setEndDay(endDate);
 
             if(counselScheduleList.size()>0){
                 administratorService.deleteCounselScheduleService(internshipCounselScheduleDto.getAdministratorId(),startDate);
+
                 for(String e : recurrenceDays){
                 for(LocalTime a : recurrenceTimes){
                     internshipCounselScheduleDto.setRecurrenceDay(e);
@@ -85,14 +85,14 @@ public class InternshipCounselAdministratorController{
             }
     
     
-        }else{ //25일부터 이쪽
+        }else{ //6일부터 이쪽
 
-        
             startDate = now.plusMonths(2).withDayOfMonth(1);
             endDate = now.plusMonths(2).with(TemporalAdjusters.lastDayOfMonth());
             
-            //List<InternshipCounselScheduleDto> counselScheduleList = administratorService.findAdministratorScheduleByAdministratorIdAndStartDateService(administrationDto.getId());
-            List<InternshipCounselScheduleDto> counselScheduleList = administratorService.findAdministratorScheduleByAdministratorIdAndStartDateService(1,startDate);
+            
+            List<InternshipCounselScheduleDto> counselScheduleList = administratorService.findAdministratorScheduleByAdministratorIdAndStartDateService(administrationDto.getId(),startDate);
+            // List<InternshipCounselScheduleDto> counselScheduleList = administratorService.findAdministratorScheduleByAdministratorIdAndStartDateService(1,startDate);
 
             internshipCounselScheduleDto.setStartDay(startDate);
             internshipCounselScheduleDto.setEndDay(endDate);

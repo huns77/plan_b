@@ -135,7 +135,10 @@ public class LeFundingController {
             fundingList = leFundingService.getFundingListByKeyword(keyword);
         }
 
+        List<Map<String, Object>> searchList = leFundingService.getFundingListByKeyword(keyword);
+
         model.addAttribute("fundingList", fundingList);
+        model.addAttribute("keyword", searchList);
         return "lifeedu/funding/fundingSearch";
     }
 

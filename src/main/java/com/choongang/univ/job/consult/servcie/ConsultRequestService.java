@@ -10,6 +10,7 @@ import com.choongang.univ.job.consult.dto.CounselProcessDto;
 import com.choongang.univ.job.consult.dto.CounselRequestSaveDto;
 import com.choongang.univ.job.consult.dto.CounselTypeDto;
 import com.choongang.univ.job.consult.dto.JobCounselorDto;
+import com.choongang.univ.job.consult.dto.PagingResultDto;
 import com.choongang.univ.job.consult.dto.StudentFeedbackDto;
 import com.choongang.univ.job.consult.mapper.AdminConsultMapper;
 import com.choongang.univ.job.consult.mapper.JobConsultSqlMapper;
@@ -82,5 +83,45 @@ public class ConsultRequestService {
 
     public List<JobCounselorDto> gettAllCounselors(){
         return jobConsultSqlMapper.selectAllCounselors();
+    }
+
+    public PagingResultDto getReservaionsByStudentIdWithFilterAndPaging(int studentId, 
+                                                                                Integer counselTypeId, 
+                                                                                String feedbackFilter,
+                                                                                int page,
+                                                                                int size){
+        List<Map<String, Object>> fullList = getReservationsByStudentId(studentId);
+
+        //카테고리
+        if (counselTypeId != null) {
+            fullList = fullList.stream()
+                .filter(map -> ((CounselRequestSaveDto) map.get("request")).getCounselTypeId() == counselTypeId)
+                .toList();
+        }
+        //피드백
+        if (feedbackFilter != null && !feedbackFilter.equals("ALL")){
+            if(feedbackFilter.equals("NEED")){
+                fullList = fullList.stream()
+                        .filter(map -> !(boolean) map.get("hasFeedback"))
+                        .toList();
+            }else if(feedbackFilter.equals("DONE")){
+                fullList = fullList.stream()
+                .filter(map -> (boolean) map.get("hasFeedback"))
+                .toList();
+            }
+        }
+        
+        //페이징
+        int total = fullList.size();
+        int totalPages = (int) Math.ceil((double) total / size);
+        int fromIndex = Math.min((page - 1) * size, total);
+        int toIndex = Math.min(fromIndex + size, total);
+        List<Map<String, Object>> pageList = fullList.subList(fromIndex, toIndex);
+
+        PagingResultDto result = new PagingResultDto();
+        result.setReservations(pageList);
+        result.setTotalPages(totalPages);
+
+        return result;
     }
 }

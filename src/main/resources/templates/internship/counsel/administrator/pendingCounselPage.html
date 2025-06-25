@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="kr" xmlns:th="http://www.thymeleaf.org">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
 
@@ -19,6 +19,17 @@
 
 
     <style>
+        .custom-select {
+            appearance: none;             /* 기본 화살표 제거 */
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            background-image: url("https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/icons/caret-down-fill.svg");
+            background-repeat: no-repeat;
+            background-position: right 1rem center; /* 오른쪽 정렬 */
+            background-size: 1em;
+            padding-right: 2rem;         /* 오른쪽 공간 확보 */
+        }
+
         html, body {
             height: 100%;
         }
@@ -149,46 +160,56 @@
 
 <style>
 
-    .accordion-wait .accordion-button:not(.collapsed) {
-      background-color: #f0f0f0 !important;
-     
+    .accordion-button {
+        border: none !important;
+        box-shadow: none !important;
     }
-  
-      .accordion-wait .accordion-button {
+    .accordion-item,
+    .accordion-collapse,
+    .accordion-body,
+    .accordion {
+        border: none !important;
+        box-shadow: none !important;
+        outline: none !important;
+    }
+
+    .accordion-wait .accordion-button {
+      background-color: #ffffff;
+      color: #000000;
+        margin-bottom: 0 !important;
         background-color: #ffffff;
-        color: #000000;
-          margin-bottom: 0 !important;
-        /* border: 1px solid #000000;  */
-          background-color: #ffffff;
-          border-radius: 0 !important;
-          color: #000000;
-          /* border: 1px solid #000000 !important;  강조된 테두리 */
-          /* border-radius: 8px !important;         둥근 모서리 */
-          /* box-shadow: none !important; */
-          /* margin-bottom: 8px;               둥근 모서리 */
-      
-      }
-      .accordion-wait .accordion-body {
-         margin-top: 0 !important;
-        
-      }
-  
-      .accordion-wait .accordion-button:hover {
-        background-color: #f0f0f0;
         border-radius: 0 !important;
+        color: #000000;          
+    }
+   
+    .accordion-wait .summary-row {
+      transition: background-color 1.0s ease;
+      background-color: #ffffff !important;
+      transition: none;
+    }
+
+    .accordion-wait .summary-row.open {
+      transition: background-color 1.0s ease;
+      background-color: #f0f0f0 !important;
+      transition: none;
+   }
+
+    .custom-select {
+      appearance: none;             /* 기본 화살표 제거 */
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      background-image: url("https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/icons/caret-down-fill.svg");
+      background-repeat: no-repeat;
+      background-position: right 1rem center; /* 오른쪽 정렬 */
+      background-size: 1em;
+      padding-right: 2rem;         /* 오른쪽 공간 확보 */
+    }
+
+        .accordion-wait .summary-row.open .accordion-button {
+         background-color: #f0f0f0 !important;
       }
-  
-      accordion-wait {
-        border: 1px solid #dee2e6;
-        /* border-radius: 4px; */
-        /* margin-bottom: 0.5rem; */
-        transition: background-color 0.2s;
-      }
-  
-      /* .accordion-wait:hover {
-        background-color: #ffffff;
-      } */
-      </style>
+ 
+  </style>
 
     <script>
         // 스피너
@@ -231,9 +252,26 @@
     </script>
 
 <script>
-    window.addEventListener("DOMContentLoaded", () => {
-        renderCounsel();
-    });
+
+       document.addEventListener("shown.bs.collapse", function (e) {
+        const accordionItem = e.target.closest(".accordion-item1");
+        const wrapper = accordionItem?.closest(".accordion-wait");
+        const summaryRow = wrapper?.querySelector(".summary-row");
+        if (summaryRow) summaryRow.classList.add("open");
+      });
+
+       document.addEventListener("hidden.bs.collapse", function (e) {
+        const accordionItem = e.target.closest(".accordion-item1");
+        const wrapper = accordionItem?.closest(".accordion-wait");
+        const summaryRow = wrapper?.querySelector(".summary-row");
+        if (summaryRow) {
+          summaryRow.classList.remove("open");
+        }
+      });
+
+        window.addEventListener("DOMContentLoaded", () => {
+            renderCounsel();
+        });
 
     // 장소 리스트를 특정 select 박스에 채우는 함수
     function renderPlaceList(selectElement,counselTimeId) {
@@ -258,19 +296,23 @@
                 const listWrap = document.getElementById("waitCounselList");
                 listWrap.innerHTML = "";
                 const group = document.createElement("div");
+                group.classList.add("row");
+                group.classList.add("p-0");
+                group.classList.add("m-0");
                 group.classList.add("accordion");
                 group.id = "accordionGroup";
 
                 json.forEach((d, idx) => {
-                    const tmpl = document.querySelector("#counseltemplate1 .accordion-item1").cloneNode(true);
+                    const tmpl = document.querySelector("#counseltemplate1 .waitCounselWrapper").cloneNode(true);
                      tmpl.classList.add("accordion-wait");
                     // 아코디언 고유 ID 설정
                     const collapseId = `collapse-${idx}`;
                     const headingId = `heading-${idx}`;
-                    // button.setAttribute("data-bs-target", `#${collapseId}`);
+                    // button.setAttribute("data-bs-target", #${collapseId});
                     const button = tmpl.querySelector(".accordion-button");
                     const collapse = tmpl.querySelector(".accordion-collapse");
                     const header = tmpl.querySelector(".accordion-header");
+                    
                     button.setAttribute("data-bs-target", `#${collapseId}`);
                     button.setAttribute("aria-controls", collapseId);
                     collapse.id = collapseId;
@@ -279,13 +321,17 @@
 
                     // 데이터 삽입
                     tmpl.querySelector(".name").innerText = d.student.name;
+                    tmpl.querySelector(".name1").innerText = d.student.name; 
                     tmpl.querySelector(".counselDate").innerText = d.time.counselDate;
-                    tmpl.querySelector(".counselTime").innerText = d.time.counselTime;
+                    tmpl.querySelector(".counselTime").innerText = d.time.counselTime.slice(0, 5);
                     tmpl.querySelector(".counselDate1").innerText = d.time.counselDate;
                     tmpl.querySelector(".category").innerText = d.counsel.counselCategory;
                     tmpl.querySelector(".process").innerText = d.counsel.process;
                     tmpl.querySelector(".counselCategory").innerText = d.counsel.counselCategory;
-                    tmpl.querySelector(".content").innerText = d.counsel.content;
+                    const content = tmpl.querySelector(".content")
+                    if (content) {
+                        content.innerText = d.counsel.content?.trim() ? d.counsel.content : "기재 사항 없음";
+                    }
                     tmpl.querySelector(".counselTime1").innerText = d.time.counselTime;
                     tmpl.querySelector(".counselId").value = d.counsel.id;
                     const choiceplaceId = tmpl.querySelector(".placeList").value;
@@ -412,30 +458,27 @@ renderCounsel();  // ← 진짜 새로고침이 필요한 경우에만 유지
                         <!-- 내용. row부터잡기 -->
                         
                         
-                        <div class="row ">
-                            <div class=" col-12" style="background-color: black; color: #ffffff;">
-                                <div class="row p-2 px-3" >
-                                    <div class="name col-2 d-flex justify-content-center align-items-center">이름</div>
-                                    <div class="counselDate col-3 d-flex justify-content-center align-items-center">날짜</div>
-                                    <div class="counselTime col-2 d-flex justify-content-center align-items-center">시간</div>
-                                    <div class="category col-2 d-flex justify-content-center align-items-center">카테고리</div>
-                                    <div class="process col-2 d-flex justify-content-center align-items-center">상태</div> 
-                                    <!-- <div class="col-auto" style="width: 50px;"></div> -->
-                                
-                                </div>
+                        <div class="row p-0  py-2 m-0  fw-bold " style="background-color: #1d1d1d; color: white;  ">
+                  <div class="col">
+                    <div class="row px-2">
+                        <div class="name col-2 d-flex justify-content-center align-items-center">이름</div>
+                        <div class="counselDate col-2 d-flex justify-content-center align-items-center">날짜</div>
+                        <div class="counselTime col-2 d-flex justify-content-center align-items-center">시간</div>
+                        <div class="category col-2 d-flex justify-content-center align-items-center">카테고리</div>
+                        <div class="process col-2 d-flex justify-content-center align-items-center">상태</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="row ">
+                    <div class="col ">
+                        <div class="row">
+                            <div class="col " id="waitCounselList">
                                 
                             </div>
-                            
                         </div>
-                        <div class="row ">
-                            <div class="col ">
-                                <div class="row">
-                                    <div class="col " id="waitCounselList">
-                                        
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+                    </div>
+                </div>
 
 
                         
@@ -454,48 +497,97 @@ renderCounsel();  // ← 진짜 새로고침이 필요한 경우에만 유지
             </div>
         </div>
 
-        <div id="counseltemplate1" class="d-none">
+        <div id="counseltemplate1" class="d-none p-0 m-0 row">
+            <div class="col p-0 waitCounselWrapper border " >
+                <div class="row p-0 m-0">
+                    <div class="col p-0">
+                        <div class="row p-0 m-0 summary-row">
+                            <div class="name col-2 d-flex justify-content-center align-items-center">이름</div>
+                            <div class="counselDate col-2 d-flex justify-content-center align-items-center">날짜</div>
+                            <div class="counselTime col-2 d-flex justify-content-center align-items-center">시간</div>
+                            <div class="category col-2 d-flex justify-content-center align-items-center">카테고리</div>
+                            <div class="process col-2 d-flex justify-content-center align-items-center">상태</div>
+                            <div class="col-2">
+                                <button
+                                    class="accordion-button collapsed summary-row "
+                                    type="button"
+                                    data-bs-toggle="collapse"
+                                    data-bs-target="#collapse-TEMPLATE"
+                                    aria-expanded="false"
+                                    aria-controls="collapse-TEMPLATE"
+                                > 상세보기    
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            
+            
             <div class="accordion-item1">
-                <h2 class="accordion-header" id="heading-TEMPLATE">
-                    <button
-                        class="accordion-button collapsed "
-                        type="button"
-                        
-                        data-bs-toggle="collapse"
-                        data-bs-target="#collapse-TEMPLATE"
-                        aria-expanded="false"
-                        aria-controls="collapse-TEMPLATE"
-                    >
-                        <div class="name col-2 d-flex justify-content-center align-items-center">이름</div>
-                        <div class="counselDate col-3 d-flex justify-content-center align-items-center">날짜</div>
-                        <div class="counselTime col-2 d-flex justify-content-center align-items-center">시간</div>
-                        <div class="category col-2 d-flex justify-content-center align-items-center">카테고리</div>
-                        <div class="process col-2 d-flex justify-content-center align-items-center">상태</div> 
-                    </button>
-                </h2>
+                <h2 class="accordion-header" id="heading-TEMPLATE"></h2>
                 <div
                 id="collapse-TEMPLATE"
                 class="accordion-collapse collapse"
                 aria-labelledby="heading-TEMPLATE"
                 data-bs-parent="#accordionGroup"
                 >
-                    <div class="accordion-body">
-                        <div class="row border">
+                <div class="accordion-body">
+                        <div class="row ">
                             <div class="col">
-                                <div class="row pt-4">
-                                    <div class="col-auto">상담 종류 :</div>
-                                    <div class="col-4 counselCategory"> </div>
-                                    <div class="col-auto">상담날짜 :</div>
-                                    <div class="col-auto counselDate1"></div>
-                                    <div class="col counselTime1"></div>
+
+                                <div class="row">
+                                    <div class="col pt-2 fs-4 fw-bold" style="border-bottom: #000000 solid 1px;" >
+                                        상담 요청 대기 중
+                                    </div> 
                                 </div>
-                                <div class="row pt-4">
-                                    <div class="col-2">추가 기재사항 : </div>
+
+                                <div class="row pt-4 ">
+                                    <div class="col pe-3">
+                                        <div class="row ps-3 ">
+                                        <div class=" py-2 col-4 border text-center ">
+                                            이름 
+                                        </div>
+                                        <div class=" ps-2 col py-2 name1 border "></div>
+                                        </div>
+                                    </div>
+
+                                    <div class="col ps-2">
+                                        <div class="row pe-3">
+                                        <div class="col-4 text-center py-2 border">상담 구분 </div>
+                                        <div class=" ps-2 col py-2 counselCategory border"> </div>
+                                        </div>
+                                    </div>
+                                </div>
                                     
+
+                                    <div class="row  ">
+                                        <div class="col pe-3">
+                                            <div class="row ps-3 ">
+                                            <div class=" py-2 col-4 border text-center ">
+                                                상담날짜 
+                                            </div>
+                                            <div class=" ps-2 col py-2 counselDate1 border"></div>
+                                            </div>
+                                        </div>
+
+                                        <div class="col ps-2">
+                                            <div class="row pe-3">
+                                            <div class="col-4 text-center py-2 border">상담 시간 </div>
+                                            <div class="ps-2 col py-2 border counselTime1"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <input type="hidden" class="counselId">
+
+                                 <div class="row ps-3 pe-3">
+                                    <div class=" ps-2 col py-2 border">추가 기재사항  </div>
                                 </div>
-                                <div class="row ps-3 pe-3 pt-2">
-                                    <div class ="col border content " ></div>
+
+                                <div class="row ps-3 pe-3  ">
+                                    <div class =" col border content px-2" style="height: 18em;"></div>
                                 </div>
+
                                 <div class="row">
                                     <div class="col pt-4">
                                         상담장소 :
@@ -628,4 +720,3 @@ renderCounsel();  // ← 진짜 새로고침이 필요한 경우에만 유지
 
 </body>
 </html>
-

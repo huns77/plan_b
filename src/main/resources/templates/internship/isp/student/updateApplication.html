@@ -1,10 +1,9 @@
 <!DOCTYPE html>
-<html lang="kr" xmlns:th="http://www.thymeleaf.org">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <!-- 글자 -->
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&display=swap" rel="stylesheet">
-
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
           integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
@@ -12,40 +11,18 @@
     <title>internshipStudentPage</title>
 
     <style>
-        html, body {
-            height: 100%;
+        body {
             font-family: 'Noto Sans KR', sans-serif;
-        }
-
-        .container-fluid {
-            /*min-height: 100vh;*/
-            display: flex;
-            flex-direction: column;
-        }
-
-        .row.flex-grow-1 {
-            flex-grow: 1;
-        }
-
-        #sidebar {
-            min-height: 100vh; /* 기본 높이 보장 */
-            height: 100%;
-            /* background-color: rgb(0, 36, 83);
-            color: white; */
-        }
-
-        /* 해당 페이지 들어가면 글자 강조 */
-        .active-menu {
-            color: #3495ac !important;
-            font-weight: bold;
+            overflow-x: hidden;
         }
 
         a {
             color: inherit;
         }
 
-        html {
-            scroll-behavior: smooth;
+        .active-menu {
+            color: #3495ac !important;
+            font-weight: bold;
         }
 
         .top-button {
@@ -70,533 +47,511 @@
             background-color: #ffffff;
         }
 
-        /* 길이조절 */
-        .sideNavi{
-            width: 16em;
-            height: calc(100vh - 60px);
-            position: sticky;
-            z-index: 0 !important; 
-            top: 10vh;
-        }
-
-        .content{
-            width: calc(1440px - 16em);
-            /* 가운데 정렬 */
-            margin: 0 auto;
-        }
-
-        .wrapper {
-            min-width: 1440px;
-            margin: 0 auto;
-        }
-
-        .row {
-            margin-right: 0;
-            margin-left: 0;
-        }
-
-        .col {
-            padding-right: 0;
-            padding-left: 0;
-        }
-
-        #studentTopbar {
-            position: relative;
-            }
-
-        hr{
-            opacity: 1 !important;
-            color: #d4d4d4;
-        }
-
         @keyframes spin {
             0% { transform: rotate(0deg); }
             100% { transform: rotate(360deg); }
         }
 
+        /* 이 페이지만 적용 */
+        .anchor-section {
+            scroll-margin-top: 10vh;
+        }
+
+        .section-nav {
+            transition: all 0.2s ease-in-out;
+        }
+
+        .section-nav:hover {
+            font-weight: bold;
+            /* text-decoration: underline; */
+            background-color: #d1e0ffa4;
+        }
+
     </style>
-
-<script>
-    // 초기 index는 서버에서 렌더링한 항목 수 기준으로 설정 (렌더링된 row 수)
-    let languageIndex = document.querySelectorAll('#language-container .row').length;
-    let certIndex = document.querySelectorAll('#cert-container .row').length;
-    let completeModalInstance = null;
-
-    function addLanguageRow() {
-        const container = document.getElementById('language-container');
-        const row = document.createElement('div');
-        row.classList.add('row', 'mb-3');
-        row.innerHTML = `
-            <div class="col-auto">
-                <label class="form-label">언어</label>
-                <select class="form-select" name="ispLanguageDtos[${languageIndex}].languageName" style="border-radius: 0;">
-                    <option selected disabled value="">언어</option>
-                    <option value="한국어">한국어</option>
-                    <option value="영어">영어</option>
-                    <option value="중국어">중국어</option>
-                    <option value="일본어">일본어</option>
-                    <option value="기타">기타</option>
-                </select>
-            </div>
-            <div class="col-3">
-                <label class="form-label">시험명</label>
-                <input type="text" class="form-control" name="ispLanguageDtos[${languageIndex}].examName" style="border-radius: 0;" placeholder="언어 선택 후 입력">
-            </div>
-            <div class="col-auto">
-                <label class="form-label">취득일</label>
-                <input type="date" class="form-control" name="ispLanguageDtos[${languageIndex}].langPassDate" style="border-radius: 0;">
-            </div>
-            <div class="col">
-                <label class="form-label">점수</label>
-                <input type="text" class="form-control" name="ispLanguageDtos[${languageIndex}].score" style="border-radius: 0;" placeholder="숫자만 입력">
-            </div>
-            <div class="col-auto d-flex align-items-end">
-                <i class="bi bi-dash-square text-danger" role="button" onclick="removeRow(this)" style="font-size: 1.5rem;"></i>
-            </div>
-        `;
-        container.appendChild(row);
-        languageIndex++;
-    }
-
-    function addCertRow() {
-        const container = document.getElementById('cert-container');
-        const row = document.createElement('div');
-        row.classList.add('row', 'mb-3');
-        row.innerHTML = `
-            <div class="col-4">
-                <label class="form-label">자격증명</label>
-                <input type="text" class="form-control" name="ispCertificationDtos[${certIndex}].certificateName" style="border-radius: 0;">
-            </div>
-            <div class="col-auto">
-                <label class="form-label">합격일</label>
-                <input type="date" class="form-control" name="ispCertificationDtos[${certIndex}].certiPassDate" style="border-radius: 0;">
-            </div>
-            <div class="col">
-                <label class="form-label">발행처/기관</label>
-                <input type="text" class="form-control" name="ispCertificationDtos[${certIndex}].organizationName" style="border-radius: 0;">
-            </div>
-            <div class="col-auto d-flex align-items-end">
-                <i class="bi bi-dash-square text-danger" role="button" onclick="removeRow(this)" style="font-size: 1.5rem;"></i>
-            </div>
-        `;
-        container.appendChild(row);
-        certIndex++;
-    }
-
-    // ❗ row 삭제 시 서버 전송 방지를 위해 name 제거 & 숨김 처리
-    function removeRow(button) {
-        const row = button.closest('.row');
-        if (row) {
-            row.querySelectorAll('input, select').forEach(el => {
-                el.removeAttribute('name');
-                el.removeAttribute('required');
-            });
-            row.style.display = 'none'; // UI에서도 제거
-        }
-    }
-
-    // ✅ 수정 폼 입력값 검증
-    function validateForm() {
-        const langRows = document.querySelectorAll('#language-container .row');
-        for (let row of langRows) {
-            if (row.style.display === 'none') continue;
-            const inputs = row.querySelectorAll('input, select');
-            const hasAny = [...inputs].some(el => el.value.trim() !== "");
-            const hasAll = [...inputs].every(el => el.value.trim() !== "");
-            if (hasAny && !hasAll) {
-                alert("어학 항목은 모두 입력하거나 - 버튼을 클릭해 지워주세요.");
-                return false;
-            }
-        }
-
-        const certRows = document.querySelectorAll('#cert-container .row');
-        for (let row of certRows) {
-            if (row.style.display === 'none') continue;
-            const inputs = row.querySelectorAll('input');
-            const hasAny = [...inputs].some(el => el.value.trim() !== "");
-            const hasAll = [...inputs].every(el => el.value.trim() !== "");
-            if (hasAny && !hasAll) {
-                alert("자격증 항목은 모두 입력하거나 - 버튼을 클릭해 지워주세요.");
-                return false;
-            }
-        }
-
-        const completeModal = document.getElementById("completeModal");
-        const modal = bootstrap.Modal.getOrCreateInstance(completeModal);
-        modal.show();
-
-        return false;
-    }
-
-    // 스피너
-    document.addEventListener("DOMContentLoaded", function () {
-        const spinner = document.getElementById("page-loading-spinner");
-
-        if (!spinner) return;
-
-        // 링크 클릭 시
-        document.querySelectorAll("a[href]").forEach(function (link) {
-            if (link.target === "_blank") return;
-
-            link.addEventListener("click", function (e) {
-                const href = link.getAttribute("href");
-
-                if (
-                    !href ||
-                    href.startsWith("#") ||
-                    href.startsWith("javascript:") ||
-                    e.ctrlKey || e.metaKey || e.button !== 0
-                ) return;
-
-                spinner.classList.remove("d-none");
-            });
-        });
-
-        // 폼 제출 시
-        document.querySelectorAll("form").forEach(function (form) {
-            form.addEventListener("submit", function () {
-                spinner.classList.remove("d-none");
-            });
-        });
-    });
-
-    window.addEventListener("pageshow", function (event) {
-        // 페이지가 bfcache에서 복원될 경우에도 스피너 숨김
-        const spinner = document.getElementById("page-loading-spinner");
-        if (spinner) spinner.classList.add("d-none");
-    });
-
-</script>
-
-
-
     
+    <script>
+        // 초기 index1는 서버에서 렌더링한 항목 수 기준으로 설정 (렌더링된 row 수)
+        let languageIndex = document.querySelectorAll('#language-container .row').length;
+        let certIndex = document.querySelectorAll('#cert-container .row').length;
+        let completeModalInstance = null;
 
+        function addLanguageRow() {
+            const container = document.getElementById('language-container');
+            const row = document.createElement('div');
+            row.classList.add('row', 'mb-3');
+            row.innerHTML = `
+                <div class="col-auto">
+                    <label class="form-label">언어</label>
+                    <select class="form-select" name="ispLanguageDtos[${languageIndex}].languageName" style="border-radius: 0;">
+                        <option selected disabled value="">언어</option>
+                        <option value="한국어">한국어</option>
+                        <option value="영어">영어</option>
+                        <option value="중국어">중국어</option>
+                        <option value="일본어">일본어</option>
+                        <option value="기타">기타</option>
+                    </select>
+                </div>
+                <div class="col-3">
+                    <label class="form-label">시험명</label>
+                    <input type="text" class="form-control" name="ispLanguageDtos[${languageIndex}].examName" style="border-radius: 0;" placeholder="언어 선택 후 입력">
+                </div>
+                <div class="col-auto">
+                    <label class="form-label">취득일</label>
+                    <input type="date" class="form-control" name="ispLanguageDtos[${languageIndex}].langPassDate" style="border-radius: 0;">
+                </div>
+                <div class="col">
+                    <label class="form-label">점수</label>
+                    <input type="text" class="form-control" name="ispLanguageDtos[${languageIndex}].score" style="border-radius: 0;">
+                </div>
+                <div class="col-auto d-flex align-items-end">
+                    <i class="bi bi-dash-square text-danger" role="button" onclick="removeRow(this)" style="font-size: 1.5rem;"></i>
+                </div>
+            `;
+            container.appendChild(row);
+            languageIndex++;
+        }
+
+        function addCertRow() {
+            const container = document.getElementById('cert-container');
+            const row = document.createElement('div');
+            row.classList.add('row', 'mb-3');
+            row.innerHTML = `
+                <div class="col-4">
+                    <label class="form-label">자격증명</label>
+                    <input type="text" class="form-control" name="ispCertificationDtos[${certIndex}].certificateName" style="border-radius: 0;">
+                </div>
+                <div class="col-auto">
+                    <label class="form-label">합격일</label>
+                    <input type="date" class="form-control" name="ispCertificationDtos[${certIndex}].certiPassDate" style="border-radius: 0;">
+                </div>
+                <div class="col">
+                    <label class="form-label">발행처/기관</label>
+                    <input type="text" class="form-control" name="ispCertificationDtos[${certIndex}].organizationName" style="border-radius: 0;">
+                </div>
+                <div class="col-auto d-flex align-items-end">
+                    <i class="bi bi-dash-square text-danger" role="button" onclick="removeRow(this)" style="font-size: 1.5rem;"></i>
+                </div>
+            `;
+            container.appendChild(row);
+            certIndex++;
+        }
+
+        // ❗ row 삭제 시 서버 전송 방지를 위해 name 제거 & 숨김 처리
+        function removeRow(button) {
+            const row = button.closest('.row');
+            if (row) {
+                row.querySelectorAll('input, select').forEach(el => {
+                    el.removeAttribute('name');
+                    el.removeAttribute('required');
+                });
+                row.style.display = 'none'; // UI에서도 제거
+            }
+        }
+
+        // ✅ 수정 폼 입력값 검증
+        function validateForm() {
+            const langRows = document.querySelectorAll('#language-container .row');
+            for (let row of langRows) {
+                if (row.style.display === 'none') continue;
+                const inputs = row.querySelectorAll('input, select');
+                const hasAny = [...inputs].some(el => el.value.trim() !== "");
+                const hasAll = [...inputs].every(el => el.value.trim() !== "");
+                if (hasAny && !hasAll) {
+                    alert("어학 항목은 모두 입력하거나 - 버튼을 클릭해 지워주세요.");
+                    return false;
+                }
+            }
+
+            const certRows = document.querySelectorAll('#cert-container .row');
+            for (let row of certRows) {
+                if (row.style.display === 'none') continue;
+                const inputs = row.querySelectorAll('input');
+                const hasAny = [...inputs].some(el => el.value.trim() !== "");
+                const hasAll = [...inputs].every(el => el.value.trim() !== "");
+                if (hasAny && !hasAll) {
+                    alert("자격증 항목은 모두 입력하거나 - 버튼을 클릭해 지워주세요.");
+                    return false;
+                }
+            }
+
+            const completeModal = document.getElementById("completeModal");
+            const modal = bootstrap.Modal.getOrCreateInstance(completeModal);
+            modal.show();
+
+            return false;
+        }
+
+        // 스피너
+        document.addEventListener("DOMContentLoaded", function () {
+            const spinner = document.getElementById("page-loading-spinner");
+
+            if (!spinner) return;
+
+            // 링크 클릭 시
+            document.querySelectorAll("a[href]").forEach(function (link) {
+                if (link.target === "_blank") return;
+
+                link.addEventListener("click", function (e) {
+                    const href = link.getAttribute("href");
+
+                    if (
+                        !href ||
+                        href.startsWith("#") ||
+                        href.startsWith("javascript:") ||
+                        e.ctrlKey || e.metaKey || e.button !== 0
+                    ) return;
+
+                    spinner.classList.remove("d-none");
+                });
+            });
+
+            // 폼 제출 시
+            document.querySelectorAll("form").forEach(function (form) {
+                form.addEventListener("submit", function () {
+                    spinner.classList.remove("d-none");
+                });
+            });
+        });
+
+        window.addEventListener("pageshow", function (event) {
+            // 페이지가 bfcache에서 복원될 경우에도 스피너 숨김
+            const spinner = document.getElementById("page-loading-spinner");
+            if (spinner) spinner.classList.add("d-none");
+        });
+    </script>
 
 </head>
-<body class="min-vh-100 d-flex flex-column" id="top">
+<body>
 
-<div class="container-fluid flex-grow-1 p-0">
-    <!-- 상단바 -->
-    <div th:replace="~{common/studentTopbar::studentTopbar}" id="studentTopbar"></div>
 
-    <!-- 본문 영역 + 사이드바 -->
-    <main class="flex-grow-1 wrapper">
-        <div class="row gx-0" style="min-height: 100%;">
-            <!-- 사이드바 -->
-            <div class="col-2 p-0 d-flex flex-column sideNavi">
-                <div th:replace="~{internship/common/studentSideNavi2(page='applicationManagement')}"></div>
+<!-- Topbar -->
+<div th:replace="~{common/studentTopbar::studentTopbar}" ></div>
+
+<!-- <div class="container-fluid d-flex flex-column min-vh-100" style="width: 1440px; margin: 0 auto;"> -->
+<div class="container-fluid d-flex flex-column" style="width: 1440px; margin: 0 auto;">
+
+
+    <img src="/common/img/visual.png"  />
+
+    <!-- Body -->
+    <div class="row" style="min-height: 100vh;">
+        <div class="col border-3 border-end" style="min-width: 16rem; max-width: 16rem ">
+            <!-- 사이드바 위치 -->
+            <div style=" position: sticky; top: 8.5vh;">
+                <div th:replace="~{internship/common/studentSideNavi(page='applicationManagement')}"></div>
             </div>
-
-            <!-- 본문 -->
-            <div class="col content">
-                <div class="row">
-
-                    <div class="col mx-4">
-
-                        <!-- 본문 내용 -->
-                        <!-- 제목 -->
-                        <div class="row">
-                            <div class="col my-4">
-                                <span style="font-size: xx-large; font-weight: bold; color: #002c87;">신청서 수정</span>
-                                <!-- <hr> -->
-                            </div>
-                            <div class="col-auto ms-auto d-flex my-4" style="font-size: xx-large; font-weight: bold; cursor: pointer;">
-                                <a href="/internship/isp/student/applicationManagement"><i class="bi bi-x-lg"></i></a>
-                            </div>
+        </div>
+        <div class="col">
+            <!-- 본문 위치 -->
+            <div class="row">
+                <div class="col mx-4">
+                    <!-- 본문 내용 -->
+                    <!-- 제목 -->
+                    <div class="row">
+                        <div class="col my-4">
+                            <span style="font-size: xx-large; font-weight: bold; color: #002c87;">신청서 수정</span>
+                            <!-- <hr> -->
                         </div>
+                        <div class="col-auto ms-auto d-flex my-4" style="font-size: xx-large; font-weight: bold; cursor: pointer;">
+                            <a href="/internship/isp/student/applicationManagement"><i class="bi bi-x-lg"></i></a>
+                        </div>
+                    </div>
 
-                        <!-- 내용 (row부터) -->
-                        <div class="row">
-                            <div class="col">
-                                <!-- 신청서 제목 -->
-                                <!-- <div class="row">
-                                    <div class="col my-3 text-center">
-                                        <h3>실습 신청서</h3>
-                                    </div>
-                                </div> -->
-                                <!-- 신청서 내용(form 시작) -->
-                                <form action="/internship/isp/student/updateStudentApplicationProcess" method="post" onsubmit="return validateForm()">
-                                    <div class="row">
-                                        <div class="col" th:each="info : ${studentApplicationData}">
-                                            <div class="row">
-                                                <div class="col mt-3">
-                                                    <h4>신청서 제목</h4>
-                                                </div>
+                    <!-- 내용 (row부터) -->
+                    <div class="row">
+                        <div class="col">
+                            <!-- 신청서 제목 -->
+                            <!-- <div class="row">
+                                <div class="col my-3 text-center">
+                                    <h3>실습 신청서</h3>
+                                </div>
+                            </div> -->
+                            <!-- 신청서 내용(form 시작) -->
+                            <form action="/internship/isp/student/updateStudentApplicationProcess" method="post" onsubmit="return validateForm()">
+                                <div class="row">
+                                    <div class="col m-3" th:each="info : ${studentApplicationData}">
+                                        <div class="row">
+                                            <div class="col mt-3">
+                                                <h4>신청서 제목</h4>
                                             </div>
-                                            <div class="row">
-                                                <div class="col mb-5">
-                                                    <input type="text" name="ispStudentApplicationDto.title" th:value="${info.ispStudentApplicationDto.title}" class="form-control" style="border-radius: 0;">
-                                                </div>
-                                            </div>
-
-                                            <div class="row">
-                                                <div class="col">
-                                                    <h4>인적사항</h4>
-                                                </div>
-                                            </div>
-
-                                            <div class="row">
-                                                <div class="col mb-5">
-                                                    <div class="row">
-                                                        <div class="col-auto p-2" style="border: #cfcfcf 1px solid;">
-                                                            <img th:src="|/uploadFiles/std/${studentDto.studentNo}/${studentDto.idPhotoLoc}|" class="img-fluid" style="object-fit: contain; height: 15rem;">
-                                                        </div>
-                                                        <div class="col ms-3">
-                                                            <div class="row">
-                                                                <div class="col">
-                                                                    <h5 th:text="${studentDto.name}" style="font-weight: bold;" class="d-inline"></h5>
-                                                                    <i class="bi bi-asterisk text-danger ms-2" style="font-size: 0.7rem;"></i>
-                                                                    <span style="font-size: 0.75rem; color: #707070;">
-                                                                        인적사항은 신청서에서 수정할 수 없습니다. 회원정보 수정 페이지에서 변경해 주세요.
-                                                                    </span>
-                                                                </div>
-                                                            </div>
-
-                                                            <div class="row my-2">
-                                                                <div class="col me-2" style="border: #ced4da 1px solid;">
-                                                                    <div class="row">
-                                                                        <div class="col">
-                                                                            <span style="font-size: small; color: #a3a3a3;" class="ps-2">성별</span>
-                                                                        </div>
-                                                                    </div>
-                                                                    <div class="row">
-                                                                        <div class="col">
-                                                                            <span th:text="${studentDto.gender}" class="ps-2"></span>
-                                                                        </div>
-                                                                    </div>
-                                                                </div>
-
-                                                                <div class="col" style="border: #ced4da 1px solid;">
-                                                                    <div class="row">
-                                                                        <div class="col">
-                                                                            <span style="font-size: small; color: #a3a3a3;" class="ps-2">생년월일</span>
-                                                                        </div>
-                                                                    </div>
-                                                                    <div class="row">
-                                                                        <div class="col">
-                                                                            <span th:text="${studentDto.birth}" class="ps-2"></span>        
-                                                                        </div>
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-
-                                                            <div class="row mb-2">
-                                                                <div class="col me-2" style="border: #ced4da 1px solid;">
-                                                                    <div class="row">
-                                                                        <div class="col">
-                                                                            <span style="font-size: small; color: #a3a3a3;" class="ps-2">전공</span>
-                                                                        </div>
-                                                                    </div>
-                                                                    <div class="row">
-                                                                        <div class="col">
-                                                                            <span th:text="${major}" class="ps-2"></span>
-                                                                        </div>
-                                                                    </div>
-                                                                </div>
-
-                                                                <div class="col" style="border: #ced4da 1px solid;">
-                                                                    <div class="row">
-                                                                        <div class="col">
-                                                                            <span style="font-size: small; color: #a3a3a3;" class="ps-2">학년/학번</span>
-                                                                        </div>
-                                                                    </div>
-                                                                    <div class="row">
-                                                                        <div class="col">
-                                                                            <span th:text="${studentDto.grade}" class="ps-2"></span>
-                                                                            <span>학년</span>
-                                                                            <span> / </span>
-                                                                            <span th:text="${studentDto.studentNo}"></span>
-                                                                        </div>
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-
-                                                            <div class="row mb-2">
-                                                                <div class="col me-2" style="border: #ced4da 1px solid;">
-                                                                    <div class="row">
-                                                                        <div class="col">
-                                                                            <span style="font-size: small; color: #a3a3a3;" class="ps-2">핸드폰</span>
-                                                                        </div>
-                                                                    </div>
-                                                                    <div class="row">
-                                                                        <div class="col">
-                                                                            <span th:text="${studentDto.phone}" class="ps-2"></span>
-                                                                        </div>
-                                                                    </div>
-                                                                </div>
-
-                                                                <div class="col" style="border: #ced4da 1px solid;">
-                                                                    <div class="row">
-                                                                        <div class="col">
-                                                                            <span style="font-size: small; color: #a3a3a3;" class="ps-2">이메일</span>
-                                                                        </div>
-                                                                    </div>
-                                                                    <div class="row">
-                                                                        <div class="col">
-                                                                            <span th:text="${studentDto.email}" class="ps-2"></span>
-                                                                        </div>
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-
-                                                            <div class="row">
-                                                                <div class="col" style="border: #ced4da 1px solid;">
-                                                                    <div class="row">
-                                                                        <div class="col">
-                                                                            <span style="font-size: small; color: #a3a3a3;" class="ps-2">주소</span>
-                                                                        </div>
-                                                                    </div>
-                                                                    <div class="row">
-                                                                        <div class="col">
-                                                                            <span th:text="${studentDto.address}" class="ps-2"></span>        
-                                                                        </div>
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-
-                                            <div class="row">
-                                                <div class="col mt-3">
-                                                    <h4>어학 능력<i class="bi bi-plus-square ms-2 text-primary" onclick="addLanguageRow()" style="cursor: pointer"></i></h4>
-                                                </div>
-                                            </div>
-                                            <div id="language-container">
-                                                <div class="row mb-3" th:each="lang, idx : ${info.languageList}">
-                                                    <div class="col-auto">
-                                                        <label class="form-label">언어</label>
-                                                        <select class="form-select" th:name="|ispLanguageDtos[${idx.index}].languageName|" style="border-radius: 0;" required>
-                                                            <option value="한국어" th:selected="${lang.languageName == '한국어'}">한국어</option>
-                                                            <option value="영어" th:selected="${lang.languageName == '영어'}">영어</option>
-                                                            <option value="중국어" th:selected="${lang.languageName == '중국어'}">중국어</option>
-                                                            <option value="일본어" th:selected="${lang.languageName == '일본어'}">일본어</option>
-                                                            <option value="기타" th:selected="${lang.languageName == '기타'}">기타</option>
-                                                        </select>
-                                                    </div>
-                                                    <div class="col-3">
-                                                        <label class="form-label">시험명</label>
-                                                        <input type="text" class="form-control" th:name="|ispLanguageDtos[${idx.index}].examName|" th:value="${lang.examName}" style="border-radius: 0;" required>
-                                                    </div>
-                                                    <div class="col-auto">
-                                                        <label class="form-label">취득일</label>
-                                                        <input type="date" class="form-control" th:name="|ispLanguageDtos[${idx.index}].langPassDate|" th:value="${lang.langPassDate}" style="border-radius: 0;" required>
-                                                    </div>
-                                                    <div class="col">
-                                                        <label class="form-label">점수</label>
-                                                        <input type="text" class="form-control" th:name="|ispLanguageDtos[${idx.index}].score|" th:value="${lang.score}" style="border-radius: 0;" required>
-                                                    </div>
-                                                    <div class="col-auto d-flex align-items-end">
-                                                        <i class="bi bi-dash-square text-danger" role="button"
-                                                        onclick="removeRow(this)" style="font-size: 1.5rem;"></i>
-                                                    </div>
-                                                </div>
-                                            </div>
-
-
-                                            <div class="row">
-                                                <div class="col mt-3">
-                                                    <h4>자격증<i class="bi bi-plus-square ms-2 text-primary" onclick="addCertRow()" style="cursor: pointer"></i></h4>
-                                                </div>
-                                            </div>
-                                            <div id="cert-container">
-                                                <div class="row mb-3" th:each="cert, idx : ${info.certificationList}">
-                                                    <div class="col-4">
-                                                        <label class="form-label">자격증명</label>
-                                                        <input type="text" class="form-control" th:name="|ispCertificationDtos[${idx.index}].certificateName|" th:value="${cert.certificateName}" style="border-radius: 0;" required>
-                                                    </div>
-                                                    <div class="col-auto">
-                                                        <label class="form-label">합격일</label>
-                                                        <input type="date" class="form-control" th:name="|ispCertificationDtos[${idx.index}].certiPassDate|" th:value="${cert.certiPassDate}" style="border-radius: 0;" required>
-                                                    </div>
-                                                    <div class="col">
-                                                        <label class="form-label">발행처/기관</label>
-                                                        <input type="text" class="form-control" th:name="|ispCertificationDtos[${idx.index}].organizationName|" th:value="${cert.organizationName}" style="border-radius: 0;" required>
-                                                    </div>
-                                                </div>
-                                            </div>
-
-
-                                            <div class="row">
-                                                <div class="col mt-3">
-                                                    <h4>자기소개</h4>
-                                                </div>
-                                            </div>
-                                            <div class="row">
-                                                <div class="col mb-5">
-                                                    <textarea name="ispStudentApplicationDto.information" th:text="${info.ispStudentApplicationDto.information}" class="form-control" style="border-radius: 0;"></textarea>
-                                                </div>
-                                            </div>
-
-                                            <div class="row">
-                                                <div class="col mt-3">
-                                                    <h4>지원동기</h4>
-                                                </div>
-                                            </div>
-                                            <div class="row">
-                                                <div class="col mb-5">
-                                                    <textarea name="ispStudentApplicationDto.motivation" th:text="${info.ispStudentApplicationDto.motivation}" class="form-control" style="border-radius: 0;"></textarea>
-                                                </div>
-                                            </div>
-
-                                            <div class="row">
-                                                <div class="col mt-3">
-                                                    <h4>성격 장단점</h4>
-                                                </div>
-                                            </div>
-                                            <div class="row">
-                                                <div class="col mb-5">
-                                                    <textarea name="ispStudentApplicationDto.personality" th:text="${info.ispStudentApplicationDto.personality}" class="form-control" style="border-radius: 0;"></textarea>
-                                                </div>
-                                            </div>
-
-                                            <!-- 저장버튼 onclick="formComplete()" -->
-                                            <div class="row">
-                                                <div class="col mt-5 text-center" style="margin-bottom: 7em;">
-                                                    <button class="btn" 
-                                                    onclick="formComplete()"
-                                                    style="color: white; background-color: #002c87; border-radius: 0;">
-                                                        신청서 저장
-                                                    </button>
-                                                </div>
-                                            </div>
-
                                         </div>
+                                        <div class="row">
+                                            <div class="col mb-5">
+                                                <input type="text" name="ispStudentApplicationDto.title" maxlength="50" th:value="${info.ispStudentApplicationDto.title}" class="form-control" style="border-radius: 0;">
+                                            </div>
+                                        </div>
+
+                                        <div class="row">
+                                            <div class="col">
+                                                <h4>인적사항</h4>
+                                            </div>
+                                        </div>
+
+                                        <div class="row">
+                                            <div class="col mb-5 mx-3">
+                                                <div class="row">
+                                                    <div class="col-auto p-2" style="border: #cfcfcf 1px solid;">
+                                                        <img th:src="|/uploadFiles/std/${studentDto.studentNo}/${studentDto.idPhotoLoc}|" class="img-fluid" style="object-fit: contain; height: 15rem;">
+                                                    </div>
+                                                    <div class="col ms-3">
+                                                        <div class="row">
+                                                            <div class="col">
+                                                                <h5 th:text="${studentDto.name}" style="font-weight: bold;" class="d-inline"></h5>
+                                                                <i class="bi bi-asterisk text-danger ms-2" style="font-size: 0.7rem;"></i>
+                                                                <span style="font-size: 0.75rem; color: #707070;">
+                                                                    인적사항은 신청서에서 수정할 수 없습니다. 회원정보 수정 페이지에서 변경해 주세요.
+                                                                </span>
+                                                            </div>
+                                                        </div>
+
+                                                        <div class="row my-2">
+                                                            <div class="col me-2" style="border: #ced4da 1px solid;">
+                                                                <div class="row">
+                                                                    <div class="col">
+                                                                        <span style="font-size: small; color: #a3a3a3;" class="ps-2">성별</span>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="row">
+                                                                    <div class="col">
+                                                                        <span th:text="${studentDto.gender}" class="ps-2"></span>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+
+                                                            <div class="col" style="border: #ced4da 1px solid;">
+                                                                <div class="row">
+                                                                    <div class="col">
+                                                                        <span style="font-size: small; color: #a3a3a3;" class="ps-2">생년월일</span>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="row">
+                                                                    <div class="col">
+                                                                        <span th:text="${studentDto.birth}" class="ps-2"></span>        
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+
+                                                        <div class="row mb-2">
+                                                            <div class="col me-2" style="border: #ced4da 1px solid;">
+                                                                <div class="row">
+                                                                    <div class="col">
+                                                                        <span style="font-size: small; color: #a3a3a3;" class="ps-2">전공</span>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="row">
+                                                                    <div class="col">
+                                                                        <span th:text="${major}" class="ps-2"></span>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+
+                                                            <div class="col" style="border: #ced4da 1px solid;">
+                                                                <div class="row">
+                                                                    <div class="col">
+                                                                        <span style="font-size: small; color: #a3a3a3;" class="ps-2">학년/학번</span>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="row">
+                                                                    <div class="col">
+                                                                        <span th:text="${studentDto.grade}" class="ps-2"></span>
+                                                                        <span>학년</span>
+                                                                        <span> / </span>
+                                                                        <span th:text="${studentDto.studentNo}"></span>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+
+                                                        <div class="row mb-2">
+                                                            <div class="col me-2" style="border: #ced4da 1px solid;">
+                                                                <div class="row">
+                                                                    <div class="col">
+                                                                        <span style="font-size: small; color: #a3a3a3;" class="ps-2">핸드폰</span>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="row">
+                                                                    <div class="col">
+                                                                        <span th:text="${studentDto.phone}" class="ps-2"></span>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+
+                                                            <div class="col" style="border: #ced4da 1px solid;">
+                                                                <div class="row">
+                                                                    <div class="col">
+                                                                        <span style="font-size: small; color: #a3a3a3;" class="ps-2">이메일</span>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="row">
+                                                                    <div class="col">
+                                                                        <span th:text="${studentDto.email}" class="ps-2"></span>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+
+                                                        <div class="row">
+                                                            <div class="col" style="border: #ced4da 1px solid;">
+                                                                <div class="row">
+                                                                    <div class="col">
+                                                                        <span style="font-size: small; color: #a3a3a3;" class="ps-2">주소</span>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="row">
+                                                                    <div class="col">
+                                                                        <span th:text="${studentDto.address}" class="ps-2"></span>        
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="row">
+                                            <div class="col mt-3">
+                                                <h4>어학 능력<i class="bi bi-plus-square ms-2 text-primary" onclick="addLanguageRow()" style="cursor: pointer"></i></h4>
+                                            </div>
+                                        </div>
+                                        <div id="language-container">
+                                            <div class="row mb-3" th:each="lang, idx : ${info.languageList}">
+                                                <div class="col-auto">
+                                                    <label class="form-label">언어</label>
+                                                    <select class="form-select" th:name="|ispLanguageDtos[${idx.index}].languageName|" style="border-radius: 0;" required>
+                                                        <option value="한국어" th:selected="${lang.languageName == '한국어'}">한국어</option>
+                                                        <option value="영어" th:selected="${lang.languageName == '영어'}">영어</option>
+                                                        <option value="중국어" th:selected="${lang.languageName == '중국어'}">중국어</option>
+                                                        <option value="일본어" th:selected="${lang.languageName == '일본어'}">일본어</option>
+                                                        <option value="기타" th:selected="${lang.languageName == '기타'}">기타</option>
+                                                    </select>
+                                                </div>
+                                                <div class="col-3">
+                                                    <label class="form-label">시험명</label>
+                                                    <input type="text" class="form-control" th:name="|ispLanguageDtos[${idx.index}].examName|" th:value="${lang.examName}" style="border-radius: 0;" required>
+                                                </div>
+                                                <div class="col-auto">
+                                                    <label class="form-label">취득일</label>
+                                                    <input type="date" class="form-control" th:name="|ispLanguageDtos[${idx.index}].langPassDate|" th:value="${lang.langPassDate}" style="border-radius: 0;" required>
+                                                </div>
+                                                <div class="col">
+                                                    <label class="form-label">점수</label>
+                                                    <input type="text" class="form-control" th:name="|ispLanguageDtos[${idx.index}].score|" th:value="${lang.score}" style="border-radius: 0;" required>
+                                                </div>
+                                                <div class="col-auto d-flex align-items-end">
+                                                    <i class="bi bi-dash-square text-danger" role="button"
+                                                    onclick="removeRow(this)" style="font-size: 1.5rem;"></i>
+                                                </div>
+                                            </div>
+                                        </div>
+
+
+                                        <div class="row">
+                                            <div class="col mt-3">
+                                                <h4>자격증<i class="bi bi-plus-square ms-2 text-primary" onclick="addCertRow()" style="cursor: pointer"></i></h4>
+                                            </div>
+                                        </div>
+                                        <div id="cert-container">
+                                            <div class="row mb-3" th:each="cert, idx : ${info.certificationList}">
+                                                <div class="col-4">
+                                                    <label class="form-label">자격증명</label>
+                                                    <input type="text" class="form-control" th:name="|ispCertificationDtos[${idx.index}].certificateName|" th:value="${cert.certificateName}" style="border-radius: 0;" required>
+                                                </div>
+                                                <div class="col-auto">
+                                                    <label class="form-label">합격일</label>
+                                                    <input type="date" class="form-control" th:name="|ispCertificationDtos[${idx.index}].certiPassDate|" th:value="${cert.certiPassDate}" style="border-radius: 0;" required>
+                                                </div>
+                                                <div class="col">
+                                                    <label class="form-label">발행처/기관</label>
+                                                    <input type="text" class="form-control" th:name="|ispCertificationDtos[${idx.index}].organizationName|" th:value="${cert.organizationName}" style="border-radius: 0;" required>
+                                                </div>
+                                                <div class="col-auto d-flex align-items-end">
+                                                    <i class="bi bi-dash-square text-danger" role="button" onclick="removeRow(this)" style="font-size: 1.5rem;"></i>
+                                                </div>
+                                            </div>
+                                        </div>
+
+
+                                        <div class="row">
+                                            <div class="col mt-3">
+                                                <h4>자기소개</h4>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col mb-3">
+                                                <textarea name="ispStudentApplicationDto.information" 
+                                                th:text="${info.ispStudentApplicationDto.information}" 
+                                                class="form-control" 
+                                                style="border-radius: 0; height: 10em;"></textarea>
+                                            </div>
+                                        </div>
+
+                                        <div class="row">
+                                            <div class="col mt-3">
+                                                <h4>지원동기</h4>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col mb-3">
+                                                <textarea name="ispStudentApplicationDto.motivation" 
+                                                th:text="${info.ispStudentApplicationDto.motivation}" 
+                                                class="form-control" 
+                                                style="border-radius: 0; height: 10em;"></textarea>
+                                            </div>
+                                        </div>
+
+                                        <div class="row">
+                                            <div class="col mt-3">
+                                                <h4>성격 장단점</h4>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col mb-5">
+                                                <textarea name="ispStudentApplicationDto.personality" 
+                                                th:text="${info.ispStudentApplicationDto.personality}" 
+                                                class="form-control" 
+                                                style="border-radius: 0; height: 10em;"></textarea>
+                                            </div>
+                                        </div>
+
+                                        <!-- 저장버튼 onclick="formComplete()" -->
+                                        <div class="row">
+                                            <div class="col mt-5 text-center" style="margin-bottom: 7em;">
+                                                <button class="btn" 
+                                                onclick="formComplete()"
+                                                style="color: white; background-color: #002c87; border-radius: 0;">
+                                                    신청서 저장
+                                                </button>
+                                            </div>
+                                        </div>
+
                                     </div>
-                                    <input type="hidden" name="ispStudentApplicationDto.id" th:value="${studentApplicationId}">
-                                    <!-- <input type="hidden" name="ispStudentApplicationDto.id" th:value="${info.ispStudentApplicationDto.id}"> -->
+                                </div>
+                                <input type="hidden" name="ispStudentApplicationDto.id" th:value="${studentApplicationId}">
+                                <!-- <input type="hidden" name="ispStudentApplicationDto.id" th:value="${info.ispStudentApplicationDto.id}"> -->
 
-                                </form>
-
-                            </div>
+                            </form>
                         </div>
-
-
-
                     </div>
                 </div>
-
             </div>
         </div>
-        <!-- 하단 올라가기 버튼 -->
-        <div class="row">
-            <div class="col">
-                <a href="#top" class="top-button" style="color: inherit; text-decoration: none;">
-                    <i class="bi bi-chevron-up" style="color: #a3a3a3;"></i>
-                </a>
-            </div>
-        </div>
-        <!-- 푸터 -->
-        <div class="row gx-0 mt-auto">
-            <div class="col-12" style="z-index: 990;">
-                <div id="footer" th:replace="~{common/studentFooter::studentFooter}"></div>
-            </div>
-        </div>
-    </main>
-
+    </div>
 </div>
+<!-- 하단 올라가기 버튼 -->
+<div class="row">
+    <div class="col">
+        <a href="#top" class="top-button" style="color: inherit; text-decoration: none;">
+            <i class="bi bi-chevron-up" style="color: #a3a3a3;"></i>
+        </a>
+    </div>
+</div>
+
+
+
+<!-- Footer -->
+<div th:replace="~{common/studentFooter::studentFooter}" style=" background: #e9ecef;"></div>
 
 <!-- ✅ 처리 완료 모달 (공통) -->
 <div class="modal fade" id="completeModal" tabindex="-1" aria-labelledby="completeModalLabel" aria-hidden="true">
@@ -620,8 +575,9 @@
     </div>
 </div>
 
-<!-- 하단버튼 푸터 안가리게 -->
 <script>
+
+    // 하단버튼 푸터 안가리게
     window.addEventListener('scroll', function () {
         const button = document.querySelector('.top-button');
 
@@ -642,11 +598,23 @@
             button.style.bottom = '20px';
         }
     });
-</script>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
-        integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
-        crossorigin="anonymous"></script>
+    // 뒤로가기 버튼
+    document.addEventListener("DOMContentLoaded", function () {
+        const backBtn = document.getElementById("backButton");
+
+        backBtn.addEventListener("click", function () {
+            if (document.referrer && document.referrer !== window.location.href) {
+                window.location.href = document.referrer;
+            } else {
+                // 만약 이전 페이지 정보가 없을 경우, 기본 경로로 이동 (예: 실습 목록 페이지)
+                window.location.href = "/internship/isp/exrelation/myInternshipStatus";
+            }
+        });
+    });
+    
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"></script>
 
 <!-- 스피너 -->
 <div id="page-loading-spinner" class="d-none"
