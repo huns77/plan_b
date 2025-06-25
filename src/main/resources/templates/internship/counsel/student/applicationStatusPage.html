@@ -276,7 +276,7 @@
           const listWrap = document.getElementById("counselList"); //아코디언 리스트를 넣을 #counselList를 비움 (초기화)
           listWrap.innerHTML = "";
           const group = document.createElement("div");
-          group.classList.add("row");
+          group.classList.add("col");
           group.classList.add("p-0");
           group.classList.add("m-0");
           group.classList.add("accordion");
@@ -472,7 +472,7 @@
         const listWrap = document.getElementById("counselList"); //아코디언 리스트를 넣을 #counselList를 비움 (초기화)
         listWrap.innerHTML = "";
         const group = document.createElement("div");
-        group.classList.add("row");
+        group.classList.add("col");
         group.classList.add("p-0");
         group.classList.add("m-0");
         group.classList.add("accordion");
@@ -685,20 +685,35 @@
       const container2 = btn.closest(".accordion-item2"); // class 정확히 확인 필요
       let counselId;
         if (container) {
+          const cancelModal = new bootstrap.Modal(document.getElementById('cancelModal'));
+          cancelModal.show();
           counselId = container.querySelector(".counselId").value;
+          const cancelButton = document.getElementById("cancelButton");
+          cancelButton.addEventListener("click", (e) => cancelCounselProcess(counselId));
+          cancelButton.addEventListener("click", (e) => cancelModal.hide());
+          
         } else if (container2) {
+          const cancel1Modal = new bootstrap.Modal(document.getElementById('cancelModal1'));
+          cancel1Modal.show();
           counselId = container2.querySelector(".counselId").value;
+          const cancelButton = document.getElementById("cancelButton");
+          cancelButton.addEventListener("click", (e) => cancelCounselProcess(counselId));
+          cancelButton.addEventListener("click", (e) => cancel1Modal.hide());
         } 
         
-        fetch("/api/internship/counsel/student/cancelCounselProcess", {
+        
+
+    }
+
+    function cancelCounselProcess(counselId){
+      fetch("/api/internship/counsel/student/cancelCounselProcess", {
           method: "POST",
           headers: { "Content-Type": "application/x-www-form-urlencoded" },
           body: `counselId=${counselId}`,
         }).then(response => response.json())
           .then(json=>{
-             renderCounsel();
+            renderCounsel();
           });
-
     }
 
     function closeCounsel(btn){
@@ -715,7 +730,7 @@
 
 </head>
 <body>
-
+  <div th:replace="~{common/redirectingbar::redirectingbar}"></div>
   <!-- Topbar -->
   <div th:replace="~{common/studentTopbar::studentTopbar}" ></div>
 
@@ -735,10 +750,10 @@
           <div class="col px-4">
             <!-- 제목 -->
             <div class="row">
-                <div class="col mb-2 mt-3">
-                    <span style="font-size: xx-large;">내 신청내역 조회 </span>
-                    <hr>
-                </div>
+              <div class="col mb-2 mt-3">
+                  <span style="font-size: xx-large;">내 신청내역 조회 </span>
+                  <hr>
+              </div>
             </div>
 
             <!-- 내용-->
@@ -815,7 +830,11 @@
                   </div>
                 </div>
                 <div class="row p-0 m-0">
-                    <div class="col p-0 m-0" id="counselList"></div>
+                    <div class="col p-0 m-0" >
+                      <div class="row p-0 m-0" id="counselList">
+                        
+                      </div>
+                    </div>
                 </div>
                             
                 <div class="col-1">
@@ -861,10 +880,11 @@
 
     <!-- 대기중인 상담 템플릿 -->
     <div id="counseltemplate" class="d-none p-0 m-0 row">
-      <div class="col p-0 waitCounselWrapper border " >
-        <div class="row p-0 m-0">
+      <div class="row p-0 m-0 waitCounselWrapper border " >
+        <div class="col p-0 m-0">
         
-        <div class="col p-0">
+        <div class="row p-0">
+          <div class="col">
           <div class="row p-0 m-0 summary-row">
             <div class="name col-2 d-flex justify-content-center align-items-center">이름</div>
             <div class="counselDate col-2 d-flex justify-content-center align-items-center">날짜</div>
@@ -882,6 +902,7 @@
                 > 상세보기    
                 </button>
             </div>
+          </div>
           </div>
         </div>
         </div>
@@ -972,33 +993,35 @@
         </div>
       </div>
     </div>
-  
-  
+
+    
     <!-- 취소된 상담 -->
     <div id="counseltemplate1" class="d-none p-0 m-0 row">
-      <div class="col counselCancelWrapper border p-0 ">
-        <div class="row p-0 m-0">
-        <div class="col p-0 ">
-          <div class="row p-0 m-0 summary-row">
-            <div class="name col-2 d-flex justify-content-center align-items-center">이름</div>
-            <div class="counselDate col-2 d-flex justify-content-center align-items-center">날짜</div>
-            <div class="counselTime col-2 d-flex justify-content-center align-items-center">시간</div>
-            <div class="category col-2 d-flex justify-content-center align-items-center">카테고리</div>
-            <div class="process col-2 d-flex justify-content-center align-items-center">상태</div>
-            <div class="col-2">
-              <button
-                  class="accordion-button collapsed summary-row "
-                  type="button"
-                  data-bs-toggle="collapse"
-                  data-bs-target="#collapse-TEMPLATE"
-                  aria-expanded="false"
-                  aria-controls="collapse-TEMPLATE"
-                > 상세보기    
-                </button>
+      <div class="row p-0 m-0 counselCancelWrapper border p-0 ">
+        <div class="col p-0 m-0">
+          <div class="row p-0 ">
+            <div class="col">
+            <div class="row p-0 m-0 summary-row">
+              <div class="name col-2 d-flex justify-content-center align-items-center">이름</div>
+              <div class="counselDate col-2 d-flex justify-content-center align-items-center">날짜</div>
+              <div class="counselTime col-2 d-flex justify-content-center align-items-center">시간</div>
+              <div class="category col-2 d-flex justify-content-center align-items-center">카테고리</div>
+              <div class="process col-2 d-flex justify-content-center align-items-center">상태</div>
+              <div class="col-2">
+                <button
+                    class="accordion-button collapsed summary-row "
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#collapse-TEMPLATE"
+                    aria-expanded="false"
+                    aria-controls="collapse-TEMPLATE"
+                  > 상세보기    
+                  </button>
+              </div>
             </div>
           </div>
+          </div>
         </div>
-      </div>
         <div class="accordion-item1">
           <h2 class="accordion-header" id="heading-TEMPLATE"></h2>
           <div
@@ -1015,77 +1038,77 @@
             </div>
 
             <div class="row pt-4 ">
-                  <div class="col pe-3">
-                    <div class="row ps-3 ">
-                      <div class=" py-2 col-4 border text-center ">
-                        이름 
-                      </div>
-                      <div class="col py-2 name1 border "></div>
-                    </div>
+              <div class="col pe-3">
+                <div class="row ps-3 ">
+                  <div class=" py-2 col-4 border text-center ">
+                    이름 
                   </div>
-
-                  <div class="col ps-2">
-                    <div class="row pe-3">
-                      <div class="col-4 text-center py-2 border">상담 구분 </div>
-                      <div class="col py-2 counselCategory border"> </div>
-                    </div>
-                  </div>
+                  <div class="col py-2 name1 border "></div>
                 </div>
+              </div>
 
-
-                <div class="row  ">
-                  <div class="col pe-3">
-                    <div class="row ps-3 ">
-                      <div class=" py-2 col-4 border text-center ">
-                        상담날짜 
-                      </div>
-                      <div class="col py-2 counselDate1 border"></div>
-                    </div>
-                  </div>
-
-                  <div class="col ps-2">
-                    <div class="row pe-3">
-                      <div class="col-4 text-center py-2 border">상담 시간 </div>
-                      <div class="col py-2 border counselTime1"></div>
-                    </div>
-                  </div>
+              <div class="col ps-2">
+                <div class="row pe-3">
+                  <div class="col-4 text-center py-2 border">상담 구분 </div>
+                  <div class="col py-2 counselCategory border"> </div>
                 </div>
+              </div>
+            </div>
+
+
+            <div class="row  ">
+              <div class="col pe-3">
+                <div class="row ps-3 ">
+                  <div class=" py-2 col-4 border text-center ">
+                    상담날짜 
+                  </div>
+                  <div class="col py-2 counselDate1 border"></div>
+                </div>
+              </div>
+
+              <div class="col ps-2">
+                <div class="row pe-3">
+                  <div class="col-4 text-center py-2 border">상담 시간 </div>
+                  <div class="col py-2 border counselTime1"></div>
+                </div>
+              </div>
+            </div>
 
                 
                     
-                <div class="row ps-3 pe-3">
-                    <div class="col py-2 border">추가 기재사항  </div>
-                    <input type="hidden" class="counselId">
-                </div>
+            <div class="row ps-3 pe-3">
+                <div class="col py-2 border">추가 기재사항  </div>
+                <input type="hidden" class="counselId">
+            </div>
 
-                <div class="row ps-3 pe-3  ">
-                    <div class ="col border content px-2" style="height: 18em;"></div>
-                </div>
+            <div class="row ps-3 pe-3  ">
+                <div class ="col border content px-2" style="height: 18em;"></div>
+            </div>
 
-                  <div class="row pt-3 fs-5 fw-bold ">
-                      <div class="col d-flex justify-content-center align-items-center cancelReason"> </div>
-                  </div>
-                  <div class="row pt-1 fs-5">
-                    <div class="col add d-flex justify-content-center align-items-center "  ></div>
-                  </div>
-              </div>
-              <div class="row pt-3 pb-3 text-end p-0 m-0">
-              <div class="col pe-3">
-                  <button class="  btn btn-primary closeBtn applyBtn" style="border: none; background-color: rgb(17, 18, 90)">닫기</button>
-              </div>
-              </div>
+            <div class="row pt-3 fs-5 fw-bold ">
+                <div class="col d-flex justify-content-center align-items-center cancelReason"> </div>
+            </div>
+            <div class="row pt-1 fs-5">
+              <div class="col add d-flex justify-content-center align-items-center "  ></div>
+            </div>
+          </div>
+          <div class="row pt-3 pb-3 text-end p-0 m-0">
+            <div class="col pe-3">
+                <button class="  btn btn-primary closeBtn applyBtn" style="border: none; background-color: rgb(17, 18, 90)">닫기</button>
             </div>
           </div>
           </div>
         </div>
       </div>
     </div>
+      
 
     <!-- 확정 된 상담 -->
     <div id="counseltemplate2" class="d-none p-0 m-0 row">
-      <div class="col p-0 sucessCounselWrapper border">
-        <div class="row p-0 m-0">
-        <div class="col p-0">
+      <div class="row p-0 m-0 p-0 sucessCounselWrapper border">
+        <div class="col p-0 m-0">
+        <div class="row p-0">
+          <div class="col">
           <div class="row p-0 m-0 summary-row">
             <div class="name col-2 d-flex justify-content-center align-items-center">이름</div>
             <div class="counselDate col-2 d-flex justify-content-center align-items-center">날짜</div>
@@ -1105,6 +1128,7 @@
             </div>
           </div>
         </div>
+      </div>
       </div>
         <div class="accordion-item2">   
           <h2 class="accordion-header" id="heading-TEMPLATE"></h2>
@@ -1162,20 +1186,15 @@
       </div>
     </div>
 
- <div id="counseltemplate" class="d-none p-0 m-0 row">
-      <div class="col p-0 waitCounselWrapper border " >
-        <div class="row p-0 m-0">
-        
-        <div class="col p-0">
-          <div class="row p-0 m-0 summary-row">
 
 
 <!-- complete 상담 -->
     <div id="counseltemplate3" class="d-none p-0 m-0 row">
-      <div class="col p-0 completeCounselWrapper border">
-        <div class="row p-0 m-0">
-        <div class="col p-0">
-          <div class="row px-2 summary-row">
+      <div class="row p-0 m-0 completeCounselWrapper border">
+        <div class="col p-0 m-0">
+        <div class="row p-0">
+          <div class="col">
+          <div class="row p-0 m-0 summary-row">
             <div class="name col-2 d-flex justify-content-center align-items-center">이름</div>
             <div class="counselDate col-2 d-flex justify-content-center align-items-center">날짜</div>
             <div class="counselTime col-2 d-flex justify-content-center align-items-center">시간</div>
@@ -1193,6 +1212,7 @@
               </button>
             </div>
           </div>
+        </div>
         </div>
       </div>
       
@@ -1313,7 +1333,36 @@
       </div>
     </div>
 
-    </main>
+    <div class="modal fade" id="cancelModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+          <div class="modal-body ">
+            상담을 취소하겠습니까?
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-primary" id="cancelButton">취소</button>
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">닫기</button>
+          </div>
+        </div>
+      </div>
+  </div>
+
+  <div class="modal fade" id="cancelModal1" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog  modal-dialog-centered modal-lg">
+      <div class="modal-content">
+        <div class="modal-body">
+          상담을 취소하겠습니까? <br>
+          확정된 상담을 연속으로 취소할경우 다음 상담에 불이익이 있을수 있습니다.
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-primary" id="cancelButton">취소</button>
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">닫기</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
 
 
 
