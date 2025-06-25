@@ -6,12 +6,13 @@ import lombok.Data;
 
 @Data
 public class MindPostitDto {
-    private int id;
-    private int studentId;
-    private int questionId;
+    private Integer id;
+    private Integer studentId;
+    private Integer questionId;
     private String nickname;
     private String memoComment;
-    private boolean isAnonymous;
-    private boolean isPublic;
+    private String color;
+    private Boolean isAnonymous;
+    private Boolean isPublic;
     private LocalDateTime createdAt;
 }
