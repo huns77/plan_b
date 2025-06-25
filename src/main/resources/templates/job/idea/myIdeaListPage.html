@@ -1,0 +1,255 @@
+
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/job/public/css/job.css}" />
+    <link rel="stylesheet" href="/job/common/css/std.css">
+
+    <title>취창업센터</title>
+
+    <style>
+    body {
+    
+        font-family: 'Noto Sans KR', sans-serif;
+        overflow-x: hidden;
+    }
+
+    .emoji-title {
+        font-size: 1.1rem;
+        font-weight: 600;
+        margin-bottom: 0.4rem;
+        margin-top: 0.8rem;
+    }
+
+    .idea-card {
+        border-radius: 20px;
+        border: 1px solid #e0e0e0;
+        background: #ffffff;
+        overflow: hidden;
+        transition: all 0.3s ease;
+        height: 100%;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+    }
+
+    .idea-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.08);
+    }
+
+    .idea-info h6 {
+        font-size: 1rem;
+        font-weight: bold;
+        margin-bottom: 0.5rem;
+    }
+
+    .idea-info small {
+        font-size: 0.85rem;
+        color: #555;
+        line-height: 1.5;
+        margin-bottom: 0.3rem;
+        display: block;
+    }
+    .page-category-gray {
+        color: rgb(142, 142, 147);
+    }
+
+    .main-title {
+        color: #1B1B1B;
+        font-size: 1.9rem;
+        padding-left: 0.5rem;
+    }
+
+    .description {
+        color: #1B1B1B;
+        font-size: 0.98rem;
+        margin-top: 0.75rem;
+    }
+    
+    a {
+	    color: #36b6b0; /* 원하는 색상 */
+	    text-decoration: none;
+    }
+    
+    a:hover {
+	    color: #2a8f8a; /* 호버 시 색상 (선택사항) */
+	    text-decoration: underline;
+    }
+    </style>
+</head>
+<body>
+  <!-- student common start -->
+  <div th:replace="~{common/redirectingbar::redirectingbar}" ></div>
+  <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
+  <div class="container-fluid d-flex flex-column" style="width: 1440px; margin: 0 auto;">
+      <!-- studentTopbar & sideNavi -->
+      
+          <img src="/common/img/visual.png" />
+          <div class="row">
+              <div class="col border-3 border-end" style="min-width: 16rem; max-width: 16rem ">
+                  <div class="sideNavi" th:replace="~{job/common/jobImpliSide::kkk}"style="color: #3495ac; position: sticky;"></div>
+              </div>
+              
+              <!-- current page path -->
+              <div class="col ms-1 mt-4">
+                  <div class="row mx-auto mb-2">
+                      <div class="col">
+                      <span class="font-0-8 page-category-gray d-flex justify-content-end align-items-center gap-2">
+                          <a href="/job/center/jobStudentCenterIntro">
+                              <span>취업 창업 센터</span>
+                          </a>
+                          <span>&gt;</span>
+                          <span>취업 지원 프로그램</span>
+                          <span>&gt;</span>
+                          <span>프로그램 신청 내역</span>
+                      </span>
+                      </div>
+                  </div>
+
+                  <!-- 요약 통계 박스 -->
+                  <div class="row mt-4 text-center">
+                    <div class="col-md-2 mb-2" onclick="filterIdeas('total')" style="cursor:pointer; transition: transform 0.2s ease;" onmouseover="this.style.transform='scale(1.03)'" onmouseout="this.style.transform='scale(1)'">
+                        <div class="card shadow-sm" onclick="filterIdeas('total')" style="cursor: pointer;">
+                            <div class="card-body">
+                                <h6 class="text-muted">총 등록 수</h6>
+                                <h4 class="fw-bold text-primary">[[${summary.totalCount}]]</h4>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-2 mb-2" onclick="filterIdeas('approved')" style="cursor:pointer; transition: transform 0.2s ease;" onmouseover="this.style.transform='scale(1.03)'" onmouseout="this.style.transform='scale(1)'">
+                        <div class="card shadow-sm" onclick="filterIdeas('approved')" style="cursor: pointer;">
+                            <div class="card-body">
+                                <h6 class="text-muted">승인됨</h6>
+                                <h4 class="fw-bold text-success">[[${summary.approvedCount}]]</h4>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-2 mb-2" onclick="filterIdeas('rejected')" style="cursor:pointer; transition: transform 0.2s ease;" onmouseover="this.style.transform='scale(1.03)'" onmouseout="this.style.transform='scale(1)'">
+                        <div class="card shadow-sm" onclick="filterIdeas('approved')" style="cursor: pointer;">
+                            <div class="card-body">
+                                <h6 class="text-muted">반려됨</h6>
+                                <h4 class="fw-bold text-danger">[[${summary.rejectedCount}]]</h4>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-2 mb-2" onclick="filterIdeas('pending')" style="cursor:pointer; transition: transform 0.2s ease;" onmouseover="this.style.transform='scale(1.03)'" onmouseout="this.style.transform='scale(1)'">
+                        <div class="card shadow-sm" onclick="filterIdeas('approved')" style="cursor: pointer;">
+                            <div class="card-body">
+                                <h6 class="text-muted">대기중</h6>
+                                <h4 class="fw-bold text-warning">[[${summary.pendingCount}]]</h4>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-2 mb-2" onclick="filterIdeas('like')" style="cursor:pointer; transition: transform 0.2s ease;" onmouseover="this.style.transform='scale(1.03)'" onmouseout="this.style.transform='scale(1)'">
+                        <div class="card shadow-sm">
+                            <div class="card-body">
+                                <h6 class="text-muted">좋아요 합계</h6>
+                                <h4 class="fw-bold text-pink">[[${summary.totalLikeCount}]]</h4>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-2 mb-2" onclick="filterIdeas('participation')" style="cursor:pointer; transition: transform 0.2s ease;" onmouseover="this.style.transform='scale(1.03)'" onmouseout="this.style.transform='scale(1)'">
+                        <div class="card shadow-sm">
+                            <div class="card-body">
+                                <h6 class="text-muted">참여자 수</h6>
+                                <h4 class="fw-bold text-info">[[${summary.totalParticipationCount}]]</h4>
+                            </div>
+                        </div>
+                    </div>
+
+                 <!-- 마이페이지 콘텐츠 시작 -->
+<div class="row mx-auto mb-4">
+    <div class="col mt-4">
+        <div class="d-flex align-items-center gap-2">
+            <div style="width: 4px; height: 1.7rem; background-color: #36b6b0;"></div>
+            <span class="fw-bold main-title">나의 아이디어 목록</span>
+        </div>
+        <p class="description mt-2 mb-0 text-muted" style="font-size: 0.9rem;">
+            내가 등록한 아이디어 목록을 승인 상태별로 확인할 수 있어요.
+        </p>
+    </div>
+</div>
+
+<!-- 아이디어 카드 반복 -->
+<!-- 아이디어 카드 3열 정렬 -->
+<div class="row gy-4" th:each="idea : ${myIdeas}">
+    <div class="col-md-4">
+        <div class="idea-card p-3 h-100" th:attr="data-status=${idea.adminApprovalStatus}">
+            
+            <!-- 이미지 -->
+            <img th:src="${idea.mainImageUrl}" alt="대표 이미지" style="width: 100%; height: 180px; object-fit: cover;" class="rounded">
+
+            <!-- 설명 -->
+            <div class="mt-3">
+                <h5 class="fw-bold" th:text="${idea.title}">아이디어 제목</h5>
+                <div class="mb-1 text-muted small">
+                    <span th:if="${idea.adminApprovalStatus == '승인'}" class="text-success">[승인됨]</span>
+                    <span th:if="${idea.adminApprovalStatus == '대기'}" class="text-warning">[승인 대기]</span>
+                    <span th:if="${idea.adminApprovalStatus == '반려'}" class="text-danger">[반려됨]</span>
+                </div>
+                <div class="small text-secondary">
+                    <span><strong>모집 기간:</strong> <span th:text="${idea.startDate}">시작일</span> ~ <span th:text="${idea.endDate}">마감일</span></span><br>
+                    <span><strong>조회수:</strong> <span th:text="${idea.viewCount}">0</span></span> / 
+                    <span><strong>좋아요:</strong> <span th:text="${idea.likeCount}">0</span></span> /
+                    <span><strong>참여:</strong> <span th:text="${idea.participationCount}">0</span></span>
+                </div>
+            </div>
+
+            <!-- 버튼 -->
+            <div class="text-end mt-3">
+                <a th:href="@{|/job/idea/ideaDetailPage?ideaId=${idea.ideaId}|}" class="btn btn-outline-secondary btn-sm rounded-pill">상세 보기</a>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- 마이페이지 콘텐츠 끝 -->
+            
+                  <!-- 등록 버튼 -->
+              <div class="mt-3 text-end">
+                <a href="/job/idea/ideaInsertPage" class="btn btn-primary btn-sm rounded-pill">아이디어 등록하기</a>
+              </div>
+            </div>
+          </div>
+      </div>
+  </div>
+</div>
+            </div>
+
+
+        </div>
+
+
+        <!-- Footer -->
+        <div th:replace="~{common/studentFooter::studentFooter}"></div>
+    </div>
+
+
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
+            crossorigin="anonymous"></script>
+    <script>
+        function filterIdeas(type) {
+            const cards = document.querySelectorAll('.idea-card');
+            cards.forEach(card => {
+                const status = card.getAttribute('data-status');
+                if (
+                    type === 'total' ||
+                    (type === 'approved' && status === '승인') ||
+                    (type === 'rejected' && status === '반려') ||
+                    (type === 'pending' && status === '대기')
+                ) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+        </script>
+</body>
+</html>
