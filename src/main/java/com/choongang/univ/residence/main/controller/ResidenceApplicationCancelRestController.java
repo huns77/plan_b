@@ -25,7 +25,7 @@ public class ResidenceApplicationCancelRestController {
 
         return Map.of("result", Map.of(
                 "items", cancels,
-                "totalPages", Math.ceil(totalPages / (double) ResidenceApplicationServiceImpl.PAGE_COUNT)
+                "totalPages", (int) Math.ceil(totalPages / (double) ResidenceApplicationServiceImpl.PAGE_COUNT)
         ));
     }
 

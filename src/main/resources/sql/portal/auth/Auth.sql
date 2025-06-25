@@ -10,19 +10,15 @@ create table ex_relation
 );
 
 insert into ex_relation (account_name, password, center)
-values ('t001', '1111', 'job');
-
+values ('E202503001', '1111', 'internship');
 insert into ex_relation (account_name, password, center)
-values ('t002', '1111', 'barrierFree');
-
+values ('E202503002', '1111', 'internship');
 insert into ex_relation (account_name, password, center)
-values ('t003', '1111', 'internship');
-
+values ('E202403001', '1111', 'internship');
 insert into ex_relation (account_name, password, center)
-values ('t004', '1111', 'residence');
-
+values ('E202403002', '1111', 'internship');
 insert into ex_relation (account_name, password, center)
-values ('t005', '1111', 'lifeEduStudent');
+values ('E202303001', '1111', 'internship');
 
 insert into ex_relation (account_name, password, center)
 values ('t006', '1111', 'lifeEduInstructor');
@@ -121,14 +117,89 @@ create table department
     created_at datetime default now()
 );
 
-insert into department (name)
-values ('컴퓨터공학과');
 
 insert into department (name)
 values ('국어국문학과');
+insert into department (name)
+values ('영어영문학과');
+insert into department (name)
+values ('중어중문학과');
+insert into department (name)
+values ('일어일문학과');
+insert into department (name)
+values ('독어독문학과');
+insert into department (name)
+values ('프랑스어문학과');
+insert into department (name)
+values ('철학과');
+insert into department (name)
+values ('사학과');
+
 
 insert into department (name)
 values ('경영학과');
+insert into department (name)
+values ('경제학과');
+insert into department (name)
+values ('정치외교학과');
+insert into department (name)
+values ('행정학과');
+insert into department (name)
+values ('사회학과');
+insert into department (name)
+values ('심리학과');
+insert into department (name)
+values ('언론홍보학과');
+insert into department (name)
+values ('관광학과');
+
+
+insert into department (name)
+values ('수학과');
+insert into department (name)
+values ('물리학과');
+insert into department (name)
+values ('화학과');
+insert into department (name)
+values ('생명공학과');
+insert into department (name)
+values ('통계학과');
+
+insert into department (name)
+values ('기계공학과');
+insert into department (name)
+values ('전기전자공학과');
+insert into department (name)
+values ('컴퓨터공학');
+insert into department (name)
+values ('산업공학과');
+insert into department (name)
+values ('화학공학과');
+insert into department (name)
+values ('건축공학과');
+insert into department (name)
+values ('토목공학과');
+insert into department (name)
+values ('신소재공학과');
+insert into department (name)
+values ('에너지공학과');
+
+insert into department (name)
+values ('의예과');
+insert into department (name)
+values ('치의예과');
+insert into department (name)
+values ('한의예과');
+insert into department (name)
+values ('약학과');
+insert into department (name)
+values ('간호학과');
+
+insert into department (name)
+values ('실용음악과');
+
+insert into department (name)
+values ('스포츠과학과');
 
 
 drop table if exists semester;

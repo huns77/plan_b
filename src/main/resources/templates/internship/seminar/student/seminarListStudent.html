@@ -6,50 +6,29 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
           integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&display=swap" rel="stylesheet">
-
-<style>
-  body {
-    font-family: 'Noto Sans KR', sans-serif;
-  }
-</style>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&display=swap" rel="stylesheet">
     <title>internshipStudentPage</title>
 
     <style>
-        html, body {
-            height: 100%;
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            overflow-x: hidden;
         }
 
-        .container-fluid {
-            /* min-height: 100vh; */
-            display: flex;
-            flex-direction: column;
+        a {
+            color: inherit;
+            text-decoration: none;            
         }
 
-        .row.flex-grow-1 {
-            flex-grow: 1;
-        }
-
-        /* 해당 페이지 들어가면 글자 강조 */
         .active-menu {
             color: #3495ac !important;
             font-weight: bold;
         }
 
-        /* a태그 */
-        a {
-            color: inherit;
-            text-decoration: none;
-        }
-
-        html {
-            scroll-behavior: smooth;
-        }
-
         .top-button {
             position: fixed;
             bottom: 20px;       /* 아래 여백 */
-            right: calc((100vw - 1440px) / 2 + 20px);       /* 오른쪽 여백 */
+            right: calc((100vw - 1440px) / 2 + 20px);        /* 오른쪽 여백 */
             width: 48px;
             height: 48px;
             background-color: #ffffff;
@@ -62,41 +41,30 @@
             text-decoration: none;
             box-shadow: 0 2px 6px rgba(0,0,0,0.3);
             z-index: 1000;
-            /*transition: transform 0.2s ease-in-out;*/
         }
 
         .top-button:hover {
             background-color: #ffffff;
         }
 
-        .sideNavi{
-            width: 16em;
-            position: sticky;
-            top: 10vh;
-            z-index: 0 !important;
-            height: calc(100vh - 10vh);
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
         }
 
-        .content{
-            width: calc(1440px - 16em);
-            /* 가운데 정렬 */
-            margin: 0 auto;
+        /* 이 페이지만 적용 */
+        .anchor-section {
+            scroll-margin-top: 10vh;
         }
 
-        .wrapper {
-            min-width: 1440px;
-            margin: 0 auto;
-            /* overflow: visible !important; */
+        .section-nav {
+            transition: all 0.2s ease-in-out;
         }
 
-        .row {
-            margin-right: 0;
-            margin-left: 0;
-        }
-
-        .col {
-            padding-right: 0;
-            padding-left: 0;
+        .section-nav:hover {
+            font-weight: bold;
+            /* text-decoration: underline; */
+            background-color: #d1e0ffa4;
         }
         .seminar-slider-container {
         width: 100%;
@@ -164,163 +132,301 @@
         /* #studentTopbar {
             position: relative;
         } */
+        .page-link.no-border {
+            border: none !important;
+            background-color: transparent;
+            color: #000;
+        }
         .page-item.active .page-link {
-            background-color: #0d6efd;
-            border-color: #0d6efd;
-            color: white;
+            background-color: white;
+            border: 1px solid black;
+            color: black;
+        }
+        .page-item.active .page-link:hover {
+            background-color: #a5a9af;
         }
         .page-item.disabled .page-link {
             color: #ccc;
             pointer-events: none;
+            border: none;
         }
-        .page-link {
-            border-radius: 6px;
-            margin: 0 2px;
+        .tab-btn {
+            all: unset; /* 기본 스타일 모두 제거 → 단순 텍스트처럼 됨 (선택적) */
+            font-weight: 500;
+            padding: 3px 9px;
+            cursor: pointer;
+            border: none;
+            border-bottom: 3px solid transparent;
+            background: none;
+            color: #333;
+        }
+
+        /* 상태별 active 시 색상 다르게 지정 */
+        .tab-btn.active[data-status="전체"] {
+            border-bottom: 3px solid #000;
+            color: #000;
+        }
+        .tab-btn.active[data-status="접수대기"] {
+            border-bottom: 3px solid #ffc107;
+            color: #000;
+        }
+        .tab-btn.active[data-status="접수중"] {
+            border-bottom: 3px solid #198754;
+            color: #000;
+        }
+        .tab-btn.active[data-status="진행중"] {
+            border-bottom: 3px solid #0d6efd;
+            color: #000;
+        }
+        .tab-btn.active[data-status="접수마감"] {
+            border-bottom: 3px solid #6c757d;
+            color: #000;
+        }
+        .tab-btn.active[data-status="종료됨"] {
+            border-bottom: 3px solid #212529;
+            color: #000;
         }
     </style>
-
+    
     <script>
-        window.addEventListener('scroll', function () {
-            const button = document.querySelector('.top-button');
+        // 스피너
+        document.addEventListener("DOMContentLoaded", function () {
+            const spinner = document.getElementById("page-loading-spinner");
 
-            if (!button) return;
+            if (!spinner) return;
 
-            const scrollBottom = window.scrollY + window.innerHeight;
-            const documentHeight = document.documentElement.scrollHeight;
-            const footerHeight = 76.4; // ← 정확히 고정된 푸터 높이(px)
+            // 링크 클릭 시
+            document.querySelectorAll("a[href]").forEach(function (link) {
+                if (link.target === "_blank") return;
 
-            const distanceToBottom = documentHeight - scrollBottom;
+                link.addEventListener("click", function (e) {
+                    const href = link.getAttribute("href");
 
-            if (distanceToBottom <= footerHeight) {
-                // 푸터가 보이면 → 버튼을 푸터 위로 올림
-                const extra = footerHeight - distanceToBottom;
-                button.style.bottom = `${20 + extra}px`;
-            } else {
-                // 푸터가 보이지 않으면 → 기본 위치 유지
-                button.style.bottom = '20px';
-            }
+                    if (
+                        !href ||
+                        href.startsWith("#") ||
+                        href.startsWith("javascript:") ||
+                        e.ctrlKey || e.metaKey || e.button !== 0
+                    ) return;
+
+                    spinner.classList.remove("d-none");
+                });
+            });
+
+            // 폼 제출 시
+            document.querySelectorAll("form").forEach(function (form) {
+                form.addEventListener("submit", function () {
+                    spinner.classList.remove("d-none");
+                });
+            });
+        });
+
+        window.addEventListener("pageshow", function (event) {
+            // 페이지가 bfcache에서 복원될 경우에도 스피너 숨김
+            const spinner = document.getElementById("page-loading-spinner");
+            if (spinner) spinner.classList.add("d-none");
         });
     </script>
 
-
-
-
-
-
-
 </head>
-<body class="min-vh-100 d-flex flex-column" id="top">
-
-<div class="container-fluid flex-grow-1 p-0">
-    <!-- 상단바 -->
-    <div th:replace="~{common/studentTopbar::studentTopbar}" id="studentTopbar"></div>
+<body>
 
 
-    <!-- 본문 영역 + 사이드바 -->
-    <main  class="flex-grow-1 wrapper">
-        <div class="row" style="min-height: 100%;">
-            <!-- 사이드바 -->
-            <div class="col-2 p-0 sideNavi">
-                <div th:replace="~{internship/common/studentSideNavi2(page='seminarListStudent')}"></div>
+<!-- Topbar -->
+<div th:replace="~{common/studentTopbar::studentTopbar}" ></div>
+
+<!-- <div class="container-fluid d-flex flex-column min-vh-100" style="width: 1440px; margin: 0 auto;"> -->
+<div class="container-fluid d-flex flex-column p-0" style="width: 1440px; margin: 0 auto;">
+
+
+    <img src="/common/img/visual.png"  />
+
+    <!-- Body -->
+    <div class="row">
+        <div class="col border-3 border-end" style="min-width: 16rem; max-width: 16rem ">
+            <!-- 사이드바 위치 -->
+            <div class="sidebar-sticky">
+                <div th:replace="~{internship/common/studentSideNavi(page='seminarListStudent')}"></div>
             </div>
-
-            <!-- 본문 -->
-            <div class="col content">
-            <!-- 여기부터 row잡아서 본문 시작 -->
-                <div class="row">
-                    <div class="col m-4">
-                        <div class="row img-fluid mb-1">
-                            <div class="col  text-center" 
-                                style="background: url('/internship/manage/images/7825.jpg') no-repeat center center / cover; height: 400px;">
-                                
-                                <div style="
-                                    position: relative;
-                                    top: 40%;
-                                    left: 50%;
-                                    transform: translate(-50%, -50%);
-                                    padding: 1.5rem 1rem;
-                                    line-height: 1.5;
-                                    max-width: 100%;
-                                ">
-                                <h2 class="fw-bold my-4" style="color: #0d6efd;">미래를 향한 첫 걸음</h2>
-                                <p class="my-3">실습기관이 주최하는 다양한 세미나에서 직접 경험을 쌓아보세요.</p>
-                                </div>
-
-                            </div>
-                        </div>
-                        <div class="row align-items-end">
-                        <!-- 왼쪽 제목 -->
-                            <div class="col d-flex align-items-center ps-4 mt-5">
-                                <span style="display: inline-block; width: 4px; height: 32px; background-color: #0d6efd; margin-right: 10px;"></span>
-                                <span class="fs-2 fw-bold ">세미나 목록</span>
-                            </div>
-
-                            <!-- 검색창 -->
-                            <div class="col-auto">
-                                <select id="categorySelect" class="form-select" style="width: 150px;">
-
-                                </select>
-                            </div>
-                            <div class="col col-md-5 col-lg-4 pe-4">
-                                <div class="input-group">
-                                    <input type="text" class="form-control" id="searchInput"
-                                        placeholder="세미나 제목을 입력하세요" aria-label="Search">
-                                    <button class="btn btn-outline-secondary"onclick="applyFilter()" type="submit">
-                                    <i class="bi bi-search"></i>
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <div class="d-flex flex-wrap gap-2 mt-5 mb-3 ps-4" id="statusFilter">
-                            <button class="btn btn-outline-dark active" data-status="전체">전체</button>
-                            <button class="btn btn-outline-success" data-status="접수중">접수중</button>
-                            <button class="btn btn-outline-primary" data-status="진행중">진행중</button>
-                            <button class="btn btn-outline-warning" data-status="접수마감">접수마감</button>
-                            <button class="btn btn-outline-secondary" data-status="종료됨">종료됨</button>
-                        </div>
-                        <!-- 세미나 카드 리스트-->
-                        <div class="row row-cols-1 row-cols-md-3 g-4 m-0" id="seminarCardList"></div>
-
-
-                        <!-- 페이징 -->
-                        <nav id="paginationArea"class="mt-5" ></nav>
+        </div>
+        <div class="col m-0">
+            <!-- ✅ 세미나 목록용 배너 (그라데이션 없음 + 가운데 정렬) -->
+            <div class="col mt-4">
+                <div class="col position-relative text-center"
+                    style="
+                        background: url('/internship/manage/images/7825.jpg') no-repeat center center / cover;
+                        height: 400px;
+                        border-radius: 8px;
+                    ">
+                    <div style="
+                        position: absolute;
+                        top: 40%;
+                        left: 50%;
+                        transform: translate(-50%, -50%);
+                        padding: 1.5rem 1rem;
+                        border-radius: 12px;
+                        line-height: 1.5;
+                        max-width: 100%;
+                        z-index: 2;
+                        width: 100%;
+                        text-align: center;
+                    ">
+                        <p style="font-size: 2.7em; font-weight: bold; color: #3495ac;">
+                            미래를 향한 첫 걸음
+                        </p>
+                        <p class="m-0">실습기관이 주최하는 다양한 세미나에서</p>
+                        <p class="m-0">직접 경험을 쌓아보세요.</p>
                     </div>
                 </div>
             </div>
-        </div>
-        <!-- 하단 올라가기 버튼 -->
-        <div class="row">
-            <div class="col">
-                <a href="#top" class="top-button" style="color: inherit; text-decoration: none;">
-                    <i class="bi bi-chevron-up" style="color: #a3a3a3;"></i>
-                </a>
+            <div class="row px-5 mt-5">
+            <!-- 왼쪽 제목 -->
+                <div class="col d-flex align-items-center ps-2">
+                    <span style="display: inline-block; width: 4px; height: 32px; background-color: #0d6efd; margin-right: 10px;"></span>
+                    <span class="fs-2 fw-bold">세미나 목록</span>
+                </div>
+
             </div>
-        </div>
-        <!-- 푸터 -->
-        <div class="row gx-0">
-            <div class="col-12" style="z-index: 1000;">
-                <div id="footer" th:replace="~{common/studentFooter::studentFooter}"></div>
+
+            <!-- 검색창 & 필터 -->
+            <div class="row px-5 mt-3 align-items-end justify-content-end">
+            <!-- 카테고리 셀렉트 -->
+                <div class="col-auto">
+                    <select id="categorySelect" class="form-select" style="width: 150px;">
+                    <!-- 옵션 삽입 -->
+                    </select>
+                </div>
+
+                <!-- 검색창 -->
+                <div class="col-md-5 col-lg-4">
+                    <div class="input-group">
+                    <input type="text" class="form-control" id="searchInput" placeholder="세미나 제목을 입력하세요" aria-label="Search">
+                    <button class="btn btn-outline-secondary" onclick="applyFilter()" type="submit">
+                        <i class="bi bi-search"></i>
+                    </button>
+                    </div>
+                </div>
             </div>
+
+            <!-- 상태 필터 버튼 -->
+            <div class="row px-5 mt-5 mb-2 border-bottom">
+                <div class="col" style="font-size: 15px;">
+                   <span>총 <span id="totalCount"></span>개의 세미나가 있습니다.</span>
+                </div>
+                <div class="col d-flex flex-wrap gap-1 justify-content-end p-0 " style="font-size: 14px;" id="statusFilter">
+                    <button class="tab-btn rounded-0 active" data-status="전체">전체</button>
+                    <button class="tab-btn rounded-0 " data-status="접수대기">접수대기</button>
+                    <button class="tab-btn rounded-0 " data-status="접수중">접수중</button>
+                    <button class="tab-btn rounded-0" data-status="진행중">진행중</button>
+                    <button class="tab-btn rounded-0" data-status="접수마감">접수마감</button>
+                    <button class="tab-btn rounded-0" data-status="종료됨">종료됨</button>
+                </div>
+            </div>
+            <!-- 세미나 카드 리스트-->
+            <div class="row row-cols-1 row-cols-md-3 g-4 m-0" id="seminarCardList"></div>
+
+
+            <!-- 페이징 -->
+            <nav id="paginationArea"class="mt-5" ></nav>
         </div>
+    </div>
+</div>
 
-    </main>
+<!-- 하단 올라가기 버튼 -->
+<div class="row">
+    <div class="col">
+        <a href="#top" class="top-button" style="color: inherit; text-decoration: none;">
+            <i class="bi bi-chevron-up" style="color: #a3a3a3;"></i>
+        </a>
+    </div>
+</div>
 
+<div class="modal fade" id="aiRecommendModal" tabindex="-1" aria-labelledby="aiRecommendModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content shadow">
+      
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold" id="aiRecommendModalLabel">
+          <i class="bi bi-stars me-2 text-primary"></i>세미나 AI 추천
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
 
+      <div class="modal-body">
+        <p class="text-muted mb-3">찾고 싶은 세미나에 대해 설명해주세요. 예: <br>
+          <span class="fst-italic text-secondary">“백엔드 개발 실무 중심 세미나 추천해줘”</span>
+        </p>
 
+        <textarea id="aiPromptInput" class="form-control" rows="4"
+          placeholder="예: 창업에 도움이 되는 IT 기술 세미나 추천해줘"></textarea>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">닫기</button>
+        <button type="button" class="btn btn-primary" onclick="sendAiRecommendation()">
+          <i class="bi bi-magic"></i> 추천 요청
+        </button>
+      </div>
+
+    </div>
+  </div>
 </div>
 
 
+<!-- Footer -->
+<div th:replace="~{common/studentFooter::studentFooter}" style=" background: #e9ecef;"></div>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
-        integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
-        crossorigin="anonymous"></script>
+<script>
+
+    // 하단버튼 푸터 안가리게
+    window.addEventListener('scroll', function () {
+        const button = document.querySelector('.top-button');
+
+        if (!button) return;
+
+        const scrollBottom = window.scrollY + window.innerHeight;
+        const documentHeight = document.documentElement.scrollHeight;
+        const footerHeight = 76.4; // ← 정확히 고정된 푸터 높이(px)
+
+        const distanceToBottom = documentHeight - scrollBottom;
+
+        if (distanceToBottom <= footerHeight) {
+            // 푸터가 보이면 → 버튼을 푸터 위로 올림
+            const extra = footerHeight - distanceToBottom;
+            button.style.bottom = `${20 + extra}px`;
+        } else {
+            // 푸터가 보이지 않으면 → 기본 위치 유지
+            button.style.bottom = '20px';
+        }
+    });
+    
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"></script>
     <script>
         let allSeminars = [];
         let currentPage = 1;
         let currentCategory = "";
         let currentKeyword = "";
         let currentStatus = "";
+        function openAiModal() {
+        const modal = new bootstrap.Modal(document.getElementById('aiRecommendModal'));
+        modal.show();
+        }
+
+        function sendAiRecommendation() {
+        const prompt = document.getElementById('aiPromptInput').value.trim();
+        if (!prompt) {
+            alert("추천을 원하는 내용을 입력해주세요.");
+            return;
+        }
+
+        // 이후 AJAX 등 처리
+        console.log("🔍 AI 추천 요청 프롬프트:", prompt);
+        // 예: fetch("/api/seminar/recommend", { method: "POST", body: JSON.stringify({ prompt }) })
+
+        // 닫기
+        bootstrap.Modal.getInstance(document.getElementById('aiRecommendModal')).hide();
+        }
         function getSeminarStatus(seminar) {
             const now = new Date();
             now.setHours(0,0,0,0);
@@ -331,7 +437,7 @@
             const endDate = new Date(seminar.end_date);
             endDate.setHours(0,0,0,0);
             console.log(endDate);
-
+            if(now > recruitStart) return "접수대기";
             if (now >= recruitStart && now <= recruitEnd) return "접수중";
             if (now > recruitEnd && now < startDate) return "접수마감";
             if (now >= startDate && now <= endDate) return "진행중";
@@ -377,7 +483,7 @@
             currentCategory = document.getElementById("categorySelect").value;
             currentKeyword = document.getElementById("searchInput").value;
 
-            const activeBtn = document.querySelector('#statusFilter .btn.active');
+            const activeBtn = document.querySelector('#statusFilter .tab-btn.active');
             currentStatus = activeBtn ? activeBtn.dataset.status : "";
             loadSeminarList(page);
         }
@@ -413,6 +519,12 @@
         function renderSeminarList(list) {
             const container = document.getElementById("seminarCardList");
             container.innerHTML = "";
+            const counts = list.length;
+            const totalCount = document.getElementById("totalCount");
+            totalCount.innerText = counts;
+            totalCount.style.color = ("#002453");
+            totalCount.style.fontWeight = ("bold");
+            console.log(counts);
             if(list.length === 0){
                 container.innerHTML = `<p class="text-muted text-center w-100">조건에 맞는 세미나가 없습니다.</p>`
                 return;
@@ -435,8 +547,13 @@
                     statusText = "진행중";
                     break;
                 case "접수마감":
-                    statusClass = "bg-warning";
+                    statusClass = "bg-secondary";
                     statusText = "접수마감";
+                    break;
+                case "접수대기": 
+                    statusClass ="bg-warning";
+                    statusText = "접수대기"
+                    break;
                 }
                 console.log("🔍 필터중인 상태:", currentStatus, "| 세미나 상태:", status);
                 const imageSrc = seminar.image?.trim() !== "" ? seminar.image : "/images/default-seminar.png";
@@ -486,26 +603,42 @@
             const ul = document.createElement("ul");
             ul.className = "pagination d-flex justify-content-center";
 
-            const add = (page, label, disabled, active) => {
+            if (total === 0) {
+                total = 1;
+                current = 1;
+            }
+
+            const add = (page, labelHtml, disabled, active) => {
                 const li = document.createElement("li");
                 li.className = `page-item ${disabled ? "disabled" : ""} ${active ? "active" : ""}`;
-                li.innerHTML = `<a class="page-link" href="#">${label}</a>`;
+
+                li.innerHTML = `<a class="page-link no-border" href="#">${labelHtml}</a>`;
+
                 if (!disabled && !active) {
-                li.addEventListener("click", (e) => {
-                    e.preventDefault();
-                    applyFilter(page);
-                });
+                    li.addEventListener("click", (e) => {
+                        e.preventDefault();
+                        applyFilter(page);
+                    });
                 }
+
                 ul.appendChild(li);
             };
 
-            add(current - 1, "«", current === 1, false);
+            // 왼쪽 아이콘 (이전)
+            add(current - 1, `<i class="bi bi-chevron-left"></i>`, current === 1, false);
+
+            // 숫자 페이지
             for (let i = 1; i <= total; i++) {
-                add(i, i, false, i === current);
+                add(i, `${i}`, false, i === current);
             }
-            add(current + 1, "»", current === total, false);
+
+            // 오른쪽 아이콘 (다음)
+            add(current + 1, `<i class="bi bi-chevron-right"></i>`, current === total, false);
+
             container.appendChild(ul);
-            }
+        }
+
+
 
         // 카테고리 드롭다운 렌더
         function renderCategoryOptions(categoryList) {
@@ -548,8 +681,43 @@
             }, 10);
         });
     </script>
+<!-- 스피너 -->
+<div id="page-loading-spinner" class="d-none"
+     style="
+        position: fixed;
+        top: 0; left: 0;
+        width: 100vw;
+        height: 100vh;
+        background-color: rgba(0, 0, 0, 0.4);
+        z-index: 2000;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+     ">
+    <div style="
+        background: white;
+        padding: 2rem 2.5rem;
+        border-radius: 1.25rem;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+        min-width: 220px;
+        text-align: center;
+     ">
+        <!-- ✨ fancy spinner -->
+        <div style="
+            margin: 0 auto 1rem;
+            width: 48px;
+            height: 48px;
+            border: 6px solid #e0e0e0;
+            border-top: 6px solid #0d6efd;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        "></div>
+
+        <div style="font-weight: 500; font-size: 1rem; color: #333;">
+            로딩 중입니다...
+        </div>
+    </div>
+</div>
 </body>
 </html>
-
-
 

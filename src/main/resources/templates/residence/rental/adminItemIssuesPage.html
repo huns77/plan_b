@@ -1,13 +1,14 @@
 <!DOCTYPE html>
-<html lang="kr" xmlns:th="http://www.thymeleaf.org">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
 
 <head>
     <meta charset="UTF-8">
 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
-        integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/residence/manage/css/common.css">
 
+    <script src="/residence/manage/js/common.js"></script>
     <title>adminRentalMainPage</title>
     <style>
         th {
@@ -71,6 +72,10 @@
                     const itemListBox = document.getElementById("repairItemListBox");
                     itemListBox.innerHTML = "";
 
+                    // 버튼 가져오기
+                    const prevBtn = document.getElementById("prevBtn");
+                    const nextBtn = document.getElementById("nextBtn");
+
                     if (json.length === 0) {
                         itemListBox.innerHTML = `
                             <tr>
@@ -78,6 +83,15 @@
                             </tr>
                         `;
                         return;
+                    }
+
+                    // 목록 6개 이상이면 버튼 보이기
+                    if (json.length > 6) {
+                        prevBtn.style.display = "inline-block";
+                        nextBtn.style.display = "inline-block";
+                    } else {
+                        prevBtn.style.display = "none";
+                        nextBtn.style.display = "none";
                     }
 
                     json.forEach((item, index) => {
@@ -149,19 +163,19 @@
 
                         const btn = clone.querySelector(".delete-btn");
                         btn.addEventListener("click", () => {
-                            if (!confirm("정말 삭제하시겠습니까?")) return;
+                            if (!confirm("물품을 대여 가능 상태로 바꾸시겠습니까?")) return;
 
-                            fetch(`/api/residence/rental/deleteItem?itemId=${item.itemId}`, {
+                            fetch(`/api/residence/rental/findItem?itemId=${item.itemId}`, {
                                 method: "DELETE"
                             })
                                 .then(response => response.json())
                                 .then(json => {
                                     if (json.result === "success") {
-                                        alert("삭제가 완료되었습니다.");
+                                        alert("물품 회수 처리가 완료되었습니다.");
                                         renderRepairItemTable();
                                         renderLostItemTable();
                                     } else {
-                                        alert("삭제 중 오류가 발생했습니다.");
+                                        alert("물품 회수 처리 중 오류가 발생했습니다.");
                                         renderRepairItemTable();
                                         renderLostItemTable();
                                     }
@@ -253,14 +267,8 @@
 
     <!-- 전체 레이아웃 -->
     <div class="container-fluid d-flex flex-column min-vh-100 p-0" style="width: 1440px;">
-        <!-- Navbar -->
-        <nav class="navbar navbar-dark bg-dark">
-            <div class="container-fluid">
-                <button class="btn btn-light bi bi-list" type="button" data-bs-toggle="collapse"
-                    data-bs-target="#sidebarMenu"></button>
-                <a class="navbar-brand" href="#">관리자 대시보드 / 물품 대여 서비스</a>
-            </div>
-        </nav>
+        <!-- 헤더 -->
+        <div th:replace="~{residence/manage/common/header::residenceAdminHeader}"></div>
 
         <!-- 사이드바 + 본문 레이아웃을 row로 묶기 -->
         <div class="row flex-grow-1 m-0">
@@ -293,8 +301,17 @@
                     </div>
                 </div>
             </div>
-            <div class="col p-4 ms-auto" style="max-width: calc(100% - 250px);">
+            <div class="col custom-container">
                 <div class="table-responsive rounded shadow-sm bg-white p-3">
+                    <!-- 제목 + 버튼 행 -->
+                    <div class="row align-items-center justify-content-between mt-2 mb-3" style="max-width: 1440px; margin: 0 auto;">
+                        <div class="col-auto fw-bold fs-2">수리 물품 관리</div>
+                        <div class="col-auto">
+                            <!-- 목록에 6개 넘으면 보이게 처리할 버튼 -->
+                            <button id="prevBtn" class="btn btn-outline-secondary btn-sm me-2" style="display: none;"><i class="bi bi-chevron-left"></i></button>
+                            <button id="nextBtn" class="btn btn-outline-secondary btn-sm" style="display: none;"><i class="bi bi-chevron-right"></i></button>
+                        </div>
+                    </div>
                     <table class="table table-bordered table-hover table-striped align-middle text-center mb-0"
                         style="table-layout: fixed; width: 100%;">
                         <colgroup>
@@ -311,9 +328,6 @@
                             <col style="width:99.88px">
                         </colgroup>
                         <thead class="table-light">
-                            <tr>
-                                <th colspan="11" class="text-center fs-5">🔧 수리 물품</th>
-                            </tr>
                             <tr class="align-middle">
                                 <th rowspan="2" scope="col">No</th>
                                 <th colspan="2" scope="col">파손 정보</th>
@@ -365,7 +379,7 @@
                                 <!-- 관리 버튼 -->
                                 <td>
                                     <button class="btn my-btn approve-btn text-truncate"
-                                        style="background-color: #00a500; color: white; border-radius: 0;">
+                                        style="background-color: #3ca57b; color: white; border-radius: 0;">
                                         수리 완료
                                     </button>
                                 </td>
@@ -389,9 +403,7 @@
                             <col style="width:99.88px">
                         </colgroup>
                         <thead class="table-light">
-                            <tr>
-                                <th colspan="10" class="text-center fs-5">🔍 분실 물품</th>
-                            </tr>
+                            분실 물품
                             <tr class="align-middle">
                                 <th scope="col">No</th>
                                 <th scope="col">분실 날짜</th>
@@ -421,8 +433,8 @@
                                 <td><span class="phone text-truncate w-100"></span></td>
                                 <td>
                                     <button class="btn my-btn delete-btn text-truncate"
-                                        style="background-color: rgb(226, 0, 0); color: white; border-radius: 0;">
-                                        삭제
+                                        style="background-color: rgb(75, 75, 75); color: white; border-radius: 0;">
+                                        회수
                                     </button>
                                 </td>
                             </tr>
