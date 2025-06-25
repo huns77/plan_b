@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="kr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
+    <link rel="stylesheet" th:href="@{/lifeedu/edu/css/adminCss.css}" />
+
+    <title>lifeEduAdminPage</title>
+
+</head>
+<body>
+
+    <div class="container-fluid d-flex flex-column min-vh-100" style="width: 1440px; margin: 0 auto;">
+
+        <div class="admin-topbar" th:replace="~{lifeedu/edu/admin/adminTopbar::adminTopbar}"></div>
+
+        <div class="row gx-0 flex-grow-1" style="min-height: 0; flex-grow: 1; display: flex; overflow: hidden;">
+            <!-- Leftbar (sidebar) -->
+            <div class="col-md-2 col-lg-2" style="height: 100%;">
+                <div th:replace="~{lifeedu/edu/admin/adminLeftbar::adminLeftbar}"></div>
+            </div>
+
+            <div class="col-md-10 col-lg-10">
+                <!-- main content -->
+                 
+                <h1>게시판</h1>
+                <!-- 검색 -->
+                <form th:action="@{/lifeedu/admin/NoticeMainPage}" method="get" class="row my-3">
+                    <div class="col-2">
+                        <select name="searchOption" class="form-select">
+                            <option th:selected="${#strings.equals(param.searchOption, 'title')}" value="title">제목</option>
+                            <option th:selected="${#strings.equals(param.searchOption, 'content')}" value="content">내용</option>
+                            <option th:selected="${#strings.equals(param.searchOption, 'name')}" value="name">이름</option>
+                        </select>
+                    </div>
+                    <div class="col-6">
+                        <input th:value="${param.searchWord}" name="searchWord" class="form-control" type="text">
+                    </div>
+                    <div class="col-2 d-grid">
+                        <button class="btn btn-primary">검색</button>
+                    </div>
+                    <div class="col-2 d-grid" th:if="${session.adminLoginInfo}">
+                        <a href="/lifeEdu/admin/writeNoticePage" class="btn btn-outline-secondary">글쓰기</a>
+                    </div>
+                </form>
+
+                <!-- 테이블 -->
+
+                <div class="col">
+                    <table class="table table-striped table-hover">
+                        <thead>
+                            <tr>
+                                <th scope="col">글번호</th>
+                                <th scope="col">중요</th>
+                                <th scope="col">제목</th>
+                                <th scope="col">작성자</th>
+                                <th scope="col">조회수</th>
+                                <th scope="col">작성일</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="xxx : ${dataList}">
+                                <td th:text="${xxx.leNoticeDto.id}"></td>
+                                <td>
+                                    <span th:if="${xxx.leNoticeDto.isFixed}">📌</span>
+                                </td>
+                                <td>
+                                    <!-- a 태그안에 쓰는 주소는 파일명아니고 url -->
+                                    <a th:href="|/lifeEdu/admin/ReadNoticePage?id=${xxx.leNoticeDto.id}|" th:text="${xxx.leNoticeDto.title}"></a>
+                                </td>
+                                <td th:text="${xxx.administrationDto.name}"></td>
+                                <td th:text="${xxx.leNoticeDto.readCount}"></td>
+                                <td th:text="${#temporals.format(xxx.leNoticeDto.createdAt, 'yy.MM.dd')}"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                
+            </div>
+            
+        </div>
+    </div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
+        crossorigin="anonymous"></script>
+</body>
+</html>

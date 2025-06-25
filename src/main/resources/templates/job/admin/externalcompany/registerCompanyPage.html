@@ -95,10 +95,10 @@
                 .then(json => {
                     console.log(json);
                     industryMiddleSectorSelect.innerText = "";
-                    const middleSectorOption = document.createElement("option");
-                    middleSectorOption.value = "";
-                    middleSectorOption.text = "2차 산업군을 선택해주세요";
-                    industryMiddleSectorSelect.appendChild(middleSectorOption);
+                    // const middleSectorOption = document.createElement("option");
+                    // middleSectorOption.value = "";
+                    // middleSectorOption.text = "2차 산업군을 선택해주세요";
+                    // industryMiddleSectorSelect.appendChild(middleSectorOption);
 
                     // 응답값 반복하여 옵션 생성
                     json.forEach(item => {
@@ -110,6 +110,15 @@
 
                 });
 
+        }
+
+        function updateFileLabel(input) {
+            const fileNameDisplay = document.getElementById("fileNameDisplay");
+            if (input.files.length > 0) {
+                fileNameDisplay.value = input.files[0].name;
+            } else {
+                fileNameDisplay.value = "선택된 파일 없음";
+            }
         }
 
         function sample6_execDaumPostcode() {
@@ -157,6 +166,133 @@
             middleSelect.style.pointerEvents = "none";
             middleSelect.setAttribute("tabindex", "-1");
 
+            const form = document.querySelector("form");
+            const warningModal = new bootstrap.Modal(document.getElementById("checkWarningModal"));
+            const warningText = document.querySelector(".modalCheckWarningText");
+
+            const showWarning = (message) => {
+                warningText.textContent = message;
+                warningModal.show();
+            };
+
+            form.onsubmit = function (e) {
+                // 폼 전송 방지 (유효성 검사 후에 수동으로 전송)
+                e.preventDefault();
+
+                const accountName = document.querySelector("input[name='accountName']").value.trim();
+                const password = document.querySelector("input[name='password']").value.trim();
+                const name = document.querySelector("input[name='name']").value.trim();
+                const registrationNumber = document.querySelector("input[name='registrationNumber']").value.trim();
+                const industryMiddleSectorId = document.querySelector("select[name='industryMiddleSectorId']").value.trim();
+                const basicAddress = document.querySelector("input[name='basicAddress']").value.trim();
+                const detailAddress = document.querySelector("input[name='detailAddress']").value.trim();
+                const foundedYear = document.querySelector("input[name='foundedYear']").value.trim();
+                const companyTypeId = document.querySelector("select[name='companyTypeId']").value.trim();
+                const content = document.querySelector("textarea[name='content']").value.trim();
+                const personCount = document.querySelector("input[name='personCount']").value.trim();
+                const hompageLink = document.querySelector("input[name='hompageLink']").value.trim();
+                const majorBusiness = document.querySelector("textarea[name='majorBusiness']").value.trim();
+                const managerName = document.querySelector("input[name='managerName']").value.trim();
+                const managerPhone = document.querySelector("input[name='managerPhone']").value.trim();
+                const managerEmail = document.querySelector("input[name='managerEmail']").value.trim();
+                const fileInput = document.getElementById("recruitmentFileInput");
+                const file = fileInput && fileInput.files.length > 0 ? fileInput.files[0] : null;
+
+                if (!accountName) {
+                    showWarning("기업 아이디를 입력해 주세요.");
+                    return;
+                }
+
+                if (!password) {
+                    showWarning("비밀번호를 입력해 주세요.");
+                    return;
+                }
+
+                if (!name) {
+                    showWarning("기업명을 입력해 주세요.");
+                    return;
+                }
+
+                if (!registrationNumber) {
+                    showWarning("사업자등록번호를 입력해 주세요.");
+                    return;
+                }
+
+                if (!industryMiddleSectorId) {
+                    showWarning("2차 산업군을 선택해 주세요.");
+                    return;
+                }
+
+                if (!basicAddress) {
+                    showWarning("기본 주소를 입력해 주세요.");
+                    return;
+                }
+
+                if (!detailAddress) {
+                    showWarning("상세 주소를 입력해 주세요.");
+                    return;
+                }
+
+                if (!foundedYear) {
+                    showWarning("설립연도를 입력해 주세요.");
+                    return;
+                }
+
+                if (!companyTypeId) {
+                    showWarning("기업 형태를 선택해 주세요.");
+                    return;
+                }
+
+                if (!content) {
+                    showWarning("기업소개를 입력해 주세요.");
+                    return;
+                }
+
+                if (!personCount) {
+                    showWarning("종업원 수를 입력해 주세요.");
+                    return;
+                } else if (isNaN(personCount) || parseInt(personCount) < 1) {
+                    showWarning("종업원 수는 1 이상의 숫자여야 합니다.");
+                    return;
+                }
+
+                if (!hompageLink) {
+                    showWarning("홈페이지 링크를 입력해 주세요.");
+                    return;
+                }
+
+                if (!majorBusiness) {
+                    showWarning("주요사업 키워드를 입력해 주세요.");
+                    return;
+                }
+
+                if (!managerName) {
+                    showWarning("담당자명을 입력해 주세요.");
+                    return;
+                }
+
+                if (!managerPhone) {
+                    showWarning("담당자 연락처를 입력해 주세요.");
+                    return;
+                }
+
+                if (!managerEmail) {
+                    showWarning("담당자 이메일을 입력해 주세요.");
+                    return;
+                }
+
+                if (!file) {
+                    showWarning("기업 로고를 업로드해 주세요.");
+                    return;
+                } else if (file.size > 20 * 1024 * 1024) {
+                    showWarning("기업 로고는 20MB 이내로 업로드해 주세요.");
+                    return;
+                }
+
+                // 모든 유효성 검사를 통과한 경우 폼 전송
+                form.submit();
+            };
+
 
         });
 
@@ -172,13 +308,13 @@
 
         <div class="row mx-auto" style="width: 1440px;">
             <div th:replace="~{job/admin/common/jobAdminSideBar::jobAdminSideBar}"></div>
-            <div class="col">
-                <div class="row mb-4 d-flex align-items-center">
+            <div class="col ps-4 mt-3">
+                <div class="row mb-3 d-flex align-items-center ">
                     <div class="col">
                         <span class="fw-bold font-2">기업 정보 등록</span>
                     </div>
                     <div class="col-auto text-end">
-                        <button class="btn rounded-0 back-page-btn backPageBtn" onclick="goBack()">목록</button>
+                        <button class="btn rounded-0 back-page-btn backPageBtn" onclick="goBack()">이전</button>
                     </div>
                 </div>
 
@@ -188,162 +324,463 @@
 
                         <form action="/job/admin/externalcompany/registerCompanyProcess" method="POST" enctype="multipart/form-data">
 
-                            <div class="row mb-3">
-                                <div class="col-2">
-                                    <span class="fw-bold">기업명</span>
-                                </div>
-                                <div class="col">
-                                    <input type="text" class="form-control rounded-0" name="name" placeholder="기업명을 입력해주세요" />
+
+                            <div class="row">
+                                <div class="col px-4 py-2 pe-5">
+
+                                    <div class="row mb-2">
+                                        <div class="col border bg-light p-3">
+                                            <div class="row">
+                                                <div class="col-auto ps-2 pe-1 d-flex justify-content-start">
+                                                    <span class="font-0-9 table-font-color">📌</span>
+                                                </div>
+                                                <div class="col ps-1">
+                                                    <span class="font-0-9 fw-bold table-font-color d-block mb-1">
+                                                        기업 정보 등록 안내
+                                                    </span>
+                                                    <span class="font-0-9 table-font-color d-block mb-1">
+                                                        본 페이지는 학교 취업창업센터에서 기업 정보를 등록하는 공간입니다. 등록된 기업 정보는 구직 시스템에서 학생들에게 채용 정보 및 기업 소개를 제공하는 데 활용되며, 구직자의 검색 필터와 공고 상세보기에 중요한 자료로 사용됩니다.
+                                                        정확한 정보 입력을 위해 아래 사항을 반드시 확인해 주시기 바랍니다.
+                                                    </span>
+                                                    <div class="row">
+                                                        <div class="col-auto pe-0">
+                                                            <span class="fw-bold font-0-9 table-font-color d-block mb-1">·</span>
+                                                        </div>
+                                                        <div class="col ps-2">
+                                                            <span class="font-0-9 table-font-color d-block mb-1"><strong>모든 항목은 필수 입력 사항입니다. </strong>학생들의 구직항목을 위해 꼭 필요한 항목들이므로 한 항목이라도 누락될 경우 정상적인 등록이 불가합니다.</span>
+                                                        </div>
+                                                    </div>
+                                                    <div class="row">
+                                                        <div class="col-auto pe-0">
+                                                            <span class="fw-bold font-0-9 table-font-color d-block mb-1">·</span>
+                                                        </div>
+                                                        <div class="col ps-2">
+                                                            <span class="font-0-9 table-font-color d-block mb-1"><strong>아이디 / 비밀번호</strong> : 등록 시 학사 시스템 내부에서 기업 측이 사용하게 될 로그인 계정(아이디 및 초기 비밀번호)이 자동으로 생성됩니다. 해당 정보는 기업에 별도 전달 부탁드립니다.</span>
+                                                            <span class="font-0-9 table-font-color d-block mb-1  ">아이디 생성규칙은 이와 같습니다. "E + 올해 년도 + 01 + 001" → 작성예시) <span class="text-dangerfw-bold">E202501003</span></span>
+                                                        </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+
+                                            </div>
+                                        </div>
+                                    </div>
+
                                 </div>
                             </div>
 
-                            <div class="row mb-3">
-                                <div class="col-2">
-                                    <span class="fw-bold">사업자등록번호</span>
-                                </div>
-                                <div class="col">
-                                    <input type="text" class="form-control rounded-0" name="registrationNumber" placeholder="사업자등록번호를 입력해주세요. 작성예시) 000-00-00000" />
+
+                            <div class="row">
+                                <div class="col px-3">
+                                    <div class="row pt-2 mb-1 border-bottom pb-3">
+                                        <div class="col-2 pb-2">
+                                            <div class="row">
+                                                <div class="col-auto pe-0 d-flex align-items-center">
+                                                    <span class="red-font fw-bold me-2">*</span>
+                                                </div>
+                                                <div class="col px-0 d-flex align-items-center">
+                                                    <span class="fw-bold table-font-color">기업 아이디</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col">
+                                            <input type="text" class="form-control rounded-0" name="accountName" placeholder="기업 담당자가 사용할 아이디를 입력해주세요" th:value="${newAccountName}" readonly>
+                                        </div>
+                                        <div class="col-2">
+                                            <div class="row">
+                                                <div class="col-auto pe-0 d-flex align-items-center">
+                                                    <span class="red-font fw-bold me-2">*</span>
+                                                </div>
+                                                <div class="col px-0 d-flex align-items-center">
+                                                    <span class="fw-bold table-font-color">기업 비밀번호</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col">
+                                            <input type="password" class="form-control rounded-0" name="password" placeholder="기업 담당자가 비밀번호를 입력해주세요">
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
 
-                            <div class="row mb-3">
-                                <div class="col-2">
-                                    <span class="fw-bold">1차 산업군</span>
-                                </div>
-                                <div class="col">
-                                    <select class="form-select rounded-0 industrySectorId" onchange="renderIndustryMiddleSectorOptions()">
-                                        <option value="" selected>1차 산업군을 선택해주세요</option>
-                                        <th:block th:each="industrySector : ${industrySectorDtoList}">
-                                            <option th:value="${industrySector.id}" th:text="${industrySector.sectorName}"></option>
-                                        </th:block>
-                                    </select>
-                                </div>
-                            </div>
 
-                            <div class="row mb-3">
-                                <div class="col-2">
-                                    <span class="fw-bold">2차 산업군</span>
-                                </div>
+                            <div class="row">
                                 <div class="col">
-                                    <select class="form-select rounded-0 industryMiddleSectorSelect rounded-0" name="industryMiddleSectorId" aria-readonly="">
-                                        <option value="">1차 산업군을 먼저 선택해주세요</option>
-                                    </select>
+                                    <div class="row">
+                                        <div class="col px-3">
+                                            <div class="row">
+                                                <div class="col">
+                                                    <div class="row pt-3 mb-1">
+                                                        <div class="col-2">
+                                                            <div class="row">
+                                                                <div class="col-auto pe-0 d-flex align-items-center">
+                                                                    <span class="red-font fw-bold me-2">*</span>
+                                                                </div>
+                                                                <div class="col px-0 d-flex align-items-center">
+                                                                    <span class="fw-bold table-font-color">기업명</span>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col">
+                                                            <input type="text" class="form-control rounded-0" name="name" placeholder="기업명을 100자 이내로 입력해주세요">
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
 
                             <div class="row">
-                                <div class="col-2">
-                                    <span class="fw-bold">본사 주소</span>
-                                </div>
-                                <div class="col-auto pe-0">
-                                    <input class="btn border rounded-0 border-end-0 addressSearchBtn" type="button" onclick="sample6_execDaumPostcode()" value="주소 검색" style="background-color: #f8f9fa;" >
-                                </div>
-                                <div class="col ps-0">
-                                    <input class="form-control rounded-0" type="text" id="sample6_address" name="basicAddress" placeholder="주소 검색을 통해 주소를 입력해주세요">
+                                <div class="col">
+
+                                    <div class="row">
+                                        <div class="col px-3">
+                                            <div class="row">
+                                                <div class="col">
+                                                    <div class="row pt-1 mb-2">
+                                                        <div class="col-2">
+                                                            <div class="row">
+                                                                <div class="col-auto pe-0 d-flex align-items-center">
+                                                                    <span class="red-font fw-bold me-2">*</span>
+                                                                </div>
+                                                                <div class="col px-0 d-flex align-items-center">
+                                                                    <span class="fw-bold table-font-color">사업자등록번호</span>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col">
+                                                            <input type="text" class="form-control rounded-0" name="registrationNumber" placeholder="사업자등록번호를 입력해주세요. 작성예시) 000-00-00000">
+                                                        </div>
+                                                    </div>
+
+                                                </div>
+                                            </div>
+
+                                        </div>
+                                    </div>
+
                                 </div>
                             </div>
 
-                            <div class="row mb-3">
-                                <div class="col-2"></div>
-                                <div class="col">
-                                    <input class="form-control rounded-0 border-top-0" type="text" name="detailAddress" id="sample6_detailAddress" placeholder="상세 주소를 입력해주세요">
+
+                            <div class="row">
+                                <div class="col px-3">
+                                    <div class="row">
+                                        <div class="col">
+                                            <div class="row mb-2">
+                                                <div class="col-2">
+                                                    <div class="row">
+                                                        <div class="col-auto pe-0 d-flex align-items-center">
+                                                            <span class="red-font fw-bold me-2">*</span>
+                                                        </div>
+                                                        <div class="col px-0 d-flex align-items-center">
+                                                            <span class="fw-bold table-font-color">1차 산업군</span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col">
+                                                    <div class="row">
+                                                        <div class="col pe-0">
+                                                            <select class="form-select border-end-0 rounded-0 industrySectorId" onchange="renderIndustryMiddleSectorOptions()">
+                                                                <option value="">1차 산업군을 선택해주세요</option>
+                                                                <th:block th:each="industrySector : ${industrySectorDtoList}">
+                                                                    <option th:value="${industrySector.id}" th:text="${industrySector.sectorName}"></option>
+                                                                </th:block>
+                                                            </select>
+                                                        </div>
+                                                        <div class="col ps-0 ">
+                                                            <select class="form-select rounded-0 industryMiddleSectorSelect" name="industryMiddleSectorId">
+                                                                <option value="">1차 산업군을 먼저 선택해주세요</option>
+                                                            </select>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
 
-                            <div class="row mb-3">
-                                <div class="col-2">
-                                    <span class="fw-bold">설립연도</span>
-                                </div>
-                                <div class="col">
-                                    <input type="number" class="form-control rounded-0" name="foundedYear" placeholder="설립연도를 입력해주세요" />
-                                </div>
-                            </div>
-
-                            <div class="row mb-3">
-                                <div class="col-2">
-                                    <span class="fw-bold">기업 소개</span>
-                                </div>
-                                <div class="col">
-                                    <textarea class="form-control rounded-0" name="content" placeholder="기업소개를 입력해주세요"></textarea>
-                                </div>
-                            </div>
-
-                            <div class="row mb-3">
-                                <div class="col-2">
-                                    <span class="fw-bold">기업 로고</span>
-                                </div>
-                                <div class="col">
-                                    <input type="file" class="form-control rounded-0" name="uploadFiles" placeholder="기업 로고 이미지를 업로드해주세요."  accept="image/*"/>
-                                </div>
-                            </div>
-
-                            <div class="row mb-3">
-                                <div class="col-2">
-                                    <span class="fw-bold">기업 형태</span>
-                                </div>
-                                <div class="col">
-                                    <select class="form-select rounded-0" name="companyTypeId">
-                                        <!-- <option class="" th:each="companyType : ${CompanyTypeList}" th:text="${companyType.typeName}" th:value="${companyType.id}"></option> -->
-                                        <th:block th:each="companyType : ${CompanyTypeList}">
-                                            <option th:value="${companyType.id}" th:text="${companyType.typeName}"></option>
-                                        </th:block>
-                                    </select>
+                            <div class="row">
+                                <div class="col px-3">
+                                    <div class="row">
+                                        <div class="col">
+                                            <div class="row mb-2">
+                                                <div class="col-2">
+                                                    <div class="row">
+                                                        <div class="col-auto pe-0 d-flex align-items-center">
+                                                            <span class="red-font fw-bold me-2">*</span>
+                                                        </div>
+                                                        <div class="col px-0">
+                                                            <span class="fw-bold table-font-color">본사 주소</span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col d-grid">
+                                                    <div class="row">
+                                                        <div class="col-auto pe-0">
+                                                            <input class="btn border rounded-0 border-end-0 addressSearchBtn" type="button" onclick="sample6_execDaumPostcode()" value="주소 검색" style="background-color: #f8f9fa;" >
+                                                        </div>
+                                                        <div class="col ps-0">
+                                                            <input class="form-control rounded-0" type="text" id="sample6_address" name="basicAddress" placeholder="주소 검색을 통해 주소를 입력해주세요">
+                                                        </div>
+                                                    </div>
+                                                    <div class="row">
+                                                        <div class="col">
+                                                            <input class="form-control rounded-0 border-top-0" type="text" name="detailAddress" id="sample6_detailAddress" placeholder="상세 주소를 입력해주세요">
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
 
-                            <div class="row mb-3">
-                                <div class="col-2">
-                                    <span class="fw-bold">홈페이지 링크</span>
-                                </div>
+
+                            <div class="row">
                                 <div class="col">
-                                    <input type="text" class="form-control rounded-0" name="hompageLink" placeholder="홈페이지 URL을 입력해주세요" />
+
+                                    <div class="row">
+                                        <div class="col px-3">
+
+                                            <div class="row">
+                                                <div class="col">
+
+                                                    <div class="row  mb-2">
+                                                        <div class="col-2">
+                                                            <div class="row">
+                                                                <div class="col-auto pe-0 d-flex align-items-center">
+                                                                    <span class="red-font fw-bold me-2">*</span>
+                                                                </div>
+                                                                <div class="col px-0 d-flex align-items-center">
+                                                                    <span class="fw-bold table-font-color">설립연도</span>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col">
+                                                            <input type="number" class="form-control rounded-0" name="foundedYear" placeholder="설립연도를 입력해주세요. 작성예시) 2025">
+                                                        </div>
+
+                                                        <div class="col-2">
+                                                            <div class="row">
+                                                                <div class="col-auto pe-0 d-flex align-items-center">
+                                                                    <span class="red-font fw-bold me-2">*</span>
+                                                                </div>
+                                                                <div class="col px-0 d-flex align-items-center">
+                                                                    <span class="fw-bold table-font-color">기업 형태</span>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col">
+                                                            <select class="form-select rounded-0" name="companyTypeId">
+                                                                <th:block th:each="companyType : ${CompanyTypeList}">
+                                                                    <option th:value="${companyType.id}" th:text="${companyType.typeName}"></option>
+                                                                </th:block>
+                                                            </select>
+                                                        </div>
+
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
 
-                            <div class="row mb-3">
-                                <div class="col-2">
-                                    <span class="fw-bold">담당자명</span>
-                                </div>
-                                <div class="col">
-                                    <input type="text" class="form-control rounded-0" name="managerName" placeholder="담당자명을 입력해주세요" />
-                                </div>
-                            </div>
-
-                            <div class="row mb-3">
-                                <div class="col-2">
-                                    <span class="fw-bold">담당자 연락처</span>
-                                </div>
-                                <div class="col">
-                                    <input type="text" class="form-control rounded-0" name="managerPhone" placeholder="담당자 연락처를 입력해주세요" />
-                                </div>
-                            </div>
-
-                            <div class="row mb-3">
-                                <div class="col-2">
-                                    <span class="fw-bold">담당자 이메일</span>
-                                </div>
-                                <div class="col">
-                                    <input type="text" class="form-control rounded-0" name="managerEmail" placeholder="담당자 이메일을 입력해주세요" />
-                                </div>
-                            </div>
-
-                            <div class="row mb-3">
-                                <div class="col-2">
-                                    <span class="fw-bold">아이디</span>
-                                </div>
-                                <div class="col">
-                                    <input type="text" class="form-control rounded-0" name="accountName" placeholder="기업 담당자가 사용할 아이디를 입력해주세요" />
+                            <div class="row">
+                                <div class="col px-3">
+                                    <div class="row">
+                                        <div class="col">
+                                            <div class="row mb-2">
+                                                <div class="col-2">
+                                                    <div class="row">
+                                                        <div class="col-auto pe-0 d-flex align-items-center">
+                                                            <span class="red-font fw-bold me-2 ">*</span>
+                                                        </div>
+                                                        <div class="col px-0">
+                                                            <span class="fw-bold table-font-color">기업소개</span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col d-grid">
+                                                    <textarea name="content" class="form-control rounded-0"
+                                                            maxlength="300" rows="3"
+                                                            placeholder="300자 이내로 기업소개를 입력해주세요"></textarea>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
 
-                            <div class="row mb-3">
-                                <div class="col-2">
-                                    <span class="fw-bold">비밀번호</span>
-                                </div>
-                                <div class="col">
-                                    <input type="password" class="form-control rounded-0" name="password" placeholder="기업 담당자가 비밀번호를 입력해주세요" />
+
+
+                            <div class="row">
+                                <div class="col px-3">
+                                    <div class="row mb-2">
+                                        <div class="col-2">
+                                            <div class="row">
+                                                <div class="col-auto pe-0 d-flex align-items-center">
+                                                    <span class="red-font fw-bold me-2">*</span>
+                                                </div>
+                                                <div class="col px-0 d-flex align-items-center">
+                                                    <span class="fw-bold table-font-color">종업원 수</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col">
+                                            <input type="number" class="form-control rounded-0" name="personCount" placeholder="기업의 현재 종업원 수를 입력해주세요">
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
+
+
+
+                            <div class="row">
+                                <div class="col px-3">
+                                    <div class="row  mb-2">
+                                        <div class="col-2">
+                                            <div class="row">
+                                                <div class="col-auto pe-0 d-flex align-items-center">
+                                                    <span class="red-font fw-bold me-2">*</span>
+                                                </div>
+                                                <div class="col px-0 d-flex align-items-center">
+                                                    <span class="fw-bold table-font-color">홈페이지 링크</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col">
+                                            <input type="text" class="form-control rounded-0" name="hompageLink" placeholder="기업 홈페이지 URL을 입력해주세요">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col px-3">
+                                    <div class="row">
+                                        <div class="col">
+                                            <div class="row mb-2">
+                                                <div class="col-2">
+                                                    <div class="row">
+                                                        <div class="col-auto pe-0 d-flex align-items-center">
+                                                            <span class="red-font fw-bold me-2 ">*</span>
+                                                        </div>
+                                                        <div class="col px-0">
+                                                            <span class="fw-bold table-font-color">주요사업 키워드</span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col d-grid">
+                                                    <textarea name="majorBusiness" class="form-control rounded-0"
+                                                            maxlength="300" rows="3"
+                                                            placeholder="300자 이내로 기업의 주요사업 핵심 키워드들을 자유롭게 입력해주세요. 공고에 노출되는 정보입니다. 예) 의료기기, 의약품, 화장품, 건강기능식품   "></textarea>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+
+                            <div class="row">
+                                <div class="col px-3">
+                                    <div class="row">
+                                        <div class="col border-bottom">
+                                            <div class="row pb-3">
+                                                <div class="col-2">
+                                                    <div class="row">
+                                                        <div class="col-auto pe-0 d-flex align-items-center">
+                                                            <span class="red-font fw-bold me-2">*</span>
+                                                        </div>
+                                                        <div class="col px-0">
+                                                            <span class="fw-bold table-font-color">기업로고</span>
+                                                            <i class="bi bi-question-circle font-color-8f8f8f font-0-8"
+                                                            data-bs-toggle="tooltip" data-bs-placement="bottom" title="공고에 올라갈 사진을 선택합니다. 세로로 긴 세부 공고 이미지를 올리시면 좋습니다."></i>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col d-grid">
+                                                    <input type="file" id="recruitmentFileInput" name="uploadFiles" style="display: none;" onchange="updateFileLabel(this)" placeholder="1장의 사진만 가능합니다" accept="image/*">
+                                                    <div class="input-group">
+                                                        <label for="recruitmentFileInput" class="btn rounded-0 border" style="background-color: #f8f9fa">사진 선택</label>
+                                                        <input type="text" class="form-control rounded-0 fileFakeInput" id="fileNameDisplay" placeholder="첨부 사진은 1장만 가능하며 파일 크기는 20MB 이내로 업로드해주세요." readonly>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col px-3">
+                                    <div class="row pt-3 mb-2">
+                                        <div class="col-2">
+                                            <div class="row">
+                                                <div class="col-auto pe-0 d-flex align-items-center">
+                                                    <span class="red-font fw-bold me-2">*</span>
+                                                </div>
+                                                <div class="col px-0 d-flex align-items-center">
+                                                    <span class="fw-bold table-font-color">기업 담당자명</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col">
+                                            <input type="text" class="form-control rounded-0" name="managerName" placeholder="담당자명을 입력해주세요">
+                                        </div>
+
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col px-3">
+                                    <div class="row mb-2">
+                                        <div class="col-2">
+                                            <div class="row">
+                                                <div class="col-auto pe-0 d-flex align-items-center">
+                                                    <span class="red-font fw-bold me-2">*</span>
+                                                </div>
+                                                <div class="col px-0 d-flex align-items-center">
+                                                    <span class="fw-bold table-font-color">기업 담당자 연락처</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col">
+                                            <input type="text" class="form-control rounded-0" name="managerPhone" placeholder="담당자 연락처를 010-0000-0000 형식으로 입력해주세요. 센터 관리자와 서류 합격자에게 노출됩니다.">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col px-3">
+                                    <div class="row mb-2">
+                                        <div class="col-2">
+                                            <div class="row">
+                                                <div class="col-auto pe-0 d-flex align-items-center">
+                                                    <span class="red-font fw-bold me-2">*</span>
+                                                </div>
+                                                <div class="col px-0 d-flex align-items-center">
+                                                    <span class="fw-bold table-font-color">기업 담당자 이메일</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col">
+                                            <input type="text" class="form-control rounded-0" name="managerEmail" placeholder="담당자 이메일을 manager@olympos.ac.kr 형식으로 입력해주세요. 센터 관리자와 서류 합격자에게 노출됩니다.">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+
+
 
                             <!-- 기업 삭제 여부 -->
                             <input type="hidden" class="form-control rounded-0" name="isDeleted" value="N" />
@@ -367,6 +804,45 @@
             </div>
         </div>
 
+    </div>
+
+    <!-- 모달 -->
+    <!-- 기업등록 필수 작성 항목 유효성 검사 모달 -->
+    <div class="modal fade" id="checkWarningModal" tabindex="-1" aria-labelledby="staticBackdropLabel" data-bs-keyboard="false" aria-hidden="true" data-bs-backdrop="static">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-0">
+                <div class="modal-header d-none">
+                    <h1 class="modal-title fs-5" id="staticBackdropLabel">Modal title</h1>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body border-0 py-5 pb-4">
+                    <div class="row">
+                        <div class="col text-center">
+                            <div class="row">
+                                <div class="col text-center">
+                                    <i class="bi bi-x-circle centerModalBodyXIcon font-4-5"></i>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col text-center">
+                                    <span class=""></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row mt-3">
+                        <div class="col text-center">
+                            <span class="modalCheckWarningText"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <!-- <button type="button" class="btn btn-dark centerModalCheckProductOptionWarningBtn" onclick="checkProductOptionOk()">확인</button> -->
+                    <button type="button" class="btn border rounded-0" data-bs-dismiss="modal">확인</button>
+                </div>
+
+            </div>
+        </div>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"

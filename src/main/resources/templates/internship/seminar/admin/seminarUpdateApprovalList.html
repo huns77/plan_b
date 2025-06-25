@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="kr" xmlns:th="http://www.thymeleaf.org">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
 
@@ -107,7 +107,35 @@
             0% { transform: rotate(0deg); }
             100% { transform: rotate(360deg); }
         }
-        
+        /* 탭 밑줄 강조 */
+        .custom-tab .nav-link {
+        border: none;
+        border-bottom: 2px solid transparent;
+        color: #6c757d;
+        }
+        .custom-tab .nav-link.active {
+        border-bottom: 3px solid #5a77a8 ;
+        font-weight: bold;
+        background-color: transparent;
+        }
+
+        /* 전체 박스 테두리 스타일 */
+        .table-box {
+        border: 1px solid #dee2e6;
+        border-radius: 0.5rem;
+        padding: 1rem;
+        }
+
+        /* 테이블 내부 줄 크기 */
+        .table th, .table td {
+        font-size: 0.9rem;
+        vertical-align: middle;
+        }
+        .custom-input:focus {
+        outline: none;
+        box-shadow: none;
+        border-color: inherit; 
+        } 
     </style>
 
     <script>
@@ -169,44 +197,65 @@
             <!-- 본문 -->
             <div class="col content" style="margin-top: 5rem;">
                 <div class="row">
-                    <div class="col m-4">
+                    <div class="col mx-4">
                         <!-- row부터 잡기 사이드바에 page=''이거 본인 페이지명!!!! -->
                         <div class="container my-5">
-                            <div class="row">
-                                <div class="col mx-3">
-                                    <h3 class="mb-4"><i class="bi bi-journal-check"></i> 수정/삭제 요청</h3>
-                                </div>
-                                <div class="row">
-                                    <div class="col ps-lg-4">
-                                        <div class="row">
-                                            <div class="col">
-                                                <ul class="nav nav-tabs">
-                                                    <li class="nav-item"><button class="nav-link active navs" onclick="activateTab('update')" id="tab-approval">수정 대기</button></li>
-                                                    <li class="nav-item"><button class="nav-link navs" onclick="activateTab('delete')" id="tab-approved">삭제 대기</button></li>
-                                                </ul>
+                                    <h3 class="fw-bold mb-4"><i class="bi bi-journal-check"></i> 수정/삭제 요청</h3>
+                                        <ul class="nav nav-tabs custom-tab border-bottom-0">
+                                            <li class="nav-item">
+                                                <button class="nav-link active" id="tab-approval" onclick="activateTab('update')">수정 대기</button>
+                                            </li>
+                                            <li class="nav-item">
+                                                <button class="nav-link" id="tab-approved" onclick="activateTab('delete')">삭제 대기</button>
+                                            </li>
+                                        </ul>
+                                        <!-- 검색 영역 -->
+                                        <div class="border shadow-sm p-3 mt-2 mb-4 bg-light-subtle border-secondary ">
+                                            <!-- 상태 필터 -->
+                                            <div class="row align-items-center mb-2 ">
+                                                <div class="col-1 fw-bold">상태 필터</div>
+                                                <div class="col-auto"><input class="form-check-input" type="checkbox" id="statusAll"> <label for="statusAll">전체</label></div>
+                                                <div class="col-auto"><input class="form-check-input" type="checkbox" id="statusPending" checked> <label for="statusPending">승인대기</label></div>
+                                                <div class="col-auto"><input class="form-check-input" type="checkbox" id="statusApproved" checked> <label for="statusApproved">승인</label></div>
+                                                <div class="col-auto"><input class="form-check-input" type="checkbox" id="statusRejected"> <label for="statusRejected">반려</label></div>
+                                            </div>
+                                            <!-- 검색 입력 -->
+                                            <div class="row align-items-center mt-3">
+                                                <div class="col-1 fw-bold">검색</div>
+                                                <div class="col-2">
+                                                    <select class="form-select bg-light-subtle custom-input" id="searchField" style="min-width: 120px;">
+                                                        <option value="전체">전체</option>
+                                                        <option value="세미나명">세미나명</option>
+                                                        <option value="기관명">기관명</option>
+                                                    </select>
+                                                </div>
+                                                <div class="col">
+                                                    <input type="text" class=" bg-light-subtle custom-input form-control border-0 border-bottom rounded-0"  id="searchKeyword" placeholder="검색어를 입력하세요">
+                                                </div>
+                                                <div class="col-auto">
+                                                    <button class="btn px-4" style="background-color: #5a77a8  ; color: white;" onclick="applySearch()">검색</button>
+                                                </div>
                                             </div>
                                         </div>
-                                        <div class="row">
-                                            <div class="col">
-                                                <div class="rounded shadow-sm bg-white pb-1 pt-3">
-                                                    <table class="table align-middle table-hover text-center">
-                                                        <thead class="table-light">
-                                                            <tr>
+                                        <div class="border shadow-sm px-3 pb-3 pt-2 bg-light-subtle">
+                                             <div class="fw-semibold text-muted my-3 fs-5 fw-bold">현재 세미나 목록</div>
+                                                <table class="table align-middle table-hover table-bordered text-center">
+                                                    <thead class="table-secondary">
+                                                        <tr>
                                                             <th style="width: 10%;">요청기관명</th>
                                                             <th style="width: 20%;">세미나명</th>
                                                             <th style="width: 15%;">요청일</th>
                                                             <th style="width: 10%">사유</th>
                                                             <th style="width: 8%;">상태</th>
                                                             <th style="width: 10%;">처리</th>
-                                                            </tr>
-                                                        </thead>
-                                                        <tbody id="approvalTableBody">
-                                                        </tbody>
-                                                        <tbody id="deleteApprovalTable" class="d-none"></tbody>
-                                                    </table>
-                                                </div>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody id="approvalTableBody">
+                                                    </tbody>
+                                                    <tbody id="deleteApprovalTable" class="d-none"></tbody>
+                                                </table>
                                             </div>
-                                        </div>
+                                            </div>
                                     </div>
                                 </div>
                             </div>

@@ -1,16 +1,31 @@
 <!DOCTYPE html>
-<html lang="kr" xmlns:th="http://www.thymeleaf.org">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
-          integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/residence/manage/css/common.css">
 
+    <script src="/residence/manage/js/common.js"></script>
     <title>residenceRegisterRentalItemPage</title>
     <!--이미지 드랙앤드랍-->
     <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
     <style>
+    .custom-select {
+        font-size: 1rem;
+        color: #212529; /* 선택된 텍스트 색 */
+    }
+
+    .custom-select option:first-child {
+        color: #6c757d; /* placeholder 색 */
+    }
+    input::placeholder,
+    textarea::placeholder {
+        color: #6c757d;          /* 부트스트랩 기본 회색 */
+        font-size: 1rem;       /* 일반보다 약간 작게 */
+        vertical-align: middle;
+    }
     #imagePreview {
         display: flex;
         flex-wrap: wrap;
@@ -33,16 +48,15 @@
     }
     </style>
     <script>
-        window.addEventListener("DOMContentLoaded", ()=>{
+        document.addEventListener("DOMContentLoaded", () => {
             renderBigCategoryList();
 
             const uploadInput = document.getElementById('uploadFiles');
             const previewArea = document.getElementById('imagePreview');
 
             uploadInput.addEventListener('change', function(event) {
-                previewArea.innerHTML = ""; // 초기화
+                previewArea.innerHTML = "";
                 const files = Array.from(event.target.files);
-
                 files.forEach((file) => {
                     if (file.type.startsWith('image/')) {
                         const reader = new FileReader();
@@ -65,24 +79,27 @@
                 });
             });
 
-            // 이미지 순서 변경 지원 (Sortable.js)
             new Sortable(previewArea, {
                 animation: 150,
                 ghostClass: 'sortable-ghost'
             });
-        });
-        document.addEventListener("DOMContentLoaded", () => {
+
+            // ✅ 여기에서 submit 이벤트 리스너도 같이 등록
             document.getElementById("myForm").addEventListener("submit", async (e) => {
-                e.preventDefault(); // 기본 제출 막기
-                const isValid = await validateForm(); // async 함수니까 await 가능
+                e.preventDefault();
+                const isValid = await validateForm();
                 if (isValid) {
-                    e.target.submit(); // 통과 시 수동 제출
+                    e.target.submit();
                 }
             });
         });
 
         async function validateForm() {
             const bigCategory = document.getElementById("bigCategory").value;
+            if (!bigCategory) {
+                alert("대분류를 선택해주세요.");
+                return false;
+            }
             const middleCategorySelect = document.getElementById("middleCategorySelect");
             const middleCategoryInput = document.getElementById("middleCategoryInput");
             const itemName = document.querySelector("input[name='itemName']").value.trim();
@@ -213,16 +230,12 @@
 <body>
 <!-- 전체 레이아웃 -->
 <div class="container-fluid d-flex flex-column min-vh-100 p-0" style="width: 1440px;">
-    <!-- Navbar -->
-    <nav class="navbar navbar-dark bg-dark">
-        <div class="container-fluid">
-            <button class="btn btn-light bi bi-list" type="button" data-bs-toggle="collapse" data-bs-target="#sidebarMenu"></button>
-            <a class="navbar-brand" href="#">관리자 대시보드 / 물품 대여 서비스</a>
-        </div>
-    </nav>
+    <!-- 헤더 -->
+    <div th:replace="~{residence/manage/common/header::residenceAdminHeader}"></div>
+
 
     <!-- 사이드바 + 본문 레이아웃을 row로 묶기 -->
-    <div class="row flex-grow-1 m-0">
+    <div class="row">
         <!-- 사이드바 -->
         <div class="col-auto p-0 bg-light border-end" id="sidebarMenu" style="width: 250px;">
             <div class="d-flex flex-column p-3 h-100">
@@ -249,95 +262,132 @@
         </div>
 
                             
-        <div class="col p-4 pt-2">
-            
+        <div class="col custom-container">
+
+            <div class="row mt-3">
+                <div class="col">
+                    <span class="fs-5 fw-bold border-start border-2 ps-2">물품 등록</span>
+                </div>
+            </div>
+
+            <hr>
             <form id="myForm" class="row justify-content-center" action="/residence/rental/saveItemProcess" method="post" enctype="multipart/form-data">
-                <div class="col-12 col-md-11">
-                    <div class="row px-2 fs-3 my-4">
-                        물품 등록
-                    </div>
-                    <!-- 대분류 -->
-                    <div class="row mb-4">
-                        <div class="col">
-                            <select name="bigCategoryId" id="bigCategory" class="form-select form-select-lg">
-                                <!--대분류 카테고리 옵션(js)-->
-                                <option disabled selected>대분류 선택</option>
-                            </select>
-                        </div>
-                    <!-- 중분류 -->
-                        <div class="col">
-                            <!-- select 박스 그룹 -->
-                            <div class="input-group" id="middleCategorySelectGroup">
-                                <select name="middleCategoryId" class="form-select form-select-lg" id="middleCategorySelect">
-                                    <option disabled selected>중분류 선택</option>
-                                </select>
-                                <button class="btn btn-outline-secondary" type="button" id="btnAddMiddleCategory" onclick="addNewCategory()">+ 새로 입력하기</button>
-                            </div>
+                <div class="row mt-3">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-header fw-bold">물품 분류</div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col">
+                                        <label class="form-label fw-bold">대분류</label>
+                                        <select name="bigCategoryId" id="bigCategory" class="form-select form-select-lg custom-select">
+                                            <!--대분류 카테고리 옵션(js)-->
+                                            <option value="" disabled selected>대분류를 선택하세요</option>
+                                        </select>
+                                    </div>
+                                    <div class="col">
+                                        <!-- select 박스 그룹 -->
+                                        <label class="form-label fw-bold">중분류</label>
+                                        <div class="input-group" id="middleCategorySelectGroup">
+                                            <select name="middleCategoryId" class="form-select form-select-lg custom-select" id="middleCategorySelect">
+                                                <option value="" disabled selected>중분류를 선택하세요</option>
+                                            </select>
+                                            <button class="btn btn-outline-secondary" type="button" id="btnAddMiddleCategory" onclick="addNewCategory()">+ 새로 입력하기</button>
+                                        </div>
 
-                            <!-- input 박스 그룹 -->
-                            <div class="input-group" id="middleCategoryInputGroup" style="display: none;">
-                                <input type="text" name="middleCategory" class="form-control form-control-lg" id="middleCategoryInput" placeholder="상세 카테고리 입력">
-                                <button class="btn btn-lg btn-outline-secondary" type="button" onclick="cancelAddCategory()" style="min-width: 145px;">취소</button>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="row mb-4">
-                        <div class="col">
-                            <input type="text" name="itemName" class="form-control form-control-lg" placeholder="물품명을 입력해주세요.">
-                        </div>
-                        <div class="col-2">
-                            <input type="number" name="quantity" class="form-control form-control-lg" placeholder="수량">
-                        </div>
-                    </div>
-
-                    <!-- 사용설명 -->
-                    <div class="mb-4">
-                         <label class="form-label"> 참고 사항 및 사용 설명서</label>
-                        <textarea class="form-control" name="description" rows="6"></textarea>
-                    </div>
-
-                    <!-- 이용제한시간 -->
-                    <div class="row mb-4">
-                        <div class="col-6">
-                            <label class="form-label">이용 제한 시간</label>
-                            <div class="row">
-                                <div class="col-6">
-                                    <input type="number" name="timeLimit" class="form-control form-control-lg">
-                                </div>
-                                <div class="col-6">
-                                    <span class="input-group-text form-control-lg">시간</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-6">
-                    <!-- 필요 포인트 -->
-                        <label class="form-label">대여 포인트</label>
-                            <div class="row">
-                                <div class="col-6">
-                                    <input type="number" name="point" class="form-control form-control-lg">
-                                </div>
-                                <div class="col-6">
-                                    <span class="input-group-text form-control-lg">포인트</span>
+                                        <!-- input 박스 그룹 -->
+                                        <div class="input-group" id="middleCategoryInputGroup" style="display: none;">
+                                            <input type="text" name="middleCategory" class="form-control form-control-lg" id="middleCategoryInput" placeholder="상세 카테고리 입력">
+                                            <button class="btn btn-lg btn-outline-secondary" type="button" onclick="cancelAddCategory()" style="min-width: 145px;">취소</button>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
                     </div>
-
-                    <!-- 이미지 등록 -->
-                    <div class="mb-4">
-                         <label class="form-label"> 이미지 업로드 ( ※ 첫번째 이미지가 상품의 메인 이미지로 설정됩니다 )</label>
-                        <input type="file" id="uploadFiles" name="uploadFiles" class="form-control" multiple accept="image/*">
+                </div>
+                <div class="row mt-4">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-header fw-bold">물품 정보</div>
+                            <div class="card-body">
+                                <div class="row mb-3">
+                                    <div class="col">
+                                        <label class="form-label fw-bold">물품명</label>
+                                        <input type="text" name="itemName" class="form-control form-control-lg" placeholder="물품명을 입력하세요">
+                                    </div>
+                                    <div class="col-2">
+                                        <label class="form-label fw-bold">수량</label>
+                                        <input type="number" name="quantity" class="form-control form-control-lg" placeholder="수량을 입력하세요">
+                                    </div>
+                                </div>
+                                <!-- 이용제한시간 -->
+                                <div class="row">
+                                    <div class="col-6">
+                                        <div class="row">
+                                            <label class="form-label fw-bold">이용 제한 시간</label>
+                                            <div class="col-6">
+                                                <input type="number" name="timeLimit" class="form-control form-control-lg" placeholder="시간을 입력하세요">
+                                            </div>
+                                            <div class="col-6">
+                                                <div class="d-flex align-items-center justify-content-center h-100 bg-light" style="border-radius: 0%;">
+                                                    <span class="form-control-lg" style="font-size: 1em; color: #6c757d;">시간</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-6">
+                                <!-- 필요 포인트 -->
+                                        <div class="row">
+                                            <label class="form-label fw-bold">대여 포인트</label>
+                                            <div class="col-6">
+                                                <input type="number" name="point" class="form-control form-control-lg" placeholder="대여 시 차감 포인트">
+                                            </div>
+                                            <div class="col-6">
+                                                <div class="d-flex align-items-center justify-content-center h-100 bg-light" style="border-radius: 0%;">
+                                                    <span class="form-control-lg" style="font-size: 1em; color: #6c757d;">포인트</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                    <div id="imagePreview" class="mt-2 d-flex flex-wrap gap-2"></div>
-
-                    <!-- 버튼 두 개 -->
-                    <div class="row my-4">
-                        <div class="col-6 d-grid px-0 gap-3">
-                            <button type="button" class="btn btn-light btn-lg" onclick="history.back()" style="border-radius: 0; border: 1.5px solid #6c757d; border: none;">취소</button>
+                </div>
+                <div class="row mt-4">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-header fw-bold  justify-content-between align-items-center">
+                                <span>참고 사항 및 사용 설명</span>
+                            </div>
+                            <div class="card-body">
+                                <textarea class="form-control" name="description" rows="6" style="border-radius: 0%;" placeholder="3000자 이내로 물품에 대한 설명과 사용법을 작성하세요"></textarea>
+                            </div>
                         </div>
-                        <div class="col-6 d-grid px-0 gap-3">
-                            <button type="submit" class="btn btn-dark btn-lg" style="border-radius: 0;">등록</button>
+                    </div>
+                </div>
+                <div class="row mt-4">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-header fw-bold justify-content-between align-items-center">
+                                <span>물품 사진 등록</span>
+                            </div>
+                            <div class="card-body">
+                                <span class="small custom-text-emphasis fw-bold">※ 첫번째 이미지가 상품의 메인 이미지로 설정됩니다</span>
+                                <div id="imagePreview" class="mt-2 d-flex flex-wrap gap-2 mb-3"></div>
+                                <input type="file" id="uploadFiles" name="uploadFiles" class="form-control" multiple accept="image/*">
+                            </div>
                         </div>
+                    </div>
+                </div>
+                <!-- 버튼 두 개 -->
+                <div class="row my-4">
+                    <div class="col-6 d-grid px-0 gap-3">
+                        <button type="button" class="btn btn-light btn-lg" onclick="history.back()" style="border-radius: 0; border: 1.5px solid #6c757d; border: none;">취소</button>
+                    </div>
+                    <div class="col-6 d-grid px-0 gap-3">
+                        <button type="submit" class="btn btn-dark btn-lg" style="border-radius: 0;">등록</button>
                     </div>
                 </div>
             </form>

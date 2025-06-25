@@ -41,6 +41,19 @@
                   </li>
                 </ul>
               </div>
+              <a class="nav-link ps-3" data-bs-toggle="collapse" href="#boardManage" role="button" aria-expanded="false" aria-controls="boardManage">
+                게시판
+              </a>
+              <div class="collapse ps-4" id="boardManage">
+                <ul class="nav flex-column">
+                  <li class="nav-item">
+                    <a href="#" class="nav-link" onclick="showSection('registerArticle')">게시글 등록</a>
+                  </li>
+                  <li class="nav-item">
+                    <a th:href="@{/admin/residence/convenience/article-list}" class="nav-link" onclick="console.log('클릭됨'); showSection('myArticleList')">내가 쓴 게시글 목록보기</a>
+                  </li>
+                </ul>
+              </div>
             </li>
           </ul>
         </div>
@@ -192,6 +205,54 @@
             </div>
 
           </div>
+          <!-- 게시글 부분 -->
+          <div id="registerArticle" style="display: none;">
+            <h4 class="mb-4">게시글 등록</h4>
+            <form action="/admin/residence/convenience/write" method="post">
+              <div class="mb-3">
+                <label class="form-label">제목</label>
+                <input type="text" class="form-control" name="title" placeholder="제목을 입력하세요" required />
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label">내용</label>
+                <textarea class="form-control" name="content" rows="8" placeholder="내용을 입력하세요" required></textarea>
+              </div>
+
+              <div class="text-center">
+                <button type="submit" class="btn btn-primary px-5">작성</button>
+              </div>
+            </form>
+          </div>
+
+          <div id="myArticleList" style="display: none;">
+            <h4 class="mb-4">내가 쓴 게시글 목록</h4>
+            <table class="table table-hover">
+              <thead class="table-light">
+                <tr class="text-center">
+                  <th style="width: 10%">번호</th>
+                  <th style="width: 60%">제목</th>
+                  <th style="width: 15%">작성일</th>
+                  <th style="width: 15%">조회수</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr th:each="article, stat : ${articleList}" class="text-center"
+                    th:onclick="|location.href='@{/residence/convenience/article/detail(id=${article.id})}'|"
+                    style="cursor: pointer;">
+                  <td th:text="${stat.count}">1</td>
+                  <td th:text="${article.title}" class="text-start">게시글 제목</td>
+                  <td th:text="${article.formattedCreatedAt}">2025-06-23</td>
+                  <td th:text="${article.readCount}">5</td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(articleList)}">
+                  <td colspan="4" class="text-center text-muted py-4">작성한 게시글이 없습니다.</td>
+                </tr>
+              </tbody>
+            </table>
+            
+          </div>
+
         </div>
       </main>
     </div>
@@ -240,11 +301,17 @@
     });
 
     function showSection(sectionId) {
-      const sections = ['listFacility','registerFacility', 'deleteFacility', 'editFacility'];
+      const sections = [
+        'listFacility', 'registerFacility', 'deleteFacility',
+        'editFacility', 'registerArticle', 'myArticleList'
+      ];
       sections.forEach(id => {
-        document.getElementById(id).style.display = (id === sectionId) ? 'block' : 'none';
+        const el = document.getElementById(id);
+        if (el) el.style.display = (id === sectionId) ? 'block' : 'none';
       });
     }
+
+
 
     function openEditModal(button) {
       const id = button.getAttribute('data-id');
@@ -265,11 +332,16 @@
   </script>
 
   <script th:inline="javascript">
-  /*<![CDATA[*/
-  const selected = /*[[${selectedSection}]]*/ 'registerFacility';
-  showSection(selected);
-  /*]]>*/
+/*<![CDATA[*/
+let selected = /*[['' + ${selectedSection}]]*/ 'registerFacility';
+if (!selected || selected === 'undefined') {
+  selected = 'registerFacility';  // fallback
+}
+showSection(selected);
+/*]]>*/
 </script>
+
+
 
 
 

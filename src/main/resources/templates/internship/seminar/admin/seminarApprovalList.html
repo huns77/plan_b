@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="kr" xmlns:th="http://www.thymeleaf.org">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
 
@@ -40,7 +40,7 @@
 
         /* 해당 페이지 들어가면 글자 강조 */
         .active-menu {
-            color: #0d6efd !important;
+            color: #5a77a8 !important;
             font-weight: bold;
         }
 
@@ -140,7 +140,7 @@
         color: #6c757d;
         }
         .custom-tab .nav-link.active {
-        border-bottom: 3px solid #0d6efd;
+        border-bottom: 3px solid #5a77a8 ;
         font-weight: bold;
         background-color: transparent;
         }
@@ -156,6 +156,11 @@
         .table th, .table td {
         font-size: 0.9rem;
         vertical-align: middle;
+        }
+        .custom-input:focus {
+        outline: none;
+        box-shadow: none;
+        border-color: inherit; 
         }
     </style>
 
@@ -218,54 +223,77 @@
             <!-- 본문 -->
             <div class="col content" style="margin-top: 5rem;">
                 <div class="row">
-                    <div class="col m-4">
-                        <!-- row부터 잡기 사이드바에 page=''이거 본인 페이지명!!!! -->
+                    <div class="col mx-4">
                         <div class="container my-5">
-                        <!-- 제목 -->
-                        <h3 class="fw-bold mb-4"><i class="bi bi-journal-check"></i> 세미나 등록 승인 목록</h3>
+                            <!-- 제목 -->
+                            <h3 class="fw-bold mb-4"><i class="bi bi-journal-check"></i> 세미나 등록 승인 목록</h3>
 
-                        <ul class="nav nav-tabs custom-tab border-bottom-0">
-                            <li class="nav-item">
-                            <button class="nav-link active" id="tab-approval" onclick="activateTab('approval')">승인 대기</button>
-                            </li>
-                            <li class="nav-item">
-                            <button class="nav-link" id="tab-approved" onclick="activateTab('approved')">승인 완료</button>
-                            </li>
-                        </ul>
+                            <!-- 탭 -->
+                            <ul class="nav nav-tabs custom-tab border-bottom-0">
+                                <li class="nav-item">
+                                    <button class="nav-link active" id="tab-approval" onclick="activateTab('approval')">승인 요청</button>
+                                </li>
+                                <li class="nav-item">
+                                    <button class="nav-link" id="tab-approved" onclick="activateTab('approved')">전체 현황</button>
+                                </li>
+                            </ul>
 
-                            <div class="border rounded-bottom shadow-sm px-3 pb-3 pt-2">
-                                <div class="fw-semibold text-muted my-4 fs-5">현재 세미나 목록</div>
+                            <!-- ✅ 검색 영역 (탭 아래, 테이블 위) -->
+                            <!-- 검색 영역 -->
+                            <div class="border shadow-sm p-3 mt-2 mb-4 bg-light-subtle border-secondary ">
+                                <!-- 상태 필터 -->
+                                <div class="row align-items-center mb-2 ">
+                                    <div class="col-1 fw-bold">상태 필터</div>
+                                    <div class="col-auto"><input class="form-check-input" type="checkbox" id="statusAll"> <label for="statusAll">전체</label></div>
+                                    <div class="col-auto"><input class="form-check-input" type="checkbox" id="statusPending" checked> <label for="statusPending">승인대기</label></div>
+                                    <div class="col-auto"><input class="form-check-input" type="checkbox" id="statusApproved" checked> <label for="statusApproved">승인</label></div>
+                                    <div class="col-auto"><input class="form-check-input" type="checkbox" id="statusRejected"> <label for="statusRejected">반려</label></div>
+                                    <div class="col-auto"><input class="form-check-input" type="checkbox" id="statusDeleted"> <label for="statusDeleted">삭제</label></div>
+                                </div>
+                                
+                                <!-- 검색 입력 -->
+                                <div class="row align-items-center mt-3">
+                                    <div class="col-1 fw-bold">검색</div>
+                                    <div class="col-2">
+                                        <select class="form-select bg-light-subtle custom-input" id="searchField" style="min-width: 120px;">
+                                            <option value="전체">전체</option>
+                                            <option value="세미나명">세미나명</option>
+                                            <option value="기관명">기관명</option>
+                                        </select>
+                                    </div>
+                                    <div class="col">
+                                        <input type="text" class=" bg-light-subtle custom-input form-control border-0 border-bottom rounded-0"  id="searchKeyword" placeholder="검색어를 입력하세요">
+                                    </div>
+                                    <div class="col-auto">
+                                        <button class="btn px-4" style="background-color: #5a77a8  ; color: white;" onclick="applySearch()">검색</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 목록 테이블 -->
+                            <div class="border shadow-sm px-3 pb-3 pt-2 bg-light-subtle">
+                                <div class="fw-semibold text-muted my-3 fs-5 fw-bold">현재 세미나 목록</div>
                                 <table class="table align-middle text-center table-bordered mb-0">
-                                <thead class="table-light">
-                                    <tr>
-                                        <th style="width: 20%;">세미나명</th>
-                                        <th style="width: 10%;">기관명</th>
-                                        <th style="width: 12%;">시작일</th>
-                                        <th style="width: 14%;">장소</th>
-                                        <th style="width: 8%;">모집인원</th>
-                                        <th style="width: 20%;">요청시간</th>
-                                        <th style="width: 8%;">상태</th>
-                                        <th style="width: 6%;">처리</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="seminarListBody">
-                                    <!-- JS에서 동적 렌더링 -->
-                                </tbody>
+                                    <thead class="table-secondary">
+                                        <tr>
+                                            <th style="width: 20%;">세미나명</th>
+                                            <th style="width: 10%;">기관명</th>
+                                            <th style="width: 12%;">시작일</th>
+                                            <th style="width: 14%;">장소</th>
+                                            <th style="width: 8%;">모집인원</th>
+                                            <th style="width: 20%;">요청시간</th>
+                                            <th style="width: 8%;">상태</th>
+                                            <th style="width: 6%;">처리</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="seminarListBody">
+                                        <!-- JS에서 동적 렌더링 -->
+                                    </tbody>
                                 </table>
                             </div>
                         </div>
-
-
-
-
-
-
-
-                        
                     </div>
                 </div>
-
-
             </div>
         </div>
         <!-- 하단 올라가기 버튼 -->
@@ -397,9 +425,6 @@
 
             return `${year}년 ${month}/${day} (${weekday}) ${startTime} ~ ${endTime}`;
         }
-        document.addEventListener("DOMContentLoaded", () => {
-            loadSeminarList();
-        })
         function activateTab(tab) {
             const approvalBtn = document.getElementById("tab-approval");
             const approvedBtn = document.getElementById("tab-approved");
