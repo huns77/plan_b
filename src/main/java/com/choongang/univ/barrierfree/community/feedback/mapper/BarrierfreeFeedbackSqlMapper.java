@@ -57,4 +57,8 @@ public interface BarrierfreeFeedbackSqlMapper {
         @Param("searchOption") String searchOption,
         @Param("searchWord") String searchWord
     );
+
+    public BarrierfreeFeedbackDto findPrevFeedback(@Param("id") int id);
+
+	public BarrierfreeFeedbackDto findNextFeedback(@Param("id") int id);
 }
