@@ -321,7 +321,29 @@ public class JobCareerStudentServiceImpl {
 
     // 특정 공고 상세 조회
     public Map<String,Object> findRecruitmentDetailInfoById(int recruitmentId) {
-        return jobCareerStudentMapper.findRecruitmentDetailInfoById(recruitmentId);
+        Map<String, Object> map = jobCareerStudentMapper.findRecruitmentDetailInfoById(recruitmentId);
+        // 주소값 처리
+        Object addressObj = map.get("address");
+
+        if (addressObj == null) {
+            map.put("basicAddress", "");
+            map.put("detailAddress", "");
+        } else {
+            String address = addressObj.toString();
+
+            if (address.contains("detailAddrIdentifier")) {
+                int idx = address.indexOf("detailAddrIdentifier");
+                String before = address.substring(0, idx).trim(); // 기본 주소
+                String after = address.substring(idx + "detailAddrIdentifier".length()).trim(); // 상세 주소
+                map.put("basicAddress", before);
+                map.put("detailAddress", after);
+            } else {
+                map.put("basicAddress", address);   // 전체 주소를 기본 주소로
+                map.put("detailAddress", "");       // 상세 주소는 비움
+            }
+        }
+
+        return map;
     }
 
     // 조회수 증가

@@ -16,6 +16,7 @@ import com.choongang.univ.internship.isp.exrelation.service.ExRelationServiceImp
 import com.choongang.univ.internship.isp.exrelation.service.InternshipServiceImpl;
 import com.choongang.univ.internship.isp.professor.service.IspProfessorServiceImpl;
 import com.choongang.univ.portal.dto.AdministrationDto;
+import com.choongang.univ.portal.dto.DepartmentDto;
 import com.choongang.univ.portal.dto.ProfessorDto;
 
 import jakarta.servlet.http.HttpSession;
@@ -87,6 +88,10 @@ public class IspAdminController {
         List<ProfessorDto> profList = ispProfessorService.getProfList();
         model.addAttribute("professorList", profList);
 
+        // 교수전공리스트...
+        List<DepartmentDto> majorList = ispAdminService.getProfDepartmentDto();
+        model.addAttribute("majorList", majorList);
+
         // 각 실습글에 신청한 학생 정보리스트
 //        List<Map<String, Object>> list = ispAdminService.applyStudentInfo()
 
@@ -116,6 +121,20 @@ public class IspAdminController {
         return "internship/isp/admin/detailInternshipInfo";
     }
 
+    // 실습정보 자세히 보기
+    @RequestMapping("detailInternshipInfo1")
+    public String detailInternshipInfo1(
+        HttpSession session,
+        Model model,
+        @RequestParam("recruitId") int recruitId
+        ){
+
+        List<Map<String, Object>> recruitList = internshipService.getRecruitDtoAndStudentList(recruitId);
+        model.addAttribute("recruitList", recruitList);
+
+        return "internship/isp/admin/detailInternshipInfo1";
+    }
+
 
 
     // //////////////////////////////// 프로세스 /////////////////////////////////////
@@ -125,7 +144,8 @@ public class IspAdminController {
         @RequestParam("professorId") int professorId,
         @RequestParam("recruitId") int recruitId){
             ispAdminService.updateStateAndProf(professorId, recruitId);
-
+            String progress = "실습예정";
+            ispAdminService.changeRecruitProgress(progress, recruitId);
         return "redirect:/internship/isp/admin/approvalRequests?result=ok";
     }
 
@@ -136,6 +156,8 @@ public class IspAdminController {
         @RequestParam("recruitId") int recruitId
     ){
         ispAdminService.inputRejectComment(comment, recruitId);
+        String progress = "승인대기";
+        ispAdminService.changeRecruitProgress(progress, recruitId);
         return "redirect:/internship/isp/admin/approvalRequests?result=ok";
     }
 }
