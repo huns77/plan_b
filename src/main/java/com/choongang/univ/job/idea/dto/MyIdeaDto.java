@@ -10,8 +10,12 @@ public class MyIdeaDto {
     private int studentId;
     private String title;
     private String adminApprovalStatus;
-    private LocalDate starDate;
+    private LocalDate startDate;
     private LocalDate endDate;
     private int viewCount;
     private String mainImageUrl;
+    private String adminRejectReason;
+    private LocalDate createdAt;
+    private int likeCount;
+    private int participationCount;
 }
