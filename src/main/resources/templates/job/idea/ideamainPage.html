@@ -124,18 +124,10 @@
         font-size: 0.95rem;
     }
     .category-scroll-container {
-    overflow-x: auto;
-    white-space: nowrap;
-    padding: 1rem 0 1rem 0.5rem;
-    }
-
-    .category-scroll-container::-webkit-scrollbar {
-        height: 6px;
-    }
-
-    .category-scroll-container::-webkit-scrollbar-thumb {
-        background-color: #ccc;
-        border-radius: 4px;
+        overflow-x: hidden; /* 스크롤 제거 */
+        white-space: nowrap;
+        padding: 0.5rem 0 1rem 0.5rem;
+        max-width: 100%;
     }
     
     </style>
@@ -146,9 +138,11 @@
 
       <body>
         <!-- student common start -->
+        <div th:replace="~{common/redirectingbar::redirectingbar}" ></div>
+        <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
         <div class="container-fluid d-flex flex-column" style="width: 1440px; margin: 0 auto;">
             <!-- studentTopbar & sideNavi -->
-            <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
+            
                 <img src="/common/img/visual.png" />
                 <div class="row">
                     <div class="col border-3 border-end" style="min-width: 16rem; max-width: 16rem ">
@@ -174,13 +168,18 @@
                         <!-- main title & description -->
                         <div class="row mx-auto mb-4">
                             <div class="col mt-4">
-                                
                                 <div class="d-flex align-items-center gap-2">
                                     <div style="width: 4px; height: 1.7rem; background-color: #36b6b0;"></div>
                                     <span class="fw-bold main-title">아이디어캠퍼스랩 메인</span>
                                 </div>
-                                <p class="description mt-2 mb-0 text-muted" style="font-size: 0.9rem;">
-                                신청한 프로그램의 진행 일정과 상태를 확인하세요.
+                                <p class="description mt-2 mb-0 text-muted d-flex justify-content-between align-items-center" style="font-size: 0.9rem;">
+                                    <span>신청한 프로그램의 진행 일정과 상태를 확인하세요.</span>
+                                    <span class="d-flex gap-2">
+                                        <a href="/job/idea/ideaListPage" class="btn btn-outline-dark btn-sm">진행 중 전체 보기</a>
+                                        <a href="/job/idea/popularListPage" class="btn btn-outline-dark btn-sm">인기 아이디어</a>
+                                        <a href="/job/idea/upcomingListPage" class="btn btn-outline-dark btn-sm">오픈 예정</a>
+                                        <a href="/job/idea/mypage" class="btn btn-dark btn-sm">마이페이지</a>
+                                    </span>
                                 </p>
                             </div>
                         </div>
@@ -189,17 +188,7 @@
                         
                         <!-- 여기 밑에부터 내용 작성 하면 됩니다 -->
   
-          <!-- 🔹 상단 제목 & 버튼 -->
-          <div class="row mx-auto mb-3">
-            <div class="col d-flex justify-content-between align-items-center">
-              
-              <div class="d-flex gap-2">
-                <a href="/job/idea/ideaInsertPage" class="btn btn-primary btn-sm">✍️ 아이디어 등록</a>
-                <a href="/job/idea/ideaListPage" class="btn btn-outline-secondary btn-sm">전체 아이디어 보기</a>
-                <a href="/job/idea/ideaListPage" class="btn btn-outline-primary btn-sm">더보기</a>
-              </div>
-            </div>
-          </div>
+          <!-- 🔹 상단 버튼: 인기/예정/마이페이지 -->
   
           <!-- 🔹 메인 콘텐츠 -->
           <div class="row">
@@ -217,10 +206,10 @@
   
               <!-- 카테고리 스크롤 -->
               <div class="category-scroll-container mb-4">
-                <div class="d-flex gap-4" style="width: max-content;">
+                <div class="d-flex gap-3 justify-content-between flex-nowrap w-100" style="flex-wrap: nowrap;">
                   <div class="text-center" th:each="category : ${categoryList}">
-                    <img th:src="${category.imageUrl}" style="width: 50px; height: 50px; object-fit: contain;">
-                    <div class="mt-2 fw-bold" style="font-size: 0.9rem;" th:text="${category.categoryName}">카테고리명</div>
+                    <img th:src="${category.imageUrl}" style="max-width: 44px; height: 44px; object-fit: contain;">
+                    <div class="mt-1 fw-bold" style="font-size: 0.82rem;" th:text="${category.categoryName}">카테고리명</div>
                   </div>
                 </div>
               </div>
@@ -230,7 +219,7 @@
                 <div class="col">
                   <h5>모집 중인 아이디어</h5>
                   <div class="row">
-                    <div class="col mx-2 mb-3" th:each="idea, iterStat : ${activeIdeaList}" th:if="${iterStat.index < 4}">
+                    <div class="col mx-2 mb-3" th:each="idea, iterStat : ${activeIdeaList}" th:if="${iterStat.index < 2}">
                       <div class="idea-card">
                         <a th:href="@{|/job/idea/ideaDetailPage?ideaId=${idea.ideaId}|}">
                           <img th:src="@{${idea.mainImageUrl}}" class="idea-img" alt="대표 이미지">

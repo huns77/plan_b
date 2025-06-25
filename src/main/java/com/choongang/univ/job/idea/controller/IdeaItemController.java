@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -20,6 +21,7 @@ import com.choongang.univ.job.idea.dto.IdeaCommentDto;
 import com.choongang.univ.job.idea.dto.IdeaDto;
 import com.choongang.univ.job.idea.dto.IdeaParticipationDto;
 import com.choongang.univ.job.idea.dto.LikeDto;
+import com.choongang.univ.job.idea.dto.MyIdeaDto;
 import com.choongang.univ.job.idea.service.AdminNoticeServiceImpl;
 import com.choongang.univ.job.idea.service.CategoryServiceImpl;
 import com.choongang.univ.job.idea.service.IdeaServiceImpl;
@@ -239,7 +241,33 @@ public class IdeaItemController {
 
         return "redirect:/job/idea/ideaDetailPage?ideaId=" + ideaId;
     }
+    
+    @RequestMapping("popularListPage")
+    public String selectPopularIdeas(Model model) {
+        List<IdeaDto> popularIdeas = ideaService.selectPopularIdeas();
+        model.addAttribute("popularIdeas", popularIdeas);
+        return "job/idea/popularListPage";
+    }
+    @RequestMapping("upcomingListPage")
+    public String selectUpcomingIdeas(Model model) {
+        List<IdeaDto> upcomingIdeas = ideaService.selectUpcomingIdeas();
+        model.addAttribute("upcomingIdeas", upcomingIdeas);
+        return "job/idea/upcomingListPage";
+    }
 
+    @RequestMapping("myIdeaListPage")
+    public String selectMyIdeas(HttpSession session,Model model) {
+        StudentDto loginInfo = (StudentDto) session.getAttribute("studentLoginInfo");
+        if(loginInfo == null) {
+            return "redirect:/loginPage";
+        }
+        // 로그인한 학생의 ID를 변수에 저장
+        int studentId =  loginInfo.getId();
+        List<MyIdeaDto> myIdeas = ideaService.selectMyIdeas(studentId);
+        model.addAttribute("myIdeas", myIdeas);
+        return "jon/idea/myIdeaListPage";
+
+    }
 
 }
 

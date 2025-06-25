@@ -93,7 +93,6 @@ public class ResidenceStudentController {
                 dto.setGenderDisplay("여");
             }
 
-
             dto.setTotalStudentByBuilding(totalStudentByBuilding);
             totalList.add(dto);
         }
