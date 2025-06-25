@@ -114,6 +114,7 @@ public class ConsultRequestService {
         //페이징
         int total = fullList.size();
         int totalPages = (int) Math.ceil((double) total / size);
+        if(page < 1) page = 1; //음수 보정
         int fromIndex = Math.min((page - 1) * size, total);
         int toIndex = Math.min(fromIndex + size, total);
         List<Map<String, Object>> pageList = fullList.subList(fromIndex, toIndex);
