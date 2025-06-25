@@ -33,4 +33,7 @@ public interface LeFundingQnaMapper {
 
     /** ✅ Q8. 펀딩 Q&A 단건 조회 (id로) */
     public Map<String, Object> selectQnaById(int id);
+
+    //내가 작성한 Q&A
+    public List<LeFundingQnaDto> selectMyFundingQna(int relationId);
 }

@@ -9,7 +9,9 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.RequestMapping;
 
 import com.choongang.univ.lifeedu.edu.dto.LeStudentDto;
+import com.choongang.univ.lifeedu.funding.service.LeFundingCommentService;
 import com.choongang.univ.lifeedu.funding.service.LeFundingMyPageService;
+import com.choongang.univ.lifeedu.funding.service.LeFundingQnaService;
 
 import jakarta.servlet.http.HttpSession;
 
@@ -19,6 +21,10 @@ public class LeFundingMyPageController {
 
     @Autowired
     private LeFundingMyPageService leFundingMyPageService;
+    @Autowired
+    private LeFundingCommentService leFundingCommentService;
+    @Autowired
+    private LeFundingQnaService leFundingQnaService;
 
     @RequestMapping("myPageMain")
     public String myPageMain(HttpSession session, Model model) {
@@ -34,17 +40,15 @@ public class LeFundingMyPageController {
 
         List<Map<String, Object>> myProposalList = leFundingMyPageService.getFundingListByRelationId(relationId);
         List<Map<String, Object>> myParticipatedList = leFundingMyPageService.getParticipatedFundingList(relationId);
-        // List<Map<String, Object>> myComments =
-        // leFundingMyPageService.getMyFundingComments(relationId);
-        // List<Map<String, Object>> myQna =
-        // leFundingMyPageService.getMyFundingQna(relationId);
+        List<Map<String, Object>> myComments =leFundingCommentService.getMyFundingComments(relationId);
+        List<Map<String, Object>> myQna = leFundingQnaService.getMyFundingQna(relationId);
 
         model.addAttribute("sessionLeStudentDto", studentInfo); // ✔ sidebar에서 사용하는 변수로 등록
         model.addAttribute("studentInfo", studentInfo);
         model.addAttribute("myProposalList", myProposalList);
         model.addAttribute("myParticipatedList", myParticipatedList);
-        // model.addAttribute("myComments", myComments);
-        // model.addAttribute("myQna", myQna);
+        model.addAttribute("myComments", myComments);
+        model.addAttribute("myQna", myQna);
 
         return "lifeedu/funding/myPage/myPageMain";
 
