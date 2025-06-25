@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.util.HtmlUtils;
 
+import com.choongang.univ.internship.group.dto.GroupDto;
 import com.choongang.univ.internship.group.dto.GroupPrivateBoardDto;
 import com.choongang.univ.internship.group.internal.Service.InternalBoardServiceImpl;
 import com.choongang.univ.internship.group.internal.Service.InternalCommentServiceImpl;
@@ -35,20 +36,26 @@ public class InternalBoardController {
 
     // 그룹 게시판 접근 체크
     @RequestMapping("checkGroupBoard")
-    public String checkGroupBoard(@RequestParam("groupId") int groupId, HttpSession session,Model model) {
+    public String checkGroupBoard(HttpSession session, @RequestParam("groupId") int groupId, Model model) {
         StudentDto loginUser = (StudentDto)session.getAttribute("studentLoginInfo");
         if (loginUser == null) {
             return "redirect:/portal/studentLoginPage";        
     }
 
-        // 1. 권한(멤버) 체크
+        // 1. 리스트 없음
+
+        List<GroupDto> myGroups = internalServiceImpl.getMyGroups(loginUser.getId());
+        if (myGroups == null || myGroups.isEmpty()) {
+            model.addAttribute("errorMessage", "가입한 그룹이 없습니다.");
+            return "internship/group/internal/accessDeniedPage";
+        }
+
+        // 2. 권한(멤버) 체크
         boolean isMember = internalServiceImpl.isGroupMember(groupId, loginUser.getId());
         if (!isMember) {
             model.addAttribute("errorMessage", "이 그룹에 소속된 인원만 접근할 수 있습니다.");
-            return "internship/group/internal/accessDeniedPage";
+            return "redirect:/internship/group/recruit/recruitArticlePage";
         }    
-
-        // 2. 리스트 없음 
 
         // 3. 오케이 
         List<GroupPrivateBoardDto> postList = internalBoardServiceImpl.getPostsByGroupId(groupId);
