@@ -105,22 +105,18 @@ public class LeFundingController {
         // 펀딩 참여 여부 확인
         LeStudentDto sessionLeStudentDto = (LeStudentDto) session.getAttribute("leStudentLoginInfo");
 
-        if (sessionLeStudentDto == null) {
-            // 로그인 정보가 없으면 로그인 페이지로 리다이렉트
-            return "redirect:/portal/exRelationLoginPage?redirectUrl=/exRelation/lifeEduStudent/funding/detail/"
-                    + fundingId;
+        if (sessionLeStudentDto != null) {
+            int relationId = sessionLeStudentDto.getRelationId();
+            LeStudentDto studentInfo = leFundingMyPageService.getStudentByRelationId(relationId);
+            model.addAttribute("sessionLeStudentDto", studentInfo);
+
+            boolean alreadyParticipated = leFundingParticipantService.isStudentParticipated(fundingId,
+                    sessionLeStudentDto.getId());
+            model.addAttribute("alreadyParticipated", alreadyParticipated);
+        } else {
+            model.addAttribute("alreadyParticipated", false);
         }
 
-        // 로그인 정보가 있으니 안전하게 접근
-        int relationId = sessionLeStudentDto.getRelationId();
-        LeStudentDto studentInfo = leFundingMyPageService.getStudentByRelationId(relationId);
-        model.addAttribute("sessionLeStudentDto", studentInfo);
-
-        boolean alreadyParticipated = leFundingParticipantService.isStudentParticipated(fundingId,
-                sessionLeStudentDto.getId());
-
-        model.addAttribute("alreadyParticipated", alreadyParticipated);
-        model.addAttribute("alreadyParticipated", alreadyParticipated);
         model.addAttribute("images", images);
         model.addAttribute("funding", funding);
         model.addAttribute("participantCount", participantCount);
