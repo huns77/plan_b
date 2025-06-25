@@ -285,6 +285,8 @@ public class JobCareerCompanyServiceImpl {
         return map;
     }
 
+    // 기업 측에서 기업 정보 조회할 때
+
 
     // 채용 공고 사진 업로드
     public Map<String,Object> saveImage(byte[] buffer, String originalImagename) {
