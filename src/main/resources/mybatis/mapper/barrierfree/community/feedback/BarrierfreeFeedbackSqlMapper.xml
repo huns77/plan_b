@@ -45,6 +45,20 @@
         </where>
     </select>
 
+    <select id="findPrevFeedback" resultType="com.choongang.univ.barrierfree.community.feedback.dto.BarrierfreeFeedbackDto">
+        SELECT * FROM bf_feedback
+        WHERE id &lt; #{id}
+        ORDER BY id DESC
+        LIMIT 1
+    </select>
+
+    <select id="findNextFeedback" resultType="com.choongang.univ.barrierfree.community.feedback.dto.BarrierfreeFeedbackDto">
+        SELECT * FROM bf_feedback
+        WHERE id &gt; #{id}
+        ORDER BY id ASC
+        LIMIT 1
+    </select>
+
     <update id="updateFeedbackTitleAndContent" parameterType="com.choongang.univ.barrierfree.community.feedback.dto.BarrierfreeFeedbackDto">
         UPDATE bf_feedback
         SET title = #{title}, content = #{content}
@@ -114,41 +128,41 @@
     </delete>
 
     <select id="selectStudentFeedbackListPage" resultType="com.choongang.univ.barrierfree.community.feedback.dto.BarrierfreeFeedbackDto">
-        SELECT * FROM bf_feedback
-        WHERE student_id = #{id}
-        <where>
-            <if test="searchOption != null and searchWord != null">
-                <choose>
-                    <when test="searchOption == 'title'">
-                        title LIKE CONCAT('%', #{searchWord}, '%')
-                    </when>
-                    <when test="searchOption == 'content'">
-                        content LIKE CONCAT('%', #{searchWord}, '%')
-                    </when>
-                    <otherwise>
-                        (title LIKE CONCAT('%', #{searchWord}, '%') OR content LIKE CONCAT('%', #{searchWord}, '%'))
-                    </otherwise>
-                </choose>
-            </if>
-        </where>
-        ORDER BY id DESC
-        LIMIT #{offset}, #{limit}
+    SELECT * FROM bf_feedback
+    <where>
+        student_id = #{id}
+        <if test="searchOption != null and searchWord != null">
+        <choose>
+            <when test="searchOption == 'title'">
+            AND title LIKE CONCAT('%', #{searchWord}, '%')
+            </when>
+            <when test="searchOption == 'content'">
+            AND content LIKE CONCAT('%', #{searchWord}, '%')
+            </when>
+            <otherwise>
+            AND (title LIKE CONCAT('%', #{searchWord}, '%') OR content LIKE CONCAT('%', #{searchWord}, '%'))
+            </otherwise>
+        </choose>
+        </if>
+    </where>
+    ORDER BY id DESC
+    LIMIT #{offset}, #{limit}
     </select>
 
     <select id="countStudentFeedback" resultType="int">
         SELECT COUNT(*) FROM bf_feedback
-        WHERE student_id = #{id}
         <where>
+            student_id = #{id}
             <if test="searchOption != null and searchWord != null">
                 <choose>
                     <when test="searchOption == 'title'">
-                        title LIKE CONCAT('%', #{searchWord}, '%')
+                        AND title LIKE CONCAT('%', #{searchWord}, '%')
                     </when>
                     <when test="searchOption == 'content'">
-                        content LIKE CONCAT('%', #{searchWord}, '%')
+                        AND content LIKE CONCAT('%', #{searchWord}, '%')
                     </when>
                     <otherwise>
-                        (title LIKE CONCAT('%', #{searchWord}, '%') OR content LIKE CONCAT('%', #{searchWord}, '%'))
+                        AND (title LIKE CONCAT('%', #{searchWord}, '%') OR content LIKE CONCAT('%', #{searchWord}, '%'))
                     </otherwise>
                 </choose>
             </if>
