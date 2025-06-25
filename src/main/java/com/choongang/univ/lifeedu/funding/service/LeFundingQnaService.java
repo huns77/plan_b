@@ -8,6 +8,7 @@ import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.choongang.univ.lifeedu.funding.dto.LeFundingDto;
 import com.choongang.univ.lifeedu.funding.dto.LeFundingQnaDto;
 import com.choongang.univ.lifeedu.funding.mapper.LeFundingMapper;
 import com.choongang.univ.lifeedu.funding.mapper.LeFundingQnaMapper;
@@ -45,6 +46,30 @@ public class LeFundingQnaService {
 
         return dataList;
     }
+
+    //내가 작성한 Q&A
+     // 마이페이지 댓글 리스트 가져오기
+    public List<Map<String, Object>> getMyFundingQna (int relationId){
+        List<Map<String, Object>> dataList = new ArrayList<>();
+        List<LeFundingQnaDto> qnaList = leFundingQnaMapper.selectMyFundingQna(relationId);
+
+        for(LeFundingQnaDto leFundingQnaDto : qnaList) {
+            Map<String, Object> map = new HashMap<>();
+            map.put("qnaId", leFundingQnaDto.getId());
+            map.put("fundingId", leFundingQnaDto.getFundingId());
+            map.put("studentId", leFundingQnaDto.getStudentId());
+            map.put("question", leFundingQnaDto.getQuestion());
+            map.put("answer", leFundingQnaDto.getAnswer());
+            map.put("createdAt", leFundingQnaDto.getCreatedAt());
+            map.put("isAnswerDeleted", leFundingQnaDto.isAnswerDeleted());
+
+            LeFundingDto title = leFundingMapper.selectFundingDetailById(leFundingQnaDto.getFundingId());
+            map.put("title", title != null ? title.getTitle() : "삭제된 펀딩");
+            dataList.add(map);
+        }
+        return dataList;
+    }
+
     
 
     /** ✅ Q2. Q&A 질문 작성 */

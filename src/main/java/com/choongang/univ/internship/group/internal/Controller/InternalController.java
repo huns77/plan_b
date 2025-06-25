@@ -9,6 +9,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import com.choongang.univ.internship.group.dto.GroupDto;
 import com.choongang.univ.internship.group.internal.Service.InternalBoardServiceImpl;
 import com.choongang.univ.internship.group.internal.Service.InternalServiceImpl;
 import com.choongang.univ.portal.dto.StudentDto;
@@ -32,6 +33,12 @@ public class InternalController {
             return "redirect:/portal/studentLoginPage?redirectUrl=/internship/isp/student/internshipApplication"; // 로그인 안됐으면 로그인 페이지로
         }
         int studentId = loginUser.getId();
+        List<GroupDto> groupList = internalServiceImpl.getMyGroups(studentId);        
+
+        if (groupList == null || groupList.isEmpty()) {
+            model.addAttribute("errorMessage", "가입한 그룹이 없습니다.");
+            return "internship/group/internal/accessDeniedPage";
+        }        
         model.addAttribute("groupList", internalServiceImpl.getMyGroups(studentId));
         return "internship/group/internal/groupListPage";
     }
