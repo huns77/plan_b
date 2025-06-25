@@ -4,6 +4,10 @@
     <meta charset="UTF-8">
     <!-- 글자 -->
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&display=swap" rel="stylesheet">
+    
+    <!-- 글상자 -->
+    <link rel="stylesheet" href="https://uicdn.toast.com/editor/latest/toastui-editor.min.css" />
+    <script src="https://uicdn.toast.com/editor/latest/toastui-editor-all.min.js"></script>
 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
@@ -151,7 +155,52 @@
         }
 
 
+
         window.addEventListener("DOMContentLoaded", () => {
+
+            // 기존 값 가져오기
+            const existingContent = document.getElementById('descriptionHidden').textContent;
+
+            // 에디터 초기화
+            const editor = new toastui.Editor({
+                el: document.querySelector('#editor'),
+                height: '500px',
+                initialEditType: 'wysiwyg',
+                previewStyle: 'vertical',
+                initialValue: existingContent,
+                toolbarItems: [
+                    ['heading', 'bold', 'italic', 'strike'],
+                    ['hr', 'quote'],
+                    ['ul', 'ol', 'task'],
+                    ['table'],
+                    ['link'],
+                    ['code', 'codeblock'],
+                    ['scrollSync']
+                ],
+                customHTMLSanitizer: html => html
+            });
+
+            // 유튜브 링크를 자동으로 iframe으로 변환
+            editor.on('change', () => {
+                const html = editor.getHTML();
+                const newHtml = html.replace(
+                    /(?:https?:\/\/)?(?:www\.)?youtube\.com\/watch\?v=([a-zA-Z0-9_-]+)/g,
+                    (match, videoId) => {
+                        return `<iframe width="560" height="315" src="https://www.youtube.com/embed/${videoId}" frameborder="0" allowfullscreen></iframe>`;
+                    }
+                );
+
+                // 변경된 HTML 다시 설정
+                if (html !== newHtml) {
+                    editor.setHTML(newHtml);
+                }
+            });
+
+            // 폼 전송 시 숨겨진 textarea에 에디터 내용 복사
+            document.querySelector('form').addEventListener('submit', function () {
+                document.getElementById('descriptionHidden').value = editor.getHTML();
+            });
+
 
             // 하이픈
             const input = document.getElementById("phoneInput");
@@ -327,7 +376,8 @@
                                 <span>상세모집요강</span>
                             </div>
                             <div class="col-9">
-                                <textarea th:text="${ispRecruitDto.description}" class="form-control w-100" name="description"></textarea>
+                                <div id="editor"></div>
+                                <textarea th:text="${ispRecruitDto.description}" class="form-control w-100" name="description" id="descriptionHidden" hidden></textarea>
                             </div>
                             <!-- <hr class="my-3 px-1"> -->
                         </div>
