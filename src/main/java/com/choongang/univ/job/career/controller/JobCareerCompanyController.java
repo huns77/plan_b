@@ -51,7 +51,7 @@ public class JobCareerCompanyController {
 
     @RequestMapping("companyLoginPage")
     public String companyLoginPage() {
-        return "/portal/exRelationLoginPage";
+        return "portal/exRelationLoginPage";
     }
 
     @RequestMapping("companyLoginProcess")

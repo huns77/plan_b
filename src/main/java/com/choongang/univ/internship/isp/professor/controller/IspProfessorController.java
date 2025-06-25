@@ -21,13 +21,12 @@ public class IspProfessorController {
 
 
     // /////////////////////////////// 페이지 /////////////////////////////////
-
     // 내가 지도교수가 된 실습리스트
     @RequestMapping("internshipManagement")
     public String internshipManagement(HttpSession session, Model model) {
         ProfessorDto professorDto = (ProfessorDto) session.getAttribute("profLoginInfo");
         if (professorDto == null) {
-            return "/portal/auth/login/profLoginPage";
+            return "redirect:/portal/profLoginPage?redirectUrl=/internship/isp/professor/internshipManagement";
         }
 
         List<Map<String, Object>> recruitList = ispProfessorService.getMyRecruitList(professorDto.getId());
@@ -41,7 +40,7 @@ public class IspProfessorController {
     public String inputScorePage(HttpSession session, Model model) {
         ProfessorDto professorDto = (ProfessorDto) session.getAttribute("profLoginInfo");
         if (professorDto == null) {
-            return "/portal/auth/login/profLoginPage";
+            return "redirect:/portal/profLoginPage?redirectUrl=/internship/isp/professor/inputScorePage";
         }
 
         List<Map<String, Object>> myRecruitList = ispProfessorService.getMyRecruitList(professorDto.getId());
