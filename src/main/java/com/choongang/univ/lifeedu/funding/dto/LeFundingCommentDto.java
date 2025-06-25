@@ -12,4 +12,5 @@ public class LeFundingCommentDto {
     private String content;
     private LocalDateTime createdAt;
     private String studentName;
+    private String title;
 }
