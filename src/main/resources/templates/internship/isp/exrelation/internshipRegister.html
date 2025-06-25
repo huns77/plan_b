@@ -117,35 +117,48 @@
 
         // phone 하이픈 붙이기
         function formatPhoneNumber(phoneNumber) {
-            // 숫자만 추출
             phoneNumber = phoneNumber.replace(/\D/g, "");
 
-            if (phoneNumber.length === 11) {
-                // 01012345678 → 010-1234-5678
+            // 010-1234-5678 (휴대폰)
+            if (phoneNumber.length === 11 && phoneNumber.startsWith("01")) {
                 return phoneNumber.replace(/(\d{3})(\d{4})(\d{4})/, "$1-$2-$3");
-            } else if (phoneNumber.length === 10) {
-                // 0111234567 → 011-123-4567
-                return phoneNumber.replace(/(\d{3})(\d{3,4})(\d{4})/, "$1-$2-$3");
-            } else {
-                return phoneNumber; // 길이가 안 맞으면 그대로 반환
             }
+
+            // 서울 02 지역번호
+            if (phoneNumber.startsWith("02")) {
+                if (phoneNumber.length === 9) {
+                    return phoneNumber.replace(/(\d{2})(\d{3})(\d{4})/, "$1-$2-$3");
+                }
+                if (phoneNumber.length === 10) {
+                    return phoneNumber.replace(/(\d{2})(\d{4})(\d{4})/, "$1-$2-$3");
+                }
+            }
+
+            // 그 외 지역번호 (031, 061 등): 총 10자리
+            if (/^0\d{2}/.test(phoneNumber)) {
+                if (phoneNumber.length === 10) {
+                    // 중간번호가 3자리인지 4자리인지 판별 불가능하므로, 3자리라고 가정
+                    return phoneNumber.replace(/(\d{3})(\d{3})(\d{4})/, "$1-$2-$3");
+                }
+            }
+
+            return phoneNumber; // fallback
         }
 
+
         window.addEventListener("DOMContentLoaded", () => {
-            //하이픈
+
+            // 하이픈
             const input = document.getElementById("phoneInput");
 
+            // 초기값 포맷 적용
+            if (input.value) {
+                input.value = formatPhoneNumber(input.value);
+            }
+
+            // 입력 시 하이픈 포맷 적용
             input.addEventListener("input", function () {
-                let value = input.value.replace(/\D/g, "").slice(0, 11); // 숫자만, 11자리 제한
-                if (value.length >= 11) {
-                    input.value = value.replace(/(\d{3})(\d{4})(\d{4})/, "$1-$2-$3");
-                } else if (value.length >= 7) {
-                    input.value = value.replace(/(\d{3})(\d{3,4})/, "$1-$2");
-                } else if (value.length >= 4) {
-                    input.value = value.replace(/(\d{3})(\d{1,3})/, "$1-$2");
-                } else {
-                    input.value = value;
-                }
+                input.value = formatPhoneNumber(input.value);
             });
         });
 
