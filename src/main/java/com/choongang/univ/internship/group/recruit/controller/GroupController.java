@@ -71,11 +71,15 @@ public class GroupController {
         GroupDto groupDto = (GroupDto)recruitArticleData.get("groupDto");
 
         String content = groupDto.getContent();
+        String plan = groupDto.getPlan();
         int leaderStudentId = groupDto.getStudentId();
         String leaderStudentName = groupService.getStudentNameById(leaderStudentId);
         content = HtmlUtils.htmlEscape(content);
+        plan = HtmlUtils.htmlEscape(plan);
         content = content.replaceAll("\n", "<br>");
+        plan = plan.replaceAll("\n", "<br>");
         groupDto.setContent(content);
+        groupDto.setPlan(plan);
 
         // 로그인 정보 가져오기
         StudentDto loginUser = (StudentDto) session.getAttribute("studentLoginInfo");

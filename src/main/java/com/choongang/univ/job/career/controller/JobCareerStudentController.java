@@ -411,7 +411,7 @@ public class JobCareerStudentController {
         Map<String,Object> gradeAvg =  jobCareerStudentService.findStudentGradeAVG(studentDto.getId());
         model.addAttribute("gradeAvg", gradeAvg.get("avg_grade"));
 
-        System.out.println(model);
+        // System.out.println(model);
 
         return "job/career/student/studentApplictionDetailPage";
     }
