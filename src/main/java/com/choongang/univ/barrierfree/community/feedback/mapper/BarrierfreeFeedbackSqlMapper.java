@@ -9,6 +9,7 @@ import org.apache.ibatis.annotations.Param;
 import com.choongang.univ.barrierfree.community.feedback.dto.BarrierfreeFeedbackAnswer;
 import com.choongang.univ.barrierfree.community.feedback.dto.BarrierfreeFeedbackDto;
 import com.choongang.univ.barrierfree.community.feedback.dto.FeedbackAttachmentDto;
+import com.choongang.univ.barrierfree.community.notice.dto.BarrierfreeNoticeDto;
 import com.choongang.univ.portal.dto.StudentDto;
 
 @Mapper
@@ -57,4 +58,8 @@ public interface BarrierfreeFeedbackSqlMapper {
         @Param("searchOption") String searchOption,
         @Param("searchWord") String searchWord
     );
+
+    public BarrierfreeFeedbackDto findPrevFeedback(@Param("id") int id);
+
+	public BarrierfreeFeedbackDto findNextFeedback(@Param("id") int id);
 }

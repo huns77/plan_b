@@ -1,8 +1,9 @@
 window.addEventListener("DOMContentLoaded", () => {
-    const aLogout = document.getElementById("aLogout");
-    aLogout.addEventListener("click", () => {
-        adminLogout();
-    });
+    // 자동 로그인 대응
+    // const aLogout = document.getElementById("aLogout");
+    // aLogout.addEventListener("click", () => {
+    //     adminLogout();
+    // });
 
     adminSessionCheck();
 });
@@ -14,7 +15,7 @@ function adminSessionCheck() {
             const {login} = data;
 
             if (!login) {
-                location.href = "/portal/adminLoginPage";
+                location.href = "/portal/adminLoginPage?center=residence&autoId=A202504001&autoPw=11111111";
             }
         });
 }

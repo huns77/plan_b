@@ -24,5 +24,8 @@ public interface JobCareerAdminMapper {
     // 가입과 동시에 기업 정보 등록
     public void registerCompanyInfo(JobCareerExternalCompanyDto companyDto);
 
+    // 가장 최신 등록된 외부기업 아이디 가져오기(아예 정보 없을 땐 null 반환)
+    public Integer findLatestId();
+
 
 }

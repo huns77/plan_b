@@ -546,6 +546,20 @@
             }
             
         }
+
+    function login(){
+      fetch("/api/internship/counsel/student/login")
+      .then(response => response.json())
+      .then(json => {
+        if(json.loginFail){
+            const noLogin = new bootstrap.Modal(document.getElementById('noLogin'));
+            noLogin.show();
+        }else if(json.loginSuccess){
+            agreeSelect()
+        }
+      })
+
+    }
        
         
         document.addEventListener("DOMContentLoaded", () => {
@@ -600,7 +614,7 @@
 
 </head>
 <body>
-
+<div th:replace="~{common/redirectingbar::redirectingbar}"></div>
 <!-- Topbar -->
 <div th:replace="~{common/studentTopbar::studentTopbar}" ></div>
 
@@ -611,7 +625,7 @@
     <div class="row">
         <div class="col border-3 border-end" style="min-width: 16rem; max-width: 16rem ">
             <!-- 사이드바 위치 -->
-            <div th:replace="~{internship/common/studentSideNavi(page='home')}"></div>
+            <div th:replace="~{internship/common/studentSideNavi(page='consultationRequestPage')}"></div>
         </div>
 
         <div class="col">
@@ -808,7 +822,7 @@
                                     </div> 
                                 </div>  
                                 <div class="col-3 d-grid text-end g-0 pe-3 pt-2">
-                                    <div onclick="agreeSelect()" class="btn btn-primary py-3" style="border: none; background-color: rgb(17, 18, 90); ">신청하기</div>
+                                    <div onclick="login()" class="btn btn-primary py-3" style="border: none; background-color: rgb(17, 18, 90); ">신청하기</div>
                                 </div>
                                 <!-- <div class="col-auto" style="width: 3.5em;"></div> -->
                             </div>
@@ -868,13 +882,32 @@
     </div>
 
     <div class="modal fade" id="notime" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
             <div class="modal-content ">
             
-            <div class="modal-body">
+            <div class="modal-body fs-4 d-flex justify-content-center align-items-center" style="height: 10em;">
                 상담시간을 선택해주세요
             </div>
             <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">닫기</button>
+            </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="noLogin" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content  ">
+            
+            <div class="modal-body fs-5">
+                로그인을 하셔야 상담을 신청할수 있습니다.
+                <br>
+                로그인 페이지로 이동하시겠습니까?
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="location.href='http://localhost:8080/portal/studentLoginPage?redirectUrl=%2Finternship%2Fcounsel%2Fstudent%2FconsultationRequestPage'">
+                    이동
+                </button>
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">닫기</button>
             </div>
             </div>

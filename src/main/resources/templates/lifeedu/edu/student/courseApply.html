@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="kr" xmlns:th="http://www.thymeleaf.org">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
 
@@ -24,12 +24,32 @@
 
     <script>
         const urlParam = new URL(window.location.href).searchParams;
-        const studentId = urlParam.get("studentId");
-        // const studentId = [[${sessionLeStudentDto.id}]];
+        // const studentId = urlParam.get("studentId");
+        const studentId = `[[${sessionLeStudentDto.id}]]`;
 
         window.addEventListener("DOMContentLoaded", () => {
-
             showLectureApplyList();
+        });
+
+        window.addEventListener('load', function () {
+            const path = window.location.pathname;
+
+            document.querySelectorAll('.side-menu a').forEach(link => {
+                const href = link.getAttribute('href');
+
+                // 평생 교육원 소개는 정확히 이 두 경로에만 해당
+                if (
+                    href === '/exRelation/lifeEduStudent' &&
+                    (path === '/exRelation/lifeEduStudent' || path === '/exRelation/lifeEduStudent/')
+                ) {
+                    link.style.setProperty('color', '#3495ac', 'important');
+                }
+
+                // 다른 메뉴는 prefix가 같을 때 적용
+                else if (href !== '/exRelation/lifeEduStudent' && path.startsWith(href)) {
+                    link.style.setProperty('color', '#3495ac', 'important');
+                }
+            });
         });
 
         function showLectureApplyList() {
@@ -44,9 +64,10 @@
 
                         const lectureName = lectureListWrapper.querySelector(".lectureName");
                         lectureName.innerText = lectureApplyData.leLectureDto.title;
+                        lectureName.setAttribute("onclick", `showLectureDetailInfo(${lectureApplyData.leLectureSectionDto.id})`);
 
-                        const lectureSectionId = lectureListWrapper.querySelector(".lectureSectionId");
-                        lectureSectionId.innerText = lectureApplyData.leLectureSectionDto.id;
+                        // const lectureSectionId = lectureListWrapper.querySelector(".lectureSectionId");
+                        // lectureSectionId.innerText = lectureApplyData.leLectureSectionDto.id;
 
                         const lectureSectionClass = lectureListWrapper.querySelector(".lectureSectionClass");
                         lectureSectionClass.innerText = lectureApplyData.leLectureSectionDto.classification;
@@ -60,20 +81,20 @@
                         const lecturAppliedPeople = lectureListWrapper.querySelector(".lecturAppliedPeople");
                         lecturAppliedPeople.innerText = lectureApplyData.lectureAppliedPeople;
 
-                        const lecturerSectionStartDate = lectureListWrapper.querySelector(".lecturerSectionStartDate");
-                        const StartDateCreatedAt = new Date(lectureApplyData.leLectureSectionDto.startDate);
+                        // const lecturerSectionStartDate = lectureListWrapper.querySelector(".lecturerSectionStartDate");
+                        // const StartDateCreatedAt = new Date(lectureApplyData.leLectureSectionDto.startDate);
 
-                        const startFormattedDate = `${String(StartDateCreatedAt.getFullYear()).slice(2)}.${String(StartDateCreatedAt.getMonth() + 1)
-                            .padStart(2, '0')}.${String(StartDateCreatedAt.getDate()).padStart(2, '0')}`;
+                        // const startFormattedDate = `${String(StartDateCreatedAt.getFullYear()).slice(2)}.${String(StartDateCreatedAt.getMonth() + 1)
+                        //     .padStart(2, '0')}.${String(StartDateCreatedAt.getDate()).padStart(2, '0')}`;
                             
-                        lecturerSectionStartDate.innerText = startFormattedDate;
+                        // lecturerSectionStartDate.innerText = startFormattedDate;
 
-                        const lecturerSectionEndDate = lectureListWrapper.querySelector(".lecturerSectionEndDate");
-                        const EndDateCreatedAt = new Date(lectureApplyData.leLectureSectionDto.endDate);
+                        // const lecturerSectionEndDate = lectureListWrapper.querySelector(".lecturerSectionEndDate");
+                        // const EndDateCreatedAt = new Date(lectureApplyData.leLectureSectionDto.endDate);
 
-                        const endFormattedDate = `${String(EndDateCreatedAt.getFullYear()).slice(2)}.${String(EndDateCreatedAt.getMonth() + 1)
-                            .padStart(2, '0')}.${String(EndDateCreatedAt.getDate()).padStart(2, '0')}`;
-                        lecturerSectionEndDate.innerText = endFormattedDate;
+                        // const endFormattedDate = `${String(EndDateCreatedAt.getFullYear()).slice(2)}.${String(EndDateCreatedAt.getMonth() + 1)
+                        //     .padStart(2, '0')}.${String(EndDateCreatedAt.getDate()).padStart(2, '0')}`;
+                        // lecturerSectionEndDate.innerText = endFormattedDate;
 
                         const lectureTime = lectureListWrapper.querySelector(".lectureTimeList");
                         const lectureTimeList = lectureApplyData.leLectureTime;
@@ -136,14 +157,6 @@
 
                     console.log(json);
 
-                    // 이미 신청한 강의인지 체크
-                    // if (enrollmentLectureStatus === true) {
-                    //     bootstrap.Modal.getOrCreateInstance(document.getElementById('enrollmentModal'));
-                    //     const alreadyModal = bootstrap.Modal.getOrCreateInstance(document.getElementById('alreadyEnrolledModal'));
-                    //     alreadyModal.show();
-                    //     return;
-                    // }
-
                     const leLectureDto = json.leLectureDto;
                     const leLecturerDto = json.leLecturerDto;
 
@@ -163,7 +176,6 @@
                 })
             ;
         }
-        
 
         function enrollmentInLecture() {
             const prevModal = bootstrap.Modal.getOrCreateInstance(document.getElementById('enrollmentModal'));
@@ -177,6 +189,88 @@
                     
                     location.href=`/exRelation/lifeEduStudent/courseApply?studentId=${studentId}`;
                 })
+            ;
+        }
+
+        function showLectureDetailInfo(lectureSectionId) {
+            fetch(`/api/exRelation/lifeEduStudent/showLectureDetailInfo?lectureSectionId=${lectureSectionId}`)
+                .then(response => response.json())
+                .then(json => {
+                    const getLectureData = json.getLectureData;
+
+                    const leLectureTimeList = json.leLectureTime;
+                    const leLectureDto = json.leLectureDto;
+                    const leLecturerDto = json.leLecturerDto;
+                    const leLectureSectionDto = json.leLectureSectionDto;
+
+
+                    const institutorName = document.getElementById("institutorName");
+                    institutorName.innerText = leLecturerDto.name;
+  
+                    const institutorEmail = document.getElementById("institutorEmail");
+                    institutorEmail.innerText = leLecturerDto.email;
+
+                    const institutorPhone = document.getElementById("institutorPhone");
+                    institutorPhone.innerText = leLecturerDto.phone;
+
+                    const institutionTitle = document.getElementById("institutionTitle");
+                    institutionTitle.innerText = leLectureDto.title;
+
+                    const institutionTuitionFee = document.getElementById("institutionTuitionFee");
+                    institutionTuitionFee.innerText = leLectureDto.tuitionFee.toLocaleString();
+
+                    const institutionExamRatio = document.getElementById("institutionExamRatio");
+                    institutionExamRatio.innerText = leLectureDto.examRatio;
+
+                    const institutionAssignmentRatio = document.getElementById("institutionAssignmentRatio");
+                    institutionAssignmentRatio.innerText = leLectureDto.assignmentRatio;
+
+                    const institutionAttendenceRatio = document.getElementById("institutionAttendenceRatio");
+                    institutionAttendenceRatio.innerText = leLectureDto.attendenceRatio;
+
+
+                    /**/
+                    const institutionDay = document.getElementById("institutionDay");
+                    const institutionStartTime = document.getElementById("institutionStartTime");
+                    const institutionEndTime = document.getElementById("institutionEndTime");
+                    const institutionClassroom = document.getElementById("institutionClassroom");
+
+                    if (Array.isArray(leLectureTimeList) && leLectureTimeList.length > 0) {
+                        const timeTextList = leLectureTimeList.map(time => {
+                            const day = time.day ?? "요일";
+                            const start = time.startTime?.slice(0, 5) ?? "00:00";
+                            const end = time.endTime?.slice(0, 5) ?? "00:00";
+                            const room = time.classroomId ?? "-";
+                            return `${day} ${start}~${end} (${room})`;
+                        });
+
+                        const fullText = timeTextList.join('\n');
+                        institutionDay.innerText = fullText;
+                    } else {
+                        institutionDay.innerText = "시간 미정";
+                        institutionClassroom.innerText = "장소 미정";
+                    }
+
+                    /**/
+
+                    const institutionClassification = document.getElementById("institutionClassification");
+                    institutionClassification.innerText = leLectureSectionDto.classification;
+
+                    const institutionTotalSession = document.getElementById("institutionTotalSession");
+                    institutionTotalSession.innerText = leLectureSectionDto.totalSession;
+
+                    const institutionStartDate = document.getElementById("institutionStartDate");
+                    institutionStartDate.innerText = leLectureSectionDto.startDate;
+
+                    const institutionEndDate = document.getElementById("institutionEndDate");
+                    institutionEndDate.innerText = leLectureSectionDto.endDate;
+
+                    // 모달 띄우기
+                    const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('lectureDetailPage'));
+                    modal.show();
+
+                })
+            ;
         }
         
 
@@ -199,7 +293,7 @@
     <div class="row">
         <div class="col border-3 border-end" style="min-width: 16rem; max-width: 16rem ">
             <!-- 사이드바 위치 -->
-            <div th:replace=~{lifeedu/common/studentSidebar::studentSidebar} style="color: #3495ac"></div>
+            <div th:replace="~{lifeedu/common/studentSidebar::studentSidebar}" style="color: #3495ac"></div>
         </div>
 
         <div class="col">
@@ -229,14 +323,14 @@
                                                 <div class="row">
                                                     <div class="col-auto fw-bold lectureName"></div>
                                                     (<div class="col-auto lectureSectionClass fw-bold px-1"></div>)
-                                                    (<div class="col-auto fw-bold px-1 lectureSectionId"></div>)
+                                                    <!-- (<div class="col-auto fw-bold px-1 lectureSectionId"></div>) -->
                                                     <div class="col-auto pe-1 lecturerName"></div>강사
                                                 </div>
                                                 <div class="row">
-                                                    <div class="col-auto pe-0"><i class="bi bi-calendar"></i></div>
+                                                    <!-- <div class="col-auto pe-0"><i class="bi bi-calendar"></i></div>
                                                     <div class="col-auto pe-1 lecturerSectionStartDate"></div>
                                                     <div class="col-auto px-0">~</div>
-                                                    <div class="col-auto ps-1 lecturerSectionEndDate"></div>
+                                                    <div class="col-auto ps-1 lecturerSectionEndDate"></div> -->
                                                     <div class="col-auto pe-1"><i class="bi bi-person"></i></div>
                                                     <div class="col-auto pe-1 ps-0 lecturAppliedPeople"></div>
                                                     <div class="col-auto px-0">/</div>
@@ -367,6 +461,86 @@
         이미 신청한 강의입니다.
       </div>
       <div class="modal-footer">
+        <button type="button" class="btn btn-primary" data-bs-dismiss="modal">확인</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 해당 강의의 상세 정보 모달 -->
+<div class="modal fade" id="lectureDetailPage" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-sm rounded-3">
+      <div class="modal-header border-0">
+        <h1 class="modal-title fs-5 fw-bold text-dark" id="institutionTitle"></h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
+      </div>
+      <div class="modal-body px-4">
+        <div class="row mb-4">
+            <div class="col">
+                <h5 class="fw-bold text-dark mb-3 mt-2">강사 정보</h5>
+            </div>
+        </div>
+        <div class="row mb-2">
+            <div class="col-4 text-secondary fw-semibold">강사명</div>
+            <div class="col-8" id="institutorName"></div>
+        </div>
+        <div class="row mb-2">
+            <div class="col-4 text-secondary fw-semibold">이메일</div>
+            <div class="col-8" id="institutorEmail"></div>
+        </div>
+        <div class="row mb-4">
+            <div class="col-4 text-secondary fw-semibold">전화번호</div>
+            <div class="col-8" id="institutorPhone"></div>
+        </div>
+
+        <div class="row">
+            <div class="col">
+                <h5 class="fw-bold text-dark mb-3 mt-4">강의 정보</h5>
+            </div>
+        </div>
+        <div class="row mb-2">
+            <div class="col-4 text-secondary fw-semibold">강의명</div>
+            <div class="col-8" id="institutionTitle"></div>
+        </div>
+        <div class="row mb-2">
+            <div class="col-4 text-secondary fw-semibold">강의료</div>
+            <div class="col-8 text-danger fw-bold" id="institutionTuitionFee"></div>
+        </div>
+        <div class="row mb-2">
+            <div class="col-4 text-secondary fw-semibold">시험/과제/출석</div>
+            <div class="col-8 text-dark">
+                <span id="institutionExamRatio"></span>% / 
+                <span id="institutionAssignmentRatio"></span>% / 
+                <span id="institutionAttendenceRatio"></span>%
+            </div>
+        </div>
+        <div class="row mb-4">
+            <div class="col-4 text-secondary fw-semibold">강의 요일</div>
+            <div class="col-8">
+                <pre class="mb-0 text-dark small" style="white-space: pre-line;" id="institutionDay"></pre>
+            </div>
+        </div>
+
+        <h5 class="fw-bold text-dark mb-3 mt-4">강의 세부사항</h5>
+        <div class="row mb-2">
+            <div class="col-4 text-secondary fw-semibold">분반</div>
+            <div class="col-8" id="institutionClassification"></div>
+        </div>
+        <div class="row mb-2">
+            <div class="col-4 text-secondary fw-semibold">총 차시</div>
+            <div class="col-8" id="institutionTotalSession"></div>
+        </div>
+        <div class="row mb-2">
+            <div class="col-4 text-secondary fw-semibold">강의 시작일</div>
+            <div class="col-8" id="institutionStartDate"></div>
+        </div>
+        <div class="row">
+            <div class="col-4 text-secondary fw-semibold">강의 종료일</div>
+            <div class="col-8" id="institutionEndDate"></div>
+        </div>
+      </div>
+      <div class="modal-footer border-0">
         <button type="button" class="btn btn-primary" data-bs-dismiss="modal">확인</button>
       </div>
     </div>

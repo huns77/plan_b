@@ -61,13 +61,15 @@ public String showStudentProgramListPage(
 
 // 2. [학생] 프로그램 상세 페이지
 @RequestMapping("showStudentProgramDetailPage")
-public String showStudentProgramDetailPage(@RequestParam("programId") int programId, HttpSession session, Model model) {
+public String showStudentProgramDetailPage(@RequestParam("programId") Integer programId, HttpSession session, Model model) {
 
     // 로그인 사용자 정보 동기화
     StudentDto loginUser = (StudentDto) session.getAttribute("studentLoginInfo");
     if (loginUser != null && session.getAttribute("studentLoginInfo") == null) {
         session.setAttribute("studentLoginInfo", loginUser);
     }
+
+    System.out.println("받은 programId: " + programId); // 로그로 확인
 
     Map<String, Object> program = jobProgramStudentService.getProgramDetailByProgramId(programId); // 프로그램 정보
     List<String> detailImages = jobProgramStudentService.getProgramDetailImagesByProgramId(programId); // 이미지
@@ -115,6 +117,11 @@ public String showStudentProgramDetailPage(@RequestParam("programId") int progra
     model.addAttribute("isAppliedToProgram", isAppliedToProgram);
     model.addAttribute("recentReviews", recentReviews);
     model.addAttribute("isScrapped", isScrapped); // 스크랩 여부
+
+    System.out.println("프로그램 상세 정보: " + program);
+    System.out.println(">>> 받은 programId: " + programId);
+
+    System.out.println("중요글 여부 (로그): " + program.get("isHighlight"));
 
 
     return "job/program/student/showStudentProgramDetailPage";
