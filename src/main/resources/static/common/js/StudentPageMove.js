@@ -1,20 +1,12 @@
 window.addEventListener("DOMContentLoaded", () => {
     studentUnivBtnAction();
-
     studentLoginBtnAction();
-    centerBtnAction();
+    centerBtnAction();    // 수정된 함수
     studentLogoutAction();
+    setActiveByPath();    // 수정된 함수
 });
 
 
-// const studentLoginBtnAction = function () {
-//     const studentLoginBtn = document.getElementById('studentLoginBtn')
-//     studentLoginBtn.onclick = () => {
-//         // 현재 페이지 주소를 encodeURIComponent로 인코딩
-//         const redirectUrl = encodeURIComponent(window.location.pathname + window.location.search);
-//         location.href = `/portal/studentLoginPage?redirectUrl=${redirectUrl}`;
-//     };
-// };
 
 
 const studentLoginBtnAction = function () {
@@ -35,43 +27,51 @@ const studentLoginBtnAction = function () {
     };
 };
 
+// 공통 맵 (colHospital도 추가!)
 const centerMap = {
-    colJob: 'job',
-    colBarrierFree: 'barrierFree',
+    colJob:        'job',
+    colBarrierFree:'barrierFree',
     colInternship: 'internship',
-    colResidence: 'residence',
-    colLifeEdu: 'exRelation/lifeEduStudent'
+    colResidence:  'residence',
+    colHospital:   'hosp',
+    colLifeEdu:    'exRelation/lifeEduStudent'
 };
 
-const centerBtnAction = function () {
-    Object.entries(centerMap).forEach(([id, center]) => {
-        const DOM = document.getElementById(id);
-        if (DOM) DOM.onclick = () => goToCenter(center);
+// (A) 클릭 시 inline 스타일 토글 + 페이지 이동
+function centerBtnAction() {
+    // centerMap 키(메뉴 ID) 순회
+    Object.keys(centerMap).forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.style.cursor = 'pointer';        // CSS 대신 JS로 cursor 설정
+        el.addEventListener('click', () => {
+            // 1) 모든 메뉴 밑줄 제거
+            Object.keys(centerMap).forEach(otherId => {
+                const other = document.getElementById(otherId);
+                if (other) other.style.borderBottom = '';
+            });
+            // 2) 클릭된 메뉴에만 밑줄
+            el.style.borderBottom = '4px solid #3495ac';
+            // 3) 페이지 이동
+            window.location.href = `/${centerMap[id]}`;
+        });
     });
-};
-
-function goToCenter(center) {
-    window.location.href = `/${center}`;
 }
 
+// (B) 페이지 로드시 URL에 맞춰 밑줄 세팅
+function setActiveByPath() {
+    const path = window.location.pathname;
+    Object.entries(centerMap).forEach(([id, seg]) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (path.startsWith(`/${seg}`)) {
+            el.style.borderBottom = '4px solid #3495ac';
+        } else {
+            el.style.borderBottom = '';
+        }
+    });
+}
 
-
-// const studentLogoutAction = function () {
-//     const studentLogoutBtn = document.getElementById('studentLogoutBtn');
-//     studentLogoutBtn.onclick = () => {
-//         // 1) 현재 페이지 전체 경로(쿼리 포함)를 저장
-//         const returnUrl = window.location.pathname + window.location.search;
-//
-//         // 2) 서버에 로그아웃 요청 (GET)
-//         fetch('/api/portal/auth/studentLogout', {
-//             method: 'GET',
-//             credentials: 'include'
-//         }).finally(() => {
-//             // 3) 로그아웃 후, 저장해 둔 경로로 다시 이동
-//             window.location.href = returnUrl;
-//         });
-//     };
-// };
 
 const studentLogoutAction = function () {
     const studentLogoutBtn = document.getElementById('studentLogoutBtn');
