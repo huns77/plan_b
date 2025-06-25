@@ -7,7 +7,7 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class ispChatMessage {
+public class ChatMessage {
     private String role;
     private String content;
 }
