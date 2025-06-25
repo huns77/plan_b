@@ -34,13 +34,13 @@ public class InternshipController {
         ExRelationDto exRelationDto = (ExRelationDto)session.getAttribute("exRelationLoginInfo");
 
         if (exRelationDto == null) {
-            return "/portal/auth/login/exRelationLoginPage";  // 세션에 로그인 정보 없음
+            return "portal/auth/login/exRelationLoginPage";  // 세션에 로그인 정보 없음
         }
 
         List<Map<String, Object>> recruitList = internshipService.getMyScoreList(exRelationDto.getId());
         model.addAttribute("recruitList", recruitList);
         
-        return "/internship/isp/exrelation/internshipFeedback";
+        return "internship/isp/exrelation/internshipFeedback";
     }
 
     // 글 수정 페이지 이동
@@ -49,13 +49,13 @@ public class InternshipController {
         ExRelationDto exRelationDto = (ExRelationDto)session.getAttribute("exRelationLoginInfo");
 
         if (exRelationDto == null) {
-            return "/portal/auth/login/exRelationLoginPage";  // 세션에 로그인 정보 없음
+            return "portal/auth/login/exRelationLoginPage";  // 세션에 로그인 정보 없음
         }
 
         IspRecruitDto ispRecruitDto = internshipService.getRecruitInfo(recruitId);
         model.addAttribute("ispRecruitDto", ispRecruitDto);
 
-        return "/internship/isp/exrelation/updateInternship";
+        return "internship/isp/exrelation/updateInternship";
     }
 
 

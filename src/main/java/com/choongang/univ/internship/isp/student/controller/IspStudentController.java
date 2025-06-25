@@ -99,7 +99,7 @@ public class IspStudentController {
         model.addAttribute("endPage", endPage);
         model.addAttribute("currentPage", page);
         
-        return "/internship/isp/student/internshipApplication";
+        return "internship/isp/student/internshipApplication";
     }
 
     // ////////////////////////////////////////////////////////////////////
@@ -134,7 +134,7 @@ public class IspStudentController {
         
 
 
-        return "/internship/isp/student/detailInternshipInfo";
+        return "internship/isp/student/detailInternshipInfo";
     }
 
     // 신청서 관리 페이지
@@ -160,7 +160,7 @@ public class IspStudentController {
 
         
 
-        return "/internship/isp/student/applicationManagement";
+        return "internship/isp/student/applicationManagement";
     }
 
     // 신청서 등록페이지
@@ -176,7 +176,7 @@ public class IspStudentController {
         String major = ispApplicationService.getStudentMajor(studentDto.getId());
         model.addAttribute("major", major);
 
-        return "/internship/isp/student/registerApplication";
+        return "internship/isp/student/registerApplication";
     }
 
 
@@ -194,7 +194,7 @@ public class IspStudentController {
         List<Map<String, Object>> gradeInfo = ispStudentService.getMyGradeInfo(studentDto.getId());
         model.addAttribute("gradeInfo", gradeInfo);
 
-        return "/internship/isp/student/gradeCheck";
+        return "internship/isp/student/gradeCheck";
     }
 
 
