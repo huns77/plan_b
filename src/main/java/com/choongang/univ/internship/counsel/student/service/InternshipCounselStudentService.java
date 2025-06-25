@@ -19,6 +19,7 @@ import com.choongang.univ.internship.counsel.dto.InternshipCounselReviewDto;
 import com.choongang.univ.internship.counsel.dto.InternshipCounselTimeDto;
 import com.choongang.univ.internship.counsel.student.mapper.InternshipCounselStudentMapper;
 import com.choongang.univ.portal.dto.AdministrationDto;
+import com.choongang.univ.portal.dto.DepartmentDto;
 import com.choongang.univ.portal.dto.StudentDto;
 
 
@@ -95,6 +96,8 @@ public class InternshipCounselStudentService {
             StudentDto studentDto = internshipCounselStudentMapper.findStudentDtoByStudentId(e.getStudentId());
             Double studentEnrollSemester = internshipCounselStudentMapper.findGpa(studentDto.getId());
             InternshipCounselPlaceDto internshipChoiceCounselPlaceDto = internshipCounselAdministratorMapper.findCounselPlaceByCounselId(e.getId());
+            DepartmentDto departmentDto = internshipCounselStudentMapper.findpartmentByMajorId(studentDto.getMajor());
+            map.put("major", departmentDto);
             map.put("counsel", e);
             map.put("time",timeDto);
             map.put("student", studentDto);

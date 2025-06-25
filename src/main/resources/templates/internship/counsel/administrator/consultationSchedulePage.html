@@ -372,14 +372,20 @@ input[type="checkbox"].custom-checkbox:checked + label {
                         tmpl.querySelector(".counselDate1").innerText = d.time.counselDate;
                         tmpl.querySelector(".category").innerText = d.counsel.counselCategory;
                         tmpl.querySelector(".counselCategory").innerText = d.counsel.counselCategory;
-                        tmpl.querySelector(".content").innerText = d.counsel.content;
+                        const content = tmpl.querySelector(".content")
+                        if (content) {
+                            content.innerText = d.counsel.content?.trim() ? d.counsel.content : "기재 사항 없음";
+                            }
                         tmpl.querySelector(".counselTime1").innerText = d.time.counselTime;
                         tmpl.querySelector(".counselId").value = d.counsel.id;
                         tmpl.querySelector(".counselTimeId").value = d.counsel.counselTimeId;
                         tmpl.querySelector(".place").innerText = d.place.name;
                         tmpl.querySelector(".placeId").value = d.place.id;
+                        tmpl.querySelector(".process").innerText = "확정";
                         tmpl.querySelector(".adminId").value = d.time.administratorId;
-                        
+                        tmpl.querySelector(".phone").innerText = d.student.phone;
+                        tmpl.querySelector(".major").innerText = d.major.name;
+                        tmpl.querySelector(".email").innerText = d.student.email;
                         const seminar = tmpl.querySelector(".seminaList"); 
                         // renderSeminarList(seminar, d.student.id); // ✅ 이 줄로 통일
 
@@ -405,39 +411,39 @@ input[type="checkbox"].custom-checkbox:checked + label {
 
     
 
-        // function renderSeminarList(selectElement, studentId) {
-        //     fetch(`/api/internship/counsel/admin/findSeminarList?studentId=${studentId}`)
-        //         .then(response => response.json())
-        //         .then(json => {
-        //             selectElement.innerHTML = "";
+        function renderSeminarList(selectElement, studentId) {
+            fetch(`/api/internship/counsel/admin/findSeminarList?studentId=${studentId}`)
+                .then(response => response.json())
+                .then(json => {
+                    selectElement.innerHTML = "";
 
-        //             const seminarList = Array.isArray(json) ? json : json.data;
+                    const seminarList = Array.isArray(json) ? json : json.data;
 
-        //             seminarList.forEach(seminar => {
-        //                 const div = document.createElement("div");
-        //                 div.innerText = `${seminar.title} (${seminar.status})`;
-        //                 selectElement.appendChild(div);
-        //             });
-        //         });
-        // }
+                    seminarList.forEach(seminar => {
+                        const div = document.createElement("div");
+                        div.innerText = `${seminar.title} (${seminar.status})`;
+                        selectElement.appendChild(div);
+                    });
+                });
+        }
 
 
 
-        // function renderispList(selectElement, studentId) {
-        //     fetch(`/api/internship/counsel/admin/findIspList?studentId=${studentId}`)
-        //         .then(response => response.json())
-        //         .then(json => {
-        //             selectElement.innerHTML = "";
+        function renderispList(selectElement, studentId) {
+            fetch(`/api/internship/counsel/admin/findIspList?studentId=${studentId}`)
+                .then(response => response.json())
+                .then(json => {
+                    selectElement.innerHTML = "";
 
-        //             const ispList = Array.isArray(json) ? json : json.data;
+                    const ispList = Array.isArray(json) ? json : json.data;
 
-        //             ispList.forEach(isp => {
-        //                 const div = document.createElement("div");
-        //                 div.innerText = `${isp.title} (${isp.state})`;
-        //                 selectElement.appendChild(div);
-        //             });
-        //         });
-        // }
+                    ispList.forEach(isp => {
+                        const div = document.createElement("div");
+                        div.innerText = `${isp.title} (${isp.state})`;
+                        selectElement.appendChild(div);
+                    });
+                });
+        }
 
         function closeCounsel(btn){
         const collapseElement = btn.closest(".accordion-collapse");
@@ -794,9 +800,9 @@ input[type="checkbox"].custom-checkbox:checked + label {
                             <div class="counselDate col-2 d-flex justify-content-center align-items-center">날짜</div>
                             <div class="counselTime col-2 d-flex justify-content-center align-items-center">시간</div>
                             <div class="category col-2 d-flex justify-content-center align-items-center">카테고리</div>
-                            <div class="col-1 d-flex justify-content-center align-items-center"><span class="process">상태</span></div>
+                            <div class="col-2 d-flex justify-content-center align-items-center"><span class="process">상태</span></div>
             
-                            <div class="col-3">
+                            <div class="col-2">
                             <button
                                 class="accordion-button collapsed summary-row "
                                 type="button"
@@ -909,9 +915,9 @@ input[type="checkbox"].custom-checkbox:checked + label {
                                                     <div class="col">
                                                         <div class="row pe-3">
                                                             <div class="col-6 text-center py-2 border">
-                                                                학년
+                                                                학과
                                                             </div>
-                                                            <div class="col ps-3 py-2  grade border"> </div>
+                                                            <div class="col ps-3 py-2 major  border"> </div>
                                                         </div>
                                                     </div>
                                                 </div>
@@ -920,17 +926,36 @@ input[type="checkbox"].custom-checkbox:checked + label {
                                                     <div class="col">
                                                         <div class="row ">
                                                             <div class=" py-2 col-6 border text-center ">
-                                                            학점 
+                                                            학년
                                                             </div>
-                                                            <div class="col ps-3 py-2 name1 border  gpa "></div>
+                                                            <div class="col ps-3 py-2 grade border  "></div>
                                                         </div>
                                                     </div>
                                                     <div class="col">
                                                         <div class="row pe-3">
                                                             <div class="col-6 text-center py-2 border">
-                                                                전화번호
+                                                                학점
                                                             </div>
-                                                            <div class="col ps-3 py-2  phone border"> </div>
+                                                            <div class="col ps-3 py-2  gpa   border"> </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                <div class="row ">
+                                                    <div class="col">
+                                                        <div class="row ">
+                                                            <div class=" py-2 col-6 border text-center ">
+                                                            전화번호
+                                                            </div>
+                                                            <div class="col ps-3 py-2 phone border  "></div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col">
+                                                        <div class="row pe-3">
+                                                            <div class="col-6 text-center py-2 border">
+                                                                이메일
+                                                            </div>
+                                                            <div class="col ps-3 py-2  email border"> </div>
                                                         </div>
                                                     </div>
                                                 </div>
@@ -973,7 +998,7 @@ input[type="checkbox"].custom-checkbox:checked + label {
                                 
                                 <div class="row m-0 pt-3 pb-3 justify-content-end ">
                                      <div class="col-auto pe-1 m-0 ">
-                                        <div class="btn btn-primary completeBtn" style="border: none; background-color: rgb(0, 0, 0)">후기작성</div>
+                                        <div class="btn btn-primary completeBtn" style="border: none; background-color: rgb(0, 0, 0)">결과작성</div>
                                     </div>
                                        
                                     <div class="col-auto p-0 m-0 ">
@@ -1064,7 +1089,7 @@ input[type="checkbox"].custom-checkbox:checked + label {
                     
                     <div class="row pb-3 ">
                             <div class="col ps-0">
-                                <textarea  class="form-control" style="height: 10em;" id="result"></textarea>
+                                <textarea  class="form-control" style="height: 20em;  resize: none;" placeholder="상담 결과를 입력해주세요 " id="result"></textarea>
                             </div>
                     </div>
 
