@@ -75,7 +75,8 @@
         width: 100%;
         height: auto;
         aspect-ratio: 4 / 3;
-        object-fit: cover;
+        object-fit: contain;
+        object-position: center;
       }
 
       .creator-profile {
@@ -496,7 +497,7 @@
               <div class="tab-pane fade" id="news" role="tabpanel">
                 <!-- 새소식 작성 폼 (펀딩 제안자만 보이게) -->
                 <div
-                  th:if="${session.exRelationLoginInfo != null and funding.studentId == session.exRelationLoginInfo.id}"
+                  th:if="${session.leStudentLoginInfo != null and funding.studentId == session.leStudentLoginInfo.id}"
                 >
                   <form
                     th:action="@{/exRelation/lifeEduStudent/funding/news/insert}"
@@ -550,10 +551,10 @@
                     </thead>
                     <!-- 새 tbody 구조 시작 -->
                     <tbody>
-                      <th:block th:each="news : ${newsList}">
+                      <th:block th:each="news, stat : ${newsList}">
                         <tr>
                           <!-- 기본 목록 행 -->
-                          <td th:text="${news.leFundingNewsDto.id}">1</td>
+                          <td th:text="${stat.count}">1</td>
                           <td th:text="${news.leFundingNewsDto.title}">제목</td>
                           <td th:text="${#temporals.format(news.leFundingNewsDto.createdAt, 'yyyy-MM-dd')}">
                             날짜
@@ -668,7 +669,7 @@
                       </td>
                       <td>
                         <div
-                          th:if="${session.exRelationLoginInfo != null and comment.studentId == session.exRelationLoginInfo.id}"
+                          th:if="${session.leStudentLoginInfo != null and comment.studentId == session.leStudentLoginInfo.id}"
                         >
                           <form
                             th:action="@{/exRelation/lifeEduStudent/funding/comments/delete/{id}(id=${comment.id})}"
@@ -813,7 +814,7 @@
                                 <p th:text="${qna.answer}">답변 내용</p>
                               </div>
                               <!-- 답변 삭제 버튼: 답변 작성자(=펀딩 제안자)만 보임 -->
-                              <div th:if="${session.exRelationLoginInfo != null and funding.studentId == session.exRelationLoginInfo.id}">
+                              <div th:if="${session.leStudentLoginInfo != null and funding.studentId == session.leStudentLoginInfo.id}">
                                 <form
                                   th:action="@{/exRelation/lifeEduStudent/funding/qna/deleteAnswerByAuthor}"
                                   method="post"
@@ -837,7 +838,7 @@
                                   </button>
                                 </form>
                               </div>
-                              <div th:if="${session.exRelationLoginInfo != null and funding.studentId == session.exRelationLoginInfo.id and qna.answer == null}">
+                              <div th:if="${session.leStudentLoginInfo != null and funding.studentId == session.leStudentLoginInfo.id and qna.answer == null}">
                                 <form
                                   th:action="@{/exRelation/lifeEduStudent/funding/qna/answer}"
                                   method="post"
