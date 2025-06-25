@@ -26,6 +26,7 @@ import com.choongang.univ.job.idea.dto.IdeaCommentDto;
 import com.choongang.univ.job.idea.dto.IdeaDto;
 import com.choongang.univ.job.idea.dto.IdeaParticipationDto;
 import com.choongang.univ.job.idea.dto.LikeDto;
+import com.choongang.univ.job.idea.dto.MyIdeaDto;
 import com.choongang.univ.job.idea.mapper.IdeaCategoryMapper;
 import com.choongang.univ.job.idea.mapper.IdeaMapper;
 import com.choongang.univ.portal.dto.StudentDto;
@@ -107,7 +108,7 @@ public class IdeaServiceImpl {
     public boolean isIdeaLikedByUser(LikeDto likeDto) {
         return ideaMapper.isLikedIdea(likeDto);
     }
-
+    
     //진행중 아이디어 뽑아오기
     public List<IdeaDto> selectActiveIdeas() {
         return ideaMapper.selectActiveIdeas();
@@ -122,6 +123,10 @@ public class IdeaServiceImpl {
 
     public void applyIdeaParticipation(IdeaParticipationDto ideaId) {
         ideaMapper.insertIdeaParticipation(ideaId);
+    }
+
+    public List<MyIdeaDto> selectMyIdeas(int studentId) {
+        return ideaMapper.selectMyIdeas(studentId);
     }
 
     
