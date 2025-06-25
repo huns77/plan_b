@@ -15,4 +15,5 @@ public class LeFundingQnaDto {
     private String answer; // 답변 내용
     private LocalDateTime answeredAt; // 답변내용 생성일
     private boolean isAnswerDeleted; // 답변 삭제
+    private String title;
 }
