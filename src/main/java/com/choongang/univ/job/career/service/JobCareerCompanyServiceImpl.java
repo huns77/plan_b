@@ -266,6 +266,26 @@ public class JobCareerCompanyServiceImpl {
         return map;
     }
 
+    // 기업 정보 가져오기
+    public Map<String,Object> findCompanyInfoById(int companyId) {
+        Map<String, Object> map = jobCareerCompanyMapper.findCompanyInfoById(companyId);
+
+        String originalAddress = (String) map.get("address");
+        if (originalAddress == null || originalAddress.trim().isEmpty()) {
+            map.put("address", "");
+        } else {
+            if (originalAddress.contains("detailAddrIdentifier")) {
+                map.put("address", originalAddress.split("detailAddrIdentifier")[0].trim());
+                map.put("detailAddress", originalAddress.split("detailAddrIdentifier")[1].trim());
+            } else {
+                map.put("address", originalAddress);
+                map.put("detailAddress", "");
+            }
+        }
+        return map;
+    }
+
+
     // 채용 공고 사진 업로드
     public Map<String,Object> saveImage(byte[] buffer, String originalImagename) {
         String uploadRootPath = "c:/uploadFiles/";

@@ -75,17 +75,21 @@ public class BarrierfreeFeedbackManagement {
     }
 
     @RequestMapping("readFeedback")
-    public String readNotice(Model model,
+    public String readFeedback(Model model,
             @RequestParam("id") int id) {
 
         BarrierfreeFeedbackDto feedbackData = feedbackService.getFeedback(id);
         BarrierfreeFeedbackAnswer answerData = feedbackService.getAnswerByFeedbackId(id);
-
         StudentDto student = feedbackService.getStudentById(feedbackData.getStudentId());
 
+        BarrierfreeFeedbackDto nextFeedback = feedbackService.getNextFeedback(id);
+        BarrierfreeFeedbackDto prevFeedback = feedbackService.getPrevFeedback(id);
+
         model.addAttribute("feedbackData", feedbackData);
-        model.addAttribute("answer", answerData); // null일 수도 있다
+        model.addAttribute("answer", answerData);
         model.addAttribute("writerName", student != null ? student.getName() : "알 수 없음");
+        model.addAttribute("nextFeedback", nextFeedback);
+        model.addAttribute("prevFeedback", prevFeedback);
 
         return "barrierfree/community/admin/readFeedback";
     }
