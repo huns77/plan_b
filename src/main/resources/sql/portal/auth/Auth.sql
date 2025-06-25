@@ -10,19 +10,15 @@ create table ex_relation
 );
 
 insert into ex_relation (account_name, password, center)
-values ('t001', '1111', 'job');
-
+values ('E202503001', '1111', 'internship');
 insert into ex_relation (account_name, password, center)
-values ('t002', '1111', 'barrierFree');
-
+values ('E202503002', '1111', 'internship');
 insert into ex_relation (account_name, password, center)
-values ('t003', '1111', 'internship');
-
+values ('E202403001', '1111', 'internship');
 insert into ex_relation (account_name, password, center)
-values ('t004', '1111', 'residence');
-
+values ('E202403002', '1111', 'internship');
 insert into ex_relation (account_name, password, center)
-values ('t005', '1111', 'lifeEduStudent');
+values ('E202303001', '1111', 'internship');
 
 insert into ex_relation (account_name, password, center)
 values ('t006', '1111', 'lifeEduInstructor');
