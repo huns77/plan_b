@@ -297,5 +297,12 @@ public class RestEduStudentController {
         return getLectureData;
     }
     
+    // 강의 상세 정보 확인 - 수강 id로
+    @RequestMapping("showLectureInfo")
+    public Map<String, Object> showLectureInfo(@RequestParam("enrollmentId") int enrollmentId) {
+        Map<String, Object> getLectureData = leEduStudentService.getLectureData2(enrollmentId);
+
+        return getLectureData;
+    }
 
 }

@@ -117,27 +117,6 @@ public class ConsultAdminController {
         return "barrierFree/consult/scheduleFormRegister";
     }
 
-    // @RequestMapping("realScheduleProcess")
-    // public String realScheduleProcess(
-    // @ModelAttribute RealScheduleDto realScheduleDto,
-    // @RequestParam("counselorId") int counselorId,Model model) {
-    // realScheduleDto.setCounselorId(counselorId);
-
-    // boolean isDuplicated = consultService.isScheduleDuplicated(
-    // counselorId,
-    // realScheduleDto.getDate(),
-    // realScheduleDto.getStartTime());
-
-    // if (isDuplicated) {
-    // model.addAttribute("error", "이미 해당 시간에 일정이 존재합니다.");
-    // } else {
-    // consultService.registerSingle(realScheduleDto);
-    // model.addAttribute("success", "일정이 등록되었습니다.");
-    // }
-
-    // consultService.registerSingle(realScheduleDto);
-    // return "redirect:/admin/barrierFree/scheduleFormRegister";
-    // }
     @RequestMapping("realScheduleProcess")
     public String realScheduleProcess(
             @ModelAttribute RealScheduleDto realScheduleDto,

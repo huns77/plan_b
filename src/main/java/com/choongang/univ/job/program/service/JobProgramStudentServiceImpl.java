@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 
 import com.choongang.univ.job.program.dto.JobProgramApplicationDto;
 import com.choongang.univ.job.program.dto.JobProgramApplyDto;
+import com.choongang.univ.job.program.dto.JobProgramDailyLecturePlanDto;
 import com.choongang.univ.job.program.dto.JobProgramDto;
 import com.choongang.univ.job.program.dto.JobProgramReviewDto;
 import com.choongang.univ.job.program.dto.LoginStudentDto;
@@ -323,6 +324,12 @@ public class JobProgramStudentServiceImpl {
     // 조회수
     public void increaseProgramViewCount(int programId) {
         jobProgramStudentMapper.increaseProgramViewCount(programId);
+    }
+
+
+    // 세부회차정보 확인
+    public List<JobProgramDailyLecturePlanDto> getLecturePlanListByProgramId(int programId) {
+        return jobProgramStudentMapper.findLecturePlanListByProgramId(programId);
     }
 
 

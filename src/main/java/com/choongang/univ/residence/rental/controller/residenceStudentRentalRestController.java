@@ -268,6 +268,13 @@ public class residenceStudentRentalRestController {
         }
     }
 
+    @RequestMapping("quickReturnItem")
+    public List<Map<String, Object>> quickReturnItem(){
+        List<Map<String, Object>> data = new ArrayList<>();
+// @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@ 여기부터!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!~~~~~~~~~~~~~~~
+        return data;
+    }
+
     // 반납 신청
     @RequestMapping("returnRentalItem")
     public Map<String, Object> returnRentalItem(@RequestParam("applyId")int applyId){

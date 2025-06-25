@@ -18,7 +18,7 @@ import com.choongang.univ.internship.counsel.dto.InternshipCounselResultDto;
 import com.choongang.univ.internship.counsel.dto.InternshipCounselReviewDto;
 import com.choongang.univ.internship.counsel.dto.InternshipCounselTimeDto;
 import com.choongang.univ.internship.counsel.student.mapper.InternshipCounselStudentMapper;
-
+import com.choongang.univ.portal.dto.AdministrationDto;
 import com.choongang.univ.portal.dto.StudentDto;
 
 
@@ -47,6 +47,7 @@ public class InternshipCounselStudentService {
         InternshipCounselPlaceDto internshipChoiceCounselPlaceDto = internshipCounselAdministratorMapper.findCounselPlaceByCounselId(e.getId());
         InternshipCounselResultDto internshipCounselResultDto =internshipCounselAdministratorMapper.findCounselResultByCounselId(e.getId());
         InternshipCounselReviewDto internshipCounselReviewDto = internshipCounselStudentMapper.findCounselReviewByCounselId(e.getId());
+         AdministrationDto administrationDto = internshipCounselAdministratorMapper.findAdminInfo(internshipCounselTimeDto.getAdministratorId());
         map.put("review", internshipCounselReviewDto);
         map.put("result",internshipCounselResultDto);
         map.put("cancel", internshipCounselChangeReasonDto);
@@ -54,6 +55,7 @@ public class InternshipCounselStudentService {
         map.put("counsel", e);
         map.put("student", studentDto);
         map.put("place",internshipChoiceCounselPlaceDto);
+        map.put("admin", administrationDto);
         dataList.add(map);
 
        }
@@ -135,6 +137,7 @@ public class InternshipCounselStudentService {
         InternshipCounselPlaceDto internshipChoiceCounselPlaceDto = internshipCounselAdministratorMapper.findCounselPlaceByCounselId(e.getId());
         InternshipCounselResultDto internshipCounselResultDto =internshipCounselAdministratorMapper.findCounselResultByCounselId(e.getId());
         InternshipCounselReviewDto internshipCounselReviewDto = internshipCounselStudentMapper.findCounselReviewByCounselId(e.getId());
+        AdministrationDto administrationDto = internshipCounselAdministratorMapper.findAdminInfo(internshipCounselTimeDto.getAdministratorId());
         map.put("review", internshipCounselReviewDto);
         map.put("result",internshipCounselResultDto);
         map.put("cancel", internshipCounselChangeReasonDto);
@@ -142,11 +145,14 @@ public class InternshipCounselStudentService {
         map.put("counsel", e);
         map.put("student", studentDto);
         map.put("place",internshipChoiceCounselPlaceDto);
+        map.put("admin",administrationDto);
         dataList.add(map);
 
        }
        return dataList;
 
     }
+
+   
 
 }

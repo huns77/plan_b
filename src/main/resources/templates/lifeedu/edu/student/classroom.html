@@ -30,7 +30,7 @@
         }
 
         /* 메뉴바 선택 부분 */
-        .tab-item {
+        /* .tab-item {
             display: flex;
             align-items: center;
             gap: 6px;
@@ -55,6 +55,35 @@
 
         .tab-item-color {
             color: #3a7bd5;
+        } */
+
+        .tab-item {
+            font-size: 0.9rem;
+            padding: 0.4rem 0.8rem;
+            border-radius: 0.375rem;
+            background-color: #f8f9fa;
+            cursor: pointer;
+            transition: background-color 0.2s ease-in-out;
+        }
+
+        .tab-item:hover {
+            background-color: #e9ecef;
+        }
+
+        .tab-item-color {
+            color: #495057;
+            margin-right: 0.3rem;
+        }
+
+        .tab-item.active {
+            background-color: #dbeafe;
+            color: #1d4ed8;
+            font-weight: 600;
+        }
+
+        .tab-item i {
+            font-size: 0.9rem;
+            vertical-align: middle;
         }
 
         /* 게시판 부분 */
@@ -117,7 +146,7 @@
             document.getElementById("attendanceListContainer").classList.add("d-none");
             document.getElementById("scoreAssignmentContainer").classList.add("d-none");
             document.getElementById("scoreExamContainer").classList.add("d-none");
-            document.getElementById("articleListContainer").classList.remove("d-none");
+            document.getElementById("articleListContainer").classList.add("d-none");
             
             const tabs = document.querySelectorAll(".tab-item");
 
@@ -131,7 +160,7 @@
             });
 
             getlectureData();
-            showArticleList();
+            showClassInfo();
         });
 
         window.addEventListener('load', function () {
@@ -405,28 +434,7 @@
                     modal.show();
                     return;
                 }
-
-                // if (opinion) {
-                //     answerList.push({
-                //         lectureEvaluationQuestionId: Number(textQuestionId),
-                //         enrollmentId: Number(enrollmentId),
-                //         score: null,
-                //         content: opinion
-                //     });
-                // }
             }
-
-            // const opinion = document.querySelector("#evaluationTextArea textarea").value.trim();
-            // const textQuestionId = document.getElementById("evaluationTextId").value;
-
-            // if (opinion && textQuestionId) {
-            //     answerList.push({
-            //         lectureEvaluationQuestionId: Number(textQuestionId),
-            //         enrollmentId: Number(enrollmentId),
-            //         score: null,
-            //         content: opinion
-            //     });
-            // }
 
             fetch("/api/exRelation/lifeEduStudent/submitEvaluation", {
                 method: "POST",
@@ -640,6 +648,91 @@
             return str.replace(/'/g, "\\'").replace(/"/g, "&quot;").replace(/\n/g, "\\n");
         }
 
+        // 강의 기본 과정
+        function showClassInfo() {
+            fetch(`/api/exRelation/lifeEduStudent/showLectureInfo?enrollmentId=${enrollmentId}`)
+                .then(response => response.json())
+                .then(json => {
+                    // 기존 탭들에서 active 제거
+document.querySelectorAll(".tab-item").forEach(tab => tab.classList.remove("active"));
+
+// 강의명 탭에 active 추가
+// document.getElementById("classInfoTab").classList.add("active");
+
+                    const leLectureDto = json.leLectureDto;
+                    const leLectureTime = json.leLectureTime;
+                    const leLecturerDto = json.leLecturerDto;
+                    const leLectureSectionDto = json.leLectureSectionDto;
+
+                    // 시간 정보 문자열로 가공
+                    let timeListStr = '';
+                    if (Array.isArray(leLectureTime)) {
+                        timeListStr = leLectureTime.map(time => {
+                            return `${time.day} ${time.startTime} ~ ${time.endTime}`;
+                        }).join('\n');  // 줄바꿈으로 표시
+                    }
+
+                    const classInfoHTML = `
+                        <div class="border rounded-3 p-4 mt-3 bg-light">
+                            <h5 class="fw-bold text-dark mb-3">강사 정보</h5>
+                            <div class="row mb-2">
+                                <div class="col-4 text-secondary fw-semibold">강사명</div>
+                                <div class="col-8">${leLecturerDto.name}</div>
+                            </div>
+                            <div class="row mb-2">
+                                <div class="col-4 text-secondary fw-semibold">이메일</div>
+                                <div class="col-8">${leLecturerDto.email || '-'}</div>
+                            </div>
+                            <div class="row mb-4">
+                                <div class="col-4 text-secondary fw-semibold">전화번호</div>
+                                <div class="col-8">${leLecturerDto.phone || '-'}</div>
+                            </div>
+
+                            <h5 class="fw-bold text-dark mb-3 mt-4">강의 정보</h5>
+                            <div class="row mb-2">
+                                <div class="col-4 text-secondary fw-semibold">강의명</div>
+                                <div class="col-8">${leLectureDto.title}</div>
+                            </div>
+                            <div class="row mb-2">
+                                <div class="col-4 text-secondary fw-semibold">강의료</div>
+                                <div class="col-8 text-danger fw-bold">${leLectureDto.tuitionFee?.toLocaleString() || '-'}원</div>
+                            </div>
+                            <div class="row mb-2">
+                                <div class="col-4 text-secondary fw-semibold">시험/과제/출석</div>
+                                <div class="col-8 text-dark">
+                                    ${leLectureDto.examRatio}% / ${leLectureDto.assignmentRatio}% / ${leLectureDto.attendenceRatio}%
+                                </div>
+                            </div>
+                            <div class="row mb-4">
+                                <div class="col-4 text-secondary fw-semibold">강의 요일</div>
+                                <div class="col-8"><pre class="mb-0 text-dark small" style="white-space: pre-line;">${timeListStr}</pre></div>
+                            </div>
+
+                            <h5 class="fw-bold text-dark mb-3 mt-4">강의 세부사항</h5>
+                            <div class="row mb-2">
+                                <div class="col-4 text-secondary fw-semibold">분반</div>
+                                <div class="col-8">${leLectureSectionDto.classification || '-'}</div>
+                            </div>
+                            <div class="row mb-2">
+                                <div class="col-4 text-secondary fw-semibold">총 차시</div>
+                                <div class="col-8">${leLectureSectionDto.totalSession || '-'}</div>
+                            </div>
+                            <div class="row mb-2">
+                                <div class="col-4 text-secondary fw-semibold">강의 시작일</div>
+                                <div class="col-8">${leLectureSectionDto.startDate}</div>
+                            </div>
+                            <div class="row">
+                                <div class="col-4 text-secondary fw-semibold">강의 종료일</div>
+                                <div class="col-8">${leLectureSectionDto.endDate}</div>
+                            </div>
+                        </div>
+                    `;
+
+                    document.getElementById("classInfo").innerHTML = classInfoHTML;
+                });
+
+        }
+
         // 선택 바에서 출결 클릭
         function clickAttendance() {
             document.getElementById("attendanceListContainer").classList.remove("d-none");
@@ -659,6 +752,7 @@
             document.getElementById("noScoreMessage").classList.add("d-none");
             document.getElementById("noExamMessage").classList.add("d-none"); 
             document.getElementById("evaluationAvailable").classList.add("d-none");
+            document.getElementById("classInfo").classList.add("d-none");
 
             showAttendanceList();
         }
@@ -681,6 +775,7 @@
             document.getElementById("noAttendanceMessage").classList.add("d-none");
             document.getElementById("noScoreMessage").classList.add("d-none");
             document.getElementById("noExamMessage").classList.add("d-none"); 
+            document.getElementById("classInfo").classList.add("d-none");
 
             // 메시지 초기화
             // document.getElementById("evaluationList").innerHTML = "";
@@ -734,7 +829,8 @@
             document.getElementById("noEvaluationMessage").classList.add("d-none");
             document.getElementById("noScoreMessage").classList.add("d-none");
             document.getElementById("noExamMessage").classList.remove("d-none");
-            document.getElementById("evaluationAvailable").classList.add("d-none"); 
+            document.getElementById("evaluationAvailable").classList.add("d-none");
+            document.getElementById("classInfo").classList.add("d-none");
 
             showExamList();
         }
@@ -758,6 +854,7 @@
             document.getElementById("noScoreMessage").classList.add("d-none");
             document.getElementById("noExamMessage").classList.add("d-none"); 
             document.getElementById("evaluationAvailable").classList.add("d-none");
+            document.getElementById("classInfo").classList.add("d-none");
 
             showAssignmentList();
         }
@@ -781,6 +878,7 @@
             document.getElementById("noAssignmentMessage").classList.add("d-none");
             document.getElementById("noExamMessage").classList.add("d-none");
             document.getElementById("evaluationAvailable").classList.add("d-none");
+            document.getElementById("classInfo").classList.add("d-none");
             
             // 성적 제목 먼저 숨김
             document.getElementById("scoreAssignmentName").classList.add("d-none");
@@ -866,8 +964,35 @@
             document.getElementById("noScoreMessage").classList.add("d-none");
             document.getElementById("noExamMessage").classList.add("d-none");
             document.getElementById("evaluationAvailable").classList.add("d-none");
+            document.getElementById("noArticleMessage").classList.add("d-none");
+            document.getElementById("classInfo").classList.add("d-none");
 
             showArticleList();
+        }
+
+        function clickClassInfo() {
+            document.getElementById("scoreAssignmentList").style.display = "none";
+            document.getElementById("scoreExamList").style.display = "none";
+            document.getElementById("assignmentList").style.display = "none";
+            document.getElementById("examList").style.display = "none";
+            document.getElementById("evaluationList").style.display = "none";
+            document.getElementById("articleListContainer").classList.remove("d-none");
+            document.getElementById("evaluationEvaluationContainer").classList.add("d-none");
+            document.getElementById("attendanceListContainer").classList.add("d-none");
+            document.getElementById("scoreAssignmentContainer").classList.add("d-none");
+            document.getElementById("scoreExamContainer").classList.add("d-none");
+            document.getElementById("noAssignmentMessage").classList.add("d-none");
+            document.getElementById("noAttendanceMessage").classList.add("d-none");
+            document.getElementById("evaluationCompleted").classList.add("d-none");
+            document.getElementById("noEvaluationMessage").classList.add("d-none");
+            document.getElementById("noScoreMessage").classList.add("d-none");
+            document.getElementById("noExamMessage").classList.add("d-none");
+            document.getElementById("evaluationAvailable").classList.add("d-none");
+            document.getElementById("articleListContainer").classList.add("d-none");
+
+            document.getElementById("classInfo").classList.remove("d-none");
+
+            showClassInfo();
         }
 
     </script>
@@ -895,45 +1020,53 @@
 
         <div class="col">
             <!-- 본문 위치 -->
-            <div class="row gx-0">
-                <div class="col-2"></div>
+            <div class="row gx-0 mt-5">
+                <div class="col-1"></div>
                 <div class="col">
-                    <div class="row mt-5 fw-bold fs-3">
-                        <div class="col-auto pe-0" th:text="${classroomData.leLectureDto.title}"></div>
-                        <div class="col">- 홈</div>
+                    <div class="row mt-3 fw-bold fs-3">
+                        <div class="col-auto" th:text="${classroomData.leLectureDto.title}" onclick="clickClassInfo()" id="classTabInfo" style="border-left: 4px solid #3495ac;"></div>
+                        <!-- <div class="col">- 홈</div> -->
+                        <div class="col">
+                            <div class="row text-center g-2 mt-2">
+                                <div class="col-auto tab-item me-2" onclick="clickArticle()">
+                                    <span class="tab-item-color">
+                                        <i class="bi bi-chat-left"></i>
+                                    </span>게시글
+                                </div>
+                                <div class="col-auto tab-item me-2" onclick="clickAttendance()">
+                                    <span class="tab-item-color">
+                                        <i class="bi bi-calendar-check"></i>
+                                    </span>출결
+                                </div>
+                                <div class="col-auto tab-item me-2" onclick="clickAssignment()">
+                                    <span class="tab-item-color">
+                                        <i class="bi bi-clipboard2-check"></i>
+                                    </span>과제
+                                </div>
+                                <div class="col-auto tab-item me-2" onclick="clickExam()">
+                                    <span class="tab-item-color">
+                                        <i class="bi bi-trophy"></i>
+                                    </span>시험
+                                </div>
+                                <div class="col-auto tab-item me-2" onclick="clickScore()">
+                                    <span class="tab-item-color">
+                                        <i class="bi bi-star"></i>
+                                    </span>성적
+                                </div>
+                                <div class="col-auto tab-item me-2" onclick="clickEvaluation()">
+                                    <span class="tab-item-color">
+                                        <i class="bi bi-file-text"></i>
+                                    </span>설문
+                                </div>
+                            </div>
+                        </div>
                     </div>
 
-                    <div class="row text-center mt-4">
-                        <div class="col-auto tab-item active me-2" onclick="clickArticle()">
-                            <span class="tab-item-color">
-                                <i class="bi bi-chat-left"></i>
-                            </span>게시글
-                        </div>
-                        <div class="col-auto tab-item me-2" onclick="clickAttendance()">
-                            <span class="tab-item-color">
-                                <i class="bi bi-calendar-check"></i>
-                            </span>출결
-                        </div>
-                        <div class="col-auto tab-item me-2" onclick="clickAssignment()">
-                            <span class="tab-item-color">
-                                <i class="bi bi-clipboard2-check"></i>
-                            </span>과제
-                        </div>
-                        <div class="col-auto tab-item me-2" onclick="clickExam()">
-                            <span class="tab-item-color">
-                                <i class="bi bi-trophy"></i>
-                            </span>시험
-                        </div>
-                        <div class="col-auto tab-item me-2" onclick="clickScore()">
-                            <span class="tab-item-color">
-                                <i class="bi bi-star"></i>
-                            </span>성적
-                        </div>
-                        <div class="col-auto tab-item me-2" onclick="clickEvaluation()">
-                            <span class="tab-item-color">
-                                <i class="bi bi-file-text"></i>
-                            </span>설문
-                        </div>
+                    
+
+                    <!-- 과목 정보 -->
+                    <div class="row mt-2">
+                        <div class="col px-0" id="classInfo"></div>
                     </div>
 
                     <!-- 시험 -->
