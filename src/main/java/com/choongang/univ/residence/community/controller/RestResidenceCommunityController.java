@@ -3,12 +3,42 @@ package com.choongang.univ.residence.community.controller;
 import java.util.HashMap;
 import java.util.Map;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+
+import com.choongang.univ.residence.community.dto.ResidenceCommunityUserDto;
+import com.choongang.univ.residence.community.service.ResidenceCommunityService;
 
 @RestController
 @RequestMapping("rest/residence/community")
 public class RestResidenceCommunityController {
+
+    @Autowired
+    private ResidenceCommunityService residenceCommunityService;
+
+    @RequestMapping("editMyProfileProcess")
+    public Map<String, Object> editMyProfileProcess(
+    @RequestParam("residenceStudentId") int residenceStudentId,
+    @RequestParam("nickname") String nickname,
+    @RequestParam("profileIntroduction") String profileIntroduction) {
+
+        Map<String, Object> map = new HashMap<>();
+
+        ResidenceCommunityUserDto residenceCommunityUserDto = new ResidenceCommunityUserDto();
+
+        residenceCommunityUserDto.setResidenceStudentId(residenceStudentId);
+        residenceCommunityUserDto.setNickname(nickname);
+        residenceCommunityUserDto.setProfileIntroduction(profileIntroduction);
+
+        residenceCommunityService.editUserInformationByUserId(residenceCommunityUserDto);
+
+        map.put("result", "successed");
+
+        return map;
+
+    }
 
     @RequestMapping("articleLikeChecked")
     public Map<String, Object> ArticleLikeChecked() {
