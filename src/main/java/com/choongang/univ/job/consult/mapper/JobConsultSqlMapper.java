@@ -6,11 +6,11 @@ import java.util.Map;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
-import com.choongang.univ.job.consult.dto.CounselJournalDto;
 import com.choongang.univ.job.consult.dto.CounselProcessDto;
 import com.choongang.univ.job.consult.dto.CounselRequestSaveDto;
 import com.choongang.univ.job.consult.dto.CounselTypeDto;
 import com.choongang.univ.job.consult.dto.JobCounselorDto;
+import com.choongang.univ.job.consult.dto.MindPostitDto;
 import com.choongang.univ.job.consult.dto.StudentFeedbackDto;
 
 @Mapper
@@ -35,4 +35,10 @@ public interface JobConsultSqlMapper {
 
     //시간 완료
     public void updateCounselStateToComplete(@Param("id") int id);
+
+    //포스트잇
+    public void insertMindPostit(MindPostitDto mindPostitDto);
+
+    //포스트잇 색상부여
+    public List<MindPostitDto> selectPublicMemos();
 }

@@ -203,6 +203,8 @@
                         lecturePaidList.classList.remove("d-none");
                     }
 
+                    const now = new Date();
+
                     for(lecturePaidData of json) {
                         const lecturePaidWrapper = document.querySelector("#templete2 .lecturePaidWrapper").cloneNode(true);
 
@@ -233,10 +235,28 @@
                             .padStart(2, '0')}.${String(EndDateCreatedAt.getDate()).padStart(2, '0')}`;
                         lecturerSectionEndDate.innerText = endFormattedDate;
 
-                        // 환불 신청
+                        // 환불 신청 버튼 처리
                         const printRefundButton = lecturePaidWrapper.querySelector(".printRefundButton");
-                        // productDeleteButton.classList.remove("d-none");
-                        printRefundButton.setAttribute("onclick", `showRefundInfo(${lecturePaidData.lePaymentDto.id})`);
+
+                        if (printRefundButton) {
+                            if (now > StartDateCreatedAt) {
+                                // 환불 불가 처리
+                                printRefundButton.innerText = "환불 불가";
+                                printRefundButton.classList.remove("btn-outline-danger");
+                                printRefundButton.classList.add("btn-secondary"); // 회색 느낌
+                                printRefundButton.style.cursor = "not-allowed";
+                            } else {
+                                // 환불 신청 가능
+                                printRefundButton.innerText = "환불 신청";
+                                printRefundButton.classList.remove("btn-secondary");
+                                printRefundButton.classList.add("btn-outline-danger");
+                                printRefundButton.style.cursor = "pointer";
+                                printRefundButton.setAttribute("onclick", `showRefundInfo(${lecturePaidData.lePaymentDto.id})`);
+                            }
+                        } else {
+                            console.warn("⚠️ 환불 버튼이 복제된 템플릿에 없습니다.");
+                        }
+
                         
                         lecturePaidList.appendChild(lecturePaidWrapper);
                     }
@@ -340,12 +360,6 @@
                         }
 
                         lectureRefundStatus.innerText = statusText;
-
-                        
-                        // 환불 신청
-                        // const printRefundButton = lecturePaidWrapper.querySelector(".printRefundButton");
-                        // productDeleteButton.classList.remove("d-none");
-                        // printRefundButton.setAttribute("onclick", `showRefundInfo(${lecturePaidData.lePaymentDto.id})`);
                         
                         lectureRefundList.appendChild(lectureRefundWrapper);
                     }
@@ -836,6 +850,7 @@
     </div>
   </div>
 </div>
+
 
 </body>
 </html>

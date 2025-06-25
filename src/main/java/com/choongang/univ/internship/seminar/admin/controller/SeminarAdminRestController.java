@@ -151,7 +151,6 @@ public class SeminarAdminRestController {
     public Map<String,Object> attendedManagerList(@RequestParam(value = "seminarId",required = false)Integer seminarId){
         Map<String,Object> map = new HashMap<>();
         List<Map<String,Object>> list = seminarAdminServiceImpl.attendedManagerList(seminarId);
-        System.out.println(list);
         map.put("attendList", list);
         return map;
     }
@@ -176,7 +175,6 @@ public class SeminarAdminRestController {
     public Map<String,Object> attendSeminarList(){
         Map<String,Object> map = new HashMap<>();
         List<InternshipSeminarDto> list = seminarAdminServiceImpl.findSeminarLists();
-        System.out.println(list);
         map.put("seminarLists", list);
         return map;
     }
