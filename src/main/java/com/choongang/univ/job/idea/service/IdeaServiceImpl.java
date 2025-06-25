@@ -27,6 +27,7 @@ import com.choongang.univ.job.idea.dto.IdeaDto;
 import com.choongang.univ.job.idea.dto.IdeaParticipationDto;
 import com.choongang.univ.job.idea.dto.LikeDto;
 import com.choongang.univ.job.idea.dto.MyIdeaDto;
+import com.choongang.univ.job.idea.dto.MyIdeaSummaryDto;
 import com.choongang.univ.job.idea.mapper.IdeaCategoryMapper;
 import com.choongang.univ.job.idea.mapper.IdeaMapper;
 import com.choongang.univ.portal.dto.StudentDto;
@@ -129,7 +130,9 @@ public class IdeaServiceImpl {
         return ideaMapper.selectMyIdeas(studentId);
     }
 
-    
+    public MyIdeaSummaryDto selectMySummary(int studentId) {
+        return ideaMapper.selectMyIdeaSummary(studentId);
+    }
 
 
 
