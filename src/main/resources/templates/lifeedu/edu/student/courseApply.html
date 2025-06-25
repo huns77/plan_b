@@ -96,51 +96,46 @@
                         //     .padStart(2, '0')}.${String(EndDateCreatedAt.getDate()).padStart(2, '0')}`;
                         // lecturerSectionEndDate.innerText = endFormattedDate;
 
-                        const lectureTime = lectureListWrapper.querySelector(".lectureTimeList");
-                        const lectureTimeList = lectureApplyData.leLectureTime;
+                        // const lectureTime = lectureListWrapper.querySelector(".lectureTimeList");
+                        // const lectureTimeList = lectureApplyData.leLectureTime;
 
-                        if (lectureTimeList && lectureTimeList.length > 0) {
-                            const timeStrList = lectureTimeList.map(time => {
-                                const start = time.startTime?.slice(0, 5) ?? "00:00";
-                                const end = time.endTime?.slice(0, 5) ?? "00:00";
-                                return `${time.day} ${start}~${end}`;
-                            });
-                            lectureTime.innerText = timeStrList.join(', ');
-                        } else {
-                            lectureTime.innerText = '시간 미정';
-                        }
+                        // if (lectureTimeList && lectureTimeList.length > 0) {
+                        //     const timeStrList = lectureTimeList.map(time => {
+                        //         const start = time.startTime?.slice(0, 5) ?? "00:00";
+                        //         const end = time.endTime?.slice(0, 5) ?? "00:00";
+                        //         return `${time.day} ${start}~${end}`;
+                        //     });
+                        //     lectureTime.innerText = timeStrList.join(', ');
+                        // } else {
+                        //     lectureTime.innerText = '시간 미정';
+                        // }
 
                         // 강의 신청
                         const enrollInLectureButton = lectureListWrapper.querySelector(".enrollInLectureButton");
 
                         // 신청 완료 상태
+
                         if (lectureApplyData.enrollmentLectureStatus === true) {
-                            // 신청한 상태 → 버튼 비활성 + 텍스트만
                             enrollInLectureButton.innerText = "신청 완료";
-                            enrollInLectureButton.classList.add("btn-secondary", "text-muted"); // btn-secondary 클래스 적용 + 회색 처리
-                            enrollInLectureButton.classList.remove("btn-primary"); // btn-primary 클래스 제거
-                            enrollInLectureButton.setAttribute("onclick", ""); // 클릭 불가능하도록 onclick 제거
-                            enrollInLectureButton.style.cursor = "default"; // 커서 기본 상태로 설정
-                            enrollInLectureButton.disabled = true; // 버튼 비활성화
-                        } 
+                            enrollInLectureButton.className = "btn btn-sm btn-outline-secondary enrollInLectureButton";
+                            enrollInLectureButton.disabled = true;
+                        }
+
+                        // 신청 마감 상태
                         else if (lectureApplyData.lecturePeopleCount === true) {
-                            // 신청 마감인 상태
                             enrollInLectureButton.innerText = "신청 마감";
-                            enrollInLectureButton.classList.add("btn-danger"); // btn-secondary 클래스 적용 + 회색 처리
-                            enrollInLectureButton.classList.remove("btn-primary"); // btn-primary 클래스 제거
-                            enrollInLectureButton.setAttribute("onclick", ""); // 클릭 불가능하도록 onclick 제거
-                            enrollInLectureButton.style.cursor = "default"; // 커서 기본 상태로 설정
-                            enrollInLectureButton.disabled = true; // 버튼 비활성화
+                            enrollInLectureButton.className = "btn btn-sm btn-danger enrollInLectureButton";
+                            enrollInLectureButton.disabled = true;
                         }
+
+                        // 신청 가능 상태
                         else {
-                            // 신청 안 한 상태 → 클릭 가능
                             enrollInLectureButton.innerText = "수강 신청";
-                            enrollInLectureButton.classList.add("btn-primary"); // btn-primary 클래스 적용
-                            enrollInLectureButton.classList.remove("btn-secondary"); // btn-secondary 클래스 제거
-                            enrollInLectureButton.setAttribute("onclick", `showEnrollmentAgreeInfo(${studentId}, ${lectureApplyData.leLectureSectionDto.id})`); // 클릭 이벤트 설정
-                            enrollInLectureButton.style.cursor = "pointer"; // 커서 포인터로 변경
-                            enrollInLectureButton.disabled = false; // 버튼 활성화
+                            enrollInLectureButton.className = "btn btn-sm btn-primary enrollInLectureButton";
+                            enrollInLectureButton.disabled = false;
+                            enrollInLectureButton.setAttribute("onclick", `showEnrollmentAgreeInfo(${studentId}, ${lectureApplyData.leLectureSectionDto.id})`);
                         }
+
 
                         
                         lectureApplyList.appendChild(lectureListWrapper);
@@ -281,10 +276,11 @@
 
 
 <!-- Topbar -->
+ <div th:replace="~{common/redirectingbar::redirectingbar}" ></div>
 <div th:replace="~{common/studentTopbar::studentTopbar}" ></div>
 
 <!-- <div class="container-fluid d-flex flex-column min-vh-100" style="width: 1440px; margin: 0 auto;"> -->
-<div class="container-fluid d-flex flex-column" style="width: 1440px; margin: 0 auto;">
+<div class="container-fluid d-flex flex-column px-0" style="width: 1440px; margin: 0 auto;">
 
 
     <img src="/common/img/visual.png"  />
@@ -293,62 +289,68 @@
     <div class="row">
         <div class="col border-3 border-end" style="min-width: 16rem; max-width: 16rem ">
             <!-- 사이드바 위치 -->
-            <div th:replace="~{lifeedu/common/studentSidebar::studentSidebar}" style="color: #3495ac"></div>
+            <div th:replace="~{lifeedu/common/studentSidebar::studentSidebar}" style="color: #3495ac"></div>s
         </div>
 
         <div class="col">
             <!-- 본문 위치 -->
-            <div class="row">
+            <div class="row mt-5">
                 <div class="col-1"></div>
                 <div class="col">
                     <div class="row mt-3 fw-bold fs-4">
-                        <div class="col ps-0">
+                        <div class="col" style="border-left: 4px solid #3495ac;">
                             <span>강의 목록</span>
                         </div>
                     </div>
 
                     <div class="row mt-2">
-                        <div class="col" id="lectureApplyList">
+                        <div class="col px-0" id="lectureApplyList">
 
                         </div>
                     </div>
 
                     <div id="templete" class="d-none">
-                        <div class="row mt-2 lectureListWrapper">
+                        <div class="row mt-3 lectureListWrapper">
                             <div class="col">
-                                <div class="row lectureListDataRow mt-2">
+                            <div class="card shadow-sm border-0 rounded-3 lectureListDataRow">
+                                <div class="card-body">
+                                <div class="row align-items-center">
+                                    
+                                    <!-- 왼쪽: 강의 정보 -->
                                     <div class="col">
-                                        <div class="row rounded-1 border py-2" style="border-color: #bebebe;">
-                                            <div class="col">
-                                                <div class="row">
-                                                    <div class="col-auto fw-bold lectureName"></div>
-                                                    (<div class="col-auto lectureSectionClass fw-bold px-1"></div>)
-                                                    <!-- (<div class="col-auto fw-bold px-1 lectureSectionId"></div>) -->
-                                                    <div class="col-auto pe-1 lecturerName"></div>강사
-                                                </div>
-                                                <div class="row">
-                                                    <!-- <div class="col-auto pe-0"><i class="bi bi-calendar"></i></div>
-                                                    <div class="col-auto pe-1 lecturerSectionStartDate"></div>
-                                                    <div class="col-auto px-0">~</div>
-                                                    <div class="col-auto ps-1 lecturerSectionEndDate"></div> -->
-                                                    <div class="col-auto pe-1"><i class="bi bi-person"></i></div>
-                                                    <div class="col-auto pe-1 ps-0 lecturAppliedPeople"></div>
-                                                    <div class="col-auto px-0">/</div>
-                                                    <div class="col ps-1 lectureMaxPeople"></div>
-                                                </div>
-                                                <div class="row">
-                                                    <div class="col-auto lectureTimeList text-muted small"></div>
-                                                </div>
-                                            </div>
-                                            <div class="col-auto d-flex align-items-center">
-                                                 <button class="btn enrollInLectureButton"></button>
+                                    <!-- 강의명 및 분반/강사 -->
+                                    <div class="row mb-1">
+                                        <div class="col-auto fw-bold lectureName fs-6 text-dark text-decoration-underline"></div>
+                                        <div class="col-auto text-muted small px-0">( <span class="lectureSectionClass fw-medium"></span> )</div>
+                                        <div class="col-auto text-muted small">
+                                        <i class="bi bi-person-circle me-1"></i>
+                                        <span class="lecturerName"></span> 강사
+                                        </div>
+                                    </div>
+
+                                    <!-- 수강 인원 -->
+                                    <div class="row mb-1">
+                                        <div class="col-auto text-muted small">
+                                            <i class="bi bi-people me-1"></i>
+                                            <span class="lecturAppliedPeople"></span> / <span class="lectureMaxPeople"></span>
                                             </div>
                                         </div>
                                     </div>
+
+                                    <!-- 오른쪽: 버튼 -->
+                                    <div class="col-auto text-end">
+                                        <button class="btn btn-sm btn-primary enrollInLectureButton px-3">수강 신청</button>
+                                    </div>
+
                                 </div>
+                                </div>
+                            </div>
                             </div>
                         </div>
                     </div>
+
+
+
 
                     <div class="row mb-3">
                         <div class="col"></div>
@@ -471,12 +473,12 @@
 <div class="modal fade" id="lectureDetailPage" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content border-0 shadow-sm rounded-3">
-      <div class="modal-header border-0">
+      <div class="modal-header">
         <h1 class="modal-title fs-5 fw-bold text-dark" id="institutionTitle"></h1>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
       </div>
       <div class="modal-body px-4">
-        <div class="row mb-4">
+        <div class="row">
             <div class="col">
                 <h5 class="fw-bold text-dark mb-3 mt-2">강사 정보</h5>
             </div>
@@ -522,7 +524,11 @@
             </div>
         </div>
 
-        <h5 class="fw-bold text-dark mb-3 mt-4">강의 세부사항</h5>
+        <div class="row">
+            <div class="col">
+                <h5 class="fw-bold text-dark mb-3 mt-4">강의 세부사항</h5>
+            </div>
+        </div>
         <div class="row mb-2">
             <div class="col-4 text-secondary fw-semibold">분반</div>
             <div class="col-8" id="institutionClassification"></div>
