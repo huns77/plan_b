@@ -44,8 +44,8 @@ public class BarrierfreeRegisterController {
     public String barrierFreeHelperCheckPage(Model model, HttpSession session) {
         StudentDto studentLoginInfo = (StudentDto) session.getAttribute("studentLoginInfo");
         if (studentLoginInfo == null) {
-            // 1. 로그인 정보가 없으면 바로 로그인 알림 페이지로 이동
-            return "redirect:/portal/studentLoginPage?redirectUrl=/barrierFree/register/barrierFreeHelperCheckPage";
+            // 1. 로그인 정보가 없으면 바로 로그인 알림 페이지로 이동 - 얘는 나의 매칭 페이지로 이동
+            return "redirect:/portal/studentLoginPage?redirectUrl=/barrierFree/register/barrierFreeMyMatchingPage";
         }
         
         int findStdId = studentLoginInfo.getId();
@@ -390,7 +390,7 @@ public class BarrierfreeRegisterController {
         StudentDto studentLoginInfo = (StudentDto) session.getAttribute("studentLoginInfo");
         if (studentLoginInfo == null) {
             // 로그인 안 한 경우
-            return "redirect:/portal/studentLoginPage?redirectUrl=/barrierFree/register/barrierFreeMyMatchingPage";
+            return "redirect:/portal/studentLoginPage?redirectUrl=%2FbarrierFree";
         }
         BfRegisterDisabilityStudentDto disabilityStudentDto  = barrierfreeRegisterService.getDisabilityStudentByFindStdId(studentLoginInfo.getId());
         model.addAttribute("disabilityStudentDto", disabilityStudentDto);
@@ -449,7 +449,7 @@ public class BarrierfreeRegisterController {
         StudentDto studentLoginInfo = (StudentDto) session.getAttribute("studentLoginInfo");
         if (studentLoginInfo == null) {
             // 1. 로그인 정보가 없으면 바로 로그인 알림 페이지로 이동
-            return "redirect:/portal/studentLoginPage?redirectUrl=/barrierFree/register/barrierFreeHelperMyPage";
+            return "redirect:/portal/studentLoginPage?redirectUrl=%2FbarrierFree";
         }
 
         model.addAttribute("studentLoginInfo", studentLoginInfo);
