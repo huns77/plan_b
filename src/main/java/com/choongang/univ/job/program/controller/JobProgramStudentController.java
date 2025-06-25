@@ -116,6 +116,10 @@ public String showStudentProgramDetailPage(@RequestParam("programId") int progra
     model.addAttribute("recentReviews", recentReviews);
     model.addAttribute("isScrapped", isScrapped); // 스크랩 여부
 
+    System.out.println("프로그램 상세 정보: " + program);
+
+    System.out.println("중요글 여부 (로그): " + program.get("isHighlight"));
+
 
     return "job/program/student/showStudentProgramDetailPage";
 }

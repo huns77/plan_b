@@ -64,38 +64,88 @@
     </style>
 </head>
 <body>
-    <!-- 이거는 학생 액터쪽 기본 코드 -->
-    <div class="container-fluid d-flex flex-column" style="width: 1440px; margin: 0 auto;">
-        <div  th:replace="~{common/studentTopbar::studentTopbar}"></div>
+     <div class="container-fluid d-flex flex-column" style="width: 1440px; margin: 0 auto;">
+        <!-- Topbar -->
+        <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
+				
+        <img src="/common/img/visual.png" />
+
+
             <div class="row">
                         <div class="col border-3 border-end" style="min-width: 16rem; max-width: 16rem ">
                             <!-- 사이드바 위치 -->
                             <div class="sideNavi" th:replace="~{job/common/jobImpliSide::kkk}"style="color: #3495ac; position: sticky;"></div>
                         </div>                   
-                <div class="col mt-2">   
-                <!-- 내부에 코드 작성 -->
-                <div id="dialogueBox">
+				    <div class="col mt-2">
+                        <!--여기서부터 작성-->  
+                <!-- <div id="dialogueBox">
                 <p>처음 보는 면접관... 일어나서 자기소개를 하라고 한다! 이때 나는?</p>
                 <button id="choice1">하.. 내가 쓴 자소서를 생각하니 견딜 수 없어.. 자기소개서를 먹는다</button>
                 <button id="choice2">안녕하세요 저는 자애로운 준형님과 천하장사인 강사님 밑에서 자라...</button>
                 <button id="choice3">내 하나뿐인 자기... 회장님을 소개한다..</button>
             </div>
 
-            <div id="result" style="margin-top: 20px; font-weight: bold; font-size: 24px; text-align:center;"></div>
-
+            <div id="result" style="margin-top: 20px; font-weight: bold; font-size: 24px; text-align:center;"></div> -->
+            <div id="dialogueBox">
+                <p id="question"></p>
+                <div id="buttons"></div>
+            </div>
             <script>
-                document.getElementById("choice1").addEventListener("click", function() {
-                    document.getElementById("result").innerHTML = "자소서 첨삭 추천!";
-                });
-                document.getElementById("choice2").addEventListener("click", function() {
-                    document.getElementById("result").innerHTML = "면접 전략 추천!";
-                });
-                document.getElementById("choice3").addEventListener("click", function() {
-                    document.getElementById("result").innerHTML = "취업형 추천!";
-                });
-            </script>
+                // document.getElementById("choice1").addEventListener("click", function() {
+                //     document.getElementById("result").innerHTML = "자소서 첨삭 추천!";
+                // });
+                // document.getElementById("choice2").addEventListener("click", function() {
+                //     document.getElementById("result").innerHTML = "면접 전략 추천!";
+                // });
+                // document.getElementById("choice3").addEventListener("click", function() {
+                //     document.getElementById("result").innerHTML = "취업형 추천!";
+                // });
+                
+                const questions = [
+                    {
+                        text: "처음 보는 면접관... 일어나서 자기소개를 하라고 한다! 이때 나는?",
+                        choices: ["이대로는 안 돼.. 자소서를 먹는다", "저는 가정적인 헤라님과 자애로운 제우스님 밑에서 자라..", "내 자기 아프로디테를 소개한다"],
+                        answers: ["자소서 첨삭 추천!", "면접 전략 추천!", "취업형 추천!"]
+                    },
+                    {
+                        text: "면접관이 갑자기 '긴장 안 되나요?' 묻는다. 당신의 대답은?",
+                        choices: ["왜 물어보세요?", "아닙니다 준비됐습니다", "나 좋아하지 마라.. 한다"],
+                        answers: ["스트레스 관리 필요", "좋은 자신감!", "도끼병 치유 필수"]
+                    },
+                ];
+                let currentQuestion = 0;
+                function renderQuestion() {
+                    const q = questions[currentQuestion];
+                    document.getElementById("question").innerHTML = q.text;
+                    document.getElementById("buttons").innerHTML = "";
 
-    
+                    q.choices.forEach((choice, index) => {
+                        const btn = document.createElement("button");
+                        btn.innerText = choice;
+                        btn.onclick = function() {
+                            handleChoice(index);
+                        };
+                        document.getElementById("buttons").appendChild(btn);
+                    });
+                }
+
+                function handleChoice(index) {
+                    document.getElementById("question").innerHTML = questions[currentQuestion].answers[index];
+                    document.getElementById("buttons").innerHTML = "";
+
+                    setTimeout(()=> {
+                        currentQuestion++;
+                        if (currentQuestion < questions.length) {
+                            renderQuestion();
+                        }else{
+                            document.getElementById("dialoqueBox").innerHTML = "<h2>테스트 종료! 맞춤 추천이 완료되었습니다.</h2>";
+                        }
+                    }, 2000);
+                }
+
+
+                window.onload = renderQuestion;
+            </script>
             <!--body-->
         </div>
 
