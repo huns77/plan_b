@@ -9,7 +9,10 @@ public class ResidenceSpaceDto {
     private int id;
     private String name;
     private String location;
-    private String content;
+    private String openTime;
+    private String holiday;
+    private String phoneNo;
+
     private LocalDateTime createdAt;
     private String imagePath;
 }   

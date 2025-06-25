@@ -70,7 +70,7 @@ public class ConsultController {
         }
         model.addAttribute("counselorData", counselorData);
         model.addAttribute("reviewList", reviewList);
-        System.out.println("counselorTypeDto = " + counselorData.get("counselorType"));
+        System.out.println("counselorTypeDto = " + counselorData.get("counselorTypeDto"));
         return "barrierFree/consult/student/counselorDetailPage";
     }
 

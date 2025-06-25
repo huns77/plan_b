@@ -10,6 +10,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&display=swap" rel="stylesheet">
     <link rel="stylesheet" th:href="@{/job/public/css/job.css}" />
     <link rel="stylesheet" th:href="@{/job/career/css/jobCareer.css}" />
+    <link rel="stylesheet" href="/job/common/css/std.css">
 
     <title>채용 공고 등록</title>
 
@@ -64,14 +65,25 @@
             box-shadow: none; /* 포커스 시 기본적인 박스 쉐도우 제거 */
         }
 
+        .page-category-gray {
+            color: rgb(142, 142, 147);
+        }
+
+        .main-title {
+            color: #1B1B1B;
+            font-size: 1.9rem;
+            padding-left: 0.5rem;
+        }
+
+        .description {
+            color: #1B1B1B;
+            font-size: 0.98rem;
+            margin-top: 0.75rem;
+        }
 
     </style>
     <script src="//t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
     <script>
-
-
-
-
 
 
         function showWarning(msg) {
@@ -79,8 +91,6 @@
             modalText.innerText = msg;
             bootstrap.Modal.getOrCreateInstance(document.querySelector('#checkWarningModal')).show();
         }
-
-
 
         function renderMiddleworkCategoryOptions() {
             console.log("asedr");
@@ -323,9 +333,15 @@
                 const employmentTypeId = form.querySelector("select[name='employmentTypeId']").value.trim();
                 const workStartTime = form.querySelector("input[name='workStartTime']").value.trim();
                 const workEndTime = form.querySelector("input[name='workEndTime']").value.trim();
+                const weeklyWorkDays = form.querySelector("input[name='weeklyWorkDays']").value.trim();
                 const salaryType = form.querySelector("select[name='salaryType']").value.trim();
                 const imageLink = form.querySelector("input[name='imageLink']");
                 const file = imageLink && imageLink.files.length > 0 ? imageLink.files[0] : null; // 파일이 없을 경우 null 처리
+                const jobDescription = form.querySelector("textarea[name='jobDescription']").value.trim();
+                const preference = form.querySelector("textarea[name='preference']").value.trim();
+                const qualification = form.querySelector("textarea[name='qualification']").value.trim();
+                const benefit = form.querySelector("textarea[name='benefit']").value.trim();
+
 
                 // 파일 용량 검사
                 if (file && file.size > 20 * 1024 * 1024) {
@@ -367,6 +383,11 @@
                     return;
                 }
 
+                if (!weeklyWorkDays) {
+                    showWarning("주당 근무일수를 입력해 주세요");
+                    return;
+                }
+
                 if (!employmentTypeId) {
                     showWarning("고용형태를 선택해 주세요");
                     return;
@@ -384,6 +405,26 @@
 
                 if (!salaryType) {
                     showWarning("급여 형태를 선택해 주세요");
+                    return;
+                }
+
+                if (!preference) {
+                    showWarning("우대 조건을 입력해 주세요");
+                    return;
+                }
+
+                if (!qualification) {
+                    showWarning("자격 요건을 입력해 주세요");
+                    return;
+                }
+
+                if (!benefit) {
+                    showWarning("복리후생을 입력해 주세요");
+                    return;
+                }
+
+                if (!jobDescription) {
+                    showWarning("주요업무를 입력해 주세요");
                     return;
                 }
 
@@ -693,7 +734,7 @@
                                                     <div class="col-2 pe-0">
                                                         <div class="row">
                                                             <div class="col pe-0">
-                                                                <input type="time" class="form-control rounded-0 workStartTimeInput" name="workStartTime" />
+                                                                <input type="time" class="form-control rounded-0 workStartTimeInput" name="workStartTime" value="09:00" />
                                                             </div>
                                                             <div class="col-auto d-flex align-items-center">
                                                                 <span class="">~</span>
@@ -703,7 +744,7 @@
                                                     <div class="col-2">
                                                         <div class="row">
                                                             <div class="col">
-                                                                <input type="time" class="form-control rounded-0 workEndTimeInput" name="workEndTime" />
+                                                                <input type="time" class="form-control rounded-0 workEndTimeInput" name="workEndTime"  value="18:00"/>
                                                             </div>
                                                         </div>
                                                     </div>
@@ -790,7 +831,7 @@
                                                     <div class="col-2">
                                                         <div class="row">
                                                             <div class="col-auto pe-0 d-flex align-items-center">
-                                                                <span class="red-font fw-bold me-2 invisible">*</span>
+                                                                <span class="red-font fw-bold me-2">*</span>
                                                             </div>
                                                             <div class="col px-0">
                                                                 <span class="fw-bold table-font-color">지원자격</span>
@@ -823,7 +864,7 @@
                                                     <div class="col-2">
                                                         <div class="row">
                                                             <div class="col-auto pe-0 d-flex align-items-center">
-                                                                <span class="red-font fw-bold me-2 invisible">*</span>
+                                                                <span class="red-font fw-bold me-2">*</span>
                                                             </div>
                                                             <div class="col px-0">
                                                                 <span class="fw-bold table-font-color">주요업무</span>
@@ -855,7 +896,7 @@
                                                     <div class="col-2">
                                                         <div class="row">
                                                             <div class="col-auto pe-0 d-flex align-items-center">
-                                                                <span class="red-font fw-bold me-2 invisible">*</span>
+                                                                <span class="red-font fw-bold me-2">*</span>
                                                             </div>
                                                             <div class="col px-0">
                                                                 <span class="fw-bold table-font-color">우대사항</span>
@@ -887,7 +928,7 @@
                                                     <div class="col-2">
                                                         <div class="row">
                                                             <div class="col-auto pe-0 d-flex align-items-center">
-                                                                <span class="red-font fw-bold me-2 invisible">*</span>
+                                                                <span class="red-font fw-bold me-2">*</span>
                                                             </div>
                                                             <div class="col px-0">
                                                                 <span class="fw-bold table-font-color">복리후생</span>
@@ -924,7 +965,7 @@
                                                             <div class="col px-0">
                                                                 <span class="fw-bold table-font-color">기타사항</span>
                                                                 <i class="bi bi-question-circle font-color-8f8f8f font-0-8"
-                                                                data-bs-toggle="tooltip" data-bs-placement="bottom" title="회사에서 제공하는 복지 제도나 혜택을 작성해주세요"></i>
+                                                                data-bs-toggle="tooltip" data-bs-placement="bottom" title="기타 적지 못한 사항을 이곳에 작성해주세요"></i>
                                                             </div>
                                                         </div>
                                                     </div>
@@ -932,7 +973,7 @@
                                                         <textarea name="etcInfo" class="form-control rounded-0"
                                                                 maxlength="1000" rows="5"
                                                                 oninput="updateCharCount(this, 'countEtcInfo')"
-                                                                placeholder="회사에서 제공하는 복지 제도나 혜택을 작성해주세요"></textarea>
+                                                                placeholder="기타 적지 못한 사항을 이곳에 작성해주세요"></textarea>
                                                         <div class="text-end font-color-8f8f8f font-0-8 mt-1">
                                                             <span id="countEtcInfo">0</span> / 1000자
                                                         </div>
@@ -940,6 +981,28 @@
                                                 </div>
                                             </div>
                                         </div>
+                                    </div>
+                                </div>
+
+                                <div class="row mb-2">
+                                    <div class="col px-4 py-2">
+
+                                        <div class="row">
+                                            <div class="col border bg-light p-3 py-2">
+                                                <div class="row">
+                                                    <div class="col-auto ps-2 pe-1 d-flex justify-content-start">
+                                                        <span class="font-0-8 table-font-color">📌</span>
+                                                    </div>
+                                                    <div class="col ps-1">
+                                                        <span class="font-0-8 table-font-color d-block mb-1">
+                                                            첨부 사진은 모든 항목들의 가장 위쪽에 올라가게 되는 사진이므로 공고의 핵심이 되는 내용을 담은 사진을 올리시는 것이 좋습니다.
+                                                            <br>파일 크기는 20MB 이내로 올려주세요.
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
                                     </div>
                                 </div>
 
@@ -1001,6 +1064,47 @@
 
 
     </div>
+
+
+    <!-- 모달 -->
+    <!-- 채용공고 필수 작성 항목 유효성 검사 모달 -->
+    <div class="modal fade" id="checkWarningModal" tabindex="-1" aria-labelledby="staticBackdropLabel" data-bs-keyboard="false" aria-hidden="true" data-bs-backdrop="static">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-0">
+                <div class="modal-header d-none">
+                    <h1 class="modal-title fs-5" id="staticBackdropLabel">Modal title</h1>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body border-0 py-5 pb-4">
+                    <div class="row">
+                        <div class="col text-center">
+                            <div class="row">
+                                <div class="col text-center">
+                                    <i class="bi bi-x-circle centerModalBodyXIcon font-4-5"></i>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col text-center">
+                                    <span class=""></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row mt-3">
+                        <div class="col text-center">
+                            <span class="modalCheckWarningText"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <!-- <button type="button" class="btn btn-dark centerModalCheckProductOptionWarningBtn" onclick="checkProductOptionOk()">확인</button> -->
+                    <button type="button" class="btn border rounded-0" data-bs-dismiss="modal">확인</button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
             integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"

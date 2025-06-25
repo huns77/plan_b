@@ -27,6 +27,32 @@
           .catch((err) => alert("복사 실패: " + err));
       }
     </script>
+    <script>
+    window.addEventListener("load", function () {
+      const path = window.location.pathname;
+
+      document.querySelectorAll(".side-menu a").forEach((link) => {
+        const href = link.getAttribute("href");
+
+        // 평생 교육원 소개는 정확히 이 두 경로에만 해당
+        if (
+          href === "/exRelation/lifeEduStudent" &&
+          (path === "/exRelation/lifeEduStudent" ||
+            path === "/exRelation/lifeEduStudent/")
+        ) {
+          link.style.setProperty("color", "#3495ac", "important");
+        }
+
+        // 다른 메뉴는 prefix가 같을 때 적용
+        else if (
+          href !== "/exRelation/lifeEduStudent" &&
+          path.startsWith(href)
+        ) {
+          link.style.setProperty("color", "#3495ac", "important");
+        }
+      });
+    });
+  </script>
 
 
 
@@ -50,8 +76,6 @@
       body {
         overflow-x: hidden;
         font-family: 'Noto Sans KR', sans-serif;
-      }
-      body {
         overflow-y: scroll;
         scrollbar-width: none;
         -ms-overflow-style: none;
@@ -75,7 +99,8 @@
         width: 100%;
         height: auto;
         aspect-ratio: 4 / 3;
-        object-fit: cover;
+        object-fit: contain;
+        object-position: center;
       }
 
       .creator-profile {
@@ -239,34 +264,41 @@
         color: #000;
         border-color: #f5e9cf #f5e9cf #fff;
       }
+      .active-link {
+            color: #3495ac !important;
+        }
     </style>
   </head>
   <body>
-    <div class="container-fluid d-flex flex-column min-vh-100">
-      <div class="row gx-0">
-        <div class="col-12">
-          <!-- topbar 사용 -->
-          <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
-        </div>
-      </div>
-
-      <div class="row gx-0" style="width: 1440px; margin: 0 auto">
-        <!-- sidebar -->
-        <div class="col-2 p-0 d-flex flex-column sideNavi">
+     <!-- Topbar -->
+    <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
+    <div class="container-fluid d-flex flex-column" style="width: 1440px; margin: 0 auto">
+      <img src="/common/img/visual.png" />
+      <!--Body-->
+      <div class="row">
+        <div
+          class="col border-3 border-end"
+          style="min-width: 16rem; max-width: 16rem"
+        >
+          <!-- 사이드바 위치 -->
           <div
             th:replace="~{lifeedu/common/studentSidebar::studentSidebar}"
+            style="color: #3495ac"
           ></div>
         </div>
 
         <div class="col">
-          <!-- Banner -->
-          <div
-            class="w-100 d-flex align-items-center justify-content-between"
-            style="
-              border-bottom: 1px solid #ddd;
-              background-color: rgb(251, 243, 223);
-            "
-          >
+          <!-- 본문 시작 -->
+          <div class="row">
+            <div class="col">
+              <!-- 본문 내용을 여기에 작성하세요 -->
+              <div
+                class="w-100 d-flex align-items-center justify-content-between"
+                style="
+                  border-bottom: 1px solid #ddd;
+                  background-color: rgb(251, 243, 223);
+                "
+              >
             <!-- 좌측: 로고 -->
             <div>
               <img
@@ -496,7 +528,7 @@
               <div class="tab-pane fade" id="news" role="tabpanel">
                 <!-- 새소식 작성 폼 (펀딩 제안자만 보이게) -->
                 <div
-                  th:if="${session.exRelationLoginInfo != null and funding.studentId == session.exRelationLoginInfo.id}"
+                  th:if="${session.leStudentLoginInfo != null and funding.studentId == session.leStudentLoginInfo.id}"
                 >
                   <form
                     th:action="@{/exRelation/lifeEduStudent/funding/news/insert}"
@@ -550,10 +582,10 @@
                     </thead>
                     <!-- 새 tbody 구조 시작 -->
                     <tbody>
-                      <th:block th:each="news : ${newsList}">
+                      <th:block th:each="news, stat : ${newsList}">
                         <tr>
                           <!-- 기본 목록 행 -->
-                          <td th:text="${news.leFundingNewsDto.id}">1</td>
+                          <td th:text="${stat.count}">1</td>
                           <td th:text="${news.leFundingNewsDto.title}">제목</td>
                           <td th:text="${#temporals.format(news.leFundingNewsDto.createdAt, 'yyyy-MM-dd')}">
                             날짜
@@ -597,31 +629,33 @@
                   응원 댓글 <i class="bi bi-chat-dots-fill"></i>
                 </h5>
 
-                <!-- 댓글 작성 폼 -->
-                <form
-                  th:action="@{/exRelation/lifeEduStudent/funding/comments/insert}"
-                  method="post"
-                >
-                  <input
-                    type="hidden"
-                    name="fundingId"
-                    th:value="${funding.id}"
-                  />
-                  <div class="mb-3">
-                    <textarea
-                      class="form-control"
-                      name="content"
-                      rows="3"
-                      placeholder="응원 댓글을 입력하세요!"
-                      required
-                    ></textarea>
-                  </div>
-                  <div class="d-flex justify-content-end">
-                    <button type="submit" class="btn btn-warning text-white">
-                      등록
-                    </button>
-                  </div>
-                </form>
+                <!-- 댓글 작성 폼 (로그인한 경우에만 표시) -->
+                <div th:if="${session.leStudentLoginInfo != null}">
+                  <form
+                    th:action="@{/exRelation/lifeEduStudent/funding/comments/insert}"
+                    method="post"
+                  >
+                    <input
+                      type="hidden"
+                      name="fundingId"
+                      th:value="${funding.id}"
+                    />
+                    <div class="mb-3">
+                      <textarea
+                        class="form-control"
+                        name="content"
+                        rows="3"
+                        placeholder="응원 댓글을 입력하세요!"
+                        required
+                      ></textarea>
+                    </div>
+                    <div class="d-flex justify-content-end">
+                      <button type="submit" class="btn btn-warning text-white">
+                        등록
+                      </button>
+                    </div>
+                  </form>
+                </div>
 
                 <!-- 댓글 리스트 테이블 -->
                 <table
@@ -668,7 +702,7 @@
                       </td>
                       <td>
                         <div
-                          th:if="${session.exRelationLoginInfo != null and comment.studentId == session.exRelationLoginInfo.id}"
+                          th:if="${session.leStudentLoginInfo != null and comment.studentId == session.leStudentLoginInfo.id}"
                         >
                           <form
                             th:action="@{/exRelation/lifeEduStudent/funding/comments/delete/{id}(id=${comment.id})}"
@@ -735,34 +769,36 @@
 
                 <!-- Q&A 리스트와 폼 사이 간격 -->
                 <div class="mt-4"></div>
-                <!-- Q&A 질문 작성 폼 -->
-                <form
-                  th:action="@{/exRelation/lifeEduStudent/funding/qna/insert}"
-                  method="post"
-                >
-                  <input
-                    type="hidden"
-                    name="fundingId"
-                    th:value="${funding.id}"
-                  />
-                  <div class="mb-3">
-                    <textarea
-                      class="form-control"
-                      name="question"
-                      rows="3"
-                      placeholder="질문을 입력하세요!"
-                      required
-                    ></textarea>
-                  </div>
-                  <div class="d-flex justify-content-end">
-                    <button
-                      type="submit"
-                      class="btn btn-warning text-white mt-1 mb-1"
-                    >
-                      등록
-                    </button>
-                  </div>
-                </form>
+                <!-- Q&A 질문 작성 폼 (로그인한 경우에만 표시) -->
+                <div th:if="${session.leStudentLoginInfo != null}">
+                  <form
+                    th:action="@{/exRelation/lifeEduStudent/funding/qna/insert}"
+                    method="post"
+                  >
+                    <input
+                      type="hidden"
+                      name="fundingId"
+                      th:value="${funding.id}"
+                    />
+                    <div class="mb-3">
+                      <textarea
+                        class="form-control"
+                        name="question"
+                        rows="3"
+                        placeholder="질문을 입력하세요!"
+                        required
+                      ></textarea>
+                    </div>
+                    <div class="d-flex justify-content-end">
+                      <button
+                        type="submit"
+                        class="btn btn-warning text-white mt-1 mb-1"
+                      >
+                        등록
+                      </button>
+                    </div>
+                  </form>
+                </div>
 
                 <!-- Q&A 리스트 테이블 (Accordion) -->
                 <div class="accordion" id="QnAAccordion">
@@ -813,7 +849,7 @@
                                 <p th:text="${qna.answer}">답변 내용</p>
                               </div>
                               <!-- 답변 삭제 버튼: 답변 작성자(=펀딩 제안자)만 보임 -->
-                              <div th:if="${session.exRelationLoginInfo != null and funding.studentId == session.exRelationLoginInfo.id}">
+                              <div th:if="${session.leStudentLoginInfo != null and funding.studentId == session.leStudentLoginInfo.id}">
                                 <form
                                   th:action="@{/exRelation/lifeEduStudent/funding/qna/deleteAnswerByAuthor}"
                                   method="post"
@@ -837,7 +873,7 @@
                                   </button>
                                 </form>
                               </div>
-                              <div th:if="${session.exRelationLoginInfo != null and funding.studentId == session.exRelationLoginInfo.id and qna.answer == null}">
+                              <div th:if="${session.leStudentLoginInfo != null and funding.studentId == session.leStudentLoginInfo.id and qna.answer == null}">
                                 <form
                                   th:action="@{/exRelation/lifeEduStudent/funding/qna/answer}"
                                   method="post"
@@ -879,19 +915,20 @@
           </div>
         </div>
       </div>
+    </div>
+    </div>
+  
 
       <!-- 본문 내용 작성 끝 -->
-    </div>
+  </div>
 
     <!-- Bootstrap 5 JS for accordion functionality (ensure it's present) -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
-    <div class="row gx-0">
-      <div class="col-12">
-        <!-- footer 사용 -->
-        <div th:replace="~{common/studentFooter::studentFooter}"></div>
-      </div>
-    </div>
+    <div
+      th:replace="~{common/studentFooter::studentFooter}"
+      style="background: #e9ecef"
+    ></div>
 
     <div th:if="${funding == null}" class="container mt-5 text-center">
       <h3>존재하지 않는 펀딩입니다.</h3>

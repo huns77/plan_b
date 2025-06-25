@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="kr" xmlns:th="http://www.thymeleaf.org">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <title>residenceStudentPage</title>
@@ -48,9 +48,9 @@
             margin-right: 4em;
         }
         .page-title {
-            font-size: 37px;
-            margin-bottom: 40px;
-            margin-top: 60px;
+            font-size: 35px;
+            margin-bottom: 38px;
+            margin-top: 45px;
             font-weight: bold;
         }
         
@@ -69,19 +69,26 @@
             padding-right: 40px;
             box-sizing: border-box;
             }
-        .carousel-item {
-            max-height: 600px;
+       
+
+        .carousel-inner img {
+        border-radius: 15px;
+        max-height: 500px;
+        height: auto;
+        }
+
+        .carousel-total {
+            margin: 0 auto;
         }
     </style>
 </head>
 <body>
+    <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
 
-<div class="container-fluid d-flex flex-column min-vh-100 p-0">
-    <div class="mx-auto" style="width: 1440px;">
+    <div class="container-fluid d-flex flex-column" style="margin: 0 auto; width: 1440px;">
         
         <!-- Topbar -->
-        <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
-
+        <img class="img-fluid" src="/common/img/visual.png">
         <div class="row">   
             <div class="col-2">
                 <div th:replace="~{residence/common/studentsidebar::studentSidebar}"></div>
@@ -100,8 +107,8 @@
                 </div>
 
                 <div class="row align-items-center mb-5">
-                    <div class="col">
-                        <div style="width: 900px;" id="carouselExampleControls" class="carousel slide images" data-bs-ride="carousel">
+                    <div class="col text-center">
+                        <div id="carouselExampleControls" class="carousel-total mx-auto position-relative" style="max-width: 900px;">
                             <div class="carousel-inner">
                                 <div class="carousel-item active">
                                     <img class="d-block w-100" src="/residence/university_main.jpg" alt="First slide">
@@ -125,12 +132,16 @@
                     </div>
                 </div>
                 <div class="row mb-5">
-                  <div class="col">
-                    <span>정원:</span>
-                    <span th:each="total : ${totalList}"
-                          th:if="${total.buildingId} == ${selectedId}"
-                          th:text="${total.totalStudentByBuilding} + '명'"></span>
-                    </div>
+                    <div class="col">
+                        <span th:each="building : ${buildingList}"
+                              th:if="${building.id} == ${selectedId}"
+                              th:text="${building.name}">건물이름</span>
+                        에는
+                        <span th:each="total : ${totalList}"
+                              th:if="${total.buildingId} == ${selectedId}"
+                              th:text="${total.totalStudentByBuilding}">00</span>명의 학생들이 거주합니다.
+                      </div>
+                      
                     <div class="col">
                       <span>성별: </span>
                       <span th:each="total : ${totalList}"
@@ -171,7 +182,7 @@
 
         <!-- Footer -->
         <div th:replace="~{common/studentFooter::studentFooter}"></div>
-    </div>
+    
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
