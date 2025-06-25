@@ -79,11 +79,48 @@
 
 
 
-
-
-
-
 <!-- 판매 사진첨부 -->
+    <insert id="createArticleImage">
+        INSERT INTO le_market_trade_image(article_id, file_path, original_filename)
+        VALUES (#{articleId}, #{filePath}, #{originalFilename})
+    </insert>
+
+<!--글번호로 이미지 찾아오는 쿼리-->
+    <select id="findArticleImageByArticleId" resultType="com.choongang.univ.lifeedu.market.dto.LeMarketTradeArticleDto">
+        SELECT * FROM le_market_trade_image
+        WHERE le_market_trade_image.article_id = #{articleId}
+        ORDER BY le_market_trade_image.id ASC
+    </select>
+
+<!--댓글-->
+    <select id="findCommentByArticleId" resultType="com.choongang.univ.lifeedu.market.dto.LeMarketTradeArticleDto">
+        SELECT * FROM le_market_comment
+        WHERE article_id = #{articleId}
+        ORDER BY created_at ASC
+    </select>
+
+    <insert id="writeComment">
+        INSERT INTO univ.le_market_comment(
+            student_id,
+            article_id,
+            content)
+        VALUES(#{studentId}, #{articleId}, #{content})
+    </insert>
+
+    <select id="findCommentById" resultType="com.choongang.univ.lifeedu.market.dto.LeMarketTradeArticleDto">
+        SELECT * FROM univ.le_market_comment WHERE id = #{id}
+    </select>
+
+    <delete id="deleteCommentById">
+        DELETE FROM univ.le_market_comment WHERE id = #{id}
+    </delete>
+
+    <update id="updateCommentById">
+        UPDATE univ.le_market_comment
+        SET content = #{content}
+        WHERE le_market_comment.id= #{id}
+    </update>
+
 
 <!-- 찜 -->
 

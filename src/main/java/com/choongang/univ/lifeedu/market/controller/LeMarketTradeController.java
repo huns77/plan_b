@@ -1,9 +1,13 @@
 package com.choongang.univ.lifeedu.market.controller;
 
 import java.io.File;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+import com.choongang.univ.internship.group.dto.CommentDto;
+import com.choongang.univ.lifeedu.market.dto.LeMarketCommentDto;
+import com.choongang.univ.lifeedu.market.dto.LeMarketTradeImageDto;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -50,21 +54,21 @@ public class LeMarketTradeController {
     }
 
         // 상세페이지
-    @RequestMapping("readTradeArticlePage")
-    public String readTradeArticlePage(HttpSession session, Model model, @RequestParam("id") int id){ 
-        Map<String, Object> articleData = articleService.getArticle(id);
-
-        model.addAttribute("articleData", articleData);
-
-        LeStudentDto sessionLeStudentDto = (LeStudentDto)session.getAttribute("leStudentLoginInfo");
-        if(sessionLeStudentDto != null){
-            model.addAttribute("sessionLeStudentDto", sessionLeStudentDto);
-        }
-
-        return "lifeedu/market/readTradePage";
-
-    }
-
+//    @RequestMapping("readTradeArticlePage")
+//    public String readTradeArticlePage(HttpSession session, Model model, @RequestParam("id") int id){
+//        Map<String, Object> articleData = articleService.getArticle(id);
+//
+//        model.addAttribute("articleData", articleData);
+//
+//        LeStudentDto sessionLeStudentDto = (LeStudentDto)session.getAttribute("leStudentLoginInfo");
+//        if(sessionLeStudentDto != null){
+//            model.addAttribute("sessionLeStudentDto", sessionLeStudentDto);
+//        }
+//
+//        return "lifeedu/market/readTradePage";
+//
+//    }
+//
 
     @RequestMapping("writeTradeArticlePage")
     public String writeTradeArticlePage(){
@@ -72,39 +76,47 @@ public class LeMarketTradeController {
     }
 
     @RequestMapping("writeTradeArticleProcess")
-    public String writeTradeArticleProcess(HttpSession session, Model model, @ModelAttribute LeMarketTradeArticleDto params
-//                                         @RequestParam("uploadFiles") List<MultipartFile> uploadFiles
-    ){
+    public String writeTradeArticleProcess(HttpSession session, Model model,
+                                           @ModelAttribute LeMarketTradeArticleDto params,
+                                           @RequestParam("uploadFiles") List<MultipartFile> uploadFiles){
 
-//이 위는 파일첨부
+        List<LeMarketTradeImageDto> leMarketTradeImageDtoList = new ArrayList<>();
 
-//        try{
-//            for(MultipartFile multipartFile : uploadFiles){
-//                multipartFile.transferTo(new File("C:/SW_study/uploadFiles/aaa.png"));
-//            }
-//        }catch(Exception e){
-//            e.printStackTrace();
-//        }
+        try{
+            if(uploadFiles != null){
+                for(MultipartFile multipartFile : uploadFiles){
+                    if(multipartFile.isEmpty()){
+                        continue;
+                    }
+                    LeMarketTradeImageDto leMarketTradeImageDto = leMarketTradeArticleService.saveImage(multipartFile.getBytes(), multipartFile.getOriginalFilename());
+                    leMarketTradeImageDtoList.add(leMarketTradeImageDto);
+                }
+            }
+        } catch (Exception e){
+            e.printStackTrace();
+        }
+
         LeStudentDto leStudentDto = (LeStudentDto)session.getAttribute("leStudentLoginInfo");
         if(leStudentDto!=null){
             model.addAttribute("sessionLeStudentDto", leStudentDto);
         }
         params.setStudentId(leStudentDto.getId());
 
-        leMarketTradeArticleService.createArticle(params);
-//        model.addAttribute("sessionLeStudentDto", sessionLeStudentDto);
+//        d이거 풀어서 다시하기!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+//        leMarketTradeArticleService.createArticle(params);
+//      model.addAttribute("sessionLeStudentDto", sessionLeStudentDto); ??????????
 
         return "redirect:/exRelation/lifeEduStudent/market/trade";
     }
 
     // 판매/구매 게시글 수정,삭제
-    @RequestMapping("updateTradePage")
-    public String updateArticlePage(Model model, @RequestParam("id") int id){
-        Map<String, Object> articleData = articleService.getArticle(id);
-        model.addAttribute("articleData", articleData);
-
-        return "lifeedu/market/updateTradePage";
-    }
+//    @RequestMapping("updateTradePage")
+//    public String updateArticlePage(Model model, @RequestParam("id") int id){
+//        Map<String, Object> articleData = articleService.getArticle(id);
+//        model.addAttribute("articleData", articleData);
+//
+//        return "lifeedu/market/updateTradePage";
+//    }
 
     @RequestMapping("updateTradeProcess")
     public String updateTradeProcess(@ModelAttribute LeMarketTradeArticleDto params){
@@ -117,6 +129,19 @@ public class LeMarketTradeController {
         articleService.deleteArticle(id);
         return "redirect:/exRelation/lifeEduStudent/market/trade";
     }
+
+
+    // 댓글
+    @RequestMapping("writeCommentProcess")
+    public String writeCommentProcess(HttpSession session, @ModelAttribute LeMarketCommentDto params){
+        LeStudentDto leStudentDto = (LeStudentDto)session.getAttribute("leStudentLoginInfo");
+        params.setStudentId(leStudentDto.getId());
+
+        leMarketTradeArticleService.writeComment(params);
+        return "redirect:/exRelation/lifeEduStudent/market/trade";
+
+    }
+
 
 
 

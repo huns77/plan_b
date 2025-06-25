@@ -29,7 +29,7 @@
         }
 
         .profile-img {
-            max-width: 180px;
+            max-width: 190px;
             height: auto;
             border-radius: 6px;
             object-fit: cover;
@@ -122,7 +122,21 @@
             font-size: 1.75rem;
         }
 
+        .counselor-role {
+            font-size: 1.3rem;
+            font-weight: 500;
+            color: #002b5e;
+            /* 회색톤 */
+            margin-top: 0.2rem;
+        }
+
         .counselor-type {
+            font-size: 1rem;
+            color: #6c757d;
+            white-space: nowrap;
+        }
+
+        .counselor-chu {
             font-size: 1rem;
             color: #6c757d;
             white-space: nowrap;
@@ -166,12 +180,14 @@
 </head>
 
 <body>
+    <div th:replace="~{common/redirectingbar::redirectingbar}" ></div>
     <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
     <div class="container-fluid d-flex flex-column px-0">
 
         <img src="/common/img/visual.png" alt="visual banner" />
 
-        <div class="row main-row mt-4">
+        <!-- Body -->
+        <div class="row">
             <!-- Sidebar -->
             <div class="col border-3 border-end" style="min-width: 16rem; max-width: 16rem ">
                 <!-- 사이드바 위치 -->
@@ -179,7 +195,7 @@
             </div>
 
             <!-- Main content -->
-            <div class="col">
+            <div class="col mt-4 ms-4 me-4">
                 <!-- 상담전 공지사항 -->
                 <div class="notice-box">
                     <h5>※ 상담 예약 전 필독 사항</h5>
@@ -193,7 +209,9 @@
                 <div class="row g-4 align-items-start mb-5 ms-2">
                     <div class="col-md-8">
                         <div class="counselor-header">
-                            <h1 class="counselor-name" th:text="|${counselorData.counselorDto.name} 상담사|">홍길동</h1>
+                            <h1 class="counselor-name" th:text="|${counselorData.counselorDto.name}|">홍길동</h1>
+                            <span class="counselor-role">상담사</span>
+                            <span class="counselor-chu"> 전문분야 - </span>
                             <span class="counselor-type" th:text="${counselorData['counselorTypeDto'].name}">심리상담</span>
                         </div>
 
@@ -202,7 +220,7 @@
                             당신의 마음이 가벼워질 수 있는 그 길에 함께 하고픈 동행자
                         </p>
 
-                        <div class="row mb-4">
+                        <!-- <div class="row mb-4">
                             <div class="col-sm-6">
                                 <div class="icon-label">
                                     <i class="bi bi-geo-alt-fill"></i> 위치
@@ -216,11 +234,11 @@
                                 <span
                                     th:text="|${counselorData.educationDto.schoolName} ${counselorData.educationDto.major} 졸업 ${counselorData.educationDto.endDate}|"></span>
                             </div>
-                        </div>
+                        </div> -->
 
 
                         <!-- 경력 -->
-                        <div>
+                        <!-- <div>
                             <h2 class="career-title">
                                 <i class="bi bi-briefcase-fill me-2"></i> 상담 경력
                             </h2>
@@ -234,7 +252,36 @@
                                     <div class="content" th:text="${exp.content}">경력 내용</div>
                                 </div>
                             </div>
+                        </div> -->
+                        <!-- 학력 -->
+                        <div class="icon-label fw-bold mb-2">
+                            <i class="bi bi-mortarboard-fill"></i> 학력
                         </div>
+                        <div class="mb-4" style="font-size: 1rem; font-weight: 600; "
+                            th:text="|${counselorData.educationDto.schoolName} ${counselorData.educationDto.major} 졸업 ${counselorData.educationDto.endDate}|">
+                            서울대학교 심리학과 졸업 2020.02
+                        </div>
+
+                        <!-- 경력 -->
+                        <h2 class="career-title">
+                            <i class="bi bi-briefcase-fill me-2"></i> 상담 경력
+                        </h2>
+
+                        <div>
+                            <div class="career-card" th:each="exp : ${counselorData.experienceList}">
+                                <div class="company-name fw-bold"
+                                    th:text="|${exp.companyName} (${exp.startDate} ~ ${exp.endDate})|">회사명</div>
+                                <div class="content" th:text="${exp.content}">경력 내용</div>
+                            </div>
+                        </div>
+
+                        <!-- 위치 -->
+                        <div class="icon-label fw-bold mt-4 mb-1">
+                            <i class="bi bi-geo-alt-fill"></i> 위치
+                        </div>
+                        <div style="font-size: 1rem; font-weight: 600; color: #333;"
+                            th:text="${counselorData.counselorDto.place}">서울대학교 상담센터</div>
+
                     </div>
 
                     <div class="col-md-4 d-flex flex-column align-items-center justify-content-start">
