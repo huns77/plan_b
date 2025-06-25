@@ -101,6 +101,14 @@ public class residenceRentalService {
         return residenceRentalMapper.findDamagedItemDtoByApplyId(applyId);
     }
 
+    public int getApplyIdByDamagedItemId(int itemId){
+        return residenceRentalMapper.findApplyIdByDamagedItemId(itemId);
+    }
+
+    public void updateStatusToAvailableByItemId(int id){
+        residenceRentalMapper.updateStatusToAvailableByItemId(id);
+    }
+
     // 요청 리스트
     public List<Map<String, Object>> getRequestRentalItemList(){
         List<Map<String, Object>> result = residenceRentalMapper.findRequestRentalItemList();
