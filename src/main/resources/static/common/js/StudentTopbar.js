@@ -3,45 +3,45 @@
 //     studentSessionCheck();
 //     configureActorRow();
 // });
-//
-// const studentSessionCheck = function () {
-//     const currentPath = window.location.pathname;
-//     const isEduPage = currentPath.startsWith('/exRelation/lifeEduStudent');
-//
-//     const sessionCheckUrl = isEduPage
-//         ? '/api/portal/auth/exRelationSessionCheck'
-//         : '/api/portal/auth/studentSessionCheck';
-//
-//     fetch(sessionCheckUrl, {
-//         method: 'GET',
-//         credentials: 'include'
-//     })
-//         .then(resp => resp.json())
-//         .then(json => {
-//             // 두 줄로 나눌 때는 <br> 사용
-//             const loginHtml  = isEduPage
-//                 ? '평생교육원<br> Login'
-//                 : 'Login';
-//             const logoutHtml = isEduPage
-//                 ? '평생교육원<br> Logout'
-//                 : 'Logout';
-//
-//             const loginBtn  = document.getElementById('studentLoginBtn');
-//             const logoutBtn = document.getElementById('studentLogoutBtn');
-//
-//             // innerHTML에 <br> 포함
-//             loginBtn.innerHTML  = loginHtml;
-//             logoutBtn.innerHTML = logoutHtml;
-//
-//             if (json.login) {
-//                 loginBtn.classList.add('d-none');
-//                 logoutBtn.classList.remove('d-none');
-//             } else {
-//                 loginBtn.classList.remove('d-none');
-//                 logoutBtn.classList.add('d-none');
-//             }
-//         });
-// };
+
+const studentSessionCheck = function () {
+    const currentPath = window.location.pathname;
+    const isEduPage = currentPath.startsWith('/exRelation/lifeEduStudent');
+
+    const sessionCheckUrl = isEduPage
+        ? '/api/portal/auth/exRelationSessionCheck'
+        : '/api/portal/auth/studentSessionCheck';
+
+    fetch(sessionCheckUrl, {
+        method: 'GET',
+        credentials: 'include'
+    })
+        .then(resp => resp.json())
+        .then(json => {
+            // 두 줄로 나눌 때는 <br> 사용
+            const loginHtml  = isEduPage
+                ? '평생교육원<br> Login'
+                : 'Login';
+            const logoutHtml = isEduPage
+                ? '평생교육원<br> Logout'
+                : 'Logout';
+
+            const loginBtn  = document.getElementById('studentLoginBtn');
+            const logoutBtn = document.getElementById('studentLogoutBtn');
+
+            // innerHTML에 <br> 포함
+            loginBtn.innerHTML  = loginHtml;
+            logoutBtn.innerHTML = logoutHtml;
+
+            if (json.login) {
+                loginBtn.classList.add('d-none');
+                logoutBtn.classList.remove('d-none');
+            } else {
+                loginBtn.classList.remove('d-none');
+                logoutBtn.classList.add('d-none');
+            }
+        });
+};
 //
 // // 1) 센터별 표시할 배우(엑터) 목록 정의
 // const actorVisibilityMap = {
@@ -127,7 +127,7 @@ window.addEventListener("DOMContentLoaded", () => {
     centerBtnAction();
     studentLogoutAction();
     setActiveByPath();
-    configureActorRow();
+    // configureActorRow();
     studentSessionCheck();
 });
 
@@ -188,65 +188,66 @@ function setActiveByPath() {
         }
     });
 }
-
-// 배우(엑터) 메뉴 보이기/숨기기 및 링크 설정
-function configureActorRow() {
-    // 센터 키 찾기
-    const path = window.location.pathname;
-    const centerKey = Object.values(centerMap)
-        .find(seg => path.startsWith(`/${seg}`));
-    const visible = actorVisibilityMap[centerKey] || [];
-
-    // 모든 actor-item 숨기기
-    document.querySelectorAll('.actor-item').forEach(el => {
-        el.style.display = 'none';
-    });
-
-    // 보일 actor만 표시하고 링크 설정
-    visible.forEach(actorId => {
-        const wrapper = document.getElementById(actorId);
-        if (!wrapper) return;
-        wrapper.style.display = 'inline-block';
-
-        const anchor = wrapper.querySelector('a');
-        if (!anchor) return;
-
-        // 관리자(actorAdmin) 는 로그인 페이지로 이동
-        if (actorId === 'actorAdmin') {
-            let href = `/portal/adminLoginPage?center=${centerKey}`;
-
-            if (centerKey === 'job') {
-                href += `&autoId=A202501001&autoPw=11111111`;
-            } else if (centerKey === 'barrierFree') {
-                href += `&autoId=A202502001&autoPw=11111111`;
-            } else if (centerKey === 'internship') {
-                href += `&autoId=A202503001&autoPw=11111111`;
-            } else if (centerKey === 'residence') {
-                href += `&autoId=A202504001&autoPw=11111111`;
-            }
-            anchor.href = href;
-        } else if (actorId === 'actorExternal') {
-            let href = `/portal/exRelationLoginPage?center=${centerKey}`;
-
-            if (centerKey === 'job') {
-                href += `&autoId=E202501001&autoPw=1111`;
-            } else if (centerKey === 'internship') {
-                href += `&autoId=E202303001&autoPw=11111111`;
-            }
-            anchor.href = href;
-        } else if (actorId === 'actorProfessor') {
-
-            anchor.href = `/portal/profLoginPage?center=${centerKey}`
-                + `&autoId=P202503001&autoPw=11111111`
-                + `&redirectUrl=${encodeURIComponent(window.location.pathname)}`;
-        } else {
-            // 다른 엑터 페이지 링크
-            const actorPage = actorPathMap[actorId];
-            const redirect = encodeURIComponent(path + window.location.search);
-            anchor.href = `/${centerKey}/${actorPage}?redirectUrl=${redirect}`;
-        }
-    });
-}
+//
+// // 배우(엑터) 메뉴 보이기/숨기기 및 링크 설정
+// function configureActorRow() {
+//     // 센터 키 찾기
+//     const path = window.location.pathname;
+//     const centerKey = Object.values(centerMap)
+//         .find(seg => path.startsWith(`/${seg}`));
+//     const visible = actorVisibilityMap[centerKey] || [];
+//
+//     // 모든 actor-item 숨기기
+//     document.querySelectorAll('.actor-item').forEach(el => {
+//         el.style.display = 'none';
+//     });
+//
+//     // 보일 actor만 표시하고 링크 설정
+//     visible.forEach(actorId => {
+//         const wrapper = document.getElementById(actorId);
+//         if (!wrapper) return;
+//         wrapper.style.display = 'inline-block';
+//
+//         const anchor = wrapper.querySelector('a');
+//         if (!anchor) return;
+//
+//         anchor.target = '_blank';
+//
+//         if (actorId === 'actorAdmin') {
+//             let href = `/portal/adminLoginPage?center=${centerKey}`;
+//
+//             if (centerKey === 'job') {
+//                 href += `&autoId=A202501001&autoPw=11111111`;
+//             } else if (centerKey === 'barrierFree') {
+//                 href += `&autoId=A202502001&autoPw=11111111`;
+//             } else if (centerKey === 'internship') {
+//                 href += `&autoId=A202503001&autoPw=11111111`;
+//             } else if (centerKey === 'residence') {
+//                 href += `&autoId=A202504001&autoPw=11111111`;
+//             }
+//             anchor.href = href;
+//         } else if (actorId === 'actorExternal') {
+//             let href = `/portal/exRelationLoginPage?center=${centerKey}`;
+//
+//             if (centerKey === 'job') {
+//                 href += `&autoId=E202501001&autoPw=1111`;
+//             } else if (centerKey === 'internship') {
+//                 href += `&autoId=E202303001&autoPw=11111111`;
+//             }
+//             anchor.href = href;
+//         } else if (actorId === 'actorProfessor') {
+//
+//             anchor.href = `/portal/profLoginPage?center=${centerKey}`
+//                 + `&autoId=P202503001&autoPw=11111111`
+//                 + `&redirectUrl=${encodeURIComponent(window.location.pathname)}`;
+//         } else {
+//             // 다른 엑터 페이지 링크
+//             const actorPage = actorPathMap[actorId];
+//             const redirect = encodeURIComponent(path + window.location.search);
+//             anchor.href = `/${centerKey}/${actorPage}?redirectUrl=${redirect}`;
+//         }
+//     });
+// }
 
 // 학생 로그아웃 버튼
 function studentLogoutAction() {
@@ -266,25 +267,25 @@ function studentLogoutAction() {
     };
 }
 
-// 세션 체크 (로그인/로그아웃 버튼 토글)
-function studentSessionCheck() {
-    const path = window.location.pathname;
-    const isEdu = path.startsWith('/exRelation/lifeEduStudent');
-    const url = isEdu
-        ? '/api/portal/auth/exRelationSessionCheck'
-        : '/api/portal/auth/studentSessionCheck';
-
-    fetch(url, { method: 'GET', credentials: 'include' })
-        .then(res => res.json())
-        .then(json => {
-            const loginBtn  = document.getElementById('studentLoginBtn');
-            const logoutBtn = document.getElementById('studentLogoutBtn');
-            if (json.login) {
-                loginBtn.classList.add('d-none');
-                logoutBtn.classList.remove('d-none');
-            } else {
-                loginBtn.classList.remove('d-none');
-                logoutBtn.classList.add('d-none');
-            }
-        });
-}
+// // 세션 체크 (로그인/로그아웃 버튼 토글)
+// function studentSessionCheck() {
+//     const path = window.location.pathname;
+//     const isEdu = path.startsWith('/exRelation/lifeEduStudent');
+//     const url = isEdu
+//         ? '/api/portal/auth/exRelationSessionCheck'
+//         : '/api/portal/auth/studentSessionCheck';
+//
+//     fetch(url, { method: 'GET', credentials: 'include' })
+//         .then(res => res.json())
+//         .then(json => {
+//             const loginBtn  = document.getElementById('studentLoginBtn');
+//             const logoutBtn = document.getElementById('studentLogoutBtn');
+//             if (json.login) {
+//                 loginBtn.classList.add('d-none');
+//                 logoutBtn.classList.remove('d-none');
+//             } else {
+//                 loginBtn.classList.remove('d-none');
+//                 logoutBtn.classList.add('d-none');
+//             }
+//         });
+// }
