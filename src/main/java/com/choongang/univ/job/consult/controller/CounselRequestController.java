@@ -216,15 +216,19 @@ public class CounselRequestController {
     @ResponseBody
     public String mindPostIt(@RequestBody MindPostitDto mindPostitDto, HttpSession session) {
         StudentDto studentDto = (StudentDto) session.getAttribute("studentLoginInfo");
+
+        System.out.println("🔥 POST 호출됨!");
+        System.out.println("🔥 받은 데이터: " + mindPostitDto);
+
         if (studentDto == null) {
             return "error: no student login info";
         }
+
         mindPostitDto.setStudentId(studentDto.getId());
-        mindPostitDto.setNickname(studentDto.getName());
-        mindPostitDto.setQuestionId(1);  // 예시
+        mindPostitDto.setQuestionId(1);
 
         consultRequestService.saveMindPostit(mindPostitDto);
-        return "success";
+        return "job/consult/mindPostItPage";
     }
 
     //색상부여 조회용
@@ -245,7 +249,7 @@ public class CounselRequestController {
         List<MindPostitDto> publicMemos = consultRequestService.getPublicMemos();
         model.addAttribute("publicMemos", publicMemos);
 
-        return "job/consult/mindPostIt";
+        return "job/consult/mindPostItPage";
     }
 
     //ui 확인용..
