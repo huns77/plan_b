@@ -29,7 +29,8 @@ public class ResidenceApplicationRestController {
 
         return Map.of("result", Map.of(
                 "items", applicationSchedules,
-                "totalPages", Math.ceil(totalPages / (double) ResidenceApplicationServiceImpl.PAGE_COUNT)));
+                "totalPages", (int) Math.ceil(totalPages / (double) ResidenceApplicationServiceImpl.PAGE_COUNT))
+        );
     }
 
     @PostMapping("schedule")
@@ -59,7 +60,7 @@ public class ResidenceApplicationRestController {
 
         return Map.of("result", Map.of(
                 "items", applicationRooms,
-                "totalPages", Math.ceil(totalPages / (double) ResidenceApplicationServiceImpl.PAGE_COUNT)
+                "totalPages", (int) Math.ceil(totalPages / (double) ResidenceApplicationServiceImpl.PAGE_COUNT)
         ));
     }
 
@@ -87,7 +88,7 @@ public class ResidenceApplicationRestController {
 
         return Map.of("result", Map.of(
                 "items", applications,
-                "totalPages", Math.ceil(totalPages / (double) ResidenceApplicationServiceImpl.PAGE_COUNT)
+                "totalPages", (int) Math.ceil(totalPages / (double) ResidenceApplicationServiceImpl.PAGE_COUNT)
         ));
     }
 

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="kr" xmlns:th="http://www.thymeleaf.org">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
 
@@ -131,13 +131,13 @@
     </style>
 
 </head>
+<div th:replace="~{common/redirectingbar::redirectingbar}" ></div>
 <body class="min-vh-100 d-flex flex-column" id="top">
+            <div th:replace="~{internship/common/exRelationTopNavi::exRelationTopNavi}"></div>
+
 <main class="flex-grow-1 wrapper">
     <div class="container-fluid flex-grow-1 p-0">
-        <!-- 상단 네비게이션 -->
 
-        <div th:replace="~{internship/common/exRelationTopNavi::exRelationTopNavi}"></div>
-        <div id="borderBottom" style="position: fixed; top: 10vh; width: 100vw; border-bottom: 1px solid #e0e0e0; z-index: 999;"></div>
 
             <div class="row" style="width: 1440px;">
                 <!-- 사이드바 -->
@@ -190,7 +190,7 @@
                             </select>
                         </div>
                     </div>
-
+                    <hr>
                     <!-- 카드목록 -->
                     <div class="row mt-3">
                         <div class="col-12 p-0">
@@ -246,23 +246,23 @@
     </div>
 </div>
 <div class="modal fade" id="deleteModal" tabindex="-1">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title">삭제요청</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <div class="modal-body">
-        <p style="color: red;">정말로 삭제요청 하시겠습니까?</p>
-        <p> 삭제 사유 </p>
-        <textarea class="w-100" id="deleteMemo" style="height: 100px;" placeholder="삭제 사유를 적어주세요."></textarea>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-danger" id="deletechecking">삭제요청</button>
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">취소</button>
-      </div>
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">삭제요청</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p style="color: red;">정말로 삭제요청 하시겠습니까?</p>
+                <p> 삭제 사유 </p>
+                <textarea class="w-100" id="deleteMemo" style="height: 100px;" placeholder="삭제 사유를 적어주세요."></textarea>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-danger" id="deletechecking">삭제요청</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">취소</button>
+            </div>
+        </div>
     </div>
-  </div>
 </div>
     <script>
         // 스피너
@@ -339,10 +339,10 @@
 
                         if (!isNaN(Number(deadline))) {
                             // 숫자일 때만 빨간색 처리 + '일 남음' 붙이기
-                            deadlineHtml = `<span class="text-danger fw-bold">${deadline}</span>일 남음`;
+                            deadlineHtml = `신청 마감까지 <span class="text-danger fw-bold" style="font-size:14px">${deadline}</span>일 남음`;
                         } else if (deadline === "오늘 마감!") {
                             deadlineHtml = `<span class="text-warning fw-bold">${deadline}</span>`;
-                        } else if (deadline === "마감됨") {
+                        } else if (deadline === "신청마감") {
                             deadlineHtml = `<span class="text-secondary">${deadline}</span>`;
                         } else {
                             deadlineHtml = `<span>${deadline}</span>`;
@@ -352,8 +352,8 @@
                         switch (seminar.status) {
                             case "승인대기": statusClass = "badge bg-warning text-dark"; break;
                             case "접수중": statusClass = "badge bg-success"; break;
-                            case "삭제요청":
-                            case "승인거절": statusClass = "badge bg-danger"; break;
+                            case "접수대기" : statusClass = "text-warning";break;
+                            case "반려": statusClass = "badge bg-danger"; break;
                             case "세미나 진행중": statusClass = "badge bg-info text-dark"; break;
                             case "종료된 세미나": statusClass = "badge bg-secondary"; break;
                         }
@@ -362,8 +362,8 @@
                         let buttons = "";
                         if (!seminar.deleteStatus || seminar.deleteStatus === "반려") {
                             buttons = `
-                                <button class="btn btn-sm me-2 updateBtn" style="color:#d4a017;  border-color: #d4a017;" onclick="updateSeminarInfo(${seminar.id})">수정</button>
-                                <button class="btn btn-sm btn-outline-danger" onclick="deleteSeminarIfo(${seminar.id})">삭제요청</button>
+                                <button class="btn btn-sm me-2 updateBtn" style="color:#d4a017; min-width:4.5rem;  border-color: #d4a017;" onclick="updateSeminarInfo(${seminar.id})">수정</button>
+                                <button class="btn btn-sm btn-outline-danger" style="min-width:4.5rem;" onclick="deleteSeminarIfo(${seminar.id})">삭제요청</button>
                             `;
                         } else if (seminar.deleteStatus === "삭제대기") {
                             buttons = `
@@ -396,10 +396,10 @@
                                     <!-- 일정, 장소 -->
                                     <div class="text-dark lh-lg" style="font-size: 16px;">
                                         <strong><span class="my-1">시작일정 : ${formattedDateTime}</span></strong><br>
-                                        <strong><span class="my-1">장소 : ${seminar.roomName ?? '미정'}</span></strong><br>
+                                        <strong><span class="my-2">장소 : ${seminar.roomName ?? '미정'}</span></strong><br>
 
                                         <!-- 신청 + 버튼 영역 -->
-                                        <div class="d-flex justify-content-between align-items-center mt-2">
+                                        <div class="d-flex justify-content-between align-items-center mt-4">
                                             <span class="my-1">신청 : ${seminar.applicationCount ?? 0} / ${seminar.capacity} 명</span>
                                             <div class="d-flex gap-2">${buttons}</div>
                                         </div>
@@ -513,7 +513,7 @@
 
             if (diff > 0) return `${diff}`;
             if (diff === 0) return `오늘 마감!`;
-            return `마감됨`;
+            return `신청마감`;
         }
         function formatDates(startDateStr, endDateStr) {
             if (!startDateStr || !endDateStr) return "";

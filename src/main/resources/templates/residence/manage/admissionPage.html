@@ -224,7 +224,7 @@
                 applicationModal.querySelector(".inputName").value = data.name;
                 applicationModal.querySelector(".inputStudentNo").value = data.studentNo;
                 applicationModal.querySelector(".inputMajorName").value = data.majorName;
-                applicationModal.querySelector(".inputSubMajorName").value = data.subMajorName;
+                applicationModal.querySelector(".inputSubMajorName").value = data.subMajorName ?? "없음";
                 applicationModal.querySelector(".inputGrade").value = data.grade;
                 applicationModal.querySelector(".inputBirth").value = data.birth;
                 applicationModal.querySelector(".inputGender").value = data.gender;
@@ -232,6 +232,7 @@
                 applicationModal.querySelector(".inputPhone").value = data.phone;
                 applicationModal.querySelector(".inputAddress").value = data.address;
                 applicationModal.querySelector(".textareaRequirement").value = data.requirement;
+                applicationModal.querySelector(".imgPhoto").src = `/uploadFiles/std/${data.studentNo}/${data.idPhotoLoc}`;
 
                 const modalInstance = bootstrap.Modal.getOrCreateInstance("#applicationModal");
                 modalInstance.show();
@@ -303,7 +304,7 @@
     </script>
 </head>
 <body>
-
+    <div th:replace="~{common/redirectingbar::redirectingbar}"></div>
     <div class="container-fluid d-flex flex-column min-vh-100" style="width: 1440px">
 
         <div th:replace="~{residence/manage/common/header::residenceAdminHeader}"></div>
@@ -357,7 +358,7 @@
                                                 </select>
                                             </div>
                                             <div class="col">
-                                                <label class="form-label fw-bold" for="selectRoomType">인실</label>
+                                                <label class="form-label fw-bold" for="selectRoomType">방 종류</label>
                                                 <select class="form-select" id="selectRoomType">
                                                     <option value="">전체</option>
                                                     <option th:each="roomType : ${roomTypes}" th:value="${roomType.id}"
@@ -404,7 +405,7 @@
                                                     <th scope="col" style="width: 5rem">운영년도</th>
                                                     <th scope="col" style="width: 5rem">운영구간</th>
                                                     <th scope="col" style="width: 7rem">모집일정명</th>
-                                                    <th scope="col" style="width: 5rem">희망인실</th>
+                                                    <th scope="col" style="width: 5rem">방 종류</th>
                                                     <th scope="col" style="width: 5rem">성적배점</th>
                                                     <th scope="col" style="width: 5rem">거리배점</th>
                                                     <th scope="col" style="width: 5rem">지원상태</th>
@@ -444,7 +445,7 @@
                 <td class="tdDistanceScore"></td>
                 <td class="tdApplicationPassed"></td>
                 <td>
-                    <a class="aShowApplication" href="#">🔍</a>
+                    <a class="aShowApplication text-decoration-none" href="#">🔍</a>
                 </td>
                 <td class="tdCreatedAt"></td>
             </tr>
@@ -461,24 +462,27 @@
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h1 class="modal-title fs-5">입사신청서</h1>
+                    <div class="modal-title">
+                        <span class="fs-5 fw-bold border-start border-2 ps-2">입사신청서</span>
+                    </div>
                     <button type="button"
                             class="btn-close"
                             data-bs-dismiss="modal"
                             aria-label="Close"
                     ></button>
                 </div>
-                <div class="modal-body">
+                <div class="modal-body p-4">
                     <div class="row">
-                        <div class="col-4 d-flex justify-content-center align-items-center">
-                            <img src="/residence/manage/images/no_image.jpg"
+                        <div class="col-4 d-flex justify-content-center align-items-center mb-3">
+                            <img class="imgPhoto"
+                                 onerror="this.src='/residence/manage/images/no_image.jpg'"
                                  alt="증명사진"
                                  style="width: 150px; height: 200px; object-fit: cover; border: 1px solid #dee2e6;"
                             />
                         </div>
 
                         <div class="col-8">
-                            <div class="row mb-2">
+                            <div class="row mb-3">
                                 <div class="col">
                                     <label class="form-label fw-bold">이름</label>
                                     <input type="text"
@@ -494,7 +498,7 @@
                                     />
                                 </div>
                             </div>
-                            <div class="row mb-2">
+                            <div class="row mb-3">
                                 <div class="col">
                                     <label class="form-label fw-bold">주전공</label>
                                     <input type="text"
@@ -510,7 +514,7 @@
                                     />
                                 </div>
                             </div>
-                            <div class="row mb-2">
+                            <div class="row mb-3">
                                 <div class="col">
                                     <label class="form-label fw-bold">학년</label>
                                     <input type="text"
@@ -526,7 +530,7 @@
                                     />
                                 </div>
                             </div>
-                            <div class="row mb-2">
+                            <div class="row mb-3">
                                 <div class="col">
                                     <label class="form-label fw-bold">성별</label>
                                     <input type="text"
@@ -542,7 +546,7 @@
                                     />
                                 </div>
                             </div>
-                            <div class="row mb-2">
+                            <div class="row mb-3">
                                 <div class="col">
                                     <label class="form-label fw-bold">전화번호</label>
                                     <input type="text"

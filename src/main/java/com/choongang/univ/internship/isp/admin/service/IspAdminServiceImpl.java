@@ -11,6 +11,7 @@ import com.choongang.univ.internship.isp.dto.IspStudentApplicationDto;
 import com.choongang.univ.internship.isp.exrelation.mapper.InternshipSqlMapper;
 import com.choongang.univ.internship.isp.student.mapper.IspStudentSqlMapper;
 import com.choongang.univ.portal.dto.DepartmentDto;
+import com.choongang.univ.portal.dto.ProfessorDto;
 import com.choongang.univ.portal.dto.StudentDto;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -81,6 +82,25 @@ public class IspAdminServiceImpl {
         ispAdminSqlMapper.selectProfLeader(professorId, recruitId);
     }
 
+
+
+    // 지도교수 전공값 가져오기
+    public List<DepartmentDto> getProfDepartmentDto(){
+        return ispAdminSqlMapper.getProfDepartmentDto();
+    }
+
+    // 전공별 지도교수 리스트
+    public List<ProfessorDto> getProfList(int departmentId){
+        return ispAdminSqlMapper.getProfListByDepartmentId(departmentId);
+    }
+
+
+
+
+
+
+
+
     // 한 실습글에서 신청한 학생정보 다담자
     public List<Map<String, Object>> applyStudentInfo(int recruitId){
         List<Map<String, Object>> list = new ArrayList<>();
@@ -113,19 +133,19 @@ public class IspAdminServiceImpl {
 
         for (int appId : allAppIds) {
             if (applicationId.contains(appId)) {
-                // System.out.println(" 선발완료 처리: " + appId + " → " + updated);
+                // System.out.println(" 선발완료 처리: " + appId + " → " + updated); 
                 ispAdminSqlMapper.updateApplicationStateToComplete(appId);
                 
                 // progress 상태 변경
-                internshipSqlMapper.changeRecruitProgressToCompleted(recruitId);
+                // internshipSqlMapper.changeRecruitProgressToCompleted(recruitId); 여기가 실습종료...로 바뀌는 구간 ㅠ
                 StudentDto studentDto = ispAdminSqlMapper.getStudentDtoByApplicationId(appId);
                 ispAdminSqlMapper.createInternshipStudentByRecruitIdAndStudentId(recruitId, studentDto.getId());
             } else {
                 // System.out.println(" 신청중 처리: " + appId + " → " + updated);
                 ispAdminSqlMapper.updateApplicationStateToWaiting(appId);
 
-                // progress 상태 변경
-                internshipSqlMapper.changeRecruitProgressToWaiting(recruitId);
+                // progress 상태 변경 > 실습예정
+                // internshipSqlMapper.changeRecruitProgressToWaiting(recruitId);
                 StudentDto studentDto = ispAdminSqlMapper.getStudentDtoByApplicationId(appId);
                 ispAdminSqlMapper.createInternshipStudentByRecruitIdAndStudentId(recruitId, studentDto.getId());
                 ispAdminSqlMapper.deleteInternshipStudentByRecruitIdAndStudentId(recruitId, studentDto.getId());

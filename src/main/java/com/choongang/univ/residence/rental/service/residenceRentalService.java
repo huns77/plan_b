@@ -101,6 +101,14 @@ public class residenceRentalService {
         return residenceRentalMapper.findDamagedItemDtoByApplyId(applyId);
     }
 
+    public int getApplyIdByDamagedItemId(int itemId){
+        return residenceRentalMapper.findApplyIdByDamagedItemId(itemId);
+    }
+
+    public void updateStatusToAvailableByItemId(int id){
+        residenceRentalMapper.updateStatusToAvailableByItemId(id);
+    }
+
     // 요청 리스트
     public List<Map<String, Object>> getRequestRentalItemList(){
         List<Map<String, Object>> result = residenceRentalMapper.findRequestRentalItemList();
@@ -482,6 +490,10 @@ public class residenceRentalService {
         int sameItemId = residenceRentalMapper.findSameNameIdByItemId(itemId);
         List<String> imgList = residenceRentalMapper.findImgLinkListByItemId(sameItemId);
         return imgList;
+    }
+
+    public int getSameNameIdByItemId(int itemId){
+        return residenceRentalMapper.findSameNameIdByItemId(itemId);
     }
 
     // 대표 이미지 찾기

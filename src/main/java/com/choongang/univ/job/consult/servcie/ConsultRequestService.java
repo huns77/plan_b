@@ -10,6 +10,7 @@ import com.choongang.univ.job.consult.dto.CounselProcessDto;
 import com.choongang.univ.job.consult.dto.CounselRequestSaveDto;
 import com.choongang.univ.job.consult.dto.CounselTypeDto;
 import com.choongang.univ.job.consult.dto.JobCounselorDto;
+import com.choongang.univ.job.consult.dto.PagingResultDto;
 import com.choongang.univ.job.consult.dto.StudentFeedbackDto;
 import com.choongang.univ.job.consult.mapper.AdminConsultMapper;
 import com.choongang.univ.job.consult.mapper.JobConsultSqlMapper;
@@ -84,7 +85,7 @@ public class ConsultRequestService {
         return jobConsultSqlMapper.selectAllCounselors();
     }
 
-    public List<Map<String, Object>> getReservaionsByStudentIdWithFilterAndPaging(int studentId, 
+    public PagingResultDto getReservaionsByStudentIdWithFilterAndPaging(int studentId, 
                                                                                 Integer counselTypeId, 
                                                                                 String feedbackFilter,
                                                                                 int page,
@@ -112,10 +113,16 @@ public class ConsultRequestService {
         
         //페이징
         int total = fullList.size();
+        int totalPages = (int) Math.ceil((double) total / size);
+        if(page < 1) page = 1; //음수 보정
         int fromIndex = Math.min((page - 1) * size, total);
         int toIndex = Math.min(fromIndex + size, total);
         List<Map<String, Object>> pageList = fullList.subList(fromIndex, toIndex);
-        
-        return fullList;
+
+        PagingResultDto result = new PagingResultDto();
+        result.setReservations(pageList);
+        result.setTotalPages(totalPages);
+
+        return result;
     }
 }

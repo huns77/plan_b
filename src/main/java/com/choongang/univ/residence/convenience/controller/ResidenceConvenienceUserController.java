@@ -1,5 +1,8 @@
 package com.choongang.univ.residence.convenience.controller;
 
+import java.time.Duration;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
 
@@ -15,6 +18,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.choongang.univ.portal.dto.StudentDto;
+import com.choongang.univ.residence.convenience.dto.ResidenceConvenienceArticleDto;
 import com.choongang.univ.residence.convenience.dto.ResidenceConvenienceReviewDto;
 import com.choongang.univ.residence.convenience.service.ResidenceConvenienceFileService;
 import com.choongang.univ.residence.convenience.service.ResidenceConvenienceService;
@@ -48,7 +52,13 @@ public class ResidenceConvenienceUserController {
             return "residence/convenience/residenceConvenienceUserPage2";
         }
 
+    @RequestMapping("residenceConvenienceUserPage3")
+        public String residenceConvenienceUserPage3(
+       ) {
 
+           
+            return "residence/convenience/residenceConvenienceUserPage3";
+        }
 
     @ResponseBody
     @RequestMapping("getByCategory")
@@ -67,6 +77,7 @@ public class ResidenceConvenienceUserController {
     public Map<String, Object> getDetail(@RequestParam("id") int id, HttpSession session) {
         Map<String, Object> data = service.getFacilityDetailById(id);
         boolean isLoggedIn = (StudentDto)session.getAttribute("studentLoginInfo") != null;
+        data.put("avgRate", service.getAVG(id));
         data.put("isLoggedIn", isLoggedIn);
         data.put("reviews", service.getReviewListByConvenienceId(id));
         return data;
@@ -98,5 +109,80 @@ public class ResidenceConvenienceUserController {
                 + service.getCategoryIdByConvenienceId(convenienceId);
     }
 
+    @RequestMapping("article/list")
+public String showArticleList(
+    @RequestParam(name = "page", defaultValue = "1") int page,
+    @RequestParam(name = "size", defaultValue = "10") int size,
+    @RequestParam(name = "type", required = false) String type,
+    @RequestParam(name = "keyword", required = false) String keyword,
+    Model model) {
+
+    int offset = (page - 1) * size;
+    List<ResidenceConvenienceArticleDto> articleList;
+    int filteredCount;
+    
+    // ✅ 항상 전체 게시글 수는 먼저 가져오기
+    int totalCount = service.getTotalArticleCount();
+
+    // 검색 조건이 있을 경우
+    if (type != null && keyword != null && !type.isBlank() && !keyword.isBlank()) {
+        articleList = service.searchArticles(type, keyword, offset, size);
+        filteredCount = service.countSearchArticles(type, keyword);
+        model.addAttribute("type", type);
+        model.addAttribute("keyword", keyword);
+    } else {
+        // 기본 전체 조회
+        articleList = service.getArticlesByPage(offset, size);
+        filteredCount = totalCount;
+    }
+
+    int totalPages = (int) Math.ceil((double) filteredCount / size);
+
+    // 포맷팅 및 추가 정보 처리
+    DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+    for (ResidenceConvenienceArticleDto article : articleList) {
+        Duration duration = Duration.between(article.getCreatedAt(), LocalDateTime.now());
+        article.setNewArticle(duration.toHours() <= 24);
+        article.setFormattedCreatedAt(article.getCreatedAt().format(formatter));
+        article.setAdminName(service.getAdminNameById(article.getAdminId()));
+        article.setReadCount(service.getReadCount(article.getId()));
+    }
+
+    model.addAttribute("articleList", articleList);
+    model.addAttribute("currentPage", page);
+    model.addAttribute("totalPages", totalPages);
+    model.addAttribute("totalCount", totalCount);       // ✅ 항상 전체 개수
+    model.addAttribute("filteredCount", filteredCount); // 🔁 현재 조건에 맞는 결과 개수 (선택)
+
+    return "residence/convenience/residenceConvenienceUserPage3";
+}
+
+
+
+
+
+
+    @GetMapping("article/detail")
+    public String showArticleDetail(@RequestParam("id") int id, Model model) {
+        Map<String, Object> articleData = service.getArticleDetail(id); // Service에서 구현 필요
+        model.addAttribute("article", articleData.get("article"));
+        model.addAttribute("comments", articleData.get("comments"));
+        service.increaseReadCount(id);
+        return "residence/convenience/residenceConvenienceUserPage4";
+    }
+
+    @PostMapping("article/comment")
+    public String writeComment(@RequestParam("artiId") int articleId,
+                           @RequestParam("content") String content,
+                           HttpSession session) {
+
+    StudentDto student = (StudentDto) session.getAttribute("studentLoginInfo");
+
+    if (student != null) {
+        service.writeComment(articleId, student.getId(), content);
+    }
+
+    return "redirect:/residence/convenience/article/detail?id=" + articleId;
+}
 
 }

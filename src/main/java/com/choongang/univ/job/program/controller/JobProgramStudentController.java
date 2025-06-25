@@ -20,6 +20,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.choongang.univ.job.program.dto.JobProgramApplicationDto;
 import com.choongang.univ.job.program.dto.JobProgramApplyDto;
+import com.choongang.univ.job.program.dto.JobProgramDailyLecturePlanDto;
 import com.choongang.univ.job.program.dto.JobProgramReviewDto;
 import com.choongang.univ.job.program.dto.LoginStudentDto;
 import com.choongang.univ.job.program.service.JobProgramStudentServiceImpl;
@@ -61,13 +62,15 @@ public String showStudentProgramListPage(
 
 // 2. [학생] 프로그램 상세 페이지
 @RequestMapping("showStudentProgramDetailPage")
-public String showStudentProgramDetailPage(@RequestParam("programId") int programId, HttpSession session, Model model) {
+public String showStudentProgramDetailPage(@RequestParam("programId") Integer programId, HttpSession session, Model model) {
 
     // 로그인 사용자 정보 동기화
     StudentDto loginUser = (StudentDto) session.getAttribute("studentLoginInfo");
     if (loginUser != null && session.getAttribute("studentLoginInfo") == null) {
         session.setAttribute("studentLoginInfo", loginUser);
     }
+
+    System.out.println("받은 programId: " + programId); // 로그로 확인
 
     Map<String, Object> program = jobProgramStudentService.getProgramDetailByProgramId(programId); // 프로그램 정보
     List<String> detailImages = jobProgramStudentService.getProgramDetailImagesByProgramId(programId); // 이미지
@@ -109,12 +112,20 @@ public String showStudentProgramDetailPage(@RequestParam("programId") int progra
     // 조회수 증가
     jobProgramStudentService.increaseProgramViewCount(programId);
     
+    // 세부회차 정보 확인
+    List<JobProgramDailyLecturePlanDto> lectureList = jobProgramStudentService.getLecturePlanListByProgramId(programId);
 
     model.addAttribute("program", program);
     model.addAttribute("detailImages", detailImages);
     model.addAttribute("isAppliedToProgram", isAppliedToProgram);
     model.addAttribute("recentReviews", recentReviews);
     model.addAttribute("isScrapped", isScrapped); // 스크랩 여부
+    model.addAttribute("lectureList", lectureList); // 세부회차정보
+
+    System.out.println("프로그램 상세 정보: " + program);
+    System.out.println(">>> 받은 programId: " + programId);
+
+    System.out.println("중요글 여부 (로그): " + program.get("isHighlight"));
 
 
     return "job/program/student/showStudentProgramDetailPage";
@@ -199,6 +210,7 @@ public String saveReview(@ModelAttribute JobProgramReviewDto jobProgramReviewDto
 
     return "redirect:/job/program/student/showStudentMyApplicationList?reviewSaved=true";
 }
+
 
 
 

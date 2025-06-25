@@ -1,89 +1,22 @@
 <!DOCTYPE html>
-<html lang="kr" xmlns:th="http://www.thymeleaf.org">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>기숙사 신청</title>
 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
           integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
-</head>
-<body>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&display=swap" rel="stylesheet">
 
-    <div class="container-fluid d-flex flex-column min-vh-100" style="padding:0;">
-        <div class="row gx-0">
-            <div class="col-12">
-                <!-- topbar 사용 -->
-                <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
-            </div>
-        </div>
+    <title>residenceStudentApplicationPage</title>
 
-        <!-- Main Form Content -->
-        <div class="container my-5">
-            <div class="row mt-3">
-                <div class="col-6 mx-auto text-center">
-                    <h2 class="mb-4">기숙사 신청</h2>
-                    <div th:if="${#lists.size(recruits) > 0}">
-                        <form action="/residence/student/residenceStudentApplicationProcess" method="post">
-                            <div class="row">
-                                방 모집
-                                <select name="roomRecruitId" class="form-control rounded-4 mt-1 mb-3">
-                                    <option th:each="recruit:${recruits}" th:value="${recruit.id}" th:text="|${recruit.applicationScheduleName} (${recruit.roomTypeName})|"></option>
-                                </select>
+    <style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            overflow-x: hidden;
+        }
+    </style>
 
-                                이름
-                                <input th:value="${student.name}" type="text" class="form-control rounded-4 mt-1 mb-3" disabled>
-
-                                이메일
-                                <input th:value="${student.email}" type="email" class="form-control rounded-4 mt-1 mb-3" disabled>
-
-                                전화번호
-                                <input th:value="${student.phone}" type="text" class="form-control rounded-4 mt-1 mb-3" disabled>
-
-                                생년월일
-                                <input th:value="${student.birth}" type="date" class="form-control rounded-4 mt-1 mb-3" disabled>
-
-                                주소
-                                <input name="address" id="addressInput" type="text" class="form-control rounded-4 mt-1 mb-3"
-                                       readonly style="cursor:pointer;" onclick="execDaumPostcode()">
-
-                                요구 사항
-                                <textarea name="requirement" class="form-control rounded-4 mt-1 mb-3" rows="3"></textarea>
-
-                                <input name="studentId" th:value="${student.id}" type="hidden">
-
-                                <!--                            TODO: 거리와 학점에따른 점수 계산 -->
-                                <!--                            <input name="gpa" th:value="${student.gpa}" type="hidden" class="form-control rounded-4 mt-1 mb-3">-->
-
-                                <!--                            <input name="distance" th:value="${student.distance}" type="hidden" class="form-control rounded-4 mt-1 mb-3">-->
-                            </div>
-
-                            <div class="row mb-3">
-                                <div class="col text-center">
-                                    <button type="submit" class="btn btn-dark border rounded-4" style="width: 300px;">신청
-                                        제출
-                                    </button>
-                                </div>
-                            </div>
-                        </form>
-                    </div>
-                    <div th:unless="${#lists.size(recruits) > 0}">
-                        <span>신청가능한 모집일정이 없습니다.</span>
-                        <a href="/residence/student/residenceStudentMyPage">마이페이지로</a>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Footer -->
-        <div class="row gx-0 mt-auto">
-            <div class="col-12">
-                <div th:replace="~{common/studentFooter::studentFooter}"></div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Daum 주소 검색 API (Fixed to HTTPS) -->
     <script src="https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
     <script>
         function execDaumPostcode() {
@@ -94,9 +27,103 @@
             }).open();
         }
     </script>
+</head>
+<body>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
-            integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
-            crossorigin="anonymous"></script>
+    <!-- Topbar -->
+    <div th:replace="~{common/redirectingbar::redirectingbar}"></div>
+    <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
+
+    <div class="container-fluid d-flex flex-column px-0" style="width: 1440px; margin: 0 auto;">
+
+
+        <img src="/common/img/visual.png"/>
+
+        <!-- Body -->
+        <div class="row">
+            <div class="col border-3 border-end" style="min-width: 16rem; max-width: 16rem ">
+                <!-- 사이드바 위치 -->
+                <div th:replace="~{residence/common/studentSidebar::studentSidebar}"></div>
+            </div>
+
+            <div class="col">
+
+                <div class="container my-5">
+                    <div class="row mt-3">
+                        <div class="col-6 mx-auto text-center">
+                            <h2 class="mb-4">기숙사 신청</h2>
+                            <div th:if="${#lists.size(recruits) > 0}">
+                                <form action="/residence/student/residenceStudentApplicationProcess" method="post">
+                                    <div class="row">
+                                        방 모집
+                                        <select name="roomRecruitId" class="form-control rounded-4 mt-1 mb-3">
+                                            <option th:each="recruit:${recruits}" th:value="${recruit.id}"
+                                                    th:text="|${recruit.applicationScheduleName} (${recruit.roomTypeName})|"></option>
+                                        </select>
+
+                                        이름
+                                        <input th:value="${student.name}" type="text"
+                                               class="form-control rounded-4 mt-1 mb-3" disabled>
+
+                                        이메일
+                                        <input th:value="${student.email}" type="email"
+                                               class="form-control rounded-4 mt-1 mb-3" disabled>
+
+                                        전화번호
+                                        <input th:value="${student.phone}" type="text"
+                                               class="form-control rounded-4 mt-1 mb-3" disabled>
+
+                                        생년월일
+                                        <input th:value="${student.birth}" type="date"
+                                               class="form-control rounded-4 mt-1 mb-3" disabled>
+
+                                        주소
+                                        <input th:value="${student.address}" name="address" id="addressInput"
+                                               type="text" class="form-control rounded-4 mt-1 mb-3"
+                                               readonly style="cursor:pointer;" onclick="execDaumPostcode()">
+
+                                        요구 사항
+                                        <textarea name="requirement" class="form-control rounded-4 mt-1 mb-3"
+                                                  rows="3"></textarea>
+
+                                        <input name="studentId" th:value="${student.id}" type="hidden">
+
+                                        <!--                            TODO: 거리와 학점에따른 점수 계산 -->
+                                        <!--                            <input name="gpa" th:value="${student.gpa}" type="hidden" class="form-control rounded-4 mt-1 mb-3">-->
+
+                                        <!--                            <input name="distance" th:value="${student.distance}" type="hidden" class="form-control rounded-4 mt-1 mb-3">-->
+                                    </div>
+
+                                    <div class="row mb-3">
+                                        <div class="col text-center">
+                                            <button type="submit" class="btn btn-dark border rounded-4"
+                                                    style="width: 300px;">신청
+                                                제출
+                                            </button>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+                            <div th:unless="${#lists.size(recruits) > 0}">
+                                <span>신청가능한 모집일정이 없습니다.</span>
+                                <a href="/residence/student/residenceStudentMyPage">마이페이지로</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+
+    </div>
+
+
+    <!-- Footer -->
+    <div th:replace="~{common/studentFooter::studentFooter}" style=" background: #e9ecef;"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"></script>
+
 </body>
 </html>

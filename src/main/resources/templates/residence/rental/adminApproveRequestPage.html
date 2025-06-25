@@ -4,9 +4,10 @@
     <meta charset="UTF-8">
 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
-          integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/residence/manage/css/common.css">
 
+    <script src="/residence/manage/js/common.js"></script>
     <title>adminRentalMainPage</title>
     <style>
         th {
@@ -25,22 +26,31 @@
             overflow: hidden;
             text-overflow: ellipsis;
         }
+        .modal.show {
+            display: flex !important;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-dialog {
+            max-width: 500px;
+            margin: auto;
+        }
+
+        .modal-backdrop.show {
+            opacity: 0.5;
+        }
 
     </style>
 </head>
 <body>
 <!-- 전체 레이아웃 -->
 <div class="container-fluid d-flex flex-column min-vh-100 p-0" style="width: 1440px;">
-    <!-- Navbar -->
-    <nav class="navbar navbar-dark bg-dark">
-        <div class="container-fluid">
-            <button class="btn btn-light bi bi-list" type="button" data-bs-toggle="collapse" data-bs-target="#sidebarMenu"></button>
-            <a class="navbar-brand" href="#">관리자 대시보드 / 물품 대여 서비스</a>
-        </div>
-    </nav>
+    <!-- 헤더 -->
+    <div th:replace="~{residence/manage/common/header::residenceAdminHeader}"></div>
 
     <!-- 사이드바 + 본문 레이아웃을 row로 묶기 -->
-    <div class="row flex-grow-1 m-0">
+    <div class="row">
         <!-- 사이드바 -->
         <div class="col-auto p-0 bg-light border-end" id="sidebarMenu" style="width: 250px;">
             <div class="d-flex flex-column p-3 h-100">
@@ -50,147 +60,177 @@
                             <a href="/residence/rental/adminRegisterItemPage" style="color: black;" class="nav-link ps-3">물품 등록</a>
                         </li>
                         <li class="nav-item">
-                            <a href="/residence/rental/adminAllItemPage" style="color: black;" class="nav-link ps-3">물품 목록</a>
+                            <a href="/residence/rental/adminAllItemPage" style="color: black;" class="nav-link ps-3">전체 물품 목록</a>
                         </li>
                         <li class="nav-item">
-                            <a href="/residence/rental/adminApproveRequestPage" style="color: black;" class="nav-link ps-3">승인 요청 관리</a>
+                            <a href="/residence/rental/adminApproveRequestPage" style="color: black;" class="nav-link ps-3">대여ㆍ반납 관리</a>
                         </li>
                         <li class="nav-item">
-                            <a href="/residence/rental/adminRentalStatus" style="color: black;" class="nav-link ps-3">대여 현황</a>
+                            <a href="/residence/rental/adminItemIssuesPage" style="color: black;" class="nav-link ps-3">수리ㆍ분실 물품 관리</a>
                         </li>
                         <li class="nav-item">
-                            <a href="/residence/rental/adminItemIssuesPage" style="color: black;" class="nav-link ps-3">수리·분실 물품</a>
+                            <a href="/residence/rental/adminRentalStatus" style="color: black;" class="nav-link ps-3">물품 사용 내역</a>
                         </li>
                     </ul>
                 </div>
             </div>
         </div>
-        <div class="col p-4 ms-auto">
-            <div class="table-responsive rounded shadow-sm bg-white p-3">
-                <table class="table table-bordered table-hover table-striped align-middle text-center mb-0" style="table-layout: fixed; width: 100%;">
-                
-                <!-- 열 너비 지정 -->
-                <colgroup>
-                    <col style="width:5%">
-                    <col style="width:13%">
-                    <col style="width:8%">
-                    <col style="width:25%">
-                    <col style="width:9%">
-                    <col style="width:6%">
-                    <col style="width:6%">
-                    <col style="width:6%">
-                    <col style="width:13%">
-                    <col style="width:9%">
-                </colgroup>
-                
-                <thead class="table-light">
-                    <tr>
-                        <th colspan="10" class="text-center fs-5" style="background-color: #ffffe4d2;">대여 신청</th>
-                    </tr>
-                    <tr class="align-middle">
-                        <th scope="col">No</th>
-                        <th scope="col">신청 일시</th>
-                        <th scope="col">물품 번호</th>
-                        <th scope="col">물품명</th>
-                        <th scope="col">신청 학생</th>
-                        <th scope="col">학번</th>
-                        <th scope="col">건물명</th>
-                        <th scope="col">방호수</th>
-                        <th scope="col">전화번호</th>
-                        <th scope="col">관리</th>
-                    </tr>
-                </thead>
-
-                <tbody id="rentalRequestListBox">
-                    <!-- JavaScript에서 렌더링 -->
-                </tbody>
-
-                <template id="rentalRequestTemplete">
-                    <tr class="rentalRequestListWrapper bg-light" data-id="">
-                        <td class="px-1"><span class="number text-truncate w-100"></span></td>
-                        <td class="px-1"><span class="appliedAt text-truncate w-100 fw-bold" style="color: #184370;"></span></td>
-                        <td class="px-1"><span class="itemId text-truncate w-100 text-secondary"></span></td>
-                        <td class="px-1"><span class="itemName text-truncate w-100" style="color: #184370;"></span></td>
-                        <td class="px-1"><span class="studentName text-truncate w-100"></span></td>
-                        <td class="px-1"><span class="studentNumber text-truncate w-100 text-muted"></span></td>
-                        <td class="px-1"><span class="buildingName text-truncate w-100"></span></td>
-                        <td class="px-1"><span class="roomNumber text-truncate w-100"></span></td>
-                        <td class="px-1"><span class="phone text-truncate w-100"></span></td>
-                        <td class="px-1">
-                            <button class="btn btn-sm d-flex align-items-center justify-content-center gap-1 w-100 text-truncate" 
-                            style="background-color: #3ca57b; color: white; border-radius: 0%;">
-                                승인
+        <div class="col custom-container">
+            <div class="row mt-3">
+                <div class="col">
+                    <div class="row">
+                        <div class="col">
+                            <span class="fs-5 fw-bold border-start border-2 ps-2">대여ㆍ반납 관리</span>
+                        </div>
+                    </div>
+                    <hr>
+                    <!-- 대여 신청 테이블 -->
+                    <div class="d-flex align-items-center mt-1">
+                        <!-- 왼쪽 버튼 -->
+                        <div class="me-2" style="width: 32px;">
+                            <button id="rentalPrevBtn" class="btn btn-outline-secondary fw-bold p-1" style="border: none;">
+                                <i class="bi bi-chevron-left"></i>
                             </button>
-                        </td>
-                    </tr>
-                </template>
-                </table>
-            </div>
+                        </div>
 
-            <div class="table-responsive rounded shadow-sm bg-white p-3">
-                <table class="table table-bordered table-hover table-striped align-middle text-center mb-0" style="table-layout: fixed; width: 100%;">
-                    
-                    <!-- 열 너비 지정 -->
-                    <colgroup>
-                    <col style="width:5%">
-                    <col style="width:13%">
-                    <col style="width:8%">
-                    <col style="width:25%">
-                    <col style="width:9%">
-                    <col style="width:6%">
-                    <col style="width:6%">
-                    <col style="width:6%">
-                    <col style="width:13%">
-                    <col style="width:9%">
-                    </colgroup>
+                        <!-- 테이블 -->
+                        <div class="flex-grow-1">
+                            <div class="fw-bold mb-2">대여 신청</div>
+                            <table class="table table-bordered align-middle text-center mb-0" style="table-layout: fixed; width: 100%;">
+                                <colgroup>
+                                    <col style="width:5%;">
+                                    <col style="width:12%">
+                                    <col style="width:8%">
+                                    <col style="width:23%">
+                                    <col style="width:8%">
+                                    <col style="width:10%">
+                                    <col style="width:8%">
+                                    <col style="width:6%">
+                                    <col style="width:12%">
+                                    <col style="width:8%">
+                                </colgroup>
+                                <thead class="table-light">
+                                    <tr class="align-middle">
+                                        <th scope="col">No</th>
+                                        <th scope="col">신청 일시</th>
+                                        <th scope="col">물품 번호</th>
+                                        <th scope="col">물품명</th>
+                                        <th scope="col">신청 학생</th>
+                                        <th scope="col">학번</th>
+                                        <th scope="col">건물명</th>
+                                        <th scope="col">방호수</th>
+                                        <th scope="col">전화번호</th>
+                                        <th scope="col">관리</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="rentalRequestListBox"></tbody>
+                            </table>
+                        </div>
 
-                    <thead class="table-light">
-                    <tr>
-                        <th colspan="10" class="text-center fs-5" style="background-color: #dcedffa2;">대여 중</th>
-                    </tr>
-                    <tr class="align-middle">
-                        <th scope="col">No</th>
-                        <th scope="col">남은 시간</th>
-                        <th scope="col">물품 번호</th>
-                        <th scope="col">물품명</th>
-                        <th scope="col">대여 학생</th>
-                        <th scope="col">학번</th>
-                        <th scope="col">건물명</th>
-                        <th scope="col">방호수</th>
-                        <th scope="col">전화번호</th>
-                        <th scope="col">관리</th>
-                    </tr>
-                    </thead>
+                        <!-- 오른쪽 버튼 -->
+                        <div class="ms-2" style="width: 32px;">
+                            <button id="rentalNextBtn" class="btn btn-outline-secondary fw-bold p-1" style="border: none;">
+                                <i class="bi bi-chevron-right"></i>
+                            </button>
+                        </div>
+                    </div>
 
-                    <tbody id="returnRequestListBox">
-                    <!-- JavaScript에서 렌더링 -->
-                    </tbody>
+                    <!-- 대여 중 테이블 -->
+                    <div class="d-flex align-items-center mt-3">
+                        <!-- 왼쪽 버튼 -->
+                        <div class="me-2" style="width: 32px;">
+                            <button id="prevBtn" class="btn btn-outline-secondary fw-bold p-1" style="border: none;">
+                                <i class="bi bi-chevron-left"></i>
+                            </button>
+                        </div>
 
-                    <template id="returnRequestTemplete">
-                    <tr class="returnRequestListWrapper bg-light" data-id="">
-                        <td class="px-1"><span class="number text-truncate w-100 fw-bold"></span></td>
-                        <td class="px-1"><span class="appliedAt text-truncate w-100 fw-bold" style="color: #184370;"></span></td>
-                        <td class="px-1"><span class="itemId text-truncate w-100 text-secondary"></span></td>
-                        <td class="px-1"><span class="itemName text-truncate w-100" style="color: #184370;"></span></td>
-                        <td class="px-1"><span class="studentName text-truncate w-100"></span></td>
-                        <td class="px-1"><span class="studentNumber text-truncate w-100 text-muted"></span></td>
-                        <td class="px-1"><span class="buildingName text-truncate w-100"></span></td>
-                        <td class="px-1"><span class="roomNumber text-truncate w-100"></span></td>
-                        <td class="px-1"><span class="phone text-truncate w-100"></span></td>
-                        <td class="px-1">
-                            <button class="btn btn-sm d-flex align-items-center justify-content-center gap-1 w-100 text-truncate"
-                                    style="background-color: #244568; color: white; border-radius: 0%;">반납 처리</button>
-                        </td>
-                    </tr>
-                    </template>
-                </table>
+                        <!-- 테이블 -->
+                        <div class="flex-grow-1 mt-2 mb-5">
+                            <div class="fw-bold mb-2">대여 중</div>
+                            <table class="table table-bordered align-middle text-center mb-0" style="table-layout: fixed; width: 100%;">
+                                <colgroup>
+                                    <col style="width:5%">
+                                    <col style="width:12%">
+                                    <col style="width:8%">
+                                    <col style="width:23%">
+                                    <col style="width:8%">
+                                    <col style="width:10%">
+                                    <col style="width:8%">
+                                    <col style="width:6%">
+                                    <col style="width:12%">
+                                    <col style="width:8%">
+                                </colgroup>
+                                <thead class="table-light">
+                                    <tr class="align-middle">
+                                        <th scope="col">No</th>
+                                        <th scope="col">남은 시간</th>
+                                        <th scope="col">물품 번호</th>
+                                        <th scope="col">물품명</th>
+                                        <th scope="col">대여 학생</th>
+                                        <th scope="col">학번</th>
+                                        <th scope="col">건물명</th>
+                                        <th scope="col">방호수</th>
+                                        <th scope="col">전화번호</th>
+                                        <th scope="col">관리</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="returnRequestListBox"></tbody>
+                            </table>
+                        </div>
+
+                        <!-- 오른쪽 버튼 -->
+                        <div class="ms-2" style="width: 32px;">
+                            <button id="nextBtn" class="btn btn-outline-secondary fw-bold p-1" style="border: none;">
+                                <i class="bi bi-chevron-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
 
 </div>
 
-</div>
+<!--템플릿-->
+<template id="rentalRequestTemplete">
+    <tr class="rentalRequestListWrapper bg-light">
+        <td class="px-1"><span class="number text-truncate w-100"></span></td>
+        <td class="px-1"><span class="appliedAt text-truncate w-100 fw-bold" style="color: #184370;"></span></td>
+        <td class="px-1"><span class="itemId text-truncate w-100 text-secondary fw-bold"></span></td>
+        <td class="px-1"><span class="itemName text-truncate w-100" style="color: #184370;"></span></td>
+        <td class="px-1"><span class="studentName text-truncate w-100 fw-bold"></span></td>
+        <td class="px-1"><span class="studentNumber text-truncate w-100 text-muted"></span></td>
+        <td class="px-1"><span class="buildingName text-truncate w-100"></span></td>
+        <td class="px-1"><span class="roomNumber text-truncate w-100"></span></td>
+        <td class="px-1"><span class="phone text-truncate w-100"></span></td>
+        <td class="px-1">
+            <button class="btn btn-sm d-flex align-items-center justify-content-center gap-1 w-100 text-truncate" 
+            style="background-color: #244568; color: white; border-radius: 0%;">
+                승인
+            </button>
+        </td>
+    </tr>
+</template>
+
+<template id="returnRequestTemplete">
+    <tr class="returnRequestListWrapper bg-light">
+        <td class="px-1"><span class="number text-truncate w-100"></span></td>
+        <td class="px-1"><span class="appliedAt text-truncate w-100 fw-bold" style="color: #184370;"></span></td>
+        <td class="px-1"><span class="itemId text-truncate w-100 text-secondary fw-bold"></span></td>
+        <td class="px-1"><span class="itemName text-truncate w-100" style="color: #184370;"></span></td>
+        <td class="px-1"><span class="studentName text-truncate w-100 fw-bold"></span></td>
+        <td class="px-1"><span class="studentNumber text-truncate w-100 text-muted"></span></td>
+        <td class="px-1"><span class="buildingName text-truncate w-100"></span></td>
+        <td class="px-1"><span class="roomNumber text-truncate w-100"></span></td>
+        <td class="px-1"><span class="phone text-truncate w-100"></span></td>
+        <td class="px-1">
+            <button class="btn btn-sm d-flex align-items-center justify-content-center gap-1 w-100 text-truncate"
+                    style="background-color: #005fc5; color: white; border-radius: 0%;">반납</button>
+        </td>
+    </tr>
+</template>
+
 <!--반납 모달-->
 <!-- 반납 승인 모달 -->
 <div class="modal fade" id="approveReturnModal" tabindex="-1" aria-labelledby="approveReturnModalLabel" aria-hidden="true">
@@ -236,6 +276,13 @@
 </body>
     <script>
         let pendingApproveApplyId = null;
+        const itemsPerPage = 6;
+        let currentReturnPage = 1;
+        let returnData = [];  // 전체 데이터를 저장해놓고 페이지에 따라 나눠서 보여줌
+        let currentPage = 1;
+        let allReturnData = [];
+        let rentalCurrentPage = 1;
+        let allRentalData = [];
 
         document.addEventListener("DOMContentLoaded", () => {
             renderRentalRequestTable();
@@ -260,123 +307,157 @@
             });
         });
 
-        function renderRentalRequestTable(){
+        function renderRentalRequestTable() {
             fetch(`/api/residence/rental/renderRequestTable`) 
                 .then(response => response.json())
-                .then(json =>{ 
-                    const itemListBox = document.getElementById("rentalRequestListBox");
-                    itemListBox.innerHTML = "";
-
-                    if (json.length === 0) {
-                        itemListBox.innerHTML = `
-                            <tr>
-                                <td colspan="10" class="text-center">승인 대기 중인 요청이 없습니다.</td>
-                            </tr>
-                        `;
-
-                        
-                        return;
-                    }
-
-                    json.forEach((item, index) => {
-                        const template = document.getElementById("rentalRequestTemplete");
-                        const clone = template.content.firstElementChild.cloneNode(true);
-                        clone.classList.remove("d-none");
-                        clone.removeAttribute("id");
-
-                        // 아이템 ID 저장
-                        clone.setAttribute("data-id", item.itemId);
-
-                        // 클릭 시 상세 페이지 이동
-                        clone.addEventListener("click", (e) => {
-                            // 버튼 클릭했을 경우는 무시
-                            if (e.target.closest("button")) return;
-
-                            const itemId = clone.getAttribute("data-id");
-                            window.location.href = `/residence/student/rental/detailedItemPage?itemId=${itemId}`;
-                        });
-
-                        clone.querySelector(".number").textContent = index + 1;
-                        
-                        const appliedAt = item.appliedAt.substring(5, 16);
-                        clone.querySelector(".appliedAt").textContent = appliedAt;
-
-                        clone.querySelector(".itemId").textContent = item.itemId;
-                        clone.querySelector(".itemName").textContent = item.itemName;
-                        clone.querySelector(".studentName").textContent = item.studentName;
-                        clone.querySelector(".studentNumber").textContent = item.studentNumber;
-                        clone.querySelector(".buildingName").textContent = item.buildingName;
-                        clone.querySelector(".roomNumber").textContent = item.roomNumber;
-                        clone.querySelector(".phone").textContent = item.phone;
-
-                        const btn = clone.querySelector("button");
-                        btn.addEventListener("click", () => approveRental(item.applyId));
-
-                        itemListBox.appendChild(clone);
-                    });
+                .then(json => { 
+                    allRentalData = json;
+                    rentalCurrentPage = 1;
+                    renderPagedRentalRequestTable();
                 });
         }
+        function renderPagedRentalRequestTable() {
+            const itemListBox = document.getElementById("rentalRequestListBox");
+            itemListBox.innerHTML = "";
 
-        function renderReturnRequestTable(){
-            fetch(`/api/residence/rental/renderReturnRequestTable`) 
+            const start = (rentalCurrentPage - 1) * itemsPerPage;
+            const end = start + itemsPerPage;
+            const pageItems = allRentalData.slice(start, end);
+
+            if (pageItems.length === 0) {
+                itemListBox.innerHTML = `
+                    <tr>
+                        <td colspan="10" class="text-center">승인 대기 중인 요청이 없습니다.</td>
+                    </tr>
+                `;
+                return;
+            }
+
+            pageItems.forEach((item, index) => {
+                const template = document.getElementById("rentalRequestTemplete");
+                const clone = template.content.firstElementChild.cloneNode(true);
+                clone.classList.remove("d-none");
+                clone.removeAttribute("id");
+
+                clone.querySelector(".number").textContent = start + index + 1;
+                const appliedAt = item.appliedAt.substring(5, 16);
+                clone.querySelector(".appliedAt").textContent = appliedAt;
+                clone.querySelector(".itemId").textContent = item.itemId;
+                clone.querySelector(".itemName").textContent = item.itemName;
+                clone.querySelector(".studentName").textContent = item.studentName;
+                clone.querySelector(".studentNumber").textContent = item.studentNumber;
+                clone.querySelector(".buildingName").textContent = item.buildingName;
+                clone.querySelector(".roomNumber").textContent = item.roomNumber;
+                clone.querySelector(".phone").textContent = item.phone;
+
+                const btn = clone.querySelector("button");
+                btn.addEventListener("click", () => approveRental(item.applyId));
+
+                itemListBox.appendChild(clone);
+            });
+
+            renderRentalPagination();
+        }
+        function renderRentalPagination() {
+            document.getElementById("rentalPrevBtn").disabled = rentalCurrentPage === 1;
+            document.getElementById("rentalNextBtn").disabled = rentalCurrentPage === Math.ceil(allRentalData.length / itemsPerPage);
+
+            document.getElementById("rentalPrevBtn").onclick = () => {
+                if (rentalCurrentPage > 1) {
+                    rentalCurrentPage--;
+                    renderPagedRentalRequestTable();
+                }
+            };
+
+            document.getElementById("rentalNextBtn").onclick = () => {
+                const totalPages = Math.ceil(allRentalData.length / itemsPerPage);
+                if (rentalCurrentPage < totalPages) {
+                    rentalCurrentPage++;
+                    renderPagedRentalRequestTable();
+                }
+            };
+        }
+
+        function renderReturnRequestTable() {
+            fetch(`/api/residence/rental/renderReturnRequestTable`)
                 .then(response => response.json())
-                .then(json =>{ 
-                    const itemListBox = document.getElementById("returnRequestListBox");
-                    itemListBox.innerHTML = "";
-
-                    if (json.length === 0) {
-                        itemListBox.innerHTML = `
-                            <tr>
-                                <td colspan="10" class="text-center">현재 대여 중인 물품이 없습니다.</td>
-                            </tr>
-                        `;
-                        return;
-                    }
-
-                    json.forEach((item, index) => {
-                        const template = document.getElementById("returnRequestTemplete");
-                        const clone = template.content.firstElementChild.cloneNode(true);
-                        clone.classList.remove("d-none");
-                        clone.removeAttribute("id");
-
-                        clone.querySelector(".number").textContent = index + 1;
-                        clone.querySelector(".appliedAt").textContent = item.appliedAt;
-
-                        if(item.remainingTime === "ok"){
-                            clone.querySelector(".appliedAt").style.color = "blue";
-                        }else if(item.remainingTime === "over"){
-                            clone.querySelector(".appliedAt").style.color = "red";
-                        }
-
-                        // 아이템 ID 저장
-                        clone.setAttribute("data-id", item.itemId);
-
-                        // 클릭 시 상세 페이지 이동
-                        clone.addEventListener("click", (e) => {
-                            // 버튼 클릭했을 경우는 무시
-                            if (e.target.closest("button")) return;
-
-                            const itemId = clone.getAttribute("data-id");
-                            window.location.href = `/residence/student/rental/detailedItemPage?itemId=${itemId}`;
-                        });
-
-                        clone.querySelector(".itemId").textContent = item.itemId;
-                        clone.querySelector(".itemName").textContent = item.itemName;
-                        clone.querySelector(".studentName").textContent = item.studentName;
-                        clone.querySelector(".studentNumber").textContent = item.studentNumber;
-                        clone.querySelector(".buildingName").textContent = item.buildingName;
-                        clone.querySelector(".roomNumber").textContent = item.roomNumber;
-                        clone.querySelector(".phone").textContent = item.phone;
-
-                        const btn = clone.querySelector("button");
-                        btn.addEventListener("click", () => {
-                            pendingApproveApplyId = item.applyId;
-                            const modal = new bootstrap.Modal(document.getElementById('approveReturnModal'));
-                            modal.show();
-                        });
-                        itemListBox.appendChild(clone);
-                    });
+                .then(json => {
+                    allReturnData = json;  // 전체 데이터 저장
+                    currentPage = 1;
+                    renderPagedReturnTable();  // 👉 여기서 나눠서 뿌리기
                 });
+        }
+        function renderPagedReturnTable() {
+            const itemListBox = document.getElementById("returnRequestListBox");
+            itemListBox.innerHTML = "";
+
+            const start = (currentPage - 1) * itemsPerPage;
+            const end = start + itemsPerPage;
+            const pageItems = allReturnData.slice(start, end);  // ✨ 딱 필요한 만큼만 잘라서 표시
+
+            if (pageItems.length === 0) {
+                itemListBox.innerHTML = `
+                    <tr>
+                        <td colspan="10" class="text-center">현재 대여 중인 물품이 없습니다.</td>
+                    </tr>
+                `;
+                return;
+            }
+
+            pageItems.forEach((item, index) => {
+                const template = document.getElementById("returnRequestTemplete");
+                const clone = template.content.firstElementChild.cloneNode(true);
+                clone.classList.remove("d-none");
+                clone.removeAttribute("id");
+
+                clone.querySelector(".number").textContent = start + index + 1;
+                clone.querySelector(".appliedAt").textContent = item.appliedAt;
+
+                if(item.remainingTime === "ok") {
+                    clone.querySelector(".appliedAt").style.color = "blue";
+                } else if(item.remainingTime === "over") {
+                    clone.querySelector(".appliedAt").style.color = "red";
+                }
+
+                clone.querySelector(".itemId").textContent = item.itemId;
+                clone.querySelector(".itemName").textContent = item.itemName;
+                clone.querySelector(".studentName").textContent = item.studentName;
+                clone.querySelector(".studentNumber").textContent = item.studentNumber;
+                clone.querySelector(".buildingName").textContent = item.buildingName;
+                clone.querySelector(".roomNumber").textContent = item.roomNumber;
+                clone.querySelector(".phone").textContent = item.phone;
+
+                const btn = clone.querySelector("button");
+                btn.addEventListener("click", () => {
+                    pendingApproveApplyId = item.applyId;
+                    const modal = new bootstrap.Modal(document.getElementById('approveReturnModal'));
+                    modal.show();
+                });
+
+                itemListBox.appendChild(clone);
+            });
+
+            renderReturnPagination();
+        }
+
+        function renderReturnPagination() {
+            document.getElementById("prevBtn").disabled = currentPage === 1;
+            document.getElementById("nextBtn").disabled = currentPage === Math.ceil(allReturnData.length / itemsPerPage);
+
+            document.getElementById("prevBtn").onclick = () => {
+                if (currentPage > 1) {
+                    currentPage--;
+                    renderPagedReturnTable();
+                }
+            };
+
+            document.getElementById("nextBtn").onclick = () => {
+                const totalPages = Math.ceil(allReturnData.length / itemsPerPage);
+                if (currentPage < totalPages) {
+                    currentPage++;
+                    renderPagedReturnTable();
+                }
+            };
         }
 
         function approveRental(applyId) {

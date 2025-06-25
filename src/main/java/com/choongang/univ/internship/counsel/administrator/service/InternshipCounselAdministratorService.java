@@ -73,6 +73,7 @@ public class InternshipCounselAdministratorService {
     LocalDate now = LocalDate.now();
     
     for(InternshipCounselScheduleDto e : adminisrtatorList){
+     
       if(now.plusMonths(1).withDayOfMonth(1).isEqual(e.getStartDay())){
     
       LocalDate start = e.getStartDay();

@@ -71,19 +71,24 @@ public class EduStudentController {
             
             model.addAttribute("enrollmentCountData", enrollmentCountData);
 
-        return "/lifeedu/edu/student/mainPage";
+        return "lifeedu/edu/student/mainPage";
     }
 
 
     @RequestMapping("courseApply")
     public String courseApply(
         Model model,
-        HttpSession session,
-        @RequestParam("studentId") int studentId) {
+        HttpSession session) {
             LeStudentDto sessionLeStudentDto = (LeStudentDto)session.getAttribute("leStudentLoginInfo");
+
+            if (sessionLeStudentDto == null)
+            {
+                return "redirect:/portal/exRelationLoginPage?redirectUrl=/exRelation/lifeEduStudent/courseApply";
+            }
+
             model.addAttribute("sessionLeStudentDto", sessionLeStudentDto);
 
-            List<Map<String, Object>> lectureApplyData = leEduStudentService.getLectureApplyList(studentId);
+            List<Map<String, Object>> lectureApplyData = leEduStudentService.getLectureApplyList(sessionLeStudentDto.getId());
 
             model.addAttribute("lectureApplyData", lectureApplyData);
         return "lifeedu/edu/student/courseApply";
@@ -119,14 +124,14 @@ public class EduStudentController {
     //     return "lifeedu/edu/student/management";
     // }
 
-    @RequestMapping("education/management")
+    @RequestMapping("management")
     public String management(
         HttpSession session,
         Model model) {
             LeStudentDto sessionLeStudentDto = (LeStudentDto)session.getAttribute("leStudentLoginInfo");
             if (sessionLeStudentDto == null)
             {
-                return "redirect:/portal/exRelationLoginPage?redirectUrl=/exRelation/lifeEduStudent/education/management";
+                return "redirect:/portal/exRelationLoginPage?redirectUrl=/exRelation/lifeEduStudent/management";
             }
             model.addAttribute("sessionLeStudentDto", sessionLeStudentDto);
 

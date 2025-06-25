@@ -7,9 +7,17 @@
   <title>지도 기반 편의시설 추천</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" integrity="sha512-..." crossorigin="anonymous" referrerpolicy="no-referrer" />
+
   <script
     src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=c27cccb10663ec700396f868e7a2ecea&libraries=services"></script>
   <style>
+  
+  body {
+      font-family: 'Noto Sans KR', sans-serif;
+    }
+  
     #map {
       width: 100%;
       height: 800px;
@@ -139,6 +147,46 @@
     background-color: #2287f4;
   }
 
+  .star-rating {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.0rem; /* ⭐ 전체 크기 커짐 */
+  margin: 8px 0;
+}
+
+.stars-outer {
+  position: relative;
+  display: inline-block;
+  color: #ddd;
+  font-size: 2rem; /* ⭐ 별 크기 키움 */
+  line-height: 1;
+}
+
+.stars-inner {
+  position: absolute;
+  top: 0;
+  left: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  color: #258fff;
+}
+
+.stars-outer::before,
+.stars-inner::before {
+  content: "★★★★★";
+}
+
+.rating-text {
+  font-weight: bold;
+  margin-top: 6px;
+  font-size: 1.4rem; /* 숫자도 크게 */
+  color: #222;
+}
+
+
+
+
   </style>
 </head>
 
@@ -148,7 +196,7 @@
     <div class="facility-card flex-column p-2" style="cursor: pointer;">
       <div class="facility-info mb-1 pb-0 mt-2">
         <h5 class="mb-1 facility-name">시설명</h5>
-        <div class="facility-rate small fw-bold">⭐0.0</div>
+        <div class="facility-rate small fw-bold"><i class="fas fa-star" style="color: #258fff;"></i> 0.0</div>
       </div>
       <div class="row g-1 mb-0 facility-images"></div>
       <div class="facility-info mt-0 pt-0">
@@ -159,11 +207,11 @@
 
   <template id="detailTemplate">
   <div class="container-fluid">
-    <div class="row" style="padding-top: 20px; background-color: #f0f0f3;">
-      <div class="col" style="background-color: #f0f0f3;"></div>
+    <div class="row" style="padding-top: 20px; padding-bottom: 20px; background-color: rgb(248, 249, 250);">
+      <div class="col" style="background-color: rgb(248, 249, 250);"></div>
 
       <div class="col-8 py-4 bg-white rounded-4 shadow-sm" id="detailContent" style="padding: 30px;">
-        <button class="btn btn-outline-secondary mb-4" onclick="goBackToMain()">← 목록으로</button>
+        <button class="btn btn-outline-secondary mb-4" onclick="goBackToMain()">← 지도로 돌아가기</button>
 
         <!-- 상단 이미지 2개 -->
         <div class="row mb-3" id="topImageContainer"></div>
@@ -185,7 +233,7 @@
         <div id="reviewListContainer"></div>
       </div>
 
-      <div class="col" style="background-color: #f0f0f3;"></div>
+      <div class="col" style="background-color: rgb(248, 249, 250);"></div>
     </div>
   </div>
 </template>
@@ -206,7 +254,7 @@
                   </a>
                 </div>
                 <div class="d-flex align-items-center flex-wrap gap-2 mb-3 mt-2 pb-3 border-bottom" style="border-color: #ccc;">
-                  <span class="custom-badge" onclick="selectCategory(1, this)">식당</span>
+                  <span class="custom-badge" onclick="selectCategory(1, this)">식당 & 카페</span>
                   <span class="custom-badge" onclick="selectCategory(2, this)">약국</span>
                   <span class="custom-badge" onclick="selectCategory(3, this)">편의점</span>
 
@@ -268,7 +316,7 @@
                   </a>
                 </div>
                 <div class="d-flex align-items-center flex-wrap gap-2 mb-3 mt-2 pb-3 border-bottom" style="border-color: #ccc;">
-                  <span class="custom-badge" onclick="selectCategory(1, this)">식당</span>
+                  <span class="custom-badge" onclick="selectCategory(1, this)">식당 & 카페</span>
                   <span class="custom-badge" onclick="selectCategory(2, this)">약국</span>
                   <span class="custom-badge" onclick="selectCategory(3, this)">편의점</span>
 
@@ -342,8 +390,10 @@
 
     function initMap() {
       map = new kakao.maps.Map(document.getElementById('map'), {
-        center: new kakao.maps.LatLng(37.5665, 126.9780), // 중심 좌표
-        level: 2 // ✅ 기존보다 더 확대된 상태로 시작
+        center: new kakao.maps.LatLng(37.498490, 127.029109),
+        
+ // 중심 좌표 
+        level: 3 // ✅ 기존보다 더 확대된 상태로 시작
       });
     }
 
@@ -386,7 +436,7 @@
 
     function renderCategoryHeader(cateId, count) {
   const titleMap = {
-    1: "식당",
+    1: "식당 & 카페",
     2: "약국",
     3: "편의점"
   };
@@ -427,14 +477,19 @@
     clone.querySelector(".facility-name").textContent = item.name;
 
     // 평점
-    const rateEl = clone.querySelector(".facility-rate");
-    if (item.avgRate && item.avgRate > 0) {
-      rateEl.textContent = `⭐${item.avgRate.toFixed(1)}`;
-      rateEl.classList.remove("text-muted");
-    } else {
-      rateEl.textContent = "평점 없음";
-      rateEl.classList.add("text-muted");
-    }
+    // 평점
+// 평점
+const rateEl = clone.querySelector(".facility-rate");
+if (item.avgRate && item.avgRate > 0) {
+  rateEl.innerHTML = `<i class="fas fa-star" style="color: #258fff;"></i><span class="fw-bold ms-1">${item.avgRate.toFixed(1)}</span>`;
+  rateEl.classList.remove("text-muted");
+} else {
+  rateEl.textContent = "평점 없음";
+  rateEl.classList.add("text-muted");
+}
+
+
+
 
     // 이미지
     const imageRow = clone.querySelector(".facility-images");
@@ -495,7 +550,7 @@
     function renderMarkers(dataList) {
       if (dataList.length > 0) {
         const firstPos = new kakao.maps.LatLng(dataList[0].latitude, dataList[0].longitude);
-        map.setCenter(firstPos);
+        //map.setCenter(firstPos);
       }
 
       dataList.forEach((item) => {
@@ -555,7 +610,7 @@
       });
       info.open(map, dormitoryMarker);
 
-      map.setCenter(coords);
+      //map.setCenter(coords);
     }
 
     function scrollToTopItem(item) {
@@ -584,75 +639,103 @@
     }
 
     function loadDetail(id) {
-      fetch(`/residence/convenience/getDetail?id=${id}`)
-        .then(res => res.json())
-        .then(data => {
-          const images = data.images || [];
-          const reviews = data.reviews || [];
-          const isLoggedIn = data.isLoggedIn;
+  fetch(`/residence/convenience/getDetail?id=${id}`)
+    .then(res => res.json())
+    .then(data => {
+      const images = data.images || [];
+      const reviews = data.reviews || [];
+      const isLoggedIn = data.isLoggedIn;
 
-          // 템플릿 클론
-          const template = document.getElementById("detailTemplate");
-          const clone = template.content.cloneNode(true);
+      console.log("상세보기 avgRate:", data.avgRate);
 
-          const wrapper = document.getElementById("pageWrapper");
-          wrapper.innerHTML = ""; // 기존 내용 제거
-          wrapper.appendChild(clone);
+      const template = document.getElementById("detailTemplate");
+      const clone = template.content.cloneNode(true);
+      const wrapper = document.getElementById("pageWrapper");
 
-          // 상단 이미지 2개
-          const topImageContainer = document.getElementById("topImageContainer");
-          images.slice(0, 2).forEach(link => {
-            const col = document.createElement("div");
-            col.className = "col-6 p-0";
-            const img = document.createElement("img");
-            img.src = link;
-            img.className = "w-100 mb-3";
-            img.style.height = "300px";
-            img.style.objectFit = "cover";
-            img.style.cursor = "pointer";
-            img.onclick = () => showImageModal(link);
-            col.appendChild(img);
-            topImageContainer.appendChild(col);
-          });
+      wrapper.innerHTML = "";
+      wrapper.appendChild(clone);
 
-          // 텍스트 정보들
-          wrapper.querySelector(".detail-name").textContent = data.name;
-          wrapper.querySelector(".detail-address").textContent = data.address || "주소 정보 없음";
-          wrapper.querySelector(".detail-tel").innerHTML = `<i class="bi bi-journal" style="font-weight: bold;"></i> ${data.tel || '정보 없음'}`;
-          wrapper.querySelector(".detail-hour").innerHTML = `<i class="bi bi-clock" style="font-weight: bold;"></i> ${data.operatingHour || '정보 없음'}`;
-          wrapper.querySelector(".detail-way").innerHTML = `<i class="bi bi-geo-alt" style="font-weight: bold;"></i> ${data.wayDescription || '정보 없음'}`;
-          // 하단 사진
-          const bottomImageContainer = document.getElementById("bottomImageContainer");
-          wrapper.querySelector(".photo-title").innerHTML = `<span style="color: #258fff;">${data.name}</span>의 사진`;
-          images.slice(0, 4).forEach(link => {
-            const col = document.createElement("div");
-            col.className = "col-6 mb-0";
-            const img = document.createElement("img");
-            img.src = link;
-            img.className = "w-100 rounded";
-            img.style.height = "200px";
-            img.style.objectFit = "cover";
-            img.style.cursor = "pointer";
-            img.onclick = () => showImageModal(link);
-            col.appendChild(img);
-            bottomImageContainer.appendChild(col);
-          });
+      const topImageContainer = document.getElementById("topImageContainer");
+      images.slice(0, 2).forEach(link => {
+        const col = document.createElement("div");
+        col.className = "col-6 p-0";
+        const img = document.createElement("img");
+        img.src = link;
+        img.className = "w-100 mb-3";
+        img.style.height = "300px";
+        img.style.objectFit = "cover";
+        img.style.cursor = "pointer";
+        img.onclick = () => showImageModal(link);
+        col.appendChild(img);
+        topImageContainer.appendChild(col);
+      });
 
-          // 리뷰 작성폼
-          const reviewFormContainer = document.getElementById("reviewFormContainer");
-          if (isLoggedIn) {
-            reviewFormContainer.innerHTML = `
+      wrapper.querySelector(".detail-name").textContent = data.name;
+      wrapper.querySelector(".detail-address").textContent = data.address || "주소 정보 없음";
+
+      // ⭐ 평점 표시
+      const addressEl = wrapper.querySelector(".detail-address");
+      const rateEl = document.createElement("div");
+
+      if (data.avgRate && data.avgRate > 0) {
+        const fullStars = Math.floor(data.avgRate);
+        const halfStar = data.avgRate % 1 >= 0.25 && data.avgRate % 1 < 0.75;
+        const emptyStars = 5 - fullStars - (halfStar ? 1 : 0);
+
+        let starHtml = "";
+        for (let i = 0; i < fullStars; i++) starHtml += `<i class="fas fa-star" style="color: #258fff;"></i>`; // 채워진 별
+        if (halfStar) starHtml += `<i class="fas fa-star-half-alt" style="color: #258fff;"></i>`; // 반쪽 별
+        for (let i = 0; i < emptyStars; i++) {
+          starHtml += `<i class="far fa-star" style="color: #ccc;"></i>`;  // ← 여기 변경
+        }
+
+        rateEl.innerHTML = `
+          <div class="d-flex align-items-center gap-2" style="font-size: 1.6rem; margin-top: -6px; margin-bottom: 20px;">
+            <div>${starHtml}</div>
+            <span class="fw-bold text-dark" style="font-size: 1.5rem;">${data.avgRate.toFixed(1)}</span>
+          </div>
+        `;
+      } else {
+        rateEl.innerHTML = `<span class="text-muted">평점 정보 없음</span>`;
+      }
+
+      addressEl.insertAdjacentElement("afterend", rateEl);
+
+      wrapper.querySelector(".detail-tel").innerHTML = `<i class="bi bi-journal" style="font-weight: bold;"></i>&nbsp ${data.tel || '정보 없음'}`;
+      wrapper.querySelector(".detail-hour").innerHTML = `<i class="bi bi-clock" style="font-weight: bold;"></i>&nbsp ${data.operatingHour || '정보 없음'}`;
+      wrapper.querySelector(".detail-way").innerHTML = `<i class="bi bi-geo-alt" style="font-weight: bold;"></i>&nbsp ${data.wayDescription || '정보 없음'}`;
+
+      const bottomImageContainer = document.getElementById("bottomImageContainer");
+      wrapper.querySelector(".photo-title").innerHTML = `<span style="color: #258fff;">${data.name}</span>의 사진`;
+      images.slice(0, 4).forEach(link => {
+        const col = document.createElement("div");
+        col.className = "col-6 mb-0";
+        const img = document.createElement("img");
+        img.src = link;
+        img.className = "w-100 rounded";
+        img.style.height = "200px";
+        img.style.objectFit = "cover";
+        img.style.cursor = "pointer";
+        img.onclick = () => showImageModal(link);
+        col.appendChild(img);
+        bottomImageContainer.appendChild(col);
+      });
+
+      const reviewFormContainer = document.getElementById("reviewFormContainer");
+      if (isLoggedIn) {
+        reviewFormContainer.innerHTML = `
           <form action="/residence/convenience/writeReview" method="post" enctype="multipart/form-data" style="border: 1px solid #ccc; border-radius: 12px; padding: 20px;">
             <input type="hidden" name="convenienceId" value="${data.id}" />
             <div class="mb-2 ms-1 me-1">
               <label class="form-label">평점</label>
-              <select name="rate" class="form-select w-auto d-inline-block">
-                <option value="5">⭐️⭐️⭐️⭐️⭐️</option>
-                <option value="4">⭐️⭐️⭐️⭐️</option>
-                <option value="3">⭐️⭐️⭐️</option>
-                <option value="2">⭐️⭐️</option>
-                <option value="1">⭐️</option>
-              </select>
+              <select name="rate" class="form-select w-auto d-inline-block text-primary fw-bold" style="font-family: 'Font Awesome 6 Free', sans-serif; font-weight: 900; color: #258fff;">
+  <option value="5">&#xf005;&#xf005;&#xf005;&#xf005;&#xf005;</option> <!-- ★★★★★ -->
+  <option value="4">&#xf005;&#xf005;&#xf005;&#xf005;</option>         <!-- ★★★★ -->
+  <option value="3">&#xf005;&#xf005;&#xf005;</option>                 <!-- ★★★ -->
+  <option value="2">&#xf005;&#xf005;</option>                         <!-- ★★ -->
+  <option value="1">&#xf005;</option>                                 <!-- ★ -->
+</select>
+
             </div>
             <div class="mb-2 ms-1 me-1">
               <textarea name="content" rows="3" class="form-control" placeholder="리뷰 내용을 작성해주세요"></textarea>
@@ -665,22 +748,27 @@
               <button type="submit" class="custom-square-btn">리뷰 작성</button>
             </div>
           </form>`;
+      }
+
+      const reviewListContainer = document.getElementById("reviewListContainer");
+      reviews.forEach(r => {
+        const div = document.createElement("div");
+        div.className = "border-top pt-4";
+
+        let stars = "";
+        for (let i = 0; i < 5; i++) {
+          if (i < r.rate) {
+            stars += `<i class="fas fa-star" style="color: #258fff;"></i>`; // 채워진 별
+          } else {
+            stars += `<i class="far fa-star" style="color: #ccc;"></i>`;   // 빈 별
           }
+        }
+        const pictures = (r.pictureList || []).map(pic => `
+          <div class="col-6 col-md-3 mb-2">
+            <img src="${pic}" class="img-fluid rounded" style="height: 180px; object-fit: cover; width: 100%; cursor:pointer;" onclick="showImageModal('${pic}')" />
+          </div>`).join('');
 
-          // 리뷰 목록
-          const reviewListContainer = document.getElementById("reviewListContainer");
-          reviews.forEach(r => {
-            const div = document.createElement("div");
-            div.className = "border-top pt-4";
-
-            const stars = '⭐'.repeat(r.rate);
-            const pictures = (r.pictureList || []).map(pic => `
-  <div class="col-6 col-md-3 mb-2">
-    <img src="${pic}" class="img-fluid rounded" style="height: 180px; object-fit: cover; width: 100%; cursor:pointer;" onclick="showImageModal('${pic}')" />
-  </div>`).join('');
-
-
-            div.innerHTML = `
+        div.innerHTML = `
           <div class="d-flex justify-content-between align-items-center">
             <div class="fw-bold">${r.studentName}</div>
             <div>${stars}</div>
@@ -689,10 +777,12 @@
           <div class="row mb-1">${pictures}</div>
           <p class="mb-2" style="font-size: 1rem; font-weight: 500;">${r.content}</p>
         `;
-            reviewListContainer.appendChild(div);
-          });
-        });
-    }
+
+        reviewListContainer.appendChild(div);
+      });
+    });
+}
+
 
 
 
