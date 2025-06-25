@@ -66,17 +66,26 @@
 
 
     <select id="findAllRoomRecruits">
-        select rrr.*,
+        select
+            rrr.*,
             ras.name as applicationScheduleName,
             concat(rrt.capacity, '인실 (', rrt.gender, ')') as roomTypeName
-        from
-            residence_room_recruit rrr
+        from residence_room_recruit rrr
             inner join residence_application_schedule ras on rrr.application_schedule_id = ras.id
             inner join residence_room_type rrt on rrr.room_type_id = rrt.id
-            left join residence_application ra on rrr.id = ra.room_recruit_id and ra.student_id = #{studentId}
             inner join student s on rrt.gender = s.gender
-        where ra.id is null and s.id = #{studentId}
-        order by rrr.id, ras.year, rrt.capacity;
+        where
+            s.id = #{studentId}
+          and rrr.application_schedule_id not in (
+            select
+                rrr_sub.application_schedule_id
+            from residence_application ra
+                inner join residence_room_recruit rrr_sub on ra.room_recruit_id = rrr_sub.id
+            where
+                ra.student_id = #{studentId}
+        )
+        order by
+            rrr.id, ras.year, rrt.capacity;
     </select>
 
     <!-- 납부 내역이 없어야 취소 가능 -->
