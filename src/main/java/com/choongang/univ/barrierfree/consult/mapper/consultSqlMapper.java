@@ -15,7 +15,6 @@ import com.choongang.univ.barrierfree.consult.dto.ExperienceDto;
 import com.choongang.univ.barrierfree.consult.dto.RealScheduleDto;
 import com.choongang.univ.barrierfree.consult.dto.RepeatScheduleDto;
 import com.choongang.univ.barrierfree.consult.dto.ReservationDto;
-import com.choongang.univ.barrierfree.consult.dto.ReservationStatusDto;
 import com.choongang.univ.barrierfree.consult.dto.ReviewDto;
 
 @Mapper
