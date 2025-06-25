@@ -53,7 +53,7 @@ public class ExRelationController {
         ExRelationDto exRelationDto = (ExRelationDto)session.getAttribute("exRelationLoginInfo");
 
         if (exRelationDto == null) {
-            return "/portal/auth/login/exRelationLoginPage";  // 세션에 로그인 정보 없음
+            return "portal/auth/login/exRelationLoginPage";  // 세션에 로그인 정보 없음
         }
 
         InternshipExRelationDto internshipExRelationDto = exRelationService.getMyExRelationInfo(exRelationDto.getId());
@@ -69,7 +69,7 @@ public class ExRelationController {
         ExRelationDto exRelationDto = (ExRelationDto)session.getAttribute("exRelationLoginInfo");
 
         if (exRelationDto == null) {
-            return "/portal/auth/login/exRelationLoginPage";  // 세션에 로그인 정보 없음
+            return "portal/auth/login/exRelationLoginPage";  // 세션에 로그인 정보 없음
         }
 
         InternshipExRelationDto internshipExRelationDto = exRelationService.getMyExRelationInfo(exRelationDto.getId());
@@ -88,7 +88,7 @@ public class ExRelationController {
         ExRelationDto exRelationDto = (ExRelationDto)session.getAttribute("exRelationLoginInfo");
 
         if (exRelationDto == null) {
-            return "/portal/auth/login/exRelationLoginPage";  // 세션에 로그인 정보 없음
+            return "portal/auth/login/exRelationLoginPage";  // 세션에 로그인 정보 없음
         }
 
         InternshipExRelationDto internshipExRelationDto = exRelationService.getMyExRelationInfo(exRelationDto.getId());
@@ -106,7 +106,7 @@ public class ExRelationController {
         ExRelationDto exRelationDto = (ExRelationDto)session.getAttribute("exRelationLoginInfo");
 
         if (exRelationDto == null) {
-            return "/portal/auth/login/exRelationLoginPage";  // 세션에 로그인 정보 없음
+            return "portal/auth/login/exRelationLoginPage";  // 세션에 로그인 정보 없음
         }
 
         InternshipExRelationDto internshipExRelationDto = exRelationService.getMyExRelationInfo(exRelationDto.getId());
@@ -139,7 +139,7 @@ public class ExRelationController {
         ExRelationDto exRelationDto = (ExRelationDto)session.getAttribute("exRelationLoginInfo");
 
         if (exRelationDto == null) {
-            return "/portal/auth/login/exRelationLoginPage";  // 세션에 로그인 정보 없음
+            return "portal/auth/login/exRelationLoginPage";  // 세션에 로그인 정보 없음
         }
 
         InternshipExRelationDto internshipExRelationDto = exRelationService.getMyExRelationInfo(exRelationDto.getId());
@@ -156,7 +156,14 @@ public class ExRelationController {
     @RequestMapping("logoutProcess")
     public String logoutProcess(HttpSession session){
         session.invalidate();
-        return "/portal/auth/login/exRelationLoginPage";
+        return "portal/auth/login/exRelationLoginPage";
+    }
+
+    // admin 로그아웃
+    @RequestMapping("adminLogoutProcess")
+    public String adminLogoutProcess(HttpSession session){
+        session.invalidate();
+        return "portal/auth/login/adminLoginPage";
     }
 
     // 정보 등록
