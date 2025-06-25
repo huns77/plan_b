@@ -67,14 +67,14 @@ public class InternshipCounselAdministratorService {
   }
 
   // @Scheduled(cron = "0 * * * * *")
-  @Scheduled(cron = "0 0 0 5 * *")
+  @Scheduled(cron = "0 3 18 25 * *")
   public void resisterAllTimeService(){
     List<InternshipCounselScheduleDto> adminisrtatorList = administratorMapper.availableAllTime();
     LocalDate now = LocalDate.now();
     
     for(InternshipCounselScheduleDto e : adminisrtatorList){
-      
-      if(now.plusMonths(1).withDayOfMonth(1).isEqual(e.getStartDay())){
+      // if(now.plusMonths(1).withDayOfMonth(1).isEqual(e.getStartDay()))
+      if(now.withDayOfMonth(1).isEqual(e.getStartDay())){
     
       LocalDate start = e.getStartDay();
       LocalDate end = e.getEndDay();
