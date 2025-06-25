@@ -27,26 +27,33 @@ public class SeminarListStudentService {
         return seminarStudentSqlMapper.findAllSeminar();
     }
 
-    @Scheduled(cron = "0 * * * * *") // 매 분 마다
+    @Scheduled(cron = "0 * * * * *") // 매 분 마다 실행
     public void updateSeminarStatusBatch() {
         List<Map<String, Object>> list = seminarStudentSqlMapper.findAllSeminar();
         LocalDateTime now = LocalDateTime.now();
 
         for (Map<String, Object> row : list) {
+            Timestamp recruitStartTs = (Timestamp) row.get("recruit_start_date");
             Timestamp recruitEndTs = (Timestamp) row.get("recruit_end_date");
             Timestamp startTs = (Timestamp) row.get("start_date");
             Timestamp endTs = (Timestamp) row.get("end_date");
 
-            if (startTs == null || endTs == null || recruitEndTs == null) continue;
+            if (startTs == null || endTs == null || recruitStartTs == null || recruitEndTs == null) continue;
 
+            LocalDateTime recruitStart = recruitStartTs.toLocalDateTime();
             LocalDateTime recruitEnd = recruitEndTs.toLocalDateTime();
             LocalDateTime start = startTs.toLocalDateTime();
             LocalDateTime end = endTs.toLocalDateTime();
 
             String status;
-            if (now.isBefore(start)) {
-                status = now.isBefore(recruitEnd) ? "접수중" : "접수마감";
-            } else if (now.isBefore(end)) {
+
+            if (now.isBefore(recruitStart)) {
+                status = "접수대기";
+            } else if (now.isBefore(recruitEnd)) {
+                status = "접수중";
+            } else if (now.isBefore(start)) {
+                status = "접수마감";
+            } else if (now.isBefore(end) || now.isEqual(end)) {
                 status = "진행중";
             } else {
                 status = "종료됨";
@@ -56,8 +63,10 @@ public class SeminarListStudentService {
             int id = (int) row.get("id");
             seminarStudentSqlMapper.updateSeminarStatus(id, status);
         }
+
         seminarStudentSqlMapper.statusStudentChange();
     }
+
 
     public InternshipSeminarDto findSeminarByid(int id){
         return seminarStudentSqlMapper.findSeminarByid(id);

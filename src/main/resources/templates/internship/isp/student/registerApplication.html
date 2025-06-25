@@ -96,7 +96,7 @@
                 </div>
                 <div class="col">
                     <label class="form-label">점수</label>
-                    <input type="text" class="form-control" name="ispLanguageDtos[${languageIndex}].score" style="border-radius: 0;" placeholder="숫자만 입력" required>
+                    <input type="text" class="form-control" name="ispLanguageDtos[${languageIndex}].score" style="border-radius: 0;" required>
                 </div>
                 <div class="col-auto d-flex align-items-end">
                     <i class="bi bi-dash-square text-danger" role="button" onclick="removeRow(this)" style="font-size: 1.5rem;"></i>
@@ -165,8 +165,8 @@
             return true;
         }
 
-        // 스피너
         document.addEventListener("DOMContentLoaded", function () {
+            // 스피너
             const spinner = document.getElementById("page-loading-spinner");
 
             if (!spinner) return;
@@ -195,6 +195,100 @@
                     spinner.classList.remove("d-none");
                 });
             });
+
+            // title 글자 수 제한
+            const input = document.getElementById("titleInput");
+            const counter = document.getElementById("titleCounter");
+            const maxLength = 50;
+
+            input.addEventListener("input", function () {
+                let value = input.value;
+
+                if (value.length > maxLength) {
+                    input.value = value.slice(0, maxLength);  // 초과하면 잘라냄
+                }
+
+                const length = input.value.length;
+
+                // 글자 수 반영
+                counter.textContent = `(${length} / ${maxLength})`;
+
+                // 색상 변화
+                if (length >= maxLength) {
+                    counter.style.color = "#dc3545"; // 빨간색
+                } else {
+                    counter.style.color = "#6c757d"; // 기본 회색
+                }
+            });
+
+            // information 글자 수 제한
+            const inputInfo = document.getElementById("informationInput")
+            const infoCounter = document.getElementById("informationCounter")
+            const infoMaxLength = 1000;
+
+            inputInfo.addEventListener("input", function(){
+                let value = inputInfo.value;
+
+                if(value.length > infoMaxLength){
+                    inputInfo.value = value.slice(0, infoMaxLength);
+                }
+
+                const length = inputInfo.value.length;
+
+                infoCounter.textContent = `(${length} / ${infoMaxLength})`;
+
+                if(length >= infoMaxLength){
+                    infoCounter.style.color = "#dc3545";
+                } else {
+                    infoCounter.style.color = "#6c757d";
+                }
+            })
+            
+            // motivation 글자 수 제한
+            const inputMoti = document.getElementById("motivationInput")
+            const motiCounter = document.getElementById("motivationCounter")
+            const motiMaxLength = 1000;
+
+            inputMoti.addEventListener("input", function(){
+                let value = inputMoti.value;
+
+                if(value.length > motiMaxLength){
+                    inputMoti.value = value.slice(0, motiMaxLength);
+                }
+
+                const length = inputMoti.value.length;
+
+                motiCounter.textContent = `(${length} / ${motiMaxLength})`;
+
+                if(length >= motiMaxLength){
+                    motiCounter.style.color = "#dc3545";
+                } else {
+                    motiCounter.style.color = "#6c757d";
+                }
+            })
+
+            // personality 글자 수 제한
+            const inputPerso = document.getElementById("personalityInput")
+            const persoCounter = document.getElementById("personalityCounter")
+            const persoMaxLength = 1000;
+
+            inputPerso.addEventListener("input", function(){
+                let value = inputPerso.value;
+
+                if(value.length > persoMaxLength){
+                    inputPerso.value = value.slice(0, persoMaxLength);
+                }
+
+                const length = inputPerso.value.length;
+
+                persoCounter.textContent = `(${length} / ${persoMaxLength})`;
+
+                if(length >= persoMaxLength){
+                    persoCounter.style.color = "#dc3545";
+                } else {
+                    persoCounter.style.color = "#6c757d";
+                }
+            })
         });
 
         window.addEventListener("pageshow", function (event) {
@@ -207,21 +301,25 @@
 </head>
 <body>
 
-
+<!-- 상단리모콘 -->
+<div th:replace="~{common/redirectingbar::redirectingbar}" ></div>
 <!-- Topbar -->
 <div th:replace="~{common/studentTopbar::studentTopbar}" ></div>
 
 <!-- <div class="container-fluid d-flex flex-column min-vh-100" style="width: 1440px; margin: 0 auto;"> -->
-<div class="container-fluid d-flex flex-column" style="width: 1440px; margin: 0 auto;">
+<div class="container-fluid d-flex flex-column p-0" style="width: 1440px; margin: 0 auto;">
 
 
     <img src="/common/img/visual.png"  />
 
     <!-- Body -->
-    <div class="row">
+    <div class="row" style="min-height: 100vh;">
         <div class="col border-3 border-end" style="min-width: 16rem; max-width: 16rem ">
             <!-- 사이드바 위치 -->
-            <div th:replace="~{internship/common/studentSideNavi(page='applicationManagement')}"></div>
+            <div style=" position: sticky; top: 6rem;">
+                <div th:replace="~{internship/common/studentSideNavi(page='applicationManagement')}"></div>
+            </div>
+            
         </div>
         <div class="col">
             <!-- 본문 위치 -->
@@ -229,10 +327,13 @@
                 <div class="col">
                     <!-- 신청서 제목 -->
                     <!-- <div class="row">
-                        <div class="col my-3 text-center">
+                        <div class="col-auto p-0 my-4" id="backButton" style="cursor: pointer;" onclick="window.location.href=document.referrer">
+                            <i class="bi bi-chevron-left" style="font-size: xx-large; color: #002c87;"></i>
+                        </div>
+                        <div class="col my-4 pt-2 ps-0">
                             <h3>실습 신청서</h3>
-                        </div> -->
-                    </div>
+                        </div>
+                    </div> -->
                     <!-- 신청서 내용(form 시작) -->
                     <form action="/internship/isp/student/createApplicationProcess" method="post" onsubmit="return validateForm()">
                         <div class="row">
@@ -244,7 +345,10 @@
                                 </div>
                                 <div class="row">
                                     <div class="col mb-5">
-                                        <input type="text" name="ispStudentApplicationDto.title" class="form-control" style="border-radius: 0;" placeholder="신청서의 제목을 입력해주세요." required>
+                                        <input type="text" id=titleInput name="ispStudentApplicationDto.title" maxlength="50" class="form-control" style="border-radius: 0;" placeholder="신청서의 제목을 입력해주세요." required>
+                                        <div id="titleCounter" 
+                                        style="font-size: 0.9rem; color: #6c757d;"
+                                        class="ms-1 text-end">(0 / 50)</div>
                                     </div>
                                 </div>
 
@@ -400,8 +504,15 @@
                                     </div>
                                 </div>
                                 <div class="row">
-                                    <div class="col mb-5">
-                                        <textarea name="ispStudentApplicationDto.information" class="form-control" style="border-radius: 0;" required></textarea>
+                                    <div class="col mb-3">
+                                        <textarea name="ispStudentApplicationDto.information" 
+                                        id="informationInput"
+                                        class="form-control" 
+                                        style="border-radius: 0; height: 10em;" required></textarea>
+
+                                        <div id="informationCounter" 
+                                        style="font-size: 0.9rem; color: #6c757d;"
+                                        class="ms-1 text-end">(0 / 1000)</div>
                                     </div>
                                 </div>
 
@@ -411,8 +522,15 @@
                                     </div>
                                 </div>
                                 <div class="row">
-                                    <div class="col mb-5">
-                                        <textarea name="ispStudentApplicationDto.motivation" class="form-control" style="border-radius: 0;" required></textarea>
+                                    <div class="col mb-3">
+                                        <textarea name="ispStudentApplicationDto.motivation" 
+                                        id="motivationInput"
+                                        class="form-control" 
+                                        style="border-radius: 0; height: 10em;" required></textarea>
+
+                                        <div id="motivationCounter" 
+                                        style="font-size: 0.9rem; color: #6c757d;"
+                                        class="ms-1 text-end">(0 / 1000)</div>
                                     </div>
                                 </div>
 
@@ -423,7 +541,14 @@
                                 </div>
                                 <div class="row">
                                     <div class="col mb-5">
-                                        <textarea name="ispStudentApplicationDto.personality" class="form-control" style="border-radius: 0;" required></textarea>
+                                        <textarea name="ispStudentApplicationDto.personality" 
+                                        id="personalityInput"
+                                        class="form-control" 
+                                        style="border-radius: 0; height: 10em;" required></textarea>
+
+                                        <div id="personalityCounter" 
+                                        style="font-size: 0.9rem; color: #6c757d;"
+                                        class="ms-1 text-end">(0 / 1000)</div>
                                     </div>
                                 </div>
 

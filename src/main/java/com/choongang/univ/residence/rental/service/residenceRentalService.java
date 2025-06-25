@@ -484,6 +484,10 @@ public class residenceRentalService {
         return imgList;
     }
 
+    public int getSameNameIdByItemId(int itemId){
+        return residenceRentalMapper.findSameNameIdByItemId(itemId);
+    }
+
     // 대표 이미지 찾기
     public String findImageOne(int itemId){
         int sameId = residenceRentalMapper.findSameNameIdByItemId(itemId);

@@ -4,13 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
-            integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
+          integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <link href="https://cdn.jsdelivr.net/npm/spoqa-han-sans@2.1.2/css/SpoqaHanSansNeo.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&display=swap" rel="stylesheet">
     <link rel="stylesheet" th:href="@{/job/public/css/job.css}" />
-    <link rel="stylesheet" href="/job/common/css/std.css">  
-    <title>취창업센터</title>
+    <link rel="stylesheet" href="/job/common/css/std.css">
 
+    <title>취창업센터</title>
     <style>
         /* 다른 센터랑 위화감 들어서 폰트 부분은 일단 주석 처리 */
         /* body {
@@ -45,57 +45,117 @@
             font-size: 16px;
             cursor: pointer;
         }
-        .custom-bold-primary {
-            color: #3495ac !important;
-            font-weight: bold !important;
-        }   
-                /* 길이조절 */
-        .sideNavi{
-            width: 16em;
-            height: calc(100vh - 8.5vh);
-            position: sticky;
-            z-index: 0 !important; 
-            top: 8.5vh;
-        }
-        .page-category-gray {
-            color: #959595;
-        }
+  .page-category-gray {
+        color: rgb(142, 142, 147);
+    }
+
+    .main-title {
+        color: #1B1B1B;
+        font-size: 1.9rem;
+        padding-left: 0.5rem;
+    }
+
+    .description {
+        color: #1B1B1B;
+        font-size: 0.98rem;
+        margin-top: 0.75rem;
+    }
+    
+    a {
+	    color: #36b6b0; /* 원하는 색상 */
+	    text-decoration: none;
+    }
+    
+    a:hover {
+	    color: #2a8f8a; /* 호버 시 색상 (선택사항) */
+	    text-decoration: underline;
+    }
 
     </style>
 </head>
 <body>
-    <!-- 이거는 학생 액터쪽 기본 코드 -->
-    <div class="container-fluid d-flex flex-column" style="width: 1440px; margin: 0 auto;">
-        <div  th:replace="~{common/studentTopbar::studentTopbar}"></div>
+     <div class="container-fluid d-flex flex-column" style="width: 1440px; margin: 0 auto;">
+        <!-- Topbar -->
+        <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
+				
+        <img src="/common/img/visual.png" />
+
+
             <div class="row">
                         <div class="col border-3 border-end" style="min-width: 16rem; max-width: 16rem ">
                             <!-- 사이드바 위치 -->
                             <div class="sideNavi" th:replace="~{job/common/jobImpliSide::kkk}"style="color: #3495ac; position: sticky;"></div>
                         </div>                   
-                <div class="col mt-2">   
-                <!-- 내부에 코드 작성 -->
-                <div id="dialogueBox">
+				    <div class="col mt-2">
+                        <!--여기서부터 작성-->  
+                <!-- <div id="dialogueBox">
                 <p>처음 보는 면접관... 일어나서 자기소개를 하라고 한다! 이때 나는?</p>
                 <button id="choice1">하.. 내가 쓴 자소서를 생각하니 견딜 수 없어.. 자기소개서를 먹는다</button>
                 <button id="choice2">안녕하세요 저는 자애로운 준형님과 천하장사인 강사님 밑에서 자라...</button>
                 <button id="choice3">내 하나뿐인 자기... 회장님을 소개한다..</button>
             </div>
 
-            <div id="result" style="margin-top: 20px; font-weight: bold; font-size: 24px; text-align:center;"></div>
-
+            <div id="result" style="margin-top: 20px; font-weight: bold; font-size: 24px; text-align:center;"></div> -->
+            <div id="dialogueBox">
+                <p id="question"></p>
+                <div id="buttons"></div>
+            </div>
             <script>
-                document.getElementById("choice1").addEventListener("click", function() {
-                    document.getElementById("result").innerHTML = "자소서 첨삭 추천!";
-                });
-                document.getElementById("choice2").addEventListener("click", function() {
-                    document.getElementById("result").innerHTML = "면접 전략 추천!";
-                });
-                document.getElementById("choice3").addEventListener("click", function() {
-                    document.getElementById("result").innerHTML = "취업형 추천!";
-                });
-            </script>
+                // document.getElementById("choice1").addEventListener("click", function() {
+                //     document.getElementById("result").innerHTML = "자소서 첨삭 추천!";
+                // });
+                // document.getElementById("choice2").addEventListener("click", function() {
+                //     document.getElementById("result").innerHTML = "면접 전략 추천!";
+                // });
+                // document.getElementById("choice3").addEventListener("click", function() {
+                //     document.getElementById("result").innerHTML = "취업형 추천!";
+                // });
+                
+                const questions = [
+                    {
+                        text: "처음 보는 면접관... 일어나서 자기소개를 하라고 한다! 이때 나는?",
+                        choices: ["이대로는 안 돼.. 자소서를 먹는다", "저는 가정적인 헤라님과 자애로운 제우스님 밑에서 자라..", "내 자기 아프로디테를 소개한다"],
+                        answers: ["자소서 첨삭 추천!", "면접 전략 추천!", "취업형 추천!"]
+                    },
+                    {
+                        text: "면접관이 갑자기 '긴장 안 되나요?' 묻는다. 당신의 대답은?",
+                        choices: ["왜 물어보세요?", "아닙니다 준비됐습니다", "나 좋아하지 마라.. 한다"],
+                        answers: ["스트레스 관리 필요", "좋은 자신감!", "도끼병 치유 필수"]
+                    },
+                ];
+                let currentQuestion = 0;
+                function renderQuestion() {
+                    const q = questions[currentQuestion];
+                    document.getElementById("question").innerHTML = q.text;
+                    document.getElementById("buttons").innerHTML = "";
 
-    
+                    q.choices.forEach((choice, index) => {
+                        const btn = document.createElement("button");
+                        btn.innerText = choice;
+                        btn.onclick = function() {
+                            handleChoice(index);
+                        };
+                        document.getElementById("buttons").appendChild(btn);
+                    });
+                }
+
+                function handleChoice(index) {
+                    document.getElementById("question").innerHTML = questions[currentQuestion].answers[index];
+                    document.getElementById("buttons").innerHTML = "";
+
+                    setTimeout(()=> {
+                        currentQuestion++;
+                        if (currentQuestion < questions.length) {
+                            renderQuestion();
+                        }else{
+                            document.getElementById("dialoqueBox").innerHTML = "<h2>테스트 종료! 맞춤 추천이 완료되었습니다.</h2>";
+                        }
+                    }, 2000);
+                }
+
+
+                window.onload = renderQuestion;
+            </script>
             <!--body-->
         </div>
 

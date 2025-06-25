@@ -5,9 +5,10 @@
     <meta charset="UTF-8">
 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
-        integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/residence/manage/css/common.css">
 
+    <script src="/residence/manage/js/common.js"></script>
     <title>adminRentalMainPage</title>
     <style>
         th {
@@ -71,6 +72,10 @@
                     const itemListBox = document.getElementById("repairItemListBox");
                     itemListBox.innerHTML = "";
 
+                    // 버튼 가져오기
+                    const prevBtn = document.getElementById("prevBtn");
+                    const nextBtn = document.getElementById("nextBtn");
+
                     if (json.length === 0) {
                         itemListBox.innerHTML = `
                             <tr>
@@ -78,6 +83,15 @@
                             </tr>
                         `;
                         return;
+                    }
+
+                    // 목록 6개 이상이면 버튼 보이기
+                    if (json.length > 6) {
+                        prevBtn.style.display = "inline-block";
+                        nextBtn.style.display = "inline-block";
+                    } else {
+                        prevBtn.style.display = "none";
+                        nextBtn.style.display = "none";
                     }
 
                     json.forEach((item, index) => {
@@ -249,18 +263,10 @@
 </head>
 
 <body>
-
-
     <!-- 전체 레이아웃 -->
     <div class="container-fluid d-flex flex-column min-vh-100 p-0" style="width: 1440px;">
-        <!-- Navbar -->
-        <nav class="navbar navbar-dark bg-dark">
-            <div class="container-fluid">
-                <button class="btn btn-light bi bi-list" type="button" data-bs-toggle="collapse"
-                    data-bs-target="#sidebarMenu"></button>
-                <a class="navbar-brand" href="#">관리자 대시보드 / 물품 대여 서비스</a>
-            </div>
-        </nav>
+        <!-- 헤더 -->
+        <div th:replace="~{residence/manage/common/header::residenceAdminHeader}"></div>
 
         <!-- 사이드바 + 본문 레이아웃을 row로 묶기 -->
         <div class="row flex-grow-1 m-0">
@@ -293,141 +299,154 @@
                     </div>
                 </div>
             </div>
-            <div class="col p-4 ms-auto" style="max-width: calc(100% - 250px);">
-                <div class="table-responsive rounded shadow-sm bg-white p-3">
-                    <table class="table table-bordered table-hover table-striped align-middle text-center mb-0"
-                        style="table-layout: fixed; width: 100%;">
-                        <colgroup>
-                            <col style="width:4%">
-                            <col style="width:17%">
-                            <col style="width:99.88px">
-                            <col style="width:5%">
-                            <col style="width:15%">
-                            <col style="width:7%">
-                            <col style="width:7%">
-                            <col style="width:7%">
-                            <col style="width:7%">
-                            <col style="width:13%">
-                            <col style="width:99.88px">
-                        </colgroup>
-                        <thead class="table-light">
-                            <tr>
-                                <th colspan="11" class="text-center fs-5">🔧 수리 물품</th>
-                            </tr>
-                            <tr class="align-middle">
-                                <th rowspan="2" scope="col">No</th>
-                                <th colspan="2" scope="col">파손 정보</th>
-                                <th colspan="2" scope="col">물품 정보</th>
-                                <th colspan="5" scope="col">관련 학생 정보</th>
-                                <th rowspan="2" scope="col">관리</th>
-                            </tr>
-                            <tr>
-                                <th scope="col">날짜</th>
-                                <th scope="col">내용</th>
-                                <th scope="col">번호</th>
-                                <th scope="col">품명</th>
-                                <th scope="col">이름</th>
-                                <th scope="col">학번</th>
-                                <th scope="col">건물명</th>
-                                <th scope="col">방호수</th>
-                                <th scope="col">전화번호</th>
-                            </tr>
-                        </thead>
-                        <tbody id="repairItemListBox">
-                            <!-- JavaScript에서 렌더링 -->
-                        </tbody>
-                        <template id="repairItemTemplate">
-                            <tr class="repairItemListWrapper bg-light" data-id="">
-                                <td class="px-1"><span class="number text-truncate w-100 fw-bold"></span></td>
+            <div class="col custom-container">
+                <div class="row">
+                    <div class="col">
 
-                                <!-- 파손 정보 -->
-                                <td class="px-1"><span class="appliedAt text-truncate w-100"></span></td>
+                        <div class="row mt-3">
+                            <div class="col">
+                                <span class="fs-5 fw-bold border-start border-2 ps-2">수리ㆍ분실 물품 관리</span>
+                            </div>
+                        </div>
+                        <hr>
 
-                                <td>
-                                    <button class="btn btn-sm repairContentBtn my-btn text-truncate"
-                                        style="background-color: #e6e6e6; color: rgb(0, 0, 0); border-radius: 0;" id="">
-                                        내용 보기
-                                    </button>
-                                </td>
+                        <div class="col-auto">
+                            <div class="row mt-3">
+                                <div class="col">
+                                    <table class="table table-bordered align-middle text-center mb-0" style="table-layout: fixed; width: 100%;">
+                                        <colgroup>
+                                            <col style="width:4%">
+                                            <col style="width:17%">
+                                            <col style="width:99.88px">
+                                            <col style="width:5%">
+                                            <col style="width:15%">
+                                            <col style="width:7%">
+                                            <col style="width:7%">
+                                            <col style="width:7%">
+                                            <col style="width:7%">
+                                            <col style="width:13%">
+                                            <col style="width:99.88px">
+                                        </colgroup>
+                                        <thead class="table-light">
+                                            <tr class="align-middle">
+                                                <th rowspan="2" scope="col">No</th>
+                                                <th colspan="2" scope="col">파손 정보</th>
+                                                <th colspan="2" scope="col">물품 정보</th>
+                                                <th colspan="5" scope="col">관련 학생 정보</th>
+                                                <th rowspan="2" scope="col">관리</th>
+                                            </tr>
+                                            <tr>
+                                                <th scope="col">날짜</th>
+                                                <th scope="col">내용</th>
+                                                <th scope="col">번호</th>
+                                                <th scope="col">품명</th>
+                                                <th scope="col">이름</th>
+                                                <th scope="col">학번</th>
+                                                <th scope="col">건물명</th>
+                                                <th scope="col">방호수</th>
+                                                <th scope="col">전화번호</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="repairItemListBox">
+                                            <!-- JavaScript에서 렌더링 -->
+                                        </tbody>
+                                        <template id="repairItemTemplate">
+                                            <tr class="repairItemListWrapper bg-light" data-id="">
+                                                <td class="px-1"><span class="number text-truncate w-100 fw-bold"></span></td>
 
-                                <!-- 물품 정보 -->
-                                <td class="px-1"><span class="itemId fw-semibold text-truncate w-100"
-                                        style="color: #002f6c;"></span></td>
-                                <td class="px-1"><span class="itemName text-truncate w-100"></span></td>
+                                                <!-- 파손 정보 -->
+                                                <td class="px-1"><span class="appliedAt text-truncate w-100"></span></td>
 
-                                <!-- 학생 정보 -->
-                                <td class="px-1"><span class="studentName text-truncate w-100"></span></td>
-                                <td class="px-1"><span class="studentNumber text-muted text-truncate w-100"></span></td>
-                                <td class="px-1"><span class="buildingName text-truncate w-100"></span></td>
-                                <td class="px-1"><span class="roomNumber text-truncate w-100"></span></td>
-                                <td class="px-1"><span class="phone text-truncate w-100"></span></td>
+                                                <td>
+                                                    <button class="btn btn-sm repairContentBtn my-btn text-truncate"
+                                                        style="background-color: #e6e6e6; color: rgb(0, 0, 0); border-radius: 0;" id="">
+                                                        내용 보기
+                                                    </button>
+                                                </td>
 
-                                <!-- 관리 버튼 -->
-                                <td>
-                                    <button class="btn my-btn approve-btn text-truncate"
-                                        style="background-color: #3ca57b; color: white; border-radius: 0;">
-                                        수리 완료
-                                    </button>
-                                </td>
-                            </tr>
-                        </template>
-                    </table>
-                </div>
-                <div class="table-responsive rounded shadow-sm bg-white p-3">
-                    <table class="table table-bordered table-hover table-striped align-middle text-center mb-0"
-                        style="table-layout: fixed; width: 100%;">
-                        <colgroup>
-                            <col style="width:4%">
-                            <col style="width:16%">
-                            <col style="width:8%">
-                            <col style="width:23%">
-                            <col style="width:8%">
-                            <col style="width:7%">
-                            <col style="width:7%">
-                            <col style="width:7%">
-                            <col style="width:13%">
-                            <col style="width:99.88px">
-                        </colgroup>
-                        <thead class="table-light">
-                            <tr>
-                                <th colspan="10" class="text-center fs-5">🔍 분실 물품</th>
-                            </tr>
-                            <tr class="align-middle">
-                                <th scope="col">No</th>
-                                <th scope="col">분실 날짜</th>
-                                <th scope="col">물품 번호</th>
-                                <th scope="col">물품명</th>
-                                <th scope="col">분실 학생</th>
-                                <th scope="col">학번</th>
-                                <th scope="col">건물명</th>
-                                <th scope="col">방호수</th>
-                                <th scope="col">전화번호</th>
-                                <th scope="col">관리</th>
-                            </tr>
-                        </thead>
-                        <tbody id="lostItemListBox">
-                            <!-- JavaScript에서 렌더링 -->
-                        </tbody>
-                        <template id="lostItemTemplete">
-                            <tr class="lostItemListWrapper bg-light">
-                                <td><span class="number fw-bold text-truncate w-100"></span></td>
-                                <td><span class="lostAt text-truncate w-100"></span></td>
-                                <td><span class="itemId fw-semibold text-truncate w-100"></span></td>
-                                <td><span class="itemName text-truncate w-100"></span></td>
-                                <td><span class="studentName text-truncate w-100"></span></td>
-                                <td><span class="studentNumber text-muted text-truncate w-100"></span></td>
-                                <td><span class="buildingName text-truncate w-100"></span></td>
-                                <td><span class="roomNumber text-truncate w-100"></span></td>
-                                <td><span class="phone text-truncate w-100"></span></td>
-                                <td>
-                                    <button class="btn my-btn delete-btn text-truncate"
-                                        style="background-color: rgb(75, 75, 75); color: white; border-radius: 0;">
-                                        회수
-                                    </button>
-                                </td>
-                            </tr>
-                        </template>
-                    </table>
+                                                <!-- 물품 정보 -->
+                                                <td class="px-1"><span class="itemId fw-semibold text-truncate w-100"
+                                                        style="color: #002f6c;"></span></td>
+                                                <td class="px-1"><span class="itemName text-truncate w-100"></span></td>
+
+                                                <!-- 학생 정보 -->
+                                                <td class="px-1"><span class="studentName text-truncate w-100"></span></td>
+                                                <td class="px-1"><span class="studentNumber text-muted text-truncate w-100"></span></td>
+                                                <td class="px-1"><span class="buildingName text-truncate w-100"></span></td>
+                                                <td class="px-1"><span class="roomNumber text-truncate w-100"></span></td>
+                                                <td class="px-1"><span class="phone text-truncate w-100"></span></td>
+
+                                                <!-- 관리 버튼 -->
+                                                <td>
+                                                    <button class="btn my-btn approve-btn text-truncate"
+                                                        style="background-color: #3ca57b; color: white; border-radius: 0;">
+                                                        수리 완료
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        </template>
+                                    </table>
+                                </div>
+                            </div>
+                            <div class="row mt-3">
+                                <div class="mt-3 text-center" id="paginationContainer">
+                                <!-- JS에서 페이지 버튼 생성됨 -->
+                                </div>
+                            </div>
+
+                            <table class="table table-bordered align-middle text-center mb-0"style="table-layout: fixed; width: 100%;">
+                                <colgroup>
+                                    <col style="width:4%">
+                                    <col style="width:16%">
+                                    <col style="width:8%">
+                                    <col style="width:23%">
+                                    <col style="width:8%">
+                                    <col style="width:7%">
+                                    <col style="width:7%">
+                                    <col style="width:7%">
+                                    <col style="width:13%">
+                                    <col style="width:99.88px">
+                                </colgroup>
+                                <thead class="table-light">
+                                    분실 물품
+                                    <tr class="align-middle">
+                                        <th scope="col">No</th>
+                                        <th scope="col">분실 날짜</th>
+                                        <th scope="col">물품 번호</th>
+                                        <th scope="col">물품명</th>
+                                        <th scope="col">분실 학생</th>
+                                        <th scope="col">학번</th>
+                                        <th scope="col">건물명</th>
+                                        <th scope="col">방호수</th>
+                                        <th scope="col">전화번호</th>
+                                        <th scope="col">관리</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="lostItemListBox">
+                                    <!-- JavaScript에서 렌더링 -->
+                                </tbody>
+                                <template id="lostItemTemplete">
+                                    <tr class="lostItemListWrapper bg-light">
+                                        <td><span class="number fw-bold text-truncate w-100"></span></td>
+                                        <td><span class="lostAt text-truncate w-100"></span></td>
+                                        <td><span class="itemId fw-semibold text-truncate w-100"></span></td>
+                                        <td><span class="itemName text-truncate w-100"></span></td>
+                                        <td><span class="studentName text-truncate w-100"></span></td>
+                                        <td><span class="studentNumber text-muted text-truncate w-100"></span></td>
+                                        <td><span class="buildingName text-truncate w-100"></span></td>
+                                        <td><span class="roomNumber text-truncate w-100"></span></td>
+                                        <td><span class="phone text-truncate w-100"></span></td>
+                                        <td>
+                                            <button class="btn my-btn delete-btn text-truncate"
+                                                style="background-color: rgb(75, 75, 75); color: white; border-radius: 0;">
+                                                회수
+                                            </button>
+                                        </td>
+                                    </tr>
+                                </template>
+                            </table>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>

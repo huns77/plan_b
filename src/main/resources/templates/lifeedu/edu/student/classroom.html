@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="kr" xmlns:th="http://www.thymeleaf.org">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
 
@@ -134,6 +134,27 @@
             showArticleList();
         });
 
+        window.addEventListener('load', function () {
+            const path = window.location.pathname;
+
+            document.querySelectorAll('.side-menu a').forEach(link => {
+                const href = link.getAttribute('href');
+
+                // 평생 교육원 소개는 정확히 이 두 경로에만 해당
+                if (
+                    href === '/exRelation/lifeEduStudent' &&
+                    (path === '/exRelation/lifeEduStudent' || path === '/exRelation/lifeEduStudent/')
+                ) {
+                    link.style.setProperty('color', '#3495ac', 'important');
+                }
+
+                // 다른 메뉴는 prefix가 같을 때 적용
+                else if (href !== '/exRelation/lifeEduStudent' && path.startsWith(href)) {
+                    link.style.setProperty('color', '#3495ac', 'important');
+                }
+            });
+        });
+
         function getlectureData() {
             fetch(`/api/exRelation/lifeEduStudent/getLectureSectionData?enrollmentId=${enrollmentId}`)
             .then(response => response.json())
@@ -149,9 +170,9 @@
                 .then(response => response.json())
                 .then(json => {
                     const examList = document.getElementById("examList");
-                    const noExamMessage = document.getElementById("noExamMessage");
-
                     examList.innerHTML = "";
+
+                    const noExamMessage = document.getElementById("noExamMessage");
 
                     if (json.length === 0) {
                         // 시험이 없을 때 안내 문구만 표시

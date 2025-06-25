@@ -62,11 +62,11 @@ public class residenceRentalRestController {
     // }
 
     @RequestMapping("renderItemListInAdminMain")
-    public List<Map<String, Object>> renderItemListInAdminMain(
+    public Map<String, Object> renderItemListInAdminMain(
         @RequestParam(value = "categoryId", required = false) Integer categoryId,
-        @RequestParam(value = "onlyAvailable", required = false, defaultValue = "false") boolean onlyAvailable
+        @RequestParam(value = "page", defaultValue = "1") int page,
+        @RequestParam(value = "size", defaultValue = "7") int size
     ){
-        List<Map<String, Object>> list = new ArrayList<>();
         List<residenceRentalItemDTO> itemList;
         if (categoryId != null) {
             itemList = residenceRentalService.getRentalItemDtoListByBigCateId(categoryId);
@@ -74,27 +74,39 @@ public class residenceRentalRestController {
             itemList = residenceRentalService.getAllItemList();
         }
 
-        for(residenceRentalItemDTO i : itemList){
-            List<residenceRentalItemDTO> waitApproveDtoList = residenceRentalService.getItemDtoWhereWaitForApproveByItemId(i.getId());
-        
-            if (onlyAvailable && waitApproveDtoList==null){continue;}
-            else if(onlyAvailable && waitApproveDtoList!=null){
-                // @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@ 여기부터!!!!!!!!
-            }
+        // 페이징을 위한 start, end index 계산 (1-based page)
+        int start = (page - 1) * size;
+        int end = Math.min(start + size, itemList.size());
 
-            residenceRentalItemCategoryDTO bigCateDto = residenceRentalService.getCategoryByDetailedCateId(i.getDetailedCategoryId());
+        // 요청 페이지에 해당하는 서브리스트
+        List<residenceRentalItemDTO> pagedList = new ArrayList<>();
+        if (start < itemList.size()) {
+            pagedList = itemList.subList(start, end);
+        }
+
+        // 변환 후 결과 리스트
+        List<Map<String, Object>> list = new ArrayList<>();
+
+        for(residenceRentalItemDTO i : pagedList){
+            List<residenceRentalItemDTO> waitApproveDtoList = residenceRentalService.getItemDtoWhereWaitForApproveByItemId(i.getId());
+
+
             Map<String, Object> map = new HashMap<>();
-            map.put("bigCate", bigCateDto.getName());  // 대분류 이름
+            residenceRentalItemCategoryDTO bigCateDto = residenceRentalService.getCategoryByDetailedCateId(i.getDetailedCategoryId());
             residenceRentalItemDetailedCategoryDTO detailCateDto = residenceRentalService.getDetailCateDtoByDetailedCateId(i.getDetailedCategoryId());
+
+            map.put("bigCate", bigCateDto.getName());
             map.put("detailCate", detailCateDto.getName());
-            int itemCount = residenceRentalService.getRegisterCountByItemName(i.getName());
-            map.put("itemCount", itemCount);
+            map.put("itemCount", residenceRentalService.getRegisterCountByItemName(i.getName()));
             map.put("itemDto", i);
             map.put("waitApproveDtoList", waitApproveDtoList);
-
             list.add(map);
         }
-        return list;
+
+        Map<String, Object> result = new HashMap<>();
+        result.put("items", list);
+        result.put("totalCount", itemList.size());  // 전체 아이템 수(페이징 전)
+        return result;
     }
     // 작은표 리스트
     @RequestMapping("renderItemInfo")

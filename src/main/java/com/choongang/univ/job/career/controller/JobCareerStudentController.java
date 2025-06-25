@@ -212,7 +212,7 @@ public class JobCareerStudentController {
         // System.out.println(model);
 
         // System.out.println(jobCareerResumeDtoList);
-        return "/job/career/student/resumeListPage";
+        return "job/career/student/resumeListPage";
     }
 
     @RequestMapping("resumeUpdatePage")
@@ -258,7 +258,7 @@ public class JobCareerStudentController {
         model.addAttribute("gradeAvg", gradeAvg.get("avg_grade"));
 
 
-        return "/job/career/student/resumeUpdatePage";
+        return "job/career/student/resumeUpdatePage";
     }
 
     @RequestMapping("resumeUpdateProcess")
@@ -304,30 +304,15 @@ public class JobCareerStudentController {
         @RequestParam("companyId") int companyId
     ) {
         // 걍 회사 모든 정보 나오게 하면 됨..
-
-        // ??? 여기 걍 복붙해서 그런가 정보가 이상함...
-        List<Map<String,Object>> recruitmentList = jobCareerStudentService.findAllRecruitment();
-        // System.out.println(recruitmentList);
-        model.addAttribute("recruitmentList", recruitmentList);
-        return "job/career/student/companyInfoPage";
-    }
-
-    @RequestMapping("recruitmentDetailPage")
-    public String recruitmentDetailPage(
-        Model model,
-        @RequestParam("recruitmentId") int recruitmentId
-    ) {
-        Map<String,Object> recruitmentData = jobCareerStudentService.findRecruitmentDetailInfoById(recruitmentId);
-        System.out.println(recruitmentData);
-        model.addAttribute("recruitmentData", recruitmentData);
-
-        int currentYear = LocalDate.now().getYear();  // 현재 연도
-        model.addAttribute("currentYear", currentYear);
-
-        Object foundedYearObj = recruitmentData.get("founded_year");
+        Map<String,Object> companyInfoData = jobCareerCompanyService.findCompanyInfoById(companyId);
+        model.addAttribute("currentMenu", "recruitmentListPage");
+        model.addAttribute("companyInfoData", companyInfoData);
+        Object foundedYearObj = companyInfoData.get("founded_year");
         int foundedYearInt = 0;
         int yearsInBusiness = 0;
 
+        int currentYear = LocalDate.now().getYear();  // 현재 연도
+        model.addAttribute("currentYear", currentYear);
         if (foundedYearObj != null && foundedYearObj instanceof String) {
             String foundedYearStr = (String) foundedYearObj;
             String[] dateParts = foundedYearStr.split("-");
@@ -344,7 +329,19 @@ public class JobCareerStudentController {
         yearsInBusiness = currentYear - foundedYearInt + 1;
         model.addAttribute("yearsInBusiness", yearsInBusiness);
 
-        // System.out.println(model);
+        System.out.println(companyInfoData);
+        return "job/career/student/companyInfoPage";
+    }
+
+    @RequestMapping("recruitmentDetailPage")
+    public String recruitmentDetailPage(
+        Model model,
+        @RequestParam("recruitmentId") int recruitmentId
+    ) {
+        Map<String,Object> recruitmentData = jobCareerStudentService.findRecruitmentDetailInfoById(recruitmentId);
+        System.out.println(recruitmentData);
+        model.addAttribute("recruitmentData", recruitmentData);
+
 
         return "job/career/student/recruitmentDetailPage";
     }
@@ -411,7 +408,7 @@ public class JobCareerStudentController {
         Map<String,Object> gradeAvg =  jobCareerStudentService.findStudentGradeAVG(studentDto.getId());
         model.addAttribute("gradeAvg", gradeAvg.get("avg_grade"));
 
-        System.out.println(model);
+        // System.out.println(model);
 
         return "job/career/student/studentApplictionDetailPage";
     }
