@@ -18,6 +18,10 @@ public class PracticeCategoryServiceImpl {
         return practiceCategoryMapper.findAll();
     }
 
+    public String getCategoryTypeById(int id) {
+        return practiceCategoryMapper.findCategoryTypeById(id);
+    }
+
     
 
 }
