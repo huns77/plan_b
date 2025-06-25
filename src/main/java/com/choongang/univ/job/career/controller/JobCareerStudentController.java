@@ -212,7 +212,7 @@ public class JobCareerStudentController {
         // System.out.println(model);
 
         // System.out.println(jobCareerResumeDtoList);
-        return "/job/career/student/resumeListPage";
+        return "job/career/student/resumeListPage";
     }
 
     @RequestMapping("resumeUpdatePage")
@@ -258,7 +258,7 @@ public class JobCareerStudentController {
         model.addAttribute("gradeAvg", gradeAvg.get("avg_grade"));
 
 
-        return "/job/career/student/resumeUpdatePage";
+        return "job/career/student/resumeUpdatePage";
     }
 
     @RequestMapping("resumeUpdateProcess")
