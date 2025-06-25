@@ -10,5 +10,6 @@ public class LeMarketTradeImageDto {
     private int articleId;
     private String filePath;
     private String fileType;
+    private String originalFilename; //이거 추가하쟈아~~~
     private LocalDateTime uploadedAt;
 }
