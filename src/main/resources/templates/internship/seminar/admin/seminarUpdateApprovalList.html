@@ -114,7 +114,7 @@
         color: #6c757d;
         }
         .custom-tab .nav-link.active {
-        border-bottom: 3px solid #5a77a8 ;
+        border-bottom: 3px solid #cba874 ;
         font-weight: bold;
         background-color: transparent;
         }
@@ -136,6 +136,9 @@
         box-shadow: none;
         border-color: inherit; 
         } 
+        .changed-row td{
+            background-color: #fff3cd;
+        }
     </style>
 
     <script>
@@ -176,6 +179,7 @@
             const spinner = document.getElementById("page-loading-spinner");
             if (spinner) spinner.classList.add("d-none");
         });
+
     </script>
 
 </head>
@@ -196,7 +200,7 @@
             </div>
 
             <!-- 본문 -->
-            <div class="col content" style="margin-top: 5rem;">
+            <div class="col content">
                 <div class="row">
                     <div class="col mx-4">
                         <!-- row부터 잡기 사이드바에 page=''이거 본인 페이지명!!!! -->
@@ -216,7 +220,7 @@
                                             <div class="row align-items-center mb-2 ">
                                                 <div class="col-1 fw-bold">상태 필터</div>
                                                 <div class="col-auto"><input class="form-check-input" type="checkbox" id="statusAll"> <label for="statusAll">전체</label></div>
-                                                <div class="col-auto"><input class="form-check-input" type="checkbox" id="statusPending" checked> <label for="statusPending">승인대기</label></div>
+                                                <div class="col-auto"><input class="form-check-input" type="checkbox" id="statusPending" checked> <label for="statusPending">대기</label></div>
                                                 <div class="col-auto"><input class="form-check-input" type="checkbox" id="statusApproved" checked> <label for="statusApproved">승인</label></div>
                                                 <div class="col-auto"><input class="form-check-input" type="checkbox" id="statusRejected"> <label for="statusRejected">반려</label></div>
                                             </div>
@@ -243,11 +247,12 @@
                                                 <table class="table align-middle table-bordered text-center">
                                                     <thead class="table-secondary">
                                                         <tr>
-                                                            <th style="width: 8%;">요청기관명</th>
+                                                            <th style="width: 3%;">No.</th>
+                                                            <th style="width: 10%;">요청기관명</th>
                                                             <th style="width: 20%;">세미나명</th>
                                                             <th style="width: 15%;">요청일</th>
-                                                            <th style="width: 15%">사유</th>
-                                                            <th style="width: 8%;">상태</th>
+                                                            <th style="width: 20%">사유</th>
+                                                            <th style="width: 5%;">상태</th>
                                                             <th style="width: 8%;">처리</th>
                                                         </tr>
                                                     </thead>
@@ -302,85 +307,51 @@
         </div>
     </div>
 </div>
-<!-- 수정 전/후 보는 모달-->
-<div class="modal fade" id="updateLogModal" tabindex="-1" aria-hidden="true">
-  <div class="modal-dialog modal-xl">
-    <div class="modal-content rounded-4 shadow">
-        <div class="modal-header d-flex justify-content-center align-items-center position-relative">
-        <h5 class="modal-title fw-bold mb-1 pe-5">세미나 수정 내역</h5>
-        <div class="text-center w-50">
-            현재 : 수정 <span id="check">전</span> 내용
-        </div>
-        <div class="small text-end">
-            <button class="btn btn-sm btn-outline-primary ms-2" onclick="toggleContent()">
-                수정 <span id="check">후</span> 내용보기
-            </button>
-        </div>
-  <!-- 닫기 버튼을 오른쪽 끝에 띄움 -->
-  <button type="button" class="btn-close position-absolute end-0 top-0 mt-3 me-3" data-bs-dismiss="modal" aria-label="Close"></button>
-</div>
+<div class="modal fade" id="requestDetailModal" tabindex="-1" aria-labelledby="requestDetailModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <div class="modal-content border-0 shadow-lg rounded-4">
+            <div class="modal-header border-bottom-0 bg-light">
+                <h5 class="modal-title fw-bold text-primary" id="requestDetailModalLabel">
+                    <i class="bi bi-pencil-square me-2"></i>세미나 수정 요청 상세
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
+            </div>
 
-      <div class="modal-body">
-        <div class="mb-3">
-          <table class="table align-middle"id="modaltable">
-            <thead class="table-light">
-            </thead>
-            <tbody>
-              <tr style="width: 15%;">
-                <th style="width:10%">세미나명</th>
-                <td id="title"></td>
-              </tr>
-              <tr>
-                <th>설명</th>
-                <td id="description"></td>
-              </tr>
-              <tr>
-                <th>모집 기간</th>
-                <td id="recruit"></td>
-              </tr>
-              <tr>
-                <th>진행 일정</th>
-                <td id="schedule"></td>
-              </tr>
-              <!-- <tr>
-                <th>세미나실</th>
-                <td id="beforeRoom"></td>
-              </tr> -->
-              <tr>
-                <th>모집 인원</th>
-                <td id="capacity"></td>
-              </tr>
-              <tr>
-                <th style="width: 10%;">담당자 이름</th>
-                <td id="managerName"></td>
-              </tr>
-              <tr>
-                <th style="width: 15%;">담당자 이메일</th>
-                <td id="managerEmail"></td>
-              </tr>
-              <tr>
-                <th style="width: 10%;">담당자 연락처</th>
-                <td id="managerPhone"></td>
-              </tr>
-              <tr>
-                <th>포스터</th>
-                <td><img id="image" class="img-fluid" style="max-height: 100px;"></td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+            <div class="modal-body px-4 py-3">
+                <p class="mb-1"><strong>요청유형:</strong> <span class="text-dark">수정요청</span></p>
+                <p class="ms-2 text-danger small">※ 변경된 항목은 <span style="background-color: #fff8dc; padding: 0 4px;">노란색 배경</span>으로 표시됩니다.</p>
 
-        <div class="text-end">
-          <button type="button" class="btn btn-outline-primary me-2" onclick="okButton()">승인</button>
-          <button type="button" class="btn btn-outline-danger" onclick="failButton()">반려</button>
+                <!-- 반려 사유 -->
+                <div id="rejectReasonSection" class="alert alert-danger d-none rounded-3">
+                    <strong><i class="bi bi-exclamation-circle me-1"></i>반려 사유:</strong>
+                    <div id="rejectReasonText" class="mt-2"></div>
+                </div>
+
+                <div class="table-responsive mt-3">
+                    <table class="table table-bordered align-middle text-center">
+                        <thead class="table-light text-secondary">
+                            <tr class="align-middle">
+                                <th style="width: 25%;">항목</th>
+                                <th style="width: 35%;">수정 전</th>
+                                <th style="width: 35%;">수정 후</th>
+                            </tr>
+                        </thead>
+                        <tbody id="comparisonTableBody">
+                            <!-- JS로 채워지는 영역 -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="modal-footer bg-light border-top-0">
+                <div class="text-end">
+                    <button type="button" class="btn btn-outline-primary me-2" onclick="okButton()">승인</button>
+                    <button type="button" class="btn btn-outline-danger" onclick="failButton()">반려</button>
+                </div>
+            </div>
         </div>
-      </div>
     </div>
-  </div>
 </div>
-<button id="floatingToggleBtn" class="btn btn-outline-primary position-fixed d-none" style="bottom: 30px; right: 30px; z-index: 1056;" onclick="toggleContent()">
-  수정<span id="checkFloating">후</span> 내용보기
-</button>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
         integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
@@ -406,14 +377,6 @@
                     document.getElementById("tab-approved").classList.add("active");
                     document.getElementById("deleteApprovalTable").classList.remove("d-none");
                 }
-            }
-            function toggleContent() {
-                if (isAfter) {
-                    showBeforeContent();
-                } else {
-                    showAfterContent();
-                }
-                isAfter = !isAfter;
             }
             function formatDateTimeKorean(dateTimeStr) {
                 if (!dateTimeStr) return "";
@@ -446,8 +409,11 @@
                         const date = formatDateTimeKorean(data.createdAt);
                         const tr = document.createElement("tr");
                         tr.innerHTML = `
+                        <td>${data.id}</td>
                         <td>${data.relationName}</td>
-                        <td>${data.title}</td>
+                        <td style="max-width: 200px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                            ${data.title}
+                        </td>
                         <td>${date}</td>
                         <td>${data.memo || "-"}</td>
                         <td>${data.status}</td>
@@ -475,7 +441,7 @@
                     
             }
             function rejectDelete(id){
-                const modalElement = document.getElementById('updateLogModal');
+                const modalElement = document.getElementById('rejectReasonModal');
                 const modal = bootstrap.Modal.getOrCreateInstance(modalElement);
                 modal.hide();
                 const rejectModal = new bootstrap.Modal(document.getElementById("rejectReasonModal"));
@@ -512,8 +478,11 @@
                             const date = formatDateTimeKorean(data.createdAt);
                             const tr = document.createElement("tr");
                             tr.innerHTML = ` 
-                                <td>${data.relationName}</td>
-                                <td>${data.title}</td>
+                                <td>${data.id}</td>
+                                <td >${data.relationName}</td>
+                                <td style="max-width: 200px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                                    ${data.title}
+                                </td>
                                 <td>${date}</td>
                                 <td>${data.memo}</td>
                                 <td>${data.status}</td>
@@ -530,7 +499,7 @@
                         alert("데이터를 불러오는 데 문제가 발생했습니다.");
                         return;
                     }
-                    const updateModal = bootstrap.Modal.getInstance(document.getElementById("updateLogModal"));
+                    const updateModal = bootstrap.Modal.getInstance(document.getElementById("requestDetailModal"));
                     if (updateModal) updateModal.hide();
                     const confirmResult = confirm("이 수정 요청을 승인하시겠습니까?");
                     if (!confirmResult) return;
@@ -543,7 +512,7 @@
                     .then(json => {
                         if (json.result === "success") {
                             alert("수정 요청이 승인되었습니다.");
-                            bootstrap.Modal.getInstance(document.getElementById("updateLogModal")).hide();
+                            bootstrap.Modal.getInstance(document.getElementById("rejectReasonModal")).hide();
                             location.reload() // 리스트 다시 불러오기
                         } else {
                             alert("승인 처리에 실패했습니다.");
@@ -557,9 +526,9 @@
                     alert("데이터를 불러오는 데 문제가 발생했습니다.");
                     return;
                 }
-                const modalElement = document.getElementById('updateLogModal');
-                const modal = bootstrap.Modal.getOrCreateInstance(modalElement);
-                modal.hide();
+                const modal = bootstrap.Modal.getInstance(document.getElementById("requestDetailModal"));
+                if (modal) modal.hide();
+
                 const rejectModal = new bootstrap.Modal(document.getElementById("rejectReasonModal"));
                 rejectModal.show();
 
@@ -578,7 +547,7 @@
                             alert("반려 처리 완료");
 
                             // update 모달도 닫기
-                            const updateModalEl = document.getElementById("updateLogModal");
+                            const updateModalEl = document.getElementById("rejectReasonModal");
                             const updateModal = bootstrap.Modal.getOrCreateInstance(updateModalEl);
                             updateModal.hide();
 
@@ -593,20 +562,58 @@
                 };
             }
 
-            function updateLog(tempId) {
-                fetch(`/api/admin/seminar/getSeminarComparison?tempId=${tempId}`)
-                    .then(res => res.json())
-                    .then(json => {
-                        console.log(json);
-                        seminarLogData = json;
-                        showBeforeContent();
-                        isAfter = false;
+function updateLog(tempId) {
+    fetch(`/api/admin/seminar/getSeminarComparison?tempId=${tempId}`)
+        .then(res => res.json())
+        .then(json => {
+            console.log(json);
+            seminarLogData = json;
 
-                        const modal = new bootstrap.Modal(document.getElementById("updateLogModal"));
-                        modal.show();
+            const fields = [
+                { name: "세미나명", before: json.beforeTitle, after: json.afterTitle },
+                { name: "카테고리", before: json.beforeCategoryName, after: json.afterCategoryName },
+                { name: "장소", before: json.beforeRoomName, after: json.afterRoomName },
+                { name: "모집시작일", before: formatDate(json.beforeRecruitStartDate), after: formatDate(json.afterRecruitStartDate) },
+                { name: "모집종료일", before: formatDate(json.beforeRecruitEndDate), after: formatDate(json.afterRecruitEndDate) },
+                { name: "시작일", before: formatDate(json.beforeStartDate), after: formatDate(json.afterStartDate) },
+                { name: "종료일", before: formatDate(json.beforeEndDate), after: formatDate(json.afterEndDate) },
+                { name: "담당자명", before: json.beforeManagerName, after: json.afterManagerName },
+                { name: "담당자번호", before: json.beforeManagerPhone, after: json.afterManagerPhone },
+                { name: "담당자이메일", before: json.beforeManagerEmail, after: json.afterManagerEmail },
+                { name: "모집정원", before: json.beforeCapacity, after: json.afterCapacity },
+                { name: "설명", before: json.beforeDescription, after: json.afterDescription},
+                { name: "포스터",
+                 before: json.beforeImage ? `<img src="${json.beforeImage}" style="max-width:100px; max-height:80px;">` : "-",
+                after: json.afterImage ? `<img src="${json.afterImage}" style="max-width:100px; max-height:80px;">` : "-"}
+            ];
 
-                    })
+            const tbody = document.getElementById("comparisonTableBody");
+            tbody.innerHTML = "";
+            fields.forEach(row => {
+                const isChanged = row.before !== row.after;
 
+                const tr = document.createElement("tr");
+                tr.className = isChanged ? "changed-row" : "";
+                tr.innerHTML = `
+                    <td>${row.name}</td>
+                    <td>${row.before ?? '-'}</td>
+                    <td>${row.after ?? '-'}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            new bootstrap.Modal(document.getElementById("requestDetailModal")).show();
+        });
+}
+            function formatDate(dateStr) {
+                if (!dateStr) return "-";
+                const date = new Date(dateStr);
+                const yyyy = date.getFullYear();
+                const mm = String(date.getMonth() + 1).padStart(2, "0");
+                const dd = String(date.getDate()).padStart(2, "0");
+                const hh = String(date.getHours()).padStart(2, "0");
+                const mi = String(date.getMinutes()).padStart(2, "0");
+                return `${yyyy}-${mm}-${dd} ${hh}:${mi}`;
             }
             function formatToKoreanTime(utcString) {
                 return new Date(utcString).toLocaleString("ko-KR", {
@@ -615,74 +622,9 @@
                     hour: "2-digit", minute: "2-digit"
                 });
             }
-            function showAfterContent() {
-                const json = seminarLogData;
-                if(!json) reutrn;
-                document.getElementById("check").innerText = "";
-                document.getElementById("title").innerText = "";
-                document.getElementById("description").innerHTML = "";
-                document.getElementById("recruit").innerText = "";
-                document.getElementById("schedule").innerText = "";
-                // document.getElementById("afterRoom").innerText = json.afterRoomName;
-                document.getElementById("capacity").innerText = "";
-                document.getElementById("managerName").innerText = "";
-                document.getElementById("managerEmail").innerText ="";
-                document.getElementById("managerPhone").innerText = "";
-                document.getElementById("image").src = "";
 
-
-                const afterRecruitStart = formatDateTimeKorean(`${json.afterRecruitStartDate}`);
-                const afterRecruitEnd = formatDateTimeKorean(`${json.afterRecruitEndDate}`);
-                const startTimeKST = formatToKoreanTime(json.afterStartDate);
-                const endTimeKST = formatToKoreanTime(json.afterEndDate);
-                document.getElementById("check").innerText = "전";
-                document.getElementById("title").innerText = json.afterTitle;
-                document.getElementById("description").innerHTML = json.afterDescription;
-                document.getElementById("recruit").innerText = `${afterRecruitStart} ~ ${afterRecruitEnd}`;
-                document.getElementById("schedule").innerText = `${startTimeKST} ~ ${endTimeKST}`;
-                // document.getElementById("afterRoom").innerText = json.afterRoomName;
-                document.getElementById("capacity").innerText = json.afterCapacity;
-                document.getElementById("managerName").innerText = json.afterManagerName;
-                document.getElementById("managerEmail").innerText = json.afterManagerEmail;
-                document.getElementById("managerPhone").innerText = json.afterManagerPhone;
-                document.getElementById("image").src = json.afterImage;
-
-            }
-
-            function showBeforeContent() {
-                const json = seminarLogData;
-                if(!json) reutrn;
-                document.getElementById("check").innerText = "";
-                document.getElementById("title").innerText = "";
-                document.getElementById("description").innerHTML = "";
-                document.getElementById("recruit").innerText = "";
-                document.getElementById("schedule").innerText = "";
-                // document.getElementById("afterRoom").innerText = json.afterRoomName;
-                document.getElementById("capacity").innerText = "";
-                document.getElementById("managerName").innerText = "";
-                document.getElementById("managerEmail").innerText ="";
-                document.getElementById("managerPhone").innerText = "";
-                document.getElementById("image").src = "";
-
-                const beforeRecruitStart = formatDateTimeKorean(`${json.beforeRecruitStartDate}`);
-                const beforeRecruitEnd = formatDateTimeKorean(`${json.beforeRecruitEndDate}`);
-                const startTimeKST = formatToKoreanTime(json.beforeStartDate);
-                const endTimeKST = formatToKoreanTime(json.beforeEndDate);
-                document.getElementById("check").innerText = "후";
-                document.getElementById("title").innerText = json.beforeTitle;
-                document.getElementById("description").innerHTML = json.beforeDescription;
-                document.getElementById("recruit").innerText = `${beforeRecruitStart} ~ ${beforeRecruitEnd}`;
-                document.getElementById("schedule").innerText = `${startTimeKST} ~ ${endTimeKST}`;
-                // document.getElementById("beforeRoom").innerText = json.beforeRoomName;
-                document.getElementById("capacity").innerText = json.beforeCapacity;
-                document.getElementById("managerName").innerText = json.beforeManagerName;
-                document.getElementById("managerEmail").innerText = json.beforeManagerEmail;
-                document.getElementById("managerPhone").innerText = json.beforeManagerPhone;
-                document.getElementById("image").src = json.beforeImage;
-            }
-
-        document.getElementById("updateLogModal").addEventListener("shown.bs.modal", function () {
-            const modalBody = document.querySelector("#updateLogModal .modal-body");
+        document.getElementById("rejectReasonModal").addEventListener("shown.bs.modal", function () {
+            const modalBody = document.querySelector("#rejectReasonModal .modal-body");
             const floatingBtn = document.getElementById("floatingToggleBtn");
 
             modalBody.addEventListener("scroll", () => {

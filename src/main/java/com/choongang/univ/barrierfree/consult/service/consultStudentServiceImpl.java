@@ -129,6 +129,15 @@ public class consultStudentServiceImpl {
         return reservationList;
     }
 
+
+    //예약 취소
+    public void cancelReservation(int reservationId) {
+        int updatedRows = consultSqlMapper.cancelReservation(reservationId);
+        if (updatedRows == 0) {
+            throw new RuntimeException("취소 불가능하거나 이미 취소된 예약입니다.");
+        }
+    }
+
     // 리뷰
     public void registerReivew(ReviewDto reviewDto) {
         consultSqlMapper.createReivew(reviewDto);
