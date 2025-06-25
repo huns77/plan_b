@@ -10,14 +10,14 @@
     integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&display=swap" rel="stylesheet">
 
+
 <style>
-  body {
-    font-family: 'Noto Sans KR', sans-serif;
-  }
-</style>
+
+      body {
+      font-family: 'Noto Sans KR', sans-serif;
+    }
 
 
-  <style>
     .side-menu {
         width: 100%;
         padding-left: 10px;
@@ -88,39 +88,39 @@
       border: none;
     }
 
-.pagination .page-link {
-  color: #20284B;
-  background-color: #f8f9fa;
-  border: 1px solid #20284B;
-  border-radius: 0.375rem; /* 부드러운 둥근 모서리 */
-  margin: 0 0.2rem;
-  padding: 0.4rem 0.75rem; /* 세로 패딩 조금 줄임 */
-  transition: background-color 0.3s, color 0.3s;
-  font-weight: 500;
-}
+  .pagination .page-link {
+    color: #20284B;
+    background-color: #f8f9fa;
+    border: 1px solid #20284B;
+    border-radius: 0.375rem; /* 부드러운 둥근 모서리 */
+    margin: 0 0.2rem;
+    padding: 0.4rem 0.75rem; /* 세로 패딩 조금 줄임 */
+    transition: background-color 0.3s, color 0.3s;
+    font-weight: 500;
+  }
 
-.pagination .page-link:hover {
-  background-color: #20284B;
-  color: white;
-  text-decoration: none;
-}
+  .pagination .page-link:hover {
+    background-color: #20284B;
+    color: white;
+    text-decoration: none;
+  }
 
-.pagination .page-item.active .page-link {
-  background-color: #20284B;
-  border-color: #20284B;
-  color: white;
-  font-weight: 700;
-}
+  .pagination .page-item.active .page-link {
+    background-color: #20284B;
+    border-color: #20284B;
+    color: white;
+    font-weight: 700;
+  }
 
-.pagination .page-item.disabled .page-link {
-  color: #6c757d;
-  background-color: #e9ecef;
-  pointer-events: none;
-}
+  .pagination .page-item.disabled .page-link {
+    color: #6c757d;
+    background-color: #e9ecef;
+    pointer-events: none;
+  }
 
 
 
-  </style>
+</style>
 
       <!-- <!— session 확인용: 인터셉터 설정전 임시 스니펫 —> -->
     <script>
@@ -164,9 +164,9 @@
                 <!-- 장애학생 리스트 -->
 <div class="col-md-6">
   <div class="bg-white border rounded-4 shadow-sm p-3">
-    <h5 class="fw-bold mb-3">
-      <span class="badge bg-primary me-2">🧑‍🦽 장애학생</span>도우미 신청 리스트
-    </h5>
+  <h5 class="fw-bold mb-3 d-flex align-items-center">
+    <i class="bi bi-person-wheelchair me-3 fs-4 text-info"></i> 장애학생 도우미 신청 리스트
+  </h5>
     <div class="table-responsive">
       <table class="table table-bordered table-hover align-middle text-center mb-0 table-sm">
         <colgroup>
@@ -199,9 +199,9 @@
 <!-- 도우미 리스트 -->
 <div class="col-md-6">
   <div class="bg-white border rounded-4 shadow-sm p-3">
-    <h5 class="fw-bold mb-3">
-      <span class="badge bg-success me-2">🎓 도우미학생</span>지원자 리스트
-    </h5>
+<h5 class="fw-bold mb-3 d-flex align-items-center">
+  <i class="bi bi-mortarboard me-3 fs-4 text-success"></i> 도우미학생 지원자 리스트
+</h5>
     <div class="table-responsive">
       <table class="table table-bordered table-hover align-middle text-center mb-0 table-sm">
         <colgroup>
@@ -330,92 +330,44 @@
 </div>
 
 <script>
-  // --- PDF 모달 관련 ---
-function showLeftPdfModal(button) {
-  let pdfLink = button.dataset.pdf;
-  if (!pdfLink.includes('#toolbar=0')) {
-    pdfLink += '#toolbar=0';
-  }
-  const leftModal = document.getElementById('leftPdfModal');
-  const leftFrame = document.getElementById('leftPdfFrame');
-  leftFrame.src = pdfLink;
-  leftModal.classList.remove('d-none');
-}
+  const dsPageSize = 10;
+  let dsCurrentPage = 1;
 
-function showRightPdfModal(button) {
-  let pdfLink = button.dataset.pdf;
-  if (!pdfLink.includes('#toolbar=0')) {
-    pdfLink += '#toolbar=0';
-  }
-  const rightModal = document.getElementById('rightPdfModal');
-  const rightFrame = document.getElementById('rightPdfFrame');
-  rightFrame.src = pdfLink;
-  rightModal.classList.remove('d-none');
-}
-function closeLeftPdfModal() {
-  const leftModal = document.getElementById('leftPdfModal');
-  const leftFrame = document.getElementById('leftPdfFrame');
-  leftFrame.src = '';
-  leftModal.classList.add('d-none');
-}
+  const helperPageSize = 10;
+  let helperCurrentPage = 1;
 
-function closeRightPdfModal() {
-  const rightModal = document.getElementById('rightPdfModal');
-  const rightFrame = document.getElementById('rightPdfFrame');
-  rightFrame.src = '';
-  rightModal.classList.add('d-none');
-}
-</script>
-<script>
   const matchingModalEl = document.getElementById('matchingModal');
   const matchingModal = new bootstrap.Modal(matchingModalEl);
 
-    const matchCompleteModalEl = document.getElementById('matchCompleteModal');
-    const matchCompleteModal = new bootstrap.Modal(matchCompleteModalEl);
+  const matchCompleteModalEl = document.getElementById('matchCompleteModal');
+  const matchCompleteModal = new bootstrap.Modal(matchCompleteModalEl);
 
+  // 실제 모달 열기 버튼 아이디 넣어주세요
+  const openMatchingModalBtn = document.getElementById('openMatchingModalBtn'); 
+  const openMatchCompleteModalBtn = document.getElementById('openMatchCompleteModalBtn'); 
+
+  // aria-hidden + 포커스 관리
+  function setupModalAccessibility(modalEl, openBtn) {
+    modalEl.addEventListener('show.bs.modal', () => {
+      modalEl.setAttribute('aria-hidden', 'false');
+    });
+    modalEl.addEventListener('hidden.bs.modal', () => {
+      modalEl.setAttribute('aria-hidden', 'true');
+      if (openBtn) openBtn.focus();
+    });
+  }
+  setupModalAccessibility(matchingModalEl, openMatchingModalBtn);
+  setupModalAccessibility(matchCompleteModalEl, openMatchCompleteModalBtn);
+
+  // 닫기 버튼
   document.getElementById('modalCloseBtn').addEventListener('click', () => {
     matchingModal.hide();
   });
+  document.getElementById('matchCompleteConfirmBtn').addEventListener('click', () => {
+    matchCompleteModal.hide();
+  });
 
-  function openMatchingModal() {
-    const selectedDs = document.querySelector('input[name="selectDs"]:checked');
-    const selectedHelper = document.querySelector('input[name="selectHelper"]:checked');
-
-    if (!selectedDs || !selectedHelper) {
-      alert('장애학생과 도우미학생을 각각 선택하세요.');
-      location.reload();
-    }
-
-    document.getElementById('selectedDsName').textContent = selectedDs.dataset.name;
-    document.getElementById('selectedDsNumber').textContent = selectedDs.dataset.studentNo;
-    document.getElementById('selectedHelperName').textContent = selectedHelper.dataset.name;
-    document.getElementById('selectedHelperNumber').textContent = selectedHelper.dataset.studentNo;
-
-    // 최초 활동시간 항목 생성
-    const container = document.getElementById('activityTimesContainer');
-    container.innerHTML = '';
-    container.appendChild(createActivityEntry());
-
-    matchingModal.show();
-  }
-
-  function createTimeSelect(name, defaultValue) {
-    const select = document.createElement('select');
-    select.className = `form-select form-select-sm me-2 ${name}`;
-    select.style.width = '100px';
-
-    const times = generateTimeOptions("09:00", "17:00", 30);
-    times.forEach(t => {
-      const option = document.createElement('option');
-      option.value = t;
-      option.textContent = t;
-      if (t === defaultValue) option.selected = true;
-      select.appendChild(option);
-    });
-
-    return select;
-  }
-
+  // 시간 옵션 생성
   function generateTimeOptions(start, end, stepMinutes) {
     const options = [];
     let [sh, sm] = start.split(':').map(Number);
@@ -425,16 +377,33 @@ function closeRightPdfModal() {
       const hour = sh.toString().padStart(2, '0');
       const minute = sm.toString().padStart(2, '0');
       options.push(`${hour}:${minute}`);
-
       sm += stepMinutes;
       if (sm >= 60) {
         sm -= 60;
-        sh += 1;
+        sh++;
       }
     }
     return options;
   }
 
+  // 시간 select 생성
+  function createTimeSelect(name, defaultValue) {
+    const select = document.createElement('select');
+    select.className = `form-select form-select-sm me-2 ${name}`;
+    select.style.width = '100px';
+
+    const times = generateTimeOptions('09:00', '17:00', 30);
+    times.forEach(t => {
+      const option = document.createElement('option');
+      option.value = t;
+      option.textContent = t;
+      if (t === defaultValue) option.selected = true;
+      select.appendChild(option);
+    });
+    return select;
+  }
+
+  // 활동시간 입력 UI 생성
   function createActivityEntry() {
     const div = document.createElement('div');
     div.className = 'activity-time-entry d-flex align-items-center mb-2';
@@ -453,21 +422,19 @@ function closeRightPdfModal() {
       option.textContent = day;
       daySelect.appendChild(option);
     });
-
+    // 중복요일 선택 방지
     daySelect.addEventListener('change', () => {
-  const selectedDay = daySelect.value;
-  const allDaySelects = document.querySelectorAll('.activity-day');
-
-  let duplicateCount = 0;
-  allDaySelects.forEach(sel => {
-    if (sel.value === selectedDay) duplicateCount++;
-  });
-
-  if (duplicateCount > 1) {
-    alert(`${selectedDay}요일은 이미 선택되어 있습니다.`);
-    daySelect.value = ''; // 초기화
-  }
-});
+      const selectedDay = daySelect.value;
+      const allDaySelects = document.querySelectorAll('.activity-day');
+      let count = 0;
+      allDaySelects.forEach(sel => {
+        if (sel.value === selectedDay) count++;
+      });
+      if (count > 1) {
+        alert(`${selectedDay}요일은 이미 선택되어 있습니다.`);
+        daySelect.value = '';
+      }
+    });
 
     const startSelect = createTimeSelect('activity-start-time', '09:00');
     const til = document.createElement('span');
@@ -480,13 +447,12 @@ function closeRightPdfModal() {
     addBtn.className = 'btn btn-outline-secondary btn-sm activity-add-btn';
     addBtn.textContent = '활동요일 추가';
     addBtn.addEventListener('click', () => {
-        const container = document.getElementById('activityTimesContainer');
-        const currentCount = container.querySelectorAll('.activity-time-entry').length;
-
-        if (currentCount >= 5) {
-            alert('활동시간은 최대 5개까지 추가할 수 있습니다.');
-            return;
-        }
+      const container = document.getElementById('activityTimesContainer');
+      const currentCount = container.querySelectorAll('.activity-time-entry').length;
+      if (currentCount >= 5) {
+        alert('활동시간은 최대 5개까지 추가할 수 있습니다.');
+        return;
+      }
       container.appendChild(createActivityEntry());
     });
 
@@ -499,285 +465,230 @@ function closeRightPdfModal() {
 
     return div;
   }
-  
 
-  document.addEventListener('click', function (event) {
-    if (event.target && event.target.id === 'matchCompleteBtn') {
-      const ds_request_id = document.querySelector('input[name="selectDs"]:checked')?.value;
-      const helper_id = document.querySelector('input[name="selectHelper"]:checked')?.value;
+  // 매칭 모달 열기
+  function openMatchingModal() {
+    const selectedDs = document.querySelector('input[name="selectDs"]:checked');
+    const selectedHelper = document.querySelector('input[name="selectHelper"]:checked');
+    if (!selectedDs || !selectedHelper) {
+      alert('장애학생과 도우미학생을 각각 선택하세요.');
+      location.reload();
+      return;
+    }
+    document.getElementById('selectedDsName').textContent = selectedDs.dataset.name;
+    document.getElementById('selectedDsNumber').textContent = selectedDs.dataset.studentNo;
+    document.getElementById('selectedHelperName').textContent = selectedHelper.dataset.name;
+    document.getElementById('selectedHelperNumber').textContent = selectedHelper.dataset.studentNo;
 
-      if (!ds_request_id || !helper_id) {
+    const container = document.getElementById('activityTimesContainer');
+    container.innerHTML = '';
+    container.appendChild(createActivityEntry());
+
+    matchingModal.show();
+  }
+
+  // loadDsList
+  function loadDsList(page = 1) {
+    fetch(`/api/barrierFree/register/pagedDsMatching?page=${page}&size=${dsPageSize}`)
+      .then(res => res.json())
+      .then(data => {
+        const tbody = document.getElementById('dsListBody');
+        tbody.innerHTML = '';
+        if (!Array.isArray(data.list) || data.list.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="5" class="text-center">비어있는 리스트</td></tr>`;
+          renderPagination('dsPagination', 0, 0, loadDsList);
+          return;
+        }
+        data.list.forEach((item, idx) => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td><input type="radio" name="selectDs" value="${item.id}" data-name="${item.name}" data-student-no="${item.student_no}"></td>
+            <td>${(page - 1) * dsPageSize + idx + 1}</td>
+            <td>${item.name}</td>
+            <td>${item.student_no}</td>
+            <td><button class="btn btn-secondary btn-sm" data-pdf="${item.file_link}" onclick="showLeftPdfModal(this)">신청서 보기</button></td>`;
+          tbody.appendChild(tr);
+        });
+        renderPagination('dsPagination', data.totalPages, page, loadDsList);
+        dsCurrentPage = page;
+      });
+  }
+
+  // loadHelperList
+  function loadHelperList(page = 1) {
+    fetch(`/api/barrierFree/register/pagedHelperMatching?page=${page}&size=${helperPageSize}`)
+      .then(res => res.json())
+      .then(data => {
+        const tbody = document.getElementById('helperListBody');
+        tbody.innerHTML = '';
+        if (!Array.isArray(data.list) || data.list.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="5" class="text-center">비어있는 리스트</td></tr>`;
+          renderPagination('helperPagination', 0, 0, loadHelperList);
+          return;
+        }
+        data.list.forEach((item, idx) => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td><input type="radio" name="selectHelper" value="${item.id}" data-name="${item.name}" data-student-no="${item.student_no}"></td>
+            <td>${(page - 1) * helperPageSize + idx + 1}</td>
+            <td>${item.name}</td>
+            <td>${item.student_no}</td>
+            <td><button class="btn btn-secondary btn-sm" data-pdf="${item.file_link}" onclick="showRightPdfModal(this)">지원서 보기</button></td>`;
+          tbody.appendChild(tr);
+        });
+        renderPagination('helperPagination', data.totalPages, page, loadHelperList);
+        helperCurrentPage = page;
+      });
+  }
+
+  // 페이징 렌더링
+  function renderPagination(containerId, totalPages, currentPage, onPageClick) {
+    const container = document.getElementById(containerId);
+    container.innerHTML = '';
+    if (totalPages === 0) return;
+
+    const maxVisiblePages = 5;
+    const currentBlock = Math.floor((currentPage - 1) / maxVisiblePages);
+    const startPage = currentBlock * maxVisiblePages + 1;
+    const endPage = Math.min(startPage + maxVisiblePages - 1, totalPages);
+
+    const prevBtn = document.createElement('li');
+    prevBtn.className = 'page-item' + (currentPage === 1 ? ' disabled' : '');
+    prevBtn.innerHTML = `<a class="page-link" href="javascript:void(0)">&laquo;</a>`;
+    if (currentPage > 1) prevBtn.onclick = () => onPageClick(currentPage - 1);
+    container.appendChild(prevBtn);
+
+    for (let i = startPage; i <= endPage; i++) {
+      const li = document.createElement('li');
+      li.className = 'page-item' + (i === currentPage ? ' active' : '');
+      const a = document.createElement('a');
+      a.className = 'page-link';
+      a.href = 'javascript:void(0)';
+      a.textContent = i;
+      a.onclick = () => onPageClick(i);
+      li.appendChild(a);
+      container.appendChild(li);
+    }
+
+    const nextBtn = document.createElement('li');
+    nextBtn.className = 'page-item' + (currentPage === totalPages ? ' disabled' : '');
+    nextBtn.innerHTML = `<a class="page-link" href="javascript:void(0)">&raquo;</a>`;
+    if (currentPage < totalPages) nextBtn.onclick = () => onPageClick(currentPage + 1);
+    container.appendChild(nextBtn);
+  }
+
+  // 리스트 항목 클릭 시 라디오 선택
+  document.getElementById('dsListBody').addEventListener('click', e => {
+    const tr = e.target.closest('tr');
+    if (tr) tr.querySelector('input[type="radio"]')?.click();
+  });
+  document.getElementById('helperListBody').addEventListener('click', e => {
+    const tr = e.target.closest('tr');
+    if (tr) tr.querySelector('input[type="radio"]')?.click();
+  });
+
+  // 매칭 완료 버튼 클릭 (이벤트 위임)
+  document.addEventListener('click', e => {
+    if (e.target && e.target.id === 'matchCompleteBtn') {
+      const dsRequestId = document.querySelector('input[name="selectDs"]:checked')?.value;
+      const helperId = document.querySelector('input[name="selectHelper"]:checked')?.value;
+      if (!dsRequestId || !helperId) {
         alert('장애학생과 도우미학생을 다시 선택해주세요.');
         return;
       }
 
       const activityEntries = document.querySelectorAll('.activity-time-entry');
       const selectedActivities = [];
-
       try {
         activityEntries.forEach(entry => {
-          const checked = entry.querySelector('.activity-checkbox').checked;
-          if (checked) {
+          if (entry.querySelector('.activity-checkbox').checked) {
             const day = entry.querySelector('.activity-day').value;
-            const startTime = entry.querySelector('.activity-start-time').value;
-            const endTime = entry.querySelector('.activity-end-time').value;
-
-            if (startTime >= endTime) {
-              alert(`활동시간 종료는 시작시간보다 늦어야 합니다. (${day} ${startTime} ~ ${endTime})`);
-              throw new Error('Invalid time range');
+            const start = entry.querySelector('.activity-start-time').value;
+            const end = entry.querySelector('.activity-end-time').value;
+            if (start >= end) {
+              alert(`${day}요일의 종료시간이 시작시간보다 빠릅니다.`);
+              throw new Error('잘못된 시간 범위');
             }
-
-            selectedActivities.push({
-              dayOfWeek: day,
-              startTime: startTime,
-              endTime: endTime
-            });
+            selectedActivities.push({ dayOfWeek: day, startTime: start, endTime: end });
           }
         });
-      } catch (err) {
+      } catch {
         return;
       }
 
       if (selectedActivities.length === 0) {
-        alert('적어도 한 개 이상의 활동요일을 선택하세요.');
+        alert('적어도 하나의 활동시간을 선택하세요.');
         return;
       }
 
       const payload = {
-        dsRequestId: ds_request_id,
-        helperId: helper_id,
+        dsRequestId: dsRequestId,
+        helperId: helperId,
         matchingInfo: selectedActivities
       };
 
       fetch('/api/barrierFree/register/helperMatchingProcess', {
         method: 'POST',
-        headers: {'Content-Type': 'application/json'},
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
       })
-      .then(res => {
-        if (!res.ok) throw new Error('서버 응답 오류');
-        return res.json();
-      })
-      .then(data => {
-         matchCompleteModal.show();
-        matchingModal.hide();
+        .then(async res => {
+          if (!res.ok) {
+            const errText = await res.text();
+            throw new Error(`서버 응답 오류: ${res.status} ${errText}`);
+          }
+          return res.json();
+        })
+        .then(data => {
+          matchCompleteModal.show();
+          matchingModal.hide();
 
-        document.querySelector('input[name="selectDs"]:checked').checked = false;
-        document.querySelector('input[name="selectHelper"]:checked').checked = false;
-        document.getElementById('selectedDsName').textContent = '';
-        document.getElementById('selectedDsNumber').textContent = '';
-        document.getElementById('selectedHelperName').textContent = '';
-        document.getElementById('selectedHelperNumber').textContent = '';
+          try {
+            loadDsList(1);
+            loadHelperList(1);
+          } catch (e) {
+            console.error('리스트 새로고침 오류', e);
+          }
 
-        // 초기화 후 1개 추가
-        const container = document.getElementById('activityTimesContainer');
-        container.innerHTML = '';
-        container.appendChild(createActivityEntry());
-      })
-      .catch(err => {
-        alert('매칭 실패: ' + err.message);
-        console.error(err);
-      });
+          // 선택 초기화
+          document.querySelectorAll('input[name="selectDs"]:checked, input[name="selectHelper"]:checked').forEach(i => i.checked = false);
+          document.getElementById('selectedDsName').textContent = '';
+          document.getElementById('selectedDsNumber').textContent = '';
+          document.getElementById('selectedHelperName').textContent = '';
+          document.getElementById('selectedHelperNumber').textContent = '';
+          const container = document.getElementById('activityTimesContainer');
+          container.innerHTML = '';
+          container.appendChild(createActivityEntry());
+        })
+        .catch(err => {
+          alert('매칭 실패: ' + err.message);
+          console.error(err);
+        });
     }
   });
 
+  // matchingModal 닫힐 때 초기화 및 리스트 갱신
   matchingModalEl.addEventListener('hidden.bs.modal', () => {
-  // 선택 해제
-  const selectedDs = document.querySelector('input[name="selectDs"]:checked');
-  const selectedHelper = document.querySelector('input[name="selectHelper"]:checked');
-  if (selectedDs) selectedDs.checked = false;
-  if (selectedHelper) selectedHelper.checked = false;
+    document.querySelectorAll('input[name="selectDs"]:checked, input[name="selectHelper"]:checked').forEach(r => r.checked = false);
+    document.getElementById('selectedDsName').textContent = '';
+    document.getElementById('selectedDsNumber').textContent = '';
+    document.getElementById('selectedHelperName').textContent = '';
+    document.getElementById('selectedHelperNumber').textContent = '';
+    const container = document.getElementById('activityTimesContainer');
+    container.innerHTML = '';
+    container.appendChild(createActivityEntry());
 
-  // 선택된 정보 초기화
-  document.getElementById('selectedDsName').textContent = '';
-  document.getElementById('selectedDsNumber').textContent = '';
-  document.getElementById('selectedHelperName').textContent = '';
-  document.getElementById('selectedHelperNumber').textContent = '';
-
-  // 활동 시간 초기화
-  const container = document.getElementById('activityTimesContainer');
-  container.innerHTML = '';
-  container.appendChild(createActivityEntry());
-
-  document.getElementById('matchCompleteConfirmBtn').addEventListener('click', () => {
-  matchCompleteModal.hide();
-  loadDsList(dsCurrentPage);      // 장애학생 리스트 재로딩
-  loadHelperList(helperCurrentPage); 
-});
-});
-
-document.addEventListener('DOMContentLoaded', function() {
-  const dsPageSize = 10;
-  let dsCurrentPage = 1;
-
-  const helperPageSize = 10;
-  let helperCurrentPage = 1;
-
-  // 장애학생 리스트 로드
-  function loadDsList(page) {
-    fetch(`/api/barrierFree/register/pagedDsMatching?page=${page}&size=${dsPageSize}`)
-      .then(res => {
-        if (!res.ok) throw new Error("네트워크 에러");
-        return res.json();
-      })
-      .then(data => {
-        const tbody = document.getElementById('dsListBody');
-        tbody.innerHTML = '';
-
-        if (!data.list || data.list.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="5" class="text-center">비어있는 리스트</td></tr>`;
-          renderPagination('dsPagination', 0, 0, loadDsList);
-          return;
-        }
-
-        data.list.forEach((item, idx) => {
-          const tr = document.createElement('tr');
-          tr.innerHTML = `
-            <td>
-              <input type="radio" name="selectDs" value="${item.id}" data-name="${item.name}" data-student-no="${item.student_no}">
-            </td>
-            <td>${(page - 1) * dsPageSize + idx + 1}</td>
-            <td>
-              <a href="javascript:void(0);" class="text-decoration-none text-dark" style="pointer-events: none; cursor: default;">${item.name}</a>
-            </td>
-            <td>${item.student_no}</td>
-            <td>
-              <button class="btn btn-secondary btn-sm" data-pdf="${item.file_link}" onclick="showLeftPdfModal(this)">신청서 보기</button>
-            </td>
-          `;
-          tbody.appendChild(tr);
-        });
-
-        renderPagination('dsPagination', data.totalPages, page, loadDsList);
-        dsCurrentPage = page;
-      })
-      .catch(err => {
-        console.error('장애학생 리스트 로드 실패:', err);
-      });
-  }
-
-  // 도우미 리스트 로드
-  function loadHelperList(page) {
-    fetch(`/api/barrierFree/register/pagedHelperMatching?page=${page}&size=${helperPageSize}`)
-      .then(res => {
-        if (!res.ok) throw new Error("네트워크 에러");
-        return res.json();
-      })
-      .then(data => {
-        const tbody = document.getElementById('helperListBody');
-        tbody.innerHTML = '';
-
-        if (!data.list || data.list.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="5" class="text-center">비어있는 리스트</td></tr>`;
-          renderPagination('helperPagination', 0, 0, loadHelperList);
-          return;
-        }
-
-        data.list.forEach((item, idx) => {
-          const tr = document.createElement('tr');
-          tr.innerHTML = `
-            <td>
-              <input type="radio" name="selectHelper" value="${item.id}" data-name="${item.name}" data-student-no="${item.student_no}">
-            </td>
-            <td>${(page - 1) * helperPageSize + idx + 1}</td>
-            <td>
-              <a href="javascript:void(0);" class="text-decoration-none text-dark disabled" style="pointer-events: none; cursor: default;">${item.name}</a>
-            </td>
-            <td>${item.student_no}</td>
-            <td>
-              <button class="btn btn-secondary btn-sm" data-pdf="${item.file_link}" onclick="showRightPdfModal(this)">지원서 보기</button>
-            </td>
-          `;
-          tbody.appendChild(tr);
-        });
-
-        renderPagination('helperPagination', data.totalPages, page, loadHelperList);
-        helperCurrentPage = page;
-      })
-      .catch(err => {
-        console.error('도우미 리스트 로드 실패:', err);
-      });
-  }
-
-  // 페이지네이션 렌더 함수
-function renderPagination(containerId, totalPages, currentPage, onPageClick) {
-  const container = document.getElementById(containerId);
-  container.innerHTML = '';
-
-  if (totalPages === 0) return;
-
-  const maxVisiblePages = 5;
-  const currentBlock = Math.floor((currentPage - 1) / maxVisiblePages);
-  const startPage = currentBlock * maxVisiblePages + 1;
-  const endPage = Math.min(startPage + maxVisiblePages - 1, totalPages);
-
-  // 이전 버튼 («)
-  const prevBtn = document.createElement('li');
-  prevBtn.className = 'page-item' + (currentPage === 1 ? ' disabled' : '');
-  prevBtn.innerHTML = `
-    <a class="page-link" href="javascript:void(0)" aria-label="Previous">&laquo;</a>`;
-  if (currentPage > 1) {
-    prevBtn.addEventListener('click', () => onPageClick(currentPage - 1));
-  }
-  container.appendChild(prevBtn);
-
-  // 페이지 번호들
-  for (let i = startPage; i <= endPage; i++) {
-    const li = document.createElement('li');
-    li.className = 'page-item' + (i === currentPage ? ' active' : '');
-
-    const a = document.createElement('a');
-    a.className = 'page-link';
-    a.href = 'javascript:void(0)';
-    a.textContent = i;
-
-    a.addEventListener('click', () => {
-      if (i !== currentPage) onPageClick(i);
-    });
-
-    li.appendChild(a);
-    container.appendChild(li);
-  }
-
-  // 다음 버튼 (»)
-  const nextBtn = document.createElement('li');
-  nextBtn.className = 'page-item' + (currentPage === totalPages ? ' disabled' : '');
-  nextBtn.innerHTML = `
-    <a class="page-link" href="javascript:void(0)" aria-label="Next">&raquo;</a>`;
-  if (currentPage < totalPages) {
-    nextBtn.addEventListener('click', () => onPageClick(currentPage + 1));
-  }
-  container.appendChild(nextBtn);
-}
-
-  // 장애학생 테이블 클릭 시 라디오 버튼 선택
-document.getElementById('dsListBody').addEventListener('click', function(event) {
-  const tr = event.target.closest('tr');
-  if (tr) {
-    const radio = tr.querySelector('input[type="radio"][name="selectDs"]');
-    if (radio) {
-      radio.checked = true;
-    }
-  }
-});
-
-// 도우미 테이블 클릭 시 라디오 버튼 선택
-document.getElementById('helperListBody').addEventListener('click', function(event) {
-  const tr = event.target.closest('tr');
-  if (tr) {
-    const radio = tr.querySelector('input[type="radio"][name="selectHelper"]');
-    if (radio) {
-      radio.checked = true;
-    }
-  }
-});
+    loadDsList(dsCurrentPage);
+    loadHelperList(helperCurrentPage);
+  });
 
   // 초기 로딩
-  loadDsList(dsCurrentPage);
-  loadHelperList(helperCurrentPage);
-});
-</script>
+  document.addEventListener('DOMContentLoaded', () => {
+    loadDsList(dsCurrentPage);
+    loadHelperList(helperCurrentPage);
+  });
 
+</script>
   
 </body>
 </html>

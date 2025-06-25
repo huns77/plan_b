@@ -4,6 +4,8 @@ import java.util.List;
 
 import com.choongang.univ.internship.isp.dto.IspApplicationDto;
 import com.choongang.univ.internship.isp.dto.IspStudentApplicationDto;
+import com.choongang.univ.portal.dto.DepartmentDto;
+import com.choongang.univ.portal.dto.ProfessorDto;
 import com.choongang.univ.portal.dto.StudentDto;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -50,6 +52,22 @@ public interface IspAdminSqlMapper {
         @Param("professorId") int professorId,
         @Param("recruitId") int recruitId
     );
+
+
+
+
+
+    // 지도교수 전공값 가져오기
+    public List<DepartmentDto> getProfDepartmentDto();
+
+    // 전공별 지도교수 리스트
+    public List<ProfessorDto> getProfListByDepartmentId(@Param("departmentId") int departmentId);
+
+
+
+
+
+
 
     // 한번에!!!!!!!!!!
     // 실습모집글 번호로 신청dto 리스트 가져오기 (리스트)

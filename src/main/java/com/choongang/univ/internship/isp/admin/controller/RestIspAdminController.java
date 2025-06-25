@@ -7,6 +7,9 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 import com.choongang.univ.internship.isp.dto.IspStudentApplicationDto;
+import com.choongang.univ.portal.dto.DepartmentDto;
+import com.choongang.univ.portal.dto.ProfessorDto;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.ui.Model;
@@ -46,6 +49,26 @@ public class RestIspAdminController {
         return map;
 
     }
+
+    // 지도교수 선택2
+    @RequestMapping("selectMajor")
+    public Map<String, Object> chooseMajor(){
+        Map<String, Object> map = new HashMap<>();
+        List<DepartmentDto> departmentDto = ispAdminService.getProfDepartmentDto();
+        map.put("departmentDto", departmentDto);
+        return map;
+    }
+
+    // 지도교수 전공에 따른 리스트
+    @RequestMapping("selectProfList")
+    public Map<String, Object> selectProfList(@RequestParam("departmentId") int departmentId){
+        Map<String, Object> map = new HashMap<>();
+        List<ProfessorDto> profList = ispAdminService.getProfList(departmentId);
+        map.put("profList", profList);
+        return map;
+    }
+
+
 
     //     학생 선발 저장
     @RequestMapping("selectStudents")
