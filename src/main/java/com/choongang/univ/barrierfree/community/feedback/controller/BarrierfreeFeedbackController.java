@@ -88,7 +88,7 @@ public class BarrierfreeFeedbackController {
 
         // 로그인되어 있지 않으면 로그인 페이지로 리다이렉트
         if (studentDto == null) {
-            return "redirect:/login"; // 로그인 페이지 URL로 리다이렉트
+            return "redirect:/portal/studentLoginPage?redirectUrl=/barrierFree/feedback"; // 로그인 페이지 URL로 리다이렉트
         }
         return "barrierFree/community/feedback/writeFeedback";
     }
@@ -120,13 +120,19 @@ public class BarrierfreeFeedbackController {
     public String readFeedback(@RequestParam("id") int id, Model model, HttpSession session) {
         StudentDto student = (StudentDto) session.getAttribute("studentLoginInfo");
         if (student == null)
-            return "redirect:/login";
+            return "redirect:/portal/studentLoginPage?redirectUrl=/barrierFree/feedback";
 
         BarrierfreeFeedbackDto feedback = feedbackService.getFeedback(id);
         BarrierfreeFeedbackAnswer answer = feedbackService.getAnswerByFeedbackId(id);
+        
+        BarrierfreeFeedbackDto prevFeedback = feedbackService.getPrevFeedback(id);
+        BarrierfreeFeedbackDto nextFeedback = feedbackService.getNextFeedback(id);
 
         model.addAttribute("feedbackData", feedback);
         model.addAttribute("answer", answer);
+        model.addAttribute("prevFeedback", prevFeedback);
+        model.addAttribute("nextFeedback", nextFeedback);
+
         return "barrierfree/community/feedback/readFeedback"; // 항상 학생용 페이지
     }
 

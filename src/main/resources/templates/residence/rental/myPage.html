@@ -6,6 +6,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
           integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&display=swap" rel="stylesheet">
 
     <title>residenceRentalMyPage</title>
     <style>
@@ -270,16 +271,27 @@
         .myRentalBox:hover {
             background-color: #d6d6d6; /* 살짝 티나는 회색 */
         }
-
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+        }
+        .btn-cancle{
+            color: white;
+            background-color: #1E4B93;
+        }
+        .btn-my-warning{
+            color: white;
+            background-color: #d9b34a;
+        }
     </style>
 </head>
 <body>
+<!-- Topbar -->
+<div th:replace="~{common/redirectingbar::redirectingbar}" ></div>
+
+<div th:replace="~{common/studentTopbar::studentTopbar}" ></div>
+
 <!--jj-->
-<div class="container-fluid d-flex flex-column min-vh-100" style="width: 1440px; margin: 0 auto;">
-
-    <!-- Topbar -->
-        <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
-
+<div class="container-fluid d-flex flex-column px-0" style="width: 1440px; margin: 0 auto;">
     <!-- Body -->
     <div class="row">
         <div class="col px-0">
@@ -592,18 +604,16 @@
                                 const overHours = Math.floor(overTimeMs / (1000 * 60 * 60));
                                 const overMinutes = Math.floor((overTimeMs % (1000 * 60 * 60)) / (1000 * 60));
                                 
-                                manage.innerText = `+ ${overHours}시간 ${overMinutes}분`;
+                                manage.innerText = `${overHours}시간 ${overMinutes}분 (초과)`;
                                 manage.style.color = "#d94a4a";
-                                manage.style.backgroundColor = "#ffe2e2";
                                 manage.className = "d-flex justify-content-center align-items-center fw-bold";
                                 manage.style.height = "32px";
                             } else {
                                 // 아직 대여 중 → 남은 시간 표시 + 파란색
                                 const remainingHours = Math.floor(remainingTimeMs / (1000 * 60 * 60));
                                 const remainingMinutes = Math.floor((remainingTimeMs % (1000 * 60 * 60)) / (1000 * 60));
-                                manage.innerText = `+ ${remainingHours}시간 ${remainingMinutes}분`;
+                                manage.innerText = `${remainingHours}시간 ${remainingMinutes}분 (남음)`;
                                 manage.style.color = "#1E4B93";
-                                manage.style.backgroundColor = "#ddeaff";
                                 manage.className = "d-flex justify-content-center align-items-center fw-bold";
                                 manage.style.height = "32px";
                             }
@@ -615,7 +625,7 @@
                         // 기존 innerText 설정 대신 버튼을 새로 만들어서 넣기
                         if(item.status === "대여 신청"){
                             const cancelBtn = document.createElement("button");
-                            cancelBtn.classList.add("btn", "btn-sm", "btn-secondary", "my-btn");
+                            cancelBtn.classList.add("btn", "btn-sm", "btn-cancle", "my-btn");
                             cancelBtn.innerText = "신청 취소";
                             cancelBtn.onclick = () => {
                                 cancleRental(item.applyId);
@@ -632,7 +642,7 @@
 
                             // 분실 신고 버튼
                             const reportBtn = document.createElement("button");
-                            reportBtn.classList.add("btn", "btn-sm", "btn-warning", "my-btn");
+                            reportBtn.classList.add("btn", "btn-sm", "btn-my-warning", "my-btn");
                             reportBtn.innerText = "분실 신고";
                             reportBtn.addEventListener("click", () => applyLostItem(item.applyId));
                             updateStatusButtonTd.appendChild(reportBtn); // ✅ 분실 버튼은 여기!
@@ -753,7 +763,7 @@
                     // 텍스트 정보 삽입
                     const myPoint = myInfoWrapper.querySelector(".myPoint");
                     myPoint.innerText = "5,000";
-                    myPoint.style.color = "orangered";
+                    myPoint.style.color = "#3495AC";
                     myPoint.style.fontSize = "3em";
                     // @@@@@나중에 적용!! myPoint.innerText = pointValue.toLocaleString();  // 자동으로 천단위 쉼표 적용
                     const rentalCount = myInfoWrapper.querySelector(".rentalCount");
