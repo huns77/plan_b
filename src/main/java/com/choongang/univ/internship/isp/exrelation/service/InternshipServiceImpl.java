@@ -76,7 +76,7 @@ public class InternshipServiceImpl {
         List<StudentDto> studentDtos = internshipSqlMapper.getInternshipStudentListByRecruitId(recruitId);
         InternshipExRelationDto internshipExRelationDto = internshipSqlMapper.getExRelationInfoById(ispRecruitDto.getExRelationId());
         // String department = internshipSqlMapper.getStudentDepartmentByStudentId(recruitId)
-        
+        // internshipSqlMapper.getStudentDepartmentByStudentId(recruitId, recruitId)
 
         map.put("ispRecruitDto", ispRecruitDto);
         map.put("studentList", studentDtos);
@@ -84,6 +84,22 @@ public class InternshipServiceImpl {
         list.add(map);
         return list;
     }
+
+    // 전공때문에 다시한다ㅠ
+    public List<Map<String,Object>> getStudentListAndDepartmentDto(int recruit){
+        List<Map<String, Object>> list = new ArrayList<>();
+        List<StudentDto> studentDtos = internshipSqlMapper.getInternshipStudentListByRecruitId(recruit);
+        for(StudentDto student : studentDtos){
+            Map<String, Object> map = new HashMap<>();
+            StudentDto studentDto = internshipSqlMapper.getStudentDtoByStudentId(student.getId());
+            String major = internshipSqlMapper.getStudentDepartmentByStudentId(student.getId(), recruit);
+            map.put("studentDto", studentDto);
+            map.put("major", major);
+            list.add(map);
+        }
+        return list;
+    }
+
 
     // 어떤 실습의 어떤 실습생에게 점수를 줬는지
     public IspInternshipStudentScoreDto inputInternshipStudentScore(int recruitId, int studentId){
