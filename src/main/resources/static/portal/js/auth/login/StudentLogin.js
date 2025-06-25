@@ -52,7 +52,7 @@ function studentLoginAction() {
                     document.getElementById('loginError').classList.remove('d-none');
                 } else {
                     const params   = new URLSearchParams(window.location.search);
-                    const redirect = params.get('redirectUrl') || '/portal/mainPage';
+                    const redirect = params.get('redirectUrl') || '/';
                     window.location.href = redirect;
                 }
             });
