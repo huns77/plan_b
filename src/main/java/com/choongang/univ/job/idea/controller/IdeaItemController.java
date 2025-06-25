@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -42,27 +43,7 @@ public class IdeaItemController {
     private AdminNoticeServiceImpl adminNoticeService;
 
 
-    @RequestMapping("ideamainPage2")
-    public String ideaMainPage2(Model model) {
-        //진행중 아이디어 출력하기
-        List<IdeaDto> activeIdeaDtos = ideaService.selectActiveIdeas();
-        model.addAttribute("activeIdeaList", activeIdeaDtos);
-        // 인기 출력하기
-        List<IdeaDto> popularIdeaList = ideaService.selectPopularIdeas();
-        model.addAttribute("popularIdeaList", popularIdeaList);
-        // 예정 출력하기
-        List<IdeaDto> upcommingIdeas = ideaService.selectUpcomingIdeas();
-        model.addAttribute("upcommingIdeas", upcommingIdeas);
-        // 공지사항 리스트
-        List<AdminNoticeDto> noticeList = adminNoticeService.selectNoticeList();
-        model.addAttribute("noticeList", noticeList);
-        // 📌 카테고리 리스트 불러오기
-        List<CategoryItemDto> categoryList = categoryService.categoryItems();
-        model.addAttribute("categoryList", categoryList);
-
-        
-        return "job/idea/ideamainPage2";
-    }
+    
 
     
     @RequestMapping("ideaMainPage")
@@ -99,6 +80,7 @@ public class IdeaItemController {
         // 3. 카테고리 목록 조회해~서 model에 담기
         List<CategoryItemDto> categoryItemDtoList = categoryService.categoryItems();
         model.addAttribute("categoryItemDtoList", categoryItemDtoList);
+        model.addAttribute("currentMenu", "ideaMainPage");
         // 4. 아이디어 등록 페이지로 이동
         return "job/idea/ideaInsertPage";
             }
@@ -145,6 +127,7 @@ public class IdeaItemController {
     public String ideaListPage(Model model) {
         List<IdeaDto> ideaList = ideaService.selectIdeaList();
         model.addAttribute("ideaList", ideaList);
+        model.addAttribute("currentMenu", "ideaMainPage");
         return "job/idea/ideaListPage";
     }
     // 4. 아이디어 상세페이지 보기
@@ -163,6 +146,7 @@ public class IdeaItemController {
     // 4) 좋아요 수 조회 (총 몇 명이 눌렀는지)
     int likeCount = ideaService.getIdeaLikeCount(ideaId);
     model.addAttribute("likeCount", likeCount); // ❤️ 좋아요 수 전달
+    model.addAttribute("currentMenu", "ideaMainPage");
 
     // 5) 로그인한 사용자가 이 아이디어에 좋아요 눌렀는지 확인
     boolean liked = false;
@@ -181,6 +165,7 @@ public class IdeaItemController {
     model.addAttribute("idea", idea);                // 아이디어 정보
     model.addAttribute("commentList", commentList);  // 댓글 목록
     model.addAttribute("sessionUser", studentDto);   // 현재 로그인 사용자
+    model.addAttribute("currentMenu", "ideaMainPage");
 
     return "job/idea/ideaDetailPage";
 }
@@ -255,7 +240,19 @@ public class IdeaItemController {
 
         return "redirect:/job/idea/ideaDetailPage?ideaId=" + ideaId;
     }
-
+    
+    @RequestMapping("popularListPage")
+    public String selectPopularIdeas(Model model) {
+        List<IdeaDto> popularIdeas = ideaService.selectPopularIdeas();
+        model.addAttribute("popularIdeas", popularIdeas);
+        return "job/idea/popularListPage";
+    }
+    @RequestMapping("upcomingListPage")
+    public String selectUpcomingIdeas(Model model) {
+        List<IdeaDto> upcomingIdeas = ideaService.selectUpcomingIdeas();
+        model.addAttribute("upcomingIdeas", upcomingIdeas);
+        return "job/idea/upcomingListPage";
+    }
 
 }
 
