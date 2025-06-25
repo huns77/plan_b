@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
+import com.choongang.univ.lifeedu.edu.dto.LeStudentDto;
 import com.choongang.univ.lifeedu.funding.dto.LeFundingQnaDto;
 import com.choongang.univ.lifeedu.funding.service.LeFundingQnaService;
 
@@ -23,9 +24,9 @@ public class LeFundingQnaController {
     /** ✅ Q2. Q&A 질문 작성 */
     @PostMapping("/insert")
     public String insertQnaQuestion(@ModelAttribute LeFundingQnaDto leFundingQnaDto, jakarta.servlet.http.HttpSession session) {
-        com.choongang.univ.portal.dto.ExRelationDto exRelationDto = (com.choongang.univ.portal.dto.ExRelationDto) session.getAttribute("exRelationLoginInfo");
-        if (exRelationDto != null) {
-            leFundingQnaDto.setStudentId(exRelationDto.getId());
+        LeStudentDto sessionLeStudentDto = (LeStudentDto) session.getAttribute("leStudentLoginInfo");
+        if (sessionLeStudentDto != null) {
+            leFundingQnaDto.setStudentId(sessionLeStudentDto.getId());
         }
         leFundingQnaService.insertQnaQuestion(leFundingQnaDto);
         return "redirect:/exRelation/lifeEduStudent/funding/detail/" + leFundingQnaDto.getFundingId();
@@ -60,4 +61,3 @@ public class LeFundingQnaController {
     }
     
 }
-
