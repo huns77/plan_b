@@ -3,6 +3,7 @@ package com.choongang.univ.job.career.service;
 import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.text.SimpleDateFormat;
+import java.time.Year;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -40,6 +41,18 @@ public class JobCareerAdminServiceImpl {
         List<JobCareerIndustryMiddleSectorDto> industryMiddleSectorDtoList = jobCareerAdminMapper.findIndustryMiddleSectorListBySectorId(industrySectorId);
         // System.out.println(industrySectorDtoList);
         return industryMiddleSectorDtoList;
+    }
+
+    // 기업 등록할 때 아이디값 불러오려고 기업 회원 있는지 검색
+    public Integer findLatestId() {
+        return jobCareerAdminMapper.findLatestId();
+    }
+
+    // 올해 값 문자열로
+    public String getThisYearToString() {
+        Year currentYear = Year.now();
+        String yearString = currentYear.toString();
+        return yearString;
     }
 
     public List<JobCareerCompanyTypeDto> findAllJobCareerCompanyTypeDto() {
