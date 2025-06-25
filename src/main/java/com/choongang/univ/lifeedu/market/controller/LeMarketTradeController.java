@@ -32,8 +32,7 @@ public class LeMarketTradeController {
 
     @Autowired
     private LeMarketTradeArticleService articleService;
-    @Autowired
-    private LeMarketTradeArticleService leMarketTradeArticleService;
+
 
     // 판매게시글 목록
     @RequestMapping("")
@@ -68,7 +67,7 @@ public class LeMarketTradeController {
 //        return "lifeedu/market/readTradePage";
 //
 //    }
-//
+
 
     @RequestMapping("writeTradeArticlePage")
     public String writeTradeArticlePage(){
@@ -88,7 +87,7 @@ public class LeMarketTradeController {
                     if(multipartFile.isEmpty()){
                         continue;
                     }
-                    LeMarketTradeImageDto leMarketTradeImageDto = leMarketTradeArticleService.saveImage(multipartFile.getBytes(), multipartFile.getOriginalFilename());
+                    LeMarketTradeImageDto leMarketTradeImageDto = articleService.saveImage(multipartFile.getBytes(), multipartFile.getOriginalFilename());
                     leMarketTradeImageDtoList.add(leMarketTradeImageDto);
                 }
             }
@@ -103,13 +102,13 @@ public class LeMarketTradeController {
         params.setStudentId(leStudentDto.getId());
 
 //        d이거 풀어서 다시하기!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-//        leMarketTradeArticleService.createArticle(params);
+//        articleService.createArticle(params);
 //      model.addAttribute("sessionLeStudentDto", sessionLeStudentDto); ??????????
 
         return "redirect:/exRelation/lifeEduStudent/market/trade";
     }
 
-    // 판매/구매 게시글 수정,삭제
+//    // 판매/구매 게시글 수정,삭제
 //    @RequestMapping("updateTradePage")
 //    public String updateArticlePage(Model model, @RequestParam("id") int id){
 //        Map<String, Object> articleData = articleService.getArticle(id);
@@ -137,7 +136,7 @@ public class LeMarketTradeController {
         LeStudentDto leStudentDto = (LeStudentDto)session.getAttribute("leStudentLoginInfo");
         params.setStudentId(leStudentDto.getId());
 
-        leMarketTradeArticleService.writeComment(params);
+        articleService.writeComment(params);
         return "redirect:/exRelation/lifeEduStudent/market/trade";
 
     }
