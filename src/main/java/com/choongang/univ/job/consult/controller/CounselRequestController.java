@@ -219,7 +219,9 @@ public class CounselRequestController {
 
         System.out.println("🔥 POST 호출됨!");
         System.out.println("🔥 받은 데이터: " + mindPostitDto);
-
+        System.out.println("memoComment: " + mindPostitDto.getMemoComment());
+        System.out.println("isPublic: " + mindPostitDto.getIsPublic());
+        System.out.println("isAnonymous: " + mindPostitDto.getIsAnonymous());
         if (studentDto == null) {
             return "error: no student login info";
         }
