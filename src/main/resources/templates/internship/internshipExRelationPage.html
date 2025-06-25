@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <!-- 글자 -->
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&display=swap" rel="stylesheet">
+
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
           integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
@@ -11,121 +12,79 @@
     <title>internshipExRelationPage</title>
 
     <style>
-
-        body {
-            margin: 0;
+        html, body {
+            height: 100%;
             font-family: 'Noto Sans KR', sans-serif;
         }
 
-        .nav-wrapper {
-            position: relative;
-        }
-
-        .top-nav {
-            background-color: #002453;
-            color: white;
-            padding: 1rem 1rem;
+        .container-fluid {
+            /*min-height: 100vh;*/
             display: flex;
-            justify-content: space-between;
-            /* align-items: center; */
+            flex-direction: column;
         }
 
-        .left-group {
-            display: flex;
-            /* ✅ 하단 정렬 */
-            /* align-items: flex-end;  */
-            align-items: center;
-            font-size: large;
-            gap: 3rem;
+        .row.flex-grow-1 {
+            flex-grow: 1;
         }
 
-        .menu-item {
-            cursor: pointer;
-            font-weight: 500;
+        #sidebar {
+            min-height: 100vh; /* 기본 높이 보장 */
+            height: 100%;
+            /* background-color: rgb(0, 36, 83);
+            color: white; */
         }
 
-        .brand {
-            font-size: 2rem;
+        /* 해당 페이지 들어가면 글자 강조 */
+        .active-menu {
+            color: #f0f8ff !important;
             font-weight: bold;
-            margin-right: 3rem;
         }
 
-        .right-group {
-            display: flex;
-            align-items: end;
-            /* float: right; */
-            gap: 0.5rem;
-            font-size: 0.9rem;
+        a {
+            color: inherit;
         }
 
-        /* 펼쳐지는 메뉴 */
-        .bottom-menu {
-            /* 하단 글 가리지 않기 위함 */
-            position: absolute;
-            background-color: #002453;
+        html {
+            scroll-behavior: smooth;
+        }
+
+        .top-button {
+            position: fixed;
+            bottom: 20px;       /* 아래 여백 */
+            right: calc((100vw - 1440px) / 2 + 20px);        /* 오른쪽 여백 */
+            width: 48px;
+            height: 48px;
+            background-color: #ffffff;
             color: white;
-            width: 100%;
-            overflow: hidden;
-            max-height: 0;
-            transition: max-height 0.4s ease;
-        }
-
-        .bottom-menu-content {
-            display: flex;
-            padding-bottom: 1em;
-            gap: 2rem;
-            /* justify-content: center; */
-        }
-
-        .menu-column a {
-            color: #ccc;
+            text-align: center;
+            line-height: 48px;
+            border-radius: 50%;
+            font-size: 24px;
+            font-weight: bold;
             text-decoration: none;
-            display: block;
-            margin: 0.3rem 0;
-            font-size: 0.95rem;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+            z-index: 1000;
         }
 
-        .menu-column a:hover {
-            color: #ffd700;
+        .top-button:hover {
+            background-color: #ffffff;
         }
 
-        /* 핵심 hover 조건 유지 */
-        .nav-wrapper:hover .bottom-menu {
-            max-height: 300px;
-        }
-
-        /* 패널 박스 */
-        .clickBox:hover {
-            border: white 1px solid;
-            /* transition: border 0.3s ease; */
-            box-shadow: 0 0 10px rgba(255, 255, 255, 0.6);
-        }
-        .clickBox {
-            padding: 5em 3em;
-            background-color: #00000048;
-            border: rgba(255, 255, 255, 0.692) 1px solid;
-            transition: border 0.3s ease, box-shadow 0.3s ease;
-        }
-
+        /* 길이조절 */
         .sideNavi{
             width: 16em;
-            height: 100vh;
+            /* height: 100vh; */
         }
 
         .content{
+            width: calc(1440px - 16em);
             /* 가운데 정렬 */
             margin: 0 auto;
         }
 
         .wrapper {
-            width: 1440px;
-            max-width: 1440px;
+            min-width: 1440px;
             margin: 0 auto;
-            /* ✅ 배경 이미지 적용 위치 */
-            background-image: url('/internship/manage/images/ispLogo1.jpg');
-            background-repeat: no-repeat;
-            background-position: center;
-            background-size: 100% 100%; /* 1440px 기준으로만 꽉 채움 */
         }
 
         .row {
@@ -138,77 +97,163 @@
             padding-left: 0;
         }
 
+        /* topbar 밑줄 */
+        #borderBottom{
+            width: 100vw !important; 
+            left: 0 !important;
+        }
 
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
 
     </style>
 
+    <script>
+        // 스피너
+        document.addEventListener("DOMContentLoaded", function () {
+            const spinner = document.getElementById("page-loading-spinner");
+
+            if (!spinner) return;
+
+            // 링크 클릭 시
+            document.querySelectorAll("a[href]").forEach(function (link) {
+                if (link.target === "_blank") return;
+
+                link.addEventListener("click", function (e) {
+                    const href = link.getAttribute("href");
+
+                    if (
+                        !href ||
+                        href.startsWith("#") ||
+                        href.startsWith("javascript:") ||
+                        e.ctrlKey || e.metaKey || e.button !== 0
+                    ) return;
+
+                    spinner.classList.remove("d-none");
+                });
+            });
+
+            // 폼 제출 시
+            document.querySelectorAll("form").forEach(function (form) {
+                form.addEventListener("submit", function () {
+                    spinner.classList.remove("d-none");
+                });
+            });
+        });
+
+        window.addEventListener("pageshow", function (event) {
+            // 페이지가 bfcache에서 복원될 경우에도 스피너 숨김
+            const spinner = document.getElementById("page-loading-spinner");
+            if (spinner) spinner.classList.add("d-none");
+        });
+    </script>
+
 </head>
-<body>
 
-    <!-- 상단리모콘 -->
+<!-- 상단리모콘 -->
 <div th:replace="~{common/redirectingbar::redirectingbar}" ></div>
+<body class="min-vh-100 d-flex flex-column" id="top">
 
-    <main class="wrapper">
-    <div class="container-fluid p-0">
-        <div class="row">
-            <div class="col content">
-                <!-- 컨테이너 시작 -->
-                <!-- 상단 네비게이션 -->
-                <div class="row">
-                    <div class="col p-0">
-                        <div th:replace="~{internship/common/exRelationTopNavi::exRelationTopNavi}"></div>
-                    </div>
+<main class="flex-grow-1 wrapper">
+    <div class="container-fluid flex-grow-1 p-0">
+        <!-- 상단 네비게이션 -->
+        <div th:replace="~{internship/common/exRelationTopNavi::exRelationTopNavi}"></div>
+        <hr class="m-0" style="position: sticky; top: 5em;">
+            <div class="row" style="width: 1440px;">
+                <!-- 사이드바 -->
+                <div class="col-2  p-0 d-flex flex-column sideNavi" style="position: sticky; top: 5em; background-color: #002453;">
+                    <div th:replace="~{internship/common/exRelationSideNavi2(page='home')}"></div>
                 </div>
-
-                <div class="row">
-                    <div class="col p-5">
-                        <!-- 본문시작 여기서부터 써주세용(row부터 잡기) -->
-                        <div class="row justify-content-center mb-4" style="padding-top: 35vh; font-size: 5em;">
-                            <div class="col fw-bold">
-                                <span style="color: white; text-shadow: 2px 2px 4px #00000080;">현장실습센터</span>
-                            </div>
+                <div class="col content mt-4 ms-4" style="background-color: white;">
+                    <div class="row">
+                        <div class="col mb-4">
+                            <span style="font-size: xx-large; color: #002453; font-weight: bold;">센터 소개</span>
+                            <a href="/internship/isp/exrelation/internshipRegister" style="text-decoration: none;">
+                                <span style="border: #002453 1px solid; color: #002453; padding: 0.3rem;" class="ms-2">현장실습 모집하러 가기
+                                <i class="bi bi-box-arrow-up-right" style="color: #002453;"></i>
+                                </span>
+                            </a>
+                            <a href="/internship/isp/exrelation/internshipManagement" style="text-decoration: none;">
+                                <span style="border: #002453 1px solid; color: #002453; padding: 0.3rem;" class="ms-2">등록된 실습 확인
+                                <i class="bi bi-box-arrow-up-right" style="color: #002453;"></i>
+                                </span>
+                            </a>
+                            <!-- <hr> -->
                         </div>
-
-                        <!-- 각 패널 -->
-                        <div class="row">
-                            <div class="col-4 text-end me-4 clickBox" style="padding-top: 4em; padding-bottom: 4em; padding-left: 3em; padding-right: 3em;
-                                background-color: #00000048;">
-                                <a href="/internship/isp/exrelation/registerInfoPage" style="color: inherit; text-decoration: none;">
-                                    <p style="color: white; font-size: 1.8em;">외부업체 정보입력</p>
-                                    <p style="color: white;" class="fw-bold">바로가기 <i class="bi bi-chevron-right fw-bold" style="color: white;"></i></p>
-                                </a>
-                            </div>
-                            <div class="col-4 text-end clickBox" style="padding-top: 4em; padding-bottom: 4em; padding-left: 3em; padding-right: 3em;
-                                background-color: #00000048;">
-                                <a href="/internship/seminar/exrelation/seminarList" style="color: inherit; text-decoration: none;">
-                                    <p style="color: white; font-size: 1.8em;">세미나 목록 확인</p>
-                                    <p style="color: white;" class="fw-bold">바로가기 <i class="bi bi-chevron-right fw-bold" style="color: white;"></i></p>
-                                </a>
-                            </div>
-                        </div>
-
-
-
-
-
                     </div>
+
+                    <!-- 내용 시작 -->
+                    <div class="row">
+                        <div class="col"></div>
+                    </div>
+
+
+
+
+
+
                 </div>
             </div>
+        
+
+
+
+
+
+    <!-- 컨테이너 끝 -->
+    </div>
+
+    <!-- 푸터 -->
+    <div class="row gx-0">
+        <div class="col-12" style="z-index: 990;">
+            <div id="footer" th:replace="~{common/studentFooter::studentFooter}"></div>
         </div>
-
-
-
-
-
-        <!-- 컨테이너 끝 -->
     </div>
 </main>
 
-
-    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js"></script>
-
+<div th:replace="~{internship/common/exRelationInfoModal::exRelationInfoModal}"></div>
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
         integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
         crossorigin="anonymous"></script>
+<!-- 스피너 -->
+<div id="page-loading-spinner" class="d-none"
+     style="
+        position: fixed;
+        top: 0; left: 0;
+        width: 100vw;
+        height: 100vh;
+        background-color: rgba(0, 0, 0, 0.4);
+        z-index: 2000;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+     ">
+    <div style="
+        background: white;
+        padding: 2rem 2.5rem;
+        border-radius: 1.25rem;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+        min-width: 220px;
+        text-align: center;
+     ">
+        <!-- ✨ fancy spinner -->
+        <div style="
+            margin: 0 auto 1rem;
+            width: 48px;
+            height: 48px;
+            border: 6px solid #e0e0e0;
+            border-top: 6px solid #0d6efd;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        "></div>
+
+        <div style="font-weight: 500; font-size: 1rem; color: #333;">
+            로딩 중입니다...
+        </div>
+    </div>
+</div>
 </body>
 </html>
