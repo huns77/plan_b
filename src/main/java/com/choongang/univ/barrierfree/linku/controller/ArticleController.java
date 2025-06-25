@@ -39,6 +39,7 @@ public class ArticleController {
         @RequestParam(value = "page", required = false, defaultValue = "1") int page, 
         @RequestParam(value="searchOption", required=false) String searchOption,
         @RequestParam(value="searchWord", required=false) String searchWord) {
+            
 
             BfRegisterDisabilityStudentDto studentDto = (BfRegisterDisabilityStudentDto) session
             .getAttribute("bfRegisterDisabilityStudentDto");
@@ -47,13 +48,13 @@ public class ArticleController {
                 System.out.println("bfRegisterDisabilityStudentDto: " + studentDto);
                 return "redirect:/barrierFree";
             }
+            System.out.println("bfRegisterDisabilityStudentDto: " + studentDto);
 
         int pageSize = 10; // 한 페이지에 보여줄 일반 게시글 수
         int totalCount = linkuService.getTotalArticleCount(searchOption, searchWord);       
 
         int totalPage = (int) Math.ceil((double) totalCount / pageSize);
-        
-        
+
 
         List<Map<String, Object>> dataList = linkuService.getArticleListByPaging(page, pageSize, sort, searchOption, searchWord);
 
@@ -66,7 +67,6 @@ public class ArticleController {
         model.addAttribute("dataList", dataList);
         // model.addAttribute("dataListP", dataListP);
         model.addAttribute("popularList", popularList);
-
         model.addAttribute("sort", sort);
         model.addAttribute("currentPage", page);
         model.addAttribute("totalPage", totalPage);
