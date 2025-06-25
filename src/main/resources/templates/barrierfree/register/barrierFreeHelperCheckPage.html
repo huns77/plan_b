@@ -12,17 +12,32 @@
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&display=swap" rel="stylesheet">
 
 <style>
-  body {
+
+    body {
     font-family: 'Noto Sans KR', sans-serif;
   }
-</style>
-
-    <style>
       
-        thead.custom-dark th {
-        background-color: black;
-        color: white;
-        }
+    thead.custom-dark th {
+    background-color: black;
+    color: white;
+    }
+
+        .btn-outline-custom {
+  color: #002f6c;
+  border-color: #002f6c;
+}
+
+.btn-outline-custom:hover,
+.btn-outline-custom:focus {
+  background-color: #002f6c;
+  color: white;
+  border-color: #002f6c;
+}
+
+table {
+  table-layout: fixed;
+  width: 100%;
+}
     </style>
 </head>
 
@@ -68,9 +83,9 @@
             <td th:text="${nowInfo.year + ' - ' + nowInfo.semester}">XXXX - X</td>
             <td th:text="${nowInfo.name}">이름없음</td>
             <td>
-              <button class="btn btn-outline-primary btn-sm matching-info-btn" th:data-id="${nowInfo.matching_id}">
-                확인
-              </button>
+              <button class="btn btn-outline-custom btn-sm matching-info-btn" th:data-id="${nowInfo.matching_id}">
+  확인
+</button>
             </td>
           </tr>
         </tbody>
@@ -104,17 +119,29 @@
             <td th:text="${cl['check_id'] == null ? '미완료' : '완료'}">미완료</td>
             <td>
               <span th:if="${cl['check_id'] == null}">
-                <span th:if="${today.isBefore(cl['start_date']) or today.isAfter(cl['end_date'])}">
-                  입력기간이 아닙니다
+                <button type="button" 
+                        class="btn btn-outline-secondary btn-sm content-input-btn"
+                        th:data-matching-id="${matchingId}"
+                        th:data-week-id="${cl['real_week_id']}"
+                        th:data-name="${nowInfo.name}"
+                        th:data-week-num="${cl['week_num'] != null ? cl['week_num'] : '정보 없음'}">
+                  내용 입력하기
+                </button>
+              
+                <!-- <span th:if="${today.isBefore(cl['start_date'])}">
+                  아직 입력기간이 아닙니다.
+                </span>
+                <span th:if="${today.isAfter(cl['end_date'])}">
+                  입력기간이 지났습니다.
                 </span>
                 <span th:unless="${today.isBefore(cl['start_date']) or today.isAfter(cl['end_date'])}">
                   <button type="button" 
-                          class="btn btn-outline-danger btn-sm content-input-btn"
+                          class="btn btn-outline-secondary btn-sm content-input-btn"
                           th:data-matching-id="${matchingId}"
                           th:data-week-id="${cl['real_week_id']}">
                     내용 입력하기
                   </button>
-                </span>
+                </span> -->
               </span>
               <span th:if="${cl['check_id'] != null}">-</span>
             </td>
@@ -177,8 +204,8 @@
       </div>
       <div class="modal-body">
         <div>
-          <p><strong>도우미 학생:</strong> <span id="modalHelperName"></span></p>
-          <p><strong>주차:</strong> <span id="modalWeekNum"></span>주차</p>
+<p><strong>도우미 학생</strong><br><span id="modalHelperName"></span></p>
+<p><strong>주차</strong><br><span id="modalWeekNum"></span></p>
         </div>
         <hr/>
         <form id="contentInputForm">
@@ -269,30 +296,31 @@ document.addEventListener("DOMContentLoaded", function () {
   // ===========================
   // contentInputModal 관련 처리
   // ===========================
-  document.querySelectorAll('.content-input-btn').forEach(button => {
-    button.addEventListener('click', function() {
-      const matchingId = this.getAttribute('data-matching-id');
-      const weekId = this.getAttribute('data-week-id');
-      console.log('클릭시 data값:', matchingId, weekId);
-      const helperName = this.getAttribute('data-name') || '정보 없음';
-      const weekNum = this.getAttribute('data-week-num') || '정보 없음';
+document.querySelectorAll('.content-input-btn').forEach(button => {
+  button.addEventListener('click', function() {
+    const matchingId = this.getAttribute('data-matching-id');
+    const weekId = this.getAttribute('data-week-id');
+    console.log('클릭시 data값:', matchingId, weekId);
 
-      // 폼 안에 데이터 세팅
-      document.getElementById('modalMatchingId').value = matchingId;
-      document.getElementById('modalWeekId').value = weekId;
-      document.getElementById('modalHelperName').textContent = helperName;
-      document.getElementById('modalWeekNum').textContent = weekNum;
+    const helperName = this.getAttribute('data-name') || '정보 없음';
+    const weekNum = this.getAttribute('data-week-num') || '정보 없음';
 
-      // 상태 상세 영역 초기화 및 숨김 처리
-      document.getElementById('statusDetailGroup').style.display = 'none';
-      document.getElementById('statusDetail').value = '';
-      document.getElementById('presentNone').checked = true;
+    // 폼 안에 데이터 세팅
+    document.getElementById('modalMatchingId').value = matchingId;
+    document.getElementById('modalWeekId').value = weekId;
+    document.getElementById('modalHelperName').textContent = helperName;
+    document.getElementById('modalWeekNum').textContent = weekNum !== '정보 없음' ? weekNum + '주차' : '정보 없음';
 
-      // 모달 띄우기
-      const modal = new bootstrap.Modal(document.getElementById('contentInputModal'));
-      modal.show();
-    });
+    // 상태 상세 영역 초기화 및 숨김 처리
+    document.getElementById('statusDetailGroup').style.display = 'none';
+    document.getElementById('statusDetail').value = '';
+    document.getElementById('presentNone').checked = true;
+
+    // 모달 띄우기
+    const modal = new bootstrap.Modal(document.getElementById('contentInputModal'));
+    modal.show();
   });
+});
 
   // 라디오 버튼 클릭 시 textarea show/hide
   document.querySelectorAll('input[name="present"]').forEach(radio => {
