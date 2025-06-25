@@ -115,6 +115,31 @@
         #reserveButton:hover {
             background-color: #00264d;
         }
+
+        #timeSlotContainer {
+            display: block !important;
+            /* 기존 d-flex 강제 해제 */
+        }
+
+        .morning-slot,
+        .afternoon-slot {
+            margin-bottom: 1rem;
+        }
+
+        .morning-slot>div:first-child,
+        .afternoon-slot>div:first-child {
+            /* "오전" / "오후" 텍스트 */
+            font-weight: 600;
+            /* fw-semibold */
+            margin-bottom: 0.5rem;
+        }
+
+        .morning-slot>div:last-child,
+        .afternoon-slot>div:last-child {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
     </style>
 </head>
 
@@ -328,7 +353,16 @@
                             return;
                         }
 
-                        timeContainer.innerHTML = schedules.map(s => {
+                        const morningSlots = schedules.filter(s => {
+                            const hour = parseInt(s.startTime.substring(0, 2));
+                            return hour < 12;
+                        });
+                        const afternoonSlots = schedules.filter(s => {
+                            const hour = parseInt(s.startTime.substring(0, 2));
+                            return hour >= 12;
+                        });
+
+                        const createButtons = (slots) => slots.map(s => {
                             const disabled = reservedIds.includes(s.id);
                             return `
                     <button class="btn btn-outline-secondary time-btn ${disabled ? 'calendar-disabled' : ''}"
@@ -340,10 +374,26 @@
                 `;
                         }).join('');
 
+                        timeContainer.innerHTML = `
+                        <div class="morning-slot">
+                            <div>오전</div>
+                            <div class="d-flex flex-wrap gap-2">
+                                ${createButtons(morningSlots)}
+                            </div>
+                        </div>
+                        <div class="afternoon-slot">
+                            <div>오후</div>
+                            <div class="d-flex flex-wrap gap-2">
+                                ${createButtons(afternoonSlots)}
+                            </div>
+                        </div>
+                    `;
+
                         reserveButton.classList.remove('d-none');
                         noTimeMsg.classList.add('d-none');
                     });
             };
+
 
             const selectTime = (button) => {
                 document.querySelectorAll('.time-btn').forEach(btn => btn.classList.remove('selected'));
@@ -393,7 +443,7 @@
                 changeMonth
             };
         })();
-        
+
     </script>
 
 
