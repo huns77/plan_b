@@ -177,12 +177,5 @@ public class InternshipCounselAdministratorController{
         return "internship/counsel/administrator/readReportPage";
     }
     
-    
-    
-    
-    
-
-   
-    
-    
+ 
 }
