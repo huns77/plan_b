@@ -141,15 +141,20 @@ public class BarrierfreeFeedbackServiceImpl {
     public List<Map<String, Object>> getStudentFeedbackListPage(int id, int offset, int limit, String searchOption,
             String searchWord) {
         List<Map<String, Object>> dataList = new ArrayList<>();
-        List<BarrierfreeFeedbackDto> feedbackDtoList = feedbackSqlMapper.selectStudentFeedbackListPage(id, offset, limit,
-                searchOption, searchWord);
+
+        StudentDto student = feedbackSqlMapper.findStudentById(id);
+
+        List<BarrierfreeFeedbackDto> feedbackDtoList = feedbackSqlMapper.selectStudentFeedbackListPage(id, offset,
+                limit, searchOption, searchWord);
 
         for (BarrierfreeFeedbackDto feedbackDto : feedbackDtoList) {
             Map<String, Object> map = new HashMap<>();
             boolean isAnswered = feedbackSqlMapper.existsAnswerByFeedbackId(feedbackDto.getId());
 
             map.put("feedbackDto", feedbackDto);
-            map.put("isAnswered", isAnswered); // true/false
+            map.put("isAnswered", isAnswered);
+            map.put("studentName", student.getName()); // student 대신 이름만 넣어도 됨
+            map.put("studentId", student.getId());
 
             dataList.add(map);
         }
@@ -159,6 +164,14 @@ public class BarrierfreeFeedbackServiceImpl {
 
     public int getStudentFeedbackTotalCount(int id, String searchOption, String searchWord) {
         return feedbackSqlMapper.countStudentFeedback(id, searchOption, searchWord);
+    }
+
+    public BarrierfreeFeedbackDto getPrevFeedback(int id) {
+        return feedbackSqlMapper.findPrevFeedback(id);
+    }
+
+    public BarrierfreeFeedbackDto getNextFeedback(int id) {
+        return feedbackSqlMapper.findNextFeedback(id);
     }
 
 }
