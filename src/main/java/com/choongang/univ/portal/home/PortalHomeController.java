@@ -16,7 +16,7 @@ public class PortalHomeController {
 
     @RequestMapping("mainPage")
     public String mainPage() {
-        return "/portal/home/studentPortal";
+        return "portal/home/studentPortal";
     }
 
     @GetMapping("kakao/studentKakaoLogout")

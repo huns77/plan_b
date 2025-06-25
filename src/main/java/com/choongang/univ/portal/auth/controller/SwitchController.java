@@ -13,19 +13,19 @@ public class SwitchController {
 
     @RequestMapping("exRelation/job")
     public String jobExRelationPage() {
-        return "/job/jobExRelationPage";
+        return "job/jobExRelationPage";
     }
     @RequestMapping("exRelation/barrierFree")
     public String barrierFreeExRelationPage() {
-        return "/barrierfree/barrierFreeExRelationPage";
+        return "barrierfree/barrierFreeExRelationPage";
     }
     @RequestMapping("exRelation/internship")
     public String internshipExRelationPage() {
-        return "/internship/internshipExRelationPage";
+        return "internship/internshipExRelationPage";
     }
     @RequestMapping("exRelation/residence")
     public String residenceExRelationPage() {
-        return "/residence/residenceExRelationPage";
+        return "residence/residenceExRelationPage";
     }
     @RequestMapping("exRelation/hospital")
     public String exRelationHome() {
@@ -33,7 +33,7 @@ public class SwitchController {
     }
     @RequestMapping("exRelation/lifeEduStudent")
     public String lifeEduStudentExRelationPage() {
-        return "/lifeedu/lifeEduStudentExRelationPage";
+        return "lifeedu/lifeEduStudentExRelationPage";
     }
     @RequestMapping("exRelation/lifeEduInstructor")
     public String lifeEduInstructorExRelationPage() {
@@ -42,72 +42,72 @@ public class SwitchController {
 
     @RequestMapping("job")
     public String jobStudentPage() {
-        return "/job/jobStudentPage";
+        return "job/jobStudentPage";
     }
     @RequestMapping("barrierFree")
     public String barrierFreeStudentPage() {
-        return "/barrierfree/barrierFreeStudentPage";
+        return "barrierfree/barrierFreeStudentPage";
     }
     @RequestMapping("internship")
     public String internshipStudentPage() {
-        return "/internship/internshipStudentPage";
+        return "internship/internshipStudentPage";
     }
     @RequestMapping("residence")
     public String residenceStudentPage() {
-        return "/residence/student/residenceStudentIntro";
+        return "residence/student/residenceStudentIntro";
     }
     @RequestMapping("hospital")
     public String hospitalStudentPage() {
-        return "/hospital/student/studentReservation";
+        return "hospital/student/studentReservation";
     }
 
     
-    @RequestMapping("sample")
-    public String samplePage() {
-        return "home";
-    }
+//    @RequestMapping("sample")
+//    public String samplePage() {
+//        return "home";
+//    }
 
     @RequestMapping("admin/job")
     public String jobAdminPage() {
-        return "/job/jobAdminPage";
+        return "job/jobAdminPage";
     }
     @RequestMapping("admin/barrierFree")
     public String barrierFreeAdminPage() {
-        return "/barrierfree/barrierFreeAdminPage";
+        return "barrierfree/barrierFreeAdminPage";
     }
     @RequestMapping("admin/internship")
     public String internshipAdminPage() {
-        return "/internship/internshipAdminPage";
+        return "internship/internshipAdminPage";
     }
     @RequestMapping("admin/residence")
     public String residenceAdminPage() {
-        return "/residence/residenceAdminPage";
+        return "residence/residenceAdminPage";
     }
     @RequestMapping("admin/lifeEdu")
     public String lifeEduStudentAdminPage() {
-        return "/lifeedu/lifeEduAdminPage";
+        return "lifeedu/lifeEduAdminPage";
     }
 
 
     @RequestMapping("prof/job")
     public String jobProfPage() {
-        return  "/job/jobProfPage";
+        return  "job/jobProfPage";
     }
     @RequestMapping("prof/barrierFree")
     public String barrierFreeProfPage() {
-        return "/barrierfree/barrierFreeProfPage";
+        return "barrierfree/barrierFreeProfPage";
     }
     @RequestMapping("prof/internship")
     public String internshipProfPage() {
-        return "/internship/internshipProfPage";
+        return "internship/internshipProfPage";
     }
     @RequestMapping("prof/residence")
     public String residenceProfPage() {
-        return "/residence/residenceProfPage";
+        return "residence/residenceProfPage";
     }
     @RequestMapping("prof/lifeEdu")
     public String lifeEduStudentProfPage() {
-        return "/lifeedu/lifeEduProfPage";
+        return "lifeedu/lifeEduProfPage";
     }
 
 }

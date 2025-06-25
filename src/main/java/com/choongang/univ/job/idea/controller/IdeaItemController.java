@@ -22,6 +22,8 @@ import com.choongang.univ.job.idea.dto.IdeaDto;
 import com.choongang.univ.job.idea.dto.IdeaParticipationDto;
 import com.choongang.univ.job.idea.dto.LikeDto;
 import com.choongang.univ.job.idea.dto.MyIdeaDto;
+import com.choongang.univ.job.idea.dto.MyIdeaSummaryDto;
+
 import com.choongang.univ.job.idea.service.AdminNoticeServiceImpl;
 import com.choongang.univ.job.idea.service.CategoryServiceImpl;
 import com.choongang.univ.job.idea.service.IdeaServiceImpl;
@@ -263,9 +265,12 @@ public class IdeaItemController {
         }
         // 로그인한 학생의 ID를 변수에 저장
         int studentId =  loginInfo.getId();
+        // 승인된 아이디어
         List<MyIdeaDto> myIdeas = ideaService.selectMyIdeas(studentId);
+        MyIdeaSummaryDto summary = ideaService.selectMySummary(studentId);
         model.addAttribute("myIdeas", myIdeas);
-        return "jon/idea/myIdeaListPage";
+        model.addAttribute("summary", summary);
+        return "job/idea/myIdeaListPage";
 
     }
 

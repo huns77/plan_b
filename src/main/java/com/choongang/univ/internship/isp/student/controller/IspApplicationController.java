@@ -44,7 +44,7 @@ public class IspApplicationController {
         // 만족도 평가 했는지?
 //        int count = ispStudentService.getInternshipEvaluationCount(studentDto.getId(), myApplyListInfo.get(''));
 
-        return "/internship/isp/student/myInternshipStatus";
+        return "internship/isp/student/myInternshipStatus";
     }
 
     // 작성한 신청서 확인 페이지
@@ -69,7 +69,7 @@ public class IspApplicationController {
 
         System.out.println("studentApplicationData = " + studentApplicationData);
         
-        return "/internship/isp/student/detailStudentApplicationInfo";
+        return "internship/isp/student/detailStudentApplicationInfo";
     }
 
 
@@ -96,7 +96,7 @@ public class IspApplicationController {
         model.addAttribute("studentApplicationId", studentApplicationId);
         
 
-        return "/internship/isp/student/updateApplication";
+        return "internship/isp/student/updateApplication";
     }
 
 
