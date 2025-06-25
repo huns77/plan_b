@@ -53,7 +53,7 @@ public class LeMarketTradeArticleService {
         return articleList;
     }
 
-//    // 글번호로 이미지 찾아오기
+    // 글번호로 이미지 찾아오기
 //    public Map<String, Object> getArticle(int id){
 //        leMarketTradeArticleSqlMapper.increaseReadCount(id);
 //
@@ -62,7 +62,7 @@ public class LeMarketTradeArticleService {
 //
 //        LeStudentDto leStudentDto = leEduStudentSqlMapper.findStudentById(leMarketTradeArticleDto.getStudentId());
 //
-//        List<LeMarketTradeImageDto> leMarketTradeImageDtoList = leMarketTradeArticleSqlMapper.findAllTradeArticles(id);
+//        List<LeMarketTradeImageDto> leMarketTradeImageDtoList = leMarketTradeArticleSqlMapper.findAllTradeArticles();
 //
 //        map.put("leMarketTradeImageDtoList", leMarketTradeImageDtoList);
 //        map.put("leStudentDto", leStudentDto);
@@ -147,12 +147,11 @@ public class LeMarketTradeArticleService {
 //    public Map<String, Object> getCommentById(int id){
 //        Map<String, Object> map = new HashMap<>();
 //        LeMarketCommentDto leMarketCommentDto = leMarketTradeArticleSqlMapper.findCommentById(id);
-//        LeStudentDto leStudent = leEduStudentSqlMapper.findStudentById(leMarketCommentDto.getStudentId());
-////        LeMarketTradeArticleDto leMarketTradeArticleDto = leMarketTradeArticleSqlMapper(leMarketCommentDto.getArticleId());
+//        LeStudentDto leStudentDto = leEduStudentSqlMapper.findStudentById(leMarketCommentDto.getStudentId());
+//        LeMarketTradeArticleDto leMarketTradeArticleDto = leMarketTradeArticleSqlMapper.findLeMarketArticleById(leMarketCommentDto.getArticleId());
 //
 //        map.put("leMarketTradeArticleDto", leMarketTradeArticleDto);
 //        map.put("leStudentDto", leStudent);
-//        map.put("leMarketTradeArticleDto", leMarketTradeArticleDto);
 //
 //        return map;
 //

@@ -43,13 +43,13 @@ public class IspAdminController {
         AdministrationDto administrationDto = (AdministrationDto)session.getAttribute("adminLoginInfo");
 
         if (administrationDto == null) {
-            return "/portal/auth/login/adminLoginPage";  // 세션에 로그인 정보 없음
+            return "portal/auth/login/adminLoginPage";  // 세션에 로그인 정보 없음
         }
 
         List<InternshipExRelationDto> list = ispAdminService.getExRelationInfoList();
         model.addAttribute("exRelationInfoList", list);
 
-        return "/internship/isp/admin/exRelationManagement";
+        return "internship/isp/admin/exRelationManagement";
     }
 
     // 기관 활동 상세페이지
