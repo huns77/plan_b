@@ -11,6 +11,7 @@ import com.choongang.univ.job.idea.dto.IdeaCommentDto;
 import com.choongang.univ.job.idea.dto.IdeaDto;
 import com.choongang.univ.job.idea.dto.IdeaParticipationDto;
 import com.choongang.univ.job.idea.dto.LikeDto;
+import com.choongang.univ.job.idea.dto.MyIdeaDto;
 
 @Mapper
 public interface IdeaMapper {
@@ -46,6 +47,9 @@ public interface IdeaMapper {
     public List<IdeaDto> selectActiveIdeas();
 
     public List<AdminNoticeDto> selectRecentNoticeList();
+
+    // 마이페이지
+    public List<MyIdeaDto> selectMyIdeas(int stduentId);
 
 
 

@@ -108,6 +108,7 @@
 </style>
 
 <body>
+  <div th:replace="~{common/redirectingbar::redirectingbar}" ></div>
     <div class="container-fluid p-0" style="width: 1440px; margin: 0 auto;">
         <!-- Topbar -->
         <div th:replace="~{barrierfree/common/new_admin_top::topNavi}"></div>
@@ -184,13 +185,24 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
         integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
         crossorigin="anonymous"></script>
-        <script>
+
+<script>
   const blackPageSize = 10;
   let blackCurrentPage = 1;
 
   document.addEventListener("DOMContentLoaded", () => {
     loadBlackList(blackCurrentPage);
+
+     document.getElementById("black-tbody").addEventListener("click", function(event) {
+    const tr = event.target.closest("tr");
+    if (!tr) return;
+
+    const link = tr.querySelector("a.text-primary");
+    if (link) {
+      window.location.href = link.href;
+    }
   });
+});
 
   function loadBlackList(page) {
     fetch(`/api/barrierFree/register/pagedBlack?page=${page}&size=${blackPageSize}`)
@@ -222,7 +234,7 @@
         <td>${idx + 1 + (page - 1) * blackPageSize}</td>
         <td>
           <a href="/barrierFree/register/barrierFreeAdminHelperDetailPage?id=${bk.id}" 
-             class="text-decoration-none text-dark fw-semibold">${bk.std_name}</a>
+             class="text-decoration-none text-primary fw-semibold">${bk.std_name}</a>
         </td>
         <td>${bk.student_no}</td>
         <td>${bk.phone}</td>
