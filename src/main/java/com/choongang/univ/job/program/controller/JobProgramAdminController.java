@@ -60,6 +60,7 @@ public class JobProgramAdminController {
         
         // 2. html view에 전달
         model.addAttribute("departmentList", departmentList);
+        // model.addAttribute("currentMenu", "registerProgramPage");
 
         return "job/program/admin/registerProgramPage";
     }

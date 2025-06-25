@@ -24,17 +24,44 @@ public class consultStudentServiceImpl {
     @Autowired
     consultSqlMapper consultSqlMapper;
 
+    // public Map<String, Object> getCounselor(int id) {
+    // Map<String, Object> map = new HashMap<>();
+    // CounselorDto counselorDto = consultSqlMapper.choseCounselor(id);
+    // // ExperienceDto experienceDto =
+    // consultSqlMapper.findCounselorExperience(id);
+    // List<ExperienceDto> experienceList =
+    // consultSqlMapper.findCounselorExperience(id); // ✅
+    // EducationDto educationDto = consultSqlMapper.findCounselorEdu(id);
+    // CounselorTypeDto counselorTypeDto = consultSqlMapper.findTypeById(id);
+
+    // map.put("counselorDto", counselorDto);
+    // // map.put("experienceDto", experienceDto);
+    // map.put("experienceList", experienceList); // ✅
+    // map.put("educationDto", educationDto);
+    // map.put("counselorTypeDto", counselorTypeDto);
+
+    // return map;
+    // }
     public Map<String, Object> getCounselor(int id) {
         Map<String, Object> map = new HashMap<>();
         CounselorDto counselorDto = consultSqlMapper.choseCounselor(id);
-        // ExperienceDto experienceDto = consultSqlMapper.findCounselorExperience(id);
-        List<ExperienceDto> experienceList = consultSqlMapper.findCounselorExperience(id); // ✅
+        List<ExperienceDto> experienceList = consultSqlMapper.findCounselorExperience(id);
         EducationDto educationDto = consultSqlMapper.findCounselorEdu(id);
-        CounselorTypeDto counselorTypeDto = consultSqlMapper.findTypeById(id);
+
+        CounselorTypeDto counselorTypeDto = null;
+        // counselorTypeId가 0이 아닌 경우에만 조회
+        if (counselorDto != null) {
+            System.out.println("CounselorTypeId: " + counselorDto.getCounselorTypeId());
+            if (counselorDto.getCounselorTypeId() != 0) {
+                counselorTypeDto = consultSqlMapper.findTypeById(counselorDto.getCounselorTypeId());
+                System.out.println("Found counselorTypeDto: " + counselorTypeDto);
+            } else {
+                System.out.println("CounselorTypeId is 0, skipping counselorTypeDto fetch");
+            }
+        }
 
         map.put("counselorDto", counselorDto);
-        // map.put("experienceDto", experienceDto);
-        map.put("experienceList", experienceList); // ✅
+        map.put("experienceList", experienceList);
         map.put("educationDto", educationDto);
         map.put("counselorTypeDto", counselorTypeDto);
 

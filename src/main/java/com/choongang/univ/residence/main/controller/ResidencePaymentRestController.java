@@ -25,7 +25,7 @@ public class ResidencePaymentRestController {
 
         return Map.of("result", Map.of(
                 "items", payments,
-                "totalPages", Math.ceil(totalPages / 10.0)
+                "totalPages", (int) Math.ceil(totalPages / (double) ResidencePaymentServiceImpl.PAGE_COUNT)
         ));
     }
 

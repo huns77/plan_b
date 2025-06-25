@@ -158,4 +158,119 @@
     SELECT COUNT(*) FROM residence_convenience_review WHERE convenience_id = #{id}
     </select>
 
+    <insert id="insertArticle">
+        INSERT INTO residence_convenience_article (admin_id, title, content, read_count)
+        VALUES (#{adminId}, #{title}, #{content}, 0)
+    </insert>
+
+    <select id="selectAllArticles">
+    SELECT a.*, ad.name AS adminName
+    FROM residence_convenience_article a
+    JOIN administration ad ON a.admin_id = ad.id
+    ORDER BY a.id DESC
+    </select>
+
+    <select id="findById">
+        SELECT 
+            a.*, ad.name AS admin_name
+        FROM residence_convenience_article a
+        JOIN administration ad ON a.admin_id = ad.id
+        WHERE a.id = #{id}
+    </select>
+
+    <select id="findCommentsByArticleId">
+        SELECT 
+            c.*, s.name AS student_name
+        FROM residence_convenience_article_comment c
+        JOIN student s ON c.stu_id = s.id
+        WHERE c.arti_id = #{articleId}
+        ORDER BY c.created_at ASC
+    </select>
+
+    <insert id="insertComment" parameterType="com.choongang.univ.residence.convenience.dto.ResidenceConvenienceArticleCommentDto">
+        INSERT INTO residence_convenience_article_comment (arti_id, stu_id, content)
+        VALUES (#{artiId}, #{stuId}, #{content})
+    </insert>
+
+    <select id="getNameById">
+        select name from student where id=#{id}
+    </select>
+
+    <select id="findArticlesByAdminId">
+        SELECT *
+        FROM residence_convenience_article
+        WHERE admin_id = #{adminId}
+        ORDER BY id DESC
+    </select>
+
+    <select id="selectArticlesByPage">
+        SELECT *
+        FROM residence_convenience_article
+        ORDER BY created_at DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <select id="countArticles">
+        SELECT COUNT(*) FROM residence_convenience_article
+    </select>
+
+    <!-- 검색된 게시글 목록 페이징 -->
+    <select id="searchArticlesByPage">
+        SELECT * FROM residence_convenience_article
+        WHERE title LIKE CONCAT('%', #{keyword}, '%')
+        ORDER BY created_at DESC
+        LIMIT #{size} OFFSET #{offset}
+    </select>
+
+    <!-- 검색된 게시글 전체 개수 -->
+    <select id="getSearchedArticleCount">
+        SELECT COUNT(*) FROM residence_convenience_article
+        WHERE title LIKE CONCAT('%', #{keyword}, '%')
+    </select>
+
+    <select id="searchArticles">
+  SELECT a.*
+  FROM residence_convenience_article a
+  JOIN administration ad ON a.admin_id = ad.id
+  <where>
+    <choose>
+      <when test="type == 'title'">
+        a.title LIKE CONCAT('%', #{keyword}, '%')
+      </when>
+      <when test="type == 'content'">
+        a.content LIKE CONCAT('%', #{keyword}, '%')
+      </when>
+      <when test="type == 'writer'">
+        ad.name LIKE CONCAT('%', #{keyword}, '%')
+      </when>
+    </choose>
+  </where>
+  ORDER BY a.id DESC
+  LIMIT #{size} OFFSET #{offset}
+</select>
+
+
+    <select id="countSearchArticles" resultType="int">
+    SELECT COUNT(*)
+    FROM residence_convenience_article a
+    JOIN administration ad ON a.admin_id = ad.id
+    <where>
+        <choose>
+            <when test="type == 'title'">
+                a.title LIKE CONCAT('%', #{keyword}, '%')
+            </when>
+            <when test="type == 'adminName'">
+                ad.name LIKE CONCAT('%', #{keyword}, '%')
+            </when>
+            <otherwise>
+                1 = 0
+            </otherwise>
+        </choose>
+    </where>
+</select>
+
+   
+    <select id="getAdminNameById">
+        SELECT name FROM administration WHERE id = #{id}
+    </select>
 </mapper>
