@@ -11,6 +11,7 @@ import com.choongang.univ.internship.isp.dto.IspStudentApplicationDto;
 import com.choongang.univ.internship.isp.exrelation.mapper.InternshipSqlMapper;
 import com.choongang.univ.internship.isp.student.mapper.IspStudentSqlMapper;
 import com.choongang.univ.portal.dto.DepartmentDto;
+import com.choongang.univ.portal.dto.ProfessorDto;
 import com.choongang.univ.portal.dto.StudentDto;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -80,6 +81,25 @@ public class IspAdminServiceImpl {
     public void selectProfLeader(int professorId, int recruitId){
         ispAdminSqlMapper.selectProfLeader(professorId, recruitId);
     }
+
+
+
+    // 지도교수 전공값 가져오기
+    public List<DepartmentDto> getProfDepartmentDto(){
+        return ispAdminSqlMapper.getProfDepartmentDto();
+    }
+
+    // 전공별 지도교수 리스트
+    public List<ProfessorDto> getProfList(int departmentId){
+        return ispAdminSqlMapper.getProfListByDepartmentId(departmentId);
+    }
+
+
+
+
+
+
+
 
     // 한 실습글에서 신청한 학생정보 다담자
     public List<Map<String, Object>> applyStudentInfo(int recruitId){
