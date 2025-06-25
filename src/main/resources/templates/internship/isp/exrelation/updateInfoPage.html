@@ -115,27 +115,43 @@
 
         // phone 하이픈 붙이기
         function formatPhoneNumber(phoneNumber) {
-            // 숫자만 추출
             phoneNumber = phoneNumber.replace(/\D/g, "");
 
-            if (phoneNumber.length === 11) {
-                // 01012345678 → 010-1234-5678
+            // 010-1234-5678 (휴대폰)
+            if (phoneNumber.length === 11 && phoneNumber.startsWith("01")) {
                 return phoneNumber.replace(/(\d{3})(\d{4})(\d{4})/, "$1-$2-$3");
-            } else if (phoneNumber.length === 10) {
-                if (phoneNumber.startsWith("02")) {
-                    // 서울번호 0212345678 → 02-1234-5678
-                    return phoneNumber.replace(/(\d{2})(\d{4})(\d{4})/, "$1-$2-$3");
-                } else {
-                    // 0311234567, 0701234567 등 → 031-123-4567 또는 070-1234-5678
-                    return phoneNumber.replace(/(\d{3})(\d{3,4})(\d{4})/, "$1-$2-$3");
-                }
-            } else if (phoneNumber.length === 8) {
-                // 대표번호 15881111 → 1588-1111
-                return phoneNumber.replace(/(\d{4})(\d{4})/, "$1-$2");
-            } else {
-                return phoneNumber; // 그대로 반환
             }
+
+            // 02로 시작하는 서울번호
+            if (phoneNumber.startsWith("02")) {
+                if (phoneNumber.length === 9) {
+                    return phoneNumber.replace(/(\d{2})(\d{3})(\d{4})/, "$1-$2-$3");
+                }
+                if (phoneNumber.length === 10) {
+                    return phoneNumber.replace(/(\d{2})(\d{4})(\d{4})/, "$1-$2-$3");
+                }
+            }
+
+            // 1600, 1800, 1522 등의 대표번호: 총 8자리
+            if (/^1[5689]00/.test(phoneNumber) && phoneNumber.length === 8) {
+                return phoneNumber.replace(/(\d{4})(\d{4})/, "$1-$2");
+            }
+
+            // 1588, 1544, 1566 등 고객센터 대표번호: 4-4 형태
+            if (/^1\d{3}$/.test(phoneNumber.slice(0, 4)) && phoneNumber.length === 8) {
+                return phoneNumber.replace(/(\d{4})(\d{4})/, "$1-$2");
+            }
+
+            // 그 외 지역번호 (031, 061 등): 총 10자리
+            if (/^0\d{2}/.test(phoneNumber)) {
+                if (phoneNumber.length === 10) {
+                    return phoneNumber.replace(/(\d{3})(\d{3})(\d{4})/, "$1-$2-$3");
+                }
+            }
+
+            return phoneNumber; // fallback
         }
+
 
         // 주소입력
         function sample6_execDaumPostcode() {
@@ -204,12 +220,30 @@
                 });
             });
         });
+        
+        window.addEventListener("DOMContentLoaded", () => {
+
+            // 하이픈
+            const input = document.getElementById("phoneInput");
+
+            // 초기값 포맷 적용
+            if (input.value) {
+                input.value = formatPhoneNumber(input.value);
+            }
+
+            // 입력 시 하이픈 포맷 적용
+            input.addEventListener("input", function () {
+                input.value = formatPhoneNumber(input.value);
+            });
+        });
 
         window.addEventListener("pageshow", function (event) {
             // 페이지가 bfcache에서 복원될 경우에도 스피너 숨김
             const spinner = document.getElementById("page-loading-spinner");
             if (spinner) spinner.classList.add("d-none");
         });
+
+        
     </script>
 
 </head>
