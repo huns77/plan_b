@@ -56,19 +56,22 @@
     }
 
     .idea-card {
-        border-radius: 20px;
-        border: 1px solid #e0e0e0;
-        background: #ffffff;
-        overflow: hidden;
-        transition: all 0.3s ease;
-        height: 100%;
-        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
-    }
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100%;
+  border-radius: 20px;
+  border: 1px solid #e0e0e0;
+  background: #ffffff;
+  overflow: hidden;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+}
 
     .idea-card:hover {
-        transform: translateY(-4px);
-        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.08);
-    }
+  transform: translateY(-4px);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.08);
+}
 
     .idea-img {
         width: 100%;
@@ -77,9 +80,13 @@
     }
 
     .idea-info {
-        padding: 16px;
-    }
-
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 16px 20px; /* ✅ 양옆 padding 추가 */
+  box-sizing: border-box;          /* ✅ padding 포함 계산 */
+}
     .idea-info h6 {
         font-size: 1rem;
         font-weight: bold;
@@ -93,13 +100,14 @@
         margin-bottom: 0.3rem;
         display: block;
     }
-
     .idea-stats {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 0.85rem;
-    margin-top: 0.8rem; /* 간격 여유 있게 */
+  margin-top: auto; /* ✅ 하단 고정 핵심 */
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.85rem;
+  gap: 0.5rem;
+  flex-wrap: wrap;
 }
 
     .category-box, .notice-box {
@@ -129,6 +137,32 @@
         padding: 0.5rem 0 1rem 0.5rem;
         max-width: 100%;
     }
+    .idea-side-card small {
+  font-size: 0.85rem;
+  color: #555;
+  line-height: 1.5;
+  height: 2.8em;                     /* ✅ 두 줄 고정 높이 */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;            /* ✅ 2줄에서 말줄임 */
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 0.3rem;
+}
+.idea-side-card h6 {
+  font-size: 1rem;
+  font-weight: bold;
+  margin-bottom: 0.3rem;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.idea-side-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.08);
+  border-radius: 20px; /* ✅ 라운드 유지 */
+}
+
     
     </style>
 </head>
@@ -231,7 +265,8 @@
                           <small th:text="${idea.ideaPurpose}">간단 설명</small>
                           <div class="idea-stats">
                             <span><i class="bi bi-heart-fill text-danger"></i> <span th:text="${idea.likeCount}">27</span></span>
-                            <span th:if="${idea.dDay == 0}" class="text-danger">오늘 마감</span>
+                            <span class="text-muted">| 모집인원: <span th:text="${idea.recruitPeopleCount}">3</span>명</span>
+                            <span th:if="${idea.dDay == 0}" class="text-danger">오늘 마감</span>  
                             <span th:if="${idea.dDay < 0}" class="text-muted">D+<span th:text="${-idea.dDay}">2</span></span>
                             <span th:if="${idea.dDay > 0}" class="text-primary">D-<span th:text="${idea.dDay}">7</span></span>
                           </div>
@@ -249,7 +284,40 @@
               <div class="emoji-title mt-1">인기 아이디어</div>
               <div class="row row-cols-1 g-3 mt-1">
                 <div class="col" th:each="idea, stat : ${popularIdeaList}" th:if="${stat.index < 2}">
-                  <div class="d-flex border rounded shadow-sm p-1 align-items-center">
+                  <div class="d-flex idea-side-card p-2 align-items-center">
+                    <div style="flex: 0 0 40%;">
+                      <a th:href="@{|/job/idea/ideaDetailPage?ideaId=${idea.ideaId}|}">
+                        <img th:src="@{${idea.mainImageUrl}}" class="img-fluid rounded" style="max-height: 80px; object-fit: cover; width: 100%;">
+                      </a>
+                    </div>
+                    <div style="flex: 1; padding-left: 1rem;">
+                      <h6 class="mb-1">
+                        <a th:href="@{|/job/idea/ideaDetailPage?ideaId=${idea.ideaId}|}" class="text-dark text-decoration-none" th:text="${idea.title}">제목</a>
+                      </h6>
+                      <small th:text="${idea.ideaPurpose}">간단 설명</small>
+                      <div class="idea-stats d-flex justify-content-between align-items-center">
+                        <!-- 하트 + 숫자 묶기 -->
+                        <div class="d-flex align-items-center gap-1">
+                          <i class="bi bi-heart-fill text-danger"></i>
+                          <span th:text="${idea.likeCount}">1</span>
+                        </div>
+                        <!-- D-Day -->
+                        <div>
+                          <span th:if="${idea.dDay == 0}" class="text-danger">오늘 마감</span>
+                          <span th:if="${idea.dDay < 0}" class="text-muted">D+<span th:text="${-idea.dDay}">2</span></span>
+                          <span th:if="${idea.dDay > 0}" class="text-primary">D-<span th:text="${idea.dDay}">4</span></span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+  
+              <!-- 오픈 예정 아이디어 -->
+              <div class="emoji-title mt-4">오픈 예정 아이디어</div>
+              <div class="row row-cols-1 g-3 mt-2">
+                <div class="col" th:each="idea, stat : ${upcommingIdeas}" th:if="${stat.index < 2}">
+                  <div class="d-flex idea-side-card p-2 align-items-center">
                     <div style="flex: 0 0 40%;">
                       <a th:href="@{|/job/idea/ideaDetailPage?ideaId=${idea.ideaId}|}">
                         <img th:src="@{${idea.mainImageUrl}}" class="img-fluid rounded" style="max-height: 80px; object-fit: cover; width: 100%;">
@@ -261,29 +329,7 @@
                       </h6>
                       <small th:text="${idea.ideaPurpose}">간단 설명</small>
                       <div class="idea-stats">
-                        <i class="bi bi-heart-fill text-danger"></i> <span th:text="${idea.likeCount}">0</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-  
-              <!-- 오픈 예정 아이디어 -->
-              <div class="emoji-title mt-4">오픈 예정 아이디어</div>
-              <div class="row row-cols-1 g-3 mt-2">
-                <div class="col" th:each="idea, stat : ${upcommingIdeas}" th:if="${stat.index < 2}">
-                  <div class="d-flex border rounded shadow-sm p-2 align-items-center">
-                    <div style="flex: 0 0 40%;">
-                      <a th:href="@{|/job/idea/ideaDetailPage?ideaId=${idea.ideaId}|}">
-                        <img th:src="@{${idea.mainImageUrl}}" class="img-fluid rounded" style="max-height: 80px; object-fit: cover; width: 100%;">
-                      </a>
-                    </div>
-                    <div style="flex: 1; padding-left: 1rem;">
-                      <h6 class="mb-1">
-                        <a th:href="@{|/job/idea/ideaDetailPage?ideaId=${idea.ideaId}|}" class="text-dark text-decoration-none" th:text="${idea.title}">제목</a>
-                      </h6>
-                      <div class="idea-stats">
-                        <i class="bi bi-heart-fill text-danger"></i> <span th:text="${idea.likeCount}">0</span>
+                        <span><i class="bi bi-heart-fill text-danger"></i> <span th:text="${idea.likeCount}">27</span></span>
                         <span class="text-muted ms-2">시작일: <span th:text="${idea.startDate}">2025-07-01</span></span>
                       </div>
                     </div>

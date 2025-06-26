@@ -115,7 +115,7 @@ public class InternshipCounselStudentRestController {
         LocalDate now = LocalDate.now();
         
          for(InternshipCounselTimeDto e : internshipCounselTimeList){
-            if(now.isBefore(e.getCounselDate())){
+            if(now.isBefore(e.getCounselDate()) || now.equals(e.getCounselDate())){
                 
                 list.add(e);
                 // System.out.println("d" +list.get(0));

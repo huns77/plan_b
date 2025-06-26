@@ -117,12 +117,6 @@ public class BarrierfreeNoticeController {
         BarrierfreeNoticeDto prevNotice = noticeService.getPrevNotice(id);
         BarrierfreeNoticeDto nextNotice = noticeService.getNextNotice(id);
 
-        // ▶ HTML escape 및 줄바꿈 처리
-        String content = noticeData.getContent();
-        content = HtmlUtils.htmlEscape(content); // 특수문자 이스케이프 (XSS 방지)
-        content = content.replaceAll("\n", "<br>"); // 줄바꿈 처리
-        noticeData.setContent(content); // 다시 설정
-
         model.addAttribute("noticeData", noticeData);
         model.addAttribute("prevNotice", prevNotice);
         model.addAttribute("nextNotice", nextNotice);

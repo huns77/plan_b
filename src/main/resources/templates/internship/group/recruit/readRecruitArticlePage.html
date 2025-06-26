@@ -131,17 +131,31 @@
         });
 
         window.addEventListener("pageshow", function (event) {
-            // 페이지가 bfcache에서 복원될 경우에도 스피너 숨김
             const spinner = document.getElementById("page-loading-spinner");
             if (spinner) spinner.classList.add("d-none");
         });
     </script>
+
+    <script>
+    function handleJoinConfirm() {
+        const result = confirm("해당 그룹에 참여하시겠습니까? 상세내역을 잘 확인해 주시기 바랍니다.");
+        
+        if (!result) {
+            // 취소 눌렀으면 스피너 다시 숨기기
+            const spinner = document.getElementById("page-loading-spinner");
+            if (spinner) spinner.classList.add("d-none");
+        }
+        
+        return result;
+    }
+    </script>    
 
 </head>
 <body>
 
 
 <!-- Topbar -->
+<div th:replace="~{common/redirectingbar::redirectingbar}"></div>
 <div th:replace="~{common/studentTopbar::studentTopbar}" ></div>
 
 <!-- <div class="container-fluid d-flex flex-column min-vh-100" style="width: 1440px; margin: 0 auto;"> -->
@@ -167,7 +181,7 @@
                             <!--돌아가기-->
                             <div class="row mb-3">
                                 <div class="col">
-                                    <a href="/internship/group/recruit/recruitArticlePage" class="fw-bold" style="color:#3495ac">&lt; 게시글 목록으로 돌아가기</a>
+                                    <a href="/internship/group/recruit/recruitArticlePage" class="fw-bold" style="color:#002453">&lt; 게시글 목록으로 돌아가기</a>
                                 </div>                                
                             </div>
 
@@ -182,9 +196,13 @@
 
                             <!--기본 정보 -->
                             <div class="row align-items-center mb-3">
-                                <div class="col text-end fw-bold">정원<span th:text="${recruitArticleData.groupDto.maxMember}" class="ms-2">?/?</span></div>
-                            </div>                            
-
+                                <div class="col text-end fw-bold">
+                                    정원
+                                    <span th:text="${recruitArticleData.currentMemberCount}" class="ms-2">0</span>
+                                    /
+                                    <span th:text="${recruitArticleData.maxMember}">0</span>명
+                                </div>
+                            </div>                          
                             <div class="row">
                                 <div class="col">
                                     <div class="mb-1 text-end">활동일자: <span th:text="${recruitArticleData.groupDto.practiceStart}" class="text-secondary">2025-00-00</span></div>
@@ -236,7 +254,7 @@
                                     </form>
                                 </div>
                                 <div class="col-auto">
-                                    <form method="post" th:action="@{/internship/group/recruit/joinGroupMember}" onsubmit="return confirm('해당 그룹에 참여하시겠습니까? 상세내역을 잘 확인해 주시기 바랍니다.');">
+                                    <form method="post" th:action="@{/internship/group/recruit/joinGroupMember}" onsubmit="return handleJoinConfirm();">
                                             <input type="hidden" name="groupId" th:value="${recruitArticleData.groupDto.id}"/>                                    
                                         <button type="submit" class="btn px-4" style="background:#002453; color:white; border:none;"
                                         th:disabled="${recruitArticleData.isWriter 
