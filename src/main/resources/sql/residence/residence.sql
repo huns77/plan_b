@@ -150,7 +150,7 @@ CREATE TABLE residence_application_cancel
     UNIQUE (application_id)
 );
 
-DROP TABLE IF EXISTS residence_payment_history;
+DROP TABLE IF EXISTS residence_room_assignment;
 
 # 생활관 방 배정
 CREATE TABLE residence_room_assignment
@@ -165,7 +165,7 @@ CREATE TABLE residence_room_assignment
     UNIQUE (application_id) # 하나의 신청에 대해 한 번만 배정
 );
 
-DROP TABLE IF EXISTS residence_student;
+DROP TABLE IF EXISTS residence_payment_history;
 
 # 생활관비 납부 내역
 CREATE TABLE residence_payment_history
@@ -180,10 +180,8 @@ CREATE TABLE residence_payment_history
     UNIQUE (application_id)
 );
 
-DROP TABLE IF EXISTS residence_room_assignment;
-
-# 기숙사생
-# 최신 방 배정정보를 담는 테이블
+DROP TABLE IF EXISTS residence_student;
+# 기숙사생 - 최신 방 배정정보를 담는 테이블
 CREATE TABLE residence_student
 (
     id                 INT PRIMARY KEY AUTO_INCREMENT,
