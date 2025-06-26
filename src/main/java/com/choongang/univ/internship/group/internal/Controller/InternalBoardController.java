@@ -54,7 +54,7 @@ public class InternalBoardController {
         model.addAttribute("postList", postList);
         
         return "internship/group/internal/groupMainPage";
-}
+}          
         
     // 그룹 게시글 쓰기
     @RequestMapping("writeGroupArticlePage")
@@ -105,7 +105,7 @@ public class InternalBoardController {
     @RequestMapping("deleteGroupArticlePage")
     public String deleteGroupArticlePage(@RequestParam("id") int id, @RequestParam("groupId") int groupId) {
         internalBoardServiceImpl.deleteBoardArticle(id);
-        return "redirect:/internship/group/internal/groupArticlePage?groupId=" + groupId;
+        return "redirect:/internship/group/internal/groupMainPage?groupId=" + groupId;
     }
 
     @RequestMapping("updateGroupArticlePage")
