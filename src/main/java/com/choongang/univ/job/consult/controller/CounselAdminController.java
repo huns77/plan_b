@@ -1,27 +1,36 @@
 package com.choongang.univ.job.consult.controller;
 
+import java.io.File;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.choongang.univ.job.consult.dto.AdminConsultListDto;
 import com.choongang.univ.job.consult.dto.CounselJournalDto;
 import com.choongang.univ.job.consult.dto.CounselJournalListDto;
 import com.choongang.univ.job.consult.dto.CounselRequestSaveDto;
+import com.choongang.univ.job.consult.dto.JobCounselorDto;
 import com.choongang.univ.job.consult.dto.recommendLinkCategoryDto;
 import com.choongang.univ.job.consult.servcie.AdminConsultService;
+
+import jakarta.servlet.http.HttpServletRequest;
 @Controller
 @RequestMapping("job/consult/admin")
 public class CounselAdminController {
@@ -192,6 +201,27 @@ public class CounselAdminController {
     @RequestMapping("counselorList")
     public String counselorList(){
         return "job/consult/admin/counselorList";
+    }
+
+    @PostMapping("/admin/addCounselor")
+    public String saveCounselor(@ModelAttribute JobCounselorDto dto, 
+                                @RequestParam("image") MultipartFile image,
+                                HttpServletRequest request) throws IOException {
+        // 1. 이미지 저장
+        String uploadDir = request.getServletContext().getRealPath("/upload/counselor/");
+        String fileName = UUID.randomUUID() + "_" + image.getOriginalFilename();
+        File saveFile = new File(uploadDir, fileName);
+        image.transferTo(saveFile);
+        dto.setProfileImage("/upload/counselor/" + fileName);
+
+        // 2. DB에 저장하는 로직 필요 (예: adminService.saveCounselor(dto);)
+
+        return "redirect:/job/consult/admin/counselorList";
+    }
+
+    @GetMapping("/job/consult/admin/addCounselor")
+    public String showAddForm() {
+        return "job/consult/admin/addCounselor";
     }
 
     @RequestMapping("consultListAjax")
