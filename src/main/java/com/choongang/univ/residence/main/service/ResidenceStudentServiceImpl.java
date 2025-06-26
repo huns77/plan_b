@@ -36,11 +36,11 @@ public class ResidenceStudentServiceImpl {
     }
 
     public void createApplication(ResidenceApplicationDto residenceApplicationDto) {
-        double gpa = studentSqlMapper.findLatestGpaByStudentId(residenceApplicationDto.getStudentId());
+        Double gpa = studentSqlMapper.findLatestGpaByStudentId(residenceApplicationDto.getStudentId());
 
         residenceApplicationDto.setGpa(gpa);
         residenceApplicationDto.setGpaScore(convertGpaToScore(gpa));
-        
+
         studentSqlMapper.createApplication(residenceApplicationDto);
     }
 
