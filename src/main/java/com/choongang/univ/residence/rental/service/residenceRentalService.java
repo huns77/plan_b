@@ -94,7 +94,7 @@ public class residenceRentalService {
     }
 
     //분실물 dto itemId로 최근꺼 하나 가져오기
-    public int getRecentApplyIdByItemId(int id){
+    public Integer getRecentApplyIdByItemId(int id){
         return residenceRentalMapper.findRecentApplyIdByItemId(id);
     }
     public residenceDamagedItemDTO getDamagedItemDtoByApplyId(int applyId){
@@ -255,6 +255,9 @@ public class residenceRentalService {
                 // 2. 마감 시간 = 신청 시간 + 제한 시간
                 LocalDateTime deadline = appliedAt.plusHours(itemLimitHours);
 
+                System.out.println("appliedAt"+appliedAt);
+                System.out.println("deadline"+deadline);
+
                 // 3. 현재 시간
                 LocalDateTime now = LocalDateTime.now();
 
@@ -271,12 +274,13 @@ public class residenceRentalService {
                 if (diffMinutes > 0) {
                     // 남은 시간
                     if (days > 0) {
-                        remainingTimeStr = String.format("%d일 %02d:%02d", days, hours, minutes);
+                        remainingTimeStr = String.format("%d일 %02d:%02d 남음", days, hours, minutes);
                     } else {
-                        remainingTimeStr = String.format("%02d:%02d", hours, minutes);
+                        remainingTimeStr = String.format("%02d:%02d 남음", hours, minutes);
                     }
                     map.put("remainingTime", "ok");
                     map.put("appliedAt", remainingTimeStr);
+
                 } else if (diffMinutes < 0) {
                     // 초과 시간
                     if (days > 0) {
