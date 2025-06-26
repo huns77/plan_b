@@ -70,6 +70,13 @@ public interface SeminarAdminSqlMapper {
     public void updateSeminarStatusToDelete(int seminarId);
 
     public void updateSeminarStatusCancel(@Param("seminarId")int seminarId, @Param("rejectReason")String rejectReason);
+
+    List<InternshipSeminarDto> selectSeminarsByStatusPaged(@Param("status") String status, @Param("offset") int offset, @Param("size") int size);
+    int countSeminarsByStatus(@Param("status") String status);
+
+    List<InternshipSeminarDto> selectSeminarsByStatusListPaged(@Param("statusList") List<String> statusList, @Param("field") String field, @Param("keyword")String keyword, @Param("offset") int offset, @Param("size") int size);
+    int countSeminarsByStatusList(@Param("statusList") List<String> statusList, @Param("field")String field, @Param("keyword")String keyword);
+
 }
 
 
