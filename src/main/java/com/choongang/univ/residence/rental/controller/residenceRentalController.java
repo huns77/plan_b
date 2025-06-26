@@ -1,8 +1,11 @@
 package com.choongang.univ.residence.rental.controller;
 import java.util.ArrayList;
 import java.util.List;
+
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
@@ -20,11 +23,13 @@ public class residenceRentalController {
     private RentalFileService fileService;
 
     @RequestMapping("adminAllItemPage")  // 전체 물품 목록 나오는 페이지
-    public String adminRentalMainPage(){
+    public String adminRentalMainPage(Model model, HttpServletRequest request) {
+        model.addAttribute("currentUri", request.getRequestURI());
         return "residence/rental/adminAllItemPage";
     }
     @RequestMapping("adminCategoryItemPage")
-    public String categoryItemListPage(){
+    public String categoryItemListPage(Model model, HttpServletRequest request) {
+        model.addAttribute("currentUri", request.getRequestURI());
         return "residence/rental/adminCategoryItemPage";
     }
     @RequestMapping("studentRentalMainPage")
@@ -32,7 +37,8 @@ public class residenceRentalController {
         return "residence/rental/studentRentalMainPage";
     }
     @RequestMapping("adminRegisterItemPage")
-    public String residenceRegisterRentalItemPage(){
+    public String residenceRegisterRentalItemPage(Model model, HttpServletRequest request) {
+        model.addAttribute("currentUri", request.getRequestURI());
         return "residence/rental/adminRegisterItemPage";
     }
 
@@ -102,15 +108,18 @@ public class residenceRentalController {
     }
 
     @RequestMapping("adminApproveRequestPage")
-    public String adminApproveRequestPage(){
+    public String adminApproveRequestPage(Model model, HttpServletRequest request){
+        model.addAttribute("currentUri", request.getRequestURI());
         return "residence/rental/adminApproveRequestPage";
     }
     @RequestMapping("adminRentalStatus")
-    public String adminRentalStatus(){
+    public String adminRentalStatus(Model model, HttpServletRequest request){
+        model.addAttribute("currentUri", request.getRequestURI());
         return "residence/rental/adminRentalStatus";
     }
     @RequestMapping("adminItemIssuesPage")
-    public String adminItemIssuesPage(){
+    public String adminItemIssuesPage(Model model, HttpServletRequest request){
+        model.addAttribute("currentUri", request.getRequestURI());
         return "residence/rental/adminItemIssuesPage";
     }
 }

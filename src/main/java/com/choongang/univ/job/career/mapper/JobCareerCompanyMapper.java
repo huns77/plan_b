@@ -79,6 +79,8 @@ public interface JobCareerCompanyMapper {
     public String findCompanyAddressByRelationId(int companyId);
     // 기업 정보 페이지 데이터 가져오기
     public Map<String,Object> findCompanyInfoById(int companyId);
+    // 기업 정보 페이지 데이터 가져오기
+    public Map<String,Object> findCompanyDataById(int companyId);
 
 
 }

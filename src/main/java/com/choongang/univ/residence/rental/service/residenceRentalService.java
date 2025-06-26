@@ -101,6 +101,14 @@ public class residenceRentalService {
         return residenceRentalMapper.findDamagedItemDtoByApplyId(applyId);
     }
 
+    public int getApplyIdByDamagedItemId(int itemId){
+        return residenceRentalMapper.findApplyIdByDamagedItemId(itemId);
+    }
+
+    public void updateStatusToAvailableByItemId(int id){
+        residenceRentalMapper.updateStatusToAvailableByItemId(id);
+    }
+
     // 요청 리스트
     public List<Map<String, Object>> getRequestRentalItemList(){
         List<Map<String, Object>> result = residenceRentalMapper.findRequestRentalItemList();
@@ -213,6 +221,79 @@ public class residenceRentalService {
             map.put("roomNumber", roomNumber);
             map.put("phone", phone);
             map.put("applyId", applyId);
+
+            newResult.add(map);
+        }}
+        return newResult;
+    }
+
+    // 반납 임박 목록
+    public List<Map<String, Object>> getHaveToQuickReturnItemByResiStuId(int studentId){
+        List<Map<String, Object>> mapList = residenceRentalMapper.findHaveToQuickReturnItemByResiStuId(studentId);
+        List<Map<String, Object>> newResult = new ArrayList<>();
+        for (Map<String, Object> row : mapList) {
+
+            // LocalDateTime 문자열로 변환해서 넘기기 
+            // LocalDateTime appliedAt = (LocalDateTime)row.get("applied_at");
+            // DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+            // String appliedAtStr = appliedAt != null ? appliedAt.format(formatter) : "날짜 없음";
+            Timestamp appliedAtTs = (Timestamp) row.get("applied_at");
+
+            int itemId = (int)row.get("item_id");
+            String itemName = (String)row.get("item_name");
+            int itemLimitHours = (int)row.get("item_limit_hours");
+            String remainingTimeStr;
+
+            Map<String, Object> map = new HashMap<>();
+
+            if (appliedAtTs == null) {
+                remainingTimeStr = "날짜 없음";
+            } else {
+                // 1. 신청 시간
+                LocalDateTime appliedAt = appliedAtTs.toLocalDateTime();
+
+                // 2. 마감 시간 = 신청 시간 + 제한 시간
+                LocalDateTime deadline = appliedAt.plusHours(itemLimitHours);
+
+                System.out.println("appliedAt"+appliedAt);
+                System.out.println("deadline"+deadline);
+
+                // 3. 현재 시간
+                LocalDateTime now = LocalDateTime.now();
+
+                // 4. 시간 차이 계산
+                Duration duration = Duration.between(now, deadline);
+                long diffMinutes = duration.toMinutes();
+                long absMinutes = Math.abs(diffMinutes);
+
+                // 5. 출력 문자열 결정
+                long days = absMinutes / (60 * 24);
+                long hours = (absMinutes % (60 * 24)) / 60;
+                long minutes = absMinutes % 60;
+
+                if (diffMinutes > 0) {
+                    // 남은 시간
+                    if (days > 0) {
+                        remainingTimeStr = String.format("%d일 %02d:%02d 남음", days, hours, minutes);
+                    } else {
+                        remainingTimeStr = String.format("%02d:%02d 남음", hours, minutes);
+                    }
+                    map.put("remainingTime", "ok");
+                    map.put("appliedAt", remainingTimeStr);
+
+                } else if (diffMinutes < 0) {
+                    // 초과 시간
+                    if (days > 0) {
+                        remainingTimeStr = String.format("%d일 %02d:%02d 초과", days, hours, minutes);
+                    } else {
+                        remainingTimeStr = String.format("%02d:%02d 초과", hours, minutes);
+                    }
+                    map.put("remainingTime", "over");
+                    map.put("appliedAt", remainingTimeStr);
+                }
+
+            map.put("itemId", itemId);
+            map.put("itemName", itemName);
 
             newResult.add(map);
         }}

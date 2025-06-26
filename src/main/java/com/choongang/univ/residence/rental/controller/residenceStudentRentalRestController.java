@@ -268,6 +268,35 @@ public class residenceStudentRentalRestController {
         }
     }
 
+    // 반납 임박 항목
+    @RequestMapping("quickReturnItem")
+    public List<Map<String, Object>> quickReturnItem(HttpSession session){
+        List<Map<String, Object>> data = new ArrayList<>();
+
+        if(session!=null){
+            StudentDto studentDto = (StudentDto)session.getAttribute("studentLoginInfo");
+            if(studentDto != null){
+                int studentId = studentDto.getId();
+                List<Map<String, Object>> resultList = residenceRentalService.getHaveToQuickReturnItemByResiStuId(studentId);
+                Map<String, Object> s = new HashMap<>();
+                s.put("studentId", studentId);
+                resultList.add(s);
+                return resultList;
+            } else {
+            // 로그인 실패 메시지를 담은 Map 생성
+            Map<String, Object> failMap = new HashMap<>();
+            failMap.put("login", "fail");
+            data.add(failMap); // 리스트에 추가
+            }
+        } else {
+            // 세션 자체가 null인 경우도 처리
+            Map<String, Object> failMap = new HashMap<>();
+            failMap.put("login", "fail");
+            data.add(failMap);
+        }
+        return data;
+    }
+
     // 반납 신청
     @RequestMapping("returnRentalItem")
     public Map<String, Object> returnRentalItem(@RequestParam("applyId")int applyId){

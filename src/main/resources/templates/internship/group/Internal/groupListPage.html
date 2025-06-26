@@ -67,6 +67,104 @@
         }
 
     </style>
+
+        <style>
+        body {
+            background: #f6f8fa;
+        }
+
+        .board-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 2px 16px rgba(30, 48, 120, 0.09);
+            padding: 40px 36px;
+        }
+
+        .table thead th {
+            border-top: 2px solid #002060 !important;
+        }
+
+        .custom-primary {
+            color: #002060 !important;
+        }
+
+        .custom-primary-blue {
+        color: #002060 !important;
+        }
+
+        .btn-custom {
+            background-color: #3495ac !important;
+            border-color: #3495ac !important;
+            color: #fff !important;
+        }
+
+        .btn-custom:hover,
+        .btn-custom:focus {
+            background-color: #4bc8e7 !important;
+            border-color: #4bc8e7 !important;
+            color: #fff !important;
+        }
+        
+        .image-overlay-container {
+            position: relative;
+            width: 100%;
+            max-height: 320px;
+            overflow: hidden;
+            border-radius: 0px;
+        }
+
+        .image-overlay-container img {
+            width: 100%;
+            height: 320px;
+            object-fit: cover;
+            filter: brightness(0.82);
+        }
+
+        .overlay-text {
+            position: absolute;
+            top: 10%;  
+            left: 7%;  
+            color: #ffffff;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.45);
+            z-index: 2;
+        }
+
+        .overlay-text p {
+        font-size: 1rem;    /* 원하는 크기로 조정 (예시: 1rem = 16px) */
+        font-weight: 400;
+        margin-bottom: 0;
+    }
+
+    .pagination .page-link {
+        color: #3495ac;              
+        background-color: #f0f4ff;     
+        border: 1px solid #dde1ea;
+        border-radius: 0 !important;  
+        transition: none;              
+    }
+
+    .pagination .page-item.active .page-link {
+        background-color: #4cd9fc;
+        color: #fff;
+        border-color: #4cd9fc;
+        font-weight: bold;
+    }
+
+    .pagination .page-item.disabled .page-link {
+        background-color: #eee;
+        color: #bbb;
+        border-color: #dee2e6;
+        font-weight: normal;
+    }
+
+    .pagination .page-link {
+        margin-left: 2px;
+        margin-right: 2px;
+    }    
+        
+    </style>    
+
+    
     
     <script>
         // 스피너
@@ -130,34 +228,40 @@
             </div>
         </div>
         <div class="col">
-                        <!-- 여기부터 -->
                         <div class="board-container mt-5">
-                            <div class="row mb-4 pb-5">
+                            <div class="row mb-3">
                                 <div class="col text-start">
-                                    <h3 class="fw-bold mb-0" style="letter-spacing:2px; color:#002060;">나의 그룹</h3>
-                                </div>                       
+                                    <h3 class="fw-bold mb-0" style="letter-spacing:3px; color:#002060;">나의 그룹</h3>
+                                </div>         
+                                    <div class="row mt-5">
+                                        <div class="col">
+                                            <table class="table mb-0">
+                                                <thead>
+                                                    <tr style="color:#002060;">
+                                                        <th style="width:10%;">#</th>
+                                                        <th style="width:40%;">그룹 이름</th>                                                        
+                                                        <th style="width:30%;">모집 게시글 제목</th>
+                                                        <th style="width:20%;">생성일</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr th:each="group, stat : ${groupList}">
+                                                        <td th:text="${stat.count}"></td>
+                                                        <td>
+                                                            <a th:href="@{'/internship/group/internal/groupMainPage'(groupId=${group.id})}" th:text="${group.groupName}"></a>
+                                                        </td>
+                                                        <td>
+                                                            <a th:href="@{'/internship/group/internal/groupMainPage'(groupId=${group.id})}"style="text-decoration: underline; color: #002060;"th:text="${group.title}"></a>
+                                                        </td>
+                                                        <td th:text="${group.groupName}"></td>                                                
+                                                        <td th:text="${group.createdAt != null ? #temporals.format(group.createdAt, 'yyyy-MM-dd HH:mm') : '날짜 없음'}"></td>
+                                                    </tr>
+                                                    <!-- 더 많은 행 추가 -->
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>                               
                             </div>
-                            <div class="row mb-2" style="border-top: 2px solid #002060;"></div>
-                            <div class="col"></div>
-                            <!-- 헤더 -->
-                            <div class="row border-2 pb-2 mb-2 border-bottom">
-                                <div class="col-1 fw-bold">#</div>
-                                <div class="col-5 fw-bold">그룹 이름</div>
-                                <div class="col-4 fw-bold">모집 게시글 제목</div>
-                                <div class="col-2 fw-bold text-center">생성일</div>
-                            </div>
-                            <!-- 그룹 리스트 반복 -->
-                            <div th:each="group, stat : ${groupList}" class="row align-items-center py-1 border-bottom" style="font-size: 1.05em;">
-                                <div class="col-1" th:text="${stat.count}">1</div>
-                                <a th:href="@{'/internship/group/internal/groupMainPage'(groupId=${group.id})}" style="text-decoration: underline; color: #002060;" class="col-5" th:text="${group.groupName}">그룹 이름</a>
-                                <div class="col-4">
-                                    <a th:href="@{'/internship/group/internal/groupMainPage'(groupId=${group.id})}" style="text-decoration: underline; color: #002060;"
-                                    th:text="${group.title}">모집 게시글 제목</a>
-                                </div>
-                                <div class="col-2 text-center" th:text="${#temporals.format(group.createdAt, 'yyyy-MM-dd')}"></div>
-                            </div>
-                        </div>
-                         <!-- 여기까지 -->
         </div>
 
     </div>

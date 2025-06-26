@@ -6,12 +6,26 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="/residence/manage/css/common.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
     <script src="/residence/manage/js/common.js"></script>
     <title>residenceRegisterRentalItemPage</title>
     <!--이미지 드랙앤드랍-->
     <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
     <style>
+    .custom-confirm-btn {
+    background-color: #244568 !important; /* 원하는 색상 (부트스트랩 기본 파랑) */
+    color: white !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    padding: 6px 20px;
+    }
+    .btn-navy {
+        background-color: #244568;
+        color: white;
+        border: none;
+        border-radius: 0%;
+    }
     .custom-select {
         font-size: 1rem;
         color: #212529; /* 선택된 텍스트 색 */
@@ -97,7 +111,14 @@
         async function validateForm() {
             const bigCategory = document.getElementById("bigCategory").value;
             if (!bigCategory) {
-                alert("대분류를 선택해주세요.");
+                Swal.fire({
+                    text: '대분류를 선택해주세요.',
+                    icon: 'warning', // 'success', 'error', 'info', 'question'도 가능
+                    confirmButtonText: '확인',
+                    customClass: {
+                        confirmButton: 'custom-confirm-btn'
+                    }
+                });
                 return false;
             }
             const middleCategorySelect = document.getElementById("middleCategorySelect");
@@ -109,7 +130,14 @@
 
             // 대분류
             if (!bigCategory || bigCategory === "default") {
-                alert("대분류를 선택해주세요.");
+                Swal.fire({
+                    text: '대분류를 선택해주세요.',
+                    icon: 'warning', // 'success', 'error', 'info', 'question'도 가능
+                    confirmButtonText: '확인',
+                    customClass: {
+                        confirmButton: 'custom-confirm-btn'
+                    }
+                });
                 return false;
             }
 
@@ -118,7 +146,14 @@
             if (isCustomMiddle) {
                 const value = middleCategoryInput.value.trim();
                 if (value === "") {
-                    alert("새로운 중분류명을 입력해주세요.");
+                    Swal.fire({
+                        text: '새로운 중분류를 입력해주세요.',
+                        icon: 'warning', // 'success', 'error', 'info', 'question'도 가능
+                        confirmButtonText: '확인',
+                        customClass: {
+                            confirmButton: 'custom-confirm-btn'
+                        }
+                    });
                     return false;
                 }
 
@@ -126,38 +161,87 @@
                     const response = await fetch(`/api/residence/rental/existSameCategory?middleCategoryInput=${encodeURIComponent(value)}`);
                     const json = await response.json();
                     if (json.result === "exist") {
-                        alert("동일한 카테고리가 있습니다. 기존 카테고리를 선택하거나 다른 이름을 입력해주세요.");
+                        Swal.fire({
+                            text: '동일한 카테고리가 있습니다. 기존 카테고리를 선택하거나 다른 이름을 입력해주세요.',
+                            icon: 'warning', // 'success', 'error', 'info', 'question'도 가능
+                            confirmButtonText: '확인',
+                            customClass: {
+                                confirmButton: 'custom-confirm-btn'
+                            }
+                        });
                         return false;
                     }
                 } catch (err) {
-                    alert("중분류 중복 확인 중 오류가 발생했습니다.");
+                    Swal.fire({
+                        text: '중분류 중복 확인 중 오류가 발생했습니다.',
+                        icon: 'warning', // 'success', 'error', 'info', 'question'도 가능
+                        confirmButtonText: '확인',
+                        customClass: {
+                            confirmButton: 'custom-confirm-btn'
+                        }
+                    });
                     return false;
                 }
             } else {
                 if (!middleCategorySelect.value || middleCategorySelect.value === "default") {
-                    alert("중분류를 선택해주세요.");
+                    Swal.fire({
+                        text: '중분류를 선택해주세요.',
+                        icon: 'warning', // 'success', 'error', 'info', 'question'도 가능
+                        confirmButtonText: '확인',
+                        customClass: {
+                            confirmButton: 'custom-confirm-btn'
+                        }
+                    });
                     return false;
                 }
             }
 
             // 나머지 검증
             if (!itemName) {
-                alert("물품명을 입력해주세요.");
+                Swal.fire({
+                    text: '물품명을 입력해주세요.',
+                    icon: 'warning', // 'success', 'error', 'info', 'question'도 가능
+                    confirmButtonText: '확인',
+                    customClass: {
+                        confirmButton: 'custom-confirm-btn'
+                    }
+                });
                 return false;
             }
 
             if (!quantity || isNaN(quantity) || parseInt(quantity) < 1) {
-                alert("수량을 1 이상 숫자로 입력해주세요.");
+                Swal.fire({
+                    text: '수량을 1 이상 숫자로 입력해주세요.',
+                    icon: 'warning', // 'success', 'error', 'info', 'question'도 가능
+                    confirmButtonText: '확인',
+                    customClass: {
+                        confirmButton: 'custom-confirm-btn'
+                    }
+                });
                 return false;
             }
 
             if (!timeLimit || isNaN(timeLimit)) {
-                alert("이용 제한 시간을 숫자로 입력해주세요.");
+                Swal.fire({
+                    text: '이용 제한 시간을 숫자로 입력해주세요.',
+                    icon: 'warning', // 'success', 'error', 'info', 'question'도 가능
+                    confirmButtonText: '확인',
+                    customClass: {
+                        confirmButton: 'custom-confirm-btn'
+                    }
+                });
                 return false;
             }
 
             if (!point || isNaN(point)) {
-                alert("대여 포인트를 숫자로 입력해주세요.");
+                Swal.fire({
+                    text: '대여 포인트를 숫자로 입력해주세요.',
+                    icon: 'warning', // 'success', 'error', 'info', 'question'도 가능
+                    confirmButtonText: '확인',
+                    customClass: {
+                        confirmButton: 'custom-confirm-btn'
+                    }
+                });
                 return false;
             }
 
@@ -229,7 +313,8 @@
 </head>
 <body>
 <!-- 전체 레이아웃 -->
-<div class="container-fluid d-flex flex-column min-vh-100 p-0" style="width: 1440px;">
+<div th:replace="~{common/redirectingbar::redirectingbar}"></div>
+<div class="container-fluid d-flex flex-column min-vh-100" style="width: 1440px;">
     <!-- 헤더 -->
     <div th:replace="~{residence/manage/common/header::residenceAdminHeader}"></div>
 
@@ -237,31 +322,8 @@
     <!-- 사이드바 + 본문 레이아웃을 row로 묶기 -->
     <div class="row">
         <!-- 사이드바 -->
-        <div class="col-auto p-0 bg-light border-end" id="sidebarMenu" style="width: 250px;">
-            <div class="d-flex flex-column p-3 h-100">
-                <div class="mb-4">
-                    <ul class="nav flex-column">
-                        <li class="nav-item">
-                            <a href="/residence/rental/adminRegisterItemPage" style="color: black;" class="nav-link ps-3">물품 등록</a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="/residence/rental/adminAllItemPage" style="color: black;" class="nav-link ps-3">물품 목록</a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="/residence/rental/adminApproveRequestPage" style="color: black;" class="nav-link ps-3">승인 요청 관리</a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="/residence/rental/adminRentalStatus" style="color: black;" class="nav-link ps-3">대여 현황</a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="/residence/rental/adminItemIssuesPage" style="color: black;" class="nav-link ps-3">수리·분실 물품</a>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-        </div>
+        <div th:replace="~{residence/manage/common/sidebar::residenceAdminSidebar}"></div>
 
-                            
         <div class="col custom-container">
 
             <div class="row mt-3">
@@ -387,7 +449,7 @@
                         <button type="button" class="btn btn-light btn-lg" onclick="history.back()" style="border-radius: 0; border: 1.5px solid #6c757d; border: none;">취소</button>
                     </div>
                     <div class="col-6 d-grid px-0 gap-3">
-                        <button type="submit" class="btn btn-dark btn-lg" style="border-radius: 0;">등록</button>
+                        <button type="submit" class="btn btn-navy btn-lg" style="border-radius: 0;">등록</button>
                     </div>
                 </div>
             </form>

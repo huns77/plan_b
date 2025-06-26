@@ -6,19 +6,25 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="/residence/manage/css/common.css">
+    <!--달력-->
+    <!-- Flatpickr CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+
+    <!-- Flatpickr JS -->
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 
     <script src="/residence/manage/js/common.js"></script>
     <title>adminRentalMainPage</title>
     <style>
-        .btb {
+        .btb-navy {
             border-radius: 0;
             background-color: white;
-            color: #000 !important; /* 검정 텍스트 */
+            color: #244568 !important; /* 검정 텍스트 */
             border: none;
         }
 
-        .btb.active {
-            background-color: #000 !important; /* 선택된 버튼 배경: 검정 */
+        .btb-navy.active {
+            background-color: #244568 !important; /* 선택된 버튼 배경: 검정 */
             color: #fff !important;            /* 글자: 흰색 */
         }
     </style>
@@ -26,36 +32,15 @@
 
 <body>
 <!-- 전체 레이아웃 -->
-<div class="container-fluid d-flex flex-column min-vh-100 p-0" style="width: 1440px;">
+<div th:replace="~{common/redirectingbar::redirectingbar}"></div>
+<div class="container-fluid d-flex flex-column min-vh-100" style="width: 1440px;">
     <!-- 헤더 -->
     <div th:replace="~{residence/manage/common/header::residenceAdminHeader}"></div>
 
     <!-- 사이드바 + 본문 레이아웃을 row로 묶기 -->
     <div class="row">
         <!-- 사이드바 -->
-        <div class="col-auto p-0 bg-light border-end" id="sidebarMenu" style="width: 250px;">
-            <div class="d-flex flex-column p-3 h-100">
-                <div class="mb-4">
-                    <ul class="nav flex-column">
-                        <li class="nav-item">
-                            <a href="/residence/rental/adminRegisterItemPage" style="color: black;" class="nav-link ps-3">물품 등록</a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="/residence/rental/adminAllItemPage" style="color: black;" class="nav-link ps-3">물품 목록</a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="/residence/rental/adminApproveRequestPage" style="color: black;" class="nav-link ps-3">승인 요청 관리</a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="/residence/rental/adminRentalStatus" style="color: black;" class="nav-link ps-3">대여 현황</a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="/residence/rental/adminItemIssuesPage" style="color: black;" class="nav-link ps-3">수리·분실 물품</a>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-        </div>
+        <div th:replace="~{residence/manage/common/sidebar::residenceAdminSidebar}"></div>
         
         <div class="col custom-container">
             <div class="row mt-3">
@@ -63,7 +48,7 @@
 
                     <div class="row">
                         <div class="col">
-                            <span class="fs-5 fw-bold border-start border-2 ps-2">물품 대여 현황 및 내역</span>
+                            <span class="fs-5 fw-bold border-start border-2 ps-2">물품 대여 내역</span>
                         </div>
                     </div>
 
@@ -89,10 +74,8 @@
                                         </select>
                                     </div>
                                     <div class="col">
-                                        <label class="form-label fw-bold" for="selectDay">일</label>
-                                        <select class="form-select" id="selectDay">
-                                            <option value="">전체</option>
-                                        </select>
+                                        <label class="form-label fw-bold" for="inputDate">날짜</label>
+                                        <input type="date" class="form-control" id="inputDate">
                                     </div>
                                 </div>
                                 <!-- 3행: 이름, 전화번호, 학번 -->
@@ -189,10 +172,10 @@
                         </tbody>
                         <template id="rentalItemTemplete">
                             <tr class="rentalItemListWrapper bg-light">
-                                <td class="number"></td>
+                                <td class="number text-secondary"></td>
 
                                 <!-- 물품 정보 -->
-                                <td class="itemId fw-semibold text-secondary"></td>
+                                <td class="itemId fw-semibold"></td>
                                 <td class="itemName px-3 p-0 text-truncate">
                                     <span class="d-inline-block w-100"
                                         style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"></span>
@@ -230,6 +213,10 @@
         let currentPage = 1;     // 현재 페이지
         let filteredRentalItems = [];  // 검색 결과용 배열
         document.addEventListener("DOMContentLoaded", () => {
+            flatpickr("#inputDate", {
+                dateFormat: "Y-m-d", // 2025-06-25 형식
+                maxDate: "today"
+            });
             fetch(`/api/residence/rental/renderRentalItemRecordTable`) 
                 .then(response => response.json())
                 .then(json => { 
@@ -245,51 +232,95 @@
                 filterByYear(e.target.value);
             });
         });
+
         // 검색
-        function filterRentalItemsByName(keyword) {
-            keyword = keyword.trim().toLowerCase();
-            if (keyword === "") {
-                filteredRentalItems = allRentalItems;
-            } else {
-                filteredRentalItems = allRentalItems.filter(item =>
-                    item.itemName.toLowerCase().includes(keyword)
-                );
-            }
-            currentPage = 1;
-            renderRentalItemRecordTable(currentPage);
+        function searchItems() {
+            const year = document.getElementById("selectYear").value;
+            const month = document.getElementById("selectMonth").value;
+            const date = document.getElementById("inputDate").value;
+            const building = document.getElementById("selectBuilding").value;
+            const studentName = document.getElementById("inputStudentName").value.trim();
+            const phone = document.getElementById("inputPhone").value.trim();
+            const studentNumber = document.getElementById("inputStudentNumber").value.trim();
+            const itemName = document.getElementById("inputItemName").value.trim();
+            const status = document.getElementById("selectStatus").value;
+
+            const searchParams = {
+                year,
+                month,
+                date,
+                building,
+                studentName,
+                phone,
+                studentNumber,
+                itemName,
+                status
+            };
+
+            fetch("/api/residence/rental/searchItems", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(searchParams)
+            })
+            .then(res => res.json())
+            .then(data => {
+                renderSearchResult(data);  // 받은 데이터를 표로 렌더링
+            })
+            .catch(err => {
+                console.error("검색 오류:", err);
+                alert("검색 중 오류가 발생했습니다.");
+            });
+        }
+        // 검색 초기화
+        function resetSearch() {
+            document.getElementById("selectYear").value = "";
+            document.getElementById("selectMonth").value = "";
+            document.getElementById("inputDate").value = "";
+            document.getElementById("selectBuilding").value = "";
+            document.getElementById("inputStudentName").value = "";
+            document.getElementById("inputPhone").value = "";
+            document.getElementById("inputStudentNumber").value = "";
+            document.getElementById("inputItemName").value = "";
+            document.getElementById("selectStatus").value = "";
+
+            // 전체 목록 다시 불러오기
+            fetchAllItems();  // 또는 renderAllItems()
+        }
+        function renderSearchResult(data) {
+            filteredRentalItems = data;     // 필터된 데이터 저장
+            currentPage = 1;                // 첫 페이지로 초기화
+            renderRentalItemRecordTable(currentPage);  // 재렌더링
         }
 
-        function createStyledDateTimeElement(dateStr, includeDate = true) {
-            if (!dateStr) return document.createTextNode("");
-
+        // 검색 전 전체 목록
+        function fetchAllItems() {
+            fetch(`/api/residence/rental/renderRentalItemRecordTable`)
+                .then(response => response.json())
+                .then(json => {
+                    allRentalItems = json;
+                    filteredRentalItems = json;
+                    currentPage = 1;
+                    renderRentalItemRecordTable(currentPage);
+                })
+                .catch(err => {
+                    console.error("전체 목록 불러오기 실패:", err);
+                    alert("전체 목록을 불러오는 데 실패했습니다.");
+                });
+        }
+        // 날짜 예쁘게
+        function createStyledDateTimeElement(dateStr, showTime = false) {
             const date = new Date(dateStr);
-            if (isNaN(date)) return document.createTextNode(dateStr); // 파싱 실패 시
+            const span = document.createElement("span");
 
-            const month = String(date.getMonth() + 1).padStart(2, "0");
-            const day = String(date.getDate()).padStart(2, "0");
-            const hour = String(date.getHours()).padStart(2, "0");
-            const minute = String(date.getMinutes()).padStart(2, "0");
+            const dateText = showTime
+                ? date.toLocaleString("ko-KR")
+                : date.toLocaleDateString("ko-KR");
 
-            const container = document.createElement("div");  // 전체 감싸는 div
-
-            const fragment = document.createDocumentFragment();
-
-            if (includeDate) {
-                const dateDiv = document.createElement("div");  // 날짜 부분 div
-                dateDiv.style.color = "#6c757d";  // Bootstrap의 text-secondary 색상 비슷하게
-                dateDiv.className = "fw-bold";
-                dateDiv.style.fontSize = "0.8em"; // 글자 작게
-                dateDiv.textContent = `${month}-${day} `;
-                fragment.appendChild(dateDiv);
-            }
-
-            const timeDiv = document.createElement("span");  // 시간 부분 div
-            timeDiv.className = "fw-bold";
-            timeDiv.style.color = "#0057da";
-            timeDiv.textContent = `${hour}:${minute}`;
-            fragment.appendChild(timeDiv);
-
-            return fragment;
+            span.textContent = dateText;
+            span.classList.add("fw-semibold", "text-dark");
+            return span;
         }
 
         function renderRentalItemRecordTable(page = 1){
@@ -379,23 +410,26 @@
             renderPagination();
         }
         function renderPagination() {
+            const totalPages = Math.ceil(filteredRentalItems.length / itemsPerPage);
             const paginationContainer = document.getElementById("paginationContainer");
             paginationContainer.innerHTML = "";
 
-            //const totalPages = Math.ceil(allRentalItems.length / itemsPerPage);
-            const totalPages = Math.ceil(filteredRentalItems.length / itemsPerPage);
+            if (totalPages <= 1) return;
+
             for (let i = 1; i <= totalPages; i++) {
-                const button = document.createElement("button");
-                button.className = "btn btn-sm btn-dark btb mx-1 fw-bold";
-                button.textContent = i;
+                const btn = document.createElement("button");
+                btn.className = "btn btn-sm btb-navy me-1";
+                btn.textContent = i;
                 if (i === currentPage) {
-                    button.classList.add("active");
+                    btn.classList.add("active");
                 }
-                button.addEventListener("click", () => {
+
+                btn.addEventListener("click", () => {
                     currentPage = i;
                     renderRentalItemRecordTable(i);
                 });
-                paginationContainer.appendChild(button);
+
+                paginationContainer.appendChild(btn);
             }
         }
         // 🗓 모든 렌탈 항목에서 사용된 연도 목록을 뽑아 드롭다운에 넣음

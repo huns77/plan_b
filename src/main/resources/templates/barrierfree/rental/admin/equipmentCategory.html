@@ -13,6 +13,7 @@
 
         body {
             font-family: 'Noto Sans KR', sans-serif;
+            overflow-x: hidden;
         }
         .side-menu {
             width: 100%;
@@ -78,12 +79,32 @@
         }
 
         .review-btn:hover {
-            background-color: #f1f5ff;
+            background-color: #d1d1d1;
             color: #001940;
             text-decoration: underline;
             border-radius: 4px;
             padding: 2px 4px;
         }
+
+        #reviewList {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        #reviewList .card {
+            border-radius: 0.75rem;
+            background-color: #fbfbfb;
+            box-shadow: 0 0 0 1px #adb5bd, 0 8px 12px rgba(0, 0, 0, 0.08);
+            transition: box-shadow 0.2s ease, transform 0.2s ease;
+        }
+
+
+        #reviewList .card:hover {
+            box-shadow: 0 0 0 2px #b0b8c4, 0 8px 16px rgba(0, 0, 0, 0.08);
+        }
+
+
+
 
     </style>
 
@@ -133,7 +154,7 @@
                         <!-- 본문 작성 -->
 
                         <div class="table-responsive shadow-sm bg-white rounded-3">
-                            <table class="table table-hover align-middle text-center mb-0">
+                            <table class="table align-middle text-center mb-0">
                                 <thead class="table-light">
                                     <tr>
                                         <!-- 사진잠시 주석처리 -->
@@ -207,7 +228,7 @@
         <div class="modal fade" id="reviewModal" tabindex="-1" aria-labelledby="reviewModalLabel" aria-hidden="true">
             <div class="modal-dialog modal-dialog-scrollable modal-lg">
                 <div class="modal-content">
-                    <div class="modal-header">
+                    <div class="modal-header" style="background-color: #d5dae5;">
                         <h5 class="modal-title" id="reviewModalLabel">후기 목록</h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
                     </div>
@@ -215,6 +236,9 @@
                         <ul id="reviewList" class="list-group">
                             <!-- 후기들이 여기에 들어감 -->
                         </ul>
+                    </div>
+                    <div class="modal-footer justify-content-center">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">닫기</button>
                     </div>
                 </div>
             </div>
@@ -245,20 +269,41 @@
                                 list.innerHTML = "<li class='list-group-item'>후기가 없습니다.</li>";
                             } else {
                                 data.forEach(review => {
-                                    const li = document.createElement("li");
-                                    li.className = "list-group-item";
+                                    const li = document.createElement("div");
+                                    li.className = "review-card";
                                     const rawDate = new Date(review.created_at);
-                                    const formattedDate = rawDate.toISOString().slice(0, 10); // 2025-06-14
-
+                                    const formattedDate = rawDate.toISOString().slice(0, 10);
 
                                     const stars = '★'.repeat(review.rate) + '☆'.repeat(5 - review.rate);
                                     li.innerHTML = `
-                                        <strong style="color: gold; font-size: 1.1rem;">${stars}</strong><br>
-                                        <span>${review.content}</span><br>
-                                        <small class="text-muted">${review.student_name} (${review.student_no}) | ${formattedDate}</small>
-                                    `;
+                                        <div class="card shadow-sm mb-4 px-3 py-3">
+                                            <div class="card-body p-0">
+                                                <!-- 이름 + 별점 (양쪽 정렬) -->
+                                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                                    <div style="font-weight: 700; font-size: 1rem; color: #1c2d5a;">
+                                                        ${review.student_name} <span style="font-weight: 500; color: #666;">(${review.student_no})</span>
+                                                    </div>
+                                                    <div style="color: #b8860b; font-size: 0.95rem; font-weight: 500;">
+                                                        ${stars}
+                                                    </div>
+                                                </div>
 
+                                                <!-- 본문 내용 -->
+                                                <div style="white-space: pre-line; font-size: 0.95rem; line-height: 1.8; color: #2b2b2b; margin-bottom: 0.75rem;">
+                                                    ${review.content}
+                                                </div>
+
+                                                <!-- 작성일 -->
+                                                <div class="text-end text-muted" style="font-size: 0.85rem;">
+                                                    ${formattedDate}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    `;
                                     list.appendChild(li);
+
+
+
 
                                 });
                             }

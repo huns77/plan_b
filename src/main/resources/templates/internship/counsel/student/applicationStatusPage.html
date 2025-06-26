@@ -227,7 +227,59 @@
       padding-right: 2rem;         /* 오른쪽 공간 확보 */
     }
  
+
+ .status-badge {
+  display: inline-block;
+  padding: 0.4em 0.5em;
+  font-size: 0.8rem;
+  /* font-weight: bold; */
+  border-radius: 0.2em;
+  background-color: #dfdfdf;  /* Bootstrap 녹색 계열: 접수중 느낌 */
+  color: rgb(255, 255, 255);
+  line-height: 1;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+  
+  .status-success {
+    display: inline-block;
+  padding: 0.4em 0.5em;
+  font-size: 0.8rem;
+  /* font-weight: bold; */
+  border-radius: 0.2em;
+  background-color: #aaaaaa;  /* Bootstrap 녹색 계열: 접수중 느낌 */
+  color: rgb(255, 255, 255);
+  line-height: 1;
+  white-space: nowrap;
+  vertical-align: middle;
+  }
+
+  .status-cancel {
+    padding: 0.4em 0.5em;
+  font-size: 0.8rem;
+  /* font-weight: bold; */
+  border-radius: 0.2em;
+  background-color: #ececec;  /* Bootstrap 녹색 계열: 접수중 느낌 */
+  color: rgb(0, 0, 0);
+  line-height: 1;
+  white-space: nowrap;
+  vertical-align: middle;
+  }
+
+   .status-complete {
+    padding: 0.4em 0.5em;
+  font-size: 0.8rem;
+  /* font-weight: bold; */
+  border-radius: 0.2em;
+  background-color: #000000;  /* Bootstrap 녹색 계열: 접수중 느낌 */
+  color: rgb(255, 255, 255);
+  line-height: 1;
+  white-space: nowrap;
+  vertical-align: middle;
+  }
   </style>
+
+  
 
   <script>
 
@@ -307,7 +359,9 @@
               tmpl.querySelector(".counselTime").innerText = d.time.counselTime.slice(0, 5);
               tmpl.querySelector(".counselDate1").innerText=  d.time.counselDate;
               tmpl.querySelector(".category").innerText = d.counsel.counselCategory;
-              tmpl.querySelector(".process").innerText = "대기";
+              tmpl.querySelector(".process").innerText = "상담대기";
+              tmpl.querySelector(".process").classList.add("status-badge");
+
               tmpl.querySelector(".counselCategory").innerText = d.counsel.counselCategory;
               const content = tmpl.querySelector(".content")
               if (content) {
@@ -325,7 +379,7 @@
               group.appendChild(tmpl);
 
             }else if(d.counsel.process=="cancel"){
-            
+             console.log(d.log);
               const tmpl = document.querySelector("#counseltemplate1 .counselCancelWrapper").cloneNode(true);
               tmpl.classList.add("accordion-wait");
               // 아코디언 아이디 부여..
@@ -343,11 +397,13 @@
 
               // 데이터 주입
               tmpl.querySelector(".name").innerText = d.student.name; 
+              tmpl.querySelector(".name1").innerText = d.student.name; 
               tmpl.querySelector(".counselDate").innerText=  d.time.counselDate;
               tmpl.querySelector(".counselTime").innerText = d.time.counselTime.slice(0, 5);
               tmpl.querySelector(".counselDate1").innerText=  d.time.counselDate;
               tmpl.querySelector(".category").innerText = d.counsel.counselCategory;
-              tmpl.querySelector(".process").innerText = "취소";
+              tmpl.querySelector(".process").innerText = "상담취소";
+              tmpl.querySelector(".process").classList.add("status-cancel");
               tmpl.querySelector(".counselCategory").innerText = d.counsel.counselCategory;
               const content = tmpl.querySelector(".content")
               if (content) {
@@ -360,7 +416,7 @@
                 tmpl.querySelector(".cancelReason").innerText = "학생 요청에 따라 해당 상담이 취소되었습니다.";
               } else {
                 tmpl.querySelector(".cancelReason").innerText = d.cancel.reason + "으로 인해 취소 되었습니다.";
-                tmpl.querySelector(".add").innerText = "02-1234-5678로 연락주시면 상담예약을 도와드리겠습니다."
+                tmpl.querySelector(".add").innerText = d.admin.phone +"로 연락주시면 상담예약을 도와드리겠습니다."
               }
               
 
@@ -385,11 +441,13 @@
 
               // 데이터 주입
               tmpl.querySelector(".name").innerText = d.student.name; 
+              tmpl.querySelector(".name1").innerText = d.student.name; 
               tmpl.querySelector(".counselDate").innerText=  d.time.counselDate;
               tmpl.querySelector(".counselTime").innerText = d.time.counselTime.slice(0, 5);
               tmpl.querySelector(".counselDate1").innerText=  d.time.counselDate;
               tmpl.querySelector(".category").innerText = d.counsel.counselCategory;
-              tmpl.querySelector(".process").innerText = "확정";
+              tmpl.querySelector(".process").innerText = "상담확정";
+              tmpl.querySelector(".process").classList.add("status-success");
               tmpl.querySelector(".counselCategory").innerText = d.counsel.counselCategory;
               const content = tmpl.querySelector(".content")
                 if (content) {
@@ -422,28 +480,43 @@
               header.id = headingId;
 
               // 데이터 주입
-              tmpl.querySelector(".name").innerText = d.student.name; 
+              tmpl.querySelector(".name").innerText = d.student.name;
+              tmpl.querySelector(".name1").innerText = d.student.name;  
               tmpl.querySelector(".counselDate").innerText=  d.time.counselDate;
               tmpl.querySelector(".counselTime").innerText = d.time.counselTime.slice(0, 5);
               tmpl.querySelector(".counselDate1").innerText=  d.time.counselDate;
               tmpl.querySelector(".category").innerText = d.counsel.counselCategory;
-              tmpl.querySelector(".process").innerText = "완료";
+              tmpl.querySelector(".process").innerText = "상담완료";
+              tmpl.querySelector(".process").classList.add("status-complete");
               tmpl.querySelector(".counselCategory").innerText = d.counsel.counselCategory;
               tmpl.querySelector(".content").innerText = d.counsel.content;
               tmpl.querySelector(".counselTime1").innerText = d.time.counselTime.slice(0, 5);
               tmpl.querySelector(".counselId").value = d.counsel.id;
               tmpl.querySelector(".placeName").innerText =d.place.address;
+               tmpl.querySelector(".adminName").innerText =d.admin.name;
+              tmpl.querySelector(".phone").innerText =d.admin.phone;
+               tmpl.querySelector(".email").innerText =d.admin.email;
 
               if (d.result || d.result.content) {
                 tmpl.querySelector(".result").innerText = d.result.content;
               }
               if(!(d.review) || !(d.review.review)){
+              const reviewButton = tmpl.querySelector(".reviewButton");
+              reviewButton.classList.remove("d-none");
+              const viewButton = tmpl.querySelector(".viewButton");
+              viewButton.classList.add("d-none");
               tmpl.querySelector(".reviewBtn").addEventListener("click", (e) => reviewCounsel(e.currentTarget));
-              }else{
-              tmpl.querySelector(".reviewBtn").addEventListener("click", (e) => noReview(e.currentTarget));
-              }
-
               tmpl.querySelector(".closeBtn").addEventListener("click", (e) => closeCounsel(e.currentTarget));
+            }else{
+              const reviewButton = tmpl.querySelector(".reviewButton");
+              reviewButton.classList.add("d-none");
+              const viewButton = tmpl.querySelector(".viewButton");
+              viewButton.classList.remove("d-none");
+              tmpl.querySelector(".viewBtn").addEventListener("click", (e) => viewCounsel(e.currentTarget));
+              tmpl.querySelector(".closeBtn1").addEventListener("click", (e) => closeCounsel(e.currentTarget));
+            }
+
+              
               group.appendChild(tmpl);
 
             }
@@ -497,12 +570,13 @@
 
             // 데이터 주입
             tmpl.querySelector(".name").innerText = d.student.name; 
-             tmpl.querySelector(".name1").innerText = d.student.name; 
+            tmpl.querySelector(".name1").innerText = d.student.name; 
             tmpl.querySelector(".counselDate").innerText=  d.time.counselDate;
             tmpl.querySelector(".counselTime").innerText = d.time.counselTime.slice(0, 5);
             tmpl.querySelector(".counselDate1").innerText=  d.time.counselDate;
             tmpl.querySelector(".category").innerText = d.counsel.counselCategory;
-            tmpl.querySelector(".process").innerText = "대기";
+            tmpl.querySelector(".process").innerText = "상담대기";
+             tmpl.querySelector(".process").classList.add("status-badge");
             tmpl.querySelector(".counselCategory").innerText = d.counsel.counselCategory;
             const content = tmpl.querySelector(".content")
             if (content) {
@@ -543,7 +617,8 @@
             tmpl.querySelector(".counselTime").innerText = d.time.counselTime.slice(0, 5);
             tmpl.querySelector(".counselDate1").innerText=  d.time.counselDate;
             tmpl.querySelector(".category").innerText = d.counsel.counselCategory;
-            tmpl.querySelector(".process").innerText = "취소";
+            tmpl.querySelector(".process").innerText = "상담취소";
+            tmpl.querySelector(".process").classList.add("status-cancel");
             tmpl.querySelector(".counselCategory").innerText = d.counsel.counselCategory;
             const content = tmpl.querySelector(".content")
             if (content) {
@@ -556,7 +631,7 @@
               tmpl.querySelector(".cancelReason").innerText = "학생 요청에 따라 해당 상담이 취소되었습니다.";
             } else {
               tmpl.querySelector(".cancelReason").innerText = d.cancel.reason + "으로 인해 취소 되었습니다.";
-              tmpl.querySelector(".add").innerText = "02-1234-5678로 연락주시면 상담예약을 도와드리겠습니다."
+              tmpl.querySelector(".add").innerText = d.admin.phone +"로 연락주시면 상담예약을 도와드리겠습니다."
             }
               
 
@@ -581,11 +656,13 @@
 
             // 데이터 주입
             tmpl.querySelector(".name").innerText = d.student.name; 
+            tmpl.querySelector(".name1").innerText = d.student.name; 
             tmpl.querySelector(".counselDate").innerText=  d.time.counselDate;
             tmpl.querySelector(".counselTime").innerText = d.time.counselTime.slice(0, 5);
             tmpl.querySelector(".counselDate1").innerText=  d.time.counselDate;
             tmpl.querySelector(".category").innerText = d.counsel.counselCategory;
-            tmpl.querySelector(".process").innerText = "확정";
+            tmpl.querySelector(".process").innerText = "상담확정";
+            tmpl.querySelector(".process").classList.add("status-success");
             tmpl.querySelector(".counselCategory").innerText = d.counsel.counselCategory;
             const content = tmpl.querySelector(".content")
             if (content) {
@@ -619,26 +696,42 @@
 
             // 데이터 주입
             tmpl.querySelector(".name").innerText = d.student.name; 
+            tmpl.querySelector(".name1").innerText = d.student.name; 
             tmpl.querySelector(".counselDate").innerText=  d.time.counselDate;
             tmpl.querySelector(".counselTime").innerText = d.time.counselTime.slice(0, 5);
             tmpl.querySelector(".counselDate1").innerText=  d.time.counselDate;
             tmpl.querySelector(".category").innerText = d.counsel.counselCategory;
-            tmpl.querySelector(".process").innerText = "완료";
+            tmpl.querySelector(".process").innerText = "상담완료";
+            tmpl.querySelector(".process").classList.add("status-complete");
             tmpl.querySelector(".counselCategory").innerText = d.counsel.counselCategory;
             tmpl.querySelector(".content").innerText = d.counsel.content;
             tmpl.querySelector(".counselTime1").innerText = d.time.counselTime.slice(0, 5);
             tmpl.querySelector(".counselId").value = d.counsel.id;
             tmpl.querySelector(".placeName").innerText =d.place.address;
+            tmpl.querySelector(".adminName").innerText =d.admin.name;
+            tmpl.querySelector(".phone").innerText =d.admin.phone;
+            tmpl.querySelector(".email").innerText =d.admin.email;
 
             if (d.result || d.result.content) {
               tmpl.querySelector(".result").innerText = d.result.content;
             }
+            
             if(!(d.review) || !(d.review.review)){
+              const reviewButton = tmpl.querySelector(".reviewButton");
+              reviewButton.classList.remove("d-none");
+              const viewButton = tmpl.querySelector(".viewButton");
+              viewButton.classList.add("d-none");
               tmpl.querySelector(".reviewBtn").addEventListener("click", (e) => reviewCounsel(e.currentTarget));
-            }else{tmpl.querySelector(".reviewBtn").addEventListener("click", (e) => noReview(e.currentTarget));
+              tmpl.querySelector(".closeBtn").addEventListener("click", (e) => closeCounsel(e.currentTarget));
+            }else{
+              const reviewButton = tmpl.querySelector(".reviewButton");
+              reviewButton.classList.add("d-none");
+              const viewButton = tmpl.querySelector(".viewButton");
+              viewButton.classList.remove("d-none");
+              tmpl.querySelector(".viewBtn").addEventListener("click", (e) => viewCounsel(e.currentTarget));
+              tmpl.querySelector(".closeBtn1").addEventListener("click", (e) => closeCounsel(e.currentTarget));
             }
 
-            tmpl.querySelector(".closeBtn").addEventListener("click", (e) => closeCounsel(e.currentTarget));
             group.appendChild(tmpl);
 
           }
@@ -647,9 +740,14 @@
       });
     }
 
-    function noReview(){
-      const noModal = bootstrap.Modal.getOrCreateInstance("#noModal");
-      noModal.show();
+   function viewCounsel(btn){
+      const container = btn.closest(".accordion-item3");
+      const counselId = container.querySelector(".counselId").value;
+      const viewModal = bootstrap.Modal.getOrCreateInstance("#viewModal");
+      viewModal.show();
+
+       
+      
     }
 
     function reviewCounsel(btn){
@@ -747,20 +845,20 @@
       <div class="col">
 
         <div class="row">
-          <div class="col px-4">
+          <div class="col pt-2 ">
             <!-- 제목 -->
-            <div class="row">
-              <div class="col mb-2 mt-3">
-                  <span style="font-size: xx-large;">내 신청내역 조회 </span>
-                  <hr>
+            <div class="row ps-4">
+              <div class="col py-2 fw-bold pt-3">
+                  <span style="font-size: 2.0rem;"><i class="bi bi-file-earmark-text pe-2"></i>내 신청내역 조회 </span>
+                  
               </div>
             </div>
-
+          <hr class="p-0 m-0 pb-4">
             <!-- 내용-->
             <div class="row px-5">
               <div class="col">
-                <div class="row  pb-4">
-                  <div class="col py-3 px-2 ">
+                <div class="row pb-3">
+                  <div class="col py-2 pb-0 px-2 ">
                     <div class="row   ">
                       <div class="col">
                         <div class="row ">
@@ -796,7 +894,7 @@
                       </div>
                     </div>
     
-                    <div class="row pt-2">
+                    <div class="row pt-2 pe-2">
                       <div class="col-auto d-flex justify-content-center align-items-center">
                         상담날짜 : 
                       </div>
@@ -810,22 +908,47 @@
                         <input id="findEndTime" type="datetime-local" class="form-control">
                       </div>
                       <div class="col-auto" style="width: 1em;"></div>
-                      <div class="col  d-grid  text-end">
-                        <button onclick="searchCounsel()" class=" btn btn-primary" style="border: none;  background-color: rgb(17, 18, 90);">조회하기</button>
+                      <div class="col  d-grid  text-end ">
+                        <button onclick="searchCounsel()" class=" btn btn-primary" style="border: none;  border-radius: 0;  background-color: rgb(17, 18, 90);">조회하기</button>
                       </div>
                     </div>
+                    
+                    <!-- <div class="row ps-3 pt-3 pe-3">
+                      <div id="wait" value="wait" class="col-auto border" >
+                        대기 
+                      </div>
+                      
+                    
+                      <div id="success" value="success" class="col-auto border ">
+                        확정
+                      </div>
+
+                     
+
+                      <div id="complete" value="complete" class="col-auto border">
+                        완료
+                      </div>
+
+                      <div id="cancel" value="cancel" class="col-auto border">
+                        취소
+                      </div>
+
+                      
+                    </div> -->
+
                   </div>
                 </div>
 
                 <!-- <hr style="color: rgb(17, 18, 90)" class="mb-0"> -->
                 <div class="row p-0  py-2 m-0  fw-bold " style="background-color: #1d1d1d; color: white;  ">
-                  <div class="col">
-                    <div class="row px-2">
+                  <div class="col ">
+                    <div class="row  px-2">
+                      <div class="process  col-1 d-flex justify-content-center align-items-center" >상태</div>
                         <div class="name col-2 d-flex justify-content-center align-items-center">이름</div>
                         <div class="counselDate col-2 d-flex justify-content-center align-items-center">날짜</div>
                         <div class="counselTime col-2 d-flex justify-content-center align-items-center">시간</div>
                         <div class="category col-2 d-flex justify-content-center align-items-center">카테고리</div>
-                        <div class="process col-2 d-flex justify-content-center align-items-center">상태</div>
+                        
                     </div>
                   </div>
                 </div>
@@ -850,15 +973,15 @@
 
         <div class="row pt-5">
           <div class="col pt-5 d-flex justify-content-center align-items-center">
-            <div class="btn-toolbar mb-3" role="toolbar" aria-label="Toolbar with button groups">
+            <div class="btn-toolbar mb-3" role="toolbar" aria-label="Toolbar with button groups" style=" border-radius: 0;">
               <div class="btn-group me-3" role="group" aria-label="First group">
-                <button type="button" class="btn btn-outline-secondary" value="previous" id="previous"><i class="bi bi-caret-left-fill"></i></button>
-                <button type="button" class="btn btn-outline-secondary" id ="one">1</button>
-                <button type="button" class="btn btn-outline-secondary" id="two">2</button>
-                <button type="button" class="btn btn-outline-secondary" id="three">3</button>
-                <button type="button" class="btn btn-outline-secondary" id="four">4</button>
-                <button type="button" class="btn btn-outline-secondary" id="five">5</button>
-                <button type="button" class="btn btn-outline-secondary" value="next" id="next"><i class="bi bi-caret-right-fill"></i></button>
+                <button type="button" class="btn btn-outline-secondary" value="previous" id="previous" style=" border-radius: 0;"><i class="bi bi-caret-left-fill"></i></button>
+                <button type="button" class="btn btn-outline-secondary" id ="one" style=" border-radius: 0;">1</button>
+                <button type="button" class="btn btn-outline-secondary" id="two" style=" border-radius: 0;">2</button>
+                <button type="button" class="btn btn-outline-secondary" id="three" style=" border-radius: 0;">3</button>
+                <button type="button" class="btn btn-outline-secondary" id="four" style=" border-radius: 0;">4</button>
+                <button type="button" class="btn btn-outline-secondary" id="five" style=" border-radius: 0;">5</button>
+                <button type="button" class="btn btn-outline-secondary" value="next" id="next" style=" border-radius: 0;"><i class="bi bi-caret-right-fill"></i></button>
               </div>
             </div>
           </div>
@@ -886,12 +1009,13 @@
         <div class="row p-0">
           <div class="col">
           <div class="row p-0 m-0 summary-row">
+            <div class="col-1 d-flex justify-content-center align-items-center"><span class="process">상태</span></div>
             <div class="name col-2 d-flex justify-content-center align-items-center">이름</div>
             <div class="counselDate col-2 d-flex justify-content-center align-items-center">날짜</div>
             <div class="counselTime col-2 d-flex justify-content-center align-items-center">시간</div>
             <div class="category col-2 d-flex justify-content-center align-items-center">카테고리</div>
-            <div class="process col-2 d-flex justify-content-center align-items-center">상태</div>
-            <div class="col-2">
+            
+            <div class="col-3">
               <button
                   class="accordion-button collapsed summary-row "
                   type="button"
@@ -971,18 +1095,18 @@
                 </div>
 
                 <div class="row ps-3 pe-3  ">
-                    <div class ="col border content px-2" style="height: 18em;"></div>
+                    <div class ="col border content px-2 pt-2" style="height: 13em;"></div>
                 </div>
                 
                 <div class="row pt-3 fs-5">
                   <div class="col add d-flex justify-content-center align-items-center "  ></div>
                 </div>
 
-                <div class="row pt-2 pb-2  pe-3 text-end ">
-                  <div class="col">
-                    <button class="btn btn-primary updateBtn" style="border: none; background-color: rgb(17, 18, 90)">예약수정</button>
-                    <button class="btn btn-primary cancelBtn" style="border: none; background-color: rgb(17, 18, 90)">예약취소</button>
-                    <button class=" btn btn-primary closeBtn applyBtn" style="border: none; background-color: rgb(17, 18, 90)">닫기</button>
+                <div class="row pt-2 pb-2   text-end ">
+                  <div class="col pe-3">
+                    <button class="btn btn-primary updateBtn" style="  border-radius: 0; border: none; background-color: rgb(0, 0, 0)">예약수정</button>
+                    <button class="btn btn-primary cancelBtn" style="  border-radius: 0; border: none; background-color: rgb(0, 0, 0)">예약취소</button>
+                    <button class=" btn btn-primary closeBtn applyBtn" style="  border-radius: 0; border: none; background-color: rgb(0, 0, 0)">닫기</button>
                   </div>
                 </div>
               </div>
@@ -1002,12 +1126,13 @@
           <div class="row p-0 ">
             <div class="col">
             <div class="row p-0 m-0 summary-row">
+              <div class="col-1 d-flex justify-content-center align-items-center"><span class="process">상태</span></div>
               <div class="name col-2 d-flex justify-content-center align-items-center">이름</div>
               <div class="counselDate col-2 d-flex justify-content-center align-items-center">날짜</div>
               <div class="counselTime col-2 d-flex justify-content-center align-items-center">시간</div>
               <div class="category col-2 d-flex justify-content-center align-items-center">카테고리</div>
-              <div class="process col-2 d-flex justify-content-center align-items-center">상태</div>
-              <div class="col-2">
+              
+              <div class="col-3">
                 <button
                     class="accordion-button collapsed summary-row "
                     type="button"
@@ -1077,12 +1202,12 @@
                 
                     
             <div class="row ps-3 pe-3">
-                <div class="col py-2 border">추가 기재사항  </div>
+                <div class="col py-2 border pt-2">추가 기재사항  </div>
                 <input type="hidden" class="counselId">
             </div>
 
             <div class="row ps-3 pe-3  ">
-                <div class ="col border content px-2" style="height: 18em;"></div>
+                <div class ="col border content px-2" style="height: 13em;"></div>
             </div>
 
             <div class="row pt-3 fs-5 fw-bold ">
@@ -1092,9 +1217,9 @@
               <div class="col add d-flex justify-content-center align-items-center "  ></div>
             </div>
           </div>
-          <div class="row pt-3 pb-3 text-end p-0 m-0">
+          <div class="row pb-3 text-end p-0 m-0">
             <div class="col pe-3">
-                <button class="  btn btn-primary closeBtn applyBtn" style="border: none; background-color: rgb(17, 18, 90)">닫기</button>
+                <button class="  btn btn-primary closeBtn applyBtn" style=" border-radius: 0; border: none; background-color: rgb(0, 0, 0)">닫기</button>
             </div>
           </div>
           </div>
@@ -1110,12 +1235,13 @@
         <div class="row p-0">
           <div class="col">
           <div class="row p-0 m-0 summary-row">
+            <div class="col-1 d-flex justify-content-center align-items-center"><span class="process">상태</span></div>
             <div class="name col-2 d-flex justify-content-center align-items-center">이름</div>
             <div class="counselDate col-2 d-flex justify-content-center align-items-center">날짜</div>
             <div class="counselTime col-2 d-flex justify-content-center align-items-center">시간</div>
             <div class="category col-2 d-flex justify-content-center align-items-center">카테고리</div>
-            <div class="process col-2 d-flex justify-content-center align-items-center">상태</div>
-            <div class="col-2">
+            
+            <div class="col-3">
               <button
                   class="accordion-button collapsed summary-row "
                   type="button"
@@ -1146,24 +1272,50 @@
                 </div> 
               </div>
 
+               <div class="row pt-4 ">
+                <div class="col pe-3">
+                  <div class="row ps-3 ">
+                    <div class=" py-2 col-4 border text-center ">
+                      이름 
+                    </div>
+                    <div class="col py-2 name1 border "></div>
+                  </div>
+                </div>
+
+                <div class="col ps-2">
+                  <div class="row pe-3">
+                    <div class="col-4 text-center py-2 border">상담 구분 </div>
+                    <div class="col py-2 counselCategory border"> </div>
+                  </div>
+                </div>
+              </div>
+
               <div class="row  ">
-                <div class="col">
-                  <div class="row pt-3">
-                    <div class="col-auto">상담 종류 :</div>
-                    <div class="col-4 counselCategory"> </div>
-                    <div class="col-auto">상담날짜 :</div>
-                    <div class="col-auto counselDate1"></div>
-                    <div class="col counselTime1"></div>
+                <div class="col pe-3">
+                  <div class="row ps-3 ">
+                    <div class=" py-2 col-4 border text-center ">
+                      상담날짜 
+                    </div>
+                    <div class="col py-2 counselDate1 border"></div>
                   </div>
+                </div>
 
-                  <div class="row pt-3">
-                    <div class="col-2">추가 기재사항 : </div>  
+                <div class="col ps-2">
+                  <div class="row pe-3">
+                    <div class="col-4 text-center py-2 border">상담 시간 </div>
+                    <div class="col py-2 border counselTime1"></div>
                   </div>
-                  <input type="hidden" class="counselId">
+                </div>
+              </div>
 
-                  <div class="row ps-3 pe-3 pt-2 ">
-                    <div class ="col border content px-2" style="height: 18em;"></div>
-                  </div>
+              <div class="row ps-3 pe-3">
+                <div class="col py-2 border ">추가 기재사항  </div>
+                <input type="hidden" class="counselId">
+              </div>
+
+            <div class="row ps-3 pe-3  ">
+                <div class ="col border pt-2 content px-2" style="height: 13em;"></div>
+            </div>
 
                   <div class="row fs-5 pt-3 d-flex justify-content-center align-items-center ">
                     <div class="col-auto auto "> 상담장소 : </div>
@@ -1175,8 +1327,8 @@
 
                 <div class="row pt-3 pb-3 text-end p-0 m-0">
                   <div class="col  pe-3">
-                      <button class="btn btn-primary cancelBtn" style="border: none; background-color: rgb(17, 18, 90)">예약취소</button>
-                      <button class="btn btn-primary closeBtn applyBtn" style="border: none; background-color: rgb(17, 18, 90)">닫기</button>
+                      <button class="btn btn-primary cancelBtn" style=" border-radius: 0; border: none; background-color: rgb(0, 0, 0)">예약취소</button>
+                      <button class="btn btn-primary closeBtn applyBtn" style=" border-radius: 0; border: none; background-color: rgb(0, 0, 0)">닫기</button>
                   </div>
                 </div>
               </div>
@@ -1195,12 +1347,13 @@
         <div class="row p-0">
           <div class="col">
           <div class="row p-0 m-0 summary-row">
+            <div class="col-1 d-flex justify-content-center align-items-center"><span class="process">상태</span></div>
             <div class="name col-2 d-flex justify-content-center align-items-center">이름</div>
             <div class="counselDate col-2 d-flex justify-content-center align-items-center">날짜</div>
             <div class="counselTime col-2 d-flex justify-content-center align-items-center">시간</div>
             <div class="category col-2 d-flex justify-content-center align-items-center">카테고리</div>
-            <div class="process col-2 d-flex justify-content-center align-items-center">상태</div>
-            <div class="col-2">
+            
+            <div class="col-3">
               <button
                   class="accordion-button collapsed summary-row "
                   type="button"
@@ -1230,48 +1383,113 @@
               </div> 
             </div>
 
-            <div class="row ">
-              <div class="col">
-                <div class="row pt-3">
-                    <div class="col-auto">상담종류 :</div>
-                    <div class="col counselCategory"> </div>
-                </div>
-                <div class="row">
-                    <div class="col-auto">상담날짜 :</div>
-                    <div class="col-auto counselDate1"></div>
-                    <div class="col counselTime1"></div>
-                </div>
-                <div class="row">
-                    <div class="col-auto "> 상담장소 : </div>
-                    <div class="col-auto placeName"></div>
-                </div>
-              
-                <div class="row pt-3">
-                    <div class="col-2">추가 기재사항 : </div>
-                    
-                </div>
-                <input type="hidden" class="counselId">
-                <div class="row ps-3 pe-3 pt-2 ">
-                    <div class ="col border content px-2" style="height: 18em;"></div>
-                </div>
-                <div class="row">
-                    <div class="col pt-3 ps-2">
-                        상담결과 : 
+            <div class="row pt-4 ">
+                <div class="col pe-3">
+                  <div class="row ps-3 ">
+                    <div class=" py-2 col-4 border text-center ">
+                      이름 
                     </div>
+                    <div class="col py-2 name1 border "></div>
+                  </div>
                 </div>
 
-                <div class="row ps-3 pe-3 pt-2  " >
-                    <div class="col border result" style="height: 5em;"></div>
+                <div class="col ps-2">
+                  <div class="row pe-3">
+                    <div class="col-4 text-center py-2 border">상담 구분 </div>
+                    <div class="col py-2 counselCategory border"> </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="row  ">
+                <div class="col pe-3">
+                  <div class="row ps-3 ">
+                    <div class=" py-2 col-4 border text-center ">
+                      상담날짜 
+                    </div>
+                    <div class="col py-2 counselDate1 border"></div>
+                  </div>
+                </div>
+
+                <div class="col ps-2">
+                  <div class="row pe-3">
+                    <div class="col-4 text-center py-2 border">상담 시간 </div>
+                    <div class="col py-2 border counselTime1"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="row  ">
+                <div class="col pe-3">
+                  <div class="row ps-3 ">
+                    <div class=" py-2 col-4 border text-center ">
+                      상담장소
+                    </div>
+                    <div class="col py-2 placeName border"></div>
+                  </div>
+                </div>
+
+                <div class="col ps-2">
+                  <div class="row pe-3">
+                    <div class="col-4 text-center py-2 border">상담사 이름 </div>
+                    <div class="col py-2 border adminName"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="row  ">
+                <div class="col pe-3">
+                  <div class="row ps-3 ">
+                    <div class=" py-2 col-4 border text-center ">
+                      상담사 번호
+                    </div>
+                    <div class="col py-2 phone border"></div>
+                  </div>
+                </div>
+
+                <div class="col ps-2">
+                  <div class="row pe-3">
+                    <div class="col-4 text-center py-2 border">상담사 이메일 </div>
+                    <div class="col py-2 border email"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="row ps-3 pe-3">
+                <div class="col py-2  border">추가 기재사항  </div>
+                <input type="hidden" class="counselId">
+              </div>
+
+            <div class="row ps-3 pe-3  ">
+                <div class ="col border pt-2 content px-2" style="height: 13em;"></div>
+            </div>
+                <input type="hidden" class="counselId">
+               
+                <div class="row ps-3 pe-3">
+                <div class="col py-2 border" style="background-color: #ececec;">상담결과 </div>
+                
+              </div>
+
+                <div class="row ps-3 pe-3   " >
+                    <div class="col border pt-2 result" style="height: 30em;"></div>
                 </div>
               </div>
                     
 
-              <div class="row pt-3 pb-3 text-end p-0 m-0">
+              <div class="row reviewButton pt-3 pb-3 text-end p-0 m-0">
                 <div class="col  pe-3">
-                    <button class="btn btn-primary reviewBtn" style="border: none; background-color: rgb(17, 18, 90)">후기작성</button>
-                    <button class="btn btn-primary closeBtn applyBtn" style="border: none; background-color: rgb(17, 18, 90)">닫기</button>
+                    <button class="btn btn-primary reviewBtn" style="  border-radius: 0; border: none; background-color: rgb(0, 0, 0)">후기작성</button>
+                    <button class="btn btn-primary closeBtn applyBtn" style="  border-radius: 0; border: none; background-color: rgb(0, 0, 0)">닫기</button>
                 </div>
               </div>
+
+              <div class="row viewButton pt-3 pb-3 text-end p-0 m-0 d-none">
+              <div class="col  pe-3">
+                  <button class="btn btn-primary viewBtn" style=" border-radius: 0; border: none; background-color: rgb(0, 0, 0)">작성한 후기 보기</button>
+                  <button class="btn btn-primary closeBtn1 applyBtn" style="  border-radius: 0; border: none; background-color: rgb(0, 0, 0)">닫기</button>
+              </div>
+            </div>
+
             </div>
           </div>
           </div>
@@ -1285,17 +1503,17 @@
           <div class="modal-body">
             <div class="row">
                 <div class="col fs-5 fw-bold pb-4">
-                    상담 결과 작성
+                    상담 후기 작성
                 </div>
             </div>
             <div class="row pb-3 ">
               <div class="col ps-0">
-                  <textarea  class="form-control" style="height: 10em;" id="review"></textarea>
+                  <textarea  class="form-control" style="height: 15em; resize: none;" id="review" placeholder="상담후기를 작성해주세요~ 후기 작성시 삭제 및 수정이 불가능합니다!" ></textarea>
               </div>
             </div>
             <div class="row">
               <div class="col">
-                  <select  name="score" id="score" class="form-select ">
+                  <select  name="score" id="score" class="form-select " style=" border-radius: 0;">
                       <option value="5">★★★★★ (5점)</option>
                       <option value="4">★★★★☆ (4점)</option>
                       <option value="3">★★★☆☆ (3점)</option>
@@ -1307,31 +1525,48 @@
     
           </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-primary " id="conformBtn1" style="border: none; background-color: rgb(0, 0, 0)">완료</button>
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" style="border: none; background-color: rgb(0, 0, 0)">닫기</button>
+                <button type="button" class="btn btn-primary " id="conformBtn1" style=" border-radius: 0; border: none; background-color: rgb(0, 0, 0)">완료</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" style="  border-radius: 0; border: none; background-color: rgb(0, 0, 0)">닫기</button>
             </div>
         </div>
       </div>
     </div>
 
-    <div class="modal fade" id="noModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal fade" id="viewModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
       <div class="modal-dialog modal-dialog-centered modal-lg">
         <div class="modal-content ">
           <div class="modal-body">
-            
             <div class="row">
-                <div class="col fs-4 fw-bold pb-4">
-                    상담후기를 이미 작성하셨습니다.
+                <div class="col fs-5 fw-bold pb-4">
+                  내가 작성한 후기 보기
                 </div>
             </div>
+            <div class="row ps-3 pe-3">
+                <div class="col py-2 border">내가 작성한 후기 </div>
+            </div>
 
+            <div class="row ps-3 pe-3  ">
+                <div class ="col border WriteReview px-2" style="height: 15em;"></div>
+            </div>
+            <div class="row ps-3 pe-3">
+              <div class="col border">
+                별점
+              </div>
+              <div class="col score border">
+
+              </div>
+            </div>
+
+    
           </div>
-          <div class="modal-footer">
-              <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" style="border: none; background-color: rgb(0, 0, 0)">닫기</button>
-          </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" style="  border-radius: 0; border: none; background-color: rgb(0, 0, 0)">닫기</button>
+            </div>
         </div>
       </div>
     </div>
+
+    
 
     <div class="modal fade" id="cancelModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
       <div class="modal-dialog modal-dialog-centered modal-lg">
@@ -1340,8 +1575,8 @@
             상담을 취소하겠습니까?
           </div>
           <div class="modal-footer">
-            <button type="button" class="btn btn-primary" id="cancelButton">취소</button>
-            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">닫기</button>
+            <button type="button" class="btn btn-primary" id="cancelButton" style=" border-radius: 0;">취소</button>
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" style=" border-radius: 0;">닫기</button>
           </div>
         </div>
       </div>
@@ -1355,8 +1590,8 @@
           확정된 상담을 연속으로 취소할경우 다음 상담에 불이익이 있을수 있습니다.
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn btn-primary" id="cancelButton">취소</button>
-          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">닫기</button>
+          <button type="button" class="btn btn-primary" id="cancelButton" style=" border-radius: 0;">취소</button>
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" style=" border-radius: 0;">닫기</button>
         </div>
       </div>
     </div>

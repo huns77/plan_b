@@ -7,7 +7,8 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
           integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&display=swap" rel="stylesheet">
-
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
     <title>residenceStudentApplicationPage</title>
 
     <style>
@@ -15,6 +16,9 @@
             font-family: 'Noto Sans KR', sans-serif;
             overflow-x: hidden;
         }
+        #whatever:hover {
+        background-color: rgb(248, 249, 250);
+    }
     </style>
 
     <script src="https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
@@ -43,74 +47,122 @@
         <div class="row">
             <div class="col border-3 border-end" style="min-width: 16rem; max-width: 16rem ">
                 <!-- 사이드바 위치 -->
-                <div th:replace="~{residence/common/studentsidebar::studentSidebar}"></div>
+                <div th:replace="~{residence/common/studentSidebar::studentSidebar}"></div>
             </div>
-
+            //col안에넣기
             <div class="col">
 
-                <div class="container my-5">
-                    <div class="row mt-3">
-                        <div class="col-6 mx-auto text-center">
-                            <h2 class="mb-4">기숙사 신청</h2>
-                            <div th:if="${#lists.size(recruits) > 0}">
-                                <form action="/residence/student/residenceStudentApplicationProcess" method="post">
-                                    <div class="row">
-                                        방 모집
-                                        <select name="roomRecruitId" class="form-control rounded-4 mt-1 mb-3">
-                                            <option th:each="recruit:${recruits}" th:value="${recruit.id}"
-                                                    th:text="|${recruit.applicationScheduleName} (${recruit.roomTypeName})|"></option>
+                <div class="col mx-5 my-4 border border-2 rounded-0 border-light-subtle shadow-sm">
+                <div class="row m-3">
+                    <div class="col me-3 ms-2">
+                        <div class="container mt-3">
+                            <!-- 제목 -->
+                            <div class="row">
+                                <div class="col fs-2 fw-bold mt-2 text-startr">분실물 게시판</div>
+                                <div class="col"></div>
+                            </div>
+
+                            <!-- 검색창 -->
+                            <div class="row mt-4 pb-4 mb-1 border-bottom border-1 border-dark">
+                                <!-- Total 표시 줄 -->
+                                <div class="col text-start text-muted pe-2 mt-2">
+                                    Total
+                                    <span style="color: rgb(37, 143, 255); font-weight: 700;"
+                                        th:text="${totalCount} + '건'">1236건</span>
+
+                                </div>
+
+                                <div class="col d-flex justify-content-end">
+                                    <form th:action="@{/residence/convenience/article/list}" method="get"
+                                        class="d-flex align-items-center" style="max-width: 600px;">
+                                        <!-- 카테고리 선택 -->
+                                        <select class="form-select me-2" name="type" style="width: 120px;">
+                                            <option value="title" th:selected="${type == 'title'}">제목</option>
+                                            <option value="adminName" th:selected="${type == 'adminName'}">작성자</option>
                                         </select>
 
-                                        이름
-                                        <input th:value="${student.name}" type="text"
-                                               class="form-control rounded-4 mt-1 mb-3" disabled>
-
-                                        이메일
-                                        <input th:value="${student.email}" type="email"
-                                               class="form-control rounded-4 mt-1 mb-3" disabled>
-
-                                        전화번호
-                                        <input th:value="${student.phone}" type="text"
-                                               class="form-control rounded-4 mt-1 mb-3" disabled>
-
-                                        생년월일
-                                        <input th:value="${student.birth}" type="date"
-                                               class="form-control rounded-4 mt-1 mb-3" disabled>
-
-                                        주소
-                                        <input th:value="${student.address}" name="address" id="addressInput"
-                                               type="text" class="form-control rounded-4 mt-1 mb-3"
-                                               readonly style="cursor:pointer;" onclick="execDaumPostcode()">
-
-                                        요구 사항
-                                        <textarea name="requirement" class="form-control rounded-4 mt-1 mb-3"
-                                                  rows="3"></textarea>
-
-                                        <input name="studentId" th:value="${student.id}" type="hidden">
-
-                                        <!--                            TODO: 거리와 학점에따른 점수 계산 -->
-                                        <!--                            <input name="gpa" th:value="${student.gpa}" type="hidden" class="form-control rounded-4 mt-1 mb-3">-->
-
-                                        <!--                            <input name="distance" th:value="${student.distance}" type="hidden" class="form-control rounded-4 mt-1 mb-3">-->
-                                    </div>
-
-                                    <div class="row mb-3">
-                                        <div class="col text-center">
-                                            <button type="submit" class="btn btn-dark border rounded-4"
-                                                    style="width: 300px;">신청
-                                                제출
+                                        <!-- 검색어 입력 + 검색 버튼 -->
+                                        <div class="input-group">
+                                            <input class="form-control" type="text" name="keyword"
+                                                placeholder="검색어를 입력하세요" th:value="${keyword}">
+                                            <button class="btn" type="submit" style="
+                                        border: 1px solid #ced4da;
+                                        border-left: none;
+                                        background-color: white;
+                                        border-top-left-radius: 0;
+                                        border-bottom-left-radius: 0;
+                                    ">
+                                                <i class="bi bi-search text-secondary"></i>
                                             </button>
                                         </div>
-                                    </div>
-                                </form>
+                                    </form>
+                                </div>
                             </div>
-                            <div th:unless="${#lists.size(recruits) > 0}">
-                                <span>신청가능한 모집일정이 없습니다.</span>
-                                <a href="/residence/student/residenceStudentMyPage">마이페이지로</a>
+
+                            <!-- 게시글 목록 -->
+                            <!-- 게시글 목록 -->
+                            <div th:each="article, stat : ${articleList}"
+                                class="row border-bottom border-secondary-subtle border-1  align-items-center">
+
+                                <div class="col-1 text-center" th:text="${stat.count}">1</div>
+
+                                <!-- 클릭 가능한 영역 전체를 a태그로 감싸기 -->
+                                <div class="col-6">
+                                    <a id="whatever"
+                                        th:href="@{'/residence/convenience/article/detail?id=' + ${article.id}}"
+                                        class="d-flex align-items-center justify-content-start px-3 py-2 rounded text-decoration-none text-dark w-100">
+                                        <span class="fw-semi-bold" th:text="${article.title}">제목</span>
+                                        <span th:if="${article.newArticle}" class="badge bg-danger ms-2">NEW!</span>
+                                    </a>
+                                </div>
+
+                                <div class="col-2 text-center" th:text="${article.adminName}">관리자</div>
+                                <div class="col-2 text-center" th:text="${article.formattedCreatedAt}">2025-06-23</div>
+                                <div class="col-1 text-center" th:text="${article.readCount}">0</div>
                             </div>
+
+
+
+                            <!-- 페이지네이션 -->
+                            <!-- 페이지네이션 -->
+                            <div class="row mt-3">
+                                <div class="col"></div>
+                                <div class="col-8">
+                                    <nav>
+                                        <ul class="pagination justify-content-center">
+
+                                            <!-- 이전 버튼 -->
+                                            <li class="page-item" th:classappend="${currentPage == 1} ? 'disabled'">
+                                                <a class="page-link"
+                                                    th:href="@{/residence/convenience/article/list(page=${currentPage - 1}, type=${type}, keyword=${keyword})}">‹</a>
+                                            </li>
+
+                                            <!-- 페이지 번호 -->
+                                            <li class="page-item" th:each="i : ${#numbers.sequence(1, totalPages)}"
+                                                th:classappend="${i == currentPage} ? 'active'">
+                                                <a class="page-link"
+                                                    th:href="@{/residence/convenience/article/list(page=${i}, type=${type}, keyword=${keyword})}"
+                                                    th:text="${i}">1</a>
+                                            </li>
+
+                                            <!-- 다음 버튼 -->
+                                            <li class="page-item"
+                                                th:classappend="${currentPage == totalPages} ? 'disabled'">
+                                                <a class="page-link"
+                                                    th:href="@{/residence/convenience/article/list(page=${currentPage + 1}, type=${type}, keyword=${keyword})}">›</a>
+                                            </li>
+
+
+                                        </ul>
+                                    </nav>
+                                </div>
+                                <div class="col-2"></div>
+                            </div>
+
                         </div>
                     </div>
                 </div>
+            </div>
 
             </div>
 
