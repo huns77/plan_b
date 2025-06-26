@@ -32,7 +32,7 @@ public class LeFundingMyPageService {
     // 🔍 내가 제안한 펀딩
     public List<Map<String, Object>> getFundingListByRelationId(int relationId) {
         List<Map<String, Object>> resultList = new ArrayList<>();
-        List<LeFundingDto> fundingList = leFundingMyPageMapper.selectParticipatedFundingList(relationId);
+        List<LeFundingDto> fundingList = leFundingMyPageMapper.selectProposedFundingList(relationId);
 
         for (LeFundingDto funding : fundingList) {
             Map<String, Object> map = new HashMap<>();
