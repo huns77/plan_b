@@ -70,6 +70,11 @@
             table-layout: fixed;
             width: 100%;
         }
+
+        #equipmentTableBody tr {
+            cursor: pointer;
+        }
+
     </style>
 
 
@@ -141,13 +146,14 @@
                         <div class="row justify-content-center">
                             <div class="col">
                                 <div class="shadow-sm bg-white rounded-3">
-                                    <table class="table table-hover align-middle text-center mb-0">
+                                    <table class="table table-hover  align-middle text-center mb-0">
                                         <thead class="table-light">
                                             <tr>
-                                                <th style="width: 25%;">장애유형</th>
+                                                <th style="width: 20%;">장애유형</th>
                                                 <th style="width: 25%;">기기명</th>
-                                                <th style="width: 25%;">총 보유수</th>
-                                                <th style="width: 25%;">목록보기</th>
+                                                <th style="width: 25%;">기능</th>
+                                                <th style="width: 15%;">총 보유수</th>
+                                                <th style="width: 15%;">목록보기</th>
                                             </tr>
                                         </thead>
                                         <tbody id="equipmentTableBody">
@@ -198,6 +204,7 @@
                                 tr.innerHTML = `
                                     <td>${item.disabled_name || '유형 없음'}</td>
                                     <td>${item.category_name || '이름 없음'}</td>
+                                    <td>${item.features || '기능 없음'}</td>
                                     <td>${item.equipment_count ?? 0}</td>
                                     <td><button type="button" class="btn btn-outline-secondary btn-sm detail-btn">목록보기</button></td>
                                 `;
@@ -211,13 +218,15 @@
 
             // 이벤트 위임
             document.getElementById("equipmentTableBody").addEventListener("click", function (e) {
-                if (e.target && e.target.classList.contains("detail-btn")) {
-                    const tr = e.target.closest("tr");
-                    const categoryId = tr.dataset.categoryId;
-                    if (!categoryId) return;
-                    window.location.href = `/admin/barrierFree/equipmentCategory?categoryId=${categoryId}`;
-                }
-            });
+            const tr = e.target.closest("tr");
+            
+            // tr이 없거나 categoryId가 없으면 리턴
+            if (!tr || !tr.dataset || !tr.dataset.categoryId) return;
+
+            const categoryId = tr.dataset.categoryId;
+            window.location.href = `/admin/barrierFree/equipmentCategory?categoryId=${categoryId}`;
+        });
+
 
             // 기본 선택
             const defaultBtn = document.querySelector('[data-id="0"]');
