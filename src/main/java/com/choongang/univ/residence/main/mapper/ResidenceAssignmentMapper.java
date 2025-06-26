@@ -12,7 +12,7 @@ public interface ResidenceAssignmentMapper {
             @Param("roomId") int roomId,
             @Param("applicationId") int applicationId);
 
-    public int countAllRoomAssignments();
+    public int countAllRoomAssignments(ResidenceRoomAssignmentSearchDto searchDto);
 
     public List<ResidenceRoomAssignmentSearchDto> findAllRoomAssignments(ResidenceRoomAssignmentSearchDto searchDto);
 

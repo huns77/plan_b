@@ -262,16 +262,18 @@ public void updateCounselSchduleService() {
   }
 
   public List<Map<String,Object>> findCancelCompleteCounselByAdminByAdminIdService(int administratorId){
-    List<Map<String,Object>> dataList = new ArrayList<>(); 
+        List<Map<String,Object>> dataList = new ArrayList<>(); 
         List<InternshipCounselDto> internshipCounselList = internshipCounselStudentMapper.findCounselByAdminId(administratorId);
         
        for(InternshipCounselDto e : internshipCounselList){
         Map<String,Object> map = new HashMap<>();
+        AdministrationDto administrationDto = administratorMapper.findAdminInfo(administratorId);
         InternshipCounselChangeReasonDto internshipCounselChangeReasonDto = administratorMapper.findCancelReasonByCancelId(e.getId());
         InternshipCounselTimeDto internshipCounselTimeDto = administratorMapper.findCounselTimeByCounselTimeId(e.getCounselTimeId());
         InternshipCounselPlaceDto internshipChoiceCounselPlaceDto = administratorMapper.findCounselPlaceByCounselId(e.getId());
         StudentDto studentDto = internshipCounselStudentMapper.findStudentDtoByStudentId(e.getStudentId());
         InternshipCounselResultDto internshipCounselResultDto = administratorMapper.findCounselResultByCounselId(e.getId());
+        map.put("admin", administrationDto);
         map.put("cancel", internshipCounselChangeReasonDto);
         map.put("time",internshipCounselTimeDto);
         map.put("counsel", e);
