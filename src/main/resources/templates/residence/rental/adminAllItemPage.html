@@ -88,10 +88,28 @@
         let selectedCategory = "전체";
         let currentPage = 1;
         let currentItemId = null; // 전역 변수
+        let pendingApproveApplyId = null;
 
         window.addEventListener("DOMContentLoaded", () => {
             loadCategoryTabs();
             renderItemTable(); // 이 자체가 page=1부터 불러옴
+
+            // 승인 버튼 클릭 시 approveReturn 실행
+            document.getElementById("confirmApproveReturnBtn").addEventListener("click", () => {
+                if (!pendingApproveApplyId) return;
+                approveReturn(pendingApproveApplyId);
+            });
+            // 상태 선택 라디오 변경 시 상세입력창 toggle
+            document.querySelectorAll('input[name="returnStatus"]').forEach(el => {
+                el.addEventListener("change", () => {
+                    const detailGroup = document.getElementById("damageDetailContainer");
+                    const checkedValue = document.querySelector('input[name="returnStatus"]:checked').value;
+                    detailGroup.style.display = (checkedValue === "파손") ? "block" : "none";
+                    // 여기에서 요소 참조
+                    const imageUpload = document.getElementById("damageImage");
+                    imageUpload.style.display = (checkedValue === "파손") ? "block" : "none";
+                });
+            });
         });
 
         // 카테고리 탭 동적 생성
@@ -240,6 +258,128 @@
                 })
         }
 
+        function approveReturn(applyId) {
+            const status = document.querySelector('input[name="returnStatus"]:checked')?.value || "양호";
+            const damageDetail = document.getElementById("damageDetail")?.value || "";
+            const damageImage = document.getElementById("damageImage")?.files[0];  // 이미지 한 장만
+
+            if (status === "파손") {
+                if (damageDetail === "") {
+                    Swal.fire({
+                    icon: 'warning',
+                    title: '입력 필요',
+                    text: '파손된 물품의 상세 내용을 입력해주세요.',
+                    confirmButtonText: '확인',
+                    customClass: {
+                        confirmButton: 'custom-confirm-btn'
+                    }
+                    });
+                    return; // 제출 중단
+                }
+                const formData = new FormData();
+                formData.append("applyId", applyId);
+                formData.append("status", status);
+                formData.append("damageDetail", damageDetail);
+                if (damageImage) {
+                    formData.append("damageImage", damageImage);
+                }
+
+                fetch("/api/residence/rental/approveDamaged", {
+                    method: "POST",
+                    body: formData
+                })
+                .then(response => response.json())
+                .then(json => {
+                    if (json.result === "success") {
+                        Swal.fire({
+                        icon: 'success',
+                        title: '수리 접수 완료',
+                        text: '물품 수리가 정상적으로 접수되었습니다.',
+                        confirmButtonText: '확인',
+                        customClass: {
+                            confirmButton: 'custom-confirm-btn'
+                        }})
+                        renderItemTable(currentPage);
+                        // window.location.href = "/residence/rental/adminItemIssuesPage";
+                    } else {
+                        Swal.fire({
+                        icon: 'error',
+                        title: '처리 실패',
+                        text: '알 수 없는 오류가 발생하였습니다.',
+                        confirmButtonText: '확인',
+                        customClass: {
+                            confirmButton: 'custom-confirm-btn'
+                        }})
+                        renderItemTable(currentPage);  // 현재 페이지 그대로 다시 렌더링
+                    }
+                })
+                .catch(err => {
+                    console.error(err);
+                    Swal.fire({
+                    icon: 'error',
+                    title: '서버 오류',
+                    text: '서버와의 통신 중 오류가 발생했습니다.',
+                    confirmButtonText: '확인',
+                    customClass: {
+                        confirmButton: 'custom-confirm-btn'
+                    }})
+                });
+
+            } else {
+                // ✅ status === "양호"인 경우: application/x-www-form-urlencoded 방식
+                const params = new URLSearchParams();
+                params.append("applyId", applyId);
+
+                fetch("/api/residence/rental/returnItemAndSetStatusToAvailable", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/x-www-form-urlencoded"
+                    },
+                    body: params
+                })
+                .then(response => response.json())
+                .then(json => {
+                    if (json.result === "success") {
+                        Swal.fire({
+                            icon: 'success',
+                            title: '반납 완료',
+                            text: '반납이 정상 처리되었습니다.',
+                            confirmButtonText: '확인',
+                            customClass: {
+                                confirmButton: 'custom-confirm-btn'
+                            }
+                        }).then(() => {
+                            renderItemTable(currentPage);  // 현재 페이지 그대로 다시 렌더링
+                        });
+                    } else {
+                         Swal.fire({
+                            icon: 'error',
+                            title: '처리 실패',
+                            text: '알 수 없는 오류가 발생하였습니다.',
+                            confirmButtonText: '확인',
+                            customClass: {
+                                confirmButton: 'custom-confirm-btn'
+                            }
+                        }).then(() => {
+                            renderItemTable(currentPage);  // 현재 페이지 그대로 다시 렌더링
+                        });
+                    }
+                })
+                .catch(err => {
+                    console.error(err);
+                    Swal.fire({
+                        icon: 'error',
+                        title: '서버 오류',
+                        text: '서버와의 통신 중 문제가 발생했습니다.',
+                        confirmButtonText: '확인',
+                        customClass: {
+                            confirmButton: 'custom-confirm-btn'
+                        }
+                    });
+                });
+            }
+        }
+
         function renderPagination(totalItems, itemsPerPage, currentPage, onPageClick) {
             const totalPages = Math.ceil(totalItems / itemsPerPage);
             const container = document.getElementById("paginationContainer");
@@ -338,21 +478,47 @@
         }
         function approveRental(itemId) {
             if (!confirm("대여 신청을 승인하시겠습니까?")) return;
-
-            fetch(`/api/residence/rental/approveRental?itemId=${itemId}`)
-                .then(response => response.json())
-                .then(json => { 
-                    if(json.result === "success"){
-                        alert("대여 승인 처리가 완료되었습니다.");
-                        location.reload();
-                    } else {
-                        alert("알 수 없는 오류가 발생하였습니다.");
-                    }
-                })
-                .catch(err => {
-                    console.error(err);
-                    alert("서버와의 통신 중 오류가 발생했습니다.");
-                });
+            Swal.fire({
+                title: '대여 신청을 승인하시겠습니까?',
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonText: '승인',
+                cancelButtonText: '취소'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    fetch(`/api/residence/rental/approveRental?itemId=${itemId}`)
+                        .then(response => response.json())
+                        .then(json => { 
+                            if(json.result === "success"){
+                                Swal.fire({
+                                icon: 'success',
+                                title: '대여 승인 처리가 완료되었습니다.',
+                                confirmButtonText: '확인'
+                            }).then(() => {
+                                window.location.reload(false); // 캐시 이용해서 새로고침
+                            });
+                        } else {
+                            Swal.fire({
+                                icon: 'error',
+                                title: '오류',
+                                text: '알 수 없는 오류가 발생하였습니다.',
+                                confirmButtonText: '확인'
+                            });
+                        }
+                        })
+                        .catch(err => {
+                            console.error(err);
+                            Swal.fire({
+                                icon: 'error',
+                                title: '통신 오류',
+                                text: '서버와의 통신 중 오류가 발생했습니다.',
+                                confirmButtonText: '확인'
+                            });
+                        });
+                } else {
+                    return; // 취소 시 처리 중단
+                }
+            });
         }
 
         function slideDown(element) {
@@ -569,22 +735,54 @@
                         btn.textContent = '물품회수';
                         btn.classList.add('btn-square');
                         btn.addEventListener('click', () => {
-                            if (!confirm("물품을 대여 가능한 상태로 바꾸시겠습니까?")) return;
-
-                            fetch(`/api/residence/rental/findLostItem?itemId=${subItem.itemDto.id}`)
-                                .then(response => response.json())
-                                .then(json => {
-                                    if (json.result === "success") {
-                                        alert("물품 회수 처리가 완료되었습니다.");
-                                    } else {
-                                        alert("물품 회수 처리 중 오류가 발생했습니다.");
-                                    }
-                                    fetchData(); // 데이터 다시 불러오기
-                                })
-                                .catch(error => {
+                            Swal.fire({
+                                title: '물품을 대여 가능한 상태로 바꾸시겠습니까?',
+                                icon: 'question',
+                                showCancelButton: true,
+                                confirmButtonText: '예',
+                                cancelButtonText: '아니오'
+                            }).then((result) => {
+                                if (result.isConfirmed) {
+                                    fetch(`/api/residence/rental/findLostItem?itemId=${subItem.itemDto.id}`)
+                                    .then(response => response.json())
+                                    .then(json => {
+                                        if (json.result === "success") {
+                                            Swal.fire({
+                                                icon: 'success',
+                                                title: '처리 완료',
+                                                text: '물품 회수 처리가 완료되었습니다.',
+                                                confirmButtonText: '확인',
+                                                customClass: {
+                                                    confirmButton: 'custom-confirm-btn'
+                                                }
+                                            }).then(() => fetchData()); // 오류 후에도 fetchData 실행;;
+                                        } else {
+                                            Swal.fire({
+                                                icon: 'error',
+                                                title: '처리 실패',
+                                                text: '물품 회수 처리 중 오류가 발생했습니다.',
+                                                confirmButtonText: '확인',
+                                                customClass: {
+                                                    confirmButton: 'custom-confirm-btn'
+                                                }
+                                            }).then(() => fetchData()); // 오류 후에도 fetchData 실행;
+                                        }
+                                    })
+                                } else {
+                                    // 취소했을 때는 그냥 종료
+                                    return;
+                                }
+                            }).catch(error => {
                                     console.error(error);
-                                    alert("서버와 통신 중 문제가 발생했습니다.");
-                                    fetchData();
+                                    Swal.fire({
+                                        icon: 'error',
+                                        title: '서버 오류',
+                                        text: '서버와 통신 중 문제가 발생했습니다.',
+                                        confirmButtonText: '확인',
+                                        customClass: {
+                                            confirmButton: 'custom-confirm-btn'
+                                        }
+                                    }).then(() => fetchData()); // 오류 후에도 fetchData 실행
                                 });
                         });
                         tdAction.appendChild(btn);
@@ -604,7 +802,13 @@
                         btn.style.backgroundColor = '#244568'; //남색
                         btn.style.color = '#ffffff';
                         btn.classList.add('btn-square');
-                        btn.addEventListener('click', () => returnItem(subItem.itemDto.id));
+                        btn.addEventListener('click', () => {
+                            // 모달 열기 전에 itemId 저장
+                            pendingApproveApplyId = subItem.applyId;
+
+                            const modal = new bootstrap.Modal(document.getElementById('approveReturnModal'));
+                            modal.show();
+                        })
                         tdAction.appendChild(btn);
                     } else if (subItem.itemDto.status === "수리 중") {
                         const btn = document.createElement('button');
@@ -665,6 +869,7 @@
                     modal.show();
                 });
         }
+        
         document.addEventListener("DOMContentLoaded", () => {
             const approveBtn = document.getElementById("confirmApproveRepairBtn");
             if (approveBtn) {
@@ -760,7 +965,7 @@
         <div th:replace="~{residence/manage/common/sidebar::residenceAdminSidebar}"></div>
 
         <div class="col custom-container">
-            <div class="row mt-3">
+            <div class="row mt-3 mb-4">
                 <div class="col">
 
                     <div class="row">
@@ -841,6 +1046,42 @@
 
 </div>
 <!--모달-->
+<!-- 반납 승인 모달 -->
+<div class="modal fade" id="approveReturnModal" tabindex="-1" aria-labelledby="approveReturnModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="approveReturnModalLabel">반납 승인 확인</h5>
+      </div>
+      <div class="modal-body px-5">
+        
+        <div class="mb-3">
+          <label class="form-label">반납 상태</label><br>
+          <div class="form-check form-check-inline">
+            <input class="form-check-input" type="radio" name="returnStatus" id="statusGood" value="양호" checked>
+            <label class="form-check-label" for="statusGood">양호</label>
+          </div>
+          <div class="form-check form-check-inline">
+            <input class="form-check-input" type="radio" name="returnStatus" id="statusDamaged" value="파손">
+            <label class="form-check-label" for="statusDamaged">파손</label>
+          </div>
+        </div>
+
+        <div class="mb-3" id="damageDetailContainer" style="display: none;">
+          <label for="damageDetail" class="form-label">파손 상세 내용</label>
+          <textarea class="form-control" id="damageDetail" rows="3" placeholder="물품의 상태를 자세히 입력해주세요."></textarea>
+          <label for="damageImage" class="form-label mt-2">파손 사진 업로드</label>
+          <input class="form-control" type="file" id="damageImage" accept="image/*">
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">취소</button>
+        <button type="button" class="btn btn-primary" id="confirmApproveReturnBtn">승인</button>
+      </div>
+    </div>
+  </div>
+</div>
     <!-- 수리 완료 모달 -->
     <div class="modal fade" id="showModal" tabindex="-1" aria-labelledby="approveRepairModalLabel"
         aria-hidden="true">
