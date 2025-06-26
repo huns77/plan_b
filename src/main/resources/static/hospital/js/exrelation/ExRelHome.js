@@ -286,7 +286,7 @@ const renderWaitingList = function () {
                     };
 
                     const spanWaitingStdNo = rowEachWaiting.querySelector('.spanWaitingStdNo');
-                    spanWaitingStdNo.innerText = '(' + patient['studentNo'] + ')';
+                    spanWaitingStdNo.innerText = '- (' + patient['studentNo'] + ')';
 
                     const spanWaitingStdName = rowEachWaiting.querySelector('.spanWaitingStdName');
                     spanWaitingStdName.innerText = patient['name'];
@@ -321,6 +321,7 @@ const renderWaitingList = function () {
 
                 const rowEachWaiting = document.querySelector('#template .rowEachWaiting').cloneNode(true);
                 const spanWaitingStdName = rowEachWaiting.querySelector('.spanWaitingStdName');
+                rowEachWaiting.style.textAlign = 'center';
                 spanWaitingStdName.innerText = '대기자가 없습니다';
                 colWaitingListBox.appendChild(rowEachWaiting);
             }

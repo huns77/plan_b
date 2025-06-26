@@ -19,13 +19,13 @@ import java.util.Map;
 @Slf4j
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/hosp/exrelation")
+@RequestMapping("api/hosp/exrelation")
 public class HospExRelRestController {
 
     private final HospExRelService hospExRelService;
     private final ObjectMapper objectMapper;
 
-    @GetMapping("/waitingAndTreatPTList")
+    @GetMapping("waitingAndTreatPTList")
     public List<HospPtWithStudentDto> showWaitingAndTreatPTList() {
         return hospExRelService.getWaitingAndTreatHospPtStudentList();
     }
@@ -37,7 +37,7 @@ public class HospExRelRestController {
 //        return Map.of();
 //    }
 
-    @GetMapping("/reservationList")
+    @GetMapping("reservationList")
     public List<HospResWithStudentDto> showReservationList(
             @RequestParam(name = "date", defaultValue = "0", required = false) String date
     ) {
@@ -52,7 +52,7 @@ public class HospExRelRestController {
         return hospExRelService.getReservationList(date);
     }
 
-    @GetMapping("/registerList")
+    @GetMapping("registerList")
     public List<HospRegWithStudentDto> showRegisterList(
             @RequestParam(name = "date", defaultValue = "0", required = false) String date
     ) {
@@ -64,20 +64,34 @@ public class HospExRelRestController {
         return hospExRelService.getRegisterList(date);
     }
 
+    @PostMapping("/reservationPtComing")
+    public ResponseEntity<Map<String,Object>> reservationPtComing(
+            @RequestBody HospPtRequestDto hospPtRequestDto
+    ) {
+        System.out.println("hospPtDto = " + hospPtRequestDto);
+
+        hospExRelService.reservationToPt(hospPtRequestDto);
+
+        return ResponseEntity.ok(Map.of(
+                "status", "ok",
+                "data", hospPtRequestDto
+        ));
+    }
+
 
 //    @GetMapping("/waitingPTList")
 //    public List<HospPtWithStudentDto> showWaitingPTList() {
 //        return hospExRelService.getWaitingHospPtStudentList();
 //    }
 
-    @RequestMapping("/personalChart")
+    @RequestMapping("personalChart")
     public List<HospPtDetailDto> showPersonalChart(
             @RequestParam("stdId") int stdId
     ) {
         return hospExRelService.getPersonalChart(stdId);
     }
 
-    @GetMapping("/personalSequence")
+    @GetMapping("personalSequence")
     public List<HospPtDetailDto> showPersonalSequence(
             @RequestParam(name = "date", defaultValue = "0", required = false) String date
     ) {
@@ -91,7 +105,7 @@ public class HospExRelRestController {
         return hospExRelService.getPersonalSequence(date);
     }
 
-    @PostMapping("/registerPatient")
+    @PostMapping("registerPatient")
     public Map<String, Object> registerPatient(
             @RequestBody HospRegRequestDto hospRegRequestDto
     ) {
@@ -105,7 +119,7 @@ public class HospExRelRestController {
     }
 
 
-    @RequestMapping("/enteringPt")
+    @RequestMapping("enteringPt")
     public Map<String, Object> enteringPt(
             @RequestParam("ptId") int ptId
     ) {
@@ -113,7 +127,7 @@ public class HospExRelRestController {
         return Map.of();
     }
 
-    @RequestMapping("/waitingPt")
+    @RequestMapping("waitingPt")
     public Map<String, Object> waitingPt(
             @RequestParam("ptId") int ptId
     ) {
@@ -121,7 +135,7 @@ public class HospExRelRestController {
         return Map.of();
     }
 
-    @PatchMapping("/printRx")
+    @PatchMapping("printRx")
     public Map<String, Object> printRx(
             @RequestBody HospRxDto hospRxDto
     ) {
@@ -131,18 +145,18 @@ public class HospExRelRestController {
         return Map.of();
     }
 
-    @GetMapping("/disease")
+    @GetMapping("disease")
     public List<HospDiseaseDto> diseaseList() {
         return hospExRelService.getDiseaseList();
     }
 
-    @GetMapping("/medicine")
+    @GetMapping("medicine")
     public List<HospMedicineDto> medicineList() {
         return hospExRelService.getMedicineList();
     }
 
     @PostMapping(
-            path = "/submitChart",
+            path = "submitChart",
             consumes = MediaType.MULTIPART_FORM_DATA_VALUE
     )
     public Map<Object, Object> submitChart(
