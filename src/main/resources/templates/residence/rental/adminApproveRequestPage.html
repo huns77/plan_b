@@ -45,36 +45,16 @@
 </head>
 <body>
 <!-- 전체 레이아웃 -->
-<div class="container-fluid d-flex flex-column min-vh-100 p-0" style="width: 1440px;">
+<div th:replace="~{common/redirectingbar::redirectingbar}"></div>
+<div class="container-fluid d-flex flex-column min-vh-100" style="width: 1440px;">
     <!-- 헤더 -->
     <div th:replace="~{residence/manage/common/header::residenceAdminHeader}"></div>
 
     <!-- 사이드바 + 본문 레이아웃을 row로 묶기 -->
     <div class="row">
         <!-- 사이드바 -->
-        <div class="col-auto p-0 bg-light border-end" id="sidebarMenu" style="width: 250px;">
-            <div class="d-flex flex-column p-3 h-100">
-                <div class="mb-4">
-                    <ul class="nav flex-column">
-                        <li class="nav-item">
-                            <a href="/residence/rental/adminRegisterItemPage" style="color: black;" class="nav-link ps-3">물품 등록</a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="/residence/rental/adminAllItemPage" style="color: black;" class="nav-link ps-3">전체 물품 목록</a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="/residence/rental/adminApproveRequestPage" style="color: black;" class="nav-link ps-3">대여ㆍ반납 관리</a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="/residence/rental/adminItemIssuesPage" style="color: black;" class="nav-link ps-3">수리ㆍ분실 물품 관리</a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="/residence/rental/adminRentalStatus" style="color: black;" class="nav-link ps-3">물품 사용 내역</a>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-        </div>
+        <div th:replace="~{residence/manage/common/sidebar::residenceAdminSidebar}"></div>
+
         <div class="col custom-container">
             <div class="row mt-3">
                 <div class="col">
@@ -351,7 +331,7 @@
                 clone.querySelector(".phone").textContent = item.phone;
 
                 const btn = clone.querySelector("button");
-                btn.addEventListener("click", () => approveRental(item.applyId));
+                btn.addEventListener("click", () => approveRental(item.itemId));
 
                 itemListBox.appendChild(clone);
             });
@@ -460,10 +440,10 @@
             };
         }
 
-        function approveRental(applyId) {
+        function approveRental(itemId) {
             if (!confirm("대여 신청을 승인하시겠습니까?")) return;
 
-            fetch(`/api/residence/rental/approveRental?applyId=${applyId}`)
+            fetch(`/api/residence/rental/approveRental?itemId=${itemId}`)
                 .then(response => response.json())
                 .then(json => { 
                     if(json.result === "success"){

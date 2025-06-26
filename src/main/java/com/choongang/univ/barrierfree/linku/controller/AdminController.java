@@ -23,7 +23,7 @@ import com.choongang.univ.portal.dto.StudentDto;
 import jakarta.servlet.http.HttpSession;
 
 @Controller
-@RequestMapping("/admin/barrierFree")
+@RequestMapping("admin/barrierFree")
 public class AdminController {
 
     @Autowired

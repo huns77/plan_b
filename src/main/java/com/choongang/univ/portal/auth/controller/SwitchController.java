@@ -81,7 +81,7 @@ public class SwitchController {
     }
     @RequestMapping("admin/residence")
     public String residenceAdminPage() {
-        return "residence/residenceAdminPage";
+        return "redirect:/admin/residence/manage";
     }
     @RequestMapping("admin/lifeEdu")
     public String lifeEduStudentAdminPage() {
