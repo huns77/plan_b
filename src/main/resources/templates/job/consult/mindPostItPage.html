@@ -45,6 +45,7 @@
     </style>
 </head>
  <!-- student common start -->
+  <div th:replace="~{common/redirectingbar::redirectingbar}" ></div>
     <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
 	    <div class="container-fluid d-flex flex-column px-0" style="width: 1440px; margin: 0 auto;">
         <!-- studentTopbar & sideNavi -->
@@ -106,6 +107,10 @@
                                 <input class="form-check-input" type="checkbox" id="anonymousCheck">
                                 <label class="form-check-label" for="anonymousCheck">익명으로 작성하기</label>
                             </div>
+                            <div class="mb-3">
+                                <label for="nicknameInput" class="form-label">닉네임</label>
+                                <input type="text" class="form-control" id="nicknameInput" placeholder="닉네임을 입력하세요">
+                            </div>
                             <button type="button" class="btn btn-primary" id="submitBtn">작성하기</button>
                         </div>
                     </div>
@@ -115,7 +120,8 @@
                     <div class="row g-4" id="postitContainer">
                         <div class="col-md-3" th:each="memo : ${publicMemos}">
                             <div class="p-4 text-center rounded-3" th:style="'background-color: ' + ${memo.color} + ';box-shadow: 0 4px 8px rgba(0,0,0,0.1);'">
-                                <h6 class="fw-bold" th:text="${memo.isAnonymous} ? '비공개' : ${memo.nickname}"></h6>
+                               <h6 class="fw-bold" 
+                                th:text="${memo.isPublic} == false ? '작성자만 볼 수 있는 마음속 일기장입니다' : (${memo.isAnonymous} ? '비공개' : ${memo.nickname})"></h6>
                                 <p class="my-3" th:text="${memo.memoComment}"></p>
                                 <div class="d-flex justify-content-center">
                                     <i class="bi bi-heart me-1"></i> 0
@@ -149,11 +155,13 @@
         const memoContent = document.getElementById("memoContent").value;
         const isAnonymous = document.getElementById("anonymousCheck").checked;
         const isPublic = document.getElementById("publicCheck").checked;
+        const nickname = document.getElementById("nicknameInput").value;
 
         const data = {
             memoComment: memoContent,
             isAnonymous: isAnonymous,
-            isPublic: isPublic
+            isPublic: isPublic,
+            nickname: nickname
         };
 
         fetch('/job/consult/mindPostIt', {
