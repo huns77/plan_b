@@ -7,16 +7,24 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
           integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&display=swap" rel="stylesheet">
+ <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
     <title>residenceRentalStudentPage</title>
     <style>
+    .custom-confirm-btn {
+        background-color: #244568 !important; /* 진한 파랑: 주 버튼 */
+        color: white !important;
+        border-radius: 4px !important;
+        padding: 6px 20px;
+        box-shadow: none !important;
+    }
     #categoryTabs .nav-link {
         border-radius: 0;
         color: #6d6d6d;
     }
     #categoryTabs .nav-link.active {
         /*border-bottom: 2px solid #000000;*/
-        color: #3495ac;
+        color: #1E4B93;
         font-weight: 900;
         background-color: transparent;
     }
@@ -368,8 +376,20 @@
                     card.setAttribute("data-id", itemId);
                     card.addEventListener("click", () => {
                         if(itemData.login === "fail"){
-                            alert("생활관 거주 학생만 이용 가능한 서비스입니다.")
-                            window.location.href = `/portal/studentLoginPage?redirectUrl=/residence/student/rental/detailedItemPage?itemId=${itemId}`; // 로그인페이지로 이동
+                            Swal.fire({
+                            icon: 'warning',
+                            title: '접근 제한',
+                            text: '현재 생활관에 거주 중인 경우에만 이용 가능한 페이지입니다.',
+                            confirmButtonText: '확인',
+                            customClass: {
+                                confirmButton: 'custom-confirm-btn'
+                            }
+                        }).then((result) => {
+                            if (result.isConfirmed) {
+                                // 확인 버튼 눌렀을 때만 이동
+                                location.href = `/portal/studentLoginPage?redirectUrl=/residence/student/rental/detailedItemPage?itemId=${itemId}`;
+                            }
+                        });
                         }else{
                             window.location.href = `/residence/student/rental/detailedItemPage?itemId=${itemId}`;
                         }
@@ -419,8 +439,20 @@
             const heartToggle = buttonElement.querySelector("i"); // 수정: 해당 버튼 내부의 하트 아이콘
 
             if(json.result === false){
-                alert("생활관 거주 학생만 이용 가능한 서비스입니다.")
-                window.location.href = "/portal/studentLoginPage?redirectUrl=/residence/student/rental/studentRentalMainPage"; // 로그인페이지로 이동
+                Swal.fire({
+                    icon: 'warning',
+                    title: '접근 제한',
+                    text: '현재 생활관에 거주 중인 경우에만 이용 가능한 페이지입니다.',
+                    confirmButtonText: '확인',
+                    customClass: {
+                        confirmButton: 'custom-confirm-btn'
+                    }
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        // 확인 버튼 눌렀을 때만 이동
+                        location.href = "/portal/studentLoginPage?redirectUrl=/residence/student/rental/studentRentalMainPage";
+                    }
+                });
             }else if(json.result === "unlike"){
                 heartToggle.classList.remove("bi-bookmark-fill");
                 heartToggle.classList.add("bi-bookmark");
@@ -443,17 +475,19 @@
 
 <!-- <div class="container-fluid d-flex flex-column min-vh-100" style="width: 1440px; margin: 0 auto;"> -->
 <div class="container-fluid d-flex flex-column px-0" style="width: 1440px; margin: 0 auto;">
-
+ <!-- Body -->
+    <img src="/common/img/visual.png"/>
     <!-- 본문 영역 (sidebar + main) -->
-    <div class="row gx-0 flex-grow-1">
-        <!-- Sidebar -->
-        <div class="col-auto"> 
-            <div th:replace="~{residence/common/studentSidebar :: studentSidebar}"></div>
+    <div class="row">
+        <div class="col border-3 border-end" style="min-width: 16rem; max-width: 16rem ">
+            <!-- 사이드바 위치 -->
+            <div th:replace="~{residence/common/studentSidebar::studentSidebar}"></div>
         </div>
+
 
         <!-- Main Content -->
         <!-- 여기에 본문 콘텐츠 -->
-        <div class="col p-3 pt-0">  <!-- 왼쪽에 패딩 추가 -->
+        <div class="col">  <!-- 왼쪽에 패딩 추가 -->
             <!-- 카테고리 & 대여가능 필터 영역 -->
             <div class="row px-3 py-2 align-items-center justify-content-between">
                 <div class="col-auto">
@@ -485,11 +519,9 @@
     </div>
 
     <!-- Footer -->
-    <div class="row gx-0">
-        <div class="col-12">
-            <div th:replace="~{common/studentFooter::studentFooter}"></div>
-        </div>
-    </div>
+    <!-- Footer -->
+    <div th:replace="~{common/studentFooter::studentFooter}" style=" background: #e9ecef;"></div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"></script>
 </div>
 
 <!--템플릿 --------------------------------------------------------------------------------------------------------->

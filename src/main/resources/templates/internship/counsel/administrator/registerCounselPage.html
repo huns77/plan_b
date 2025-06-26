@@ -19,9 +19,7 @@
 
 
     <style>
-        html, body {
-            height: 100%;
-        }
+    
 
         .container-fluid {
             /* min-height: 100vh; */
@@ -35,14 +33,14 @@
 
         #sidebar {
             min-height: 100vh; /* 기본 높이 보장 */
-            height: 100%;
+            
             /* background-color: rgb(0, 36, 83);
             color: white; */
         }
 
         /* 해당 페이지 들어가면 글자 강조 */
         .active-menu {
-            color: #3495ac !important;
+            color: #cba874 !important;
             font-weight: bold;
         }
 
@@ -159,7 +157,7 @@ height: 3em;
 display: flex;
 justify-content: center;
 align-items: center;
-border-radius: 0.5em;
+/* border-radius: 0.5em; */
 transition: background-color 0.2s, color 0.2s;
 }
 
@@ -235,7 +233,7 @@ outline: none;
           const fristAvailableDate = json.counselDate
           const firstAvailavleTime = json.counselTime
           const firstTime = document.getElementById("firstTime");
-          firstTime.innerText = firstAvailableDatetime;
+          firstTime.innerText = firstAvailableDatetime.slice(0, 16);
           const firstDay = document.getElementById("firstDay");
           firstDay.innerText = fristAvailableDate;
 
@@ -376,197 +374,201 @@ outline: none;
     }
 
     function renderCalendar(year, month) {
-        const firstDate = new Date(year, month, 1); // 해당 월의 1일
-        const lastDate = new Date(year, month + 1, 0); // 해당 월의 마지막일
-        const totalDays = lastDate.getDate(); // 총 일수
-        const firstDay = firstDate.getDay(); // 1일의 요일 (0:일, 6:토)
+            const firstDate = new Date(year, month, 1); // 해당 월의 1일
+            const lastDate = new Date(year, month + 1, 0); // 해당 월의 마지막일
+            const totalDays = lastDate.getDate(); // 총 일수
+            const firstDay = firstDate.getDay(); // 1일의 요일 (0:일, 6:토)
 
-        const calendarList = document.getElementById("calendarList");
-        const template = document.querySelector("#week-template .week-row");
-        calendarList.innerHTML = ""; // 초기화
+            const calendarList = document.getElementById("calendarList");
+            const template = document.querySelector("#week-template .week-row");
+            calendarList.innerHTML = ""; // 초기화
 
-        // 상단 월/년 표시
-        document.getElementById("calendarMonth").innerText = month + 1;
-        document.getElementById("calendarMonth").value = month;
+            // 상단 월/년 표시
+            document.getElementById("calendarMonth").innerText = month + 1;
+            document.getElementById("calendarMonth").value = month;
 
-        document.getElementById("calendarYear").value = year;
-        document.getElementById("calendarYear").innerText = year;
+            document.getElementById("calendarYear").value = year;
+            document.getElementById("calendarYear").innerText = year;
 
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
 
-        let dayCount = 1;
-        let started = false;
+            let dayCount = 1;
+            let started = false;
 
-        for (let row = 0; row < 6; row++) {
-            const weekClone = template.cloneNode(true);
-            const dayCells = weekClone.querySelectorAll(".day-cell");
+            for (let row = 0; row < 6; row++) {
+                const weekClone = template.cloneNode(true);
+                const dayCells = weekClone.querySelectorAll(".day-cell");
 
-            for (let i = 0; i < 7; i++) {
-                const cell = dayCells[i];
-                cell.innerText = "";
-                cell.removeAttribute("data-date");
-                cell.style.pointerEvents = "";
-                cell.style.backgroundColor = "";
-                // cell.style.color = "";
+                for (let i = 0; i < 7; i++) {
+                    const cell = dayCells[i];
+                    cell.innerText = "";
+                    cell.removeAttribute("data-date");
+                    cell.style.pointerEvents = "";
+                    cell.style.backgroundColor = "";
+                    // cell.style.color = "";
 
-                if (!started && i < firstDay) {
-                    cell.style.pointerEvents = "none";
-                    cell.style.backgroundColor = "transparent";
-                    continue; // 빈칸
-                }
+                    if (!started && i < firstDay) {
+                        cell.style.pointerEvents = "none";
+                        cell.style.backgroundColor = "transparent";
+                        continue; // 빈칸
+                    }
 
-                if (dayCount > totalDays) {
-                    cell.style.pointerEvents = "none";
-                    cell.style.backgroundColor = "transparent";
-                    continue; // 빈칸
-                }
+                    if (dayCount > totalDays) {
+                        cell.style.pointerEvents = "none";
+                        cell.style.backgroundColor = "transparent";
+                        continue; // 빈칸
+                    }
 
-                const dateStr = `${year}-${String(month + 1).padStart(2, "0")}-${String(dayCount).padStart(2, "0")}`;
-                const currentDate = new Date(year, month, dayCount);
-                currentDate.setHours(0, 0, 0, 0);
+                    const dateStr = `${year}-${String(month + 1).padStart(2, "0")}-${String(dayCount).padStart(2, "0")}`;
+                    const currentDate = new Date(year, month, dayCount);
+                    currentDate.setHours(0, 0, 0, 0);
 
-                cell.innerText = dayCount;
-                cell.dataset.date = dateStr;
+                    cell.innerText = dayCount;
+                    cell.dataset.date = dateStr;
 
-              
+                  
 
-                if (dateStr === selectedDateStr) {
-                    cell.style.backgroundColor = "rgb(0, 36, 83)";
-                    cell.style.color = "white";
-                    selectedDateCell = cell;
-                }
+                    if (dateStr === selectedDateStr) {
+                        cell.style.backgroundColor = "rgb(0, 36, 83)";
+                        cell.style.color = "white";
+                        selectedDateCell = cell;
+                    }
 
-                const isAvailable = availableList.some((x) => x.counselDate === dateStr);
+                    const isAvailable = availableList.some((x) => x.counselDate === dateStr);
 
-                if (currentDate < today) {
-                    cell.style.opacity=0.3;
-                    cell.style.pointerEvents = "none";
-                   
-                } else if (isAvailable) {
-                   
-                    cell.style.fontWeight = "bold";
-                    cell.style.cursor = "pointer";
-                    // cell.innerText="신청가능";
-                    cell.addEventListener("click", () => {
-                        document.querySelectorAll(".day-cell").forEach(c => {
-                            c.style.backgroundColor = "";
-                            c.style.color = "";
+                    if (currentDate < today) {
+                        cell.style.opacity=0.3;
+                        cell.style.pointerEvents = "none";
+                       
+                    } else if (isAvailable) {
+                       
+                        cell.style.fontWeight = "bold";
+                        cell.style.cursor = "pointer";
+                        // cell.style.backgroundColor = " #f1f1f1";
+                        // cell.innerText="신청가능";
+                        cell.addEventListener("click", () => {
+                            document.querySelectorAll(".day-cell").forEach(c => {
+                                c.style.backgroundColor = "";
+                                c.style.color = "";
+                            });
+                        
+                        cell.style.backgroundColor = "rgb(0, 36, 83)";
+                        cell.style.color = "white";
+                        selectedDateCell = cell;
+                        selectedDateStr = dateStr;
+                        
+                        clickCalendar(dateStr); // 너가 정의한 함수
+                        
                         });
-                    
-                    cell.style.backgroundColor = "rgb(0, 36, 83)";
-                    cell.style.color = "white";
-                    selectedDateCell = cell;
-                    selectedDateStr = dateStr;
-                    
-                    clickCalendar(dateStr); // 너가 정의한 함수
-                    
-                    });
 
-                } else {
-                    cell.style.opacity=0.3;
-                    cell.style.pointerEvents = "none";
-                    
+                    } else {
+                        cell.style.opacity=0.3;
+                        cell.style.pointerEvents = "none";
+                        
+                    }
+
+                    dayCount++;
+                    started = true;
                 }
-
-                dayCount++;
-                started = true;
+             
+                    calendarList1.appendChild(weekClone);
+                    calendarList.appendChild(weekClone);
             }
-         
-                calendarList1.appendChild(weekClone);
-                calendarList.appendChild(weekClone);
         }
-    }
     
     let selectedTimeElement = null; 
 
     function clickCalendar(dateStr) {
-        const timeList = document.getElementById("timeList");
-        const counselDate = document.getElementById("counselDate");
-        const counselTime = document.getElementById("counselTime");
-        const counselTimeId = document.getElementById("counselTimeId");
+            const timeList = document.getElementById("timeList");
+            const counselDate = document.getElementById("counselDate");
+            const counselTime = document.getElementById("counselTime");
+            const counselTimeId = document.getElementById("counselTimeId");
 
-        const fixedTimeSlots = [
-        "09:00:00", "10:00:00", "11:00:00", "12:00:00",
-        "14:00:00", "15:00:00", "16:00:00", "17:00:00"
-         ];
-
-        counselDate.innerText = dateStr;
-        timeList.innerHTML = "";
-        if (counselTime) counselTime.innerText = "";
-        if (counselTimeId) counselTimeId.value = "";
-
-         const filteredList = availableList.filter(item => item.counselDate === dateStr);
-         const filteredList1 = availableList.filter(a=> a.counselDate === firstday )
-        // 고정된 시간 순서대로 렌더링
-        for (const timeStr of fixedTimeSlots) {
-            const item = filteredList.find(x => x.counselTime === timeStr);
-            
-            const timeWrapper = document.querySelector("#template .timeWrapper").cloneNode(true);
-            const time = timeWrapper.querySelector(".time");
-
-            time.innerText = timeStr;
-
-            if (item) {
-                time.style.border="1px solid #999999";
-                time.style.cursor = "pointer";
-                time.addEventListener("click", () => clickTime(item.counselTime, item.id));
-            } else {
-                // 비활성화 스타일
-                time.style.opacity = 0.3;
-                time.style.pointerEvents = "none";
-            }
-
-            timeList.appendChild(timeWrapper);
-        }
-    }
-
-    function renderDisabledTimeList() {
-        const timeList = document.getElementById("timeList");
-        timeList.innerHTML = "";
-
-        const fixedTimeSlots = [
+            const fixedTimeSlots = [
             "09:00:00", "10:00:00", "11:00:00", "12:00:00",
             "14:00:00", "15:00:00", "16:00:00", "17:00:00"
-        ];
+             ];
 
-        for (const timeStr of fixedTimeSlots) {
-            const timeWrapper = document.querySelector("#template .timeWrapper").cloneNode(true);
-            const time = timeWrapper.querySelector(".time");
+            counselDate.innerText = dateStr;
+            timeList.innerHTML = "";
+            if (counselTime) counselTime.innerText = "";
+            if (counselTimeId) counselTimeId.value = "";
 
-            time.innerText = timeStr;
-            time.style.opacity = 0.3;
-            time.style.pointerEvents = "none";
-            
+             const filteredList = availableList.filter(item => item.counselDate === dateStr);
+             const filteredList1 = availableList.filter(a=> a.counselDate === firstday )
+            // 고정된 시간 순서대로 렌더링
+            for (const timeStr of fixedTimeSlots) {
+                const item = filteredList.find(x => x.counselTime === timeStr);
+                
+                const timeWrapper = document.querySelector("#template .timeWrapper").cloneNode(true);
+                const time = timeWrapper.querySelector(".time");
+                
 
-            timeList.appendChild(timeWrapper);
-        }
-    }
-    
-    function clickTime(recurrenceTime, Id) {
-        const counselTime = document.getElementById("counselTime");
-        const counselTimeId = document.getElementById("counselTimeId");
+               time.innerText = timeStr.slice(0, 5);
+               time.setAttribute("data-time", timeStr); 
 
-        if (counselTime) counselTime.innerText = recurrenceTime;
-        if (counselTimeId) counselTimeId.value = Id;
-        // if (counselTimeId) counselTimeId.innerText = Id;
+                if (item) {
+                    time.style.border="1px solid #999999";
+                    time.style.cursor = "pointer";
+                    time.addEventListener("click", () => clickTime(item.counselTime, item.id));
+                } else {
+                    // 비활성화 스타일
+                    time.style.opacity = 0.3;
+                    time.style.pointerEvents = "none";
+                }
 
-        // 이전 선택 시간 초기화
-        if (selectedTimeElement) {
-            selectedTimeElement.style.backgroundColor = ""; // 초기화
-            selectedTimeElement.style.color = "";           // 초기화
-        }
-
-        // 현재 선택 시간 강조
-        const allTimeElements = document.querySelectorAll(".time");
-        allTimeElements.forEach(el => {
-            if (el.innerText === recurrenceTime) {
-                el.style.backgroundColor = "rgb(0, 36, 83)";
-                el.style.color = "white";
-                selectedTimeElement = el;
+                timeList.appendChild(timeWrapper);
             }
-        });
-    }
+        }
+
+    function renderDisabledTimeList() {
+            const timeList = document.getElementById("timeList");
+            timeList.innerHTML = "";
+
+            const fixedTimeSlots = [
+                "09:00:00", "10:00:00", "11:00:00", "12:00:00",
+                "14:00:00", "15:00:00", "16:00:00", "17:00:00"
+            ];
+
+            for (const timeStr of fixedTimeSlots) {
+                const timeWrapper = document.querySelector("#template .timeWrapper").cloneNode(true);
+                const time = timeWrapper.querySelector(".time");
+
+                time.innerText = timeStr.slice(0, 5);
+                 time.setAttribute("data-time", timeStr); 
+                time.style.opacity = 0.3;
+                time.style.pointerEvents = "none";
+                
+
+                timeList.appendChild(timeWrapper);
+            }
+        }
+    
+        function clickTime(recurrenceTime, Id) {
+            const counselTime = document.getElementById("counselTime");
+            const counselTimeId = document.getElementById("counselTimeId");
+
+            if (counselTime) counselTime.innerText = recurrenceTime.slice(0, 5);;
+            if (counselTimeId) counselTimeId.value = Id;
+            // if (counselTimeId) counselTimeId.innerText = Id;
+
+            // 이전 선택 시간 초기화
+            if (selectedTimeElement) {
+                selectedTimeElement.style.backgroundColor = ""; // 초기화
+                selectedTimeElement.style.color = "";           // 초기화
+            }
+
+            // 현재 선택 시간 강조
+            const allTimeElements = document.querySelectorAll(".time");
+            allTimeElements.forEach(el => {
+                if (el.dataset.time === recurrenceTime)  {
+                    el.style.backgroundColor = "rgb(0, 36, 83)";
+                    el.style.color = "white";
+                    selectedTimeElement = el;
+                }
+            });
+        }
 
    function registerCounsel(){
         const counselCategory = document.getElementById("counselCategory").value;
@@ -583,58 +585,62 @@ outline: none;
             body: `counselCategory=${counselCategory}&counselTimeId=${counselTimeId}&content=${content}&studentId=${studentId}`
             }).then(response =>response.json())
             .then(json=>{
-                location.href = "/internship/counsel/admin/consultationSchedulePage";
+                location.href = "/internship/counsel/admin/pendingCounselPage";
         });
 
     }
    
     
     document.addEventListener("DOMContentLoaded", () => {
-    firstAvaiiableTime();
-    // 선택 버튼 클릭 시 자동 선택 처리
-    const checkBtn = document.getElementById("check");
-    checkBtn.addEventListener("click", () => {
-    fetch("/api/internship/counsel/student/availablefirstTimeProcess")
-        .then(response => response.json())
-        .then(json => {
-        const dateStr = json.counselDate;
-        const timeStr = json.counselTime;
-        const id = json.id;
+            firstAvaiiableTime();
+            // 선택 버튼 클릭 시 자동 선택 처리
+            const checkBtn = document.getElementById("check");
+            checkBtn.addEventListener("click", () => {
+            fetch("/api/internship/counsel/student/availablefirstTimeProcess")
+                .then(response => response.json())
+                .then(json => {
+                    const dateStr = json.counselDate;
+                    const timeStr = json.counselTime;
+                    const id = json.id;
 
-        // 날짜 표시
-        document.getElementById("counselDate").innerText = dateStr;
-        document.getElementById("counselTime").innerText = timeStr;
-        document.getElementById("counselTimeId").value = id;
+                    document.getElementById("counselDate").innerText = dateStr;
+                    document.getElementById("counselTimeId").value = id;
 
-        // 날짜 셀 선택 강조
-        document.querySelectorAll(".day-cell").forEach(c => {
-            if (c.dataset.date === dateStr) {
-            c.style.backgroundColor = "rgb(0, 36, 83)";
-            c.style.color = "white";
-            } else {
-            c.style.backgroundColor = "";
-            c.style.color = "";
-            }
+                    // 날짜 셀 강조
+                    document.querySelectorAll(".day-cell").forEach(c => {
+                        if (c.dataset.date === dateStr) {
+                            c.style.backgroundColor = "rgb(0, 36, 83)";
+                            c.style.color = "white";
+                        } else {
+                            c.style.backgroundColor = "";
+                            c.style.color = "";
+                        }
+                    });
+
+                    // 먼저 시간 리스트 렌더링
+                    clickCalendar(dateStr);
+
+                    // 시간이 렌더링 된 후 실행
+                    setTimeout(() => {
+                        const allTimeElements = document.querySelectorAll(".time");
+                        allTimeElements.forEach(el => {
+                            if (el.dataset.time === timeStr) {
+                                el.style.backgroundColor = "rgb(0, 36, 83)";
+                                el.style.color = "white";
+                                el.style.setProperty("opacity", "1", "important");
+                                selectedTimeElement = el;
+                            } else {
+                                el.style.backgroundColor = "";
+                                el.style.color = "";
+                            }
+                        });
+
+                        // 여기서 시간을 마지막에 넣자!
+                        document.getElementById("counselTime").innerText = timeStr.slice(0, 5);
+                    }, 10);
+                });
+            });
         });
-
-        // 시간 선택 강조
-        const allTimeElements = document.querySelectorAll(".time");
-        allTimeElements.forEach(el => {
-            if (el.innerText === timeStr) {
-            el.style.backgroundColor = "rgb(0, 36, 83)";
-            el.style.color = "white";
-            el.style.setProperty("opacity", "1", "important");
-            selectedTimeElement = el;
-           
-            } else {
-            el.style.backgroundColor = "";
-            el.style.color = "";
-            }
-        });
-
-        });
-    });
-});
 
  function renderStudentList(){
         fetch("/api/internship/counsel/student/studentListProcess")
@@ -663,43 +669,51 @@ outline: none;
 
         <div class="row" style="width: 1440px;">
             <!-- 사이드바 -->
-            <div class="col-2 sideNavi">
+            <div class="col-2 sideNavi p-0 d-flex flex-column">
                 <div style="position: sticky; top: 5rem;">
                     <div th:replace="~{internship/common/adminSideNavi(page='consultationSchedulePage')}"></div>
                 </div>
             </div>
 
             <!-- 본문 -->
-            <div class="col content" style="margin-top: 5rem;">
-                <div class="row">
+            <div class="col content" style="margin-top: 0.5rem;">
+                <div class="row ps-4">
                     <div class="col p-4">
                         <!-- row부터 잡기 사이드바에 page=''이거 본인 페이지명!!!! -->
                         <div class="row">
-                            <div class="col mb-4">
-                                <div class="row fw-bold pt-3 fs-2">
-                                   상담 추가
-                                </div>
+                            <div class="col ">
+                          <span style="font-size: 2em;"> 상담 추가
+                                
                             </div>
                         </div>
+                        <hr>
                         <!-- 내용. row부터잡기 -->
                         <div class="row">
                             <div class="col-12 " >
                                 <div class="row">
                                     <div class="col">
                                         
-                                        <div class="row d-flex align-items-center fw-bold" >
+                                        <div class="row d-flex align-items-center " >
                                             <div class="col">
                                                 
                                                 <!-- style="border: none; background-color: rgb(17, 18, 90); " -->
                                                    
-                                                <div class="row py-3" style="background-color: #f1f1f1; border-top-left-radius: 0.3em;  border-top-right-radius: 0.3em;">
+                                                <div class="row " style="background-color: #f1f1f1; border-top-left-radius: 0.3em;  border-top-right-radius: 0.3em;">
                                                     <div class="col">
-                                                        <div class="row"  >
+                                                        <div class="row py-3"  >
                                                             <div class="col ps-3 fs-4 fw-bold">
                                                                 상담일 선택 
                                                             </div> 
                                                         </div>
    
+                                                    </div>
+                                                    <div class="col-auto p-0 pe-2">
+                                                        <div class="row  d-flex justify-content-end  p-1 fw-bold"  >
+                                                            <div class="col-auto p-0 " style="font-size: 1.1em; margin-top: 30px;  ">
+                                                                가장 빠른 상담일은 <input type="hidden" id="firstDay" > </span><span id="firstTime"></span>입니다
+                                                            </div>
+                                                            <div class="col-auto pt-2 ps-2 p-0 "><button id="check" class="btn btn-outline-secondary py-1" style=" margin-top: 17px;"> 선택 </button></div>
+                                                        </div>
                                                     </div>
                                                 </div>
                                                     
@@ -707,118 +721,103 @@ outline: none;
                                               
                                                 
                                                
-                                                <div class="row border px-2 py-3 " style="border-bottom-left-radius: 0.3em; border-bottom-right-radius: 0.3em;">
+                                                <div class="row border px-1 py-3 pt-4 " style="border-bottom-left-radius: 0.3em; border-bottom-right-radius: 0.3em;">
                                                     
                                                     <!-- 달력 -->
-                                                    <!-- <div class="col-auto ps-2"></div> -->
-                                                    <!-- <div class="col-8" style="border: 1px solid rgb(201, 201, 201); border-radius: 0.5em;"> -->
-                                                    <div class="col-6  " style= "border-radius: 0.2em; background-color: #ffffff;">
-                                                        <div class="row pb-2">
-                                                            
-                                                            <div class="col-12 p-0  " style="background-color: #ffffff; border-radius: 0.5em;" >
-                                                                <div class="row p-0 pb-1 " >
-                                                                    <div class=" fw-bold  fs-5  " >
-                                                                        <span id="calendarYear"> </span>년
-                                                                        <span id="calendarMonth"></span>월 
-                                                                        
-                                                                    </div>
-                                                                        
-                                                                    
+                                                <div class="col-6 px-2" style= "border-radius: 0.5em; background-color: #ffffff;">
+                                                    <div class="row ">
+                                                        <div class="col-12   " style="background-color: #ffffff; border-radius: 0.5em;" >
+                                                            <div class="row " >
+                                                                <div class=" fw-bold  fs-5 pb-2 " >
+                                                                    <span id="calendarYear"> </span>년
+                                                                    <span id="calendarMonth"></span>월 
                                                                 </div>
-
-                                                                <div class="row  pt-2 pb-2 text-center fw-bold py-1 fs-5  "  style="background-color: rgb(45, 46, 80); color: white; border-radius: 0.2em;" >
-                                                                    <div class="col" style="color:rgb(255, 253, 253)">
-                                                                        일
-                                                                    </div>
-                                                                    <div class="col">
-                                                                        월
-                                                                    </div>
-                                                                    <div class="col">
-                                                                        화
-                                                                    </div>
-                                                                    <div class="col">
-                                                                        수
-                                                                    </div>
-                                                                    <div class="col">
-                                                                        목
-                                                                    </div>
-                                                                    <div class="col">
-                                                                        금
-                                                                    </div>
-                                                                    <div class="col" style="color:rgb(254, 254, 255)">
-                                                                        토
-                                                                    </div>
-                                                                </div>
-                                                                
-                                                                <!-- 달력 날짜 -->
-                                                                <div class="row pb-3" >
-                                                                    <div class="col  fs-5" id="calendarList" >
-            
-                                                                    </div>
-                                                                </div>      
                                                             </div>
-                                                            <!-- <div class="col px-2">
-                                                                
-                                                            </div> -->
-            
-                                                        </div >
-                                                    </div >
-                                                    <!-- 달력끝-->
-
-                                                    <!-- 달력 -->
-                                                    <!-- <div class="col-auto ps-2"></div> -->
-                                                    <!-- <div class="col-8" style="border: 1px solid rgb(201, 201, 201); border-radius: 0.5em;"> -->
-                                                        <div class="col-6 " style= "border-radius: 0.2em; background-color: #ffffff;">
-                                                            <div class="row pb-2">
-                                                                <div class="col-12 p-0  " style="background-color: #ffffff; border-radius: 0.5em;" >
-                                                                    <div class="row p-0 pb-1 " >
-                                                                        
-                                                                        <div class=" fw-bold fs-5 " >
-                                                                            <span id="calendarYearplus"> </span>년
-                                                                            <span id="calendarMonthplus"></span>월 
-                                                                            
-                                                                        </div>
-                                                                            
-                                                                        
-                                                                    </div>
-    
-                                                                    <div class="row  pt-2 pb-2 text-center fw-bold py-1 fs-5  "  style="background-color: rgb(45, 46, 80); color: white; border-radius: 0.2em;" >
-                                                                        <div class="col" style="color:rgb(255, 253, 253)">
-                                                                            일
-                                                                        </div>
-                                                                        <div class="col">
-                                                                            월
-                                                                        </div>
-                                                                        <div class="col">
-                                                                            화
-                                                                        </div>
-                                                                        <div class="col">
-                                                                            수
-                                                                        </div>
-                                                                        <div class="col">
-                                                                            목
-                                                                        </div>
-                                                                        <div class="col">
-                                                                            금
-                                                                        </div>
-                                                                        <div class="col" style="color:rgb(254, 254, 255)">
-                                                                            토
-                                                                        </div>
-                                                                    </div>
-                                                                    
-                                                                    <!-- 달력 날짜 -->
-                                                                    <div class="row pb-3" >
-                                                                        <div class="col  fs-5" id="calendarList1" >
-                
-                                                                        </div>
-                                                                    </div>      
+                                                            <hr class="p-0 m-0">
+                                                            <div class="row  text-center  fs-5 py-1  "  style="background-color: rgb(255, 255, 255); color: rgb(0, 0, 0);  border-radius: 0;" >
+                                                                <div class="col" style="color:rgb(180, 0, 0)">
+                                                                    일
                                                                 </div>
-                                                                <!-- <div class="col px-2">
+                                                                <div class="col">
+                                                                    월
+                                                                </div>
+                                                                <div class="col">
+                                                                    화
+                                                                </div>
+                                                                <div class="col">
+                                                                    수
+                                                                </div>
+                                                                <div class="col">
+                                                                    목
+                                                                </div>
+                                                                <div class="col">
+                                                                    금
+                                                                </div>
+                                                                <div class="col" style="color:rgb(8, 5, 194)">
+                                                                    토
+                                                                </div>
+                                                            </div>
+                                                            <hr class="p-0 m-0">   
+                                                            <!-- 달력 날짜 -->
+                                                            <div class="row" >
+                                                                <div class="col  fs-5" id="calendarList" >
+        
+                                                                </div>
+                                                            </div> 
+                                                            <!-- <hr class="p-0 m-0 pb-3">    -->
+                                                        </div>
+            
+                                                    </div >
+                                                </div>
+                                                <!-- 달력끝-->
+
+                                                <!-- 달력 -->
+                                                <div class="col-6 px-1 " style= "border-radius: 0.5em; background-color: #ffffff;">
+                                                    <div class="row ">
+                                                        <div class="col-12  " style="background-color: #ffffff; border-radius: 0.5em;" >
+                                                            <div class="row " >
+                                                                <div class="col fw-bold fs-5 pb-2" >
+                                                                    <span id="calendarYearplus"> </span>년
+                                                                    <span id="calendarMonthplus"></span>월 
+                                                                </div>
+                                                            </div>
+                                                            <hr class="p-0 m-0">
+                                                            <div class="row  text-center  fs-5 py-1 "  style="background-color: rgb(255, 255, 255); color: rgb(0, 0, 0);  border-radius: 0;" >
+                                                                <div class="col" style="color:rgb(177, 25, 25)">
+                                                                    일
+                                                                </div>
+                                                                <div class="col">
+                                                                    월
+                                                                </div>
+                                                                <div class="col">
+                                                                    화
+                                                                </div>
+                                                                <div class="col">
+                                                                    수
+                                                                </div>
+                                                                <div class="col">
+                                                                    목
+                                                                </div>
+                                                                <div class="col">
+                                                                    금
+                                                                </div>
+                                                                <div class="col" style="color:rgb(32, 29, 214)">
+                                                                    토
+                                                                </div>
+                                                            </div>
+                                                            <hr class="p-0 m-0">
                                                                     
-                                                                </div> -->
-                
-                                                            </div >
-                                                        </div >
+                                                            <!-- 달력 날짜 -->
+                                                            <div class="row " >
+                                                                <div class="col  fs-5" id="calendarList1" >
+        
+                                                                </div>
+                                                            </div>      
+                                                        </div>
+                                                                
+                                                    </div >
+                                                </div >
+                                            
                                                         <!-- 달력끝-->
 
 
@@ -835,12 +834,20 @@ outline: none;
                                                         </div>
                                                     </div>
 
-                                                     <div class="row ps-4 d-flex justify-content-end p-1" >
-                                                            <div class="col-auto pt-3 p-0 " style="font-size: 1.1em;">
-                                                                가장 빠른 상담일은 <span id="firstDay" class=""> </span><span id="firstTime"></span>입니다
-                                                            </div>
-                                                            <div class="col-auto pt-2 ps-2 p-1"><button id="check" class="btn btn-outline-secondary" > 선택 </button></div>
-                                                        </div>
+                                                    <div class="row pb-1 fw-bold ">
+                                                        <div class="col d-flex p-0 justify-content-end" >
+                                                           <div class="row pt-5" style="font-size: 1.3em;">
+                                                               <div class="col-auto p-0 pe-2    m-0 " style="color:  rgb(0, 0, 0);">
+                                                                   상담 예약 시간 :
+                                                               </div>
+                                                               <div id="counselDate" name="counselDate" class="  p-0 m-0 col-auto  pe-1 fw-bold" style="color:  rgb(0, 0, 0);"> 위에서 선택해 주세요.</div>
+                                                               <div id="counselTime" name="counselTime" class=" col-auto p-0 m-0 fw-bold" style="color:  rgb(0, 0, 0);"> </div>  
+                                                               <input type="hidden" id="counselTimeId" name="counselTimeId">
+                                                           </div> 
+                                                       </div>  
+                                                       </div>
+
+                                                     
                                                 </div>
 
                                                 <div class="row py-2">
@@ -895,7 +902,7 @@ outline: none;
                                                     </div>
 
                                                      <div class="col pb-3 ps-2">
-                                                        <textarea id="content" style="width: 68em;  height: 7em;  resize: none;  border: 1px solid #999999; "  class=" form-control " placeholder="추가 기재사항을 입력해주세요 "></textarea>
+                                                        <textarea id="content" style="width: 65em;  height: 7em;  resize: none;  border: 1px solid #999999; "  class=" form-control " placeholder="추가 기재사항을 입력해주세요 "></textarea>
                                                     </div>
                                                     <!-- <div class="col-auto" style="width:1.2em;"></div> -->
                                                 
@@ -912,29 +919,15 @@ outline: none;
                                             </div>
                                         </div>
 
-                                        <div class="row  ">
-                                                   
-
-                                                    
-                                                </div>
                                         
-                                        <div class="row pb-1 pt-0 ">
-                                             <div class="col-9  d-flex p-0" >
-                                                <div class="row " style="font-size: 1.3em;">
-                                                    <div class="col-auto p-0 pe-2   m-0 " style="color:  rgb(0, 0, 0);">
-                                                        상담 예정 시간 :
-                                                    </div>
-                                                    <div id="counselDate" name="counselDate" class="  p-0 m-0 col-auto  pe-1 fw-bold" style="color:  rgb(0, 0, 0);"> 위에서 선택해 주세요.</div>
-                                                    <div id="counselTime" name="counselTime" class=" col-auto p-0 m-0 fw-bold" style="color:  rgb(0, 0, 0);"> </div>  
-                                                    <input type="hidden" id="counselTimeId" name="counselTimeId">
-                                                </div> 
-                                            </div>  
-                                            
-                                            <div class="col pt-2 d-grid text-end">
-                                                <div onclick="registerCounsel()" class="btn btn-primary py-3" style="border: none; background-color: rgb(17, 18, 90); ">신청하기</div>
-                                            </div>
+                                        
+                                            <div class="row d-flex justify-content-end">
+                                                <div class="col-2 d-grid pt-2 p-0 ">
+                                                    <div onclick="registerCounsel()" class="btn btn-primary py-3" style="border: none; background-color: rgb(17, 18, 90); ">신청하기</div>
+                                                </div>
                                             <!-- <div class="col-auto" style="width: 3.5em;"></div> -->
-                                        </div>
+                                            </div>
+                                    </div>
 
                                         <div class="row  pt-1">
                                             <div class="col">
@@ -972,26 +965,26 @@ outline: none;
         </div>
 
         <div id="week-template" class="d-none">
-            <div class="row text-center week-row pt-1" >
-                <div class="col  day-cell " style="color: red; "></div>
-                <div class="col  day-cell "  ></div>
-                <div class="col  day-cell "  ></div>
-                <div class="col  day-cell "  ></div>
-                <div class="col  day-cell "  ></div>
-                <div class="col  day-cell " ></div>
-                <div class="col  day-cell " style="color: blue;"></div>
-            </div>
+        <div class="row text-center week-row pt-1" >
+            <div class="col  " style="color: red; "> <span class=" day-cell" style="height: 2em;"> </span> </div>
+            <div class="col  "  > <span class=" day-cell " style="height: 2em;"> </span> </div>
+            <div class="col   "  > <span class=" day-cell " style="height: 2em;"> </span></div>
+            <div class="col  "  > <span class=" day-cell" style="height: 2em;"> </span></div>
+            <div class="col   "  > <span class=" day-cell" style="height: 2em;"> </span></div>
+            <div class="col   " > <span class=" day-cell" style="height: 2em;"> </span></div>
+            <div class="col  " style="color: blue;"> <span class=" day-cell" style="height: 2em;"> </span></div>
         </div>
+    </div>
 
-        <div id = "template" class="d-none">
-            <div class="col timeWrapper px-1  fs-5" style="border-radius: 0.2em;">
-                    <div class="row" style="border: 1px solid #e0e0e0;" >
-                        <div class="col py-2 time d-flex justify-content-center align-items-center " style="border: 1px solid #d6d6d6;">
-                        
-                        </div>
-                    </div>        
-            </div>
+    <div id = "template" class="d-none">
+        <div class="col timeWrapper fs-5" >
+            <div class="row px-1">
+                <div class="col py-1 px-1 time d-flex justify-content-center align-items-center " style="border: 1px solid #d6d6d6;" >
+                
+                </div>
+            </div>        
         </div>
+    </div>
 
         <div id="template2" class=" d-none  ">
             <option class="option">

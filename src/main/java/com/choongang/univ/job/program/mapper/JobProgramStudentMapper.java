@@ -8,6 +8,7 @@ import org.apache.ibatis.annotations.Param;
 
 import com.choongang.univ.job.program.dto.JobProgramApplicationDto;
 import com.choongang.univ.job.program.dto.JobProgramApplyDto;
+import com.choongang.univ.job.program.dto.JobProgramDailyLecturePlanDto;
 import com.choongang.univ.job.program.dto.JobProgramDto;
 import com.choongang.univ.job.program.dto.JobProgramReviewDto;
 import com.choongang.univ.job.program.dto.LoginStudentDto;
@@ -118,4 +119,8 @@ public interface JobProgramStudentMapper {
     public void increaseProgramViewCount(@Param("programId") int programId);
 
 
+
+
+    // 세부회차정보
+    public List<JobProgramDailyLecturePlanDto> findLecturePlanListByProgramId(@Param("programId") int programId);
 }

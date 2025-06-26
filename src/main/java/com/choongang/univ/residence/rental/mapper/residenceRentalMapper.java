@@ -9,6 +9,7 @@ import com.choongang.univ.residence.main.dto.ResidenceStudentDto;
 import com.choongang.univ.residence.rental.dto.rentalApplyDTO;
 import com.choongang.univ.residence.rental.dto.residenceDamagedItemDTO;
 import com.choongang.univ.residence.rental.dto.residenceLostItemDTO;
+import com.choongang.univ.residence.rental.dto.residencePointLogDTO;
 import com.choongang.univ.residence.rental.dto.residenceRentalItemCategoryDTO;
 import com.choongang.univ.residence.rental.dto.residenceRentalItemDTO;
 import com.choongang.univ.residence.rental.dto.residenceRentalItemDetailedCategoryDTO;
@@ -96,6 +97,13 @@ public interface residenceRentalMapper {
     public void createApply(@Param("residenceStudentId")int residenceStudentId, @Param("itemId")int itemId);
     public void updateStatusToApply(int id);
 
+    // 반납 임박 
+    public List<Map<String, Object>> findHaveToQuickReturnItemByResiStuId(int studentId);
+
+    public int findApplyIdByDamagedItemId(int itemId);
+
+    public void updateStatusToAvailableByItemId(int id);
+
     // 요청 테이블
     public List<Map<String, Object>> findRequestRentalItemList();
     // 반납 요청 테이블
@@ -130,7 +138,7 @@ public interface residenceRentalMapper {
     public void deleteItemByItemId(int id);
 
     //분실물 dto itemId로 최근꺼 하나 가져오기
-    public int findRecentApplyIdByItemId(int id);
+    public Integer findRecentApplyIdByItemId(int id);
     public residenceDamagedItemDTO findDamagedItemDtoByApplyId(int applyId);
 
     //신청중인애들
@@ -177,4 +185,8 @@ public interface residenceRentalMapper {
 
     // 중복 카테고리 있는지
     public int countExistSameMiddleCategory(String name);
+
+    // 포인트
+    public void createRentalPointLog(residencePointLogDTO residencePointLogDTO);
+
 }

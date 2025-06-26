@@ -17,11 +17,33 @@
       overflow-x: hidden;
     }
   </style>
+  <script>
+    window.addEventListener('load', function () {
+      const path = window.location.pathname;
+
+      document.querySelectorAll('.side-menu a').forEach(link => {
+        const href = link.getAttribute('href');
+
+        // 평생 교육원 소개는 정확히 이 두 경로에만 해당
+        if (
+          href === '/barrierFree' &&
+          (path === '/barrierFree' || path === '/barrierFree/')
+        ) {
+          link.style.setProperty('color', '#3495ac', 'important');
+        }
+
+        // 다른 메뉴는 prefix가 같을 때 적용
+        else if (href !== '/barrierFree' && path.startsWith(href)) {
+          link.style.setProperty('color', '#3495ac', 'important');
+        }
+      });
+    });
+  </script>
 
 </head>
 
 <body>
-  <div th:replace="~{common/redirectingbar::redirectingbar}" ></div>
+  <div th:replace="~{common/redirectingbar::redirectingbar}"></div>
   <!-- Topbar -->
   <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
   <!-- <div class="container-fluid d-flex flex-column min-vh-100" style="width: 1440px; margin: 0 auto;"> -->
@@ -37,11 +59,11 @@
       </div>
 
       <!-- 메인위치!! -->
-      <div class="col mx-5 my-4 border border-2 rounded-1 border-light-subtle shadow" style="height: fit-content;">
+      <div class="col mx-5 my-4 border border-2 rounded-1 border-light-subtle shadow-sm" style="height: fit-content;">
         <div class="px-4 pt-4 pb-4">
 
           <!-- 제목 영역 -->
-          <h2 class="fw-bold mb-0">공지사항</h2>
+          <h2 class="fw-bold mb-0">공지사항 상세보기</h2>
           <br>
           <h4 class="fw-bold mb-3 py-2 ps-2 text-white" th:text="${noticeData.title}"
             style="background-color: #003458;">제목</h4>
@@ -84,13 +106,14 @@
               <a th:if="${prevNotice != null}" th:href="@{/barrierFree/readNotice(id=${prevNotice.id})}"
                 th:text="${prevNotice.title}" class="d-inline-block text-decoration-none text-dark truncate-title">
               </a>
-              <span th:if="${prevNotice == null}">이전 글이 없습니다.</span>
+              <span th:if="${prevNotice == null}" class="text-secondary">이전 글이 없습니다.</span>
             </div>
           </div>
 
           <!-- 목록으로 버튼 -->
           <div class="text-end">
-            <a th:href="@{/barrierFree/notice}" class="btn btn-secondary">목록으로</a>
+            <a th:href="@{/barrierFree/notice}" class="btn rounded-0"
+              style="background-color: #1c2d5a; color: white;">목록</a>
           </div>
         </div>
       </div>
