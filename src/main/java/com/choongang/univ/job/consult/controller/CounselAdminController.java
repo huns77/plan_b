@@ -231,4 +231,5 @@ public class CounselAdminController {
     public List<AdminConsultListDto> consultListPagingAjax(@RequestParam(value = "state", required = false) String state){
         return adminConsultService.getConsultListByState(state);
     }
+
 }
