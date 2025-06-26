@@ -86,11 +86,11 @@ public class ResidenceStudentController {
                 }
             }
             if (gender.contains("M") & gender.contains("F")) {
-                dto.setGenderDisplay("남/여");
+                dto.setGenderDisplay("남학생과 여학생");
             } else if (gender.contains("M")) {
-                dto.setGenderDisplay("남");
+                dto.setGenderDisplay("남학생");
             } else if (gender.contains("F")) {
-                dto.setGenderDisplay("여");
+                dto.setGenderDisplay("여학생");
             }
 
             dto.setTotalStudentByBuilding(totalStudentByBuilding);
