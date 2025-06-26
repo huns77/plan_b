@@ -1,175 +1,224 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>산학일체형 도제학교 기대효과</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/job/public/css/job.css}" />
+    <link rel="stylesheet" href="/job/common/css/std.css">
+
+    <title>취창업센터</title>
+
     <style>
-        body {
-            font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
-            display: flex;
-            justify-content: center;
-            align-items: flex-start; /* 상단 정렬 */
-            min-height: 100vh;
-            background-color: #f0f2f5;
-            margin: 0;
-            padding: 20px;
-            box-sizing: border-box;
-        }
 
-        .컨테이너 {
-            width: 100%;
-            max-width: 600px; /* 필요에 따라 조절 */
-            background-color: #fff;
-            border-radius: 10px;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-            padding: 30px;
+        /* 해당하는 탭 밑줄 태그 */
+        .tab-item {
+            padding: 0.5rem 1rem;
+            margin: 0 0.5rem;
+            text-decoration: none;
+            color: #333;
+            font-weight: 500;
             position: relative;
+            border-bottom: 2px solid transparent;
         }
 
-        .제목-상자 {
-            background-color: #3f51b5; /* 이미지의 진한 파란색 */
-            color: #fff;
-            text-align: center;
-            padding: 15px 20px;
-            border-radius: 8px;
-            margin-bottom: 40px; /* 제목과 첫 카드 사이 간격 */
-            position: relative;
-            z-index: 2; /* 선 위에 오도록 */
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-        }
-
-        .제목-상자 h1 {
-            margin: 0;
-            font-size: 1.8em;
+        .tab-item.active {
+            color: #36b6b0; /* 강조 색 */
             font-weight: bold;
+            border-bottom: 3px solid #36b6b0;
         }
 
-        .내용-묶음 {
-            position: relative;
-            padding: 0 20px; /* 카드 안쪽 여백 */
-        }
 
-        .카드 {
-            background-color: #e3f2fd; /* 카드의 연한 파란색 배경 */
-            border: 2px solid #90caf9; /* 파란색 테두리 */
-            border-radius: 10px;
-            padding: 20px;
-            margin-bottom: 30px; /* 카드 사이 간격 */
-            position: relative;
-            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
-            z-index: 1; /* 연결 선 위에 오도록 */
-        }
+  .page-category-gray {
+        color: rgb(142, 142, 147);
+    }
 
-        .카드:last-child {
-            margin-bottom: 0; /* 마지막 카드에는 아래 여백 없음 */
-        }
+    .main-title {
+        color: #1B1B1B;
+        font-size: 1.9rem;
+        padding-left: 0.5rem;
+    }
 
-        .카드-내용 h2 {
-            color: #1a237e; /* 제목의 진한 파란색 */
-            font-size: 1.4em;
-            margin-top: 0;
-            margin-bottom: 10px;
-            font-weight: bold;
-        }
-
-        .카드-내용 p {
-            color: #424242;
-            font-size: 1em;
-            line-height: 1.5;
-            margin-bottom: 0;
-        }
-
-        /* 연결 선과 원 */
-        .카드-상단::after,
-        .카드-중간::after,
-        .카드-하단::after {
-            content: '';
-            position: absolute;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 2px;
-            background-color: #90caf9; /* 선의 파란색 */
-            z-index: 0; /* 카드 뒤로 */
-        }
-
-        .카드-상단::after {
-            height: calc(100% + 30px); /* 다음 카드 상단까지 연결 */
-            top: 100%;
-        }
-
-        .카드-중간::after {
-            height: calc(100% + 30px);
-            top: 100%;
-        }
-
-        .카드-하단::after {
-            height: calc(100% + 30px); /* 다음 카드까지 연결 (만약 있다면) */
-            top: 100%;
-        }
-
-        /* 연결 지점 원 */
-        .카드::before {
-            content: '';
-            position: absolute;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 16px;
-            height: 16px;
-            background-color: #90caf9; /* 원의 파란색 */
-            border-radius: 50%;
-            border: 3px solid #e3f2fd; /* 카드 배경색과 맞추는 내부 테두리 */
-            z-index: 2; /* 선 위에 오도록 */
-        }
-
-        .카드-상단::before {
-            bottom: -8px; /* 카드 하단 중앙에 위치 */
-        }
-
-        .카드-중간::before {
-            bottom: -8px;
-        }
-
-        .카드-하단::before {
-            bottom: -8px;
-        }
+    .description {
+        color: #1B1B1B;
+        font-size: 0.98rem;
+        margin-top: 0.75rem;
+    }
+    
+    a {
+	    color: #36b6b0; /* 원하는 색상 */
+	    text-decoration: none;
+    }
+    
+    a:hover {
+	    color: #2a8f8a; /* 호버 시 색상 (선택사항) */
+	    text-decoration: underline;
+    }
     </style>
 </head>
 <body>
-    <div class="컨테이너">
-        <header class="제목-상자">
-            <h1>산학일체형 도제학교 기대효과</h1>
-        </header>
-
-        <div class="내용-묶음">
-            <div class="카드 카드-상단">
-                <div class="카드-내용">
-                    <h2>교육훈련 미스매치 해소</h2>
-                    <p>실무위주의 교육을 통해 교육훈련 미스매치 해소</p>
+    <!-- student common start -->
+    <div th:replace="~{common/redirectingbar::redirectingbar}" ></div>
+    <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
+	    <div class="container-fluid d-flex flex-column px-0" style="width: 1440px; margin: 0 auto;">
+        <!-- studentTopbar & sideNavi -->
+            <img src="/common/img/visual.png" />
+            <div class="row">
+                <div class="col border-3 border-end" style="min-width: 16rem; max-width: 16rem ">
+                    <div class="sideNavi" th:replace="~{job/common/jobImpliSide::kkk}"style="color: #3495ac; position: sticky;"></div>
                 </div>
-            </div>
+                
 
-            <div class="카드 카드-중간">
-                <div class="카드-내용">
-                    <h2>기업의 직무에 맞는 핵심인재 양성</h2>
-                    <p>교육훈련 내용을 기업이 결정하고 직접 교육하기때문에 기업에 적합한 인재로 양성</p>
-                </div>
-            </div>
+                <!-- 본문 -->
+                <!-- current page path -->
+                <div class="col">
+                    <div class="row mx-auto mb-2 mt-4">
+                        <div class="col">
+                        <span class="font-0-8 page-category-gray d-flex justify-content-end align-items-center gap-2">
+                            <a href="/job/center/jobStudentCenterIntro">
+                                <span>취업 창업 센터</span>
+                            </a>
+                            <span>&gt;</span>
+                            <a href="/job/program/student/showStudentProgramListPage">
+                                <span>상담 신청 페이지</span>
+                            </a>
+                            <span>&gt;</span>
+                            <span>상담</span>
+                        </span>
+                        </div>
+                    </div>
 
-            <div class="카드 카드-하단">
-                <div class="카드-내용">
-                    <h2>젊은 인재 선점으로 장기근속</h2>
-                    <p>장기간의 교육훈련, 유능한 기업현장교사의 지도 등으로 인해 장기근속을 유도</p>
-                </div>
-            </div>
+                    <!-- main title & description -->
+                    <div class="row mx-auto mb-4">
+                        <div class="col mt-4">
+                            
+                            <div class="d-flex align-items-center gap-2">
+                                <div style="width: 4px; height: 1.7rem; background-color: #36b6b0;"></div>
+                                <span class="fw-bold main-title">상담 신청</span>
+                            </div>
+                            <p class="description mt-2 mb-0 text-muted" style="font-size: 0.9rem;">
+                            <span>올림포스 취업 센터는 청년의 특성, 역량에 맞춘 차별화된 맞춤형 상담 및 </span>
+                            <span>실전 대비 모의면접 프로그램을 연중 상시 운영하고 있습니다.</span>
+                            </p>
+                        </div>
+                    </div>
 
-            <div class="카드 카드-최하단">
-                <div class="카드-내용">
-                    <h2>기업의 재교육 비용 대폭 감소</h2>
-                    <p>교육훈련에 필요한 비용을 지원받아 재정적 부담없이 인재 육성</p>
+                    <!-- student common end -->
+                    
+                    <!-- 여기 밑에부터 내용 작성 하면 됩니다 -->
+                        <!--여기서부터 작성-->  
+                 <div class="d-flex justify-content-center mb-5 mt-3">
+                    <a href="/job/consult/consultRequest" class="tab-item active">상담신청</a>
+                    <a href="/job/consult/selfTest" class="tab-item">심리테스트</a>
+                    <a href="/job/consult/mindPostIt" class="tab-item">마인드 포스트잇</a>
+                 </div>
+                 <div class="row mt-5">
+                    <div class="col-4">
+                        <div class="border p-4 mb-4 position-relative" style="border-top: 3px solid hsl(226, 100%, 18%);">
+                            <div class="position-absolute top-0 start-50 translate-middle bg-white px-4 py-2 border border-orange rounded-pill fw-bold" style="transform: translate(-50%, -50%); color: hsl(226, 100%, 18%);">
+                                취업상담
+                            </div>
+                            <p class="mt-4 text-center">
+                                취업 준비 상태 점검/관심 직무 탐색<br>취업 스케줄링 및 로드맵 설계
+                            </p>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="border p-4 mb-4 position-relative" style="border-top: 3px solid hsl(226, 100%, 18%);">
+                            <div class="position-absolute top-0 start-50 translate-middle bg-white px-4 py-2 border border-orange rounded-pill fw-bold" style="transform: translate(-50%, -50%); color: hsl(226, 100%, 18%);">
+                                진로상담
+                            </div>
+                            <p class="mt-4 text-center">
+                                진로 고민 상담(전공, 이직, 전환 등)<br>관심 분야 교육/자격증 추천
+                            </p>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="border p-4 mb-4 position-relative" style="border-top: 3px solid hsl(226, 100%, 18%);">
+                            <div class="position-absolute top-0 start-50 translate-middle bg-white px-4 py-2 border border-orange rounded-pill fw-bold" style="transform: translate(-50%, -50%); color: hsl(226, 100%, 18%);">
+                                이력서/첨삭
+                            </div>
+                            <p class="mt-4 text-center">
+                                자기소개서 첨삭, 기업 타깃 맞춤화<br>모의 서류평가 및 피드백 제공
+                            </p>
+                        </div>
+                    </div>
                 </div>
+                <div class="row">
+                    <div class="col">
+                        <div class="d-flex justify-content-center mb-5 mt-3">
+                            <a href="/job/consult/consultRequestForm" 
+                            class="btn btn-dark rounded-pill px-4 py-2 fw-bold">
+                            상담 신청하기
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <hr>
+                <div class="row">
+                    <div class="col">
+                        <div class="container my-5">
+                            <h4 class="mb-4 fw-bold" style="color:hsl(226, 100%, 18%)"><i class="bi bi-pencil-square me-2"></i>신청방법</h4>
+                            <div class="d-flex justify-content-center align-items-center">
+                                <div class="text-center mx-3">
+                                    <div class="border border-2 border-warning rounded-circle d-flex justify-content-center align-items-center" style="width:80px; height:80px; font-weight:bold; color:hsl(226, 100%, 18%);">01</div>
+                                    <p class="mt-2">홈페이지<br>회원가입 및 로그인</p>
+                                </div>
+                                <div class="mx-2"><i class="bi bi-arrow-right fs-3 text-warning"></i></div>
+                                <div class="text-center mx-3">
+                                    <div class="border border-2 border-warning rounded-circle d-flex justify-content-center align-items-center" style="width:80px; height:80px; font-weight:bold; color:hsl(226, 100%, 18%);">02</div>
+                                    <p class="mt-2">취업 상담 센터 좌측에<br>상담 신청 클릭</p>
+                                </div>
+                                <div class="mx-2"><i class="bi bi-arrow-right fs-3 text-warning"></i></div>
+                                <div class="text-center mx-3">
+                                    <div class="border border-2 border-warning rounded-circle d-flex justify-content-center align-items-center" style="width:80px; height:80px; font-weight:bold; color:hsl(226, 100%, 18%);">03</div>
+                                    <p class="mt-2">신청 정보 입력 및<br>사전 자료 제출</p>
+                                </div>
+                                <div class="mx-2"><i class="bi bi-arrow-right fs-3 text-warning"></i></div>
+                                <div class="text-center mx-3">
+                                    <div class="border border-2 border-warning rounded-circle d-flex justify-content-center align-items-center" style="width:80px; height:80px; font-weight:bold; color:hsl(226, 100%, 18%);">04</div>
+                                    <p class="mt-2">신청 완료<br><span style="color:hsl(226, 83%, 41%);">선정 시 추후 별도 연락</span></p>
+                                </div>
+                            </div>
+                        </div>
+                        <hr>
+                        <div class="container my-5">
+                            <h4 class="mb-4 fw-bold" style="color:hsl(226, 100%, 18%);">
+                                <i class="bi bi-clock me-2"></i>상담시간
+                            </h4>
+
+                            <div class="d-flex justify-content-center gap-4">
+                                <div class="text-center p-5 border rounded shadow-sm" style="max-width:200px;">
+                                    <i class="bi bi-chat-dots fs-1 text-secondary mb-3"></i>
+                                    <div class="fw-bold" style="color:hsl(226, 100%, 18%)">최대 60분</div>
+                                </div>
+                                <div class="text-center p-5 border rounded shadow-sm" style="max-width:200px;">
+                                    <i class="bi bi-telephone fs-1 text-secondary mb-3"></i>
+                                    <div class="fw-bold" style="color:hsl(226, 100%, 18%)">상시 운영</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!--col-->
+                </div>
+            <!--여기-->
             </div>
+            
+        <!--하단-->
         </div>
+
+
+        <!-- Footer -->
+        <div th:replace="~{common/studentFooter::studentFooter}"></div>
     </div>
+
+
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
+            crossorigin="anonymous"></script>
 </body>
 </html>

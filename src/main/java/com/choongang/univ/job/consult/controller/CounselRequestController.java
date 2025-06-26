@@ -179,39 +179,7 @@ public class CounselRequestController {
         return "job/consult/studentCounselorList";
     }
 
-    @RequestMapping("selfTest")
-    public String selfTest(){
-        return "job/consult/selfTest";
-    }
 
-    // @RequestMapping("mindPostIt")
-    // @ResponseBody
-    // public String mindPostIt(@RequestBody MindPostitDto mindPostitDto, HttpSession session) {
-    //     StudentDto studentDto = (StudentDto) session.getAttribute("studentLoginInfo");
-    //     if (studentDto == null) {
-    //         return "error: no student login info";
-    //     }
-    //     mindPostitDto.setStudentId(studentDto.getId());
-    //     mindPostitDto.setNickname(studentDto.getName());
-    //     mindPostitDto.setQuestionId(1);  // 예시
-
-    //     consultRequestService.saveMindPostit(mindPostitDto);
-    //     return "success";
-    // }
-
-// @PostMapping("mindPostIt")
-// @ResponseBody
-// public String mindPostIt(@RequestParam("memoComment") String memoComment,
-//                          @RequestParam("isAnonymous") boolean isAnonymous,
-//                          @RequestParam("isPublic") boolean isPublic,
-//                          HttpSession session) {
-//     System.out.println("==== RAW BODY START ====");
-//     System.out.println(memoComment);
-//     System.out.println(isAnonymous);
-//     System.out.println(isPublic);
-//     System.out.println("==== RAW BODY END ====");
-//     return "success";
-// }
     @PostMapping("/mindPostIt")
     @ResponseBody
     public String mindPostIt(@RequestBody MindPostitDto mindPostitDto, HttpSession session) {
