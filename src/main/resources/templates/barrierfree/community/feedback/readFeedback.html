@@ -104,8 +104,7 @@
           <div class="d-flex justify-content-between text-muted mb-3">
             <div>
               <i class="bi bi-tag-fill me-1 text-muted"></i>
-              <span
-                th:text="${feedbackData.categoryId == 1 ? '문의' : (feedbackData.categoryId == 2 ? '건의' : '기타')}">
+              <span th:text="${feedbackData.categoryId == 1 ? '문의' : (feedbackData.categoryId == 2 ? '건의' : '기타')}">
               </span>
             </div>
             <div>
@@ -167,21 +166,51 @@
                 <form th:action="@{/barrierFree/updateFeedback}" method="post">
                   <input type="hidden" name="id" th:value="${feedbackData.id}" />
                   <input type="hidden" name="studentId" th:value="${feedbackData.studentId}" />
+
                   <div class="modal-header" style="border-radius: 0; background-color: #003458; color: white;">
-                    <h5 class="modal-title" id="editFeedbackModalLabel">문의/건의 수정
-                    </h5>
+                    <h5 class="modal-title" id="editFeedbackModalLabel">문의/건의 수정</h5>
                     <button type="button" class="btn border-0 p-0" data-bs-dismiss="modal" aria-label="닫기"
                       style="background: none; box-shadow: none; position: absolute; top: 1rem; right: 1rem;">
                       <i class="bi bi-x-lg" style="font-size: 1.25rem; color: white;"></i>
                     </button>
                   </div>
+
                   <div class="modal-body">
-                    <input type="hidden" name="id" th:value="${feedbackData.id}" />
                     <input type="text" name="title" class="form-control mb-2 rounded-1" th:value="${feedbackData.title}"
                       placeholder="제목" required />
+
+                    <!-- 문의/건의 선택 -->
+                    <div class="row">
+                      <div class="col pe-1 mb-1">
+                        <div class="form-check form-check-inline mb-0">
+                          <input class="form-check-input" type="radio" name="categoryId" id="radio1" value="1"
+                            th:checked="${feedbackData.categoryId == 1}" />
+                          <label class="form-check-label" for="radio1">문의</label>
+                        </div>
+                        <div class="form-check form-check-inline mb-0">
+                          <input class="form-check-input" type="radio" name="categoryId" id="radio2" value="2"
+                            th:checked="${feedbackData.categoryId == 2}" />
+                          <label class="form-check-label" for="radio2">건의</label>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- 비밀글 여부 -->
+                    <div class="row">
+                      <div class="col mb-2">
+                        <div class="form-check">
+                          <input class="form-check-input" type="checkbox" value="1" id="isSecret" name="isSecret"
+                            th:checked="${feedbackData.isSecret == 1}" />
+                          <label class="form-check-label" for="isSecret">비밀 글</label>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- 내용 (CKEditor 연동 영역) -->
                     <textarea id="editContentEditor" name="content" class="form-control" rows="6"
-                      th:utext="${feedbackData.content}" placeholder="내용"></textarea>
+                      th:text="${feedbackData.content}" placeholder="내용"></textarea>
                   </div>
+
                   <div class="modal-footer">
                     <button id="editSubmitBtn" type="submit" class="btn btn-outline-3495ac rounded-0">수정 완료</button>
                     <button type="button" class="btn btn-outline-e26d6d rounded-0" data-bs-dismiss="modal">취소</button>
@@ -190,6 +219,7 @@
               </div>
             </div>
           </div>
+
 
           <!-- 삭제 확인 모달 -->
           <div class="modal fade" id="deleteConfirmModal" tabindex="-1" aria-labelledby="deleteConfirmModalLabel"
