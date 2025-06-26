@@ -360,6 +360,43 @@ public class LeEduStudentServiceImpl {
             LeLectureSectionDto leLectureSectionDto = leEduStudentSqlMapper.findLectureSectionById(leEnrollmentDto.getLectureSectionId());
             LeLectureDto leLectureDto = leEduStudentSqlMapper.findLectureById(leLectureSectionDto.getLectureId());
             LeLecturerDto leLecturerDto = leEduStudentSqlMapper.findLecturerById(leLectureDto.getLecturerId());
+            List<LeLectureTimeDto> leLectureTimeList = leEduStudentSqlMapper.findLectureTimeByLectureSectionId(leLectureSectionDto.getId());
+
+            List<Map<String, Object>> leLectureTime = new ArrayList<>();
+
+        for(LeLectureTimeDto leLectureTimeDto : leLectureTimeList) {
+            Map<String, Object> map1 = new HashMap<>();
+
+            if(leLectureTimeDto.getDayOfWeek().equals("MON")) {
+                map1.put("day", "월");
+            }
+            else if(leLectureTimeDto.getDayOfWeek().equals("TUE")) {
+                map1.put("day", "화");
+            }
+            else if(leLectureTimeDto.getDayOfWeek().equals("WED")) {
+                map1.put("day", "수");
+            }
+            else if(leLectureTimeDto.getDayOfWeek().equals("THU")) {
+                map1.put("day", "목");
+            }
+            else if(leLectureTimeDto.getDayOfWeek().equals("FRI")) {
+                map1.put("day", "금");
+            }
+            else if(leLectureTimeDto.getDayOfWeek().equals("SAT")) {
+                map1.put("day", "토");
+            }
+            else if(leLectureTimeDto.getDayOfWeek().equals("SUN")) {
+                map1.put("day", "일");
+            }
+
+            map1.put("classroomId", leLectureTimeDto.getClassroomId());
+            map1.put("startTime", leLectureTimeDto.getStartTime());
+            map1.put("endTime", leLectureTimeDto.getEndTime());
+
+            leLectureTime.add(map1);
+        }
+
+            map.put("leLectureTime", leLectureTime);
 
             map.put("lePaymentDto", lePaymentDto);
             map.put("leEnrollmentDto", leEnrollmentDto);
