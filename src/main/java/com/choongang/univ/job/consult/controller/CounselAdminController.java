@@ -278,6 +278,6 @@ public class CounselAdminController {
             jobCounselorProfileImageDto.setProfileImageLink(u.getProfileImageLink());
             adminConsultService.registerImages(jobCounselorProfileImageDto);
         }
-        return "redirect:/job/consult/admin/addCounselor";
+        return "redirect:/job/consult/admin/counselorList";
     }
 }
