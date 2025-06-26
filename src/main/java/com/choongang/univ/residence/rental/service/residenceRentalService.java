@@ -94,7 +94,7 @@ public class residenceRentalService {
     }
 
     //분실물 dto itemId로 최근꺼 하나 가져오기
-    public int getRecentApplyIdByItemId(int id){
+    public Integer getRecentApplyIdByItemId(int id){
         return residenceRentalMapper.findRecentApplyIdByItemId(id);
     }
     public residenceDamagedItemDTO getDamagedItemDtoByApplyId(int applyId){
