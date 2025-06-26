@@ -1,12 +1,14 @@
 <!DOCTYPE html>
-<html lang="ko">
-
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>편의시설 추천</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <meta charset="UTF-8">
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&display=swap" rel="stylesheet">
+
+    <title>생활관 편의시설</title>
 
     <style>
         body {
@@ -96,81 +98,18 @@
             background-color: #2287f4;
         }
     </style>
-</head>
+    
+    <script src="https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
+    <script>
+        function execDaumPostcode() {
+            new daum.Postcode({
+                oncomplete: function (data) {
+                    document.getElementById("addressInput").value = data.address;
+                }
+            }).open();
+        }
 
-<body>
-    <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
-    <div class="container-fluid d-flex flex-column min-vh-100 p-0">
-        
-        <div class="row mt-3 gx-0 flex-grow-1" style="width: 1440px; margin: 0 auto;">
-            <!-- Sidebar -->
-            <div class="col-auto">
-                <div th:replace="~{residence/common/studentSidebar::studentSidebar}"></div>
-            </div>
-            <div class="col" style="background-color: rgb(248, 249, 250);">
-                <!-- 상단 네이비 배너 영역 -->
-                <div class="row">
-                    <div class="col"></div>
-                    <div class="col-10">
-                        <div class="d-flex justify-content-end mt-4">
-                            <a href="/residence/convenience/residenceConvenienceUserPage2" class="custom-square-btn">
-                                지도에서 보기 <strong>></strong>
-                            </a>
-                        </div>
-                    </div>
-                    <div class="col"></div>               
-                </div>
-                <!-- 추천 시설 목록 -->
-                <div class="row">
-                    <div class="col"></div>
-                    <div class="col-10">
-                        <div th:each="a, loop : ${dataList}" class="my-4 p-4 shadow-sm bg-white rounded-4"
-                            style="width: 100%;">
-                            <div class="d-flex justify-content-between align-items-center mb-3">
-                                <!-- 왼쪽: # + 카테고리명 + (개수) -->
-                                <div class="d-flex align-items-center">
-                                    <h5 class="me-2 mb-0">#</h5>
-                                    <h5 class="mb-0" th:text="${a.CateName}">카테고리명</h5>
-                                </div>
-                            </div>
-                            <div style="width: 900px; margin: 0 auto;">
-                                <div class="carousel-wrapper">
-                                    <div class="carousel-arrow left"
-                                        th:attr="onclick=|scrollCarousel(-1, 'carouselInner__${loop.index}')|">&#9664;
-                                    </div>
-                                    <div class="carousel-arrow right"
-                                        th:attr="onclick=|scrollCarousel(1, 'carouselInner__${loop.index}')|">&#9654;
-                                    </div>
-
-                                    <div class="carousel-inner-custom" th:attr="id=|carouselInner__${loop.index}|">
-                                        <div th:each="name, stat : ${a.NameList}"
-                                        th:data-facility-id="${a.FacilityIdList[stat.index]}"
-                                        th:data-cate-id="${a.CateId}"
-                                        class="card facility-card"
-                                        onclick="goToDetailPage(this)">                                            
-                                            <img th:src="@{${a.ImageList[__${stat.index}__]}}" class="card-img-top" />
-                                            <div class="card-body p-2 text-center">
-                                                <p class="mb-0 small" th:text="${name}"></p>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col"></div>
-                </div>
-            </div>
-            <!-- 푸터 -->
-            <div class="row gx-0">
-                <div class="col-12">
-                    <!-- footer 사용 -->
-                    <div th:replace="~{common/studentFooter::studentFooter}"></div>
-                </div>
-            </div>
-        </div>
-        <script>
-            function scrollCarousel(direction, carouselId) {
+        function scrollCarousel(direction, carouselId) {
                 const carousel = document.getElementById(carouselId);
                 const cardWidth = 260; // 카드 폭 + 여백
                 if (carousel) {
@@ -244,15 +183,96 @@
             const cateId = el.getAttribute("data-cate-id");
             window.location.href = `/residence/convenience/residenceConvenienceUserPage2?cateId=${cateId}&id=${id}`;
             }
+    </script>
+</head>
+<body>
+
+    <!-- Topbar -->
+    <div th:replace="~{common/redirectingbar::redirectingbar}"></div>
+    <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
+
+    <div class="container-fluid d-flex flex-column px-0" style="width: 1440px; margin: 0 auto;">
 
 
-        </script>
+        <img src="/common/img/visual.png"/>
 
-        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
-            integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
-            crossorigin="anonymous"></script>
-        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-        <template id="facilityCardTemplate">
+        <!-- Body -->
+        <div class="row">
+            <div class="col border-3 border-end" style="min-width: 16rem; max-width: 16rem ">
+                <!-- 사이드바 위치 -->
+                <div th:replace="~{residence/common/studentsidebar::studentSidebar}"></div>
+            </div>
+
+            <div class="col" style="background-color: rgb(248, 249, 250);">
+                <!-- 상단 네이비 배너 영역 -->
+                <div class="row">
+                    <div class="col"></div>
+                    <div class="col-10">
+                        <div class="d-flex justify-content-end mt-4">
+                            <a href="/residence/convenience/residenceConvenienceUserPage2" class="custom-square-btn">
+                                지도에서 보기 <strong>></strong>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="col"></div>               
+                </div>
+                <!-- 추천 시설 목록 -->
+                <div class="row">
+                    <div class="col"></div>
+                    <div class="col-10">
+                        <div th:each="a, loop : ${dataList}" class="my-4 p-4 shadow-sm bg-white rounded-4"
+                            style="width: 100%;">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <!-- 왼쪽: # + 카테고리명 + (개수) -->
+                                <div class="d-flex align-items-center">
+                                    <h5 class="me-2 mb-0">#</h5>
+                                    <h5 class="mb-0" th:text="${a.CateName}">카테고리명</h5>
+                                </div>
+                            </div>
+                            <div style="width: 900px; margin: 0 auto;">
+                                <div class="carousel-wrapper">
+                                    <div class="carousel-arrow left"
+                                        th:attr="onclick=|scrollCarousel(-1, 'carouselInner__${loop.index}')|">&#9664;
+                                    </div>
+                                    <div class="carousel-arrow right"
+                                        th:attr="onclick=|scrollCarousel(1, 'carouselInner__${loop.index}')|">&#9654;
+                                    </div>
+
+                                    <div class="carousel-inner-custom" th:attr="id=|carouselInner__${loop.index}|">
+                                        <div th:each="name, stat : ${a.NameList}"
+                                        th:data-facility-id="${a.FacilityIdList[stat.index]}"
+                                        th:data-cate-id="${a.CateId}"
+                                        class="card facility-card"
+                                        onclick="goToDetailPage(this)">                                            
+                                            <img th:src="@{${a.ImageList[__${stat.index}__]}}" class="card-img-top" />
+                                            <div class="card-body p-2 text-center">
+                                                <p class="mb-0 small" th:text="${name}"></p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col"></div>
+                </div>
+            </div>
+                
+
+            </div>
+
+        </div>
+
+
+    </div>
+
+
+    <!-- Footer -->
+    <div th:replace="~{common/studentFooter::studentFooter}" style=" background: #e9ecef;"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"></script>
+
+    <template id="facilityCardTemplate">
             <div class="card mb-3">
                 <img src="" class="card-img-top" />
                 <div class="card-body">
@@ -271,7 +291,5 @@
                 </div>
             </div>
         </template>
-
 </body>
-
 </html>
