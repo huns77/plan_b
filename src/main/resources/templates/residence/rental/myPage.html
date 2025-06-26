@@ -37,8 +37,8 @@ section h3 {
   font-size: 22px;
   color: #244568;
   margin-bottom: 14px;
-  border-left: 5px solid #244568;
-  padding-left: 12px;
+
+
   font-weight: 700;
 }
 
@@ -53,6 +53,14 @@ ul {
 }
 
 .rental-due-soon ul li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 6px;
+  border-bottom: 1px solid #dcdde1;
+  gap: 6px;
+}
+.overDue-rentals li {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -500,9 +508,9 @@ p {
                                 </section>
                             </div>
                             <div class="col px-3">
-                                <section class="recent-rentals">
-                                <h3>🚨 연체 중인 대여</h3>
-                                <ul id="recentRentalsList">
+                                <section class="overDue-rentals">
+                                <h3 style="margin:0px">🚨 연체 중인 대여</h3>
+                                <ul id="overDueList">
                                     <!-- JS로 항목이 들어갈 자리 -->
                                 </ul>
                                 </section>
@@ -696,32 +704,52 @@ p {
                 }
                 const list = document.getElementById("rentalDueSoonList");
                 list.innerHTML = "";
+                const overDueList = document.getElementById("overDueList");
+                overDueList.innerHTML = "";
                 data.forEach(item => {
-                    const li = document.createElement("li");
-                    li.classList.add("due-soon-item");
+                    if(item.remainingTime === "ok"){
+                        const li = document.createElement("li");
+                        li.classList.add("due-soon-item");
+    
+                        // item-name
+                        const nameSpan = document.createElement("span");
+                        nameSpan.classList.add("item-name");
+                        nameSpan.textContent = item.itemName;
+    
+                        // item-status
+                        const statusSpan = document.createElement("span");
+                        statusSpan.classList.add("item-status");
+                        statusSpan.textContent = item.appliedAt;
 
-                    // item-name
-                    const nameSpan = document.createElement("span");
-                    nameSpan.classList.add("item-name");
-                    nameSpan.textContent = item.itemName;
-
-                    // item-status
-                    const statusSpan = document.createElement("span");
-                    statusSpan.classList.add("item-status");
-                    statusSpan.textContent = item.appliedAt;
-
-                    if(item.remainingTime === "over"){
-                        statusSpan.style.color = "#d94a4a";
-                        statusSpan.style.fontWeight = "bold";
-                    }else{
                         statusSpan.style.color = "#244568";
                         statusSpan.style.fontWeight = "bold";
-                    }
+    
+                        // 요소 조립
+                        li.appendChild(nameSpan);
+                        li.appendChild(statusSpan);
+                        list.appendChild(li);
+                    }else if(item.remainingTime === "over"){
+                        const li = document.createElement("li");
+                        li.classList.add("overDue-rentals");
+    
+                        // item-name
+                        const nameSpan = document.createElement("span");
+                        nameSpan.classList.add("item-name");
+                        nameSpan.textContent = item.itemName;
+    
+                        // item-status
+                        const statusSpan = document.createElement("span");
+                        statusSpan.classList.add("item-status");
+                        statusSpan.textContent = item.appliedAt;
 
-                    // 요소 조립
-                    li.appendChild(nameSpan);
-                    li.appendChild(statusSpan);
-                    list.appendChild(li);
+                        statusSpan.style.color = "#d94a4a";
+                        statusSpan.style.fontWeight = "bold";
+    
+                        // 요소 조립
+                        li.appendChild(nameSpan);
+                        li.appendChild(statusSpan);
+                        overDueList.appendChild(li);
+                    }
 
                 });
             });
