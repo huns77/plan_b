@@ -221,5 +221,11 @@ public class BarrierfreeRentalServiceImpl {
         return barrierfreeRentalSqlMapper.findAllRentalList();
     }
 
+    // 관리자 - 대여 기록 가져오기 : 검색, 페이지
+    public List<Map<String, Object>> getRentalListForSearch(String searchOption, String searchWord, int page) {
+        
+
+        return barrierfreeRentalSqlMapper.findAllRentalList();
+    }
 
 }
