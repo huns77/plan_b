@@ -8,11 +8,11 @@ import org.springframework.web.bind.annotation.RequestMapping;
 
 @Slf4j
 @Controller
-@RequestMapping("/hospital")
+@RequestMapping("hospital")
 @RequiredArgsConstructor
 public class HospStdController {
 
-    @RequestMapping("/history")
+    @RequestMapping("history")
     public String history() {
         return "hospital/student/studentHistory";
     }
