@@ -601,44 +601,45 @@ outline: none;
                 fetch("/api/internship/counsel/student/availablefirstTimeProcess")
                     .then(response => response.json())
                     .then(json => {
-                    const dateStr = json.counselDate;
-                    const timeStr = json.counselTime;
-                    const id = json.id;
+                        const dateStr = json.counselDate;
+                        const timeStr = json.counselTime;
+                        const id = json.id;
 
-                    // 날짜 표시
-                    document.getElementById("counselDate").innerText = dateStr;
-                    document.getElementById("counselTime").innerText = timeStr.slice(0,5);
-                    
-                    document.getElementById("counselTimeId").value = id;
+                        // 날짜, 시간 텍스트 표시
+                        document.getElementById("counselDate").innerText = dateStr;
+                        document.getElementById("counselTime").innerText = timeStr.slice(0,5);
+                        document.getElementById("counselTimeId").value = id;
 
-                    // 날짜 셀 선택 강조
-                    document.querySelectorAll(".day-cell").forEach(c => {
-                        if (c.dataset.date === dateStr) {
-                        c.style.backgroundColor = "rgb(0, 36, 83)";
-                        c.style.color = "white";
-                        } else {
-                        c.style.backgroundColor = "";
-                        c.style.color = "";
-                        }
+                        // 날짜 셀 강조
+                        document.querySelectorAll(".day-cell").forEach(c => {
+                            if (c.dataset.date === dateStr) {
+                                c.style.backgroundColor = "rgb(0, 36, 83)";
+                                c.style.color = "white";
+                            } else {
+                                c.style.backgroundColor = "";
+                                c.style.color = "";
+                            }
+                        });
+
+                        // ✅ 여기서 먼저 해당 날짜로 시간 리스트 렌더링
+                        clickCalendar(dateStr);
+
+                        // ✅ 그리고 나서 시간이 뜬 후 강조하기 위해 100ms 정도 지연
+                        setTimeout(() => {
+                            const allTimeElements = document.querySelectorAll(".time");
+                            allTimeElements.forEach(el => {
+                                if (el.dataset.time === timeStr) {
+                                    el.style.backgroundColor = "rgb(0, 36, 83)";
+                                    el.style.color = "white";
+                                    el.style.setProperty("opacity", "1", "important");
+                                    selectedTimeElement = el;
+                                } else {
+                                    el.style.backgroundColor = "";
+                                    el.style.color = "";
+                                }
+                            });
+                        }); // 약간의 렌더링 대기
                     });
-
-                    // 시간 선택 강조
-                    const allTimeElements = document.querySelectorAll(".time");
-                    
-                    allTimeElements.forEach(el => {
-                        if (el.dataset.time === timeStr) {
-                        el.style.backgroundColor = "rgb(0, 36, 83)";
-                        el.style.color = "white";
-                        el.style.setProperty("opacity", "1", "important");
-                        selectedTimeElement = el;
-                        
-                        } else {
-                        el.style.backgroundColor = "";
-                        el.style.color = "";
-                        }
-                    });
-
-                });
             });
         });
 
