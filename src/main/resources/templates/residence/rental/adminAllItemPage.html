@@ -478,21 +478,47 @@
         }
         function approveRental(itemId) {
             if (!confirm("대여 신청을 승인하시겠습니까?")) return;
-
-            fetch(`/api/residence/rental/approveRental?itemId=${itemId}`)
-                .then(response => response.json())
-                .then(json => { 
-                    if(json.result === "success"){
-                        alert("대여 승인 처리가 완료되었습니다.");
-                        location.reload();
-                    } else {
-                        alert("알 수 없는 오류가 발생하였습니다.");
-                    }
-                })
-                .catch(err => {
-                    console.error(err);
-                    alert("서버와의 통신 중 오류가 발생했습니다.");
-                });
+            Swal.fire({
+                title: '대여 신청을 승인하시겠습니까?',
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonText: '승인',
+                cancelButtonText: '취소'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    fetch(`/api/residence/rental/approveRental?itemId=${itemId}`)
+                        .then(response => response.json())
+                        .then(json => { 
+                            if(json.result === "success"){
+                                Swal.fire({
+                                icon: 'success',
+                                title: '대여 승인 처리가 완료되었습니다.',
+                                confirmButtonText: '확인'
+                            }).then(() => {
+                                window.location.reload(false); // 캐시 이용해서 새로고침
+                            });
+                        } else {
+                            Swal.fire({
+                                icon: 'error',
+                                title: '오류',
+                                text: '알 수 없는 오류가 발생하였습니다.',
+                                confirmButtonText: '확인'
+                            });
+                        }
+                        })
+                        .catch(err => {
+                            console.error(err);
+                            Swal.fire({
+                                icon: 'error',
+                                title: '통신 오류',
+                                text: '서버와의 통신 중 오류가 발생했습니다.',
+                                confirmButtonText: '확인'
+                            });
+                        });
+                } else {
+                    return; // 취소 시 처리 중단
+                }
+            });
         }
 
         function slideDown(element) {
@@ -709,38 +735,54 @@
                         btn.textContent = '물품회수';
                         btn.classList.add('btn-square');
                         btn.addEventListener('click', () => {
-                            if (!confirm("물품을 대여 가능한 상태로 바꾸시겠습니까?")) return;
-
-                            fetch(`/api/residence/rental/findLostItem?itemId=${subItem.itemDto.id}`)
-                                .then(response => response.json())
-                                .then(json => {
-                                    if (json.result === "success") {
-                                        Swal.fire({
-                                            icon: 'success',
-                                            title: '처리 완료',
-                                            text: '물품 회수 처리가 완료되었습니다.',
-                                            confirmButtonText: '확인',
-                                            customClass: {
-                                                confirmButton: 'custom-confirm-btn'
-                                            }
-                                        });
-                                    } else {
-                                        Swal.fire({
-                                            icon: 'error',
-                                            title: '처리 실패',
-                                            text: '물품 회수 처리 중 오류가 발생했습니다.',
-                                            confirmButtonText: '확인',
-                                            customClass: {
-                                                confirmButton: 'custom-confirm-btn'
-                                            }
-                                        });
-                                    }
-                                    fetchData(); // 데이터 다시 불러오기
-                                })
-                                .catch(error => {
+                            Swal.fire({
+                                title: '물품을 대여 가능한 상태로 바꾸시겠습니까?',
+                                icon: 'question',
+                                showCancelButton: true,
+                                confirmButtonText: '예',
+                                cancelButtonText: '아니오'
+                            }).then((result) => {
+                                if (result.isConfirmed) {
+                                    fetch(`/api/residence/rental/findLostItem?itemId=${subItem.itemDto.id}`)
+                                    .then(response => response.json())
+                                    .then(json => {
+                                        if (json.result === "success") {
+                                            Swal.fire({
+                                                icon: 'success',
+                                                title: '처리 완료',
+                                                text: '물품 회수 처리가 완료되었습니다.',
+                                                confirmButtonText: '확인',
+                                                customClass: {
+                                                    confirmButton: 'custom-confirm-btn'
+                                                }
+                                            }).then(() => fetchData()); // 오류 후에도 fetchData 실행;;
+                                        } else {
+                                            Swal.fire({
+                                                icon: 'error',
+                                                title: '처리 실패',
+                                                text: '물품 회수 처리 중 오류가 발생했습니다.',
+                                                confirmButtonText: '확인',
+                                                customClass: {
+                                                    confirmButton: 'custom-confirm-btn'
+                                                }
+                                            }).then(() => fetchData()); // 오류 후에도 fetchData 실행;
+                                        }
+                                    })
+                                } else {
+                                    // 취소했을 때는 그냥 종료
+                                    return;
+                                }
+                            }).catch(error => {
                                     console.error(error);
-                                    alert("서버와 통신 중 문제가 발생했습니다.");
-                                    fetchData();
+                                    Swal.fire({
+                                        icon: 'error',
+                                        title: '서버 오류',
+                                        text: '서버와 통신 중 문제가 발생했습니다.',
+                                        confirmButtonText: '확인',
+                                        customClass: {
+                                            confirmButton: 'custom-confirm-btn'
+                                        }
+                                    }).then(() => fetchData()); // 오류 후에도 fetchData 실행
                                 });
                         });
                         tdAction.appendChild(btn);
