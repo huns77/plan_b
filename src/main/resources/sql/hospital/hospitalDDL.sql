@@ -33,8 +33,8 @@ create table hosp_pt
     std_id     int,
     doc_id     int,
     comment    varchar(200),
-    is_enter   boolean,
-    is_er      boolean,
+    is_enter   boolean default false,
+    is_er      boolean default false,
     is_cancel  boolean default false,
     temp       double,
     created_at datetime default now()
