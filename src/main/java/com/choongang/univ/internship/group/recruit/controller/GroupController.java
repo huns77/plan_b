@@ -79,7 +79,7 @@ public class GroupController {
         recruitArticleData.put("categoryType", categoryType);
         content = HtmlUtils.htmlEscape(content);
         plan = HtmlUtils.htmlEscape(plan);
-        content = content.replaceAll("\n", "<br>");
+        content = content.replaceAll("\n", "<br>"); // br로 대체쓰
         plan = plan.replaceAll("\n", "<br>");
         groupDto.setContent(content);
         groupDto.setPlan(plan);

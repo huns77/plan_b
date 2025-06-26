@@ -162,6 +162,11 @@ public class IdeaItemController {
 
         liked = ideaService.isIdeaLikedByUser(likeDto);
     }
+    boolean hasJoined = false;
+    if(studentDto != null) {
+        hasJoined = ideaService.hasParticipatedIdea(ideaId, studentDto.getId());
+    }
+    model.addAttribute("hasJoined", hasJoined);
     model.addAttribute("liked", liked); // ❤️ 눌렀는지 여부 전달
 
     // 6) 뷰에 필요한 데이터 모두 전달
@@ -228,21 +233,23 @@ public class IdeaItemController {
     }
     
     @RequestMapping("participation")
-    public String participation(HttpSession session,@RequestParam("ideaId")int ideaId,IdeaParticipationDto ideaParticipationDto) {
-        StudentDto studentDto = (StudentDto) session.getAttribute("studentLoginInfo");
-        if(studentDto == null) {
-            return "로그인페이지몰라??"; //로그인페이지로
-        }
-        // 2️⃣ 참여 요청 정보를 담을 DTO 생성
-        // → 어떤 아이디어에 누가 참여했는지를 담아야 하니까 두 가지 세팅함
-        ideaParticipationDto.setIdeaId(ideaId);  // 어떤 아이디어에 참여할지
-        ideaParticipationDto.setStudentId(studentDto.getId()); // 누가 참여하는지 (로그인한 학생)
+    public String participation(HttpSession session, @ModelAttribute IdeaParticipationDto participationDto) {
+    StudentDto studentDto = (StudentDto) session.getAttribute("studentLoginInfo");
 
-
-        ideaService.applyIdeaParticipation(ideaParticipationDto);
-
-        return "redirect:/job/idea/ideaDetailPage?ideaId=" + ideaId;
+    // 로그인 안 되어 있으면 로그인 페이지로 리다이렉트
+    if (studentDto == null) {
+        return "redirect:/portal/studentLoginPage?redirectUrl=/job/idea/ideaDetailPage?ideaId=" + participationDto.getIdeaId();
     }
+
+    // 로그인한 학생 ID 설정
+    participationDto.setStudentId(studentDto.getId());
+
+    // 참여 토글 처리 (이미 참여했으면 삭제, 아니면 추가)
+    ideaService.applyIdeaParticipation(participationDto);
+
+    // 다시 상세페이지로 리다이렉트
+    return "redirect:/job/idea/ideaDetailPage?ideaId=" + participationDto.getIdeaId();
+}
     
     @RequestMapping("popularListPage")
     public String selectPopularIdeas(Model model) {
