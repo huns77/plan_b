@@ -118,4 +118,8 @@ public class HospExRelServiceImpl implements  HospExRelService{
         return hospExRelSqlMapper.selectMedicineList();
     }
 
+    @Override
+    public void reservationToPt(HospPtRequestDto hospPtRequestDto) {
+        hospExRelSqlMapper.insertPtByReservation(hospPtRequestDto);
+    }
 }
