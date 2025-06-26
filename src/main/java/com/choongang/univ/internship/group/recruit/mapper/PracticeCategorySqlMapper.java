@@ -12,4 +12,7 @@ public interface PracticeCategorySqlMapper {
     //카테고리 찾기
     public List<PracticeCategoryDto> findAll(); 
 
+    //카테고리 문자열 변환
+    public String findCategoryTypeById(int id);
+
 }

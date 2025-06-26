@@ -71,7 +71,7 @@ public class EduStudentController {
             
             model.addAttribute("enrollmentCountData", enrollmentCountData);
 
-        return "/lifeedu/edu/student/mainPage";
+        return "lifeedu/edu/student/mainPage";
     }
 
 

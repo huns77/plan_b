@@ -96,6 +96,10 @@ public interface residenceRentalMapper {
     public void createApply(@Param("residenceStudentId")int residenceStudentId, @Param("itemId")int itemId);
     public void updateStatusToApply(int id);
 
+    public int findApplyIdByDamagedItemId(int itemId);
+
+    public void updateStatusToAvailableByItemId(int id);
+
     // 요청 테이블
     public List<Map<String, Object>> findRequestRentalItemList();
     // 반납 요청 테이블
