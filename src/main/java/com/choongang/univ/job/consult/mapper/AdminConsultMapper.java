@@ -11,6 +11,8 @@ import com.choongang.univ.job.consult.dto.CounselJournalDto;
 import com.choongang.univ.job.consult.dto.CounselJournalListDto;
 import com.choongang.univ.job.consult.dto.CounselProcessDto;
 import com.choongang.univ.job.consult.dto.CounselRequestSaveDto;
+import com.choongang.univ.job.consult.dto.JobCounselorDto;
+import com.choongang.univ.job.consult.dto.JobCounselorProfileImageDto;
 import com.choongang.univ.job.consult.dto.recommendLinkCategoryDto;
 
 @Mapper
@@ -91,4 +93,10 @@ public interface AdminConsultMapper {
         @Param("keyword") String keyword,
         @Param("status") List<String> status
     );
-}
+
+    //카운슬러
+    public int saveCounselor(JobCounselorDto dto);
+
+    //이미지!!!!!!!!
+    public void saveImages(JobCounselorProfileImageDto dto);
+}   

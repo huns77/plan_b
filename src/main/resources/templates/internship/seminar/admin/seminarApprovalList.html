@@ -166,6 +166,27 @@
             background-color: #cba874 !important;
             border-color: #cba874;
         }
+    .page-link {
+        background-color: white !important;
+        color: #a3a3a3 !important; /* 회색 글자 */
+        border-color: white !important;
+    }
+
+    .page-link:hover {
+        background-color: #e0e0e0 !important;
+        color: black !important;
+    }
+
+    /* 현재 페이지 (Bootstrap에서 .active 클래스로 표시됨) */
+    .page-item.active .page-link {
+        color: black !important;
+        border-color: black !important;
+    }
+input[type="checkbox"]:disabled {
+    accent-color: #535353; /* 지원 브라우저에서 체크박스 색상 변경 */
+    cursor: not-allowed;
+    opacity: 0.15;
+}
     </style>
 
     <script>
@@ -272,7 +293,7 @@
                                         <input type="text" class=" bg-light-subtle custom-input form-control border-0 border-bottom rounded-0"  id="searchKeyword" placeholder="검색어를 입력하세요">
                                     </div>
                                     <div class="col-auto">
-                                        <button class="btn px-4" id="searchInput"style="background-color: #866383 ; color: white;" onclick="applyFilter()">검색</button>
+                                        <button class="btn px-4" id="searchInput"style="background-color: #862633 ; color: white;" onclick="applyFilter()">검색</button>
                                     </div>
                                 </div>
                             </div>
@@ -562,11 +583,7 @@
                     renderPagination(json.currentPage, json.totalPages);
                 })
         }
-        document.getElementById("searchInput").addEventListener("keydown", function(event) {
-        if (event.key === "Enter") {
-            applyFilter(); // 기존 검색 함수 호출
-        }
-        });
+
         //승인요청
         function loadApprovalList(page = 1){
             const keyword = document.getElementById("searchInput").value;
@@ -648,17 +665,9 @@
         }
         function getCheckedStatusList() {
             const checked = [];
-            const activeTab = document.querySelector('.nav-tabs .nav-link.active')?.id;
-            if(activateTab === 'tab-approval'){
-                document.getElementById("statusApproved").checked = false;
-                document.getElementById("statusApproved").checked = false;
-                document.getElementById("statusRejected").checked = false;
-                document.getElementById("statusEnd").checked = false;
-                document.getElementById("statusDeleted").checked = false;
-            }
             document.querySelectorAll("input[type='checkbox'][id^='status']:checked").forEach(cb => {
                 const label = cb.nextElementSibling?.textContent.trim();
-                if (label !== "전체") {
+                if (label && label !== "전체") {
                     checked.push(label);
                 }
             });
@@ -708,6 +717,12 @@
 
             document.addEventListener("DOMContentLoaded", () => {
                 loadApprovalList();
+                document.getElementById("searchInput").addEventListener("keydown", function(event) {
+                if (event.key === "Enter") {
+                    event.preventDefault();
+                    applyFilter(); // 기존 검색 함수 호출
+                }
+                });
             })
     </script>
 <!-- 스피너 -->

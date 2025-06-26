@@ -13,6 +13,12 @@ public class JobProgramApplicationDto {
     private String programTitle;
     private LocalDate runStartDate;
     private LocalDate runEndDate;
+
+    private String thumbnailPath;
+    private int currentApplicantCount;
+    private int recruitLimitCount;
+
+
     private String isRunning;
     private String isEnded;
     private String isCompleted;  // 'Y' or 'N'

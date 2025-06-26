@@ -40,28 +40,28 @@ public class RestEduInstructorController {
 
     @GetMapping("getAllLectureSectionList")
     public List<LeLectureSectionDto> getAllLectureSectionList (
-        @RequestParam int lecturerId
+        @RequestParam("lecturerId") int lecturerId
         ) {
         return leEduInstructorServiceImpl.getAllLectureSectionList(lecturerId);
     }
     
     @GetMapping("getAllLectureList")
     public List<LeLectureDto> getAllLectureList(
-        @RequestParam int lecturerId
+        @RequestParam("lecturerId") int lecturerId
         ) {
         return leEduInstructorServiceImpl.getAllLectureList(lecturerId);
     }
 
     @GetMapping("getStudentListBySectionId")
     public List<LeStudentDto> getStudentListBySectionId(
-        @RequestParam int sectionId
+        @RequestParam("sectionId") int sectionId
         ) {
         return leEduInstructorServiceImpl.getStudentListBySectionId(sectionId);
     }
 
     @GetMapping("getStudentCountBySectionId")
     public int getStudentCountBySectionId(
-        @RequestParam int sectionId
+        @RequestParam("sectionId") int sectionId
         ) {
         return leEduInstructorServiceImpl.getStudentCountBySectionId(sectionId);
     }
@@ -94,8 +94,8 @@ public class RestEduInstructorController {
 
     @GetMapping("findAttendence")
     public LeAttendenceDto findAttendence(
-        @RequestParam Integer enrollmentId,
-        @RequestParam Integer sessionNo
+        @RequestParam("enrollmentId") Integer enrollmentId,
+        @RequestParam("sessionNo") Integer sessionNo
     ) {
         LeAttendenceDto dto = new LeAttendenceDto();
         dto.setEnrollmentId(enrollmentId);
@@ -114,22 +114,22 @@ public class RestEduInstructorController {
     }
     
     @GetMapping("getExamByLectureSectionId")
-    public List<LeExamDto> getExamByLectureSectionId(@RequestParam int lectureSectionId) {
+    public List<LeExamDto> getExamByLectureSectionId(@RequestParam("lectureSectionId") int lectureSectionId) {
         return leEduInstructorServiceImpl.getExamByLectureSectionId(lectureSectionId);
     }
 
     @GetMapping("getQuestionByExamId")
-    public List<LeQuestionDto> getQuestionByExamId(@RequestParam int examId) {
+    public List<LeQuestionDto> getQuestionByExamId(@RequestParam("examId") int examId) {
         return leEduInstructorServiceImpl.getQuestionByExamId(examId);
     }
 
     @DeleteMapping("deleteExam")
-    public void deleteExam(@RequestParam int examId) {
+    public void deleteExam(@RequestParam("examId") int examId) {
         leEduInstructorServiceImpl.deleteExam(examId);
     }
 
     @DeleteMapping("deleteQuestion")
-    public void deleteQuestion(@RequestParam int questionId) {
+    public void deleteQuestion(@RequestParam("questionId") int questionId) {
         leEduInstructorServiceImpl.deleteQuestion(questionId);;
     }
 
@@ -149,22 +149,22 @@ public class RestEduInstructorController {
     }
 
     @DeleteMapping("deleteAssignment")
-    public void deleteAssignment(@RequestParam int assignmentId) {
+    public void deleteAssignment(@RequestParam("assignmentId") int assignmentId) {
         leEduInstructorServiceImpl.deleteAssignment(assignmentId);
     }
 
     @GetMapping("getAssignmentById")
-    public LeAssignmentDto getAssignmentById(@RequestParam int assignmentId) {
+    public LeAssignmentDto getAssignmentById(@RequestParam("assignmentId") int assignmentId) {
         return leEduInstructorServiceImpl.getAssignmentById(assignmentId);
     }
 
     @GetMapping("getAssignmentsByLectureSectionId")
-    public List<LeAssignmentDto> getAssignmentsByLectureSectionId(@RequestParam int lectureSectionId) {
+    public List<LeAssignmentDto> getAssignmentsByLectureSectionId(@RequestParam("lectureSectionId") int lectureSectionId) {
         return leEduInstructorServiceImpl.getAssignmentsByLectureSectionId(lectureSectionId);
     }
 
     @GetMapping("selectAssignmentSubmissionByStudentIdAndAssignmentId")
-    public LeAssignmentSubmissionDto selectAssignmentSubmissionByStudentIdAndAssignmentId(@RequestParam int studentId, @RequestParam int assignmentId) {
+    public LeAssignmentSubmissionDto selectAssignmentSubmissionByStudentIdAndAssignmentId(@RequestParam("studentId") int studentId, @RequestParam("assignmentId") int assignmentId) {
         return leEduInstructorServiceImpl.selectAssignmentSubmissionByStudentIdAndAssignmentId(studentId, assignmentId);
     }
 
@@ -174,32 +174,32 @@ public class RestEduInstructorController {
     }
 
     @GetMapping("getScoreByStudentIdAndExamId")
-    public Integer getScoreByStudentIdAndExamId(int studentId, int examId) {
+    public Integer getScoreByStudentIdAndExamId(@RequestParam("studentId") int studentId, @RequestParam("examId") int examId) {
         return leEduInstructorServiceImpl.getScoreByStudentIdAndExamId(studentId, examId);
     }
 
     @GetMapping("getTotalScoreByExamId")
-    public Integer getTotalScoreByExamId(int examId) {
+    public Integer getTotalScoreByExamId(@RequestParam("examId") int examId) {
         return leEduInstructorServiceImpl.getTotalScoreByExamId(examId);
     }
 
     @GetMapping("getGradeListByLectureSection")
-    public LeGradeTableMetaDto getGradeListByLectureSection(@RequestParam int lectureSectionId) {
+    public LeGradeTableMetaDto getGradeListByLectureSection(@RequestParam("lectureSectionId") int lectureSectionId) {
         return leEduInstructorServiceImpl.getGradeListByLectureSection(lectureSectionId);
     }
 
     @PutMapping("updateIsPassed")
-    public void updateIsPassed(int enrollmentId, boolean isPassed) {
+    public void updateIsPassed(@RequestParam("enrollmentId") int enrollmentId, @RequestParam("isPassed") boolean isPassed) {
         leEduInstructorServiceImpl.updateIsPassed(enrollmentId, isPassed);
     }
 
     @GetMapping("getLectureEvaluationByLectureId")
-    public List<LeLectureEvaluationQuestionDto> getLectureEvaluationByLectureId(int lectureId) {
+    public List<LeLectureEvaluationQuestionDto> getLectureEvaluationByLectureId(@RequestParam("lectureId") int lectureId) {
         return leEduInstructorServiceImpl.getLectureEvaluationByLectureId(lectureId);
     }
 
     @GetMapping("getLectureEvaluationAnswerByQuestionId")
-    public List<LeLectureEvaluationAnswerDto> getLectureEvaluationAnswerByQuestionId(int lectureEvaluationQuestionId) {
+    public List<LeLectureEvaluationAnswerDto> getLectureEvaluationAnswerByQuestionId(@RequestParam("lectureEvaluationQuestionId") int lectureEvaluationQuestionId) {
         return leEduInstructorServiceImpl.getLectureEvaluationAnswerByQuestionId(lectureEvaluationQuestionId);
     }
 
@@ -222,17 +222,17 @@ public class RestEduInstructorController {
     }
 
     @GetMapping("getArticleById")
-    public ResponseEntity<LeLectureArticleDto> getArticleById(@RequestParam int id) {
+    public ResponseEntity<LeLectureArticleDto> getArticleById(@RequestParam("id") int id) {
         return ResponseEntity.ok(leEduInstructorServiceImpl.getArticleById(id));
     }
 
     @GetMapping("getAllArticleList")
-    public ResponseEntity<List<LeLectureArticleDto>> getAllArticleList(@RequestParam int lectureSectionId) {
+    public ResponseEntity<List<LeLectureArticleDto>> getAllArticleList(@RequestParam("lectureSectionId") int lectureSectionId) {
         return ResponseEntity.ok(leEduInstructorServiceImpl.getAllArticleList(lectureSectionId));
     }
 
     @GetMapping("scoreByGpt")
-    public Map<String, Object> scoreByGpt(@RequestParam int assignmentId, @RequestParam int assignmentSubmissionId) {
+    public Map<String, Object> scoreByGpt(@RequestParam("assignmentId") int assignmentId, @RequestParam("assignmentSubmissionId") int assignmentSubmissionId) {
         return leEduInstructorServiceImpl.scoreByGpt(assignmentId, assignmentSubmissionId);
     }
 }
