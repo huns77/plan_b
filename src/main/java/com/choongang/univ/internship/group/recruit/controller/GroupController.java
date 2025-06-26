@@ -74,6 +74,9 @@ public class GroupController {
         String plan = groupDto.getPlan();
         int leaderStudentId = groupDto.getStudentId();
         String leaderStudentName = groupService.getStudentNameById(leaderStudentId);
+        int categoryId = groupDto.getPracticeCategoryId();
+        String categoryType = practiceCategoryService.getCategoryTypeById(categoryId);
+        recruitArticleData.put("categoryType", categoryType);
         content = HtmlUtils.htmlEscape(content);
         plan = HtmlUtils.htmlEscape(plan);
         content = content.replaceAll("\n", "<br>");

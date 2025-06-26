@@ -337,8 +337,24 @@
         WHERE jcec.relation_id = #{companyId}
     </select>
 
-    <!-- 기업 정보 페이지 정보 가져오기 -->
+    <!-- 학생 채용쪽의 기업 정보 페이지 정보 가져오기 -->
     <select id="findCompanyInfoById" resultType="map">
+        SELECT
+            jcec.*,
+	        YEAR(jcec.founded_year) AS founded_year_num,
+            jcims.middle_sector_name,
+            jcis.sector_name,
+            jcct.type_name AS company_type_name
+        FROM job_career_external_company jcec
+        INNER JOIN job_career_industry_middle_sector jcims ON jcims.id = jcec.industry_middle_sector_id
+        INNER JOIN job_career_industry_sector jcis ON jcis.id = jcims.sector_id
+        INNER JOIN job_career_company_type jcct ON jcct.id = jcec.company_type_id
+        WHERE jcec.id = #{company_id}
+    </select>
+
+
+    <!-- 기업 관리자 정보 조회 페이지 정보 가져오기 -->
+    <select id="findCompanyDataById" resultType="map">
         SELECT
             jcec.*,
 	        YEAR(jcec.founded_year) AS founded_year_num,

@@ -60,7 +60,7 @@ public class SeminarAdminRestController {
         if(admin == null){
             return List.of();
         }
-        List<InternshipSeminarDto> statusList = seminarAdminServiceImpl.findSeminarByStatusList(List.of("승인", "승인거절", "접수중", "접수마감", "진행중", "종료됨","삭제"));
+        List<InternshipSeminarDto> statusList = seminarAdminServiceImpl.findSeminarByStatusList(List.of("승인", "반려", "접수중", "접수마감", "진행중", "종료됨","삭제"));
         return statusList;
     }
     //상태 업데이트 처리
@@ -151,7 +151,6 @@ public class SeminarAdminRestController {
     public Map<String,Object> attendedManagerList(@RequestParam(value = "seminarId",required = false)Integer seminarId){
         Map<String,Object> map = new HashMap<>();
         List<Map<String,Object>> list = seminarAdminServiceImpl.attendedManagerList(seminarId);
-        System.out.println(list);
         map.put("attendList", list);
         return map;
     }
@@ -176,7 +175,6 @@ public class SeminarAdminRestController {
     public Map<String,Object> attendSeminarList(){
         Map<String,Object> map = new HashMap<>();
         List<InternshipSeminarDto> list = seminarAdminServiceImpl.findSeminarLists();
-        System.out.println(list);
         map.put("seminarLists", list);
         return map;
     }

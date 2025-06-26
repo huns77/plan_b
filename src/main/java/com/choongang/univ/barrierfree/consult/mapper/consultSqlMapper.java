@@ -15,7 +15,6 @@ import com.choongang.univ.barrierfree.consult.dto.ExperienceDto;
 import com.choongang.univ.barrierfree.consult.dto.RealScheduleDto;
 import com.choongang.univ.barrierfree.consult.dto.RepeatScheduleDto;
 import com.choongang.univ.barrierfree.consult.dto.ReservationDto;
-import com.choongang.univ.barrierfree.consult.dto.ReservationStatusDto;
 import com.choongang.univ.barrierfree.consult.dto.ReviewDto;
 
 @Mapper
@@ -71,6 +70,10 @@ public interface consultSqlMapper {
     public List<Map<String, Object>> findReservationAll();
     public List<Map<String, Object>> getReservationStatusList();
     public int updateReservationStatus(@Param("reservationId") int reservationId, @Param("reservationStatus") String reservationStatus); // ✅ 이렇게!
+
+    //예약 취소
+    public  int cancelReservation(@Param("reservationId") int reservationId);
+
 
     //리뷰관련
     public void createReivew(ReviewDto reviewDto);

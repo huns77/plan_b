@@ -51,7 +51,7 @@ public class JobCareerCompanyController {
 
     @RequestMapping("companyLoginPage")
     public String companyLoginPage() {
-        return "/portal/exRelationLoginPage";
+        return "portal/exRelationLoginPage";
     }
 
     @RequestMapping("companyLoginProcess")
@@ -81,6 +81,25 @@ public class JobCareerCompanyController {
     public String companyMainPage() {
         return "job/career/company/companyMainPage";
     }
+
+    @RequestMapping("companyDataPage")
+    public String companyDataPage(
+        Model model,
+        HttpSession session
+
+    ) {
+        ExRelationDto exRelationDto = (ExRelationDto) session.getAttribute("exRelationLoginInfo");
+
+        if (exRelationDto == null) {
+            return "redirect:/portal/exRelationLoginPage"; // 로그인 페이지로 리디렉션
+        }
+
+
+        model.addAttribute("currentMenu", "companyDataPage");
+
+        return "job/career/company/companyDataPage";
+    }
+
 
     @RequestMapping("companyRegisterRecruitment")
     public String companyRegisterRecruitment(

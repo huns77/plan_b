@@ -65,7 +65,7 @@ public class residenceRentalRestController {
     public Map<String, Object> renderItemListInAdminMain(
         @RequestParam(value = "categoryId", required = false) Integer categoryId,
         @RequestParam(value = "page", defaultValue = "1") int page,
-        @RequestParam(value = "size", defaultValue = "7") int size
+        @RequestParam(value = "size", defaultValue = "10") int size
     ){
         List<residenceRentalItemDTO> itemList;
         if (categoryId != null) {
@@ -159,7 +159,8 @@ public class residenceRentalRestController {
 
     // 대여 승인
     @RequestMapping("approveRental")
-    public Map<String, Object> approveRental(@RequestParam("applyId")int applyId){
+    public Map<String, Object> approveRental(@RequestParam("itemId")int itemId){
+        int applyId = residenceRentalService.getRecentApplyIdByItemId(itemId);
         residenceRentalService.updateStatusToRentalByItemId(applyId);
         Map<String, Object> map = new HashMap<>();
         map.put("result", "success");
@@ -250,6 +251,16 @@ public class residenceRentalRestController {
         return residenceRentalService.findLostItemList();
     }
 
+    // 분실 물품 찾
+    @RequestMapping("findLostItem")
+    public Map<String, Object> findLostItem(@RequestParam("itemId") int itemId){
+        // 대여 가능으로
+        residenceRentalService.updateStatusToAvailableByItemId(itemId);
+        Map<String, Object> map = new HashMap<>();
+        map.put("result", "success");
+        return map;
+    }
+
     // 수리 중 테이블
     @RequestMapping("renderRepairItemTable")
     public List<Map<String, Object>> renderRepairItemTable(){
@@ -260,10 +271,11 @@ public class residenceRentalRestController {
     // 수리 완료
     @RequestMapping("approveRepair")
     public Map<String, Object> approveRepair(
-        @RequestParam("applyId") int applyId, @RequestParam("repairCost") Integer repairCost, @RequestParam("repairDetail") String repairDetail
+        @RequestParam("itemId") int itemId, @RequestParam("repairCost") Integer repairCost, @RequestParam("repairDetail") String repairDetail
     ){
-        residenceRentalService.updateStatusToAvailableByapplyId(applyId);
+        residenceRentalService.updateStatusToAvailableByItemId(itemId);
         residenceDamagedItemDTO damagedItemDTO = new residenceDamagedItemDTO();
+        int applyId = residenceRentalService.getApplyIdByDamagedItemId(itemId);
         damagedItemDTO.setApplyId(applyId);
         damagedItemDTO.setRepairPrice(repairCost);
         damagedItemDTO.setRepairMemo(repairDetail);

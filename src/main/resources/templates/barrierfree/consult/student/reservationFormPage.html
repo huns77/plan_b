@@ -13,20 +13,64 @@
             overflow-x: hidden;
         }
 
-        /* 달력 날짜 버튼 */
-        #calendarBody button {
-            width: 42px;
-            height: 42px;
-            font-size: 16px;
-            font-weight: bold;
-            border-radius: 0;
-            /* 사각형 */
+        .prevMonthBtn,
+        .nextMonthBtn {
+            background: none;
+            /* 배경 없애기 */
+            border: none;
+            /* 테두리 없애기 */
+            color: inherit;
+            /* 텍스트 색상 부모 상속 */
+            font-size: 2.2rem;
+            /* 크기 조절 (원하는 크기로) */
+            cursor: pointer;
+            /* 마우스 포인터 손가락으로 */
+            padding: 0px 100px;
+            /* 안쪽 여백 없애기 */
+            outline: none;
+            /* 포커스 테두리 없애기 */
+            user-select: none;
+            /* 텍스트 선택 방지 (선택 불가) */
         }
 
-        /* 지난 날짜 비활성 처리 */
+        .prevMonthBtn:disabled,
+        .nextMonthBtn:disabled {
+            opacity: 0.3;
+            /* 비활성화시 흐리게 표시 */
+            cursor: default;
+        }
+
+        /* 날짜 기본 버튼 */
+        .calendar-date-btn {
+            all: unset;
+            /* 기본 버튼 스타일 제거 */
+            width: 42px;
+            height: 42px;
+            text-align: center;
+            line-height: 42px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            color: #333;
+            border-radius: 4px;
+            transition: background-color 0.2s;
+        }
+
+        /* 선택된 날짜 */
+        .calendar-date-btn.selected {
+            background-color: #94d2e1;
+            color: white;
+        }
+
+        /* 지난 날짜 비활성화 */
         .calendar-disabled {
             opacity: 0.3;
             pointer-events: none;
+        }
+
+        table.table td,
+        table.table th {
+            border-color: transparent;
         }
 
         /* 시간 버튼 */
@@ -47,27 +91,14 @@
             border-color: #94d2e1;
         }
 
-        /* .time-btn {
-            min-width: 80px;
-            padding: 10px 20px;
-            font-size: 16px;
-            color: #333;
-            border-color: #ccc;
-            background-color: #f8f9fa;
-            transition: background-color 0.2s ease;
+        .time-btn.calendar-disabled {
+            background-color: white !important;
+            color: #ccc !important;
+            border-color: #ccc !important;
+            pointer-events: none;
+            opacity: 0.8;
+            box-shadow: none;
         }
-
-        .time-btn:hover {
-            background-color: #e2e6ea;
-            border-color: #bbb;
-        }
-
-        /* 선택된 시간 버튼 - 어두운 그레이 계열로 변경 */
-        /* .time-btn.selected {
-            background-color: #495057;  
-            color: white;
-            border-color: #495057;
-        }  */
 
 
         /* 예약 버튼 */
@@ -84,11 +115,36 @@
         #reserveButton:hover {
             background-color: #00264d;
         }
+
+        #timeSlotContainer {
+            display: block !important;
+            /* 기존 d-flex 강제 해제 */
+        }
+
+        .morning-slot,
+        .afternoon-slot {
+            margin-bottom: 1rem;
+        }
+
+        .morning-slot>div:first-child,
+        .afternoon-slot>div:first-child {
+            /* "오전" / "오후" 텍스트 */
+            font-weight: 600;
+            /* fw-semibold */
+            margin-bottom: 0.5rem;
+        }
+
+        .morning-slot>div:last-child,
+        .afternoon-slot>div:last-child {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
     </style>
 </head>
 
 <body>
-    <div th:replace="~{common/redirectingbar::redirectingbar}" ></div>
+    <div th:replace="~{common/redirectingbar::redirectingbar}"></div>
     <!-- Topbar -->
     <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
     <div class="container-fluid min-vh-100 d-flex flex-column px-0" style="width: 1440px; margin: 0 auto;">
@@ -104,29 +160,34 @@
             <div class="col mt-4 ms-4 me-4">
                 <input type="hidden" id="counselorId" th:value="${counselorData.counselorDto.id}" />
                 <div class="mb-4 p-3 border-bottom">
-                    <div class="fw-semibold" style="font-size: 1.5rem; color: #002b5e;">
+                    <!-- 헤더: 가장 눈에 띄게 -->
+                    <div class="fw-bold mb-2" style="font-size: 1.6rem; color: #002b5e;">
                         상담 예약하기
                     </div>
-                    <div class="fs-6 mt-1"><i class="bi bi-person-fill text-secondary me-1"></i> 상담사
-                        <span class="fw-bold " style="font-size: 1.1rem;"
-                            th:text="${counselorData.counselorDto.name}"></span>
+
+                    <!-- 상담사 이름: 작지 않게, 강조는 유지 -->
+                    <div class="d-flex align-items-center mb-2" style="font-size: 1rem; color: #444;">
+                        <i class="bi bi-person-fill text-secondary me-2 fs-5"></i>
+                        상담사
+                        <span class="fw-semibold ms-1" style="font-size: 1.05rem;"
+                            th:text="${counselorData.counselorDto.name}">홍길동</span>
                     </div>
-                    <p class="text-muted mt-1 mb-0" style="font-size: 0.9rem; color: #777;">
-                        <i class="bi bi-calendar-week"></i>
+
+                    <!-- 설명: 통일된 폰트 크기와 강조만 조절 -->
+                    <div class="text-muted" style="font-size: 0.95rem; line-height: 1.6;">
+                        <i class="bi bi-calendar-week me-1"></i>
                         원하는 날짜와 시간을 선택하여 상담을 예약할 수 있습니다.<br>
-                        <span class="fw-semibold">예약과 동시에 일정이 확정됩니다.</span>
-                    </p>
+                        <span class="fw-semibold text-dark">예약과 동시에 일정이 확정됩니다.</span>
+                    </div>
                 </div>
 
                 <div class="d-flex">
                     <div class="me-5">
                         <div class="border rounded p-3" style="width: 500px;">
                             <div class="d-flex justify-content-between align-items-center mb-3">
-                                <button class="btn btn-outline-secondary btn-sm"
-                                    onclick="calendar.changeMonth(-1)">‹</button>
+                                <button class="prevMonthBtn" onclick="calendar.changeMonth(-1)">‹</button>
                                 <span id="currentMonth" class="fw-bold fs-5">2025.6</span>
-                                <button class="btn btn-outline-secondary btn-sm"
-                                    onclick="calendar.changeMonth(1)">›</button>
+                                <button class="nextMonthBtn" onclick="calendar.changeMonth(1)">›</button>
                             </div>
                             <table class="table text-center mb-0">
                                 <thead>
@@ -196,10 +257,12 @@
             const selectedTimeInput = document.getElementById('selectedTimeInput');
             const scheduleIdInput = document.getElementById('scheduleIdInput');
 
-            let today = new Date(2025, 5);
+            let today = new Date();
+            let viewDate = new Date(today.getFullYear(), today.getMonth(), 1);
             let selectedDate = null;
             let selectedTime = null;
             let selectedScheduleId = null;
+            let availableDates = [];
 
             const renderCalendar = (year, month) => {
                 currentMonthLabel.textContent = `${year}.${month + 1}`;
@@ -207,33 +270,53 @@
                 const lastDate = new Date(year, month + 1, 0).getDate();
                 const todayDate = new Date();
 
+                const prevBtn = document.querySelector('button[onclick*="changeMonth(-1)"]');
+                const currentView = new Date(year, month, 1);
+                const currentMonthStart = new Date(todayDate.getFullYear(), todayDate.getMonth(), 1);
+                prevBtn.disabled = currentView <= currentMonthStart;
+
                 let html = '<tr>';
                 for (let i = 0; i < firstDay; i++) html += '<td></td>';
 
                 for (let d = 1; d <= lastDate; d++) {
                     const thisDate = new Date(year, month, d);
+                    const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
                     const isPast = thisDate < new Date(todayDate.getFullYear(), todayDate.getMonth(), todayDate.getDate());
+                    const isAvailable = availableDates.includes(dateStr);
+                    const disabled = isPast || !isAvailable;
 
-                    const btnClass = isPast ? 'calendar-disabled' : '';
-                    if ((firstDay + d - 1) % 7 === 0) html += '</tr><tr>';
+                    const weekday = thisDate.getDay();
+                    const isSunday = weekday === 0;
 
-                    html += `<td>
-                    <button class="btn btn-sm btn-light ${btnClass}" ${isPast ? '' : `onclick="calendar.selectDate(${year}, ${month}, ${d})"`}>
+                    if ((firstDay + d - 1) % 7 === 0 && d !== 1) html += '</tr><tr>';
+
+                    // 버튼에 selected 클래스 조건 추가
+                    const isSelected = selectedDate === dateStr ? 'selected' : '';
+
+                    html += `
+                <td>
+                    <button class="calendar-date-btn ${disabled ? 'calendar-disabled' : ''} ${isSelected}"
+                            ${disabled ? 'disabled' : `onclick="calendar.selectDate(${year}, ${month}, ${d})"`}
+                            style="${isSunday ? 'color: red;' : ''}">
                         ${d}
                     </button>
-                </td>`;
+                </td>
+            `;
                 }
-
                 html += '</tr>';
                 calendarBody.innerHTML = html;
             };
-
 
             const selectDate = (year, month, day) => {
                 selectedDate = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
                 selectedTime = null;
                 selectedScheduleId = null;
+
+                // 선택된 날짜 표시 업데이트
                 selectedDateText.textContent = `선택된 날짜: ${selectedDate}`;
+
+                // 달력 다시 그려서 선택 표시 반영
+                renderCalendar(viewDate.getFullYear(), viewDate.getMonth());
 
                 fetch(`/api/disstudent/schedule?counselorId=${counselorId}&date=${selectedDate}`)
                     .then(res => res.json())
@@ -247,23 +330,6 @@
                     });
             };
 
-            // const renderTimeSlots = (schedules) => {
-            //     if (schedules.length === 0) {
-            //         timeContainer.innerHTML = '';
-            //         reserveButton.classList.add('d-none');
-            //         noTimeMsg.classList.remove('d-none');
-            //         return;
-            //     }
-
-            //     timeContainer.innerHTML = schedules.map(s =>
-            //         `<button class="btn btn-outline-secondary time-btn" data-time="${s.startTime}" data-id="${s.id}" onclick="calendar.selectTime(this)">
-            //             ${s.startTime.substring(0, 5)}
-            //         </button>`
-            //     ).join('');
-
-            //     reserveButton.classList.remove('d-none');
-            //     noTimeMsg.classList.add('d-none');
-            // };
             const renderTimeSlots = (schedules) => {
                 fetch(`/api/disstudent/reservedScheduleIds?counselorId=${counselorId}&date=${selectedDate}`)
                     .then(res => res.json())
@@ -275,17 +341,53 @@
                             return;
                         }
 
-                        timeContainer.innerHTML = schedules.map(s => {
+                        const hasAvailableSlot = schedules.some(s => !reservedIds.includes(s.id));
+                        if (!hasAvailableSlot) {
+                            timeContainer.innerHTML = schedules.map(s => `
+                    <button class="btn btn-outline-secondary time-btn calendar-disabled" disabled>
+                        ${s.startTime.substring(0, 5)}
+                    </button>
+                `).join('');
+                            reserveButton.classList.add('d-none');
+                            noTimeMsg.classList.remove('d-none');
+                            return;
+                        }
+
+                        const morningSlots = schedules.filter(s => {
+                            const hour = parseInt(s.startTime.substring(0, 2));
+                            return hour < 12;
+                        });
+                        const afternoonSlots = schedules.filter(s => {
+                            const hour = parseInt(s.startTime.substring(0, 2));
+                            return hour >= 12;
+                        });
+
+                        const createButtons = (slots) => slots.map(s => {
                             const disabled = reservedIds.includes(s.id);
                             return `
-                    <button class="btn btn-outline-secondary time-btn ${disabled ? 'calendar-disabled' : ''}" 
-                            data-time="${s.startTime}" 
-                            data-id="${s.id}" 
+                    <button class="btn btn-outline-secondary time-btn ${disabled ? 'calendar-disabled' : ''}"
+                            data-time="${s.startTime}"
+                            data-id="${s.id}"
                             ${disabled ? 'disabled' : `onclick="calendar.selectTime(this)"`}>
                         ${s.startTime.substring(0, 5)}
                     </button>
                 `;
                         }).join('');
+
+                        timeContainer.innerHTML = `
+                        <div class="morning-slot">
+                            <div>오전</div>
+                            <div class="d-flex flex-wrap gap-2">
+                                ${createButtons(morningSlots)}
+                            </div>
+                        </div>
+                        <div class="afternoon-slot">
+                            <div>오후</div>
+                            <div class="d-flex flex-wrap gap-2">
+                                ${createButtons(afternoonSlots)}
+                            </div>
+                        </div>
+                    `;
 
                         reserveButton.classList.remove('d-none');
                         noTimeMsg.classList.add('d-none');
@@ -302,11 +404,16 @@
             };
 
             const changeMonth = offset => {
-                today.setMonth(today.getMonth() + offset);
-                renderCalendar(today.getFullYear(), today.getMonth());
+                const newMonth = viewDate.getMonth() + offset;
+                const newDate = new Date(viewDate.getFullYear(), newMonth, 1);
+                const todayStart = new Date(today.getFullYear(), today.getMonth(), 1);
+
+                if (newDate < todayStart) return;
+
+                viewDate = newDate;
+                renderCalendar(viewDate.getFullYear(), viewDate.getMonth());
             };
 
-            // 예약 버튼 클릭 시
             document.getElementById('reserveButton').addEventListener('click', () => {
                 if (!selectedDate || !selectedTime || !selectedScheduleId) {
                     alert("날짜와 시간을 모두 선택해주세요.");
@@ -319,7 +426,15 @@
             });
 
             document.addEventListener("DOMContentLoaded", () => {
-                renderCalendar(today.getFullYear(), today.getMonth());
+                fetch(`/api/disstudent/getSchedulesByCounselor?counselorId=${counselorId}`)
+                    .then(res => res.json())
+                    .then(data => {
+                        availableDates = data.map(item => item.realScheduleDto.date);
+                        renderCalendar(viewDate.getFullYear(), viewDate.getMonth());
+                    })
+                    .catch(err => {
+                        console.error("availableDates fetch error:", err);
+                    });
             });
 
             return {
@@ -328,7 +443,9 @@
                 changeMonth
             };
         })();
+
     </script>
+
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"></script>
 </body>
