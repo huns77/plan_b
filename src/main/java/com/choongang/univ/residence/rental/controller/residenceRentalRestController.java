@@ -100,6 +100,12 @@ public class residenceRentalRestController {
             map.put("itemCount", residenceRentalService.getRegisterCountByItemName(i.getName()));
             map.put("itemDto", i);
             map.put("waitApproveDtoList", waitApproveDtoList);
+
+            // Integer applyId = residenceRentalService.getRecentApplyIdByItemId(i.getId());
+            // if(applyId != null){
+            //     map.put("applyId", applyId);
+            //     System.out.println("@@@@@@@@"+applyId);
+            // }
             list.add(map);
         }
 
@@ -121,6 +127,12 @@ public class residenceRentalRestController {
                 LocalDateTime rentalRecord = rentalApplyDTO.getCreatedAt();
                 DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
                 residenceReturnRentalItemDto returnDto = residenceRentalService.getLastReturnAtByApplyId(rentalApplyDTO.getId());
+
+                Integer applyId = residenceRentalService.getRecentApplyIdByItemId(itemDto.getId());
+                if(applyId != null){
+                    map.put("applyId", applyId);
+                    System.out.println("@@@@@@@@"+applyId);
+                }
 
                 // 마지막 수리 기록
                 residenceDamagedItemDTO damagedItemDTO = residenceRentalService.getLastRepairAtByApplyId(rentalApplyDTO.getId());
