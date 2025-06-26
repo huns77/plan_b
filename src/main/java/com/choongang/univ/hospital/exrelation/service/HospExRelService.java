@@ -26,4 +26,5 @@ public interface HospExRelService {
     List<HospDiseaseDto> getDiseaseList();
     List<HospMedicineDto> getMedicineList();
 
+    void reservationToPt(HospPtRequestDto hospPtRequestDto);
 }

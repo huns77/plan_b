@@ -81,4 +81,24 @@ public class SeminarAdminServiceImpl {
     public void updateSeminarStatusCancel(int seminarId, String rejectReason){
         seminarAdminSqlMapper.updateSeminarStatusCancel(seminarId, rejectReason);
     }
+
+    public List<InternshipSeminarDto> findSeminarByStatusPaged(String status, int offset, int size) {
+        return seminarAdminSqlMapper.selectSeminarsByStatusPaged(status, offset, size);
+    }
+
+
+    public int countSeminarByStatus(String status) {
+        return seminarAdminSqlMapper.countSeminarsByStatus(status);
+    }
+
+
+    public List<InternshipSeminarDto> findSeminarByStatusListPaged(List<String> statusList,String field, String keyword, int offset, int size) {
+        return seminarAdminSqlMapper.selectSeminarsByStatusListPaged(statusList, field, keyword, offset, size);
+    }
+
+
+    public int countSeminarByStatusList(List<String> statuses, String field, String keyword) {
+        return seminarAdminSqlMapper.countSeminarsByStatusList(statuses, field, keyword);
+    }
+
 }

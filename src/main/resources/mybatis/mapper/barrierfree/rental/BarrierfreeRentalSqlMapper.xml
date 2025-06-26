@@ -26,21 +26,26 @@
     SELECT category_id, category_name FROM bf_rental_equipment_category brec;
 </select>
 
-<!-- 기기 카테고리별로 리스트, 장애유형, 개수 불러오기 -->
+<!-- 기기 카테고리별로 리스트, 장애유형, 개수, 기능 불러오기 -->
 <select id="findEquipmentsByDisabledType" resultType="map">
 
     SELECT 
         c.category_id,
         c.category_name,
         d.disabled_name,
+        (
+            SELECT e2.features
+            FROM bf_rental_equipment e2
+            WHERE e2.category_id = c.category_id
+            LIMIT 1
+        ) AS features,
         COUNT(e.equipment_id) AS equipment_count
     FROM bf_rental_equipment e
     JOIN bf_rental_equipment_category c ON e.category_id = c.category_id
     JOIN bf_rental_disabled_type d ON c.disabled_id = d.disabled_id
     WHERE c.disabled_id = #{disabledId}
-    GROUP BY c.category_name, d.disabled_name
-    ORDER BY c.category_name
-
+    GROUP BY c.category_name, d.disabled_name, c.category_id
+    ORDER BY c.category_name;
 
 </select>
 
@@ -49,12 +54,18 @@
         c.category_name,
         d.disabled_name,
         c.category_id,
+        (
+            SELECT e2.features
+            FROM bf_rental_equipment e2
+            WHERE e2.category_id = c.category_id
+            LIMIT 1
+        ) AS features,
         COUNT(e.equipment_id) AS equipment_count
     FROM bf_rental_equipment e
     JOIN bf_rental_equipment_category c ON e.category_id = c.category_id
     JOIN bf_rental_disabled_type d ON c.disabled_id = d.disabled_id
-    GROUP BY c.category_name, d.disabled_name
-    ORDER BY d.disabled_id
+    GROUP BY c.category_name, d.disabled_name, c.category_id
+    ORDER BY d.disabled_id ASC, c.category_name ASC;
 </select>
 
 <select id="selectByCategoryId" resultType="map">
