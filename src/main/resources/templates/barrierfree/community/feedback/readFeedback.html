@@ -16,6 +16,37 @@
       font-family: 'Noto Sans KR', sans-serif;
       overflow-x: hidden;
     }
+
+    .btn-outline-3495ac {
+      color: #3495ac;
+      border: 1px solid #3495ac;
+      background-color: transparent;
+    }
+
+    .btn-outline-3495ac:hover {
+      background-color: #3495ac;
+      color: white;
+    }
+
+    .btn-outline-3495ac:focus {
+      box-shadow: 0 0 0 0.25rem rgba(52, 149, 172, 0.25);
+    }
+
+      .btn-outline-e26d6d {
+    color: #e26d6d;
+    border: 1px solid #e26d6d;
+    background-color: transparent;
+  }
+
+  .btn-outline-e26d6d:hover {
+    background-color: #e26d6d;
+    color: white;
+  }
+
+  .btn-outline-e26d6d:focus {
+    box-shadow: 0 0 0 0.25rem rgba(226, 109, 109, 0.25);
+  }
+
   </style>
   <script>
     window.addEventListener('load', function () {
@@ -87,26 +118,45 @@
             <p th:text="${answer.content}"></p>
           </div>
 
-          <!-- 버튼과 모달 트리거 -->
-          <div class="text-end mt-3 mb-2" th:if="${feedbackData.studentId == session.studentLoginInfo.id}">
-            <!-- 수정 버튼 (답변 없을 경우만) -->
-            <button th:if="${answer == null}" class="btn rounded-0 btn-outline-primary me-1" data-bs-toggle="modal"
-              data-bs-target="#editFeedbackModal">
-              <i class="bi bi-pencil-square"></i> 수정
-            </button>
+          <!-- 1. 내가 쓴 글일 경우 (왼쪽 목록 / 오른쪽 수정/삭제 또는 삭제만) -->
+          <div th:if="${feedbackData.studentId == session.studentLoginInfo.id}"
+            class="d-flex justify-content-between mt-3 mb-2">
+            <!-- 왼쪽: 목록 -->
+            <div>
+              <a th:href="@{/barrierFree/feedback}" class="btn rounded-0"
+                style="background-color: #1c2d5a; color: white;">
+                <i class="bi bi-list-ul"></i> 목록
+              </a>
+            </div>
 
-            <!-- 삭제 버튼은 항상 있음: 모달 오픈 -->
-            <button class="btn rounded-0 btn-outline-danger" data-bs-toggle="modal"
-              data-bs-target="#deleteConfirmModal">
-              <i class="bi bi-trash"></i> 삭제
-            </button>
+            <!-- 오른쪽: 수정(답변 없을 때만), 삭제 -->
+            <div>
+              <button th:if="${answer == null}" class="btn rounded-0 btn-outline-3495ac me-1" data-bs-toggle="modal"
+                data-bs-target="#editFeedbackModal">
+                <i class="bi bi-pencil-square"></i> 수정
+              </button>
+
+              <button class="btn rounded-0 btn-outline-e26d6d" data-bs-toggle="modal"
+                data-bs-target="#deleteConfirmModal">
+                <i class="bi bi-trash"></i> 삭제
+              </button>
+            </div>
           </div>
+
+          <!-- 2. 내가 쓴 글이 아닐 경우 (오른쪽 목록만) -->
+          <div th:if="${feedbackData.studentId != session.studentLoginInfo.id}" class="text-end mt-3 mb-2">
+            <a th:href="@{/barrierFree/feedback}" class="btn rounded-0"
+              style="background-color: #1c2d5a; color: white;">
+              <i class="bi bi-list-ul"></i> 목록
+            </a>
+          </div>
+
 
           <!-- 수정 모달 -->
           <div class="modal fade" id="editFeedbackModal" tabindex="-1" aria-labelledby="editFeedbackModalLabel"
             aria-hidden="true">
             <div class="modal-dialog">
-              <div class="modal-content">
+              <div class="modal-content rounded-0">
                 <form th:action="@{/barrierFree/updateFeedback}" method="post">
                   <input type="hidden" name="id" th:value="${feedbackData.id}" />
                   <input type="hidden" name="studentId" th:value="${feedbackData.studentId}" />
@@ -123,8 +173,8 @@
                       placeholder="내용" required></textarea>
                   </div>
                   <div class="modal-footer">
-                    <button type="submit" class="btn btn-primary">수정 완료</button>
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">취소</button>
+                    <button type="submit" class="btn btn-outline-3495ac rounded-0">수정 완료</button>
+                    <button type="button" class="btn btn-outline-e26d6d rounded-0" data-bs-dismiss="modal">취소</button>
                   </div>
                 </form>
               </div>
@@ -135,7 +185,7 @@
           <div class="modal fade" id="deleteConfirmModal" tabindex="-1" aria-labelledby="deleteConfirmModalLabel"
             aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered">
-              <div class="modal-content">
+              <div class="modal-content rounded-0">
                 <form th:action="@{|/barrierFree/deleteFeedback?id=${feedbackData.id}|}" method="post">
                   <div class="modal-header">
                     <h5 class="modal-title" id="deleteConfirmModalLabel">삭제 확인
@@ -147,20 +197,14 @@
                     삭제된 글은 복구할 수 없습니다.
                   </div>
                   <div class="modal-footer">
-                    <button type="submit" class="btn btn-danger">삭제</button>
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">취소</button>
+                    <button type="submit" class="btn btn-outline-e26d6d rounded-0">삭제</button>
+                    <button type="button" class="btn btn-outline-secondary rounded-0" data-bs-dismiss="modal">취소</button>
                   </div>
                 </form>
               </div>
             </div>
           </div>
 
-          <div class="text-end mb-3">
-            <a th:href="@{/barrierFree/feedback}" class="btn rounded-0"
-              style="background-color: #1c2d5a; color: white;">
-              <i class="bi bi-list-ul"></i> 목록
-            </a>
-          </div>
 
         </div>
       </div>
