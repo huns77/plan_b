@@ -35,6 +35,9 @@ public class JobCareerStudentServiceImpl {
     @Qualifier("fileRootPath")
     private String fileRootPath;
 
+    // @Value("${OPEN_AI_SOHEE_KEY:80}")
+    // private String resumeSummary;
+
     public void registerResume(JobCareerResumeDto jobCareerResumeDto) {
         System.out.println(jobCareerResumeDto);
         jobCareerStudentMapper.registerResume(jobCareerResumeDto);
