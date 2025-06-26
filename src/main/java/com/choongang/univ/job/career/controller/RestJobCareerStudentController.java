@@ -1,16 +1,23 @@
 package com.choongang.univ.job.career.controller;
 
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.choongang.univ.job.career.dto.JobCareerApplicationDto;
+import com.choongang.univ.job.career.dto.JobCareerEmploymentTypeDto;
+import com.choongang.univ.job.career.dto.JobCareerRecruitmentPostingDto;
 import com.choongang.univ.job.career.dto.JobCareerResumeDto;
 import com.choongang.univ.job.career.service.JobCareerCompanyServiceImpl;
 import com.choongang.univ.job.career.service.JobCareerStudentServiceImpl;
@@ -139,6 +146,105 @@ public class RestJobCareerStudentController {
         map.put("result", "success");
         return map;
     }
+
+    // 지원 내역이랑 공고 요약 불러오기
+    @RequestMapping("studentApplictionDetailPage")
+    public Map<String, Object> studentApplictionDetailPage (
+        @RequestParam("applicationId") int applicationId,
+        Model model
+    ) {
+        Map<String, Object> map = new HashMap<>();
+        // 지원서 정보 불러오기
+        JobCareerApplicationDto applicationDto = jobCareerCompanyService.findApplicationById(applicationId);
+        map.put("applicationDto", applicationDto);
+
+        // createdAt 포맷팅 (yyyy-MM-dd HH:mm:ss)
+        LocalDateTime createdAt = applicationDto.getCreatedAt();
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+        String formattedApplicationCreatedAt = createdAt.format(formatter);
+
+        // 포맷팅된 createdAt을 model에 추가
+        map.put("formattedApplicationCreatedAt", formattedApplicationCreatedAt);
+
+        // 공고 요약용 정보 불러오기
+        JobCareerRecruitmentPostingDto recruitmentDto = jobCareerCompanyService.findRecruitmentByApplicationId(applicationId);
+        map.put("recruitmentDto", recruitmentDto);
+
+        // 고용(근무)형태 불러오기
+        JobCareerEmploymentTypeDto employmentTypeDto = jobCareerCompanyService.findEmploymentTypeById(recruitmentDto.getEmploymentTypeId());
+        map.put("employmentTypeDto", employmentTypeDto);
+
+        // 급해서 아무거나 일단 당겨옴. 잡 카테고리랑 연봉 처리 있는ㄱ ㅓㄹ로  공고 요약용 정보 불러오기
+        Map<String,Object> recruitmentDto2 = jobCareerCompanyService.findRecruitmentPostingById(recruitmentDto.getId());
+        map.put("recruitmentDto2", recruitmentDto2);
+
+        // 지원자 이력서 불러올거
+        JobCareerResumeDto jobCareerResumeDto = jobCareerStudentService.findResumeById(applicationDto.getResumeId());
+        map.put("jobCareerResumeDto", jobCareerResumeDto);
+        // System.out.println(jobCareerResumeDto);
+        System.out.println(jobCareerResumeDto.getAddress());
+
+        // 지원자 정보 불러오기
+        StudentDto studentDto =  jobCareerStudentService.findStudentInfo(jobCareerResumeDto.getStudentId());
+        // System.out.println(studentDto);
+        map.put("studentDto", studentDto);
+
+        // 인적사항, 학적 가져올거
+        // 지원자 이름, 생년월일, 성별, 연락처, 이메일, 주소, 주전공, (있으면) 부전공, 재학상태 (여기는 한 테이블), 입학일 -> 이거는 그냥 세션 가져오면 됨... 부전공 없으면 0
+        // 주전공, 부전공 이름 불러오면서 학생 정보도 또 불러옴...
+        Map<String,Object> majorData = jobCareerStudentService.findStudentMajorName(studentDto.getId());
+        Date entranceDate = (Date) majorData.get("entrance_year");
+        String entranceYear = entranceDate.toString().substring(0, 4) + "-03-01";
+        majorData.put("entrance_year", entranceYear);
+        map.put("majorData", majorData);
+
+
+        String originalAddress = jobCareerResumeDto.getAddress();
+        if (originalAddress == null || originalAddress.trim().isEmpty()) {
+            majorData.put("basicAddress", "");
+        } else {
+            if (originalAddress.contains("detailAddrIdentifier")) {
+                majorData.put("basicAddress", originalAddress.split("detailAddrIdentifier")[0].trim());
+                majorData.put("detailAddress", originalAddress.split("detailAddrIdentifier")[1].trim());
+            } else {
+                majorData.put("basicAddress", originalAddress);
+                majorData.put("detailAddress", "");
+            }
+        }
+
+        // 재학상태가 grad면 졸업, enrolled면 재학 -> 이것도 졸업은 날짜 끌고 오려면 졸업 테이블 가야하네
+        if(studentDto.getStatus().equals("grad")) {
+            Map<String,Object> gradDate = jobCareerStudentService.findStudentGraduatedDate(studentDto.getId());
+            map.put("gradDate", gradDate.get("date"));
+        } else {
+            map.put("gradDate", "");
+        }
+
+        // 성적평점
+        Map<String,Object> gradeAvg =  jobCareerStudentService.findStudentGradeAVG(studentDto.getId());
+        map.put("gradeAvg", gradeAvg.get("avg_grade"));
+
+        // System.out.println(model);
+        return map;
+    }
+
+    // @RequestMapping("studentApplictionDetailPage")
+    // public Map<String, Object> allRecruitment(@RequestParam("pageIndex") int pageIndex) {
+    //     List<Map<String, Object>> list = jobCareerStudentService.findAllRecruitment(pageIndex);
+    //     int totalCount = jobCareerStudentService.countAllRecruitment();
+    //     int lastPage = (int) Math.ceil(totalCount / 10.0);
+
+    //     Map<String, Object> result = new HashMap<>();
+    //     result.put("recruitmentList", list);
+    //     result.put("currentPage", pageIndex);
+    //     result.put("lastPage", lastPage);
+    //     return result;
+    // }
+
+
+
+
+
 
 
 }

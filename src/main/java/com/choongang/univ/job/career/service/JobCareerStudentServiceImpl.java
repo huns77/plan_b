@@ -221,9 +221,10 @@ public class JobCareerStudentServiceImpl {
         jobCareerStudentMapper.updateResume(jobCareerResumeDto);
     }
 
-    public List<Map<String,Object>> findAllRecruitment() {
+    public List<Map<String,Object>> findAllRecruitment(int pageIndex) {
         // System.out.println(jobCareerStudentMapper.findAllRecruitment());
-        List<Map<String, Object>> list = jobCareerStudentMapper.findAllRecruitment();
+        int offset = (pageIndex - 1) * 10;
+        List<Map<String, Object>> list = jobCareerStudentMapper.findAllRecruitment(offset);
 
         // 공고 없을 경우 바로 빈 리스트 반환
         if (list != null) {
@@ -277,10 +278,14 @@ public class JobCareerStudentServiceImpl {
         }
         // System.out.println(list);
 
-        // 페이지네이션 위한 코드
-        int recruitmentCount = jobCareerStudentMapper.countAllRecruitment();
+
 
         return list;
+    }
+
+    // 페이지네이션 위한 코드
+    public int countAllRecruitment() {
+        return jobCareerStudentMapper.countAllRecruitment();
     }
 
     public int findApplyCountByResumeId(int resumeId) {
@@ -420,6 +425,27 @@ public class JobCareerStudentServiceImpl {
 
     }
 
+    public int countApplyByStdIdAndResumeId(int recruitmentId, int studentId) {
+        return jobCareerStudentMapper.countApplyByStdIdAndResumeId(recruitmentId, studentId);
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     // 증명사진 저장
     public Map<String,Object> saveImage(byte[] buffer, String originalImagename) {
         String uploadRootPath = "c:/uploadFiles/";
@@ -457,9 +483,8 @@ public class JobCareerStudentServiceImpl {
 
 
         return resultMap;
-
-
     }
+
 
 
 
