@@ -1,20 +1,21 @@
 package com.choongang.univ.job.career.service;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 @Service
 public class JobCareerAiServiceImpl {
-//     @Value("${OPEN_AI_SOHEE_KEY:DEFAULT_VALUE_FOR_DEMO}")
-//     private String apiKey;
+    @Value("${OPEN_AI_SOHEE_KEY:DEFAULT_VALUE_FOR_DEMO}")
+    private String apiKey;
 
 //    // 1. @Value 어노테이션을 사용해 환경 변수 값을 주입받습니다.
 //     // 만약 OPENAI_API_KEY 환경 변수가 없으면, 'DUMMY_KEY'라는 기본값을 사용합니다.
 //     @Value("${OPEN_AI_SOHEE_KEY:DUMMY_KEY}")
 //     private String openAiApiKey;
 
-//     public String getApiKey() {
-//         return apiKey;
-//     }
+    public String getApiKey() {
+        return apiKey;
+    }
 
 
 
