@@ -4,6 +4,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.io.File;
+import java.nio.charset.StandardCharsets;
 import java.io.ByteArrayInputStream;
 import java.util.UUID;
 
@@ -119,7 +120,8 @@ public class BarrierfreeRentalAdminController {
 
     // 보조기기 대여관리
     @RequestMapping("rentalHistory")
-    public String rentalHistory(Model model) {
+    public String rentalHistory(Model model
+    ) {
 
         // 대여중인 기기
         List<Map<String, Object>> deviceList = barrierfreeRentalService.getCurrentRentalList();
