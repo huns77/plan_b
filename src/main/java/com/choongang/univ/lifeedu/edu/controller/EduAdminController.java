@@ -21,6 +21,7 @@ public class EduAdminController {
         if (admin != null) {
             model.addAttribute("adminName", admin.getName());
             model.addAttribute("adminProfile", admin.getIdPhotoLoc());
+            model.addAttribute("session", session);
         }
     }
 
@@ -57,10 +58,15 @@ public class EduAdminController {
         return "lifeedu/edu/admin/manageRefund";
     }
 
-    @GetMapping("/logout")
+    @GetMapping("logout")
     public String logout(HttpSession session) {
         session.invalidate();
         return "redirect:/portal/adminLoginPage";
+    }
+
+    @GetMapping("home")
+    public String home() {
+        return "lifeedu/lifeEduAdminPage";
     }
 
 }

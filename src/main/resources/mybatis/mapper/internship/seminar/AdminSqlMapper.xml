@@ -199,21 +199,6 @@
         set status = '반려', reject_reason = #{rejectReason} where seminar_id = #{seminarId}
     </update>
 
-<select id="selectSeminarsByStatusPaged" resultType="com.choongang.univ.internship.seminar.dto.InternshipSeminarDto">
-    select s.*, r.room_name as roomName, e.ex_relation_name AS exRelationName from isp_seminar s
-    left join isp_seminar_room r on s.seminar_room_id = r.id
-    join isp_ex_relation e on e.ex_relation_id = s.agency_id
-    WHERE s.status = #{status}
-    ORDER BY s.created_at DESC
-    LIMIT #{size} OFFSET #{offset}
-</select>
-
-<select id="countSeminarsByStatus" resultType="int">
-    SELECT COUNT(*)
-    FROM isp_seminar
-    WHERE status = #{status}
-</select>
-
 
 <select id="selectSeminarsByStatusListPaged" resultType="com.choongang.univ.internship.seminar.dto.InternshipSeminarDto">
     SELECT s.*, r.room_name AS roomName, e.ex_relation_name AS exRelationName
@@ -226,6 +211,12 @@
             <foreach collection="statusList" item="status" open="(" separator="," close=")">
                 #{status}
             </foreach>
+        </if>
+        <if test="field != null and field == '전체' and keyword != null and keyword != ''">
+            AND (
+                s.title LIKE CONCAT('%', #{keyword}, '%')
+                OR e.ex_relation_name LIKE CONCAT('%', #{keyword}, '%')
+            )
         </if>
         <if test="field != null and field == '세미나명' and keyword != null and keyword != ''">
             AND s.title LIKE CONCAT('%', #{keyword}, '%')
@@ -249,6 +240,12 @@
             <foreach collection="statusList" item="status" open="(" separator="," close=")">
                 #{status}
             </foreach>
+        </if>
+        <if test="field != null and field == '전체' and keyword != null and keyword != ''">
+            AND (
+                s.title LIKE CONCAT('%', #{keyword}, '%')
+                OR e.ex_relation_name LIKE CONCAT('%', #{keyword}, '%')
+            )
         </if>
         <if test="field != null and field == '세미나명' and keyword != null and keyword != ''">
             AND s.title LIKE CONCAT('%', #{keyword}, '%')
