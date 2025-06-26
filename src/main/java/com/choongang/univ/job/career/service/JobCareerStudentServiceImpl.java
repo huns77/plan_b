@@ -277,6 +277,9 @@ public class JobCareerStudentServiceImpl {
         }
         // System.out.println(list);
 
+        // 페이지네이션 위한 코드
+        int recruitmentCount = jobCareerStudentMapper.countAllRecruitment();
+
         return list;
     }
 

@@ -55,8 +55,8 @@ public interface JobCareerStudentMapper {
     public void updateApplication(int applicationId);
     // 이력서 지우기
     public void deleteResume(int resumeId);
-
-
+    // 해당 이력서에 대한 지원 내역이 있는지 확인
+    public int countAllRecruitment();
 
 
 
