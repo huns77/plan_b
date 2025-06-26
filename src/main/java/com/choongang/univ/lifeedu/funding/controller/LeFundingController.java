@@ -24,7 +24,7 @@ import com.choongang.univ.lifeedu.funding.service.LeFundingNewsService;
 import com.choongang.univ.lifeedu.funding.service.LeFundingParticipantService;
 import com.choongang.univ.lifeedu.funding.service.LeFundingQnaService;
 import com.choongang.univ.lifeedu.funding.service.LeFundingService;
-import com.choongang.univ.portal.dto.ExRelationDto;
+
 
 import jakarta.servlet.http.HttpSession;
 
