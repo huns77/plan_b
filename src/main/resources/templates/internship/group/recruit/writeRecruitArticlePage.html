@@ -123,6 +123,29 @@
         });
     </script>
 
+    <script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const today = new Date().toISOString().split('T')[0];
+        const startInput = document.getElementById('practiceStart');
+        const endInput = document.getElementById('practiceEnd');
+
+        // 오늘 이전 날짜 선택 못하게
+        startInput.setAttribute('min', today);
+        endInput.setAttribute('min', today);
+
+        // 시작일 변경 시, 종료일의 최소값을 자동으로 변경
+        startInput.addEventListener('change', function () {
+            const startDate = this.value;
+            endInput.setAttribute('min', startDate);
+
+            // 만약 이미 선택한 종료일이 시작일보다 빠르면 초기화
+            if (endInput.value < startDate) {
+                endInput.value = '';
+            }
+        });
+    });
+    </script>    
+
 </head>
 <body>
 
@@ -197,7 +220,7 @@
                                                     <input type="date" class="form-control border-primary" id="practiceEnd" name="practiceEnd" required>
                                                 </div>
                                             </div>
-                                            <!-- 활동 장소 / 인원 수 -->
+                                                                                        <!-- 활동 장소 / 인원 수 -->
                                             <div class="row g-2 mb-2">
                                                 <div class="col-12">
                                                     <label class="form-label fw-bold" for="location">활동 장소</label>

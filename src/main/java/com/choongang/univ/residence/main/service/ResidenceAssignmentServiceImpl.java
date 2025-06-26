@@ -31,8 +31,8 @@ public class ResidenceAssignmentServiceImpl {
         }
     }
 
-    public int countRoomAssignments() {
-        return assignmentMapper.countAllRoomAssignments();
+    public int countRoomAssignments(ResidenceRoomAssignmentSearchDto searchDto) {
+        return assignmentMapper.countAllRoomAssignments(searchDto);
     }
 
     public List<ResidenceRoomAssignmentSearchDto> getRoomAssignments(ResidenceRoomAssignmentSearchDto searchDto, int page) {
