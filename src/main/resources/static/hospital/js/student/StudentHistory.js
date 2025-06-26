@@ -102,7 +102,9 @@ const renderReservation = function () {
 
                     const reservationCancelBtn = rowEachReservation.querySelector('.reservationCancelBtn');
                     reservationCancelBtn.onclick = () => {
-                        cancelReservation(res['id']);
+                        if (confirm('정말 예약을 취소하시겠습니까?')) {
+                            cancelReservation(res['id']);
+                        }
                     };
 
                     colReservationListBox.appendChild(rowEachReservation);
@@ -219,3 +221,5 @@ async function checkSession() {
         return false;
     }
 }
+
+
