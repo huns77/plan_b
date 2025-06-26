@@ -46,8 +46,8 @@
 
         .carousel-image {
             width: 100%;
-            max-width: 370px;
-            height: 295px;
+            max-width: 350px;
+            height: 160px;
             object-fit: cover;
             border-radius: 15px;
         }
@@ -69,34 +69,57 @@
 
 
         }
+
+        .scroll-fade-up {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity 0.7s ease-out, transform 0.7s ease-out;
+        }
+
+        .scroll-fade-up.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
     </style>
 </head>
 <body>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const elements = document.querySelectorAll(".scroll-fade-up");
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add("visible");
+                    }
+                });
+            }, {threshold: 0.1});
+
+            elements.forEach(el => observer.observe(el));
+        });
+    </script>
 
     <!-- Topbar -->
     <div th:replace="~{common/redirectingbar::redirectingbar}"></div>
     <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
 
-    <div class="container-fluid d-flex flex-column px-0" style="width: 1440px; margin: 0 auto;">
+  <div class="container-fluid d-flex flex-column px-0" style="margin: 0 auto; width: 1440px;">
+            <img class="img-fluid" src="/common/img/visual.png">  
+        
+    <div class="row">
+        <div class="border-3 border-end" style="min-width: 16rem; max-width: 16rem">
+            <div th:replace="~{residence/common/studentsidebar::studentSidebar}"></div>
+        </div>
 
-
-        <img src="/common/img/visual.png"/>
-
-        <!-- Body -->
-        <div class="row">
-            <div class="col border-3 border-end" style="min-width: 16rem; max-width: 16rem ">
-                <!-- 사이드바 위치 -->
-                <div th:replace="~{residence/common/studentSidebar::studentSidebar}"></div>
-            </div>
-
-            <div class="col ps-5">
+        <!-- Main Content -->
+        <div class="col ps-5">
                 <h3 class="page-title">호실 소개</h3>
                 <div class="split-line"></div>
 
                 <!-- Room 1인실 -->
                 <div class="row mb-5">
                     <div class="col-5">
-                        <div id="carouselExampleIndicators1" class="carousel slide">
+                        <div id="carouselExampleIndicators1" class="scroll-fade-up carousel slide">
                             <div class="carousel-inner">
                                 <div class="carousel-item active">
                                     <img src="/residence/student/room1.jpg" class="carousel-image d-block w-100"
@@ -266,9 +289,15 @@
 
 
     <!-- Footer -->
-    <div th:replace="~{common/studentFooter::studentFooter}" style=" background: #e9ecef;"></div>
+    <div class="row gx-0">
+        <div class="col-12">
+            <div th:replace="~{common/studentFooter::studentFooter}"></div>
+        </div>
+    </div>
+</div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"></script>
-
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
+        crossorigin="anonymous"></script>
 </body>
 </html>

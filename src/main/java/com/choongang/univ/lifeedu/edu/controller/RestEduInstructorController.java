@@ -230,4 +230,9 @@ public class RestEduInstructorController {
     public ResponseEntity<List<LeLectureArticleDto>> getAllArticleList(@RequestParam int lectureSectionId) {
         return ResponseEntity.ok(leEduInstructorServiceImpl.getAllArticleList(lectureSectionId));
     }
+
+    @GetMapping("scoreByGpt")
+    public Map<String, Object> scoreByGpt(@RequestParam int assignmentId, @RequestParam int assignmentSubmissionId) {
+        return leEduInstructorServiceImpl.scoreByGpt(assignmentId, assignmentSubmissionId);
+    }
 }
