@@ -199,13 +199,6 @@ public class consultServiceImpl {
 
                 // 한 시간씩 쪼개서 저장
                 for (LocalTime time = startTime; time.isBefore(endTime); time = time.plusHours(1)) {
-                    // RealScheduleDto schedule = new RealScheduleDto();
-                    // schedule.setCounselorId(repeatScheduleDto.getCounselorId());
-                    // schedule.setDate(date);
-                    // schedule.setStartTime(time);
-                    // schedule.setEndTime(time.plusHours(1));
-
-                    // consultSqlMapper.createSingle(schedule);
                     if (!isScheduleDuplicated(repeatScheduleDto.getCounselorId(), date, time)) {
                         RealScheduleDto schedule = new RealScheduleDto();
                         schedule.setCounselorId(repeatScheduleDto.getCounselorId());
