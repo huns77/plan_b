@@ -6,6 +6,130 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
           integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&display=swap" rel="stylesheet">
+
+    <title>residenceStudentApplicationPage</title>
+
+    <style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            overflow-x: hidden;
+        }
+    </style>
+
+    <script src="https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
+    <script>
+        function execDaumPostcode() {
+            new daum.Postcode({
+                oncomplete: function (data) {
+                    document.getElementById("addressInput").value = data.address;
+                }
+            }).open();
+        }
+    </script>
+</head>
+<body>
+
+    <!-- Topbar -->
+    <div th:replace="~{common/redirectingbar::redirectingbar}"></div>
+    <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
+
+    <div class="container-fluid d-flex flex-column px-0" style="width: 1440px; margin: 0 auto;">
+
+
+        <img src="/common/img/visual.png"/>
+
+        <!-- Body -->
+        <div class="row">
+            <div class="col border-3 border-end" style="min-width: 16rem; max-width: 16rem ">
+                <!-- 사이드바 위치 -->
+                <div th:replace="~{residence/common/studentSidebar::studentSidebar}"></div>
+            </div>
+
+            <div class="col">
+
+                <div class="container my-5">
+                    <div class="row mt-3">
+                        <div class="col-6 mx-auto text-center">
+                            <h2 class="mb-4">기숙사 신청</h2>
+                            <div th:if="${#lists.size(recruits) > 0}">
+                                <form action="/residence/student/residenceStudentApplicationProcess" method="post">
+                                    <div class="row">
+                                        방 모집
+                                        <select name="roomRecruitId" class="form-control rounded-4 mt-1 mb-3">
+                                            <option th:each="recruit:${recruits}" th:value="${recruit.id}"
+                                                    th:text="|${recruit.applicationScheduleName} (${recruit.roomTypeName})|"></option>
+                                        </select>
+
+                                        이름
+                                        <input th:value="${student.name}" type="text"
+                                               class="form-control rounded-4 mt-1 mb-3" disabled>
+
+                                        이메일
+                                        <input th:value="${student.email}" type="email"
+                                               class="form-control rounded-4 mt-1 mb-3" disabled>
+
+                                        전화번호
+                                        <input th:value="${student.phone}" type="text"
+                                               class="form-control rounded-4 mt-1 mb-3" disabled>
+
+                                        생년월일
+                                        <input th:value="${student.birth}" type="date"
+                                               class="form-control rounded-4 mt-1 mb-3" disabled>
+
+                                        주소
+                                        <input th:value="${student.address}" name="address" id="addressInput"
+                                               type="text" class="form-control rounded-4 mt-1 mb-3"
+                                               readonly style="cursor:pointer;" onclick="execDaumPostcode()">
+
+                                        요구 사항
+                                        <textarea name="requirement" class="form-control rounded-4 mt-1 mb-3"
+                                                  rows="3"></textarea>
+                                    </div>
+
+                                    <div class="row mb-3">
+                                        <div class="col text-center">
+                                            <button type="submit" class="btn btn-dark border rounded-4"
+                                                    style="width: 300px;">신청
+                                                제출
+                                            </button>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+                            <div th:unless="${#lists.size(recruits) > 0}">
+                                <span>신청가능한 모집일정이 없습니다.</span>
+                                <a href="/residence/student/residenceStudentMyPage">마이페이지로</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+
+    </div>
+
+
+    <!-- Footer -->
+    <div th:replace="~{common/studentFooter::studentFooter}" style=" background: #e9ecef;"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>
+
+
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
@@ -485,9 +609,11 @@ p {
 
                                         <section class="point-info">
                                         <h3>💰 내 포인트</h3>
-                                        <div id="pointValue" class="point-value">-</div>
-                                        <p>포인트는 물품 대여 시 사용됩니다.<br>1포인트 = 1분 (일부 품목 제외)</p>
-                                        <button class="btn-point-history">포인트 내역 보기</button>
+                                        <ul>
+                                            <div id="pointValue" class="point-value">-</div>
+                                            <p>포인트는 물품 대여 시 사용됩니다.<br>1포인트 = 1분 (일부 품목 제외)</p>
+                                            <button class="btn-point-history">포인트 내역 보기</button>
+                                        </ul>
                                         </section>
 
                                     </div>
@@ -652,16 +778,52 @@ p {
         fetch("/api/residence/student/rental/quickReturnItem")
             .then((res) => res.json())
             .then((data) => {
+                if (data.length === 1 && data[0].login === "fail") {
+                    Swal.fire({
+                    icon: 'warning',
+                    title: '접근 제한',
+                    text: '현재 생활관에 거주 중인 경우에만 이용 가능한 페이지입니다.',
+                    confirmButtonText: '확인',
+                    customClass: {
+                        confirmButton: 'custom-confirm-btn'
+                    }
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        // 확인 버튼 눌렀을 때만 이동
+                        const redirectStudentId = data[0].studentId ?? '';
+                        location.href = `/portal/studentLoginPage?redirectUrl=/residence/student/rental/myPage?id=${redirectStudentId}`;
+                    }
+                });
+                }
             const list = document.getElementById("rentalDueSoonList");
             list.innerHTML = "";
             data.forEach(item => {
                 const li = document.createElement("li");
-                li.innerHTML = `
-                <span class="item-name">${item.name}</span>
-                <span class="item-status">${item.status}</span>
-                <button class="btn-action" onclick="returnItem(${item.id})">즉시 반납</button>
-                `;
-                list.appendChild(li);
+
+                // item-name
+                const nameSpan = document.createElement("span");
+                nameSpan.classList.add("item-name");
+                nameSpan.textContent = item.itemName;
+
+                // item-status
+                const statusSpan = document.createElement("span");
+                statusSpan.classList.add("item-status");
+                statusSpan.textContent = item.remainingTimeStr;
+
+                // btn-action
+                const button = document.createElement("button");
+                button.classList.add("btn-action");
+                button.textContent = "즉시 반납";
+                button.onclick = () => returnItem(item.itemId);
+
+                // 요소 조립
+                li.appendChild(nameSpan);
+                li.appendChild(statusSpan);
+                li.appendChild(button);
+
+                // ul에 추가 (예: rentalDueSoonList)
+                document.getElementById("rentalDueSoonList").appendChild(li);
+
             });
             });
 
