@@ -183,7 +183,7 @@ public class RestEduAdminController {
 
     @GetMapping("getLectureTimeListBySectionId")
     public List<LeLectureTimeDto> getLeLectureTimeListBySectionId(
-            @RequestParam int sectionId
+            @RequestParam("sectionId") int sectionId
         ) {
         return leEduAdminServiceImpl.getLectureTimeListBySectionId(sectionId);
     }
@@ -209,7 +209,7 @@ public class RestEduAdminController {
     }
 
     @GetMapping("getStudentById")
-    public ResponseEntity<LeStudentDto> getStudentById(@RequestParam int id) {
+    public ResponseEntity<LeStudentDto> getStudentById(@RequestParam("id") int id) {
         LeStudentDto student = leEduAdminServiceImpl.getStudentById(id);
         return ResponseEntity.ok(student);
     }
@@ -227,7 +227,7 @@ public class RestEduAdminController {
     }
 
     @GetMapping("getLecturerById")
-    public ResponseEntity<LeLecturerDto> getLecturerById(@RequestParam int id) {
+    public ResponseEntity<LeLecturerDto> getLecturerById(@RequestParam("id") int id) {
         LeLecturerDto lecturer = leEduAdminServiceImpl.getLecturerById(id);
         return ResponseEntity.ok(lecturer);
     }
@@ -243,32 +243,32 @@ public class RestEduAdminController {
     }
 
     @DeleteMapping("deleteLectureEvaluationQuestion")
-    public void deleteLectureEvaluationQuestion(@RequestParam int id) {
+    public void deleteLectureEvaluationQuestion(@RequestParam("id") int id) {
         leEduAdminServiceImpl.deleteLectureEvaluationQuestion(id);
     }
 
     @GetMapping("getLectureEvaluationQuestionById")
-    public LeLectureEvaluationQuestionDto getLectureEvaluationQuestionById(@RequestParam int id) {
+    public LeLectureEvaluationQuestionDto getLectureEvaluationQuestionById(@RequestParam("id") int id) {
         return leEduAdminServiceImpl.getLectureEvaluationQuestionById(id);
     }
 
     @GetMapping("getLectureEvaluationQuestionList")
-    public List<LeLectureEvaluationQuestionDto> getLectureEvaluationQuestionList(@RequestParam int lectureId) {
+    public List<LeLectureEvaluationQuestionDto> getLectureEvaluationQuestionList(@RequestParam("lectureId") int lectureId) {
         return leEduAdminServiceImpl.getLectureEvaluationQuestionList(lectureId);
     }
 
     @GetMapping("getLectureById")
-    public LeLectureDto getLectureById(@RequestParam int id) {
+    public LeLectureDto getLectureById(@RequestParam("id") int id) {
         return leEduAdminServiceImpl.getLectureById(id);
     }
 
     @DeleteMapping("deleteLecture")
-    public void deleteLecture(@RequestParam int id) {
+    public void deleteLecture(@RequestParam("id") int id) {
         leEduAdminServiceImpl.deleteLecture(id);
     }
 
     @GetMapping("getLectureSectionById")
-    public LeLectureSectionDto getLectureSectionById(@RequestParam int id) {
+    public LeLectureSectionDto getLectureSectionById(@RequestParam("id") int id) {
         return leEduAdminServiceImpl.getLectureSectionById(id);
     }
 
@@ -278,12 +278,12 @@ public class RestEduAdminController {
     }
 
     @DeleteMapping("deleteLectureSection")
-    public void deleteLectureSection(@RequestParam int id) {
+    public void deleteLectureSection(@RequestParam("id") int id) {
         leEduAdminServiceImpl.deleteLectureSection(id);
     }
 
     @GetMapping("getLectureTimeById")
-    public LeLectureTimeDto getLectureTimeById(@RequestParam int id) {
+    public LeLectureTimeDto getLectureTimeById(@RequestParam("id") int id) {
         return leEduAdminServiceImpl.getLectureTimeById(id);
     }
 
@@ -293,7 +293,7 @@ public class RestEduAdminController {
     }
 
     @DeleteMapping("deleteLectureTime")
-    public void deleteLectureTime(@RequestParam int id) {
+    public void deleteLectureTime(@RequestParam("id") int id) {
         leEduAdminServiceImpl.deleteLectureTime(id);
     }
 
@@ -308,7 +308,7 @@ public class RestEduAdminController {
     }
 
     @PutMapping("updatePayment")
-    public void updatePayment(@RequestParam int paymentId) {
+    public void updatePayment(@RequestParam("paymentId") int paymentId) {
         leEduAdminServiceImpl.updatePayment(paymentId);
     }
 
@@ -323,7 +323,7 @@ public class RestEduAdminController {
     }
 
     @GetMapping("viewFile")
-    public ResponseEntity<Resource> viewFile(@RequestParam String path) throws IOException {
+    public ResponseEntity<Resource> viewFile(@RequestParam("path") String path) throws IOException {
 
         if (path.startsWith("/")) {
             path = path.substring(1);  // 맨 앞 슬래시 제거
