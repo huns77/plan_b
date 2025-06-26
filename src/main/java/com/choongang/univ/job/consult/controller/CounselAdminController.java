@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -27,10 +28,13 @@ import com.choongang.univ.job.consult.dto.CounselJournalDto;
 import com.choongang.univ.job.consult.dto.CounselJournalListDto;
 import com.choongang.univ.job.consult.dto.CounselRequestSaveDto;
 import com.choongang.univ.job.consult.dto.JobCounselorDto;
+import com.choongang.univ.job.consult.dto.JobCounselorProfileImageDto;
 import com.choongang.univ.job.consult.dto.recommendLinkCategoryDto;
 import com.choongang.univ.job.consult.servcie.AdminConsultService;
+import com.choongang.univ.portal.dto.AdministrationDto;
 
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 @Controller
 @RequestMapping("job/consult/admin")
 public class CounselAdminController {
@@ -203,27 +207,6 @@ public class CounselAdminController {
         return "job/consult/admin/counselorList";
     }
 
-    @PostMapping("/admin/addCounselor")
-    public String saveCounselor(@ModelAttribute JobCounselorDto dto, 
-                                @RequestParam("image") MultipartFile image,
-                                HttpServletRequest request) throws IOException {
-        // 1. 이미지 저장
-        String uploadDir = request.getServletContext().getRealPath("/upload/counselor/");
-        String fileName = UUID.randomUUID() + "_" + image.getOriginalFilename();
-        File saveFile = new File(uploadDir, fileName);
-        image.transferTo(saveFile);
-        dto.setProfileImage("/upload/counselor/" + fileName);
-
-        // 2. DB에 저장하는 로직 필요 (예: adminService.saveCounselor(dto);)
-
-        return "redirect:/job/consult/admin/counselorList";
-    }
-
-    @GetMapping("/job/consult/admin/addCounselor")
-    public String showAddForm() {
-        return "job/consult/admin/addCounselor";
-    }
-
     @RequestMapping("consultListAjax")
     @ResponseBody
     public Map<String, Object> consultListAjax(
@@ -262,4 +245,39 @@ public class CounselAdminController {
         return adminConsultService.getConsultListByState(state);
     }
 
+    //이미지 저장
+    @RequestMapping("addCounselor")
+    public String addCounselor(@ModelAttribute JobCounselorDto dto,
+                            @RequestParam("files") List<MultipartFile> files,
+                            HttpSession session){
+    AdministrationDto administrationDto = (AdministrationDto) session.getAttribute("adminLoginInfo");
+    dto.setAdministrationId(administrationDto.getId()); //아이디가 저장이 된
+    List<JobCounselorProfileImageDto> images = new ArrayList<>(); //이미지 여기에 받을거고.. 그리고 이미지 없을수도 있으니까 if로 널처리
+    
+    //예외처리.. 이미지 해저ㅜ야함
+    try{
+        if(images != null){
+            for(MultipartFile e : files){ //한개 이상이 무조건 들어있다.. 한개이상이 들어있다 2개가 들어있다 그럼 2개 이후에 3개일 때 널이니까..그 세번째때 벗어나겠다!
+                if(e.isEmpty()){
+                    //세번째에 벗어난다!!
+                    continue;
+                    }
+                    //돌리면 한장씩이니까
+                    JobCounselorProfileImageDto jobCounselorProfileImageDto = adminConsultService.saveImageService(e.getBytes(),e.getOriginalFilename());
+                        images.add(jobCounselorProfileImageDto);
+                }
+            }
+        }catch(Exception e){
+            e.printStackTrace();
+        }
+        dto.setProfileImage(images.get(0).getProfileImageLink()); //첫번째 파일 가져와서 저장했다
+        int counselorId = adminConsultService.counselorRegister(dto);
+        for(JobCounselorProfileImageDto u : images){
+            JobCounselorProfileImageDto jobCounselorProfileImageDto = new JobCounselorProfileImageDto();
+            jobCounselorProfileImageDto.setJobCounselorId(counselorId);
+            jobCounselorProfileImageDto.setProfileImageLink(u.getProfileImageLink());
+            adminConsultService.registerImages(jobCounselorProfileImageDto);
+        }
+        return "redirect:/job/consult/admin/addCounselor";
+    }
 }
