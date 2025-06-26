@@ -588,4 +588,17 @@
     <insert id="createFindItem">
         insert into residence_find_lost_item(lost_id) values(#{lostId})
     </insert>
+
+<!--반납 임박 대여-->
+    <select id="findHaveToQuickReturnItemByResiStuId">
+        select 
+        rri.name as item_name,
+        rri.id as item_id,
+        rri.usage_limit_hours as item_limit_hours,
+        rra.created_at as applied_at
+        from residence_rental_item rri 
+        inner join residence_rental_apply rra on rra.item_id = rri.id
+        inner join residence_student rs on rra.residence_student_id = rs.id
+        where rs.student_id = #{studentId}
+    </select>
 </mapper>

@@ -96,6 +96,9 @@ public interface residenceRentalMapper {
     public void createApply(@Param("residenceStudentId")int residenceStudentId, @Param("itemId")int itemId);
     public void updateStatusToApply(int id);
 
+    // 반납 임박 
+    public List<Map<String, Object>> findHaveToQuickReturnItemByResiStuId(int studentId);
+
     public int findApplyIdByDamagedItemId(int itemId);
 
     public void updateStatusToAvailableByItemId(int id);
