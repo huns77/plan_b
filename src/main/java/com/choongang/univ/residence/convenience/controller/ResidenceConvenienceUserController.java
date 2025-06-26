@@ -119,39 +119,44 @@ public String showArticleList(
 
     int offset = (page - 1) * size;
     List<ResidenceConvenienceArticleDto> articleList;
-    int totalArticles;
+    int filteredCount;
+    
+    // ✅ 항상 전체 게시글 수는 먼저 가져오기
+    int totalCount = service.getTotalArticleCount();
 
     // 검색 조건이 있을 경우
     if (type != null && keyword != null && !type.isBlank() && !keyword.isBlank()) {
         articleList = service.searchArticles(type, keyword, offset, size);
-        totalArticles = service.countSearchArticles(type, keyword);
+        filteredCount = service.countSearchArticles(type, keyword);
         model.addAttribute("type", type);
         model.addAttribute("keyword", keyword);
     } else {
         // 기본 전체 조회
         articleList = service.getArticlesByPage(offset, size);
-        totalArticles = service.getTotalArticleCount();
+        filteredCount = totalCount;
     }
 
-    int totalPages = (int) Math.ceil((double) totalArticles / size);
+    int totalPages = (int) Math.ceil((double) filteredCount / size);
 
+    // 포맷팅 및 추가 정보 처리
     DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
     for (ResidenceConvenienceArticleDto article : articleList) {
         Duration duration = Duration.between(article.getCreatedAt(), LocalDateTime.now());
         article.setNewArticle(duration.toHours() <= 24);
         article.setFormattedCreatedAt(article.getCreatedAt().format(formatter));
-
-        int adminId = article.getAdminId();
-        String adminName = service.getAdminNameById(adminId);
-        article.setAdminName(adminName);
+        article.setAdminName(service.getAdminNameById(article.getAdminId()));
+        article.setReadCount(service.getReadCount(article.getId()));
     }
 
     model.addAttribute("articleList", articleList);
     model.addAttribute("currentPage", page);
     model.addAttribute("totalPages", totalPages);
+    model.addAttribute("totalCount", totalCount);       // ✅ 항상 전체 개수
+    model.addAttribute("filteredCount", filteredCount); // 🔁 현재 조건에 맞는 결과 개수 (선택)
 
     return "residence/convenience/residenceConvenienceUserPage3";
 }
+
 
 
 
@@ -162,6 +167,7 @@ public String showArticleList(
         Map<String, Object> articleData = service.getArticleDetail(id); // Service에서 구현 필요
         model.addAttribute("article", articleData.get("article"));
         model.addAttribute("comments", articleData.get("comments"));
+        service.increaseReadCount(id);
         return "residence/convenience/residenceConvenienceUserPage4";
     }
 

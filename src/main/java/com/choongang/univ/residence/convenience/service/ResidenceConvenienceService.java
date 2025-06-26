@@ -235,4 +235,16 @@ public class ResidenceConvenienceService {
         Double avgRate = repo.getAverageRateByConvenienceId(id);
         return avgRate;
     }
+
+    // public boolean hasComment(int articleId) {
+    //    return repo.countCommentByArticleId(articleId) > 0;
+    // }
+
+    public void increaseReadCount(int id) {
+        repo.updateReadCount(id);
+    }
+
+    public int getReadCount(int id) {
+        return repo.getReadCount(id);
+    }
 }

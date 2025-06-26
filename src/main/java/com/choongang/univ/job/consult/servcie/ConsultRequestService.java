@@ -1,8 +1,11 @@
 package com.choongang.univ.job.consult.servcie;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -10,6 +13,7 @@ import com.choongang.univ.job.consult.dto.CounselProcessDto;
 import com.choongang.univ.job.consult.dto.CounselRequestSaveDto;
 import com.choongang.univ.job.consult.dto.CounselTypeDto;
 import com.choongang.univ.job.consult.dto.JobCounselorDto;
+import com.choongang.univ.job.consult.dto.MindPostitDto;
 import com.choongang.univ.job.consult.dto.PagingResultDto;
 import com.choongang.univ.job.consult.dto.StudentFeedbackDto;
 import com.choongang.univ.job.consult.mapper.AdminConsultMapper;
@@ -114,6 +118,7 @@ public class ConsultRequestService {
         //페이징
         int total = fullList.size();
         int totalPages = (int) Math.ceil((double) total / size);
+        if(page < 1) page = 1; //음수 보정
         int fromIndex = Math.min((page - 1) * size, total);
         int toIndex = Math.min(fromIndex + size, total);
         List<Map<String, Object>> pageList = fullList.subList(fromIndex, toIndex);
@@ -123,5 +128,22 @@ public class ConsultRequestService {
         result.setTotalPages(totalPages);
 
         return result;
+    }
+
+    public void saveMindPostit(MindPostitDto mindPostitDto){
+        jobConsultSqlMapper.insertMindPostit(mindPostitDto);
+    }
+
+    //색상부여
+    public List<MindPostitDto> getPublicMemos() {
+        List<MindPostitDto> memos = jobConsultSqlMapper.selectPublicMemos();
+        List<String> colorList = Arrays.asList("pink", "yellow", "skyblue", "lavender");
+        Random random = new Random();
+
+        for (MindPostitDto memo : memos){
+            String color = colorList.get(random.nextInt(colorList.size()));
+            memo.setColor(color);
+        }
+        return memos;
     }
 }

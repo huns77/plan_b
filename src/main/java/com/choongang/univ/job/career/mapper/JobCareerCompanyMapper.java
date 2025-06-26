@@ -77,6 +77,10 @@ public interface JobCareerCompanyMapper {
     // 회사 주소 받아오기(페이지 자체 만들기 전에 지도 먼저 만들어서 따로 만드는 거)
     public String findCompanyAddress(int companyId);
     public String findCompanyAddressByRelationId(int companyId);
+    // 기업 정보 페이지 데이터 가져오기
+    public Map<String,Object> findCompanyInfoById(int companyId);
+    // 기업 정보 페이지 데이터 가져오기
+    public Map<String,Object> findCompanyDataById(int companyId);
 
 
 }

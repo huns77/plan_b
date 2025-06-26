@@ -12,6 +12,8 @@ import com.choongang.univ.job.idea.dto.IdeaDto;
 import com.choongang.univ.job.idea.dto.IdeaParticipationDto;
 import com.choongang.univ.job.idea.dto.LikeDto;
 import com.choongang.univ.job.idea.dto.MyIdeaDto;
+import com.choongang.univ.job.idea.dto.MyIdeaSummaryDto;
+
 
 @Mapper
 public interface IdeaMapper {
@@ -66,5 +68,5 @@ public interface IdeaMapper {
     public void insertIdeaParticipation(IdeaParticipationDto ideaParticipationDto);
 
     
-
+    public MyIdeaSummaryDto selectMyIdeaSummary(int studentId);
 }

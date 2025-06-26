@@ -41,7 +41,7 @@ public class JobCareerStudentController {
         Model model
     ) {
         StudentDto studentDto = (StudentDto) session.getAttribute("studentLoginInfo");
-        model.addAttribute("currentMenu", "resumeRegiserPage");
+        model.addAttribute("currentMenu", "resumeListPage");
 
         if(studentDto == null) {
             // return "redirect:/portal/studentLoginPage";
@@ -72,6 +72,7 @@ public class JobCareerStudentController {
         // 성적평점 (각각 다른 테이블)
         Map<String,Object> gradeAvg =  jobCareerStudentService.findStudentGradeAVG(studentDto.getId());
         model.addAttribute("gradeAvg", gradeAvg.get("avg_grade"));
+        System.out.println(model);
 
         return "job/career/student/resumeRegiserPage";
     }
@@ -79,6 +80,7 @@ public class JobCareerStudentController {
     @RequestMapping("registerResumeProcess")
     public String registerResumeProcess(
         HttpSession session,
+        Model model,
         @ModelAttribute JobCareerResumeDto jobCareerResumeDto,
         @RequestParam("basicAddress") String basicAddress,
         @RequestParam(value = "detailAddress", required = false) String detailAddress,
@@ -90,6 +92,8 @@ public class JobCareerStudentController {
         if(studentDto == null) {
             return "redirect:/portal/studentLoginPage?redirectUrl=/job/career/student/resumeRegiserPage";
         }
+
+        model.addAttribute("currentMenu", "resumeListPage");
 
         if(resumeFile != null) {
             // 파일 업로드
@@ -212,7 +216,7 @@ public class JobCareerStudentController {
         // System.out.println(model);
 
         // System.out.println(jobCareerResumeDtoList);
-        return "/job/career/student/resumeListPage";
+        return "job/career/student/resumeListPage";
     }
 
     @RequestMapping("resumeUpdatePage")
@@ -224,15 +228,18 @@ public class JobCareerStudentController {
         StudentDto studentDto = (StudentDto) session.getAttribute("studentLoginInfo");
 
         if(studentDto == null) {
-            return "redirect:/portal/studentLoginPage?redirectUrl=/job/career/student/resumeUpdatePage";
+            return "redirect:/portal/studentLoginPage?redirectUrl=/job/career/student/resumeUpdatePage?resumeId=" + resumeId;
         }
         // System.out.println("resumeUpdatePage studentLoginInfo " + studentLoginInfo);
         // System.out.println((StudentDto)session.getAttribute("studentLoginInfo"));
 
+        model.addAttribute("studentDto", studentDto);
         // 해당 학생의 이력서 정보 불러오기
         JobCareerResumeDto jobCareerResumeDto = jobCareerStudentService.findResumeById(resumeId);
         model.addAttribute("jobCareerResumeDto", jobCareerResumeDto);
         System.out.println(jobCareerResumeDto);
+
+
 
         // 인적사항, 학적 가져올거
         // 지원자 이름, 생년월일, 성별, 연락처, 이메일, 주소, 주전공, (있으면) 부전공, 재학상태 (여기는 한 테이블), 입학일 -> 이거는 그냥 세션 가져오면 됨... 부전공 없으면 0
@@ -242,6 +249,22 @@ public class JobCareerStudentController {
         String entranceYear = entranceDate.toString().substring(0, 4) + "-03-01";
         majorData.put("entrance_year", entranceYear);
         model.addAttribute("majorData", majorData);
+
+        // detailAddrIdentifier 처리
+        String originalAddress = jobCareerResumeDto.getAddress();
+        if (originalAddress == null || originalAddress.trim().isEmpty()) {
+            majorData.put("address", "");
+        } else {
+            if (originalAddress.contains("detailAddrIdentifier")) {
+                majorData.put("address", originalAddress.split("detailAddrIdentifier")[0].trim());
+                majorData.put("detailAddress", originalAddress.split("detailAddrIdentifier")[1].trim());
+            } else {
+                majorData.put("address", originalAddress);
+                majorData.put("detailAddress", "");
+            }
+        }
+
+
 
         // 재학상태가 grad면 졸업, enrolled면 재학 -> 이것도 졸업은 날짜 끌고 오려면 졸업 테이블 가야하네
         if(studentDto.getStatus().equals("grad")) {
@@ -258,14 +281,73 @@ public class JobCareerStudentController {
         model.addAttribute("gradeAvg", gradeAvg.get("avg_grade"));
 
 
-        return "/job/career/student/resumeUpdatePage";
+        return "job/career/student/resumeUpdatePage";
     }
 
     @RequestMapping("resumeUpdateProcess")
     public String resumeUpdateProcess(
         @ModelAttribute JobCareerResumeDto jobCareerResumeDto,
-        Model model
+        HttpSession session,
+        Model model,
+        @RequestParam("basicAddress") String basicAddress,
+        @RequestParam(value = "detailAddress", required = false) String detailAddress,
+        @RequestParam(value = "resumeFile", required = false) MultipartFile resumeFile,
+        @RequestParam(value = "photoInput", required = false) MultipartFile photoInput
     ) {
+
+        StudentDto studentDto = (StudentDto) session.getAttribute("studentLoginInfo");
+
+        if(studentDto == null) {
+            return "redirect:/portal/studentLoginPage?redirectUrl=/job/career/student/resumeRegiserPage";
+        }
+
+        String fullAddress = jobCareerStudentService.mergeAddress(basicAddress, detailAddress);
+
+        jobCareerResumeDto.setAddress(fullAddress);
+
+        if(resumeFile != null) {
+            // 파일 업로드
+            System.out.println("getName " + resumeFile.getName());
+            System.out.println("getOriginalFilename " + resumeFile.getOriginalFilename());
+            System.out.println("getContentType " + resumeFile.getContentType());
+            System.out.println("getSize " + resumeFile.getSize());
+
+            try{
+                // 데이터가 채워진 경우
+                Map<String,Object> fileData = jobCareerStudentService.saveFile(resumeFile.getBytes(), resumeFile.getOriginalFilename());
+                // ArticleImageDto articleImageDto = jobCareerStudentService.saveImage(resumeFile.getBytes(), resumeFile.getOriginalFilename());
+                // articleImageDtoList.add(articleImageDto);
+                // System.out.println(fileData);
+                jobCareerResumeDto.setFileLink((String)fileData.get("location"));
+                jobCareerResumeDto.setOriginalFilename((String)fileData.get("originalFilename"));
+                System.out.println(jobCareerResumeDto);
+            } catch(Exception e) {
+                e.printStackTrace();
+            }
+        }
+
+        if(photoInput != null) {
+            // 증명사진 업로드
+            System.out.println("getName " + photoInput.getName());
+            System.out.println("getOriginalFilename " + photoInput.getOriginalFilename());
+            System.out.println("getContentType " + photoInput.getContentType());
+            System.out.println("getSize " + photoInput.getSize());
+
+            try{
+                // 데이터가 채워진 경우
+                Map<String,Object> fileData = jobCareerStudentService.saveImage(photoInput.getBytes(), photoInput.getOriginalFilename());
+                // ArticleImageDto articleImageDto = jobCareerStudentService.saveImage(resumeFile.getBytes(), resumeFile.getOriginalFilename());
+                // articleImageDtoList.add(articleImageDto);
+                // System.out.println(fileData);
+                jobCareerResumeDto.setImageLink((String)fileData.get("imageLink"));
+                jobCareerResumeDto.setOriginalImagename((String)fileData.get("originalImagename"));
+                // System.out.println(jobCareerResumeDto);
+            } catch(Exception e) {
+                e.printStackTrace();
+            }
+        }
+
+
         jobCareerStudentService.updateResume(jobCareerResumeDto);
 
         // List<JobCareerResumeDto> jobCareerResumeDtoList = jobCareerStudentService.findResumeByStudentId(studentLoginInfo.getId());
@@ -304,30 +386,15 @@ public class JobCareerStudentController {
         @RequestParam("companyId") int companyId
     ) {
         // 걍 회사 모든 정보 나오게 하면 됨..
-
-        // ??? 여기 걍 복붙해서 그런가 정보가 이상함...
-        List<Map<String,Object>> recruitmentList = jobCareerStudentService.findAllRecruitment();
-        // System.out.println(recruitmentList);
-        model.addAttribute("recruitmentList", recruitmentList);
-        return "job/career/student/companyInfoPage";
-    }
-
-    @RequestMapping("recruitmentDetailPage")
-    public String recruitmentDetailPage(
-        Model model,
-        @RequestParam("recruitmentId") int recruitmentId
-    ) {
-        Map<String,Object> recruitmentData = jobCareerStudentService.findRecruitmentDetailInfoById(recruitmentId);
-        System.out.println(recruitmentData);
-        model.addAttribute("recruitmentData", recruitmentData);
-
-        int currentYear = LocalDate.now().getYear();  // 현재 연도
-        model.addAttribute("currentYear", currentYear);
-
-        Object foundedYearObj = recruitmentData.get("founded_year");
+        Map<String,Object> companyInfoData = jobCareerCompanyService.findCompanyInfoById(companyId);
+        model.addAttribute("currentMenu", "recruitmentListPage");
+        model.addAttribute("companyInfoData", companyInfoData);
+        Object foundedYearObj = companyInfoData.get("founded_year");
         int foundedYearInt = 0;
         int yearsInBusiness = 0;
 
+        int currentYear = LocalDate.now().getYear();  // 현재 연도
+        model.addAttribute("currentYear", currentYear);
         if (foundedYearObj != null && foundedYearObj instanceof String) {
             String foundedYearStr = (String) foundedYearObj;
             String[] dateParts = foundedYearStr.split("-");
@@ -341,10 +408,22 @@ public class JobCareerStudentController {
         }
 
         // 현재 연도에서 설립 연도를 빼서 몇 년차인지 계산
-        yearsInBusiness = currentYear - foundedYearInt + 1;
+        yearsInBusiness = (currentYear - foundedYearInt) + 2;
         model.addAttribute("yearsInBusiness", yearsInBusiness);
 
-        // System.out.println(model);
+        System.out.println(companyInfoData);
+        return "job/career/student/companyInfoPage";
+    }
+
+    @RequestMapping("recruitmentDetailPage")
+    public String recruitmentDetailPage(
+        Model model,
+        @RequestParam("recruitmentId") int recruitmentId
+    ) {
+        Map<String,Object> recruitmentData = jobCareerStudentService.findRecruitmentDetailInfoById(recruitmentId);
+        System.out.println(recruitmentData);
+        model.addAttribute("recruitmentData", recruitmentData);
+
 
         return "job/career/student/recruitmentDetailPage";
     }

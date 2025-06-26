@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.choongang.univ.internship.group.dto.CommentDto;
 import com.choongang.univ.lifeedu.market.dto.LeMarketCommentDto;
+import com.choongang.univ.lifeedu.market.dto.LeMarketTradeImageDto;
 import org.apache.ibatis.annotations.Mapper;
 
 import com.choongang.univ.lifeedu.market.dto.LeMarketTradeArticleDto;

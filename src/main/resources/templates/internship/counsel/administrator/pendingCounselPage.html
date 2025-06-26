@@ -51,11 +51,7 @@
             color: white; */
         }
 
-        /* 해당 페이지 들어가면 글자 강조 */
-        .active-menu {
-            color: #0d6efd !important;
-            font-weight: bold;
-        }
+      
 
         /* a태그 */
         a {
@@ -152,7 +148,7 @@
 
         /* 해당 페이지 들어가면 글자 강조 */
         .active-menu {
-            color: #3495ac !important;
+            color: #cba874 !important;
             font-weight: bold;
         }
         
@@ -296,7 +292,7 @@
                 const listWrap = document.getElementById("waitCounselList");
                 listWrap.innerHTML = "";
                 const group = document.createElement("div");
-                group.classList.add("row");
+                group.classList.add("col");
                 group.classList.add("p-0");
                 group.classList.add("m-0");
                 group.classList.add("accordion");
@@ -334,16 +330,17 @@
                     }
                     tmpl.querySelector(".counselTime1").innerText = d.time.counselTime;
                     tmpl.querySelector(".counselId").value = d.counsel.id;
-                    const choiceplaceId = tmpl.querySelector(".placeList").value;
+                    tmpl.querySelector(".timeId").value = d.counsel.counselTimeId;
+                    // const choiceplaceId = tmpl.querySelector(".placeList").value;
 
                     // 닫기 버튼 이벤트
                     tmpl.querySelector(".closeBtn").addEventListener("click", (e) => closeCounsel(e.currentTarget));
                     tmpl.querySelector(".successBtn").addEventListener("click",(e) => sucessCounselProcess(e.currentTarget));
                     tmpl.querySelector(".cancelBtn").addEventListener("click",(e) => cancelCounselProcess(e.currentTarget));
                     // 장소 select 채우기
-                    const placeSelect = tmpl.querySelector(".placeList");
-                    const timeId =d.counsel.counselTimeId
-                    renderPlaceList(placeSelect,timeId); // 각 아코디언마다 따로 채워주기
+                    // const placeSelect = tmpl.querySelector(".placeList");
+                    // const timeId =d.counsel.counselTimeId
+                    // renderPlaceList(placeSelect,timeId); // 각 아코디언마다 따로 채워주기
 
                     group.appendChild(tmpl);
                 });
@@ -385,15 +382,37 @@
         });
     }
 
-    function sucessCounselProcess(btn){
-        const container = btn.closest(".accordion-item1");
-        const choiceplaceId = container.querySelector(".choiceplaceId").value;
-        const counselId = container.querySelector(".counselId").value;
+   function sucessCounselProcess(btn){
+    const container = btn.closest(".accordion-item1");
+    const timeId = container.querySelector(".timeId").value;
+    const counselId = container.querySelector(".counselId").value;
 
+    const successModalEl = document.getElementById("successModal");
+    const successModal = new bootstrap.Modal(successModalEl);
+    successModal.show();
+
+    // successModal 내의 select 요소를 찾음
+    const placeSelect = successModalEl.querySelector(".placeList");
+    renderPlaceList(placeSelect, timeId); // 장소 리스트 채움
+
+    // 성공 버튼 핸들링
+    const successButton = successModalEl.querySelector("#successButton");
+
+    // 기존 이벤트 제거 후 다시 연결 (중복 방지)
+    successButton.replaceWith(successButton.cloneNode(true));
+    const newSuccessButton = successModalEl.querySelector("#successButton");
+    newSuccessButton.addEventListener("click", () => {
+        const choiceplaceId = successModalEl.querySelector(".choiceplaceId").value;
+        registerChoicePlace(counselId, choiceplaceId);
+        successModal.hide();
+    });
+}
+
+    function registerChoicePlace(counselId, choiceplaceId){
         fetch("/api/internship/counsel/admin/registerChoicePlaceProcess",{
             method:"POST",
             headers:{
-                     "Content-Type": "application/x-www-form-urlencoded"
+                    "Content-Type": "application/x-www-form-urlencoded"
                 },
                 body:`counselId=${counselId}&choiceplaceId=${choiceplaceId}`
 
@@ -403,11 +422,11 @@
             fetch("/api/internship/counsel/admin/updateCounselSuccessProcess",{
                 method:"POST",
                 headers:{
-                     "Content-Type": "application/x-www-form-urlencoded"
+                    "Content-Type": "application/x-www-form-urlencoded"
                 },
                 body:`counselId=${counselId}`
             }).then(response => response.json())
-              .then(json=>{
+            .then(json=>{
                 renderCounsel();
             });
         });
@@ -431,6 +450,7 @@ renderCounsel();  // ← 진짜 새로고침이 필요한 경우에만 유지
 </head>
 <body class="min-vh-100 d-flex flex-column" id="top">
 <!-- 상단 네비게이션 -->
+ <div th:replace="~{common/redirectingbar::redirectingbar}"></div>
 <div th:replace="~{internship/common/adminTopbar::adminTopbar}"></div>
 
 <main class="flex-grow-1 wrapper">
@@ -445,13 +465,13 @@ renderCounsel();  // ← 진짜 새로고침이 필요한 경우에만 유지
             </div>
 
             <!-- 본문 -->
-            <div class="col content" style="margin-top: 5rem;">
-                <div class="row">
-                    <div class="col p-4">
+            <div class="col content" style="margin-top: 1rem;">
+                <div class="row ps-5">
+                    <div class="col  p-4">
                         <!-- row부터 잡기 사이드바에 page=''이거 본인 페이지명!!!! -->
                         <div class="row">
                             <div class="col ">
-                                <span style="font-size: xx-large;">상담대기</span>
+                                <span style="font-size: 2em;"> <i class="bi bi-envelope-exclamation"></i> 상담대기</span>
                                 <hr>
                             </div>
                         </div>
@@ -472,10 +492,8 @@ renderCounsel();  // ← 진짜 새로고침이 필요한 경우에만 유지
 
                 <div class="row ">
                     <div class="col ">
-                        <div class="row">
-                            <div class="col " id="waitCounselList">
-                                
-                            </div>
+                        <div class="row" id="waitCounselList">
+                            
                         </div>
                     </div>
                 </div>
@@ -498,9 +516,10 @@ renderCounsel();  // ← 진짜 새로고침이 필요한 경우에만 유지
         </div>
 
         <div id="counseltemplate1" class="d-none p-0 m-0 row">
-            <div class="col p-0 waitCounselWrapper border " >
-                <div class="row p-0 m-0">
-                    <div class="col p-0">
+            <div class="row p-0 m-0 waitCounselWrapper border " >
+                <div class="col p-0 m-0">
+                    <div class="row p-0">
+                        <div class="col">
                         <div class="row p-0 m-0 summary-row">
                             <div class="name col-2 d-flex justify-content-center align-items-center">이름</div>
                             <div class="counselDate col-2 d-flex justify-content-center align-items-center">날짜</div>
@@ -519,19 +538,20 @@ renderCounsel();  // ← 진짜 새로고침이 필요한 경우에만 유지
                                 </button>
                             </div>
                         </div>
+                        </div>
                     </div>
                 </div>
             
             
-            <div class="accordion-item1">
-                <h2 class="accordion-header" id="heading-TEMPLATE"></h2>
-                <div
-                id="collapse-TEMPLATE"
-                class="accordion-collapse collapse"
-                aria-labelledby="heading-TEMPLATE"
-                data-bs-parent="#accordionGroup"
-                >
-                <div class="accordion-body">
+                <div class="accordion-item1">
+                    <h2 class="accordion-header" id="heading-TEMPLATE"></h2>
+                    <div
+                    id="collapse-TEMPLATE"
+                    class="accordion-collapse collapse"
+                    aria-labelledby="heading-TEMPLATE"
+                    data-bs-parent="#accordionGroup"
+                    >
+                    <div class="accordion-body">
                         <div class="row ">
                             <div class="col">
 
@@ -542,7 +562,7 @@ renderCounsel();  // ← 진짜 새로고침이 필요한 경우에만 유지
                                 </div>
 
                                 <div class="row pt-4 ">
-                                    <div class="col pe-3">
+                                    <div class="col ">
                                         <div class="row ps-3 ">
                                         <div class=" py-2 col-4 border text-center ">
                                             이름 
@@ -551,36 +571,36 @@ renderCounsel();  // ← 진짜 새로고침이 필요한 경우에만 유지
                                         </div>
                                     </div>
 
-                                    <div class="col ps-2">
+                                    <div class="col">
                                         <div class="row pe-3">
                                         <div class="col-4 text-center py-2 border">상담 구분 </div>
                                         <div class=" ps-2 col py-2 counselCategory border"> </div>
                                         </div>
                                     </div>
                                 </div>
-                                    
+                                        
 
-                                    <div class="row  ">
-                                        <div class="col pe-3">
-                                            <div class="row ps-3 ">
-                                            <div class=" py-2 col-4 border text-center ">
-                                                상담날짜 
-                                            </div>
-                                            <div class=" ps-2 col py-2 counselDate1 border"></div>
-                                            </div>
+                                <div class="row  ">
+                                    <div class="col ">
+                                        <div class="row ps-3 ">
+                                        <div class=" py-2 col-4 border text-center ">
+                                            상담날짜 
                                         </div>
-
-                                        <div class="col ps-2">
-                                            <div class="row pe-3">
-                                            <div class="col-4 text-center py-2 border">상담 시간 </div>
-                                            <div class="ps-2 col py-2 border counselTime1"></div>
-                                            </div>
+                                        <div class=" ps-2 col py-2 counselDate1 border"></div>
                                         </div>
                                     </div>
 
-                                    <input type="hidden" class="counselId">
+                                    <div class="col ">
+                                        <div class="row pe-3">
+                                        <div class="col-4 text-center py-2 border">상담 시간 </div>
+                                        <div class="ps-2 col py-2 border counselTime1"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <input type="hidden" class="timeId">
+                                <input type="hidden" class="counselId">
 
-                                 <div class="row ps-3 pe-3">
+                                <div class="row ps-3 pe-3">
                                     <div class=" ps-2 col py-2 border">추가 기재사항  </div>
                                 </div>
 
@@ -588,88 +608,111 @@ renderCounsel();  // ← 진짜 새로고침이 필요한 경우에만 유지
                                     <div class =" col border content px-2" style="height: 18em;"></div>
                                 </div>
 
-                                <div class="row">
-                                    <div class="col pt-4">
-                                        상담장소 :
-                                    </div>
-                                    <input type="hidden" class="counselId">
-                                </div>
-                                
-                                <div class="row pt-2 pb-3">
-                                    <div class="col px-2">
-                                        <select class="form-control placeList choiceplaceId" name="choiceplaceId">
-
-                                        </select>
-
-                                    </div>
-
-                                </div>
+                                    
 
                             </div>
-                        
+                            
+                                    
+                            <div class="row p-0 m-0 pt-3 pb-3 justify-content-end ">
                                 
-                                <div class="row p-0 m-0 pt-3 pb-3 justify-content-end ">
                                     
-                                       
-                                            <div class="col-auto p-0 m-0 ">
-                                                <div class="btn btn-primary successBtn" style="border: none; background-color: rgb(17, 18, 90)">상담확정</div>
-                                            </div>
-                                            <div class="col-auto px-1 m-0 ">
-                                                <div class="btn btn-primary cancelBtn" style="border: none; background-color: rgb(17, 18, 90)">상담취소</div>
-                                            </div>
-                                            <div class="col-auto p-0 m-0 pe-3">
-                                                <div class="btn btn-primary  closeBtn" style="border: none; background-color: rgb(17, 18, 90)">닫기</div>
-                                            </div>
-                                     
-                                    
+                                <div class="col-auto p-0 m-0 ">
+                                    <div class="btn btn-primary successBtn" style=" border-radius: 0; border: none; background-color: rgb(0, 0, 0)">상담확정</div>
                                 </div>
+                                <div class="col-auto px-1 m-0 ">
+                                    <div class="btn btn-primary cancelBtn" style=" border-radius: 0; border: none; background-color: rgb(0, 0, 0)">상담취소</div>
+                                </div>
+                                <div class="col-auto p-0 m-0 pe-3">
+                                    <div class="btn btn-primary  closeBtn" style="  border-radius: 0; border: none; background-color: rgb(0, 0, 0)">닫기</div>
+                                </div>
+                                    
+                                
                             </div>
                         </div>
                     </div>
+                    </div>
                 </div>
+            </div>
         </div>
-
 
         <div class="modal fade" id="cancelModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered modal-lg">
-              <div class="modal-content ">
-                <div class="modal-body">
-                  
-                    <div class="row">
-                    <div class="col fs-5 fw-bold pb-4">
-                        취소 사유
-                    </div>
-                  </div>
-                  <div class="row">
-                    <div class="col pb-4">
-                        <select class="form-control" id="reason">
-                            <option>상담사의 개인적인 사정</option>
-                            <option>장소 부족</option>
-                            <option>이미 예약된 시간과 중복</option>
-                        </select>
-                        
-                    </div>
-                  </div>
-                    <div class="row">
-                        <div class="col">
-                            <textarea  class="form-control" style="height: 10em;" id="cancelReason"></textarea>
+                <div class="modal-content ">
+                    <div class="modal-body">
+                    
+                        <div class="row">
+                            <div class="col fs-5 fw-bold pb-4">
+                                취소 사유
+                            </div>
                         </div>
+                        <div class="row">
+                            <div class="col pb-4">
+                                <select class="form-control" id="reason">
+                                    <option value="" selected disabled hidden>사유 선택</option>
+                                    <option value="내부 일정 조정">내부 일정 조정</option>
+                                    <option value="상담사의 개인적인 사정">상담사의 개인적인 사정</option>
+                                    <option value="상담 장소 미확보">상담 장소 미확보</option>
+                                    <option value="상담 시간 중복">상담 시간 중복</option>
+                                </select>
+                                
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col">
+                                <textarea  class="form-control" style="height: 15em; resize: none;" id="cancelReason" placeholder="자세한 사유를 적어주세요"></textarea>
+                            </div>
+                        </div>
+                    
                     </div>
-                  
+                
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-primary " id="conformBtn" style="border: none; background-color: rgb(17, 18, 90)">확정</button>
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" style="border: none; background-color: rgb(17, 18, 90)">닫기</button>
+                    </div>
                 </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-primary " id="conformBtn" style="border: none; background-color: rgb(17, 18, 90)">확정</button>
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" style="border: none; background-color: rgb(17, 18, 90)">닫기</button>
-                </div>
-              </div>
             </div>
-          </div>
+        </div>
 
-    </main>
+        <div class="modal fade" id="successModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h1 class="modal-title fs-5" id="exampleModalLabel">상담 확정</h1>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        
+                        <div class="row">
+                            <div class="col ">
+                                상담장소 :
+                            </div>
+                            <input type="hidden" class="counselId">
+                        </div>
+                        
+                        <div class="row pt-2 pb-3">
+                            <div class="col px-2">
+                                <select class="form-control placeList choiceplaceId" name="choiceplaceId"></select>
+                            </div>
+
+                        </div>
+
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" id="successButton" class="btn btn-primary">상담확정</button>
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">닫기</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+         
+
+</main>
 
 
 
-</div>
+
 
 
 

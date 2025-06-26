@@ -93,4 +93,8 @@ public interface ResidenceConvenienceSqlMapper {
                         @Param("keyword") String keyword);
 
     public String getAdminNameById(int id);
+
+    public void updateReadCount(int id);
+
+    public int getReadCount(int id);
 }
