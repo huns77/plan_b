@@ -113,6 +113,7 @@
             border: 1px solid #dee2e6;
             margin-top: 20px;
         }
+        
     </style>
 </head>
 
@@ -147,7 +148,7 @@
 
                     <!-- 예약 테이블 -->
                     <div class="table-responsive">
-                        <table class="table table-hover align-middle text-center">
+                        <table class="table  align-middle text-center">
                             <thead class="table-light ">
                                 <tr>
                                     <th>학번</th>
@@ -173,7 +174,7 @@
         <!-- 템플릿 (hidden) -->
         <table class="d-none">
             <tbody id="template">
-                <tr class="reservationWrapper">
+                <!-- <tr class="reservationWrapper">
                     <td class="reservationNo"></td>
                     <td class="reservationName"></td>
                     <td class="reservationCounselor"></td>
@@ -188,6 +189,22 @@
                     </td>
                     <td>
                         <button type="button" class="btn btn-outline-secondary btn-sm reservationUpdate">변경</button>
+                    </td>
+                </tr> -->
+                <tr class="reservationWrapper">
+                    <td class="reservationNo"></td>
+                    <td class="reservationName"></td>
+                    <td class="reservationCounselor"></td>
+                    <td class="reservationType"></td>
+                    <td class="reservationDate"></td>
+                    <td class="reservationTime"></td>
+                    <td>
+                        <span class="reservationStatus badge bg-secondary"></span>
+                    </td>
+                    <td>
+                        <button type="button" class="btn btn-outline-secondary btn-sm reservationUpdate">변경</button>
+                        <!-- 드롭다운이 여기 나타날 예정 -->
+                        <div class="statusDropdownContainer mt-2" style="display:none;"></div>
                     </td>
                 </tr>
             </tbody>
@@ -241,9 +258,12 @@
                     clone.querySelector(".reservationDate").innerText = item.schedule_date;
                     clone.querySelector(".reservationTime").innerText = item.start_time;
                     clone.querySelector(".reservationStatus").innerText = item.reservation_status;
-                    // 색상 조건 추가
+
+                    // 뱃지 색상 처리
                     const badge = clone.querySelector(".reservationStatus");
-                    badge.classList.remove("bg-secondary");
+                    badge.classList.remove("bg-secondary", "badge-default");
+                    badge.style.backgroundColor = "";
+                    badge.style.color = "";
                     if (item.reservation_status === "예약확정") {
                         badge.style.backgroundColor = "#3399cc";
                         badge.style.color = "#fff";
@@ -254,35 +274,91 @@
                         badge.classList.add("badge-default");
                     }
 
-                    const sel = clone.querySelector(".reservationStatusSelect");
-                    statusOptions.forEach(opt => sel.add(new Option(opt.name, opt.name)));
-                    sel.value = item.reservation_status;
+                    // 변경 버튼과 드롭다운 컨테이너 가져오기
+                    const updateBtn = clone.querySelector(".reservationUpdate");
+                    const dropdownContainer = clone.querySelector(".statusDropdownContainer");
 
-                    const btn = clone.querySelector(".reservationUpdate");
-                    btn.addEventListener("click", () => {
-                        btn.disabled = true;
-                        btn.innerText = "변경 중...";
-                        fetch("/api/counselor/updateReservationStatus", {
-                            method: "POST",
-                            headers: { "Content-Type": "application/x-www-form-urlencoded" },
-                            body: `reservationId=${item.reservation_id}&reservationStatus=${encodeURIComponent(sel.value)}`
-                        }).then(r => r.json()).then(resp => {
-                            if (resp.status === "success") {
-                                clone.querySelector(".reservationStatus").innerText = sel.value;
-                                alert("변경 완료");
-                            } else {
-                                alert("변경 실패: " + resp.message);
-                            }
-                        }).catch(() => alert("서버 오류")).finally(() => {
-                            btn.disabled = false;
-                            btn.innerText = "변경";
-                        });
+                    // 드롭다운이 열려있는지 체크용 플래그
+                    let dropdownOpen = false;
+
+                    updateBtn.addEventListener("click", () => {
+                        if (dropdownOpen) {
+                            // 닫기
+                            dropdownContainer.style.display = "none";
+                            dropdownContainer.innerHTML = "";
+                            dropdownOpen = false;
+                        } else {
+                            // 열기
+                            dropdownContainer.style.display = "block";
+                            dropdownContainer.innerHTML = "";
+
+                            // 셀렉트박스 생성
+                            const select = document.createElement("select");
+                            select.className = "form-select form-select-sm w-auto";
+
+                            statusOptions.forEach(opt => {
+                                const option = document.createElement("option");
+                                option.value = opt.name;
+                                option.textContent = opt.name;
+                                select.appendChild(option);
+                            });
+                            select.value = item.reservation_status;
+
+                            dropdownContainer.appendChild(select);
+
+                            // 선택 변경시 바로 업데이트
+                            select.addEventListener("change", () => {
+                                updateBtn.disabled = true;
+                                updateBtn.textContent = "변경 중...";
+
+                                fetch("/api/counselor/updateReservationStatus", {
+                                    method: "POST",
+                                    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                                    body: `reservationId=${item.reservation_id}&reservationStatus=${encodeURIComponent(select.value)}`
+                                }).then(r => r.json()).then(resp => {
+                                    if (resp.status === "success") {
+                                        // 상태 업데이트
+                                        item.reservation_status = select.value;
+                                        badge.innerText = select.value;
+
+                                        // 색상 업데이트 (복사해서 써도 돼요)
+                                        badge.classList.remove("bg-secondary", "badge-default");
+                                        badge.style.backgroundColor = "";
+                                        badge.style.color = "";
+                                        if (select.value === "예약확정") {
+                                            badge.style.backgroundColor = "#3399cc";
+                                            badge.style.color = "#fff";
+                                        } else if (select.value === "노쇼") {
+                                            badge.style.backgroundColor = "#e64942";
+                                            badge.style.color = "#fff";
+                                        } else {
+                                            badge.classList.add("badge-default");
+                                        }
+
+                                        alert("변경 완료");
+                                        // 드롭다운 닫기
+                                        dropdownContainer.style.display = "none";
+                                        dropdownContainer.innerHTML = "";
+                                        dropdownOpen = false;
+                                    } else {
+                                        alert("변경 실패: " + resp.message);
+                                    }
+                                }).catch(() => alert("서버 오류")).finally(() => {
+                                    updateBtn.disabled = false;
+                                    updateBtn.textContent = "변경";
+                                });
+                            });
+
+                            dropdownOpen = true;
+                        }
                     });
+
                     tbody.append(clone);
                 });
             }
             renderPagination();
         }
+
 
         function renderPagination() {
             const pageCount = Math.ceil(allData.length / pageSize);

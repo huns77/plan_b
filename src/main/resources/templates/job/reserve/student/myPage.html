@@ -317,12 +317,12 @@ function renderReservedTimes(reservations) {
         <div class="border rounded p-3 mb-3 bg-light">
           <div class="row">
             <!-- 좌측 이미지 (col-4 정도) -->
-            <div class="col-4">
+            <div class="col-5">
               <img src="/uploadFiles/${reservation.imgLink}" class="img-fluid rounded  mt-3">
             </div>
 
             <!-- 우측 정보 -->
-            <div class="col-8">
+            <div class="col-7">
               <div class="row mb-2">
                 <div class="col-4 fw-bold text-end">예약일</div>
                 <div class="col-8">${reservation.reserveDate}</div>
@@ -455,23 +455,46 @@ function renderReservation(data) {
   document.getElementById("roomName").textContent = data.roomName;
   document.getElementById("registerDate").textContent = formatDateTime(data.registerDate);
   document.getElementById("reserveDate").textContent = data.reserveDate;
-  document.getElementById("reserveTime").textContent = data.reserveTime + "시";
+  document.getElementById("reserveTime").textContent = formatReserveTimeRange(data.reserveTime);
   document.getElementById("studentName").textContent = data.studentName;
   document.getElementById("humanCount").textContent = data.humanCount + "명";
 
   const fee = data.facilityFee || 0;
   const timeCount = 1; // 서버에서 여러 시간 안 받는 구조면 고정
-  document.getElementById("facilityFee").textContent = fee;
+  document.getElementById("facilityFee").textContent = fee.toLocaleString();
   document.getElementById("timeCount").textContent = timeCount;
-  document.getElementById("totalFee").textContent = fee * timeCount;
+  document.getElementById("totalFee").textContent = (fee * timeCount).toLocaleString()  ;
+}
+function formatReserveTimeRange(startTime) {
+  if (!startTime) return "-";
+
+  const [hh, mm] = startTime.split(":").map(Number);
+  const endHour = (hh + 1) % 24;
+
+  const formattedStart = String(hh).padStart(2, "0") + ":" + String(mm).padStart(2, "0");
+  const formattedEnd = String(endHour).padStart(2, "0") + ":" + String(mm).padStart(2, "0");
+
+  return `${formattedStart} ~ ${formattedEnd}`;
 }
 
- 
+function formatDateTime(datetimeStr) {
+  if (!datetimeStr) return "-";
+  const date = new Date(datetimeStr);
+  const yyyy = date.getFullYear();
+  const mm = String(date.getMonth() + 1).padStart(2, "0");
+  const dd = String(date.getDate()).padStart(2, "0");
+  const hh = String(date.getHours()).padStart(2, "0");
+  const mi = String(date.getMinutes()).padStart(2, "0");
+  const ss = String(date.getSeconds()).padStart(2, "0");
+  return `${yyyy}-${mm}-${dd} ${hh}:${mi}:${ss}`;
+} 
+
                 
       window.addEventListener("DOMContentLoaded", () => {
-        
+        fetchAndRenderMyReservationList();
         fetchAndRenderNearestReservation();
                 fetchAndRenderMyReservation();
+        // formatFeeDisplay();
 
   const monthYearEl = document.getElementById("monthYear");
   const calendarDatesEl = document.getElementById("calendarDates");
@@ -561,14 +584,14 @@ document.querySelector(".text-primary").addEventListener("click", (e) => {
 
                 data.forEach(reservation => {
                   const div = document.createElement("div");
-                  div.classList.add("border", "p-3", "mb-3", "bg-light", "rounded");
+                  div.classList.add("border", "p-3", "mb-2", "bg-light", "rounded");
 
                   div.innerHTML = `
                   <div class="row">
-                    <div class="col-4">
+                    <div class="col-6">
                       <img src="/uploadFiles/${reservation.imgLink}" class="img-fluid rounded mt-3">
                     </div>
-                    <div class="col-8 mt-5">                  
+                    <div class="col-6 mt-5">                  
                       <div class="row mb-2">
                         <div class="col-4 fw-bold text-end">예약일</div>
                         <div class="col-8">${reservation.reserveDate}</div>
@@ -608,6 +631,128 @@ document.querySelector(".text-primary").addEventListener("click", (e) => {
                 console.error("예약 정보 조회 실패:", err);
               });
           }
+let currentPage = 1;
+const pageSize = 5;
+let reservationData = []; // 전체 데이터 저장          
+
+function fetchAndRenderMyReservationList() {
+  fetch("/api/job/reserve/student/myReservation")
+    .then(res => res.json())
+    .then(data => {
+      reservationData = data || [];
+      currentPage = 1; // 초기 페이지
+      renderPagedReservationList();
+      renderPaginationControls();
+
+      // const container = document.getElementById("reservationSimpleListContainer");
+      // container.innerHTML = ""; // 초기화
+
+      // if (!data || data.length === 0) {
+      //   const emptyDiv = document.createElement("div");
+      //   emptyDiv.textContent = "예약된 정보가 없습니다.";
+      //   container.appendChild(emptyDiv);
+      //   return;
+      // }
+
+      // data.forEach(reservation => {
+      //   const div = document.createElement("div");
+      //   div.classList.add("d-flex", "justify-content-between", "align-items-center", "border", "rounded", "p-2", "mb-2", "small");
+
+      //   const fee = Number(reservation.facilityFee || 0).toLocaleString();
+
+      //   div.innerHTML = `
+      //     <div>
+      //       <span class="me-2">${reservation.reserveDate}</span>
+      //       <span class="me-2">${reservation.reserveTime}</span>
+      //       <span class="me-2">${reservation.roomName}</span>
+      //       <span class="me-2">${reservation.humanCount}명</span>
+      //       <span>${fee}원</span>
+      //     </div>
+      //     <button class="btn btn-sm btn-outline-danger cancel-btn" data-id="${reservation.id}">취소</button>
+      //   `;
+
+      //   container.appendChild(div);
+      // });
+
+      // // 버튼 이벤트 연결
+      // container.querySelectorAll(".cancel-btn").forEach(btn => {
+      //   btn.addEventListener("click", (e) => {
+      //     const reservationId = parseInt(e.target.dataset.id);
+      //     cancelReservationById(reservationId);
+      //   });
+      // });
+    })
+    .catch(err => {
+      console.error("예약 요약 리스트 조회 실패:", err);
+    });
+}          
+// 
+function renderPagedReservationList() {
+  const container = document.getElementById("reservationSimpleListContainer");
+  container.innerHTML = "";
+
+  if (reservationData.length === 0) {
+    const emptyDiv = document.createElement("div");
+    emptyDiv.textContent = "예약된 정보가 없습니다.";
+    container.appendChild(emptyDiv);
+    return;
+  }
+
+  const start = (currentPage - 1) * pageSize;
+  const end = start + pageSize;
+  const pageItems = reservationData.slice(start, end);
+
+  pageItems.forEach(reservation => {
+    const div = document.createElement("div");
+    div.classList.add("d-flex", "justify-content-between", "align-items-center", "border", "rounded", "p-2", "mb-2", "small");
+
+    const fee = Number(reservation.facilityFee || 0).toLocaleString();
+
+    div.innerHTML = `
+      <div>
+        <span class="me-2">${reservation.reserveDate}</span>
+        <span class="me-2">${reservation.reserveTime}</span>
+        <span class="me-2">${reservation.roomName}</span>
+        <span class="me-2">${reservation.humanCount}명</span>
+        <span>${fee}원</span>
+        <span class="me-2">${reservation.status}</span>
+      </div>
+      <button class="btn btn-sm btn-outline-danger cancel-btn" data-id="${reservation.id}">취소</button>
+    `;
+
+    container.appendChild(div);
+  });
+
+  // 이벤트 바인딩
+  container.querySelectorAll(".cancel-btn").forEach(btn => {
+    btn.addEventListener("click", (e) => {
+      const reservationId = parseInt(e.target.dataset.id);
+      cancelReservationById(reservationId);
+    });
+  });
+}
+
+function renderPaginationControls() {
+  const paginationContainer = document.getElementById("reservationPagination");
+  paginationContainer.innerHTML = "";
+
+  const totalPages = Math.ceil(reservationData.length / pageSize);
+  if (totalPages <= 1) return;
+
+  for (let i = 1; i <= totalPages; i++) {
+    const btn = document.createElement("button");
+    btn.textContent = i;
+    btn.className = `btn btn-sm ${i === currentPage ? "btn-primary" : "btn-outline-secondary"} me-1`;
+    btn.addEventListener("click", () => {
+      currentPage = i;
+      renderPagedReservationList();
+      renderPaginationControls();
+    });
+    paginationContainer.appendChild(btn);
+  }
+}
+
+
 </script>  
 </head>
 <body>
@@ -643,7 +788,7 @@ document.querySelector(".text-primary").addEventListener("click", (e) => {
                         <div class="col mt-4">
                             
                             <div class="d-flex align-items-center gap-2">
-                                <div style="width: 4px; height: 1.7rem; background-color: #36b6b0;"></div>
+                                <div style="width: 4px; height: 1.7rem; background-color: #d1d1d1fb;"></div>
                                 <span class="fw-bold main-title">프로그램 신청 내역</span>
                             </div>
                             <p class="description mt-2 mb-0 text-muted" style="font-size: 0.9rem;">
@@ -663,46 +808,70 @@ document.querySelector(".text-primary").addEventListener("click", (e) => {
                             <div class="col fw-bold fs-2 border-bottom pb-2 mb-3">&nbsp;<span class="vr me-2" style="width: 0.27rem;"></span><span style="font-size: larger;color: #253453;">강의실 예약정보</span></div>
                         </div>          
 
-                        <!-- 전체 카드 영역 -->
-                        <div class="p-4 rounded-4 border bg-white shadow-sm" style="max-width: 860px; margin: auto;">
+<div class="row">
+  <div class="col-7">
+<!-- 전체 카드 영역 -->
+<div class="p-4 rounded-4 border bg-white shadow-sm">
 
-                          <!-- 상단 라벨 -->
-                          <div class="d-flex justify-content-between align-items-center mb-3">
-                            <div class="fw-bold text-dark">2025-06-23 (일)</div>
-                            <a href="#" class="text-primary fw-semibold text-decoration-none small">예약목록 &gt;</a>
-                          </div>
+  <!-- 상단 라벨 -->
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div class="fw-bold text-dark">2025-06-23 (일)</div>
+    <a href="#" class="text-primary fw-semibold text-decoration-none small">예약목록 &gt;</a>
+  </div>
 
-                          <!-- 내부 콘텐츠 박스 -->
-                          <div class="d-flex align-items-center gap-4 p-3 rounded-3 border bg-light">
+  <!-- 내부 콘텐츠 박스 (row + col-6 구조 적용) -->
+  <div id="reservationBox" class="row g-3 p-3 rounded-3 border bg-light">
+    
+    <!-- 좌측 이미지 -->
+    <div class="col-6 ">
+      <img id="roomImg" th:src="@{|/uploadFiles/${imgDto}|}" class="img-fluid rounded-3 border" alt="강의실 사진">
+    </div>
 
-                            <!-- 좌측 이미지 -->
-                            <div class="flex-shrink-0">
-                              <img id="roomImg" th:src="@{|/uploadFiles/${imgDto}|}" class="rounded-3 border"
-                                  style="width: 160px; height: 120px; object-fit: cover;" alt="강의실 사진">
-                            </div>
+    <!-- 우측 정보 -->
+    <div class="col-6 small text-body d-flex flex-column gap-1">
+      <div><strong class="me-2">강의실명:</strong><span id="roomName">스카이라운지 -2</span></div>
+      <div><strong class="me-2">결제일시:</strong><span id="registerDate">2025-06-21 10:25:58</span></div>
+      <div><strong class="me-2">예약날짜:</strong><span id="reserveDate">2025-06-21</span></div>
+      <div><strong class="me-2">예약시간:</strong><span id="reserveTime">15:00:00</span></div>
+      <div><strong class="me-2">예약자명:</strong><span id="studentName">진준형</span></div>
+      <div><strong class="me-2">예약인원:</strong><span id="humanCount">0명</span></div>
+      <div>
+        <strong class="me-2">결제금액:</strong>
+        <span id="facilityFee">1000000</span>원 ×
+        <span id="timeCount">1</span>시간 =
+        <strong id="totalFee" class="text-primary">1000000</strong>원
+      </div>
+    </div>
 
-                            <!-- 우측 정보 -->
-                            <div class="flex-grow-1 small text-body d-flex flex-column gap-1 ps-1">
-                              <div><strong class="me-2">강의실명:</strong><span id="roomName">스카이라운지 -2</span></div>
-                              <div><strong class="me-2">결제일시:</strong><span id="registerDate">2025-06-21 10:25:58</span></div>
-                              <div><strong class="me-2">예약시간:</strong><span id="reserveTime">15:00:00</span></div>
-                              <div><strong class="me-2">예약자:</strong><span id="studentName">진준형</span></div>
-                              <div><strong class="me-2">예약인원:</strong><span id="humanCount">0명</span></div>
-                              <div>
-                                <strong class="me-2">결제금액:</strong>
-                                <span id="facilityFee">1000000</span>원 ×
-                                <span id="timeCount">1</span>시간 =
-                                <strong id="totalFee" class="text-primary">1000000</strong>원
-                              </div>
-                            </div>
-                          </div>
+  </div>
 
-                          <!-- 버튼 -->
-                          <div class="d-flex gap-2 mt-3">
-                            <button class="btn btn-outline-secondary btn-sm w-50">상세 보기</button>
-                            <button class="btn btn-outline-primary btn-sm w-50">이용 정보</button>
-                          </div>
-                        </div>
+  <!-- 버튼 -->
+  <div class="d-flex gap-2 mt-3">
+    <button class="btn btn-outline-secondary btn-sm w-50">상세 보기</button>
+    <button class="btn btn-outline-primary btn-sm w-50">이용 정보</button>
+  </div>
+</div>  
+<div class="text-muted small mt-2 ps-3">
+  <i class="bi bi-calendar-event me-1"></i> 예정된 예약 중 가장 가까운 일정입니다.
+</div> 
+  </div>
+  <div class="col">
+     <div class="fw-semibold mb-2 ps-1">나의 예약 현황 <span class="text-muted small mt-2 ps-3">가장 최근 예약 순입니다.</span></div>
+     
+<div class="d-flex fw-bold border-bottom py-2 small text-center">
+  <div class="col">예약일</div>
+  <div class="col">시간</div>
+  <div class="col">강의실</div>
+  <div class="col">인원</div>
+  <div class="col">금액</div>
+  <div class="col">유형</div>
+  <div class="col">비고</div>
+</div>
+     <div id="reservationSimpleListContainer" style="min-height: 20rem;"></div>
+     <div id="reservationPagination" class="mt-3 text-center"></div>
+  </div>
+</div>
+
 
                         <!-- 예약 정보 표시 영역 (row-col 구조) -->
                         <div id="reservationInfoBox" class="container bg-light border rounded py-3 d-none mt-3">
