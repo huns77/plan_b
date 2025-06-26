@@ -162,6 +162,10 @@
         box-shadow: none;
         border-color: inherit; 
         }
+        .form-check-input:checked {
+            background-color: #cba874 !important;
+            border-color: #cba874;
+        }
     </style>
 
     <script>
@@ -247,10 +251,11 @@
                                 <div class="row align-items-center mb-2">
                                     <div class="col-1 fw-bold">상태 필터</div>
                                     <div class="col-auto"><input class="form-check-input" type="checkbox" id="statusAll"checked> <label for="statusAll">전체</label></div>
-                                    <div class="col-auto"><input class="form-check-input" type="checkbox" id="statusPending"> <label for="statusPending">승인대기</label></div>
-                                    <div class="col-auto"><input class="form-check-input" type="checkbox" id="statusApproved"> <label for="statusApproved">승인</label></div>
-                                    <div class="col-auto"><input class="form-check-input" type="checkbox" id="statusRejected"> <label for="statusRejected">반려</label></div>
-                                    <div class="col-auto"><input class="form-check-input" type="checkbox" id="statusDeleted"> <label for="statusDeleted">삭제</label></div>
+                                    <div class="col-auto"><input class="form-check-input" type="checkbox" id="statusPending" checked> <label for="statusPending">승인대기</label></div>
+                                    <div class="col-auto"><input class="form-check-input" type="checkbox" id="statusApproved" checked> <label for="statusApproved">접수중</label></div>
+                                    <div class="col-auto"><input class="form-check-input" type="checkbox" id="statusRejected" checked> <label for="statusRejected">반려</label></div>
+                                    <div class="col-auto"><input class="form-check-input" type="checkbox" id="statusEnd" checked> <label for="statusEnd">종료됨</label></div>
+                                    <div class="col-auto"><input class="form-check-input" type="checkbox" id="statusDeleted" checked> <label for="statusDeleted">삭제</label></div>
                                 </div>
                                 
                                 <!-- 검색 입력 -->
@@ -267,7 +272,7 @@
                                         <input type="text" class=" bg-light-subtle custom-input form-control border-0 border-bottom rounded-0"  id="searchKeyword" placeholder="검색어를 입력하세요">
                                     </div>
                                     <div class="col-auto">
-                                        <button class="btn px-4" id="searchInput"style="background-color: #5a77a8  ; color: white;" onclick="applyFilter()">검색</button>
+                                        <button class="btn px-4" id="searchInput"style="background-color: #  ; color: white;" onclick="applyFilter()">검색</button>
                                     </div>
                                 </div>
                             </div>
@@ -472,11 +477,18 @@
 
             return `${year}년 ${month}월 ${day}일 (${dayOfWeek}) ${hour}:${minute}`;
         }
+        //전체현황
         function loadApprovedList(page = 1){
             const keyword = document.getElementById("searchInput").value;
             const field = document.getElementById("searchField").value;
-            fetch(`/api/admin/seminar/approvedList?page=${page}&field=${field}&keyword=${keyword}
-            `)
+            const statusList = getCheckedStatusList();
+            const params = new URLSearchParams({
+                page,
+                field,
+                keyword
+            });
+            statusList.forEach(status => params.append("statusList", status));
+            fetch(`/api/admin/seminar/approvedList?${params.toString()}`)
                 .then(res => res.json())
                 .then(json => {
                     console.log(json);
@@ -485,7 +497,10 @@
                         alert("세미나 목록을 불러오는 중 오류가 발생했습니다.");
                         return;
                     }
-                    
+                    document.getElementById("statusApproved").disabled = false;
+                    document.getElementById("statusRejected").disabled = false;
+                    document.getElementById("statusEnd").disabled = false;
+                    document.getElementById("statusDeleted").disabled = false;
                     const tbody = document.getElementById("seminarListBody");
                     tbody.innerHTML = ""; // 기존 데이터 지우기
 
@@ -553,10 +568,18 @@
             applyFilter(); // 기존 검색 함수 호출
         }
         });
+        //승인요청
         function loadApprovalList(page = 1){
             const keyword = document.getElementById("searchInput").value;
             const field = document.getElementById("searchField").value;
-            fetch(`/api/admin/seminar/approvalList?page=${page}&field=${field}&keyword=${keyword}`)
+            const statusList = ['승인대기'];
+            const params = new URLSearchParams({
+                page,
+                field,
+                keyword
+            });
+            statusList.forEach(status => params.append("statusList", status));
+            fetch(`/api/admin/seminar/approvalList?${params.toString()}`)
                 .then(res => res.json())
                 .then(data => {
                     if (!Array.isArray(data.content)) {
@@ -564,7 +587,14 @@
                         alert("세미나 목록을 불러오는 중 오류가 발생했습니다.");
                         return;
                     }
-
+                    const statusApproved = document.getElementById("statusApproved");
+                    const statusRejected = document.getElementById("statusRejected");
+                    const statusEnd = document.getElementById("statusEnd");
+                    const statusDeleted = document.getElementById("statusDeleted");
+                    statusApproved.disabled = true;
+                    statusRejected.disabled = true;
+                    statusEnd.disabled =true;
+                    statusDeleted.disabled = true;
                     const tbody = document.getElementById("seminarListBody");
                     tbody.innerHTML = ""; // 기존 데이터 지우기
 
@@ -617,7 +647,24 @@
                     renderPagination(data.currentPage, data.totalPages);
                 });
         }
-
+        function getCheckedStatusList() {
+            const checked = [];
+            const activeTab = document.querySelector('.nav-tabs .nav-link.active')?.id;
+            if(activateTab === 'tab-approval'){
+                document.getElementById("statusApproved").checked = false;
+                document.getElementById("statusApproved").checked = false;
+                document.getElementById("statusRejected").checked = false;
+                document.getElementById("statusEnd").checked = false;
+                document.getElementById("statusDeleted").checked = false;
+            }
+            document.querySelectorAll("input[type='checkbox'][id^='status']:checked").forEach(cb => {
+                const label = cb.nextElementSibling?.textContent.trim();
+                if (label !== "전체") {
+                    checked.push(label);
+                }
+            });
+            return checked;
+        }
         // 페이징 렌더
         function renderPagination(current, total) {
             const container = document.getElementById("paginationArea");
