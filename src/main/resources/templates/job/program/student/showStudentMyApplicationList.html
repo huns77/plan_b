@@ -291,103 +291,107 @@
             </tbody>
         </table>
 
-        <!-- 후기 작성 모달 -->
-        <div th:each="program : ${appliedProgramList}">
-            <div class="modal fade" th:id="'reviewModal' + ${program.programId}" tabindex="-1">
-                <div class="modal-dialog modal-lg modal-dialog-centered">
-                    <div class="modal-content shadow">
-                        <form th:action="@{/job/program/student/saveReview}" method="post">
+<!-- 후기 작성 모달 -->
+<div th:each="program : ${appliedProgramList}">
+  <div class="modal fade" th:id="'reviewModal' + ${program.programId}" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+        <form th:action="@{/job/program/student/saveReview}" method="post">
 
-                            <div class="modal-header bg-light">
-                                <h5 class="modal-title fw-bold">후기 작성하기</h5>
-                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                            </div>
+          <!-- 상단 헤더 -->
+          <div class="modal-header text-white" style="background-color: #002b88;">
+            <h5 class="modal-title fw-bold">후기 작성하기</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+          </div>
 
-                            <div class="modal-body px-4 py-3">
-                                <!-- 프로그램 정보 카드 -->
-                                <div class="card mb-4 border-0 shadow-sm">
-                                    <div class="card-body">
-                                        <h5 class="fw-bold mb-3">프로그램 정보</h5>
-                                        <div class="row mb-3">
-                                            <div class="col-md-6 mb-2">
-                                                <label class="text-muted small">제목</label>
-                                                <div class="fw-semibold" th:text="${program.programTitle}">제목</div>
-                                            </div>
-                                            <div class="col-md-6 mb-2">
-                                                <label class="text-muted small">카테고리</label>
-                                                <div>
-                                                    <span class="badge bg-success-subtle text-success" th:text="${program.categoryName}">카테고리</span>
-                                                </div>
-                                            </div>
-                                            <div class="col-md-6 mb-2">
-                                                <label class="text-muted small">진행 기간</label>
-                                                <div>
-                                                    <span th:text="${#temporals.format(program.runStartDate, 'yyyy.MM.dd')}">2025.06.01</span>
-                                                    ~
-                                                    <span th:text="${#temporals.format(program.runEndDate, 'yyyy.MM.dd')}">2025.06.10</span>
-                                                </div>
-                                            </div>
-                                            <div class="col-md-6 mb-2">
-                                                <label class="text-muted small">후기 등록일</label>
-                                                <div th:text="${program.createdAtStr != null ? program.createdAtStr : '미작성'}">미작성</div>
-                                            </div>
-                                            <div class="col-md-6 mb-2">
-                                                <label class="text-muted small">작성자</label>
-                                                <div th:text="${program.studentName}">홍길동</div>
-                                            </div>
-                                            <div class="col-md-6 mb-2">
-                                                <label class="text-muted small">학번 / 학과</label>
-                                                <div>
-                                                    <span th:text="${program.studentNo}">20240001</span>
-                                                    /
-                                                    <span th:text="${program.departmentName}">컴퓨터공학과</span>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
+          <!-- 바디 -->
+          <div class="modal-body bg-light-subtle px-4 py-4">
 
-                                <!-- 숨겨진 값 -->
-                                <input type="hidden" name="programId" th:value="${program.programId}" />
-                                <input type="hidden" name="applyId" th:value="${program.applyId}" />
-                                <input type="hidden" th:id="'ratingInput__' + ${program.programId}" name="rating" value="0" />
-
-                                <!-- 별점 영역 -->
-                                <div class="mb-4">
-                                    <h5 class="fw-bold mb-2">만족도</h5>
-                                    <div class="star-rating" th:attr="data-program-id=${program.programId}">
-                                        <i class="bi bi-star fs-3 text-warning" data-value="1"></i>
-                                        <i class="bi bi-star fs-3 text-warning" data-value="2"></i>
-                                        <i class="bi bi-star fs-3 text-warning" data-value="3"></i>
-                                        <i class="bi bi-star fs-3 text-warning" data-value="4"></i>
-                                        <i class="bi bi-star fs-3 text-warning" data-value="5"></i>
-                                    </div>
-                                </div>
-
-                                <!-- 후기 입력 -->
-                                <div class="mb-3">
-                                    <h5 class="fw-bold mb-2">후기 내용</h5>
-                                    <textarea class="form-control" name="reviewContent" rows="5" maxlength="1000"
-                                            placeholder="이 프로그램을 통해 느낀 점을 자유롭게 작성해주세요." required></textarea>
-                                    <div class="form-text text-end">최대 1000자</div>
-                                </div>
-                            </div>
-
-
-                            <div class="modal-footer bg-light">
-                                <button type="submit" class="btn btn-primary">등록</button>
-                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">닫기</button>
-                            </div>
-
-                        </form>
-                    </div>
+            <!-- 프로그램 정보 카드 -->
+            <div class="card border-0 shadow-sm rounded-4 mb-4">
+              <div class="row g-0">
+                <!-- 포스터 -->
+                <div class="col-md-4 d-flex align-items-center p-3">
+                  <img th:src="@{${program.thumbnailPath}}" class="img-fluid rounded w-100" style="object-fit: cover; max-height: 220px;" alt="포스터 이미지">
                 </div>
+
+                <!-- 정보 -->
+                <div class="col-md-8">
+                  <div class="card-body py-3 px-4">
+                    <h5 class="fw-bold mb-3" th:text="${program.programTitle}">자격증 과정</h5>
+
+                    <div class="row">
+                      <div class="col-6 mb-2">
+                        <span class="text-muted small">카테고리</span><br>
+                        <span class="badge bg-success-subtle text-success" th:text="${program.categoryName}">자격증</span>
+                      </div>
+                      <div class="col-6 mb-2">
+                        <span class="text-muted small">진행 기간</span><br>
+                        <span th:text="${#temporals.format(program.runStartDate, 'yyyy.MM.dd')}">2025.06.01</span> ~
+                        <span th:text="${#temporals.format(program.runEndDate, 'yyyy.MM.dd')}">2025.06.10</span>
+                      </div>
+                      <div class="col-6 mb-2">
+                        <span class="text-muted small">신청 인원</span><br>
+                        <span th:text="${program.currentApplicantCount} + ' / ' + ${program.recruitLimitCount}">7 / 20</span>
+                      </div>
+                      <div class="col-6 mb-2">
+                        <span class="text-muted small">작성자</span><br>
+                        <span th:text="${program.studentName} + ' (' + ${program.studentNo} + ')'">홍길동 (20241234)</span>
+                      </div>
+                      <div class="col-12">
+                        <span class="text-muted small">학과</span><br>
+                        <span th:text="${program.departmentName}">컴퓨터공학과</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
+
+            <!-- 숨겨진 필드 -->
+            <input type="hidden" name="programId" th:value="${program.programId}" />
+            <input type="hidden" name="applyId" th:value="${program.applyId}" />
+            <input type="hidden" th:id="'ratingInput__' + ${program.programId}" name="rating" value="0" />
+
+            <!-- 별점 -->
+            <div class="mb-4">
+              <h5 class="fw-bold mb-2">만족도</h5>
+              <div class="star-rating" th:attr="data-program-id=${program.programId}">
+                <i class="bi bi-star fs-3 text-warning" data-value="1"></i>
+                <i class="bi bi-star fs-3 text-warning" data-value="2"></i>
+                <i class="bi bi-star fs-3 text-warning" data-value="3"></i>
+                <i class="bi bi-star fs-3 text-warning" data-value="4"></i>
+                <i class="bi bi-star fs-3 text-warning" data-value="5"></i>
+              </div>
+            </div>
+
+            <!-- 후기 입력 -->
+            <div class="mb-3">
+              <h5 class="fw-bold mb-2">후기 내용</h5>
+              <textarea class="form-control" name="reviewContent" rows="5" maxlength="1000"
+                        placeholder="이 프로그램을 통해 느낀 점을 자유롭게 작성해주세요." required></textarea>
+              <div class="form-text text-end">최대 1000자</div>
+            </div>
+
+          </div>
+
+          <!-- 하단 버튼 -->
+          <div class="modal-footer bg-white">
+            <button type="submit" class="btn btn-outline-primary px-4" style="border-color: #002b88; color: #002b88;">등록</button>
+            <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal">닫기</button>
+          </div>
+
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
 
 
 
             <!-- 후기 보기 모달 -->
-            <div class="modal fade" th:id="'reviewViewModal' + ${program.programId}" tabindex="-1">
+            <!-- <div class="modal fade" th:id="'reviewViewModal' + ${program.programId}" tabindex="-1"> -->
                 <div class="modal-dialog modal-lg modal-dialog-centered">
                     <div class="modal-content shadow">
                         <div class="modal-header bg-light">

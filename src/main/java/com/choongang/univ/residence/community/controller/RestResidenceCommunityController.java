@@ -18,6 +18,34 @@ public class RestResidenceCommunityController {
     @Autowired
     private ResidenceCommunityService residenceCommunityService;
 
+    @RequestMapping("registerResidenceCommunityUserProcess")
+    public Map<String, Object> registerResidenceCommunityUserProcess(
+    @RequestParam("residenceStudentId") int residenceStudentId,
+    @RequestParam("nickname") String nickname,
+    @RequestParam(value = "profileImage", required = false) String profileImage,
+    @RequestParam("profileIntroduction") String profileIntroduction) {
+
+        System.out.println("processIsGoing");
+        System.out.println("processIsGoing");
+
+        ResidenceCommunityUserDto residenceCommunityUserDto = new ResidenceCommunityUserDto();
+
+        residenceCommunityUserDto.setResidenceStudentId(residenceStudentId);
+        residenceCommunityUserDto.setNickname(nickname);
+        residenceCommunityUserDto.setProfileImage(profileImage);
+        residenceCommunityUserDto.setProfileIntroduction(profileIntroduction);
+
+        residenceCommunityService.registerResidenceCommunityUserAndInsertUserInformation(residenceCommunityUserDto);
+        residenceCommunityService.activateResidenceCommunityMemberCondition(residenceStudentId);
+
+        Map<String, Object> map = new HashMap<>();
+
+        map.put("result", "successed");
+
+        return map;
+
+    }
+
     @RequestMapping("editMyProfileProcess")
     public Map<String, Object> editMyProfileProcess(
     @RequestParam("residenceStudentId") int residenceStudentId,
@@ -160,6 +188,21 @@ public class RestResidenceCommunityController {
     // 댓글 개수 구하기
 
     //
+
+    @RequestMapping("withdrawMyResidenceCommunityUserStatusProcess")
+    public Map<String, Object> withdrawMyResidenceCommunityUserStatusProcess(
+    @RequestParam("residenceStudentId") int residenceStudentId) {
+
+        Map<String, Object> map = new HashMap<>();
+
+        residenceCommunityService.deleteMyResidenceCommunityUserInformation(residenceStudentId);
+        residenceCommunityService.deactivateResidenceCommunityMemberCondition(residenceStudentId);
+
+        map.put("result", "succeessed");
+
+        return map;
+
+    }
 
 
 }
