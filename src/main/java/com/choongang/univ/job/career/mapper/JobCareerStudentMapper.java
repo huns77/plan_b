@@ -32,7 +32,7 @@ public interface JobCareerStudentMapper {
 
     public JobCareerResumeDto findResumeById(int resumeId);
 
-    public List<Map<String,Object>> findAllRecruitment();
+    public List<Map<String,Object>> findAllRecruitment(int offset);
 
     // 해당 이력서에 대한 지원 내역이 있는지 확인
     public int findApplyCountByResumeId(int resumeId);
@@ -55,8 +55,11 @@ public interface JobCareerStudentMapper {
     public void updateApplication(int applicationId);
     // 이력서 지우기
     public void deleteResume(int resumeId);
-    // 해당 이력서에 대한 지원 내역이 있는지 확인
+    // 학생 쪽 채용 공고 페이지네이션을 위한 공고 수 세기
     public int countAllRecruitment();
+
+    // 공고에 대한 로그인 학생의 지원 내역이 있는지 숫자로 확인
+    public int countApplyByStdIdAndResumeId(@Param("recruitmentId") int recruitmentId, @Param("studentId") int studentId);
 
 
 
