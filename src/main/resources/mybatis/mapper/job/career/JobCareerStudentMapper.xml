@@ -134,6 +134,7 @@
             AND jcrp.apply_deadline IS NOT NULL
             AND jcrp.apply_deadline &gt;= CURDATE()
         ORDER BY jcrp.apply_deadline ASC
+        LIMIT #{offset}, 10
     </select>
 
 
@@ -152,6 +153,13 @@
             AND jcrp.apply_deadline IS NOT NULL
             AND jcrp.apply_deadline &gt;= CURDATE()
         ORDER BY jcrp.apply_deadline ASC
+    </select>
+
+    <!-- 특정학생이 특정 공고에 지원했는지 검색 쿼리 -->
+    <select id="countApplyByStdIdAndResumeId">
+        SELECT count(*) FROM job_career_application jca
+        INNER JOIN job_career_resume jcr ON jcr.id = jca.resume_id
+        WHERE jcr.student_id = #{studentId} AND jca.recruitment_id = #{recruitmentId}
     </select>
 
     <select id="findApplyCountByResumeId" resultType="int">
