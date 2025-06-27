@@ -14,7 +14,7 @@ import com.openai.models.chat.completions.ChatCompletionCreateParams;
 
 @Service
 public class JobCareerAiServiceImpl {
-    @Value("${OPEN_AI_SOHEE_KEY}")
+    @Value("${openai.sohee.key}")
     private String apiKey;
 
 //    // 1. @Value 어노테이션을 사용해 환경 변수 값을 주입받습니다.
