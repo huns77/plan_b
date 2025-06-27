@@ -831,8 +831,27 @@ public class LeEduStudentServiceImpl {
 
 
     // 분반별로 게시글 찾기
-    public List<LeLectureArticleDto> getLectureArticleList(int enrollmentId) {
-        return leEduStudentSqlMapper.findLectureArticleByEnrollmentId(enrollmentId);
+    public List<Map<String, Object>> getLectureArticleList(int enrollmentId) {
+        List<Map<String, Object>> dataList = new ArrayList<>();
+
+        List<LeLectureArticleDto> leLectureArticleList = leEduStudentSqlMapper.findLectureArticleByEnrollmentId(enrollmentId);
+        
+        for(LeLectureArticleDto leLectureArticleDto : leLectureArticleList) {
+            Map<String, Object> map = new HashMap<>();
+
+            LeLectureSectionDto leLectureSectionDto = leEduStudentSqlMapper.findLectureSectionById(leLectureArticleDto.getLectureSectionId());
+            LeLectureDto leLectureDto = leEduStudentSqlMapper.findLectureById(leLectureSectionDto.getLectureId());
+            LeLecturerDto leLecturerDto = leEduStudentSqlMapper.findLecturerById(leLectureDto.getLecturerId());
+
+            map.put("leLectureArticleDto", leLectureArticleDto);
+            map.put("leLectureDto", leLectureDto);
+            map.put("leLecturerDto", leLecturerDto);
+            map.put("leLectureSectionDto", leLectureSectionDto);
+
+            dataList.add(map);
+        }
+
+        return dataList;
     }
 
     // 분반별 출결들 찾기

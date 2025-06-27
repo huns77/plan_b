@@ -781,19 +781,19 @@ public class ResidenceCommunityController {
 
             ResidenceCommunityArticleOf1stBoardDto residenceCommunityArticleOf1stBoardDto = new ResidenceCommunityArticleOf1stBoardDto();
             residenceCommunityArticleOf1stBoardDto = residenceCommunityService.getArticleFrom1stBoardByArticleId(articleId);
-            model.addAttribute("residenceCommunityArticleOf1stBoardDto", residenceCommunityArticleOf1stBoardDto); // Dto
+            model.addAttribute("residenceCommunityArticleOfBoardDto", residenceCommunityArticleOf1stBoardDto); // Dto
 
         } else if (boardId == 2) {
 
             ResidenceCommunityArticleOf2ndBoardDto residenceCommunityArticleOf2ndBoardDto = new ResidenceCommunityArticleOf2ndBoardDto();
             residenceCommunityArticleOf2ndBoardDto = residenceCommunityService.getArticleFrom2ndBoardByArticleId(articleId);
-            model.addAttribute("residenceCommunityArticleOf2ndBoardDto", residenceCommunityArticleOf2ndBoardDto); // Dto
+            model.addAttribute("residenceCommunityArticleOfBoardDto", residenceCommunityArticleOf2ndBoardDto); // Dto
 
         } else if (boardId == 3) {
 
             ResidenceCommunityArticleOf3rdBoardDto residenceCommunityArticleOf3rdBoardDto = new ResidenceCommunityArticleOf3rdBoardDto();
             residenceCommunityArticleOf3rdBoardDto = residenceCommunityService.getArticleFrom3rdBoardByArticleId(articleId);
-            model.addAttribute("residenceCommunityArticleOf3rdBoardDto", residenceCommunityArticleOf3rdBoardDto); // Dto
+            model.addAttribute("residenceCommunityArticleOfBoardDto", residenceCommunityArticleOf3rdBoardDto); // Dto
 
         } 
         
