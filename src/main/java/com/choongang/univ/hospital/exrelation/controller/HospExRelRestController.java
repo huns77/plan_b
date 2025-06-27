@@ -166,7 +166,7 @@ public class HospExRelRestController {
             @RequestParam(required = false) String symptom,
             @RequestParam(required = false) String treatEx,
             @RequestParam(required = false) String history,
-            @RequestParam(required = false) String medicine,
+            @RequestParam(required = false) String medication,
             @RequestParam(required = false) String exam,
             @RequestParam(required = false) String judge,
             @RequestParam(required = false) String dx,
@@ -207,7 +207,7 @@ public class HospExRelRestController {
         dto.setSymptom(symptom);
         dto.setTreatEx(treatEx);
         dto.setHistory(history);
-        dto.setMedicine(medicine);
+        dto.setMedication(medication);
         dto.setExam(exam);
         dto.setJudge(judge);
         dto.setDx(dx);

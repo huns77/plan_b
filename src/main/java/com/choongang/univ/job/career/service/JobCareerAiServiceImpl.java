@@ -1,22 +1,79 @@
 package com.choongang.univ.job.career.service;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 @Service
 public class JobCareerAiServiceImpl {
-    // @Value("${OPEN_AI_SOHEE_KEY:DEFAULT_VALUE_FOR_DEMO}")
-    // private String apiKey;
+    @Value("${OPEN_AI_SOHEE_KEY:DEFAULT_VALUE_FOR_DEMO}")
+    private String apiKey;
 
 //    // 1. @Value 어노테이션을 사용해 환경 변수 값을 주입받습니다.
 //     // 만약 OPENAI_API_KEY 환경 변수가 없으면, 'DUMMY_KEY'라는 기본값을 사용합니다.
 //     @Value("${OPEN_AI_SOHEE_KEY:DUMMY_KEY}")
 //     private String openAiApiKey;
 
+    public String getApiKey() {
+        return apiKey;
+    }
 
 
-    // public String getApiKey() {
-    //     return apiKey;
-    // }
+
+
+
+
+
+
+
+
+    // OpenAIClient aaa = OpenAIOkHttpClient.fromEnv();
+        // OpenAIClient client = OpenAIOkHttpClient.builder()
+        //                         .apiKey(apiKey)
+        //                         .build();
+
+
+        // ChatCompletionCreateParams params = ChatCompletionCreateParams.builder()
+        //                                         .addUserMessage("자 다음 2개의 정답과 제출답안을 비교해서 점수를 출력해줘")
+        //                                         .addUserMessage("정답: " + "......")
+        //                                         .addUserMessage("제출 답안 : " + "......")
+        //                                         .addUserMessage("단, 숫자로만 출력해줘")
+        //                                         .model(ChatModel.O3_MINI)
+        //                                         .build()
+        //                                         ;
+
+        // ChatCompletion aaa =  client.chat().completions().create(params);
+
+        // String answer = aaa.choices().get(0).message().content().orElseThrow();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
     // public String summarizeAndScore(String input) {
