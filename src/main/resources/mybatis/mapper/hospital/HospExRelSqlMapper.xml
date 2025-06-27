@@ -886,7 +886,30 @@
             select max(id) from hosp_dx;
         </selectKey>
         insert into hosp_dx (pt_id, symptom, history, medication, temp, exam, treat_ex, judge, dx, follow_plan, guide, comment)
-        values (#{pt_id}, #{symptom}, #{history}, #{medication}, #{temp}, #{exam}, #{treat_ex}, #{judge}, #{dx}, #{followPlan}, #{guide}, #{comment});
+        values (#{ptId}, #{symptom}, #{history}, #{medication}, #{temp}, #{exam}, #{treatEx}, #{judge}, #{dx}, #{followPlan}, #{guide}, #{comment});
+    </insert>
+
+    <insert id="insertRx">
+        <selectKey resultType="int" keyProperty="id" order="AFTER">
+            select max(id) from hosp_rx;
+        </selectKey>
+        insert into hosp_rx (dx_id, expiry)
+        values (#{dxId}, #{expiry});
+    </insert>
+
+    <insert id="insertDxDis">
+        insert into hosp_dx_dis (dx_id, dis_id)
+        values (#{dxId}, #{disId});
+    </insert>
+
+    <insert id="insertRxMe">
+        insert into hosp_rx_me (rx_id, med_id, duration, frequency, count)
+        values (#{rxId}, #{medId}, #{duration}, #{frequency}, #{count});
+    </insert>
+
+    <insert id="insertImg">
+        insert into hosp_dx_img (dx_id, path, name)
+        values (#{dxId}, #{path}, #{name});
     </insert>
 
 </mapper>

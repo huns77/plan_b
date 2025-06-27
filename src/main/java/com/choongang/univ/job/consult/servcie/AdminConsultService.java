@@ -22,6 +22,7 @@ import com.choongang.univ.job.consult.dto.JobCounselorDto;
 import com.choongang.univ.job.consult.dto.JobCounselorProfileImageDto;
 import com.choongang.univ.job.consult.dto.recommendLinkCategoryDto;
 import com.choongang.univ.job.consult.mapper.AdminConsultMapper;
+import com.choongang.univ.portal.dto.AdministrationDto;
 
 import net.coobird.thumbnailator.Thumbnails;
 import net.coobird.thumbnailator.makers.ThumbnailMaker;
@@ -209,5 +210,10 @@ public class AdminConsultService {
 
     public void registerImages(JobCounselorProfileImageDto dto){
         adminConsultMapper.saveImages(dto);
+    }
+
+    //상담사등록폼 자동조회
+    public AdministrationDto getAdminInfoByCounselor(int counselorId){
+        return adminConsultMapper.findAdminInfoByCounselor(counselorId);
     }
 }
