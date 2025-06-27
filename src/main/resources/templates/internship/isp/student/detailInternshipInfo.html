@@ -238,11 +238,20 @@
             });
         });
 
+
+        window.addEventListener("pageshow", function (event) {
+            // 페이지가 bfcache에서 복원될 경우에도 스피너 숨김
+            const spinner = document.getElementById("page-loading-spinner");
+            if (spinner) spinner.classList.add("d-none");
+        });
+    </script>
+
+    <script th:inline="javascript">
+        // recruitId를 서버에서 Thymeleaf로 넘겨주는 방식
+        let recruitId = /*[[${recruitId}]]*/
+
         // 오픈 ai
         document.addEventListener("DOMContentLoaded", function() {
-            // recruitId를 서버에서 Thymeleaf로 넘겨주는 방식
-            let recruitId = /*[[${recruitId}]]*/
-
             fetch('/api/internship/isp/student/summarize/' + recruitId)
             .then(response => {
                 if (!response.ok) {
@@ -257,13 +266,6 @@
                 console.error('요약 요청 실패:', error);
                 document.getElementById('summaryContainer').textContent = '요약을 불러오지 못했습니다.';
             });
-        });
-
-
-        window.addEventListener("pageshow", function (event) {
-            // 페이지가 bfcache에서 복원될 경우에도 스피너 숨김
-            const spinner = document.getElementById("page-loading-spinner");
-            if (spinner) spinner.classList.add("d-none");
         });
     </script>
 

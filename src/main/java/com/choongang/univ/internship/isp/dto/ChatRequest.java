@@ -11,5 +11,5 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class ChatRequest {
     private String model = "gpt-4";
-    private List<ChatMessage> message;
+    private List<ChatMessage> messages;
 }
