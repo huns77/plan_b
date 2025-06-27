@@ -131,7 +131,6 @@ public class residenceRentalRestController {
                 Integer applyId = residenceRentalService.getRecentApplyIdByItemId(itemDto.getId());
                 if(applyId != null){
                     map.put("applyId", applyId);
-                    System.out.println("@@@@@@@@"+applyId);
                 }
 
                 // 마지막 수리 기록

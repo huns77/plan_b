@@ -60,3 +60,15 @@ select hpt.id              as hpt_id,
 from hosp_pt hpt
          inner join student std on hpt.std_id = std.id
 where hpt.is_enter = false or (hpt.id  not in (select dx.pt_id from hosp_dx dx));
+
+select *
+FROM hosp_pt hpt
+                 INNER JOIN student std ON hpt.std_id = std.id
+                 LEFT JOIN hosp_dx dx ON dx.pt_id = hpt.id
+                 LEFT JOIN hosp_doc doc ON doc.id = hpt.doc_id
+        WHERE hpt.is_enter = false
+           OR hpt.id NOT IN (SELECT dx.pt_id FROM hosp_dx dx)
+        ORDER BY hpt.id ASC;
+
+select *
+from hosp_pt;

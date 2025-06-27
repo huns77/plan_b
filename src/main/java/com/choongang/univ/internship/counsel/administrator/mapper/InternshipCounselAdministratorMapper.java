@@ -1,6 +1,7 @@
 package com.choongang.univ.internship.counsel.administrator.mapper;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
@@ -9,6 +10,7 @@ import org.apache.ibatis.annotations.Param;
 
 import com.choongang.univ.internship.counsel.dto.InternshipChoiceCounselPlaceDto;
 import com.choongang.univ.internship.counsel.dto.InternshipCounselChangeReasonDto;
+import com.choongang.univ.internship.counsel.dto.InternshipCounselDto;
 import com.choongang.univ.internship.counsel.dto.InternshipCounselPlaceDto;
 import com.choongang.univ.internship.counsel.dto.InternshipCounselPlaceImageDto;
 import com.choongang.univ.internship.counsel.dto.InternshipCounselReportDto;
@@ -69,4 +71,5 @@ public void registerReport(InternshipCounselReportDto internshipCounselReportDto
 public List<InternshipCounselReportDto> allReport();
 public List<InternshipCounselScheduleDto> nextMonthSchedule(LocalDate startDay);
 public AdministrationDto findAdminInfo(int adminId);
+public List<InternshipCounselDto> findSearchCounsel(@Param("administratorId") int administratorId,@Param("counselCategory") String counselCategory,@Param("process")String process,@Param("startTime")LocalDateTime startTime,@Param("endTime")LocalDateTime endTime);
 }
