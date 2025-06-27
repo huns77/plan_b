@@ -18,6 +18,7 @@ public class JobProgramApplicationDto {
     private int currentApplicantCount;
     private int recruitLimitCount;
 
+    private String runLocation;
 
     private String isRunning;
     private String isEnded;
@@ -38,6 +39,10 @@ public class JobProgramApplicationDto {
 
     private Integer rating;
     private String reviewContent;
+
+    private String instructorSatisfaction;
+    private String contentSatisfaction;
+    private String deliverySatisfaction;
 
 
 }

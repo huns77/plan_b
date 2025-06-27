@@ -5,15 +5,30 @@ import com.choongang.univ.hospital.exrelation.mapper.HospExRelSqlMapper;
 import com.choongang.univ.portal.dto.StudentDto;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import net.coobird.thumbnailator.Thumbnails;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.ByteArrayInputStream;
+import java.io.File;
+import java.io.IOException;
+import java.text.SimpleDateFormat;
 import java.time.LocalDate;
+import java.util.Date;
 import java.util.List;
+import java.util.UUID;
 
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class HospExRelServiceImpl implements  HospExRelService{
+
+    @Autowired
+    @Qualifier("fileRootPath")
+    private String fileRootPath;
+
 
     private final HospExRelSqlMapper hospExRelSqlMapper;
 
@@ -121,5 +136,98 @@ public class HospExRelServiceImpl implements  HospExRelService{
     @Override
     public void reservationToPt(HospPtRequestDto hospPtRequestDto) {
         hospExRelSqlMapper.insertPtByReservation(hospPtRequestDto);
+    }
+
+    @Override
+    public void postChart(List<HospDiseaseDto> hospDiseaseDtoList, List<HospRxMeRequestDto> hospRxMeRequestDtoList, HospChartRequestDto hospChartRequestDto, List<MultipartFile> multipartFileList) {
+        hospExRelSqlMapper.insertChart(hospChartRequestDto);
+
+        // 2) 생성된 차트 ID
+        int dxId = hospChartRequestDto.getId();
+
+        // 3) 질병 목록: null 체크 후 스트림으로 dxId 세팅 및 insert
+        if (hospDiseaseDtoList != null && !hospDiseaseDtoList.isEmpty()) {
+            for (HospDiseaseDto hospDiseaseDto : hospDiseaseDtoList) {
+                HospDxDisDto hospDxDisDto = new HospDxDisDto();
+                hospDxDisDto.setDxId(dxId);
+                hospDxDisDto.setDisId(hospDiseaseDto.getId());
+
+                hospExRelSqlMapper.insertDxDis(hospDxDisDto);
+
+            }
+        }
+
+        HospRxDto hospRxDto = new HospRxDto();
+        hospRxDto.setDxId(dxId);
+        hospRxDto.setExpiry(3);
+
+        hospExRelSqlMapper.insertRx(hospRxDto);
+
+        // 4) 처방 목록: null 체크 후 스트림으로 dxId 세팅 및 insert
+        if (hospRxMeRequestDtoList != null && !hospRxMeRequestDtoList.isEmpty()) {
+            for (HospRxMeRequestDto hospRxMeRequestDto : hospRxMeRequestDtoList) {
+                HospRxMeDto hospRxMeDto = new HospRxMeDto();
+                hospRxMeDto.setMedId(hospRxMeRequestDto.getId());
+                hospRxMeDto.setRxId(hospRxDto.getId());
+                hospRxMeDto.setCount(hospRxMeRequestDto.getCount());
+                hospRxMeDto.setDuration(hospRxMeRequestDto.getDuration());
+                hospRxMeDto.setFrequency(hospRxMeRequestDto.getFrequency());
+
+                hospExRelSqlMapper.insertRxMe(hospRxMeDto);
+            }
+        }
+
+        // 5) 사진 파일: null 체크 후 처리
+        if (multipartFileList != null && !multipartFileList.isEmpty()) {
+            for (MultipartFile multipartFile : multipartFileList) {
+                String path = null;
+                try {
+                    path = makePhotoLocation(multipartFile.getBytes(), multipartFile.getOriginalFilename(), String.valueOf(dxId));
+                } catch (IOException e) {
+                    e.fillInStackTrace();
+                }
+                HospDxImgDto hospDxImgDto = new HospDxImgDto();
+                hospDxImgDto.setPath(path);
+                hospDxImgDto.setDxId(dxId);
+                hospDxImgDto.setName(multipartFile.getOriginalFilename());
+
+                hospExRelSqlMapper.insertImg(hospDxImgDto);
+            }
+        }
+
+    }
+
+
+    // 증명사진 경로 설정
+    private String makePhotoLocation(byte[] buffer, String originalFilename, String id) {
+
+        String fileDirPathString = fileRootPath + "/hosp/" + id + "/";
+
+        File fileDirPath = new File(fileDirPathString);
+        if (!fileDirPath.exists()) {
+            fileDirPath.mkdirs();
+        }
+
+        SimpleDateFormat simpleDateFormat = new SimpleDateFormat("yyyy_MM_dd");
+        String fileNameByDate = simpleDateFormat.format(new Date());
+
+        String uuid = UUID.randomUUID().toString();
+        long currentTime = System.currentTimeMillis();
+        String fileNameByUUIDAndTime = uuid + "_" + currentTime;
+
+        String fileName = fileNameByDate + "_" + fileNameByUUIDAndTime;
+        String ext = originalFilename.substring(originalFilename.lastIndexOf("."));
+        fileName += ext;
+        fileName = "/hosp/" + id + "/" + fileName;
+
+        ByteArrayInputStream inputStream = new ByteArrayInputStream(buffer);
+        try {
+            Thumbnails.of(inputStream).scale(1.0)
+                    .toFile(fileDirPathString + fileName);
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+
+        return fileName;
     }
 }
