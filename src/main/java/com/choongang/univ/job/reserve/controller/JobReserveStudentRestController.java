@@ -68,7 +68,7 @@ public class JobReserveStudentRestController {
         return Map.of("exists", exists);
     }    
 
-    @PostMapping("/submit")
+    @PostMapping("submit")
     public ResponseEntity<?> reserve(@RequestBody Map<String, Object> request, HttpSession session) {
         String dateStr = (String) request.get("date");
         int roomId = Integer.parseInt(request.get("roomId").toString());
