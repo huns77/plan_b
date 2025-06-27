@@ -20,7 +20,7 @@ import com.choongang.univ.barrierfree.rental.service.BarrierfreeRentalServiceImp
 import jakarta.servlet.http.HttpSession;
 
 @Controller
-@RequestMapping("barrierFree")
+@RequestMapping("barrierfree")
 public class BarrierfreeRentalController {
 
     @Autowired
@@ -32,7 +32,7 @@ public class BarrierfreeRentalController {
     public String showPresentPossession(org.springframework.ui.Model model) {
         List<Map<String, Object>> groupedList = barrierfreeRentalService.getGroupedEquipmentListByCategory();
         model.addAttribute("groupedList", groupedList);
-        return "barrierFree/rental/showPresentPossession"; // html 파일
+        return "barrierfree/rental/showPresentPossession"; // html 파일
     }
 
     
@@ -45,7 +45,7 @@ public class BarrierfreeRentalController {
 
         if (studentDto == null) {
             // return "redirect:/portal/studentLoginPage";
-            return "redirect:/portal/studentLoginPage?redirectUrl=/barrierFree/everyListForRental";
+            return "redirect:/portal/studentLoginPage?redirectUrl=/barrierfree/everyListForRental";
 
         }
 
@@ -61,13 +61,13 @@ public class BarrierfreeRentalController {
 
 
         if (studentDto == null) {
-            return "redirect:/portal/studentLoginPage?redirectUrl=/barrierFree/categoryDetail";
+            return "redirect:/portal/studentLoginPage?redirectUrl=/barrierfree/categoryDetail";
         }
 
         List<Map<String, Object>> equipmentList = barrierfreeRentalService.findByCategoryId(categoryId);
         model.addAttribute("equipmentList", equipmentList);
         System.out.println(equipmentList);
-        return "barrierFree/rental/categoryDetail";
+        return "barrierfree/rental/categoryDetail";
     }
 
     // 특정 기기의 상세 내역 보기
@@ -79,7 +79,7 @@ public class BarrierfreeRentalController {
 
 
         if (studentDto == null) {
-            return "redirect:/portal/studentLoginPage?redirectUrl=/barrierFree/detailAndRequest";
+            return "redirect:/portal/studentLoginPage?redirectUrl=/barrierfree/detailAndRequest";
             
         }
 
@@ -89,7 +89,7 @@ public class BarrierfreeRentalController {
         model.addAttribute("equipment", equipment);
         model.addAttribute("reviewList", reviewList);
 
-        return "barrierFree/rental/detailAndRequest";
+        return "barrierfree/rental/detailAndRequest";
     }
 
     @PostMapping("/rentalRequestProcess")
@@ -100,7 +100,7 @@ public class BarrierfreeRentalController {
 
 
         if (studentDto == null) {
-            return "redirect:/portal/studentLoginPage?redirectUrl=/barrierFree/categoryDetail";
+            return "redirect:/portal/studentLoginPage?redirectUrl=/barrierfree/categoryDetail";
         }
 
         int studentId = studentDto.getId();
@@ -108,7 +108,7 @@ public class BarrierfreeRentalController {
         barrierfreeRentalService.insertRentalRecord(equipmentId, studentId);
 
         // 나중에 모달 띄우고 싶으면 리다이렉트 후 param으로 띄우기
-        return "redirect:/barrierFree/myRental";
+        return "redirect:/barrierfree/myRental";
     }
 
 
@@ -122,7 +122,7 @@ public class BarrierfreeRentalController {
 
 
         if (studentDto == null) {
-            return "redirect:/portal/studentLoginPage?redirectUrl=/barrierFree/myRental";
+            return "redirect:/portal/studentLoginPage?redirectUrl=/barrierfree/myRental";
         }
 
         // 일반적인 학생 등록번호
@@ -136,7 +136,7 @@ public class BarrierfreeRentalController {
         System.out.println(rentalList);
         System.out.println(penaltyList);
 
-        return "barrierFree/rental/myRental";
+        return "barrierfree/rental/myRental";
     }
 
     @PostMapping("/review/writeProcess")
@@ -152,7 +152,7 @@ public class BarrierfreeRentalController {
 
 
         if (studentDto == null) {
-            return "redirect:/portal/studentLoginPage?redirectUrl=/barrierFree/myRental";
+            return "redirect:/portal/studentLoginPage?redirectUrl=/barrierfree/myRental";
         }
 
 
@@ -160,17 +160,17 @@ public class BarrierfreeRentalController {
         // 여기서 플래시 속성으로 성공 메시지 전달
         redirectAttributes.addFlashAttribute("reviewSuccess", true);
 
-        return "redirect:/barrierFree/myRental?redirectUrl=/barrierFree/categoryDetail";
+        return "redirect:/barrierfree/myRental?redirectUrl=/barrierfree/categoryDetail";
     }
 
     @RequestMapping("/testUI")
     public String showTestUI() {
-        return "barrierFree/rental/testUI";
+        return "barrierfree/rental/testUI";
     }
 
         @RequestMapping("/testUI2")
     public String showTestUI2() {
-        return "barrierFree/rental/testUI2";
+        return "barrierfree/rental/testUI2";
     }
 
 

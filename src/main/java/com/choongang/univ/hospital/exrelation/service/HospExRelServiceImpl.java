@@ -133,9 +133,12 @@ public class HospExRelServiceImpl implements  HospExRelService{
 
         // 3) 질병 목록: null 체크 후 스트림으로 dxId 세팅 및 insert
         if (hospDiseaseDtoList != null && !hospDiseaseDtoList.isEmpty()) {
-            HospDxDisDto hospDxDisDto = new HospDxDisDto();
-            hospDxDisDto.setDxId(dxId);
-//            hospDxDisDto.setDisId();
+            for (HospDiseaseDto hospDiseaseDto : hospDiseaseDtoList) {
+                HospDxDisDto hospDxDisDto = new HospDxDisDto();
+                hospDxDisDto.setDxId(dxId);
+                hospDxDisDto.setDisId(hospDiseaseDto.getId());
+
+            }
         }
 
         // 4) 처방 목록: null 체크 후 스트림으로 dxId 세팅 및 insert

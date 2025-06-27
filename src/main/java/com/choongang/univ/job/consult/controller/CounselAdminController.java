@@ -203,7 +203,10 @@ public class CounselAdminController {
     }
     
     @RequestMapping("counselorList")
-    public String counselorList(){
+    public String counselorList(Model model, HttpSession session){
+        AdministrationDto administrationDto = (AdministrationDto) session.getAttribute("adminLoginInfo");
+        AdministrationDto counselor = adminConsultService.getAdminInfoByCounselor(administrationDto.getId());
+        model.addAttribute("counselor", counselor);
         return "job/consult/admin/counselorList";
     }
 

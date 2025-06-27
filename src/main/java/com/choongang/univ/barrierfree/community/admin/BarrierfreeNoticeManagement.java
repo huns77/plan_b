@@ -154,12 +154,19 @@ public class BarrierfreeNoticeManagement {
                     if (multipartFile.isEmpty())
                         continue;
 
-                    // 1. 파일 저장
-                    String savedFileName = noticeService.makeFileLocation(multipartFile.getBytes(),
-                            multipartFile.getOriginalFilename());
+                    // 1. 원래 파일 이름
+                    String originalFileName = multipartFile.getOriginalFilename();
 
-                    // 2. 경로를 리스트에 추가
-                    filePaths.add(savedFileName);
+                    // 2. 서버 저장용 파일 경로 생성
+                    String savedFilePath = noticeService.makeFileLocation(multipartFile.getBytes(), originalFileName);
+
+                    // 3. 공지사항 저장 후, 첨부파일 테이블 등록용 DTO 생성
+                    NoticeAttachmentDto attachmentDto = new NoticeAttachmentDto();
+                    attachmentDto.setNoticeId(params.getId());
+                    attachmentDto.setFilePath(savedFilePath); // UUID 포함 저장용 경로
+                    attachmentDto.setFileName(originalFileName); // 사용자 업로드 파일명
+
+                    noticeService.saveAttachment(attachmentDto);
                 }
             }
 
@@ -215,51 +222,67 @@ public class BarrierfreeNoticeManagement {
     public String updateArticlePage(Model model, @RequestParam("id") int id) {
 
         BarrierfreeNoticeDto noticeData = noticeService.getNotice(id);
+        List<NoticeAttachmentDto> attachmentList = noticeService.getAttachmentsByNoticeId(id);
+        
         model.addAttribute("noticeData", noticeData);
+        model.addAttribute("attachmentList", attachmentList);
 
         return "barrierFree/community/admin/updateNotice";
     }
 
     @RequestMapping("updateNoticeProcess")
-    public String updateNoticeProcess(@ModelAttribute BarrierfreeNoticeDto params) {
-        // 서버에서 `params.getIsTopNotice()` 값 확인
-        System.out.println("isTopNotice value: " + params.getIsTopNotice());
+public String updateNoticeProcess(
+        HttpSession session,
+        @ModelAttribute BarrierfreeNoticeDto params,
+        @RequestParam(value = "files", required = false) List<MultipartFile> uploadFiles,
+        @RequestParam(value = "deleteFileIds", required = false) List<Integer> deleteFileIds,
+        @RequestParam(value = "isTopNotice", defaultValue = "0") int isTopNotice) {
 
-        noticeService.updateNotice(params);
-        return "redirect:/admin/barrierFree/readNotice?id=" + params.getId();
+    // 로그인 여부 확인
+    AdministrationDto adminInfo = (AdministrationDto) session.getAttribute("adminLoginInfo");
+    if (adminInfo == null) {
+        return "redirect:/portal/adminLoginPage"; // 로그인 안 되어 있으면 로그인 페이지로 이동
     }
 
-    // @RequestMapping("downloadNoticeFile")
-    // public ResponseEntity<Resource> downloadNoticeFile(@RequestParam("filePath")
-    // String filePath) {
-    // try {
-    // // 전체 경로를 만들기 위해 fileRootPath를 포함
-    // String absolutePath = fileRootPath + "/notice/" + filePath; // 이 부분을 절대 경로로
-    // 수정
+    params.setAdminId(adminInfo.getId());
+    params.setIsTopNotice(isTopNotice);
+    
+    try {
+        // 파일 삭제
+        if (deleteFileIds != null) {
+            for (Integer fileId : deleteFileIds) {
+                noticeService.deleteAttachmentById(fileId);
+            }
+        }
 
-    // // 파일 경로 설정
-    // Path path = Paths.get(absolutePath); // 전체 절대 경로 사용
+        // 파일 추가
+        if (uploadFiles != null) {
+            for (MultipartFile file : uploadFiles) {
+                if (file.isEmpty()) continue;
 
-    // System.out.println("Download file path: " + absolutePath); // 경로 확인용 로그
+                String originalFileName = file.getOriginalFilename();
+                String savedFilePath = noticeService.makeFileLocation(file.getBytes(), originalFileName);
 
-    // // Resource 객체로 파일 읽기
-    // Resource resource = new FileSystemResource(path);
+                NoticeAttachmentDto attachmentDto = new NoticeAttachmentDto();
+                attachmentDto.setNoticeId(params.getId());
+                attachmentDto.setFilePath(savedFilePath);
+                attachmentDto.setFileName(originalFileName);
 
-    // if (resource.exists()) {
-    // // 파일을 다운로드할 때는 Content-Disposition 헤더를 설정해 줍니다.
-    // return ResponseEntity.ok()
-    // .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=" +
-    // resource.getFilename())
-    // .body(resource);
-    // } else {
-    // System.out.println("File not found at: " + absolutePath); // 파일 미존재 로그
-    // return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
-    // }
-    // } catch (Exception e) {
-    // e.printStackTrace();
-    // return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
-    // }
-    // }
+                noticeService.saveAttachment(attachmentDto);
+            }
+        }
+
+        // 본문 수정
+        noticeService.updateNotice(params);
+
+    } catch (Exception e) {
+        e.printStackTrace(); // 나중에 로그로 교체하면 좋음
+    }
+
+    return "redirect:/admin/barrierFree/readNotice?id=" + params.getId();
+}
+
+
     @RequestMapping("downloadNoticeFile")
     public ResponseEntity<Resource> downloadNoticeFile(@RequestParam("filePath") String filePath) {
         try {

@@ -19,7 +19,6 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.util.HtmlUtils;
 
 import com.choongang.univ.barrierfree.community.notice.dto.BarrierfreeNoticeDto;
 import com.choongang.univ.barrierfree.community.notice.dto.NoticeAttachmentDto;
@@ -81,6 +80,8 @@ public class BarrierfreeNoticeController {
             noticeAttachments.put("notice", notice);
             noticeAttachments.put("attachments", attachments);
             attachmentsList.add(noticeAttachments);
+
+            System.out.println(attachments);
         }
 
         int totalCount = noticeService.getNoticeTotalCount(searchOption, searchWord);

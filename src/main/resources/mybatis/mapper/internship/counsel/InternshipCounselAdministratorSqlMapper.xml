@@ -218,8 +218,12 @@ insert into isp_counsel_report(
 )values(#{type},#{administratorId},#{title},#{content})
 </select>
 <select id="allReport">
-select *
-from  isp_counsel_report
+SELECT *
+  FROM isp_counsel_report
+  WHERE id != 1
+  ORDER BY id DESC
+  LIMIT 10
+
 </select>
 <select id="nextMonthSchedule">
 select *
@@ -231,6 +235,18 @@ where start_day =#{startDay}
 select *
 from administration
 where id = #{adminId}
+</select>
+
+<select id ="findSearchCounsel">
+ SELECT ics.*
+  FROM isp_counsel ics
+  INNER JOIN isp_counsel_time ict ON ics.counsel_time_id = ict.id
+  WHERE ics.counsel_category LIKE CONCAT('%', #{counselCategory}, '%')
+  and ict.administrator_id =#{administratorId}
+  AND ics.process LIKE CONCAT('%', #{process}, '%')
+  AND STR_TO_DATE(CONCAT(ict.counsel_date, ' ', ict.counsel_time), '%Y-%m-%d %H:%i:%s')
+	BETWEEN #{startTime} AND #{endTime}
+  order by ics.id desc
 </select>
 
 
