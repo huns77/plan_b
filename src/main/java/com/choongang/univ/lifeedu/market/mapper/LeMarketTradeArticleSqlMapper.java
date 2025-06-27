@@ -35,9 +35,9 @@ public interface LeMarketTradeArticleSqlMapper {
         // 판매완료
 
     // 판매 사진첨부
-    public void createArticleImage(LeMarketTradeArticleDto leMarketTradeArticleDto);
+    public void createArticleImage(LeMarketTradeImageDto leMarketTradeImageDto);
 
-    public List<LeMarketTradeArticleDto> findAllArticleImages(int articleId);
+    public List<LeMarketTradeImageDto> findAllArticleImages(int articleId);
 
     // 댓글
     public List<LeMarketCommentDto> findCommentByArticleId(int articleId);

@@ -19,6 +19,7 @@ import com.choongang.univ.residence.main.dto.ResidenceStudentDto;
 import com.choongang.univ.residence.rental.dto.rentalApplyDTO;
 import com.choongang.univ.residence.rental.dto.residenceDamagedItemDTO;
 import com.choongang.univ.residence.rental.dto.residenceLostItemDTO;
+import com.choongang.univ.residence.rental.dto.residencePointLogDTO;
 import com.choongang.univ.residence.rental.dto.residenceRentalItemCategoryDTO;
 import com.choongang.univ.residence.rental.dto.residenceRentalItemDTO;
 import com.choongang.univ.residence.rental.dto.residenceRentalItemDetailedCategoryDTO;
@@ -742,6 +743,16 @@ public class residenceRentalService {
     // 반납 신청
     public void updateStatusToApplyReturnByApplyId(int id){
         residenceRentalMapper.updateStatusToApplyReturnByApplyId(id);
+    }
+
+    // 포인트
+    public Map<String, Object> findResiStudentPointLogList(int residenceStudentId){
+        Map<String, Object> map = new HashMap<>();
+        List<residencePointLogDTO> pointLogList = residenceRentalMapper.findResiStudentPointLogDto(residenceStudentId);
+        int sumPoint = residenceRentalMapper.findPointSumByResiStuId(residenceStudentId);
+        map.put("pointLogList", pointLogList);
+        map.put("sumPoint", sumPoint);
+        return map;
     }
 
 }
