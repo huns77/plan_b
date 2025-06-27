@@ -78,7 +78,7 @@
 
         .sideNavi{
             width: 16em;
-            height: 100vh;
+            /* height: 100vh; */
         }
 
         .content{
@@ -162,6 +162,31 @@
         box-shadow: none;
         border-color: inherit; 
         }
+        .form-check-input:checked {
+            background-color: #cba874 !important;
+            border-color: #cba874;
+        }
+    .page-link {
+        background-color: white !important;
+        color: #a3a3a3 !important; /* 회색 글자 */
+        border-color: white !important;
+    }
+
+    .page-link:hover {
+        background-color: #e0e0e0 !important;
+        color: black !important;
+    }
+
+    /* 현재 페이지 (Bootstrap에서 .active 클래스로 표시됨) */
+    .page-item.active .page-link {
+        color: black !important;
+        border-color: black !important;
+    }
+input[type="checkbox"]:disabled {
+    accent-color: #535353; /* 지원 브라우저에서 체크박스 색상 변경 */
+    cursor: not-allowed;
+    opacity: 0.15;
+}
     </style>
 
     <script>
@@ -216,7 +241,7 @@
 
         <div class="row" style="width: 1440px;">
             <!-- 사이드바 -->
-            <div class="col-2 sideNavi">
+            <div class="col-2 p-0 d-flex flex-column sideNavi">
                 <div style="position: sticky; top: 5rem;">
                     <div th:replace="~{internship/common/adminSideNavi(page='seminarApprovalPage')}"></div>
                 </div>
@@ -244,13 +269,14 @@
                             <!-- 검색 영역 -->
                             <div class="border shadow-sm p-3 mt-2 mb-4 bg-light-subtle border-secondary ">
                                 <!-- 상태 필터 -->
-                                <div class="row align-items-center mb-2 ">
+                                <div class="row align-items-center mb-2">
                                     <div class="col-1 fw-bold">상태 필터</div>
-                                    <div class="col-auto"><input class="form-check-input" type="checkbox" id="statusAll"> <label for="statusAll">전체</label></div>
+                                    <div class="col-auto"><input class="form-check-input" type="checkbox" id="statusAll"checked> <label for="statusAll">전체</label></div>
                                     <div class="col-auto"><input class="form-check-input" type="checkbox" id="statusPending" checked> <label for="statusPending">승인대기</label></div>
-                                    <div class="col-auto"><input class="form-check-input" type="checkbox" id="statusApproved" checked> <label for="statusApproved">승인</label></div>
-                                    <div class="col-auto"><input class="form-check-input" type="checkbox" id="statusRejected"> <label for="statusRejected">반려</label></div>
-                                    <div class="col-auto"><input class="form-check-input" type="checkbox" id="statusDeleted"> <label for="statusDeleted">삭제</label></div>
+                                    <div class="col-auto"><input class="form-check-input" type="checkbox" id="statusApproved" checked> <label for="statusApproved">접수중</label></div>
+                                    <div class="col-auto"><input class="form-check-input" type="checkbox" id="statusRejected" checked> <label for="statusRejected">반려</label></div>
+                                    <div class="col-auto"><input class="form-check-input" type="checkbox" id="statusEnd" checked> <label for="statusEnd">종료됨</label></div>
+                                    <div class="col-auto"><input class="form-check-input" type="checkbox" id="statusDeleted" checked> <label for="statusDeleted">삭제</label></div>
                                 </div>
                                 
                                 <!-- 검색 입력 -->
@@ -267,7 +293,7 @@
                                         <input type="text" class=" bg-light-subtle custom-input form-control border-0 border-bottom rounded-0"  id="searchKeyword" placeholder="검색어를 입력하세요">
                                     </div>
                                     <div class="col-auto">
-                                        <button class="btn px-4" style="background-color: #5a77a8  ; color: white;" onclick="applySearch()">검색</button>
+                                        <button class="btn px-4" id="searchInput"style="background-color: #862633 ; color: white;" onclick="applyFilter()">검색</button>
                                     </div>
                                 </div>
                             </div>
@@ -356,13 +382,12 @@
         crossorigin="anonymous">
 </script>
 <script>
-            function applyFilter(page) {
-            const activeBtn = document.querySelector(".nav-tabs .nav-link.active");
-            const activeId = activeBtn?.id;
+        function applyFilter(page = 1) {
+            const activeTab = document.querySelector('.nav-tabs .nav-link.active')?.id;
 
-            if (activeId === "tab-approval") {
+            if (activeTab === 'tab-approval') {
                 loadApprovalList(page);
-            } else if (activeId === "tab-approved") {
+            } else if (activeTab === 'tab-approved') {
                 loadApprovedList(page);
             }
         }
@@ -473,20 +498,34 @@
 
             return `${year}년 ${month}월 ${day}일 (${dayOfWeek}) ${hour}:${minute}`;
         }
+        //전체현황
         function loadApprovedList(page = 1){
-            fetch("/api/admin/seminar/approvedList")
+            const keyword = document.getElementById("searchKeyword").value;
+            const field = document.getElementById("searchField").value;
+            const statusList = getCheckedStatusList();
+            const params = new URLSearchParams({
+                page,
+                field,
+                keyword
+            });
+            statusList.forEach(status => params.append("statusList", status));
+            fetch(`/api/admin/seminar/approvedList?${params.toString()}`)
                 .then(res => res.json())
                 .then(json => {
-                     if (!Array.isArray(json)) {
-                        console.error("서버에서 배열이 아닌 응답이 왔습니다:", data);
+                    console.log(json);
+                    if (!Array.isArray(json.content)) {
+                        console.error("서버에서 배열이 아닌 응답이 왔습니다:", json);
                         alert("세미나 목록을 불러오는 중 오류가 발생했습니다.");
                         return;
                     }
-                    
+                    document.getElementById("statusApproved").disabled = false;
+                    document.getElementById("statusRejected").disabled = false;
+                    document.getElementById("statusEnd").disabled = false;
+                    document.getElementById("statusDeleted").disabled = false;
                     const tbody = document.getElementById("seminarListBody");
                     tbody.innerHTML = ""; // 기존 데이터 지우기
 
-                    json.forEach(seminar => {
+                    json.content.forEach(seminar => {
                         const formatted = formatDateTimeKorean(`${seminar.createdAt}`);
                         const tr = document.createElement("tr");
                         console.log(seminar);
@@ -541,55 +580,63 @@
                         `;
                         tbody.appendChild(tr);
                     });
+                    renderPagination(json.currentPage, json.totalPages);
                 })
         }
-        
+
+        //승인요청
         function loadApprovalList(page = 1){
-            fetch("/api/admin/seminar/approvalList")
+            const keyword = document.getElementById("searchKeyword").value;
+            console.log("입력 값 : " + keyword);
+            const field = document.getElementById("searchField").value;
+            const statusList = ['승인대기'];
+            const params = new URLSearchParams({
+                page,
+                field,
+                keyword
+            });
+            statusList.forEach(status => params.append("statusList", status));
+            fetch(`/api/admin/seminar/approvalList?${params.toString()}`)
                 .then(res => res.json())
                 .then(data => {
-                     if (!Array.isArray(data)) {
+                    if (!Array.isArray(data.content)) {
                         console.error("서버에서 배열이 아닌 응답이 왔습니다:", data);
                         alert("세미나 목록을 불러오는 중 오류가 발생했습니다.");
                         return;
                     }
-                    
+                    const statusApproved = document.getElementById("statusApproved");
+                    const statusRejected = document.getElementById("statusRejected");
+                    const statusEnd = document.getElementById("statusEnd");
+                    const statusDeleted = document.getElementById("statusDeleted");
+                    statusApproved.disabled = true;
+                    statusRejected.disabled = true;
+                    statusEnd.disabled =true;
+                    statusDeleted.disabled = true;
                     const tbody = document.getElementById("seminarListBody");
                     tbody.innerHTML = ""; // 기존 데이터 지우기
 
-                    data.forEach(seminar => {
+                    data.content.forEach(seminar => {
                         const formatted = formatDateTimeKorean(`${seminar.createdAt}`);
                         const tr = document.createElement("tr");
                         console.log(seminar);
-                        // 세미나 일정 문자열 포맷
-                        let statusClass = "text-secondary"; // 기본
+
+                        let statusClass = "text-secondary";
                         switch (seminar.status) {
-                            case "승인대기":
-                                statusClass = "text-secondary";
-                                break;
-                            case "접수중":
-                                statusClass = "text-success";
-                                break;
-                            case "승인거절":
-                                statusClass = "text-danger";
-                                break;
-                            case "삭제":
-                                statusClass = "text-secondary";
-                                break;
-                            case "세미나 진행중":
-                                statusClass = "text-info";
-                                break;
-                            case "종료된 세미나":
-                                statusClass = "text-dark";
-                                break;
+                            case "승인대기": statusClass = "text-secondary"; break;
+                            case "접수중": statusClass = "text-success"; break;
+                            case "승인거절": statusClass = "text-danger"; break;
+                            case "삭제": statusClass = "text-secondary"; break;
+                            case "세미나 진행중": statusClass = "text-info"; break;
+                            case "종료된 세미나": statusClass = "text-dark"; break;
                         }
+
                         const date = seminar.startDate?.split("T")[0] ?? "";
                         const startTime = seminar.startDate?.split("T")[1]?.slice(0,5) ?? "";
                         const endTime = seminar.endDate?.split("T")[1]?.slice(0,5) ?? "";
 
                         tr.innerHTML = `
                             <td>${seminar.id}</td>
-                            <td style="cursor: pointer;max-width: 200px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"
+                            <td style="cursor: pointer; max-width: 200px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"
                                 onclick="openSeminarDetailModal(${seminar.id})">
                                 <span class="text-primary fw-bold">${seminar.title}</span>
                             </td>
@@ -598,7 +645,7 @@
                             <td><span>${seminar.roomName}</span></td>
                             <td>${seminar.capacity} 명</td>
                             <td>${formatted}</td>
-                            <td><span class=" ${statusClass} fs-6">${seminar.status}</span></td>
+                            <td><span class="${statusClass} fs-6">${seminar.status}</span></td>
                             <td>
                                 <div class="dropdown" data-bs-display="static">
                                     <button class="btn btn-sm btn-outline-secondary dropdown-toggle w-100" type="button" data-bs-toggle="dropdown" aria-expanded="false">상태</button>
@@ -606,15 +653,27 @@
                                         <li><a class="dropdown-item" onclick="updateProgress(event)"  data-progress="승인대기" data-id="${seminar.id}">승인대기</a></li>
                                         <li><a class="dropdown-item" onclick="updateProgress(event)" data-progress="접수중" data-id="${seminar.id}">승인</a></li>
                                         <li><a class="dropdown-item" onclick="updateProgress(event)" data-progress="반려" data-id="${seminar.id}">반려</a></li>
-                                        <li><a class="dropdown-item" onclick="updateProgress(event)"data-progress="삭제" data-id="${seminar.id}">삭제</a></li>
+                                        <li><a class="dropdown-item" onclick="updateProgress(event)" data-progress="삭제" data-id="${seminar.id}">삭제</a></li>
                                     </ul>
                                 </div>
                             </td>
                         `;
                         tbody.appendChild(tr);
                     });
+
+                    renderPagination(data.currentPage, data.totalPages);
                 });
-            }
+        }
+        function getCheckedStatusList() {
+            const checked = [];
+            document.querySelectorAll("input[type='checkbox'][id^='status']:checked").forEach(cb => {
+                const label = cb.nextElementSibling?.textContent.trim();
+                if (label && label !== "전체") {
+                    checked.push(label);
+                }
+            });
+            return checked;
+        }
         // 페이징 렌더
         function renderPagination(current, total) {
             const container = document.getElementById("paginationArea");
@@ -659,6 +718,12 @@
 
             document.addEventListener("DOMContentLoaded", () => {
                 loadApprovalList();
+                document.getElementById("searchKeyword").addEventListener("keydown", function(event) {
+                if (event.key === "Enter") {
+                    event.preventDefault();
+                    applyFilter(); // 기존 검색 함수 호출
+                }
+                });
             })
     </script>
 <!-- 스피너 -->

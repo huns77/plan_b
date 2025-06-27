@@ -27,7 +27,7 @@ public interface StudentSqlMapper {
 
 
 
-    public double findLatestGpaByStudentId(int studentId);
+    public Double findLatestGpaByStudentId(int studentId);
 
     public List<Map<String, Object>> findAllRoomRecruits(int studentId);
 

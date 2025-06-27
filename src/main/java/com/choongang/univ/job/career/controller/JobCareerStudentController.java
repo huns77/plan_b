@@ -370,13 +370,52 @@ public class JobCareerStudentController {
 
     @RequestMapping("recruitmentListPage")
     public String recruitmentListPage(
-        Model model
+        Model model,
+        HttpSession session,
+        @RequestParam(value = "pageIndex", required = false, defaultValue="1") int pageIndex
     ) {
         // 회사이름, 공고 제목, 공고 직무 대분류, 주당 근무 일수, 고용형태, 공고 등록일, 마감일... 지원하기버튼(공고 번호 필요)
-        List<Map<String,Object>> recruitmentList = jobCareerStudentService.findAllRecruitment();
+        List<Map<String,Object>> recruitmentList = jobCareerStudentService.findAllRecruitment(pageIndex);
+
+        int totalCount = jobCareerStudentService.countAllRecruitment();
+        int lastPage = (int) Math.ceil(totalCount/10.0);
+
+        int startPage = ((pageIndex - 1) / 10) * 10 + 1;
+        int endPage = Math.min(startPage + 9, lastPage);
+        // 사실 이런 공식 만들 필요 없고 지피티한테 물어보라심
+
+        // 하나 더 처리할 거
+        if(endPage > lastPage) {
+            endPage = lastPage;
+        }
+
+        if(endPage <=0){
+            endPage = 1;
+        }
+
+        model.addAttribute("currentPage", pageIndex);
+        model.addAttribute("startPage", startPage);
+        model.addAttribute("endPage", endPage);
+
+
+        StudentDto studentDto = (StudentDto) session.getAttribute("studentLoginInfo");
+        // 로그인하지 않았다면 이건 그냥 지원하기 버튼 쭉 뜨고 키랑 값이 드가면 안됨
+        if(studentDto != null) {
+            // 로그인 했다면 지원하기 버튼 뜨는 거 있고 안 뜨는 거 있어야 함
+            // 해당 공고에 대한 해당 학생의 이력서가 있는지 검색해야함. 그 값을 여기 담을 거..
+            for(Map<String,Object> recruitment : recruitmentList) {
+                // System.out.println((int)recruitment.get("id"));
+                // System.out.println(studentDto.getId());
+               int applyCount = jobCareerStudentService.countApplyByStdIdAndResumeId((int)recruitment.get("id"), studentDto.getId());
+               recruitment.put("applyCount", applyCount);
+            //    System.out.println(applyCount);
+            //    System.out.println("?? 왜 안돼");
+            }
+        }
         model.addAttribute("recruitmentList", recruitmentList);
         model.addAttribute("currentMenu", "recruitmentListPage");
         // System.out.println(model);
+
         return "job/career/student/recruitmentListPage";
     }
 
@@ -418,9 +457,19 @@ public class JobCareerStudentController {
     @RequestMapping("recruitmentDetailPage")
     public String recruitmentDetailPage(
         Model model,
-        @RequestParam("recruitmentId") int recruitmentId
+        @RequestParam("recruitmentId") int recruitmentId,
+        HttpSession session
     ) {
         Map<String,Object> recruitmentData = jobCareerStudentService.findRecruitmentDetailInfoById(recruitmentId);
+        StudentDto studentDto = (StudentDto) session.getAttribute("studentLoginInfo");
+        // 로그인하지 않았다면 이건 그냥 지원하기 버튼 쭉 뜨고 키랑 값이 드가면 안됨
+        if(studentDto != null) {
+            // 로그인 했다면 지원하기 버튼 뜨는 거 있고 안 뜨는 거 있어야 함
+            // 해당 공고에 대한 해당 학생의 이력서가 있는지 검색해야함. 그 값을 여기 담을 거..
+            int applyCount = jobCareerStudentService.countApplyByStdIdAndResumeId((int)recruitmentData.get("id"), studentDto.getId());
+            recruitmentData.put("applyCount", applyCount);
+        }
+
         System.out.println(recruitmentData);
         model.addAttribute("recruitmentData", recruitmentData);
 
@@ -463,6 +512,11 @@ public class JobCareerStudentController {
         JobCareerResumeDto jobCareerResumeDto = jobCareerStudentService.findResumeById(applicationDto.getResumeId());
         model.addAttribute("jobCareerResumeDto", jobCareerResumeDto);
         // System.out.println(jobCareerResumeDto);
+
+
+
+
+
 
         // 지원자 정보 불러오기
         StudentDto studentDto =  jobCareerStudentService.findStudentInfo(jobCareerResumeDto.getStudentId());

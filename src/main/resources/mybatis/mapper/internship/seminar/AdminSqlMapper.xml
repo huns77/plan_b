@@ -86,7 +86,7 @@
     </update>
     <select id="findSeminarLists">
         SELECT * FROM isp_seminar
-        WHERE status = '종료됨'
+        WHERE status = '종료됨' or status = '접수중'
         ORDER BY end_date DESC
     </select>
     <select id="searchoffSetSeminar">
@@ -198,4 +198,63 @@
         update isp_seminar_delete
         set status = '반려', reject_reason = #{rejectReason} where seminar_id = #{seminarId}
     </update>
+
+
+<select id="selectSeminarsByStatusListPaged" resultType="com.choongang.univ.internship.seminar.dto.InternshipSeminarDto">
+    SELECT s.*, r.room_name AS roomName, e.ex_relation_name AS exRelationName
+    FROM isp_seminar s
+    LEFT JOIN isp_seminar_room r ON s.seminar_room_id = r.id
+    JOIN isp_ex_relation e ON e.ex_relation_id = s.agency_id
+    <where>
+        <if test="statusList != null and statusList.size() > 0">
+            s.status IN
+            <foreach collection="statusList" item="status" open="(" separator="," close=")">
+                #{status}
+            </foreach>
+        </if>
+        <if test="field != null and field == '전체' and keyword != null and keyword != ''">
+            AND (
+                s.title LIKE CONCAT('%', #{keyword}, '%')
+                OR e.ex_relation_name LIKE CONCAT('%', #{keyword}, '%')
+            )
+        </if>
+        <if test="field != null and field == '세미나명' and keyword != null and keyword != ''">
+            AND s.title LIKE CONCAT('%', #{keyword}, '%')
+        </if>
+        <if test="field != null and field == '기관명' and keyword != null and keyword != ''">
+            AND e.ex_relation_name LIKE CONCAT('%', #{keyword}, '%')
+        </if>
+    </where>
+    ORDER BY s.created_at DESC
+    LIMIT #{size} OFFSET #{offset}
+</select>
+
+
+<select id="countSeminarsByStatusList" resultType="int">
+    SELECT COUNT(*)
+    FROM isp_seminar s
+    JOIN isp_ex_relation e ON s.agency_id = e.ex_relation_id
+    <where>
+        <if test="statusList != null and statusList.size() > 0">
+            s.status IN
+            <foreach collection="statusList" item="status" open="(" separator="," close=")">
+                #{status}
+            </foreach>
+        </if>
+        <if test="field != null and field == '전체' and keyword != null and keyword != ''">
+            AND (
+                s.title LIKE CONCAT('%', #{keyword}, '%')
+                OR e.ex_relation_name LIKE CONCAT('%', #{keyword}, '%')
+            )
+        </if>
+        <if test="field != null and field == '세미나명' and keyword != null and keyword != ''">
+            AND s.title LIKE CONCAT('%', #{keyword}, '%')
+        </if>
+        <if test="field != null and field == '기관명' and keyword != null and keyword != ''">
+            AND e.ex_relation_name LIKE CONCAT('%', #{keyword}, '%')
+        </if>
+    </where>
+</select>
+
+
 </mapper>

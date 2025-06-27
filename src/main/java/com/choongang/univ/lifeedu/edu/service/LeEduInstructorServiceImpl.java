@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import com.choongang.univ.lifeedu.edu.dto.LeAssignmentDto;
@@ -31,6 +32,9 @@ public class LeEduInstructorServiceImpl {
 
     @Autowired
     private LeEduInstructorSqlMapper leEduInstructorSqlMapper;
+    
+    @Value("${OPENAI_API_KEY_KOOKYOMIN:DEFAULT_KEY}")
+    private String openaiApiKey;
 
     public List<LeLectureSectionDto> getAllLectureSectionList (int lecturerId) {
         return leEduInstructorSqlMapper.getAllLectureSectionList(lecturerId);
@@ -275,5 +279,42 @@ public class LeEduInstructorServiceImpl {
 
     public List<LeLectureArticleDto> getAllArticleList(int lectureSectionId) {
         return leEduInstructorSqlMapper.getAllArticleList(lectureSectionId);
+    }
+
+    public Map<String, Object> scoreByGpt(int assignmentId, int assignmentSubmissionId) {
+        LeAssignmentDto leAssignmentDto = leEduInstructorSqlMapper.getAssignmentById(assignmentId);
+        LeAssignmentSubmissionDto leAssignmentSubmissionDto = leEduInstructorSqlMapper.getAssignmentSubmissionById(assignmentSubmissionId);
+    
+        Map<String, Object> map = new HashMap<>();
+
+        if (openaiApiKey.equals("DEFAULT_KEY")) {
+            map.put("point", 0);
+            map.put("reason", "API KEY 없음");
+            return map;
+        }
+
+        String question = leAssignmentDto.getDescription();
+        String answer = leAssignmentDto.getAnswer();
+        int score = leAssignmentDto.getScore(); // 배점
+        String submission = leAssignmentSubmissionDto.getAnswer();
+
+        String prompt = """
+        다음은 단답형 채점입니다.
+        문제: %s
+        배점: %d
+        정답: %s
+        제출된 답안: %s
+
+        위 제출된 답안이 정답에 얼마나 부합하는지 0점~배점으로 평가해줘.
+        다음 형식으로만 응답해줘:
+        {
+          "point": 숫자,1
+          "reason": "설명"
+        }
+        """.formatted(question, score, answer, submission);
+
+        // API 사용
+
+        return map;
     }
 }

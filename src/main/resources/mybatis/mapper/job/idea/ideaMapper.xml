@@ -67,6 +67,7 @@
         view_count,                <!-- 조회수 -->
         created_at,                <!-- 생성일자 -->
         updated_at,                 <!-- 수정일자 -->
+        DATEDIFF(end_date, CURRENT_DATE()) AS d_day, <!-- ✅ D-Day 추가! -->
          <!-- 좋아요 수 서브쿼리 추가 -->
         (SELECT COUNT(*) FROM idea_like WHERE idea_id = idea_item.idea_id) AS like_count
     FROM idea_item
@@ -89,8 +90,8 @@
         main_image_url AS mainImageUrl,  <!-- 대표 이미지 URL (DTO에서 필드명은 mainImageUrl) -->
         student_id AS studentId,         <!-- 작성자 ID -->
         view_count AS viewCount, <!-- ✅ 이 줄 추가! -->
-        idea_item.created_at AS createdAt   ,       <!-- 등록일시 (이 필드는 현재 DTO에 없음 → 추가해야 함) -->
-
+        idea_item.created_at AS createdAt,       <!-- 등록일시 (이 필드는 현재 DTO에 없음 → 추가해야 함) -->
+        recruit_people_count AS recruitPeopleCount,
         s.name AS studentName,
         s.student_no AS studentNo
     
@@ -115,7 +116,8 @@
 <select id="selectPopularIdeas" resultType="com.choongang.univ.job.idea.dto.IdeaDto">
     SELECT 
         *, 
-        DATEDIFF(end_date, CURRENT_DATE()) AS dDay
+        DATEDIFF(end_date, CURRENT_DATE()) AS dDay,
+        (SELECT COUNT(*) FROM idea_like WHERE idea_id = idea_item.idea_id) AS like_count
     FROM idea_item
     WHERE admin_approval_status = '승인'
       AND start_date &lt;= CURRENT_DATE()
@@ -125,7 +127,9 @@
 
 <!-- 오픈 예정 아이디어 (오늘보다 시작일이 미래) -->
 <select id="selectUpcomingIdeas" resultType="com.choongang.univ.job.idea.dto.IdeaDto">
-    SELECT *
+    SELECT *,
+    DATEDIFF(start_date, CURRENT_DATE()) AS dDay,  <!-- ✅ 오픈까지 남은 날짜 -->
+    (SELECT COUNT(*) FROM idea_like WHERE idea_id = idea_item.idea_id) AS like_count
     FROM idea_item
     WHERE admin_approval_status = '승인'
       AND start_date &gt; CURRENT_DATE()
@@ -218,18 +222,37 @@
 </select>
 
 <!-- 참여신청 insert -->
-    <insert id="insertIdeaParticipation" parameterType="com.choongang.univ.job.idea.dto.IdeaParticipationDto">
-        INSERT INTO idea_participation (
-            idea_id,
-            student_id,
-            applied_at
-        ) VALUES (
-            #{ideaId},
-            #{studentId},
-            NOW()
-        )
-    </insert>
-<!-- 참여 중복 확인 여부 -->
+<insert id="insertIdeaParticipation" parameterType="com.choongang.univ.job.idea.dto.IdeaParticipationDto">
+    INSERT INTO idea_participation (
+        idea_id,
+        student_id,
+        applied_at
+    ) VALUES (
+        #{ideaId},
+        #{studentId},
+        NOW()
+    )
+</insert>
+<!-- 참여 중복 여부 확인 -->
+<select id="hasParticipatedIdea" resultType="boolean">
+        SELECT EXISTS (
+            SELECT 1 FROM idea_participation
+            WHERE idea_id = #{ideaId}
+             AND student_id = #{studentId}
+    )
+</select>
+<!-- 참여 취소 -->
+<delete id="deleteIdeaParticipation" parameterType="com.choongang.univ.job.idea.dto.IdeaParticipationDto">
+    DELETE FROM idea_participation
+    WHERE idea_id = #{ideaId}
+      AND student_id = #{studentId}
+</delete>
+<!-- 아이디어별 참여자 수 -->
+<select id="countParticipationByIdea" resultType="int" parameterType="int">
+    SELECT COUNT(*) 
+    FROM idea_participation
+    WHERE idea_id = #{ideaId}
+</select>
 
 
 
