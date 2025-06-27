@@ -4,6 +4,17 @@ window.addEventListener("DOMContentLoaded", () => {
 });
 
 function exRelationLoginAction() {
+    // ────────────────────────────────────────────────
+    // 1) lifeEduStudent 로그인 페이지 자동 채우기
+    const params = new URLSearchParams(window.location.search);
+    const redirectParam = params.get('redirectUrl');
+    if (redirectParam && redirectParam.startsWith('/exRelation/lifeEduStudent')) {
+        // input 필드에 기본값 세팅
+        document.getElementById('exRelationIdInput').value       = 'E202505001';
+        document.getElementById('exRelationPasswordInput').value = '12312311';
+    }
+    // ────────────────────────────────────────────────
+
     const form = document.getElementById('exRelationLogin');
     form.onsubmit = event => {
         event.preventDefault();
@@ -12,9 +23,9 @@ function exRelationLoginAction() {
             password:    document.getElementById('exRelationPasswordInput').value,
         };
         fetch(`/api/portal/auth/exRelationLoginProcess`, {
-            method: 'post',
-            headers:{ 'Content-Type':'application/json' },
-            body: JSON.stringify(payload)
+            method:  'post',
+            headers: { 'Content-Type':'application/json' },
+            body:    JSON.stringify(payload)
         })
             .then(res => res.json())
             .then(json => {
@@ -23,15 +34,13 @@ function exRelationLoginAction() {
                     return;
                 }
 
-                const params        = new URLSearchParams(window.location.search);
-                const redirectParam = params.get('redirectUrl');
-                // ① redirectUrl이 있으면 무조건 그쪽으로
+                // 우선 redirectUrl
                 if (redirectParam) {
                     window.location.href = redirectParam;
                     return;
                 }
 
-                // ② 없으면 기존 로직
+                // 기존 center/role 로직
                 const center = params.get('center') || json.result.center;
                 const role   = params.get('role');
                 let redirect;
