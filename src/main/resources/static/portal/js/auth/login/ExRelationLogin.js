@@ -20,19 +20,27 @@ function exRelationLoginAction() {
             .then(json => {
                 if (!json.result) {
                     document.getElementById('loginError').classList.remove('d-none');
-                } else {
-                    const params   = new URLSearchParams(window.location.search);
-                    const center   = params.get('center')    || json.result.center;
-                    const role     = params.get('role');
-                    const redirectParam = params.get('redirectUrl');
-                    let redirect;
-                    if (center === 'exRelation/lifeEduStudent' && !role) {
-                        redirect = redirectParam || '/';
-                    } else {
-                        redirect = `/exRelation/${center}` + (role==='lecturer'?'/instructor':'');
-                    }
-                    window.location.href = redirect;
+                    return;
                 }
+
+                const params        = new URLSearchParams(window.location.search);
+                const redirectParam = params.get('redirectUrl');
+                // ① redirectUrl이 있으면 무조건 그쪽으로
+                if (redirectParam) {
+                    window.location.href = redirectParam;
+                    return;
+                }
+
+                // ② 없으면 기존 로직
+                const center = params.get('center') || json.result.center;
+                const role   = params.get('role');
+                let redirect;
+                if (center === 'exRelation/lifeEduStudent' && !role) {
+                    redirect = '/';
+                } else {
+                    redirect = `/exRelation/${center}` + (role === 'lecturer' ? '/instructor' : '');
+                }
+                window.location.href = redirect;
             });
     };
 }
