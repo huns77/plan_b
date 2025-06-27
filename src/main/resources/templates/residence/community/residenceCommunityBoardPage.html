@@ -215,6 +215,70 @@
 
         }
 
+        .pagination-btn-page-number {
+
+            background-color: white;
+            color: #81abe6;
+            font-weight: bold;
+            border: 0.0625rem #dfe2e5 solid;
+            transition: background-color 0.3s ease;
+
+        }
+
+        .pagination-btn-page-number:hover {
+
+            background-color: #d0ebf7;
+            color: #81abe6;
+            font-weight: bold;
+
+        }
+
+        .pagination-btn-page-prevandnext {
+
+            background-color: #f2f9fa;
+            color: #4574b6;
+            font-weight: bold;
+            border: 0.0625rem #dfe2e5 solid;
+            transition: background-color 0.3s ease;
+
+        }
+
+        .pagination-btn-page-prevandnext:hover {
+
+            background-color: #b7e1f3;
+            color: #4574b6;
+            font-weight: bold;
+
+        }
+
+        .pagination-btn-page-number.active {
+
+            background-color: #8be4ff;
+            color: #004166;
+            font-weight: bold;
+            border: 0.0625rem #dfe2e5 solid;
+            transition: background-color 0.3s ease;
+
+        }
+
+        .pagination-btn-page-number.active:hover {
+
+            background-color: #8be4ff;
+            color: #004166;
+            font-weight: bold;
+
+        }
+
+        .pagination-btn-page-prevandnext.disabled {
+
+            background-color: #ededed;
+            color: #8f8f8f;
+            font-weight: bold;
+            border: 0.0625rem #dfe2e5 solid;
+            transition: background-color 0.3s ease;
+
+        }
+
     </style>
 
 </head>
@@ -854,13 +918,13 @@
                                                                 </div> 
 
                                                             </div>
-
+                                                            
                                                         </div>  
-
+                                                        
                                                     </div>
-
+                                                        
                                                 </div>
-
+                                                
                                                 <div class = "row">
 
                                                     <div class = "col">
@@ -974,13 +1038,16 @@
 
                                                                                                 <span style = "font-size : 0.75rem;">
 
-                                                                                                    <span th:text = "|작성일 ${eachMap1.residenceCommunityArticleOf1stBoardDto.createdAt}|"></span>
+                                                                                                    <span th:text = 
+                                                                                                    "|작성일&nbsp;| +
+                                                                                                    |${#temporals.format(eachMap1.residenceCommunityArticleOf1stBoardDto.createdAt, 'yyyy-MM-dd HH:mm:ss')}|"></span>
 
                                                                                                     <span th:if = "${eachMap1.residenceCommunityArticleOf1stBoardDto.editedAt != null}">
 
                                                                                                         <span th:text = "|&nbsp;·&nbsp;|"></span>
 
-                                                                                                        <span th:text = "|최종 수정일 ${eachMap1.residenceCommunityArticleOf1stBoardDto.editedAt}|"></span>
+                                                                                                        <span th:text = "|최종 수정일&nbsp;| +
+                                                                                                        |${#temporals.format(eachMap1.residenceCommunityArticleOf1stBoardDto.editedAt, 'yyyy-MM-dd HH:mm:ss')}|"></span>
 
                                                                                                     </span>
 
@@ -1031,8 +1098,6 @@
                                                                             </div>
 
                                                                         </div>
-
-
 
                                                                     </div>
 
@@ -1275,72 +1340,16 @@
 
                                                                         <nav aria-label="pageNavigation">
                                                                             <ul class="pagination m-0">
-                                                                                <li class = "page-item"><a class = "page-link" th:classappend = "${startPageOnPageBar le 1} ? 'disabled'" th:text = "|&lt;|"
+                                                                                <li class = "page-item"><a class = "page-link pagination-btn-page-prevandnext" th:classappend = "${startPageOnPageBar le 1} ? 'disabled'" th:text = "|◀|"
                                                                                 th:href = "@{|/residence/community/boardPage?boardId=${boardId}${searchQuery}|(articleCountForPage=${articleCountForPage}, currentPage=${startPageOnPageBar - 1})}|"></a></li>
                                                                                 <li th:each = "eachInt1 : ${#numbers.sequence(startPageOnPageBar, endPageOnPageBar)}" class="page-item">
-                                                                                    <a class="page-link" th:classappend = "${currentPage == eachInt1} ? 'active'" th:text = "|${eachInt1}|" 
+                                                                                    <a class="page-link pagination-btn-page-number" th:classappend = "${currentPage == eachInt1} ? 'active'" th:text = "|${eachInt1}|" 
                                                                                     th:href = "@{|/residence/community/boardPage?boardId=${boardId}${searchQuery}|(articleCountForPage=${articleCountForPage}, currentPage=${eachInt1})}|"></a>
                                                                                 </li>
-                                                                                <li class = "page-item"><a class = "page-link" th:classappend = "${endPageOnPageBar ge lastPageAffectedByPageCountSetting} ? 'disabled'" th:text = "|&gt;|"
+                                                                                <li class = "page-item"><a class = "page-link pagination-btn-page-prevandnext" th:classappend = "${endPageOnPageBar ge lastPageAffectedByPageCountSetting} ? 'disabled'" th:text = "|▶|"
                                                                                 th:href = "@{|/residence/community/boardPage?boardId=${boardId}${searchQuery}|(articleCountForPage=${articleCountForPage}, currentPage=${endPageOnPageBar + 1})}|"></a></li>
                                                                             </ul>
                                                                         </nav>
-
-                                                                        <!-- ## 기존 페이징 코드 ##
-
-                                                                        <div class = "row">
-
-                                                                            <div class = "col">
-
-                                                                                <div class = "row">
-
-                                                                                    <div class = "col" style = "flex-grow : 1; display : flex; align-items : center; justify-content : right; text-align : right;" 
-                                                                                    th:unless = "${startPageOnPageBar} le 1">
-
-                                                                                        <a th:href = "@{|/residence/community/boardPage?boardId=${boardId}${searchQuery}|(articleCountForPage=${articleCountForPage}, currentPage=${startPageOnPageBar - 1})}|"
-                                                                                        th:text = "|&lt;|" th:classappend = "${startPageOnPageBar le 1} ? 'disabled'"></a>
-
-                                                                                    </div>
-
-                                                                                </div> 
-
-                                                                            </div>
-
-                                                                            <div class = "col" style = "background-color : rgb(0, 255, 195);">
-
-                                                                                <div class = "row">
-
-                                                                                    <div class = "col" style = "flex-grow : 1; display : flex; align-items : center; justify-content : center; text-align : center;
-                                                                                    flex-direction : row;" th:each = "eachInt1 : ${#numbers.sequence(startPageOnPageBar, endPageOnPageBar)}">
-
-                                                                                        <a th:href = "@{|/residence/community/boardPage?boardId=${boardId}${searchQuery}|(articleCountForPage=${articleCountForPage}, currentPage=${eachInt1})}|"
-                                                                                        th:text = "|${eachInt1}|"></a>
-
-                                                                                    </div>
-
-                                                                                </div>
-
-                                                                            </div>
-
-                                                                            <div class = "col">
-
-                                                                                <div class = "row">
-
-                                                                                    <div class = "col" style = "flex-grow : 1; display : flex; align-items : center; justify-content : left; text-align : right;" 
-                                                                                    th:unless = "${endPageOnPageBar} ge ${lastPageAffectedByPageCountSetting}">
-
-                                                                                        <a th:href = "@{|/residence/community/boardPage?boardId=${boardId}${searchQuery}|(articleCountForPage=${articleCountForPage}, currentPage=${endPageOnPageBar + 1})}|"
-                                                                                        th:text = "|&gt;|" th:classappend = "${endPageOnPageBar ge lastPageAffectedByPageCountSetting} ? 'disabled'"></a>
-
-                                                                                    </div>
-
-                                                                                </div> 
-
-                                                                            </div>
-
-                                                                        </div>
-
-                                                                        -->
 
                                                                     </div>
 
