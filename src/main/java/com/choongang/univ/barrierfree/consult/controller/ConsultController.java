@@ -84,7 +84,7 @@ public class ConsultController {
         }
         Map<String, Object> counselorData = consultService.getCounselor(counselorId);
         model.addAttribute("counselorData", counselorData);
-        return "barrierFree/consult/student/reservationFormPage";
+        return "barrierfree/consult/student/reservationFormPage";
     }
 
     @RequestMapping("reservationProcess")
