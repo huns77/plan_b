@@ -118,7 +118,7 @@ public class RestJobCareerCompanyController {
         }
 
         Map<String,Object> recruitmentDetailData = jobCareerCompanyService.findRecruitmentPostingById(recruitmentId);
-        System.out.println(recruitmentDetailData);
+        // System.out.println(recruitmentDetailData);
         return recruitmentDetailData;
     }
 
@@ -163,7 +163,7 @@ public class RestJobCareerCompanyController {
     ) {
         Map<String, Object> map = new HashMap<>();
         String companyOriginalAddress = jobCareerCompanyService.findCompanyAddress(companyId);
-        System.out.println("companyOriginalAddress 컨트 : " + companyOriginalAddress);
+        // System.out.println("companyOriginalAddress 컨트 : " + companyOriginalAddress);
 
         map.put("result", companyOriginalAddress);
         return map;
@@ -250,7 +250,7 @@ public class RestJobCareerCompanyController {
                 data.put("salary_info", salaryInfo);
             }
         }
-        System.out.println(dataList);
+        // System.out.println(dataList);
         return dataList;
     }
 
