@@ -8,7 +8,6 @@ import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.RestTemplate;
 
 import com.choongang.univ.lifeedu.edu.dto.LeAssignmentDto;
 import com.choongang.univ.lifeedu.edu.dto.LeAssignmentSubmissionDto;
@@ -27,6 +26,14 @@ import com.choongang.univ.lifeedu.edu.dto.LeQuestionDto;
 import com.choongang.univ.lifeedu.edu.dto.LeStudentDto;
 import com.choongang.univ.lifeedu.edu.dto.LeStudentGradeDto;
 import com.choongang.univ.lifeedu.edu.mapper.LeEduInstructorSqlMapper;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.openai.client.OpenAIClient;
+import com.openai.client.okhttp.OpenAIOkHttpClient;
+
+import com.openai.models.ChatModel;
+import com.openai.models.chat.completions.ChatCompletion;
+import com.openai.models.chat.completions.ChatCompletionCreateParams;
 
 @Service
 public class LeEduInstructorServiceImpl {
@@ -36,9 +43,6 @@ public class LeEduInstructorServiceImpl {
 
     @Value("${OPENAI_API_KEY_KOOKYOMIN:DEFAULT_KEY}")
     private String openaiApiKey;
-
-    @Autowired
-    private RestTemplate restTemplate;
 
     public List<LeLectureSectionDto> getAllLectureSectionList (int lecturerId) {
         return leEduInstructorSqlMapper.getAllLectureSectionList(lecturerId);
@@ -297,10 +301,6 @@ public class LeEduInstructorServiceImpl {
 
     public Map<String, Object> scoreByGpt(int assignmentId, int assignmentSubmissionId) {
 
-
-
-
-
         LeAssignmentDto leAssignmentDto = leEduInstructorSqlMapper.getAssignmentById(assignmentId);
         LeAssignmentSubmissionDto leAssignmentSubmissionDto = leEduInstructorSqlMapper.getAssignmentSubmissionById(assignmentSubmissionId);
 
@@ -320,13 +320,15 @@ public class LeEduInstructorServiceImpl {
         String submission = leAssignmentSubmissionDto.getAnswer();
 
         String prompt = """
-        다음은 단답형 채점입니다.
+        다음은 과제 채점입니다.
         문제: %s
         배점: %d
         정답: %s
         제출된 답안: %s
 
         위 제출된 답안이 정답에 얼마나 부합하는지 0점~배점으로 평가해줘.
+        과제 의도에 따라 부분점수 챙겨주고
+
         다음 형식으로만 응답해줘:
         {
           "point": 숫자,1
@@ -334,52 +336,32 @@ public class LeEduInstructorServiceImpl {
         }
         """.formatted(question, score, answer, submission);
 
-        // API 사용
-        // try {
-        //     HttpHeaders headers = new HttpHeaders();
-        //     headers.setContentType(MediaType.APPLICATION_JSON);
-        //     headers.setAccept(Collections.singletonList(MediaType.APPLICATION_JSON));
-        //     headers.set("Authorization", "Bearer " + openaiApiKey);
+        // OpenAIClient aaa = OpenAIOkHttpClient.fromEnv();
+        OpenAIClient client = OpenAIOkHttpClient.builder()
+                                .apiKey(openaiApiKey)
+                                .build();
 
-        //     JSONObject messageSystem = new JSONObject();
-        //     messageSystem.put("role", "system");
-        //     messageSystem.put("content", "너는 교사의 도우미 채점자야. 모든 답변은 JSON 형식으로만 해줘.");
 
-        //     JSONObject messageUser = new JSONObject();
-        //     messageUser.put("role", "user");
-        //     messageUser.put("content", prompt);
+        ChatCompletionCreateParams params = ChatCompletionCreateParams.builder()
+                                                .addUserMessage(prompt)
+                                                .model(ChatModel.O3_MINI)
+                                                .build()
+                                                ;
 
-        //     JSONObject requestBody = new JSONObject();
-        //     requestBody.put("model", "gpt-4o-2024-05-13");
-        //     requestBody.put("messages", new JSONArray(Arrays.asList(messageSystem, messageUser)));
+        ChatCompletion aaa =  client.chat().completions().create(params);
 
-        //     HttpEntity<String> request = new HttpEntity<>(requestBody.toString(), headers);
-        //     String apiEndpoint = "https://api.openai.com/v1/chat/completions";
+        String gptAnswer = aaa.choices().get(0).message().content().orElseThrow();
 
-        //     ResponseEntity<String> response = restTemplate.postForEntity(apiEndpoint, request, String.class);
+        ObjectMapper objectMapper = new ObjectMapper();
 
-        //     if (response.getStatusCode() == HttpStatus.OK && response.getBody() != null) {
-        //         JSONObject json = new JSONObject(response.getBody());
-        //         String content = json
-        //             .getJSONArray("choices")
-        //             .getJSONObject(0)
-        //             .getJSONObject("message")
-        //             .getString("content")
-        //             .trim();
-
-        //         // 응답 내용 파싱
-        //         JSONObject resultJson = new JSONObject(content);
-        //         map.put("point", resultJson.getInt("point"));
-        //         map.put("reason", resultJson.getString("reason"));
-        //     } else {
-        //         map.put("point", 0);
-        //         map.put("reason", "응답 실패: " + response.getStatusCode());
-        //     }
-        // } catch (Exception e) {
-        //     e.printStackTrace();
-        //     map.put("point", 0);
-        //     map.put("reason", "예외 발생: " + e.getMessage());
-        // }
+        try {
+            map = objectMapper.readValue(
+                gptAnswer,
+                new TypeReference<Map<String, Object>>() {}
+            );
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
 
         return map;
     }
