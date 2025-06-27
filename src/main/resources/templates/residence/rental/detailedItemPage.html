@@ -170,22 +170,6 @@
         fetch(`/api/residence/student/rental/detailedItem?itemId=${itemId}`)
             .then(response => response.json())
             .then(json => {
-                if(json.login === "fail"){
-                    Swal.fire({
-                    icon: 'warning',
-                    title: '접근 제한',
-                    text: '현재 생활관에 거주 중인 경우에만 이용 가능한 페이지입니다.',
-                    confirmButtonText: '확인',
-                    customClass: {
-                        confirmButton: 'custom-confirm-btn'
-                    }
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        // 확인 버튼 눌렀을 때만 이동
-                        location.href = `/portal/studentLoginPage?redirectUrl=/residence/student/rental/detailedItemPage?itemId=${itemId}`;
-                    }
-                });
-                }
                 const itemBox = document.getElementById("itemInfoBox");
                 // itemBox.innerHTML = "";
 
@@ -315,14 +299,27 @@
     function likeItem(itemId){
         fetch(`/api/residence/student/rental/likeRentalItem?itemId=${itemId}`, {
             method: 'GET',
-            credentials: 'include' // ✅ 세션 쿠키 포함!
+            credentials: 'include' // 세션 쿠키 포함!
         })
         .then(response => response.json())
         .then(json => {
-            const bookmarkToggle = document.querySelector(".bookmarkToggle"); // ✅ 현재 화면의 북마크 아이콘 가져오기
+            const bookmarkToggle = document.querySelector(".bookmarkToggle"); // 현재 화면의 북마크 아이콘 가져오기
 
             if(json.result === false){  // 로그인 안 한 사용자
-                window.location.href = "http://localhost:8080/portal/studentLoginPage";
+                Swal.fire({
+                    icon: 'warning',
+                    title: '접근 제한',
+                    text: '현재 생활관에 거주 중인 경우에만 이용 가능한 서비스입니다.',
+                    confirmButtonText: '확인',
+                    customClass: {
+                        confirmButton: 'custom-confirm-btn'
+                    }
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        // 확인 버튼 눌렀을 때만 이동
+                        location.href = "/residence/student/residenceStudentMyPage";
+                    }
+                });
             }else if(json.result === "unlike"){
                 // 좋아요 취소 → 빈 하트
                 bookmarkToggle.classList.remove("bi-bookmark-fill");
@@ -333,6 +330,7 @@
             }
         })
     }
+    
     function rentalApply(itemId){
         fetch(`/api/residence/student/rental/rentalApply?itemId=${itemId}`)
             .then(response => response.json())
@@ -342,7 +340,7 @@
                     alert("신청이 완료되었습니다.");
                     const modal = bootstrap.Modal.getInstance(rentalModal);
                     modal.hide(); // 모달 제대로 닫기 (부트스트랩 방식)
-                    window.location.href = "/residence/student/rental/myPage"; // 마이페이지로 이동
+                    window.location.href = "residence/student/residenceStudentMyPage"; // 마이페이지로 이동
 
                     // setTimeout(() => {
                     //     renderItemInfo();
@@ -352,6 +350,7 @@
                     alert("생활관 학생만 이용할 수 있는 서비스 입니다.");
                     const modal = bootstrap.Modal.getInstance(rentalModal);
                     modal.hide();
+                    window.location.href = "/residence/student/residenceStudentMyPage";
                 }
             })
     }
@@ -361,7 +360,7 @@
             .then(response => response.json())
             .then(json => {
                 if(json.result === false){  // 로그인 안 한 사용자
-                    window.location.href = "/portal/studentLoginPage?redirectUrl=/residence/student/rental/myBookmark"; // 로그인페이지로 이동
+                    window.location.href = "residence/student/residenceStudentMyPage"; // 로그인페이지로 이동
                 }
 
                 const rentalModal = document.getElementById("rentalModal");
@@ -500,13 +499,13 @@
                 <div class="col">
                     <div class="container-fluid px-4 py-3">
                         <!-- 여기에 본문 콘텐츠 -->
-                        <div class="row flex-column flex-md-row align-items-stretch mt-0 pt-4" style="min-height: 500px;">
-                            <div class="col-md-5 mb-3 mb-md-0 d-flex align-items-stretch" style="height: 400px;">
+                        <div class="row flex-column flex-md-row align-items-stretch mt-0 pt-4" style="height: 500px;">
+                            <div class="col-md-5 mb-3 mb-md-0 d-flex align-items-stretch" style="height: 100%;">
                                 <img src="" alt="상품 이미지" class="img-fluid w-100 img" id="mainImage" style="height: 100%; object-fit: contain;">
                             </div>
-                            <div class="col-md-7 d-flex flex-column fw-bold fs-2 justify-content-between pb-0" style="height: 400px;">
+                            <div class="col-md-7 d-flex flex-column fw-bold fs-2 justify-content-between pb-0" style="height: 100%;">
                                 <div id="itemInfoBox">
-                                        <!-- 아이템 정보 -->
+                                    <!-- 아이템 정보 -->
                                 </div>
                             </div>
                         </div>

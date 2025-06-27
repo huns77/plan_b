@@ -189,5 +189,6 @@ public interface residenceRentalMapper {
     // 포인트
     public void createRentalPointLog(residencePointLogDTO residencePointLogDTO);
     public List<residencePointLogDTO> findResiStudentPointLogDto(int residenceStudentId);
+    public int findPointSumByResiStuId(int residenceStudentId);
 
 }
