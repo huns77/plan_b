@@ -5,6 +5,7 @@ import java.io.File;
 import java.text.SimpleDateFormat;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.temporal.TemporalAdjusters;
 import java.util.ArrayList;
 import java.util.Date;
@@ -296,5 +297,30 @@ public void updateCounselSchduleService() {
 
   public List<InternshipCounselReportDto> allReportService(){
     return administratorMapper.allReport();
+  }
+
+  public List<Map<String,Object>> searchService(String findCategory,String findProcess,LocalDateTime findStartTime,LocalDateTime findEndTime,int administratorId){
+      List<Map<String,Object>> dataList = new ArrayList<>(); 
+        List<InternshipCounselDto> internshipCounselList = administratorMapper.findSearchCounsel(administratorId,findCategory,findProcess,findStartTime,findEndTime);
+        
+       for(InternshipCounselDto e : internshipCounselList){
+        Map<String,Object> map = new HashMap<>();
+        AdministrationDto administrationDto = administratorMapper.findAdminInfo(administratorId);
+        InternshipCounselChangeReasonDto internshipCounselChangeReasonDto = administratorMapper.findCancelReasonByCancelId(e.getId());
+        InternshipCounselTimeDto internshipCounselTimeDto = administratorMapper.findCounselTimeByCounselTimeId(e.getCounselTimeId());
+        InternshipCounselPlaceDto internshipChoiceCounselPlaceDto = administratorMapper.findCounselPlaceByCounselId(e.getId());
+        StudentDto studentDto = internshipCounselStudentMapper.findStudentDtoByStudentId(e.getStudentId());
+        InternshipCounselResultDto internshipCounselResultDto = administratorMapper.findCounselResultByCounselId(e.getId());
+        map.put("admin", administrationDto);
+        map.put("cancel", internshipCounselChangeReasonDto);
+        map.put("time",internshipCounselTimeDto);
+        map.put("counsel", e);
+        map.put("student", studentDto);
+        map.put("place",internshipChoiceCounselPlaceDto);
+        map.put("result", internshipCounselResultDto);
+        dataList.add(map);
+
+       }
+       return dataList;
   }
 }
