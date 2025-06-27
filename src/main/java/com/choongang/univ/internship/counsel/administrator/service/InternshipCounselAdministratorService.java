@@ -295,8 +295,19 @@ public void updateCounselSchduleService() {
     administratorMapper.registerReport(internshipCounselReportDto);
   }
 
-  public List<InternshipCounselReportDto> allReportService(){
-    return administratorMapper.allReport();
+  public List<Map<String,Object>> allReportService(){
+    List<Map<String,Object>> dataList = new ArrayList<>();
+    List<InternshipCounselReportDto> reportDtos =  administratorMapper.allReport();
+    for(InternshipCounselReportDto e : reportDtos){
+      Map<String,Object> map = new HashMap<>();
+      AdministrationDto administrationDto = administratorMapper.findAdminInfo(e.getAdministratorId());
+      map.put("report", e);
+      map.put("admin", administrationDto);
+      dataList.add(map);
+
+    }
+    
+    return dataList;
   }
 
   public List<Map<String,Object>> searchService(String findCategory,String findProcess,LocalDateTime findStartTime,LocalDateTime findEndTime,int administratorId){

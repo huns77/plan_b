@@ -295,8 +295,8 @@ public Map<String, Object> registerChoicePlaceProcess(@RequestParam("counselId")
     
     
     @RequestMapping("allReportProcess")
-    public  List<InternshipCounselReportDto> allReportProcess() {
-       List<InternshipCounselReportDto> dataList = administratorService.allReportService();
+    public  List<Map<String,Object>> allReportProcess() {
+       List<Map<String,Object>> dataList = administratorService.allReportService();
         return dataList;
     }
     
