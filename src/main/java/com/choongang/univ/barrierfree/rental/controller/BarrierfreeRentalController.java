@@ -45,11 +45,11 @@ public class BarrierfreeRentalController {
 
         if (studentDto == null) {
             // return "redirect:/portal/studentLoginPage";
-            return "redirect:/portal/studentLoginPage?redirectUrl=/barrierfree/everyListForRental";
+            return "redirect:/portal/studentLoginPage?redirectUrl=/barrierFree/everyListForRental";
 
         }
 
-        return "barrierFree/rental/everyListForRental";
+        return "barrierfree/rental/everyListForRental";
     }
 
     // 기기(카테고리)별 페이지
@@ -61,7 +61,7 @@ public class BarrierfreeRentalController {
 
 
         if (studentDto == null) {
-            return "redirect:/portal/studentLoginPage?redirectUrl=/barrierfree/categoryDetail";
+            return "redirect:/portal/studentLoginPage?redirectUrl=/barrierFree/categoryDetail";
         }
 
         List<Map<String, Object>> equipmentList = barrierfreeRentalService.findByCategoryId(categoryId);
@@ -79,7 +79,7 @@ public class BarrierfreeRentalController {
 
 
         if (studentDto == null) {
-            return "redirect:/portal/studentLoginPage?redirectUrl=/barrierfree/detailAndRequest";
+            return "redirect:/portal/studentLoginPage?redirectUrl=/barrierFree/detailAndRequest";
             
         }
 
@@ -100,7 +100,7 @@ public class BarrierfreeRentalController {
 
 
         if (studentDto == null) {
-            return "redirect:/portal/studentLoginPage?redirectUrl=/barrierfree/categoryDetail";
+            return "redirect:/portal/studentLoginPage?redirectUrl=/barrierFree/categoryDetail";
         }
 
         int studentId = studentDto.getId();
@@ -108,7 +108,7 @@ public class BarrierfreeRentalController {
         barrierfreeRentalService.insertRentalRecord(equipmentId, studentId);
 
         // 나중에 모달 띄우고 싶으면 리다이렉트 후 param으로 띄우기
-        return "redirect:/barrierfree/myRental";
+        return "redirect:/barrierFree/myRental";
     }
 
 
@@ -122,7 +122,7 @@ public class BarrierfreeRentalController {
 
 
         if (studentDto == null) {
-            return "redirect:/portal/studentLoginPage?redirectUrl=/barrierfree/myRental";
+            return "redirect:/portal/studentLoginPage?redirectUrl=/barrierFree/myRental";
         }
 
         // 일반적인 학생 등록번호
@@ -152,7 +152,7 @@ public class BarrierfreeRentalController {
 
 
         if (studentDto == null) {
-            return "redirect:/portal/studentLoginPage?redirectUrl=/barrierfree/myRental";
+            return "redirect:/portal/studentLoginPage?redirectUrl=/barrierFree/myRental";
         }
 
 
@@ -160,7 +160,7 @@ public class BarrierfreeRentalController {
         // 여기서 플래시 속성으로 성공 메시지 전달
         redirectAttributes.addFlashAttribute("reviewSuccess", true);
 
-        return "redirect:/barrierfree/myRental?redirectUrl=/barrierfree/categoryDetail";
+        return "redirect:/?redirectUrl=/barrierfree/categoryDetail";
     }
 
     @RequestMapping("/testUI")

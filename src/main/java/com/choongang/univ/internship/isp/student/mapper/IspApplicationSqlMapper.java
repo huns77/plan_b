@@ -68,4 +68,16 @@ public interface IspApplicationSqlMapper {
 
 
 
+
+
+
+
+
+
+
+
+    // 모집요강 요약
+    public String getDescriptionByRecruitId(@Param("recruitId") int recruitId);
+
+
 }
