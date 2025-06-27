@@ -178,8 +178,8 @@ function renderCalendar(year, month, monthYearEl, calendarDatesEl) {
   document.querySelectorAll(".day.selected").forEach(el => el.classList.remove("selected"));
 
   const monthNames = [
-    "January", "February", "March", "April", "May", "June",
-    "July", "August", "September", "October", "November", "December"
+    "Jan", "Feb", "Mar", "Apr  ", "May", "Jun",
+    "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
   ];
 
   // 연도, 월 분리 출력
@@ -447,6 +447,8 @@ function fetchAndRenderNearestReservation() {
     });
 }
 
+let currentReservationData = null;
+
 function renderReservation(data) {
   // 이미지
   document.getElementById("roomImg").src = `/uploadFiles/${data.imgLink}`;
@@ -458,6 +460,13 @@ function renderReservation(data) {
   document.getElementById("reserveTime").textContent = formatReserveTimeRange(data.reserveTime);
   document.getElementById("studentName").textContent = data.studentName;
   document.getElementById("humanCount").textContent = data.humanCount + "명";
+
+// reserveDate에서 값 가져오기
+const reserveDateStr = document.getElementById("reserveDate").textContent;
+const formatted = getFormattedDateWithDay(reserveDateStr);
+
+// 적용
+document.getElementById("reservationTitleDate").textContent = formatted;
 
   const fee = data.facilityFee || 0;
   const timeCount = 1; // 서버에서 여러 시간 안 받는 구조면 고정
@@ -752,7 +761,12 @@ function renderPaginationControls() {
   }
 }
 
-
+function getFormattedDateWithDay(dateStr) {
+  const days = ["일", "월", "화", "수", "목", "금", "토"];
+  const date = new Date(dateStr);
+  const day = days[date.getDay()];
+  return `${dateStr} (${day})`;
+}
 </script>  
 </head>
 <body>
@@ -789,10 +803,10 @@ function renderPaginationControls() {
                             
                             <div class="d-flex align-items-center gap-2">
                                 <div style="width: 4px; height: 1.7rem; background-color: #d1d1d1fb;"></div>
-                                <span class="fw-bold main-title">프로그램 신청 내역</span>
+                                <span class="fw-bold main-title">강의실 예약 내역 조회</span>
                             </div>
                             <p class="description mt-2 mb-0 text-muted" style="font-size: 0.9rem;">
-                            신청한 프로그램의 진행 일정과 상태를 확인하세요.
+                            신청한 강의실의 예약 현황을 확인하고, 상태를 관리할 수 있습니다.
                             </p>
                         </div>
                     </div>
@@ -804,9 +818,14 @@ function renderPaginationControls() {
 
 
 
-                        <div class="row mx-auto mb-2">
-                            <div class="col fw-bold fs-2 border-bottom pb-2 mb-3">&nbsp;<span class="vr me-2" style="width: 0.27rem;"></span><span style="font-size: larger;color: #253453;">강의실 예약정보</span></div>
-                        </div>          
+                        <div class="row mb-2">
+                            <div class="col-auto ps-4 px-0">
+                                <h4 class="fw-bold" style="color: #016ad3;">▪</h4>
+                            </div>
+                            <div class="col ps-1">
+                                <h4 class="fw-bold">강의실 예약정보</h4>
+                            </div>
+                        </div>      
 
 <div class="row">
   <div class="col-7">
@@ -815,7 +834,7 @@ function renderPaginationControls() {
 
   <!-- 상단 라벨 -->
   <div class="d-flex justify-content-between align-items-center mb-3">
-    <div class="fw-bold text-dark">2025-06-23 (일)</div>
+    <div class="fw-bold text-dark" id="reservationTitleDate" >2025-06-23 (일)</div>
     <a href="#" class="text-primary fw-semibold text-decoration-none small">예약목록 &gt;</a>
   </div>
 
@@ -902,9 +921,14 @@ function renderPaginationControls() {
                         </div>                        
                                
                         
-                        <div class="row mx-auto mb-2 mt-4">
-                            <div class="col fw-bold fs-2 border-bottom pb-2 mb-2">&nbsp;<span class="vr me-2" style="width: 0.27rem;"></span><span style="font-size: larger;color: #253453;">나의 이용내역</span></div>
-                        </div>             
+                        <div class="row mb-2">
+                            <div class="col-auto ps-4 px-0">
+                                <h4 class="fw-bold" style="color: #016ad3;">▪</h4>
+                            </div>
+                            <div class="col ps-1">
+                                <h4 class="fw-bold">나의 이용내역</h4>
+                            </div>
+                        </div>      
                         <div class="row">
                           <div class="col">
                                       <!-- 년도 -->

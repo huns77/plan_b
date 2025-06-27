@@ -11,6 +11,9 @@ public class JobProgramReviewDto {
     private int applyId;
     private int studentId;
     private int rating;
+    private String instructorSatisfaction;
+    private String contentSatisfaction;
+    private String deliverySatisfaction;
     private String reviewContent;
     private String isVisible;
     private LocalDateTime createdAt;

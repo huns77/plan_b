@@ -217,9 +217,25 @@ public class BarrierfreeRentalServiceImpl {
     }
 
     // 관리자 - 대여 기록 전체 가져오기
-    public List<Map<String, Object>> getRentalList() {
-        return barrierfreeRentalSqlMapper.findAllRentalList();
+    // public List<Map<String, Object>> getRentalList(int page) {
+    //     return barrierfreeRentalSqlMapper.findAllRentalList(page);
+    // }
+
+    // 관리자 - 대여 기록 가져오기 : 검색, 페이지
+    public List<Map<String, Object>> getRentalListForSearch(int page) {
+        int limit = 10;
+        int offset = (page - 1) * limit;
+
+        Map<String, Object> params = new HashMap<>();
+        params.put("limit", limit);
+        params.put("offset", offset);
+
+        return barrierfreeRentalSqlMapper.findAllRentalList(params);
     }
 
+    // 관리자 - 총 대여기록 개수 세기
+    public int getRentalCount() {
+        return barrierfreeRentalSqlMapper.findRentalCount();
+    }
 
 }

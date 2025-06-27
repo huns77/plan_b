@@ -56,12 +56,21 @@
     <!-- 📌 펀딩 인기순 Top 3 조회 (참여자 수 기준) -->
     <!-- selectTop3PopularFunding -->
      <select id="selectTop3PopularFunding" resultType="com.choongang.univ.lifeedu.funding.dto.LeFundingDto">
-        SELECT f.*, COUNT(p.id) AS participantCount
-        FROM le_funding f
-        LEFT JOIN le_funding_participants p ON f.id = p.funding_id
-        WHERE f.status = 'OPENED'
-        GROUP BY f.id
-        ORDER BY participantCount DESC
+        SELECT 
+            f.*,
+            COUNT(p.id) AS participant_count,
+            (COUNT(p.id) * 1.0 / f.goal_count) AS achievement_rate
+        FROM 
+            le_funding f
+        LEFT JOIN 
+            le_funding_participants p ON f.id = p.funding_id
+        WHERE 
+            f.status = 'OPENED'
+            AND f.goal_count > 0
+        GROUP BY 
+            f.id
+        ORDER BY 
+            achievement_rate DESC
         LIMIT 3
     </select>
 

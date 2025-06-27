@@ -1,0 +1,131 @@
+package com.choongang.univ.job.career.service;
+
+import org.springframework.stereotype.Service;
+
+@Service
+public class JobCareerAiServiceImpl {
+    // @Value("${OPEN_AI_SOHEE_KEY:DEFAULT_VALUE_FOR_DEMO}")
+    // private String apiKey;
+
+//    // 1. @Value 어노테이션을 사용해 환경 변수 값을 주입받습니다.
+//     // 만약 OPENAI_API_KEY 환경 변수가 없으면, 'DUMMY_KEY'라는 기본값을 사용합니다.
+//     @Value("${OPEN_AI_SOHEE_KEY:DUMMY_KEY}")
+//     private String openAiApiKey;
+
+
+
+    // public String getApiKey() {
+    //     return apiKey;
+    // }
+
+
+    // public String summarizeAndScore(String input) {
+    //     OpenAiClient client = OpenAiClient.builder()
+    //             .apiKey(apiKey)
+    //             .build();
+
+    //     String prompt = """
+    //         다음 글을 요약하고, 논리성/창의성/표현력 점수를 100점 만점 기준으로 주세요.
+    //         포맷:
+    //         요약: ...
+    //         논리성: ?점
+    //         창의성: ?점
+    //         표현력: ?점
+
+    //         글:
+    //         %s
+    //         """.formatted(input);
+
+    //     ChatCompletionRequest request = ChatCompletionRequest.builder()
+    //             .model("gpt-3.5-turbo")
+    //             .messages(List.of(new ChatMessage("user", prompt)))
+    //             .build();
+
+    //     ChatCompletionResponse response = client.chatCompletion(request);
+    //     return response.getChoices().get(0).getMessage().getContent();
+    // }
+
+
+    // 2. 실제 OpenAI API 클라이언트 객체를 담을 변수입니다.
+    // private OpenAiService openAiApiClient;
+
+    // 3. 더미 모드인지 아닌지 상태를 저장하는 변수입니다.
+    // private boolean isDummyMode = false;
+
+    // 4. 이 메서드는 스프링이 OpenAiService 객체를 만든 직후 자동으로 실행됩니다.
+    // 여기서 API 키를 확인하고, 실제 클라이언트를 만들지 더미 모드로 전환할지 결정합니다.
+    // @PostConstruct
+    // public void init() {
+        // API 키가 'DUMMY_KEY'인지 확인합니다.
+        // 이것이 바로 선생님이 말씀하신 'if(aaa)면...' 분기 처리 로직입니다.
+    //     if ("DUMMY_KEY".equals(this.openAiApiKey)) {
+    //         System.out.println(">>> OpenAI API Key is NOT set. Running in DUMMY mode. <<<");
+    //         this.openAiApiClient = null; // API 클라이언트 객체를 만들지 않습니다.
+    //         this.isDummyMode = true;
+    //     } else {
+    //         System.out.println(">>> OpenAI API Key FOUND. Running in REAL API mode. <<<");
+    //         // API 키가 있다면, 실제 OpenAiService 객체를 생성합니다.
+    //         // 선생님이 찾으라던 '사용자 개별화된 스트링'으로 객체를 만드는 방법입니다.
+    //         this.openAiApiClient = new OpenAiService(this.openAiApiKey, Duration.ofSeconds(60));
+    //         this.isDummyMode = false;
+    //     }
+    // }
+
+    // /**
+    //  * 이력서 텍스트를 분석하여 점수를 생성합니다.
+    //  * 환경 변수가 없으면 더미 점수를 반환합니다.
+    //  * @param resumeText 이력서 내용
+    //  * @return AI가 분석한 점수(문자열) 또는 고정된 더미 점수
+    //  */
+    // public String generateScore(String resumeText) {
+    //     // 5. 더미 모드인지 확인하여 분기 처리합니다.
+    //     if (this.isDummyMode) {
+    //         // 더미 모드일 경우, API 호출 없이 75점을 반환합니다.
+    //         // 이렇게 하면 다른 개발자 PC에서 오류 없이 코드가 돌아갑니다.
+    //         return "75";
+    //     }
+
+    //     // --- 6. 여기부터가 진짜 API 호출 코드입니다 (약 5줄). ---
+    //     String prompt = "이력서 내용을 분석하여 점수를 100점 만점으로 평가해줘. 점수만 숫자 텍스트로 반환. 이력서: " + resumeText;
+
+    //     CompletionRequest request = CompletionRequest.builder()
+    //             .model("gpt-3.5-turbo-instruct")
+    //             .prompt(prompt)
+    //             .maxTokens(5)
+    //             .build();
+
+    //     // API를 호출하고 결과를 받아옵니다.
+    //     return openAiApiClient.createCompletion(request)
+    //                         .getChoices()
+    //                         .get(0)
+    //                         .getText()
+    //                         .trim(); // 혹시 모를 공백을 제거합니다.
+    // }
+
+
+
+
+
+
+    // public int getScoreFromResume(String resumeText) {
+    //     // 환경변수 없으면 가짜 점수
+    //     if ("fake".equals(apiKey)) {
+    //         return 75;
+    //     }
+
+    //     OpenAiService service = new OpenAiService(apiKey);
+
+    //     CompletionRequest request = CompletionRequest.builder()
+    //             .prompt("다음 이력서를 평가해서 0~100점으로 점수를 줘: " + resumeText)
+    //             .model("text-davinci-003")
+    //             .maxTokens(100)
+    //             .build();
+
+    //     CompletionResult result = service.createCompletion(request);
+    //     String resultText = result.getChoices().get(0).getText();
+
+    //     // 예: "점수는 82점입니다." → 숫자만 추출
+    //     return Integer.parseInt(resultText.replaceAll("[^0-9]", ""));
+    // }
+
+}
