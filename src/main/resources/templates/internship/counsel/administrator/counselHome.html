@@ -8,7 +8,7 @@
           integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
 
     <title>internshipAdminPage</title>
-
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&display=swap" rel="stylesheet">
 
     <style>
@@ -32,14 +32,14 @@
 
         #sidebar {
             min-height: 100vh; /* 기본 높이 보장 */
-        
+           
             /* background-color: rgb(0, 36, 83);
             color: white; */
         }
 
         /* 해당 페이지 들어가면 글자 강조 */
         .active-menu {
-            color: #3495ac !important;
+           color: #cba874 !important;
             font-weight: bold;
         }
 
@@ -150,6 +150,54 @@
     </script>
 
     <script>
+        function counselCount(){
+            const ctx = document.getElementById('myChart').getContext('2d');
+                const chart = new Chart(ctx, {
+                type: 'bar', // 전체 차트 타입을 bar로
+                data: {
+                    labels: ['월', '화', '수', '목', '금'],
+                    datasets: [
+                    {
+                        label: 'Dataset 1',
+                        data: [2, 4, 6, 8, 10],
+                        backgroundColor: 'rgba(255, 99, 132, 0.5)',
+                        borderColor: 'rgba(255, 99, 132, 1)',
+                        borderWidth: 1
+                    }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                    title: {
+                        display: false,
+                        text: '이번주 상담건수'
+                        
+                    },
+                    legend: {
+                        display: false
+                    }
+                    },
+                    scales: {
+                    x: {
+                        stacked: false
+                    },
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            stepSize: 2   // ← 2 간격으로 설정
+                        }
+                        
+                    }
+                    }
+                }
+                });
+            }
+    
+    </script>
+
+    <script>
+        
         function renderReport(){
             fetch("/api/internship/counsel/admin/allReportProcess")
             .then(response => response.json())
@@ -159,7 +207,11 @@
                 for(datalist of json){
                     const reportWrapper = document.querySelector("#template .reportWrapper").cloneNode(true);
                     const title = reportWrapper.querySelector(".title");
-                    title.innerText=datalist.title;
+                    const name = reportWrapper.querySelector(".name");
+                    const createdAt =reportWrapper.querySelector(".createdAt");
+                    name.innerText = datalist.admin.name;
+                    createdAt.innerText = datalist.report.createdAt.slice(0,10);
+                    title.innerText=datalist.report.title;
                     title.href=`/internship/counsel/admin/readReportPage?reportId=${datalist.id}`
                     reportList.appendChild(reportWrapper);
                 }
@@ -168,6 +220,7 @@
         }
 
         window.addEventListener("DOMContentLoaded", () => {
+            counselCount()
             renderReport(); 
             
         });
@@ -191,79 +244,159 @@
             </div>
 
             <!-- 본문 -->
-            <div class="col content" style="margin-top: 5rem;">
+            <div class="col content ps-4" style="margin-top: 0.5rem;">
                 <div class="row">
-                    <div class="col m-4">
+                    <div class="col p-4">
                         <!-- row부터 잡기 사이드바에 page=''이거 본인 페이지명!!!! -->
                         <div class="row">
-                            <div class="col mb-4">
-                                <span style="font-size: xx-large;">상담</span>
-                               <hr>
+                            <div class="col pb-3">
+                          <span style="font-size: 2em;">공지사항</span>
+                                
                             </div>
                         </div>
+
+                        <hr class="mt-0">
                         <!-- 내용. row부터잡기 -->
-                        <div class="row" style="border: 1px solid black; height: 20em; width: 100%;">
-                            <div class="col" id="reportList">
-                                
-                                
+                         
+                           
+                        <div class="row pt-3" >
+                        
+                            <div class="col" >
+                                <div class="row">
+                                    <div class="col  " style="background-color: #333; ">
+                                       <div class="row p-0 m-0 g-0 ">
+                                            <div class="col-1  p-0 pe-3 pt-2 pb-1" style=" border:black 1px solid ; color: white;">
+                                                
+                                            </div>
+                                            <div class="col-7 text-center py-1" style=" border:black 1px solid ; color: white;">                                       
+                                                제목
+                                            </div>
+                                                <div class="col-2 text-center  py-1 " style=" border:black 1px solid ; color: white;">                                       
+                                                작성자
+                                            </div>
+                                                <div class="col-2  text-center py-1 " style=" border:black 1px solid ; color: white;">                                       
+                                                작성일
+                                            </div>
+                                        </div>
+
+                                    </div>
+                                </div>
+                                <div class="row " style="border: 1px solid black; height: 18.9em; width: 100%;">
+                                    <div class="col ">
+
+                                        <div class="row">
+                                            <div class="col p-0 m-0 g-0">
+                                                
+                                            </div>
+                                            
+                                        </div>
+
+                                        <div class="row">
+                                            <div class="col pt-1 px-1">
+                                                <div class="row border-bottom">
+                                                    <div class="col-1 ps-3 p-0 pe-3 pt-2 pb-1">
+                                                       [공지]
+                                                    </div>
+                                                    <div class="col-7 pt-2">                                       
+                                                       📌 <a href="/internship/counsel/admin/readReportPage?reportId=1" class="col pt-5" style=" text-decoration: none;">  [상담 진행 시 유의사항 안내] 상담 품질 향상을 위한 협조 요청 </a>
+                                                    </div>
+                                                    <div class="col-2  py-1 text-center ">                                       
+                                                        카산드라
+                                                    </div>
+                                                    <div class="col-2  py-1  text-center">                                       
+                                                        2025-06-27
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            
+                                        </div>
+                                        <div class="row">
+                                            <div class="col" id="reportList">
+
+                                            </div>
+                                        </div>
+                                        
+                                    </div>
+
+                                    
+                                </div>
                             </div>
                         </div>
-                        <div class="row pt-2">
-                            <div class="col p-0 text-end ">
-                                <a href="/internship/counsel/admin/registerReportPage" class="btn btn-secondary">공지추가</a>
+
+                        <div class="row pt-2 ps-4">
+                            <div class="col ps-3 pt-2 d-flex justify-content-center align-items-center">
+                            <div class="btn-toolbar mb-3" role="toolbar" aria-label="Toolbar with button groups" style=" border-radius: 0;">
+                                <div class="btn-group me-3" role="group" aria-label="First group">
+                                <button type="button" class="btn btn-outline-secondary" value="previous" id="previous" style=" border-radius: 0;"><i class="bi bi-caret-left-fill"></i></button>
+                                <button type="button" class="btn btn-outline-secondary" id ="one" style=" border-radius: 0;">1</button>
+                                <button type="button" class="btn btn-outline-secondary" id="two" style=" border-radius: 0;">2</button>
+                                <button type="button" class="btn btn-outline-secondary" id="three" style=" border-radius: 0;">3</button>
+                                <button type="button" class="btn btn-outline-secondary" id="four" style=" border-radius: 0;">4</button>
+                                <button type="button" class="btn btn-outline-secondary" id="five" style=" border-radius: 0;">5</button>
+                                <button type="button" class="btn btn-outline-secondary" value="next" id="next" style=" border-radius: 0;"><i class="bi bi-caret-right-fill"></i></button>
+                                </div>
+                            </div>
+                            </div>
+                            <div class="col-auto p-0 text-end">
+                                <a href="/internship/counsel/admin/registerReportPage" class="btn btn-secondary "  style=" border-radius: 0; border: none; background-color: rgb(214, 110, 110)">공지작성</a>                  
+                            </div>
+                     
+                        </div>
+
+                        <div class="row pt-5 pb-3">
+                            <div class="col ">
+                                <span style="font-size: 2em;">상담일정</span>
+                                        
                             </div>
                         </div>
+                        
+                        <hr class="mt-0">
+                        
                         <div class="row">
-                            <div class="col pt-3 pb-2">
-                                상담
-                            </div>
-                        </div>
-                        <div class="row">
-                            <div class="col-4 ">
+                            <div class="col-6 ">
                                 <div class="row ">
-                                    <div class="col-6 border text-center">
+                                    <div class="col-4 py-2 border text-center">
                                         대기중인 상담
                                     </div>
-                                    <div class="col-6 border text-center">
-                                        문의답변 대기
+                                     <div class="col-4 py-2 border text-center">
+                                        진행중인 상담
+                                    </div>  
+                                     <div class="col-4 py-2 border text-center">
+                                        완료중인 상담
                                     </div>
+                                         
                                 </div>
                                 <div class="row">
-                                    <div class="col-6 border text-center">
+                                    <div class="col-4 py-1 border text-center">
                                         2
                                     </div>
-                                    <div class="col-6 border text-center">
-                                        4
+                                     <div class="col-4 py-1 border text-center">
+                                        2
                                     </div>
+                                    <div class="col-4 py-1 border text-center">
+                                        2
+                                    </div>
+                                  
+                                </div>
+                                <div class="row pt-2">
+                                    <div class="row">
+                                        <div class="col text-center fw-bold fs-5">
+                                            이번주 상담 건수
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col">
+                                            <canvas id="myChart" width="600" height="370"></canvas>
+                                        </div>
+                                    </div>
+                                   
                                 </div>
                             </div>
-                        </div>
-                        <div class="row pt-5">
-                            <div class="col">
-            
+                            <div class="col-6 border" style="height: 25em ;">
+                                    ai후기
                             </div>
                         </div>
-                        <div class="row">
-                            <div class="col pb-2">
-                                오늘 해야할일
-                            </div>
-                        </div>
-                        <div class="row text-center">
-                            <div class=" border col-2">
-                                상담결과 필요 작성
-                            </div>
-                            <div class=" border col-2">
-                                문의답변
-                            </div>
-                        </div>
-                        <div class="row text-center">
-                            <div class="border col-2">
-                                3
-                            </div>
-                            <div class="border col-2">
-                                1
-                            </div>
-                        </div>
+                        
 
 
                         
@@ -285,14 +418,21 @@
         <div class="d-none" id="template">
             <div class="row  reportWrapper">
                 <div class="col pt-1 px-1">
-                    <div class="row  " >
-                        <div class="col-auto ps-2 p-0 pe-1 pt-2 pb-1">
+                    <div class="row border-bottom  " >
+                        <div class="col-1 ps-3 p-0 pe-3 pt-2 pb-1">
                             [공지]
                         </div>
                     
-                        <a href="" class="col title pt-2">
+                        <a href="" class="col-7 title pt-2" style=" text-decoration: none;">
                             중요 6/5일까지 상담가능한 일정 등록하시길 바랍니다
                         </a>
+
+                         <div class="col-2 name  py-1 text-center ">                                       
+                            카산드라
+                        </div>
+                        <div class="col-2  createdAt py-1  text-center">                                       
+                           
+                        </div>
                     </div>
                 </div>
             </div>
