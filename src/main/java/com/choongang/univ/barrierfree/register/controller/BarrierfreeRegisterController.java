@@ -40,6 +40,7 @@ public class BarrierfreeRegisterController {
     @Autowired
     private BarrierfreeRegisterServiceImpl barrierfreeRegisterService;
 
+    
     @RequestMapping("barrierFreeHelperCheckPage")
     public String barrierFreeHelperCheckPage(Model model, HttpSession session) {
         StudentDto studentLoginInfo = (StudentDto) session.getAttribute("studentLoginInfo");
