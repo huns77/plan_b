@@ -238,10 +238,34 @@
             });
         });
 
+
         window.addEventListener("pageshow", function (event) {
             // 페이지가 bfcache에서 복원될 경우에도 스피너 숨김
             const spinner = document.getElementById("page-loading-spinner");
             if (spinner) spinner.classList.add("d-none");
+        });
+    </script>
+
+    <script th:inline="javascript">
+        // recruitId를 서버에서 Thymeleaf로 넘겨주는 방식
+        let recruitId = /*[[${recruitId}]]*/
+
+        // 오픈 ai
+        document.addEventListener("DOMContentLoaded", function() {
+            fetch('/api/internship/isp/student/summarize/' + recruitId)
+            .then(response => {
+                if (!response.ok) {
+                throw new Error('네트워크 응답에 문제가 있습니다.');
+                }
+                return response.text();
+            })
+            .then(summary => {
+                document.getElementById('summaryContainer').textContent = summary;
+            })
+            .catch(error => {
+                console.error('요약 요청 실패:', error);
+                document.getElementById('summaryContainer').textContent = '요약을 불러오지 못했습니다.';
+            });
         });
     </script>
 
@@ -440,6 +464,17 @@
                             <span>상세모집요강</span>
                         </div>
                         <div class="col px-2 py-3">
+                            <!-- 오픈AI -->
+                            <div class="row">
+                                <div class="col-auto ms-2 mb-1" style="background-color: #b20cff; border-radius: 5px;">
+                                    <span style="color: white;">AI로 요약하기</span>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col ms-2 mb-2" style="background-color: white; border: 1px solid #969696; border-radius: 5px;">
+                                    <div id="summaryContainer"></div>
+                                </div>
+                            </div>
                             <div th:utext="${ispRecruitDto.description}"></div>
                         </div>
                     </div>
