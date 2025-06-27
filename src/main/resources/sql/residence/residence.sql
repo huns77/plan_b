@@ -129,8 +129,6 @@ CREATE TABLE residence_application
         CHECK (application_passed in ('신청', '합격', '불합격')),
     gpa                DOUBLE,
     gpa_score          INT         DEFAULT 0,
-    distance           DOUBLE,
-    distance_score     INT         DEFAULT 0,
     created_at         DATETIME    DEFAULT NOW(),
 
     UNIQUE (student_id, room_recruit_id) # 특정 모집 기간에 한 번만 신청가능

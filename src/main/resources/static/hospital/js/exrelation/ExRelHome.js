@@ -265,7 +265,7 @@ const renderWaitingList = function () {
 
             const list = json.filter(item =>
                 item.enter === false &&
-                item['cancel'] === false );
+                item['cancel'] === false);
 
             const colWaitingListBox = document.getElementById('colWaitingListBox');
             colWaitingListBox.innerHTML = '';
@@ -337,7 +337,7 @@ const renderWaitingList = function () {
 let _currentPatientToTreat = null;
 
 // 이름 클릭 시 모달 띄우기 + 핸들러 등록
-const openTreatModal = function(patient) {
+const openTreatModal = function (patient) {
     _currentPatientToTreat = patient;
 
     const modalEl = document.getElementById('modalForTreat');
@@ -362,7 +362,7 @@ const openTreatModal = function(patient) {
 // });
 
 // 3) 실제 상태 변경 로직
-const treatPatient = function(patientId) {
+const treatPatient = function (patientId) {
     // 3-1) 먼저 기존에 진료중인 환자가 있는지 확인
     fetch(`/api/hosp/exrelation/waitingAndTreatPTList`)
         .then(res => res.json())
@@ -376,14 +376,10 @@ const treatPatient = function(patientId) {
                 return Promise.reject('HAS_ACTIVE_TREAT');
             }
             // 3-2) 없으면 서버에 상태 변경 요청
-            return fetch(`/api/hosp/exrelation/treatPatient`, {
-                method: 'PATCH',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ id: patientId })
-            });
+            return fetch(`/api/hosp/exrelation/enteringPt?ptId=${patientId}`);
         })
         .then(res => {
-            if (!res || !res.ok) throw new Error(`HTTP ${res.status}`);
+            // if (!res || !res.ok) throw new Error(`HTTP ${res.status}`);
             return res.json();
         })
         .then(() => {
@@ -392,9 +388,9 @@ const treatPatient = function(patientId) {
             bootstrap.Modal.getInstance(document.getElementById('modalForTreat')).hide();
             renderWaitingList();
         })
-        .catch(err => {
-            if (err === 'HAS_ACTIVE_TREAT') return;
-            console.error(err);
-            alert('상태 변경 중 오류가 발생했습니다.');
-        });
+    // .catch(err => {
+    //     if (err === 'HAS_ACTIVE_TREAT') return;
+    //     console.error(err);
+    //     alert('상태 변경 중 오류가 발생했습니다.');
+    // });
 };
