@@ -180,11 +180,30 @@ public String showStudentMyApplicationList(HttpSession session, Model model) {
         if ("Y".equals(program.getIsCompleted())) completeCount++;
     }
 
+    // 후기 미작성 수 구하기
+    int pendingReviewCount = 0;
+    for (JobProgramApplicationDto program : appliedProgramList) {
+        if ("Y".equals(program.getIsCompleted()) && !"Y".equals(program.getIsReviewed())) {
+            pendingReviewCount++;
+        }
+    }
+
+
+
     model.addAttribute("appliedProgramList", appliedProgramList);
     model.addAttribute("applyCount", applyCount);
     model.addAttribute("runningCount", runningCount);
     model.addAttribute("completeCount", completeCount);
     model.addAttribute("currentMenu", "showStudentMyApplicationList");
+    model.addAttribute("pendingReviewCount", pendingReviewCount);
+
+
+    for (JobProgramApplicationDto program : appliedProgramList) {
+    System.out.println("programTitle = " + program.getProgramTitle());
+    System.out.println("isRunning = " + program.getIsRunning());
+    System.out.println("isReviewed = " + program.getIsReviewed());
+}
+
 
     return "job/program/student/showStudentMyApplicationList";
 }
