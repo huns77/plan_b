@@ -5,7 +5,6 @@ import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.choongang.univ.job.career.service.JobCareerAiServiceImpl;
@@ -17,10 +16,17 @@ public class RestJobCareerAiController {
     @Autowired
     private JobCareerAiServiceImpl jobCareerAiService;
 
-    @RequestMapping("aireq")
-    public Map<String, Object> test(@RequestParam("param") String param) {
+    // @RequestMapping("aireq")
+    // public Map<String, Object> test(@RequestParam("param") String param) {
+    //     Map<String, Object> map = new HashMap<>();
+    //     map.put("result", jobCareerAiService.getApiKey());
+    //     return map;
+    // }
+    public Map<String, Object> getResumeSummary() {
         Map<String, Object> map = new HashMap<>();
-        map.put("result", jobCareerAiService.getApiKey());
+        // String resumeScore = "";
+        jobCareerAiService.getResumeSummary();
+        map.put("result", "success");
         return map;
     }
 
