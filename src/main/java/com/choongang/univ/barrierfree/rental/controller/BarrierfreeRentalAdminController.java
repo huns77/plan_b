@@ -25,7 +25,7 @@ import com.choongang.univ.barrierfree.rental.service.BarrierfreeRentalServiceImp
 import jakarta.servlet.http.HttpServletRequest;
 
 @Controller
-@RequestMapping("admin/barrierFree")
+@RequestMapping("admin/barrierfree")
 public class BarrierfreeRentalAdminController {
 
     @Autowired

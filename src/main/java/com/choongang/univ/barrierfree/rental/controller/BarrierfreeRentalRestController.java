@@ -28,7 +28,7 @@ import com.choongang.univ.barrierfree.rental.service.BarrierfreeRentalServiceImp
 
 
 @RestController
-@RequestMapping("/api/barrierFree")
+@RequestMapping("/api/barrierfree")
 public class BarrierfreeRentalRestController {
     @Autowired
     private BarrierfreeRentalServiceImpl barrierfreeRentalService;
@@ -47,7 +47,7 @@ public class BarrierfreeRentalRestController {
         }
     }
 
-    @RequestMapping("/barrierFree/image/{categoryId}/{fileName}")
+    @RequestMapping("/barrierfree/image/{categoryId}/{fileName}")
     @ResponseBody
     public ResponseEntity<Resource> serveImage(
             @PathVariable int categoryId,
