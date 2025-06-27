@@ -14,6 +14,7 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
 import com.choongang.univ.job.consult.dto.AdminConsultListDto;
+import com.choongang.univ.job.consult.dto.AvailableTimeDto;
 import com.choongang.univ.job.consult.dto.CounselJournalDto;
 import com.choongang.univ.job.consult.dto.CounselJournalListDto;
 import com.choongang.univ.job.consult.dto.CounselProcessDto;
@@ -213,7 +214,11 @@ public class AdminConsultService {
     }
 
     //상담사등록폼 자동조회
-    public AdministrationDto getAdminInfoByCounselor(int counselorId){
-        return adminConsultMapper.findAdminInfoByCounselor(counselorId);
+    public AdministrationDto getAdminInfoByCounselor(int administrationId){
+        return adminConsultMapper.findAdminInfoByCounselor(administrationId);
+    }
+
+    public List<AvailableTimeDto> getAllAvailableTimes(){
+        return adminConsultMapper.selectAllAvailableTimes();
     }
 }
