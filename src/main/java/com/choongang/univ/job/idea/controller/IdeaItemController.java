@@ -44,6 +44,7 @@ public class IdeaItemController {
     private CategoryServiceImpl categoryService;
     @Autowired
     private AdminNoticeServiceImpl adminNoticeService;
+   
 
 
     
@@ -66,6 +67,8 @@ public class IdeaItemController {
         List<CategoryItemDto> categoryList = categoryService.categoryItems();
         model.addAttribute("categoryList", categoryList);
         
+        List<AdminNoticeDto> noticeList = adminNoticeService.selectNoticeList();
+        model.addAttribute("noticeList", noticeList);
 
 
         return "job/idea/ideaMainPage";

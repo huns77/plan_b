@@ -373,8 +373,8 @@
 
               // 수정 버튼에 this 전달
               tmpl.querySelector(".updateBtn").addEventListener("click", (e) => {window.location.href = `/internship/counsel/student/updateCounselPage?counselId=${d.counsel.id}`;  }); 
-              tmpl.querySelector(".cancelBtn").addEventListener("click", (e) => cancelCounsel(e.currentTarget));
-              tmpl.querySelector(".closeBtn").addEventListener("click", (e) => closeCounsel(e.currentTarget));
+              tmpl.querySelector(".cancelBtn").addEventListener("click", (e) => cancelCounsel1(e.currentTarget));
+              tmpl.querySelector(".closeBtn").addEventListener("click", (e) => closeCounsel1(e.currentTarget));
 
               group.appendChild(tmpl);
 
@@ -420,7 +420,7 @@
               }
               
 
-              tmpl.querySelector(".closeBtn").addEventListener("click", (e) => closeCounsel(e.currentTarget));
+              tmpl.querySelector(".closeBtn").addEventListener("click", (e) => closeCounsel1(e.currentTarget));
               group.appendChild(tmpl);
 
             }else if(d.counsel.process=="success"){
@@ -457,8 +457,8 @@
               tmpl.querySelector(".counselId").value = d.counsel.id;
               tmpl.querySelector(".placeName").innerText =d.place.address;
                 
-              tmpl.querySelector(".cancelBtn").addEventListener("click", (e) => cancelCounsel(e.currentTarget));
-              tmpl.querySelector(".closeBtn").addEventListener("click", (e) => closeCounsel(e.currentTarget));
+              tmpl.querySelector(".cancelBtn").addEventListener("click", (e) => cancelCounsel1(e.currentTarget));
+              tmpl.querySelector(".closeBtn").addEventListener("click", (e) => closeCounsel1(e.currentTarget));
               group.appendChild(tmpl);
 
             }else if(d.counsel.process=="complete"){
@@ -506,14 +506,14 @@
               const viewButton = tmpl.querySelector(".viewButton");
               viewButton.classList.add("d-none");
               tmpl.querySelector(".reviewBtn").addEventListener("click", (e) => reviewCounsel(e.currentTarget));
-              tmpl.querySelector(".closeBtn").addEventListener("click", (e) => closeCounsel(e.currentTarget));
+              tmpl.querySelector(".closeBtn").addEventListener("click", (e) => closeCounsel1(e.currentTarget));
             }else{
               const reviewButton = tmpl.querySelector(".reviewButton");
               reviewButton.classList.add("d-none");
               const viewButton = tmpl.querySelector(".viewButton");
               viewButton.classList.remove("d-none");
-              tmpl.querySelector(".viewBtn").addEventListener("click", (e) => viewCounsel(e.currentTarget));
-              tmpl.querySelector(".closeBtn1").addEventListener("click", (e) => closeCounsel(e.currentTarget));
+              tmpl.querySelector(".viewBtn").addEventListener("click", (e) => viewCounsel1(e.currentTarget));
+              tmpl.querySelector(".closeBtn1").addEventListener("click", (e) => closeCounsel1(e.currentTarget));
             }
 
               
@@ -750,6 +750,16 @@
       
     }
 
+     function viewCounsel1(btn){
+      const container = btn.closest(".accordion-item3");
+      const counselId = container.querySelector(".counselId").value;
+      const viewModal = bootstrap.Modal.getOrCreateInstance("#viewModal");
+      viewModal.show();
+
+       
+      
+    }
+
     function reviewCounsel(btn){
       const container = btn.closest(".accordion-item3");
       const counselId = container.querySelector(".counselId").value;
@@ -761,6 +771,19 @@
         const review = document.getElementById("review").value;
         const score = document.getElementById("score").value;
         registerReview(counselId,review,score);
+      })
+    }
+     function reviewCounsel1(btn){
+      const container = btn.closest(".accordion-item3");
+      const counselId = container.querySelector(".counselId").value;
+      const completeModal = bootstrap.Modal.getOrCreateInstance("#completeModal");
+      completeModal.show();
+      const conformBtn1 = document.getElementById("conformBtn1");
+      conformBtn1.addEventListener("click",()=>{
+        // conformBtn1.classList.add("d-none");
+        const review = document.getElementById("review").value;
+        const score = document.getElementById("score").value;
+        registerReview1(counselId,review,score);
       })
     }
 
@@ -775,6 +798,20 @@
             const completeModal = bootstrap.Modal.getOrCreateInstance("#completeModal");
             completeModal.hide();
             renderCounsel();
+          });
+    }
+
+    function registerReview1(counselId,review,score){
+      fetch("/api/internship/counsel/student/registerReview",{
+          method:"POST",
+          headers:{
+              "Content-Type": "application/x-www-form-urlencoded"
+          },body:`counselId=${counselId}&review=${review}&score=${score}`
+        }).then(response => response.json())
+          .then(json=>{
+            const completeModal = bootstrap.Modal.getOrCreateInstance("#completeModal");
+            completeModal.hide();
+            searchCounsel();
           });
     }
 
@@ -803,6 +840,31 @@
 
     }
 
+    function cancelCounsel1(btn){
+      const container = btn.closest(".accordion-item");
+      const container2 = btn.closest(".accordion-item2"); // class 정확히 확인 필요
+      let counselId;
+        if (container) {
+          const cancelModal = new bootstrap.Modal(document.getElementById('cancelModal'));
+          cancelModal.show();
+          counselId = container.querySelector(".counselId").value;
+          const cancelButton = document.getElementById("cancelButton");
+          cancelButton.addEventListener("click", (e) => cancelCounselProcess1(counselId));
+          cancelButton.addEventListener("click", (e) => cancelModal.hide());
+          
+        } else if (container2) {
+          const cancel1Modal = new bootstrap.Modal(document.getElementById('cancelModal1'));
+          cancel1Modal.show();
+          counselId = container2.querySelector(".counselId").value;
+          const cancelButton = document.getElementById("cancelButton");
+          cancelButton.addEventListener("click", (e) => cancelCounselProcess1(counselId));
+          cancelButton.addEventListener("click", (e) => cancel1Modal.hide());
+        } 
+        
+        
+
+    }
+
     function cancelCounselProcess(counselId){
       fetch("/api/internship/counsel/student/cancelCounselProcess", {
           method: "POST",
@@ -811,6 +873,17 @@
         }).then(response => response.json())
           .then(json=>{
             renderCounsel();
+          });
+    }
+
+    function cancelCounselProcess1(counselId){
+      fetch("/api/internship/counsel/student/cancelCounselProcess", {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: `counselId=${counselId}`,
+        }).then(response => response.json())
+          .then(json=>{
+            searchCounsel();
           });
     }
 
@@ -823,6 +896,17 @@
         bsCollapse.hide();
       }
       setTimeout(() => renderCounsel(), 300); // 0.3초 후 다시 렌더링
+    }
+
+     function closeCounsel1(btn){
+      const collapseElement = btn.closest(".accordion-collapse");
+      if (collapseElement) {
+        const bsCollapse = new bootstrap.Collapse(collapseElement, {
+        toggle: false
+        });
+        bsCollapse.hide();
+      }
+      setTimeout(() => searchCounsel(), 300); // 0.3초 후 다시 렌더링
     }
   </script>
 
@@ -866,7 +950,7 @@
                             카테고리 : 
                           </div>
                           <div class="col-3 d-grid ">
-                              <select id="findCategory" class="form-control custom-select" >
+                              <select id="findCategory" class="form-control custom-select" style="border-radius: 0;" >
                                   <option>전체</option>
                                   <option>현장실습</option>
                                   <option>단체실습</option>
@@ -882,7 +966,7 @@
                           </div>
                                     
                           <div class="col-3 d-grid" >
-                            <select id="findProcess" class="form-control custom-select">
+                            <select id="findProcess" class="form-control custom-select" style="border-radius: 0;">
                                 <option>전체</option>
                                 <option value="wait">상담대기</option>
                                 <option value="success">상담확정</option>
@@ -898,14 +982,14 @@
                       <div class="col-auto d-flex justify-content-center align-items-center">
                         상담날짜 : 
                       </div>
-                      <div class="col-4 pt-1">
-                        <input id="findStartTime" type="datetime-local" class="form-control">
+                      <div class="col-4 pt-1" >
+                        <input id="findStartTime" type="datetime-local" class="form-control" style="border-radius: 0;">
                       </div>
                       <div class="col-auto pt-2">
                         ~
                       </div>
-                      <div class="col-4 pt-1">
-                        <input id="findEndTime" type="datetime-local" class="form-control">
+                      <div class="col-4 pt-1" >
+                        <input id="findEndTime" type="datetime-local" class="form-control" style="border-radius: 0;">
                       </div>
                       <div class="col-auto" style="width: 1em;"></div>
                       <div class="col  d-grid  text-end ">
@@ -940,7 +1024,7 @@
                 </div>
 
                 <!-- <hr style="color: rgb(17, 18, 90)" class="mb-0"> -->
-                <div class="row p-0  py-2 m-0  fw-bold " style="background-color: #1d1d1d; color: white;  ">
+                <div class="row p-0  py-2 m-0  fw-bold " style="background-color: #161515e0; color: white;  ">
                   <div class="col ">
                     <div class="row  px-2">
                       <div class="process  col-1 d-flex justify-content-center align-items-center" >상태</div>
@@ -1499,7 +1583,7 @@
 
     <div class="modal fade" id="completeModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
       <div class="modal-dialog modal-dialog-centered modal-lg">
-        <div class="modal-content ">
+        <div class="modal-content " style="border-radius: 0;">
           <div class="modal-body">
             <div class="row">
                 <div class="col fs-5 fw-bold pb-4">
@@ -1534,7 +1618,7 @@
 
     <div class="modal fade" id="viewModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
       <div class="modal-dialog modal-dialog-centered modal-lg">
-        <div class="modal-content ">
+        <div class="modal-content " style="border-radius: 0;">
           <div class="modal-body">
             <div class="row">
                 <div class="col fs-5 fw-bold pb-4">
@@ -1570,7 +1654,7 @@
 
     <div class="modal fade" id="cancelModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
       <div class="modal-dialog modal-dialog-centered modal-lg">
-        <div class="modal-content">
+        <div class="modal-content" style="border-radius: 0;">
           <div class="modal-body ">
             상담을 취소하겠습니까?
           </div>
@@ -1584,7 +1668,7 @@
 
   <div class="modal fade" id="cancelModal1" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
     <div class="modal-dialog  modal-dialog-centered modal-lg">
-      <div class="modal-content">
+      <div class="modal-content" style="border-radius: 0;">
         <div class="modal-body">
           상담을 취소하겠습니까? <br>
           확정된 상담을 연속으로 취소할경우 다음 상담에 불이익이 있을수 있습니다.

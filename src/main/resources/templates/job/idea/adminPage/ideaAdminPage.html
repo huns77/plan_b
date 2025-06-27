@@ -34,24 +34,25 @@
 </head>
 <body>
     <!-- 이거는 학생 액터쪽 기본 코드 -->
-    <div class="container-fluid d-flex flex-column min-vh-100" style="padding:0;">
+    <div th:replace="~{common/redirectingbar::redirectingbar}"></div>
+    <div class="container-fluid d-flex flex-column min-vh-100" style="width: 1440px; margin: 0 auto;">
+        <div th:replace="~{job/reserve/test/adminToptest::hhh}"></div>
 
-        <!-- Topbar -->
-        <div th:replace="~{job/admin/common/jobAdminTopNavi::jobAdminTopNavi}"></div>
-
-        <!-- Body -->
-        <div class="row mx-auto" style="width: 1440px;">
-            <!-- 사이드바는 col-2 잡혀있음 -->
-            <div th:replace="~{job/admin/common/jobAdminSideBar::jobAdminSideBar}"></div>                         
+        <div class="row">
+            <div class="col-2 sideBar px-0">
+                <!-- 외부 기업 관리자 사이드바 들어가야 함 -->
+                <div th:replace="~{job/reserve/test/adminTestSideBar::ttt}"></div>
+            </div>
             <div class="col">
                 <!-- 내부에 코드 작성 -->
                 <!-- row 잡았는데 이상하면 mx-auto쓰세요 -->
 
-                <div class="row">
-                    <div class="col">
-                        <h3>아이디어 목록</h3>
-                        <table class="table table-bordered">
-                            <thead>
+                <div class="col d-flex flex-column align-items-center" style="max-width: 1100px; margin: 0 auto;">
+                    <h3 class="my-4 text-center fw-bold">아이디어 목록</h3>
+                    
+                    <div class="p-4 shadow rounded bg-white w-100">
+                        <table class="table table-bordered align-middle text-center">
+                            <thead class="table-light">
                                 <tr>
                                     <th>제목</th>
                                     <th>작성자</th>
@@ -61,52 +62,53 @@
                             </thead>
                             <tbody>
                                 <tr th:each="idea : ${ideaList}">
-                                    <td>
-                                        <a th:href="@{'/job/idea/ideaDetailPage'(ideaId=${idea.ideaId})}"
-                                        class="idea-title-link">
-                                        <span th:text="${idea.title}">아이디어 제목</span>
+                                    <td class="text-start">
+                                        <a th:href="@{'/job/idea/ideaDetailPage'(ideaId=${idea.ideaId})}" class="idea-title-link">
+                                            <span th:text="${idea.title}">아이디어 제목</span>
                                         </a>
                                     </td>
                                     <td th:text="${idea.studentName}">작성자</td>
                                     <td th:text="${idea.adminApprovalStatus}">상태</td>
                                     <td>
-                                        <!-- ✅ 상태: 대기 -->
                                         <th:block th:if="${idea.adminApprovalStatus == '대기'}">
-                                            <form th:action="@{/job/idea/admin/adminApproveIdea}" method="post" style="display:inline-block;">
-                                                <input type="hidden" name="ideaId" th:value="${idea.ideaId}" />
-                                                <button type="submit" class="btn btn-success btn-sm">승인</button>
-                                            </form>
-                                    
-                                            <form th:action="@{/job/idea/admin/adminRejectIdea}" method="get" style="display:inline-block; margin-left:5px;">
-                                                <input type="hidden" name="ideaId" th:value="${idea.ideaId}" />
-                                                <input type="text" name="rejectReason" placeholder="사유" class="form-control form-control-sm d-inline" style="width:150px;" />
-                                                <button type="submit" class="btn btn-danger btn-sm mt-1">반려</button>
-                                            </form>
+                                            <div class="d-flex flex-column gap-2">
+                                                <form th:action="@{/job/idea/admin/adminApproveIdea}" method="post">
+                                                    <input type="hidden" name="ideaId" th:value="${idea.ideaId}" />
+                                                    <button type="submit" class="btn btn-success btn-sm">승인</button>
+                                                </form>
+                                                <form th:action="@{/job/idea/admin/adminRejectIdea}" method="get" class="d-flex gap-2">
+                                                    <input type="hidden" name="ideaId" th:value="${idea.ideaId}" />
+                                                    <input type="text" name="rejectReason" placeholder="반려 사유" class="form-control form-control-sm" style="width:150px;" />
+                                                    <button type="submit" class="btn btn-danger btn-sm">반려</button>
+                                                </form>
+                                            </div>
                                         </th:block>
-                                    
-                                        <!-- ✅ 상태: 승인 -->
+                
                                         <th:block th:if="${idea.adminApprovalStatus == '승인'}">
-                                            <span class="text-success fw-bold">✅ 승인됨</span>
-                                    
-                                            <form th:action="@{/job/idea/admin/adminRejectIdea}" method="get" style="display:inline-block; margin-left:10px;">
-                                                <input type="hidden" name="ideaId" th:value="${idea.ideaId}" />
-                                                <input type="text" name="rejectReason" placeholder="사유" class="form-control form-control-sm d-inline" style="width:150px;" />
-                                                <button type="submit" class="btn btn-danger btn-sm mt-1">반려</button>
-                                            </form>
+                                            <div class="d-flex flex-column align-items-start">
+                                                <div class="text-success fw-bold mb-1">✅ 승인됨</div>
+                                                <form th:action="@{/job/idea/admin/adminRejectIdea}" method="get" class="d-flex gap-2">
+                                                    <input type="hidden" name="ideaId" th:value="${idea.ideaId}" />
+                                                    <input type="text" name="rejectReason" placeholder="반려 사유" class="form-control form-control-sm" style="width:150px;" />
+                                                    <button type="submit" class="btn btn-outline-danger btn-sm">반려</button>
+                                                </form>
+                                            </div>
                                         </th:block>
-                                    
-                                        <!-- ✅ 상태: 반려 -->
+                
                                         <th:block th:if="${idea.adminApprovalStatus == '반려'}">
-                                            <form th:action="@{/job/idea/admin/adminApproveIdea}" method="post" style="display:inline-block;">
-                                                <input type="hidden" name="ideaId" th:value="${idea.ideaId}" />
-                                                <button type="submit" class="btn btn-success btn-sm">재승인</button>
-                                            </form>
-                                    
-                                            <form th:action="@{/job/idea/admin/adminRejectIdea}" method="get" style="display:inline-block; margin-left:5px;">
-                                                <input type="hidden" name="ideaId" th:value="${idea.ideaId}" />
-                                                <input type="text" name="rejectReason" th:value="${idea.adminRejectReason}" placeholder="사유" class="form-control form-control-sm d-inline" style="width:150px;" />
-                                                <button type="submit" class="btn btn-danger btn-sm mt-1">반려 수정</button>
-                                            </form>
+                                            <div class="d-flex flex-column align-items-start gap-2">
+                                                <form th:action="@{/job/idea/admin/adminApproveIdea}" method="post">
+                                                    <input type="hidden" name="ideaId" th:value="${idea.ideaId}" />
+                                                    <button type="submit" class="btn btn-success btn-sm">재승인</button>
+                                                </form>
+                                                
+                                                <form th:action="@{/job/idea/admin/adminRejectIdea}" method="get" class="d-flex gap-2">
+                                                    <input type="hidden" name="ideaId" th:value="${idea.ideaId}" />
+                                                    <input type="text" name="rejectReason" th:value="${idea.adminRejectReason}" placeholder="반려 사유"
+                                                        class="form-control form-control-sm" style="width:150px;" />
+                                                    <button type="submit" class="btn btn-danger btn-sm">반려 수정</button>
+                                                </form>
+                                            </div>
                                         </th:block>
                                     </td>
                                 </tr>
