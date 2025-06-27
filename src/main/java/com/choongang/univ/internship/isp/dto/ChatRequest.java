@@ -10,6 +10,6 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class ChatRequest {
-    private String model = "gpt-4";
-    private List<ChatMessage> message;
+    private String model = "gpt-3.5-turbo";
+    private List<ChatMessage> messages;
 }

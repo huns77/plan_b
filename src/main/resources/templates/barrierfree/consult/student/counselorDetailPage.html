@@ -176,33 +176,92 @@
             color: #002b5e;
             font-size: 1.1rem;
         }
+
+        .star-summary {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #002b5e;
+            letter-spacing: 1px;
+            animation: shine 2s infinite ease-in-out;
+        }
+
+        .star-icon {
+            font-size: 1.5rem;
+            animation: sparkle 1.5s infinite alternate;
+        }
+
+        .ai-summary-text {
+            font-size: 1.1rem;
+            color: #002b5e;
+        }
+
+        .summary-content {
+            font-size: 1rem;
+            color: #6d6d6d;
+            line-height: 1.5;
+            font-weight: 400;
+        }
+
+        @keyframes shine {
+            0% {
+                opacity: 0.5;
+            }
+
+            50% {
+                opacity: 1;
+            }
+
+            100% {
+                opacity: 0.5;
+            }
+        }
+
+        @keyframes sparkle {
+            0% {
+                transform: scale(1);
+            }
+
+            100% {
+                transform: scale(1.2);
+            }
+        }
     </style>
     <script>
-        window.addEventListener('load', function () {
+        document.addEventListener('DOMContentLoaded', function () {
+            // 1. 사이드바 강조
             const path = window.location.pathname;
-
             document.querySelectorAll('.side-menu a').forEach(link => {
                 const href = link.getAttribute('href');
-
-                // 평생 교육원 소개는 정확히 이 두 경로에만 해당
-                if (
-                    href === '/barrierFree' &&
-                    (path === '/barrierFree' || path === '/barrierFree/')
-                ) {
+                if (href === '/barrierFree' && (path === '/barrierFree' || path === '/barrierFree/')) {
                     link.style.setProperty('color', '#3495ac', 'important');
-                }
-
-                // 다른 메뉴는 prefix가 같을 때 적용
-                else if (href !== '/barrierFree' && path.startsWith(href)) {
+                } else if (href !== '/barrierFree' && path.startsWith(href)) {
                     link.style.setProperty('color', '#3495ac', 'important');
                 }
             });
+
+            // 2. 상담사 ID 추출 (히든 div에서 가져오기)
+            const counselorId = document.getElementById('counselor-info')?.dataset.id;
+
+            if (counselorId) {
+                fetch(`/api/disstudent/consult/gpt/review/${counselorId}`)
+                    .then(res => res.json())
+                    .then(data => {
+                        const summary = data.summary || '요약 결과가 없습니다.';
+                        document.getElementById('gpt-summary').textContent = summary;
+                    })
+                    .catch(err => {
+                        console.error(err);
+                        document.getElementById('gpt-summary').textContent = '요약 실패';
+                    });
+            } else {
+                document.getElementById('gpt-summary').textContent = '상담사 ID 없음';
+            }
         });
     </script>
 </head>
 
 <body>
-    <div th:replace="~{common/redirectingbar::redirectingbar}" ></div>
+    <div th:replace="~{common/redirectingbar::redirectingbar}"></div>
     <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
     <div class="container-fluid d-flex flex-column px-0" style="width: 1440px; margin: 0 auto;">
 
@@ -241,40 +300,6 @@
                         <p class="intro-text" th:text="${counselorData.counselorDto.intro}">
                             당신의 마음이 가벼워질 수 있는 그 길에 함께 하고픈 동행자
                         </p>
-
-                        <!-- <div class="row mb-4">
-                            <div class="col-sm-6">
-                                <div class="icon-label">
-                                    <i class="bi bi-geo-alt-fill"></i> 위치
-                                </div>
-                                <span th:text="${counselorData.counselorDto.place}">서울대학교 상담센터</span>
-                            </div>
-                            <div class="col-sm-6">
-                                <div class="icon-label">
-                                    <i class="bi bi-mortarboard-fill"></i> 학력
-                                </div>
-                                <span
-                                    th:text="|${counselorData.educationDto.schoolName} ${counselorData.educationDto.major} 졸업 ${counselorData.educationDto.endDate}|"></span>
-                            </div>
-                        </div> -->
-
-
-                        <!-- 경력 -->
-                        <!-- <div>
-                            <h2 class="career-title">
-                                <i class="bi bi-briefcase-fill me-2"></i> 상담 경력
-                            </h2>
-
-                            <div>
-                                <div class="career-card " th:each="exp : ${counselorData.experienceList}">
-                                    <div class="company-name"
-                                        th:text="|${exp.companyName} (${exp.startDate} ~ ${exp.endDate})|">
-                                        회사명
-                                    </div>
-                                    <div class="content" th:text="${exp.content}">경력 내용</div>
-                                </div>
-                            </div>
-                        </div> -->
                         <!-- 학력 -->
                         <div class="icon-label fw-bold mb-2">
                             <i class="bi bi-mortarboard-fill"></i> 학력
@@ -312,7 +337,26 @@
 
                         <a th:href="|/barrierFree/reservationFormPage?counselorId=${counselorData.counselorDto.id}|"
                             class="btn btn-reserve">대면 상담 예약</a>
+                        <div class="d-flex flex-column align-items-center mt-4">
+                            <!-- 반짝이는 별 + AI 후기 요약 -->
+                            <div class="star-summary d-flex align-items-center gap-2">
+                                <!-- 반짝이는 별 -->
+                                <span class="star-icon text-warning">&#9733;</span>
+                                <!-- AI 후기 요약 텍스트 -->
+                                <span class="ai-summary-text">AI 후기 요약</span>
+                            </div>
+
+                            <!-- 요약본 내용 -->
+                            <!-- 요약본 내용: 여기에 요약 결과를 넣을거야 -->
+                            <div class="summary-content mt-2">
+                                <p id="gpt-summary">요약을 불러오는 중...</p>
+                            </div>
+                            <!-- 상담사 ID를 JS로 넘기기 위한 히든 요소 -->
+                            <div id="counselor-info" th:data-id="${counselorData.counselorDto.id}"
+                                style="display: none;"></div>
+                        </div>
                     </div>
+
                 </div>
 
                 <!-- 후기 및 별점 -->
