@@ -3,12 +3,6 @@ package com.choongang.univ.job.career.service;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
-import com.openai.client.OpenAIClient;
-import com.openai.client.okhttp.OpenAIOkHttpClient;
-import com.openai.models.ChatCompletion;
-import com.openai.models.ChatCompletionCreateParams;
-import com.openai.models.ChatModel;
-
 @Service
 public class JobCareerAiServiceImpl {
     @Value("${OPEN_AI_SOHEE_KEY:DEFAULT_VALUE_FOR_DEMO}")
@@ -33,23 +27,23 @@ public class JobCareerAiServiceImpl {
 
 
     // OpenAIClient aaa = OpenAIOkHttpClient.fromEnv();
-        OpenAIClient client = OpenAIOkHttpClient.builder()
-                                .apiKey(apiKey)
-                                .build();
+        // OpenAIClient client = OpenAIOkHttpClient.builder()
+        //                         .apiKey(apiKey)
+        //                         .build();
 
 
-        ChatCompletionCreateParams params = ChatCompletionCreateParams.builder()
-                                                .addUserMessage("자 다음 2개의 정답과 제출답안을 비교해서 점수를 출력해줘")
-                                                .addUserMessage("정답: " + "......")
-                                                .addUserMessage("제출 답안 : " + "......")
-                                                .addUserMessage("단, 숫자로만 출력해줘")
-                                                .model(ChatModel.O3_MINI)
-                                                .build()
-                                                ;
+        // ChatCompletionCreateParams params = ChatCompletionCreateParams.builder()
+        //                                         .addUserMessage("자 다음 2개의 정답과 제출답안을 비교해서 점수를 출력해줘")
+        //                                         .addUserMessage("정답: " + "......")
+        //                                         .addUserMessage("제출 답안 : " + "......")
+        //                                         .addUserMessage("단, 숫자로만 출력해줘")
+        //                                         .model(ChatModel.O3_MINI)
+        //                                         .build()
+        //                                         ;
 
-        ChatCompletion aaa =  client.chat().completions().create(params);
+        // ChatCompletion aaa =  client.chat().completions().create(params);
 
-        String answer = aaa.choices().get(0).message().content().orElseThrow();
+        // String answer = aaa.choices().get(0).message().content().orElseThrow();
 
 
 
