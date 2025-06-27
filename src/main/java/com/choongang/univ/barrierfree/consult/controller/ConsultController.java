@@ -33,7 +33,7 @@ public class ConsultController {
         // System.out.println(searchOption);
         // System.out.println(searchWord);
         model.addAttribute("typeList", consultService.getTypeList());
-        return "barrierFree/consult/student/counselorListpage";
+        return "barrierfree/consult/student/counselorListPage";
     }
 
     // @RequestMapping("counselorDetailPage")
@@ -71,7 +71,7 @@ public class ConsultController {
         model.addAttribute("counselorData", counselorData);
         model.addAttribute("reviewList", reviewList);
         System.out.println("counselorTypeDto = " + counselorData.get("counselorTypeDto"));
-        return "barrierFree/consult/student/counselorDetailPage";
+        return "barrierfree/consult/student/counselorDetailPage";
     }
 
     @RequestMapping("reservationFormPage")
@@ -84,7 +84,7 @@ public class ConsultController {
         }
         Map<String, Object> counselorData = consultService.getCounselor(counselorId);
         model.addAttribute("counselorData", counselorData);
-        return "barrierFree/consult/student/reservationFormPage";
+        return "barrierfree/consult/student/reservationFormPage";
     }
 
     @RequestMapping("reservationProcess")
@@ -102,7 +102,7 @@ public class ConsultController {
         consultStudentService.registerReservation(reservationDto);
         System.out.println("예약 정보: " + reservationDto);
 
-        return "barrierFree/consult/student/reservationSucess";
+        return "barrierfree/consult/student/reservationSucess";
     }
 
     @RequestMapping("reservationStatusPage")
@@ -121,11 +121,11 @@ public class ConsultController {
         model.addAttribute("reservationList", reservationList); // 키 이름도 맞게 바꾸기
         System.out.println(reservationList);
         System.out.println("불러온 예약 개수: " + reservationList.size());
-        return "barrierFree/consult/student/reservationStatusPage";
+        return "barrierfree/consult/student/reservationStatusPage";
     }
 
     @RequestMapping("reservationSucess")
     public String reservationSucesss() {
-        return "barrierFree/consult/student/reservationSucess";
+        return "barrierfree/consult/student/reservationSucess";
     }
 }

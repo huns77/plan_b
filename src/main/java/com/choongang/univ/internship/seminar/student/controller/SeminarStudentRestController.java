@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.choongang.univ.internship.seminar.dto.InternshipCategoryDto;
 import com.choongang.univ.internship.seminar.dto.InternshipSeminarApplicationDto;
+import com.choongang.univ.internship.seminar.dto.InternshipSeminarDetailDto;
 import com.choongang.univ.internship.seminar.dto.InternshipSeminarDto;
 import com.choongang.univ.internship.seminar.dto.InternshipSeminarReviewDto;
 import com.choongang.univ.internship.seminar.exrelation.service.SeminarExRelationServiceImpl;
@@ -66,7 +67,7 @@ public class SeminarStudentRestController {
         Map<String, Object> map = new HashMap<>();
 
         // 세미나 여부 확인
-        InternshipSeminarDto detailSeminar = seminarListStudentService.findSeminarByid(id);
+        InternshipSeminarDetailDto detailSeminar = seminarListStudentService.findSeminarByid(id);
         if (detailSeminar == null) {
             map.put("result", "notFound");
             return map;

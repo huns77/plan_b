@@ -30,7 +30,7 @@ public class ConsultAdminController {
     @RequestMapping("counselorRegister")
     public String counselorRegister(Model model) {
         model.addAttribute("typeList", consultService.getTypeList());
-        return "barrierFree/consult/counselorRegister";
+        return "barrierfree/consult/counselorRegister";
     }
     // @RequestMapping("counselorRegisterProcess")
     // public String counselorRegisterProcess(
@@ -101,20 +101,20 @@ public class ConsultAdminController {
     @RequestMapping("counselorList")
     public String counselorList() {
 
-        return "barrierFree/consult/counselorList";
+        return "barrierfree/consult/counselorList";
     }
 
     @RequestMapping("counselorDetail")
     public String counselorDetail(Model model, @RequestParam("id") int id) {
         Map<String, Object> counselorData = consultService.getCounselor(id);
         model.addAttribute("counselorData", counselorData);
-        return "barrierFree/consult/counselorDetail";
+        return "barrierfree/consult/counselorDetail";
     }
 
     @RequestMapping("scheduleFormRegister")
     public String scheduleFormRegister(Model model) {
         model.addAttribute("counselorList", consultService.getNameList());
-        return "barrierFree/consult/scheduleFormRegister";
+        return "barrierfree/consult/scheduleFormRegister";
     }
 
     @RequestMapping("realScheduleProcess")
@@ -133,13 +133,13 @@ public class ConsultAdminController {
         if (isDuplicated) {
             model.addAttribute("alertMessage", "이미 해당 시간에 상담 일정이 존재합니다.");
             model.addAttribute("counselorList", consultService.getNameList()); // 뷰에 필요한 데이터 세팅
-            return "barrierFree/consult/scheduleFormRegister"; // 뷰 바로 리턴
+            return "barrierfree/consult/scheduleFormRegister"; // 뷰 바로 리턴
         }
 
         consultService.registerSingle(realScheduleDto);
         model.addAttribute("alertMessage", "일정이 성공적으로 등록되었습니다.");
         model.addAttribute("counselorList", consultService.getNameList()); // 뷰에 필요한 데이터 세팅
-        return "barrierFree/consult/scheduleFormRegister"; // 뷰 바로 리턴
+        return "barrierfree/consult/scheduleFormRegister"; // 뷰 바로 리턴
     }
 
     @RequestMapping("repeatScheduleProcess")
@@ -153,21 +153,21 @@ public class ConsultAdminController {
 
     @RequestMapping("realScheduleList")
     public String realScheduleList() {
-        return "barrierFree/consult/realScheduleList";
+        return "barrierfree/consult/realScheduleList";
     }
 
     @RequestMapping("reservationList")
     public String reservationList() {
-        return "barrierFree/consult/reservationList";
+        return "barrierfree/consult/reservationList";
     }
 
     @RequestMapping("reviewList")
     public String reviewList() {
-        return "barrierFree/consult/reviewList";
+        return "barrierfree/consult/reviewList";
     }
 
     @RequestMapping("dashBoard")
     public String dashBoard() {
-        return "barrierFree/consult/dashBoard";
+        return "barrierfree/consult/dashBoard";
     }
 }

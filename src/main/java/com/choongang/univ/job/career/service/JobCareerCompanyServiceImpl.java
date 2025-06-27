@@ -201,9 +201,10 @@ public class JobCareerCompanyServiceImpl {
         jobCareerCompanyMapper.updateRecruitment(recruitmentPostingDto);
     }
 
-    public List<Map<String,Object>> findAllApplicationByCompanyId(int externalCompanyId) {
-        List<Map<String,Object>> applicationList = jobCareerCompanyMapper.findAllApplicationByCompanyId(externalCompanyId);
-        System.out.println(applicationList);
+    public List<Map<String,Object>> findAllApplicationByCompanyId(String searchOption, int externalCompanyId) {
+        System.out.println(searchOption);
+        List<Map<String,Object>> applicationList = jobCareerCompanyMapper.findAllApplicationByCompanyId(searchOption, externalCompanyId);
+        System.out.println(externalCompanyId);
         return applicationList;
     }
 

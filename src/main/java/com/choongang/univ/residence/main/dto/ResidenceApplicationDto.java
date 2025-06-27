@@ -17,7 +17,5 @@ public class ResidenceApplicationDto {
     private String applicationPassed;
     private Double gpa;
     private Integer gpaScore;
-    private Double distance;
-    private Integer distanceScore;
     private LocalDateTime createdAt;
 }
