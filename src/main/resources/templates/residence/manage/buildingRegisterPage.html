@@ -13,6 +13,21 @@
     <script>
         let floorRoomCounts = [];
 
+        function restrictNumericInput(target) {
+            target.value = target.value.replace(/[^0-9]/g, "");
+
+            if (target.value.length > target.maxLength) {
+                target.value = target.value.slice(0, target.maxLength);
+            }
+
+            const maxValue = parseInt(target.max);
+            const currentValue = parseInt(target.value);
+
+            if (!isNaN(maxValue) && !isNaN(currentValue) && currentValue > maxValue) {
+                target.value = maxValue;
+            }
+        }
+
         function validateBuildingForm() {
             const inputName = document.getElementById("inputName");
             const inputAddress = document.getElementById("inputAddress");
@@ -82,13 +97,12 @@
 
                     spanFloorNumber.innerText = `${i + 1}층 객실 수`;
 
-                    inputFloorRoomCount.addEventListener("change", () => {
+                    inputFloorRoomCount.addEventListener("input", () => {
                         const roomCount = parseInt(inputFloorRoomCount.value);
-                        if (isNaN(roomCount) || roomCount < 0 || roomCount > 10) {
-                            alert("객실 수는 0에서 10 사이의 숫자여야 합니다.");
-                            inputFloorRoomCount.value = floorRoomCounts[i];
-                        } else {
+                        if (!isNaN(roomCount)) {
                             floorRoomCounts[i] = roomCount;
+                        } else {
+                            floorRoomCounts[i] = 0;
                         }
                     });
 
@@ -160,6 +174,7 @@
             const inputAddress = document.getElementById("inputAddress");
             const inputGroundFloors = document.getElementById("inputGroundFloors");
             const btnAssignBuilding = document.getElementById("btnAssignBuilding");
+            const btnResetAddress = document.getElementById("btnResetAddress");
 
             inputAddress.addEventListener("click", () => {
                 new daum.Postcode({
@@ -167,6 +182,11 @@
                         inputAddress.value = data.roadAddress;
                     }
                 }).open();
+            });
+
+            btnResetAddress.addEventListener("click", () => {
+                inputAddress.value = "";
+                inputAddress.focus();
             });
 
             inputGroundFloors.addEventListener("change", () => {
@@ -217,9 +237,16 @@
                                             </div>
                                             <div class="col">
                                                 <label class="form-label fw-bold" for="inputAddress">주소</label>
-                                                <input class="form-control" id="inputAddress" type="text"
-                                                       style="cursor: pointer;"
-                                                       placeholder="주소를 입력하세요" readonly/>
+                                                <div class="position-relative">
+                                                    <input class="form-control pe-4" id="inputAddress" type="text"
+                                                           style="cursor: pointer;"
+                                                           placeholder="주소를 입력하세요" readonly/>
+                                                    <button class="btn btn-sm btn-link text-secondary position-absolute top-50 end-0 translate-middle-y me-2"
+                                                            type="button" id="btnResetAddress" title="주소 초기화"
+                                                            style="padding: 0; line-height: 1;">
+                                                        <i class="bi bi-x-circle fs-6"></i>
+                                                    </button>
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
@@ -237,7 +264,7 @@
                                                     <span class="small custom-text-emphasis">*최대 10층</span>
                                                 </label>
                                                 <input class="form-control" id="inputGroundFloors" type="number" min="0"
-                                                       max="10"
+                                                       max="10" maxlength="2" oninput="restrictNumericInput(this)"
                                                        placeholder="지상층을 입력하세요"/>
                                             </div>
                                             <div class="col">
@@ -246,7 +273,7 @@
                                                 </label>
                                                 <input class="form-control" id="inputBasementFloors" type="number"
                                                        min="0"
-                                                       max="10"
+                                                       max="10" maxlength="2" oninput="restrictNumericInput(this)"
                                                        placeholder="지하층을 입력하세요"/>
                                             </div>
                                         </div>
@@ -312,7 +339,9 @@
                        class="inputFloorRoomCount form-control"
                        value="0"
                        min="0"
-                       max="10"/>
+                       max="10"
+                       maxlength="2"
+                       oninput="restrictNumericInput(this)"/>
             </div>
         </div>
     </div>
