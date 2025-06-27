@@ -18,6 +18,64 @@ public class JobCareerAiServiceImpl {
     }
 
 
+
+
+
+
+
+
+
+
+    // OpenAIClient aaa = OpenAIOkHttpClient.fromEnv();
+        // OpenAIClient client = OpenAIOkHttpClient.builder()
+        //                         .apiKey(apiKey)
+        //                         .build();
+
+
+        // ChatCompletionCreateParams params = ChatCompletionCreateParams.builder()
+        //                                         .addUserMessage("자 다음 2개의 정답과 제출답안을 비교해서 점수를 출력해줘")
+        //                                         .addUserMessage("정답: " + "......")
+        //                                         .addUserMessage("제출 답안 : " + "......")
+        //                                         .addUserMessage("단, 숫자로만 출력해줘")
+        //                                         .model(ChatModel.O3_MINI)
+        //                                         .build()
+        //                                         ;
+
+        // ChatCompletion aaa =  client.chat().completions().create(params);
+
+        // String answer = aaa.choices().get(0).message().content().orElseThrow();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     // public String summarizeAndScore(String input) {
     //     OpenAiClient client = OpenAiClient.builder()
     //             .apiKey(apiKey)

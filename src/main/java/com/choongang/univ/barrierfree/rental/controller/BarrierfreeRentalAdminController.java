@@ -76,7 +76,6 @@ public class BarrierfreeRentalAdminController {
                 String relativePath = "equipment/" + newEquipmentId + "/" + fileName;
                 barrierfreeRentalService.updateEquipmentPhoto(newEquipmentId, relativePath);
 
-                System.out.println("파일 업로드 완료: " + relativePath);
             }
 
         } catch (Exception e) {
@@ -94,14 +93,12 @@ public class BarrierfreeRentalAdminController {
     public String equipmentCategory(@RequestParam("categoryId") int categoryId, Model model) {
         List<Map<String, Object>> equipmentList = barrierfreeRentalService.findByCategoryId(categoryId);
         model.addAttribute("equipmentList", equipmentList);
-        System.out.println(equipmentList);
         return "barrierfree/rental/admin/equipmentCategory";
     }
 
     // 기기 상세 페이지
     @RequestMapping("/detailForEquipment")
     public String showDetail(@RequestParam("equipmentId") int equipmentId, Model model, @RequestParam(value = "tab", required = false, defaultValue = "device") String tab) {
-        System.out.println(equipmentId);
 
         model.addAttribute("tab", tab);
 
@@ -118,7 +115,6 @@ public class BarrierfreeRentalAdminController {
         model.addAttribute("equipment", equipment);
         model.addAttribute("reviewList", reviewList);
 
-        System.out.println(reviewList);
         return "barrierfree/rental/admin/detailForEquipment";
     }
 
