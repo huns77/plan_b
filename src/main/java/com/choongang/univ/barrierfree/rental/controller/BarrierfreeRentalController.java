@@ -160,7 +160,7 @@ public class BarrierfreeRentalController {
         // 여기서 플래시 속성으로 성공 메시지 전달
         redirectAttributes.addFlashAttribute("reviewSuccess", true);
 
-        return "redirect:/barrierFree/myRental?redirectUrl=/barrierfree/categoryDetail";
+        return "redirect:/barrierfree/myRental?redirectUrl=/barrierfree/categoryDetail";
     }
 
     @RequestMapping("/testUI")
