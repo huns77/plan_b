@@ -13,6 +13,7 @@ import com.choongang.univ.internship.isp.dto.ChatMessage;
 import com.choongang.univ.internship.isp.dto.ChatRequest;
 import com.fasterxml.jackson.databind.JsonNode;
 
+import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.web.client.RestTemplateBuilder;
@@ -26,6 +27,11 @@ public class OpenAiService {
 
     @Value("${openai.haemin-api-url}")
     private String apiUrl;
+
+        @PostConstruct
+    public void checkApiKey() {
+        System.out.println("OpenAI API Key 확인: " + apiKey);
+    }
 
     private final RestTemplateBuilder restTemplateBuilder;
 
