@@ -23,15 +23,15 @@
 </head>
 <body>
     <!-- 이거는 학생 액터쪽 기본 코드 -->
-    <div class="container-fluid d-flex flex-column min-vh-100" style="padding:0;">
+    <div th:replace="~{common/redirectingbar::redirectingbar}"></div>
+    <div class="container-fluid d-flex flex-column min-vh-100" style="width: 1440px; margin: 0 auto;">
+        <div th:replace="~{job/reserve/test/adminToptest::hhh}"></div>
 
-        <!-- Topbar -->
-        <div th:replace="~{job/admin/common/jobAdminTopNavi::jobAdminTopNavi}"></div>
-
-        <!-- Body -->
-        <div class="row mx-auto" style="width: 1440px;">
-            <!-- 사이드바는 col-2 잡혀있음 -->
-            <div th:replace="~{job/admin/common/jobAdminSideBar::jobAdminSideBar}"></div>                         
+        <div class="row">
+            <div class="col-2 sideBar px-0">
+                <!-- 외부 기업 관리자 사이드바 들어가야 함 -->
+                <div th:replace="~{job/reserve/test/adminTestSideBar::ttt}"></div>
+            </div>
             <div class="col">
                 <!-- 내부에 코드 작성 -->
                 <!-- row 잡았는데 이상하면 mx-auto쓰세요 -->
@@ -39,7 +39,7 @@
     <div class="p-5">
         <div class="d-flex justify-content-between align-items-center mb-4">
             <h3>공지사항 목록</h3>
-            <a href="/admin/job/notice/write" class="btn btn-primary">공지 등록</a>
+            <a th:href="@{/job/idea/admin/notice/write}" class="btn btn-primary">공지 등록</a>
         </div>
 
         <table class="table table-bordered text-center align-middle">
@@ -55,18 +55,18 @@
                 <tr th:each="notice, iter : ${noticeList}">
                     <td th:text="${iter.index + 1}">1</td>
                     <td class="text-start">
-                        <a th:href="@{'/admin/job/notice/detail'(noticeId=${notice.noticeId})}"
+                        <a th:href="@{'/job/idea/admin/notice/detail'(noticeId=${notice.noticeId})}"
                         th:text="${notice.title}" style="text-decoration: none; color: #000;"></a>
                     </td>
                     <td th:text="${#temporals.format(notice.createdAt, 'yyyy-MM-dd')}">날짜</td>
                     <td>
                         <div class="btn-group" role="group">
-                            <a th:href="@{'/admin/job/notice/edit'(noticeId=${notice.noticeId})}" 
+                            <a th:href="@{/job/idea/admin/notice/edit(noticeId=${notice.noticeId})}" 
                                 class="btn btn-sm btn-outline-secondary d-inline-block me-1">수정</a>
-                            <a th:href="@{'/admin/job/notice/delete'(noticeId=${notice.noticeId})}" 
+                            <a th:href="@{/job/idea/admin/notice/delete(noticeId=${notice.noticeId})}" 
                                 class="btn btn-sm btn-danger d-inline-block"
                                 onclick="return confirm('정말 삭제하시겠습니까?')">삭제</a>
-                          </div>
+                        </div>
                     </td>
                 </tr>
                 <tr th:if="${#lists.isEmpty(noticeList)}">
