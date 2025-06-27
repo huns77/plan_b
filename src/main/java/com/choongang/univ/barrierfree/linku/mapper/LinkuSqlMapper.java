@@ -115,6 +115,11 @@ public interface LinkuSqlMapper {
 
     // 공지사항 조회수 증가
     public void increaseNoticeReadCount(int id);
+
+    // 공지사항 삭제
+    public void deleteNoticeById(int id);
+
+    public void updateNoticeById(LinkuNoticeDto linkuNoticeDto);
     
     //카테고리 가져오기
     public List<LinkuArticleDto> findArticlesByCategoryPaging(@Param("categoryId") int categoryId, @Param("offset") int offset, @Param("limit") int limit, @Param("sort") String sort);

@@ -174,12 +174,12 @@ public class RestEduInstructorController {
     }
 
     @GetMapping("getScoreByStudentIdAndExamId")
-    public Integer getScoreByStudentIdAndExamId(int studentId, int examId) {
+    public Integer getScoreByStudentIdAndExamId(@RequestParam("studentId") int studentId, @RequestParam("examId") int examId) {
         return leEduInstructorServiceImpl.getScoreByStudentIdAndExamId(studentId, examId);
     }
 
     @GetMapping("getTotalScoreByExamId")
-    public Integer getTotalScoreByExamId(int examId) {
+    public Integer getTotalScoreByExamId(@RequestParam("examId") int examId) {
         return leEduInstructorServiceImpl.getTotalScoreByExamId(examId);
     }
 
@@ -189,17 +189,17 @@ public class RestEduInstructorController {
     }
 
     @PutMapping("updateIsPassed")
-    public void updateIsPassed(int enrollmentId, boolean isPassed) {
+    public void updateIsPassed(@RequestParam("enrollmentId") int enrollmentId, @RequestParam("isPassed") boolean isPassed) {
         leEduInstructorServiceImpl.updateIsPassed(enrollmentId, isPassed);
     }
 
     @GetMapping("getLectureEvaluationByLectureId")
-    public List<LeLectureEvaluationQuestionDto> getLectureEvaluationByLectureId(int lectureId) {
+    public List<LeLectureEvaluationQuestionDto> getLectureEvaluationByLectureId(@RequestParam("lectureId") int lectureId) {
         return leEduInstructorServiceImpl.getLectureEvaluationByLectureId(lectureId);
     }
 
     @GetMapping("getLectureEvaluationAnswerByQuestionId")
-    public List<LeLectureEvaluationAnswerDto> getLectureEvaluationAnswerByQuestionId(int lectureEvaluationQuestionId) {
+    public List<LeLectureEvaluationAnswerDto> getLectureEvaluationAnswerByQuestionId(@RequestParam("lectureEvaluationQuestionId") int lectureEvaluationQuestionId) {
         return leEduInstructorServiceImpl.getLectureEvaluationAnswerByQuestionId(lectureEvaluationQuestionId);
     }
 

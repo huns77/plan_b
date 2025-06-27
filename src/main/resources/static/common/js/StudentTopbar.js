@@ -43,7 +43,7 @@ const centerMap = {
     colBarrierFree:'barrierFree',
     colInternship: 'internship',
     colResidence:  'residence',
-    colHospital:   'hosp',
+    colHospital:   'hospital',
     colLifeEdu:    'exRelation/lifeEduStudent'
 };
 

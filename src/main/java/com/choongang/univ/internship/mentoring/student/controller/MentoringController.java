@@ -341,8 +341,8 @@ public class MentoringController {
     }
 
     // '멘티구해요' 글에서 요청 삭제 
-    @RequestMapping("cancelMatchingRequestInFindMentee")
-    public String cancelMatchingRequestInFindMentee(HttpSession session, @ModelAttribute InternshipMentoringMatchingDto params){
+    @RequestMapping("cancleMatchingRequestInFindMentee")
+    public String cancleMatchingRequestInFindMentee(HttpSession session, @ModelAttribute InternshipMentoringMatchingDto params){
 
         StudentDto sessionStudentDto = (StudentDto) session.getAttribute("studentLoginInfo");
         if (sessionStudentDto == null) {
@@ -358,8 +358,8 @@ public class MentoringController {
     }
     
     // '멘토구해요' 글에서 요청 삭제 
-    @RequestMapping("cancelMatchingRequestInFindMentor")
-    public String cancelMatchingRequestInFindMentor(HttpSession session, @ModelAttribute InternshipMentoringMatchingDto params){
+    @RequestMapping("cancleMatchingRequestInFindMentor")
+    public String cancleMatchingRequestInFindMentor(HttpSession session, @ModelAttribute InternshipMentoringMatchingDto params){
 
         StudentDto sessionStudentDto = (StudentDto) session.getAttribute("studentLoginInfo");
         if (sessionStudentDto == null) {

@@ -169,7 +169,7 @@ public class RestEduAdminController {
     }
 
     @GetMapping("getAllLectureSectionListByLectureId")
-    public List<LeLectureSectionDto> getAllLectureSectionListByLectureId(int lectureId) {
+    public List<LeLectureSectionDto> getAllLectureSectionListByLectureId(@RequestParam("lectureId") int lectureId) {
         return leEduAdminServiceImpl.getAllLectureSectionListByLectureId(lectureId);
     }
 
@@ -303,7 +303,7 @@ public class RestEduAdminController {
     }
 
     @GetMapping("getUnpaidDetailsByStudentId")
-    public List<Map<String, Object>> getUnpaidDetailsByStudentId(int studentId) {
+    public List<Map<String, Object>> getUnpaidDetailsByStudentId(@RequestParam("studentId") int studentId) {
         return leEduAdminServiceImpl.getUnpaidDetailsByStudentId(studentId);
     }
 
@@ -318,7 +318,7 @@ public class RestEduAdminController {
     }
 
     @PutMapping("updateRefund")
-    public void updateRefund(int refundId) {
+    public void updateRefund(@RequestParam("refundId") int refundId) {
         leEduAdminServiceImpl.updateRefund(refundId);
     }
 

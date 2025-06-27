@@ -1,0 +1,24 @@
+package com.choongang.univ.job.career.controller;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.choongang.univ.job.career.service.JobCareerAiServiceImpl;
+
+
+@RestController
+@RequestMapping("api/job/ai")
+public class RestJobCareerAiController {
+    @Autowired
+    private JobCareerAiServiceImpl jobCareerAiService;
+
+    // @RequestMapping("aireq")
+    // public Map<String, Object> test(@RequestParam("param") String param) {
+    //     Map<String, Object> map = new HashMap<>();
+    //     map.put("result", jobCareerAiService.getApiKey());
+    //     return map;
+    // }
+
+
+}
