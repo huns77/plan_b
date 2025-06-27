@@ -159,10 +159,10 @@ public class SeminarStudentRestController {
         seminarListStudentService.addReivewStudent(dto);
         return map;
     }
-    @PostMapping("aiService")
-    public ResponseEntity<String> summarize(@RequestBody Map<String, String> body) {
-        String content = body.get("content");
-        String summary = openAiUtilService.summarizeSeminar(content); 
-        return ResponseEntity.ok(summary);
-    }
+    // @PostMapping("aiService")
+    // public ResponseEntity<String> summarize(@RequestBody Map<String, String> body) {
+    //     String content = body.get("content");
+    //     String summary = openAiUtilService.summarizeSeminar(content); 
+    //     return ResponseEntity.ok(summary);
+    // }
 }
