@@ -18,4 +18,7 @@ public interface ResidencePaymentMapper {
     public int updatePaymentHistory(ResidencePaymentHistoryDto paymentHistory);
 
     public int deletePaymentHistoryByApplicationId(int applicationId);
+
+    // TODO: 리팩토링되면 없어져야할 메서드
+    public int findResidenceStudentIdByPaymentHistoryId(int paymentHistoryId);
 }
