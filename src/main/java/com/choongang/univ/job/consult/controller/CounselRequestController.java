@@ -13,10 +13,8 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
-import org.springframework.web.bind.annotation.SessionAttribute;
 
 import com.choongang.univ.barrierfree.linku.controller.AdminController;
 import com.choongang.univ.job.consult.dto.CounselRequestSaveDto;
@@ -28,7 +26,6 @@ import com.choongang.univ.job.consult.servcie.AdminConsultService;
 import com.choongang.univ.job.consult.servcie.ConsultRequestService;
 import com.choongang.univ.portal.dto.StudentDto;
 
-import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 
 @Controller

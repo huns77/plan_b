@@ -349,6 +349,14 @@ public class LinkuServiceImpl {
             return linkuSqlMapper.findAllLinkuNoticesAsc();
         }
 
+        public void deleteNotice(int id) {
+            linkuSqlMapper.deleteNoticeById(id);
+        }
+
+        public void updateNotice(LinkuNoticeDto linkuNoticeDto) {
+            linkuSqlMapper.updateNoticeById(linkuNoticeDto);
+        }
+
         public List<Map<String, Object>> getArticlesByCategoryPaging(int categoryId, int page, int pageSize, String sort) {
             int offset = (page - 1) * pageSize;
 

@@ -55,27 +55,15 @@
             overflow-x: hidden;
         }
 
-        /* .badge {
-            font-size: 0.75rem;
-            padding: 0.35em 0.6em;
-        } */
-        .badge {
-            font-size: 0.75rem;
-            padding: 0.5em 0.6em;
-            min-width: 65px;
-            /* 일정한 너비 확보 */
-            text-align: center;
-        }
-
-        .badge-default {
-            background-color: #83878b !important;
-            color: #fff !important;
-        }
-
-
         #reservationList td {
             color: #6c757d !important;
             /* Bootstrap의 text-muted 색상 */
+        }
+
+        #reservationList td.reservationName {
+            color: #3c2f2f !important;
+            /* 고동색 */
+            font-weight: 500;
         }
 
         /* 페이지네이션 텍스트 형태 */
@@ -113,7 +101,6 @@
             border: 1px solid #dee2e6;
             margin-top: 20px;
         }
-        
     </style>
 </head>
 
@@ -199,7 +186,7 @@
                     <td class="reservationDate"></td>
                     <td class="reservationTime"></td>
                     <td>
-                        <span class="reservationStatus badge bg-secondary"></span>
+                        <span class="reservationStatus"></span>
                     </td>
                     <td>
                         <button type="button" class="btn btn-outline-secondary btn-sm reservationUpdate">변경</button>
@@ -260,18 +247,36 @@
                     clone.querySelector(".reservationStatus").innerText = item.reservation_status;
 
                     // 뱃지 색상 처리
-                    const badge = clone.querySelector(".reservationStatus");
-                    badge.classList.remove("bg-secondary", "badge-default");
-                    badge.style.backgroundColor = "";
-                    badge.style.color = "";
+                    // const badge = clone.querySelector(".reservationStatus");
+                    // badge.classList.remove("bg-secondary", "badge-default");
+                    // badge.style.backgroundColor = "";
+                    // badge.style.color = "";
+                    // if (item.reservation_status === "예약확정") {
+                    //     badge.style.backgroundColor = "#3399cc";
+                    //     badge.style.color = "#fff";
+                    // } else if (item.reservation_status === "노쇼") {
+                    //     badge.style.backgroundColor = "#e64942";
+                    //     badge.style.color = "#fff";
+                    // } else {
+                    //     badge.classList.add("badge-default");
+                    // }
+                    // 뱃지 대신 텍스트, 배경색 없애고 글자색만 적용
+                    const statusSpan = clone.querySelector(".reservationStatus");
+                    statusSpan.className = "reservationStatus"; // 기존 badge 클래스 제거
+                    statusSpan.style.backgroundColor = "transparent"; // 배경 없애기
+                    statusSpan.style.color = ""; // 기본값으로 초기화
+                    statusSpan.style.padding = "0"; // 패딩 제거 (원하면 적당히 유지 가능)
+                    statusSpan.style.borderRadius = "0";
+                    statusSpan.style.display = "inline"; // 기본 inline 텍스트로
+
+                    statusSpan.innerText = item.reservation_status;
+
                     if (item.reservation_status === "예약확정") {
-                        badge.style.backgroundColor = "#3399cc";
-                        badge.style.color = "#fff";
+                        statusSpan.style.color = "#3399cc";
                     } else if (item.reservation_status === "노쇼") {
-                        badge.style.backgroundColor = "#e64942";
-                        badge.style.color = "#fff";
+                        statusSpan.style.color = "#e64942";
                     } else {
-                        badge.classList.add("badge-default");
+                        statusSpan.style.color = "#83878b"; // badge-default 색상
                     }
 
                     // 변경 버튼과 드롭다운 컨테이너 가져오기

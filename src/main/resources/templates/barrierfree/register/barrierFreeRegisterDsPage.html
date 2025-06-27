@@ -89,10 +89,17 @@ document.addEventListener('DOMContentLoaded', function () {
     document.addEventListener('click', function (e) {
         if (e.target && e.target.classList.contains('add-btn')) {
             e.preventDefault();
-            const container = document.getElementById('container');
-            const originalBox = e.target.closest('.custom-border-box');
 
-            // 복제
+            const container = document.getElementById('container');
+            const currentBoxes = container.querySelectorAll('.custom-border-box');
+
+            // ✅ 최대 6개 제한
+            if (currentBoxes.length >= 6) {
+                alert("최대 6개까지 추가할 수 있습니다.");
+                return;
+            }
+
+            const originalBox = e.target.closest('.custom-border-box');
             const newBox = originalBox.cloneNode(true);
 
             // 복제된 박스 초기화
@@ -102,8 +109,8 @@ document.addEventListener('DOMContentLoaded', function () {
             const selects = newBox.querySelectorAll('select');
             selects.forEach(sel => sel.selectedIndex = 0);
 
-            // 현재 박스 개수 기준으로 name 인덱스 재설정
-            const index = container.querySelectorAll('.custom-border-box').length;
+            // 인덱스 재설정
+            const index = currentBoxes.length;
 
             const typeSelect = newBox.querySelector('select[name*="typeId"]');
             const levelSelect = newBox.querySelector('select[name*="levelId"]');
@@ -259,7 +266,7 @@ window.addEventListener('DOMContentLoaded', function () {
 
         <!-- 메인위치!! -->
         <div class="col">
-            <div class="row mt-4 ms-4 me-4">
+            <div class="row mt-4 ms-4 me-4 mb-4">
                 <!-- <div class="col" style="max-width: 727px; margin-left: 2rem;"> -->
                 <div class="col mx-6">
                     <div class="col border border-2 rounded-0 border-light-subtle" style="height: fit-content; padding: 1.5rem 13rem;">
@@ -271,7 +278,7 @@ window.addEventListener('DOMContentLoaded', function () {
                             <div class="text-danger">* 등록 후 정보 수정이 어렵습니다. 등록 전 내용을 다시 확인해주세요.</div>
                         </div>
 
-                        <form id="disabilityForm" action="/barrierFree/register/registerDisabilityProcess" method="post" enctype="multipart/form-data">
+                        <form id="disabilityForm" action="/barrierfree/register/registerDisabilityProcess" method="post" enctype="multipart/form-data">
                             <input type="hidden" name="findStdId" th:value="${studentLoginInfo.id}" />
 
                             <!-- 기본 정보 -->

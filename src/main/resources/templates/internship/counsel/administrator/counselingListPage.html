@@ -113,12 +113,7 @@
 
 <script>
 
-    document.addEventListener("shown.bs.collapse", function (e) {
-        const accordionItem = e.target.closest(".accordion-item");
-        const wrapper = accordionItem?.closest(".accordion-wait");
-        const summaryRow = wrapper?.querySelector(".summary-row");
-        if (summaryRow) summaryRow.classList.add("open");
-    });
+ 
 
     document.addEventListener("shown.bs.collapse", function (e) {
         const accordionItem = e.target.closest(".accordion-item1");
@@ -127,12 +122,7 @@
         if (summaryRow) summaryRow.classList.add("open");
     });
 
-    document.addEventListener("shown.bs.collapse", function (e) {
-        const accordionItem = e.target.closest(".accordion-item2");
-        const wrapper = accordionItem?.closest(".accordion-wait");
-        const summaryRow = wrapper?.querySelector(".summary-row");
-        if (summaryRow) summaryRow.classList.add("open");
-    });
+
 
     document.addEventListener("shown.bs.collapse", function (e) {
         const accordionItem = e.target.closest(".accordion-item3");
@@ -141,14 +131,6 @@
         if (summaryRow) summaryRow.classList.add("open");
     });
 
-    document.addEventListener("hidden.bs.collapse", function (e) {
-        const accordionItem = e.target.closest(".accordion-item");
-        const wrapper = accordionItem?.closest(".accordion-wait");
-        const summaryRow = wrapper?.querySelector(".summary-row");
-        if (summaryRow) {
-            summaryRow.classList.remove("open");
-        }
-    });
 
     document.addEventListener("hidden.bs.collapse", function (e) {
         const accordionItem = e.target.closest(".accordion-item1");
@@ -159,14 +141,7 @@
         }
     });
 
-    document.addEventListener("hidden.bs.collapse", function (e) {
-        const accordionItem = e.target.closest(".accordion-item2");
-        const wrapper = accordionItem?.closest(".accordion-wait");
-        const summaryRow = wrapper?.querySelector(".summary-row");
-        if (summaryRow) {
-          summaryRow.classList.remove("open");
-        }
-    });
+   
 
     document.addEventListener("hidden.bs.collapse", function (e) {
         const accordionItem = e.target.closest(".accordion-item3");
@@ -443,7 +418,139 @@
       });
     }
 
-      function closeCounsel(btn){
+     function searchCounsel(){
+      let findCategory = document.getElementById("findCategory").value;
+      if(findCategory=="전체"){
+        findCategory="";
+      }
+      let findProcess = document.getElementById("findProcess").value;
+      if(findProcess=="전체"){
+        findProcess="";
+      }
+      let findStartTime = document.getElementById("findStartTime").value;
+      let findEndTime = document.getElementById("findEndTime").value;
+      if(findStartTime==""){
+        findStartTime ='2000-01-01T00:00:00'
+      }
+      if(findEndTime == ""){
+        findEndTime = '2100-12-31T23:59:59'
+      }
+
+      fetch("/api/internship/counsel/admin/searchProcess",{
+        method:"POST",
+        headers:{
+            "Content-Type":"application/x-www-form-urlencoded"
+        },
+        body: `findCategory=${findCategory}&findProcess=${findProcess}&findStartTime=${findStartTime}&findEndTime=${findEndTime}`
+        }).then(response =>response.json())
+        .then(json=>{ const listWrap = document.getElementById("counselList"); //아코디언 리스트를 넣을 #counselList를 비움 (초기화)
+        listWrap.innerHTML = "";
+        const group = document.createElement("div");
+        group.classList.add("col");
+        group.classList.add("p-0");
+        group.classList.add("m-0");
+        group.classList.add("accordion");
+        group.id = "accordionGroup";
+
+        json.forEach((d, idx) => { //상담예약(d) 데이터의 index를 아코디언에 붙인다? 숫자 붙이기..
+          if(d.counsel.process=="cancel"){
+
+             const tmpl = document.querySelector("#counseltemplate1 .counselCancelWrapper").cloneNode(true);
+            tmpl.classList.add("accordion-wait");
+            // 아코디언 아이디 부여..
+            const collapseId = `collapse-${idx}`;
+            const headingId = `heading-${idx}`;
+            const button = tmpl.querySelector(".accordion-button");
+            // button.classList.add("myAccordionUnderline");
+            const collapse = tmpl.querySelector(".accordion-collapse");
+            const header = tmpl.querySelector(".accordion-header");
+            button.setAttribute("data-bs-target", `#${collapseId}`);
+            button.setAttribute("aria-controls", collapseId);
+            collapse.id = collapseId;
+            collapse.setAttribute("aria-labelledby", headingId);
+            header.id = headingId;
+
+            // 데이터 주입
+            tmpl.querySelector(".name").innerText = d.student.name; 
+            tmpl.querySelector(".name1").innerText = d.student.name; 
+            tmpl.querySelector(".counselDate").innerText=  d.time.counselDate;
+            tmpl.querySelector(".counselTime").innerText = d.time.counselTime.slice(0, 5);
+            tmpl.querySelector(".counselDate1").innerText=  d.time.counselDate;
+            tmpl.querySelector(".category").innerText = d.counsel.counselCategory;
+            tmpl.querySelector(".process").innerText = "상담취소";
+            tmpl.querySelector(".process").classList.add("status-cancel");
+            tmpl.querySelector(".counselCategory").innerText = d.counsel.counselCategory;
+            const content = tmpl.querySelector(".content")
+            if (content) {
+              content.innerText = d.counsel.content?.trim() ? d.counsel.content : "기재 사항 없음";
+              }
+            tmpl.querySelector(".counselTime1").innerText = d.time.counselTime.slice(0, 5);
+            // tmpl.querySelector(".counselId").value = d.counsel.id;
+              
+            if (!d.cancel || !d.cancel.reason) {
+              tmpl.querySelector(".cancelReason").innerText = "학생 요청에 따라 해당 상담이 취소되었습니다.";
+            } else {
+              tmpl.querySelector(".cancelReason").innerText = d.cancel.reason + "으로 인해 취소 되었습니다.";
+              tmpl.querySelector(".add").innerText = d.admin.phone +"로 연락주시면 상담예약을 도와드리겠습니다."
+            }
+              
+
+            tmpl.querySelector(".closeBtn").addEventListener("click", (e) => closeCounsel1(e.currentTarget));
+            group.appendChild(tmpl);
+
+          }else if(d.counsel.process=="complete"){
+          const tmpl = document.querySelector("#counseltemplate3 .completeCounselWrapper").cloneNode(true);
+        //   console.log(d);
+          
+          tmpl.classList.add("accordion-wait");
+          // 아코디언 아이디 부여..
+          const collapseId = `collapse-${idx}`;
+          const headingId = `heading-${idx}`;
+          const button = tmpl.querySelector(".accordion-button");
+          // button.classList.add("myAccordionUnderline");
+          const collapse = tmpl.querySelector(".accordion-collapse");
+          const header = tmpl.querySelector(".accordion-header");
+          button.setAttribute("data-bs-target", `#${collapseId}`);
+          button.setAttribute("aria-controls", collapseId);
+          collapse.id = collapseId;
+          collapse.setAttribute("aria-labelledby", headingId);
+          header.id = headingId;
+
+          // 데이터 주입
+            tmpl.querySelector(".name").innerText = d.student.name; 
+            tmpl.querySelector(".name1").innerText = d.student.name; 
+            tmpl.querySelector(".counselDate").innerText=  d.time.counselDate;
+            tmpl.querySelector(".counselTime").innerText = d.time.counselTime.slice(0, 5);
+            tmpl.querySelector(".counselDate1").innerText=  d.time.counselDate;
+            tmpl.querySelector(".category").innerText = d.counsel.counselCategory;
+            tmpl.querySelector(".process").innerText = "상담완료";
+            tmpl.querySelector(".process").classList.add("status-complete");
+            tmpl.querySelector(".counselCategory").innerText = d.counsel.counselCategory;
+            tmpl.querySelector(".content").innerText = d.counsel.content;
+            tmpl.querySelector(".counselTime1").innerText = d.time.counselTime.slice(0, 5);
+            tmpl.querySelector(".counselId").value = d.counsel.id;
+            tmpl.querySelector(".placeName").innerText =d.place.address;
+            tmpl.querySelector(".adminName").innerText =d.admin.name;
+            tmpl.querySelector(".phone").innerText =d.admin.phone;
+            tmpl.querySelector(".email").innerText =d.admin.email;
+
+            if (d.result || d.result.content) {
+              tmpl.querySelector(".result").innerText = d.result.content;
+            }
+            
+          tmpl.querySelector(".closeBtn").addEventListener("click", (e) => closeCounsel1(e.currentTarget));
+          group.appendChild(tmpl);
+
+          }
+        });
+
+          listWrap.appendChild(group);
+
+        });
+      }
+
+
+  function closeCounsel(btn){
   const collapseElement = btn.closest(".accordion-collapse");
   if (collapseElement) {
     const bsCollapse = new bootstrap.Collapse(collapseElement, {
@@ -452,6 +559,17 @@
     bsCollapse.hide();
   }
   setTimeout(() => renderCounsel(), 300); // 0.3초 후 다시 렌더링
+    }
+
+    function closeCounsel1(btn){
+  const collapseElement = btn.closest(".accordion-collapse");
+  if (collapseElement) {
+    const bsCollapse = new bootstrap.Collapse(collapseElement, {
+        toggle: false
+    });
+    bsCollapse.hide();
+  }
+  setTimeout(() => searchCounsel(), 300); // 0.3초 후 다시 렌더링
     }
     </script>
 

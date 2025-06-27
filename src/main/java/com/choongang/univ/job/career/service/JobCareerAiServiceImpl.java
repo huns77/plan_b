@@ -1,21 +1,48 @@
 package com.choongang.univ.job.career.service;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 @Service
 public class JobCareerAiServiceImpl {
-//     @Value("${OPEN_AI_SOHEE_KEY:DEFAULT_VALUE_FOR_DEMO}")
-//     private String apiKey;
+    @Value("${OPEN_AI_SOHEE_KEY:DEFAULT_VALUE_FOR_DEMO}")
+    private String apiKey;
 
 //    // 1. @Value 어노테이션을 사용해 환경 변수 값을 주입받습니다.
 //     // 만약 OPENAI_API_KEY 환경 변수가 없으면, 'DUMMY_KEY'라는 기본값을 사용합니다.
 //     @Value("${OPEN_AI_SOHEE_KEY:DUMMY_KEY}")
 //     private String openAiApiKey;
 
-//     public String getApiKey() {
-//         return apiKey;
-//     }
+    public String getApiKey() {
+        return apiKey;
+    }
 
+
+    // public String summarizeAndScore(String input) {
+    //     OpenAiClient client = OpenAiClient.builder()
+    //             .apiKey(apiKey)
+    //             .build();
+
+    //     String prompt = """
+    //         다음 글을 요약하고, 논리성/창의성/표현력 점수를 100점 만점 기준으로 주세요.
+    //         포맷:
+    //         요약: ...
+    //         논리성: ?점
+    //         창의성: ?점
+    //         표현력: ?점
+
+    //         글:
+    //         %s
+    //         """.formatted(input);
+
+    //     ChatCompletionRequest request = ChatCompletionRequest.builder()
+    //             .model("gpt-3.5-turbo")
+    //             .messages(List.of(new ChatMessage("user", prompt)))
+    //             .build();
+
+    //     ChatCompletionResponse response = client.chatCompletion(request);
+    //     return response.getChoices().get(0).getMessage().getContent();
+    // }
 
 
     // 2. 실제 OpenAI API 클라이언트 객체를 담을 변수입니다.

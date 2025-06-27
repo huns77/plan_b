@@ -43,7 +43,7 @@ const registerPt = function () {
     patient['name'] = patientName.value;
     patient['studentNo'] = patientStdNo.value;
     patient['comment'] = patientComment.value;
-    patient['docId'] = 1;
+    patient['docId'] = 3;
     patient['isEr'] = patientIsEr.value;
     patient['temp'] = patientTemp.value;
 
