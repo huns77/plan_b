@@ -17,7 +17,7 @@ import java.util.stream.Collectors;
 
 @Service
 public class OpenAiUtilService {
-
+    @Value("${openai.api-key}")
     private String openAiApiKey;
 
 public String summarizeSeminar(String content) {
