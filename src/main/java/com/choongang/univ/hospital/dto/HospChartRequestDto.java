@@ -7,8 +7,8 @@ import java.util.List;
 
 @Data
 public class HospChartRequestDto {
-
-    private Long ptId;
+    private int id;
+    private int ptId;
     private String symptom;
     private String treatEx;
     private String history;
