@@ -141,18 +141,43 @@ public class residenceStudentRentalRestController {
         if(studentDto == null){
             map.put("result", false);
         }else{
-            int studentId = studentDto.getId();
-            int sameItemId = residenceRentalService.getSameNameIdByItemId(itemId);
-            boolean isStudentLikeItem = residenceRentalService.isStudentLikeItem(studentId, sameItemId);
-            if(isStudentLikeItem){
-                map.put("result", "unlike");
-                residenceRentalService.cancleBookmark(studentId, itemId);
+            ResidenceStudentDto residenceStudentDto = residenceRentalService.getResidenceStudentDtoByStId(studentDto.getId());
+            if(residenceStudentDto == null){
+                map.put("result", false);
             }else{
-                map.put("result", "like");
-                residenceRentalService.addBookmark(studentId, itemId);
+                int studentId = studentDto.getId();
+                int sameItemId = residenceRentalService.getSameNameIdByItemId(itemId);
+                boolean isStudentLikeItem = residenceRentalService.isStudentLikeItem(studentId, sameItemId);
+                if(isStudentLikeItem){
+                    map.put("result", "unlike");
+                    residenceRentalService.cancleBookmark(studentId, itemId);
+                }else{
+                    map.put("result", "like");
+                    residenceRentalService.addBookmark(studentId, itemId);
+                }
             }
         }
         return map;
+    }
+
+    @RequestMapping("mypointLogs")
+    public Map<String, Object> mypointLogs(HttpSession session){
+        Map<String, Object> map = new HashMap<>();
+
+        StudentDto studentDto = (StudentDto)session.getAttribute("studentLoginInfo");
+        if(studentDto != null){
+            ResidenceStudentDto residenceStudentDto = residenceRentalService.getResidenceStudentDtoByStId(studentDto.getId());
+            if(residenceStudentDto != null){
+                int resiStudentId = residenceStudentDto.getId();
+                return residenceRentalService.findResiStudentPointLogList(resiStudentId);
+            }else{
+                map.put("result", "noResiStudent");
+                return map;
+            }
+        }else{
+            map.put("result", "loginfail");
+            return map;
+        }
     }
 
     @RequestMapping("rentalApply")

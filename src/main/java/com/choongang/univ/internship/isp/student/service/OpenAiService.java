@@ -21,10 +21,10 @@ import org.springframework.boot.web.client.RestTemplateBuilder;
 @RequiredArgsConstructor
 public class OpenAiService {
 
-    @Value("${openai.api-key}")
+    @Value("${openai.haemin-api-key}")
     private String apiKey;
 
-    @Value("${openai.api-url}")
+    @Value("${openai.haemin-api-url}")
     private String apiUrl;
 
     private final RestTemplateBuilder restTemplateBuilder;
