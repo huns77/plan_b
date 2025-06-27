@@ -320,13 +320,15 @@ public class LeEduInstructorServiceImpl {
         String submission = leAssignmentSubmissionDto.getAnswer();
 
         String prompt = """
-        다음은 단답형 채점입니다.
+        다음은 과제 채점입니다.
         문제: %s
         배점: %d
         정답: %s
         제출된 답안: %s
 
         위 제출된 답안이 정답에 얼마나 부합하는지 0점~배점으로 평가해줘.
+        과제 의도에 따라 부분점수 챙겨주고
+
         다음 형식으로만 응답해줘:
         {
           "point": 숫자,1

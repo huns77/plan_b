@@ -11,12 +11,17 @@ import org.springframework.stereotype.Service;
 
 import com.choongang.univ.internship.isp.student.mapper.IspApplicationSqlMapper;
 
+import lombok.RequiredArgsConstructor;
+
+@RequiredArgsConstructor
 @Service
 public class IspApplicationServiceImpl {
     @Autowired
     private IspApplicationSqlMapper ispApplicationSqlMapper;
     @Autowired
     private IspStudentServiceImpl ispStudentService;
+    @Autowired
+    private OpenAiService openAiService;
 
     // 신청서 저장(통합)
     public void createApplicationAllData(
@@ -173,6 +178,33 @@ public class IspApplicationServiceImpl {
     }
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+    // //////////////// AI ///////////////////////////////
+    
+
+
+    public String summarizeByRecruitId(int recruitId) {
+        String description = ispApplicationSqlMapper.getDescriptionByRecruitId(recruitId);
+    System.out.println("===========================");
+    System.out.println("recruitId = " + recruitId);
+    System.out.println("description = " + description);
+    System.out.println("===========================");
+        if (description == null || description.isBlank()) {
+            return "모집요강이 존재하지 않습니다.";
+        }
+        return openAiService.summarizeInternship(description);
+    }
 
 
 
