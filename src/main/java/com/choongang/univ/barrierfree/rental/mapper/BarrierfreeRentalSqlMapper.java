@@ -59,5 +59,7 @@ public interface BarrierfreeRentalSqlMapper {
 
     public void updatePhoto(@Param("equipmentId") Integer equipmentId, @Param("photo") String photo);
 
-    public List<Map<String, Object>> findAllRentalList();
+    public List<Map<String, Object>> findAllRentalList(Map<String, Object> params);
+
+    public int findRentalCount();
 }

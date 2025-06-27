@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 
 import com.choongang.univ.internship.isp.dto.InternshipExRelationDto;
 import com.choongang.univ.internship.seminar.dto.InternshipSeminarApplicationDto;
+import com.choongang.univ.internship.seminar.dto.InternshipSeminarDetailDto;
 import com.choongang.univ.internship.seminar.dto.InternshipSeminarDto;
 import com.choongang.univ.internship.seminar.dto.InternshipSeminarReviewDto;
 import com.choongang.univ.internship.seminar.student.mapper.SeminarStudentSqlMapper;
@@ -68,7 +69,7 @@ public class SeminarListStudentService {
     }
 
 
-    public InternshipSeminarDto findSeminarByid(int id){
+    public InternshipSeminarDetailDto findSeminarByid(int id){
         return seminarStudentSqlMapper.findSeminarByid(id);
     }
 
