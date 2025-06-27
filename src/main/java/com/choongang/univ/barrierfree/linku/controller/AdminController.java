@@ -1,7 +1,5 @@
 package com.choongang.univ.barrierfree.linku.controller;
 
-import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -11,7 +9,6 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
-import com.choongang.univ.barrierfree.linku.dto.LinkuArticleDto;
 import com.choongang.univ.barrierfree.linku.dto.LinkuNoticeDto;
 import com.choongang.univ.barrierfree.linku.dto.LinkuStudentDto;
 import com.choongang.univ.barrierfree.linku.service.LinkuServiceImpl;
@@ -23,7 +20,7 @@ import com.choongang.univ.portal.dto.StudentDto;
 import jakarta.servlet.http.HttpSession;
 
 @Controller
-@RequestMapping("/admin/barrierFree")
+@RequestMapping("admin/barrierFree")
 public class AdminController {
 
     @Autowired
@@ -143,7 +140,10 @@ public class AdminController {
     }
 
     @RequestMapping("linkuProgramRegistration")
-    public String linkuProgramRegistration(HttpSession session) {
+    public String linkuProgramRegistration(HttpSession session, @RequestParam(name = "sort", defaultValue = "recent") String sort,
+    @RequestParam(name = "page", defaultValue = "1") int page,
+    @RequestParam(name = "pageSize", defaultValue = "10") int pageSize,
+    Model model) {
 
         AdministrationDto administrationDto = (AdministrationDto) session.getAttribute("adminLoginInfo");
         if(administrationDto == null){
@@ -152,7 +152,69 @@ public class AdminController {
         // 세션 들어가는지 확인용
         System.out.println("관리자 세션: " + administrationDto);
 
+        List<LinkuNoticeDto> allNotices;
+        if ("oldest".equals(sort)) {
+            allNotices = linkuService.findAllLinkuNoticesAsc();
+        } else {
+            allNotices = linkuService.getAllLinkuNotices();
+        }
+
+        int totalNotices = allNotices.size();
+        int totalPages = (int) Math.ceil((double) totalNotices / pageSize);
+        int fromIndex = (page - 1) * pageSize;
+        int toIndex = Math.min(fromIndex + pageSize, totalNotices);
+        List<LinkuNoticeDto> noticeList;
+        if (fromIndex >= 0 && fromIndex < totalNotices) {
+            noticeList = allNotices.subList(fromIndex, toIndex);
+        } else {
+            noticeList = java.util.Collections.emptyList();
+        }
+
+        model.addAttribute("notice", noticeList);
+        model.addAttribute("sort", sort);
+        model.addAttribute("currentPage", page);
+        model.addAttribute("totalPage", totalPages);
+
+
         return "barrierFree/linku/admin/linkuProgramRegistration";
+    }
+
+    @RequestMapping("linkuReadNoticeManagement")
+    public String linkuReadNoticeManagement(@RequestParam("id") int id, Model model) {
+
+        linkuService.NoticeReadCount(id);
+    
+        LinkuNoticeDto notice = linkuService.getNoticeById(id);
+        model.addAttribute("notice", notice);
+
+        return "barrierFree/linku/admin/linkuReadNoticeManagement";
+    }
+
+    @RequestMapping("deleteNoticeProcessManagement")
+    public String deleteNoticeProcessManagement(@RequestParam("id") int id) {
+        
+        linkuService.deleteNotice(id);
+
+        return "redirect:/admin/barrierFree/linkuProgramRegistration";
+    }
+
+    @RequestMapping("linkuUpdateNoticeManagement")
+    public String linkuUpdateNoticeManagement(@RequestParam("id") int id, Model model) {
+
+        linkuService.NoticeReadCount(id);
+    
+        LinkuNoticeDto notice = linkuService.getNoticeById(id);
+        model.addAttribute("notice", notice);
+
+        return "barrierFree/linku/admin/linkuUpdateNoticeManagement";
+    }
+
+    @RequestMapping("updateNoticeProcessManagement")
+    public String updateNoticeProcessManagement(LinkuNoticeDto linkuNoticeDto) {
+
+        linkuService.updateNotice(linkuNoticeDto);
+
+        return "redirect:/admin/barrierFree/linkuProgramRegistration";
     }
 
     @RequestMapping("deleteArticleProcessManagement")
@@ -162,5 +224,7 @@ public class AdminController {
 
         return "barrierFree/linku/admin/linkuReadArticleManagement";
     }
+
+    
 
 }

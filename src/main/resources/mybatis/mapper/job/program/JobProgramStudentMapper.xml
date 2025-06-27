@@ -261,40 +261,58 @@
     <!-- 4. [학생] 프로그램 신청 내역 -->
     <!-- 학생 프로그램 신청 내역 조회 -->
     <select id="findAppliedProgramListByStudentId" resultType="com.choongang.univ.job.program.dto.JobProgramApplicationDto">
-        SELECT 
-            jpa.apply_id AS applyId,
-            jp.program_id AS programId,
-            jp.program_title AS programTitle,
-            jp.run_start_date AS runStartDate,
-            jp.run_end_date AS runEndDate,
-            COALESCE(jpa.is_completed, 'N') AS isCompleted,
+    SELECT 
+        jpa.apply_id AS applyId,
+        jp.program_id AS programId,
+        jp.program_title AS programTitle,
+        jp.run_start_date AS runStartDate,
+        jp.run_end_date AS runEndDate,
+        jp.run_location AS runLocation,
+        jp.thumbnail_path AS thumbnailPath,
+        COALESCE(jpa.is_completed, 'N') AS isCompleted,
 
-            CASE
-                WHEN jpr.review_id IS NOT NULL THEN 'Y'
-                ELSE 'N'
-            END AS isReviewed,
+        CASE
+            WHEN NOW() BETWEEN jp.run_start_date AND jp.run_end_date THEN 'Y'
+            ELSE 'N'
+        END AS isRunning,
 
-            DATE_FORMAT(jpr.created_at, '%Y.%m.%d %H:%i') AS createdAtStr,
+        CASE
+            WHEN NOW() > jp.run_end_date THEN 'Y'
+            ELSE 'N'
+        END AS isEnded,
 
-            jpr.review_content AS reviewContent,
-            jpr.rating AS rating,
+        CASE
+            WHEN jpr.review_id IS NOT NULL THEN 'Y'
+            ELSE 'N'
+        END AS isReviewed,
 
-            jpc.category_name AS categoryName,
-            s.name AS studentName,
-            s.student_no AS studentNo,
-            d.name AS departmentName
 
-        FROM job_program_apply jpa
-        JOIN job_program jp ON jp.program_id = jpa.program_id
-        JOIN student s ON s.id = jpa.student_id
-        JOIN department d ON d.id = s.major
-        JOIN job_program_category jpc ON jp.category_id = jpc.category_id
-        LEFT JOIN job_program_review jpr 
-            ON jpr.apply_id = jpa.apply_id AND jpr.student_id = jpa.student_id
+        DATE_FORMAT(jpr.created_at, '%Y.%m.%d %H:%i') AS createdAtStr,
+        jpr.review_content AS reviewContent,
+        jpr.rating AS rating,
 
-        WHERE jpa.student_id = #{studentId}
-        ORDER BY jp.run_start_date DESC
+
+        jpr.instructor_satisfaction AS instructorSatisfaction,
+        jpr.content_satisfaction AS contentSatisfaction,
+        jpr.delivery_satisfaction AS deliverySatisfaction,
+
+        jpc.category_name AS categoryName,
+        s.name AS studentName,
+        s.student_no AS studentNo,
+        d.name AS departmentName
+
+    FROM job_program_apply jpa
+    JOIN job_program jp ON jp.program_id = jpa.program_id
+    JOIN student s ON s.id = jpa.student_id
+    JOIN department d ON d.id = s.major
+    JOIN job_program_category jpc ON jp.category_id = jpc.category_id
+    LEFT JOIN job_program_review jpr 
+        ON jpr.apply_id = jpa.apply_id AND jpr.student_id = jpa.student_id
+
+    WHERE jpa.student_id = #{studentId}
+    ORDER BY jp.run_start_date DESC
     </select>
+
 
 
 
@@ -303,8 +321,16 @@
 
     <!-- 리뷰 등록 -->
     <insert id="registerReview">
-        INSERT INTO job_program_review (program_id, apply_id, student_id, rating, review_content, is_visible, created_at)
-        VALUES (#{programId}, #{applyId}, #{studentId}, #{rating}, #{reviewContent}, #{isVisible}, NOW())
+        INSERT INTO job_program_review (
+            program_id, apply_id, student_id, rating, review_content,
+            instructor_satisfaction, content_satisfaction, delivery_satisfaction,
+            is_visible, created_at
+        )
+        VALUES (
+            #{programId}, #{applyId}, #{studentId}, #{rating}, #{reviewContent},
+            #{instructorSatisfaction}, #{contentSatisfaction}, #{deliverySatisfaction},
+            #{isVisible}, NOW()
+        )
     </insert>
 
 
@@ -320,7 +346,7 @@
         WHERE jpr.program_id = #{programId}
         AND jpr.is_visible = 'Y'
         ORDER BY jpr.created_at DESC
-        LIMIT #{limit}
+        LIMIT 4
     </select>
 
 
@@ -399,5 +425,18 @@
         SET program_view_count = program_view_count + 1
         WHERE program_id = #{programId}
     </update>
+
+    <!-- 세부회차정보 -->
+    <select id="findLecturePlanListByProgramId" resultType="com.choongang.univ.job.program.dto.JobProgramDailyLecturePlanDto">
+    SELECT 
+        daily_lecture_id AS dailyLectureId,
+        program_id AS programId,
+        attendance_date AS attendanceDate,
+        lecture_title AS lectureTitle,
+        lecture_description AS lectureDescription
+    FROM job_program_daily_lecture_plan
+    WHERE program_id = #{programId}
+    ORDER BY attendance_date ASC
+    </select>
 
 </mapper>

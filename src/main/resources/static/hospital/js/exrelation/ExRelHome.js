@@ -265,7 +265,7 @@ const renderWaitingList = function () {
 
             const list = json.filter(item =>
                 item.enter === false &&
-                item['cancel'] === false );
+                item['cancel'] === false);
 
             const colWaitingListBox = document.getElementById('colWaitingListBox');
             colWaitingListBox.innerHTML = '';
@@ -280,13 +280,17 @@ const renderWaitingList = function () {
                 for (let patient of list) {
                     const rowEachWaiting = document.querySelector('#template .rowEachWaiting').cloneNode(true);
 
-                    const colWaitingNameStdNo = rowEachWaiting.querySelector('.colWaitingNameStdNo');
-                    colWaitingNameStdNo.onclick = () => {
+                    // const colWaitingNameStdNo = rowEachWaiting.querySelector('.colWaitingNameStdNo');
+                    // colWaitingNameStdNo.onclick = () => {
+                    //
+                    // };
 
-                    };
+                    const colWaitingNameStdNo = rowEachWaiting.querySelector('.colWaitingNameStdNo');
+                    colWaitingNameStdNo.style.cursor = 'pointer';
+                    colWaitingNameStdNo.onclick = () => openTreatModal(patient);
 
                     const spanWaitingStdNo = rowEachWaiting.querySelector('.spanWaitingStdNo');
-                    spanWaitingStdNo.innerText = '(' + patient['studentNo'] + ')';
+                    spanWaitingStdNo.innerText = '- (' + patient['studentNo'] + ')';
 
                     const spanWaitingStdName = rowEachWaiting.querySelector('.spanWaitingStdName');
                     spanWaitingStdName.innerText = patient['name'];
@@ -321,8 +325,72 @@ const renderWaitingList = function () {
 
                 const rowEachWaiting = document.querySelector('#template .rowEachWaiting').cloneNode(true);
                 const spanWaitingStdName = rowEachWaiting.querySelector('.spanWaitingStdName');
+                rowEachWaiting.style.textAlign = 'center';
                 spanWaitingStdName.innerText = '대기자가 없습니다';
                 colWaitingListBox.appendChild(rowEachWaiting);
             }
         });
+};
+
+
+// 모달에 전달할 환자 정보를 보관할 변수
+let _currentPatientToTreat = null;
+
+// 이름 클릭 시 모달 띄우기 + 핸들러 등록
+const openTreatModal = function (patient) {
+    _currentPatientToTreat = patient;
+
+    const modalEl = document.getElementById('modalForTreat');
+    const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+    modal.show();
+
+    // ※ 모달이 열릴 때마다 클릭 핸들러를 새로 붙입니다.
+    const btn = modalEl.querySelector('#treatConfirm');
+    // 중복 리스너 방지를 위해 onclick으로 초기화
+    btn.onclick = null;
+    btn.onclick = () => {
+        if (_currentPatientToTreat) {
+            treatPatient(_currentPatientToTreat.id);
+        }
+    };
+};
+
+// // 2) '진료중으로 변경' 버튼 클릭 처리
+// document.getElementById('treatConfirm').addEventListener('click', () => {
+//     if (!_currentPatientToTreat) return;
+//     treatPatient(_currentPatientToTreat.id);
+// });
+
+// 3) 실제 상태 변경 로직
+const treatPatient = function (patientId) {
+    // 3-1) 먼저 기존에 진료중인 환자가 있는지 확인
+    fetch(`/api/hosp/exrelation/waitingAndTreatPTList`)
+        .then(res => res.json())
+        .then(list => {
+            const existing = list.find(item => item.enter === true);
+            console.log(existing);
+            if (existing) {
+                alert('이미 진료중인 환자가 있습니다.');
+                // 모달 숨기기
+                bootstrap.Modal.getInstance(document.getElementById('modalForTreat')).hide();
+                return Promise.reject('HAS_ACTIVE_TREAT');
+            }
+            // 3-2) 없으면 서버에 상태 변경 요청
+            return fetch(`/api/hosp/exrelation/enteringPt?ptId=${patientId}`);
+        })
+        .then(res => {
+            // if (!res || !res.ok) throw new Error(`HTTP ${res.status}`);
+            return res.json();
+        })
+        .then(() => {
+            alert('환자를 진료중으로 변경했습니다.');
+            // 모달 닫고, 리스트 갱신
+            bootstrap.Modal.getInstance(document.getElementById('modalForTreat')).hide();
+            renderWaitingList();
+        })
+    // .catch(err => {
+    //     if (err === 'HAS_ACTIVE_TREAT') return;
+    //     console.error(err);
+    //     alert('상태 변경 중 오류가 발생했습니다.');
+    // });
 };

@@ -32,7 +32,7 @@ public class IspProfessorController {
         List<Map<String, Object>> recruitList = ispProfessorService.getMyRecruitList(professorDto.getId());
         model.addAttribute("recruitList", recruitList);
 
-        return "/internship/isp/professor/internshipManagement";
+        return "internship/isp/professor/internshipManagement";
     }
 
     // 학생성적입력 페이지
@@ -46,7 +46,7 @@ public class IspProfessorController {
         List<Map<String, Object>> myRecruitList = ispProfessorService.getMyRecruitList(professorDto.getId());
         model.addAttribute("myRecruitList", myRecruitList);
 
-        return "/internship/isp/professor/inputScorePage";
+        return "internship/isp/professor/inputScorePage";
     }
 
     // /////////////////////////////// 프로세스 /////////////////////////////////

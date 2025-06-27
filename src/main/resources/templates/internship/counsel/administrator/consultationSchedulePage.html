@@ -18,9 +18,7 @@
     </style>
 
     <style>
-        html, body {
-            height: 100%;
-        }
+       
 
         .container-fluid {
             /* min-height: 100vh; */
@@ -34,16 +32,13 @@
 
         #sidebar {
             min-height: 100vh; /* 기본 높이 보장 */
-            height: 100%;
+           
             /* background-color: rgb(0, 36, 83);
             color: white; */
         }
 
-        /* 해당 페이지 들어가면 글자 강조 */
-        .active-menu {
-            color: #3495ac !important;
-            font-weight: bold;
-        }
+       
+       
 
         /* a태그 */
         a {
@@ -112,14 +107,15 @@
     </style>
 
     <style>
+       .active-menu {
+            color: #cba874 !important;
+            font-weight: bold;
+        }
 
-        /* 아코디언 버튼에 경계선 제거 */
         .accordion-button {
         border: none !important;
         box-shadow: none !important;
     }
-
-    
     .accordion-item,
     .accordion-collapse,
     .accordion-body,
@@ -129,60 +125,85 @@
         outline: none !important;
     }
 
-    /* 아코디언 선택 시 색상빼기 */
-    .accordion-button:not(.collapsed) {
-        background-color: #ffffff !important;
-        color: inherit; /* 글자색 유지 */
-    }
-
-    /* 해당 페이지 들어가면 글자 강조 */
-    .active-menu {
-        color: #0d6efd !important;
-        font-weight: bold;
-    }
-
-    .accordion-wait .accordion-button:not(.collapsed) {
-        background-color: #f0f0f0 !important;
-    
-    }
-
     .accordion-wait .accordion-button {
-    background-color: #ffffff;
-    color: #000000;
+      background-color: #ffffff;
+      color: #000000;
         margin-bottom: 0 !important;
-    /* border: 1px solid #000000;  */
         background-color: #ffffff;
         border-radius: 0 !important;
-        color: #000000;
-        /* border: 1px solid #000000 !important;  강조된 테두리 */
-        /* border-radius: 8px !important;         둥근 모서리 */
-        /* box-shadow: none !important; */
-        /* margin-bottom: 8px;               둥근 모서리 */
-    
+        color: #000000;          
     }
-    .accordion-wait .accordion-body {
-    margin-top: 0 !important;
-    
+   
+    .accordion-wait .summary-row {
+      transition: background-color 1.0s ease;
+      background-color: #ffffff !important;
+      transition: none;
     }
 
-    .accordion-wait .accordion-button:hover {
-    background-color: #f0f0f0;
-    border-radius: 0 !important;
-    }
+    .accordion-wait .summary-row.open {
+      transition: background-color 1.0s ease;
+      background-color: #f0f0f0 !important;
+      transition: none;
+   }
 
-    accordion-wait {
-    border: 1px solid #dee2e6;
-    /* border-radius: 4px; */
-    /* margin-bottom: 0.5rem; */
-    transition: background-color 0.2s;
+    .custom-select {
+      appearance: none;             /* 기본 화살표 제거 */
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      background-image: url("https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/icons/caret-down-fill.svg");
+      background-repeat: no-repeat;
+      background-position: right 1rem center; /* 오른쪽 정렬 */
+      background-size: 1em;
+      padding-right: 2rem;         /* 오른쪽 공간 확보 */
     }
+ 
+</style>
 
-    /* .accordion-wait:hover {
-    background-color: #ffffff;
-    } */
+        <style>
+           input[type="checkbox"].custom-checkbox {
+  display: none;
+}
+input[type="checkbox"].custom-checkbox + label {
+  display: inline-block;
+  padding: 3px 18px;
+  border: 2px solid #ccc;
+  /* border-radius: 10px; */
+  margin: 4px ;
+  cursor: pointer;
+  background-color: #fff;
+  transition: 0.2s ease;
+}
+input[type="checkbox"].custom-checkbox:checked + label {
+  background-color: #161515e0;
+  color: #fff;
+  border-color: #161515e0;
+  font-weight: bold;
+}
+
+  .accordion-wait .summary-row.open .accordion-button {
+         background-color: #f0f0f0 !important;}
     </style>
 
     <script>
+
+          document.addEventListener("shown.bs.collapse", function (e) {
+        const accordionItem = e.target.closest(".accordion-item1");
+        const wrapper = accordionItem?.closest(".accordion-wait");
+        const summaryRow = wrapper?.querySelector(".summary-row");
+        if (summaryRow) summaryRow.classList.add("open");
+      });
+
+      
+        document.addEventListener("hidden.bs.collapse", function (e) {
+        const accordionItem = e.target.closest(".accordion-item1");
+        const wrapper = accordionItem?.closest(".accordion-wait");
+        const summaryRow = wrapper?.querySelector(".summary-row");
+        if (summaryRow) {
+          summaryRow.classList.remove("open");
+        }
+      });
+
+
 
         function renderAdmin(selectElement, adminId) {
         fetch(`/api/internship/counsel/admin/findCounselAdminListProcess`)
@@ -315,12 +336,15 @@
                     
                     listWrap.innerHTML = "";
                     const group = document.createElement("div");
+                    group.classList.add("col");
+                    group.classList.add("p-0");
+                    group.classList.add("m-0");
                     group.classList.add("accordion");
                     group.id = "accordionGroup";
 
                     json.forEach((d, idx) => {
-                        console.log(d); 
-                        const tmpl = document.querySelector("#counseltemplate1 .accordion-item1").cloneNode(true);
+                       
+                        const tmpl = document.querySelector("#counseltemplate1 .sucessCounselWrapper").cloneNode(true);
                         tmpl.classList.add("accordion-wait");
 
                         // 아코디언 고유 ID 설정
@@ -346,14 +370,20 @@
                         tmpl.querySelector(".counselDate1").innerText = d.time.counselDate;
                         tmpl.querySelector(".category").innerText = d.counsel.counselCategory;
                         tmpl.querySelector(".counselCategory").innerText = d.counsel.counselCategory;
-                        tmpl.querySelector(".content").innerText = d.counsel.content;
+                        const content = tmpl.querySelector(".content")
+                        if (content) {
+                            content.innerText = d.counsel.content?.trim() ? d.counsel.content : "기재 사항 없음";
+                            }
                         tmpl.querySelector(".counselTime1").innerText = d.time.counselTime;
                         tmpl.querySelector(".counselId").value = d.counsel.id;
                         tmpl.querySelector(".counselTimeId").value = d.counsel.counselTimeId;
                         tmpl.querySelector(".place").innerText = d.place.name;
                         tmpl.querySelector(".placeId").value = d.place.id;
+                        tmpl.querySelector(".process").innerText = "확정";
                         tmpl.querySelector(".adminId").value = d.time.administratorId;
-                        
+                        tmpl.querySelector(".phone").innerText = d.student.phone;
+                        tmpl.querySelector(".major").innerText = d.major.name;
+                        tmpl.querySelector(".email").innerText = d.student.email;
                         const seminar = tmpl.querySelector(".seminaList"); 
                         // renderSeminarList(seminar, d.student.id); // ✅ 이 줄로 통일
 
@@ -379,39 +409,39 @@
 
     
 
-        // function renderSeminarList(selectElement, studentId) {
-        //     fetch(`/api/internship/counsel/admin/findSeminarList?studentId=${studentId}`)
-        //         .then(response => response.json())
-        //         .then(json => {
-        //             selectElement.innerHTML = "";
+        function renderSeminarList(selectElement, studentId) {
+            fetch(`/api/internship/counsel/admin/findSeminarList?studentId=${studentId}`)
+                .then(response => response.json())
+                .then(json => {
+                    selectElement.innerHTML = "";
 
-        //             const seminarList = Array.isArray(json) ? json : json.data;
+                    const seminarList = Array.isArray(json) ? json : json.data;
 
-        //             seminarList.forEach(seminar => {
-        //                 const div = document.createElement("div");
-        //                 div.innerText = `${seminar.title} (${seminar.status})`;
-        //                 selectElement.appendChild(div);
-        //             });
-        //         });
-        // }
+                    seminarList.forEach(seminar => {
+                        const div = document.createElement("div");
+                        div.innerText = `${seminar.title} (${seminar.status})`;
+                        selectElement.appendChild(div);
+                    });
+                });
+        }
 
 
 
-        // function renderispList(selectElement, studentId) {
-        //     fetch(`/api/internship/counsel/admin/findIspList?studentId=${studentId}`)
-        //         .then(response => response.json())
-        //         .then(json => {
-        //             selectElement.innerHTML = "";
+        function renderispList(selectElement, studentId) {
+            fetch(`/api/internship/counsel/admin/findIspList?studentId=${studentId}`)
+                .then(response => response.json())
+                .then(json => {
+                    selectElement.innerHTML = "";
 
-        //             const ispList = Array.isArray(json) ? json : json.data;
+                    const ispList = Array.isArray(json) ? json : json.data;
 
-        //             ispList.forEach(isp => {
-        //                 const div = document.createElement("div");
-        //                 div.innerText = `${isp.title} (${isp.state})`;
-        //                 selectElement.appendChild(div);
-        //             });
-        //         });
-        // }
+                    ispList.forEach(isp => {
+                        const div = document.createElement("div");
+                        div.innerText = `${isp.title} (${isp.state})`;
+                        selectElement.appendChild(div);
+                    });
+                });
+        }
 
         function closeCounsel(btn){
         const collapseElement = btn.closest(".accordion-collapse");
@@ -572,23 +602,31 @@
 
         <div class="row" style="width: 1440px;">
             <!-- 사이드바 -->
-            <div class="col-2 sideNavi">
+            <div class="col-2 p-0 d-flex flex-column  sideNavi">
                 <div style="position: sticky; top: 5rem;">
                     <div th:replace="~{internship/common/adminSideNavi(page='consultationSchedulePage')}"></div>
                 </div>
             </div>
 
             <!-- 본문 -->
-            <div class="col content" style="margin-top: 5rem;">
+            <div class="col content ps-4" style="margin-top: 0.5rem; ">
                 <div class="row">
                     <div class="col p-4">
                         <!-- row부터 잡기 사이드바에 page=''이거 본인 페이지명!!!! -->
                         <div class="row">
-                            <div class="col mb-4">
-                                <span style="font-size: xx-large;"> 상담일정(<span id="month"></span>월)</span>
-                                <hr>
+                            <div class="col ">
+                          <span style="font-size: 2em;"><i class="bi bi-calendar-check pe-3"></i><span id="month"></span>월의 상담일정</span>
+                                
                             </div>
                         </div>
+                        
+                        <div class="row d-flex justify-content-end">
+                            <div class="col d-flex justify-content-end">
+                               * 매월 5일 이전에 다음 상담 일정을 입력하지 않으시면, 지난 달에 설정된 일정이 그대로 반영됩니다.
+                            </div>
+                        </div>
+                        <hr class="mt-0">
+                        
                         <!-- 내용. row부터잡기 -->
                          <div class="row">
                             <div class="col">
@@ -598,119 +636,109 @@
                                     </div>
                                 </div>
                                 <form action="/internship/counsel/admin/resisterCounselScheduleProcess" method="post">
+                                    <!-- 가능요일 -->
                                     <div class="row ps-5 border-bottom">
-                                        <div class="col ">
-                                            <div class="row pt-3 pb-2">
-                                                <div class="col fw-bold">
-                                                    가능요일
-                                                </div>
-                                            </div>
-                            
-                                            <div class="row p-0">
-                                                
-                                                <div class="col-1 p-0">
-                                                    
-                                                    <input type="checkbox" class="input" name="recurrenceDay" id="Monday" value="Monday">
-                                                    월요일 
-                                                </div>
-                                                
-                            
-                                                <div class="col-1 p-0">
-                                                    <input class="input" type="checkbox" name="recurrenceDay" id="Tuesday" value="Tuesday">
-                                                    화요일 
-                                                
-                                                </div>
-                            
-                                                <div class="col-1 p-0">
-                                                    <input class="input" type="checkbox" name="recurrenceDay" id="Wednesday" value="Wednesday">
-                                                    수요일 
-                                                
-                                                </div>
-                            
-                                                <div class="col-1 p-0">
-                                                    <input class="input" type="checkbox" name="recurrenceDay" id="Thursday" value="Thursday">
-                                                    목요일
-                                                </div>
-                            
-                                                <div class="col-1 p-0">
-                                                    <input class="input" type="checkbox" name="recurrenceDay" id="Friday" value="Friday">
-                                                    금요일 
-                                                </div>
-                                            </div>
-                                            <div class="row">
-                                                <div class="col py-1">
-                            
-                                                </div>
-                                            </div>
-                                            <div class="row pt-3 pb-2">
-                                                <div class="col fw-bold">
-                                                    가능시간
-                                                </div>
-                                            </div>
-                                            <div class="row" >
-                                                <div class="col-1 p-0">
-                                                    <input  class=" input pt-1" type="checkbox" name="recurrenceTime" id="nine" value="09:00:00" >
-                                                    09:00
-                                                </div>
-                            
-                                                <div class="col-1 p-0" >
-                                                    <input class="input" type="checkbox" name="recurrenceTime"  id="ten" value="10:00:00" >
-                                                    10:00 
-                                                </div>
-                            
-                                                <div class="col-1 p-0">
-                                                    <input class="input" type="checkbox" name="recurrenceTime" id="eleven" value="11:00:00" >
-                                                    11:00 
-                                                </div>
-                            
-                                                <div class="col-1 p-0" >
-                                                    <input class="input" type="checkbox" name="recurrenceTime" id="twelve" value="12:00:00" >
-                                                    12:00 
-                                                </div>
-                            
-                                                <div class="col-1 p-0">
-                                                    <input class="input" type="checkbox" name="recurrenceTime" id="fourteen" value="14:00:00" >
-                                                    14:00 
-                                                </div>
-                            
-                                                <div class="col-1 p-0">
-                                                    <input class="input" type="checkbox" name="recurrenceTime" id="fifteen" value="15:00:00" >
-                                                    15:00
-                                                </div>
-                            
-                                                <div class="col-1 p-0">
-                                                    <input class="input" type="checkbox" name="recurrenceTime" id="sixteen" value="16:00:00" >
-                                                    16:00 
-                                                </div>
-                            
-                                                <div class="col-1 p-0">
-                                                    <input class="input" type="checkbox" name="recurrenceTime" id="seventeen" value="17:00:00" >
-                                                    17:00 
-                                                </div>
-                            
-                                            </div>
-
-                                            <div class="row">
-                                                <div class="col-10">
-                            
-                                                </div>
-                                                <div class="col-2  text-end pb-4 pt-3">
-                                                    <button  class="btn w-100 btnHover" style=" background-color: #000000; color: white;" >저장</button>
-                                                </div>
-                                            </div>
+                                    <div class="col">
+                                        <div class="row pt-2 pb-2">
+                                        <div class="col fs-5 pb-1 fw-bold">
+                                            가능요일
                                         </div>
+                                        </div>
+
+                                        <div class="row p-0 ">
+                                        <div class="col-auto p-0">
+                                            <input type="checkbox" class="input custom-checkbox" name="recurrenceDay" id="Monday" value="Monday">
+                                            <label for="Monday">월요일</label>
+                                        </div>
+
+                                        <div class="col-auto p-0">
+                                            <input type="checkbox" class="input custom-checkbox" name="recurrenceDay" id="Tuesday" value="Tuesday">
+                                            <label for="Tuesday">화요일</label>
+                                        </div>
+
+                                        <div class="col-auto p-0">
+                                            <input type="checkbox" class="input custom-checkbox" name="recurrenceDay" id="Wednesday" value="Wednesday">
+                                            <label for="Wednesday">수요일</label>
+                                        </div>
+
+                                        <div class="col-auto p-0">
+                                            <input type="checkbox" class="input custom-checkbox" name="recurrenceDay" id="Thursday" value="Thursday">
+                                            <label for="Thursday">목요일</label>
+                                        </div>
+
+                                        <div class="col-auto p-0">
+                                            <input type="checkbox" class="input custom-checkbox" name="recurrenceDay" id="Friday" value="Friday">
+                                            <label for="Friday">금요일</label>
+                                        </div>
+                                        </div>
+
+                                        <div class="row pt-3 pb-1">
+                                        <div class="col fs-5 pb-1 fw-bold">
+                                            가능시간
+                                        </div>
+                                        </div>
+
+                                        <div class="row ">
+                                        <div class="col-1 p-0">
+                                            <input type="checkbox" class="input pt-1 custom-checkbox" name="recurrenceTime" id="nine" value="09:00:00">
+                                            <label for="nine">09:00</label>
+                                        </div>
+
+                                        <div class="col-1 p-0">
+                                            <input type="checkbox" class="input custom-checkbox" name="recurrenceTime" id="ten" value="10:00:00">
+                                            <label for="ten">10:00</label>
+                                        </div>
+
+                                        <div class="col-1 p-0">
+                                            <input type="checkbox" class="input custom-checkbox" name="recurrenceTime" id="eleven" value="11:00:00">
+                                            <label for="eleven">11:00</label>
+                                        </div>
+
+                                        <div class="col-1 p-0">
+                                            <input type="checkbox" class="input custom-checkbox" name="recurrenceTime" id="twelve" value="12:00:00">
+                                            <label for="twelve">12:00</label>
+                                        </div>
+
+                                        <div class="col-1 p-0">
+                                            <input type="checkbox" class="input custom-checkbox" name="recurrenceTime" id="fourteen" value="14:00:00">
+                                            <label for="fourteen">14:00</label>
+                                        </div>
+
+                                        <div class="col-1 p-0">
+                                            <input type="checkbox" class="input custom-checkbox" name="recurrenceTime" id="fifteen" value="15:00:00">
+                                            <label for="fifteen">15:00</label>
+                                        </div>
+
+                                        <div class="col-1 p-0">
+                                            <input type="checkbox" class="input custom-checkbox" name="recurrenceTime" id="sixteen" value="16:00:00">
+                                            <label for="sixteen">16:00</label>
+                                        </div>
+
+                                        <div class="col-1 p-0">
+                                            <input type="checkbox" class="input custom-checkbox" name="recurrenceTime" id="seventeen" value="17:00:00">
+                                            <label for="seventeen">17:00</label>
+                                        </div>
+                                        </div>
+
+                                        <div class="row">
+                                        <div class="col-10"></div>
+                                        <div class="col-2 text-end pb-4 pt-3">
+                                            <button class="btn w-100 btnHover" style="background-color: #161515e0; color: white;  border-radius: 0;">저장</button>
+                                        </div>
+                                        </div>
+                                    </div>
                                     </div>
                                 </form>
                                 <div class="row">
                                     <div class="col pt-5 ">
                                         <div class="row  border-bottom ">
                                            <div class="col">
-                                                <span style="font-size: xx-large;"> 진행중인 상담</span>
+                                                <span style="font-size: 2em;" class="pe-2"><i class="bi bi-highlighter"></i> 진행중인 상담</span>
                                             </div>
                                             <div class="col pb-2">
                                                 <div class="row ">
                                                     <div class=" pt-3 col text-end p-0 ">
-                                                        <a href="/internship/counsel/admin/registerCounselPage" class=" btn btn-primary" style="border: none; background-color: rgb(0, 0, 0)">상담추가</a>
+                                                        <a href="/internship/counsel/admin/registerCounselPage" class=" btn btn-primary" style=" border-radius: 0; border: none; background-color: rgb(214, 110, 110)">상담추가</a>
                                                     </div>
                                                 </div>
                                             </div>
@@ -718,33 +746,23 @@
                                         </div>
                                     </div>
                                 </div>
-                                <div class="row py-2 " style="background-color: rgb(34, 34, 34);">
-                                    <div class= "col-12" >
-                                        <div class="row ps-2 ">
-                                        <div class=" ms-2 col-2 ps-1 pe-4 me-2 text-center " style="color: #ffffff;">이름</div>
-                                        
-                                        <div class="col-2   text-end pe-5" style="color: #ffffff;">날짜</div>
-                                        <div class="col-1 me-1"></div>
-                                        <div class="col-2  ps-5  me-1" style="color: #ffffff;">시간</div>
-                                        <div class="col-2  ps-4" style="color: #ffffff;">카테고리</div>
-                                        </div>
-                                        
-                                    </div>
-                                    
-                                </div>
-
-                                <div class="row">
+                                <div class="row p-0  py-2 m-0  fw-bold " style="background-color: #161515e0; color: white;  ">
                                     <div class="col ">
+                                        <div class="row  px-2">
                                         
+                                            <div class="name col-2 d-flex justify-content-center align-items-center">이름</div>
+                                            <div class="counselDate col-2 d-flex justify-content-center align-items-center">날짜</div>
+                                            <div class="counselTime col-2 d-flex justify-content-center align-items-center">시간</div>
+                                            <div class="category col-2 d-flex justify-content-center align-items-center">카테고리</div>
+                                            <div class="process  col-2 d-flex justify-content-center align-items-center" >상태</div>
+                                        </div>
                                     </div>
                                 </div>
                                 
-                                <div class="row pb-5 ">
-                                    <div class="col p-0 ">
-                                        <div class="row ">
-                                            <div class="col" id="waitCounselList">
-                                                
-                                            </div>
+                                <div class="row p-0 m-0 ">
+                                    <div class="col p-0 m-0 ">
+                                        <div class="row p-0 m-0"  id="waitCounselList" >
+                                            
                                         </div>
                                     </div>
                                 </div>
@@ -769,24 +787,36 @@
             </div>
         </div>
 
-        <div id="counseltemplate1" class="d-none">
+        <div id="counseltemplate1" class="d-none p-0 m-0 row">
+            <div class="row p-0 m-0 p-0 sucessCounselWrapper border">
+            <div class="col p-0 m-0">
+                <div class="row p-0">
+                    <div class="col">
+                        <div class="row p-0 m-0 summary-row">
+                            
+                            <div class="name col-2 d-flex justify-content-center align-items-center">이름</div>
+                            <div class="counselDate col-2 d-flex justify-content-center align-items-center">날짜</div>
+                            <div class="counselTime col-2 d-flex justify-content-center align-items-center">시간</div>
+                            <div class="category col-2 d-flex justify-content-center align-items-center">카테고리</div>
+                            <div class="col-2 d-flex justify-content-center align-items-center"><span class="process">상태</span></div>
+            
+                            <div class="col-2">
+                            <button
+                                class="accordion-button collapsed summary-row "
+                                type="button"
+                                data-bs-toggle="collapse"
+                                data-bs-target="#collapse-TEMPLATE"
+                                aria-expanded="false"
+                                aria-controls="collapse-TEMPLATE"
+                                > 상세보기    
+                                </button>
+                            </div>
+                         </div>
+                    </div>
+                </div>
+            </div>
             <div class="accordion-item1">
-                <h2 class="accordion-header" id="heading-TEMPLATE">
-                    <button
-                        class="accordion-button collapsed "
-                        type="button"
-                        
-                        data-bs-toggle="collapse"
-                        data-bs-target="#collapse-TEMPLATE"
-                        aria-expanded="false"
-                        aria-controls="collapse-TEMPLATE"
-                    >
-                        <div class="name col-2 d-flex justify-content-center align-items-center">이름</div>
-                        <div class="counselDate col-3 d-flex justify-content-center align-items-center">날짜</div>
-                        <div class="counselTime col-2 d-flex justify-content-center align-items-center">시간</div>
-                        <div class="category col-2 d-flex justify-content-center align-items-center">카테고리</div>
-                    </button>
-                </h2>
+                <h2 class="accordion-header" id="heading-TEMPLATE"></h2>
                 
                 
                 <div
@@ -796,22 +826,58 @@
                 data-bs-parent="#accordionGroup"
                 >
                     <div class="accordion-body">
-                        <div class="row border">
+                        <div class="row">
                             <div class="col">
-                                <div class="row pt-4">
-                                    <div class="col-auto">상담 종류 :</div>
-                                    <div class="col-4 counselCategory"> </div>
-                                    <div class="col-auto">상담날짜 :</div>
-                                    <div class="col-auto counselDate1"></div>
-                                    <div class="col counselTime1"></div>
+                                <div class="row ps-3">
+                                    <div class="row ps-1 pb-1 fw-bold" >
+                                        상담 정보
+                                    </div>
                                 </div>
-                                <div class="row pt-4">
-                                    <div class="col-2">추가 기재사항 : </div>
-                                    
-                                </div>
-                                <div class="row ps-3 pe-3 pt-2">
-                                    <div class ="col border content " ></div>
-                                </div>
+                                <div class="row ">
+                                    <div class="col ps-3">
+                                        <div class="row">
+                                        <div class="col-4 text-center py-2 border">상담 구분 </div>
+                                        <div class="col ps-2 py-2 counselCategory border"> </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="col pe-3">
+                                        <div class="row  ">
+                                        <div class=" py-2 col-4 border text-center ">
+                                            상담장소 
+                                        </div>
+                                        <div class="col ps-2 py-2 place border "></div>
+                                        </div>
+                                    </div>
+                                 </div>
+
+                                    <div class="row  ">
+                                        <div class="col ">
+                                            <div class="row ps-3 ">
+                                            <div class=" py-2 col-4 border text-center ">
+                                                상담날짜 
+                                            </div>
+                                            <div class="ps-2 col py-2 counselDate1 border"></div>
+                                            </div>
+                                        </div>
+
+                                        <div class="col ">
+                                            <div class="row pe-3">
+                                            <div class="col-4 text-center py-2 border">상담 시간 </div>
+                                            <div class="ps-2 col py-2 border counselTime1"></div>
+                                            </div>
+                                        </div>
+                                        </div>
+     
+                                        <div class="row ps-3 pe-3">
+                                            <div class=" ps-3 col py-2 border" style="background-color: #ececec;">추가 기재사항  </div>
+                                            <input type="hidden" class="counselId">
+                                        </div>
+
+                                         <div class="row ps-3 pe-3  ">
+                                            <div class ="col pt-2 border content px-2" style="height: 18em;"></div>
+                                        </div>
+                                
                                 <input type="hidden" class="counselId">
                                 <input type="hidden" class="counselTimeId">
                                 <input type="hidden" class="adminId">
@@ -820,44 +886,83 @@
                             
                             
                                 <div class="row pt-3">
-                                    <div class="col">
-                                        <div class="row p-2">
+                                    <div class="col  px-3 ">
+                                        <div class="row ps-1 pb-1 fw-bold" >
+                                            <div class="col">
+                                                학생정보
+                                            </div>
+                                        </div>
+                                        <div class=" p-2 pt-3 row  border ">
+                                            
                                             <div class="col-3 d-flex g-0 border" style="height: 15em;">
                                                 <img class="img-fluid imageLink"
                                                             style="width: 100%;">
                                             </div>
-                                            <div class="col-1"></div>
-                                            <div class="col-8">
-                                                <div class="row">
-                                                    <div class="col-auto">
-                                                        이름 :
-                                                    </div>
-                                                    <div class="col-3 name1">
 
+                                            
+                                            <div class="col-9 p-0 ps-2">
+                                                <div class="row ">
+                                                    <div class="col">
+                                                        <div class="row ">
+                                                            <div class=" py-2 col-6 border text-center ">
+                                                            이름 
+                                                            </div>
+                                                            <div class="col ps-3 py-2 name1 border "></div>
+                                                        </div>
                                                     </div>
-                                                    <div class="col-auto">
-                                                        학년 :
-                                                    </div>
-                                                    <div class="col grade">
-
+                                                    <div class="col">
+                                                        <div class="row ">
+                                                            <div class="col-6 text-center py-2 border">
+                                                                학과
+                                                            </div>
+                                                            <div class="col ps-3 py-2 major  border"> </div>
+                                                        </div>
                                                     </div>
                                                 </div>
-                                                <div class="row">
-                                                    <div class="col-auto">
-                                                        학점 :
-                                                    </div>
-                                                    <div class="col-3 gpa">
 
+                                                <div class="row ">
+                                                    <div class="col">
+                                                        <div class="row ">
+                                                            <div class=" py-2 col-6 border text-center ">
+                                                            학년
+                                                            </div>
+                                                            <div class="col ps-3 py-2 grade border  "></div>
+                                                        </div>
                                                     </div>
-                                                    <div class="col-auto">
-                                                        장소 :
+                                                    <div class="col">
+                                                        <div class="row ">
+                                                            <div class="col-6 text-center py-2 border">
+                                                                학점
+                                                            </div>
+                                                            <div class="col ps-3 py-2  gpa   border"> </div>
+                                                        </div>
                                                     </div>
-                                                    <div class="col place">
+                                                </div>
 
+                                                <div class="row ">
+                                                    <div class="col">
+                                                        <div class="row ">
+                                                            <div class=" py-2 col-6 border text-center ">
+                                                            전화번호
+                                                            </div>
+                                                            <div class="col ps-3 py-2 phone border  "></div>
+                                                        </div>
                                                     </div>
+                                                    <div class="col">
+                                                        <div class="row ">
+                                                            <div class="col-6 text-center py-2 border">
+                                                                이메일
+                                                            </div>
+                                                            <div class="col ps-3 py-2  email border"> </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                               
+
                                                     <input type="hidden" class="placeId">
 
-                                                </div>
+                                                
                                                 <div class="row pt-4">
                                                     <div class="col-auto">
                                                         세미나 참여 : 
@@ -891,7 +996,7 @@
                                 
                                 <div class="row m-0 pt-3 pb-3 justify-content-end ">
                                      <div class="col-auto pe-1 m-0 ">
-                                        <div class="btn btn-primary completeBtn" style="border: none; background-color: rgb(0, 0, 0)">후기작성</div>
+                                        <div class="btn btn-primary completeBtn" style="border: none; background-color: rgb(0, 0, 0)">결과작성</div>
                                     </div>
                                        
                                     <div class="col-auto p-0 m-0 ">
@@ -907,6 +1012,7 @@
                         </div>
                     </div>
                 </div>
+            </div>
         </div>
         </div>
 
@@ -981,7 +1087,7 @@
                     
                     <div class="row pb-3 ">
                             <div class="col ps-0">
-                                <textarea  class="form-control" style="height: 10em;" id="result"></textarea>
+                                <textarea  class="form-control" style="height: 20em;  resize: none;" placeholder="상담 결과를 입력해주세요 " id="result"></textarea>
                             </div>
                     </div>
 

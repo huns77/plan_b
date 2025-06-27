@@ -149,6 +149,27 @@
             max-width: 250px;            /* 최대 너비 */
             text-align: left !important;
         }
+        .main-title {
+            color: #1B1B1B;
+            font-size: 1.9rem;
+            padding-left: 0.5rem;
+        }
+
+        .description {
+            color: #1B1B1B;
+            font-size: 0.98rem;
+            margin-top: 0.75rem;
+        }
+
+        a {
+            color: #36b6b0; /* 원하는 색상 */
+            text-decoration: none;
+        }
+
+        a:hover {
+            color: #2a8f8a; /* 호버 시 색상 (선택사항) */
+            text-decoration: underline;
+        }
 
     </style>
 
@@ -176,6 +197,8 @@
                     // 우편번호와 주소 정보를 해당 필드에 넣는다.
                     // document.getElementById('sample6_postcode').value = data.zonecode;
                     document.getElementById("sample6_address").value = addr;
+
+                    document.getElementById("sample6_detailAddress").value = "";
                     // 상세주소 입력 가능하게 변경
                     document.getElementById("sample6_detailAddress").readOnly = false;
                     // 커서를 상세주소 필드로 이동한다.
@@ -284,6 +307,7 @@
                 const email = form.querySelector("input[name='email']").value.trim();
                 const basicAddress = form.querySelector("input[name='basicAddress']").value.trim();
                 const detailAddress = form.querySelector("input[name='detailAddress']").value.trim();
+                const photoInput = form.querySelector("input[name='photoInput']");
                 const resumeFileInput = form.querySelector("input[name='resumeFile']");
                 const file = resumeFileInput.files[0];
 
@@ -300,6 +324,17 @@
                     e.preventDefault();
                     return;
                 }
+
+                // **파일을 선택하지 않았다면 name 속성 제거 → 서버로 전송 안 됨**
+                if (!photoInput) {
+                    resumeFileInput.removeAttribute("name");
+                }
+
+                // **파일을 선택하지 않았다면 name 속성 제거 → 서버로 전송 안 됨**
+                if (!file) {
+                    resumeFileInput.removeAttribute("name");
+                }
+
 
                 if (!title) {
                     showWarning("이력서 제목을 입력해 주세요");
@@ -357,35 +392,50 @@
 </head>
 <body>
     <!-- 이거는 학생 액터쪽 기본 코드 -->
-
-    <div class="container-fluid d-flex flex-column" style="width: 1440px; margin: 0 auto;">
-        <!-- Topbar -->
-        <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
+    <div th:replace="~{common/redirectingbar::redirectingbar}" ></div>
+    <!-- Topbar -->
+    <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
+    <div class="container-fluid d-flex flex-column px-0" style="width: 1440px; margin: 0 auto;">
         <img src="/common/img/visual.png" />
         <div class="row">
             <div class="col border-3 border-end" style="min-width: 16rem; max-width: 16rem ">
-                <!-- 사이드바 위치 -->
                 <div class="sideNavi" th:replace="~{job/common/jobImpliSide::kkk}"style="color: #3495ac; position: sticky;"></div>
             </div>
-            <div class="col mt-2">
-
-                <div class="row mx-auto mb-2">
+            <div class="col">
+                <div class="row mx-auto mb-2 mt-4">
                     <div class="col">
-                        <span class="font-0-8 page-category-gray d-flex align-items-center gap-2">
-                            <span>구직관리</span>
+                        <span class="font-0-8 page-category-gray d-flex justify-content-end align-items-center gap-2">
+                            <a href="/job/center/jobStudentCenterIntro">
+                                <span>취업 창업 센터</span>
+                            </a>
                             <span>&gt;</span>
-                            <span>이력서 관리</span>
+                            <a href="/job/career/student/resumeListPage">
+                                <span>이력서 관리</span>
+                            </a>
                             <span>&gt;</span>
-                            <i class="bi bi-pencil-square"></i><span>이력서 수정</span>
+                            <span>이력서 수정</span>
                         </span>
                     </div>
                 </div>
 
-
-                <div class="row mx-auto mb-3 d-flex align-items-center">
+                <!-- <div class="row mx-auto mb-3 d-flex align-items-center">
                     <div class="col">
                         <span class="font-2 fw-bold">이력서 수정</span>
                     </div>
+                </div> -->
+
+                <div class="row mx-auto mb-4">
+                    <div class="col mt-1">
+
+                        <div class="d-flex align-items-center gap-2">
+                            <div style="width: 4px; height: 1.7rem; background-color: #d1d1d1fb;"></div>
+                            <span class="fw-bold main-title">이력서 수정</span>
+                        </div>
+                        <p class="description mt-2 mb-0 text-muted" style="font-size: 0.9rem;">
+                        정보를 정확히 하기 위해 이력서의 내용을 수정합니다.
+                        </p>
+                    </div>
+
                     <div class="col-auto text-end">
                         <a class="btn rounded-0 back-page-btn" onclick="goBack()">이전</a>
                     </div>
@@ -444,32 +494,32 @@
                                             <div class="col mt-2">
                                                 <div class="row">
                                                     <div class="col border-start border-4 d-flex justify-content-start" style="border-color: #c4c4c4 !important;">
-                                                        <span class="font-0-8 table-font-color">이력서에 첨부되는 증명사진은 다음 기준에 맞추어 등록해주시기 바랍니다.</span><br>
+                                                        <span class="font-0-8-5 table-font-color">이력서에 첨부되는 증명사진은 다음 기준에 맞추어 등록해주시기 바랍니다.</span><br>
                                                     </div>
                                                 </div>
                                                 <div class="row">
                                                     <div class="col border-start border-4 d-flex justify-content-start" style="border-color: #c4c4c4 !important;">
-                                                        <span class="font-0-8 table-font-color">• 사진 비율: 3:4 (예: 300x400px, 450x600px, 600x800px 등)</span><br>
+                                                        <span class="font-0-8-5 table-font-color">• 사진 비율: 3:4 (예: 300x400px, 450x600px, 600x800px 등)</span><br>
                                                     </div>
                                                 </div>
                                                 <div class="row">
                                                     <div class="col border-start border-4 d-flex justify-content-start" style="border-color: #c4c4c4 !important;">
-                                                        <span class="font-0-8 table-font-color">• 파일 형식: JPG, PNG, JPEG 등의 이미지 확장자</span><br>
+                                                        <span class="font-0-8-5 table-font-color">• 파일 형식: JPG, PNG, JPEG 등의 이미지 확장자</span><br>
                                                     </div>
                                                 </div>
                                                 <div class="row">
                                                     <div class="col border-start border-4 d-flex justify-content-start" style="border-color: #c4c4c4 !important;">
-                                                        <span class="font-0-8 table-font-color">• 최대 용량: 20MB 이내</span><br>
+                                                        <span class="font-0-8-5 table-font-color">• 최대 용량: 20MB 이내</span><br>
                                                     </div>
                                                 </div>
                                                 <div class="row">
                                                     <div class="col border-start border-4 d-flex justify-content-start" style="border-color: #c4c4c4 !important;">
-                                                        <span class="font-0-8 table-font-color">※ 등록된 사진은 채용 담당자가 열람하게 되므로, 최근 6개월 이내 촬영한 단정한 증명사진을 등록해주시기 바랍니다.</span><br>
+                                                        <span class="font-0-8-5 table-font-color">※ 등록된 사진은 채용 담당자가 열람하게 되므로, 최근 6개월 이내 촬영한 단정한 증명사진을 등록해주시기 바랍니다.</span><br>
                                                     </div>
                                                 </div>
                                                 <div class="row">
                                                     <div class="col border-start border-4 d-flex justify-content-start" style="border-color: #c4c4c4 !important;">
-                                                        <span class="font-0-8 table-font-color">※ 사진의 해상도나 비율이 적절하지 않을 경우, 시스템에 의해 자동으로 조정되거나 등록이 제한될 수 있습니다.</span><br>
+                                                        <span class="font-0-8-5 table-font-color">※ 사진의 해상도나 비율이 적절하지 않을 경우, 시스템에 의해 자동으로 조정되거나 등록이 제한될 수 있습니다.</span><br>
                                                     </div>
                                                 </div>
                                             </div>
@@ -486,9 +536,10 @@
 
                             <div class="col-auto py-3 px-3 pe-2 d-flex justify-content-center">
                                 <div class="row w-100">
+                                    <!-- <span th:text="${jobCareerResumeDto.imageLink}"></span> -->
                                     <div class="col border px-0 position-relative" style="aspect-ratio: 3 / 4; width: 190px;  overflow: hidden;">
                                         <img id="profilePhoto" th:if="${jobCareerResumeDto.imageLink != null}" th:src="|/uploadFiles/${jobCareerResumeDto.imageLink}|" alt="증명사진" class="w-100 h-100 object-fit-cover d-none" >
-                                        <img id="profilePhoto" th:unless="${jobCareerResumeDto.imageLink != null}" alt="증명사진" class="w-100 h-100 object-fit-cover d-none" >
+                                        <img id="profilePhoto" th:unless="${jobCareerResumeDto.imageLink != null}" th:src="@{'/uploadFiles/std/' + ${studentDto.studentNo} + '/' + ${studentDto.idPhotoLoc}}" alt="증명사진" class="w-100 h-100 object-fit-cover d-none" >
 
                                         <button id="addPhotoBtn" type="button" class="btn w-100 h-100 d-flex align-items-center justify-content-center">
                                             <div class="row">
@@ -642,12 +693,12 @@
                                                                 <input class="btn border rounded-0 border-end-0 addressSearchBtn" type="button" onclick="sample6_execDaumPostcode()" value="주소 검색" style="background-color: #f8f9fa;" >
                                                             </div>
                                                             <div class="col ps-0">
-                                                                <input class="form-control rounded-0" type="text" id="sample6_address" name="basicAddress" placeholder="주소 검색을 통해 주소를 입력해주세요">
+                                                                <input class="form-control rounded-0" type="text" id="sample6_address" name="basicAddress" placeholder="주소 검색을 통해 주소를 입력해주세요" th:value="${majorData.address}">
                                                             </div>
                                                         </div>
                                                         <div class="row">
                                                             <div class="col">
-                                                                <input class="form-control rounded-0 border-top-0" type="text" name="detailAddress" id="sample6_detailAddress" placeholder="상세 주소를 입력해주세요">
+                                                                <input class="form-control rounded-0 border-top-0" type="text" name="detailAddress" id="sample6_detailAddress" placeholder="상세 주소를 입력해주세요" th:value="${majorData.detailAddress}">
                                                             </div>
                                                         </div>
 
@@ -674,11 +725,11 @@
                                                     <div class="col border bg-light p-3 py-2">
                                                         <div class="row">
                                                             <div class="col-auto pe-0">
-                                                                <span class="font-0-8 table-font-color">※</span>
+                                                                <span class="font-0-8-5 table-font-color">※</span>
                                                             </div>
                                                             <div class="col ps-1">
-                                                                <span class="font-0-8 table-font-color">아래 학적 정보 항목은 학사 시스템의 공식 데이터를 기반으로 자동 입력되며, 사용자가 직접 수정하실 수 없습니다.</span><br>
-                                                                <span class="font-0-8 table-font-color">해당 내용이 사실과 다르거나 변경이 필요한 경우, 학생지원센터 또는 학과 사무실에 정정 요청을 진행해 주시기 바랍니다.</span>
+                                                                <span class="font-0-8-5 table-font-color">아래 학적 정보 항목은 학사 시스템의 공식 데이터를 기반으로 자동 입력되며, 사용자가 직접 수정하실 수 없습니다.</span><br>
+                                                                <span class="font-0-8-5 table-font-color">해당 내용이 사실과 다르거나 변경이 필요한 경우, 학생지원센터 또는 학과 사무실에 정정 요청을 진행해 주시기 바랍니다.</span>
                                                             </div>
                                                         </div>
                                                     </div>
@@ -702,7 +753,7 @@
                                                 <input type="text" class="form-control rounded-0" readonly th:value="${majorData.department_name}">
                                             </div>
 
-                                            <div class="col-2 d-flex align-items-center">
+                                            <div class="col-2 d-flex align-items-center" th:if="${majorData.sub_major != 0}">
                                                 <div class="row">
                                                     <div class="col-auto pe-0 d-flex align-items-center">
                                                         <span class="red-font fw-bold me-2 invisible">*</span>
@@ -749,13 +800,13 @@
                                                     <div class="col-auto pe-0 d-flex align-items-center">
                                                         <span class="red-font fw-bold me-2">*</span>
                                                     </div>
-                                                    <div class="col ps-0" th:if="${majorData.sub_major != 0}">
+                                                    <div class="col ps-0">
                                                         <span class="fw-bold table-font-color">성적평점</span>
                                                     </div>
                                                 </div>
                                             </div>
                                             <div class="col d-grid">
-                                                <input type="text" class="form-control rounded-0" readonly th:value="${gradeAvg}">
+                                                <input type="text" class="form-control rounded-0" readonly th:value="${#numbers.formatDecimal(gradeAvg, 1, 2)}">
                                             </div>
 
                                         </div>
@@ -798,6 +849,17 @@
                                                 <input type="text" class="form-control rounded-0" readonly th:value="${gradDate}">
                                             </div>
 
+                                            <!-- <div class="col-2 d-flex align-items-center" th:unless="${majorData.status == 'grad'}">
+                                                <div class="row">
+                                                    <div class="col-auto pe-0 d-flex align-items-center">
+                                                    </div>
+                                                    <div class="col ps-0">
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col d-grid" th:unless="${majorData.status == 'grad'}">
+                                            </div> -->
+
                                         </div>
                                     </div>
                                 </div>
@@ -814,12 +876,12 @@
                                             <div class="col border bg-light p-3 py-2">
                                                 <div class="row">
                                                     <div class="col-auto pe-0">
-                                                        <span class="font-0-8 table-font-color">※</span>
+                                                        <span class="font-0-8-5 table-font-color">※</span>
                                                     </div>
                                                     <div class="col ps-1">
-                                                        <span class="font-0-8 table-font-color">아래 항목은 자기소개서에 준하는 내용으로, 지원자의 강점과 경험을 표현하는 구간입니다. 문항의 목적에 맞는 내용을 자유롭게 작성해 주세요.</span><br>
-                                                        <span class="font-0-8 table-font-color">각 항목은 형식에 제한 없이 자유롭게 작성하실 수 있으며 한글 1000자 이내로 작성 가능합니다. (항목별 글자 수는 입력 시 자동으로 계산됩니다)</span><br>
-                                                        <span class="font-0-8 table-font-color">항목 옆의 물음표 아이콘에 마우스를 올리면 간단한 설명을 확인할 수 있습니다.</span>
+                                                        <span class="font-0-8-5 table-font-color">아래 항목은 자기소개서에 준하는 내용으로, 지원자의 강점과 경험을 표현하는 구간입니다. 문항의 목적에 맞는 내용을 자유롭게 작성해 주세요.</span><br>
+                                                        <span class="font-0-8-5 table-font-color">각 항목은 형식에 제한 없이 자유롭게 작성하실 수 있으며 한글 1000자 이내로 작성 가능합니다. (항목별 글자 수는 입력 시 자동으로 계산됩니다)</span><br>
+                                                        <span class="font-0-8-5 table-font-color">항목 옆의 물음표 아이콘에 마우스를 올리면 간단한 설명을 확인할 수 있습니다.</span>
                                                     </div>
                                                 </div>
                                             </div>
@@ -1153,7 +1215,15 @@
                                                 <input type="file" id="resumeFileInput" name="resumeFile" style="display: none;" onchange="updateFileLabel(this)">
                                                 <div class="input-group">
                                                     <label for="resumeFileInput" class="btn rounded-0 border" style="background-color: #f8f9fa">파일 선택</label>
-                                                    <input type="text" class="form-control rounded-0" id="fileNameDisplay" placeholder="첨부파일 크기는 20MB 이내로 업로드해주세요."th:value="${jobCareerResumeDto.originalImagename}" readonly>
+                                                    <!-- 파일명이 있을 때만 값 표시 -->
+                                                    <input type="text" class="form-control rounded-0" id="fileNameDisplay"
+                                                        th:if="${jobCareerResumeDto.originalFilename != null}"
+                                                        th:value="${jobCareerResumeDto.originalFilename}" readonly>
+
+                                                    <!-- 없을 때는 그냥 비워진 input -->
+                                                    <input type="text" class="form-control rounded-0" id="fileNameDisplay"
+                                                        th:unless="${jobCareerResumeDto.originalFilename != null}"
+                                                        placeholder="첨부파일 크기는 20MB 이내로 업로드해주세요." readonly>
                                                 </div>
                                             </div>
                                         </div>
@@ -1163,12 +1233,12 @@
                         </div>
 
                     </div>
-                    <div class="row my-5 mt-3 pe-0">
+                    <div class="row my-5 mt-0 pe-0">
                         <div class="col text-start">
                             <a class="btn rounded-0 back-page-btn" href="/job/career/student/resumeListPage">목록</a>
                         </div>
                         <div class="col text-end pe-0">
-                            <button class="btn btn-primary rounded-0">수정</button>
+                            <button class="btn btn-custom rounded-0">수정</button>
                         </div>
                     </div>
 

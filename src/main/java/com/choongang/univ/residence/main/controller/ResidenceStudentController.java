@@ -86,11 +86,11 @@ public class ResidenceStudentController {
                 }
             }
             if (gender.contains("M") & gender.contains("F")) {
-                dto.setGenderDisplay("남/여");
+                dto.setGenderDisplay("남학생과 여학생");
             } else if (gender.contains("M")) {
-                dto.setGenderDisplay("남");
+                dto.setGenderDisplay("남학생");
             } else if (gender.contains("F")) {
-                dto.setGenderDisplay("여");
+                dto.setGenderDisplay("여학생");
             }
 
             dto.setTotalStudentByBuilding(totalStudentByBuilding);
@@ -138,7 +138,6 @@ public class ResidenceStudentController {
         ResidenceRoomTypeDto room3 = roomTypeList.get(4);
         ResidenceRoomTypeDto room4 = roomTypeList.get(5);
 
-        
 
         // Room 2
         String content2 = room2.getRoomContent();
@@ -174,16 +173,16 @@ public class ResidenceStudentController {
     @RequestMapping("residenceStudentReadSpacePage")
     public String residenceStudentReadSpacePage(Model model) {
 
-    List<ResidenceSpaceDto> spaceList = facilityService.findAllSpaces();
+        List<ResidenceSpaceDto> spaceList = facilityService.findAllSpaces();
 
-    for (ResidenceSpaceDto space : spaceList) {
-        int id = space.getId(); 
-        space.setImagePath("/residence/student/space" + id + ".jpg");
+        for (ResidenceSpaceDto space : spaceList) {
+            int id = space.getId();
+            space.setImagePath("/residence/student/space" + id + ".jpg");
+        }
+
+        model.addAttribute("spaceList", spaceList);
+        return "residence/student/residenceStudentReadSpacePage";
     }
-
-    model.addAttribute("spaceList", spaceList); 
-    return "residence/student/residenceStudentReadSpacePage";
-}
 
 
     @RequestMapping("residenceStudentReadArticlePage")
@@ -218,8 +217,18 @@ public class ResidenceStudentController {
     }
 
     @RequestMapping("residenceStudentApplicationProcess")
-    public String residenceStudentApplicationProcess(@ModelAttribute ResidenceApplicationDto residenceApplicationDto) {
+    public String residenceStudentApplicationProcess(
+            HttpSession session,
+            @ModelAttribute ResidenceApplicationDto residenceApplicationDto) {
+        StudentDto student = (StudentDto) session.getAttribute("studentLoginInfo");
+
+        if (student == null) {
+            return "residence/student/residenceStudentErrorPage";
+        }
+
+        residenceApplicationDto.setStudentId(student.getId());
         residenceStudentService.createApplication(residenceApplicationDto);
+
         return "redirect:/residence/student/residenceStudentMyPage";
     }
 

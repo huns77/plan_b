@@ -32,7 +32,7 @@ public class BarrierfreeRentalController {
     public String showPresentPossession(org.springframework.ui.Model model) {
         List<Map<String, Object>> groupedList = barrierfreeRentalService.getGroupedEquipmentListByCategory();
         model.addAttribute("groupedList", groupedList);
-        return "barrierFree/rental/showPresentPossession"; // html 파일
+        return "barrierfree/rental/showPresentPossession"; // html 파일
     }
 
     
@@ -49,7 +49,7 @@ public class BarrierfreeRentalController {
 
         }
 
-        return "barrierFree/rental/everyListForRental";
+        return "barrierfree/rental/everyListForRental";
     }
 
     // 기기(카테고리)별 페이지
@@ -67,7 +67,7 @@ public class BarrierfreeRentalController {
         List<Map<String, Object>> equipmentList = barrierfreeRentalService.findByCategoryId(categoryId);
         model.addAttribute("equipmentList", equipmentList);
         System.out.println(equipmentList);
-        return "barrierFree/rental/categoryDetail";
+        return "barrierfree/rental/categoryDetail";
     }
 
     // 특정 기기의 상세 내역 보기
@@ -89,7 +89,7 @@ public class BarrierfreeRentalController {
         model.addAttribute("equipment", equipment);
         model.addAttribute("reviewList", reviewList);
 
-        return "barrierFree/rental/detailAndRequest";
+        return "barrierfree/rental/detailAndRequest";
     }
 
     @PostMapping("/rentalRequestProcess")
@@ -136,7 +136,7 @@ public class BarrierfreeRentalController {
         System.out.println(rentalList);
         System.out.println(penaltyList);
 
-        return "barrierFree/rental/myRental";
+        return "barrierfree/rental/myRental";
     }
 
     @PostMapping("/review/writeProcess")
@@ -160,17 +160,17 @@ public class BarrierfreeRentalController {
         // 여기서 플래시 속성으로 성공 메시지 전달
         redirectAttributes.addFlashAttribute("reviewSuccess", true);
 
-        return "redirect:/barrierFree/myRental?redirectUrl=/barrierFree/categoryDetail";
+        return "redirect:/?redirectUrl=/barrierfree/categoryDetail";
     }
 
     @RequestMapping("/testUI")
     public String showTestUI() {
-        return "barrierFree/rental/testUI";
+        return "barrierfree/rental/testUI";
     }
 
         @RequestMapping("/testUI2")
     public String showTestUI2() {
-        return "barrierFree/rental/testUI2";
+        return "barrierfree/rental/testUI2";
     }
 
 

@@ -45,11 +45,17 @@
     body {
       font-family: 'Noto Sans KR', sans-serif;
     }
+
+    /* CKEditor의 내부 에디터 높이 설정 */
+    .ck-editor__editable_inline {
+      min-height: 300px;
+      /* 원하는 높이 */
+    }
   </style>
 </head>
 
 <body>
-  <div th:replace="~{common/redirectingbar::redirectingbar}" ></div>
+  <div th:replace="~{common/redirectingbar::redirectingbar}"></div>
   <div class="container-fluid p-0" style="width: 1440px; margin: 0 auto;">
     <!-- Topbar -->
     <div th:replace="~{barrierfree/common/new_admin_top::topNavi}"></div>
@@ -66,7 +72,14 @@
         <div class="row">
           <div class="col">
             <!-- 여기에 소제목 작성 -->
-            <h3 class="mb-1 fw-bold">공지사항 수정</h3>
+            <h4 class="fw-bold mb-0">
+              <span style="color: #3495ac;" class="fw-bold">|</span> 공지사항 수정
+            </h4>
+            <!-- <p class="small mt-3" style="color: #adb5bd; font-size: 0.85rem; margin-bottom: 1rem;">
+              &#8251; 작성된 공지사항의 제목과 내용을 수정한 뒤 저장할 수 있는 관리자 전용 페이지입니다.
+            </p> -->
+            <hr class="mb-3" style="opacity: 0.1;">
+            <p class="text-muted">작성된 공지사항의 제목과 내용을 수정한 뒤 저장할 수 있는 관리자 전용 페이지입니다.</p>
           </div>
         </div>
 
@@ -75,9 +88,10 @@
 
             <!-- 본문 작성 -->
 
-            <div class="container-fluid my-4 border border-2 rounded-1 border-light-subtle shadow-sm">
+            <div class="container-fluid my-4 border border-2 rounded-1 border-light-subtle shadow-sm"
+              style="background-color: white;">
 
-              <form action="/admin/barrierFree/updateNoticeProcess" method="post">
+              <form action="/admin/barrierFree/updateNoticeProcess" method="post" enctype="multipart/form-data">
                 <div class="row">
                   <div class="col mt-2 mx-3">
                     <div class="row">
@@ -101,12 +115,27 @@
                     </div>
 
                     <div class="row">
-                      여기에 첨부파일
+                      <!-- 기존 파일 목록 + 삭제 체크 -->
+                      <th:block th:each="file : ${attachmentList}">
+                        <div class="mb-1">
+                          <a th:href="@{|/admin/barrierFree/downloadNoticeFile?filePath=${file.filePath}&fileName=${file.fileName}|}"
+                            th:text="${file.fileName}" target="_blank"></a>
+                          <input type="checkbox" name="deleteFileIds" th:value="${file.id}"
+                            class="form-check-input ms-2">
+                          <label class="form-check-label ms-1">삭제</label>
+                        </div>
+                      </th:block>
+
+                      <!-- 새 파일 추가 -->
+                      <div class="mb-3">
+                        <label class="form-label">파일 추가</label>
+                        <input type="file" name="files" multiple class="form-control">
+                      </div>
+
                     </div>
                     <div class="row">
                       <div class="col mb-3">
-                        <textarea class="form-control" th:text="${noticeData.content}"
-                          style="height: 320px; resize: none;" placeholder="내용을 입력해주세요." name="content"
+                        <textarea id="editor" class="form-control" th:utext="${noticeData.content}" name="content"
                           required></textarea>
                       </div>
                     </div>
@@ -143,6 +172,52 @@
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
     integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
     crossorigin="anonymous"></script>
+  <script src="https://cdn.ckeditor.com/ckeditor5/39.0.1/classic/ckeditor.js"></script>
+  <script>
+    let editorInstance;
+
+    ClassicEditor
+      .create(document.querySelector('#editor'), {
+        language: 'ko',
+        ckfinder: {
+          uploadUrl: '/admin/barrierFree/noticeImageUpload'
+        }
+      })
+      .then(editor => {
+        editorInstance = editor;
+
+        const saveBtn = document.querySelector('button[type="submit"]');
+        const messageDiv = document.createElement('div');
+        messageDiv.style.fontSize = '0.9rem';
+        messageDiv.style.color = '#dc3545'; // 연한 빨강
+        messageDiv.classList.add('mt-1');
+        saveBtn.parentElement.appendChild(messageDiv); // 저장 버튼 바로 아래에 삽입
+
+        function updateSaveState() {
+          const content = editor.getData();
+          const isEmpty = isContentEmpty(content);
+          saveBtn.disabled = isEmpty;
+          messageDiv.textContent = isEmpty ? '내용이 없으면 수정할 수 없습니다.' : '';
+        }
+
+        editor.model.document.on('change:data', updateSaveState);
+
+        // 페이지 로딩 시 초기 상태 반영
+        updateSaveState();
+      })
+      .catch(error => {
+        console.error(error);
+      });
+
+    function isContentEmpty(html) {
+      const tempDiv = document.createElement('div');
+      tempDiv.innerHTML = html;
+      const text = tempDiv.textContent || tempDiv.innerText || '';
+      return text.trim() === '';
+    }
+  </script>
+
+
 </body>
 
 </html>

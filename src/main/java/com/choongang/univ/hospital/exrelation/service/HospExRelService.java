@@ -1,6 +1,7 @@
 package com.choongang.univ.hospital.exrelation.service;
 
 import com.choongang.univ.hospital.dto.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -26,4 +27,10 @@ public interface HospExRelService {
     List<HospDiseaseDto> getDiseaseList();
     List<HospMedicineDto> getMedicineList();
 
+    void reservationToPt(HospPtRequestDto hospPtRequestDto);
+
+    void postChart(List<HospDiseaseDto> hospDiseaseDtoList,
+                   List<HospRxMeRequestDto> hospRxMeRequestDtoList,
+                   HospChartRequestDto hospChartRequestDto,
+                   List<MultipartFile> multipartFileList);
 }

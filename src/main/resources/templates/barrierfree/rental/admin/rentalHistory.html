@@ -12,6 +12,7 @@
 <style>
     body {
         font-family: 'Noto Sans KR', sans-serif;
+        overflow-x: hidden;
     }
     
     .side-menu {
@@ -69,8 +70,40 @@
         text-align: center;
     }
 
+    .btn-darkblue {
+        background-color: #1c2d5a;
+        color: white;
+        border: none;
+        transition: background-color 0.3s ease, color 0.3s ease;
+    }
 
+    .btn-darkblue:hover {
+        background-color: #484c57;
+        color: #d5ddef;
+    }
 
+    /* 전체 페이지 번호 공통 스타일 */
+    .pagination .page-link {
+        background-color: white;
+        color: #1c2d5a;
+        border: 1px solid #dee2e6;
+        transition: all 0.2s ease-in-out;
+    }
+
+    /* 현재 페이지 (활성 상태) */
+    .pagination .page-item.active .page-link {
+        background-color: #557a95; /* 진한 네이비 */
+        border-color: #557a95;
+        color: #fff;
+        font-weight: bold;
+    }
+
+    /* 마우스 올렸을 때 (hover) */
+    .pagination .page-link:hover {
+        background-color: #557a95; /* 포인트 컬러 */
+        color: white;
+        border-color: #557a95;
+    }
 
 </style>
 
@@ -115,9 +148,22 @@
                 <div class="row">
                     <div class="col">
                         <!-- 여기에 소제목 작성 -->
-                        <h3 class="mb-1 fw-bold">보조기기 대여관리</h3>
+                        <h4 class="fw-bold mb-0">
+                            <span style="color: #3495ac;" class="fw-bold">|</span> 보조기기 대여관리
+                        </h4>
+                        <hr class="mb-3" style="opacity: 0.1;">
+                            <p class="text-muted">이 페이지에서는 보조기기 대여 및 제한 기록들을 확인할 수 있습니다.</p>
+
+                        
                     </div>
                 </div>
+
+
+
+
+
+
+
                 
                 <div class="row">
                     <div class="col mx-auto mt-3 mb-3">
@@ -125,37 +171,119 @@
                         <!-- 탭 메뉴 -->
                         <ul class="nav nav-tabs" id="rentalTab" role="tablist">
                             <li class="nav-item" role="presentation">
-                                <button class="nav-link active" id="device-tab" data-bs-toggle="tab" data-bs-target="#device-tab-pane"
-                                    type="button" role="tab" aria-controls="device-tab-pane" aria-selected="true">
+                                <button class="nav-link" id="rental-tab" 
+                                th:classappend="${tab} == 'rental' ? 'active' : ''"
+                                data-bs-toggle="tab" data-bs-target="#rental-tab-pane"
+                                    type="button" role="tab" aria-controls="rental-tab-pane" aria-selected="false"
+                                    onclick="updateTabInUrl('rental')">
+                                    전체 대여기록
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="device-tab"
+                                th:classappend="${tab} == 'device' ? 'active' : ''"
+                                data-bs-toggle="tab" data-bs-target="#device-tab-pane"
+                                    type="button" role="tab" aria-controls="device-tab-pane" aria-selected="true"
+                                    onclick="updateTabInUrl('device')">
                                     대여중인 기기
                                 </button>
                             </li>
                             <li class="nav-item" role="presentation">
-                                <button class="nav-link" id="student-tab" data-bs-toggle="tab" data-bs-target="#student-tab-pane"
-                                    type="button" role="tab" aria-controls="student-tab-pane" aria-selected="false">
+                                <button class="nav-link" id="student-tab" 
+                                th:classappend="${tab} == 'student' ? 'active' : ''"
+                                data-bs-toggle="tab" data-bs-target="#student-tab-pane"
+                                    type="button" role="tab" aria-controls="student-tab-pane" aria-selected="false"
+                                    onclick="updateTabInUrl('student')">
                                     대여중인 학생
                                 </button>
                             </li>
                             <li class="nav-item" role="presentation">
-                                <button class="nav-link" id="penalty-tab" data-bs-toggle="tab" data-bs-target="#penalty-tab-pane"
-                                    type="button" role="tab" aria-controls="penalty-tab-pane" aria-selected="false">
+                                <button class="nav-link" id="penalty-tab" 
+                                th:classappend="${tab} == 'penalty' ? 'active' : ''"
+                                data-bs-toggle="tab" data-bs-target="#penalty-tab-pane"
+                                    type="button" role="tab" aria-controls="penalty-tab-pane" aria-selected="false"
+                                    onclick="updateTabInUrl('penalty')">
                                     대여제한 관리
                                 </button>
                             </li>
-                            <li class="nav-item" role="presentation">
-                                <button class="nav-link" id="rental-tab" data-bs-toggle="tab" data-bs-target="#rental-tab-pane"
-                                    type="button" role="tab" aria-controls="rental-tab-pane" aria-selected="false">
-                                    전체 대여기록
-                                </button>
-                            </li>
+
 
 
                         </ul>
     
                         <!-- 탭 내용 -->
                         <div class="tab-content border border-top-0 rounded-bottom p-4 bg-white shadow-sm" id="rentalTabContent">
+
+
+
+                        
+                            <!-- 대여 기록 관리 -->
+                            <div class="tab-pane fade" id="rental-tab-pane" role="tabpanel" aria-labelledby="rental-tab" tabindex="0" th:classappend="${tab} == 'rental' ? ' show active' : ''">
+                                <p class="mb-0">대여 기록</p><br>
+                                <table class="table table-bordered text-center align-middle">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>대여번호</th>
+                                            <th>이름</th>
+                                            <th>학번</th>
+                                            <th>대여일</th>
+                                            <!-- <th>반납일</th> -->
+                                            <th>장애 유형</th>
+                                            <th>기기 카테고리</th>
+                                            <th>기기번호</th>
+                                            <th>제재 여부</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr th:each="r : ${rentalList}">
+                                            <td th:text="${r.rental_id}">1</td>
+                                            <td th:text="${r.student_name}">홍길동</td>
+                                            <td th:text="${r.student_number}">20201234</td>
+                                            <td th:text="${#dates.format(r.rental_start_date, 'yyyy-MM-dd')}">2024-06-01</td>
+                                            <!-- <td th:text="${r.returned_at == null ? '-' : #dates.format(r.returned_at, 'yyyy-MM-dd')}"></td> -->
+
+                                            <td th:text="${r.disability_type}">시각</td>
+                                            <td th:text="${r.equipment_category}">점자 프린터</td>
+                                            <td th:text="${r.equipment_id}">123</td>
+                                            <td>
+                                                <span class="badge bg-danger" th:if="${r.penalty_status == 'restricted'}">있음</span>
+                                                <span th:if="${r.penalty_status != 'restricted'}">-</span>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+
+                                <!-- 페이징 -->
+                                <div class="d-flex justify-content-center mt-4">
+                                    <nav aria-label="Rental history page navigation">
+                                        <ul class="pagination pagination-sm mb-0">
+                                            <!-- 이전 페이지로 -->
+                                            <li class="page-item" th:classappend="${startPage <= 1} ? 'disabled'">
+                                                <a class="page-link" th:href="|/admin/barrierFree/rentalHistory?page=${startPage - 1}&tab=${tab}|" aria-label="Previous">
+                                                    <span aria-hidden="true">&laquo;</span>
+                                                </a>
+                                            </li>
+
+                                            <!-- 숫자 페이지들 -->
+                                            <li class="page-item" th:each="i : ${#numbers.sequence(startPage, endPage)}"
+                                                th:classappend="${currentPage == i} ? 'active'">
+                                                <a class="page-link" th:href="|/admin/barrierFree/rentalHistory?page=${i}&tab=${tab}|" th:text="${i}"></a>
+                                            </li>
+
+                                            <!-- 다음 페이지로 -->
+                                            <li class="page-item" th:classappend="${endPage >= lastPage} ? 'disabled'">
+                                                <a class="page-link" th:href="|/admin/barrierFree/rentalHistory?page=${endPage + 1}&tab=${tab}|" aria-label="Next">
+                                                    <span aria-hidden="true">&raquo;</span>
+                                                </a>
+                                            </li>
+
+                                        </ul>
+                                    </nav>
+                                </div>
+                            </div>
+
                             <!-- 대여중인 기기 -->
-                            <div class="tab-pane fade show active" id="device-tab-pane" role="tabpanel" aria-labelledby="device-tab" tabindex="0">
+                            <div class="tab-pane fade" id="device-tab-pane" role="tabpanel" aria-labelledby="device-tab" tabindex="0" th:classappend="${tab} == 'device' ? ' show active' : ''">
                                 <p class="mb-0">현재 대여중인 기기 목록</p><br>
                                     <!-- 여기에 테이블 삽입 -->
 
@@ -190,7 +318,7 @@
                                                 <td th:text="${rental.end_date}" style="color: #e2253e;">2025-06-10</td>
                                                 <td>
                                                     <button type="button"
-                                                            class="btn btn-sm btn-secondary return-btn"
+                                                            class="btn btn-sm btn-darkblue return-btn"
                                                             th:attr="data-rental-id=${rental.rental_id}, data-student-name=${rental.student_name}">
                                                         반납
                                                     </button>
@@ -211,7 +339,7 @@
                             </div>
     
                             <!-- 대여중인 학생 -->
-                            <div class="tab-pane fade" id="student-tab-pane" role="tabpanel" aria-labelledby="student-tab" tabindex="0">
+                            <div class="tab-pane fade" id="student-tab-pane" role="tabpanel" aria-labelledby="student-tab" tabindex="0" th:classappend="${tab} == 'student' ? ' show active' : ''">
                                 <p class="mb-0">현재 대여중인 학생 목록</p><br>
                                     <table class="table table-bordered text-center align-middle">
                                         <thead class="table-light">
@@ -252,7 +380,7 @@
                             </div>
     
                             <!-- 대여제한 관리 -->
-                            <div class="tab-pane fade" id="penalty-tab-pane" role="tabpanel" aria-labelledby="penalty-tab" tabindex="0">
+                            <div class="tab-pane fade" id="penalty-tab-pane" role="tabpanel" aria-labelledby="penalty-tab" tabindex="0" th:classappend="${tab} == 'penalty' ? ' show active' : ''">
                                 <p class="mb-0">대여 제한학생 관리 목록</p><br>
                                     <table class="table table-bordered text-center align-middle">
                                         <thead class="table-light">
@@ -295,44 +423,7 @@
 
                             </div>
 
-                            <!-- 대여 기록 관리 -->
-                            <div class="tab-pane fade" id="rental-tab-pane" role="tabpanel" aria-labelledby="rental-tab" tabindex="0">
-                                <p class="mb-0">대여 기록</p><br>
-                                <table class="table table-bordered text-center align-middle">
-                                    <thead class="table-light">
-                                        <tr>
-                                            <th>대여번호</th>
-                                            <th>이름</th>
-                                            <th>학번</th>
-                                            <th>대여일</th>
-                                            <!-- <th>반납일</th> -->
-                                            <th>장애 유형</th>
-                                            <th>기기 카테고리</th>
-                                            <th>기기번호</th>
-                                            <th>제재 여부</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <tr th:each="r : ${rentalList}">
-                                            <td th:text="${r.rental_id}">1</td>
-                                            <td th:text="${r.student_name}">홍길동</td>
-                                            <td th:text="${r.student_number}">20201234</td>
-                                            <td th:text="${#dates.format(r.rental_start_date, 'yyyy-MM-dd')}">2024-06-01</td>
-                                            <!-- <td th:text="${r.returned_at == null ? '-' : #dates.format(r.returned_at, 'yyyy-MM-dd')}"></td> -->
 
-                                            <td th:text="${r.disability_type}">시각</td>
-                                            <td th:text="${r.equipment_category}">점자 프린터</td>
-                                            <td th:text="${r.equipment_id}">123</td>
-                                            <td>
-                                                <span class="badge bg-danger" th:if="${r.penalty_status == 'restricted'}">있음</span>
-                                                <span th:if="${r.penalty_status != 'restricted'}">-</span>
-                                            </td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-
-
-                            </div>
 
 
                             <!-- 끝 -->
@@ -391,21 +482,46 @@
         });
     </script>
 
+    <script>
+    function updateTabInUrl(tabName) {
+        const url = new URL(window.location.href);
+        url.searchParams.set('tab', tabName);
+        history.replaceState(null, '', url); // 새로고침 없이 주소 변경
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+    const url = new URL(location.href);
+    const tab = url.searchParams.get('tab');
+
+    if (!tab || tab === 'null') {
+        url.searchParams.set('tab', 'rental');
+        history.replaceState(null, '', url);
+    }
+
+    const tabTrigger = document.querySelector(`#${tab}-tab`);
+    if (tabTrigger) {
+        new bootstrap.Tab(tabTrigger).show();
+    }
+});
+
+    </script>
+
+
 
     <!-- 반납 확인 모달 -->
     <div class="modal fade" id="returnConfirmModal" tabindex="-1" aria-labelledby="returnConfirmModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
-                <div class="modal-header">
+                <div class="modal-header" style="background-color: #d5dae5;">
                     <h5 class="modal-title" id="returnConfirmModalLabel">반납 확인</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
                 </div>
                 <div class="modal-body">
                     해당 기기를 반납 처리하시겠습니까?
                 </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-primary" id="confirmReturnBtn">예</button>
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">아니오</button>
+                <div class="modal-footer justify-content-center">
+                    <button type="button" class="btn btn-darkblue" id="confirmReturnBtn" style="width: 90px;">예</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" style="width: 90px;"> 아니오</button>
                 </div>
             </div>
         </div>

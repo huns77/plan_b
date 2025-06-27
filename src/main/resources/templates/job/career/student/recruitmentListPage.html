@@ -128,7 +128,7 @@
         }
 
         .centerModalBodyExclamationIcon {
-            color: #f27474;
+            color: #b1b1b1;
         }
 
         .centerModalBodyQuestionIcon {
@@ -217,8 +217,12 @@
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
+            cursor: pointer;
         }
 
+        .recruitmentEachCompany {
+            cursor: pointer;
+        }
 
         .main-title {
             color: #1B1B1B;
@@ -240,6 +244,27 @@
         a:hover {
             color: #2a8f8a; /* 호버 시 색상 (선택사항) */
             text-decoration: underline;
+        }
+
+        .paginationBtn {
+            background: none;
+            border: none;
+            color: #808080;
+            font-size: 1rem;
+            padding: 4px 10px;
+            cursor: pointer;
+        }
+
+        .paginationBtn:hover {
+            background-color: white;
+            color: #575757;
+        }
+
+        .paginationBtn.fw-bold.bg-white.border {
+            border: 1px solid #ccc !important;
+            background-color: #fff !important;
+            font-weight: bold;
+            color: #424242;
         }
 
     </style>
@@ -285,7 +310,7 @@
 
                             document.querySelector(".companyNameSpan").innerText = json.recruitmentDetailData.company_name;
                             document.querySelector(".companyWorkCategorySpan").innerText = json.recruitmentDetailData.jobCategory;
-                            document.querySelector("#applyResumeListModal .recruitmentTitleSpan").innerText = json.recruitmentDetailData.title;
+                            document.querySelector("#applyResumeListModal .recruitmentModalTitleSpan").innerText = json.recruitmentDetailData.title;
 
                             for (const resumeDto of resumeList) {
                                 const resumeWrapperRow = document.querySelector("#resumeRowTemplate .resumeWrapperRow").cloneNode(true);
@@ -445,9 +470,9 @@
         // });
 
         document.addEventListener("DOMContentLoaded", function () {
-            const resumeListDiv = document.querySelector("#applyResumeListModal .resumeListDiv");
+            const applyClickDiv = document.querySelector("#applyResumeListModal .applyClickDiv");
 
-            resumeListDiv.addEventListener("click", function (event) {
+            applyClickDiv.addEventListener("click", function (event) {
                 const wrapper = event.target.closest(".resumeWrapperRow");
 
                 // wrapper 내부에서 클릭된 요소가 checkbox나 a태그일 경우 무시
@@ -469,6 +494,7 @@
     </script>
 </head>
 <body>
+    <div th:replace="~{common/redirectingbar::redirectingbar}" ></div>
     <!-- Topbar -->
     <div th:replace="~{common/studentTopbar::studentTopbar}" ></div>
     <!-- 이거는 학생 액터쪽 기본 코드 -->
@@ -481,25 +507,27 @@
                 <div class="sideNavi" th:replace="~{job/common/jobImpliSide::kkk}"style="color: #3495ac;"></div>
             </div>
             <!-- </div> -->
-            <div class="col ms-1 mt-4 mb-4 px-3">
+            <div class="col">
 
-                <div class="row mx-auto mb-2">
+                <div class="row mx-auto mb-2 mt-4">
                     <div class="col">
                         <span class="font-0-8 page-category-gray d-flex justify-content-end align-items-center gap-2">
-                            <a href="/job">
+                            <a href="/job/center/jobStudentCenterIntro">
                                 <span>취업 창업 센터</span>
                             </a>
                             <span>&gt;</span>
-                            <span>채용공고</span>
+                            <a href="/job/career/student/recruitmentListPage">
+                                <span>채용공고</span>
+                            </a>
                         </span>
                     </div>
                 </div>
 
                 <!-- 채용 공고 목록 -->
                 <div class="row mx-auto mb-4" >
-                    <div class="col mt-4">
+                    <div class="col mt-1">
                         <div class="d-flex align-items-center gap-2">
-                            <div style="width: 4px; height: 1.7rem; background-color: #36b6b0;"></div>
+                            <div style="width: 4px; height: 1.7rem; background-color: #d1d1d1fb;"></div>
                             <span class="fw-bold main-title">채용공고</span>
                         </div>
                         <p class="description mt-2 mb-4 text-muted" style="font-size: 0.9rem;">
@@ -543,6 +571,9 @@
 
                             </div>
                         </div>
+                        <!-- <span th:text="${currentPage}"></span>
+                        <span th:text="${startPage}"></span>
+                        <span th:text="${endPage}"></span> -->
 
 
                         <div class="row border recruitmentTable" style="border-top: 2px solid black !important;">
@@ -550,7 +581,7 @@
                                 <!-- 반복 부분 -->
                                 <div class="row border-bottom recruitmentEachRow"  th:each="recruitment : ${recruitmentList}">
                                     <div class="col-2 border-end p-3" th:onclick="'moveCompanyInfoPage('+ ${recruitment.external_company_id} +')'">
-                                        <span class="pe-0" th:text="${recruitment.company_name}"></span>
+                                        <span class="pe-0 recruitmentEachCompany" th:text="${recruitment.company_name}"></span>
                                         <i class="bi bi-chevron-right "></i>
                                     </div>
                                     <div class="col p-3">
@@ -583,9 +614,21 @@
                                     </div>
                                     <div class="col-2 p-3">
                                         <div class="row mb-2">
-                                            <div class="col text-end">
-                                                <button class="btn btn-primary rounded-0 font-0-8 fw-bold" th:onclick="'openApply(' + ${recruitment.id} + ')'">지원하기</button>
+                                            <!-- <div class="col text-end" th:if="${!#maps.containsKey(recruitment, 'applyCount') or recruitment.applyCount == 0}">
+                                                <button class="btn btn-custom rounded-0 font-0-8 fw-bold" th:onclick="'openApply(' + ${recruitment.id} + ')'">지원하기</button>
+                                            </div>
+                                            <div class="col text-end" th:unless="${!recruitment.contains('applyCount') || recruitment.contains('applyCount') == 0}">
+                                                <button class="btn btn-custom rounded-0 font-0-8 fw-bold" th:onclick="'openApply(' + ${recruitment.id} + ')'">지원하기</button>
+                                            </div> -->
 
+                                            <div class="col text-end">
+                                                <div th:if="${!#maps.containsKey(recruitment, 'applyCount') or recruitment.applyCount == 0}">
+                                                    <button class="btn btn-custom rounded-0 font-0-8 fw-bold" th:onclick="|openApply(${recruitment.id})|">지원하기</button>
+                                                </div>
+
+                                                <div th:if="${#maps.containsKey(recruitment, 'applyCount') and recruitment.applyCount > 0}">
+                                                    <button class="btn btn-secondary rounded-0 font-0-8 fw-bold" disabled>지원완료</button>
+                                                </div>
                                             </div>
                                         </div>
                                         <div class="row">
@@ -620,6 +663,37 @@
                             </div>
                         </div>
 
+
+                        <div class="paginationDiv">
+                            <div class="recruitmentListPaginationDiv d-flex justify-content-center gap-1">
+                                <!-- 항상 보이는 이전 버튼 -->
+                                <button class="btn rounded-0 px-2 py-1 border-0"
+                                        th:disabled="${startPage == 1}"
+                                        th:classappend="${startPage == 1} ? 'font-color-c2c2c2' : 'font-color-161616'"
+                                        th:onclick="${startPage > 1} ? '|moveToPage(' + (${startPage - 1}) + ')|' : ''">
+                                    <i class="bi bi-chevron-left"></i>
+                                </button>
+
+                                <!-- 숫자 버튼 -->
+                                <button th:each="page : ${#numbers.sequence(startPage, endPage)}"
+                                        class="btn rounded-0 px-2 py-1 paginationBtn"
+                                        th:classappend="${page == currentPage} ? 'fw-bold bg-white border' : 'font-color-636363'"
+                                        th:text="${page}"
+                                        th:onclick="|moveToPage(${page})|">
+                                </button>
+
+                                <!-- 항상 보이는 다음 버튼 -->
+                                <button class="btn rounded-0 px-2 py-1 border-0"
+                                        th:disabled="${endPage >= lastPage}"
+                                        th:classappend="${endPage > lastPage} ? 'font-color-161616' : 'font-color-c2c2c2'"
+                                        th:onclick="${endPage < lastPage} ? '|moveToPage(' + (${endPage + 1}) + ')|' : ''">
+                                    <i class="bi bi-chevron-right"></i>
+                                </button>
+                            </div>
+                        </div>
+
+
+
                     </div>
                 </div>
 
@@ -649,17 +723,17 @@
 
                             <div class="row p-2 pt-2 pb-0">
                                 <div class="col ps-4">
-                                    <span class="companyNameSpan fw-bold font-0-9">회사 이름</span>
+                                    <span class="companyNameSpan fw-bold font-0-9 font-color-5f5f5f">회사 이름</span>
                                 </div>
                             </div>
                             <div class="row p-2 py-2 pb-0">
                                 <div class="col ps-4">
-                                    <span class="companyWorkCategorySpan">직무대분류 > 직무소분류</span>
+                                    <span class="companyWorkCategorySpan font-0-8 font-color-8f8f8f">직무대분류 > 직무소분류</span>
                                 </div>
                             </div>
-                            <div class="row p-2 py-2">
+                            <div class="row p-2 py-2 pt-0">
                                 <div class="col ps-4">
-                                    <span class="recruitmentTitleSpan fw-bold">채용 공고 제목</span>
+                                    <span class="recruitmentModalTitleSpan fw-bold">채용 공고 제목</span>
                                 </div>
                             </div>
 
@@ -695,7 +769,7 @@
 
                 </div>
                 <div class="modal-footer border-top-0 justify-content-center pt-0 pb-3">
-                    <button type="button" class="btn btn-primary rounded-0 fw-bold applyBtn">지원</button>
+                    <button type="button" class="btn btn-custom rounded-0 fw-bold applyBtn">지원</button>
                     <button type="button" class="btn border rounded-0 fw-bold" data-bs-dismiss="modal">취소</button>
                 </div>
             </div>
@@ -713,7 +787,7 @@
                 <div class="modal-body border-0 py-5 pb-4">
                     <div class="row">
                         <div class="col text-center">
-                            <div class="row">
+                            <div class="row mb-3">
                                 <div class="col text-center">
                                     <i class="bi bi-exclamation-circle centerModalBodyExclamationIcon font-4-5"></i>
                                 </div>
@@ -791,7 +865,7 @@
                     </div>
                 </div>
                 <div class="modal-footer border-top-0 justify-content-center pt-0 pb-5">
-                    <button type="button" class="btn btn-primary rounded-0 fw-bold moveResumeApplyBtn">확인</button>
+                    <button type="button" class="btn btn-custom rounded-0 fw-bold moveResumeApplyBtn">확인</button>
                     <button type="button" class="btn border rounded-0 fw-bold" onclick="backResumeApply()">취소</button>
                 </div>
 
@@ -807,15 +881,15 @@
                     <h1 class="modal-title fs-5" id="staticBackdropLabel4">이력서 선택</h1>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div> -->
-                <div class="modal-body border-0 py-5 pb-4">
+                <div class="modal-body border-0 py-5 pb-3">
                     <div class="row">
                         <div class="col text-center">
-                            <div class="row">
+                            <div class="row mb-3">
                                 <div class="col text-center">
                                     <i class="bi bi-exclamation-circle centerModalBodyExclamationIcon font-4-5"></i>
                                 </div>
                             </div>
-                            <div class="row">
+                            <div class="row mb-2">
                                 <div class="col text-center">
                                     <span>이력서를 선택해주세요</span>
                                 </div>
@@ -828,8 +902,8 @@
                         </div>
                     </div>
                 </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-outline-secondary rounded-0" onclick="resumeNotSelectOk()">확인</button>
+                <div class="modal-footer justify-content-center pb-4">
+                    <button type="button" class="btn border fw-bold rounded-0" onclick="resumeNotSelectOk()">확인</button>
                     <!-- <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">취소</button> -->
                 </div>
 
@@ -859,7 +933,7 @@
                 </div>
 
                 <!-- 닫기 버튼 -->
-                <button type="button" class="btn btn-secondary mt-2 px-3 rounded-0" data-bs-dismiss="modal">닫기</button>
+                <button type="button" class="btn btn-secondary mt-2 px-3 rounded-0" onclick="location.reload();">닫기</button>
 
             </div>
             </div>
@@ -875,7 +949,7 @@
     <!-- resumeListDiv에 들어감-->
     <div id="resumeRowTemplate" class="d-none">
         <div class="row d-flex align-items-center resumeWrapperRow textBody">
-            <div class="col-auto">
+            <div class="col-auto applyClickDiv">
                 <input type="checkbox" class="form-check-input  resumeCheckbox">
             </div>
             <div class="col">
@@ -896,7 +970,15 @@
         </div>
     </div>
 
+    <!-- 템플릿 -->
+    <!-- 페이지 버튼 템플릿 -->
+    <div id="recruitmentPaginationButtonTemplate" class="d-none">
+        <button class="btn rounded-0 paginationBtn px-2 py-1"></button>
+    </div>
 
+
+
+    <!-- 모달 -->
     <!-- 등록 이력서가 없을 때 뜰 거 -->
     <div class="modal fade" id="resumeNotExistModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel6" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered textBody">
@@ -905,14 +987,15 @@
                     <span class="modal-title fw-bold font-1-1" id="staticBackdropLabel6">이력서 등록 안내</span>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
-                <div class="modal-body">
+                <div class="modal-body pb-2 pt-5">
                     <div class="row">
                         <div class="col text-center">
-                            <p class="mb-3 font-1-1">
+                            <i class="bi bi-folder-x font-3 font-color-8f8f8f mb-4"></i>
+                            <p class="mb-3 font-1-1 mt-2">
                                 <strong>현재 등록된 이력서가 없어 해당 공고에 지원할 수 없습니다.</strong><br>
                                 아래 버튼을 눌러 이력서를 등록해 주세요.
                             </p>
-                            <p class="mb-1 small text-muted">
+                            <p class="mb-3 small text-muted">
                                 한 번 등록한 이력서로 다양한 채용 공고에 빠르게 지원할 수 있습니다.<br>
                                 <span class="">성공적인 취업의 시작을 응원합니다.</span>
                             </p>
@@ -921,8 +1004,8 @@
 
 
                 </div>
-                <div class="modal-footer border-top-0 justify-content-center pt-0 mb-3">
-                    <a href="/job/career/student/resumeRegiserPage" class="btn btn-primary rounded-0 px-4" id="goResumeRegisterBtn">이력서 등록하러 가기</a>
+                <div class="modal-footer border-top-0 justify-content-center pt-0 mb-4 pb-3">
+                    <a href="/job/career/student/resumeRegiserPage" class="btn btn-custom rounded-0 px-3" id="goResumeRegisterBtn">이력서 등록하러 가기</a>
                     <!-- <button type="button" class="btn border rounded-0 fw-bold" data-bs-dismiss="modal">닫기</button> -->
                 </div>
             </div>

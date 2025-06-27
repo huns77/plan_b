@@ -116,7 +116,8 @@ public class IspAdminServiceImpl {
             IspApplicationDto ispApplicationDto = ispAdminSqlMapper.getApplicationDtoByApplicationId(application.getId());
             map.put("ispApplicationDto", ispApplicationDto);
 
-            String major = internshipSqlMapper.getStudentDepartmentByStudentId(studentDto.getId(), recruitId);
+            // String major = internshipSqlMapper.getStudentDepartmentByStudentId(studentDto.getId(), recruitId);
+            String major = ispAdminSqlMapper.getDepartmentNameByStudentId(studentDto.getId());
 
             
 
@@ -133,19 +134,19 @@ public class IspAdminServiceImpl {
 
         for (int appId : allAppIds) {
             if (applicationId.contains(appId)) {
-                // System.out.println(" 선발완료 처리: " + appId + " → " + updated);
+                // System.out.println(" 선발완료 처리: " + appId + " → " + updated); 
                 ispAdminSqlMapper.updateApplicationStateToComplete(appId);
                 
                 // progress 상태 변경
-                internshipSqlMapper.changeRecruitProgressToCompleted(recruitId);
+                // internshipSqlMapper.changeRecruitProgressToCompleted(recruitId); 여기가 실습종료...로 바뀌는 구간 ㅠ
                 StudentDto studentDto = ispAdminSqlMapper.getStudentDtoByApplicationId(appId);
                 ispAdminSqlMapper.createInternshipStudentByRecruitIdAndStudentId(recruitId, studentDto.getId());
             } else {
                 // System.out.println(" 신청중 처리: " + appId + " → " + updated);
                 ispAdminSqlMapper.updateApplicationStateToWaiting(appId);
 
-                // progress 상태 변경
-                internshipSqlMapper.changeRecruitProgressToWaiting(recruitId);
+                // progress 상태 변경 > 실습예정
+                // internshipSqlMapper.changeRecruitProgressToWaiting(recruitId);
                 StudentDto studentDto = ispAdminSqlMapper.getStudentDtoByApplicationId(appId);
                 ispAdminSqlMapper.createInternshipStudentByRecruitIdAndStudentId(recruitId, studentDto.getId());
                 ispAdminSqlMapper.deleteInternshipStudentByRecruitIdAndStudentId(recruitId, studentDto.getId());

@@ -11,7 +11,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.util.HtmlUtils;
 
-import com.choongang.univ.internship.group.dto.GroupDto;
 import com.choongang.univ.internship.group.dto.GroupPrivateBoardDto;
 import com.choongang.univ.internship.group.internal.Service.InternalBoardServiceImpl;
 import com.choongang.univ.internship.group.internal.Service.InternalCommentServiceImpl;
@@ -54,7 +53,7 @@ public class InternalBoardController {
         model.addAttribute("postList", postList);
         
         return "internship/group/internal/groupMainPage";
-}
+}          
         
     // 그룹 게시글 쓰기
     @RequestMapping("writeGroupArticlePage")
@@ -105,7 +104,7 @@ public class InternalBoardController {
     @RequestMapping("deleteGroupArticlePage")
     public String deleteGroupArticlePage(@RequestParam("id") int id, @RequestParam("groupId") int groupId) {
         internalBoardServiceImpl.deleteBoardArticle(id);
-        return "redirect:/internship/group/internal/groupArticlePage?groupId=" + groupId;
+        return "redirect:/internship/group/internal/groupMainPage?groupId=" + groupId;
     }
 
     @RequestMapping("updateGroupArticlePage")

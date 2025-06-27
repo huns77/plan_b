@@ -2,37 +2,45 @@
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>residenceStudentPage</title>
 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
           integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
-          <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&display=swap" rel="stylesheet">
 
-          <style>
-            body {
-              font-family: 'Noto Sans KR', sans-serif;
-            }
-          </style>
+    <title>residenceStudentIntro</title>
+
     <style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+        }
+
+        .active-menu {
+            color: #3495ac !important;
+            font-weight: bold;
+        }
+
         .top-bar {
             display: flex;
             align-items: center;
-            font-family: sans-serif;
             overflow-x: auto;
             white-space: nowrap;
-            max-width: 1100px; 
-
+            width: 800px fit-content;
+            max-width: 900px;
+            font-size: 18px;
+            flex-shrink: 0;
         }
+
         .tab {
             text-decoration: none;
             color: black;
-            padding: 20px;
+            padding: 20px 30px;
             background-color: #f9f9f9;
             width: fit-content;
-            transition: background-color 0.1s;            
+            transition: background-color 0.1s;
 
         }
+
         .tab:hover, .tab:active {
             background-color: navy;
             color: white;
@@ -47,13 +55,14 @@
             margin-left: 4em;
             margin-right: 4em;
         }
+
         .page-title {
             font-size: 35px;
             margin-bottom: 38px;
             margin-top: 45px;
             font-weight: bold;
         }
-        
+
         .title {
             font-weight: bold;
             font-size: larger;
@@ -63,18 +72,17 @@
         .split-line {
             height: 3px;
             width: calc(100% - 40px);
-            background: linear-gradient(to right, navy 185px, #f5f5f5 100px);
+            background: linear-gradient(to right, navy 185px, #f2f2f2 100px);
             border-radius: 2px;
             margin-bottom: 45px;
             padding-right: 40px;
             box-sizing: border-box;
-            }
-       
+        }
+
 
         .carousel-inner img {
-        border-radius: 15px;
-        max-height: 500px;
-        height: auto;
+            border-radius: 15px;
+            height: 400px;
         }
 
         .carousel-total {
@@ -82,115 +90,169 @@
         }
 
         .summ {
+            margin-left: 150px;
             font-weight: bold;
-            font-size: large;
+            font-size: 24px;
         }
+
+        .scroll-fade-up {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity 0.7s ease-out, transform 0.7s ease-out;
+        }
+
+        .scroll-fade-up.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .table {
+            margin-left: 150px;
+            margin-right: 150px;
+            overflow-wrap: break-word;
+            width: 800px;
+
+        }
+
+
     </style>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const elements = document.querySelectorAll(".scroll-fade-up");
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add("visible");
+                    }
+                });
+            }, {threshold: 0.1});
+
+            elements.forEach(el => observer.observe(el));
+        });
+    </script>
 </head>
 <body>
+
+    <!-- Topbar -->
+    <div th:replace="~{common/redirectingbar::redirectingbar}"></div>
     <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
 
-    <div class="container-fluid d-flex flex-column" style="margin: 0 auto; width: 1440px;">
-        
-        <!-- Topbar -->
-        <img class="img-fluid" src="/common/img/visual.png">
-        <div class="row">   
-            <div class="col-2">
-                <div th:replace="~{residence/common/studentsidebar::studentSidebar}"></div>
+    <div class="container-fluid d-flex flex-column px-0" style="width: 1440px; margin: 0 auto;">
+
+
+        <img src="/common/img/visual.png"/>
+
+        <!-- Body -->
+        <div class="row">
+            <div class="col border-3 border-end" style="min-width: 16rem; max-width: 16rem ">
+                <!-- 사이드바 위치 -->
+                <div th:replace="~{residence/common/studentSidebar::studentSidebar}"></div>
             </div>
 
-            <div class="col-10 pb-5">
+            <div class="col ps-5 pb-5">
                 <h3 class="page-title pe-1">생활관 소개</h3>
                 <div class="split-line"></div>
 
-                <div class="top-bar mb-5">
-                    <a th:each="building : ${buildingList}"
-                       th:href="@{'/residence/student/residenceStudentReadBuildingPage'(id=${building.id})}"
-                       th:class="'tab' + (${selectedId} == building.id ? ' active' : '')"
-                       th:text="${building.name}">
-                    </a>
-                </div>
+                <div class="row">
+                    <div class="col me-5">
+                        <div class="d-flex justify-content-center">                   
+                            <div class="row top-bar mb-5">
+                                <a th:each="building : ${buildingList}"
+                                th:href="@{'/residence/student/residenceStudentReadBuildingPage'(id=${building.id})}"
+                                th:class="'tab' + (${selectedId} == building.id ? ' active' : '')"
+                                th:text="${building.name}">
+                                </a>
+                            </div>
+                        </div>  
 
-                <div class="row align-items-center mb-5">
-                    <div class="col text-center">
-                        <div id="carouselExampleControls" class="carousel-total mx-auto position-relative" style="max-width: 900px;">
-                            <div class="carousel-inner">
-                                <div class="carousel-item active">
-                                    <img class="d-block w-100" src="/residence/university_main.jpg" alt="First slide">
-                                </div>
-                                <div class="carousel-item">
-                                    <img class="d-block w-100" src="/residence/student/space1.jpg" alt="Second slide">
-                                </div>
-                                <div class="carousel-item">
-                                    <img class="d-block w-100" src="/residence/student/space4.jpg" alt="Third slide">
+                        <div class="row scroll-fade-up align-items-center mb-5">
+                            <div class="col text-center">
+                                <div id="carouselExampleControls" class="carousel carousel-total mx-auto position-relative" style="width: 800px;">
+                                    <div class="carousel-inner">
+                                        <div class="carousel-item active">
+                                            <img class="d-block w-100" src="/residence/university_main.jpg" alt="First slide">
+                                        </div>
+                                        <div class="carousel-item">
+                                            <img class="d-block w-100" src="/residence/student/space1.jpg" alt="Second slide">
+                                        </div>
+                                        <div class="carousel-item">
+                                            <img class="d-block w-100" src="/residence/student/space4.jpg" alt="Third slide">
+                                        </div>
+                                    </div>
+                                    <button class="carousel-control-prev" type="button"
+                                            data-bs-target="#carouselExampleControls" data-bs-slide="prev">
+                                        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                                        <span class="visually-hidden">Previous</span>
+                                    </button>
+                                    <button class="carousel-control-next" type="button"
+                                            data-bs-target="#carouselExampleControls" data-bs-slide="next">
+                                        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                                        <span class="visually-hidden">Next</span>
+                                    </button>
                                 </div>
                             </div>
-                            <button class="carousel-control-prev" type="button" data-bs-target="#carouselExampleControls" data-bs-slide="prev">
-                                <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-                                <span class="visually-hidden">Previous</span>
-                            </button>
-                            <button class="carousel-control-next" type="button" data-bs-target="#carouselExampleControls" data-bs-slide="next">
-                                <span class="carousel-control-next-icon" aria-hidden="true"></span>
-                                <span class="visually-hidden">Next</span>
-                            </button>
                         </div>
-                    </div>
-                </div>
-                <div class="row mb-5">
-                    <div class="col summ">
-                        <span th:each="building : ${buildingList}"
-                              th:if="${building.id} == ${selectedId}"
-                              th:text="${building.name}">건물이름</span>에는
-                        <span th:each="total : ${totalList}"
-                              th:if="${total.buildingId} == ${selectedId}"
-                              th:text="${total.totalStudentByBuilding}">00</span>명의 학생들이 거주합니다.
-                      </div>
-                      
-                    <div class="col">
-                      <span>성별: </span>
-                      <span th:each="total : ${totalList}"
-                            th:if="${total.buildingId} == ${selectedId}"
-                            th:text="${total.genderDisplay}"></span>
-                      </div>
-                </div>
-                <div class="row mb-5">
-                    <div class="col">
-                        <table class="table table-bordered text-center">
-                            <thead>
-                                <tr>
-                                    <th scope="col">1인실</th>
-                                    <th scope="col">2인실</th>
-                                    <th scope="col">4인실</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                              <tr>
-                                <th scope="row">1</th>
-                                <td th:text="${size2}">size2</td>
-                                <td th:text="${size3}">size3</td>
-                                <td th:text="${size4}">size4</td>
-                            </tr>
-                            <tr>
-                                <th scope="row">2</th>
-                                <td th:text="${content2}">content2</td>
-                                <td th:text="${content3}">content3</td>
-                                <td th:text="${content4}">content4</td>
-                            </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
+                        <div class="row mb-5">
+                            <div class="col summ">
+                                <span style="color: rgb(12, 52, 160);" th:each="building : ${buildingList}"
+                                    th:if="${building.id} == ${selectedId}"
+                                    th:text="${building.name}">건물이름</span>에는
+                                <span style="color: rgb(12, 52, 160);" th:each="total : ${totalList}"
+                                    th:if="${total.buildingId} == ${selectedId}"
+                                    th:text="${total.totalStudentByBuilding}">00</span>명의 
+                                    <span th:each="total : ${totalList}"
+                                    th:if="${total.buildingId} == ${selectedId}"
+                                    th:text="${total.genderDisplay}" style="color:rgb(12, 52, 160);"></span>이 거주합니다.
+                            </div>
+                        </div>
+                        <div class="row mb-5">
+                            <div class="col">
+                                <table class="table text-center rounded">
+                                    <thead class="table-light">
+                                    <tr>
+                                        <th style="background-color: #f1f1f1; color: #555; width: 120px;">인실</th>
+                                        <th scope="col">1인실</th>
+                                        <th scope="col">2인실</th>
+                                        <th scope="col">4인실</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody>
+                                    <tr>
+                                        <th style="background-color: #f9f9f9; color: #666;">면적 (m<sup>3</sup>)</th>
+                                        <td th:text="${size2}">size2</td>
+                                        <td th:text="${size3}">size3</td>
+                                        <td th:text="${size4}">size4</td>
+                                    </tr>
+                                    <tr>
+                                        <th style="background-color: #f9f9f9; color: #666;">시설</th>
+                                        <td th:text="${content2}">content2</td>
+                                        <td th:text="${content3}">content3</td>
+                                        <td th:text="${content4}">content4</td>
+                                    </tr>
+                                    </tbody>
+                                </table>
+                                
+                            </div>
+                        </div>
 
+                
+                        </div>
+                    
+                </div>
             </div>
+
         </div>
 
-        <!-- Footer -->
-        <div th:replace="~{common/studentFooter::studentFooter}"></div>
-    
-</div>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
-        integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"
-        crossorigin="anonymous"></script>
+    </div>
+
+
+    <!-- Footer -->
+    <div th:replace="~{common/studentFooter::studentFooter}" style=" background: #e9ecef;"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"></script>
+
 </body>
 </html>

@@ -11,6 +11,7 @@ import com.choongang.univ.internship.seminar.dto.InternshipSeminarReviewDto;
 import com.choongang.univ.portal.dto.ExRelationDto;
 import com.choongang.univ.internship.isp.dto.InternshipExRelationDto;
 import com.choongang.univ.internship.seminar.dto.InternshipSeminarApplicationDto;
+import com.choongang.univ.internship.seminar.dto.InternshipSeminarDetailDto;
 @Mapper
 public interface SeminarStudentSqlMapper {
     public List<Map<String, Object>> findAllSeminar();
@@ -23,7 +24,7 @@ public interface SeminarStudentSqlMapper {
     public List<InternshipSeminarDto> findAll();
 
     //상세 세미나
-    public InternshipSeminarDto findSeminarByid(int id);
+    public InternshipSeminarDetailDto findSeminarByid(int id);
 
     //세미나 신청한 학생 수
     public int getApplicationCountBySeminarId(int seminarId);

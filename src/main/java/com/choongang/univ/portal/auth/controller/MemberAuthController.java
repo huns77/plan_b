@@ -13,37 +13,37 @@ public class MemberAuthController {
 
     @RequestMapping("exRelationLoginPage")
     public String exRelationLogin() {
-        return "/portal/auth/login/exRelationLoginPage";
+        return "portal/auth/login/exRelationLoginPage";
     }
 
     @RequestMapping("adminRegisterPage")
     public String adminRegisterPage() {
-        return "/portal/auth/register/adminRegisterPage";
+        return "portal/auth/register/adminRegisterPage";
     }
 
     @RequestMapping("adminLoginPage")
     public String adminLoginPage() {
-        return "/portal/auth/login/adminLoginPage";
+        return "portal/auth/login/adminLoginPage";
     }
 
     @RequestMapping("professorRegisterPage")
     public String professorRegisterPage() {
-        return "/portal/auth/register/professorRegisterPage";
+        return "portal/auth/register/professorRegisterPage";
     }
 
     @RequestMapping("profLoginPage")
     public String profLoginPage() {
-        return "/portal/auth/login/profLoginPage";
+        return "portal/auth/login/profLoginPage";
     }
 
     @RequestMapping("studentRegisterPage")
     public String studentRegisterPage() {
-        return "/portal/auth/register/studentRegisterPage";
+        return "portal/auth/register/studentRegisterPage";
     }
 
     @RequestMapping("studentLoginPage")
     public String studentLoginPage() {
-        return "/portal/auth/login/studentLoginPage";
+        return "portal/auth/login/studentLoginPage";
     }
 
 }

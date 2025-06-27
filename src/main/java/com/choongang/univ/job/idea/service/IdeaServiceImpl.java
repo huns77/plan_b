@@ -27,6 +27,7 @@ import com.choongang.univ.job.idea.dto.IdeaDto;
 import com.choongang.univ.job.idea.dto.IdeaParticipationDto;
 import com.choongang.univ.job.idea.dto.LikeDto;
 import com.choongang.univ.job.idea.dto.MyIdeaDto;
+import com.choongang.univ.job.idea.dto.MyIdeaSummaryDto;
 import com.choongang.univ.job.idea.mapper.IdeaCategoryMapper;
 import com.choongang.univ.job.idea.mapper.IdeaMapper;
 import com.choongang.univ.portal.dto.StudentDto;
@@ -121,15 +122,35 @@ public class IdeaServiceImpl {
         return ideaMapper.selectPopularIdeas();
     }
 
-    public void applyIdeaParticipation(IdeaParticipationDto ideaId) {
-        ideaMapper.insertIdeaParticipation(ideaId);
+    public void applyIdeaParticipation(IdeaParticipationDto dto) {
+        boolean alreadyParticipated = ideaMapper.hasParticipatedIdea(dto.getIdeaId(), dto.getStudentId());
+        System.out.println("참여 중복 여부: " + alreadyParticipated);
+        if (alreadyParticipated) {
+            ideaMapper.deleteIdeaParticipation(dto);
+            
+        } else {
+            ideaMapper.insertIdeaParticipation(dto);
+            System.out.println("❗ 이미 참여했음, insert 안 함");
+        }
+    }
+
+    public boolean hasParticipatedIdea(int ideaId, int studentId){
+        return ideaMapper.hasParticipatedIdea(ideaId, studentId);
+    }
+   
+    public void deleteIdeaParticipation(IdeaParticipationDto ideaId) {
+        ideaMapper.deleteIdeaParticipation(ideaId);
     }
 
     public List<MyIdeaDto> selectMyIdeas(int studentId) {
         return ideaMapper.selectMyIdeas(studentId);
     }
 
-    
+    public MyIdeaSummaryDto selectMySummary(int studentId) {
+        return ideaMapper.selectMyIdeaSummary(studentId);
+    }
+
+   
 
 
 

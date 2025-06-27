@@ -76,4 +76,6 @@ public interface LeEduInstructorSqlMapper {
     public void deleteArticle(int id);
     public LeLectureArticleDto getArticleById(int id);
     public List<LeLectureArticleDto> getAllArticleList(int lectureSectionId);
+
+    public LeAssignmentSubmissionDto getAssignmentSubmissionById(int assignmentSubmissionId);
 }

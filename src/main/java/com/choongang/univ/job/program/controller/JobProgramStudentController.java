@@ -20,6 +20,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.choongang.univ.job.program.dto.JobProgramApplicationDto;
 import com.choongang.univ.job.program.dto.JobProgramApplyDto;
+import com.choongang.univ.job.program.dto.JobProgramDailyLecturePlanDto;
 import com.choongang.univ.job.program.dto.JobProgramReviewDto;
 import com.choongang.univ.job.program.dto.LoginStudentDto;
 import com.choongang.univ.job.program.service.JobProgramStudentServiceImpl;
@@ -111,12 +112,15 @@ public String showStudentProgramDetailPage(@RequestParam("programId") Integer pr
     // 조회수 증가
     jobProgramStudentService.increaseProgramViewCount(programId);
     
+    // 세부회차 정보 확인
+    List<JobProgramDailyLecturePlanDto> lectureList = jobProgramStudentService.getLecturePlanListByProgramId(programId);
 
     model.addAttribute("program", program);
     model.addAttribute("detailImages", detailImages);
     model.addAttribute("isAppliedToProgram", isAppliedToProgram);
     model.addAttribute("recentReviews", recentReviews);
     model.addAttribute("isScrapped", isScrapped); // 스크랩 여부
+    model.addAttribute("lectureList", lectureList); // 세부회차정보
 
     System.out.println("프로그램 상세 정보: " + program);
     System.out.println(">>> 받은 programId: " + programId);
@@ -176,11 +180,30 @@ public String showStudentMyApplicationList(HttpSession session, Model model) {
         if ("Y".equals(program.getIsCompleted())) completeCount++;
     }
 
+    // 후기 미작성 수 구하기
+    int pendingReviewCount = 0;
+    for (JobProgramApplicationDto program : appliedProgramList) {
+        if ("Y".equals(program.getIsCompleted()) && !"Y".equals(program.getIsReviewed())) {
+            pendingReviewCount++;
+        }
+    }
+
+
+
     model.addAttribute("appliedProgramList", appliedProgramList);
     model.addAttribute("applyCount", applyCount);
     model.addAttribute("runningCount", runningCount);
     model.addAttribute("completeCount", completeCount);
     model.addAttribute("currentMenu", "showStudentMyApplicationList");
+    model.addAttribute("pendingReviewCount", pendingReviewCount);
+
+
+    for (JobProgramApplicationDto program : appliedProgramList) {
+    System.out.println("programTitle = " + program.getProgramTitle());
+    System.out.println("isRunning = " + program.getIsRunning());
+    System.out.println("isReviewed = " + program.getIsReviewed());
+}
+
 
     return "job/program/student/showStudentMyApplicationList";
 }
@@ -206,6 +229,7 @@ public String saveReview(@ModelAttribute JobProgramReviewDto jobProgramReviewDto
 
     return "redirect:/job/program/student/showStudentMyApplicationList?reviewSaved=true";
 }
+
 
 
 

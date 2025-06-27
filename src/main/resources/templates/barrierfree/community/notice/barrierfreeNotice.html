@@ -82,11 +82,33 @@
       /* 텍스트 흰색 */
     }
   </style>
+  <script>
+    window.addEventListener('load', function () {
+      const path = window.location.pathname;
+
+      document.querySelectorAll('.side-menu a').forEach(link => {
+        const href = link.getAttribute('href');
+
+        // 평생 교육원 소개는 정확히 이 두 경로에만 해당
+        if (
+          href === '/barrierFree' &&
+          (path === '/barrierFree' || path === '/barrierFree/')
+        ) {
+          link.style.setProperty('color', '#3495ac', 'important');
+        }
+
+        // 다른 메뉴는 prefix가 같을 때 적용
+        else if (href !== '/barrierFree' && path.startsWith(href)) {
+          link.style.setProperty('color', '#3495ac', 'important');
+        }
+      });
+    });
+  </script>
 
 </head>
 
 <body>
-  <div th:replace="~{common/redirectingbar::redirectingbar}" ></div>
+  <div th:replace="~{common/redirectingbar::redirectingbar}"></div>
   <!-- Topbar -->
   <div th:replace="~{common/studentTopbar::studentTopbar}"></div>
   <!-- <div class="container-fluid d-flex flex-column min-vh-100" style="width: 1440px; margin: 0 auto;"> -->
@@ -102,7 +124,7 @@
       </div>
 
       <!-- 메인위치!! -->
-      <div class="col mx-5 my-4 border border-2 rounded-0 border-light-subtle shadow-sm">
+      <div class="col mx-5 my-4 border border-2 rounded-0 border-light-subtle shadow-sm" style="height: fit-content;">
         <div class="px-4 pt-4 pb-5">
 
           <div class="d-flex justify-content-between align-items-center mb-3">
@@ -184,11 +206,19 @@
                 <td th:text="${#temporals.format(noticeAttachments['notice'].createdAt, 'yyyy-MM-dd')}"
                   style="background-color: #ffffffe8;"></td>
                 <td style="background-color: #ffffffe8;">
-                  <i class="bi bi-floppy"
+                  <i class="bi bi-paperclip"
                     th:if="${noticeAttachments['attachments'] != null and #lists.size(noticeAttachments['attachments']) > 0}"
-                    tabindex="0" role="button" data-bs-toggle="popover" data-bs-placement="bottom"
-                    th:data-bs-content="'첨부파일이 있습니다.'">
+                    tabindex="0" role="button" data-bs-toggle="popover" data-bs-placement="bottom" data-bs-html="true"
+                    th:attr="data-popover-id=${'popover-' + noticeAttachments['notice'].id}">
                   </i>
+                  <div th:id="'popover-' + ${noticeAttachments['notice'].id}" style="display: none;">
+                    <ul style="margin: 0; padding-left: 1em;">
+                      <li th:each="file : ${noticeAttachments['attachments']}">
+                        <a th:href="@{/admin/barrierFree/downloadNoticeFile(filePath=${file.filePath}, fileName=${file.fileName})}"
+                          th:text="${file.fileName}" class="text-decoration-none"></a>
+                      </li>
+                    </ul>
+                  </div>
                 </td>
                 <td th:text="${noticeAttachments['notice'].readCount}" style="background-color: #ffffffe8;"></td>
               </tr>
@@ -249,13 +279,21 @@
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"></script>
   <script>
     document.addEventListener("DOMContentLoaded", function () {
-      const triggerList = document.querySelectorAll('[data-bs-toggle="popover"]');
-      triggerList.forEach(function (el) {
-        new bootstrap.Popover(el, {
-          trigger: 'click',
-          container: 'body',
-          html: true
-        });
+      const popoverTriggers = document.querySelectorAll('[data-bs-toggle="popover"]');
+
+      popoverTriggers.forEach(triggerEl => {
+        const id = triggerEl.getAttribute('data-popover-id');
+        const contentElement = document.getElementById(id);
+
+        if (contentElement) {
+          new bootstrap.Popover(triggerEl, {
+            html: true,
+            content: contentElement.innerHTML,
+            trigger: 'click',
+            placement: 'bottom',
+            container: 'body'
+          });
+        }
       });
     });
   </script>

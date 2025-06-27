@@ -102,8 +102,6 @@ public class BarrierfreeFeedbackController {
 
         StudentDto studentDto = (StudentDto) session.getAttribute("studentLoginInfo");
         params.setStudentId(studentDto.getId());
-        
-        System.out.println("=======================================================" + isSecret);
         params.setIsSecret(isSecret);
 
         try {
@@ -124,12 +122,14 @@ public class BarrierfreeFeedbackController {
 
         BarrierfreeFeedbackDto feedback = feedbackService.getFeedback(id);
         BarrierfreeFeedbackAnswer answer = feedbackService.getAnswerByFeedbackId(id);
-        
+        StudentDto studentName = feedbackService.getStudentById(feedback.getStudentId());
+
         BarrierfreeFeedbackDto prevFeedback = feedbackService.getPrevFeedback(id);
         BarrierfreeFeedbackDto nextFeedback = feedbackService.getNextFeedback(id);
 
         model.addAttribute("feedbackData", feedback);
         model.addAttribute("answer", answer);
+        model.addAttribute("writerName", studentName != null ? studentName.getName() : "알 수 없음");
         model.addAttribute("prevFeedback", prevFeedback);
         model.addAttribute("nextFeedback", nextFeedback);
 
@@ -137,16 +137,26 @@ public class BarrierfreeFeedbackController {
     }
 
     @PostMapping("updateFeedback")
-    public String updateFeedback(HttpSession session,
-            @ModelAttribute BarrierfreeFeedbackDto dto) {
+    public String updateFeedback(
+            HttpSession session,
+            @ModelAttribute BarrierfreeFeedbackDto dto,
+            @RequestParam(value = "categoryId") int categoryId,
+            @RequestParam(value = "isSecret", defaultValue = "0") int isSecret) {
 
         StudentDto student = (StudentDto) session.getAttribute("studentLoginInfo");
 
+        // 로그인된 학생이 없거나 작성자가 본인이 아닌 경우
         if (student == null || dto.getStudentId() != student.getId()) {
-            return "redirect:/error"; // 또는 경고 메시지
+            return "redirect:/error";
         }
 
-        feedbackService.updateFeedbackTitleAndContent(dto); // 제목과 내용 수정
+        // 추가된 항목 반영
+        dto.setCategoryId(categoryId);
+        dto.setIsSecret(isSecret);
+
+        // 제목, 내용, 카테고리, 비밀글 여부 반영
+        feedbackService.updateFeedbackTitleAndContent(dto);
+
         return "redirect:/barrierFree/readFeedback?id=" + dto.getId();
     }
 

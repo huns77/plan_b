@@ -123,6 +123,7 @@
     </script>
 
 </head>
+<div th:replace="~{common/redirectingbar::redirectingbar}"></div>
 <body>
 
 
@@ -130,7 +131,7 @@
 <div th:replace="~{common/studentTopbar::studentTopbar}" ></div>
 
 <!-- <div class="container-fluid d-flex flex-column min-vh-100" style="width: 1440px; margin: 0 auto;"> -->
-<div class="container-fluid d-flex flex-column" style="width: 1440px; margin: 0 auto;">
+<div class="container-fluid d-flex flex-column p-0" style="width: 1440px; margin: 0 auto;">
 
 
     <img src="/common/img/visual.png"  />
@@ -139,9 +140,7 @@
     <div class="row" style="min-height: 100vh;">
         <div class="col border-3 border-end" style="min-width: 16rem; max-width: 16rem ">
             <!-- 사이드바 위치 -->
-            <div style=" position: sticky; top: 8.5vh;">
-                <div th:replace="~{internship/common/studentSideNavi(page='groupListPage')}"></div>
-            </div>
+            <div th:replace="~{internship/common/studentSideNavi(page='groupListPage')}"></div>
         </div>
         <div class="col">
                         <!--여기부터-->
@@ -151,18 +150,32 @@
                                 <div class="col fw-bold fs-4">그룹 게시판 페이지</div>
                             </div>
 
-                            <!-- 돌아가기 및 기본 정보 -->
+                            <!-- 돌아가기 -->
                             <input type="hidden" id="groupId" th:value="${groupArticleData.groupPrivateBoardDto.groupId}" />
                             <div class="row align-items-center mb-2">
                                 <div class="col">
-                                    <a th:href="@{/internship/group/internal/groupArticlePage(groupId=${groupPrivateBoardDto.groupId})}" class="fw-bold" style="color:#002060;">&lt; 게시글 목록으로 돌아가기</a>
+                                    <a th:href="@{/internship/group/internal/groupMainPage(groupId=${groupPrivateBoardDto.groupId})}" class="fw-bold" style="color:#002060;">&lt; 게시글 목록으로 돌아가기</a>
                                 </div>
                             </div>
 
-                            <!-- 내용 박스 -->
+                            <!-- 제목 -->
                             <div class="row mb-3">
                                 <div class="col">
-                                    <div th:utext="${groupArticleData.groupPrivateBoardDto.content}" class="p-4 bg-light rounded text-center fs-5 fw-bold" style="min-height:120px;"></div>
+                                    <div th:utext="|제목: ${groupArticleData.groupPrivateBoardDto.title}|" class="bg-light mt-3 fs-5">제목</div>
+                                </div>
+                            </div>
+
+                            <!-- 작성자 -->
+                            <div class="row mb-2">
+                                <div class="col">
+                                    <div th:utext="|작성자: ${groupArticleData.groupPrivateBoardDto.studentId}|" class="mt-1 bg-light fs-5 text-end" style="min-height:120px;">작성자</div>
+                                </div>
+                            </div>                            
+                            <!-- 내용 박스 -->
+
+                            <div class="row mb-4">
+                                <div class="col">
+                                    <div th:utext="${groupArticleData.groupPrivateBoardDto.content}" class="p-4 bg-light fs-5" style=" border: 2px solid #002060; min-height:250px;">내용</div>
                                 </div>
                             </div>
 
@@ -229,7 +242,7 @@
 
                                 <!-- 본인만 수정/삭제 버튼 노출 -->
                                     <button type="button"                                
-                                            class="btn btn-sm btn-outline-primary me-2"
+                                            class="btn btn-sm btn-outline-primary me-2 mb-3"
                                             th:if="${studentLoginInfo != null and c.comment.studentId == studentLoginInfo.id}"
                                             th:data-comment-id="${c.comment.id}"
                                             th:data-comment-content="${c.comment.content}">
@@ -239,7 +252,7 @@
                                         <input type="hidden" name="id" th:value="${c.comment.id}" />
                                         <input type="hidden" name="groupPrivateBoardId" th:value="${groupArticleData['groupPrivateBoardDto'].id}" />
                                         <input type="hidden" name="groupId" th:value="${groupArticleData['groupPrivateBoardDto'].groupId}" />
-                                        <button type="submit" class="btn btn-sm btn-outline-danger">삭제</button>
+                                        <button type="submit" class="btn btn-sm btn-outline-danger mb-3">삭제</button>
                                     </form>
                                 </div>
                             </div>   

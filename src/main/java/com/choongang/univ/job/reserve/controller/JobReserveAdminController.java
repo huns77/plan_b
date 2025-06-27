@@ -38,7 +38,14 @@ public class JobReserveAdminController {
         return "redirect:/portal/adminLoginPage";
     }
 
-    
+    @RequestMapping("refund")
+    public String refund(HttpSession session){
+        AdministrationDto administrationDto = (AdministrationDto) session.getAttribute("adminLoginInfo");
+        if(administrationDto != null){            
+        return "job/reserve/admin/refund";
+        }
+        return "redirect:/portal/adminLoginPage";
+    }
 
     @RequestMapping("roomList")
     public String roomList(Model model,HttpSession session){

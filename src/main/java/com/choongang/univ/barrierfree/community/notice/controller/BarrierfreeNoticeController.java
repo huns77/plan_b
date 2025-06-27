@@ -19,7 +19,6 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.util.HtmlUtils;
 
 import com.choongang.univ.barrierfree.community.notice.dto.BarrierfreeNoticeDto;
 import com.choongang.univ.barrierfree.community.notice.dto.NoticeAttachmentDto;
@@ -81,6 +80,8 @@ public class BarrierfreeNoticeController {
             noticeAttachments.put("notice", notice);
             noticeAttachments.put("attachments", attachments);
             attachmentsList.add(noticeAttachments);
+
+            System.out.println(attachments);
         }
 
         int totalCount = noticeService.getNoticeTotalCount(searchOption, searchWord);
@@ -116,12 +117,6 @@ public class BarrierfreeNoticeController {
         BarrierfreeNoticeDto noticeData = noticeService.getNotice(id);
         BarrierfreeNoticeDto prevNotice = noticeService.getPrevNotice(id);
         BarrierfreeNoticeDto nextNotice = noticeService.getNextNotice(id);
-
-        // ▶ HTML escape 및 줄바꿈 처리
-        String content = noticeData.getContent();
-        content = HtmlUtils.htmlEscape(content); // 특수문자 이스케이프 (XSS 방지)
-        content = content.replaceAll("\n", "<br>"); // 줄바꿈 처리
-        noticeData.setContent(content); // 다시 설정
 
         model.addAttribute("noticeData", noticeData);
         model.addAttribute("prevNotice", prevNotice);

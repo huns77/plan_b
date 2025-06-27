@@ -1,5 +1,5 @@
-insert into hosp_doc (name, registration_no, gender, birth, comment, specialty, phone, room)
-values ('의사1', '900101-1111111', 'M', '1990-01-01', '안녕하세요1', '가정의학과', '010-1111-2222', '진료실1');
+insert into hosp_doc (name, registration_no, gender, birth, specialty, phone, room)
+values ('이은성', '900101-1111111', 'M', '1990-01-01',  '가정의학과', '010-3242-5452', '진료실1');
 
 insert into hosp_doc (name, registration_no, gender, birth, comment, specialty, phone, room)
 values ('의사2', '000101-1111111', 'F', '2000-01-01', '안녕하세요2', '가정의학과', '010-3333-4444', '진료실2');

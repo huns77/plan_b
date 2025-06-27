@@ -12,6 +12,7 @@
     <style>
         body {
             font-family: 'Noto Sans KR', sans-serif;
+            overflow-x: hidden;
         }
         .side-menu {
             width: 100%;
@@ -69,6 +70,11 @@
             table-layout: fixed;
             width: 100%;
         }
+
+        #equipmentTableBody tr {
+            cursor: pointer;
+        }
+
     </style>
 
 
@@ -106,14 +112,19 @@
             </div>
 
             <!-- Main content -->
-            <div class="col-10 p-4" style="background-color: rgb(238, 241, 249);">
+            <div class="col p-4" style="background-color: rgb(238, 241, 249);">
                 <div class="row">
                     <div class="col">
-                        <h3 class="mb-1 fw-bold">보조기기 보유현황</h3>
+                        <!-- 여기에 소제목 작성 -->
+                        <h4 class="fw-bold mb-0">
+                            <span style="color: #3495ac;" class="fw-bold">|</span> 보조기기 현황
+                        </h4>
+                        <hr class="mb-3" style="opacity: 0.1;">
+                            <!-- <p class="text-muted">이 페이지에서는 보조기기 현황을 확인할 수 있습니다.</p> -->
                     </div>
                 </div>
 
-                <div class="row">
+                <div class="row justify-content-center">
                     <div class="col">
 
 
@@ -133,15 +144,16 @@
 
                         <!-- 테이블 -->
                         <div class="row justify-content-center">
-                            <div class="col-10">
+                            <div class="col">
                                 <div class="shadow-sm bg-white rounded-3">
-                                    <table class="table table-hover align-middle text-center mb-0">
+                                    <table class="table table-hover  align-middle text-center mb-0">
                                         <thead class="table-light">
                                             <tr>
-                                                <th style="width: 25%;">장애유형</th>
+                                                <th style="width: 20%;">장애유형</th>
                                                 <th style="width: 25%;">기기명</th>
-                                                <th style="width: 25%;">총 보유수</th>
-                                                <th style="width: 25%;">자세히보기</th>
+                                                <th style="width: 25%;">기능</th>
+                                                <th style="width: 15%;">총 보유수</th>
+                                                <th style="width: 15%;">목록보기</th>
                                             </tr>
                                         </thead>
                                         <tbody id="equipmentTableBody">
@@ -192,8 +204,9 @@
                                 tr.innerHTML = `
                                     <td>${item.disabled_name || '유형 없음'}</td>
                                     <td>${item.category_name || '이름 없음'}</td>
+                                    <td>${item.features || '기능 없음'}</td>
                                     <td>${item.equipment_count ?? 0}</td>
-                                    <td><button type="button" class="btn btn-outline-secondary btn-sm detail-btn">자세히보기</button></td>
+                                    <td><button type="button" class="btn btn-outline-secondary btn-sm detail-btn">목록보기</button></td>
                                 `;
 
                                 tbody.appendChild(tr);
@@ -205,13 +218,14 @@
 
             // 이벤트 위임
             document.getElementById("equipmentTableBody").addEventListener("click", function (e) {
-                if (e.target && e.target.classList.contains("detail-btn")) {
-                    const tr = e.target.closest("tr");
-                    const categoryId = tr.dataset.categoryId;
-                    if (!categoryId) return;
-                    window.location.href = `/admin/barrierFree/equipmentCategory?categoryId=${categoryId}`;
-                }
-            });
+            const tr = e.target.closest("tr");
+            
+            if (!tr || !tr.dataset || !tr.dataset.categoryId) return;
+
+            const categoryId = tr.dataset.categoryId;
+            window.location.href = `/admin/barrierFree/equipmentCategory?categoryId=${categoryId}`;
+        });
+
 
             // 기본 선택
             const defaultBtn = document.querySelector('[data-id="0"]');

@@ -29,11 +29,74 @@
                 });
         }
 
+        function renderPagination(totalPages) {
+    const pagination = document.getElementById("pagination");
+    pagination.innerHTML = "";
+
+    const maxVisible = 5; // 한 번에 보여줄 페이지 버튼 수
+
+    // 현재 페이지 기준으로 보여줄 페이지 범위 계산
+    // 예: currentPage = 7이면 startPage = 5, endPage = 9 이런 식으로 5개 보여줌
+    let startPage = Math.max(1, currentPage - Math.floor(maxVisible / 2));
+    let endPage = startPage + maxVisible - 1;
+
+    if (endPage > totalPages) {
+        endPage = totalPages;
+        startPage = Math.max(1, endPage - maxVisible + 1);
+    }
+
+    // 이전(<) 버튼
+    const prevBtn = document.createElement("button");
+    prevBtn.classList.add("custom-page-link", "btn");
+    prevBtn.innerText = "<";
+    if (currentPage === 1) {
+        prevBtn.disabled = true;
+        prevBtn.classList.add("disabled");
+    }
+    prevBtn.addEventListener("click", () => {
+        if (currentPage > 1) {
+            currentPage--;
+            renderPage();
+        }
+    });
+    pagination.appendChild(prevBtn);
+
+    // 페이지 번호 버튼들
+    for (let i = startPage; i <= endPage; i++) {
+        const pageBtn = document.createElement("button");
+        pageBtn.classList.add("custom-page-link", "btn");
+        if (i === currentPage) {
+            pageBtn.classList.add("active-page");
+        }
+        pageBtn.innerText = i;
+        pageBtn.addEventListener("click", () => {
+            currentPage = i;
+            renderPage();
+        });
+        pagination.appendChild(pageBtn);
+    }
+
+    // 다음(>) 버튼
+    const nextBtn = document.createElement("button");
+    nextBtn.classList.add("custom-page-link", "btn");
+    nextBtn.innerText = ">";
+    if (currentPage === totalPages) {
+        nextBtn.disabled = true;
+        nextBtn.classList.add("disabled");
+    }
+    nextBtn.addEventListener("click", () => {
+        if (currentPage < totalPages) {
+            currentPage++;
+            renderPage();
+        }
+    });
+    pagination.appendChild(nextBtn);
+}
+
+
         function renderPage() {
             const scheduleList = document.getElementById("scheduleList");
-            const pagination = document.getElementById("pagination");
             scheduleList.innerHTML = "";
-            pagination.innerHTML = "";
 
             if (allSchedules.length === 0) {
                 const td = document.createElement("td");
@@ -69,95 +132,10 @@
                 scheduleList.appendChild(scheduleWrapper);
             }
 
-            // < (이전) 버튼
-            const prevBtn = document.createElement("button");
-            prevBtn.innerText = "<";
-            prevBtn.className = "btn btn-sm btn-outline-secondary mx-1";
-            prevBtn.disabled = currentPage === 1;
-            prevBtn.addEventListener("click", () => {
-                if (currentPage > 1) {
-                    currentPage--;
-                    renderPage();
-                }
-            });
-            pagination.appendChild(prevBtn);
-
-            // 숫자 페이지 버튼 - 범위를 정해서 보여주고 ... 처리
-            const maxPagesToShow = 4;  // 최대 보여줄 숫자 페이지 버튼 개수 (중앙 기준으로 좌우 합)
-            let startPage = Math.max(1, currentPage - 2);
-            let endPage = Math.min(totalPages, currentPage + 2);
-
-            // 시작이나 끝이 너무 치우쳤을 때 조정
-            if (currentPage <= 3) {
-                endPage = Math.min(totalPages, maxPagesToShow);
-            }
-            if (currentPage > totalPages - 3) {
-                startPage = Math.max(1, totalPages - maxPagesToShow + 1);
-            }
-
-            // 항상 첫 페이지 버튼
-            if (startPage > 1) {
-                const firstPageBtn = document.createElement("button");
-                firstPageBtn.innerText = "1";
-                firstPageBtn.className = "btn btn-sm mx-1 " + (currentPage === 1 ? "btn-primary active" : "btn-outline-primary");
-                firstPageBtn.addEventListener("click", () => {
-                    currentPage = 1;
-                    renderPage();
-                });
-                pagination.appendChild(firstPageBtn);
-
-                if (startPage > 2) {
-                    const dots = document.createElement("span");
-                    dots.innerText = "...";
-                    dots.className = "mx-1";
-                    pagination.appendChild(dots);
-                }
-            }
-
-            // 중앙 페이지 버튼들
-            for (let i = startPage; i <= endPage; i++) {
-                const btn = document.createElement("button");
-                btn.innerText = i;
-                btn.className = "btn btn-sm mx-1 " + (i === currentPage ? "btn-primary active" : "btn-outline-primary");
-                btn.addEventListener("click", () => {
-                    currentPage = i;
-                    renderPage();
-                });
-                pagination.appendChild(btn);
-            }
-
-            // 항상 마지막 페이지 버튼
-            if (endPage < totalPages) {
-                if (endPage < totalPages - 1) {
-                    const dots = document.createElement("span");
-                    dots.innerText = "...";
-                    dots.className = "mx-1";
-                    pagination.appendChild(dots);
-                }
-
-                const lastPageBtn = document.createElement("button");
-                lastPageBtn.innerText = totalPages;
-                lastPageBtn.className = "btn btn-sm mx-1 " + (currentPage === totalPages ? "btn-primary active" : "btn-outline-primary");
-                lastPageBtn.addEventListener("click", () => {
-                    currentPage = totalPages;
-                    renderPage();
-                });
-                pagination.appendChild(lastPageBtn);
-            }
-
-            // > (다음) 버튼
-            const nextBtn = document.createElement("button");
-            nextBtn.innerText = ">";
-            nextBtn.className = "btn btn-sm btn-outline-secondary mx-1";
-            nextBtn.disabled = currentPage === totalPages;
-            nextBtn.addEventListener("click", () => {
-                if (currentPage < totalPages) {
-                    currentPage++;
-                    renderPage();
-                }
-            });
-            pagination.appendChild(nextBtn);
+            renderPagination(totalPages);
         }
+
+
 
         function loadCounselorList() {
             fetch("/api/counselor/getCounselorName")
@@ -192,12 +170,14 @@
             overflow-x: hidden;
         }
 
-        .card-custom {
-            background-color: #ffffff;
-            padding: 2rem;
-            border: 1px solid #dee2e6;
-            border-radius: 12px;
-            box-shadow: 0 0.25rem 0.5rem rgba(0, 0, 0, 0.05);
+        .card {
+            border-radius: 0 !important;
+        }
+
+        .btn,
+        .btn:focus,
+        .btn:active {
+            border-radius: 0 !important;
         }
 
         .btn-secondary-custom {
@@ -211,9 +191,42 @@
             border-color: #545b62;
         }
 
+        .btnSearch {
+            background-color: #1C2D5A;
+            color: rgb(232, 230, 230);
+        }
+
         .form-label {
             font-weight: 500;
         }
+
+        /* 페이지네이션 텍스트 형태 */
+        .custom-page-link {
+            background: none !important;
+            border: none !important;
+            padding: 0 10px;
+            margin: 0 2px;
+            color: #6c757d;
+            font-size: 18px;
+            text-decoration: none;
+            outline: none !important;
+            box-shadow: none !important;
+        }
+
+        .custom-page-link:hover {
+            text-decoration: underline;
+            color: #343a40;
+        }
+
+        .active-page {
+            font-weight: bold;
+            color: #6ba9df !important;
+        }
+
+        .pagination {
+            margin-top: 20px;
+        }
+
 
         .side-menu {
             width: 100%;
@@ -250,7 +263,7 @@
 </head>
 
 <body>
-    <div th:replace="~{common/redirectingbar::redirectingbar}" ></div>
+    <div th:replace="~{common/redirectingbar::redirectingbar}"></div>
     <div class="container-fluid p-0" style="width: 1440px; margin: 0 auto;">
         <div th:replace="~{barrierfree/common/new_admin_top::topNavi}"></div>
 
@@ -262,26 +275,98 @@
             <div class="col-10 p-4">
                 <div class="row">
                     <div class="col">
-                        <h3 class="mb-1 fw-bold">일정 목록</h3>
+                        <h4 class="fw-bold mb-0">
+                            <span style="color: #3495ac;" class="fw-bold">|</span> 일정 목록
+                        </h4>
+                        <hr class="mb-3" style="opacity: 0.1;">
                     </div>
                 </div>
 
+
                 <div class="row">
                     <div class="col">
-                        <div class="d-flex justify-content-between align-items-center mb-3">
-                            <div>
-                                <label for="counselorSelect" class="me-2 fw-bold">상담사:</label>
-                                <select id="counselorSelect" class="form-select d-inline-block" style="width: 200px;">
-                                    <option value="">전체 상담사</option>
-                                </select>
-                            </div>
-                            <div>
-                                <button id="btnAll" class="btn btn-outline-primary me-2 active">전체일정</button>
-                                <button id="btnRepeat" class="btn btn-outline-secondary">반복일정</button>
+                        <!-- 📅 필터 영역 -->
+                        <div class="card mb-4 shadow-sm" style="background-color: #f8f9fa; border-radius: 0.75rem;">
+                            <div class="card-body">
+                                <!-- <h5 class="fw-bold mb-3 border-bottom pb-2">🔍 일정 필터</h5> -->
+                                <div class="row g-3">
+                                    <!-- 상담사 -->
+                                    <div class="col-md-3">
+                                        <label for="counselorSelect" class="form-label fw-semibold">상담사</label>
+                                        <select id="counselorSelect" class="form-select">
+                                            <option value="">전체 상담사</option>
+                                        </select>
+                                    </div>
+
+                                    <!-- 상담 분야 -->
+                                    <div class="col-md-3">
+                                        <label for="counselorTypeSelect" class="form-label fw-semibold">전문 분야</label>
+                                        <select id="counselorTypeSelect" class="form-select">
+                                            <option value="">전체 분야</option>
+                                            <option value="심리상담">심리상담</option>
+                                            <option value="발달상담">발달상담</option>
+                                            <option value="언어치료">언어치료</option>
+                                        </select>
+                                    </div>
+
+                                    <!-- 시작 날짜 -->
+                                    <div class="col-md-3">
+                                        <label for="startDate" class="form-label fw-semibold">시작 날짜</label>
+                                        <input type="date" id="startDate" class="form-control">
+                                    </div>
+
+                                    <!-- 종료 날짜 -->
+                                    <div class="col-md-3">
+                                        <label for="endDate" class="form-label fw-semibold">종료 날짜</label>
+                                        <input type="date" id="endDate" class="form-control">
+                                    </div>
+
+                                    <!-- 요일 선택 버튼 -->
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-semibold">요일</label>
+                                        <div class="btn-group w-100" role="group" aria-label="요일 선택">
+                                            <input type="checkbox" class="btn-check" id="mon" autocomplete="off">
+                                            <label class="btn btn-outline-secondary" for="mon">월</label>
+
+                                            <input type="checkbox" class="btn-check" id="tue" autocomplete="off">
+                                            <label class="btn btn-outline-secondary" for="tue">화</label>
+
+                                            <input type="checkbox" class="btn-check" id="wed" autocomplete="off">
+                                            <label class="btn btn-outline-secondary" for="wed">수</label>
+
+                                            <input type="checkbox" class="btn-check" id="thu" autocomplete="off">
+                                            <label class="btn btn-outline-secondary" for="thu">목</label>
+
+                                            <input type="checkbox" class="btn-check" id="fri" autocomplete="off">
+                                            <label class="btn btn-outline-secondary" for="fri">금</label>
+                                        </div>
+                                    </div>
+
+                                    <!-- 키워드 입력 -->
+                                    <div class="col-md-4">
+                                        <label for="keyword" class="form-label fw-semibold">키워드 검색</label>
+                                        <div class="input-group">
+                                            <span class="input-group-text"><i class="bi bi-search"></i></span>
+                                            <input type="text" id="keyword" class="form-control"
+                                                placeholder="상담사명, 한줄 소개 등">
+                                        </div>
+                                    </div>
+
+                                    <!-- 버튼 -->
+                                    <div class="col-md-2 d-flex align-items-end justify-content-end gap-2">
+                                        <button class="btn btnSearch w-100" id="btnSearch">검색</button>
+                                        <button class="btn btn-outline-secondary w-100" id="btnReset">초기화</button>
+                                    </div>
+                                </div>
                             </div>
                         </div>
 
-                        <table class="table table-hover align-middle text-center">
+
+                        <div>
+                            <button id="btnAll" class="btn btn-outline-dark me-2 active">전체일정</button>
+                            <button id="btnRepeat" class="btn btn-outline-secondary">반복일정</button>
+                        </div>
+                        <table class="table align-middle text-center mt-3">
                             <thead class="table-light">
                                 <tr>
                                     <th scope="col">날짜</th>
@@ -315,7 +400,7 @@
                         <td class="scheduleName"></td>
                         <td class="scheduleType"></td>
                         <td>
-                            <button type="button" class="btn btn-outline-success btn-sm scheduleDelete">삭제</button>
+                            <button type="button" class="btn btn-outline-danger btn-sm scheduleDelete">삭제</button>
                         </td>
                         <td>
                             <button type="button" class="btn btn-outline-secondary btn-sm scheduleUpdate">수정</button>

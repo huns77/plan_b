@@ -3,12 +3,70 @@ package com.choongang.univ.residence.community.controller;
 import java.util.HashMap;
 import java.util.Map;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+
+import com.choongang.univ.residence.community.dto.ResidenceCommunityUserDto;
+import com.choongang.univ.residence.community.service.ResidenceCommunityService;
 
 @RestController
 @RequestMapping("rest/residence/community")
 public class RestResidenceCommunityController {
+
+    @Autowired
+    private ResidenceCommunityService residenceCommunityService;
+
+    @RequestMapping("registerResidenceCommunityUserProcess")
+    public Map<String, Object> registerResidenceCommunityUserProcess(
+    @RequestParam("residenceStudentId") int residenceStudentId,
+    @RequestParam("nickname") String nickname,
+    @RequestParam(value = "profileImage", required = false) String profileImage,
+    @RequestParam("profileIntroduction") String profileIntroduction) {
+
+        System.out.println("processIsGoing");
+        System.out.println("processIsGoing");
+
+        ResidenceCommunityUserDto residenceCommunityUserDto = new ResidenceCommunityUserDto();
+
+        residenceCommunityUserDto.setResidenceStudentId(residenceStudentId);
+        residenceCommunityUserDto.setNickname(nickname);
+        residenceCommunityUserDto.setProfileImage(profileImage);
+        residenceCommunityUserDto.setProfileIntroduction(profileIntroduction);
+
+        residenceCommunityService.registerResidenceCommunityUserAndInsertUserInformation(residenceCommunityUserDto);
+        residenceCommunityService.activateResidenceCommunityMemberCondition(residenceStudentId);
+
+        Map<String, Object> map = new HashMap<>();
+
+        map.put("result", "successed");
+
+        return map;
+
+    }
+
+    @RequestMapping("editMyProfileProcess")
+    public Map<String, Object> editMyProfileProcess(
+    @RequestParam("residenceStudentId") int residenceStudentId,
+    @RequestParam("nickname") String nickname,
+    @RequestParam("profileIntroduction") String profileIntroduction) {
+
+        Map<String, Object> map = new HashMap<>();
+
+        ResidenceCommunityUserDto residenceCommunityUserDto = new ResidenceCommunityUserDto();
+
+        residenceCommunityUserDto.setResidenceStudentId(residenceStudentId);
+        residenceCommunityUserDto.setNickname(nickname);
+        residenceCommunityUserDto.setProfileIntroduction(profileIntroduction);
+
+        residenceCommunityService.editUserInformationByUserId(residenceCommunityUserDto);
+
+        map.put("result", "successed");
+
+        return map;
+
+    }
 
     @RequestMapping("articleLikeChecked")
     public Map<String, Object> ArticleLikeChecked() {
@@ -130,6 +188,21 @@ public class RestResidenceCommunityController {
     // 댓글 개수 구하기
 
     //
+
+    @RequestMapping("withdrawMyResidenceCommunityUserStatusProcess")
+    public Map<String, Object> withdrawMyResidenceCommunityUserStatusProcess(
+    @RequestParam("residenceStudentId") int residenceStudentId) {
+
+        Map<String, Object> map = new HashMap<>();
+
+        residenceCommunityService.deleteMyResidenceCommunityUserInformation(residenceStudentId);
+        residenceCommunityService.deactivateResidenceCommunityMemberCondition(residenceStudentId);
+
+        map.put("result", "succeessed");
+
+        return map;
+
+    }
 
 
 }

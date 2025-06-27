@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="kr" xmlns:th="http://www.thymeleaf.org">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
 
@@ -16,6 +16,8 @@
 </head>
 <body th:data-section-id="${section.id}" th:data-assignment-id="${assignment.id}" th:data-max-score="${assignment.score}">
 
+    <div th:replace="~{common/redirectingbar::redirectingbar}"></div>
+
     <div class="container-fluid d-flex flex-column min-vh-100" style="width: 1440px; margin: 0 auto;">
 
         <div class="instructor-topbar" th:replace="~{lifeedu/edu/instructor/instructorTopbar::instructorTopbar}"></div>
@@ -31,7 +33,7 @@
                 <h3>과제명: <span th:text="${assignment.title}">과제명</span></h3>
                 <p>만점: <span th:text="${assignment.score}">100</span> 점</p>
 
-                <table class="table table-bordered">
+                <table class="table table-bordered disabled-table">
                     <thead>
                     <tr>
                         <th>학생명</th>
@@ -72,13 +74,15 @@
                                     <input type="number" class="form-control" id="receivedScore" min="0" />
                                 </div>
                                 <div class="mt-3">
-                                    <label>첨부 파일:</label>
-                                    <div id="fileAddressArea">첨부 파일이 없습니다.</div>
+                                    <label>AI 채점 사유:</label>
+                                    <div id="aiReasonText" style="white-space: pre-wrap; background-color: #f0f0f0; padding: 10px; border: 1px solid #ccc; min-height: 60px;"></div>
                                 </div>
                             </div>
                             <div class="modal-footer">
-                                <button type="submit" class="btn btn-primary">저장</button>
-                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">닫기</button>
+                                <!-- AI 채점 버튼 추가 -->
+                                <button type="button" class="btn btn-outline-dark" id="aiScoreBtn">AI 채점하기</button>
+                                <button type="submit" class="btn btn-outline-primary">저장</button>
+                                <button type="button" class="btn btn-outline-danger" data-bs-dismiss="modal">닫기</button>
                             </div>
                         </form>
                     </div>
@@ -153,21 +157,40 @@
                         document.getElementById('submissionId').value = submission.id;
                         document.getElementById('answerText').textContent = submission.answer || '제출 내용이 없습니다.';
                         document.getElementById('receivedScore').value = submission.receivedScore || 0;
-                        if (submission.fileAddress) {
-                            document.getElementById('fileAddressArea').innerHTML = `<a href="${submission.fileAddress}" target="_blank">첨부 파일 보기</a>`;
-                        } else {
-                            document.getElementById('fileAddressArea').textContent = '첨부 파일이 없습니다.';
-                        }
                     } else {
                         document.getElementById('submissionId').value = '';
                         document.getElementById('answerText').textContent = '제출 내용이 없습니다.';
                         document.getElementById('receivedScore').value = 0;
-                        document.getElementById('fileAddressArea').textContent = '첨부 파일이 없습니다.';
                     }
 
                     document.getElementById('receivedScore').max = maxScore;
                     gradeModal.show();
                 }
+
+                document.getElementById('aiScoreBtn').addEventListener('click', function () {
+                    const submissionId = document.getElementById('submissionId').value;
+                    const assignmentId = document.getElementById('assignmentId').value;
+
+                    if (!submissionId) {
+                        alert('제출 내역이 없는 경우 AI 채점할 수 없습니다.');
+                        return;
+                    }
+
+                    axios.get('/api/exRelation/lifeEduStudent/instructor/scoreByGpt', {
+                        params: {
+                            assignmentId: assignmentId,
+                            assignmentSubmissionId: submissionId
+                        }
+                    })
+                    .then(res => {
+                        const { point, reason } = res.data;
+                        document.getElementById('receivedScore').value = point;
+                        document.getElementById('aiReasonText').textContent = reason;
+                    })
+                    .catch(() => {
+                        alert('AI 채점 중 오류가 발생했습니다.');
+                    });
+                });
 
                 // 점수 저장 처리
                 document.getElementById('gradeForm').addEventListener('submit', function(e) {

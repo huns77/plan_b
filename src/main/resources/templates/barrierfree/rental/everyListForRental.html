@@ -9,7 +9,7 @@
         integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&display=swap" rel="stylesheet">
 
-    <title>home</title>
+    <title>장애학생지원센터</title>
 
     <style>
         body {
@@ -162,6 +162,9 @@
             color: rgb(54, 53, 53) !important;
         }
 
+        .equipment-row {
+            cursor: pointer;
+        }
 
 
 
@@ -369,17 +372,40 @@
             });
 
             // 이벤트 위임 방식으로 버튼 처리
-            document.getElementById("equipmentTableBody").addEventListener("click", function (e) {
-                if (e.target && e.target.classList.contains("detail-btn")) {
-                    const tr = e.target.closest("tr");
-                    const categoryId = tr.dataset.categoryId;
-                    if (!categoryId) return;
-                    window.location.href = `/barrierFree/categoryDetail?categoryId=${categoryId}`;
-                }
-            });
+document.getElementById("equipmentTableBody").addEventListener("click", function (e) {
+    // tr 또는 버튼 눌러도 tr 찾을 수 있게!
+    const tr = e.target.closest("tr");
+    if (!tr || !tr.dataset || !tr.dataset.categoryId) return;
+
+    const categoryId = tr.dataset.categoryId;
+    window.location.href = `/barrierFree/categoryDetail?categoryId=${categoryId}`;
+});
+
+
 
             const defaultBtn = document.querySelector('[data-id="0"]');
             if (defaultBtn) defaultBtn.click();
+        });
+
+        window.addEventListener('load', function () {
+            const path = window.location.pathname;
+
+            document.querySelectorAll('.side-menu a').forEach(link => {
+                const href = link.getAttribute('href');
+
+                // 평생 교육원 소개는 정확히 이 두 경로에만 해당
+                if (
+                    href === '/barrierFree' &&
+                    (path === '/barrierFree' || path === '/barrierFree/')
+                ) {
+                    link.style.setProperty('color', '#3495ac', 'important');
+                }
+
+                // 다른 메뉴는 prefix가 같을 때 적용
+                else if (href !== '/barrierFree' && path.startsWith(href)) {
+                    link.style.setProperty('color', '#3495ac', 'important');
+                }
+            });
         });
     </script>
 

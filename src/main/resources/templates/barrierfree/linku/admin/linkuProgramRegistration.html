@@ -6,6 +6,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
         integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
+        <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&display=swap" rel="stylesheet">
     <title>barrierFreeAdminPage</title>
 
     <style>
@@ -41,35 +42,164 @@
             font-weight: bold;
         }
 
+        body {
+        font-family: 'Noto Sans KR', sans-serif;
+        }
+
+        .pagination .page-link {
+        color: #18284E;  /* 기본 텍스트 색상 */
+        border: 1px solid #18284E;
+        }
+
+        .pagination .page-link:hover {
+        background-color: #18284E; /* 호버 배경 */
+        color: #fff; /* 호버 텍스트 */
+        }
+
+        .pagination .page-item.active .page-link {
+        background-color: #18284E; /* 활성 배경 */
+        border-color: #18284E;
+        color: #fff;
+        }
+
+        .pagination .page-item.disabled .page-link {
+        color: #999;
+        pointer-events: none;
+        background-color: #f9f9f9;
+        border-color: #ddd;
+        }
+
+        .dropdown-menu {
+            background-color: white; 
+            padding: 0;
+        }
+
+        /* 원하는 폭으로 제한 */
+        .custom-dropdown {
+        min-width: 70px; /* 필요시 원하는 픽셀로 조절 */
+        width: auto; /* 내용에 맞게 자동 폭 */
+        }
+
+        /* hover 시 색 변경 */
+        /* 정렬 기준 버튼 hover + 클릭시 색 유지 */
+        .dropdown-toggle {
+        transition: background-color 0.2s, color 0.2s;
+        }
+
+        .dropdown-toggle:hover,
+        .dropdown-toggle:focus,
+        .dropdown-toggle:active,
+        .dropdown.show .dropdown-toggle {
+        background-color: #18284E; /* 원하는 색 */
+        color: white; /* 텍스트 색상 */
+        }
+
+        .custom-hover:hover {
+        background-color: #18284E;
+        color: white;
+        border-color: #18284E;
+        }
+
+
     </style>
 </head>
 
 <body>
+    <div th:replace="~{common/redirectingbar::redirectingbar}" ></div>
     <div class="container-fluid p-0" style="width: 1440px; margin: 0 auto;">
         <!-- Topbar -->
         <div th:replace="~{barrierfree/common/new_admin_top::topNavi}"></div>
 
         <!-- Body -->
-        <div class="row gx-0">
-            <!-- Sidebar -->
-            <div class="col-2">
-                <div th:replace="~{barrierfree/common/new_admin_side::sideNavi}"></div>
-            </div>
+        <div class="row gx-0" style="background-color: #eef1f9;">
+        <!-- Sidebar -->
+        <div class="col-2">
+            <div th:replace="~{barrierfree/common/new_admin_side::sideNavi}"></div>
+        </div>
 
             <!-- Main content -->
             <div class="col-10 p-4">
                 <div class="row">
                     <div class="col">
                         <!-- 여기에 소제목 작성 -->
-                        <h3 class="mb-1 fw-bold">공지사항 관리</h3>
+                        <h4 class="fw-bold mb-0">
+                            <span style="color: #3495ac;" class="fw-bold">|</span> 공지사항
+                        </h4>
+                        <hr class="mb-3" style="opacity: 0.1;">
+                            <p class="text-muted">이 페이지에서는 공지사항 게시글을 확인할 수 있습니다.</p>
+
+                        
                     </div>
                 </div>
 
                 <div class="row">
                     <div class="col">
+                        <div>
                         
                         <!-- 본문 작성 -->
+                        <div class="d-flex justify-content-end align-items-center mb-1">
+                            <div class="dropdown">
+                                <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    정렬 기준
+                                </button>
+                                <ul class="dropdown-menu custom-dropdown">
+                                    <li><a class="dropdown-item" href="?sort=recent">최신순</a></li>
+                                    <li><a class="dropdown-item" href="?sort=oldest">오래된순</a></li>
+                                </ul>
+                            </div>
+                        </div>
+                        <br>
+                            <table class="table table-hover text-center align-middle" style="font-size: 15px;">
+                                <thead class="text-white" style="background-color: #4a90e2;">
+                                    <tr>
+                                        <th style="background-color: rgb(248, 249, 250); color: #18284E; border-bottom: 2px solid #18284E; width: 7%;">번호</th>
+                                        <th style="background-color: rgb(248, 249, 250); color: #18284E; border-bottom: 2px solid #18284E; width: 7%;">카테고리</th>
+                                        <th style="background-color: rgb(248, 249, 250); color: #18284E; border-bottom: 2px solid #18284E;">제목</th>
+                                        <th style="background-color: rgb(248, 249, 250); color: #18284E; border-bottom: 2px solid #18284E; width: 12%;">작성자</th>
+                                        <th style="background-color: rgb(248, 249, 250); color: #18284E; border-bottom: 2px solid #18284E; width: 10%;">작성일</th>
+                                        <th style="background-color: rgb(248, 249, 250); color: #18284E; border-bottom: 2px solid #18284E; width: 5%;">조회수</th>
+                                    </tr>
+                                </thead>
+                                <!--게시글-->
+                                <tbody th:each="aaa : ${notice}" style="background-color: #f9fcff;">
+                                    <tr>
+                                        <td th:text="${aaa.id}" style="color: grey;"></td>
+                                        <td style="color: grey;">공지사항</td>
+                                        <td class="text-start">
+                                            <a style="text-decoration: none; color: black;" th:href="@{'/admin/barrierFree/linkuReadNoticeManagement?id=' + ${aaa.id}}"
+                                                th:text="${aaa.title}" >
+                                            </a>
+                                        </td>
+                                        <td style="color: grey;">관리자</td>
+                                        <td th:text="${#temporals.format(aaa.createdAt, 'yyyy-MM-dd')}" style="color: grey;"></td>
+                                        <td th:text="${aaa.readCount}" style="color: grey;"></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <!-- 게시글 리스트 아래쪽에 페이지 네비게이션 추가 -->
+                            <nav aria-label="Page navigation example">
+                                <ul class="pagination justify-content-center">
+                                <!-- 이전 버튼 -->
+                                <li class="page-item" th:classappend="${currentPage == 1} ? 'disabled'">
+                                    <a class="page-link" th:href="@{|?page=${currentPage - 1}|}">이전</a>
+                                </li>
 
+                                <!-- 페이지 번호 -->
+                                <li class="page-item"
+                                    th:each="pageNum : ${#numbers.sequence(1, totalPage)}"
+                                    th:classappend="${pageNum == currentPage} ? 'active'">
+                                <a class="page-link"
+                                    th:href="@{|?sort=${sort}&page=${pageNum}|}"
+                                    th:text="${pageNum}"></a>
+                                </li>
+
+                                <!-- 다음 버튼 -->
+                                <li class="page-item" th:classappend="${currentPage == totalPage} ? 'disabled'">
+                                    <a class="page-link" th:href="@{|?page=${currentPage + 1}|}">다음</a>
+                                </li>
+
+                                </ul>
+                            </nav>
 
 
 

@@ -360,6 +360,43 @@ public class LeEduStudentServiceImpl {
             LeLectureSectionDto leLectureSectionDto = leEduStudentSqlMapper.findLectureSectionById(leEnrollmentDto.getLectureSectionId());
             LeLectureDto leLectureDto = leEduStudentSqlMapper.findLectureById(leLectureSectionDto.getLectureId());
             LeLecturerDto leLecturerDto = leEduStudentSqlMapper.findLecturerById(leLectureDto.getLecturerId());
+            List<LeLectureTimeDto> leLectureTimeList = leEduStudentSqlMapper.findLectureTimeByLectureSectionId(leLectureSectionDto.getId());
+
+            List<Map<String, Object>> leLectureTime = new ArrayList<>();
+
+        for(LeLectureTimeDto leLectureTimeDto : leLectureTimeList) {
+            Map<String, Object> map1 = new HashMap<>();
+
+            if(leLectureTimeDto.getDayOfWeek().equals("MON")) {
+                map1.put("day", "월");
+            }
+            else if(leLectureTimeDto.getDayOfWeek().equals("TUE")) {
+                map1.put("day", "화");
+            }
+            else if(leLectureTimeDto.getDayOfWeek().equals("WED")) {
+                map1.put("day", "수");
+            }
+            else if(leLectureTimeDto.getDayOfWeek().equals("THU")) {
+                map1.put("day", "목");
+            }
+            else if(leLectureTimeDto.getDayOfWeek().equals("FRI")) {
+                map1.put("day", "금");
+            }
+            else if(leLectureTimeDto.getDayOfWeek().equals("SAT")) {
+                map1.put("day", "토");
+            }
+            else if(leLectureTimeDto.getDayOfWeek().equals("SUN")) {
+                map1.put("day", "일");
+            }
+
+            map1.put("classroomId", leLectureTimeDto.getClassroomId());
+            map1.put("startTime", leLectureTimeDto.getStartTime());
+            map1.put("endTime", leLectureTimeDto.getEndTime());
+
+            leLectureTime.add(map1);
+        }
+
+            map.put("leLectureTime", leLectureTime);
 
             map.put("lePaymentDto", lePaymentDto);
             map.put("leEnrollmentDto", leEnrollmentDto);
@@ -942,6 +979,61 @@ public class LeEduStudentServiceImpl {
 
         map.put("leLectureTime", leLectureTime);
 
+        map.put("leLectureSectionDto", leLectureSectionDto);
+        // map.put("leLectureTimeList", leLectureTimeList);
+        map.put("leLectureDto", leLectureDto);
+        map.put("leLecturerDto", leLecturerDto);
+
+        return map;
+    }
+
+    // 강의 신청에서 과목 이름 클릭하면 나오는 정보들 - 수강 id로
+    public Map<String, Object> getLectureData2(int enrollmentId) {
+        Map<String, Object> map = new HashMap<>();
+
+        LeEnrollmentDto leEnrollmentDto = leEduStudentSqlMapper.findEnrollmentById(enrollmentId);
+        LeLectureSectionDto leLectureSectionDto = leEduStudentSqlMapper.findLectureSectionById(leEnrollmentDto.getLectureSectionId());
+        List<LeLectureTimeDto> leLectureTimeList = leEduStudentSqlMapper.findLectureTimeByLectureSectionId(leLectureSectionDto.getId());
+        LeLectureDto leLectureDto = leEduStudentSqlMapper.findLectureById(leLectureSectionDto.getLectureId());
+        LeLecturerDto leLecturerDto = leEduStudentSqlMapper.findLecturerById(leLectureDto.getLecturerId());
+
+        List<Map<String, Object>> leLectureTime = new ArrayList<>();
+
+        for(LeLectureTimeDto leLectureTimeDto : leLectureTimeList) {
+            Map<String, Object> map1 = new HashMap<>();
+
+            if(leLectureTimeDto.getDayOfWeek().equals("MON")) {
+                map1.put("day", "월");
+            }
+            else if(leLectureTimeDto.getDayOfWeek().equals("TUE")) {
+                map1.put("day", "화");
+            }
+            else if(leLectureTimeDto.getDayOfWeek().equals("WED")) {
+                map1.put("day", "수");
+            }
+            else if(leLectureTimeDto.getDayOfWeek().equals("THU")) {
+                map1.put("day", "목");
+            }
+            else if(leLectureTimeDto.getDayOfWeek().equals("FRI")) {
+                map1.put("day", "금");
+            }
+            else if(leLectureTimeDto.getDayOfWeek().equals("SAT")) {
+                map1.put("day", "토");
+            }
+            else if(leLectureTimeDto.getDayOfWeek().equals("SUN")) {
+                map1.put("day", "일");
+            }
+
+            map1.put("classroomId", leLectureTimeDto.getClassroomId());
+            map1.put("startTime", leLectureTimeDto.getStartTime());
+            map1.put("endTime", leLectureTimeDto.getEndTime());
+
+            leLectureTime.add(map1);
+        }
+
+        map.put("leLectureTime", leLectureTime);
+
+        map.put("leEnrollmentDto", leEnrollmentDto);
         map.put("leLectureSectionDto", leLectureSectionDto);
         // map.put("leLectureTimeList", leLectureTimeList);
         map.put("leLectureDto", leLectureDto);
