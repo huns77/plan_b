@@ -239,7 +239,6 @@ public class RestEduStudentController {
     // 출결 정보
     @RequestMapping("getAttendance")
     public List<Map<String, Object>> getAttendance(@RequestParam("enrollmentId") int enrollmentId) {
-        System.out.println("dsfsdf = " + leEduStudentService.getLectureAttendenceData(enrollmentId));
         return leEduStudentService.getLectureAttendenceData(enrollmentId);
     }
 
@@ -269,7 +268,7 @@ public class RestEduStudentController {
 
     // 분반별 게시글 목록 불러오기
     @RequestMapping("getLectureArticle")
-    public List<LeLectureArticleDto> getLectureArticle(@RequestParam("enrollmentId") int enrollmentId) {
+    public List<Map<String, Object>> getLectureArticle(@RequestParam("enrollmentId") int enrollmentId) {
         return leEduStudentService.getLectureArticleList(enrollmentId);
     }
 
