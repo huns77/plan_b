@@ -16,7 +16,7 @@ import com.choongang.univ.barrierfree.rental.dto.BfRentalRentalRecordDto;
 import com.choongang.univ.barrierfree.rental.service.BarrierfreeRentalServiceImpl;
 
 @RestController
-@RequestMapping("/api/admin/barrierFree")
+@RequestMapping("/api/admin/barrierfree")
 public class BarrierfreeRentalAdminRestController {
 
     @Autowired
