@@ -19,6 +19,90 @@ public class JobCareerAiServiceImpl {
 
 
 
+
+
+
+
+
+
+
+    // OpenAIClient aaa = OpenAIOkHttpClient.fromEnv();
+        // OpenAIClient client = OpenAIOkHttpClient.builder()
+        //                         .apiKey(apiKey)
+        //                         .build();
+
+
+        // ChatCompletionCreateParams params = ChatCompletionCreateParams.builder()
+        //                                         .addUserMessage("자 다음 2개의 정답과 제출답안을 비교해서 점수를 출력해줘")
+        //                                         .addUserMessage("정답: " + "......")
+        //                                         .addUserMessage("제출 답안 : " + "......")
+        //                                         .addUserMessage("단, 숫자로만 출력해줘")
+        //                                         .model(ChatModel.O3_MINI)
+        //                                         .build()
+        //                                         ;
+
+        // ChatCompletion aaa =  client.chat().completions().create(params);
+
+        // String answer = aaa.choices().get(0).message().content().orElseThrow();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // public String summarizeAndScore(String input) {
+    //     OpenAiClient client = OpenAiClient.builder()
+    //             .apiKey(apiKey)
+    //             .build();
+
+    //     String prompt = """
+    //         다음 글을 요약하고, 논리성/창의성/표현력 점수를 100점 만점 기준으로 주세요.
+    //         포맷:
+    //         요약: ...
+    //         논리성: ?점
+    //         창의성: ?점
+    //         표현력: ?점
+
+    //         글:
+    //         %s
+    //         """.formatted(input);
+
+    //     ChatCompletionRequest request = ChatCompletionRequest.builder()
+    //             .model("gpt-3.5-turbo")
+    //             .messages(List.of(new ChatMessage("user", prompt)))
+    //             .build();
+
+    //     ChatCompletionResponse response = client.chatCompletion(request);
+    //     return response.getChoices().get(0).getMessage().getContent();
+    // }
+
+
     // 2. 실제 OpenAI API 클라이언트 객체를 담을 변수입니다.
     // private OpenAiService openAiApiClient;
 

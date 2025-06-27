@@ -33,4 +33,6 @@ public interface InternshipCounselStudentMapper {
  public List<InternshipCounselDto> searchCounselByStudentId(@Param("studentId") int studentId,@Param("counselCategory") String counselCategory,@Param("process")String process,@Param("startTime")LocalDateTime startTime,@Param("endTime")LocalDateTime endTime);
 
  public DepartmentDto findpartmentByMajorId(int major);
+
+ 
 }

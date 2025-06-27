@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -19,6 +20,7 @@ import com.choongang.univ.internship.seminar.dto.InternshipSeminarDetailDto;
 import com.choongang.univ.internship.seminar.dto.InternshipSeminarDto;
 import com.choongang.univ.internship.seminar.dto.InternshipSeminarReviewDto;
 import com.choongang.univ.internship.seminar.exrelation.service.SeminarExRelationServiceImpl;
+// import com.choongang.univ.internship.seminar.student.service.OpenAiUtilService;
 import com.choongang.univ.internship.seminar.student.service.SeminarListStudentService;
 import com.choongang.univ.job.idea.dto.CategoryItemDto;
 import com.choongang.univ.portal.dto.StudentDto;
@@ -28,7 +30,8 @@ import jakarta.servlet.http.HttpSession;
 @RestController
 @RequestMapping("/api/student")
 public class SeminarStudentRestController {
-
+    // @Autowired
+    // private OpenAiUtilService openAiUtilService;
     @Autowired
     private SeminarListStudentService seminarListStudentService;
 
@@ -156,4 +159,10 @@ public class SeminarStudentRestController {
         seminarListStudentService.addReivewStudent(dto);
         return map;
     }
+    // @PostMapping("aiService")
+    // public ResponseEntity<String> summarize(@RequestBody Map<String, String> body) {
+    //     String content = body.get("content");
+    //     String summary = openAiUtilService.summa`rizeSeminar(content); 
+    //     return ResponseEntity.ok(summary);
+    // }
 }

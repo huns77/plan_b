@@ -41,4 +41,13 @@ public interface HospExRelSqlMapper {
 
     void insertPtByReservation(HospPtRequestDto hospPtRequestDto);
 
+    void insertChart(HospChartRequestDto hospChartRequestDto);
+
+    void insertRx(HospRxDto hospRxDto);
+
+    void insertDxDis(HospDxDisDto hospDxDisDto);
+
+    void insertRxMe(HospRxMeDto hospRxMeDto);
+
+    void insertImg(HospDxImgDto hospDxImgDto);
 }

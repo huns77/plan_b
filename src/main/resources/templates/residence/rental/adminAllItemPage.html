@@ -90,6 +90,13 @@
         .btn-square {
             border-radius: 0 !important;
         }
+        /* 상세 테이블 헤더 색상 덮어씌우기 */
+        .detailRow table thead th {
+            background-color: #f0f0f0 !important;
+            color: rgb(0, 0, 0) !important;
+            font-weight: normal !important; /* bold 빼기 */
+        }
+
 
     </style>
     <script>
@@ -102,30 +109,6 @@
             loadCategoryTabs();
             renderItemTable(); // 이 자체가 page=1부터 불러옴
 
-            // 승인 버튼 클릭 시 approveReturn 실행
-            document.getElementById("confirmApproveReturnBtn").addEventListener("click", () => {
-                Swal.fire({
-                    title: '대여 신청을 승인하시겠습니까?',
-                    text: '승인 후에는 되돌릴 수 없습니다.',
-                    icon: 'question',
-                    showCancelButton: true,
-                    confirmButtonColor: '#3085d6',
-                    cancelButtonColor: '#d33',
-                    confirmButtonText: '승인',
-                    cancelButtonText: '취소'
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        approveReturn(pendingApproveApplyId);
-                        Swal.fire({
-                            title: '승인 완료!',
-                            text: '대여 신청이 승인되었습니다.',
-                            icon: 'success',
-                            timer: 1500,
-                            showConfirmButton: false
-                        });
-                    }
-                });
-            });
             // 상태 선택 라디오 변경 시 상세입력창 toggle
             document.querySelectorAll('input[name="returnStatus"]').forEach(el => {
                 el.addEventListener("change", () => {
@@ -135,6 +118,36 @@
                     // 여기에서 요소 참조
                     const imageUpload = document.getElementById("damageImage");
                     imageUpload.style.display = (checkedValue === "파손") ? "block" : "none";
+                });
+            });
+            // 승인 버튼 클릭 시 approveReturn 실행
+            document.getElementById("confirmApproveReturnBtn").addEventListener("click", () => {
+                // 먼저 현재 상태 읽기
+                const status = document.querySelector('input[name="returnStatus"]:checked')?.value;
+
+                if (!status) {
+                    Swal.fire({
+                        icon: 'warning',
+                        title: '상태 선택 필요',
+                        text: '반납 상태를 선택해주세요.',
+                        confirmButtonText: '확인'
+                    });
+                    return;
+                }
+
+                // 이후에 Swal 확인창 띄우기
+                const statusText = (status === "파손") ? "수리 중" : "대여 가능";
+                Swal.fire({
+                    html: `<span style="font-size:14px; line-height:1.2;">반납 완료 후 <b>${statusText}</b> 상태로 처리하시겠습니까?</span>`,
+                    icon: 'question',
+                    showCancelButton: true,
+                    confirmButtonText: '승인',
+                    cancelButtonText: '취소',
+                    width: '500px'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        approveReturn(pendingApproveApplyId);  // ✅ 이 시점에서 approveReturn 내부에서 상태 처리
+                    }
                 });
             });
         });
@@ -209,6 +222,7 @@
 
         function renderItemTable({categoryId = null, page = 1  } = {}){
             let url = `/api/residence/rental/renderItemListInAdminMain`;
+            currentPage = page;
 
             const params = new URLSearchParams();
             if (categoryId !== null) params.append("categoryId", categoryId);
@@ -258,7 +272,7 @@
                         const createdAtCell  = clone.querySelector(".createdAt");
 
                         // 값 채우기
-                        numberCell.textContent     = index + 1;
+                        numberCell.textContent = (page - 1) * 10 + index + 1;
                         nameCell.textContent       = item.itemDto.name;
                         detailCateCell.textContent = item.detailCate;
                         bigCateCell.textContent    = item.bigCate;
@@ -332,8 +346,11 @@
                         customClass: {
                             confirmButton: 'custom-confirm-btn'
                         }})
+                        const modalEl = document.getElementById('showModal');
+                        const modal = bootstrap.Modal.getInstance(modalEl);
+                        modal.hide();
                         renderItemTable(currentPage);
-                        // window.location.href = "/residence/rental/adminItemIssuesPage";
+                        window.location.href = "/residence/rental/adminItemIssuesPage";
                     } else {
                         Swal.fire({
                         icon: 'error',
@@ -343,6 +360,9 @@
                         customClass: {
                             confirmButton: 'custom-confirm-btn'
                         }})
+                        const modalEl = document.getElementById('showModal');
+                        const modal = bootstrap.Modal.getInstance(modalEl);
+                        modal.hide();
                         renderItemTable(currentPage);  // 현재 페이지 그대로 다시 렌더링
                     }
                 })
@@ -382,6 +402,13 @@
                                 confirmButton: 'custom-confirm-btn'
                             }
                         }).then(() => {
+                            // ✅ 모달 닫기
+                            const modalEl = document.getElementById('approveReturnModal');
+                            const modal = bootstrap.Modal.getInstance(modalEl);
+                            if (modal) {
+                                modal.hide();
+                            }
+
                             renderItemTable(currentPage);  // 현재 페이지 그대로 다시 렌더링
                         });
                     } else {
@@ -394,6 +421,13 @@
                                 confirmButton: 'custom-confirm-btn'
                             }
                         }).then(() => {
+                            // ✅ 모달 닫기
+                            const modalEl = document.getElementById('approveReturnModal');
+                            const modal = bootstrap.Modal.getInstance(modalEl);
+                            if (modal) {
+                                modal.hide();
+                            }
+
                             renderItemTable(currentPage);  // 현재 페이지 그대로 다시 렌더링
                         });
                     }
@@ -531,7 +565,7 @@
                                 title: '대여 승인 처리가 완료되었습니다.',
                                 confirmButtonText: '확인'
                             }).then(() => {
-                                window.location.reload(false); // 캐시 이용해서 새로고침
+                                renderItemTable(currentPage);
                             });
                         } else {
                             Swal.fire({
@@ -735,7 +769,6 @@
                                 //tdRecord.style.color = '#3ca57b';
                                 // tdRecord.style.fontWeight = 'bold';  // 초록
                                 tdStatus.style.color = '#3ca57b';
-                                tdStatus.style.fontWeight = 'bold';  // 초록
                         }else if(subItem.itemDto.status === '분실'){
                                 const date = new Date(subItem.lostRecord);
                                 const yyyy = date.getFullYear();
@@ -755,8 +788,9 @@
                     if (subItem.itemDto.status === "대여 가능") {
                         const btn = document.createElement('button');
                         btn.className = 'btn btn-sm';
-                        btn.style.backgroundColor = '#d94a4a';
-                        btn.style.color = '#ffffff';
+                        btn.style.backgroundColor = '#ffffff';
+                        btn.style.color = '#d94a4a';
+                        btn.style.border = '1.5PX solid #d94a4a';
                         btn.textContent = '삭제하기';
                         btn.classList.add('btn-square');
                         btn.addEventListener('click', () => deleteItem(subItem.itemDto.id));
@@ -764,13 +798,14 @@
                     } else if (subItem.itemDto.status === "분실") {
                         const btn = document.createElement('button');
                         btn.className = 'btn btn-sm';
-                        btn.style.backgroundColor = 'gray';
-                        btn.style.color = '#ffffff';
+                        btn.style.backgroundColor = 'ffffff';
+                        btn.style.color = 'gray';
+                        btn.style.border = '1.5PX solid gray';
                         btn.textContent = '물품회수';
                         btn.classList.add('btn-square');
                         btn.addEventListener('click', () => {
                             Swal.fire({
-                                title: '물품을 대여 가능한 상태로 바꾸시겠습니까?',
+                                html: '<span style="font-size:18px;">물품을 대여 가능한 상태로 바꾸시겠습니까?</span>',
                                 icon: 'question',
                                 showCancelButton: true,
                                 confirmButtonText: '예',
@@ -824,8 +859,9 @@
                         const btn = document.createElement('button');
                         btn.className = 'btn btn-sm';
                         btn.textContent = '대여승인';
-                        btn.style.backgroundColor = '#3b6ea5';
-                        btn.style.color = '#ffffff';
+                        btn.style.backgroundColor = '#ffffff';
+                        btn.style.color = '#5b8fc2';
+                        btn.style.border = '1.5PX solid #5b8fc2';
                         btn.classList.add('btn-square');
                         btn.addEventListener('click', () => approveRental(subItem.itemDto.id));
                         tdAction.appendChild(btn);
@@ -833,8 +869,9 @@
                         const btn = document.createElement('button');
                         btn.className = 'btn btn-sm';
                         btn.textContent = '반납처리';
-                        btn.style.backgroundColor = '#244568'; //남색
-                        btn.style.color = '#ffffff';
+                        btn.style.backgroundColor = '#ffffff';
+                        btn.style.color = '#3b6ea5';
+                        btn.style.border = '1.5PX solid #3b6ea5';
                         btn.classList.add('btn-square');
                         btn.addEventListener('click', () => {
                             // 모달 열기 전에 itemId 저장
@@ -848,8 +885,9 @@
                         const btn = document.createElement('button');
                         btn.className = 'btn btn-sm';
                         btn.textContent = '수리 완료';
-                        btn.style.backgroundColor = '#3ca57b';
-                        btn.style.color = '#ffffff';
+                        btn.style.backgroundColor = '#ffffff';
+                        btn.style.color = '#3ca57b';
+                        btn.style.border = '1.5PX solid #3ca57b';
                         btn.classList.add('btn-square');
                         btn.addEventListener('click', () => {pendingApproveApplyId = subItem.itemDto.id; showModal(subItem.itemDto.id)});
                         tdAction.appendChild(btn);
@@ -940,7 +978,12 @@
                             customClass: {
                                 confirmButton: "swal-ok-btn"
                             }
-                        }).then(() => location.reload());
+                        }).then(() =>  {
+                            const modalEl = document.getElementById('showModal');
+                            const modal = bootstrap.Modal.getInstance(modalEl);
+                            modal.hide();
+                            renderItemTable(currentPage)
+                        });
                     } else {
                         Swal.fire({
                             icon: "error",
