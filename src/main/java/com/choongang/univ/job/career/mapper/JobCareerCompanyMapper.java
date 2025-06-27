@@ -61,7 +61,7 @@ public interface JobCareerCompanyMapper {
     public void updateRecruitmentIsEndById(int recruitmentId);
 
     // 특정 기업에 지원한 모든 지원자 내역 가져오기
-    public List<Map<String,Object>> findAllApplicationByCompanyId(int externalCompanyId);
+    public List<Map<String,Object>> findAllApplicationByCompanyId(@Param("searchOption") String searchOption, @Param("externalCompanyId") int externalCompanyId);
     // 지원한 사람이 어느 공고에 지원했는지 정보 불러오기
     public JobCareerRecruitmentPostingDto findRecruitmentByApplicationId(int applicationId);
     // 지원이력 불러오기

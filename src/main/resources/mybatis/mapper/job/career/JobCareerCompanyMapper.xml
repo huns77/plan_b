@@ -180,7 +180,8 @@
         INNER JOIN job_career_external_company jcec ON jcrp.external_company_id = jcec.id
         INNER JOIN job_career_recruitment_work_category jcrwc ON jcrp.id = jcrwc.recruitment_id
         INNER JOIN job_career_middle_work_category jcmwc ON jcmwc.id = jcrwc.middle_work_category_id
-        WHERE jcrp.external_company_id = #{externalCompanyId} AND jcrp.apply_deadline &gt;= CURDATE()
+        WHERE jcrp.external_company_id = #{externalCompanyId}
+        <!-- WHERE jcrp.external_company_id = #{externalCompanyId} AND jcrp.apply_deadline &gt;= CURDATE() -->
         <!-- <if test="searchOption != null and searchWord != null">
             <choose>
                 <when test="searchOption == 'title'">
@@ -312,6 +313,13 @@
         INNER JOIN job_career_middle_work_category jcmwc ON jcrwc.middle_work_category_id = jcmwc.id
         INNER JOIN job_career_major_work_catgory jcmajorwc ON jcmwc.major_category_id = jcmajorwc.id
         WHERE jcrp.external_company_id = #{externalCompanyId} AND (jcrp.is_end = 'N' OR jcrp.apply_deadline &gt;= CURDATE())
+        <if test="searchOption != null">
+            <choose>
+                <when test="searchOption == 'isRead'">
+                    AND jca.is_read LIKE CONCAT('%', #{isRead}, '%')
+                </when>
+            </choose>
+        </if>
         ORDER BY jca.created_at DESC
     </select>
 
