@@ -1,21 +1,12 @@
 package com.choongang.univ.lifeedu.edu.service;
 
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-// import org.json.JSONArray;
-// import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
@@ -42,7 +33,7 @@ public class LeEduInstructorServiceImpl {
 
     @Autowired
     private LeEduInstructorSqlMapper leEduInstructorSqlMapper;
-    
+
     @Value("${OPENAI_API_KEY_KOOKYOMIN:DEFAULT_KEY}")
     private String openaiApiKey;
 
@@ -255,7 +246,7 @@ public class LeEduInstructorServiceImpl {
             grade.setExamScores(examScores);
 
             // --- 3-4. 총점 계산 ---
-            double totalScore = 
+            double totalScore =
                 grade.getAttendenceScore()
                 + assignmentAvg * (lecture.getAssignmentRatio() / 100.0)
                 + examAvg * (lecture.getExamRatio() / 100.0);
@@ -305,9 +296,14 @@ public class LeEduInstructorServiceImpl {
     }
 
     public Map<String, Object> scoreByGpt(int assignmentId, int assignmentSubmissionId) {
+
+
+
+
+
         LeAssignmentDto leAssignmentDto = leEduInstructorSqlMapper.getAssignmentById(assignmentId);
         LeAssignmentSubmissionDto leAssignmentSubmissionDto = leEduInstructorSqlMapper.getAssignmentSubmissionById(assignmentSubmissionId);
-    
+
         Map<String, Object> map = new HashMap<>();
 
         System.out.println(openaiApiKey);
