@@ -1,24 +1,12 @@
 package com.choongang.univ.lifeedu.edu.service;
 
 import java.util.ArrayList;
-// 기타 유틸
-import java.util.Arrays;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import org.json.JSONArray;
-// JSON 관련 (org.json 또는 다른 JSON 라이브러리 중 하나 사용해야 함)
-import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpEntity;
-// Spring 관련
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
@@ -347,51 +335,51 @@ public class LeEduInstructorServiceImpl {
         """.formatted(question, score, answer, submission);
 
         // API 사용
-        try {
-            HttpHeaders headers = new HttpHeaders();
-            headers.setContentType(MediaType.APPLICATION_JSON);
-            headers.setAccept(Collections.singletonList(MediaType.APPLICATION_JSON));
-            headers.set("Authorization", "Bearer " + openaiApiKey);
+        // try {
+        //     HttpHeaders headers = new HttpHeaders();
+        //     headers.setContentType(MediaType.APPLICATION_JSON);
+        //     headers.setAccept(Collections.singletonList(MediaType.APPLICATION_JSON));
+        //     headers.set("Authorization", "Bearer " + openaiApiKey);
 
-            JSONObject messageSystem = new JSONObject();
-            messageSystem.put("role", "system");
-            messageSystem.put("content", "너는 교사의 도우미 채점자야. 모든 답변은 JSON 형식으로만 해줘.");
+        //     JSONObject messageSystem = new JSONObject();
+        //     messageSystem.put("role", "system");
+        //     messageSystem.put("content", "너는 교사의 도우미 채점자야. 모든 답변은 JSON 형식으로만 해줘.");
 
-            JSONObject messageUser = new JSONObject();
-            messageUser.put("role", "user");
-            messageUser.put("content", prompt);
+        //     JSONObject messageUser = new JSONObject();
+        //     messageUser.put("role", "user");
+        //     messageUser.put("content", prompt);
 
-            JSONObject requestBody = new JSONObject();
-            requestBody.put("model", "gpt-4o-2024-05-13");
-            requestBody.put("messages", new JSONArray(Arrays.asList(messageSystem, messageUser)));
+        //     JSONObject requestBody = new JSONObject();
+        //     requestBody.put("model", "gpt-4o-2024-05-13");
+        //     requestBody.put("messages", new JSONArray(Arrays.asList(messageSystem, messageUser)));
 
-            HttpEntity<String> request = new HttpEntity<>(requestBody.toString(), headers);
-            String apiEndpoint = "https://api.openai.com/v1/chat/completions";
+        //     HttpEntity<String> request = new HttpEntity<>(requestBody.toString(), headers);
+        //     String apiEndpoint = "https://api.openai.com/v1/chat/completions";
 
-            ResponseEntity<String> response = restTemplate.postForEntity(apiEndpoint, request, String.class);
+        //     ResponseEntity<String> response = restTemplate.postForEntity(apiEndpoint, request, String.class);
 
-            if (response.getStatusCode() == HttpStatus.OK && response.getBody() != null) {
-                JSONObject json = new JSONObject(response.getBody());
-                String content = json
-                    .getJSONArray("choices")
-                    .getJSONObject(0)
-                    .getJSONObject("message")
-                    .getString("content")
-                    .trim();
+        //     if (response.getStatusCode() == HttpStatus.OK && response.getBody() != null) {
+        //         JSONObject json = new JSONObject(response.getBody());
+        //         String content = json
+        //             .getJSONArray("choices")
+        //             .getJSONObject(0)
+        //             .getJSONObject("message")
+        //             .getString("content")
+        //             .trim();
 
-                // 응답 내용 파싱
-                JSONObject resultJson = new JSONObject(content);
-                map.put("point", resultJson.getInt("point"));
-                map.put("reason", resultJson.getString("reason"));
-            } else {
-                map.put("point", 0);
-                map.put("reason", "응답 실패: " + response.getStatusCode());
-            }
-        } catch (Exception e) {
-            e.printStackTrace();
-            map.put("point", 0);
-            map.put("reason", "예외 발생: " + e.getMessage());
-        }
+        //         // 응답 내용 파싱
+        //         JSONObject resultJson = new JSONObject(content);
+        //         map.put("point", resultJson.getInt("point"));
+        //         map.put("reason", resultJson.getString("reason"));
+        //     } else {
+        //         map.put("point", 0);
+        //         map.put("reason", "응답 실패: " + response.getStatusCode());
+        //     }
+        // } catch (Exception e) {
+        //     e.printStackTrace();
+        //     map.put("point", 0);
+        //     map.put("reason", "예외 발생: " + e.getMessage());
+        // }
 
         return map;
     }

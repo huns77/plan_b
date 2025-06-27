@@ -47,7 +47,7 @@ public class BarrierfreeRentalRestController {
         }
     }
 
-    @RequestMapping("/barrierFree/image/{categoryId}/{fileName}")
+    @RequestMapping("/barrierfree/image/{categoryId}/{fileName}")
     @ResponseBody
     public ResponseEntity<Resource> serveImage(
             @PathVariable int categoryId,
