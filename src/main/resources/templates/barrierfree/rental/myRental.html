@@ -221,17 +221,22 @@
                             <td th:unless="${rental.returnedAt != null}"
                                 th:text="|${rental.startDate} ~ ${rental.endDate}|"></td>
                             <td>
+                                <!-- 반납 안 됐을 때: '대여중' 텍스트만 -->
+                                <span th:if="${rental.returnedAt == null}">대여중</span>
+
+                                <!-- 반납이 됐는데 리뷰가 없으면: 작성 모달 -->
+                                <a th:if="${!rental.hasReview and rental.returnedAt != null}"
+                                class="btn btn-light-gray btn-sm w-fixed"
+                                data-bs-toggle="modal"
+                                th:attr="data-bs-target='#writeModal' + ${rental.equipmentId}">작성하기</a>
+
                                 <!-- 이미 리뷰가 있으면: 보기 모달 -->
                                 <a th:if="${rental.hasReview}"
                                 class="btn btn-what btn-sm w-fixed"
                                 data-bs-toggle="modal"
                                 th:attr="data-bs-target='#viewModal' + ${rental.equipmentId}">후기확인</a>
 
-                                <!-- 리뷰가 없으면: 작성 모달 -->
-                                <a th:if="${!rental.hasReview}"
-                                class="btn btn-light-gray btn-sm w-fixed"
-                                data-bs-toggle="modal"
-                                th:attr="data-bs-target='#writeModal' + ${rental.equipmentId}">작성하기</a>
+
 
                             </td>
 
@@ -289,7 +294,7 @@
                 
                 <div class="modal-dialog modal-dialog-centered">
                     <div class="modal-content">
-                        <form th:action="@{/barrierFree/review/writeProcess}" method="post">
+                        <form th:action="@{/barrierFree/review/writeProcess}" method="post" onsubmit="return validateReviewForm(this);">
                             <div class="modal-header"  style="background-color: #d5dae5;">
                                 <h5 class="modal-title">리뷰 작성</h5>
                                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
@@ -328,13 +333,26 @@
                     <div class="modal-content text-center">
                         <div class="modal-body p-4">
                             <h5 class="fw-bold">작성 완료!</h5>
-                            <p>후기가 성공적으로 등록되었습니다 😊</p>
+                            <p>후기가 성공적으로 등록되었습니다.</p>
                             <button class="btn btn-primary" data-bs-dismiss="modal">닫기</button>
                         </div>
                     </div>
                 </div>
             </div>
 
+            <!-- 유효성 실패 알림 모달 -->
+            <div class="modal fade" id="errorModal" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content text-center">
+                        <div class="modal-body p-4">
+                            <h5 class="fw-bold text-danger">입력 오류!</h5>
+                            <p id="errorModalMessage">입력값을 다시 확인해주세요.</p>
+                            <button class="btn btn-light" data-bs-dismiss="modal">닫기</button>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
 
 
 
@@ -386,6 +404,31 @@
             });
         });
     </script>
+    <script>
+        function validateReviewForm(form) {
+            const rate = form.querySelector('select[name="rate"]').value;
+            const content = form.querySelector('textarea[name="content"]').value.trim();
+
+            let errorMsg = '';
+            if (!rate) {
+                errorMsg = '별점을 선택해주세요!';
+            } else if (!content) {
+                errorMsg = '리뷰 내용을 입력해주세요!';
+            }
+
+            if (errorMsg) {
+                document.getElementById('errorModalMessage').textContent = errorMsg;
+                const errorModal = new bootstrap.Modal(document.getElementById('errorModal'));
+                errorModal.show();
+                return false; // 전송 막기
+            }
+
+            return true; // 정상 통과
+        }
+    </script>
+
+
+
 </body>
 
 </html>

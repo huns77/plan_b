@@ -11,6 +11,14 @@
     <script src="/residence/manage/js/common.js"></script>
     <title>adminRentalMainPage</title>
     <style>
+         /* 모달 전체를 직각으로 */
+        #approveReturnModal .modal-dialog,
+        #approveReturnModal .modal-content,
+        #approveReturnModal .modal-header,
+        #approveReturnModal .modal-body,
+        #approveReturnModal .modal-footer {
+            border-radius: 0 !important;
+        }
         .custom-confirm-btn {
         background-color: #244568 !important; /* 원하는 색상 (부트스트랩 기본 파랑) */
         color: white !important;
@@ -96,8 +104,27 @@
 
             // 승인 버튼 클릭 시 approveReturn 실행
             document.getElementById("confirmApproveReturnBtn").addEventListener("click", () => {
-                if (!pendingApproveApplyId) return;
-                approveReturn(pendingApproveApplyId);
+                Swal.fire({
+                    title: '대여 신청을 승인하시겠습니까?',
+                    text: '승인 후에는 되돌릴 수 없습니다.',
+                    icon: 'question',
+                    showCancelButton: true,
+                    confirmButtonColor: '#3085d6',
+                    cancelButtonColor: '#d33',
+                    confirmButtonText: '승인',
+                    cancelButtonText: '취소'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        approveReturn(pendingApproveApplyId);
+                        Swal.fire({
+                            title: '승인 완료!',
+                            text: '대여 신청이 승인되었습니다.',
+                            icon: 'success',
+                            timer: 1500,
+                            showConfirmButton: false
+                        });
+                    }
+                });
             });
             // 상태 선택 라디오 변경 시 상세입력창 toggle
             document.querySelectorAll('input[name="returnStatus"]').forEach(el => {
@@ -197,14 +224,20 @@
                     const items = json.items || [];
                     const totalCount = json.totalCount || 0;
                     const itemListBox = document.getElementById("itemListBox");
-                    itemListBox.innerHTML = "";
+
+                    // 기존 자식 요소 모두 제거
+                    while (itemListBox.firstChild) {
+                        itemListBox.removeChild(itemListBox.firstChild);
+                    }
 
                     if (items.length === 0) {
-                        itemListBox.innerHTML = `
-                            <tr>
-                                <td colspan="9" class="text-center">등록된 물품이 없습니다.</td>
-                            </tr>
-                        `;
+                        const tr = document.createElement("tr");
+                        const td = document.createElement("td");
+                        td.colSpan = 9;
+                        td.className = "text-center";
+                        td.textContent = "등록된 물품이 없습니다.";
+                        tr.appendChild(td);
+                        itemListBox.appendChild(tr);
                         return;
                     }
 
@@ -414,6 +447,8 @@
                     slideDown(nextRow);
                     btn.textContent = "접기";
                     btn.style.backgroundColor = "#ddd";  // 연한 회색 예시
+                    btn.style.display = "inline-block";
+                    btn.style.setProperty("width", "69.35px", "important");
                 } else {
                     slideUp(nextRow);
                     btn.textContent = "상세보기";
@@ -431,6 +466,8 @@
                     insertDetailRow(tr, json);
                     btn.textContent = "접기";
                     btn.style.backgroundColor = "#ddd";
+                    btn.style.display = "inline-block";
+                    btn.style.setProperty("width", "69.35px", "important");
                 });
         }
 
@@ -445,7 +482,7 @@
                 confirmButton: "swal-delete-btn",
                 cancelButton: "swal-cancel-btn"
             },
-            reverseButtons: true // 버튼 순서: 취소 → 삭제
+            reverseButtons: false // ← 기본 순서: 삭제(왼쪽), 취소(오른쪽)
             }).then((result) => {
             if (result.isConfirmed) {
                 fetch(`/api/residence/rental/deleteItem?itemId=${itemId}`) 
@@ -477,7 +514,6 @@
             });
         }
         function approveRental(itemId) {
-            if (!confirm("대여 신청을 승인하시겠습니까?")) return;
             Swal.fire({
                 title: '대여 신청을 승인하시겠습니까?',
                 icon: 'question',
@@ -630,9 +666,7 @@
                             const min = String(date.getMinutes()).padStart(2, '0');
 
                             if(subItem.itemDto.status === '대여 신청'){
-                                tdRecord.textContent = `${yyyy}-${mm}-${dd} ${hh}:${min}`;
-                                // tdRecord.style.color = '#3b6ea5';  // 파랑
-                                // tdRecord.style.fontWeight = 'bold';
+                                tdRecord.textContent = `신청 일시 ${mm}-${dd} ${hh}:${min}`;
                                 tdStatus.style.color = '#3b6ea5';  // 파랑
                                 tdStatus.style.fontWeight = 'bold';
                             }else if(subItem.itemDto.status === '대여 중'){
@@ -655,7 +689,7 @@
                                     if (overDays > 0) {
                                         infoStr = ` (${overDays}일 ${String(overHours).padStart(2, '0')}:${String(overMins).padStart(2, '0')}) 초과`;
                                     } else {
-                                        infoStr = ` (${String(overHours).padStart(2, '0')}:${String(overMins).padStart(2, '0')}) 초과`;
+                                        infoStr = ` (${String(overHours).padStart(2, '0')}:${String(overMins).padStart(2, '0')} 초과)`;
                                     }
                                     // tdRecord.style.color = '#d94a4a';
                                     tdStatus.style.color = '#d94a4a';
@@ -666,7 +700,7 @@
                                     const remainHours = Math.floor(diffMs / (1000 * 60 * 60));
                                     const remainMins = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
 
-                                    infoStr = ` (${String(remainHours).padStart(2, '0')}:${String(remainMins).padStart(2, '0')}) 남음`;
+                                    infoStr = ` (${String(remainHours).padStart(2, '0')}:${String(remainMins).padStart(2, '0')} 남음)`;
                                     // tdRecord.style.color = '#244568'; // 남색
                                     tdStatus.style.color = '#244568'; // 남색
                                     // tdStatus.style.fontWeight = 'bold'; // 남색
@@ -1048,15 +1082,15 @@
 <!--모달-->
 <!-- 반납 승인 모달 -->
 <div class="modal fade" id="approveReturnModal" tabindex="-1" aria-labelledby="approveReturnModalLabel" aria-hidden="true">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header">
+  <div class="modal-dialog modal-dialog-centered"> <!-- 가운데 정렬 -->
+    <div class="modal-content shadow border-0 no-radius" style="border-radius: 0;">
+      <div class="modal-header text-white" style="background-color: #3b6ea5;">
         <h5 class="modal-title" id="approveReturnModalLabel">반납 승인 확인</h5>
       </div>
-      <div class="modal-body px-5">
-        
-        <div class="mb-3">
-          <label class="form-label">반납 상태</label><br>
+      <div class="modal-body px-5 pb-0 py-4">
+
+        <div class="mb-4">
+          <label class="form-label fw-semibold">반납 상태</label><br>
           <div class="form-check form-check-inline">
             <input class="form-check-input" type="radio" name="returnStatus" id="statusGood" value="양호" checked>
             <label class="form-check-label" for="statusGood">양호</label>
@@ -1068,15 +1102,17 @@
         </div>
 
         <div class="mb-3" id="damageDetailContainer" style="display: none;">
-          <label for="damageDetail" class="form-label">파손 상세 내용</label>
+          <label for="damageDetail" class="form-label fw-semibold">파손 상세 내용</label>
           <textarea class="form-control" id="damageDetail" rows="3" placeholder="물품의 상태를 자세히 입력해주세요."></textarea>
-          <label for="damageImage" class="form-label mt-2">파손 사진 업로드</label>
+
+          <label for="damageImage" class="form-label fw-semibold mt-3">파손 사진 업로드</label>
           <input class="form-control" type="file" id="damageImage" accept="image/*">
         </div>
+
       </div>
 
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">취소</button>
+      <div class="modal-footer border-0 px-4 pb-4">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">취소</button>
         <button type="button" class="btn btn-primary" id="confirmApproveReturnBtn">승인</button>
       </div>
     </div>
@@ -1086,7 +1122,7 @@
     <div class="modal fade" id="showModal" tabindex="-1" aria-labelledby="approveRepairModalLabel"
         aria-hidden="true">
         <div class="modal-dialog">
-            <div class="modal-content">
+            <div class="modal-content" style="border-radius: 0;">
                 <div class="modal-header">
                     <h5 class="modal-title" id="approveRepairModalLabel">수리 완료 확인서</h5>
                 </div>
