@@ -233,42 +233,59 @@ const treatFinAction = function (ptId) {
 
 // 2) 폼 데이터를 수집해서 서버로 전송
 function submitChart(ptId) {
-    // 필드 값 꺼내기
-    const symptom  = document.getElementById('symptom').value;
-    const treatEx  = document.getElementById('treatEx').value;
-    const history  = document.getElementById('history').value;
-    const medicine = document.getElementById('medicine').value;
-    const exam     = document.getElementById('exam').value;
-    const judge    = document.getElementById('judge').value;
-    const dx       = document.getElementById('dx').value;
-    const followPlan = document.getElementById('followPlan').value;
-    const guide    = document.getElementById('guide').value;
-    const comment  = document.getElementById('comment').value;
+    // helper: 빈 문자열이면 null 반환
+    const orNull = v => {
+        if (typeof v === 'string') {
+            const t = v.trim();
+            return t === '' ? null : t;
+        }
+        return v == null ? null : v;
+    };
 
-    // 사진 파일
+    // 1) 단일 입력 필드 수집 (빈 문자열→null)
+    const symptom    = orNull(document.getElementById('symptom').value);
+    const treatEx    = orNull(document.getElementById('treatEx').value);
+    const history    = orNull(document.getElementById('history').value);
+    const medicine   = orNull(document.getElementById('medicine').value);
+    const exam       = orNull(document.getElementById('exam').value);
+    const judge      = orNull(document.getElementById('judge').value);
+    const dx         = orNull(document.getElementById('dx').value);
+    const followPlan = orNull(document.getElementById('followPlan').value);
+    const guide      = orNull(document.getElementById('guide').value);
+    const comment    = orNull(document.getElementById('comment').value);
+
+    // 2) 사진 파일 수집 (최대 3장)
     const photosInput = document.getElementById('medicalPhotosInput');
     const files = Array.from(photosInput.files).slice(0, 3);
 
-    // 선택된 진단명 (dataset.id 에 반드시 id를 저장해두세요)
+    // 3) 진단명 리스트 수집
     const diagnoses = Array.from(
         document.querySelectorAll('#diagnosisList .rowEachDiagnosis')
     ).map(row => ({
-        id:   row.dataset.id,
-        name: row.querySelector('.inputDiagnosis').value
+        id:   orNull(row.dataset.id),
+        name: orNull(row.querySelector('.inputDiagnosis').value)
     }));
+    // 빈 리스트면 null로
+    const diagnosesPayload = diagnoses.length > 0
+        ? JSON.stringify(diagnoses)
+        : null;
 
-    // 선택된 처방약
+    // 4) 처방약 리스트 수집
     const prescriptions = Array.from(
         document.querySelectorAll('#medicineList .rowEachMedicine')
     ).map(row => ({
-        id:        row.dataset.id,
-        name:      row.querySelector('.inputMedicine').innerText,
-        count:     row.querySelector('.count').value,
-        frequency: row.querySelector('.frequency').value,
-        duration:  row.querySelector('.duration').value
+        id:        orNull(row.dataset.id),
+        name:      orNull(row.querySelector('.inputMedicine').innerText),
+        count:     orNull(row.querySelector('.count').value),
+        frequency: orNull(row.querySelector('.frequency').value),
+        duration:  orNull(row.querySelector('.duration').value)
     }));
+    // 빈 리스트면 null로
+    const prescriptionsPayload = prescriptions.length > 0
+        ? JSON.stringify(prescriptions)
+        : null;
 
-    // FormData 에 담기
+    // 5) FormData 에 담기
     const form = new FormData();
     form.append('ptId', ptId);
     form.append('symptom', symptom);
@@ -281,27 +298,36 @@ function submitChart(ptId) {
     form.append('followPlan', followPlan);
     form.append('guide', guide);
     form.append('comment', comment);
-    form.append('diagnoses', JSON.stringify(diagnoses));
-    form.append('prescriptions', JSON.stringify(prescriptions));
+
+    if (diagnosesPayload !== null) {
+        form.append('diagnoses', diagnosesPayload);
+    }
+    if (prescriptionsPayload !== null) {
+        form.append('prescriptions', prescriptionsPayload);
+    }
+
+    // 사진 파일이 있을 때만 append
     files.forEach(file => form.append('photos', file));
 
+    // 6) 전송
     fetch('/api/hosp/exrelation/submitChart', {
         method: 'POST',
         body: form
     })
         .then(res => {
-            // if (!res.ok) throw new Error(res.status);
-            // return res.json();
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            return res.json();
         })
         .then(json => {
-            // alert('전송 성공');
+            alert('전송 성공');
             // 필요 시 화면 초기화 또는 리스트 재조회
         })
         .catch(err => {
-            // console.error(err);
-            // alert('전송 실패');
+            console.error(err);
+            alert('전송 실패');
         });
 }
+
 
 const tempImg = function () {
 
@@ -694,24 +720,27 @@ const renderReservationList = function () {
                 waitingCount.innerText = list.length;
 
                 for (let patient of list) {
-                    const rowEachWaiting = document.querySelector('#template .rowEachWaiting').cloneNode(true);
-                    const stdId = rowEachWaiting.querySelector('.colStdId');
+                    const rowEachReservation = document.querySelector('#template .rowEachReservation').cloneNode(true);
+                    const stdId = rowEachReservation.querySelector('.colStdId');
                     stdId.innerText = patient['studentNo'];
 
-                    const name = rowEachWaiting.querySelector('.colName');
+                    const name = rowEachReservation.querySelector('.colName');
                     name.innerText = patient['name'];
+                    name.onclick = () => {
+                        renderModalPersonalChart(patient);
+                    };
 
-                    const gender = rowEachWaiting.querySelector('.colGender');
+                    const gender = rowEachReservation.querySelector('.colGender');
                     gender.innerText = patient['gender'] === 'M' ? '남' : '여';
 
-                    const age = rowEachWaiting.querySelector('.colAge');
+                    const age = rowEachReservation.querySelector('.colAge');
                     age.innerText = calculateAge(patient['birth']) + '세';
 
-                    const comment = rowEachWaiting.querySelector('.colPTComment');
+                    const comment = rowEachReservation.querySelector('.colPTComment');
                     comment.innerText = patient['comment'];
 
-                    const isEnter = rowEachWaiting.querySelector('.btnIsEnter');
-                    isEnter.innerHTML = "";
+                    const isEnter = rowEachReservation.querySelector('.colIsEnter');
+                    isEnter.innerHTML = patient['enter'] === true ? '진료완료' : '';
                     // if (patient['enter'] === true) {
                     //     // isEnter.innerText = '진료중';
                     //        renderChart(patient);
@@ -723,34 +752,34 @@ const renderReservationList = function () {
                     //     }
                     // }
 
-                    const er = rowEachWaiting.querySelector('.colEr');
+                    const er = rowEachReservation.querySelector('.colEr');
                     if (patient['er'] === true) {
                         er.innerText = '긴급';
                     }
 
-                    const waitingBtn = rowEachWaiting.querySelector('.waitingBtn');
-                    waitingBtn.onclick = () => {
-                        roomEmpty = true;
-                        waitingBtnAction(patient['id'])
-                    }
+                    // const waitingBtn = rowEachReservation.querySelector('.waitingBtn');
+                    // waitingBtn.onclick = () => {
+                    //     roomEmpty = true;
+                    //     waitingBtnAction(patient['id'])
+                    // }
 
-                    const treatBtn = rowEachWaiting.querySelector('.treatBtn');
-                    treatBtn.onclick = () => {
-                        if (roomEmpty === true) {
-                            roomEmpty = false;
-                            treatBtnAction(patient['id'], patient['stdId']);
-                        } else {
-                            alert("진료 중인 환자가 있습니다");
-                            // console.log("진료실에 사람이 있습니다");
-                        }
-                    };
+                    // const treatBtn = rowEachReservation.querySelector('.treatBtn');
+                    // treatBtn.onclick = () => {
+                    //     if (roomEmpty === true) {
+                    //         roomEmpty = false;
+                    //         treatBtnAction(patient['id'], patient['stdId']);
+                    //     } else {
+                    //         alert("진료 중인 환자가 있습니다");
+                    //         // console.log("진료실에 사람이 있습니다");
+                    //     }
+                    // };
 
                     // if (patient['enter'] === true) {
                     // 진료 중이면 맨 위로
-                    // colWaitingListBox.prepend(rowEachWaiting);
+                    // colWaitingListBox.prepend(rowEachReservation);
                     // } else {
                     // 대기 중이면 아래로
-                    colWaitingListBox.appendChild(rowEachWaiting);
+                    colWaitingListBox.appendChild(rowEachReservation);
                     // }
 
                     if (count < listCount) {
@@ -806,23 +835,23 @@ const renderVisitedList = function () {
                 waitingCount.innerText = visitedList.length;
 
                 for (let patient of visitedList) {
-                    const rowEachWaiting = document.querySelector('#template .rowEachWaiting').cloneNode(true);
-                    const stdId = rowEachWaiting.querySelector('.colStdId');
+                    const rowEachVisited = document.querySelector('#template .rowEachVisited').cloneNode(true);
+                    const stdId = rowEachVisited.querySelector('.colStdId');
                     stdId.innerText = patient['studentNo'];
 
-                    const name = rowEachWaiting.querySelector('.colName');
+                    const name = rowEachVisited.querySelector('.colName');
                     name.innerText = patient['name'];
 
-                    const gender = rowEachWaiting.querySelector('.colGender');
+                    const gender = rowEachVisited.querySelector('.colGender');
                     gender.innerText = patient['gender'] === 'M' ? '남' : '여';
 
-                    const age = rowEachWaiting.querySelector('.colAge');
+                    const age = rowEachVisited.querySelector('.colAge');
                     age.innerText = calculateAge(patient['birth']) + '세';
 
-                    const comment = rowEachWaiting.querySelector('.colPTComment');
+                    const comment = rowEachVisited.querySelector('.colPTComment');
                     comment.innerText = patient['comment'];
 
-                    const isEnter = rowEachWaiting.querySelector('.btnIsEnter');
+                    const isEnter = rowEachVisited.querySelector('.btnIsEnter');
                     isEnter.innerHTML = "";
                     // if (patient['enter'] === true) {
                     //     // isEnter.innerText = '진료중';
@@ -835,18 +864,18 @@ const renderVisitedList = function () {
                     //     }
                     // }
 
-                    const er = rowEachWaiting.querySelector('.colEr');
+                    const er = rowEachVisited.querySelector('.colEr');
                     if (patient['er'] === true) {
                         er.innerText = '긴급';
                     }
 
-                    const waitingBtn = rowEachWaiting.querySelector('.waitingBtn');
+                    const waitingBtn = rowEachVisited.querySelector('.waitingBtn');
                     waitingBtn.onclick = () => {
                         roomEmpty = true;
                         waitingBtnAction(patient['id'])
                     }
 
-                    const treatBtn = rowEachWaiting.querySelector('.treatBtn');
+                    const treatBtn = rowEachVisited.querySelector('.treatBtn');
                     treatBtn.onclick = () => {
                         if (roomEmpty === true) {
                             roomEmpty = false;
@@ -859,10 +888,10 @@ const renderVisitedList = function () {
 
                     // if (patient['enter'] === true) {
                     // 진료 중이면 맨 위로
-                    // colWaitingListBox.prepend(rowEachWaiting);
+                    // colWaitingListBox.prepend(rowEachVisited);
                     // } else {
                     // 대기 중이면 아래로
-                    colWaitingListBox.appendChild(rowEachWaiting);
+                    colWaitingListBox.appendChild(rowEachVisited);
                     // }
 
                     if (count < listCount) {

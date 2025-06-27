@@ -1,7 +1,5 @@
 package com.choongang.univ.barrierfree.linku.controller;
 
-import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -11,7 +9,6 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
-import com.choongang.univ.barrierfree.linku.dto.LinkuArticleDto;
 import com.choongang.univ.barrierfree.linku.dto.LinkuNoticeDto;
 import com.choongang.univ.barrierfree.linku.dto.LinkuStudentDto;
 import com.choongang.univ.barrierfree.linku.service.LinkuServiceImpl;
@@ -191,6 +188,33 @@ public class AdminController {
         model.addAttribute("notice", notice);
 
         return "barrierFree/linku/admin/linkuReadNoticeManagement";
+    }
+
+    @RequestMapping("deleteNoticeProcessManagement")
+    public String deleteNoticeProcessManagement(@RequestParam("id") int id) {
+        
+        linkuService.deleteNotice(id);
+
+        return "redirect:/admin/barrierFree/linkuProgramRegistration";
+    }
+
+    @RequestMapping("linkuUpdateNoticeManagement")
+    public String linkuUpdateNoticeManagement(@RequestParam("id") int id, Model model) {
+
+        linkuService.NoticeReadCount(id);
+    
+        LinkuNoticeDto notice = linkuService.getNoticeById(id);
+        model.addAttribute("notice", notice);
+
+        return "barrierFree/linku/admin/linkuUpdateNoticeManagement";
+    }
+
+    @RequestMapping("updateNoticeProcessManagement")
+    public String updateNoticeProcessManagement(LinkuNoticeDto linkuNoticeDto) {
+
+        linkuService.updateNotice(linkuNoticeDto);
+
+        return "redirect:/admin/barrierFree/linkuProgramRegistration";
     }
 
     @RequestMapping("deleteArticleProcessManagement")

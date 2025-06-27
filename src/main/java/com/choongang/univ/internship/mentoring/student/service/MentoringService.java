@@ -56,6 +56,7 @@ public class MentoringService {
             if (thisStudent == null) continue;  
 
             Map<String, Object> map = new HashMap<>();  
+            
             DepartmentDto departmentDto = mentoringSqlMapper.getDepartmentByMajorId(thisStudent.getMajor());
             if (departmentDto == null) continue;  
             map.put("departmentDto", departmentDto);
