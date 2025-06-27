@@ -13,6 +13,7 @@
     <style>
         body {
             font-family: 'Noto Sans KR', sans-serif;
+            overflow-x: hidden;
         }
 
         .font-0-7 {
@@ -96,6 +97,16 @@
 
             location.href = `/job/career/company/companyApplictionDetailPage?applicationId=${applicationId}`;
         }
+
+        function renderTable() {
+            fetch(`/api/job/career/company/companyApplicationListPage`)
+                .then(response => response.json())
+                .then(json => {
+                    console.log(json);
+                });
+
+        }
+
     </script>
 
 </head>
@@ -133,8 +144,8 @@
                             <div class="col"></div>
                             <div class="col">
                                 <!-- 카테고리 찾기 -->
-                                <select class="form-select rounded-0">
-                                    <option value="지원상태">지원상태</option>
+                                <select class="form-select rounded-0 isReadSelect" onchange="renderTable()">
+                                    <option value="">지원상태</option>
                                     <option value="N">미열람</option>
                                     <option value="Y">열람</option>
                                 </select>
@@ -182,8 +193,8 @@
                         </div>
 
 
-                        <div class="scrollable-row" th:if="${dataList != null and !#lists.isEmpty(dataList)}">
-                            <div class="row gx-0 py-2 align-items-center border-bottom table-content-wrapper" th:each="data : ${dataList}">
+                        <div class="scrollable-row applicationTableDiv" th:if="${dataList != null and !#lists.isEmpty(dataList)}">
+                            <div class="row gx-0 py-2 align-items-center border-bottom table-content-wrapper" th:each="data : ${dataList}"  th:onclick="'moveApplicationDetailPage(' + ${data.id} + ')'">
                                 <div class="col-1 text-center px-0" style="max-width: 80px;">
                                     <span class="text-overflow font-0-9-5 font-0-9-5" th:text="${data.id}"></span>
                                 </div>
@@ -237,6 +248,47 @@
         <div th:replace="~{common/studentFooter::studentFooter}"></div>
 
     </div>
+
+
+    <!-- 템플릿 -->
+    <div id="tableRowTemplate" class="d-none">
+        <div class="row gx-0 py-2 align-items-center border-bottom table-content-wrapper" onclick="moveApplicationDetailPage()">
+            <div class="col-1 text-center px-0" style="max-width: 80px;">
+                <span class="text-overflow font-0-9-5 font-0-9-5 applyIdSpan"></span>
+            </div>
+            <div class="col text-center px-2">
+                <span class="text-overflow font-0-9-5 px-1 personNameSpan"></span>
+            </div>
+            <div class="col text-center px-2" style="min-width: 200px;">
+                <span class="text-overflow font-0-9-5 recruitmentTitleSpan"></span>
+            </div>
+            <div class="col text-center px-2">
+                <span class="text-overflow font-0-9-5 birthSpan"></span>
+            </div>
+            <div class="col text-center px-2">
+                <span class="text-overflow font-0-9-5 createdAtSpan"></span>
+            </div>
+            <!-- 희망연봉 -->
+            <div class="col text-center px-2">
+                <span class="text-overflow font-0-9-5 salaryInfoSpan"></span>
+            </div>
+            <div class="col text-center px-2">
+                <span class="text-overflow font-0-9-5 cateNameSpan"></span>
+            </div>
+            <div class="col text-center px-2">
+                <span class="text-overflow font-0-9-5 isReadSpan"></span>
+            </div>
+            <div class="col text-center px-2">
+                <span class="text-overflow font-0-9-5 applyResultStatus"></span> <!-- 지원상태 -->
+            </div>
+            <div class="col text-center px-2" style="max-width: 50px;">
+                <span class="btn btn-dark rounded-0 text-overflow font-0-9-5 detailPageBtn">조회</span>
+            </div>
+        </div>
+    </div>
+
+
+
 
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js" integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq" crossorigin="anonymous"></script>
