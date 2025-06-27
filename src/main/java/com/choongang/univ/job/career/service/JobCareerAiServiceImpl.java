@@ -13,6 +13,8 @@ public class JobCareerAiServiceImpl {
 //     @Value("${OPEN_AI_SOHEE_KEY:DUMMY_KEY}")
 //     private String openAiApiKey;
 
+
+
     public String getApiKey() {
         return apiKey;
     }
