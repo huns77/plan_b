@@ -28,7 +28,7 @@ import com.choongang.univ.barrierfree.rental.service.BarrierfreeRentalServiceImp
 
 
 @RestController
-@RequestMapping("/api/barrierfree")
+@RequestMapping("/api/barrierFree")
 public class BarrierfreeRentalRestController {
     @Autowired
     private BarrierfreeRentalServiceImpl barrierfreeRentalService;
