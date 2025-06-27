@@ -5,6 +5,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
+
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -18,5 +19,9 @@ public class OpenAiChatService {
         // 예: RestTemplate 또는 OpenAI SDK 초기화 시 apiKey 사용
 //        OpenAiClient client = new OpenAiClient(apiKey);
 //        client.send(prompt);
+
+        OpenAiClient client = OpenAiClient.builder()
+                .apiKey(openAiClientConfig.getApiKey())
+                .build();
     }
 }
