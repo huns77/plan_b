@@ -8,6 +8,7 @@ import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestTemplate;
 
 import com.choongang.univ.lifeedu.edu.dto.LeAssignmentDto;
 import com.choongang.univ.lifeedu.edu.dto.LeAssignmentSubmissionDto;
@@ -32,9 +33,12 @@ public class LeEduInstructorServiceImpl {
 
     @Autowired
     private LeEduInstructorSqlMapper leEduInstructorSqlMapper;
-    
+
     @Value("${OPENAI_API_KEY_KOOKYOMIN:DEFAULT_KEY}")
     private String openaiApiKey;
+
+    @Autowired
+    private RestTemplate restTemplate;
 
     public List<LeLectureSectionDto> getAllLectureSectionList (int lecturerId) {
         return leEduInstructorSqlMapper.getAllLectureSectionList(lecturerId);
@@ -205,12 +209,22 @@ public class LeEduInstructorServiceImpl {
             // --- 3-2. 과제 점수 계산 ---
             Map<Integer, Integer> assignmentScores = new HashMap<>();
             double assignmentTotal = 0;
+
             for (LeAssignmentDto a : assignmentList) {
                 LeAssignmentSubmissionDto submission = leEduInstructorSqlMapper.selectAssignmentSubmissionByStudentIdAndAssignmentId(student.getId(), a.getId());
+
+                Integer totalScoreObj = a.getScore(); // 과제 총점
+                int totalScore = (totalScoreObj != null) ? totalScoreObj : 0;
+
                 int score = (submission != null && submission.getReceivedScore() != null) ? submission.getReceivedScore() : 0;
-                assignmentScores.put(a.getId(), score);
-                assignmentTotal += score;
+
+                // 정규화 점수 계산
+                double normalizedScore = (totalScore > 0) ? ((double) score / totalScore) * 100 : 0;
+
+                assignmentScores.put(a.getId(), score);  // 원점수 저장
+                assignmentTotal += normalizedScore;
             }
+
             double assignmentAvg = assignmentList.size() > 0 ? assignmentTotal / assignmentList.size() : 0;
             grade.setAssignmentScores(assignmentScores);
 
@@ -232,7 +246,7 @@ public class LeEduInstructorServiceImpl {
             grade.setExamScores(examScores);
 
             // --- 3-4. 총점 계산 ---
-            double totalScore = 
+            double totalScore =
                 grade.getAttendenceScore()
                 + assignmentAvg * (lecture.getAssignmentRatio() / 100.0)
                 + examAvg * (lecture.getExamRatio() / 100.0);
@@ -282,10 +296,17 @@ public class LeEduInstructorServiceImpl {
     }
 
     public Map<String, Object> scoreByGpt(int assignmentId, int assignmentSubmissionId) {
+
+
+
+
+
         LeAssignmentDto leAssignmentDto = leEduInstructorSqlMapper.getAssignmentById(assignmentId);
         LeAssignmentSubmissionDto leAssignmentSubmissionDto = leEduInstructorSqlMapper.getAssignmentSubmissionById(assignmentSubmissionId);
-    
+
         Map<String, Object> map = new HashMap<>();
+
+        System.out.println(openaiApiKey);
 
         if (openaiApiKey.equals("DEFAULT_KEY")) {
             map.put("point", 0);
@@ -314,6 +335,51 @@ public class LeEduInstructorServiceImpl {
         """.formatted(question, score, answer, submission);
 
         // API 사용
+        // try {
+        //     HttpHeaders headers = new HttpHeaders();
+        //     headers.setContentType(MediaType.APPLICATION_JSON);
+        //     headers.setAccept(Collections.singletonList(MediaType.APPLICATION_JSON));
+        //     headers.set("Authorization", "Bearer " + openaiApiKey);
+
+        //     JSONObject messageSystem = new JSONObject();
+        //     messageSystem.put("role", "system");
+        //     messageSystem.put("content", "너는 교사의 도우미 채점자야. 모든 답변은 JSON 형식으로만 해줘.");
+
+        //     JSONObject messageUser = new JSONObject();
+        //     messageUser.put("role", "user");
+        //     messageUser.put("content", prompt);
+
+        //     JSONObject requestBody = new JSONObject();
+        //     requestBody.put("model", "gpt-4o-2024-05-13");
+        //     requestBody.put("messages", new JSONArray(Arrays.asList(messageSystem, messageUser)));
+
+        //     HttpEntity<String> request = new HttpEntity<>(requestBody.toString(), headers);
+        //     String apiEndpoint = "https://api.openai.com/v1/chat/completions";
+
+        //     ResponseEntity<String> response = restTemplate.postForEntity(apiEndpoint, request, String.class);
+
+        //     if (response.getStatusCode() == HttpStatus.OK && response.getBody() != null) {
+        //         JSONObject json = new JSONObject(response.getBody());
+        //         String content = json
+        //             .getJSONArray("choices")
+        //             .getJSONObject(0)
+        //             .getJSONObject("message")
+        //             .getString("content")
+        //             .trim();
+
+        //         // 응답 내용 파싱
+        //         JSONObject resultJson = new JSONObject(content);
+        //         map.put("point", resultJson.getInt("point"));
+        //         map.put("reason", resultJson.getString("reason"));
+        //     } else {
+        //         map.put("point", 0);
+        //         map.put("reason", "응답 실패: " + response.getStatusCode());
+        //     }
+        // } catch (Exception e) {
+        //     e.printStackTrace();
+        //     map.put("point", 0);
+        //     map.put("reason", "예외 발생: " + e.getMessage());
+        // }
 
         return map;
     }
