@@ -1,0 +1,1410 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/spoqa-han-sans@2.1.2/css/SpoqaHanSansNeo.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/job/public/css/job.css}" />
+    <link rel="stylesheet" th:href="@{/job/career/css/jobCareer.css}" />
+    <title>취창업센터</title>
+    <style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+        }
+
+        .font-0-7 {
+            font-size: 0.7rem;
+        }
+
+        .font-0-8 {
+            font-size: 0.8rem;
+        }
+
+        .font-0-9 {
+            font-size: 0.9rem;
+        }
+
+        .font-1-5 {
+            font-size: 1.5rem;
+        }
+
+        .font-2 {
+            font-size: 2rem;
+        }
+
+        /* Sticky header */
+        .sticky-header {
+            position: sticky;
+            top: 0;
+            background-color: #fff;
+            z-index: 1;
+        }
+
+        .scrollable-container {
+            overflow-x: auto;
+            white-space: nowrap;
+        }
+
+        .scrollable-row {
+            display: inline-block;
+        }
+
+        .text-overflow {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: block;
+            width: 100%;
+        }
+
+        .table-content-wrapper .col {
+            /* col 너비 제한 (원하는 크기로 조정) */
+            min-width: 100px;
+            /* 넘치는 내용 숨김 처리 */
+            overflow: hidden;
+        }
+
+
+
+        .table-header-width .col {
+            min-width: 100px;
+        }
+
+        .table-background-gray {
+            background-color: #dadada;
+        }
+
+        .font-4-5 {
+            font-size: 4.5rem;
+        }
+
+
+        /* 서약 문구 스타일 */
+        /* .agreement {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border: 1px solid #ddd;
+            margin-top: 30px;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        .agreement p {
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+
+        .agreement strong {
+            font-weight: bold;
+        }
+
+        .agreement-footer {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .agreement-footer span {
+            font-size: 1rem;
+            font-weight: bold;
+        }
+
+        .agreement-footer button {
+            background-color: #28a745;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        .agreement-footer button:hover {
+            background-color: #218838;
+        } */
+
+        .agreement {
+            /* padding: 20px; */
+            font-size: 1rem;
+            /* margin-top: 30px; */
+            line-height: 1.8;
+        }
+
+        .agreement-text {
+            margin-bottom: 15px;
+        }
+
+        .agreement-footer {
+            text-align: left;
+            margin-top: 20px;
+        }
+
+        .agreement-footer div {
+            /* margin-bottom: 5px; */
+        }
+
+        .agreement-footer span {
+            font-weight: bold;
+        }
+
+
+    </style>
+    <script>
+        // function moveApplicationDetailPage(applictionId){
+        //     console.log(applictionId);
+
+        // }
+
+        function openApplicationPassCheckModal(applicationId) {
+            // 지원 번호를 받음... 서류 합격시키겠냐 모달 열기
+            console.log(applicationId);
+            bootstrap.Modal.getOrCreateInstance(document.querySelector("#applicationPassCheckModal")).show();
+        }
+
+        function changeApplyResult(applicationId) {
+            console.log(applicationId);
+            // 페치로 값 날리고 지원 결과 변경시키기...
+
+            fetch(`/api/job/career/company/changeApplyResult?applicationId=${applicationId}`)
+                .then(response => response.json())
+                .then(json => {
+                    console.log(json);
+
+                    // 처리하겟냐 모달 닫고 해당 지원자의 서류 합격이 완료되었습니다. 이거 띄우기..
+                    bootstrap.Modal.getOrCreateInstance(document.querySelector("#applicationPassCheckModal")).hide();
+                    bootstrap.Modal.getOrCreateInstance(document.querySelector("#completeApplicationModal")).show();
+
+                });
+
+            // ??
+            bootstrap.Modal.getOrCreateInstance(document.querySelector("#applicationPassCheckModal")).hide();
+            bootstrap.Modal.getOrCreateInstance(document.querySelector("#completeApplicationPassModal")).show();
+        }
+
+        function openWaitApplyModal() {
+            // 이거 누르면 지원자에 대한 판단을 보류한다는 모달 띄우기. 그리고 이거 마감일 지나면 알아서 불합격 처리된다는 말 해주기....
+            bootstrap.Modal.getOrCreateInstance(document.querySelector("#waitApplicationModal")).show();
+        }
+
+        function openNotPassApplyModal(applicationId) {
+            // 이거 누르면 불합격 처리 모달 띄우기
+            bootstrap.Modal.getOrCreateInstance(document.querySelector("#applicationNotPassCheckModal")).show();
+
+        }
+
+        function changeApplyResultNotPass(applicationId) {
+            console.log(applicationId);
+            // 페치로 값 날리고 지원 결과 변경시키기...
+
+            fetch(`/api/job/career/company/changeApplyResultNotPass?applicationId=${applicationId}`)
+                .then(response => response.json())
+                .then(json => {
+                    console.log(json);
+
+                    // 처리하겟냐 모달 닫고 해당 지원자의 서류 불합격 처리되었습니다. 이거 띄우기..
+                    bootstrap.Modal.getOrCreateInstance(document.querySelector("#applicationNotPassCheckModal")).hide();
+                    bootstrap.Modal.getOrCreateInstance(document.querySelector("#completeApplicationNotPassModal")).show();
+
+                });
+            // bootstrap.Modal.getOrCreateInstance(document.querySelector("#completeApplicationNotPassModal")).hide();
+            // bootstrap.Modal.getOrCreateInstance(document.querySelector("#completeApplicationPassModal")).show();
+        }
+
+
+        function reloadPage() {
+            location.reload();
+        }
+
+        function renderApplyActionArea(appDto, recDto) {
+            const area = document.getElementById("applyActionArea");
+            area.innerText = "";                       // 초기화
+
+            const now = new Date();                   // 현재 시각
+            const deadline = new Date(recDto.applyDeadline); // 마감 (예: 2025-07-01)
+
+            // 1) 아직 결과가 없고 마감 전이라면 - 버튼 3개
+            if (appDto.applyResult === "지원완료" && now <= deadline) {
+                area.insertAdjacentHTML("beforeend", `
+                <div class="col-auto text-end pe-0">
+                    <button class="btn btn-outline-danger rounded-0 px-4 py-2 fw-bold"
+                            onclick="openNotPassApplyModal(${appDto.id})">불합격</button>
+                </div>
+                <div class="col-auto text-end pe-0">
+                    <button class="btn rounded-0 border px-4 py-2"
+                            onclick="openWaitApplyModal()">보류</button>
+                </div>
+                <div class="col-auto text-start">
+                    <button class="btn btn-success rounded-0 py-2"
+                            onclick="openApplicationPassCheckModal(${appDto.id})">서류합격</button>
+                </div>
+                `);
+            }
+
+            // 2) 이미 합격
+            else if (appDto.applyResult === "서류합격") {
+                area.insertAdjacentHTML("beforeend", `
+                <div class="col text-center border p-4">
+                    <span class="font-1-2 text-success"><i class="bi bi-check2 pe-2"></i>
+                    이미 서류합격이 완료된 이력서입니다.</span>
+                </div>
+                `);
+            }
+
+            // 3) 이미 불합격
+            else if (appDto.applyResult === "불합격") {
+                area.insertAdjacentHTML("beforeend", `
+                <div class="col text-center border p-4">
+                    <span class="font-1-2 text-danger"><i class="bi bi-x-lg pe-2"></i>
+                    이미 불합격 처리된 이력서입니다.</span>
+                </div>
+                `);
+            }
+
+            // 4) 마감일 지난 ‘지원완료’ → 자동 불합격 안내
+            else if (appDto.applyResult === "지원완료" && now > deadline) {
+                area.insertAdjacentHTML("beforeend", `
+                <div class="col text-center border p-4">
+                    <span class="font-1-2 text-secondary"><i class="bi bi-clock-history pe-2"></i>
+                    공고 마감일이 지나 자동으로 불합격 처리된 이력서입니다.</span>
+                </div>
+                `);
+            }
+        }
+
+
+
+
+
+        window.addEventListener("DOMContentLoaded", () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const applicationId = urlParams.get('applicationId');
+            console.log();
+
+            fetch(`/api/job/student/studentApplictionDetailPage?applicationId=${applicationId}`)
+                .then(response => response.json())
+                .then(json => {
+                    console.log(json);
+
+                    function formatTextWithLineBreaks(text) {
+                        return text.replace(/\r\n|\n/g, '<br>'); // 줄바꿈을 <br>로 변환
+                    }
+
+                    // // 각 항목에 줄바꿈 처리된 값 넣기
+                    document.querySelector(".jobDescriptionSpan").innerHTML = formatTextWithLineBreaks(json.recruitmentDto.jobDescription);
+                    document.querySelector(".preferenceSpan").innerHTML = formatTextWithLineBreaks(json.recruitmentDto.preference);
+                    // 주소 처리
+                    if(json.majorData.detailAddress != '') {
+                        document.querySelector(".addressSpan").innerHTML = formatTextWithLineBreaks(json.majorData.basicAddress + " " + json.majorData.detailAddress);
+                    } else {
+                        document.querySelector(".addressSpan").innerHTML = formatTextWithLineBreaks(json.majorData.basicAddress);
+                    }
+
+                    // 재학상태
+                    if(json.studentDto.status == 'enrolled') {
+                        document.querySelector(".statusSpan").innerHTML = formatTextWithLineBreaks("재학");
+                    } else {
+                        document.querySelector(".statusSpan").innerHTML = formatTextWithLineBreaks("졸업");
+                    }
+                    // jobCareerResumeDto
+                    const resume = json.jobCareerResumeDto
+                    document.querySelector(".motivationSpan").innerHTML = formatTextWithLineBreaks(resume.motivation);
+                    document.querySelector(".personalitySpan").innerHTML = formatTextWithLineBreaks(resume.personality);
+                    document.querySelector(".skillSpan").innerHTML = formatTextWithLineBreaks(resume.skill);
+                    document.querySelector(".careerActivitySpan").innerHTML = formatTextWithLineBreaks(resume.careerActivity);
+                    document.querySelector(".awardsLogSpan").innerHTML = formatTextWithLineBreaks(resume.awardsLog);
+                    document.querySelector(".licenseSpan").innerHTML = formatTextWithLineBreaks(resume.license);
+                    document.querySelector(".workExperienceSpan").innerHTML = formatTextWithLineBreaks(resume.workExperience);
+                    document.querySelector(".careerPlanSpan").innerHTML = formatTextWithLineBreaks(resume.careerPlan);
+                    if(resume.etcComments != '')  {
+                        document.querySelector(".etcCommentsSpan").innerHTML = formatTextWithLineBreaks(resume.etcComments);
+                    } else {
+                        document.querySelector(".etcCommentsWrapper").remove();
+                    }
+
+                    // 첨부파일 여부
+                    if(resume.originalFilename != null)  {
+                        document.querySelector(".uploadFilesSpan").innerHTML = formatTextWithLineBreaks(resume.originalFilename);
+                    } else {
+                        document.querySelector(".uploadFilesWrapper").remove();
+                    }
+
+                    // resumeImg 이미지가 존재하는지???
+                    if(resume.imageLink != null && resume.imageLink != '')  {
+                        document.querySelector(".resumeImg").src = "/uploadFiles/"+resume.imageLink;
+                    } else {
+                        document.querySelector(".resumeImg").src = "/uploadFiles/std/"+studentDto.studentNo +"/"+ studentDto.idPhotoLoc;
+                    }
+
+                    // ✅ 여기에 아래 코드 삽입 (추천 위치)
+                    document.querySelectorAll('[data-role="recruitment-title"]').forEach(el =>
+                        el.textContent = json.recruitmentDto?.title || "");
+
+                    document.querySelectorAll('[data-role="applicant-name"]').forEach(el =>
+                        el.textContent = json.jobCareerResumeDto?.name || "");
+
+                    document.querySelectorAll('[data-role="applicant-phone"]').forEach(el =>
+                        el.textContent = json.jobCareerResumeDto?.phone || "");
+
+
+                    renderApplyActionArea(json.applicationDto, json.recruitmentDto);
+
+                });
+
+
+                // AI 요약
+
+
+
+
+
+        });
+
+    </script>
+
+</head>
+<body>
+    <div th:replace="~{common/redirectingbar::redirectingbar}" ></div>
+    <div class="container-fluid d-flex flex-column min-vh-100" style="width: 1440px; margin: 0 auto;">
+        <div th:replace="~{job/career/common/externalCompanyTopNavi::externalCompanyTopNavi}"></div>
+
+        <div class="row">
+            <div class="col-2 sideBar px-0">
+                <div th:replace="~{job/career/common/externalCompanySideBar::jobCompanySideBar}"></div>
+            </div>
+            <div class="col-10 p-4 pt-3">
+                <div class="row mb-1">
+                    <div class="col">
+                        <span class="font-0-8 page-category-gray d-flex align-items-center gap-2">
+                            <span>지원자 관리</span>
+                            <span>&gt;</span>
+                            <i class="bi bi-briefcase"></i><span>지원자 내역</span>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- 지원자 공고 목록 -->
+                <!-- <div class="row">
+                    <div class="col px-4">
+
+
+                        <div class="row">
+                            <div class="col">
+
+                                <div class="row mb-2">
+                                    <div class="col px-0">
+                                        <span class="fw-bold font-1-5">공고 요약</span>
+                                    </div>
+                                </div> -->
+                                <!-- 공고 요약 테이블 -->
+                                <!-- <div class="row">
+                                    <div class="col border border-dark">
+                                        <div class="row">
+                                            <div class="col-2 table-background-gray p-2 border-end border-bottom border-dark">
+                                                <span class="fw-bold">공고제목</span>
+                                            </div>
+                                            <div class="col border-bottom border-dark d-flex align-items-center">
+                                                <span class="" th:text="${recruitmentDto.title}"></span>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-2 table-background-gray p-2 border-end border-bottom border-dark">
+                                                <span class="fw-bold">지원마감일</span>
+                                            </div>
+                                            <div class="col border-bottom border-dark d-flex align-items-center">
+                                                <span class="" th:text="${recruitmentDto.applyDeadline}"></span>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-2 table-background-gray p-2 border-end border-bottom border-dark">
+                                                <span class="fw-bold">모집직무</span>
+                                            </div>
+                                            <div class="col border-bottom border-dark d-flex align-items-center">
+                                                <span class="" th:text="${recruitmentDto2.jobCategory}"></span> -->
+                                                <!-- <span class="" th:text="${recruitmentDto.major_cate_name + ' > ' + recruitmentDto.middle_cate_name }"></span> -->
+                                            <!-- </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-2 table-background-gray p-2 border-end border-bottom border-dark">
+                                                <span class="fw-bold">주요업무</span>
+                                            </div>
+                                            <div class="col border-bottom border-dark d-flex align-items-center">
+                                                <span class="" th:text="${recruitmentDto.jobDescription}"></span>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-2 table-background-gray p-2 border-end border-bottom border-dark">
+                                                <span class="fw-bold">우대사항</span>
+                                            </div>
+                                            <div class="col border-bottom border-dark d-flex align-items-center">
+                                                <span class="" th:text="${recruitmentDto.preference}"></span>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-2 table-background-gray p-2 border-end border-bottom border-dark">
+                                                <span class="fw-bold">근무형태</span>
+                                            </div>
+                                            <div class="col border-bottom border-dark d-flex align-items-center">
+                                                <span class="" th:text="${employmentTypeDto.name}"></span>
+                                            </div>
+                                            <div class="col-2 table-background-gray p-2 border-start border-bottom border-end border-dark">
+                                                <span class="fw-bold">급여</span>
+                                            </div>
+                                            <div class="col border-dark d-flex align-items-center border-bottom">
+                                                <span class="" th:text="${recruitmentDto2.salaryInfo}"></span>
+                                            </div>
+                                        </div>
+
+                                        <div class="row">
+                                            <div class="col-2 table-background-gray p-2 border-end border-dark">
+                                                <span class="fw-bold">주당근무일수</span>
+                                            </div>
+                                            <div class="col border-dark d-flex align-items-center">
+                                                <span class="" th:text="${'주 ' + recruitmentDto.weeklyWorkDays + '일'}"></span>
+                                            </div>
+                                            <div class="col-2 table-background-gray p-2 border-start border-end border-dark">
+                                                <span class="fw-bold">근무시간</span>
+                                            </div>
+                                            <div class="col border-dark d-flex align-items-center">
+                                                <span class="" th:text="${recruitmentDto.workStartTime + '~' + recruitmentDto.workEndTime}"></span>
+                                            </div>
+                                        </div>
+
+
+                                    </div>
+                                </div>
+
+
+
+                                <div class="row mb-2 mt-4">
+                                    <div class="col px-0">
+                                        <span class="fw-bold font-1-5">이력서</span>
+                                    </div>
+                                </div> -->
+                                <!-- 공고 요약 테이블 -->
+                                <!-- <div class="row">
+                                    <div class="col border border-dark">
+                                        <div class="row">
+                                            <div class="col-2 table-background-gray p-2 border-end border-bottom border-dark">
+                                                <span class="fw-bold">성명</span>
+                                            </div>
+                                            <div class="col border-bottom border-dark d-flex align-items-center">
+                                                <span class="" th:text="${jobCareerResumeDto.name}"></span>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-2 table-background-gray p-2 border-bottom border-end border-dark">
+                                                <span class="fw-bold">생년월일</span>
+                                            </div>
+                                            <div class="col border-bottom border-dark d-flex align-items-center">
+                                                <span class="" th:text="${jobCareerResumeDto.birth}"></span>
+                                            </div>
+                                            <div class="col-2 table-background-gray p-2 border-start border-bottom border-end border-dark">
+                                                <span class="fw-bold">성별</span>
+                                            </div>
+                                            <div class="col border-bottom border-dark d-flex align-items-center">
+                                                <span class="" th:if="${jobCareerResumeDto.gender == 'F'}">여</span>
+                                                <span class="" th:unless="${jobCareerResumeDto.gender == 'F'}">남</span>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-2 table-background-gray p-2 border-end border-bottom border-dark">
+                                                <span class="fw-bold">연락처</span>
+                                            </div>
+                                            <div class="col border-bottom border-dark d-flex align-items-center">
+                                                <span class="" th:text="${jobCareerResumeDto.phone}"></span>
+                                            </div>
+                                            <div class="col-2 table-background-gray p-2 border-start border-bottom border-end border-dark">
+                                                <span class="fw-bold">이메일</span>
+                                            </div>
+                                            <div class="col border-bottom border-dark d-flex align-items-center">
+                                                <span class="" th:text="${jobCareerResumeDto.email}"></span>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-2 table-background-gray p-2 border-end border-bottom border-dark">
+                                                <span class="fw-bold">주소</span>
+                                            </div>
+                                            <div class="col border-bottom border-dark d-flex align-items-center">
+                                                <span class="" th:text="${jobCareerResumeDto.address}"></span>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-2 table-background-gray p-2 border-end border-bottom border-dark">
+                                                <span class="fw-bold">재학상태</span>
+                                            </div>
+                                            <div class="col border-bottom border-dark d-flex align-items-center">
+                                                <span class="" th:text="${studentDto.status}"></span>
+                                            </div>
+                                            <div class="col-2 table-background-gray p-2 border-start border-bottom border-end border-dark">
+                                                <span class="fw-bold">주전공</span>
+                                            </div>
+                                            <div class="col border-bottom border-dark d-flex align-items-center">
+                                                <span class="" th:text="${majorData.department_name}"></span>
+                                            </div>
+                                            <div class="col-2 table-background-gray p-2 border-start border-bottom border-end border-dark" th:if="${majorData.sub_major != 0}">
+                                                <span class="fw-bold">부전공</span>
+                                            </div>
+                                            <div class="col border-bottom border-dark d-flex align-items-center" th:if="${majorData.sub_major != 0}">
+                                                <span class="" th:text="${majorData.department_name2}"></span>
+                                            </div>
+                                        </div>
+
+                                        <div class="row">
+                                            <div class="col-2 table-background-gray p-2 border-end border-bottom border-dark">
+                                                <span class="fw-bold">성적평점</span>
+                                            </div>
+                                            <div class="col border-bottom border-dark d-flex align-items-center">
+                                                <span class="" th:text="${'4.5점 만점 중 ' + gradeAvg + '점'}"></span>
+                                            </div>
+                                            <div class="col-2 table-background-gray p-2 border-start border-bottom border-end border-dark">
+                                                <span class="fw-bold">입학일자</span>
+                                            </div>
+                                            <div class="col border-bottom border-dark d-flex align-items-center">
+                                                <span class="" th:text="${majorData.entrance_year}"></span>
+                                            </div>
+                                            <div class="col-2 table-background-gray p-2 border-start border-bottom border-end border-dark" th:if="${majorData.status == 'grad'}">
+                                                <span class="fw-bold">졸업일자</span>
+                                            </div>
+                                            <div class="col border-bottom border-dark d-flex align-items-center" th:if="${majorData.status == 'grad'}">
+                                                <span class="" th:text="${gradDate}"></span>
+                                            </div>
+                                        </div>
+
+                                        <div class="row">
+                                            <div class="col-2 table-background-gray p-2 border-end border-bottom border-dark">
+                                                <span class="fw-bold">지원직무</span>
+                                            </div>
+                                            <div class="col border-bottom border-dark d-flex align-items-center">
+                                                <span class="" th:text="${jobCareerResumeDto.address}"></span>
+                                            </div>
+                                        </div>
+
+                                        <div class="row">
+                                            <div class="col-2 table-background-gray p-2 border-end border-bottom border-dark">
+                                                <span class="fw-bold">지원동기</span>
+                                            </div>
+                                            <div class="col border-bottom border-dark d-flex align-items-center">
+                                                <span class="" th:text="${jobCareerResumeDto.motivation}"></span>
+                                            </div>
+                                        </div>
+
+                                        <div class="row">
+                                            <div class="col-2 table-background-gray p-2 border-end border-bottom border-dark">
+                                                <span class="fw-bold">성격장단점</span>
+                                            </div>
+                                            <div class="col border-bottom border-dark d-flex align-items-center">
+                                                <span class="" th:utext="${jobCareerResumeDto.personality}"></span>
+                                            </div>
+                                        </div>
+
+                                        <div class="row">
+                                            <div class="col-2 table-background-gray p-2 border-end border-bottom border-dark">
+                                                <span class="fw-bold">업무스킬</span>
+                                            </div>
+                                            <div class="col border-bottom border-dark d-flex align-items-center">
+                                                <span class="" th:utext="${jobCareerResumeDto.skill}"></span>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-2 table-background-gray p-2 border-end border-bottom border-dark">
+                                                <span class="fw-bold">활동내역</span>
+                                            </div>
+                                            <div class="col border-bottom border-dark d-flex align-items-center">
+                                                <span class="" th:utext="${jobCareerResumeDto.careerActivity}"></span>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-2 table-background-gray p-2 border-end border-bottom border-dark">
+                                                <span class="fw-bold">자격증내역</span>
+                                            </div>
+                                            <div class="col border-bottom border-dark d-flex align-items-center">
+                                                <span class="" th:utext="${jobCareerResumeDto.license}"></span>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-2 table-background-gray p-2 border-end border-bottom border-dark">
+                                                <span class="fw-bold">수상내역</span>
+                                            </div>
+                                            <div class="col border-bottom border-dark d-flex align-items-center">
+                                                <span class="" th:utext="${jobCareerResumeDto.awardsLog}"></span>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-2 table-background-gray p-2 border-end border-bottom border-dark">
+                                                <span class="fw-bold">경력</span>
+                                            </div>
+                                            <div class="col border-bottom border-dark d-flex align-items-center">
+                                                <span class="" th:utext="${jobCareerResumeDto.workExperience}"></span>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-2 table-background-gray p-2 border-end border-bottom border-dark">
+                                                <span class="fw-bold">입사 후 포부</span>
+                                            </div>
+                                            <div class="col border-bottom border-dark d-flex align-items-center">
+                                                <span class="" th:text="${jobCareerResumeDto.careerPlan}"></span>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-2 table-background-gray p-2 border-end border-dark">
+                                                <span class="fw-bold">하고 싶은 말</span>
+                                            </div>
+                                            <div class="col border-dark d-flex align-items-center">
+                                                <span class="" th:text="${jobCareerResumeDto.etcComments}"></span>
+                                            </div>
+                                        </div>
+
+
+
+                                    </div>
+                                </div> -->
+
+
+                                <!-- <span th:text="${applicationDto}"></span>
+                                <span th:text="${recruitmentDto}"></span>
+                                <span th:text="${employmentTypeDto}"></span>
+                                <span th:text="${jobCareerResumeDto}"></span>
+                                <span th:text="${majorData}"></span>
+                                <span th:text="${gradDate}"></span>
+                                <span th:text="${gradeAvg}"></span> -->
+
+                            <!-- </div>
+                        </div>
+
+                        <div class="row my-4" style="background-color: #f7f7f7;">
+                            <div class="col p-4 py-3 border">
+                                <div class="agreement">
+                                    <p>본인은 본 이력서에 기재한 모든 내용이 사실에 기반하며, 허위 또는 과장된 정보가 포함되어 있지 않음을 확인합니다.</p>
+                                    <p>향후 사실과 다른 내용이 확인될 경우, 채용 진행 중단, 합격 취소, 입사 후 계약 해지 등 불이익이 발생할 수 있으며, 이에 대해 일체의 이의를 제기하지 않을 것임을 서약합니다.</p>
+                                    <p>또한 본인은 아래와 같은 정보를 확인한 후, 이력서 제출에 최종 동의합니다.</p> -->
+
+                                    <!-- 지원일자와 지원자 성명 추가 -->
+                                    <!-- <div class="agreement-footer">
+                                        <div>
+                                            <span>지원일자 : </span>
+                                            <span th:text="${formattedApplicationCreatedAt}"></span>
+                                        </div>
+                                        <div>
+                                            <span>지원자 : </span>
+                                            <span th:text="${jobCareerResumeDto.name}"></span>
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div> -->
+
+
+                        <!-- 서류 합격 버튼 -->
+                        <!-- <div class="row d-flex justify-content-center" th:if="${applicationDto.applyResult == '지원완료'} and ${#dates.isAfter(recruitmentDto.applyDeadline, #dates.createNow()) == false}">
+                            <div class="col-auto text-end pe-0"> -->
+                                <!-- <button class="btn applicationWaitBtn rounded-0 border px-4 py-2 text-danger fw-bold" th:onclick="'openNotPassApplyModal(' + ${applicationDto.id} + ')'">불합격</button> -->
+                                <!-- <button class="btn btn-outline-danger applicationWaitBtn rounded-0 border px-4 py-2 fw-bold" th:onclick="'openNotPassApplyModal(' + ${applicationDto.id} + ')'">불합격</button>
+                            </div>
+                            <div class="col-auto text-end pe-0">
+                                <button class="btn applicationWaitBtn rounded-0 border px-4 py-2" onclick="openWaitApplyModal()">보류</button>
+                            </div>
+                            <div class="col-auto text-start">
+                                <button class="btn btn-success applicationPassBtn rounded-0 py-2" th:onclick="'openApplicationPassCheckModal(' + ${applicationDto.id} + ')'">서류합격</button>
+                            </div>
+                        </div>
+
+                        <div class="row" th:if="${applicationDto.applyResult == '서류합격'}">
+                            <div class="col text-center border p-4">
+                                <span class="font-1-2 text-success"><i class="bi bi-check2 pe-2"></i>이미 서류합격이 완료된 이력서입니다.</span>
+                            </div>
+                        </div>
+                        <div class="row" th:if="${applicationDto.applyResult == '불합격'}">
+                            <div class="col text-center border p-4">
+                                <span class="font-1-2 text-danger"><i class="bi bi-x-lg pe-2"></i>이미 불합격 처리된 이력서입니다.</span>
+                            </div> -->
+                            <!-- 지원 마감 이후 안내 문구 -->
+                            <!-- <div class="row text-center border p-4"
+                            th:if="${applicationDto.applyResult == '지원완료'} and ${#dates.isAfter(#dates.createNow(), recruitmentDto.applyDeadline)}">
+                            <div class="col">
+                                <span class="font-1-2 text-secondary">
+                                    <i class="bi bi-clock-history pe-2"></i>공고 마감일이 지나 자동으로 불합격 처리된 이력서입니다.
+                                </span>
+                            </div>
+                        </div> -->
+
+                    <!-- </div>
+
+                        <div class="row mb-4">
+                            <div class="col px-0">
+                            </div>
+                        </div>
+
+
+
+
+                    </div>
+                </div> -->
+
+
+
+
+                <div class="row mb-3 d-flex align-items-center">
+                    <div class="col">
+                        <span class="fw-bold font-2">지원자 관리</span>
+                    </div>
+                </div>
+
+                <!-- 지원자 지원 내역 -->
+                <div class="row mx-auto mb-4 ms-3">
+                    <div class="col mt-1">
+
+
+                        <div class="row">
+                            <div class="col">
+
+                                <div class="row mb-2">
+                                    <div class="col px-0">
+                                        <span class="fw-bold font-1-5">공고요약</span>
+                                    </div>
+                                </div>
+
+
+
+                                <!-- 공고 요약 테이블 -->
+                                <div class="row">
+                                    <div class="col ">
+
+                                        <div class="row">
+                                            <div class="col-2 title-box p-2 border border-bottom-0 border-end-0">
+                                                <span class="fw-bold ps-2 font-color-414141">공고제목</span>
+                                            </div>
+                                            <div class="col border-bottom-0 border d-flex align-items-center">
+                                                <span class="ps-2 recruitmentTitleSpan" th:text="${recruitmentDto.title}"></span>
+                                            </div>
+                                        </div>
+
+                                        <div class="row">
+                                            <div class="col-2 title-box p-2 border border-bottom-0 border-end-0">
+                                                <span class="fw-bold ps-2 font-color-414141">지원마감일</span>
+                                            </div>
+                                            <div class="col border-bottom-0 border d-flex align-items-center">
+                                                <span class="ps-2 recruitmentDeadlineSpan" th:text="${recruitmentDto.applyDeadline}"></span>
+                                            </div>
+                                        </div>
+
+                                        <div class="row">
+                                            <div class="col-2 title-box p-2 border border-bottom-0 border-end-0">
+                                                <span class="fw-bold ps-2 font-color-414141">모집직무</span>
+                                            </div>
+                                            <div class="col border-bottom-0 border d-flex align-items-center">
+                                                <span class="ps-2 recruitmentWorkCateSpan" th:text="${recruitmentDto2.jobCategory}"></span>
+                                            </div>
+                                        </div>
+
+                                        <div class="row">
+                                            <div class="col-2 title-box p-2 border border-bottom-0 border-end-0">
+                                                <span class="fw-bold ps-2 font-color-414141">주요업무</span>
+                                            </div>
+                                            <div class="col border-bottom-0 border d-flex align-items-center">
+                                                <!-- <span class="px-2 jobDescriptionSpan py-3" th:text="${recruitmentDto.jobDescription}"></span> -->
+                                                <span class="px-2 jobDescriptionSpan py-3"></span>
+                                            </div>
+                                        </div>
+
+                                        <div class="row">
+                                            <div class="col-2 title-box p-2 border border-bottom-0 border-end-0">
+                                                <span class="fw-bold ps-2 font-color-414141">우대사항</span>
+                                            </div>
+                                            <div class="col border-bottom-0 border d-flex align-items-center">
+                                                <!-- <span class="px-2 preferenceSpan py-3" th:utext="${recruitmentDto.preference}"></span> -->
+                                                <span class="px-2 preferenceSpan py-3" ></span>
+                                            </div>
+                                        </div>
+
+                                        <div class="row">
+                                            <div class="col-2 title-box p-2 border border-bottom-0 border-end-0">
+                                                <span class="fw-bold ps-2 font-color-414141 py-3">근무형태</span>
+                                            </div>
+                                            <div class="col border-bottom-0 border border-end-0 d-flex align-items-center">
+                                                <span class="px-2 employmentTypeSpan" th:text="${employmentTypeDto.name}"></span>
+                                            </div>
+                                            <div class="col-2 title-box p-2 border border-bottom-0 border-end-0 border-start">
+                                                <span class="fw-bold ps-2 font-color-414141 py-3">급여</span>
+                                            </div>
+                                            <div class="col border-bottom-0 border d-flex align-items-center">
+                                                <span class="px-2 salaryInfoSpan" th:text="${recruitmentDto2.salaryInfo}"></span>
+                                            </div>
+                                        </div>
+
+                                        <div class="row">
+                                            <div class="col-2 title-box p-2 border border-end-0">
+                                                <span class="fw-bold ps-2 font-color-414141">주당근무일수</span>
+                                            </div>
+                                            <div class="col border d-flex align-items-center border-end-0">
+                                                <span class="ps-2 weeklyWorkDaysSpan" th:text="${'주 ' + recruitmentDto.weeklyWorkDays + '일'}"></span>
+                                            </div>
+                                            <div class="col-2 title-box p-2 border border-end-0 border-start">
+                                                <span class="fw-bold ps-2 font-color-414141">근무시간</span>
+                                            </div>
+                                            <div class="col border d-flex align-items-center">
+                                                <span class="ps-2 workTimeSpan" th:text="${recruitmentDto.workStartTime + '~' + recruitmentDto.workEndTime}"></span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="row mb-2 mt-5">
+                                    <div class="col px-0">
+                                        <span class="fw-bold font-1-5">지원 이력서</span>
+                                    </div>
+                                </div>
+                                <div class="row mb-2 mt-5">
+                                    <div class="col px-0">
+                                        <span class="fw-bold font-1-2">이력서 요약</span>
+                                    </div>
+                                </div>
+                                <!-- 공고 요약 테이블 -->
+                                <div class="row">
+                                    <div class="col border">
+                                        <div class="row">
+                                            <!-- <div class="col-2 p-2 py-0 d-flex justify-content-center">
+                                                <div class="row w-100">
+                                                    <div class="col p-0 position-relative" style="aspect-ratio: 3 / 4; width: 193px;height: 246px;  overflow: hidden;">
+                                                        <img id="profilePhoto"  th:src="@{'/uploadFiles/std/' + ${studentDto.studentNo} + '/' + ${studentDto.idPhotoLoc}}" alt="증명사진" class="w-100 h-100 object-fit-cover resumeImg">
+                                                    </div>
+                                                </div>
+                                            </div> -->
+                                            <div class="col-2 p-2 py-0 d-flex justify-content-center">
+                                                <div class="row w-100">
+                                                    <div class="col p-0 position-relative"
+                                                        style="width: 100%; height: 246px; overflow: hidden;">
+                                                        <img id="profilePhoto"
+                                                            th:src="@{'/uploadFiles/std/' + ${studentDto.studentNo} + '/' + ${studentDto.idPhotoLoc}}"
+                                                            alt="증명사진"
+                                                            class="resumeImg"
+                                                            style="width: 100%; height: 100%; object-fit: cover; display: block;">
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col">
+                                                <div class="row">
+                                                    <div class="col-2 title-box p-2 border-end border-start border-bottom ">
+                                                        <span class="fw-bold font-color-414141 ps-2">성명</span>
+                                                    </div>
+                                                    <div class="col border-bottom border-end d-flex align-items-center">
+                                                        <span class="studentNameSpan ps-2" th:text="${jobCareerResumeDto.name}"></span>
+                                                    </div>
+                                                    <div class="col-2 title-box p-2 border-bottom border-end">
+                                                        <span class="fw-bold font-color-414141 ps-2">생년월일</span>
+                                                    </div>
+                                                    <div class="col border-bottom border-end  d-flex align-items-center">
+                                                        <span class="birthSpan ps-2" th:text="${jobCareerResumeDto.birth}"></span>
+                                                    </div>
+                                                    <div class="col-2 title-box p-2 border-bottom border-end ">
+                                                        <span class="fw-bold font-color-414141 ps-2">성별</span>
+                                                    </div>
+                                                    <div class="col border-bottom d-flex align-items-center">
+                                                        <span class="genderSpan ps-2" th:if="${jobCareerResumeDto.gender == 'F'}">여</span>
+                                                        <span class="ps-2" th:unless="${jobCareerResumeDto.gender == 'F'}">남</span>
+                                                    </div>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col-2 title-box p-2  border-end border-start border-bottom">
+                                                        <span class="fw-bold font-color-414141 ps-2">연락처</span>
+                                                    </div>
+                                                    <div class="col-2 border-bottom border-end d-flex align-items-center">
+                                                        <span class="phoneSpan ps-2" th:text="${jobCareerResumeDto.phone}"></span>
+                                                    </div>
+                                                    <div class="col-2 title-box p-2  border-bottom border-end">
+                                                        <span class="fw-bold font-color-414141 ps-2">이메일</span>
+                                                    </div>
+                                                    <div class="col  border-bottom d-flex align-items-center">
+                                                        <span class="emailSpan ps-2" th:text="${jobCareerResumeDto.email}"></span>
+                                                    </div>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col-2 title-box p-2  border-end border-start border-bottom">
+                                                        <span class="fw-bold font-color-414141 ps-2">주소</span>
+                                                    </div>
+                                                    <div class="col border-bottom d-flex align-items-center">
+                                                        <span class="addressSpan ps-2"></span>
+                                                    </div>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col-2 title-box p-2  border-end border-start border-bottom">
+                                                        <span class="fw-bold font-color-414141 ps-2">재학상태</span>
+                                                    </div>
+                                                    <div class="col-2 border-bottom border-end d-flex align-items-center">
+                                                        <span class="statusSpan ps-2"></span>
+                                                    </div>
+                                                    <div class="col-2 title-box p-2 border-bottom border-end">
+                                                        <span class="fw-bold font-color-414141 ps-2">주전공</span>
+                                                    </div>
+                                                    <div class="col border-bottom border-end d-flex align-items-center">
+                                                        <span class="departmentSpan ps-2" th:text="${majorData.department_name}"></span>
+                                                    </div>
+                                                    <div class="col-2 title-box p-2 border-bottom border-end" th:if="${majorData.sub_major != 0}">
+                                                        <span class="fw-bold font-color-414141 ps-2">부전공</span>
+                                                    </div>
+                                                    <div class="col border-bottom d-flex align-items-center" th:if="${majorData.sub_major != 0}">
+                                                        <span class="department2Span ps-2" th:text="${majorData.department_name2}"></span>
+                                                    </div>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col-2 title-box p-2 border-end border-start border-bottom">
+                                                        <span class="fw-bold font-color-414141 ps-2">성적평점</span>
+                                                    </div>
+                                                    <div class="col-2 border-bottom border-end d-flex align-items-center">
+                                                        <span class="gradeAvgSpan ps-2" th:text="${ #numbers.formatDecimal(gradeAvg, 1, 2) + ' / ' + '4.5'}"></span>
+                                                    </div>
+                                                    <div class="col-2 title-box p-2 border-bottom border-end">
+                                                        <span class="fw-bold font-color-414141 ps-2">입학일자</span>
+                                                    </div>
+                                                    <div class="col border-bottom border-end d-flex align-items-center">
+                                                        <span class="entranceSpan ps-2" th:text="${majorData.entrance_year}"></span>
+                                                    </div>
+                                                    <div class="col-2 title-box p-2 border-bottom border-end border" th:if="${majorData.status == 'grad'}">
+                                                        <span class="fw-bold font-color-414141 ps-2">졸업일자</span>
+                                                    </div>
+                                                    <div class="col border-bottom d-flex align-items-center" th:if="${majorData.status == 'grad'}">
+                                                        <span class="gradDateSpan ps-2" th:text="${gradDate}"></span>
+                                                    </div>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col-2 title-box p-2 border-end border-start border-bottom">
+                                                        <span class="fw-bold font-color-414141 ps-2">지원직무</span>
+                                                    </div>
+                                                    <div class="col border-bottom d-flex align-items-center">
+                                                        <span class="studentJobCategorySpan ps-2" th:text="${recruitmentDto2.jobCategory}"></span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <!--  -->
+
+
+
+                                        <div class="row">
+                                            <div class="col-2 title-box p-2 border-top border-end border-bottom">
+                                                <span class="fw-bold font-color-414141 ps-2">지원동기</span>
+                                            </div>
+                                            <div class="col border-bottom d-flex align-items-center">
+                                                <span class="motivationSpan py-3 px-2 ps-2"></span>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-2 title-box p-2 border-end border-bottom">
+                                                <span class="fw-bold font-color-414141 ps-2">성격장단점</span>
+                                            </div>
+                                            <div class="col border-bottom d-flex align-items-center">
+                                                <span class="personalitySpan py-3 px-2 ps-2"></span>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-2 title-box p-2 border-end border-bottom ">
+                                                <span class="fw-bold font-color-414141 ps-2">업무스킬</span>
+                                            </div>
+                                            <div class="col border-bottom  d-flex align-items-center">
+                                                <span class="skillSpan py-3 px-2 ps-2"></span>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-2 title-box p-2 border-end border-bottom ">
+                                                <span class="fw-bold font-color-414141 ps-2">활동내역</span>
+                                            </div>
+                                            <div class="col border-bottom  d-flex align-items-center">
+                                                <span class="careerActivitySpan py-3 ps-2"></span>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-2 title-box p-2 border-end border-bottom ">
+                                                <span class="fw-bold font-color-414141 ps-2">자격증내역</span>
+                                            </div>
+                                            <div class="col border-bottom  d-flex align-items-center">
+                                                <span class="licenseSpan py-3 ps-2"></span>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-2 title-box p-2 border-end border-bottom ">
+                                                <span class="fw-bold font-color-414141 ps-2">수상내역</span>
+                                            </div>
+                                            <div class="col border-bottom  d-flex align-items-center">
+                                                <span class="awardsLogSpan py-3 ps-2"></span>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-2 title-box p-2 border-end border-bottom ">
+                                                <span class="fw-bold font-color-414141 ps-2">경력</span>
+                                            </div>
+                                            <div class="col border-bottom  d-flex align-items-center">
+                                                <span class="workExperienceSpan py-3 ps-2"></span>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-2 title-box p-2 border-end border-bottom ">
+                                                <span class="fw-bold font-color-414141 ps-2">입사 후 포부</span>
+                                            </div>
+                                            <div class="col border-bottom  d-flex align-items-center">
+                                                <span class="careerPlanSpan py-3 ps-2"></span>
+                                            </div>
+                                        </div>
+                                        <div class="row etcCommentsWrapper">
+                                            <div class="col-2 title-box p-2 border-end ">
+                                                <span class="fw-bold font-color-414141 ps-2">하고 싶은 말</span>
+                                            </div>
+                                            <div class="col border-bottom d-flex align-items-center">
+                                                <span class="etcCommentsSpan py-3 ps-2"></span>
+                                            </div>
+                                        </div>
+                                        <div class="row uploadFilesWrapper">
+                                            <div class="col-2 title-box p-2 border-end border">
+                                                <span class="fw-bold font-color-414141 ps-2">첨부파일</span>
+                                            </div>
+                                            <div class="col border d-flex align-items-center">
+                                                <!-- <a th:href="@{'/uploadFiles?filename=' + ${fileName}}"
+                                                th:text="${fileName}"
+                                                download
+                                                class="py-3 ps-2 text-decoration-underline">
+                                                </a>
+                                                <span class="uploadFilesSpan py-3 ps-2"></span> -->
+                                            </div>
+                                        </div>
+
+
+
+                                    </div>
+                                </div>
+
+
+                                <!-- <span th:text="${applicationDto}"></span>
+                                <span th:text="${recruitmentDto}"></span>
+                                <span th:text="${employmentTypeDto}"></span>
+                                <span th:text="${jobCareerResumeDto}"></span>
+                                <span th:text="${majorData}"></span>
+                                <span th:text="${gradDate}"></span>
+                                <span th:text="${gradeAvg}"></span> -->
+
+                            </div>
+                        </div>
+
+                        <div class="row my-4" style="background-color: #f7f7f7;">
+                            <div class="col p-4 py-3 border">
+                                <div class="agreement ">
+                                    <p>본인은 본 이력서에 기재한 모든 내용이 사실에 기반하며, 허위 또는 과장된 정보가 포함되어 있지 않음을 확인합니다.</p>
+                                    <p>향후 사실과 다른 내용이 확인될 경우, 채용 진행 중단, 합격 취소, 입사 후 계약 해지 등 불이익이 발생할 수 있으며, 이에 대해 일체의 이의를 제기하지 않을 것임을 서약합니다. 위와 같은 정보를 확인한 후, 이력서 제출에 최종 동의합니다.</p>
+
+                                    <!-- 지원일자와 지원자 성명 추가 -->
+                                    <div class="agreement-footer row">
+                                        <div class="col"></div>
+                                        <div class="col-auto">
+                                            <div class="row">
+                                                <div class="col-auto">
+                                                    <div class="row">
+                                                        <div class="col text-start">
+                                                            <span>지원일자 : </span>
+                                                        </div>
+                                                    </div>
+                                                    <div class="row">
+                                                        <div class="col text-start">
+                                                            <span>지원자 : </span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-auto">
+                                                    <div class="row">
+                                                        <div class="col text-end">
+                                                            <span th:text="${formattedApplicationCreatedAt}"></span>
+                                                        </div>
+                                                    </div>
+                                                    <div class="row">
+                                                        <div class="col text-end">
+                                                            <span th:text="${jobCareerResumeDto.name}" style="letter-spacing: 0.5em;"></span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+
+
+                        <div id="applyActionArea" class="row d-flex justify-content-center"></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                        <!-- 여백 처리 -->
+                        <div class="row mb-4">
+                            <div class="col px-0">
+                            </div>
+                        </div>
+
+
+                    </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+            </div>
+        </div>
+
+
+        <div th:replace="~{common/studentFooter::studentFooter}"></div>
+
+    </div>
+
+
+    <!-- 모달 -->
+    <!-- 지원서 서류 합격 확인창 모달 -->
+    <div class="modal fade" id="applicationPassCheckModal" tabindex="-1" aria-labelledby="staticBackdropLabel" data-bs-keyboard="false" aria-hidden="true" data-bs-backdrop="static">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-3 shadow-lg">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fs-5 text-center w-100 fw-bold fw-bold" id="staticBackdropLabel">서류 합격 처리</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body text-center py-5 pb-2">
+                    <div class="mb-3">
+                        <i class="bi bi-exclamation-circle text-warning" style="font-size: 4rem;"></i>
+                    </div>
+                    <span class="">
+                        <span class="mb-4 font-1-2 fw-bold" th:text="${recruitmentDto.title}"></span> 공고에 대한
+                    </span>
+                    <p class="mb-4">
+                        <span class="fw-bold" th:text="${jobCareerResumeDto.name}"></span> 지원자의 서류 심사 결과를
+                        <br>합격으로 처리하시겠습니까?
+                    </p>
+                    <p class="font-0-9">
+                        서류 합격 처리 이후에<br> 담당 관리자의 연락처가 구직자에게 전달될 예정입니다.
+                    </p>
+                </div>
+                <div class="modal-footer justify-content-center border-0 pt-0 pb-4">
+                    <button type="button" class="btn btn-custom rounded-0 px-4 py-2 fw-bold" data-bs-dismiss="modal"  th:onclick="'changeApplyResult(' + ${applicationDto.id} + ')'">
+                        확인
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary  rounded-0 px-4 py-2 fw-bold" data-bs-dismiss="modal">
+                        취소
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- 서류 합격 처리 완료 모달 -->
+    <div class="modal fade" id="completeApplicationPassModal" tabindex="-1" aria-labelledby="staticBackdropLabel2" data-bs-keyboard="false" aria-hidden="true" data-bs-backdrop="static">
+        <div class="modal-dialog modal-dialog-centered letter-spacing-0-8">
+            <div class="modal-content rounded-0">
+            <div class="modal-header d-none"></div>
+
+            <div class="modal-body border-0 py-5 px-4 text-center">
+
+                <!-- 아이콘 -->
+                <div class="mb-3">
+                    <i class="bi centerModalBodyCheckIcon bi-check-circle text-success font-4-5"></i>
+                </div>
+
+                <!-- 메시지 본문 -->
+                <div class="mb-2 row">
+                    <div class="col">
+                        <span class="fw-semibold mb-3 font-1-5 mb-3">서류 합격 처리 완료</span>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <p class="mb-1"><span class="fw-bold" th:text="${recruitmentDto.title}"></span>상기 공고에 대한 <span class="fw-bold" th:text="${jobCareerResumeDto.name}"></span> 지원자의 서류 합격 처리가 완료되었습니다.</p>
+                    <p class="mb-0">구직자의 지원 화면에 합격여부가 뜨긴 하지만<br>
+                        <span class="" th:text="${jobCareerResumeDto.name}"></span>님의 연락처나 이메일을 통해<br>
+                        한 번 더 서류 합격에 대한 안내를 부탁드립니다.
+                    </p>
+                    <br>
+                    <p class="mb-0">지원자 연락처 : <span class="" th:text="${jobCareerResumeDto.phone}"></span></p>
+                    <p>지원자 이메일 : <span class="" th:text="${jobCareerResumeDto.email}"></span></p>
+                </div>
+
+                <!-- 닫기 버튼 -->
+                <button type="button" class="btn btn-secondary mt-2 px-3 rounded-0" data-bs-dismiss="modal" onclick="reloadPage()">닫기</button>
+
+            </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- 지원서 서류 불합격 확인창 모달 -->
+    <div class="modal fade" id="applicationNotPassCheckModal" tabindex="-1" aria-labelledby="staticBackdropLabel3" data-bs-keyboard="false" aria-hidden="true" data-bs-backdrop="static">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-3 shadow-lg">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fs-5 text-center w-100" id="staticBackdropLabel3">서류 불합격 처리</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body text-center py-5 pb-2">
+                    <div class="mb-3">
+                        <i class="bi bi-exclamation-circle text-danger" style="font-size: 4rem;"></i>
+                    </div>
+                    <span class="">
+                        <span class="mb-4 font-1-2 fw-bold" th:text="${recruitmentDto.title}"></span>
+                    </span>
+                    <p class="mb-4">
+                        상기 공고에 대한  <span class="fw-bold" th:text="${jobCareerResumeDto.name}"></span> 지원자의 서류 심사 결과를
+                        <br>불합격으로 처리하시겠습니까?
+                    </p>
+                </div>
+                <div class="modal-footer justify-content-center border-0  pt-0 pb-4">
+                    <button type="button" class="btn btn-danger rounded-0 px-4 py-2 fw-bold" data-bs-dismiss="modal"  th:onclick="'changeApplyResultNotPass(' + ${applicationDto.id} + ')'">
+                        확인
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary  rounded-0 px-4 py-2 fw-bold" data-bs-dismiss="modal">
+                        취소
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- 이력서 수정 버튼 경고창 모달 -->
+    <div class="modal fade" id="resumeNotSelect" tabindex="-1" aria-labelledby="staticBackdropLabel4" data-bs-keyboard="false" aria-hidden="true" data-bs-backdrop="static">
+        <div class="modal-dialog modal-dialog-centered letter-spacing-0-8">
+            <div class="modal-content rounded-0">
+                <!-- <div class="modal-header d-none">
+                    <h1 class="modal-title fs-5" id="staticBackdropLabel4">이력서 선택</h1>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div> -->
+                <div class="modal-body border-0 py-5 pb-4">
+                    <div class="row">
+                        <div class="col text-center">
+                            <div class="row">
+                                <div class="col text-center">
+                                    <i class="bi bi-exclamation-circle centerModalBodyExclamationIcon font-4-5"></i>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col text-center">
+                                    <span>이력서를 선택해주세요</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row mt-3">
+                        <div class="col text-center">
+                            <span class=""></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary rounded-0" onclick="resumeNotSelectOk()">확인</button>
+                    <!-- <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">취소</button> -->
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- 공고 지원 보류 모달 -->
+    <div class="modal fade" id="waitApplicationModal" tabindex="-1" aria-labelledby="staticBackdropLabel4" data-bs-keyboard="false" aria-hidden="true" data-bs-backdrop="static">
+        <div class="modal-dialog modal-dialog-centered letter-spacing-0-8">
+            <div class="modal-content rounded-0">
+            <div class="modal-header d-none"></div>
+
+            <div class="modal-body border-0 py-5 px-4 text-center">
+
+                <!-- 아이콘 -->
+                <div class="mb-3">
+                    <i class="bi bi-info-circle text-secondary font-4-5"></i>
+                </div>
+
+                <!-- 메시지 본문 -->
+                <div class="mb-3" >
+                    <h5 class="fw-semibold mb-3">보류</h5>
+                    <p class="mb-1">해당 이력서에 대한 판단을 보류합니다.</p>
+                    <p class="mb-1">지원 이력서의 지원 상태는 지원대기로 유지되며 <br> 채용 공고의 마감일이 지나면 자동으로 불합격 처리됩니다.</p>
+                </div>
+
+                <!-- 닫기 버튼 -->
+                <button type="button" class="btn btn-secondary mt-2 px-3 rounded-0" data-bs-dismiss="modal">닫기</button>
+
+            </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- 서류 불합격 처리 완료 모달 -->
+    <div class="modal fade" id="completeApplicationNotPassModal" tabindex="-1" aria-labelledby="staticBackdropLabel5" data-bs-keyboard="false" aria-hidden="true" data-bs-backdrop="static">
+        <div class="modal-dialog modal-dialog-centered letter-spacing-0-8">
+            <div class="modal-content rounded-0">
+            <div class="modal-header d-none"></div>
+
+            <div class="modal-body border-0 py-5 px-4 text-center">
+
+                <!-- 아이콘 -->
+                <div class="mb-3">
+                    <i class="bi  bi-check-circle text-danger font-4-5"></i>
+                </div>
+
+                <!-- 메시지 본문 -->
+                <div class="mb-2 row">
+                    <div class="col">
+                        <span class="fw-semibold mb-3 font-1-5 mb-3">서류 불합격 처리 완료</span>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <p class="mb-1"><span class="fw-bold" th:text="${recruitmentDto.title}"></span>상기 공고에 대한 <span class="fw-bold" th:text="${jobCareerResumeDto.name}"></span> 지원자의 서류 합격 처리가 완료되었습니다.</p>
+                    <p class="mb-0">구직자의 지원 내역에 불합격여부가 뜰 예정입니다. 처리 감사합니다.
+                    </p>
+                    <br>
+                </div>
+
+                <!-- 닫기 버튼 -->
+                <button type="button" class="btn btn-secondary mt-2 px-3 rounded-0" data-bs-dismiss="modal" onclick="reloadPage()">닫기</button>
+
+            </div>
+            </div>
+        </div>
+    </div>
+
+
+
+
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js" integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq" crossorigin="anonymous"></script>
+    <script th:src="@{/job/career/js/jobCareerCompany.js}"></script>
+</body>
+</html>

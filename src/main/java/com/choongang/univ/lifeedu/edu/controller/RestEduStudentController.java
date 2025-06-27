@@ -239,6 +239,7 @@ public class RestEduStudentController {
     // 출결 정보
     @RequestMapping("getAttendance")
     public List<Map<String, Object>> getAttendance(@RequestParam("enrollmentId") int enrollmentId) {
+        System.out.println("dsfsdf = " + leEduStudentService.getLectureAttendenceData(enrollmentId));
         return leEduStudentService.getLectureAttendenceData(enrollmentId);
     }
 

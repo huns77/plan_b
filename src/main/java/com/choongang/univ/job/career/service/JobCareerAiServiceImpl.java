@@ -1,7 +1,5 @@
 package com.choongang.univ.job.career.service;
 
-import java.util.Map;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -16,7 +14,7 @@ import com.openai.models.chat.completions.ChatCompletionCreateParams;
 
 @Service
 public class JobCareerAiServiceImpl {
-    @Value("${OPEN_AI_SOHEE_KEY:DEFAULT_VALUE_FOR_DEMO}")
+    @Value("${openai.sohee.key}")
     private String apiKey;
 
 //    // 1. @Value 어노테이션을 사용해 환경 변수 값을 주입받습니다.
@@ -30,31 +28,29 @@ public class JobCareerAiServiceImpl {
         return apiKey;
     }
 
-    public Map<String, Object> getResumeSummary(){
-        // 선생님이 공식문서 보면서 적은 코드...
+    public String getResumeSummary(int resumeId){
+        // 선생님이 공식문서 보면서 적은 코드
         // https://mvnrepository.com/artifact/com.openai/openai-java/0.30.0
 
         // 학생이 쓴 2번 이력서 불러오기
-        JobCareerResumeDto resumeDto = jobCareerStudentMapper.findResumeById(2);
-        // System.out.println((String)resumeDto.getMotivation() + ", "  + (String)resumeDto.getWorkExperience() + ", " + (String)resumeDto.getCareerPlan() + ", "
-        // + (String)resumeDto.getCareerActivity() + ", " +  (String)resumeDto.getAwardsLog());
+        JobCareerResumeDto resumeDto = jobCareerStudentMapper.findResumeById(resumeId);
 
         String estimateResume = (String)resumeDto.getMotivation() + ", "  + (String)resumeDto.getWorkExperience() + ", " + (String)resumeDto.getCareerPlan() + ", "
         + (String)resumeDto.getCareerActivity() + ", " +  (String)resumeDto.getAwardsLog();
-        System.out.println(estimateResume);
+        // System.out.println(estimateResume);
 
 
-        OpenAIClient envCode = OpenAIOkHttpClient.fromEnv();
+        // OpenAIClient envCode = OpenAIOkHttpClient.fromEnv();
         OpenAIClient client = OpenAIOkHttpClient.builder()
                                 .apiKey(apiKey)
                                 .build();
 
 
         ChatCompletionCreateParams params = ChatCompletionCreateParams.builder()
-                                                .addUserMessage("자 특정 학생의 이력서 내용을 줄 테니까 이것에 대해 네가 점수를 매겨 달라 ")
+                                                .addUserMessage("자 특정 학생의 이력서 내용을 줄 테니까 이것에 대해 네가 점수를 매겨 달라. 100자 이내로 ")
                                                 .addUserMessage(": " + estimateResume)
-                                                .addUserMessage("단, 숫자로만 출력해줘.")
-                                                // .addUserMessage("단, 숫자로만 출력해줘. 채점 기준은 이력서에 자신이 겪었던 구체적인 일화가 들어가면 플러스 점수를 줘야한다.")
+                                                // .addUserMessage("단, 숫자로만 출력해줘.")
+                                                .addUserMessage("요약본을 출력해줘.")
                                                 .model(ChatModel.O3_MINI)
                                                 .build()
                                                 ;
@@ -64,10 +60,38 @@ public class JobCareerAiServiceImpl {
         String answer = aaa.choices().get(0).message().content().orElseThrow();
         System.out.println(answer);
 
-        return null;
+        return answer;
     }
 
+    public String getResumeScore(int resumeId){
+        JobCareerResumeDto resumeDto = jobCareerStudentMapper.findResumeById(resumeId);
 
+        String estimateResume = (String)resumeDto.getMotivation() + ", "  + (String)resumeDto.getWorkExperience() + ", " + (String)resumeDto.getCareerPlan() + ", "
+        + (String)resumeDto.getCareerActivity() + ", " +  (String)resumeDto.getAwardsLog();
+
+
+        // OpenAIClient envCode = OpenAIOkHttpClient.fromEnv();
+        OpenAIClient client = OpenAIOkHttpClient.builder()
+                                .apiKey(apiKey)
+                                .build();
+
+
+        ChatCompletionCreateParams params = ChatCompletionCreateParams.builder()
+                                                .addUserMessage("자 특정 학생의 이력서 내용을 줄 테니까 이것에 대해 네가 점수를 매겨 달라 ")
+                                                .addUserMessage(": " + estimateResume)
+                                                // .addUserMessage("단, 숫자로만 출력해줘.")
+                                                .addUserMessage("요약본을 출력해줘.")
+                                                .model(ChatModel.O3_MINI)
+                                                .build()
+                                                ;
+
+        ChatCompletion aaa =  client.chat().completions().create(params);
+
+        String answer = aaa.choices().get(0).message().content().orElseThrow();
+        // System.out.println(answer);
+
+        return answer;
+    }
 
 
 
