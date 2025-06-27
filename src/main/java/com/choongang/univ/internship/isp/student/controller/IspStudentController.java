@@ -132,6 +132,8 @@ public class IspStudentController {
         int applicationCount = ispApplicationService.myApplicationCount(studentDto.getId());
         model.addAttribute("applicationCount", applicationCount);
         
+        // 오픈 ai용
+        model.addAttribute("recruitId", id);
 
 
         return "internship/isp/student/detailInternshipInfo";
@@ -211,7 +213,7 @@ public class IspStudentController {
     // 테스트 페이지
     @RequestMapping("lala")
     public String lala (){
-        return "/internship/isp/student/lala";
+        return "internship/isp/student/lala";
     }
 
 

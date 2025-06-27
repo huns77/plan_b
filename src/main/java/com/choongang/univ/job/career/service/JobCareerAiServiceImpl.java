@@ -1,24 +1,111 @@
 package com.choongang.univ.job.career.service;
 
+import java.util.Map;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+
+import com.choongang.univ.job.career.dto.JobCareerResumeDto;
+import com.choongang.univ.job.career.mapper.JobCareerStudentMapper;
+import com.openai.client.OpenAIClient;
+import com.openai.client.okhttp.OpenAIOkHttpClient;
+import com.openai.models.ChatModel;
+import com.openai.models.chat.completions.ChatCompletion;
+import com.openai.models.chat.completions.ChatCompletionCreateParams;
 
 @Service
 public class JobCareerAiServiceImpl {
-    // @Value("${OPEN_AI_SOHEE_KEY:DEFAULT_VALUE_FOR_DEMO}")
-    // private String apiKey;
+    @Value("${OPEN_AI_SOHEE_KEY:DEFAULT_VALUE_FOR_DEMO}")
+    private String apiKey;
 
 //    // 1. @Value 어노테이션을 사용해 환경 변수 값을 주입받습니다.
 //     // 만약 OPENAI_API_KEY 환경 변수가 없으면, 'DUMMY_KEY'라는 기본값을 사용합니다.
 //     @Value("${OPEN_AI_SOHEE_KEY:DUMMY_KEY}")
 //     private String openAiApiKey;
+    @Autowired
+    private JobCareerStudentMapper jobCareerStudentMapper;
+
+    public String getApiKey() {
+        return apiKey;
+    }
+
+    public Map<String, Object> getResumeSummary(){
+        // 선생님이 공식문서 보면서 적은 코드...
+        // https://mvnrepository.com/artifact/com.openai/openai-java/0.30.0
+
+        // 학생이 쓴 2번 이력서 불러오기
+        JobCareerResumeDto resumeDto = jobCareerStudentMapper.findResumeById(2);
+        // System.out.println((String)resumeDto.getMotivation() + ", "  + (String)resumeDto.getWorkExperience() + ", " + (String)resumeDto.getCareerPlan() + ", "
+        // + (String)resumeDto.getCareerActivity() + ", " +  (String)resumeDto.getAwardsLog());
+
+        String estimateResume = (String)resumeDto.getMotivation() + ", "  + (String)resumeDto.getWorkExperience() + ", " + (String)resumeDto.getCareerPlan() + ", "
+        + (String)resumeDto.getCareerActivity() + ", " +  (String)resumeDto.getAwardsLog();
+        System.out.println(estimateResume);
+
+
+        OpenAIClient envCode = OpenAIOkHttpClient.fromEnv();
+        OpenAIClient client = OpenAIOkHttpClient.builder()
+                                .apiKey(apiKey)
+                                .build();
+
+
+        ChatCompletionCreateParams params = ChatCompletionCreateParams.builder()
+                                                .addUserMessage("자 특정 학생의 이력서 내용을 줄 테니까 이것에 대해 네가 점수를 매겨 달라 ")
+                                                .addUserMessage(": " + estimateResume)
+                                                .addUserMessage("단, 숫자로만 출력해줘.")
+                                                // .addUserMessage("단, 숫자로만 출력해줘. 채점 기준은 이력서에 자신이 겪었던 구체적인 일화가 들어가면 플러스 점수를 줘야한다.")
+                                                .model(ChatModel.O3_MINI)
+                                                .build()
+                                                ;
+
+        ChatCompletion aaa =  client.chat().completions().create(params);
+
+        String answer = aaa.choices().get(0).message().content().orElseThrow();
+        System.out.println(answer);
+
+        return null;
+    }
 
 
 
-    // public String getApiKey() {
-    //     return apiKey;
-    // }
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // 선생님이 공식문서 보면서 적은 코드...
+    // OpenAIClient envCode = OpenAIOkHttpClient.fromEnv();
+    // OpenAIClient client = OpenAIOkHttpClient.builder()
+    //                         .apiKey(apiKey)
+    //                         .build();
+    // ChatCompletionCreateParams params = ChatCompletionCreateParams.builder()
+    //                                         .addUserMessage("자 다음 2개의 정답과 제출답안을 비교해서 점수를 출력해줘")
+    //                                         .addUserMessage("정답: " + "......")
+    //                                         .addUserMessage("제출 답안 : " + "......")
+    //                                         .addUserMessage("단, 숫자로만 출력해줘")
+    //                                         .model(ChatModel.O3_MINI)
+    //                                         .build()
+    //                                         ;
+
+    // ChatCompletion aaa =  client.chat().completions().create(params);
+    // String answer = aaa.choices().get(0).message().content().orElseThrow();
+
+
+
+
+
+    // 이건 교민님이 찾은 티스토리에서 복붙한거 바꾼거..
     // public String summarizeAndScore(String input) {
     //     OpenAiClient client = OpenAiClient.builder()
     //             .apiKey(apiKey)
