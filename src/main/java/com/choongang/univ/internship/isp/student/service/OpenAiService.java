@@ -33,7 +33,7 @@ public class OpenAiService {
         String prompt = "다음 실습모집요강을 학생들이 이해하기 쉽게 3줄로 요약해줘:\n\n" + content;
 
         ChatMessage userMessage = new ChatMessage("user", prompt);
-        ChatRequest request = new ChatRequest("gpt-4", List.of(userMessage));
+        ChatRequest request = new ChatRequest("gpt-3.5-turbo", List.of(userMessage));
 
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);

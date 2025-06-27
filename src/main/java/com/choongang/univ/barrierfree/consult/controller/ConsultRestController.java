@@ -10,6 +10,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -17,6 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.choongang.univ.barrierfree.consult.dto.RealScheduleDto;
 import com.choongang.univ.barrierfree.consult.dto.ReviewDto;
+import com.choongang.univ.barrierfree.consult.service.consulltGptServiceImpl;
 import com.choongang.univ.barrierfree.consult.service.consultServiceImpl;
 import com.choongang.univ.barrierfree.consult.service.consultStudentServiceImpl;
 
@@ -29,6 +31,9 @@ public class ConsultRestController {
 
     @Autowired
     private consultStudentServiceImpl consultStudentService;
+    
+    @Autowired
+    private consulltGptServiceImpl consultGptService;
 
     @GetMapping("getCounselorList")
     public List<Map<String, Object>> getCounselorList() {
@@ -89,5 +94,10 @@ public class ConsultRestController {
             @RequestParam("date") String dateStr) {
         LocalDate date = LocalDate.parse(dateStr);
         return consultStudentService.getReservedScheduleIdsByCounselorAndDate(counselorId, date);
+    }
+
+    @GetMapping("/consult/gpt/review/{counselorId}")
+    public Map<String, Object> getReviewSummary(@PathVariable("counselorId") int counselorId) {
+        return consultGptService.reviewByGpt(counselorId);
     }
 }
