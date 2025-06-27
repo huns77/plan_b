@@ -20,7 +20,7 @@ import com.choongang.univ.barrierfree.rental.service.BarrierfreeRentalServiceImp
 import jakarta.servlet.http.HttpSession;
 
 @Controller
-@RequestMapping("barrierfree")
+@RequestMapping("barrierFree")
 public class BarrierfreeRentalController {
 
     @Autowired
