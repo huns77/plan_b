@@ -1,7 +1,6 @@
 package com.choongang.univ.job.consult.dto;
 
 import java.time.LocalDateTime;
-import java.util.List;
 
 import lombok.Data;
 
@@ -9,7 +8,8 @@ import lombok.Data;
 public class JobCounselorDto {
     private int id;
     private int administrationId;
-    private List<Integer> availableTimeIds;
+    private int counselTypeId;
+    private int availableTimeId;
     private String shortIntro;
     private String profileImage;
     private String careerDetail;
