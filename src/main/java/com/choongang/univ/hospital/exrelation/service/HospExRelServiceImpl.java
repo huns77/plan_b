@@ -6,6 +6,7 @@ import com.choongang.univ.portal.dto.StudentDto;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -121,5 +122,30 @@ public class HospExRelServiceImpl implements  HospExRelService{
     @Override
     public void reservationToPt(HospPtRequestDto hospPtRequestDto) {
         hospExRelSqlMapper.insertPtByReservation(hospPtRequestDto);
+    }
+
+    @Override
+    public void postChart(List<HospDiseaseDto> hospDiseaseDtoList, List<HospRxMeRequestDto> hospRxMeRequestDtoList, HospChartRequestDto hospChartRequestDto, List<MultipartFile> multipartFileList) {
+        hospExRelSqlMapper.insertChart(hospChartRequestDto);
+
+        // 2) 생성된 차트 ID
+        int dxId = hospChartRequestDto.getId();
+
+        // 3) 질병 목록: null 체크 후 스트림으로 dxId 세팅 및 insert
+        if (hospDiseaseDtoList != null && !hospDiseaseDtoList.isEmpty()) {
+            HospDxDisDto hospDxDisDto = new HospDxDisDto();
+            hospDxDisDto.setDxId(dxId);
+//            hospDxDisDto.setDisId();
+        }
+
+        // 4) 처방 목록: null 체크 후 스트림으로 dxId 세팅 및 insert
+        if (hospRxMeRequestDtoList != null && !hospRxMeRequestDtoList.isEmpty()) {
+
+        }
+
+        // 5) 사진 파일: null 체크 후 처리
+        if (multipartFileList != null && !multipartFileList.isEmpty()) {
+        }
+
     }
 }

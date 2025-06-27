@@ -41,4 +41,5 @@ public interface HospExRelSqlMapper {
 
     void insertPtByReservation(HospPtRequestDto hospPtRequestDto);
 
+    void insertChart(HospChartRequestDto hospChartRequestDto);
 }
