@@ -14,6 +14,7 @@ import com.choongang.univ.job.consult.dto.CounselRequestSaveDto;
 import com.choongang.univ.job.consult.dto.JobCounselorDto;
 import com.choongang.univ.job.consult.dto.JobCounselorProfileImageDto;
 import com.choongang.univ.job.consult.dto.recommendLinkCategoryDto;
+import com.choongang.univ.portal.dto.AdministrationDto;
 
 @Mapper
 public interface AdminConsultMapper {
@@ -99,4 +100,6 @@ public interface AdminConsultMapper {
 
     //이미지!!!!!!!!
     public void saveImages(JobCounselorProfileImageDto dto);
+
+    public AdministrationDto findAdminInfoByCounselor(@Param("counselorId") int counselorId);
 }   
