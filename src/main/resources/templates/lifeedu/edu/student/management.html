@@ -29,24 +29,6 @@
             border-bottom: 3px solid #1e64c8;
         }
 
-        /* gpt 제안 스타일 */
-        /* .menu-tab {
-            padding: 12px 0;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            border-bottom: 2px solid transparent;
-            color: #6c757d;
-            background-color: #f9f9f9;
-        }
-        .menu-tab:hover {
-            background-color: #f1f1f1;
-        }
-        .menu-tab.selected {
-            color: #0d6efd;
-            border-bottom: 3px solid #0d6efd;
-            background-color: #ffffff;
-        } */
-
         /* 과목 홈 버튼 색 지정 */
         .btn-color {
             background-color: #f1f1f1;
@@ -63,13 +45,77 @@
             background-color: #e2e2e2;
         }
 
+        /* 페이징 부분 스타일 지정 */
+        .pagination {
+            margin-top: 2rem;
+        }
+
+        .pagination .page-link {
+            color: #1e64c8;
+            background-color: white;
+            border: 1px solid #d0d7e2;
+            border-radius: 8px !important;
+            margin: 0 4px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            padding: 0.5rem 0.75rem;
+            min-width: 40px;
+            text-align: center;
+        }
+
+        .pagination .page-link:hover {
+            background-color: #f0f6ff;
+            color: #1e64c8;
+            border-color: #b3c7e6;
+        }
+
+        .pagination .active .page-link {
+            background-color: #1e64c8;
+            border-color: #1e64c8;
+            color: #ffffff;
+            border-radius: 8px !important;
+        }
+
+        .pagination .disabled .page-link {
+            color: #c0c0c0;
+            background-color: #f8f9fa;
+            border-color: #e0e0e0;
+            pointer-events: none;
+        }
+
+        /* 환불 상태별 스타일 */
+        .refund-requested {
+            background-color: #0d6efd;  /* 파랑 */
+            color: #fff;
+            padding: 6px 14px;
+            border-radius: 6px;
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+
+        .refund-approved {
+            background-color: #198754;  /* 초록 */
+            color: #fff;
+            padding: 6px 14px;
+            border-radius: 6px;
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+
+
     </style>
 
     <script>
         window.addEventListener("DOMContentLoaded", () => {
             document.getElementById("lectureUnpaidList").style.display = "block";
+
             document.getElementById("lecturePaidList").style.display = "none";
             document.getElementById("lectureRefundList").style.display = "none";
+            lectureRefundPage.classList.add("d-none");
+            lecturePaidPage.classList.add("d-none");
+            lecturePaidMessage.classList.add("d-none");
+            lectureRefundMessage.classList.add("d-none");
+            
 
             showUnpaidList();
         });
@@ -165,33 +211,28 @@
 
 /**/
                         const lectureTimeWrapper = lectureUnpaidWrapper.querySelector(".lectureTimeList");
-lectureTimeWrapper.innerHTML = ""; // 초기화
+                        lectureTimeWrapper.innerHTML = ""; // 초기화
 
-const lectureTimeList = lectureUnpaidData.leLectureTime;
+                        const lectureTimeList = lectureUnpaidData.leLectureTime;
 
-if (Array.isArray(lectureTimeList) && lectureTimeList.length > 0) {
-    const timeTextList = lectureTimeList.map(time => {
-        const day = time.day ?? "요일";
-        const start = time.startTime?.slice(0, 5) ?? "00:00";
-        const end = time.endTime?.slice(0, 5) ?? "00:00";
-        const room = time.classroomId ?? "강의실 미정";
-        return `${day} ${start}~${end} (${room})`;
-    });
+                        if (Array.isArray(lectureTimeList) && lectureTimeList.length > 0) {
+                            const timeTextList = lectureTimeList.map(time => {
+                                const day = time.day ?? "요일";
+                                const start = time.startTime?.slice(0, 5) ?? "00:00";
+                                const end = time.endTime?.slice(0, 5) ?? "00:00";
+                                const room = time.classroomId ?? "강의실 미정";
+                                return `${day} ${start}~${end} (${room})`;
+                            });
 
-    const fullText = timeTextList.join('<br>');
+                            const fullText = timeTextList.join('<br>');
 
-    // 여기서 'lectureUnpaidWrapper' 내에서만 찾는다!
-    const institutionDayList = lectureUnpaidWrapper.querySelectorAll(".institutionDay");
-    institutionDayList.forEach(el => el.innerHTML = fullText);
-} else {
-    const institutionDayList = lectureUnpaidWrapper.querySelectorAll(".institutionDay");
-    institutionDayList.forEach(el => el.innerText = "시간/강의실 미정");
-}
-
-
-
-
-
+                            // 여기서 'lectureUnpaidWrapper' 내에서만 찾는다!
+                            const institutionDayList = lectureUnpaidWrapper.querySelectorAll(".institutionDay");
+                            institutionDayList.forEach(el => el.innerHTML = fullText);
+                        } else {
+                            const institutionDayList = lectureUnpaidWrapper.querySelectorAll(".institutionDay");
+                            institutionDayList.forEach(el => el.innerText = "시간/강의실 미정");
+                        }
 
                         // 고지서 출력
                         const printBillButton = lectureUnpaidWrapper.querySelector(".printBillButton");
@@ -290,16 +331,16 @@ if (Array.isArray(lectureTimeList) && lectureTimeList.length > 0) {
                             if (now > StartDateCreatedAt) {
                                 // 환불 불가 처리
                                 printRefundButton.innerText = "환불 불가";
-                                printRefundButton.classList.remove("btn-outline-danger");
-                                printRefundButton.classList.add("btn-secondary"); // 회색 느낌
-                                printRefundButton.style.cursor = "not-allowed";
+        printRefundButton.classList.remove("btn-outline-danger", "btn-danger"); // 혹시 남아있을 수 있는 클래스 제거
+        printRefundButton.classList.add("btn-secondary"); // 회색
+        printRefundButton.style.cursor = "not-allowed";
+        printRefundButton.removeAttribute("onclick"); // 클릭 비활성화
                             } else {
-                                // 환불 신청 가능
                                 printRefundButton.innerText = "환불 신청";
-                                printRefundButton.classList.remove("btn-secondary");
-                                printRefundButton.classList.add("btn-outline-danger");
-                                printRefundButton.style.cursor = "pointer";
-                                printRefundButton.setAttribute("onclick", `showRefundInfo(${lecturePaidData.lePaymentDto.id})`);
+        printRefundButton.classList.remove("btn-secondary", "btn-outline-danger");
+        printRefundButton.classList.add("btn-danger"); // 진한 빨강 배경
+        printRefundButton.style.cursor = "pointer";
+        printRefundButton.setAttribute("onclick", `showRefundInfo(${lecturePaidData.lePaymentDto.id})`);
                             }
                         } else {
                             console.warn("⚠️ 환불 버튼이 복제된 템플릿에 없습니다.");
@@ -393,21 +434,30 @@ if (Array.isArray(lectureTimeList) && lectureTimeList.length > 0) {
                         lecturerSectionEndDate.innerText = endFormattedDate;
 
                         const lectureRefundStatus = lectureRefundWrapper.querySelector(".lectureRefundStatus");
-                        const status = lectureRefundData.leRefundDto.status;
-                        let statusText = '';
+                        const status = lectureRefundData.leRefundDto?.status || null;
 
-                        switch (status) {
-                            case 'REQUESTED':
-                                statusText = '환불 대기';
-                                break;
-                            case 'APPROVED':
-                                statusText = '환불 완료';
-                                break;
-                            default:
-                                statusText = '상태 미정';
+                        const statusButton = document.createElement("button");
+                        statusButton.classList.add("btn", "btn-sm", "px-2");
+                        statusButton.style.minWidth = "6.5rem";
+                        statusButton.disabled = true;
+
+                        if (status === "REQUESTED") {
+                            statusButton.innerText = "환불 대기";
+                            statusButton.classList.add("btn-primary");
+                            statusButton.style.cursor = "default";
+                        } else if (status === "APPROVED") {
+                            statusButton.innerText = "환불 승인";
+                            statusButton.classList.add("btn-success");
+                            statusButton.style.cursor = "default";
+                        } else {
+                            statusButton.innerText = "환불 정보 없음";
+                            statusButton.classList.add("btn-secondary");
+                            statusButton.style.cursor = "default";
                         }
 
-                        lectureRefundStatus.innerText = statusText;
+                        lectureRefundStatus.innerHTML = "";
+                        lectureRefundStatus.appendChild(statusButton);
+
                         
                         lectureRefundList.appendChild(lectureRefundWrapper);
                     }
@@ -418,13 +468,18 @@ if (Array.isArray(lectureTimeList) && lectureTimeList.length > 0) {
         function clickUnpaidList() {
             // 보여줄 목록
             document.getElementById("lectureUnpaidList").style.display = "block";
+            lectureUnPaidPage.classList.remove("d-none");
+            lectureUnPaidMessage.classList.remove("d-none");
 
             // 감출 목록
             document.getElementById("lecturePaidList").style.display = "none";
             document.getElementById("lectureRefundList").style.display = "none";
             noRefundMessage.classList.add("d-none");
             noPaidMessage.classList.add("d-none");
-
+            lectureRefundPage.classList.add("d-none");
+            lecturePaidPage.classList.add("d-none");
+            lecturePaidMessage.classList.add("d-none");
+            lectureRefundMessage.classList.add("d-none");
 
             showUnpaidList();
             setSelectedTab("tabUnPaid");
@@ -433,12 +488,18 @@ if (Array.isArray(lectureTimeList) && lectureTimeList.length > 0) {
         function clickPaidList() {
             // 보여줄 목록
             document.getElementById("lecturePaidList").style.display = "block";
+            lecturePaidPage.classList.remove("d-none");
+            lecturePaidMessage.classList.remove("d-none");
 
             // 감출 목록
             document.getElementById("lectureUnpaidList").style.display = "none";
             document.getElementById("lectureRefundList").style.display = "none";
             noRefundMessage.classList.add("d-none");
             noUnpaidMessage.classList.add("d-none");
+            lectureRefundPage.classList.add("d-none");
+            lectureUnPaidMessage.classList.add("d-none");
+            lectureUnPaidPage.classList.add("d-none");
+            lectureRefundMessage.classList.add("d-none");
 
             showPaidList();
             setSelectedTab("tabPaid");
@@ -447,12 +508,20 @@ if (Array.isArray(lectureTimeList) && lectureTimeList.length > 0) {
         function clickRefundList() {
             // 보여줄 목록
             document.getElementById("lectureRefundList").style.display = "block";
+            lectureRefundPage.classList.remove("d-none");
+            lectureRefundMessage.classList.remove("d-none");
+
 
             // 감출 목록
             document.getElementById("lecturePaidList").style.display = "none";
             document.getElementById("lectureUnpaidList").style.display = "none";
             noPaidMessage.classList.add("d-none");
             noUnpaidMessage.classList.add("d-none");
+            lecturePaidMessage.classList.add("d-none");
+            lecturePaidPage.classList.add("d-none");
+            lectureUnPaidMessage.classList.add("d-none");
+            lectureUnPaidPage.classList.add("d-none");
+            
             
 
             showRefundList();
@@ -495,20 +564,42 @@ if (Array.isArray(lectureTimeList) && lectureTimeList.length > 0) {
                     const institutionAttendenceRatio = document.getElementById("institutionAttendenceRatio");
                     institutionAttendenceRatio.innerText = leLectureDto.attendenceRatio;
 
+                    // const syllabusLink = document.getElementById('syllabusLink');
+                    // const noSyllabusText = document.getElementById('noSyllabusText');
+
+                    const syllabusLink = document.getElementById('syllabusLink');
+                    const noSyllabusText = document.getElementById('noSyllabusText');
+
+                    if (leLectureDto.syllabusAddress) {
+                        syllabusLink.href = `/uploadFiles${leLectureDto.syllabusAddress}`;
+                        syllabusLink.style.display = 'inline';
+                        noSyllabusText.style.display = 'none';
+                    } else {
+                        syllabusLink.style.display = 'none';
+                        noSyllabusText.style.display = 'inline';
+                    }
 
                     /**/
-                    if (lectureTimeList && lectureTimeList.length > 0) {
-    const timeStrList = lectureTimeList.map(time => {
-        const day = time.day ?? '';
-        const start = time.startTime?.slice(0, 5) ?? "00:00";
-        const end = time.endTime?.slice(0, 5) ?? "00:00";
-        const room = time.classroomId ?? "강의실 미정";
-        return `${day} ${start}~${end} (${room})`;
-    });
-    lectureTime.innerText = timeStrList.join(', ');
-} else {
-    lectureTime.innerText = '시간/강의실 미정';
-}
+                    const institutionDay = document.getElementById("institutionDay");
+                    const institutionStartTime = document.getElementById("institutionStartTime");
+                    const institutionEndTime = document.getElementById("institutionEndTime");
+                    const institutionClassroom = document.getElementById("institutionClassroom");
+
+                    if (Array.isArray(leLectureTimeList) && leLectureTimeList.length > 0) {
+                        const timeTextList = leLectureTimeList.map(time => {
+                            const day = time.day ?? "요일";
+                            const start = time.startTime?.slice(0, 5) ?? "00:00";
+                            const end = time.endTime?.slice(0, 5) ?? "00:00";
+                            const room = time.classroomId ?? "-";
+                            return `${day} ${start}~${end} (${room})`;
+                        });
+
+                        const fullText = timeTextList.join('\n');
+                        institutionDay.innerText = fullText;
+                    } else {
+                        institutionDay.innerText = "시간 미정";
+                        institutionClassroom.innerText = "장소 미정";
+                    }
 
                     /**/
 
@@ -556,16 +647,13 @@ if (Array.isArray(lectureTimeList) && lectureTimeList.length > 0) {
             <div th:replace="~{lifeedu/common/studentSidebar::studentSidebar}" style="color: #3495ac"></div>
         </div>
 
-        <div class="col">
+        <div class="col ms-5 me-5 mb-5">
             <!-- 본문 위치 -->
-            <div class="row mt-3">
-                <div class="col-1">
-                    <input type="hidden" id="studentData" th:data-student-id="${sessionLeStudentDto.id}">
-                </div>
+            <div class="row mt-4">
                 <div class="col">
-                    <div class="row mt-5 fw-bold fs-3">
+                    <div class="row mt-4 mb-3">
                         <div class="col" style="border-left: 4px solid #3495ac;">
-                            학사 관리
+                            <h2 class="fw-bold">내 학사 관리</h2>
                         </div>
                     </div>
                     <div class="row mt-5 text-center">
@@ -582,8 +670,48 @@ if (Array.isArray(lectureTimeList) && lectureTimeList.length > 0) {
 
                     <!-- 미납 내역 -->
                     <div class="row mt-4">
-                        <div class="col" id="lectureUnpaidList">
+                        <div class="col">
+                            <div class="row">
+                                <div class="col" id="lectureUnpaidList">
 
+                                </div>
+                            </div>
+                            <!-- 페이징 -->
+                            <div class="row mt-3" id="lectureUnPaidPage">
+                                <div class="col px-0 d-flex justify-content-center">
+                                    <nav aria-label="Page navigation example">
+                                    <ul class="pagination">
+                                        <li class="page-item disabled">
+                                        <a class="page-link" href="#" aria-label="Previous">
+                                            <span aria-hidden="true">&laquo;</span>
+                                        </a>
+                                        </li>
+                                        <li class="page-item active">
+                                        <a class="page-link" href="#">1</a>
+                                        </li>
+                                        <li class="page-item disabled">
+                                        <a class="page-link" href="#" aria-label="Next">
+                                            <span aria-hidden="true">&raquo;</span>
+                                        </a>
+                                        </li>
+                                    </ul>
+                                    </nav>
+                                </div>
+                            </div>
+
+                            <div class="row" id="lectureUnPaidMessage">
+                                <div class="col px-0">
+                                    <!-- ✅ 유의사항 안내 박스 (페이징 바로 아래) -->
+                                    <div class="alert alert-light border mt-3 mb-5 px-4 py-3" role="alert">
+                                        <h6 class="fw-bold mb-2">📌 미납 내역 유의사항</h6>
+                                        <ul class="mb-0 small">
+                                            <li>수강 신청 후 수강료가 결제되지 않은 내역입니다.</li>
+                                            <li>고지서를 출력하여 납부 기한 내에 결제해주시기 바랍니다.</li>
+                                            <li>미납 상태일 경우 수강 확정이 불가합니다.</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
@@ -596,7 +724,7 @@ if (Array.isArray(lectureTimeList) && lectureTimeList.length > 0) {
                                     <div class="col">
                                         <!-- 강의명 + 분반 -->
                                         <div class="row align-items-center mb-2">
-                                            <div class="col-auto lectureName fw-bold fs-5 text-dark text-decoration-underline"></div>
+                                            <div class="col-auto lectureName fw-bold text-dark text-decoration-underline" style="font-size: 1.3rem;"></div>
                                             <div class="col-auto text-muted fw-semibold ps-0">
                                                 (<span class="lectureSectionClass"></span>)
                                             </div>
@@ -689,8 +817,48 @@ if (Array.isArray(lectureTimeList) && lectureTimeList.length > 0) {
 
                     <!-- 수납 내역 -->
                     <div class="row">
-                        <div class="col" id="lecturePaidList">
+                        <div class="col">
+                            <div class="row">
+                                <div class="col" id="lecturePaidList">
 
+                                </div>
+                            </div>
+                            <!-- 페이징 -->
+                            <div class="row mt-3" id="lecturePaidPage">
+                                <div class="col px-0 d-flex justify-content-center">
+                                    <nav aria-label="Page navigation example">
+                                    <ul class="pagination">
+                                        <li class="page-item disabled">
+                                        <a class="page-link" href="#" aria-label="Previous">
+                                            <span aria-hidden="true">&laquo;</span>
+                                        </a>
+                                        </li>
+                                        <li class="page-item active">
+                                        <a class="page-link" href="#">1</a>
+                                        </li>
+                                        <li class="page-item disabled">
+                                        <a class="page-link" href="#" aria-label="Next">
+                                            <span aria-hidden="true">&raquo;</span>
+                                        </a>
+                                        </li>
+                                    </ul>
+                                    </nav>
+                                </div>
+                            </div>
+
+                            <div class="row" id="lecturePaidMessage">
+                                <div class="col px-0">
+                                    <!-- ✅ 유의사항 안내 박스 (페이징 바로 아래) -->
+                                    <div class="alert alert-light border mt-3 mb-5 px-4 py-3" role="alert">
+                                        <h6 class="fw-bold mb-2">📌 수납 내역 유의사항</h6>
+                                        <ul class="mb-0 small">
+                                            <li>결제가 완료된 강의 내역입니다.</li>
+                                            <li>강의 일정 및 수강 장소를 반드시 확인해 주세요.</li>
+                                            <li>강의 시작 이후에는 환불이 제한될 수 있습니다.</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
@@ -732,7 +900,7 @@ if (Array.isArray(lectureTimeList) && lectureTimeList.length > 0) {
 
                                     <!-- 환불 신청 버튼 -->
                                     <div class="col-auto d-flex align-items-center">
-                                        <button class="btn btn-outline-danger btn-sm printRefundButton px-3" style="min-width: 110px;">
+                                        <button class="btn btn-outline-danger btn-sm printRefundButton px-2" style="min-width: 6.5rem;">
                                             환불 신청
                                         </button>
                                     </div>
@@ -767,8 +935,47 @@ if (Array.isArray(lectureTimeList) && lectureTimeList.length > 0) {
 
                     <!-- 환불 내역 -->
                     <div class="row">
-                        <div class="col" id="lectureRefundList">
+                        <div class="col">
+                            <div class="row">
+                                <div class="col" id="lectureRefundList">
 
+                                </div>
+                            </div>
+                            <!-- 페이징 -->
+                            <div class="row mt-3" id="lectureRefundPage">
+                                <div class="col px-0 d-flex justify-content-center">
+                                    <nav aria-label="Page navigation example">
+                                    <ul class="pagination">
+                                        <li class="page-item disabled">
+                                        <a class="page-link" href="#" aria-label="Previous">
+                                            <span aria-hidden="true">&laquo;</span>
+                                        </a>
+                                        </li>
+                                        <li class="page-item active">
+                                        <a class="page-link" href="#">1</a>
+                                        </li>
+                                        <li class="page-item disabled">
+                                        <a class="page-link" href="#" aria-label="Next">
+                                            <span aria-hidden="true">&raquo;</span>
+                                        </a>
+                                        </li>
+                                    </ul>
+                                    </nav>
+                                </div>
+                            </div>
+                            <div class="row" id="lectureRefundMessage">
+                                <div class="col px-0">
+                                    <!-- ✅ 유의사항 안내 박스 (페이징 바로 아래) -->
+                                    <div class="alert alert-light border mt-3 mb-5 px-4 py-3" role="alert">
+                                        <h6 class="fw-bold mb-2">📌 환불 내역 유의사항</h6>
+                                        <ul class="mb-0 small">
+                                            <li>환불 신청 내역 및 처리 결과를 확인할 수 있습니다.</li>
+                                            <li>환불은 관련 규정에 따라 승인 절차가 진행됩니다</li>
+                                            <li>환불 상태가 '환불 대기'인 경우, 담당자의 승인 후 처리됩니다.</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
@@ -811,6 +1018,9 @@ if (Array.isArray(lectureTimeList) && lectureTimeList.length > 0) {
                                     <!-- 환불 상태 뱃지 영역 -->
                                     <div class="col-auto d-flex align-items-center lectureRefundStatus">
                                         <!-- 예: <span class="badge bg-success">환불 완료</span> -->
+                                        <button class="btn btn-outline-danger btn-sm printRefundButton px-2" style="min-width: 6.5rem;">
+                                            환불
+                                        </button>
                                     </div>
                                 </div>
 
@@ -840,8 +1050,9 @@ if (Array.isArray(lectureTimeList) && lectureTimeList.length > 0) {
                         </div>
                     </div>
 
+                    
+
                 </div>
-                <div class="col-1"></div>
             </div>
 
 
@@ -917,7 +1128,7 @@ if (Array.isArray(lectureTimeList) && lectureTimeList.length > 0) {
       <!-- Header -->
       <div class="modal-header bg-white">
         <h5 class="modal-title fw-bold fs-5" id="exampleModalLabel">
-          <span id="lectureTitle"></span>
+          <span id="lectureTitle"></span> 고지서
         </h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
@@ -997,13 +1208,15 @@ if (Array.isArray(lectureTimeList) && lectureTimeList.length > 0) {
         </div>
         <div class="row mb-2">
             <div class="col-4 text-secondary fw-semibold">강의명</div>
-            <div class="col-8" id="institutionTitleName"></div>
+            <div class="col" id="institutionTitleName"></div>
+            <div class="col">
+                <a id="syllabusLink" href="#" target="_blank" style="display: none;">강의계획서 보기</a>
+                <span id="noSyllabusText" style="color: gray;">등록된 강의계획서가 없습니다.</span>
+            </div>
         </div>
         <div class="row mb-2">
             <div class="col-4 text-secondary fw-semibold">강의료</div>
-            <div class="col-8 text-danger fw-bold">
-                <span id="institutionTuitionFee"></span>원
-            </div>
+            <div class="col-8 text-danger fw-bold" id="institutionTuitionFee"></div>
         </div>
         <div class="row mb-2">
             <div class="col-4 text-secondary fw-semibold">시험/과제/출석</div>
@@ -1016,7 +1229,7 @@ if (Array.isArray(lectureTimeList) && lectureTimeList.length > 0) {
         <div class="row mb-4">
             <div class="col-4 text-secondary fw-semibold">강의 요일</div>
             <div class="col-8">
-                <pre class="mb-0 text-dark small" style="white-space: pre-line;" id="institutionDay"></pre>
+                <span class="mb-0 text-dark"  id="institutionDay"></span>
             </div>
         </div>
 
