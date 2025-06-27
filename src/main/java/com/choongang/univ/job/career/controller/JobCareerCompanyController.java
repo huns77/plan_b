@@ -15,7 +15,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 
-import com.choongang.univ.barrierfree.linku.controller.AdminController;
 import com.choongang.univ.job.career.dto.JobCareerApplicationDto;
 import com.choongang.univ.job.career.dto.JobCareerEmploymentTypeDto;
 import com.choongang.univ.job.career.dto.JobCareerExternalCompanyDto;
@@ -26,6 +25,7 @@ import com.choongang.univ.job.career.dto.JobCareerRecruitmentWorkCategoryDto;
 import com.choongang.univ.job.career.dto.JobCareerRegionMajorCategoryDto;
 import com.choongang.univ.job.career.dto.JobCareerRegionMiddleCategoryDto;
 import com.choongang.univ.job.career.dto.JobCareerResumeDto;
+import com.choongang.univ.job.career.service.JobCareerAiServiceImpl;
 import com.choongang.univ.job.career.service.JobCareerCompanyServiceImpl;
 import com.choongang.univ.job.career.service.JobCareerStudentServiceImpl;
 import com.choongang.univ.portal.dto.ExRelationDto;
@@ -37,16 +37,12 @@ import jakarta.servlet.http.HttpSession;
 @RequestMapping("job/career/company")
 public class JobCareerCompanyController {
 
-    private final AdminController adminController;
     @Autowired
     private JobCareerCompanyServiceImpl jobCareerCompanyService;
     @Autowired
     private JobCareerStudentServiceImpl jobCareerStudentService;
-
-
-    JobCareerCompanyController(AdminController adminController) {
-        this.adminController = adminController;
-    }
+    @Autowired
+    private JobCareerAiServiceImpl jobCareerAiService;
 
 
     @RequestMapping("companyLoginPage")
@@ -389,7 +385,15 @@ public class JobCareerCompanyController {
         // 끌어올거 지원내역, 채용공고, 이력서, 채용공고 직무 중분류, 직무 중분류, 직무 대분류
         JobCareerExternalCompanyDto jobCareerExternalCompanyDto = jobCareerCompanyService.findExternalCompanyByRelationId(exRelationLoginInfo.getId());
         List<Map<String,Object>> dataList = jobCareerCompanyService.findAllApplicationByCompanyId(searchOption, jobCareerExternalCompanyDto.getId());
-        System.out.println(dataList);
+        // System.out.println(dataList);
+
+        // if(dataList.size() > 0) {
+        //     for(Map<String,Object> data : dataList) {
+        //         String score = jobCareerAiService.getResumeScore((int)data.get("resume_id"));
+        //         System.out.println(score);
+        //     }
+
+        // }
 
         // 현재 날짜 가져오기
         LocalDate currentDate = LocalDate.now();
@@ -457,7 +461,7 @@ public class JobCareerCompanyController {
                 data.put("salary_info", salaryInfo);
             }
         }
-        System.out.println(dataList);
+        // System.out.println(dataList);
         model.addAttribute("dataList", dataList);
         return "job/career/company/companyApplicationListPage";
     }
@@ -472,6 +476,9 @@ public class JobCareerCompanyController {
         // 지원서 정보 불러오기
         JobCareerApplicationDto applicationDto = jobCareerCompanyService.findApplicationById(applicationId);
         model.addAttribute("applicationDto", applicationDto);
+        System.out.println(applicationDto.getResumeId());
+        // String summary = jobCareerAiService.getResumeSummary(applicationDto.getResumeId());
+        // System.out.println(summary);
 
         // createdAt 포맷팅 (yyyy-MM-dd HH:mm:ss)
         LocalDateTime createdAt = applicationDto.getCreatedAt();
@@ -524,7 +531,7 @@ public class JobCareerCompanyController {
         Map<String,Object> gradeAvg =  jobCareerStudentService.findStudentGradeAVG(studentDto.getId());
         model.addAttribute("gradeAvg", gradeAvg.get("avg_grade"));
 
-        System.out.println(model);
+        // System.out.println(model);
 
         return "job/career/company/companyApplictionDetailPage";
     }

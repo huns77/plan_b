@@ -21,8 +21,6 @@ public class RestIspSummaryController {
     @Autowired
     private IspApplicationServiceImpl ispApplicationService;
 
-    private final OpenAiService openAiService;
-
     @GetMapping("summarize/{recruitId}")
     public ResponseEntity<String> summarizeByRecruitId(@PathVariable("recruitId") int recruitId) {
         String summary = ispApplicationService.summarizeByRecruitId(recruitId);

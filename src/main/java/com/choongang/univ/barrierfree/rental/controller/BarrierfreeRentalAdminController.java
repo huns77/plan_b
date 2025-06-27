@@ -76,6 +76,7 @@ public class BarrierfreeRentalAdminController {
                 String relativePath = "equipment/" + newEquipmentId + "/" + fileName;
                 barrierfreeRentalService.updateEquipmentPhoto(newEquipmentId, relativePath);
 
+                System.out.println("파일 업로드 완료: " + relativePath);
             }
 
         } catch (Exception e) {
@@ -105,7 +106,6 @@ public class BarrierfreeRentalAdminController {
         Map<String, Object> equipment = barrierfreeRentalService.getDetailByEquipmentId(equipmentId);
 
         if (equipment.isEmpty()) {
-            // 장비 정보가 없을 때 graceful 하게 처리하기!
             model.addAttribute("errorMsg", "해당 장비 정보를 찾을 수 없습니다.");
             return "barrierfree/rental/admin/errorPage"; // 또는 적당한 경로
         }
@@ -115,6 +115,7 @@ public class BarrierfreeRentalAdminController {
         model.addAttribute("equipment", equipment);
         model.addAttribute("reviewList", reviewList);
 
+        System.out.println(reviewList);
         return "barrierfree/rental/admin/detailForEquipment";
     }
 

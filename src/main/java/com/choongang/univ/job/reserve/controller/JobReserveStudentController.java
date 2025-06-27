@@ -58,6 +58,7 @@ public class JobReserveStudentController {
     @RequestMapping("reservePage")
     public String reservePage(@RequestParam("roomId") int roomId,Model model,HttpSession session){
         JobRoomDto jobRoomDto = jobReserveService.getRoomDtoService(roomId);
+        model.addAttribute("jobRoomDto", jobRoomDto);
         model.addAttribute("currentMenu", "reserveMainPage");
         if (jobRoomDto == null) {
             // 1. 로그 남기기
