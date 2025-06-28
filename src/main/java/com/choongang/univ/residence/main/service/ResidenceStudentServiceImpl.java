@@ -37,7 +37,7 @@ public class ResidenceStudentServiceImpl {
 
     public void createApplication(ResidenceApplicationDto residenceApplicationDto) {
         Double gpa = studentSqlMapper.findLatestGpaByStudentId(residenceApplicationDto.getStudentId());
-        
+
         residenceApplicationDto.setGpa(gpa != null ? gpa : 0.0);
         residenceApplicationDto.setGpaScore(convertGpaToScore(gpa != null ? gpa : 0.0));
 
@@ -70,12 +70,12 @@ public class ResidenceStudentServiceImpl {
         return studentSqlMapper.findAllCancelableApplicationsByStudentId(studentId);
     }
 
-    public void doApplicationCancel(ResidenceApplicationCancelDto applicationCancel) {
-        studentSqlMapper.createApplicationCancel(applicationCancel);
+    public Map<String, Object> getRecentPayableApplication(int studentId) {
+        return studentSqlMapper.findRecentPayableApplicationByStudentId(studentId);
     }
 
-    public Map<String, Object> getRoomAssignment(int studentId) {
-        return studentSqlMapper.findRecentRoomAssignmentByStudentId(studentId);
+    public void doApplicationCancel(ResidenceApplicationCancelDto applicationCancel) {
+        studentSqlMapper.createApplicationCancel(applicationCancel);
     }
 
     public Map<String, Object> getLatestRoomInfo(int studentId) {

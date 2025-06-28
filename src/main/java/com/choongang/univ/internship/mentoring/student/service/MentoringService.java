@@ -56,7 +56,7 @@ public class MentoringService {
             if (thisStudent == null) continue;  
 
             Map<String, Object> map = new HashMap<>();  
-            
+
             DepartmentDto departmentDto = mentoringSqlMapper.getDepartmentByMajorId(thisStudent.getMajor());
             if (departmentDto == null) continue;  
             map.put("departmentDto", departmentDto);
@@ -263,6 +263,14 @@ public class MentoringService {
             dataList.add(map);
         }
         return dataList;
+    }
+
+    public InternshipMentoringDto findMentoringArticleById(int mentoringId) {
+        return mentoringSqlMapper.findMentoringArticleById(mentoringId);
+    }
+
+    public void updateMentoringArticle(InternshipMentoringDto dto) {
+        mentoringSqlMapper.updateMentoringArticle(dto);
     }
 
 

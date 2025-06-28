@@ -1,6 +1,7 @@
 package com.choongang.univ.lifeedu.funding.controller;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -24,7 +25,6 @@ import com.choongang.univ.lifeedu.funding.service.LeFundingNewsService;
 import com.choongang.univ.lifeedu.funding.service.LeFundingParticipantService;
 import com.choongang.univ.lifeedu.funding.service.LeFundingQnaService;
 import com.choongang.univ.lifeedu.funding.service.LeFundingService;
-
 
 import jakarta.servlet.http.HttpSession;
 
@@ -126,23 +126,36 @@ public class LeFundingController {
         model.addAttribute("participantsList", participantList);
         model.addAttribute("commentList", commentList);
         model.addAttribute("qnaList", qnaList);
+        // 현재 날짜를 모델에 추가 (for openDate check)
+        model.addAttribute("now", java.time.LocalDate.now());
 
         return "lifeedu/funding/fundingDetail";
     }
 
-    // 키워드 검색
+    // 키워드 검색 (필터 + 정렬 포함)
     @RequestMapping(value = "/funding/fundingSearch")
-    public String searchFunding(@RequestParam(value = "keyword", required = false) String keyword, Model model) {
-        List<Map<String, Object>> fundingList = List.of();
+    public String searchFunding(
+            @RequestParam(value = "keyword", required = false) String keyword,
+            @RequestParam(value = "category", required = false) String category,
+            @RequestParam(value = "status", required = false) String status,
+            @RequestParam(value = "sort", required = false) String sort,
+            Model model) {
+        // null 방지 처리
+        keyword = (keyword == null) ? "" : keyword;
+        category = (category == null) ? "" : category;
+        status = (status == null) ? "" : status;
+        sort = (sort == null) ? "recent" : sort;
 
-        if (keyword != null && !keyword.trim().isEmpty()) {
-            fundingList = leFundingService.getFundingListByKeyword(keyword);
-        }
-
-        List<Map<String, Object>> searchList = leFundingService.getFundingListByKeyword(keyword);
+        // 무조건 검색 실행
+        List<Map<String, Object>> fundingList = leFundingService.getFundingListByKeyword(keyword, category, status,
+                sort);
 
         model.addAttribute("fundingList", fundingList);
-        model.addAttribute("keyword", searchList);
+        model.addAttribute("keyword", keyword);
+        model.addAttribute("category", category);
+        model.addAttribute("status", status);
+        model.addAttribute("sort", sort);
+
         return "lifeedu/funding/fundingSearch";
     }
 

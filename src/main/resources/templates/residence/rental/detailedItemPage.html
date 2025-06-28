@@ -130,7 +130,7 @@
         align-items: center;
         justify-content: center;
         height: 100%;
-        font-size: 1.5rem;       /* 아이콘 크기 조절 가능 */
+        font-size: 2rem;       /* 아이콘 크기 조절 가능 */
         }
         .row.full-width-button-row {
         margin-left: 0 !important;
@@ -182,7 +182,7 @@
                 usageLimitHours.innerHTML = `<span style="font-size: 24px;">${json.usageLimitHours}</span><span style="font-size: 15px;">시간</span>`;
 
                 const requiredPoint = itemBoxWrapper.querySelector(".requiredPoint");
-                requiredPoint.innerHTML = `<span style="font-size: 24px;">- ${json.requiredPoint}</span><span style="font-size: 15px;">포인트</span>`;
+                requiredPoint.innerHTML = `<span style="font-size: 24px;">${json.requiredPoint}</span><span style="font-size: 15px;">포인트</span>`;
 
                 const itemQ = itemBoxWrapper.querySelector(".itemQ");
                 itemQ.innerHTML = `<span style="font-size: 24px;">${json.availableQ}</span><span style="font-size: 15px;">개</span>`;
@@ -193,6 +193,7 @@
                 if(json.recentRentalAt === "null"){
                     recentRentalAt.innerText = "대여 내역 없음";
                     recentRentalAt.style.color = "gray";
+                    recentRentalAt.style.fontWeight = "lighter";  // 기존보다 가늘게
                 }else{
                     const date = new Date(json.recentRentalAt);
                     const year = date.getFullYear();
@@ -488,7 +489,6 @@
 <div class="container-fluid d-flex flex-column px-0" style="width: 1440px; margin: 0 auto;">
     <!-- Body -->
     <img src="/common/img/visual.png"/>
-
         <!-- Body -->
         <div class="row">
             <div class="col border-3 border-end" style="min-width: 16rem; max-width: 16rem ">
@@ -500,22 +500,20 @@
                     <div class="container-fluid px-4 py-3">
                         <div class="row flex-md-row flex-column justify-content-between align-items-stretch mt-0">
                             <!-- 왼쪽 이미지 박스 -->
-                            <div class="px-0 mb-3 mb-md-0 d-flex align-items-stretch" style="flex: 0 0 500px; height: 482px;">
-                                <div id="imageContainer" class="w-100" style="overflow: hidden; width: 500px; height: 482;">
+                            <div class="px-0 mb-3 mb-md-0 d-flex align-items-stretch" style="flex: 0 0 500px; height: 490.27px;">
+                                <div id="imageContainer" class="w-100" style="overflow: hidden; width: 500px; height: 490.27px;">
                                     <img src="" alt="상품 이미지" id="mainImage"
                                         style="width: 100%; height: 100%; object-fit: cover;">
                                 </div>
                             </div>
 
                             <!-- 가운데 여백 -->
-                            <div class="col-1 px-0 d-none d-md-block"></div>
+                            <!-- <div class="col-1 px-0 d-none d-md-block"></div> -->
 
                             <!-- 오른쪽 정보 박스 -->
-                            <div class="col d-flex flex-column fw-bold fs-2 justify-content-center pb-0">
+                            <div class="col d-flex flex-column fw-bold fs-2 justify-content-center pb-0 ms-lg-5">
                                 <div id="itemInfoBox">
-                                    상품 이름<br>
-                                    상품 설명<br>
-                                    기타 정보 등등
+
                                 </div>
                             </div>
                         </div>
@@ -549,10 +547,12 @@
 <div id="itemInfotemplete" class="d-none">
     <div class="row itemInfoWrapper">
         <div class="col px-0">
-            <div class="row border-top strong-border-top">
+            <div class="row  border-top strong-border-top">
                 <div class="col fw-bold fs-3 itemName py-4"></div>
 
-                <div class="col-auto fw-bold likeButton text-end py-4" onclick="likeItem(itemId)"><i class="bookmarkToggle bi bi-bookmark"></i></div>
+                <div class="col d-flex justify-content-end text-end fw-bold likeButton py-4" onclick="likeItem(itemId)">
+                    <i class="bookmarkToggle bi bi-bookmark"></i>
+                </div>
             </div>
             <div class="row p-2 align-items-center justify-content-between mb-3" style="background-color: #f4f4f4;">
                 <div class="col-auto d-flex align-items-center">
@@ -563,24 +563,18 @@
                     <span class="col requiredPoint" id="requiredPoint" style="color: #d94a4a; vertical-align: middle;"></span>
                 </div>
 
-                <div class="col-auto d-flex flex-column" style="font-size: 14px;">
-                    <!-- 잔여 수량: 같은 줄 -->
-                    <div class="d-flex align-items-center mb-2">
-                        <span class="text-muted me-2" style="font-size: 15px;">잔여 수량</span>
-                        <span class="itemQ fw-bold" id="itemQ" style="color: #3b6ea5;">1개</span>
-                    </div>
-
-                    <!-- 최근 대여: 다음 줄 -->
-                    <div class="d-flex align-items-center">
-                        <span class="text-muted me-2 fw-light" style="font-size: 1em;">최근 대여</span>
-                        <span class="recentRentalAt fw-lighter" style="font-size: 1em;">대여내역 없음</span>
-                    </div>
+                <div class="col-auto d-flex align-items-end" style="font-size: 14px;">
+                    <span class="text-muted me-2" style="font-size: 15px;">잔여 수량</span>
+                    <span class="itemQ fw-bold" id="itemQ" style="color: #3b6ea5; font-size: 18px;">1개</span>
                 </div>
             </div>
             
             <div class="row align-items-start justify-content-between">
                 
                 <div class="col-auto px-0" style="font-size: 14px; font-weight: normal;">
+                    <div class="fw-bold"style="color: #d94a4a;">
+                        포인트 관련 유의사항
+                    </div>
                     <div style="color: #d94a4a; font-weight: lighter;">
                         ＊ 연체 시 시간당 10포인트 차감<br>
                         ＊ 반납 완료 시 포인트 자동 환급 <br>
@@ -594,15 +588,20 @@
                     <div class="fw-light">
                         - 대여한 물품은 반드시 <strong>지정된 반납 기한 내</strong>에 반환해 주셔야 합니다.<br>
                         - <strong>파손되거나 분실된 물품</strong>에 대해서는 사용 포인트의 환급이 제한됩니다. <br> 
-                        &nbsp;&nbsp;(경우에 따라 추가 패널티가 부과될 수 있습니다.)<br>
-                        - <strong>타인에게 무단으로 재대여하거나 양도</strong>하는 행위는 금지되어 있으며, 적발 시 서비스 이용이 제한될 수 있습니다. <br>
+                        &nbsp;&nbsp;(경우에 따라 추가 <strong>패널티가 부과될 수 있습니다</strong>.)<br>
+                        - 타인에게 빌려주거나 넘기는 행위는 금지되며, <strong>적발 시 서비스 이용이 제한됩니다</strong>.
                     </div>
                 </div>
             </div>
-            <div class="row align-items-start justify-content-between pe-0">
-                <div class="col"></div>
+            <div class="row align-items-start justify-content-between pe-0 mt-3">
+                <div class="col px-0">
+                    <div class="d-flex align-items-center fw-bold" style="font-size: 14px;">
+                        <span class="me-2" style="color: #244568;">최근 대여</span>
+                        <span class="recentRentalAt">대여내역 없음</span>
+                    </div>
+                </div>
                 <div class="col-auto px-0 d-flex align-items-start" style="font-size: 14px;">
-                    등록일 <span class="createdAt ps-3"></span>
+                    <span class="me-2" style="color: #244568;">등록일 </span><span class="createdAt ps-0"></span>
                 </div>
             </div>
             <div class="row mt-3 px-0">
