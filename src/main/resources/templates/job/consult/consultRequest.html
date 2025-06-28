@@ -172,24 +172,47 @@
                             <h4 class="fw-bold">취업 상담</h4>
                             <button class="btn btn-outline-secondary btn-sm">추천순</button>
                         </div>
-
+                        <div th:if="${#lists.isEmpty(counselors)}">
+                            <p>상담사 정보가 없습니다.</p>
+                        </div>
                         <!-- 상담사 카드 리스트 -->
                         <div class="row row-cols-1 row-cols-md-2 g-4">
                             <!-- 상담사 카드 1 예시 -->
-                            <div class="col">
-                            <div class="card p-3 d-flex flex-row align-items-center">
-                                <img src="https://via.placeholder.com/80" class="rounded-circle me-3" alt="상담사 사진">
-                                <div>
-                                <div class="d-flex align-items-center">
-                                    <span class="badge bg-info text-dark me-2">문자상담</span>
-                                    <strong class="me-auto">이혜경</strong>
-                                    <span class="text-warning ms-2">★ 4.95</span>
-                                </div>
-                                <p class="mb-1 small text-muted">안심하고 마음 속 이야기를 털어놓을 수 있도록, 내 편이 되어드리겠습니다.</p>
-                                <p class="mb-1 small">최저가 <span class="text-primary fw-bold">59,000원</span></p>
-                                <p class="mb-0 small">내일 오전 10:00부터</p>
-                                </div>
-                            </div>
+                            <div class="col" th:each="counselor : ${counselors}">
+                                <a th:href="@{'/job/consult/counselorDetail/' + ${counselor.id}}" style="text-decoration: none; color: inherit;">
+                                    <div class="card h-100 shadow-sm border-0 p-3">
+                                        <div class="d-flex align-items-start gap-3">
+                                            <!-- 상담사 사진 -->
+                                            <img th:src="${counselor.profileImage}" class="rounded-circle" style="width: 70px; height: 70px;" alt="상담사 사진">
+
+                                            <!-- 상담사 정보 -->
+                                            <div class="flex-grow-1">
+                                                <div class="d-flex justify-content-between align-items-center">
+                                                    <div class="d-flex align-items-center gap-2">
+                                                        <span class="badge rounded-pill text-bg-primary" th:text="${counselor.counselLocation}">대면</span>
+                                                        <strong th:text="${counselor.name}">이름</strong>
+                                                    </div>
+                                                    <span class="text-warning fw-bold">★ 4.95</span>
+                                                </div>
+
+                                                <!-- 상담 유형 -->
+                                                <div class="mt-1">
+                                                    <span class="badge text-bg-light">유형</span>
+                                                    <span th:text="${counselor.counselTypeName}">이력서 첨삭</span>
+                                                </div>
+
+                                                <!-- 상담 가능 시간 -->
+                                                <div class="mt-1">
+                                                    <span class="badge text-bg-light">가능 시간</span>
+                                                    <span th:text="${counselor.availableTimeName}">11:00</span>
+                                                </div>
+
+                                                <!-- 소개글 -->
+                                                <p class="text-muted mt-2 mb-0" th:text="${counselor.shortIntro}">한 줄 소개글</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </a>
                             </div>
                             <!-- 더 많은 카드 반복 가능 -->
                         </div>

@@ -105,7 +105,9 @@ public interface AdminConsultMapper {
 
     public AdministrationDto findAdminInfoByCounselor(@Param("administrationId") int administrationId);
 
+    //상담사 시간
     public List<AvailableTimeDto> selectAllAvailableTimes();
 
+    //상담사 유형
     public List<CounselTypeDto> selectAllCounselTypes();
 }   

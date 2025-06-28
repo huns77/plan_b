@@ -27,7 +27,6 @@ import com.choongang.univ.job.consult.mapper.AdminConsultMapper;
 import com.choongang.univ.portal.dto.AdministrationDto;
 
 import net.coobird.thumbnailator.Thumbnails;
-import net.coobird.thumbnailator.makers.ThumbnailMaker;
 
 @Service
 public class AdminConsultService {
