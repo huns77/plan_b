@@ -86,7 +86,7 @@
             vertical-align: middle;
         }
 
-        /* 게시판 부분 */
+        /* ✅ 게시판 테이블 공통 */
         .notice-table {
             width: 100%;
             border-collapse: separate;
@@ -95,43 +95,73 @@
             border-radius: 12px;
             overflow: hidden;
             background-color: #fff;
-            margin-left: 0 !important;
-            /* width: 100%; */
-            /* table-layout: fixed;      열 균등 분배 (선택사항) */
-            /* border-collapse: collapse; */
         }
 
+        /* ✅ 테이블 헤더와 본문 공통 스타일 */
         .notice-table th,
         .notice-table td {
             padding: 14px 18px;
-            text-align: left;
             border-bottom: 1px solid #eaeef2;
             color: #2b3b52;
+            vertical-align: middle;
+            font-size: 16px;
         }
 
+        /* ✅ 헤더 전용 스타일 */
         .notice-table th {
             background-color: #f7f9fc;
             font-weight: 600;
-            font-size: 15px;
+            font-size: 17px;
+            text-align: center;
+            white-space: nowrap;
         }
 
+        /* ✅ 셀 본문 스타일 */
         .notice-table td {
-            font-size: 14px;
+            text-align: center;
         }
 
+        /* ✅ 제목만 좌측 정렬 */
+        .notice-table td.title-column {
+            text-align: left;
+        }
+
+        /* ✅ 마지막 행 보더 제거 */
         .notice-table tr:last-child td {
             border-bottom: none;
         }
 
+        /* ✅ 테이블 wrapper 여백 제거 */
         .table-wrapper {
-            padding: 0;         /* ✅ 불필요한 여백 제거 */
-            margin: 0;          /* ✅ */
-            }
+            padding: 0;
+            margin: 0;
+        }
 
-        /* .notice-table td:nth-child(3) {
-            color: #3a7bd5;
-            font-weight: 500;
-        } */
+        /* 둥둥 떠있는 메뉴바 */
+        .floating-tab {
+    position: fixed;
+    top: 270px;              /* ✅ 여기만 바꾸면 됨! */
+    /* right: 20px; */
+    left: 17rem;
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 12px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    padding: 12px;
+    z-index: 999;
+}
+
+.floating-tab .tab-item {
+    cursor: pointer;
+    color: #495057;
+    transition: all 0.2s;
+}
+
+.floating-tab .tab-item:hover {
+    color: #0d6efd;
+    transform: scale(1.05);
+}
+
     </style>
 
     <script>
@@ -617,16 +647,23 @@
                         noArticleMessage.classList.add("d-none");
 
                         json.forEach(item => {
+                            const article = item.leLectureArticleDto;
+                            const lecture = item.leLectureDto;
+                            const lecturer = item.leLecturerDto;
+
                             const row = document.createElement("tr");
                             row.innerHTML = `
-                                <td>${item.type}</td>
-                                <td style="cursor:pointer; color:black;" onclick="openArticleModal('${escapeQuotes(item.title)}', '${escapeQuotes(item.content)}')">
-                                    ${item.title}
+                                <td>${article.type}</td>
+                                <td style="cursor:pointer; color:black;" onclick="openArticleModal('${escapeQuotes(article.title)}', '${escapeQuotes(article.content)}')">
+                                    ${article.title}
                                 </td>
-                                <td>${formatDate(new Date(item.createdAt))}</td>
+                                <td>${lecturer.name}</td> <!-- ✅ 강사명 표시 -->
+                                <td>1</td>
+                                <td>${formatDate(new Date(article.createdAt))}</td>
                             `;
                             container.appendChild(row);
                         });
+
                     }
                 });
         }
@@ -778,10 +815,6 @@
             document.getElementById("classInfo").classList.add("d-none");
 
             // 메시지 초기화
-            // document.getElementById("evaluationList").innerHTML = "";
-            // document.getElementById("noEvaluationMessage").innerHTML = "";
-            // document.getElementById("evaluationCompleted").innerHTML = "";
-
             // 보여주기 전 전체 숨기기만 함 (내용은 지우지 않음)
             document.getElementById("evaluationCompleted").classList.add("d-none");
             document.getElementById("noEvaluationMessage").classList.add("d-none");
@@ -1018,49 +1051,102 @@
             <div th:replace="~{lifeedu/common/studentSidebar::studentSidebar}" style="color: #3495ac"></div>
         </div>
 
-        <div class="col">
+        <div class="col ms-5 me-5 mb-5">
             <!-- 본문 위치 -->
-            <div class="row gx-0 mt-5">
-                <div class="col-1"></div>
+            <div class="row mt-4">
                 <div class="col">
-                    <div class="row mt-3 fw-bold fs-3">
-                        <div class="col-auto" th:text="${classroomData.leLectureDto.title}" onclick="clickClassInfo()" id="classTabInfo" style="border-left: 4px solid #3495ac;"></div>
-                        <!-- <div class="col">- 홈</div> -->
-                        <div class="col">
-                            <div class="row text-center g-2 mt-2">
-                                <div class="col-auto tab-item me-2" onclick="clickArticle()">
-                                    <span class="tab-item-color">
-                                        <i class="bi bi-chat-left"></i>
-                                    </span>게시글
+                    <div class="row">
+                        <div class="col-auto">
+                            <div class="row mt-4 mb-3">
+                                <div class="col-auto px-0">
+                                    <h2 class="fw-bold"><i class="bi bi-list"></i></h2>
                                 </div>
-                                <div class="col-auto tab-item me-2" onclick="clickAttendance()">
-                                    <span class="tab-item-color">
-                                        <i class="bi bi-calendar-check"></i>
-                                    </span>출결
-                                </div>
-                                <div class="col-auto tab-item me-2" onclick="clickAssignment()">
-                                    <span class="tab-item-color">
-                                        <i class="bi bi-clipboard2-check"></i>
-                                    </span>과제
-                                </div>
-                                <div class="col-auto tab-item me-2" onclick="clickExam()">
-                                    <span class="tab-item-color">
-                                        <i class="bi bi-trophy"></i>
-                                    </span>시험
-                                </div>
-                                <div class="col-auto tab-item me-2" onclick="clickScore()">
-                                    <span class="tab-item-color">
-                                        <i class="bi bi-star"></i>
-                                    </span>성적
-                                </div>
-                                <div class="col-auto tab-item me-2" onclick="clickEvaluation()">
-                                    <span class="tab-item-color">
-                                        <i class="bi bi-file-text"></i>
-                                    </span>설문
+                                <div class="col">
+                                    <h2 class="fw-bold" th:text="${classroomData.leLectureDto.title}" onclick="clickClassInfo()"></h2>
                                 </div>
                             </div>
                         </div>
                     </div>
+                    <div class="row">
+                        <div class="col">
+                            <!-- <i class="bi bi-info-circle me-1"></i> -->
+                            <!-- <strong>강의 이용 안내</strong><br> -->
+                            · 이 페이지는 수강 중인 강의의 주요 정보와 학습 활동을 관리할 수 있는 공간입니다.<br>
+                            · 상단 메뉴를 통해 게시글 확인, 출결 현황 조회, 과제 제출, 시험 응시, 성적 확인 등  
+                                다양한 학습 기능을 이용하실 수 있습니다.
+                        </div>
+                    </div>
+
+            
+                    <div class="row text-center g-2 mt-2">
+                        <div class="col-auto tab-item me-2" onclick="clickArticle()">
+                            <span class="tab-item-color">
+                                <i class="bi bi-chat-left"></i>
+                            </span>게시글
+                        </div>
+                        <div class="col-auto tab-item me-2" onclick="clickAttendance()">
+                            <span class="tab-item-color">
+                                <i class="bi bi-calendar-check"></i>
+                            </span>출결
+                        </div>
+                        <div class="col-auto tab-item me-2" onclick="clickAssignment()">
+                            <span class="tab-item-color">
+                                <i class="bi bi-clipboard2-check"></i>
+                            </span>과제
+                        </div>
+                        <div class="col-auto tab-item me-2" onclick="clickExam()">
+                            <span class="tab-item-color">
+                                <i class="bi bi-trophy"></i>
+                            </span>시험
+                        </div>
+                        <div class="col-auto tab-item me-2" onclick="clickScore()">
+                            <span class="tab-item-color">
+                                <i class="bi bi-star"></i>
+                            </span>성적
+                        </div>
+                        <div class="col-auto tab-item me-2" onclick="clickEvaluation()">
+                            <span class="tab-item-color">
+                                <i class="bi bi-file-text"></i>
+                            </span>설문
+                        </div>
+                    </div>
+
+                    <!-- 플로팅 탭 메뉴 -->
+<!-- <div id="floatingTabMenu" class="floating-tab d-none d-md-block">
+    <div class="text-center">
+        <div class="tab-item active mb-3" onclick="clickClassInfo()">
+            <i class="bi bi-house fs-4 d-block"></i>
+            <span class="small">홈</span>
+        </div>
+        <div class="tab-item mb-3" onclick="clickArticle()">
+            <i class="bi bi-chat-left fs-4 d-block"></i>
+            <span class="small">게시글</span>
+        </div>
+        <div class="tab-item mb-3" onclick="clickAttendance()">
+            <i class="bi bi-calendar-check fs-4 d-block"></i>
+            <span class="small">출결</span>
+        </div>
+        <div class="tab-item mb-3" onclick="clickAssignment()">
+            <i class="bi bi-clipboard2-check fs-4 d-block"></i>
+            <span class="small">과제</span>
+        </div>
+        <div class="tab-item mb-3" onclick="clickExam()">
+            <i class="bi bi-trophy fs-4 d-block"></i>
+            <span class="small">시험</span>
+        </div>
+        <div class="tab-item mb-3" onclick="clickScore()">
+            <i class="bi bi-star fs-4 d-block"></i>
+            <span class="small">성적</span>
+        </div>
+        <div class="tab-item mb-1" onclick="clickEvaluation()">
+            <i class="bi bi-file-text fs-4 d-block"></i>
+            <span class="small">설문</span>
+        </div>
+    </div>
+</div> -->
+
+                        
+                    
 
                     
 
@@ -1351,7 +1437,8 @@
 
                     <!-- 출결 -->
                     <div class="row mt-2 d-none" id="attendanceListContainer">
-                        <div class="col px-0">
+                        <div class="col-2"></div>
+                        <div class="col px-5">
                             <table class="notice-table">
                                 <thead class="table-light">
                                     <tr>
@@ -1367,6 +1454,7 @@
                                 </tbody>
                             </table>
                         </div>
+                        <div class="col-2"></div>
                     </div>
 
                     <!-- 출결 없음 안내 -->
@@ -1480,16 +1568,14 @@
 
                     <!-- 게시판 -->
                     <div class="row d-none" id="articleListContainer">
-                        <!-- <div class="col-1"></div> -->
-                        <div class="col px-0">
-                            <table class="notice-table">
+                        <div class="col px-5 fs-5">
+                            <table class="notice-table text-center">
                                 <thead class="table-light">
                                     <tr>
-                                        <!-- <th>유형</th>
-                                        <th>제목</th>
-                                        <th>날짜</th> -->
                                         <th style="width: 10%;">유형</th>
-                                        <th style="width: 75%;">제목</th>
+                                        <th style="width: 60%;">제목</th>
+                                        <th style="width: 15%;">작성자</th>
+                                        <th>조회수</th>
                                         <th style="width: 15%;">날짜</th>
                                     </tr>
                                 </thead>
@@ -1499,7 +1585,6 @@
                                 
                             </table>
                         </div>
-                        <!-- <div class="col-1"></div> -->
                     </div>
 
                     <div class="row d-none" id="noArticleMessage">
@@ -1524,8 +1609,10 @@
 
 
                 </div>
-                <div class="col-3"></div>
+                <!-- <div class="col-3"></div> -->
             </div>
+
+            <div class="row mt-5"></div>
 
 
         </div>
@@ -1647,7 +1734,7 @@
       </div>
     </div>
   </div>
-</div>w
+</div>
 
 </body>
 </html>

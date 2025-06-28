@@ -831,8 +831,27 @@ public class LeEduStudentServiceImpl {
 
 
     // 분반별로 게시글 찾기
-    public List<LeLectureArticleDto> getLectureArticleList(int enrollmentId) {
-        return leEduStudentSqlMapper.findLectureArticleByEnrollmentId(enrollmentId);
+    public List<Map<String, Object>> getLectureArticleList(int enrollmentId) {
+        List<Map<String, Object>> dataList = new ArrayList<>();
+
+        List<LeLectureArticleDto> leLectureArticleList = leEduStudentSqlMapper.findLectureArticleByEnrollmentId(enrollmentId);
+        
+        for(LeLectureArticleDto leLectureArticleDto : leLectureArticleList) {
+            Map<String, Object> map = new HashMap<>();
+
+            LeLectureSectionDto leLectureSectionDto = leEduStudentSqlMapper.findLectureSectionById(leLectureArticleDto.getLectureSectionId());
+            LeLectureDto leLectureDto = leEduStudentSqlMapper.findLectureById(leLectureSectionDto.getLectureId());
+            LeLecturerDto leLecturerDto = leEduStudentSqlMapper.findLecturerById(leLectureDto.getLecturerId());
+
+            map.put("leLectureArticleDto", leLectureArticleDto);
+            map.put("leLectureDto", leLectureDto);
+            map.put("leLecturerDto", leLecturerDto);
+            map.put("leLectureSectionDto", leLectureSectionDto);
+
+            dataList.add(map);
+        }
+
+        return dataList;
     }
 
     // 분반별 출결들 찾기
@@ -885,24 +904,37 @@ public class LeEduStudentServiceImpl {
         LocalDate currentDate = startDate;
 
         while (sequence <= leAttendenceCount) {
-            if (targetDays.contains(currentDate.getDayOfWeek())) {
-                int currentSession = sequence;
-                Map<String, Object> map = new HashMap<>();
-                map.put("session", currentSession);
-                map.put("date", currentDate.format(formatter));
-                map.put("day", currentDate.getDayOfWeek().getDisplayName(TextStyle.SHORT, Locale.KOREAN));
+    if (targetDays.contains(currentDate.getDayOfWeek())) {
+        int currentSession = sequence;
+        Map<String, Object> map = new HashMap<>();
+        map.put("session", currentSession);
+        map.put("date", currentDate.format(formatter));
+        map.put("day", currentDate.getDayOfWeek().getDisplayName(TextStyle.SHORT, Locale.KOREAN));
 
-                Optional<LeAttendenceDto> matched = leAttendenceList.stream()
-                    .filter(dto -> dto.getSessionNo() == currentSession)
-                    .findFirst();
+        // ✅ 요일 미리 뽑아서 람다에 전달
+        DayOfWeek currentDayOfWeek = currentDate.getDayOfWeek();
+        Optional<LeLectureTimeDto> matchedTime = leLectureTimeList.stream()
+            .filter(t -> convertToDayOfWeek(t.getDayOfWeek()) == currentDayOfWeek)
+            .findFirst();
 
-                map.put("status", matched.map(LeAttendenceDto::getStatus).orElse("미입력"));
+        map.put("time", matchedTime
+            .map(t -> t.getStartTime().format(DateTimeFormatter.ofPattern("HH:mm")))
+            .orElse(null));
 
-                dataList.add(map);
-                sequence++;
-            }
-            currentDate = currentDate.plusDays(1);
-        }
+        
+
+        Optional<LeAttendenceDto> matched = leAttendenceList.stream()
+            .filter(dto -> dto.getSessionNo() == currentSession)
+            .findFirst();
+
+        map.put("status", matched.map(LeAttendenceDto::getStatus).orElse("미입력"));
+
+        dataList.add(map);
+        sequence++;
+    }
+    currentDate = currentDate.plusDays(1);
+}
+
 
 
         Collections.reverse(dataList);

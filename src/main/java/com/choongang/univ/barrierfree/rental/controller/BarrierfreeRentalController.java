@@ -6,6 +6,7 @@ import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -174,4 +175,23 @@ public class BarrierfreeRentalController {
     }
 
 
+    // ✅ 결제 성공 처리
+    @GetMapping("/rental/success")
+    public String kakaoPaySuccess(@RequestParam("pg_token") String pgToken, HttpSession session, Model model) {
+        String tid = (String) session.getAttribute("tid");
+
+        if (tid == null) {
+            model.addAttribute("error", "결제 준비가 선행되지 않았습니다.");
+            return "barrierfree/payDeposit/donationMain"; // forward
+        }
+
+        try {
+            var result = barrierfreeRentalService.kakaoPayApprove(tid, pgToken);
+            model.addAttribute("result", result);
+            return "barrierfree/rental/paySuccess"; // 성공 페이지
+        } catch (Exception e) {
+            model.addAttribute("error", "결제 승인 중 오류 발생: " + e.getMessage());
+            return "barrierfree/payDeposit/donationMain"; // forward
+        }
+    }
 }
