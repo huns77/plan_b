@@ -3,6 +3,9 @@ package com.choongang.univ.barrierfree.rental.service;
 import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.IOException;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -14,7 +17,11 @@ import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestTemplate;
 
 import com.choongang.univ.barrierfree.rental.dto.BfRentalEquipmentCategoryDto;
 import com.choongang.univ.barrierfree.rental.dto.BfRentalEquipmentDto;
@@ -26,6 +33,7 @@ import com.choongang.univ.barrierfree.rental.mapper.BarrierfreeRentalSqlMapper;
 
 import net.coobird.thumbnailator.Thumbnails;
 
+
 @Service
 public class BarrierfreeRentalServiceImpl {
     @Autowired
@@ -34,7 +42,23 @@ public class BarrierfreeRentalServiceImpl {
     @Autowired
     @Qualifier("fileRootPath")
     private String fileRootPath;
-    
+
+    @Value("${deposit.kakao.api.secret-key}")
+    private String secretKey;
+
+    @Value("${deposit.kakao.api.cid}")
+    private String cid;
+
+    @Value("${deposit.kakao.api.approval-url}")
+    private String approvalUrl;
+
+    @Value("${deposit.kakao.api.cancel-url}")
+    private String cancelUrl;
+
+    @Value("${deposit.kakao.api.fail-url}")
+    private String failUrl;
+
+  
     // 사진 저장
     public String makePhotoLocation(byte[] buffer, String originalFilename, int categoryId) {
         String fileDirPathString = fileRootPath + "/equipment/" + categoryId + "/";
@@ -217,15 +241,89 @@ public class BarrierfreeRentalServiceImpl {
     }
 
     // 관리자 - 대여 기록 전체 가져오기
-    public List<Map<String, Object>> getRentalList() {
-        return barrierfreeRentalSqlMapper.findAllRentalList();
-    }
+    // public List<Map<String, Object>> getRentalList(int page) {
+    //     return barrierfreeRentalSqlMapper.findAllRentalList(page);
+    // }
 
     // 관리자 - 대여 기록 가져오기 : 검색, 페이지
-    public List<Map<String, Object>> getRentalListForSearch(String searchOption, String searchWord, int page) {
-        
+    public List<Map<String, Object>> getRentalListForSearch(int page) {
+        int limit = 10;
+        int offset = (page - 1) * limit;
 
-        return barrierfreeRentalSqlMapper.findAllRentalList();
+        Map<String, Object> params = new HashMap<>();
+        params.put("limit", limit);
+        params.put("offset", offset);
+
+        return barrierfreeRentalSqlMapper.findAllRentalList(params);
     }
 
+    // 관리자 - 총 대여기록 개수 세기
+    public int getRentalCount() {
+        return barrierfreeRentalSqlMapper.findRentalCount();
+    }
+
+    // 카카오 페이
+    public Map<String, Object> popKakao() {
+        RestTemplate restTemplate = new RestTemplate();
+
+        // 1. Header
+        HttpHeaders headers = new HttpHeaders();
+        headers.set("Authorization", "SECRET_KEY " + secretKey);
+        headers.setContentType(MediaType.APPLICATION_JSON);
+
+        Map<String, Object> body = new HashMap<>();
+        body.put("cid", cid);
+        body.put("partner_order_id", "donation_001");
+        body.put("partner_user_id", "anonymous_donor");
+        body.put("item_name", "보증금 결제");
+        body.put("quantity", 1);
+        body.put("total_amount", 15000);
+        body.put("vat_amount", 0);
+        body.put("tax_free_amount", 0);
+        body.put("approval_url", approvalUrl);
+        body.put("cancel_url", cancelUrl);
+        body.put("fail_url", failUrl);
+
+        HttpEntity<Map<String, Object>> request = new HttpEntity<>(body, headers);
+
+        String url = "https://open-api.kakaopay.com/online/v1/payment/ready";
+
+        ResponseEntity<Map> response = restTemplate.postForEntity(url, request, Map.class);
+
+        return response.getBody();
+    }
+
+    // 결제 승인
+    public Map<String, Object> kakaoPayApprove(String tid, String pgToken) {
+        RestTemplate restTemplate = new RestTemplate();
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.set("Authorization", "SECRET_KEY " + secretKey);
+        headers.setContentType(MediaType.APPLICATION_JSON);
+
+        Map<String, Object> body = new HashMap<>();
+        body.put("cid", cid);
+        body.put("tid", tid);
+        body.put("partner_order_id", "donation_001");
+        body.put("partner_user_id", "anonymous_donor");
+        body.put("pg_token", pgToken);
+
+        HttpEntity<Map<String, Object>> request = new HttpEntity<>(body, headers);
+
+
+        String url = "https://open-api.kakaopay.com/online/v1/payment/approve";
+
+        ResponseEntity<Map> response = restTemplate.postForEntity(url, request, Map.class);
+
+        return response.getBody();
+    }
+
+    private HttpHeaders getHeaders() {
+        HttpHeaders headers = new HttpHeaders();
+        headers.set("Authorization", "DEV6DF05D37373617CF7D68AB44DF0D9DD3DCCE0");
+        headers.set("Content-type", "application/json");
+
+        return headers;
+    }
 }
+

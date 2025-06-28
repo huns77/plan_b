@@ -1,51 +1,57 @@
-// package com.choongang.univ.internship.isp.student.service;
+package com.choongang.univ.internship.isp.student.service;
 
-// import org.springframework.http.HttpHeaders;
-// import java.util.List;
+import org.springframework.http.HttpHeaders;
+import java.util.List;
 
-// import org.springframework.http.HttpEntity;
-// import org.springframework.http.MediaType;
-// import org.springframework.http.ResponseEntity;
-// import org.springframework.stereotype.Service;
-// import org.springframework.web.client.RestTemplate;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestTemplate;
 
-// import com.choongang.univ.internship.isp.dto.ChatMessage;
-// import com.choongang.univ.internship.isp.dto.ChatRequest;
-// import com.fasterxml.jackson.databind.JsonNode;
+import com.choongang.univ.internship.isp.dto.ChatMessage;
+import com.choongang.univ.internship.isp.dto.ChatRequest;
+import com.fasterxml.jackson.databind.JsonNode;
 
-// import lombok.RequiredArgsConstructor;
-// import org.springframework.beans.factory.annotation.Value;
-// import org.springframework.boot.web.client.RestTemplateBuilder;
+import jakarta.annotation.PostConstruct;
+import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.web.client.RestTemplateBuilder;
 
-// @Service
-// @RequiredArgsConstructor
-// public class OpenAiService {
+@Service
+@RequiredArgsConstructor
+public class OpenAiService {
 
-//     @Value("${openai.api-key}")
-//     private String apiKey;
+    @Value("${openai.haemin-api-key}")
+    private String apiKey;
 
-//     @Value("${openai.api-url}")
-//     private String apiUrl;
+    @Value("${openai.haemin-api-url}")
+    private String apiUrl;
 
-//     private final RestTemplateBuilder restTemplateBuilder;
+        @PostConstruct
+    public void checkApiKey() {
+        System.out.println("OpenAI API Key 확인: " + apiKey);
+    }
 
-//     public String summarizeInternship(String content){
-//         String prompt = "다음 실습모집요강을 학생들이 이해하기 쉽게 3줄로 요약해줘:\n\n" + content;
+    private final RestTemplateBuilder restTemplateBuilder;
 
-//         ChatMessage userMessage = new ChatMessage("user", prompt);
-//         ChatRequest request = new ChatRequest("gpt-4", List.of(userMessage));
+    public String summarizeInternship(String content){
+        String prompt = "다음 실습모집요강을 학생들이 이해하기 쉽게 3줄로 요약해줘:\n\n" + content;
 
-//         HttpHeaders headers = new HttpHeaders();
-//         headers.setContentType(MediaType.APPLICATION_JSON);
-//         headers.setBearerAuth(apiKey);
+        ChatMessage userMessage = new ChatMessage("user", prompt);
+        ChatRequest request = new ChatRequest("gpt-3.5-turbo", List.of(userMessage));
 
-//         HttpEntity<ChatRequest> httpEntity = new HttpEntity<>(request, headers);
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        headers.setBearerAuth(apiKey);
 
-//         RestTemplate restTemplate = restTemplateBuilder.build();
+        HttpEntity<ChatRequest> httpEntity = new HttpEntity<>(request, headers);
 
-//         ResponseEntity<JsonNode> response = restTemplate.postForEntity(apiUrl, httpEntity, JsonNode.class);
+        RestTemplate restTemplate = restTemplateBuilder.build();
 
-//         return response.getBody().get("choices").get(0).get("message").get("content").asText();
-//     }
+        ResponseEntity<JsonNode> response = restTemplate.postForEntity(apiUrl, httpEntity, JsonNode.class);
 
-// }
+        return response.getBody().get("choices").get(0).get("message").get("content").asText();
+    }
+
+}

@@ -17,10 +17,20 @@ public class RestJobCareerAiController {
     @Autowired
     private JobCareerAiServiceImpl jobCareerAiService;
 
-    @RequestMapping("aireq")
-    public Map<String, Object> test(@RequestParam("param") String param) {
+    @RequestMapping("getResumeSummary")
+    public Map<String, Object> getResumeSummary(@RequestParam("resumeId") int resumeId) {
         Map<String, Object> map = new HashMap<>();
-        map.put("result", jobCareerAiService.getApiKey());
+        String summary = jobCareerAiService.getResumeSummary(resumeId);
+        map.put("result", summary);
+        return map;
+    }
+
+    @RequestMapping("getResumeScore")
+    public Map<String, Object> getResumeScore(@RequestParam("resumeId") int resumeId) {
+        Map<String, Object> map = new HashMap<>();
+        // System.out.println("lekjalrkw");
+        String score = jobCareerAiService.getResumeScore(resumeId);
+        map.put("result", score);
         return map;
     }
 

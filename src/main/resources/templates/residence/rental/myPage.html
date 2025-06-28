@@ -59,6 +59,14 @@ ul {
   border-bottom: 1px solid #dcdde1;
   gap: 6px;
 }
+.point-info li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 6px;
+  border-bottom: 1px solid #dcdde1;
+  gap: 6px;
+}
 .overDue-rentals li {
   display: flex;
   justify-content: space-between;
@@ -108,22 +116,10 @@ ul {
   text-overflow: ellipsis;
 }
 
-.point-info {
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 10px;
-}
-.point-info h3 {
-  text-align: start;
-}
-
-
 .point-value {
   font-size: 34px;
   font-weight: 700;
-  color: #e67e22;
+  color: #d94a4a;
   margin: 0;
 }
 
@@ -516,11 +512,12 @@ p {
                             </div>
                             <div class="col ps-3 pe-0">
                                 <section class="point-info mt-4">
-                                <h3>🪙 내 포인트</h3>
-                                <ul>
-                                    <div id="pointValue" class="point-value">-</div>
-                                    <p>포인트는 물품 대여 시 사용됩니다.<br>1포인트 = 1분 (일부 품목 제외)</p>
-                                    <button class="btn-point-history">포인트 내역 보기</button>
+                                <h3 class="row" style="margin:0px">
+                                    <div class="col px-0">🪙 내 포인트 </div>
+                                    <div id="pointValue" class="col-auto point-value px-0" style="font-size: 22px;">-</div>
+                                </h3>
+                                <ul id="pointLogList">
+                                    <!-- JS로 항목이 들어갈 자리 -->
                                 </ul>
                                 </section>
                             </div>
@@ -680,7 +677,7 @@ p {
         })
 
         function loadDashboardData() {
-        // 1. 반납 임박 항목
+        // 반납 임박 항목
         fetch("/api/residence/student/rental/quickReturnItem")
             .then((res) => res.json())
             .then((data) => {
@@ -697,7 +694,7 @@ p {
                     if (result.isConfirmed) {
                         // 확인 버튼 눌렀을 때만 이동
                         const redirectStudentId = data[0].studentId ?? '';
-                        location.href = `/portal/studentLoginPage?redirectUrl=/residence/student/rental/myPage?id=${redirectStudentId}`;
+                        location.href = `/residence/student/residenceStudentMyPage`;
                     }
                 });
                 }
@@ -753,24 +750,53 @@ p {
                 });
             });
 
-        // 2. 최근 대여 목록
-        fetch("/api/rentals/recent")
+        // 포인트 정보
+        fetch("/api/residence/student/rental/mypointLogs")
             .then((res) => res.json())
             .then((data) => {
-            const list = document.getElementById("recentRentalsList");
-            list.innerHTML = "";
-            data.forEach(item => {
-                const li = document.createElement("li");
-                li.textContent = `${item.name} - ${item.rentedAt}`;
-                list.appendChild(li);
-            });
-            });
+                document.getElementById("pointValue").textContent = `${data.sumPoint}P`;
+                const pointLogList = document.getElementById("pointLogList");
+                    pointLogList.innerHTML = "";
+                for(logData of data.pointLogList){
+                    const li = document.createElement("li");
+                    li.classList.add("pointLogList");
 
-        // 3. 포인트 정보
-        fetch("/api/points/mine")
-            .then((res) => res.json())
-            .then((data) => {
-            document.getElementById("pointValue").textContent = `${data.point}P`;
+                    // amount
+                    const amountSpan = document.createElement("span");
+                    amountSpan.classList.add("amount");
+                    amountSpan.textContent = logData.amount;
+                    // 금액이 음수인지 확인
+                    if (logData.amount < 0) {
+                        amountSpan.style.color = "#d94a4a";  // 예: 차감된 포인트는 빨간색
+                    } else {
+                        amountSpan.style.color = "#244568";  // 예: 적립된 포인트는 초록색
+                    }
+
+                    // reason
+                    const reasonSpan = document.createElement("span");
+                    reasonSpan.classList.add("reason");
+                    reasonSpan.textContent = logData.reason;
+
+                    // createdAt
+                    const createdAtSpan = document.createElement("span");
+                    createdAtSpan.classList.add("createdAt");
+
+                    const date = new Date(logData.createdAt);
+                    const yyyy = date.getFullYear();
+                    const mm = String(date.getMonth() + 1).padStart(2, '0');
+                    const dd = String(date.getDate()).padStart(2, '0');
+                    const hh = String(date.getHours()).padStart(2, '0');
+                    const min = String(date.getMinutes()).padStart(2, '0');
+
+                    createdAtSpan.textContent = `${yyyy}-${mm}-${dd} ${hh}:${min}`;
+
+                    // 요소 조립
+                    li.appendChild(amountSpan);
+                    li.appendChild(reasonSpan);
+                    li.appendChild(createdAtSpan);
+                    
+                    pointLogList.appendChild(li);
+                }
             });
         }
 

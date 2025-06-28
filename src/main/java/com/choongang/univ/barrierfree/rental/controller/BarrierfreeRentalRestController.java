@@ -5,6 +5,7 @@ import java.io.File;
 import org.springframework.http.HttpHeaders;
 
 import java.nio.file.Files;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -23,8 +24,12 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.RestTemplate;
 
 import com.choongang.univ.barrierfree.rental.service.BarrierfreeRentalServiceImpl;
+
+import jakarta.servlet.http.HttpSession;
 
 
 @RestController
@@ -47,7 +52,7 @@ public class BarrierfreeRentalRestController {
         }
     }
 
-    @RequestMapping("/barrierFree/image/{categoryId}/{fileName}")
+    @RequestMapping("/barrierfree/image/{categoryId}/{fileName}")
     @ResponseBody
     public ResponseEntity<Resource> serveImage(
             @PathVariable int categoryId,
@@ -80,6 +85,53 @@ public class BarrierfreeRentalRestController {
     }
 
 
+    // 카카오페이 띄우기
+    @PostMapping("/payDeposit")
+    public ResponseEntity<?> payDeposit(HttpSession session) {
+        try {
+            Map<String, Object> response = barrierfreeRentalService.popKakao();
+            session.setAttribute("tid", response.get("tid")); // 결제 승인용 TID 저장
+            return ResponseEntity.ok(response);
+        } catch (HttpClientErrorException e) {
+            return ResponseEntity
+                .status(e.getStatusCode())
+                .body(Map.of("error", "카카오페이 준비 요청 실패", "message", e.getResponseBodyAsString()));
+        } catch (Exception e) {
+            return ResponseEntity
+                .internalServerError()
+                .body(Map.of("error", "서버 오류", "message", e.getMessage()));
+        }
 
+
+    }
+
+    // 카카오페이 결제 승인
+    
+    // 카카오페이 결제 성공 후 호출
+    @GetMapping("/rental/success")
+    public ResponseEntity<?> kakaoPaySuccess(@RequestParam("pg_token") String pgToken, HttpSession session) {
+        String tid = (String) session.getAttribute("tid");
+        if (tid == null) {
+            return ResponseEntity
+                .badRequest()
+                .body(Map.of("error", "TID 누락", "message", "결제 준비가 선행되지 않았습니다."));
+        }
+
+        try {
+            Map<String, Object> response = barrierfreeRentalService.kakaoPayApprove(tid, pgToken);
+            return ResponseEntity.ok(response);
+        } catch (HttpClientErrorException e) {
+            return ResponseEntity
+                .status(e.getStatusCode())
+                .body(Map.of("error", "카카오페이 승인 요청 실패", "message", e.getResponseBodyAsString()));
+        } catch (Exception e) {
+            return ResponseEntity
+                .internalServerError()
+                .body(Map.of("error", "서버 오류", "message", e.getMessage()));
+        }
+    }
+
+
+    
     
 }

@@ -243,20 +243,20 @@ function submitChart(ptId) {
     };
 
     // 1) 단일 입력 필드 수집 (빈 문자열→null)
-    const symptom    = orNull(document.getElementById('symptom').value);
-    const treatEx    = orNull(document.getElementById('treatEx').value);
-    const history    = orNull(document.getElementById('history').value);
-    const medicine   = orNull(document.getElementById('medicine').value);
-    const exam       = orNull(document.getElementById('exam').value);
-    const judge      = orNull(document.getElementById('judge').value);
-    const dx         = orNull(document.getElementById('dx').value);
-    const followPlan = orNull(document.getElementById('followPlan').value);
-    const guide      = orNull(document.getElementById('guide').value);
-    const comment    = orNull(document.getElementById('comment').value);
+    const symptom     = orNull(document.getElementById('symptom').value);
+    const treatEx     = orNull(document.getElementById('treatEx').value);
+    const history     = orNull(document.getElementById('history').value);
+    const medication  = orNull(document.getElementById('medicine').value);
+    const exam        = orNull(document.getElementById('exam').value);
+    const judge       = orNull(document.getElementById('judge').value);
+    const dx          = orNull(document.getElementById('dx').value);
+    const followPlan  = orNull(document.getElementById('followPlan').value);
+    const guide       = orNull(document.getElementById('guide').value);
+    const comment     = orNull(document.getElementById('comment').value);
 
     // 2) 사진 파일 수집 (최대 3장)
     const photosInput = document.getElementById('medicalPhotosInput');
-    const files = Array.from(photosInput.files).slice(0, 3);
+    const files       = Array.from(photosInput.files).slice(0, 3);
 
     // 3) 진단명 리스트 수집
     const diagnoses = Array.from(
@@ -265,7 +265,6 @@ function submitChart(ptId) {
         id:   orNull(row.dataset.id),
         name: orNull(row.querySelector('.inputDiagnosis').value)
     }));
-    // 빈 리스트면 null로
     const diagnosesPayload = diagnoses.length > 0
         ? JSON.stringify(diagnoses)
         : null;
@@ -280,39 +279,35 @@ function submitChart(ptId) {
         frequency: orNull(row.querySelector('.frequency').value),
         duration:  orNull(row.querySelector('.duration').value)
     }));
-    // 빈 리스트면 null로
     const prescriptionsPayload = prescriptions.length > 0
         ? JSON.stringify(prescriptions)
         : null;
 
-    // 5) FormData 에 담기
+    // 5) FormData 에 담기 (null 값은 append 하지 않음)
     const form = new FormData();
     form.append('ptId', ptId);
-    form.append('symptom', symptom);
-    form.append('treatEx', treatEx);
-    form.append('history', history);
-    form.append('medicine', medicine);
-    form.append('exam', exam);
-    form.append('judge', judge);
-    form.append('dx', dx);
-    form.append('followPlan', followPlan);
-    form.append('guide', guide);
-    form.append('comment', comment);
 
-    if (diagnosesPayload !== null) {
-        form.append('diagnoses', diagnosesPayload);
-    }
-    if (prescriptionsPayload !== null) {
-        form.append('prescriptions', prescriptionsPayload);
-    }
+    if (symptom    !== null) form.append('symptom',     symptom);
+    if (treatEx    !== null) form.append('treatEx',     treatEx);
+    if (history    !== null) form.append('history',     history);
+    if (medication !== null) form.append('medicine',    medication);
+    if (exam       !== null) form.append('exam',        exam);
+    if (judge      !== null) form.append('judge',       judge);
+    if (dx         !== null) form.append('dx',          dx);
+    if (followPlan !== null) form.append('followPlan',  followPlan);
+    if (guide      !== null) form.append('guide',       guide);
+    if (comment    !== null) form.append('comment',     comment);
+
+    if (diagnosesPayload     !== null) form.append('diagnoses',     diagnosesPayload);
+    if (prescriptionsPayload !== null) form.append('prescriptions', prescriptionsPayload);
 
     // 사진 파일이 있을 때만 append
     files.forEach(file => form.append('photos', file));
 
-    // 6) 전송
+    // 6) 서버로 전송
     fetch('/api/hosp/exrelation/submitChart', {
         method: 'POST',
-        body: form
+        body:   form
     })
         .then(res => {
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -320,14 +315,13 @@ function submitChart(ptId) {
         })
         .then(json => {
             alert('전송 성공');
-            // 필요 시 화면 초기화 또는 리스트 재조회
+            location.reload();
         })
         .catch(err => {
             console.error(err);
             alert('전송 실패');
         });
 }
-
 
 const tempImg = function () {
 
