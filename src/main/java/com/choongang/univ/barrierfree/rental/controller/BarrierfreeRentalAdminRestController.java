@@ -12,8 +12,12 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.choongang.univ.barrierfree.rental.dto.BfRentalDisabilityTypeRatioDto;
 import com.choongang.univ.barrierfree.rental.dto.BfRentalMonthlyRentalDto;
 import com.choongang.univ.barrierfree.rental.dto.BfRentalRentalRecordDto;
+import com.choongang.univ.barrierfree.rental.dto.BfRentalTopDevicesByRental;
+import com.choongang.univ.barrierfree.rental.dto.BfRentalTopStudentsByRental;
+import com.choongang.univ.barrierfree.rental.dto.BfRentalYearlyRentalDto;
 import com.choongang.univ.barrierfree.rental.service.BarrierfreeRentalServiceImpl;
 
 @RestController
@@ -90,6 +94,22 @@ public class BarrierfreeRentalAdminRestController {
     public List<BfRentalMonthlyRentalDto> getMonthlyRentalStats() {
         return barrierfreeRentalService.getMonthlyRentalStats();
     }
+    @RequestMapping("/getYearlyRentalStats")
+    public List<BfRentalYearlyRentalDto> getYearlyRentalStats() {
+        return barrierfreeRentalService.getYearlyRentalStats();
+    }
+    @RequestMapping("/getDisabilityTypeRatio")
+    public List<BfRentalDisabilityTypeRatioDto> getDisabilityTypeRatio() {
+        return barrierfreeRentalService.getDisabilityTypeRatio();
+    }
 
-
+    // 표
+    @RequestMapping("/getTopStudentsByRental")
+    public List<BfRentalTopStudentsByRental> getTopStudentsByRental() {
+        return barrierfreeRentalService.getTopStudentsByRental();
+    }
+    @RequestMapping("/getTopDevicesByRental")
+    public List<BfRentalTopDevicesByRental> getTopDevicesByRental() {
+        return barrierfreeRentalService.getTopDevicesByRental();
+    }
 }

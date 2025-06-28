@@ -36,7 +36,7 @@ fetch('/api/admin/barrierFree/getMonthlyRentalStats')
       data: {
         labels: labels,
         datasets: [{
-          label: "평균 대여 건수",
+          label: "대여 건수",
           lineTension: 0.3,
           backgroundColor: "rgba(78, 115, 223, 0.05)",
           borderColor: "rgba(78, 115, 223, 1)",
