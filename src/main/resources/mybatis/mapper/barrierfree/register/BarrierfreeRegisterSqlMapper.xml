@@ -738,6 +738,23 @@
         ('경증'), ('중증')
     </insert>
 
+    <select id="countByDisabilityName" resultType="map">
+        SELECT brdt.disability_name, COUNT(*) AS count
+        FROM bf_register_disability_student brds
+        INNER JOIN bf_register_disability_info brdi ON brds.id = brdi.ds_id
+        INNER JOIN bf_register_disability_type brdt ON brdi.type_id = brdt.id
+        INNER JOIN bf_register_disability_level brdl ON brdi.level_id = brdl.id
+        GROUP BY brdt.disability_name
+    </select>
+
+    <select id="countByMajor" resultType="map">
+        SELECT d.name AS major_name, COUNT(*) AS count
+        FROM bf_register_disability_student brds
+        INNER JOIN student s ON s.id = brds.find_std_id
+        INNER JOIN department d ON s.major = d.id
+        GROUP BY d.name;
+    </select>
+
 
         
 

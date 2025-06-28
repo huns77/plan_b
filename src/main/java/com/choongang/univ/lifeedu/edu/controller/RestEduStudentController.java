@@ -268,7 +268,7 @@ public class RestEduStudentController {
 
     // 분반별 게시글 목록 불러오기
     @RequestMapping("getLectureArticle")
-    public List<LeLectureArticleDto> getLectureArticle(@RequestParam("enrollmentId") int enrollmentId) {
+    public List<Map<String, Object>> getLectureArticle(@RequestParam("enrollmentId") int enrollmentId) {
         return leEduStudentService.getLectureArticleList(enrollmentId);
     }
 
