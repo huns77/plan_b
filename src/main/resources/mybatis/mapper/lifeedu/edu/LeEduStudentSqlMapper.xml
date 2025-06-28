@@ -155,8 +155,18 @@
         inner join le_lecture_section lls 
         on lls.id = le.lecture_section_id
         where lp.status = 'PAID' and le.is_passed = 0 and le.active = 0
-        and le.student_id = #{studentId} 
-        order by lls.start_date desc, le.created_at desc
+        and le.student_id = #{studentId}
+        and lp.id not in (
+            select lp.id from le_payment lp
+            inner join le_enrollment le
+            on lp.enrollment_id = le.id
+            inner join le_lecture_section lls 
+            on lls.id = le.lecture_section_id
+            inner join le_refund lr 
+            on lr.payment_id = lp.id
+            where lp.status = 'PAID' and le.is_passed = 0 and le.active = 0
+            and le.student_id = #{studentId})
+        order by lp.paid_at desc
     </select>
 
     <!-- 수강 id로 수강 정보 찾기 -->
@@ -393,11 +403,20 @@
     </select>
 
     <!-- 성적에서 과제 점수 확인 -->
-    <select id="findAssignmentScoreList">
+    <!-- <select id="findAssignmentScoreList">
         select la.* from le_assignment la 
         inner join le_assignment_submission las 
         on la.id = las.assignment_id
         where las.student_id = #{studentId} and la.lecture_section_id = #{lectureSectionId}
+    </select> -->
+
+    <select id="findAssignmentScoreList">
+        select la.* from le_assignment la 
+        inner join le_assignment_submission las
+        on la.id = las.assignment_id
+        inner join le_enrollment le
+        on le.lecture_section_id = la.lecture_section_id
+        where las.student_id = #{studentId} and le.id = #{enrollmentId}
     </select>
 
     <!-- 수강 id로 분반 정보 가져오기 -->
@@ -409,9 +428,16 @@
     </select>
 
     <!-- 성적에서 시험 점수 확인 -->
-    <select id="findExamScoreList">
+    <!-- <select id="findExamScoreList">
         select * from le_exam le 
         where le.lecture_section_id = #{lectureSectionId}
+    </select> -->
+
+    <select id="findExamScoreList">
+        select * from le_exam le 
+        inner join le_enrollment le2
+        on le2.lecture_section_id = le.lecture_section_id
+        where le2.id = #{enrollmentId}
     </select>
 
     <!-- 질문id로 질문 정보 찾기 -->

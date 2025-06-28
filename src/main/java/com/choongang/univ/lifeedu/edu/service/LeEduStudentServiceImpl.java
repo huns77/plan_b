@@ -364,37 +364,37 @@ public class LeEduStudentServiceImpl {
 
             List<Map<String, Object>> leLectureTime = new ArrayList<>();
 
-        for(LeLectureTimeDto leLectureTimeDto : leLectureTimeList) {
-            Map<String, Object> map1 = new HashMap<>();
+            for(LeLectureTimeDto leLectureTimeDto : leLectureTimeList) {
+                Map<String, Object> map1 = new HashMap<>();
 
-            if(leLectureTimeDto.getDayOfWeek().equals("MON")) {
-                map1.put("day", "월");
-            }
-            else if(leLectureTimeDto.getDayOfWeek().equals("TUE")) {
-                map1.put("day", "화");
-            }
-            else if(leLectureTimeDto.getDayOfWeek().equals("WED")) {
-                map1.put("day", "수");
-            }
-            else if(leLectureTimeDto.getDayOfWeek().equals("THU")) {
-                map1.put("day", "목");
-            }
-            else if(leLectureTimeDto.getDayOfWeek().equals("FRI")) {
-                map1.put("day", "금");
-            }
-            else if(leLectureTimeDto.getDayOfWeek().equals("SAT")) {
-                map1.put("day", "토");
-            }
-            else if(leLectureTimeDto.getDayOfWeek().equals("SUN")) {
-                map1.put("day", "일");
-            }
+                if(leLectureTimeDto.getDayOfWeek().equals("MON")) {
+                    map1.put("day", "월");
+                }
+                else if(leLectureTimeDto.getDayOfWeek().equals("TUE")) {
+                    map1.put("day", "화");
+                }
+                else if(leLectureTimeDto.getDayOfWeek().equals("WED")) {
+                    map1.put("day", "수");
+                }
+                else if(leLectureTimeDto.getDayOfWeek().equals("THU")) {
+                    map1.put("day", "목");
+                }
+                else if(leLectureTimeDto.getDayOfWeek().equals("FRI")) {
+                    map1.put("day", "금");
+                }
+                else if(leLectureTimeDto.getDayOfWeek().equals("SAT")) {
+                    map1.put("day", "토");
+                }
+                else if(leLectureTimeDto.getDayOfWeek().equals("SUN")) {
+                    map1.put("day", "일");
+                }
 
-            map1.put("classroomId", leLectureTimeDto.getClassroomId());
-            map1.put("startTime", leLectureTimeDto.getStartTime());
-            map1.put("endTime", leLectureTimeDto.getEndTime());
+                map1.put("classroomId", leLectureTimeDto.getClassroomId());
+                map1.put("startTime", leLectureTimeDto.getStartTime());
+                map1.put("endTime", leLectureTimeDto.getEndTime());
 
-            leLectureTime.add(map1);
-        }
+                leLectureTime.add(map1);
+            }
 
             map.put("leLectureTime", leLectureTime);
 
@@ -423,6 +423,43 @@ public class LeEduStudentServiceImpl {
             LeLectureSectionDto leLectureSectionDto = leEduStudentSqlMapper.findLectureSectionById(leEnrollmentDto.getLectureSectionId());
             LeLectureDto leLectureDto = leEduStudentSqlMapper.findLectureById(leLectureSectionDto.getLectureId());
             LeLecturerDto leLecturerDto = leEduStudentSqlMapper.findLecturerById(leLectureDto.getLecturerId());
+            List<LeLectureTimeDto> leLectureTimeList = leEduStudentSqlMapper.findLectureTimeByLectureSectionId(leLectureSectionDto.getId());
+
+            List<Map<String, Object>> leLectureTime = new ArrayList<>();
+
+            for(LeLectureTimeDto leLectureTimeDto : leLectureTimeList) {
+                Map<String, Object> map1 = new HashMap<>();
+
+                if(leLectureTimeDto.getDayOfWeek().equals("MON")) {
+                    map1.put("day", "월");
+                }
+                else if(leLectureTimeDto.getDayOfWeek().equals("TUE")) {
+                    map1.put("day", "화");
+                }
+                else if(leLectureTimeDto.getDayOfWeek().equals("WED")) {
+                    map1.put("day", "수");
+                }
+                else if(leLectureTimeDto.getDayOfWeek().equals("THU")) {
+                    map1.put("day", "목");
+                }
+                else if(leLectureTimeDto.getDayOfWeek().equals("FRI")) {
+                    map1.put("day", "금");
+                }
+                else if(leLectureTimeDto.getDayOfWeek().equals("SAT")) {
+                    map1.put("day", "토");
+                }
+                else if(leLectureTimeDto.getDayOfWeek().equals("SUN")) {
+                    map1.put("day", "일");
+                }
+
+                map1.put("classroomId", leLectureTimeDto.getClassroomId());
+                map1.put("startTime", leLectureTimeDto.getStartTime());
+                map1.put("endTime", leLectureTimeDto.getEndTime());
+
+                leLectureTime.add(map1);
+            }
+
+            map.put("leLectureTime", leLectureTime);
 
             map.put("lePaymentDto", lePaymentDto);
             map.put("leEnrollmentDto", leEnrollmentDto);
@@ -528,6 +565,44 @@ public class LeEduStudentServiceImpl {
             LeLectureSectionDto leLectureSectionDto = leEduStudentSqlMapper.findLectureSectionById(leEnrollmentDto.getLectureSectionId());
             LeLectureDto leLectureDto = leEduStudentSqlMapper.findLectureById(leLectureSectionDto.getLectureId());
             LeLecturerDto leLecturerDto = leEduStudentSqlMapper.findLecturerById(leLectureDto.getLecturerId());
+
+            List<LeLectureTimeDto> leLectureTimeList = leEduStudentSqlMapper.findLectureTimeByLectureSectionId(leLectureSectionDto.getId());
+
+            List<Map<String, Object>> leLectureTime = new ArrayList<>();
+
+            for(LeLectureTimeDto leLectureTimeDto : leLectureTimeList) {
+                Map<String, Object> map1 = new HashMap<>();
+
+                if(leLectureTimeDto.getDayOfWeek().equals("MON")) {
+                    map1.put("day", "월");
+                }
+                else if(leLectureTimeDto.getDayOfWeek().equals("TUE")) {
+                    map1.put("day", "화");
+                }
+                else if(leLectureTimeDto.getDayOfWeek().equals("WED")) {
+                    map1.put("day", "수");
+                }
+                else if(leLectureTimeDto.getDayOfWeek().equals("THU")) {
+                    map1.put("day", "목");
+                }
+                else if(leLectureTimeDto.getDayOfWeek().equals("FRI")) {
+                    map1.put("day", "금");
+                }
+                else if(leLectureTimeDto.getDayOfWeek().equals("SAT")) {
+                    map1.put("day", "토");
+                }
+                else if(leLectureTimeDto.getDayOfWeek().equals("SUN")) {
+                    map1.put("day", "일");
+                }
+
+                map1.put("classroomId", leLectureTimeDto.getClassroomId());
+                map1.put("startTime", leLectureTimeDto.getStartTime());
+                map1.put("endTime", leLectureTimeDto.getEndTime());
+
+                leLectureTime.add(map1);
+            }
+
+            map.put("leLectureTime", leLectureTime);
 
             map.put("leRefundDto", leRefundDto);
             map.put("lePaymentDto", lePaymentDto);
@@ -741,10 +816,10 @@ public class LeEduStudentServiceImpl {
     }
 
     // 강의에 대한 과제 점수 리스트 - 성적
-    public List<Map<String, Object>> getScoreAssignmentList(int studentId, int lectureSectionId) {
+    public List<Map<String, Object>> getScoreAssignmentList(int studentId, int enrollmentId) {
         List<Map<String, Object>> dataList = new ArrayList<>();
 
-        List<LeAssignmentDto> leAssignmentList = leEduStudentSqlMapper.findAssignmentScoreList(studentId, lectureSectionId);
+        List<LeAssignmentDto> leAssignmentList = leEduStudentSqlMapper.findAssignmentScoreList(studentId, enrollmentId);
 
         for(LeAssignmentDto leAssignmentDto : leAssignmentList) {
             Map<String, Object> map = new HashMap<>();
@@ -770,10 +845,10 @@ public class LeEduStudentServiceImpl {
     }
     
     // 강의에 대한 시험 점수 리스트 - 성적
-    public List<Map<String, Object>> getScoreExamList(int studentId, int lectureSectionId) {
+    public List<Map<String, Object>> getScoreExamList(int studentId, int enrollmentId) {
         List<Map<String, Object>> dataList = new ArrayList<>();
 
-        List<LeExamDto> leExamList = leEduStudentSqlMapper.findExamScoreList(lectureSectionId);
+        List<LeExamDto> leExamList = leEduStudentSqlMapper.findExamScoreList(enrollmentId);
 
         for (LeExamDto leExamDto : leExamList) {
             List<LeQuestionDto> leQuestionList = leEduStudentSqlMapper.findQuestionByExamId(leExamDto.getId());
