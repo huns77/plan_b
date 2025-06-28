@@ -6,16 +6,16 @@ import java.time.LocalDateTime;
 
 @Data
 public class ResidencePaymentHistorySearchDto {
-    String paid;
-    Integer year;
-    String term;
-    Integer scheduleId;
-    Integer roomTypeId;
-    String studentName;
-    String gender;
-    String phone;
-    String birth;
-    LocalDateTime paidAt;
-    Integer index;
-    Integer limit;
+    private String paid;
+    private Integer year;
+    private String term;
+    private Integer scheduleId;
+    private Integer roomTypeId;
+    private String studentName;
+    private String gender;
+    private String phone;
+    private String birth;
+    private LocalDateTime paidAt;
+    private Integer index;
+    private Integer limit;
 }
