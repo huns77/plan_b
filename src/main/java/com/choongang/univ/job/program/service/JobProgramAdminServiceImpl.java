@@ -290,10 +290,22 @@ public class JobProgramAdminServiceImpl {
     
     // 4.[관리자]출석 상세 관리
     // 출석 조회용
-    // 출석 상세 관리 페이지 상단의 프로그램 정보 출력에 사용
+    // 출석 상세 관리 페이지 - 상단의 프로그램 정보 출력에 사용
+    // 프로그램 등록 완료 페이지 - 프로그램 정보 요약 카드에 사용
     public JobProgramDto getProgramByProgramId(int programId) {
-        return jobProgramAdminMapper.findProgramById(programId);
+        JobProgramDto programDto = jobProgramAdminMapper.findProgramById(programId);
+
+        // 학과명 주입
+        List<String> deptNames = jobProgramAdminMapper.findDepartmentNamesByProgramId(programId);
+        programDto.setDepartmentNames(deptNames);
+
+        // 학년명 주입
+        List<String> gradeNames = jobProgramAdminMapper.findGradeLevelNamesByProgramId(programId);
+        programDto.setGradeLevelNames(gradeNames);
+
+        return programDto;
     }
+
 
 
 
