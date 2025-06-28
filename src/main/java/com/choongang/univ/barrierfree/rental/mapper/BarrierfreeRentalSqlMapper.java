@@ -62,4 +62,12 @@ public interface BarrierfreeRentalSqlMapper {
     public List<Map<String, Object>> findAllRentalList(Map<String, Object> params);
 
     public int findRentalCount();
+
+    // 통계
+    public int findTotalRentalCount();
+    public int findTotalStudentCount();
+    public int findTotalDeviceCount();
+    public int findTotalOverdueCount();
+
+
 }

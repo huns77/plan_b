@@ -21,6 +21,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.client.RestTemplate;
 
 import com.choongang.univ.barrierfree.rental.dto.BfRentalEquipmentCategoryDto;
@@ -325,5 +326,22 @@ public class BarrierfreeRentalServiceImpl {
 
         return headers;
     }
+
+    //// 관리자 - 통계
+    public int getTotalRentalCount() {
+        return barrierfreeRentalSqlMapper.findTotalRentalCount();
+    }
+    public int getTotalStudentCount() {
+        return barrierfreeRentalSqlMapper.findTotalStudentCount();
+    }
+    public int getTotalDeviceCount() {
+        return barrierfreeRentalSqlMapper.findTotalDeviceCount();
+    }
+    public int getTotalOverdueCount() {
+        return barrierfreeRentalSqlMapper.findTotalOverdueCount();
+    }
+
+
+
 }
 

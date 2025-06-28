@@ -364,23 +364,37 @@
                 </div>
                 <div class="row">
                   <div class="col">
-                    <div class="info-box">
-                      <div class="info-label">카테고리</div><br />
-                      [[${categoryLabel}]]
+                    <!-- 카테고리 -->
+                    <div class="mb-3">
+                      <strong class="d-flex align-items-center">
+                        <i class="bi bi-bookmark-fill text-secondary me-2"></i> 카테고리
+                      </strong>
+                      <div>[[${categoryLabel}]]</div>
                     </div>
-                    <div class="info-box">
-                      <div class="info-label">제안자</div><br />
-                      [[${studentName}]]
+                    <!-- 제안자 -->
+                    <div class="mb-3">
+                      <strong class="d-flex align-items-center">
+                        <i class="bi bi-person-fill text-secondary me-2"></i> 제안자
+                      </strong>
+                      <div>[[${studentName}]]</div>
                     </div>
-                    <div class="info-box">
-                      <div class="info-label">펀딩 진행 기간 <i class="bi bi-calendar-event-fill"></i></div><br />
-                      [[${funding.openDate}]] - [[${funding.closeDate}]]
+                    <!-- 펀딩 진행 기간 -->
+                    <div class="mb-3">
+                      <strong class="d-flex align-items-center">
+                        <i class="bi bi-calendar-event-fill text-secondary me-2"></i> 펀딩 진행 기간
+                      </strong>
+                      <div>[[${funding.openDate}]] - [[${funding.closeDate}]]</div>
                     </div>
-                    <div class="info-box">
-                      <div class="info-label">펀딩 참여 현황 <i class="bi bi-people-fill"></i></div><br />
-                      현재 [[${participantCount}]]명 참여 / 목표 [[${funding.goalCount}]]명
-                      ([[${(participantCount != null and funding.goalCount != null and funding.goalCount > 0) ?
-                        (participantCount * 100 / funding.goalCount) : 0}]]% 달성)
+                    <!-- 펀딩 참여 현황 -->
+                    <div class="mb-3">
+                      <strong class="d-flex align-items-center">
+                        <i class="bi bi-people-fill text-secondary me-2"></i> 펀딩 참여 현황
+                      </strong>
+                      <div>
+                        현재 [[${participantCount}]]명 참여 / 목표 [[${funding.goalCount}]]명
+                        ([[${(participantCount != null and funding.goalCount != null and funding.goalCount > 0) ?
+                          (participantCount * 100 / funding.goalCount) : 0}]]% 달성)
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -396,6 +410,10 @@
                         name="fundingId"
                         th:value="${funding.id}"
                       />
+                   <div th:if="${funding.openDate > now}">
+                      <button class="btn btn-secondary w-100 py-2" disabled>오픈 전입니다</button>
+                    </div>
+                    <div th:unless="${funding.openDate > now}">
                       <button
                         type="submit"
                         th:class="${alreadyParticipated} ? 'btn btn-secondary text-white w-100 d-flex align-items-center justify-content-center gap-2 py-2'
@@ -409,6 +427,7 @@
                           th:text="${alreadyParticipated} ? '펀딩 신청 완료 (클릭 시 취소)' : '펀딩 신청'"
                         ></span>
                       </button>
+                    </div>
                     </form>
                   </div>
                   <div class="col-6 mb-2">
@@ -586,7 +605,7 @@
                       <th:block th:each="news, stat : ${newsList}">
                         <tr>
                           <!-- 기본 목록 행 -->
-                          <td th:text="${stat.count}">1</td>
+                          <td th:text="${newsList.size() - stat.index}">번호</td>
                           <td th:text="${news.leFundingNewsDto.title}">제목</td>
                           <td th:text="${#temporals.format(news.leFundingNewsDto.createdAt, 'yyyy-MM-dd')}">
                             날짜
@@ -610,8 +629,25 @@
                               th:id="'newsDetail' + ${news.leFundingNewsDto.id}"
                               data-bs-parent="#NewsAccordion"
                             >
-                              <div class="text-start">
+                             <div class="text-start">
                                 <p th:text="${news.leFundingNewsDto.content}">내용</p>
+                                <div th:if="${session.leStudentLoginInfo != null and session.leStudentLoginInfo.id == funding.studentId}" class="mt-2">
+                                  <form th:action="@{/exRelation/lifeEduStudent/funding/news/delete}" method="post" style="display: inline;">
+                                    <input type="hidden" name="id" th:value="${news.leFundingNewsDto.id}" />
+                                    <input type="hidden" name="fundingId" th:value="${funding.id}" />
+                                    <button type="submit" class="btn btn-sm btn-outline-danger me-2">삭제</button>
+                                  </form>
+                                  <form th:action="@{/exRelation/lifeEduStudent/funding/news/update}" method="post" style="display: inline;">
+                                    <input type="hidden" name="id" th:value="${news.leFundingNewsDto.id}" />
+                                    <input type="hidden" name="fundingId" th:value="${funding.id}" />
+                                    <input type="text" name="title" th:value="${news.leFundingNewsDto.title}" class="form-control form-control-sm my-1" required />
+                                    <textarea name="content" class="form-control form-control-sm" rows="3" required
+                                              th:text="${news.leFundingNewsDto.content}"></textarea>
+                                    <div class="text-end mt-1">
+                                      <button type="submit" class="btn btn-sm btn-outline-primary">수정 완료</button>
+                                    </div>
+                                  </form>
+                                </div>
                               </div>
                             </div>
                           </td>
@@ -697,7 +733,7 @@
                       <td th:text="${comment.studentName}">작성자</td>
                       <td th:text="${comment.content}">내용</td>
                       <td
-                        th:text="${#temporals.format(comment.createdAt, 'yyyy-MM-dd HH:mm')}"
+                        th:text="${#temporals.format(comment.createdAt, 'yyyy-MM-dd')}"
                       >
                         날짜
                       </td>
@@ -817,97 +853,126 @@
                       <tr th:if="${#lists.isEmpty(qnaList)}">
                         <td colspan="5" class="text-center text-muted">등록된 Q&amp;A가 없습니다.</td>
                       </tr>
-                      <tr th:each="qna, iterStat : ${qnaList}">
-                        <td style="width: 15%" th:text="${qna.studentName}">작성자</td>
-                        <td th:text="${#strings.abbreviate(qna.question, 30)}">질문내용</td>
-                        <td style="width: 15%" th:text="${#temporals.format(qna.createdAt, 'yyyy-MM-dd')}">날짜</td>
-                        <td style="width: 10%" th:text="${qna.answer != null and not qna.isAnswerDeleted ? '답변완료' : '미답변'}">답변상태</td>
-                        <td style="width: 10%">
-                          <button
-                            class="btn btn-sm btn-outline-primary"
-                            type="button"
-                            data-bs-toggle="collapse"
-                            th:attr="data-bs-target='#qnaDetail' + ${qna.qnaId}"
-                            aria-expanded="false"
-                            th:attrappend="aria-controls='qnaDetail' + ${qna.qnaId}"
-                          >
-                            보기
-                          </button>
-                        </td>
-                      </tr>
-                      <tr th:each="qna, iterStat : ${qnaList}">
-                        <td colspan="5" class="p-0 border-0">
-                          <div
-                            class="accordion-collapse collapse p-3"
-                            th:id="'qnaDetail' + ${qna.qnaId}"
-                            th:attr="data-bs-parent='#QnAAccordion'"
-                          >
-                            <div class="text-start">
-                              <strong>질문 내용:</strong>
-                              <p th:text="${qna.question}">질문 전체 내용</p>
-                              <div th:if="${qna.answer != null and not qna.isAnswerDeleted}">
-                                <strong>답변 내용:</strong>
-                                <p th:text="${qna.answer}">답변 내용</p>
-                              </div>
-                              <!-- 답변 삭제 버튼: 답변 작성자(=펀딩 제안자)만 보임 -->
-                              <div th:if="${session.leStudentLoginInfo != null and funding.studentId == session.leStudentLoginInfo.id}">
-                                <form
-                                  th:action="@{/exRelation/lifeEduStudent/funding/qna/deleteAnswerByAuthor}"
-                                  method="post"
-                                  class="mt-2"
-                                >
-                                  <input
-                                    type="hidden"
-                                    name="id"
-                                    th:value="${qna.qnaId}"
-                                  />
-                                  <input
-                                    type="hidden"
-                                    name="fundingId"
-                                    th:value="${funding.id}"
-                                  />
-                                  <button
-                                    type="submit"
-                                    class="btn btn-sm btn-outline-danger mb-3"
+                      <th:block th:each="qna, iterStat : ${qnaList}">
+                        <tr>
+                          <td style="width: 15%" th:text="${qna.studentName}">작성자</td>
+                          <td th:text="${#strings.abbreviate(qna.question, 30)}">질문내용</td>
+                          <td style="width: 15%" th:text="${#temporals.format(qna.createdAt, 'yyyy-MM-dd')}">날짜</td>
+                          <td style="width: 10%" th:text="${qna.answer != null and not qna.isAnswerDeleted ? '답변완료' : '미답변'}">답변상태</td>
+                          <td style="width: 10%">
+                            <button
+                              class="btn btn-sm btn-outline-primary"
+                              type="button"
+                              data-bs-toggle="collapse"
+                              th:attr="data-bs-target='#qnaDetail' + ${qna.qnaId}"
+                              aria-expanded="false"
+                              th:attrappend="aria-controls='qnaDetail' + ${qna.qnaId}"
+                            >
+                              보기
+                            </button>
+                          </td>
+                        </tr>
+                        <tr>
+                          <td colspan="5" class="p-0 border-0">
+                            <div
+                              class="accordion-collapse collapse p-3"
+                              th:id="'qnaDetail' + ${qna.qnaId}"
+                              th:attr="id='qnaDetail' + ${qna.qnaId}, data-bs-parent='#QnAAccordion'"
+                            >
+                              <div class="text-start">
+                                <strong>질문 내용:</strong>
+                                <p th:text="${qna.question}">질문 전체 내용</p>
+                                <div th:if="${qna.answer != null and not qna.isAnswerDeleted}">
+                                  <strong>답변 내용:</strong>
+                                  <p th:text="${qna.answer}">답변 내용</p>
+                                </div>
+                                <!-- 질문 삭제 버튼: 질문 작성자만, 답변이 없거나 답변이 삭제된 경우 보임 -->
+                                <div th:if="${session.leStudentLoginInfo != null 
+                                            and session.leStudentLoginInfo.id == qna.studentId 
+                                            and (#strings.isEmpty(qna.answer) or qna.isAnswerDeleted == true)}">
+                                  <form
+                                    th:action="@{/exRelation/lifeEduStudent/funding/qna/deleteQuestion}"
+                                    method="post"
+                                    class="mt-2"
                                   >
-                                    답변 삭제
-                                  </button>
-                                </form>
-                              </div>
-                              <div th:if="${session.leStudentLoginInfo != null and funding.studentId == session.leStudentLoginInfo.id and qna.answer == null}">
-                                <form
-                                  th:action="@{/exRelation/lifeEduStudent/funding/qna/answer}"
-                                  method="post"
-                                >
-                                  <input
-                                    type="hidden"
-                                    name="id"
-                                    th:value="${qna.qnaId}"
-                                  />
-                                  <input
-                                    type="hidden"
-                                    name="fundingId"
-                                    th:value="${funding.id}"
-                                  />
-                                  <textarea
-                                    class="form-control"
-                                    name="answer"
-                                    rows="3"
-                                    placeholder="답변 내용을 입력하세요"
-                                    required
-                                  ></textarea>
-                                  <button
-                                    type="submit"
-                                    class="btn btn-sm btn-success mt-2"
+                                    <input
+                                      type="hidden"
+                                      name="id"
+                                      th:value="${qna.qnaId}"
+                                    />
+                                    <input
+                                      type="hidden"
+                                      name="fundingId"
+                                      th:value="${funding.id}"
+                                    />
+                                    <button
+                                      type="submit"
+                                      class="btn btn-sm btn-outline-danger mb-3"
+                                    >
+                                      질문 삭제
+                                    </button>
+                                  </form>
+                                </div>
+                                <!-- 답변 삭제 버튼: 답변 작성자(=펀딩 제안자)만 보임 -->
+                             <div th:if="${session.leStudentLoginInfo != null and session.leStudentLoginInfo.id == funding.studentId and not #strings.isEmpty(qna.answer) and not qna.isAnswerDeleted}">
+                                  <form
+                                    th:action="@{/exRelation/lifeEduStudent/funding/qna/deleteAnswerByAuthor}"
+                                    method="post"
+                                    class="mt-2"
                                   >
-                                    답변 등록
-                                  </button>
-                                </form>
+                                    <input
+                                      type="hidden"
+                                      name="id"
+                                      th:value="${qna.qnaId}"
+                                    />
+                                    <input
+                                      type="hidden"
+                                      name="fundingId"
+                                      th:value="${funding.id}"
+                                    />
+                                    <button
+                                      type="submit"
+                                      class="btn btn-sm btn-outline-danger mb-3"
+                                    >
+                                      답변 삭제
+                                    </button>
+                                  </form>
+                                </div>
+                                <div th:if="${session.leStudentLoginInfo != null and session.leStudentLoginInfo.id == funding.studentId and (#strings.isEmpty(qna.answer) or qna.isAnswerDeleted == true)}">
+                                  <form
+                                    th:action="@{/exRelation/lifeEduStudent/funding/qna/answer}"
+                                    method="post"
+                                  >
+                                    <input
+                                      type="hidden"
+                                      name="id"
+                                      th:value="${qna.qnaId}"
+                                    />
+                                    <input
+                                      type="hidden"
+                                      name="fundingId"
+                                      th:value="${funding.id}"
+                                    />
+                                    <textarea
+                                      class="form-control"
+                                      name="answer"
+                                      rows="3"
+                                      placeholder="답변 내용을 입력하세요"
+                                      required
+                                    ></textarea>
+                                    <button
+                                      type="submit"
+                                      class="btn btn-sm btn-success mt-2"
+                                    >
+                                      답변 등록
+                                    </button>
+                                  </form>
+                                </div>
                               </div>
                             </div>
-                          </div>
-                        </td>
-                      </tr>
+                          </td>
+                        </tr>
+                      </th:block>
                     </tbody>
                   </table>
                 </div>
