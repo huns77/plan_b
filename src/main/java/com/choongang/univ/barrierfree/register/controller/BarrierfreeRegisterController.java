@@ -40,6 +40,18 @@ public class BarrierfreeRegisterController {
     @Autowired
     private BarrierfreeRegisterServiceImpl barrierfreeRegisterService;
 
+    @RequestMapping("barrierFreeAdminChartPage")
+    public String barrierFreeAdminChartPage(Model model){
+
+        List<Map<String, Object>> disabilityChartData = barrierfreeRegisterService.forDisabilityNameChart();
+        model.addAttribute("disabilityChartData", disabilityChartData);
+
+        List<Map<String, Object>> majorChartData = barrierfreeRegisterService.forMajorChart();
+        model.addAttribute("majorChartData", majorChartData);
+
+        return "barrierfree/register/barrierFreeAdminChartPage";
+    }
+
     @RequestMapping("barrierFreeHelperCheckPage")
     public String barrierFreeHelperCheckPage(Model model, HttpSession session) {
         StudentDto studentLoginInfo = (StudentDto) session.getAttribute("studentLoginInfo");
